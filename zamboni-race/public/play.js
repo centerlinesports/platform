@@ -1,7 +1,10 @@
 // Phone controller: join with the room code, pick a number, then steer.
 import { connect } from './net.js';
 import { MODE } from './transport.js';
-import { COLORS, MAX_CARS } from './race.js';
+import { MAX_CARS } from './race.js';
+import { colorFor, onAccessChange, displayOptions } from './access.js';
+import { registerServiceWorker } from './pwa.js';
+registerServiceWorker();
 import { pose, tiltInput, neutralFrom } from './tilt.js';
 import { showVersion, wireHelpButtons, maybeShowWhatsNew } from './whatsnew.js';
 import { buzz, hapticsOn, setHaptics } from './haptics.js';
@@ -82,7 +85,7 @@ $('join-form').addEventListener('submit', (e) => {
 
 function setBadge(el, num) {
   el.textContent = num;
-  el.style.background = COLORS[num - 1];
+  el.style.background = colorFor(num);
 }
 
 // Number picker buttons.
@@ -90,13 +93,16 @@ for (let n = 1; n <= MAX_CARS; n++) {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = n;
-  b.style.background = COLORS[n - 1];
+  b.style.background = colorFor(n);
+  b.dataset.num = n;
   b.addEventListener('click', () => net.send({ t: 'pick', num: n }));
   $('picker').append(b);
 }
 
+let lastLobby = null;
 function onLobby(msg) {
   if (!joined) return;
+  lastLobby = msg;
   myNum = msg.you;
   const me = msg.players.find((p) => p.num === myNum);
   if (!me) return;
@@ -419,6 +425,12 @@ $('tilt-pedals').addEventListener('change', (e) => {
   settings.pedals = e.target.checked;
   saveSettings();
   refreshTiltUI();
+});
+$('display-options').append(displayOptions());
+onAccessChange(() => {
+  for (const b of $('picker').children) b.style.background = colorFor(Number(b.dataset.num));
+  if (lastLobby) onLobby(lastLobby);
+  else if (myNum) for (const el of [$('my-badge'), $('race-badge'), $('result-badge')]) setBadge(el, myNum);
 });
 $('assist').checked = !!settings.assist;
 $('assist').addEventListener('change', (e) => {

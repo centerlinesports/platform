@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import { connect } from './net.js';
 import { MODE } from './transport.js';
-import { gridSpot, COLORS, CLEAN_TIMES } from './race.js';
+import { gridSpot, CLEAN_TIMES } from './race.js';
+import { access, colorFor, onAccessChange, displayOptions } from './access.js';
+import { registerServiceWorker, lockLandscape } from './pwa.js';
+registerServiceWorker();
 import { Ice, buildArena, buildZamboni, buildItem } from './zamboni.js';
 import { sfx, unlock, engineHum, soundOn, setSound } from './sound.js';
 import { showVersion, wireHelpButtons, maybeShowWhatsNew } from './whatsnew.js';
@@ -94,7 +97,7 @@ function syncCars(nums) {
   }
   for (const num of nums) {
     if (cars.has(num)) continue;
-    const mesh = buildZamboni(num, COLORS[num - 1]);
+    const mesh = buildZamboni(num, colorFor(num));
     scene.add(mesh);
     cars.set(num, { mesh, trail: null });
   }
@@ -252,7 +255,7 @@ function renderSeason(prefix, msg) {
   $(`${prefix}-season-rows`).innerHTML = table
     .map(
       (r, i) =>
-        `<div class="row"><span class="place">${i + 1}</span><span class="badge" style="background:${COLORS[r.num - 1]}">${r.num}</span><span class="name">${escapeHtml(
+        `<div class="row"><span class="place">${i + 1}</span><span class="badge" style="background:${colorFor(r.num)}">${r.num}</span><span class="name">${escapeHtml(
           r.name,
         )}${r.bot ? ' <small>(CPU)</small>' : ''}</span><span class="wins" title="Wins">${r.wins ? `🏆${r.wins}` : ''}${r.cleanest ? ` 🧽${r.cleanest}` : ''}</span><span class="pts">${r.points} pts</span></div>`,
     )
@@ -285,7 +288,7 @@ for (const b of document.querySelectorAll('[data-theme]')) b.setAttribute('aria-
   for (const p of msg.players) {
     const el = document.createElement('div');
     el.className = 'player-card';
-    el.innerHTML = `<span class="badge" style="background:${p.color}">${p.num}</span><span class="name"></span><span class="tag">${
+    el.innerHTML = `<span class="badge" style="background:${colorFor(p.num)}">${p.num}</span><span class="name"></span><span class="tag">${
       p.bot ? 'CPU' : p.online ? '' : 'offline'
     }</span>${p.bot ? '' : `<button class="assist-btn" aria-pressed="${p.assist}" title="Kid assist: auto-gas and gentle steering">🧒</button>`}<button class="remove-btn" title="Remove">✕</button>`;
     el.querySelector('.name').textContent = p.name;
@@ -409,7 +412,7 @@ function updateHud(msg) {
   $('standings-rows').innerHTML = msg.cars
     .map(
       (c) =>
-        `<div class="row"><span class="place">${c.place}</span><span class="badge" style="background:${COLORS[c.n - 1]}">${c.n}</span><span class="name">${escapeHtml(
+        `<div class="row"><span class="place">${c.place}</span><span class="badge" style="background:${colorFor(c.n)}">${c.n}</span><span class="name">${escapeHtml(
           c.name,
         )}</span><span class="lap">${clean ? `${Math.round(c.cl)}%` : c.fin != null ? '🏁' : `L${c.lap}`}</span></div>`,
     )
@@ -426,14 +429,14 @@ function updateHud(msg) {
       .filter(Boolean)
       .map(
         (r) =>
-          `<div class="step p${r.place}"><span class="badge" style="background:${COLORS[r.num - 1]}">${r.num}</span><div class="who">${escapeHtml(
+          `<div class="step p${r.place}"><span class="badge" style="background:${colorFor(r.num)}">${r.num}</span><div class="who">${escapeHtml(
             r.name,
           )}</div><div class="block">${MEDALS[r.place - 1]}<b>${r.place}</b></div></div>`,
       )
       .join('');
     const c = msg.results.find((r) => r.cleanest);
     $('awards').innerHTML = c
-      ? `<span class="award">🧽 Cleanest sheet: <span class="badge" style="background:${COLORS[c.num - 1]}">${c.num}</span> ${escapeHtml(c.name)} · ${c.cleaned}% of the ice${
+      ? `<span class="award">🧽 Cleanest sheet: <span class="badge" style="background:${colorFor(c.num)}">${c.num}</span> ${escapeHtml(c.name)} · ${c.cleaned}% of the ice${
           clean ? '' : ' · +2 pts'
         }</span>`
       : '';
@@ -441,7 +444,7 @@ function updateHud(msg) {
       .map(
         (r) =>
           `<div class="row"><span class="place">${ORD[r.place - 1] ?? `${r.place}th`}</span><span class="badge" style="background:${
-            COLORS[r.num - 1]
+            colorFor(r.num)
           }">${r.num}</span><span class="name">${escapeHtml(r.name)}${r.bot ? ' <small>(CPU)</small>' : ''}</span><span class="time">${
             clean ? `${r.cleaned}%` : r.time != null ? `${r.time.toFixed(1)}s` : 'DNF'
           }</span><span class="gain">+${r.points}</span></div>`,
@@ -488,7 +491,7 @@ $('to-lobby').addEventListener('click', () => net.send({ t: 'lobby' }));
 function toggleFullscreen() {
   const el = document.documentElement;
   if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
-  else (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el);
+  else Promise.resolve((el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el)).then(lockLandscape, () => {});
 }
 addEventListener('keydown', (e) => {
   if (e.key === 'v' || e.key === 'V') bigIsTop = !bigIsTop;
@@ -557,6 +560,7 @@ function pickDriverCamCar(now) {
   }
   if (solo && soloNum && cars.has(soloNum)) return soloNum;
   if (phase === 'finished' || phase === 'countdown') return latest.cars[0]?.n ?? null;
+  if (access.reduceMotion) return latest.cars[0]?.n ?? null; // stay on the leader, no cuts
   const slot = Math.floor(now / 5000) % CAM_SEQUENCE.length;
   const place = Math.min(CAM_SEQUENCE[slot], latest.cars.length);
   const num = latest.cars[place - 1]?.n ?? null;
@@ -624,7 +628,7 @@ function frame(now) {
     }
   }
   ice.update();
-  for (const mesh of itemMeshes.values()) if (mesh.userData.spin) mesh.userData.spin.rotation.y = now / 400;
+  if (!access.reduceMotion) for (const mesh of itemMeshes.values()) if (mesh.userData.spin) mesh.userData.spin.rotation.y = now / 400;
   if (phase === 'racing' && latest) {
     const avg = latest.cars.reduce((a, c) => a + Math.abs(c.s), 0) / Math.max(1, latest.cars.length);
     engineHum(Math.min(1, avg / 11));
@@ -663,6 +667,25 @@ function frame(now) {
   }
 }
 requestAnimationFrame(frame);
+
+// ---------- Display settings ----------
+$('display-body').append(displayOptions());
+$('display-btn').addEventListener('click', () => $('display-panel').classList.remove('hidden'));
+$('display-done').addEventListener('click', () => $('display-panel').classList.add('hidden'));
+onAccessChange((key) => {
+  if (key !== 'colorblind') return;
+  // Repaint the Zambonis and every badge in the new colors.
+  const nums = [...cars.keys()];
+  for (const car of cars.values()) scene.remove(car.mesh);
+  cars.clear();
+  syncCars(nums);
+  if (phase === 'lobby') parkOnGrid(nums);
+  if (lobbyInfo) onLobby(lobbyInfo);
+  if (latest) {
+    lastHud = 0;
+    updateHud(latest);
+  }
+});
 
 // Handy for automated checks.
 window.__zr = { get phase() { return phase; }, get latest() { return latest; } };

@@ -126,11 +126,21 @@
       </div>
     </div>
 
+    <div id="display-panel" class="settings hidden" role="dialog" aria-modal="true" aria-labelledby="display-title">
+      <div class="settings-card">
+        <h2 id="display-title">Display</h2>
+        <div id="display-body"></div>
+        <div class="settings-note">Saved on this screen. Each phone has its own under ⚙︎ Controls.</div>
+        <button class="primary" type="button" id="display-done">Done</button>
+      </div>
+    </div>
+
     <div id="offline" class="offline hidden">Lost connection to the game server. Reconnecting…</div>
     <div class="host-buttons">
       <button id="swap-btn" type="button" title="Swap the big view and the driver cam (V)">⇄ Swap views</button>
       <button id="fs-btn" type="button" title="Full screen (F)">⛶ Full screen</button>
       <button id="sound-btn" type="button" title="Sound on the big screen">🔊 Sound</button>
+      <button id="display-btn" type="button" title="Colorblind colors, bigger text, reduced motion">⚙︎ Display</button>
       <button type="button" data-help title="Every feature, explained">? Help</button>
     </div>
     <div class="version-tag" data-version></div>

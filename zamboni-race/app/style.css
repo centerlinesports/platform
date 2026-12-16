@@ -1595,3 +1595,101 @@ body.solo.racing .host-buttons {
     height: 140px;
   }
 }
+
+/* ---------- Display settings (v1.5) ---------- */
+
+.display-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.display-options .check {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 700;
+}
+
+.display-options input[type='checkbox'] {
+  width: 1.3em;
+  height: 1.3em;
+  accent-color: var(--led);
+  flex: none;
+}
+
+.host .settings-card {
+  color: var(--text);
+}
+
+/* Bigger controls and text. */
+body.big-ui {
+  font-size: 118%;
+}
+
+body.big-ui .standings {
+  font-size: 3vh;
+  width: 27vw;
+}
+
+body.big-ui .lap-banner {
+  font-size: 3.6vh;
+}
+
+body.big-ui .host-buttons button {
+  font-size: max(15px, 2vh);
+}
+
+body.big-ui .pip-frame .label {
+  font-size: 2.4vh;
+}
+
+body.big-ui .results-list,
+body.big-ui .season-rows .row {
+  font-size: 1.35rem;
+}
+
+body.big-ui .race-status {
+  font-size: 1.3em;
+}
+
+body.big-ui .pad {
+  font-size: 3.2rem;
+}
+
+body.big-ui .settings-card {
+  font-size: 1.12rem;
+}
+
+body.big-ui .number-picker button {
+  font-size: 1.9rem;
+}
+
+body.big-ui .solo-pad {
+  width: min(18vw, 160px);
+  height: min(18vw, 160px);
+}
+
+/* Reduced motion: nothing slides, bounces or scales. */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+body.reduce-motion .pad.on,
+body.reduce-motion .solo-pad.on {
+  transform: none;
+}
+
+.install-row button {
+  font-size: 1rem;
+}
+
+.install-note {
+  max-width: 28rem;
+  margin: 0.4rem auto;
+  opacity: 0.9;
+}
