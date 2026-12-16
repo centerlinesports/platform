@@ -51,6 +51,14 @@
             </div>
             <div class="mode-help" id="mode-help"></div>
           </div>
+          <div class="options-row">
+            <div class="seg theme-seg" role="group" aria-label="Rink">
+              <button type="button" data-theme="arena">🏟️ Arena</button>
+              <button type="button" data-theme="pond">🌲 Outdoor pond</button>
+              <button type="button" data-theme="night">🌙 Night game</button>
+            </div>
+            <label class="check items-check"><input type="checkbox" id="items-toggle" checked /> ⚡ Power-ups and hazards</label>
+          </div>
           <div class="lobby-controls">
             <button id="add-bot">+ CPU Zamboni</button>
             <div class="laps" id="laps-box">
@@ -100,6 +108,7 @@
     <div class="host-buttons">
       <button id="swap-btn" type="button" title="Swap the big view and the driver cam (V)">⇄ Swap views</button>
       <button id="fs-btn" type="button" title="Full screen (F)">⛶ Full screen</button>
+      <button id="sound-btn" type="button" title="Sound on the big screen">🔊 Sound</button>
       <button type="button" data-help title="Every feature, explained">? Help</button>
     </div>
     <div class="version-tag" data-version></div>

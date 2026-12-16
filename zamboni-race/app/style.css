@@ -1405,3 +1405,41 @@ body.rot-ccw .race-screen {
   font-weight: 700;
   margin-top: 0.4em;
 }
+
+/* ---------- Rink themes and power-ups (v1.3) ---------- */
+
+.options-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 1.2em;
+  margin-bottom: 0.9em;
+}
+
+.theme-seg button {
+  background: #0f2a4d;
+  font-size: 0.95rem;
+}
+
+.items-check {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 700;
+}
+
+.items-check input {
+  width: 1.3em;
+  height: 1.3em;
+  accent-color: var(--led);
+}
+
+.race-status .boost {
+  color: var(--led);
+  font-weight: 900;
+}
+
+.lobby-card {
+  max-height: 94vh;
+  overflow: auto;
+}

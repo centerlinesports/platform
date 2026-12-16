@@ -55,7 +55,11 @@ export function handleMessage(lobby, client, msg, joinUrlFor) {
     case 'mode':
     case 'time':
     case 'resetSeason':
+    case 'items':
+    case 'theme':
       if (client.role !== 'host' || !room) return;
+      if (msg.t === 'items') room.setItems(msg.on);
+      if (msg.t === 'theme') room.setTheme(msg.theme);
       if (msg.t === 'mode') room.setMode(msg.mode);
       if (msg.t === 'time') room.setTimeLimit(msg.seconds);
       if (msg.t === 'resetSeason') room.resetSeason();

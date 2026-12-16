@@ -34,8 +34,9 @@ export function toPx(x, y) {
   return [(x + RINK.halfLength) * PX_PER_M, (RINK.halfWidth - y) * PX_PER_M];
 }
 
-// Rink markings drawn once. Generic hockey lines, no league logos.
-function drawMarkings() {
+// Rink markings drawn once per theme. Generic hockey lines, no league logos.
+// An outdoor pond has no lines, just the start line and the cones' outline.
+function drawMarkings(theme = 'arena') {
   const W = RINK.halfLength * 2 * PX_PER_M;
   const H = RINK.halfWidth * 2 * PX_PER_M;
   const c = document.createElement('canvas');
@@ -49,16 +50,37 @@ function drawMarkings() {
   g.save();
   g.clip();
   const grad = g.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, '#f4fbff');
-  grad.addColorStop(0.5, '#e6f3fc');
-  grad.addColorStop(1, '#f4fbff');
+  const pond = theme === 'pond';
+  grad.addColorStop(0, pond ? '#dcefff' : '#f4fbff');
+  grad.addColorStop(0.5, pond ? '#c4e2f7' : '#e6f3fc');
+  grad.addColorStop(1, pond ? '#dcefff' : '#f4fbff');
   g.fillStyle = grad;
   g.fillRect(0, 0, W, H);
+  if (pond) {
+    // Natural ice: darker patches and a few cracks instead of painted lines.
+    for (let i = 0; i < 40; i++) {
+      g.fillStyle = `rgba(90, 140, 190, ${Math.random() * 0.12})`;
+      g.beginPath();
+      g.ellipse(Math.random() * W, Math.random() * H, 20 + Math.random() * 120, 10 + Math.random() * 60, Math.random() * Math.PI, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.7)';
+    g.lineWidth = 1.5;
+    for (let i = 0; i < 25; i++) {
+      let x = Math.random() * W;
+      let y = Math.random() * H;
+      g.beginPath();
+      g.moveTo(x, y);
+      for (let k = 0; k < 5; k++) g.lineTo((x += (Math.random() - 0.5) * 60), (y += (Math.random() - 0.5) * 60));
+      g.stroke();
+    }
+  }
 
   const vline = (xm, color, width) => {
     g.fillStyle = color;
     g.fillRect(W / 2 + xm * m - (width * m) / 2, 0, width * m, H);
   };
+  if (!pond) {
   vline(0, '#d62b3a', 0.35); // center line
   vline(-7.6, '#1d4fd8', 0.35); // blue lines
   vline(7.6, '#1d4fd8', 0.35);
@@ -92,6 +114,7 @@ function drawMarkings() {
     g.arc(px, py, 1.8 * m, sx > 0 ? Math.PI / 2 : -Math.PI / 2, sx > 0 ? Math.PI * 1.5 : Math.PI / 2);
     g.fillStyle = 'rgba(80, 140, 230, 0.55)';
     g.fill();
+  }
   }
 
   // Start/finish line on the south side, checkered.
@@ -143,8 +166,8 @@ function makeFrost(w, h) {
 }
 
 export class Ice {
-  constructor() {
-    this.markings = drawMarkings();
+  constructor(theme = 'arena') {
+    this.markings = drawMarkings(theme);
     this.canvas = document.createElement('canvas');
     this.canvas.width = this.markings.width;
     this.canvas.height = this.markings.height;
@@ -153,6 +176,11 @@ export class Ice {
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.anisotropy = 8;
     this.reset();
+  }
+
+  setTheme(theme) {
+    this.markings = drawMarkings(theme);
+    this.dirty = true;
   }
 
   reset() {
@@ -186,14 +214,30 @@ export class Ice {
   }
 }
 
-export function buildArena(scene, ice) {
+// Themes: how the big screen dresses the rink. The race itself is the same.
+export const THEME_LOOK = {
+  arena: { sky: 0x0a1220, fogNear: 70, fogFar: 140 },
+  pond: { sky: 0x9fd0ee, fogNear: 90, fogFar: 220 },
+  night: { sky: 0x020409, fogNear: 60, fogFar: 130 },
+};
+
+// Builds the arena for a theme into a group (removed and rebuilt to switch themes).
+export function buildArena(scene, ice, theme = 'arena') {
+  const root = new THREE.Group();
+  root.name = 'arena';
+  scene.add(root);
+  const look = THEME_LOOK[theme] ?? THEME_LOOK.arena;
+  scene.background = new THREE.Color(look.sky);
+  scene.fog = new THREE.Fog(look.sky, look.fogNear, look.fogFar);
+  const pond = theme === 'pond';
+  const night = theme === 'night';
   const { halfLength: L, halfWidth: W, cornerRadius: R } = RINK;
 
   // Arena floor and seats.
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(220, 160), new THREE.MeshStandardMaterial({ color: 0x141b26, roughness: 1 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(220, 160), new THREE.MeshStandardMaterial({ color: pond ? 0xf4f8fc : 0x141b26, roughness: 1 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.05;
-  scene.add(floor);
+  root.add(floor);
 
   const iceMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(L * 2, W * 2),
@@ -201,7 +245,7 @@ export function buildArena(scene, ice) {
   );
   iceMesh.rotation.x = -Math.PI / 2;
   iceMesh.receiveShadow = true;
-  scene.add(iceMesh);
+  root.add(iceMesh);
 
   // Boards: white wall with a yellow kick plate, and glass above.
   const t = 0.35;
@@ -213,14 +257,22 @@ export function buildArena(scene, ice) {
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.y = y;
     mesh.castShadow = true;
-    scene.add(mesh);
+    root.add(mesh);
     return mesh;
   };
-  ring(0, t, 0.25, 0, new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.6 }));
-  ring(0, t, 0.85, 0.25, new THREE.MeshStandardMaterial({ color: 0xf7f9fc, roughness: 0.5 }));
-  ring(t - 0.05, t + 0.12, 0.12, 1.1, new THREE.MeshStandardMaterial({ color: 0x2a6fdb, roughness: 0.5 }));
-  ring(0.08, 0.14, 1.8, 1.22, new THREE.MeshPhysicalMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.18, roughness: 0.05 }));
+  if (pond) {
+    // Low wooden boards and a snowbank around a backyard pond.
+    ring(0, t, 0.7, 0, new THREE.MeshStandardMaterial({ color: 0x8a5a2e, roughness: 0.9 }));
+    ring(t, t + 2.5, 0.5, 0, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }));
+  } else {
+    ring(0, t, 0.25, 0, new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.6 }));
+    ring(0, t, 0.85, 0.25, new THREE.MeshStandardMaterial({ color: 0xf7f9fc, roughness: 0.5 }));
+    ring(t - 0.05, t + 0.12, 0.12, 1.1, new THREE.MeshStandardMaterial({ color: 0x2a6fdb, roughness: 0.5 }));
+    ring(0.08, 0.14, 1.8, 1.22, new THREE.MeshPhysicalMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.18, roughness: 0.05 }));
+  }
 
+  if (pond) buildPondScenery(root);
+  else {
   // Crowd: tiers of seats with people in random shirt colors.
   const seatMat = new THREE.MeshStandardMaterial({ color: 0x24324a, roughness: 0.9 });
   const tiers = 7;
@@ -234,7 +286,7 @@ export function buildArena(scene, ice) {
     shape.holes.push(roundedRectShape(L + off, W + off, R + off));
     const step = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: y, bevelEnabled: false, curveSegments: 16 }), seatMat);
     step.rotation.x = -Math.PI / 2;
-    scene.add(step);
+    root.add(step);
     // Seat people evenly around this tier's rounded rectangle.
     const r = R + off + 0.65;
     const a = L - R;
@@ -271,7 +323,18 @@ export function buildArena(scene, ice) {
     crowd.setMatrixAt(i, m4);
     crowd.setColorAt(i, col.setHex(shirts[Math.floor(Math.random() * shirts.length)]));
   });
-  scene.add(crowd);
+  root.add(crowd);
+  if (night) {
+    // Phone lights twinkling in the stands.
+    const lights = people.filter(() => Math.random() < 0.12);
+    const glow = new THREE.InstancedMesh(new THREE.BoxGeometry(0.18, 0.18, 0.18), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), lights.length);
+    lights.forEach(([x, y, z], i) => {
+      m4.makeTranslation(x, y + 0.55, z);
+      glow.setMatrixAt(i, m4);
+    });
+    root.add(glow);
+  }
+  }
 
   // Cones around the island in the middle.
   const coneGeo = new THREE.ConeGeometry(0.3, 0.8, 16);
@@ -285,7 +348,7 @@ export function buildArena(scene, ice) {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.12, 16), stripeMat);
     band.position.y = 0.05;
     cone.add(band);
-    scene.add(cone);
+    root.add(cone);
   };
   for (let x = -iL; x <= iL + 0.01; x += 2.125) {
     addCone(x, iW);
@@ -297,13 +360,64 @@ export function buildArena(scene, ice) {
   }
 
   // Lights.
-  scene.add(new THREE.HemisphereLight(0xdfefff, 0x1a2333, 1.4));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  root.add(new THREE.HemisphereLight(pond ? 0xeaf6ff : 0xdfefff, pond ? 0x9aa8b8 : 0x1a2333, night ? 0.25 : pond ? 1.7 : 1.4));
+  const sun = new THREE.DirectionalLight(night ? 0x9fb6ff : 0xffffff, night ? 0.35 : pond ? 2.6 : 2.2);
   sun.position.set(-12, 40, 18);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 18, bottom: -18, near: 1, far: 90 });
-  scene.add(sun);
+  root.add(sun);
+  if (night) {
+    // Four warm spotlights on the ice, like a night game.
+    for (const [x, z] of [[-18, 8], [18, 8], [-18, -8], [18, -8]]) {
+      const spot = new THREE.SpotLight(0xfff0dc, 380, 60, Math.PI / 6, 0.6, 1.6);
+      spot.position.set(x * 1.3, 28, z * 1.6);
+      spot.target.position.set(x, 0, z);
+      root.add(spot, spot.target);
+    }
+  }
+  return root;
+}
+
+// Pine trees and a few people in winter coats around an outdoor pond.
+function buildPondScenery(root) {
+  const { halfLength: L, halfWidth: W } = RINK;
+  const needles = new THREE.MeshStandardMaterial({ color: 0x1f5a3a, roughness: 0.9 });
+  const snowCap = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+  const bark = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 1 });
+  const cone = new THREE.ConeGeometry(1.6, 4.2, 10);
+  const cap = new THREE.ConeGeometry(0.7, 1.4, 10);
+  const trunk = new THREE.CylinderGeometry(0.25, 0.3, 1.2, 8);
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const rx = L + 8 + Math.random() * 30;
+    const rz = W + 8 + Math.random() * 25;
+    const x = Math.cos(a) * rx;
+    const z = Math.sin(a) * rz;
+    const s = 0.8 + Math.random() * 0.9;
+    const tree = new THREE.Group();
+    const c = new THREE.Mesh(cone, needles);
+    c.position.y = 2.9;
+    c.castShadow = true;
+    const top = new THREE.Mesh(cap, snowCap);
+    top.position.y = 4.6;
+    const t = new THREE.Mesh(trunk, bark);
+    t.position.y = 0.6;
+    tree.add(c, top, t);
+    tree.position.set(x, 0, z);
+    tree.scale.setScalar(s);
+    root.add(tree);
+  }
+  const coat = new THREE.BoxGeometry(0.5, 0.9, 0.5);
+  const coats = [0xe63946, 0x1d6fe0, 0xf4b400, 0x2a9d4b, 0x8e44ad];
+  for (let i = 0; i < 40; i++) {
+    const side = Math.random() < 0.5 ? 1 : -1;
+    const along = Math.random() < 0.7;
+    const m = new THREE.Mesh(coat, new THREE.MeshStandardMaterial({ color: coats[i % coats.length] }));
+    m.position.set(along ? (Math.random() - 0.5) * L * 1.6 : side * (L + 3 + Math.random()), 0.95, along ? side * (W + 2.2 + Math.random()) : (Math.random() - 0.5) * W);
+    m.castShadow = true;
+    root.add(m);
+  }
 }
 
 function numberTexture(num, color, { circle = true } = {}) {
@@ -391,7 +505,67 @@ export function buildZamboni(num, color) {
   cabin.push(tag);
   group.userData.cabin = cabin;
 
+  // Turbo flame out the back, shown while boosting.
+  const flame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.45, 1.6, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.85 }),
+  );
+  flame.rotation.z = Math.PI / 2;
+  flame.position.set(-3.3, 0.6, 0);
+  flame.visible = false;
+  group.add(flame);
+  group.userData.flame = flame;
+
   // Where the driver's eyes are, for the driver cam.
   group.userData.eye = new THREE.Vector3(1.35, 2.05, 0.45);
   return group;
+}
+
+// Power-ups and hazards on the ice (see ITEM_KINDS in race.js).
+export function buildItem(kind) {
+  const g = new THREE.Group();
+  if (kind === 'turbo') {
+    // A spinning gold bolt on a glowing pad.
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(1.2, 32), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.45 }));
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.y = 0.03;
+    const gem = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.7),
+      new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0xffa400, emissiveIntensity: 1.2, roughness: 0.3 }),
+    );
+    gem.position.y = 1.1;
+    gem.castShadow = true;
+    g.add(pad, gem);
+    g.userData.spin = gem;
+  } else if (kind === 'puddle') {
+    const m = new THREE.Mesh(
+      new THREE.CircleGeometry(1.8, 28),
+      new THREE.MeshStandardMaterial({ color: 0x3d8fe0, transparent: true, opacity: 0.55, roughness: 0.02, metalness: 0.2 }),
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = 0.02;
+    m.scale.set(1, 0.75, 1);
+    g.add(m);
+  } else if (kind === 'slush') {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xcfd8e0, roughness: 1 });
+    for (let i = 0; i < 7; i++) {
+      const lump = new THREE.Mesh(new THREE.SphereGeometry(0.5 + Math.random() * 0.4, 10, 8), mat);
+      const a = (i / 7) * Math.PI * 2;
+      const r = i ? 0.9 + Math.random() * 0.5 : 0;
+      lump.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+      lump.scale.y = 0.35;
+      g.add(lump);
+    }
+  } else if (kind === 'puck') {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.25, 20), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.6 }));
+    m.position.y = 0.13;
+    m.castShadow = true;
+    g.add(m);
+    // A bright ring so the puck shows from the top view.
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.75, 24), new THREE.MeshBasicMaterial({ color: 0xe63946 }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.03;
+    g.add(ring);
+  }
+  return g;
 }

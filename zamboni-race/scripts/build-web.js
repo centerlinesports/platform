@@ -19,6 +19,8 @@ const FILES = {
   'p2p.js': 'public/p2p.js',
   'tilt.js': 'public/tilt.js',
   'whatsnew.js': 'public/whatsnew.js',
+  'sound.js': 'public/sound.js',
+  'haptics.js': 'public/haptics.js',
   'help.html': 'public/help.html',
   'version.js': 'src/version.js',
   'race.js': 'src/race.js',

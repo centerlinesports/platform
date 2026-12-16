@@ -1,9 +1,20 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 
 export const CHANGES = [
+  {
+    version: '1.3.0',
+    date: '2026-12-16',
+    title: 'Power-ups, hazards, rink themes and sound',
+    items: [
+      'Power-ups and hazards on the ice: ⚡ turbos, 💧 puddles, slush patches and loose pucks. Turn them off in the lobby.',
+      'Rink themes on the big screen: Arena, Outdoor pond and Night game.',
+      'Sound on the big screen: engine hum, countdown beeps, start horn, bumps, turbos and a crowd cheer. 🔊 Sound turns it off.',
+      'Phones buzz on bumps, turbos, pucks and the finish (Android, and iPhones on iOS 18 or later when Safari allows). Turn it off under ⚙︎ Controls.',
+    ],
+  },
   {
     version: '1.2.0',
     date: '2026-12-16',

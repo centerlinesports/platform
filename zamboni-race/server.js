@@ -31,6 +31,8 @@ const STATIC = {
   '/net.js': 'public/net.js',
   '/tilt.js': 'public/tilt.js',
   '/whatsnew.js': 'public/whatsnew.js',
+  '/sound.js': 'public/sound.js',
+  '/haptics.js': 'public/haptics.js',
   '/help': 'public/help.html',
   '/help.html': 'public/help.html',
   '/version.js': 'src/version.js',

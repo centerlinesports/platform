@@ -1,0 +1,113 @@
+// Big-screen sound, made on the fly with Web Audio (no sound files to load):
+// engine hum that follows the field's speed, countdown beeps, a start horn,
+// thuds, turbo whooshes, puck clacks, splashes and a crowd cheer at the finish.
+// Browsers only allow sound after a tap or key press, so unlock() runs on the first one.
+
+const KEY = 'zr-sound';
+let ctx = null;
+let master = null;
+let engine = null;
+let noiseBuf = null;
+let on = localStorage.getItem(KEY) !== 'off';
+
+export const soundOn = () => on;
+
+export function setSound(value) {
+  on = value;
+  localStorage.setItem(KEY, on ? 'on' : 'off');
+  if (master) master.gain.value = on ? 0.6 : 0;
+  if (on) unlock();
+}
+
+export function unlock() {
+  if (!on) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!ctx) {
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.6;
+    master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+}
+
+function ready() {
+  return on && ctx && ctx.state === 'running';
+}
+
+function tone(freq, dur, { type = 'sine', gain = 0.3, slideTo = null, at = 0 } = {}) {
+  if (!ready()) return;
+  const t = ctx.currentTime + at;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(master);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+
+function noise(dur, { freq = 1000, q = 1, gain = 0.3, type = 'bandpass', attack = 0.005, sweepTo = null } = {}) {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuf;
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.frequency.setValueAtTime(freq, t);
+  if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+  f.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f).connect(g).connect(master);
+  src.start(t);
+  src.stop(t + dur + 0.05);
+}
+
+export const sfx = {
+  beep: () => tone(660, 0.18, { type: 'square', gain: 0.18 }),
+  go: () => {
+    tone(330, 0.7, { type: 'sawtooth', gain: 0.18 });
+    tone(415, 0.7, { type: 'sawtooth', gain: 0.14 }); // two-tone horn
+  },
+  bump: () => tone(140, 0.18, { gain: 0.35, slideTo: 60 }),
+  wall: () => noise(0.15, { freq: 300, q: 0.8, gain: 0.35 }),
+  turbo: () => noise(0.6, { freq: 400, sweepTo: 3000, q: 2, gain: 0.25, attack: 0.05 }),
+  puck: () => tone(1800, 0.06, { type: 'triangle', gain: 0.3 }),
+  puddle: () => noise(0.35, { freq: 1200, q: 3, gain: 0.2 }),
+  slush: () => noise(0.4, { freq: 500, q: 1, gain: 0.18, type: 'lowpass' }),
+  finish: () => tone(880, 0.25, { type: 'triangle', gain: 0.2 }),
+  cheer: () => noise(2.5, { freq: 1500, q: 0.6, gain: 0.35, attack: 0.4 }),
+};
+
+// Engine hum: speed 0..1 of the field's average. Call every frame or so.
+export function engineHum(level) {
+  if (!ready()) {
+    if (engine && ctx) engine.g.gain.value = 0;
+    return;
+  }
+  if (!engine) {
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 400;
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    o.connect(f).connect(g).connect(master);
+    o.start();
+    engine = { o, g };
+  }
+  const t = ctx.currentTime;
+  engine.o.frequency.setTargetAtTime(45 + level * 70, t, 0.1);
+  engine.g.gain.setTargetAtTime(level > 0.01 ? 0.05 + level * 0.07 : 0, t, 0.15);
+}

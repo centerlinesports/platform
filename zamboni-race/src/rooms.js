@@ -8,7 +8,8 @@ const ROOM_IDLE_MS = 10 * 60 * 1000;
 const BOT_NAMES = ['Slick', 'Glaze', 'Frosty', 'Shiver', 'Polar', 'Blizzard', 'Sleet', 'Chill'];
 // Season points by finishing place, like a racing series. A DNF scores nothing.
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
-export const CLEANEST_BONUS = 2; // extra points for the Cleanest sheet award
+export const CLEANEST_BONUS = 2;
+export const THEMES = ['arena', 'pond', 'night']; // extra points for the Cleanest sheet award
 
 export function makeCode(taken) {
   for (;;) {
@@ -31,6 +32,8 @@ export class Room {
     this.laps = 3;
     this.mode = 'laps';
     this.timeLimit = 90;
+    this.items = true; // power-ups and hazards on the ice
+    this.theme = 'arena'; // how the big screen draws the rink
     // Season: points across races in this room, by player id.
     this.season = new Map(); // id -> { num, name, bot, points, races, wins, cleanest }
     this.racesRun = 0;
@@ -62,6 +65,8 @@ export class Room {
       laps: this.laps,
       mode: this.mode,
       timeLimit: this.timeLimit,
+      items: this.items,
+      theme: this.theme,
       racesRun: this.racesRun,
       season: this.seasonTable(),
       phase: this.phase(),
@@ -159,6 +164,17 @@ export class Room {
     this.broadcastLobby();
   }
 
+  setItems(on) {
+    if (this.race && this.race.phase !== 'finished') return;
+    this.items = !!on;
+    this.broadcastLobby();
+  }
+
+  setTheme(theme) {
+    if (THEMES.includes(theme)) this.theme = theme;
+    this.broadcastLobby();
+  }
+
   // Season standings, most points first.
   seasonTable() {
     return [...this.season.entries()]
@@ -217,7 +233,7 @@ export class Room {
       car.playerId = p.id;
       return car;
     });
-    this.race = new Race(cars, this.laps, { mode: this.mode, timeLimit: this.timeLimit });
+    this.race = new Race(cars, this.laps, { mode: this.mode, timeLimit: this.timeLimit, items: this.items });
     this.broadcastLobby();
     return true;
   }
@@ -252,7 +268,8 @@ export class Room {
     const race = this.race;
     if (!race) return;
     const snap = race.snapshot();
-    this.host?.send({ t: 'state', ...snap, results: this.results });
+    const events = race.events.splice(0); // sent once, then forgotten
+    this.host?.send({ t: 'state', ...snap, ev: events, results: this.results });
     for (const car of race.cars) {
       const p = this.players.get(car.playerId);
       if (!p?.client) continue;
@@ -265,6 +282,8 @@ export class Room {
         mode: race.mode,
         left: race.mode === 'clean' ? Math.max(0, Math.round((race.timeLimit - Math.max(0, snap.clock)) * 10) / 10) : null,
         cl: mine.cl,
+        boost: mine.b,
+        ev: events.filter(([n]) => n === car.num).map(([, e]) => e),
         lap: lapOf(car, race.laps),
         place: mine.place,
         count: snap.cars.length,

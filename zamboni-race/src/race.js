@@ -258,6 +258,7 @@ function collideCars(cars) {
           // Bumping costs a little speed, the car behind loses more.
           const aBehind = (b.x - a.x) * Math.cos(a.heading) + (b.y - a.y) * Math.sin(a.heading) > 0;
           (aBehind ? a : b).speed *= 0.985;
+          a.bumped = b.bumped = true;
         }
       }
     }
@@ -293,18 +294,22 @@ function driveBot(car, wander, dt = 1 / 30) {
   car.throttle = Math.abs(diff) > 1.2 ? 0.4 : car.botSkill;
 }
 
-export function stepCar(car, dt) {
+// mods change the physics for a moment: turbo, puddles and slush (see items).
+export function stepCar(car, dt, mods = {}) {
   const throttle = clamp(car.throttle, -1, 1);
-  const steer = clamp(car.steer, -1, 1);
+  const steer = clamp(car.steer, -1, 1) * (mods.turn ?? 1);
+  const maxSpeed = mods.maxSpeed ?? PHYSICS.maxSpeed;
   if (throttle > 0) {
-    car.speed += PHYSICS.accel * throttle * dt;
+    car.speed += PHYSICS.accel * (mods.accel ?? 1) * throttle * dt;
   } else if (throttle < 0) {
     const rate = car.speed > 0 ? PHYSICS.brake : PHYSICS.accel * 0.6;
     car.speed += rate * throttle * dt;
   }
-  const dragLoss = PHYSICS.drag * dt * Math.sign(car.speed);
+  const dragLoss = (PHYSICS.drag + (mods.drag ?? 0)) * dt * Math.sign(car.speed);
   car.speed = Math.abs(dragLoss) > Math.abs(car.speed) ? 0 : car.speed - dragLoss;
-  car.speed = clamp(car.speed, -PHYSICS.reverseSpeed, PHYSICS.maxSpeed);
+  // Over the limit (say, after a turbo or into slush) eases down instead of stopping dead.
+  if (car.speed > maxSpeed) car.speed = Math.max(maxSpeed, car.speed - 12 * dt);
+  car.speed = clamp(car.speed, -PHYSICS.reverseSpeed, Math.max(maxSpeed, PHYSICS.maxSpeed * 1.6));
 
   // Turning needs some speed, like a real vehicle.
   const grip = clamp(Math.abs(car.speed) / 4, 0, 1);
@@ -313,7 +318,10 @@ export function stepCar(car, dt) {
   car.x += Math.cos(car.heading) * car.speed * dt;
   car.y += Math.sin(car.heading) * car.speed * dt;
 
-  if (collideScenery(car)) car.speed *= 1 - PHYSICS.wallBounce * dt * 10;
+  if (collideScenery(car)) {
+    if (Math.abs(car.speed) > 3) car.hitWall = true;
+    car.speed *= 1 - PHYSICS.wallBounce * dt * 10;
+  }
 }
 
 export function updateProgress(car) {
@@ -338,16 +346,112 @@ export function standings(cars, mode = 'laps') {
   });
 }
 
+// ---------- Power-ups and hazards ----------
+// turbo: a boost for a couple of seconds. puddle: slows you down. slush: hard
+// to steer and slow. puck: knocks you sideways. Turbos and pucks come back
+// somewhere else a few seconds after someone hits them.
+export const ITEM_KINDS = {
+  turbo: { radius: 1.3, count: 3, respawn: 6 },
+  puddle: { radius: 1.8, count: 2 },
+  slush: { radius: 2.0, count: 2 },
+  puck: { radius: 0.8, count: 3, respawn: 4 },
+};
+export const TURBO_SECONDS = 2.5;
+
+// A random spot in the driving lane, away from the start line and the grid.
+function itemSpot(rand, taken) {
+  for (let tries = 0; tries < 40; tries++) {
+    const angle = START_ANGLE + 0.7 + rand() * (TWO_PI - 1.4);
+    const p = lanePoint(angle, (rand() - 0.5) * 6);
+    if (taken.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 5)) return p;
+  }
+  return lanePoint(START_ANGLE + Math.PI, 0);
+}
+
+export class Items {
+  constructor(rand = Math.random) {
+    this.rand = rand;
+    this.list = [];
+    this.nextId = 1;
+    for (const [kind, def] of Object.entries(ITEM_KINDS)) for (let i = 0; i < def.count; i++) this.spawn(kind);
+  }
+
+  spawn(kind) {
+    const p = itemSpot(this.rand, this.list.filter((it) => it.active));
+    this.list.push({ id: this.nextId++, kind, x: p.x, y: p.y, active: true, back: 0 });
+  }
+
+  // Effects on one car this tick, and what happened (for sounds and buzzes).
+  touch(car, dt) {
+    const mods = {};
+    if (car.boost > 0) {
+      car.boost -= dt;
+      Object.assign(mods, { maxSpeed: 16, accel: 2.2 });
+    }
+    let inPuddle = false;
+    let inSlush = false;
+    for (const it of this.list) {
+      if (!it.active) continue;
+      const def = ITEM_KINDS[it.kind];
+      const hit = bodyCircles(car).some((p) => Math.hypot(p.x - it.x, p.y - it.y) < def.radius + CAR_RADIUS * 0.6);
+      if (!hit) continue;
+      if (it.kind === 'turbo') {
+        car.boost = TURBO_SECONDS;
+        Object.assign(mods, { maxSpeed: 16, accel: 2.2 });
+        car.events.push('turbo');
+        this.take(it);
+      } else if (it.kind === 'puck') {
+        car.speed *= 0.55;
+        car.heading = wrapAngle(car.heading + (this.rand() < 0.5 ? -1 : 1) * (0.5 + this.rand() * 0.4));
+        car.events.push('puck');
+        this.take(it);
+      } else if (it.kind === 'puddle') inPuddle = true;
+      else if (it.kind === 'slush') inSlush = true;
+    }
+    if (inPuddle) Object.assign(mods, { maxSpeed: Math.min(mods.maxSpeed ?? 99, 6), drag: 3 });
+    if (inSlush) Object.assign(mods, { maxSpeed: Math.min(mods.maxSpeed ?? 99, 7), turn: 0.45 });
+    if (inPuddle && !car.inPuddle) car.events.push('puddle');
+    if (inSlush && !car.inSlush) car.events.push('slush');
+    car.inPuddle = inPuddle;
+    car.inSlush = inSlush;
+    return mods;
+  }
+
+  take(it) {
+    it.active = false;
+    it.back = ITEM_KINDS[it.kind].respawn ?? Infinity;
+  }
+
+  step(dt) {
+    for (const it of this.list) {
+      if (it.active || !Number.isFinite(it.back)) continue;
+      it.back -= dt;
+      if (it.back <= 0) {
+        const p = itemSpot(this.rand, this.list.filter((o) => o.active));
+        Object.assign(it, { x: p.x, y: p.y, active: true, id: this.nextId++ });
+      }
+    }
+  }
+
+  snapshot() {
+    return this.list.filter((it) => it.active).map((it) => ({ id: it.id, k: it.kind, x: Math.round(it.x * 10) / 10, y: Math.round(it.y * 10) / 10 }));
+  }
+}
+
 // One race. phase goes countdown -> racing -> finished.
 // mode 'laps': first past the line after the last lap. mode 'clean': most ice
 // cleaned when the clock runs out (timeLimit seconds) or the sheet is clean.
 export class Race {
-  constructor(cars, laps, { mode = 'laps', timeLimit = 90 } = {}) {
+  constructor(cars, laps, { mode = 'laps', timeLimit = 90, items = false, rand = Math.random } = {}) {
     this.cars = cars;
     this.laps = laps;
     this.mode = MODES.includes(mode) ? mode : 'laps';
     this.timeLimit = timeLimit;
     this.ice = new CleanGrid();
+    this.items = items ? new Items(rand) : null;
+    // What happened since the last snapshot: [carNum, 'bump' | 'wall' | 'turbo' | 'puck' | 'puddle' | 'slush' | 'finish'].
+    this.events = [];
+    for (const car of cars) Object.assign(car, { events: [], boost: 0, bumpCool: 0, wallCool: 0 });
     this.phase = 'countdown';
     this.clock = -COUNTDOWN_SECONDS; // race time; negative during the countdown
     this.winnerTime = null;
@@ -369,10 +473,26 @@ export class Race {
       } else if (car.isBot) {
         driveBot(car, this.mode === 'clean', dt);
       }
-      stepCar(car, dt);
+      const mods = this.items && car.finishTime == null ? this.items.touch(car, dt) : {};
+      stepCar(car, dt, mods);
     }
+    this.items?.step(dt);
     collideCars(this.cars);
     for (const car of this.cars) {
+      // Bumps and wall hits, at most a few a second, for sounds and buzzes.
+      car.bumpCool -= dt;
+      car.wallCool -= dt;
+      if (car.bumped && car.bumpCool <= 0) {
+        car.events.push('bump');
+        car.bumpCool = 0.5;
+      }
+      if (car.hitWall && car.wallCool <= 0) {
+        car.events.push('wall');
+        car.wallCool = 0.6;
+      }
+      car.bumped = car.hitWall = false;
+      for (const e of car.events) this.events.push([car.num, e]);
+      car.events.length = 0;
       updateProgress(car);
       if (car.speed > 0.3 && car.finishTime == null) this.ice.sweep(car);
     }
@@ -386,6 +506,7 @@ export class Race {
     for (const car of this.cars) {
       if (car.finishTime == null && car.progress >= this.laps * TWO_PI) {
         car.finishTime = this.clock;
+        this.events.push([car.num, 'finish']);
         if (this.winnerTime == null) this.winnerTime = this.clock;
       }
     }
@@ -410,6 +531,7 @@ export class Race {
       mode: this.mode,
       timeLimit: this.timeLimit,
       clean: Math.round(this.ice.fraction() * 1000) / 10,
+      items: this.items ? this.items.snapshot() : [],
       cars: order.map((c, i) => ({
         n: c.num,
         name: c.name,
@@ -422,6 +544,7 @@ export class Race {
         place: i + 1,
         fin: c.finishTime == null ? null : Math.round(c.finishTime * 100) / 100,
         cl: this.cleanPct(c),
+        b: c.boost > 0 ? 1 : 0,
       })),
     };
   }
