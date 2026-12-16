@@ -31,12 +31,13 @@ export function applyView(){
 export function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot); if(G.cam!=='flat') fitTilt(); }
 export function renderLines(){
   const show=G.settings.showSteps&&maxStep()>1, cur=G.A?G.A.si+1:0; let s='';
-  for(const l of G.drill.lines){ s+=lineMarkup(l,{hit:true,rot:G.rot,showSteps:show,sel:(G.selection&&G.selection.kind==='line'&&G.selection.id===l.id)||inMulti('lines',l.id),op:G.A?(l.step===cur?1:.22):1}); }
+  const mode=G.A?(G.settings.animLines||'all'):'all';
+  if(mode!=='hide') for(const l of G.drill.lines){ if(mode==='current'&&l.step!==cur) continue; s+=lineMarkup(l,{hit:true,rot:G.rot,showSteps:show,sel:(G.selection&&G.selection.kind==='line'&&G.selection.id===l.id)||inMulti('lines',l.id),op:G.A?(l.step===cur?1:.22):1}); }
   linesLayer.innerHTML=s;
 }
 export function renderObjects(){
   const pos=G.frame&&G.frame.pos; let s='';
-  for(const o of [...G.drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; s+=objMarkup(o,p.x,p.y,{rot:G.rot,heading:p.rot,anim:!!G.frame,sel:(G.selection&&G.selection.kind==='obj'&&G.selection.id===o.id)||inMulti('objs',o.id)}); }
+  for(const o of [...G.drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; s+=objMarkup(o,p.x,p.y,{rot:G.rot,heading:p.rot,anim:!!G.frame,hl:!!(G.frame&&G.frame.hl&&G.frame.hl.has(o.id)),sel:(G.selection&&G.selection.kind==='obj'&&G.selection.id===o.id)||inMulti('objs',o.id)}); }
   if(G.frame) for(const g of G.frame.ghosts) s+=ghostMarkup(g);
   if(G.frame&&G.frame.trails.length) s=G.frame.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+s;
   objLayer.innerHTML=s;
@@ -150,11 +151,14 @@ export function renderDrawer(){ renderCaptions(); renderStations();
   $('#dNets').checked=G.drill.nets!==false; $('#dNets').disabled=!canEdit(); $('#pStart').value=G.plan.startTime||''; $('#pStart').disabled=!canEdit();
 }
 export function renderCapView(){ const el=$('#capView'); if(!el) return; const c=G.A&&G.drill.captions&&G.drill.captions[G.A.si+1]; el.hidden=!c; if(c) el.textContent=(G.A.steps.length>1?`Step ${G.A.si+1}: `:'')+c; }
+export const setText=(el,t)=>{ if(el&&el.textContent!==t) el.textContent=t; };
 export function renderAnimBar(){ renderCapView();
   const be=$('#btnErase'); if(be) be.style.display=(G.drill.lines.length||G.drill.objects.length)?'':'none';
   const n=G.A?G.A.steps.length:maxStep();
-  $('#stepLbl').textContent=G.A?`Step ${G.A.si+1} of ${n}`:(G.drill.lines.length?`${n} step${n>1?'s':''}`:'No lines yet');
-  $('#btnPlay').textContent=(G.A&&G.A.playing&&!G.A.once)?'⏸ Pause':'▶︎ Play';
+  // Only touch the DOM when the text changes: this runs every animation frame, and rewriting
+  // the Play button under a finger can make iPhone/iPad Safari drop the tap.
+  setText($('#stepLbl'),G.A?`Step ${G.A.si+1} of ${n}`:(G.drill.lines.length?`${n} step${n>1?'s':''}`:'No lines yet'));
+  const bp=$('#btnPlay'), playing=!!(G.A&&G.A.playing); setText(bp,playing?'⏸ Pause':'▶︎ Play'); bp.setAttribute('aria-pressed',String(playing));
   $('#btnLoop').classList.toggle('on',G.loop);
 }
 export function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`Rink: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }

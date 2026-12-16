@@ -35,11 +35,21 @@ export function buildTimeline(){
 export function computeFrame(){
   const st=G.A.steps[G.A.si], pos=clone(st.startPos), ghosts=[], trails=[], t=Math.max(0,G.A.t);
   for(let j=0;j<G.A.si;j++) for(const tr of G.A.steps[j].tracks) if(tr.trail) trails.push(tr.S.pts);
-  for(const tr of st.tracks){ const d=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur)))*tr.S.len, p=at(tr.S,d);
+  const flying=new Set();
+  for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), d=f*tr.S.len, p=at(tr.S,d), inAir=!isSkate(tr.l.kind)&&f>0&&f<1;
     if(tr.trail&&d>0.2){ const a=tr.S.pts.filter((q,i)=>tr.S.cum[i]<d); a.push({x:p.x,y:p.y}); trails.push(a); }
-    if(tr.actor) pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind)});
+    if(tr.actor){ pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; if(inAir) flying.add(tr.actor); } else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind),inAir});
     if(tr.l.kind==='carry'){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
-  G.frame={pos,ghosts,trails};
+  G.frame={pos,ghosts,trails,hl:puckCarriers(pos,ghosts,flying)};
+}
+// Who has the puck right now: the player or coach nearest each puck that is not in the air
+// (a pass or shot on its way). The puck leaving a player clears the highlight; arriving sets it.
+export function puckCarriers(pos,ghosts,flying){
+  const hl=new Set(); if(!G.settings.hlPuck) return hl;
+  const R=5*Math.max(1,G.settings.size), people=G.drill.objects.filter(o=>o.type==='player'||o.type==='coach');
+  const pucks=G.drill.objects.filter(o=>o.type==='puck'&&!flying.has(o.id)).map(o=>pos[o.id]).concat(ghosts.filter(g=>g.puck&&!g.inAir));
+  for(const q of pucks){ let best=null, bd=R; for(const o of people){ const p=pos[o.id]; const dd=Math.hypot(p.x-q.x,p.y-q.y); if(dd<=bd){ bd=dd; best=o.id; } } if(best) hl.add(best); }
+  return hl;
 }
 export function animInit(){ if(G.A) return true; if(!G.drill.lines.length){ toast('Draw some lines first'); return false; } G.A={steps:buildTimeline(),si:0,t:0,playing:false,once:false,done:false,shownSi:-1}; return true; }
 export function animReset(quiet){ cancelAnimationFrame(G.raf); G.A=null; G.frame=null; if(!quiet){ renderLines(); renderObjects(); renderUI(); renderAnimBar(); } }
@@ -57,8 +67,9 @@ export function tick(now){
   }
   animDraw(); if(G.A&&G.A.playing) G.raf=requestAnimationFrame(tick);
 }
-export function animPlay(){ if(!animInit()) return; if(G.A.playing&&!G.A.once){ G.A.playing=false; renderAnimBar(); return; }
+export function animPlay(){ if(!animInit()) return; if(G.A.playing){ animPause(); return; }
   if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; } G.A.once=false; G.A.playing=true; startLoop(); }
+export function animPause(){ if(!G.A) return; G.A.playing=false; cancelAnimationFrame(G.raf); renderAnimBar(); }
 export function animNext(){ if(!animInit()) return; const st=G.A.steps[G.A.si];
   if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; } else if(G.A.t>=st.dur-1e-6){ if(G.A.si<G.A.steps.length-1){ G.A.si++; G.A.t=0; } else { G.A.si=0; G.A.t=0; } }
   G.A.once=true; G.A.playing=true; startLoop(); }

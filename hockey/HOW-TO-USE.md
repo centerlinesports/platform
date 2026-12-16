@@ -344,7 +344,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 |---|---|
 | **⏮** | Reset everything to its starting position and leave animation |
 | **◀︎** | Go back to the start of the current step, or to the previous step |
-| **▶︎ Play / ⏸ Pause** | Play all steps from where you are, or pause |
+| **▶︎ Play / ⏸ Pause** | Play all steps from where you are, or pause. Pause also stops a **Step ▸** that is playing. |
 | **Step ▸** | Play just the next step, then stop. Good for explaining a drill one part at a time. |
 | **0.5× – 2×** | Playback speed |
 | **⟲ Loop** | Repeat the whole drill continuously |
@@ -353,6 +353,10 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the rink to edit automatically resets the animation.
+
+**Who has the puck:** while the drill plays, the player (or coach) who has the puck gets a yellow glow. The glow moves with the puck: it goes off as soon as a pass or shot leaves the player, and comes on for the player who receives it. Turn it off in **⋯ → Settings → 🏒 Rink**, under **While a drill plays**.
+
+**Hide the lines while it plays:** in **⋯ → Settings → 🏒 Rink**, under **While a drill plays**, set **Skating lines** to **Show all lines** (the usual view), **Only this step's lines**, or **Hide lines** to watch just the players and the puck move. The lines come back when you press **⏮** or touch the rink to edit. The same choice is used for **🎬 Video**; printed sheets and PNG/PDF snapshots always show the lines.
 
 To send the animation to players, use **🎬 Video** (see [Printing, images, and video](#13-printing-images-and-video)).
 
@@ -497,7 +501,7 @@ To get a PDF instead of paper:
 | Tab | What's in it |
 |---|---|
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
-| **🏒 Rink** | Rink style pictures, item size, print style, rink direction, step numbers |
+| **🏒 Rink** | Rink style pictures, item size, print style, rink direction, step numbers, and what shows while a drill plays |
 | **⭐ Center ice** | Center ice logo, team name or initials, main and accent colors, your own image |
 | **💾 Data** | Last backup, Export all / Import, storage status, offline status, app version |
 | **🔒 Lock** | Password lock |
@@ -515,6 +519,8 @@ Details:
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
 | **Rink direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
+| **Skating lines** (While a drill plays) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
+| **Highlight the player who has the puck** (While a drill plays) | Yellow glow on the puck carrier during playback and in videos. On by default. |
 | **Password lock** | See below |
 
 Settings, including rink style and an uploaded center ice logo, are saved on each device. Set them on every device you use.
