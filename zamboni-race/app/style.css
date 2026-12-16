@@ -791,13 +791,11 @@ body:not(.tilt-pedals) .g-brake {
 }
 
 .seg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Flex with wrap: buttons share the row, and when large text won't fit, a
+     whole button moves to the next line instead of overflowing the panel. */
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
-}
-
-.seg3 {
-  grid-template-columns: 1fr 1fr 1fr;
 }
 
 .settings-label {
@@ -808,11 +806,15 @@ body:not(.tilt-pedals) .g-brake {
 }
 
 .seg button {
+  flex: 1 1 0;
+  min-width: min-content;
   font-size: 1rem;
+  padding: 0.6em 0.5em;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
-.seg button[aria-pressed='true'],
-.seg3 button[aria-pressed='true'] {
+.seg button[aria-pressed='true'] {
   background: var(--led);
   color: var(--navy);
   border-color: var(--led);
@@ -834,6 +836,7 @@ body:not(.tilt-pedals) .g-brake {
 
 .settings .row {
   justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 .settings input[type='checkbox'] {
@@ -842,6 +845,7 @@ body:not(.tilt-pedals) .g-brake {
 }
 
 .settings select {
+  max-width: 100%;
   font-size: 1rem;
   padding: 0.3em 0.5em;
   border-radius: 10px;
