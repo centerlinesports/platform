@@ -17,6 +17,7 @@ const FILES = {
   'zamboni.js': 'public/zamboni.js',
   'net.js': 'public/net.js',
   'p2p.js': 'public/p2p.js',
+  'tilt.js': 'public/tilt.js',
   'race.js': 'src/race.js',
   'rooms.js': 'src/rooms.js',
   'protocol.js': 'src/protocol.js',

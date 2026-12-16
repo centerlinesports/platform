@@ -614,18 +614,267 @@ input {
   background: #a32f3d;
 }
 
-.controls.tilt .steer .pad {
-  opacity: 0.3;
+/* ---------- Tilt controls ---------- */
+
+.settings-btn {
+  font-size: 0.95rem;
+  padding: 0.45em 0.9em;
 }
 
-.tilt-toggle {
+.settings-btn.gear {
+  font-size: 1.3rem;
+  padding: 0.2em 0.55em;
+  line-height: 1;
+}
+
+.lobby-settings {
+  display: block;
+  margin: 1rem auto 0;
+}
+
+.tilt-panel {
+  display: none;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 22px;
+  background: #0f2a4b;
+  border: 3px solid #2b4d7e;
+  padding: 0.8rem;
+  min-height: 0;
+}
+
+.controls.tilt .tilt-panel {
+  display: flex;
+}
+
+.controls.tilt .steer {
+  display: none;
+}
+
+.controls.tilt-all .pedals {
+  display: none;
+}
+
+.controls.tilt-all .tilt-panel {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+}
+
+.tilt-gauge {
+  --size: min(52vmin, 15rem);
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 3px solid #2b4d7e;
+  background:
+    linear-gradient(#2b4d7e, #2b4d7e) center / 2px 100% no-repeat,
+    linear-gradient(#2b4d7e, #2b4d7e) center / 100% 2px no-repeat,
+    radial-gradient(circle, #16375f 0 22%, transparent 23%),
+    #0b1f3a;
+  flex-shrink: 1;
+}
+
+body:not(.tilt-pedals) .tilt-gauge {
+  height: calc(var(--size) * 0.34);
+  border-radius: 999px;
+}
+
+body:not(.tilt-pedals) .g-gas,
+body:not(.tilt-pedals) .g-brake {
+  display: none;
+}
+
+.g-dot {
   position: absolute;
-  top: 0.8rem;
   left: 50%;
-  transform: translateX(-50%);
+  top: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+  margin: -13% 0 0 -13%;
+  border-radius: 50%;
+  background: var(--led);
+  box-shadow: 0 0 18px rgba(255, 210, 63, 0.7);
+  transition: transform 60ms linear;
+}
+
+.g-label {
+  position: absolute;
+  font-weight: 900;
   font-size: 0.85rem;
-  padding: 0.4em 0.8em;
+  color: #8fb3e0;
+}
+
+.g-gas {
+  top: 8%;
+  left: 50%;
+  translate: -50% 0;
+  color: #5fd68a;
+}
+
+.g-brake {
+  bottom: 8%;
+  left: 50%;
+  translate: -50% 0;
+  color: #ff7b88;
+}
+
+.g-left {
+  left: 6%;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.g-right {
+  right: 6%;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.tilt-hint {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #cfe2ff;
+}
+
+.tilt-enable {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  font-size: 1.2rem;
+  padding: 0.8em 1.2em;
+  background: var(--led);
+  color: var(--navy);
+  font-weight: 900;
   z-index: 2;
+}
+
+.tilt-recal {
+  font-size: 0.85rem;
+  padding: 0.35em 0.9em;
+}
+
+.settings {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  background: rgba(4, 12, 26, 0.75);
+  padding: max(env(safe-area-inset-top), 1rem) 1rem max(env(safe-area-inset-bottom), 1rem);
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.settings-card {
+  width: min(26rem, 100%);
+  margin: auto; /* centers, but scrolls from the top when taller than the screen */
+  background: var(--navy-2);
+  border: 2px solid #2b4d7e;
+  border-radius: 20px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.settings-card h2 {
+  margin: 0;
+  text-align: center;
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.seg button {
+  font-size: 1rem;
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--led);
+  color: var(--navy);
+  border-color: var(--led);
+}
+
+#tilt-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.settings .check,
+.settings .row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+
+.settings .row {
+  justify-content: space-between;
+}
+
+.settings input[type='checkbox'] {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.settings select {
+  font-size: 1rem;
+  padding: 0.3em 0.5em;
+  border-radius: 10px;
+}
+
+.settings-note {
+  font-size: 0.85rem;
+  color: #b9cde8;
+}
+
+.settings-note:empty {
+  display: none;
+}
+
+.tilt-panel.in-settings {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  padding: 0.6rem;
+}
+
+.tilt-panel.in-settings .tilt-gauge {
+  --size: 7rem;
+}
+
+/* Landscape phones are short: put the options beside each other. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .settings-card {
+    width: min(40rem, 100%);
+    gap: 0.5rem;
+    padding: 0.8rem 1rem;
+  }
+  #tilt-options {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
+    row-gap: 0.4rem;
+  }
+  #tilt-options > .tilt-panel {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .tilt-panel.in-settings .tilt-gauge {
+    --size: 6rem;
+  }
 }
 
 .big-count {

@@ -2,6 +2,7 @@
 import { connect } from './net.js';
 import { MODE } from './transport.js';
 import { COLORS, MAX_CARS } from './race.js';
+import { pose, tiltInput, neutralFrom } from './tilt.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['join-screen', 'lobby-screen', 'race-screen', 'result-screen'];
@@ -104,6 +105,8 @@ function onLobby(msg) {
   else if (msg.phase === 'countdown' || msg.phase === 'racing') show('race-screen');
 }
 
+let wasCounting = false;
+
 const ORD = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 
 function onRace(msg) {
@@ -120,6 +123,8 @@ function onRace(msg) {
   }
   show('race-screen');
   const counting = msg.phase === 'countdown';
+  if (counting && !wasCounting) startCountdownCalibration();
+  wasCounting = counting;
   $('count').classList.toggle('hidden', !counting && msg.clock > 0.8);
   $('count').textContent = counting ? Math.ceil(-msg.clock) : 'GO!';
   $('race-place').textContent = msg.fin != null ? `Finished ${ORD(msg.place)}` : `P${msg.place} of ${msg.count}`;
@@ -173,49 +178,200 @@ addEventListener('keyup', (e) => {
   }
 });
 
-// Optional tilt steering. iPhone only allows it on https pages.
-let tilt = null; // latest steer value from tilt, or null when off
-function tiltSteer(e) {
-  const angle = screen.orientation?.angle ?? window.orientation ?? 0;
-  let v;
-  if (angle === 90) v = e.beta;
-  else if (angle === -90 || angle === 270) v = -e.beta;
-  else v = e.gamma;
-  tilt = Math.max(-1, Math.min(1, (v || 0) / 25));
-}
-if ('DeviceOrientationEvent' in window && window.isSecureContext) {
-  $('tilt-toggle').classList.remove('hidden');
-  $('tilt-toggle').addEventListener('click', async () => {
-    if (tilt !== null) {
-      removeEventListener('deviceorientation', tiltSteer);
-      tilt = null;
-      $('tilt-toggle').textContent = 'Tilt to steer';
-      $('controls').classList.remove('tilt');
-      return;
-    }
-    try {
-      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-        const ok = await DeviceOrientationEvent.requestPermission();
-        if (ok !== 'granted') return;
-      }
-      tilt = 0;
-      addEventListener('deviceorientation', tiltSteer);
-      $('tilt-toggle').textContent = 'Use buttons';
-      $('controls').classList.add('tilt');
-    } catch {
-      /* not allowed */
-    }
-  });
+// ---------- Tilt ----------
+// Settings live in localStorage, so each phone remembers its own choice.
+const SETTINGS_KEY = 'zr-controls';
+const settings = { mode: 'buttons', pedals: true, sens: 'normal', ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+
+// iPhone and iPad only share motion with https pages, and only after a tap.
+const canTilt = 'DeviceOrientationEvent' in window && window.isSecureContext;
+const needsPermission = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+
+let tiltState = 'off'; // off | waiting (listening, nothing yet) | needs-tap | on
+let tiltOut = { steer: 0, throttle: 0 };
+let neutral = null; // the pose that means straight and coasting
+let calibrate = 0; // samples still to average into neutral
+let noEventsTimer = 0;
+
+function screenAngle() {
+  return screen.orientation?.angle ?? window.orientation ?? 0;
 }
 
+function onOrientation(e) {
+  if (e.beta == null && e.gamma == null) return; // desktop browsers send empty events
+  if (tiltState !== 'on') {
+    tiltState = 'on';
+    clearTimeout(noEventsTimer);
+    if (!neutral) calibrate = 10;
+    refreshTiltUI();
+  }
+  const now = pose(e.beta, e.gamma, screenAngle());
+  if (!neutral || calibrate > 0) {
+    // Average the first samples so one shaky reading doesn't set neutral.
+    const n = neutral ? 0.25 : 1;
+    neutral = neutralFrom(neutral ? { roll: neutral.roll + (now.roll - neutral.roll) * n, pitch: neutral.pitch + (now.pitch - neutral.pitch) * n } : now);
+    calibrate = Math.max(0, calibrate - 1);
+  }
+  tiltOut = tiltInput(now, neutral, settings.sens);
+  drawGauges();
+  sendInput(false);
+}
+
+function recalibrate() {
+  neutral = null;
+  calibrate = 10;
+}
+
+// The countdown is when people settle into how they'll hold the phone.
+let countdownCal = 0;
+function startCountdownCalibration() {
+  if (tiltState !== 'on') return;
+  clearInterval(countdownCal);
+  recalibrate();
+  // Keep easing neutral toward the current pose for most of the countdown.
+  let ticks = 0;
+  countdownCal = setInterval(() => {
+    calibrate = Math.max(calibrate, 2);
+    if (++ticks > 20) clearInterval(countdownCal);
+  }, 100);
+}
+
+async function startTilt(fromTap) {
+  setTiltError('');
+  if (!canTilt) return stopTilt(location.protocol === 'https:' ? "This device doesn't report tilt." : 'Tilt needs the https site.');
+  if (needsPermission) {
+    if (!fromTap) {
+      // We can't ask without a tap. Listen anyway in case Safari remembers the answer.
+      listen();
+      noEventsTimer = setTimeout(() => {
+        if (tiltState === 'waiting') {
+          tiltState = 'needs-tap';
+          refreshTiltUI();
+        }
+      }, 800);
+      return;
+    }
+    let answer = 'denied';
+    try {
+      answer = await DeviceOrientationEvent.requestPermission();
+    } catch {
+      /* Safari throws if this wasn't a tap */
+    }
+    if (answer !== 'granted') {
+      return stopTilt('Motion access was not allowed, so buttons are on. To be asked again, close this Safari tab, open the game again, and pick Tilt.');
+    }
+  }
+  listen();
+  noEventsTimer = setTimeout(() => {
+    if (tiltState === 'waiting') stopTilt("This device doesn't report tilt, so buttons are on.");
+  }, 1500);
+}
+
+function listen() {
+  tiltState = 'waiting';
+  removeEventListener('deviceorientation', onOrientation);
+  addEventListener('deviceorientation', onOrientation);
+  refreshTiltUI();
+}
+
+function stopTilt(error) {
+  removeEventListener('deviceorientation', onOrientation);
+  clearTimeout(noEventsTimer);
+  tiltState = 'off';
+  tiltOut = { steer: 0, throttle: 0 };
+  if (error) {
+    settings.mode = 'buttons';
+    saveSettings();
+    setTiltError(error);
+  }
+  refreshTiltUI();
+  sendInput(true);
+}
+
+function setTiltError(text) {
+  $('tilt-error').textContent = text;
+  if (text) openSettings();
+}
+
+function setMode(mode, fromTap) {
+  settings.mode = mode;
+  saveSettings();
+  if (mode === 'tilt') startTilt(fromTap);
+  else stopTilt();
+  refreshTiltUI();
+}
+
+function drawGauges() {
+  const pedals = settings.pedals;
+  for (const dot of document.querySelectorAll('.g-dot')) {
+    // steer > 0 is left, so flip it for the screen. 140% of the dot reaches the rim.
+    dot.style.transform = `translate(${-tiltOut.steer * 140}%, ${pedals ? -tiltOut.throttle * 140 : 0}%)`;
+  }
+}
+
+function refreshTiltUI() {
+  const tilt = settings.mode === 'tilt';
+  const c = $('controls');
+  c.classList.toggle('tilt', tilt);
+  c.classList.toggle('tilt-all', tilt && settings.pedals);
+  document.body.classList.toggle('tilt-pedals', settings.pedals);
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === settings.mode));
+  for (const el of document.querySelectorAll('.mode-name')) el.textContent = tilt ? 'Tilt' : 'Buttons';
+  for (const b of document.querySelectorAll('[data-tilt-enable]')) b.classList.toggle('hidden', !(tilt && tiltState === 'needs-tap'));
+  $('tilt-options').classList.toggle('hidden', !tilt);
+  $('tilt-pedals').checked = settings.pedals;
+  $('tilt-sens').value = settings.sens;
+  $('tilt-unsupported').textContent = canTilt ? '' : location.protocol === 'https:' ? "This device doesn't report tilt." : 'Tilt works on the https site (centerlinesports.app).';
+  document.querySelector('[data-mode="tilt"]').disabled = !canTilt;
+  $('tilt-hint').textContent =
+    tiltState === 'needs-tap' ? '' : tiltState !== 'on' ? 'Starting tilt…' : settings.pedals ? 'Tip forward for gas, back to brake. Lean to steer.' : 'Lean the phone to steer.';
+  drawGauges();
+}
+
+function openSettings() {
+  refreshTiltUI();
+  $('settings').classList.remove('hidden');
+}
+
+for (const b of document.querySelectorAll('[data-open-settings]')) b.addEventListener('click', openSettings);
+$('settings-done').addEventListener('click', () => {
+  $('settings').classList.add('hidden');
+  setTiltError('');
+});
+// Mode buttons call requestPermission straight from the tap, as Safari requires.
+for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode, true));
+for (const b of document.querySelectorAll('[data-tilt-enable]')) b.addEventListener('click', () => startTilt(true));
+for (const b of document.querySelectorAll('[data-recal]')) b.addEventListener('click', recalibrate);
+$('tilt-pedals').addEventListener('change', (e) => {
+  settings.pedals = e.target.checked;
+  saveSettings();
+  refreshTiltUI();
+});
+$('tilt-sens').addEventListener('change', (e) => {
+  settings.sens = e.target.value;
+  saveSettings();
+});
+// Turning the phone changes which way is "level", so start over.
+screen.orientation?.addEventListener?.('change', recalibrate);
+addEventListener('orientationchange', recalibrate);
+
+if (settings.mode === 'tilt') startTilt(false);
+refreshTiltUI();
+
 let lastSent = '';
+const q = (v) => Math.round(v * 20) / 20; // 0.05 steps, so tilt doesn't flood the network
 function sendInput(force) {
   if (!joined) return;
+  const tiltOn = settings.mode === 'tilt' && tiltState === 'on';
+  // Buttons and keys win while held, so a Mac keyboard and the pads always work.
   const steerButtons = (held.left ? 1 : 0) - (held.right ? 1 : 0);
+  const throttleButtons = (held.gas ? 1 : 0) - (held.rev ? 1 : 0);
   // Positive steer turns left (counter-clockwise), the racing direction.
-  const steer = tilt !== null ? -tilt : steerButtons;
-  const throttle = phase === 'racing' ? (held.gas ? 1 : 0) - (held.rev ? 1 : 0) : 0;
-  const msg = { t: 'input', steer: Math.round(steer * 100) / 100, throttle };
+  const steer = tiltOn && !held.left && !held.right ? tiltOut.steer : steerButtons;
+  const tiltPedals = tiltOn && settings.pedals && !held.gas && !held.rev;
+  const throttle = phase === 'racing' ? (tiltPedals ? tiltOut.throttle : throttleButtons) : 0;
+  const msg = { t: 'input', steer: q(steer), throttle: q(throttle) };
   const key = JSON.stringify(msg);
   if (!force && key === lastSent) return;
   lastSent = key;
@@ -230,7 +386,7 @@ document.addEventListener('dblclick', (e) => e.preventDefault());
 document.addEventListener(
   'touchmove',
   (e) => {
-    if (!e.target.closest('input')) e.preventDefault();
+    if (!e.target.closest('input, select, .settings')) e.preventDefault();
   },
   { passive: false },
 );

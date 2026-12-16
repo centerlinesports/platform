@@ -98,7 +98,8 @@ Then open http://localhost:8080/host.html. The QR code points at the address the
 
 ## Controls
 
-- **Phone:** ◀ ▶ steer, GAS goes, BRAKE / REVERSE backs out of the boards. Turn the phone sideways for the best layout.
+- **Phone, buttons (the default):** ◀ ▶ steer, GAS goes, BRAKE / REVERSE backs out of the boards. Turn the phone sideways for the best layout.
+- **Phone, tilt:** tap **⚙︎ Controls** (in the lobby, or the gear during a race) and pick **Tilt the phone**. Lean the phone left or right to steer, tip it forward for gas and back to brake. See [Tilt steering](#tilt-steering).
 - **Mac keyboard on the phone page:** arrow keys or W A S D.
 - **Big screen:** V swaps the big view and the driver cam. F toggles full screen. On an iPad, use the **Swap views** button in the corner.
 
@@ -106,9 +107,20 @@ The race goes counter-clockwise around the cones in the middle. The first Zambon
 
 ## Tilt steering
 
-The phone page offers "Tilt to steer" only on an https address, because iPhone only shares motion with secure pages. To try it, put the server behind an https tunnel (for example `cloudflared tunnel --url http://localhost:3000`) and start it with that address so the QR code points there:
+Each phone picks **Buttons** or **Tilt the phone** under **⚙︎ Controls**. The choice is saved on that phone (localStorage `zr-controls`), so it's still set next time.
+
+- **Steer:** lean the phone so its right edge dips to turn right, left edge to turn left, like a steering wheel. Works in landscape or portrait.
+- **Gas and brake:** tip the top edge away from you for gas, toward you to brake and reverse. The further you tip, the harder it goes. Turn off **Tilt for gas and brake too** to tilt only for steering and keep the GAS and BRAKE buttons.
+- **Neutral:** however you're holding the phone when you turn tilt on, during every countdown, or when you tap **Recalibrate** counts as straight and coasting. A small dead zone stops shaky hands from drifting. **Sensitivity** (Low, Normal, High) changes how far you tilt for full lock.
+- **Buttons and keys still work** in tilt mode. While one is held it wins over tilt.
+- **On iPhone and iPad**, Safari asks for permission to use motion the first time you pick Tilt. If the page reloads, a **Tap to turn on tilt** button appears, because Safari only asks after a tap. If you tap Don't Allow, the game goes back to buttons. To be asked again, close the Safari tab and open the game again.
+- **Mac or a device without a motion sensor:** picking Tilt says the device doesn't report tilt and stays on buttons.
+
+Tilt needs an https page, so it works on https://centerlinesports.app/zamboni-race/ but not on the Mac server's plain http address. To try tilt with the Mac server, put it behind an https tunnel (for example `cloudflared tunnel --url http://localhost:3000`) and start it with that address so the QR code points there:
 
     PUBLIC_URL=https://your-tunnel-address npm start
+
+How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, gamma) and the screen rotation into the direction of "up" as seen from the screen. Steering is the right edge's lean, gas and brake are the top edge's rise, both measured from the neutral pose, then passed through a dead zone and scaled to -1..1. The race already accepted analog steering and throttle, so nothing changed on the big screen or the server. Tests are in `test/tilt.test.js`.
 
 ## Questions and answers
 
@@ -138,7 +150,7 @@ Yes, with the web version. Open the site on the iPad and add it to the Home Scre
 - `src/race.js` has the rink, the driving physics, lap counting and the CPU drivers. The browser reuses it for the starting grid.
 - `src/rooms.js` handles room codes, joining, numbers and results. A phone that reloads or drops Wi-Fi rejoins its own Zamboni.
 - `public/host.js` and `public/zamboni.js` draw the arena with three.js. The Zambonis clean the scuffed ice as they drive.
-- `public/play.js` is the phone controller.
+- `public/play.js` is the phone controller, and `public/tilt.js` is the tilt math it uses.
 
 ## Test
 
