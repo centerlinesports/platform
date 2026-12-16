@@ -984,3 +984,211 @@ body.rot-cw .race-screen {
 body.rot-ccw .race-screen {
   padding: 0 env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
+
+/* ---------- Version, Help and What's new ---------- */
+
+.version-tag {
+  font-size: 0.8rem;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.host .version-tag {
+  position: fixed;
+  bottom: max(1vh, env(safe-area-inset-bottom));
+  right: max(1.5vw, env(safe-area-inset-right));
+  font-size: max(11px, 1.3vh);
+  z-index: 5;
+}
+
+.help-link {
+  background: transparent;
+  color: var(--text);
+  text-decoration: underline;
+  font-weight: 600;
+  padding: 0.4em 0.6em;
+}
+
+.help-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--navy);
+  /* The phone race screen may be turned with CSS; Help always opens upright. */
+  transform: none;
+}
+
+.help-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: max(env(safe-area-inset-top), 0.6rem) max(env(safe-area-inset-right), 1rem) 0.6rem max(env(safe-area-inset-left), 1rem);
+  background: #081830;
+  border-bottom: 2px solid #2b4d7e;
+}
+
+.help-bar button {
+  padding: 0.5em 1.1em;
+}
+
+.help-layer iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--navy);
+}
+
+.whats-new {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(6, 16, 32, 0.7);
+}
+
+.whats-new-card {
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  background: var(--navy);
+  border: 2px solid var(--led);
+  border-radius: 20px;
+  padding: 1.2rem 1.4rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  font-size: 1.05rem;
+  touch-action: pan-y;
+}
+
+.whats-new-card h2 {
+  margin: 0;
+  color: var(--led);
+}
+
+.whats-new-version {
+  opacity: 0.7;
+  font-size: 0.9em;
+  margin-bottom: 0.6em;
+}
+
+.whats-new-card h3 {
+  margin: 0.8em 0 0.2em;
+  font-size: 1em;
+}
+
+.whats-new-card ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.whats-new-card li {
+  margin: 0.3em 0;
+}
+
+.whats-new-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6em;
+  margin-top: 1em;
+  flex-wrap: wrap;
+}
+
+/* The Help page itself. */
+.help-page {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+}
+
+.help {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top), 1.2rem) max(env(safe-area-inset-right), 1.2rem) 3rem max(env(safe-area-inset-left), 1.2rem);
+  line-height: 1.5;
+  font-size: 1.05rem;
+}
+
+.help h1 {
+  color: var(--led);
+  margin: 0 0 0.2em;
+}
+
+.help h2 {
+  color: var(--led);
+  margin: 1.6em 0 0.4em;
+  scroll-margin-top: 1rem;
+}
+
+.help h3 {
+  margin: 1em 0 0.2em;
+  font-size: 1.05em;
+}
+
+.help a {
+  color: #9cc8ff;
+}
+
+.help-meta {
+  opacity: 0.8;
+  margin-bottom: 0.6em;
+}
+
+.help-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin: 1em 0;
+}
+
+.help-toc a {
+  background: var(--navy-2);
+  border-radius: 999px;
+  padding: 0.3em 0.8em;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 0.92em;
+}
+
+.help li {
+  margin: 0.35em 0;
+}
+
+.embedded .not-embedded {
+  display: none;
+}
+
+.join-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lobby-help {
+  display: block;
+  margin: 0.4rem auto 0;
+  font-size: 0.9rem;
+}
+
+.settings-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.landing-foot {
+  margin-top: 1.6rem;
+  opacity: 0.85;
+}
+
+.landing-foot a {
+  color: #9cc8ff;
+}
+
+.settings-foot #settings-done {
+  flex: 1;
+}

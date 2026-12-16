@@ -4,8 +4,13 @@ import { connect } from './net.js';
 import { MODE } from './transport.js';
 import { gridSpot, COLORS } from './race.js';
 import { Ice, buildArena, buildZamboni } from './zamboni.js';
+import { showVersion, wireHelpButtons, maybeShowWhatsNew } from './whatsnew.js';
 
 const $ = (id) => document.getElementById(id);
+
+showVersion();
+wireHelpButtons();
+maybeShowWhatsNew();
 
 // ---------- 3D scene ----------
 

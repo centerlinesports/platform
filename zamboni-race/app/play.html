@@ -20,6 +20,7 @@
         <input id="name" maxlength="14" autocomplete="nickname" placeholder="Your name" />
         <button class="primary" type="submit">Join</button>
         <div class="error" id="join-error"></div>
+        <div class="join-foot"><button type="button" class="help-link" data-help>? Help</button><span class="version-tag" data-version></span></div>
       </form>
     </section>
 
@@ -32,6 +33,7 @@
       <div class="number-picker" id="picker"></div>
       <div class="waiting" id="waiting">Waiting for the big screen to start the race…</div>
       <button class="settings-btn lobby-settings" type="button" data-open-settings>⚙︎ Controls: <span class="mode-name">Buttons</span></button>
+      <button type="button" class="help-link lobby-help" data-help>? Help · <span data-version></span></button>
     </section>
 
     <section id="race-screen" class="screen race-screen hidden">
@@ -109,7 +111,10 @@
           <div class="settings-note">Hold the phone however is comfortable and tap Recalibrate. That pose means straight and coasting. It also resets at every countdown.</div>
         </div>
         <div class="error" id="tilt-error"></div>
-        <button class="primary" type="button" id="settings-done">Done</button>
+        <div class="settings-foot">
+          <button type="button" class="help-link" data-help="phone">? Help</button>
+          <button class="primary" type="button" id="settings-done">Done</button>
+        </div>
       </div>
     </div>
 
