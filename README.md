@@ -9,7 +9,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 |---|---|---|
 | Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
-| Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis (not linked from the homepage yet) |
+| Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis (linked from the homepage under **Games**) |
 
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
 
@@ -231,9 +231,10 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 
 | Section | Notes |
 |---|---|
-| Header | Wordmark plus a menu: Sports · Apps · Blog · About · FAQ · Contact (Sports and Apps scroll on the page; the rest open their own pages) |
+| Header | Wordmark plus a menu: Sports · Games · Apps · Blog · About · FAQ · Contact (Sports, Games, and Apps scroll on the page; the rest open their own pages) |
 | Hero | Logo, "Play at Center Line.", one-line intro |
 | Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 6 coming-soon cards, each with a one-line description of what its planner is planned to do |
+| Games | One full-width card, **Zamboni Race** ("03 / Party game", ice-blue "Play now" tag) → `/zamboni-race/` |
 | See the apps | Hockey and Soccer screenshots (two columns); each opens its app. |
 | Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
 | Footer | © year (filled in automatically), Blog, About, FAQ, and Contact links |
