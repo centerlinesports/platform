@@ -3,6 +3,11 @@ import { connect } from './net.js';
 import { MODE } from './transport.js';
 import { COLORS, MAX_CARS } from './race.js';
 import { pose, tiltInput, neutralFrom } from './tilt.js';
+import { showVersion, wireHelpButtons, maybeShowWhatsNew } from './whatsnew.js';
+
+showVersion();
+wireHelpButtons();
+maybeShowWhatsNew();
 
 const $ = (id) => document.getElementById(id);
 const screens = ['join-screen', 'lobby-screen', 'race-screen', 'result-screen'];
@@ -429,7 +434,7 @@ document.addEventListener('dblclick', (e) => e.preventDefault());
 document.addEventListener(
   'touchmove',
   (e) => {
-    if (!e.target.closest('input, select, .settings')) e.preventDefault();
+    if (!e.target.closest('input, select, .settings, .whats-new')) e.preventDefault();
   },
   { passive: false },
 );

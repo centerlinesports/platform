@@ -123,6 +123,13 @@ Tilt needs an https page, so it works on https://centerlinesports.app/zamboni-ra
 
 How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, gamma) and the screen rotation into the direction of "up" as seen from the screen. Steering is the right edge's lean, gas and brake are the top edge's rise, both measured from the neutral pose, then passed through a dead zone and scaled to -1..1. The race already accepted analog steering and throttle, so nothing changed on the big screen or the server. Tests are in `test/tilt.test.js`.
 
+## Version, Help and What's new
+
+- **Version:** `src/version.js` holds `VERSION` and `CHANGES` (newest first: version, date, title, items). `package.json` carries the same version; `test/version.test.js` fails if they drift.
+- **Help:** `public/help.html` is the in-game guide. The big screen and phones open it in a full-screen frame over the game (`public/whatsnew.js` `openHelp`), so a phone stays connected to the race. `HOW-TO-USE.md` is the same guide for GitHub.
+- **What's new:** `public/whatsnew.js` compares `VERSION` with localStorage `zr-seen-version` on each device and shows the unseen `CHANGES` once, then saves the version. A first visit sees just the newest entry.
+- **Shipping a feature:** bump `VERSION` and `package.json`, add a `CHANGES` entry at the top, update `help.html`, `HOW-TO-USE.md` and this README, then `npm run build:web app`.
+
 ## Questions and answers
 
 **I ran `npm start` and got an `ENOENT ... package.json` error.**
@@ -152,6 +159,7 @@ Yes, with the web version. Open the site on the iPad and add it to the Home Scre
 - `src/rooms.js` handles room codes, joining, numbers and results. A phone that reloads or drops Wi-Fi rejoins its own Zamboni.
 - `public/host.js` and `public/zamboni.js` draw the arena with three.js. The Zambonis clean the scuffed ice as they drive.
 - `public/play.js` is the phone controller, and `public/tilt.js` is the tilt math it uses.
+- `src/version.js` and `public/whatsnew.js` are the version number, the What's new popup and the Help overlay. `public/help.html` is the in-game guide.
 
 ## Test
 

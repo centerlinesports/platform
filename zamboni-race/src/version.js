@@ -1,0 +1,46 @@
+// The app's version and what changed in each one. The newest version goes first.
+// The big screen and the phones show a "What's new" popup once per version
+// (public/whatsnew.js), and the Help page lists the whole history.
+export const VERSION = '1.1.0';
+
+export const CHANGES = [
+  {
+    version: '1.1.0',
+    date: '2026-12-16',
+    title: 'Help, version number and What’s new',
+    items: [
+      'A Help page that explains every feature. Open it with the ? Help button on the big screen or the phone.',
+      'The version number is shown on the big screen, the phones and the Help page.',
+      'This popup: when an update adds features, it shows once on each device.',
+    ],
+  },
+  {
+    version: '1.0.0',
+    date: '2026-12-16',
+    title: 'Zamboni Race',
+    items: [
+      'Phones steer numbered Zambonis on a big-screen ice rink, with a top view, a driver cam and live standings.',
+      'CPU Zambonis to fill the field or race alone.',
+      'Tilt steering, gas and brake, with sensitivity and recalibrate.',
+      'Driving view: Auto, Upright or Sideways, even with Portrait Orientation Lock on.',
+    ],
+  },
+];
+
+// -1, 0 or 1, comparing dotted version numbers like 1.10.0 and 1.9.2.
+export function compareVersions(a, b) {
+  const pa = String(a).split('.').map(Number);
+  const pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return Math.sign(d);
+  }
+  return 0;
+}
+
+// The changes someone who last saw `seen` hasn't seen yet. A first visit
+// (nothing seen) gets just the newest version, as a welcome.
+export function unseenChanges(seen) {
+  if (!seen) return CHANGES.slice(0, 1);
+  return CHANGES.filter((c) => compareVersions(c.version, seen) > 0);
+}

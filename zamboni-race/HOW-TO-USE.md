@@ -1,0 +1,58 @@
+# How to use Zamboni Race
+
+The same guide is built into the game: tap **? Help** on the big screen or on your phone (or open `help.html`). Keep this file and `public/help.html` in step when features change.
+
+Version: see `src/version.js` (shown in the bottom-right corner of the big screen, under the phone's join form and in the phone lobby).
+
+## Getting started
+
+1. On the big screen (iPad, Mac or a TV), open https://centerlinesports.app/zamboni-race/ and pick **Show the big screen**.
+2. Each player scans the QR code with their phone camera, or opens the site, picks **Join on my phone** and types the 4-letter room code.
+3. Type your name, tap **Join**, then pick your Zamboni number (1 to 8).
+4. On the big screen, set the laps and tap **Start race**.
+
+## The big screen
+
+- **Lobby:** the QR code, the room code and every driver. **✕** removes a driver. **+ CPU Zamboni** adds a computer driver. **Laps − / +** sets 1 to 10 laps.
+- **Race:** top view, a driver cam that cuts between the leaders, live standings, the lap and the clock.
+- **⇄ Swap views** (or **V**) swaps the big view and the driver cam. **⛶ Full screen** (or **F**) fills the screen.
+- **Results:** winner, places and times. **Race again** is a one-tap rematch. **Change drivers** goes back to the lobby.
+- **? Help** opens the in-game guide.
+
+## Driving on your phone
+
+- **Buttons (default):** ◀ ▶ steer, **GAS**, **BRAKE / REVERSE**. On a Mac: arrow keys or W A S D.
+- **⚙︎ Controls** picks Buttons or Tilt and the Driving view. Each phone remembers its choice.
+- A phone that drops Wi-Fi or reloads rejoins its own Zamboni.
+
+## Tilt steering
+
+- **⚙︎ Controls › Tilt the phone.** Allow motion access when Safari asks.
+- Lean like a steering wheel to steer. Tip the top away for gas, toward you to brake.
+- **Tilt for gas and brake too** off = tilt steers only. **Sensitivity**: Low, Normal, High. **Recalibrate** sets the neutral pose (also reset every countdown).
+- Needs the https site and a motion sensor.
+
+## Driving view
+
+- **Auto**, **Upright** or **Sideways** under ⚙︎ Controls. Sideways works even with Portrait Orientation Lock on (top of the phone to the left).
+
+## Race rules
+
+- Counter-clockwise around the cones. First past the checkered line after the last lap wins; others get 20 seconds to finish.
+- Bumping costs speed; the Zamboni behind loses more. Up to 8 Zambonis.
+
+## CPU Zambonis
+
+- **+ CPU Zamboni** fills the field or lets you race alone. A person joining a full race takes over a CPU's spot.
+
+## What's new popup and version
+
+- The version number shows on the big screen, the phones and the Help page.
+- After an update that adds features, a **What's new** popup shows once on each device. It remembers what that device has seen (localStorage `zr-seen-version`). The first visit shows a welcome with the newest changes.
+- The Help page's **Version history** lists every release.
+
+## Troubleshooting
+
+- **"No race with that code":** check the code; the big screen must stay open.
+- **A phone can't join on some Wi-Fi:** switch that phone to mobile data.
+- **Tilt is greyed out:** no motion sensor, or not the https site.
