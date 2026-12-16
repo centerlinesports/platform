@@ -123,6 +123,12 @@ Tilt needs an https page, so it works on https://centerlinesports.app/zamboni-ra
 
 How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, gamma) and the screen rotation into the direction of "up" as seen from the screen. Steering is the right edge's lean, gas and brake are the top edge's rise, both measured from the neutral pose, then passed through a dead zone and scaled to -1..1. The race already accepted analog steering and throttle, so nothing changed on the big screen or the server. Tests are in `test/tilt.test.js`.
 
+## Coach mode, QR poster and stats (v1.8)
+
+- **Coach mode:** `public/host.js` keeps `{ locked, pin }` in localStorage `zr-coach`. While locked, a capture-phase click listener on `#lobby` stops clicks on the settings controls (laps, track, mode, theme, CPUs, teams, reset season) and CSS dims them. It's a screen lock, not security: the PIN lives on that device. **Close the race** sends the host-only message `closed`; `room.setClosed()` in `src/rooms.js` makes `join()` refuse new drivers while still letting a known driver rejoin. Tests: `test/coach.test.js`.
+- **QR poster:** `public/poster.html?join=<url>&code=<code>` draws a print-ready letter page (QR from `/qr.svg` on the Mac server, or `vendor/qrcode.mjs` in the web version). The code is only valid while that big screen's session is open.
+- **Stats:** `public/stats.js` sends one GoatCounter image request per page view and one event per race start (`race/<track>/<mode>[/teams]`). No script from GoatCounter, nothing stored on the device, nothing personal, skipped for Do Not Track and non-https pages. **It's off until you set `GOATCOUNTER_CODE`** in `public/stats.js` to your site code (the `MYCODE` in `MYCODE.goatcounter.com`), then `npm run build:web app`.
+
 ## Replay, photo finish, share cards and teams (v1.7)
 
 - **Replay:** the big screen records every race state it receives (`tape` in `public/host.js`, one entry per server tick). ▶ Replay finish plays from 4 s before to 1.5 s after the first finish at half speed, interpolating between tape frames; nothing is sent over the network.
@@ -205,6 +211,7 @@ Yes, with the web version. Open the site on the iPad and add it to the Home Scre
 - `public/host.js` and `public/zamboni.js` draw the arena with three.js. The Zambonis clean the scuffed ice as they drive.
 - `public/play.js` is the phone controller, and `public/tilt.js` is the tilt math it uses.
 - `public/pwa.js`, `public/sw.js` and `public/access.js` are the installable app, the offline copy and the Display options.
+- `public/stats.js` is the optional GoatCounter counter, and `public/poster.html` is the printable QR poster.
 - `src/version.js` and `public/whatsnew.js` are the version number, the What's new popup and the Help overlay. `public/help.html` is the in-game guide.
 
 ## Test

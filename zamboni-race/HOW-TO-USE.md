@@ -112,6 +112,20 @@ Every game mode, power-ups and Clean the ice work on every track.
 
 - Scan the small **Watch on your phone** QR code. The phone shows the live rink, standings and results, and can't change anything. Up to 12 watchers; the big screen shows the count.
 
+## Coach mode
+
+- Big screen: tap **🔒 Coach**, pick a 4-digit PIN, tap **Lock**. Settings (laps, track, mode, theme, CPUs, teams, reset season) are locked; driving still works.
+- **Only drivers already here can join** stops new phones joining; drivers already in can rejoin.
+- Tap **🔓 Unlock** and enter the PIN to unlock. The lock is remembered on that screen only (localStorage `zr-coach`). It's a child lock, not security: forgot the PIN? Clear this site's data in browser settings.
+
+## QR poster
+
+- Tap **🖨️ Print a QR poster** under the join code for a letter-size poster with the QR, the code and three steps. It works while that big screen stays open; a new session means a new code and a new poster.
+
+## Privacy and stats
+
+- Optional GoatCounter counts (page and track only, nothing stored on the device, nothing personal, Do Not Track respected). Off until a site code is set in `public/stats.js`.
+
 ## Install as an app
 
 - On the start page tap **📲 Install as an app**. Chrome, Edge and Android install in one tap. **iPhone/iPad:** Safari › Share › **Add to Home Screen**. **Mac Safari:** File › **Add to Dock**.

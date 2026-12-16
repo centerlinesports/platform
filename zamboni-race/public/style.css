@@ -1842,3 +1842,47 @@ body.reduce-motion .replay-banner {
   max-width: 100%;
   margin: 0 auto;
 }
+
+/* ---------- Coach mode and QR poster (v1.8) ---------- */
+
+body.coach-locked :is(.mode-row, .options-row, #add-bot, #laps-box, #time-box, #reset-season, .player-card button) {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.coach-tag {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.3em 0.9em;
+  border-radius: 999px;
+  background: rgba(11, 31, 58, 0.85);
+  border: 2px solid #ffd23f;
+  color: #ffd23f;
+  font-weight: 800;
+  z-index: 15;
+}
+
+body.racing .coach-tag {
+  display: none;
+}
+
+.coach-pin {
+  display: block;
+  margin: 0.6rem auto;
+  width: 8em;
+  text-align: center;
+  font-size: 2rem;
+  letter-spacing: 0.4em;
+}
+
+.poster-btn {
+  margin-top: 0.6em;
+  font-size: 0.95rem;
+  background: #0f2a4d;
+}
+
+body.watching .poster-btn,
+body.watching #coach-btn {
+  display: none;
+}
