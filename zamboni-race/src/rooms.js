@@ -43,6 +43,7 @@ export class Room {
     this.theme = 'arena'; // how the big screen draws the rink
     this.track = 'oval'; // track layout (src/tracks.js)
     this.teams = false; // team mode: odd numbers vs even numbers
+    this.closed = false; // coach mode: only drivers already in the room can (re)join
     this.teamWins = { frost: 0, blaze: 0 };
     this.teamScore = null; // the last race's team totals, in team mode
     // Season: points across races in this room, by player id.
@@ -82,6 +83,7 @@ export class Room {
       theme: this.theme,
       track: this.track,
       teams: this.teams,
+      closed: this.closed,
       teamWins: this.teamWins,
       racesRun: this.racesRun,
       season: this.seasonTable(),
@@ -111,6 +113,7 @@ export class Room {
       this.broadcastLobby();
       return null;
     }
+    if (this.closed) return 'This race is closed to new drivers. Ask the coach.';
     if (this.race && this.race.phase !== 'finished') return 'A race is running. Join when it ends.';
     const humans = [...this.players.values()].filter((p) => !p.isBot);
     if (humans.length >= MAX_CARS) return 'This race is full.';
@@ -206,6 +209,11 @@ export class Room {
   setItems(on) {
     if (this.race && this.race.phase !== 'finished') return;
     this.items = !!on;
+    this.broadcastLobby();
+  }
+
+  setClosed(on) {
+    this.closed = !!on;
     this.broadcastLobby();
   }
 

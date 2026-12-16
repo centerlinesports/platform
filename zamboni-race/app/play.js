@@ -3,6 +3,8 @@ import { connect } from './net.js';
 import { MODE } from './transport.js';
 import { MAX_CARS, TEAMS, teamOf, trackById } from './race.js';
 import { drawPlayerCard, shareCanvas } from './sharecard.js';
+import { count } from './stats.js';
+count('page/play', 'Zamboni Race controller');
 import { colorFor, onAccessChange, displayOptions } from './access.js';
 import { registerServiceWorker } from './pwa.js';
 registerServiceWorker();

@@ -1,9 +1,19 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.7.0';
+export const VERSION = '1.8.0';
 
 export const CHANGES = [
+  {
+    version: '1.8.0',
+    date: '2026-12-16',
+    title: 'Coach mode and a printable QR poster',
+    items: [
+      '🔒 Coach mode: lock the big screen\'s settings with a 4-digit PIN, so racers can only start races. It can also keep new drivers out of the room.',
+      '🖨️ Print a QR poster: a one-page sign with this race\'s QR code, room code and how to join. Tape it up at a party or in a classroom.',
+      'Optional privacy-friendly stats for the site owner: no cookies and nothing about you, only counts like "a race started on the Figure-8".',
+    ],
+  },
   {
     version: '1.7.0',
     date: '2026-12-16',

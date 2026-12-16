@@ -46,6 +46,7 @@
             <div><b>Watch on your phone</b><br />Parents and fans scan this to see the race.<br /><span id="watchers"></span></div>
           </div>
           <div class="watch-note" id="watch-note"></div>
+          <button type="button" id="poster-btn" class="poster-btn" title="A page to print and tape up, with this race's QR code">🖨️ Print a QR poster</button>
         </div>
         <div class="lobby-players">
           <h2>Drivers</h2>
@@ -144,6 +145,27 @@
       </div>
     </div>
 
+    <div id="coach-panel" class="settings hidden" role="dialog" aria-modal="true" aria-labelledby="coach-title">
+      <div class="settings-card">
+        <h2 id="coach-title">Coach mode</h2>
+        <div id="coach-lock-view">
+          <div class="settings-note">Locks the game, track, rink, laps, CPUs, teams and drivers on this screen, so racers can only start races. Pick a 4-digit PIN to unlock it later.</div>
+          <input id="coach-pin" class="coach-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="PIN" aria-label="4-digit PIN" />
+          <label class="check"><input type="checkbox" id="coach-close" /> Only drivers already here can join</label>
+          <div class="settings-note">Season points stay. Phones that drop out can still rejoin their own Zamboni.</div>
+        </div>
+        <div id="coach-unlock-view" class="hidden">
+          <div class="settings-note">Type the PIN to unlock the settings.</div>
+          <input id="coach-pin-check" class="coach-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="PIN" aria-label="PIN" />
+        </div>
+        <div class="error" id="coach-error"></div>
+        <div class="lobby-controls" style="justify-content: center">
+          <button class="primary" type="button" id="coach-go">Lock</button>
+          <button type="button" id="coach-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
     <div id="display-panel" class="settings hidden" role="dialog" aria-modal="true" aria-labelledby="display-title">
       <div class="settings-card">
         <h2 id="display-title">Display</h2>
@@ -159,8 +181,10 @@
       <button id="fs-btn" type="button" title="Full screen (F)">⛶ Full screen</button>
       <button id="sound-btn" type="button" title="Sound on the big screen">🔊 Sound</button>
       <button id="display-btn" type="button" title="Colorblind colors, bigger text, reduced motion">⚙︎ Display</button>
+      <button id="coach-btn" type="button" title="Lock the settings with a PIN">🔒 Coach</button>
       <button type="button" data-help title="Every feature, explained">? Help</button>
     </div>
+    <div id="coach-locked-tag" class="coach-tag hidden">🔒 Coach mode</div>
     <div class="version-tag" data-version></div>
     <script type="module" src="host.js"></script>
   </body>

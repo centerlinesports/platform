@@ -4,6 +4,7 @@ import { connect } from './net.js';
 import { MODE } from './transport.js';
 import { gridSpot, CLEAN_TIMES, trackById, TEAMS, teamOf } from './race.js';
 import { drawResultsCard, shareCanvas } from './sharecard.js';
+import { count } from './stats.js';
 import { access, colorFor, onAccessChange, displayOptions } from './access.js';
 import { registerServiceWorker, lockLandscape } from './pwa.js';
 registerServiceWorker();
@@ -156,6 +157,7 @@ const params = new URLSearchParams(location.search);
 const watchCode = (params.get('watch') || '').trim().toUpperCase() || null;
 const solo = !watchCode && params.has('solo');
 document.body.classList.toggle('watching', !!watchCode);
+count(watchCode ? 'page/watch' : solo ? 'page/solo' : 'page/host', 'Zamboni Race big screen');
 document.body.classList.toggle('solo', solo);
 
 const handlers = {
@@ -171,6 +173,7 @@ const handlers = {
     if (msg.t === 'room') {
       if (!watchCode) sessionStorage.setItem('zr-host-code', msg.code);
       $('code').textContent = msg.code;
+      joinUrl = msg.joinUrl;
       $('join-url').textContent = msg.joinUrl.replace(/\?code=.*/, '');
       showQr(msg.joinUrl, 'qr');
       // The spectator link is the join link pointed at this page instead.
@@ -186,6 +189,7 @@ const handlers = {
     }
   },
 };
+let joinUrl = null;
 // With the Node server it runs the race; without it (static site) this page does (see p2p.js).
 const p2p = MODE === 'p2p' ? await import('./p2p.js') : null;
 const net = p2p ? (watchCode ? p2p.joinPeer(handlers) : p2p.hostLocally(handlers)) : connect(handlers);
@@ -381,6 +385,7 @@ function playCues(msg) {
 function onState(msg) {
   if (msg.track) setTrack(msg.track);
   if (msg.phase === 'countdown' && phase !== 'countdown') {
+    if (!watchCode) count(`race/${msg.track ?? 'oval'}/${msg.mode}${msg.teams ? '/teams' : ''}`, `Race: ${msg.cars.length} Zambonis`, true);
     ice.reset();
     snaps.length = 0;
     tape.length = 0;
@@ -836,6 +841,65 @@ function frame(now) {
   }
 }
 requestAnimationFrame(frame);
+
+// ---------- Coach mode ----------
+// A PIN lock on this screen's settings, so racers can only start races. Saved on
+// this device (localStorage zr-coach). It's a lock for a party or a class, not security.
+const COACH_KEY = 'zr-coach';
+const coach = { locked: false, pin: '', ...JSON.parse(localStorage.getItem(COACH_KEY) || '{}') };
+const LOCKABLE = '.mode-row, .options-row, #add-bot, #laps-box, #time-box, #reset-season, .player-card button';
+function applyCoach() {
+  document.body.classList.toggle('coach-locked', coach.locked);
+  $('coach-btn').textContent = coach.locked ? '🔓 Unlock' : '🔒 Coach';
+  $('coach-locked-tag').classList.toggle('hidden', !coach.locked);
+  localStorage.setItem(COACH_KEY, JSON.stringify(coach));
+}
+// Clicks (and keyboard presses, which arrive as clicks) on locked settings go nowhere.
+$('lobby').addEventListener(
+  'click',
+  (e) => {
+    if (coach.locked && e.target.closest(LOCKABLE)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  },
+  true,
+);
+function openCoach() {
+  $('coach-error').textContent = '';
+  $('coach-lock-view').classList.toggle('hidden', coach.locked);
+  $('coach-unlock-view').classList.toggle('hidden', !coach.locked);
+  $('coach-go').textContent = coach.locked ? 'Unlock' : 'Lock';
+  $('coach-pin').value = $('coach-pin-check').value = '';
+  $('coach-close').checked = !!lobbyInfo?.closed;
+  $('coach-panel').classList.remove('hidden');
+  (coach.locked ? $('coach-pin-check') : $('coach-pin')).focus();
+}
+$('coach-btn').addEventListener('click', openCoach);
+$('coach-cancel').addEventListener('click', () => $('coach-panel').classList.add('hidden'));
+$('coach-go').addEventListener('click', () => {
+  if (!coach.locked) {
+    const pin = $('coach-pin').value.trim();
+    if (!/^\d{4}$/.test(pin)) return void ($('coach-error').textContent = 'Pick a 4-digit PIN.');
+    Object.assign(coach, { locked: true, pin });
+    if (!watchCode) net.send({ t: 'closed', on: $('coach-close').checked });
+  } else {
+    if ($('coach-pin-check').value.trim() !== coach.pin) return void ($('coach-error').textContent = "That's not the PIN.");
+    Object.assign(coach, { locked: false, pin: '' });
+    if (!watchCode) net.send({ t: 'closed', on: false });
+  }
+  applyCoach();
+  $('coach-panel').classList.add('hidden');
+});
+for (const id of ['coach-pin', 'coach-pin-check']) $(id).addEventListener('keydown', (e) => e.key === 'Enter' && $('coach-go').click());
+applyCoach();
+
+// ---------- QR poster ----------
+$('poster-btn').addEventListener('click', () => {
+  if (!joinUrl) return;
+  const q = new URLSearchParams({ join: joinUrl, code: $('code').textContent.trim() });
+  window.open(`poster.html?${q}`, '_blank');
+});
 
 // ---------- Display settings ----------
 $('display-body').append(displayOptions());

@@ -28,6 +28,8 @@
       import { showVersion, maybeShowWhatsNew } from './whatsnew.js';
       import { registerServiceWorker, wireInstallButton } from './pwa.js';
       import './access.js';
+      import { count } from './stats.js';
+      count('page/start', 'Zamboni Race');
       registerServiceWorker();
       wireInstallButton(document.getElementById('install-btn'), document.getElementById('install-note'));
       showVersion();
