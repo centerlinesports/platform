@@ -40,6 +40,11 @@
           <div>Room code</div>
           <div class="code" id="code">····</div>
           <div class="url" id="join-url"></div>
+          <div class="watch-box">
+            <img id="watch-qr" alt="QR code to watch on a phone" />
+            <div><b>Watch on your phone</b><br />Parents and fans scan this to see the race.<br /><span id="watchers"></span></div>
+          </div>
+          <div class="watch-note" id="watch-note"></div>
         </div>
         <div class="lobby-players">
           <h2>Drivers</h2>
@@ -56,6 +61,11 @@
               <button type="button" data-theme="arena">🏟️ Arena</button>
               <button type="button" data-theme="pond">🌲 Outdoor pond</button>
               <button type="button" data-theme="night">🌙 Night game</button>
+            </div>
+            <div class="seg cpu-seg" role="group" aria-label="CPU skill">
+              <button type="button" data-cpu="easy">CPU Easy</button>
+              <button type="button" data-cpu="normal">Normal</button>
+              <button type="button" data-cpu="hard">Hard</button>
             </div>
             <label class="check items-check"><input type="checkbox" id="items-toggle" checked /> ⚡ Power-ups and hazards</label>
           </div>
@@ -101,6 +111,18 @@
           <button id="again" class="primary">Race again</button>
           <button id="to-lobby">Change drivers</button>
         </div>
+      </div>
+    </div>
+
+    <div class="solo-pads" aria-label="Solo controls">
+      <div class="solo-side">
+        <div class="solo-pad" data-key="left">◀</div>
+        <div class="solo-pad" data-key="right">▶</div>
+      </div>
+      <div id="solo-boost" class="solo-boost hidden">⚡ TURBO</div>
+      <div class="solo-side">
+        <div class="solo-pad rev" data-key="rev">BRAKE</div>
+        <div class="solo-pad gas" data-key="gas">GAS</div>
       </div>
     </div>
 

@@ -68,9 +68,20 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 - Big screen: engine hum, 3-2-1 beeps, start horn, bumps, turbo whoosh, puck clack, splash, crowd cheer. Starts after the first tap (browser rule).
 - Phones buzz on the countdown, GO, bumps, boards, turbos, pucks, puddles and the finish. Android vibrates; iPhone (iOS 18+) gets a light tap when Safari allows. Off switch under ⚙︎ Controls.
 
-## CPU Zambonis
+## CPU Zambonis and solo
 
-- **+ CPU Zamboni** fills the field or lets you race alone. A person joining a full race takes over a CPU's spot.
+- **Play solo vs CPU** (start page) = one screen, no phones, three CPUs. Arrow keys / W A S D, or the on-screen pads on iPad and iPhone. The driver cam follows you.
+- **CPU skill:** Easy, Normal or Hard in the lobby.
+- **+ CPU Zamboni** fills the field. A person joining a full race takes over a CPU's spot.
+
+## Kid assist
+
+- Gas stays on (BRAKE still works), gentler steering, steers itself around the rink when let go, slightly lower top speed.
+- Phone: **⚙︎ Controls › 🧒 Kid assist**. Big screen: tap **🧒** by the driver. Works mid-race.
+
+## Watch on your phone
+
+- Scan the small **Watch on your phone** QR code. The phone shows the live rink, standings and results, and can't change anything. Up to 12 watchers; the big screen shows the count.
 
 ## What's new popup and version
 

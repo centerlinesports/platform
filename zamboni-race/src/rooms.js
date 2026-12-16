@@ -1,10 +1,11 @@
 // Rooms: a host screen plus the phones that joined it with the room code.
 // Transport-agnostic: each client is anything with send(obj) and an id.
 
-import { Race, createCar, MAX_CARS, COLORS, lapOf, MODES, CLEAN_TIMES } from './race.js';
+import { Race, createCar, MAX_CARS, COLORS, lapOf, MODES, CLEAN_TIMES, CPU_LEVELS } from './race.js';
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O, they look like 1 and 0
 const ROOM_IDLE_MS = 10 * 60 * 1000;
+export const MAX_SPECTATORS = 12;
 const BOT_NAMES = ['Slick', 'Glaze', 'Frosty', 'Shiver', 'Polar', 'Blizzard', 'Sleet', 'Chill'];
 // Season points by finishing place, like a racing series. A DNF scores nothing.
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -33,6 +34,8 @@ export class Room {
     this.mode = 'laps';
     this.timeLimit = 90;
     this.items = true; // power-ups and hazards on the ice
+    this.cpuLevel = 'normal';
+    this.spectators = new Set(); // screens that only watch (parents' phones)
     this.theme = 'arena'; // how the big screen draws the rink
     // Season: points across races in this room, by player id.
     this.season = new Map(); // id -> { num, name, bot, points, races, wins, cleanest }
@@ -66,19 +69,22 @@ export class Room {
       mode: this.mode,
       timeLimit: this.timeLimit,
       items: this.items,
+      cpuLevel: this.cpuLevel,
+      spectators: this.spectators.size,
       theme: this.theme,
       racesRun: this.racesRun,
       season: this.seasonTable(),
       phase: this.phase(),
       players: [...this.players.values()]
         .sort((a, b) => a.num - b.num)
-        .map((p) => ({ num: p.num, name: p.name, bot: p.isBot, color: COLORS[p.num - 1], online: p.isBot || !!p.client })),
+        .map((p) => ({ num: p.num, name: p.name, bot: p.isBot, color: COLORS[p.num - 1], online: p.isBot || !!p.client, assist: !!p.assist })),
     };
   }
 
   broadcastLobby() {
     const info = this.lobbyInfo();
     this.host?.send(info);
+    for (const s of this.spectators) s.send(info);
     for (const p of this.players.values()) p.client?.send({ ...info, you: p.num });
   }
 
@@ -164,6 +170,28 @@ export class Room {
     this.broadcastLobby();
   }
 
+  setCpuLevel(level) {
+    if (this.race && this.race.phase !== 'finished') return;
+    if (CPU_LEVELS[level]) this.cpuLevel = level;
+    this.broadcastLobby();
+  }
+
+  // Kid assist for one person, set from their phone or the big screen.
+  setAssist(num, on) {
+    const p = [...this.players.values()].find((x) => x.num === Number(num));
+    if (!p || p.isBot) return;
+    p.assist = !!on;
+    const car = this.race?.cars.find((c) => c.playerId === p.id);
+    if (car) car.assist = p.assist; // takes effect right away, even mid-race
+    this.broadcastLobby();
+  }
+
+  addSpectator(client) {
+    if (this.spectators.size >= MAX_SPECTATORS) return false;
+    this.spectators.add(client);
+    return true;
+  }
+
   setItems(on) {
     if (this.race && this.race.phase !== 'finished') return;
     this.items = !!on;
@@ -229,8 +257,9 @@ export class Room {
     this.lastActive = Date.now();
     this.results = null;
     const cars = [...this.players.values()].map((p) => {
-      const car = createCar(p.num, p.name, p.isBot);
+      const car = createCar(p.num, p.name, p.isBot, this.cpuLevel);
       car.playerId = p.id;
+      car.assist = !!p.assist;
       return car;
     });
     this.race = new Race(cars, this.laps, { mode: this.mode, timeLimit: this.timeLimit, items: this.items });
@@ -269,7 +298,9 @@ export class Room {
     if (!race) return;
     const snap = race.snapshot();
     const events = race.events.splice(0); // sent once, then forgotten
-    this.host?.send({ t: 'state', ...snap, ev: events, results: this.results });
+    const state = { t: 'state', ...snap, ev: events, results: this.results };
+    this.host?.send(state);
+    for (const s of this.spectators) s.send(state);
     for (const car of race.cars) {
       const p = this.players.get(car.playerId);
       if (!p?.client) continue;
@@ -283,6 +314,7 @@ export class Room {
         left: race.mode === 'clean' ? Math.max(0, Math.round((race.timeLimit - Math.max(0, snap.clock)) * 10) / 10) : null,
         cl: mine.cl,
         boost: mine.b,
+        assist: car.assist,
         ev: events.filter(([n]) => n === car.num).map(([, e]) => e),
         lap: lapOf(car, race.laps),
         place: mine.place,
@@ -313,7 +345,7 @@ export class Lobby {
   // Drop rooms nobody has used for a while.
   sweep(now = Date.now()) {
     for (const [code, room] of this.rooms) {
-      const anyone = room.host || [...room.players.values()].some((p) => p.client);
+      const anyone = room.host || room.spectators.size || [...room.players.values()].some((p) => p.client);
       if (!anyone && now - room.lastActive > ROOM_IDLE_MS) this.rooms.delete(code);
     }
   }

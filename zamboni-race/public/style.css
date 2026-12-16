@@ -1443,3 +1443,155 @@ body.rot-ccw .race-screen {
   max-height: 94vh;
   overflow: auto;
 }
+
+/* ---------- Ways to play (v1.4) ---------- */
+
+.watch-box {
+  display: flex;
+  gap: 0.7em;
+  align-items: center;
+  text-align: left;
+  margin-top: 0.9em;
+  font-size: 0.85rem;
+  opacity: 0.9;
+  max-width: 300px;
+}
+
+.watch-box img {
+  width: 84px;
+  height: 84px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 4px;
+  flex: none;
+}
+
+.watch-note {
+  margin-top: 0.8em;
+  font-weight: 700;
+}
+
+.watch-note:empty {
+  display: none;
+}
+
+.cpu-seg button {
+  background: #0f2a4d;
+  font-size: 0.95rem;
+}
+
+.player-card .assist-btn {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.player-card .assist-btn[aria-pressed='true'] {
+  opacity: 1;
+  filter: none;
+  background: #1f4d2e;
+}
+
+/* Spectators see the race but no controls. */
+body.watching .lobby-controls,
+body.watching .mode-row,
+body.watching .options-row,
+body.watching .player-card button,
+body.watching #reset-season,
+body.watching .watch-box,
+body.watching #fs-btn {
+  display: none !important;
+}
+
+body.watching .join-box img#qr {
+  width: min(18vh, 160px);
+  height: min(18vh, 160px);
+}
+
+/* Solo: touch pads on the big screen while racing. */
+.solo-pads {
+  display: none;
+}
+
+body.solo.racing .solo-pads {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(5vh, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 max(1.5vw, env(safe-area-inset-left));
+  pointer-events: none;
+  z-index: 6;
+}
+
+.solo-side {
+  display: flex;
+  gap: 1.2vw;
+}
+
+.solo-pad {
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  width: min(15vw, 130px);
+  height: min(15vw, 130px);
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  font-size: min(5vw, 2.2rem);
+  font-weight: 900;
+  background: rgba(19, 50, 92, 0.75);
+  border: 3px solid rgba(255, 255, 255, 0.35);
+}
+
+.solo-pad.gas {
+  background: rgba(42, 157, 75, 0.8);
+  font-size: min(3.6vw, 1.6rem);
+}
+
+.solo-pad.rev {
+  background: rgba(230, 57, 70, 0.75);
+  font-size: min(3vw, 1.2rem);
+}
+
+.solo-pad.on {
+  transform: scale(0.94);
+  border-color: var(--led);
+}
+
+.solo-boost {
+  align-self: center;
+  color: var(--led);
+  font-weight: 900;
+  font-size: 1.6rem;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+}
+
+body.solo.racing .host-buttons {
+  bottom: auto;
+  top: max(1vh, env(safe-area-inset-top));
+}
+
+/* Narrow screens (a spectator's phone): stack the lobby. */
+@media (max-width: 700px) {
+  .lobby-card {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .lobby-card .player-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .join-box .code {
+    font-size: 3.2rem;
+  }
+
+  .join-box img#qr {
+    width: 140px;
+    height: 140px;
+  }
+}

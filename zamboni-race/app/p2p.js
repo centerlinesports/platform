@@ -111,6 +111,12 @@ export function hostLocally({ onOpen, onMessage, onStatus }) {
   start().catch(() => onStatus?.(false));
 
   return {
+    // A player on this same screen (solo mode): a client of the local room.
+    localPlayer({ onOpen, onMessage: onPlayerMessage }) {
+      const me = { role: null, room: null, playerId: null, send: (obj) => queueMicrotask(() => onPlayerMessage(obj)) };
+      queueMicrotask(() => onOpen?.());
+      return { send: (obj) => handleMessage(lobby, me, obj, joinUrlFor) };
+    },
     send(obj) {
       if (obj.t === 'host') {
         if (!ready) return; // sent again from onOpen
@@ -237,7 +243,7 @@ export function joinPeer({ onOpen, onMessage, onStatus, code: startCode }) {
 
   return {
     send(obj) {
-      if (obj.t === 'join' && obj.code) {
+      if ((obj.t === 'join' || obj.t === 'watch') && obj.code) {
         const c = String(obj.code).trim().toUpperCase();
         if (c !== code || !conn) {
           target(c);
