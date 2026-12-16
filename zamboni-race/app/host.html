@@ -44,15 +44,32 @@
         <div class="lobby-players">
           <h2>Drivers</h2>
           <div id="player-grid" class="player-grid"></div>
+          <div class="mode-row">
+            <div class="seg mode-seg" role="group" aria-label="Game">
+              <button type="button" data-game-mode="laps" title="First past the line after the last lap wins">🏁 Race laps</button>
+              <button type="button" data-game-mode="clean" title="Most ice cleaned when time runs out wins">🧽 Clean the ice</button>
+            </div>
+            <div class="mode-help" id="mode-help"></div>
+          </div>
           <div class="lobby-controls">
             <button id="add-bot">+ CPU Zamboni</button>
-            <div class="laps">
+            <div class="laps" id="laps-box">
               Laps
               <button id="laps-down">−</button>
               <span id="laps">3</span>
               <button id="laps-up">+</button>
             </div>
+            <div class="laps hidden" id="time-box">
+              Time
+              <button id="time-down">−</button>
+              <span id="time">1:30</span>
+              <button id="time-up">+</button>
+            </div>
             <button id="start" class="primary">Start race</button>
+          </div>
+          <div id="lobby-season" class="season hidden">
+            <div class="season-head"><h3>Season</h3><span id="lobby-season-races"></span><button type="button" id="reset-season">Reset season</button></div>
+            <div class="season-rows" id="lobby-season-rows"></div>
           </div>
         </div>
       </div>
@@ -60,10 +77,18 @@
 
     <div id="results" class="panel hidden">
       <div class="card results-card">
-        <div>CHECKERED FLAG</div>
+        <div id="results-kicker">CHECKERED FLAG</div>
         <div class="winner" id="winner">ZAMBONI #1 WINS!</div>
         <div class="winner-name" id="winner-name"></div>
-        <div class="results-list" id="results-list"></div>
+        <div class="podium" id="podium"></div>
+        <div class="awards" id="awards"></div>
+        <div class="results-cols">
+          <div class="results-list" id="results-list"></div>
+          <div class="season" id="results-season">
+            <div class="season-head"><h3>Season</h3><span id="results-season-races"></span></div>
+            <div class="season-rows" id="results-season-rows"></div>
+          </div>
+        </div>
         <div class="lobby-controls" style="justify-content: center">
           <button id="again" class="primary">Race again</button>
           <button id="to-lobby">Change drivers</button>

@@ -124,8 +124,12 @@ function onRace(msg) {
     const mine = msg.results?.find((r) => r.num === myNum);
     const winner = msg.results?.[0];
     $('result-place').textContent = !mine ? 'Race over' : mine.place === 1 ? 'YOU WIN!' : mine.time == null ? "Didn't finish" : `${ORD(mine.place)} place`;
-    $('result-detail').textContent =
-      winner && mine?.place !== 1 ? `Zamboni #${winner.num} (${winner.name}) won.` : mine?.time ? `Time ${mine.time.toFixed(1)}s` : '';
+    const clean = msg.mode === 'clean';
+    if (clean && mine) $('result-place').textContent = mine.place === 1 ? 'YOU WIN!' : `${ORD(mine.place)} place`;
+    const detail =
+      winner && mine?.place !== 1 ? `Zamboni #${winner.num} (${winner.name}) won.` : clean && mine ? `You cleaned ${mine.cleaned}% of the ice.` : mine?.time ? `Time ${mine.time.toFixed(1)}s` : '';
+    $('result-detail').textContent = detail + (mine?.cleanest ? ' 🧽 Cleanest sheet!' : '');
+    $('result-season').textContent = mine ? `+${mine.points} points · ${mine.season} this season` : '';
     sendInput(true);
     return;
   }
@@ -136,7 +140,7 @@ function onRace(msg) {
   $('count').classList.toggle('hidden', !counting && msg.clock > 0.8);
   $('count').textContent = counting ? Math.ceil(-msg.clock) : 'GO!';
   $('race-place').textContent = msg.fin != null ? `Finished ${ORD(msg.place)}` : `P${msg.place} of ${msg.count}`;
-  $('race-lap').textContent = `Lap ${msg.lap}/${msg.laps}`;
+  $('race-lap').textContent = msg.mode === 'clean' ? `🧽 ${Math.round(msg.cl)}% · ${Math.ceil(msg.left ?? 0)}s` : `Lap ${msg.lap}/${msg.laps}`;
 }
 
 // ---------- Controls ----------

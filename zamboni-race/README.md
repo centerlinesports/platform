@@ -123,6 +123,12 @@ Tilt needs an https page, so it works on https://centerlinesports.app/zamboni-ra
 
 How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, gamma) and the screen rotation into the direction of "up" as seen from the screen. Steering is the right edge's lean, gas and brake are the top edge's rise, both measured from the neutral pose, then passed through a dead zone and scaled to -1..1. The race already accepted analog steering and throttle, so nothing changed on the big screen or the server. Tests are in `test/tilt.test.js`.
 
+## Game modes and scoring
+
+- **Resurfacing:** `src/race.js` `CleanGrid` splits the rink into 1 m cells (only cells inside the boards and outside the cone island count). Each tick, a Zamboni moving forward sweeps the cells under its conditioner, 2.25 m behind its center and 2.3 m wide; the first car over a cell owns it (`car.cleaned`). The race snapshot carries each car's share (`cl`, %) and the whole sheet's (`clean`). The host's frosty ice drawing is separate and only visual.
+- **Clean the ice** (`mode: 'clean'`): the race ends at `timeLimit` (60/90/120/180 s) or at 97% clean, and standings sort by `cleaned`. CPUs weave between lanes to find scuffed ice.
+- **Season:** `src/rooms.js` scores each finished race into `room.season` (keyed by player id, so changing numbers keeps points): `POINTS = [10, 8, 6, 5, 4, 3, 2, 1]`, 0 for a lap-race DNF, +2 for Cleanest sheet in lap races. The lobby message carries `mode`, `timeLimit`, `racesRun` and the `season` table. Host messages `mode`, `time` and `resetSeason` change them between races. Tests: `test/scoring.test.js`.
+
 ## Version, Help and What's new
 
 - **Version:** `src/version.js` holds `VERSION` and `CHANGES` (newest first: version, date, title, items). `package.json` carries the same version; `test/version.test.js` fails if they drift.

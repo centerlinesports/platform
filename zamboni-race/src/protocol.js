@@ -52,7 +52,13 @@ export function handleMessage(lobby, client, msg, joinUrlFor) {
     case 'laps':
     case 'start':
     case 'lobby':
+    case 'mode':
+    case 'time':
+    case 'resetSeason':
       if (client.role !== 'host' || !room) return;
+      if (msg.t === 'mode') room.setMode(msg.mode);
+      if (msg.t === 'time') room.setTimeLimit(msg.seconds);
+      if (msg.t === 'resetSeason') room.resetSeason();
       if (msg.t === 'addBot') room.addBot();
       if (msg.t === 'remove') room.removePlayer(msg.num);
       if (msg.t === 'laps') room.setLaps(msg.laps);

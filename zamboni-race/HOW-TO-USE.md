@@ -13,10 +13,11 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 
 ## The big screen
 
-- **Lobby:** the QR code, the room code and every driver. **✕** removes a driver. **+ CPU Zamboni** adds a computer driver. **Laps − / +** sets 1 to 10 laps.
+- **Lobby:** the QR code, the room code and every driver. **✕** removes a driver. **+ CPU Zamboni** adds a computer driver.
+- **Game:** **🏁 Race laps** (Laps − / + sets 1 to 10) or **🧽 Clean the ice** (Time − / + sets 1, 1½, 2 or 3 minutes).
 - **Race:** top view, a driver cam that cuts between the leaders, live standings, the lap and the clock.
 - **⇄ Swap views** (or **V**) swaps the big view and the driver cam. **⛶ Full screen** (or **F**) fills the screen.
-- **Results:** winner, places and times. **Race again** is a one-tap rematch. **Change drivers** goes back to the lobby.
+- **Results:** a podium, the Cleanest sheet award, places and times (or % cleaned), points earned and the season table. **Race again** is a one-tap rematch. **Change drivers** goes back to the lobby.
 - **? Help** opens the in-game guide.
 
 ## Driving on your phone
@@ -40,6 +41,18 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 
 - Counter-clockwise around the cones. First past the checkered line after the last lap wins; others get 20 seconds to finish.
 - Bumping costs speed; the Zamboni behind loses more. Up to 8 Zambonis.
+
+## Clean the ice
+
+- Drive anywhere (around the cones). Your Zamboni cleans a stripe behind it; the first Zamboni over a patch gets the credit.
+- Most ice cleaned when time runs out wins. Ends early at 97% clean.
+- In lap races, the Zamboni that cleaned the most wins **🧽 Cleanest sheet** (+2 points).
+
+## Season points and podium
+
+- Each race in the room scores **10, 8, 6, 5, 4, 3, 2, 1** by place (0 for a DNF in a lap race).
+- The **Season** table (lobby and results) shows points, wins 🏆 and Cleanest sheet awards 🧽. Points follow the driver, not the number.
+- **Reset season** starts over. Phones show the points earned and the season total.
 
 ## CPU Zambonis
 

@@ -1192,3 +1192,216 @@ body.rot-ccw .race-screen {
 .settings-foot #settings-done {
   flex: 1;
 }
+
+/* ---------- Game modes, podium and season (v1.2) ---------- */
+
+.mode-row {
+  margin-bottom: 0.9em;
+}
+
+.mode-seg {
+  max-width: 34rem;
+}
+
+.mode-seg button {
+  background: #0f2a4d;
+  font-size: 1.05rem;
+}
+
+.mode-help {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  margin-top: 0.4em;
+}
+
+.season {
+  margin-top: 1em;
+  background: #0f2a4d;
+  border-radius: 14px;
+  padding: 0.5em 0.8em;
+  text-align: left;
+}
+
+.season-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.season-head h3 {
+  margin: 0;
+  color: var(--led);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+}
+
+.season-head span {
+  opacity: 0.7;
+  font-size: 0.85rem;
+  flex: 1;
+}
+
+.season-head button {
+  font-size: 0.8rem;
+  padding: 0.3em 0.7em;
+}
+
+.season-rows .row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.2em 0;
+  font-size: 1rem;
+}
+
+.season-rows .badge {
+  font-size: 0.7em;
+}
+
+.season-rows .place {
+  width: 1.2em;
+  text-align: right;
+  font-weight: 900;
+  color: var(--led);
+}
+
+.season-rows .name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.season-rows .wins {
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+
+.season-rows .pts {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lobby-season .season-rows {
+  max-height: 22vh;
+  overflow: auto;
+}
+
+.results-card {
+  width: min(980px, 94vw);
+  max-height: 96vh;
+  overflow: auto;
+}
+
+.podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.6em;
+  margin: 0.6em auto 0.4em;
+}
+
+.podium .step {
+  width: min(9em, 22vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+}
+
+.podium .who {
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium .block {
+  width: 100%;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 0.3em;
+  font-size: 1.4rem;
+  background: linear-gradient(#2b4d7e, #13325c);
+}
+
+.podium .block b {
+  font-size: 1.8rem;
+  color: var(--led);
+}
+
+.podium .p1 .block {
+  height: 7.5em;
+  background: linear-gradient(#ffd23f, #b8901a);
+}
+
+.podium .p1 .block b {
+  color: var(--navy);
+}
+
+.podium .p2 .block {
+  height: 5.5em;
+}
+
+.podium .p3 .block {
+  height: 4em;
+}
+
+.awards {
+  margin: 0.4em 0;
+}
+
+.award {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  background: #0f2a4d;
+  border: 1px solid #2b4d7e;
+  border-radius: 999px;
+  padding: 0.3em 0.9em;
+  font-weight: 700;
+}
+
+.award .badge {
+  font-size: 0.65em;
+}
+
+.results-cols {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.2em;
+  align-items: start;
+  margin-bottom: 1em;
+}
+
+.results-cols .results-list {
+  margin: 0.6em 0 0;
+  font-size: 1.15rem;
+}
+
+.results-cols .season {
+  margin-top: 0.6em;
+}
+
+.results-list .row .gain {
+  width: 2.6em;
+  text-align: right;
+  font-weight: 800;
+  color: #8fe3a8;
+}
+
+@media (max-width: 760px) {
+  .results-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phone: season line on the results screen. */
+.result-screen .season-line {
+  font-weight: 700;
+  margin-top: 0.4em;
+}
