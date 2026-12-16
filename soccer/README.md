@@ -41,7 +41,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 
 | File | Purpose |
 |---|---|
-| `index.html` | Short link: sends `/ai/soccer` to the app |
+| `index.html` | Short link: sends `centerlinesports.app/soccer/` to `soccer.html` (keeps any `?` or `#drill=` part) |
 | `soccer.html` | The whole app in one file, built from `src/` (don't edit it by hand) |
 | `src/` | The app's source: `app.html` (page and styles) and one ES module per area (see below) |
 | `build.mjs` | Builds `soccer.html` from `src/` (`node soccer/build.mjs`) |

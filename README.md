@@ -15,11 +15,11 @@ The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) fo
 
 The Mahjong Hand Finder was removed from the site in December 2026 (the `mahjong/` folder, its blog post, screenshot, and test workflow were deleted; `/mahjong/` now shows the 404 page). It's still in the git history if it's ever needed again.
 
-Brand files (business card) live in [`brand/`](brand/README.md). They are print files, not linked from any page.
+Brand files (business card) live in [`brand/`](brand/README.md). They're mostly print files; the About page shows the card's front image (`brand/business-card/business-card-front.png`).
 
 Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Volleyball.
 
-There are no servers, databases, or accounts. Everything is static files served by GitHub Pages, and each app keeps its data in the visitor's own browser.
+There are no servers, databases, or accounts. Everything is static files served by GitHub Pages, and each app keeps its data in the visitor's own browser. The one outside service an app uses is PeerJS's free public matchmaking, which Zamboni Race phones use to find the big screen (the race itself then runs device to device; see [`zamboni-race/README.md`](zamboni-race/README.md#how-phones-find-the-ipad)).
 
 ---
 
@@ -63,7 +63,9 @@ flowchart LR
 | Website hosting | GitHub Pages | Serves the files in this repo |
 | HTTPS | GitHub Pages (Let's Encrypt) | Free certificate, renewed automatically |
 | Email | ImprovMX (free plan) | Forwards `hello@centerlinesports.app` to the owner's Gmail |
-| Automation | GitHub Actions | App smoke tests; retries a stalled Pages publish |
+| Contact form | Web3Forms (free plan) | Emails contact-form messages to the owner's Gmail (section 4) |
+| Game matchmaking | PeerJS public cloud (free) | Lets Zamboni Race phones find the big screen by room code; the race runs device to device over WebRTC |
+| Automation | GitHub Actions | App tests (hockey, soccer, Zamboni Race); retries a stalled Pages publish |
 
 ---
 
@@ -173,7 +175,7 @@ flowchart LR
 | Coming soon: notify me or suggest a sport | `Coming soon` | `[CLS Coming Soon] …`, or `[CLS Coming Soon] Notify me: <Sport>` from a card |
 | Website or something else | `General` | `[CLS General] New message from centerlinesports.app` |
 
-The values and tags are set in `index.html` on each `<option>` (`value` and `data-tag`).
+The values and tags are set in `contact/index.html` on each `<option>` (`value` and `data-tag`).
 
 **Gmail filters (recommended setup).** Filter on the **subject tag**, not the Topic value. The tag is always at the start of the subject, while a plain word like "Hockey" could also appear in the body of an unrelated message.
 
@@ -203,7 +205,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── contact/index.html    Contact page with the Web3Forms form
 ├── blog/                 Blog (centerlinesports.app/blog/), see section 7
 │   ├── index.html        Blog home: "From the bench" with a card per post
-│   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; raise N whenever it changes so browsers fetch the new copy)
+│   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; change N on every page whenever the file changes so browsers fetch the new copy. Today About links ?v=card1 and the others ?v=3)
 │   ├── feed.xml          RSS feed
 │   └── <slug>/index.html One folder per post (welcome, practice-planners)
 ├── CNAME                 Custom domain for GitHub Pages
@@ -214,6 +216,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── apple-touch-icon.png          iPhone/iPad Home Screen icon (180×180)
 │   ├── share.png                     Link-preview image (1200×630): "Free practice planners for coaches · Hockey · Soccer"
 │   └── hockey-/soccer-preview.jpg    "See the apps" screenshots
+├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
@@ -232,7 +235,8 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 | Section | Notes |
 |---|---|
 | Header | Wordmark plus a menu: Sports · Games · Apps · Blog · About · FAQ · Contact (Sports, Games, and Apps scroll on the page; the rest open their own pages) |
-| Hero | Logo, "Play at Center Line.", one-line intro |
+| Hero | Logo, "Find your game" eyebrow, "Play at Center Line.", and the intro line, which ends with a red **FREE** "(full version, no ads)" |
+| Free strip | A light-red band under the hero: "Every Center Line Sports app is **FREE**. No ads, no account." (`.free-strip`; the red bold word is `.free`) |
 | Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 6 coming-soon cards, each with a one-line description of what its planner is planned to do |
 | Games | One full-width card, **Zamboni Race** ("03 / Party game", ice-blue "Play now" tag) → `/zamboni-race/` |
 | See the apps | Hockey and Soccer screenshots (two columns); each opens its app. |
@@ -272,7 +276,7 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 
 - **Blog home:** a navy hero with the red center-line stripe, then a grid of post cards (image, date, title, summary, "Read post →"). Cards fill two or three columns depending on screen width.
 - **Post page:** "← All posts", the date, title, and summary in the hero, then the article (about 760px wide) with screenshots and captions, a navy call-to-action box with buttons to the app, and links to the other posts.
-- **Shared header and footer:** the same menu as the homepage (its links point to `/#sports`, `/#faq`, and so on), with Blog highlighted on the blog home. The footer has Home, Blog, RSS, and Contact links.
+- **Shared header and footer:** the menu is Sports · Apps · Blog · About · FAQ · Contact (Sports and Apps point back to `/#sports` and `/#see-apps`; there's no Games link on these pages yet), with the current page highlighted. The footer has Home, Blog, RSS, About, FAQ, and Contact links.
 - **Styles:** everything lives in `blog/blog.css`, with the same brand colors as the homepage.
 - **Each page's `<head>`:** title, description, canonical URL, site icons, a link to the RSS feed, and link-preview tags using the post's image.
 
@@ -309,17 +313,18 @@ Writing tips: lead with what the reader gets, use short sections with headings, 
 
 ## 8. App architecture (summary)
 
-Each app is a static single-page web app. Details are in each folder's own README and docs.
+Each app is a static web app. Details are in each folder's own README and docs.
 
-| | Hockey / Soccer planners |
-|---|---|
-| Code | ES modules in `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) |
-| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to a server. |
-| Moving data | Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) |
-| Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted |
-| Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) |
-| Tests | Playwright smoke tests in `tests/`, run by GitHub Actions |
-| Docs | `README.md`, `HOW-TO-USE.md` |
+| | Hockey / Soccer planners | Zamboni Race |
+|---|---|---|
+| Code | ES modules in `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
+| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to a server. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
+| Moving data | Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
+| Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted | Needs a connection (phones talk to the big screen live) |
+| Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | `app/manifest.webmanifest` |
+| Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | `node --test` unit tests in `test/`; the workflow also fails if `app/` doesn't match the source |
+| Version | (none shown) | `src/version.js`, shown in the game with a What's new popup |
+| Docs | `README.md`, `HOW-TO-USE.md` | `README.md`, `HOW-TO-USE.md`, and the in-game `help.html` |
 
 ---
 
@@ -329,10 +334,11 @@ Each app is a static single-page web app. Details are in each folder's own READM
 2. Preview with `python3 -m http.server 8000` and open `http://localhost:8000`.
 3. Commit, push the branch, and merge it with a pull request. Never push to `main` directly. Merging publishes in about 1–2 minutes.
 4. For the planners, edit `src/`, run `node hockey/build.mjs` (or `soccer/build.mjs`), and commit both the source and the built HTML.
+5. For Zamboni Race, edit `src/` and `public/`, run `npm run build:web app` in `zamboni-race/`, and commit `app/` too. Bump the version and add a What's new entry as its README describes.
 
 **Adding a coming-soon sport as a live app:** add its folder (for example `/football/`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
 
-**Releases:** tag each app separately, for example `hockey-v1.2.0`.
+**Releases:** tag each app separately, for example `hockey-v1.2.0`. Zamboni Race also carries its version in `zamboni-race/src/version.js` and `package.json`.
 
 ---
 
@@ -366,3 +372,4 @@ Each app is a static single-page web app. Details are in each folder's own READM
 | GitHub Pages hosting and HTTPS | Free |
 | ImprovMX forwarding | Free plan |
 | Web3Forms contact form | Free plan (250 submissions per month) |
+| PeerJS matchmaking (Zamboni Race) | Free public service |

@@ -43,7 +43,7 @@ If you added it before the new icon, delete the old icon and add it again to see
 
 | File | Purpose |
 |---|---|
-| `index.html` | Short link: sends `/ai/hockey` to the app |
+| `index.html` | Short link: sends `centerlinesports.app/hockey/` to `hockey.html` (keeps any `?` or `#drill=` part) |
 | `hockey.html` | The whole app in one file, built from `src/` (don't edit it by hand) |
 | `src/` | The app's source: `app.html` (page and styles) and one ES module per area (see below) |
 | `build.mjs` | Builds `hockey.html` from `src/` (`node hockey/build.mjs`) |
