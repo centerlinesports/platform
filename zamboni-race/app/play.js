@@ -6,8 +6,11 @@ import { pose, tiltInput, neutralFrom } from './tilt.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['join-screen', 'lobby-screen', 'race-screen', 'result-screen'];
+let current = 'join-screen';
 function show(id) {
+  current = id;
   for (const s of screens) $(s).classList.toggle('hidden', s !== id);
+  applyView();
 }
 
 const params = new URLSearchParams(location.search);
@@ -181,7 +184,7 @@ addEventListener('keyup', (e) => {
 // ---------- Tilt ----------
 // Settings live in localStorage, so each phone remembers its own choice.
 const SETTINGS_KEY = 'zr-controls';
-const settings = { mode: 'buttons', pedals: true, sens: 'normal', ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+const settings = { mode: 'buttons', pedals: true, sens: 'normal', view: 'auto', ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
 const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 
 // iPhone and iPad only share motion with https pages, and only after a tap.
@@ -195,8 +198,41 @@ let calibrate = 0; // samples still to average into neutral
 let noEventsTimer = 0;
 
 function screenAngle() {
-  return screen.orientation?.angle ?? window.orientation ?? 0;
+  // Add our own CSS turn of the race screen (Driving view) to Safari's.
+  return (screen.orientation?.angle ?? window.orientation ?? 0) + rotation;
 }
+
+// ---------- Driving view ----------
+// iPhone Safari can't lock the orientation of a web page, so we work with it:
+// Auto follows the phone. Upright or Sideways turn the race screen 90° with CSS
+// whenever Safari's layout is the other way, which also works when Portrait
+// Orientation Lock is on.
+let rotation = 0; // 0, 90 (clockwise) or -90
+function applyView() {
+  const vpPortrait = innerHeight >= innerWidth;
+  const want = settings.view === 'auto' ? (vpPortrait ? 'portrait' : 'landscape') : settings.view;
+  const turn = want === 'landscape' && vpPortrait ? 90 : want === 'portrait' && !vpPortrait ? -90 : 0;
+  // Only the race screen (and Controls opened from it) turns; typing stays upright.
+  const next = current === 'race-screen' ? turn : 0;
+  if (next !== rotation) {
+    rotation = next;
+    recalibrate();
+  }
+  const b = document.body.classList;
+  b.toggle('rot-cw', rotation === 90);
+  b.toggle('rot-ccw', rotation === -90);
+  const layoutPortrait = rotation ? want === 'portrait' : vpPortrait;
+  b.toggle('layout-portrait', layoutPortrait);
+  b.toggle('compact-landscape', !layoutPortrait && Math.min(innerWidth, innerHeight) < 500);
+  for (const btn of document.querySelectorAll('[data-view]')) btn.setAttribute('aria-pressed', String(btn.dataset.view === settings.view));
+  $('view-note').textContent =
+    settings.view === 'landscape'
+      ? 'Turn the phone sideways with its top to the left. Works even with Portrait Orientation Lock on.'
+      : settings.view === 'portrait'
+        ? 'Hold the phone upright. GAS and BRAKE sit under the steering.'
+        : 'Follows how you hold the phone. If it stays upright, Portrait Orientation Lock may be on: pick Sideways.';
+}
+addEventListener('resize', applyView);
 
 function onOrientation(e) {
   if (e.beta == null && e.gamma == null) return; // desktop browsers send empty events
@@ -343,6 +379,12 @@ $('settings-done').addEventListener('click', () => {
 for (const b of document.querySelectorAll('[data-mode]')) b.addEventListener('click', () => setMode(b.dataset.mode, true));
 for (const b of document.querySelectorAll('[data-tilt-enable]')) b.addEventListener('click', () => startTilt(true));
 for (const b of document.querySelectorAll('[data-recal]')) b.addEventListener('click', recalibrate);
+for (const b of document.querySelectorAll('[data-view]'))
+  b.addEventListener('click', () => {
+    settings.view = b.dataset.view;
+    saveSettings();
+    applyView();
+  });
 $('tilt-pedals').addEventListener('change', (e) => {
   settings.pedals = e.target.checked;
   saveSettings();
@@ -358,6 +400,7 @@ addEventListener('orientationchange', recalibrate);
 
 if (settings.mode === 'tilt') startTilt(false);
 refreshTiltUI();
+applyView();
 
 let lastSent = '';
 const q = (v) => Math.round(v * 20) / 20; // 0.05 steps, so tilt doesn't flood the network

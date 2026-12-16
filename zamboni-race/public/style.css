@@ -499,7 +499,7 @@ input {
 
 .number-picker {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.6rem;
   width: min(420px, 100%);
   margin: 0 auto;
@@ -507,6 +507,8 @@ input {
 
 .number-picker button {
   aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
   font-size: 1.6rem;
   font-weight: 900;
   border: 3px solid transparent;
@@ -794,11 +796,23 @@ body:not(.tilt-pedals) .g-brake {
   gap: 0.4rem;
 }
 
+.seg3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.settings-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #b9cde8;
+  margin-bottom: -0.35rem;
+}
+
 .seg button {
   font-size: 1rem;
 }
 
-.seg button[aria-pressed='true'] {
+.seg button[aria-pressed='true'],
+.seg3 button[aria-pressed='true'] {
   background: var(--led);
   color: var(--navy);
   border-color: var(--led);
@@ -854,27 +868,28 @@ body:not(.tilt-pedals) .g-brake {
 }
 
 /* Landscape phones are short: put the options beside each other. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .settings-card {
-    width: min(40rem, 100%);
-    gap: 0.5rem;
-    padding: 0.8rem 1rem;
-  }
-  #tilt-options {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    column-gap: 1rem;
-    row-gap: 0.4rem;
-  }
-  #tilt-options > .tilt-panel {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-  .tilt-panel.in-settings .tilt-gauge {
-    --size: 6rem;
-  }
+body.compact-landscape .settings-card {
+  width: min(40rem, 100%);
+  gap: 0.5rem;
+  padding: 0.8rem 1rem;
+}
+
+body.compact-landscape #tilt-options {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  row-gap: 0.4rem;
+}
+
+body.compact-landscape #tilt-options > .tilt-panel {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+body.compact-landscape .tilt-panel.in-settings .tilt-gauge {
+  --size: 6rem;
 }
 
 .big-count {
@@ -901,9 +916,67 @@ body:not(.tilt-pedals) .g-brake {
   color: var(--led);
 }
 
-@media (orientation: portrait) {
-  .controls {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
+body.layout-portrait .controls {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+/* Short landscape phones: smaller badge and all 8 numbers in one row, so the
+   lobby fits without scrolling. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .my-zamboni {
+    margin-bottom: 0.6rem;
   }
+  .my-zamboni .badge {
+    font-size: 2rem;
+  }
+  .my-zamboni .who {
+    font-size: 1.1rem;
+  }
+  .number-picker {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    width: min(640px, 100%);
+  }
+  .number-picker button {
+    font-size: 1.3rem;
+  }
+  .lobby-settings {
+    margin-top: 0.6rem;
+  }
+}
+
+/* Driving view: when the chosen view differs from how Safari laid out the page
+   (for example Portrait Orientation Lock is on), turn the race screen 90°. */
+body.rot-cw .race-screen,
+body.rot-cw .settings,
+body.rot-ccw .race-screen,
+body.rot-ccw .settings {
+  position: fixed;
+  inset: auto;
+  width: 100dvh;
+  height: 100vw;
+  transform-origin: 0 0;
+}
+
+body.rot-cw .race-screen,
+body.rot-cw .settings {
+  top: 0;
+  left: 100vw;
+  transform: rotate(90deg);
+}
+
+body.rot-ccw .race-screen,
+body.rot-ccw .settings {
+  top: 100dvh;
+  left: 0;
+  transform: rotate(-90deg);
+}
+
+/* The phone's top and bottom (notch, home bar) are now the screen's sides. */
+body.rot-cw .race-screen {
+  padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top);
+}
+
+body.rot-ccw .race-screen {
+  padding: 0 env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
