@@ -1,7 +1,7 @@
 // Rooms: a host screen plus the phones that joined it with the room code.
 // Transport-agnostic: each client is anything with send(obj) and an id.
 
-import { Race, createCar, MAX_CARS, COLORS, lapOf, MODES, CLEAN_TIMES, CPU_LEVELS } from './race.js';
+import { Race, createCar, MAX_CARS, COLORS, lapOf, MODES, CLEAN_TIMES, CPU_LEVELS, teamOf } from './race.js';
 import { TRACKS } from './tracks.js';
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O, they look like 1 and 0
@@ -42,6 +42,9 @@ export class Room {
     this.spectators = new Set(); // screens that only watch (parents' phones)
     this.theme = 'arena'; // how the big screen draws the rink
     this.track = 'oval'; // track layout (src/tracks.js)
+    this.teams = false; // team mode: odd numbers vs even numbers
+    this.teamWins = { frost: 0, blaze: 0 };
+    this.teamScore = null; // the last race's team totals, in team mode
     // Season: points across races in this room, by player id.
     this.season = new Map(); // id -> { num, name, bot, points, races, wins, cleanest }
     this.racesRun = 0;
@@ -78,6 +81,8 @@ export class Room {
       spectators: this.spectators.size,
       theme: this.theme,
       track: this.track,
+      teams: this.teams,
+      teamWins: this.teamWins,
       racesRun: this.racesRun,
       season: this.seasonTable(),
       phase: this.phase(),
@@ -204,6 +209,12 @@ export class Room {
     this.broadcastLobby();
   }
 
+  setTeams(on) {
+    if (this.race && this.race.phase !== 'finished') return;
+    this.teams = !!on;
+    this.broadcastLobby();
+  }
+
   setTrack(id) {
     if (this.race && this.race.phase !== 'finished') return;
     if (TRACKS[id]) this.track = id;
@@ -238,6 +249,7 @@ export class Room {
     if (this.race && this.race.phase !== 'finished') return;
     this.season.clear();
     this.racesRun = 0;
+    this.teamWins = { frost: 0, blaze: 0 };
     this.broadcastLobby();
   }
 
@@ -247,7 +259,7 @@ export class Room {
     const best = Math.max(...snap.cars.map((c) => c.cl));
     const cleanest = best > 0 ? snap.cars.find((c) => c.cl === best).n : null;
     this.racesRun++;
-    return snap.cars.map((c) => {
+    const results = snap.cars.map((c) => {
       const car = race.cars.find((x) => x.num === c.n);
       const finished = race.mode === 'clean' || c.fin != null;
       const isCleanest = c.n === cleanest;
@@ -259,8 +271,21 @@ export class Room {
       if (c.place === 1) rec.wins++;
       if (isCleanest) rec.cleanest++;
       this.season.set(car.playerId, rec);
-      return { place: c.place, num: c.n, name: c.name, bot: c.bot, time: c.fin, cleaned: c.cl, cleanest: isCleanest, points, season: rec.points };
+      const team = this.teams ? teamOf(c.n) : null;
+      return { place: c.place, num: c.n, name: c.name, bot: c.bot, time: c.fin, cleaned: c.cl, cleanest: isCleanest, points, season: rec.points, team };
     });
+    this.teamScore = this.teams ? this.scoreTeams(results, race.mode) : null;
+    return results;
+  }
+
+  // Team totals: race points in a lap race, share of the ice in Clean the ice.
+  scoreTeams(results, mode) {
+    const score = { frost: 0, blaze: 0 };
+    for (const r of results) score[r.team] += mode === 'clean' ? r.cleaned : r.points;
+    for (const k of ['frost', 'blaze']) score[k] = Math.round(score[k] * 10) / 10;
+    const winner = score.frost === score.blaze ? 'tie' : score.frost > score.blaze ? 'frost' : 'blaze';
+    if (winner !== 'tie') this.teamWins[winner]++;
+    return { ...score, winner, unit: mode === 'clean' ? '%' : 'pts' };
   }
 
   setInput(playerId, input) {
@@ -277,6 +302,7 @@ export class Room {
     if (this.players.size === 0) return false;
     this.lastActive = Date.now();
     this.results = null;
+    this.teamScore = null;
     const cars = [...this.players.values()].map((p) => {
       const car = createCar(p.num, p.name, p.isBot, this.cpuLevel);
       car.playerId = p.id;
@@ -319,7 +345,7 @@ export class Room {
     if (!race) return;
     const snap = race.snapshot();
     const events = race.events.splice(0); // sent once, then forgotten
-    const state = { t: 'state', ...snap, ev: events, results: this.results };
+    const state = { t: 'state', ...snap, ev: events, results: this.results, teamScore: this.teamScore, teams: this.teams };
     this.host?.send(state);
     for (const s of this.spectators) s.send(state);
     for (const car of race.cars) {
@@ -342,6 +368,7 @@ export class Room {
         count: snap.cars.length,
         fin: mine.fin,
         results: this.results,
+        teamScore: this.teamScore,
       });
     }
   }

@@ -123,6 +123,13 @@ Tilt needs an https page, so it works on https://centerlinesports.app/zamboni-ra
 
 How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, gamma) and the screen rotation into the direction of "up" as seen from the screen. Steering is the right edge's lean, gas and brake are the top edge's rise, both measured from the neutral pose, then passed through a dead zone and scaled to -1..1. The race already accepted analog steering and throttle, so nothing changed on the big screen or the server. Tests are in `test/tilt.test.js`.
 
+## Replay, photo finish, share cards and teams (v1.7)
+
+- **Replay:** the big screen records every race state it receives (`tape` in `public/host.js`, one entry per server tick). ▶ Replay finish plays from 4 s before to 1.5 s after the first finish at half speed, interpolating between tape frames; nothing is sent over the network.
+- **Photo finish:** when results arrive, the host puts every Zamboni where the tape says it was at the winner's finish time, renders the start line from above into a 960×540 `WebGLRenderTarget`, reads the pixels into a canvas and puts the meshes back. It's shown when the margin to second place is under 0.5 s. Lap races only.
+- **Share cards:** `public/sharecard.js` draws 1080×1350 PNG cards on a 2D canvas (no three.js, so phones can use it too) and shares them with the Web Share API (`navigator.canShare({ files })`), or downloads a PNG.
+- **Teams:** `TEAMS` and `teamOf(num)` in `src/race.js` (odd = frost, even = blaze). `room.teams` is set by the host message `teams`; `scoreTeams()` in `src/rooms.js` sums race points (or cleaned %) and counts `teamWins` (cleared by Reset season). Results carry `team`, and state and phone messages carry `teamScore`. Tests: `test/teams.test.js`.
+
 ## Tracks and custom Zambonis (v1.6)
 
 - **Tracks** live in `src/tracks.js`. Each is the same rink with its own solid shapes (`rects`: cone islands, slalom gates and the half-rink's closed end with `wall: true`; `circles`: the figure-8's cone circles), a `start` line and, except the Oval, a `path`: the racing line sampled every 0.5 m from the start line in the racing direction.

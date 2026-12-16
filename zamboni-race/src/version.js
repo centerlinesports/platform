@@ -1,9 +1,20 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.6.0';
+export const VERSION = '1.7.0';
 
 export const CHANGES = [
+  {
+    version: '1.7.0',
+    date: '2026-12-16',
+    title: 'Instant replay, photo finish, share cards and teams',
+    items: [
+      '▶ Replay finish: watch the last seconds of the race again in slow motion from the results screen (or press R).',
+      '📸 Photo finish: when the top two cross the line less than half a second apart, the results show a photo of the winner at the line.',
+      '📤 Share results: save or share a picture of the results from the big screen, or of your own result from your phone.',
+      '👥 Teams: odd numbers race for ❄️ Team Frost, even numbers for 🔥 Team Blaze. Race points (or ice cleaned) add up for the team, and the season counts team wins.',
+    ],
+  },
   {
     version: '1.6.0',
     date: '2026-12-16',

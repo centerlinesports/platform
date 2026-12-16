@@ -31,6 +31,7 @@
     </div>
     <div id="pip-frame" class="pip-frame hidden"><div class="label" id="pip-label">DRIVER CAM</div></div>
     <div id="countdown" class="countdown hidden"></div>
+    <div id="replay-banner" class="replay-banner hidden">⏪ REPLAY · slow motion</div>
 
     <div id="lobby" class="panel">
       <div class="card lobby-card">
@@ -77,6 +78,7 @@
               <button type="button" data-cpu="hard">Hard</button>
             </div>
             <label class="check items-check"><input type="checkbox" id="items-toggle" checked /> ⚡ Power-ups and hazards</label>
+            <label class="check items-check" title="Odd numbers race for Team Frost, even numbers for Team Blaze"><input type="checkbox" id="teams-toggle" /> 👥 Teams: ❄️ odd vs 🔥 even</label>
           </div>
           <div class="lobby-controls">
             <button id="add-bot">+ CPU Zamboni</button>
@@ -109,6 +111,11 @@
         <div class="winner-name" id="winner-name"></div>
         <div class="podium" id="podium"></div>
         <div class="awards" id="awards"></div>
+        <div class="team-result hidden" id="team-result"></div>
+        <figure class="photo-finish hidden" id="photo-finish">
+          <img id="photo-img" alt="Photo finish at the line" />
+          <figcaption id="photo-label"></figcaption>
+        </figure>
         <div class="results-cols">
           <div class="results-list" id="results-list"></div>
           <div class="season" id="results-season">
@@ -118,6 +125,8 @@
         </div>
         <div class="lobby-controls" style="justify-content: center">
           <button id="again" class="primary">Race again</button>
+          <button id="replay-btn" title="Watch the finish again in slow motion (R)">▶ Replay finish</button>
+          <button id="share-btn" title="Save or share a picture of the results">📤 Share results</button>
           <button id="to-lobby">Change drivers</button>
         </div>
       </div>

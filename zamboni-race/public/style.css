@@ -1745,3 +1745,100 @@ body.reduce-motion .solo-pad.on {
   flex: none;
   accent-color: #ffd23f;
 }
+
+/* ---------- Replay, photo finish, share and teams (v1.7) ---------- */
+
+.replay-banner {
+  position: fixed;
+  top: 12vh;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4em 1.2em;
+  border-radius: 999px;
+  background: rgba(214, 43, 58, 0.92);
+  color: #fff;
+  font-weight: 900;
+  font-size: 2.6vh;
+  letter-spacing: 0.08em;
+  z-index: 20;
+  animation: replay-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes replay-blink {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+body.reduce-motion .replay-banner {
+  animation: none;
+}
+
+.team-result {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0.2em 0 0.7em;
+}
+
+.team-result b {
+  font-size: 1.5rem;
+  margin-right: 0.5em;
+}
+
+.team-wins {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-top: 0.2em;
+}
+
+.photo-finish {
+  margin: 0 auto 0.8em;
+  max-width: 30rem;
+  text-align: center;
+}
+
+.photo-finish img {
+  width: 100%;
+  border-radius: 14px;
+  border: 3px solid #ffd23f;
+  display: block;
+}
+
+.photo-finish figcaption {
+  margin-top: 0.35em;
+  font-weight: 900;
+  color: #ffd23f;
+}
+
+.share-mine {
+  margin-top: 1rem;
+}
+
+.picker-team {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+/* With a team result or a photo finish, a lower podium keeps the card on one screen. */
+.results-card.compact .podium .p1 .block {
+  height: 3.6em;
+}
+
+.results-card.compact .podium .p2 .block {
+  height: 2.8em;
+}
+
+.results-card.compact .podium .p3 .block {
+  height: 2.2em;
+}
+
+.results-card.compact .photo-finish img {
+  max-height: 24vh;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}

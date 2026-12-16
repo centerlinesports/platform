@@ -1,7 +1,8 @@
 // Phone controller: join with the room code, pick a number, then steer.
 import { connect } from './net.js';
 import { MODE } from './transport.js';
-import { MAX_CARS } from './race.js';
+import { MAX_CARS, TEAMS, teamOf, trackById } from './race.js';
+import { drawPlayerCard, shareCanvas } from './sharecard.js';
 import { colorFor, onAccessChange, displayOptions } from './access.js';
 import { registerServiceWorker } from './pwa.js';
 registerServiceWorker();
@@ -143,12 +144,13 @@ function onLobby(msg) {
   const me = msg.players.find((p) => p.num === myNum);
   if (!me) return;
   for (const el of [$('my-badge'), $('race-badge'), $('result-badge')]) setBadge(el, myNum);
-  $('my-name').textContent = `${me.name} · Zamboni #${myNum}`;
+  $('my-name').textContent = `${me.name} · Zamboni #${myNum}${msg.teams ? ` · ${TEAMS[teamOf(myNum)].emoji} ${TEAMS[teamOf(myNum)].name}` : ''}`;
   const owners = new Map(msg.players.map((p) => [p.num, p]));
   [...$('picker').children].forEach((b, i) => {
     const n = i + 1;
     const owner = owners.get(n);
     b.classList.toggle('mine', n === myNum);
+    b.innerHTML = msg.teams ? `${n}<span class="picker-team">${TEAMS[teamOf(n)].emoji}</span>` : String(n);
     b.classList.toggle('taken', !!owner && !owner.bot && n !== myNum);
     b.disabled = !!owner && !owner.bot && n !== myNum;
   });
@@ -172,6 +174,13 @@ let lastCount = 0;
 
 const ORD = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 
+let lastResult = null;
+$('share-mine').addEventListener('click', () => {
+  if (!lastResult) return;
+  const card = drawPlayerCard({ ...lastResult, color: colorFor(lastResult.num), trackName: trackById(lastLobby?.track).name });
+  shareCanvas(card, 'my-zamboni-race.png', lastResult.place === 1 ? 'I won the Zamboni Race!' : `I finished ${ORD(lastResult.place)} in the Zamboni Race!`);
+});
+
 function onRace(msg) {
   phase = msg.phase;
   if (msg.phase === 'finished') {
@@ -185,6 +194,12 @@ function onRace(msg) {
       winner && mine?.place !== 1 ? `Zamboni #${winner.num} (${winner.name}) won.` : clean && mine ? `You cleaned ${mine.cleaned}% of the ice.` : mine?.time ? `Time ${mine.time.toFixed(1)}s` : '';
     $('result-detail').textContent = detail + (mine?.cleanest ? ' 🧽 Cleanest sheet!' : '');
     $('result-season').textContent = mine ? `+${mine.points} points · ${mine.season} this season` : '';
+    const ts = msg.teamScore;
+    const myTeam = mine?.team ? TEAMS[mine.team] : null;
+    $('result-team').textContent =
+      ts && myTeam ? `${myTeam.emoji} ${myTeam.name} ${ts.winner === 'tie' ? 'tied' : ts.winner === mine.team ? 'won!' : 'lost'} · ❄️ ${ts.frost} – 🔥 ${ts.blaze} ${ts.unit}` : '';
+    lastResult = mine ? { ...mine, count: msg.results.length, mode: msg.mode, teamScore: ts } : null;
+    $('share-mine').classList.toggle('hidden', !lastResult);
     sendInput(true);
     return;
   }

@@ -25,6 +25,7 @@ const FILES = {
   'play.webmanifest': 'public/play.webmanifest',
   'sound.js': 'public/sound.js',
   'haptics.js': 'public/haptics.js',
+  'sharecard.js': 'public/sharecard.js',
   'help.html': 'public/help.html',
   'version.js': 'src/version.js',
   'race.js': 'src/race.js',
