@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { connect } from './net.js';
 import { MODE } from './transport.js';
-import { gridSpot, CLEAN_TIMES } from './race.js';
+import { gridSpot, CLEAN_TIMES, trackById } from './race.js';
 import { access, colorFor, onAccessChange, displayOptions } from './access.js';
 import { registerServiceWorker, lockLandscape } from './pwa.js';
 registerServiceWorker();
@@ -30,16 +30,27 @@ scene.background = new THREE.Color(0x0a1220);
 scene.fog = new THREE.Fog(0x0a1220, 70, 140);
 
 // The rink theme comes from the room, so every screen watching it matches.
+// So does the track layout (cones, gates, divider and start line).
 let theme = 'arena';
-const ice = new Ice(theme);
-let arena = buildArena(scene, ice, theme);
+let track = trackById('oval');
+const ice = new Ice(theme, track);
+let arena = buildArena(scene, ice, theme, track);
+function rebuildArena() {
+  scene.remove(arena);
+  arena.traverse((o) => o.geometry?.dispose?.());
+  ice.setLook(theme, track);
+  arena = buildArena(scene, ice, theme, track);
+}
 function setTheme(next) {
   if (next === theme) return;
   theme = next;
-  scene.remove(arena);
-  arena.traverse((o) => o.geometry?.dispose?.());
-  ice.setTheme(theme);
-  arena = buildArena(scene, ice, theme);
+  rebuildArena();
+}
+function setTrack(id) {
+  if (trackById(id) === track) return;
+  track = trackById(id);
+  ice.reset();
+  rebuildArena();
 }
 
 const topCam = new THREE.PerspectiveCamera(36, 16 / 9, 1, 300);
@@ -88,6 +99,12 @@ function fitTopCam(cam, aspect) {
 
 const cars = new Map(); // num -> { mesh, trail: {x, y} | null }
 
+// Each driver's look (hat and name decal) comes with the lobby list.
+function lookOf(num) {
+  const p = lobbyInfo?.players.find((q) => q.num === num);
+  return { name: p?.name ?? '', hat: p?.hat ?? 'none', decal: p?.decal !== false };
+}
+
 function syncCars(nums) {
   for (const [num, car] of cars) {
     if (!nums.includes(num)) {
@@ -96,10 +113,18 @@ function syncCars(nums) {
     }
   }
   for (const num of nums) {
-    if (cars.has(num)) continue;
-    const mesh = buildZamboni(num, colorFor(num));
+    const look = lookOf(num);
+    const key = `${colorFor(num)}|${look.hat}|${look.decal ? look.name : ''}`;
+    const old = cars.get(num);
+    if (old?.key === key) continue;
+    const mesh = buildZamboni(num, colorFor(num), look);
+    if (old) {
+      mesh.position.copy(old.mesh.position);
+      mesh.rotation.copy(old.mesh.rotation);
+      scene.remove(old.mesh);
+    }
     scene.add(mesh);
-    cars.set(num, { mesh, trail: null });
+    cars.set(num, { mesh, trail: old?.trail ?? null, key });
   }
 }
 
@@ -110,7 +135,7 @@ function placeCar(car, x, y, h) {
 
 function parkOnGrid(nums) {
   [...nums].sort((a, b) => a - b).forEach((num, i) => {
-    const s = gridSpot(i);
+    const s = gridSpot(i, track);
     placeCar(cars.get(num), s.x, s.y, s.heading);
     cars.get(num).trail = null;
   });
@@ -277,8 +302,10 @@ function onLobby(msg) {
   $('lobby-season').classList.toggle('hidden', !renderSeason('lobby', msg));
   if (phase === 'finished') renderSeason('results', msg);
   setTheme(msg.theme ?? 'arena');
-  for (const b of document.querySelectorAll('[data-cpu]')) b.addEventListener('click', () => net.send({ t: 'cpu', level: b.dataset.cpu }));
-for (const b of document.querySelectorAll('[data-theme]')) b.setAttribute('aria-pressed', String(b.dataset.theme === msg.theme));
+  setTrack(msg.track ?? 'oval');
+  for (const b of document.querySelectorAll('[data-theme]')) b.setAttribute('aria-pressed', String(b.dataset.theme === msg.theme));
+  for (const b of document.querySelectorAll('[data-track]')) b.setAttribute('aria-pressed', String(b.dataset.track === track.id));
+  $('track-help').textContent = `${track.name}: ${track.blurb}`;
   $('items-toggle').checked = msg.items !== false;
   const grid = $('player-grid');
   grid.innerHTML = '';
@@ -349,6 +376,7 @@ function playCues(msg) {
 }
 
 function onState(msg) {
+  if (msg.track) setTrack(msg.track);
   if (msg.phase === 'countdown' && phase !== 'countdown') {
     ice.reset();
     snaps.length = 0;
@@ -474,6 +502,7 @@ $('time-up').addEventListener('click', () => stepTime(1));
 $('reset-season').addEventListener('click', () => net.send({ t: 'resetSeason' }));
 for (const b of document.querySelectorAll('[data-cpu]')) b.addEventListener('click', () => net.send({ t: 'cpu', level: b.dataset.cpu }));
 for (const b of document.querySelectorAll('[data-theme]')) b.addEventListener('click', () => net.send({ t: 'theme', theme: b.dataset.theme }));
+for (const b of document.querySelectorAll('[data-track]')) b.addEventListener('click', () => net.send({ t: 'track', track: b.dataset.track }));
 $('items-toggle').addEventListener('change', (e) => net.send({ t: 'items', on: e.target.checked }));
 // Sound: browsers only start audio after a tap or key press.
 addEventListener('pointerdown', unlock);

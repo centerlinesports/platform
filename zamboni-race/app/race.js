@@ -1,13 +1,10 @@
 // Race rules and physics. No networking here, so it can be tested on its own.
 // Units are meters and seconds. The rink is centered on (0, 0), long side along x.
 
-export const RINK = {
-  halfLength: 30, // 60 m long
-  halfWidth: 13, // 26 m wide
-  cornerRadius: 8.5,
-  // Cones down the middle that the Zambonis drive around.
-  island: { halfLength: 17, halfWidth: 3.5 },
-};
+import { RINK, TRACKS, trackById, nearestSample, pathPoint, ovalLanePoint } from './tracks.js';
+
+export { RINK, TRACKS, trackById };
+const OVAL = TRACKS.oval;
 
 export const MAX_CARS = 8;
 export const CAR_RADIUS = 1.1; // radius of each of the three body circles
@@ -67,8 +64,11 @@ function cellCenter(i) {
   return { x: -RINK.halfLength + (col + 0.5) * CELL, y: -RINK.halfWidth + (row + 0.5) * CELL };
 }
 
-// Cells a Zamboni can reach: inside the rounded boards, outside the cone island.
-const DRIVABLE = (() => {
+// Cells a Zamboni can reach on a track: inside the rounded boards, clear of
+// the cones and the divider. Worked out once per track.
+const drivableCache = new Map();
+export function drivableFor(track = OVAL) {
+  if (drivableCache.has(track.id)) return drivableCache.get(track.id);
   const ok = new Uint8Array(COLS * ROWS);
   const { halfLength: L, halfWidth: W, cornerRadius: R } = RINK;
   for (let i = 0; i < ok.length; i++) {
@@ -76,17 +76,19 @@ const DRIVABLE = (() => {
     const ax = Math.abs(x);
     const ay = Math.abs(y);
     const inCorner = ax > L - R && ay > W - R && Math.hypot(ax - (L - R), ay - (W - R)) > R - 0.5;
-    const inIsland = ax < RINK.island.halfLength + 0.5 && ay < RINK.island.halfWidth + 0.5;
-    ok[i] = inCorner || inIsland ? 0 : 1;
+    ok[i] = inCorner || insideObstacle(track, x, y, 0.5) ? 0 : 1;
   }
-  return ok;
-})();
-export const DRIVABLE_CELLS = DRIVABLE.reduce((a, b) => a + b, 0);
+  const entry = { cells: ok, count: ok.reduce((a, b) => a + b, 0) };
+  drivableCache.set(track.id, entry);
+  return entry;
+}
+export const DRIVABLE_CELLS = drivableFor(OVAL).count;
 
 export class CleanGrid {
-  constructor() {
+  constructor(track = OVAL) {
     this.owner = new Uint8Array(COLS * ROWS); // 0 = scuffed, otherwise the car number
     this.total = 0;
+    ({ cells: this.drivable, count: this.cells } = drivableFor(track));
   }
 
   // Credit the cells under a conditioner centered at (x, y) facing heading.
@@ -104,7 +106,7 @@ export class CleanGrid {
       const row = Math.floor((py + RINK.halfWidth) / CELL);
       if (col < 0 || row < 0 || col >= COLS || row >= ROWS) continue;
       const i = row * COLS + col;
-      if (!DRIVABLE[i] || this.owner[i]) continue;
+      if (!this.drivable[i] || this.owner[i]) continue;
       this.owner[i] = car.num;
       got++;
     }
@@ -113,7 +115,7 @@ export class CleanGrid {
   }
 
   fraction() {
-    return this.total / DRIVABLE_CELLS;
+    return this.total / this.cells;
   }
 }
 
@@ -121,9 +123,18 @@ export class CleanGrid {
 const START_ANGLE = -Math.PI / 2;
 
 // Grid spots behind the start line, three across between the cones and the boards.
-export function gridSpot(index) {
+// On path tracks they follow the racing line back from the start.
+export function gridSpot(index, track = OVAL) {
   const row = Math.floor(index / 3);
   const col = index % 3;
+  if (track.path) {
+    const { first = 4, rowGap = 5.5, stagger = 1.5, side = 2.6 } = track.grid ?? {};
+    const back = first + row * rowGap + (col === 1 ? stagger : 0);
+    const n = track.path.length;
+    const pathI = n - Math.round(back / 0.5);
+    const p = pathPoint(track, pathI, 0, (1 - col) * side);
+    return { x: p.x, y: p.y, heading: p.heading, pathI };
+  }
   const laneTop = -RINK.island.halfWidth - 1.8;
   const laneBottom = -RINK.halfWidth + 1.8;
   const y = laneTop + ((laneBottom - laneTop) * col) / 2;
@@ -162,11 +173,12 @@ export function createCar(num, name, isBot = false, level = 'normal') {
   };
 }
 
-export function placeOnGrid(cars) {
+export function placeOnGrid(cars, track = OVAL) {
   // Order the grid by number so it looks tidy on the jumbotron.
   const sorted = [...cars].sort((a, b) => a.num - b.num);
   sorted.forEach((car, i) => {
-    const spot = gridSpot(i);
+    const spot = gridSpot(i, track);
+    car.pathI = spot.pathI ?? null;
     car.x = spot.x;
     car.y = spot.y;
     car.heading = spot.heading;
@@ -175,7 +187,7 @@ export function placeOnGrid(cars) {
     car.throttle = 0;
     car.finishTime = null;
     car.cleaned = 0;
-    car.lastAngle = trackAngle(car.x, car.y);
+    car.lastAngle = angleOf(car, track);
     car.progress = wrapAngle(car.lastAngle - START_ANGLE);
   });
 }
@@ -213,28 +225,54 @@ function wallPush(x, y, r) {
   return px || py ? { x: px, y: py } : null;
 }
 
-// How far to move a circle at (x, y) so it's clear of the cones in the middle.
-function islandPush(x, y, r) {
-  const { halfLength: L, halfWidth: W } = RINK.island;
-  const px = clamp(x, -L, L);
-  const py = clamp(y, -W, W);
-  const dx = x - px;
-  const dy = y - py;
+// How far to move a circle at (x, y) so it's clear of a box of cones (or the divider).
+function rectPush(o, x, y, r) {
+  const lx = x - o.x;
+  const ly = y - o.y;
+  const px = clamp(lx, -o.hl, o.hl);
+  const py = clamp(ly, -o.hw, o.hw);
+  const dx = lx - px;
+  const dy = ly - py;
   const d = Math.hypot(dx, dy);
   if (d >= r) return null;
   if (d > 1e-6) return { x: (dx / d) * (r - d), y: (dy / d) * (r - d) };
-  // Center is inside the island: push out the shortest way.
-  const outX = L - Math.abs(x) + r;
-  const outY = W - Math.abs(y) + r;
-  return outX < outY ? { x: Math.sign(x || 1) * outX, y: 0 } : { x: 0, y: Math.sign(y || 1) * outY };
+  // Center is inside the box: push out the shortest way.
+  const outX = o.hl - Math.abs(lx) + r;
+  const outY = o.hw - Math.abs(ly) + r;
+  return outX < outY ? { x: Math.sign(lx || 1) * outX, y: 0 } : { x: 0, y: Math.sign(ly || 1) * outY };
 }
 
-function collideScenery(car) {
+function circlePush(o, x, y, r) {
+  const dx = x - o.x;
+  const dy = y - o.y;
+  const d = Math.hypot(dx, dy);
+  if (d >= o.r + r) return null;
+  if (d < 1e-6) return { x: o.r + r, y: 0 };
+  return { x: (dx / d) * (o.r + r - d), y: (dy / d) * (o.r + r - d) };
+}
+
+function obstaclePush(track, x, y, r) {
+  for (const o of track.rects) {
+    const p = rectPush(o, x, y, r);
+    if (p) return p;
+  }
+  for (const o of track.circles) {
+    const p = circlePush(o, x, y, r);
+    if (p) return p;
+  }
+  return null;
+}
+
+export function insideObstacle(track, x, y, r = 0) {
+  return !!obstaclePush(track, x, y, r);
+}
+
+function collideScenery(car, track = OVAL) {
   let hit = false;
   for (let pass = 0; pass < 3; pass++) {
     let moved = false;
     for (const p of bodyCircles(car)) {
-      const push = wallPush(p.x, p.y, CAR_RADIUS) || islandPush(p.x, p.y, CAR_RADIUS);
+      const push = wallPush(p.x, p.y, CAR_RADIUS) || obstaclePush(track, p.x, p.y, CAR_RADIUS);
       if (push) {
         car.x += push.x;
         car.y += push.y;
@@ -247,7 +285,7 @@ function collideScenery(car) {
   return hit;
 }
 
-function collideCars(cars) {
+function collideCars(cars, track = OVAL) {
   const min = CAR_RADIUS * 2;
   for (let i = 0; i < cars.length; i++) {
     for (let j = i + 1; j < cars.length; j++) {
@@ -274,56 +312,63 @@ function collideCars(cars) {
     }
   }
   // Bumps can shove a car into the boards; put it back.
-  for (const car of cars) collideScenery(car);
+  for (const car of cars) collideScenery(car, track);
 }
 
 // A point on the middle of the driving lane, a little ahead of the given angle.
-function lanePoint(angle, offset = 0) {
-  const A = (RINK.halfLength + RINK.island.halfLength) / 2 + 0.5 + offset;
-  const B = (RINK.halfWidth + RINK.island.halfWidth) / 2 + offset;
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  const n = 0.5; // squarer than an ellipse, to use the straights
-  return {
-    x: A * Math.sign(c) * Math.abs(c) ** n,
-    y: B * Math.sign(s) * Math.abs(s) ** n,
-  };
+const lanePoint = ovalLanePoint;
+
+// Where a CPU (or kid assist) aims: a little way along the track, in its own lane.
+function aimPoint(car, track, lane) {
+  if (!track.path) return lanePoint(trackAngle(car.x, car.y) + 0.45, lane);
+  return pathPoint(track, car.pathI ?? nearestSample(track, car.x, car.y), track.aim ?? 5.5, lane * track.lane);
 }
 
-function driveBot(car, wander, dt = 1 / 30) {
+function driveBot(car, wander, dt = 1 / 30, track = OVAL) {
   if (wander) {
     // In Clean the ice, CPUs drift between lanes to find scuffed ice.
     car.botWander = (car.botWander ?? Math.random() * 10) + dt;
     car.botLane = Math.sin(car.botWander * 0.35 + car.num) * 4.2;
   }
-  const angle = trackAngle(car.x, car.y);
-  const target = lanePoint(angle + 0.45, car.botLane);
+  const target = aimPoint(car, track, car.botLane);
   const want = Math.atan2(target.y - car.y, target.x - car.x);
   const diff = wrapAngle(want - car.heading);
+  // Pinned against cones or the boards: back out for a moment, wheels turned the other way.
+  if (car.backOut > 0) {
+    car.backOut -= dt;
+    car.steer = -Math.sign(diff || 1);
+    car.throttle = -0.8;
+    return;
+  }
+  car.stuckFor = Math.abs(car.speed) < 1 ? (car.stuckFor ?? 0) + dt : 0;
+  if (car.stuckFor > 1.2) {
+    car.stuckFor = 0;
+    car.backOut = 0.9;
+  }
   car.steer = clamp(diff * (car.botSteer ?? 2.2), -1, 1);
   car.throttle = Math.abs(diff) > 1.2 ? 0.4 : car.botSkill;
 }
 
 // Steering that follows the middle of the lane, for kid assist.
-function laneSteer(car) {
-  const target = lanePoint(trackAngle(car.x, car.y) + 0.45, 0);
+function laneSteer(car, track = OVAL) {
+  const target = aimPoint(car, track, 0);
   const diff = wrapAngle(Math.atan2(target.y - car.y, target.x - car.x) - car.heading);
   return clamp(diff * 2.2, -1, 1);
 }
 
 // Kid assist: the gas is on unless they brake, steering is softened and
 // nudged toward the lane, and top speed is a little lower.
-export function assistInput(car) {
+export function assistInput(car, track = OVAL) {
   const braking = car.throttle < -0.1;
   const throttle = braking ? car.throttle : Math.max(car.throttle, 0.8);
   // A small nudge when they steer, a firm one when they let go.
   const help = Math.abs(car.steer) > 0.2 ? 0.35 : 0.8;
-  const steer = clamp(car.steer * 0.7 * (1 - help) + laneSteer(car) * help + car.steer * 0.3, -1, 1);
+  const steer = clamp(car.steer * 0.7 * (1 - help) + laneSteer(car, track) * help + car.steer * 0.3, -1, 1);
   return { throttle, steer };
 }
 
 // mods change the physics for a moment: turbo, puddles and slush (see items).
-export function stepCar(car, dt, mods = {}) {
+export function stepCar(car, dt, mods = {}, track = OVAL) {
   const throttle = clamp(car.throttle, -1, 1);
   const steer = clamp(car.steer, -1, 1) * (mods.turn ?? 1);
   const maxSpeed = mods.maxSpeed ?? PHYSICS.maxSpeed;
@@ -333,7 +378,9 @@ export function stepCar(car, dt, mods = {}) {
     const rate = car.speed > 0 ? PHYSICS.brake : PHYSICS.accel * 0.6;
     car.speed += rate * throttle * dt;
   }
-  const dragLoss = (PHYSICS.drag + (mods.drag ?? 0)) * dt * Math.sign(car.speed);
+  // Extra drag (a puddle) fades out at a crawl, so a gentle throttle can always get out.
+  const extraDrag = (mods.drag ?? 0) * Math.min(1, Math.abs(car.speed) / 4);
+  const dragLoss = (PHYSICS.drag + extraDrag) * dt * Math.sign(car.speed);
   car.speed = Math.abs(dragLoss) > Math.abs(car.speed) ? 0 : car.speed - dragLoss;
   // Over the limit (say, after a turbo or into slush) eases down instead of stopping dead.
   if (car.speed > maxSpeed) car.speed = Math.max(maxSpeed, car.speed - 12 * dt);
@@ -346,14 +393,22 @@ export function stepCar(car, dt, mods = {}) {
   car.x += Math.cos(car.heading) * car.speed * dt;
   car.y += Math.sin(car.heading) * car.speed * dt;
 
-  if (collideScenery(car)) {
+  if (collideScenery(car, track)) {
     if (Math.abs(car.speed) > 3) car.hitWall = true;
     car.speed *= 1 - PHYSICS.wallBounce * dt * 10;
   }
 }
 
-export function updateProgress(car) {
-  const angle = trackAngle(car.x, car.y);
+// The car's angle around the track: the oval's own math, or, on other tracks,
+// how far along the racing line it is, as an angle (a full lap is 2π).
+export function angleOf(car, track = OVAL) {
+  if (!track.path) return trackAngle(car.x, car.y);
+  car.pathI = nearestSample(track, car.x, car.y, car.pathI ?? null);
+  return wrapAngle(START_ANGLE + (TWO_PI * car.pathI) / track.path.length);
+}
+
+export function updateProgress(car, track = OVAL) {
+  const angle = angleOf(car, track);
   car.progress += wrapAngle(angle - car.lastAngle);
   car.lastAngle = angle;
 }
@@ -387,25 +442,31 @@ export const ITEM_KINDS = {
 export const TURBO_SECONDS = 2.5;
 
 // A random spot in the driving lane, away from the start line and the grid.
-function itemSpot(rand, taken) {
-  for (let tries = 0; tries < 40; tries++) {
-    const angle = START_ANGLE + 0.7 + rand() * (TWO_PI - 1.4);
-    const p = lanePoint(angle, (rand() - 0.5) * 6);
-    if (taken.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 5)) return p;
+function itemSpot(rand, taken, track = OVAL) {
+  for (let tries = 0; tries < 60; tries++) {
+    let p;
+    if (track.path) {
+      const n = track.path.length;
+      p = pathPoint(track, Math.floor(n * (0.12 + rand() * 0.8)), 0, (rand() - 0.5) * 6 * track.lane);
+    } else p = lanePoint(START_ANGLE + 0.7 + rand() * (TWO_PI - 1.4), (rand() - 0.5) * 6);
+    if (insideObstacle(track, p.x, p.y, 2.2)) continue;
+    if (taken.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 5)) return { x: p.x, y: p.y };
   }
+  if (track.path) return pathPoint(track, Math.floor(track.path.length / 2));
   return lanePoint(START_ANGLE + Math.PI, 0);
 }
 
 export class Items {
-  constructor(rand = Math.random) {
+  constructor(rand = Math.random, track = OVAL) {
     this.rand = rand;
+    this.track = track;
     this.list = [];
     this.nextId = 1;
     for (const [kind, def] of Object.entries(ITEM_KINDS)) for (let i = 0; i < def.count; i++) this.spawn(kind);
   }
 
   spawn(kind) {
-    const p = itemSpot(this.rand, this.list.filter((it) => it.active));
+    const p = itemSpot(this.rand, this.list.filter((it) => it.active), this.track);
     this.list.push({ id: this.nextId++, kind, x: p.x, y: p.y, active: true, back: 0 });
   }
 
@@ -455,7 +516,7 @@ export class Items {
       if (it.active || !Number.isFinite(it.back)) continue;
       it.back -= dt;
       if (it.back <= 0) {
-        const p = itemSpot(this.rand, this.list.filter((o) => o.active));
+        const p = itemSpot(this.rand, this.list.filter((o) => o.active), this.track);
         Object.assign(it, { x: p.x, y: p.y, active: true, id: this.nextId++ });
       }
     }
@@ -470,20 +531,21 @@ export class Items {
 // mode 'laps': first past the line after the last lap. mode 'clean': most ice
 // cleaned when the clock runs out (timeLimit seconds) or the sheet is clean.
 export class Race {
-  constructor(cars, laps, { mode = 'laps', timeLimit = 90, items = false, rand = Math.random } = {}) {
+  constructor(cars, laps, { mode = 'laps', timeLimit = 90, items = false, rand = Math.random, track = 'oval' } = {}) {
     this.cars = cars;
     this.laps = laps;
     this.mode = MODES.includes(mode) ? mode : 'laps';
     this.timeLimit = timeLimit;
-    this.ice = new CleanGrid();
-    this.items = items ? new Items(rand) : null;
+    this.track = trackById(track);
+    this.ice = new CleanGrid(this.track);
+    this.items = items ? new Items(rand, this.track) : null;
     // What happened since the last snapshot: [carNum, 'bump' | 'wall' | 'turbo' | 'puck' | 'puddle' | 'slush' | 'finish'].
     this.events = [];
     for (const car of cars) Object.assign(car, { events: [], boost: 0, bumpCool: 0, wallCool: 0 });
     this.phase = 'countdown';
     this.clock = -COUNTDOWN_SECONDS; // race time; negative during the countdown
     this.winnerTime = null;
-    placeOnGrid(cars);
+    placeOnGrid(cars, this.track);
   }
 
   step(dt) {
@@ -499,17 +561,17 @@ export class Race {
         car.throttle = -0.3;
         car.steer = 0;
       } else if (car.isBot) {
-        driveBot(car, this.mode === 'clean', dt);
+        driveBot(car, this.mode === 'clean', dt, this.track);
       }
       const mods = this.items && car.finishTime == null ? this.items.touch(car, dt) : {};
       if (car.assist && !car.isBot && car.finishTime == null) {
-        Object.assign(car, assistInput(car));
+        Object.assign(car, assistInput(car, this.track));
         mods.maxSpeed = Math.min(mods.maxSpeed ?? 9.5, 9.5);
       }
-      stepCar(car, dt, mods);
+      stepCar(car, dt, mods, this.track);
     }
     this.items?.step(dt);
-    collideCars(this.cars);
+    collideCars(this.cars, this.track);
     for (const car of this.cars) {
       // Bumps and wall hits, at most a few a second, for sounds and buzzes.
       car.bumpCool -= dt;
@@ -525,7 +587,7 @@ export class Race {
       car.bumped = car.hitWall = false;
       for (const e of car.events) this.events.push([car.num, e]);
       car.events.length = 0;
-      updateProgress(car);
+      updateProgress(car, this.track);
       if (car.speed > 0.3 && car.finishTime == null) this.ice.sweep(car);
     }
     if (this.mode === 'clean') {
@@ -551,7 +613,7 @@ export class Race {
 
   // Share of the whole sheet a car cleaned, 0..100.
   cleanPct(car) {
-    return Math.round((car.cleaned / DRIVABLE_CELLS) * 1000) / 10;
+    return Math.round((car.cleaned / this.ice.cells) * 1000) / 10;
   }
 
   snapshot() {
@@ -561,6 +623,7 @@ export class Race {
       clock: Math.round(this.clock * 100) / 100,
       laps: this.laps,
       mode: this.mode,
+      track: this.track.id,
       timeLimit: this.timeLimit,
       clean: Math.round(this.ice.fraction() * 1000) / 10,
       items: this.items ? this.items.snapshot() : [],

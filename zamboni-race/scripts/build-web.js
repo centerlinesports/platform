@@ -28,6 +28,7 @@ const FILES = {
   'help.html': 'public/help.html',
   'version.js': 'src/version.js',
   'race.js': 'src/race.js',
+  'tracks.js': 'src/tracks.js',
   'rooms.js': 'src/rooms.js',
   'protocol.js': 'src/protocol.js',
   'manifest.webmanifest': 'public/manifest.webmanifest',

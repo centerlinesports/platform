@@ -1,7 +1,7 @@
 // 3D models for the rink and the Zambonis, built from simple shapes.
 // World axes: three.js x = race x, three.js z = -race y, y is up.
 import * as THREE from 'three';
-import { RINK } from './race.js';
+import { RINK, TRACKS } from './race.js';
 
 export const PX_PER_M = 20;
 
@@ -36,7 +36,7 @@ export function toPx(x, y) {
 
 // Rink markings drawn once per theme. Generic hockey lines, no league logos.
 // An outdoor pond has no lines, just the start line and the cones' outline.
-function drawMarkings(theme = 'arena') {
+function drawMarkings(theme = 'arena', track = TRACKS.oval) {
   const W = RINK.halfLength * 2 * PX_PER_M;
   const H = RINK.halfWidth * 2 * PX_PER_M;
   const c = document.createElement('canvas');
@@ -117,11 +117,18 @@ function drawMarkings(theme = 'arena') {
   }
   }
 
+  // Half rink: the far end is closed off, so shade it.
+  if (track.divider) {
+    const [dx] = toPx(track.divider.x, 0);
+    g.fillStyle = 'rgba(11, 31, 58, 0.42)';
+    g.fillRect(dx, 0, W - dx, H);
+  }
+
   // Start/finish line on the south side, checkered.
   const sq = 0.5 * m;
-  const [sx0] = toPx(0, 0);
-  const yTop = toPx(0, -RINK.island.halfWidth)[1];
-  const yBottom = toPx(0, -RINK.halfWidth)[1];
+  const [sx0] = toPx(track.start.x, 0);
+  const yTop = toPx(0, track.start.y2)[1];
+  const yBottom = toPx(0, track.start.y1)[1];
   for (let y = yTop, row = 0; y < yBottom; y += sq, row++) {
     for (let col = 0; col < 2; col++) {
       g.fillStyle = (row + col) % 2 ? '#111' : '#fff';
@@ -129,14 +136,22 @@ function drawMarkings(theme = 'arena') {
     }
   }
 
-  // Painted outline of the cone island.
-  const { halfLength: iL, halfWidth: iW } = RINK.island;
-  const [ix, iy] = toPx(-iL, iW);
+  // Painted outlines of the cone islands and gates.
   g.setLineDash([0.8 * m, 0.6 * m]);
   g.strokeStyle = 'rgba(242, 119, 31, 0.8)';
   g.lineWidth = 0.15 * m;
-  roundedRectPath(g, ix, iy, iL * 2 * m, iW * 2 * m, 0.5 * m);
-  g.stroke();
+  for (const o of track.rects) {
+    if (o.wall) continue;
+    const [ix, iy] = toPx(o.x - o.hl, o.y + o.hw);
+    roundedRectPath(g, ix, iy, o.hl * 2 * m, o.hw * 2 * m, Math.min(0.5, o.hl) * m);
+    g.stroke();
+  }
+  for (const o of track.circles) {
+    const [cx, cy] = toPx(o.x, o.y);
+    g.beginPath();
+    g.arc(cx, cy, o.r * m, 0, Math.PI * 2);
+    g.stroke();
+  }
   g.restore();
   return c;
 }
@@ -166,8 +181,8 @@ function makeFrost(w, h) {
 }
 
 export class Ice {
-  constructor(theme = 'arena') {
-    this.markings = drawMarkings(theme);
+  constructor(theme = 'arena', track = TRACKS.oval) {
+    this.markings = drawMarkings(theme, track);
     this.canvas = document.createElement('canvas');
     this.canvas.width = this.markings.width;
     this.canvas.height = this.markings.height;
@@ -178,8 +193,8 @@ export class Ice {
     this.reset();
   }
 
-  setTheme(theme) {
-    this.markings = drawMarkings(theme);
+  setLook(theme, track = TRACKS.oval) {
+    this.markings = drawMarkings(theme, track);
     this.dirty = true;
   }
 
@@ -222,7 +237,7 @@ export const THEME_LOOK = {
 };
 
 // Builds the arena for a theme into a group (removed and rebuilt to switch themes).
-export function buildArena(scene, ice, theme = 'arena') {
+export function buildArena(scene, ice, theme = 'arena', track = TRACKS.oval) {
   const root = new THREE.Group();
   root.name = 'arena';
   scene.add(root);
@@ -336,11 +351,10 @@ export function buildArena(scene, ice, theme = 'arena') {
   }
   }
 
-  // Cones around the island in the middle.
+  // Cones around the islands, gates and circles of the track.
   const coneGeo = new THREE.ConeGeometry(0.3, 0.8, 16);
   const coneMat = new THREE.MeshStandardMaterial({ color: 0xf2771f, roughness: 0.5 });
   const stripeMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
-  const { halfLength: iL, halfWidth: iW } = RINK.island;
   const addCone = (x, y) => {
     const cone = new THREE.Mesh(coneGeo, coneMat);
     cone.position.set(x, 0.4, -y);
@@ -350,13 +364,38 @@ export function buildArena(scene, ice, theme = 'arena') {
     cone.add(band);
     root.add(cone);
   };
-  for (let x = -iL; x <= iL + 0.01; x += 2.125) {
-    addCone(x, iW);
-    addCone(x, -iW);
+  const row = (x0, y0, x1, y1, gap, inner = false) => {
+    const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / gap));
+    for (let i = inner ? 1 : 0; i <= n - (inner ? 1 : 0); i++) addCone(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n);
+  };
+  for (const o of track.rects) {
+    if (o.wall) continue;
+    if (o.hl < 1) {
+      row(o.x, o.y - o.hw, o.x, o.y + o.hw, 0.9); // a slalom gate: one row of cones
+      continue;
+    }
+    const [x0, x1, y0, y1] = [o.x - o.hl, o.x + o.hl, o.y - o.hw, o.y + o.hw];
+    row(x0, y0, x1, y0, 2.125);
+    row(x0, y1, x1, y1, 2.125);
+    row(x0, y0, x0, y1, 1.75, true);
+    row(x1, y0, x1, y1, 1.75, true);
   }
-  for (let y = -iW + 1.75; y < iW; y += 1.75) {
-    addCone(-iL, y);
-    addCone(iL, y);
+  for (const o of track.circles) {
+    const n = Math.round((Math.PI * 2 * o.r) / 1.6);
+    for (let i = 0; i < n; i++) addCone(o.x + o.r * Math.cos((i / n) * Math.PI * 2), o.y + o.r * Math.sin((i / n) * Math.PI * 2));
+  }
+  if (track.divider) {
+    // A padded cross-ice divider, like the ones used for half-ice games.
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(0.6, 1.1, RINK.halfWidth * 2),
+      new THREE.MeshStandardMaterial({ color: 0x1d4fd8, roughness: 0.6 }),
+    );
+    pad.position.set(track.divider.x + 0.3, 0.55, 0);
+    pad.castShadow = true;
+    root.add(pad);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.18, RINK.halfWidth * 2), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    stripe.position.set(track.divider.x + 0.3, 0.85, 0);
+    root.add(stripe);
   }
 
   // Lights.
@@ -443,8 +482,68 @@ function numberTexture(num, color, { circle = true } = {}) {
   return tex;
 }
 
+// The driver's name along the side of the machine.
+function nameTexture(name, color) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 64;
+  const g = c.getContext('2d');
+  g.font = '900 46px -apple-system, system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineWidth = 8;
+  g.strokeStyle = '#0b1f3a';
+  g.strokeText(name.toUpperCase(), 256, 34);
+  g.fillStyle = '#ffffff';
+  g.fillText(name.toUpperCase(), 256, 34);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Driver hats (HATS in src/rooms.js). Each is built around the top of the head at (0, 0, 0).
+function buildHat(kind, color) {
+  const hat = new THREE.Group();
+  const mat = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...extra });
+  const add = (geo, m, x, y, z) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    hat.add(mesh);
+    return mesh;
+  };
+  if (kind === 'toque') {
+    add(new THREE.SphereGeometry(0.36, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(color), 0, -0.12, 0);
+    add(new THREE.CylinderGeometry(0.37, 0.37, 0.12, 20), mat(0xffffff), 0, -0.1, 0);
+    add(new THREE.SphereGeometry(0.14, 12, 8), mat(0xffffff), 0, 0.28, 0);
+  } else if (kind === 'cap') {
+    add(new THREE.SphereGeometry(0.35, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(color), 0, -0.1, 0);
+    const brim = add(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 20, 1, false, -Math.PI / 2, Math.PI), mat(color), 0.28, -0.1, 0);
+    brim.scale.set(1.2, 1, 1);
+  } else if (kind === 'helmet') {
+    add(new THREE.SphereGeometry(0.4, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), mat(0xf5f7fa, { roughness: 0.3 }), 0, -0.16, 0);
+    add(new THREE.BoxGeometry(0.05, 0.05, 0.62), mat(color), 0, 0.22, 0);
+  } else if (kind === 'cowboy') {
+    add(new THREE.CylinderGeometry(0.62, 0.62, 0.05, 28), mat(0x8b5a2b), 0, -0.08, 0);
+    add(new THREE.CylinderGeometry(0.26, 0.32, 0.36, 20), mat(0x8b5a2b), 0, 0.1, 0);
+    add(new THREE.CylinderGeometry(0.325, 0.325, 0.07, 20), mat(color), 0, -0.02, 0);
+  } else if (kind === 'crown') {
+    const gold = mat(0xffd23f, { metalness: 0.5, roughness: 0.3, emissive: 0x6b4a00 });
+    add(new THREE.CylinderGeometry(0.33, 0.33, 0.18, 20, 1, true), gold, 0, 0, 0);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      add(new THREE.ConeGeometry(0.08, 0.2, 8), gold, Math.cos(a) * 0.3, 0.18, Math.sin(a) * 0.3);
+    }
+  } else if (kind === 'party') {
+    add(new THREE.ConeGeometry(0.26, 0.7, 20), mat(color), 0, 0.25, 0);
+    add(new THREE.SphereGeometry(0.1, 10, 8), mat(0xffd23f), 0, 0.62, 0);
+  }
+  return hat;
+}
+
 // A Zamboni-style ice resurfacer facing +x. Original design from boxes.
-export function buildZamboni(num, color) {
+// look: { name, hat, decal } from the driver's phone.
+export function buildZamboni(num, color, look = {}) {
   const group = new THREE.Group();
   const body = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.1 });
   const white = new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.5 });
@@ -480,7 +579,23 @@ export function buildZamboni(num, color) {
   const cabin = [];
   for (const z of [0.95, -0.95]) cabin.push(box(0.08, 1.3, 0.08, steel, 1.85, 1.85, z));
   cabin.push(box(0.06, 0.75, 1.9, glass, 1.85, 1.6, 0)); // windshield
-  cabin.push(box(1.1, 0.08, 2.1, body, 1.4, 2.5, 0)); // roof
+  // Tinted see-through roof, so the driver and their hat show from above.
+  cabin.push(box(1.1, 0.06, 2.1, new THREE.MeshStandardMaterial({ color, roughness: 0.2, transparent: true, opacity: 0.35 }), 1.4, 2.5, 0)); // roof
+  // The driver: a jacket in the team color and a cartoon head, plus a hat.
+  cabin.push(box(0.45, 0.6, 0.55, body, 1.2, 1.35, 0.45)); // jacket
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 14), new THREE.MeshStandardMaterial({ color: 0xf1c7a0, roughness: 0.7 }));
+  head.position.set(1.25, 1.92, 0.45);
+  head.castShadow = true;
+  group.add(head);
+  cabin.push(head);
+  if (look.hat && look.hat !== 'none') {
+    // Hats are drawn big, cartoon style, so they read from the top camera.
+    const hat = buildHat(look.hat, color);
+    hat.scale.setScalar(1.6);
+    hat.position.set(1.25, 2.24, 0.45);
+    group.add(hat);
+    cabin.push(hat);
+  }
   cabin.push(box(0.15, 0.15, 0.3, new THREE.MeshStandardMaterial({ color: 0xffcc33, emissive: 0xffaa00, emissiveIntensity: 1.5 }), 1.4, 2.62, 0)); // beacon
 
   // Big numbers: on the tank roof (for the top view) and both sides.
@@ -494,6 +609,17 @@ export function buildZamboni(num, color) {
     n.position.set(-0.35, 1.45, side * 1.01);
     if (side < 0) n.rotation.y = Math.PI;
     group.add(n);
+  }
+
+  // The driver's name along both sides of the chassis.
+  if (look.decal !== false && look.name) {
+    const tex = nameTexture(look.name, color);
+    for (const side of [1, -1]) {
+      const d = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.45), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+      d.position.set(0, 0.55, side * 1.06);
+      if (side < 0) d.rotation.y = Math.PI;
+      group.add(d);
+    }
   }
 
   // Floating tag so numbers read from far away on the jumbotron.
