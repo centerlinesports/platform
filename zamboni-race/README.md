@@ -62,11 +62,17 @@ Click into the Terminal window where the game is running and press **Control+C**
 
 ## Hosting from an iPad (web version)
 
-`npm run build:web` builds the web version into `site/`. Those files go on any static web host, such as GitHub Pages. Nothing runs on a Mac.
+**Play it:** https://centerlinesports.app/zamboni-race/ (the big screen is https://centerlinesports.app/zamboni-race/app/host.html).
+
+The published copy is the built web version in `app/`, served by GitHub Pages with the rest of centerlinesports.app. Nothing runs on a Mac. After changing the game, rebuild it and commit `app/` with your change:
+
+    npm run build:web app
+
+The test workflow fails if `app/` doesn't match the source. (`npm run build:web` with no folder name builds into the git-ignored `site/` for trying things out.)
 
 ### On the iPad
 
-1. Open the site's `host.html` in Safari.
+1. Open https://centerlinesports.app/zamboni-race/app/host.html in Safari.
 2. Tap **Share**, then **Add to Home Screen**. Next time, open Zamboni Race from the Home Screen icon. It opens full screen like an app.
 3. To show it on a TV, use Screen Mirroring to an Apple TV, or a USB-C to HDMI adapter.
 
@@ -119,7 +125,7 @@ Click into the Terminal window where the game is running and press **Control+C**
 Yes. Deploy the game server to a public host such as Render, Railway or Fly.io. The host page then gets a real web address, and the QR code sends phones there from any network, with no Mac running the game and no shared Wi-Fi needed. It also gives you https, which makes tilt steering work on iPhones. Hosting is free or a few dollars a month. This isn't set up yet.
 
 **Can it run from a public GitHub repo instead?**
-Yes, with the web version. Run `npm run build:web` and publish the `site/` folder with GitHub Pages. See [Hosting from an iPad](#hosting-from-an-ipad-web-version).
+Yes. The web version is live at https://centerlinesports.app/zamboni-race/. See [Hosting from an iPad](#hosting-from-an-ipad-web-version).
 
 **Can I host from my iPad instead of my Mac?**
 Yes, with the web version. Open the site on the iPad and add it to the Home Screen.
