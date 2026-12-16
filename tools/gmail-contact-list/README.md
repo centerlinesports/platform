@@ -4,7 +4,7 @@
 
 ## How it works
 
-Every form message arrives in Gmail (Web3Forms → ImprovMX → Gmail) with a subject that starts with a tag such as `[CLS Hockey]` or `[CLS Coming Soon] Notify me: Volleyball`. The script searches Gmail for those subjects, reads the Name, Email, Topic, and Message fields from each one, and writes them into the Google Sheet it's attached to.
+Every form message arrives in Gmail (Web3Forms emails it there directly, not through ImprovMX) with a subject that starts with a tag such as `[CLS Hockey]` or `[CLS Coming Soon] Notify me: Volleyball`. The script searches Gmail for those subjects, reads the Name, Email, Topic, and Message fields from each one, and writes them into the Google Sheet it's attached to.
 
 | Tab | Contents |
 |---|---|
