@@ -24,6 +24,10 @@ NODE_PATH=$(npm root -g) node brand/business-card/build.mjs   # global Playwrigh
 
 Colors match the site: navy `#0B1F3A`, center-line red `#C8102E`, ice blue `#4FA8D8`. Text is Inter (the site font).
 
+The current card leaves phone and street address blank on purpose, so only name, title (Founder), email, and website print.
+
+**Used on the site:** the About page ([`/about/`](https://centerlinesports.app/about/)) shows `business-card-front.png`, tilted. Rebuilding the card updates the About page too, so check it after a rebuild.
+
 Note: everything in this repo is published on centerlinesports.app, so these files are public at `/brand/...` (Kurt OK'd this).
 
 The card replaces the older "Center Line Ice" card that lived in `kurt-crockett/ai/centerlineice/`.

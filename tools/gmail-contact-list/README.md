@@ -15,7 +15,7 @@ The site's own address and your replies (which don't start with `[CLS`) are skip
 
 ## Setup (one time)
 
-1. Create a Google Sheet, for example "Center Line Sports contacts", using the Google account that receives the forwarded mail.
+1. Create a Google Sheet, for example "Center Line Sports contacts", using the Google account whose Gmail receives the contact form messages.
 2. In the Sheet: **Extensions → Apps Script**. Delete the sample code, paste in `cls-contact-list.gs`, and **Save**.
 3. Pick **refreshList** in the function menu and click **Run**. Approve access to Gmail and the Sheet. Google may say it "hasn't verified this app"; because it's your own script, click **Advanced → Go to … (unsafe)**.
 4. Reload the Sheet. A **Center Line Sports** menu appears.
