@@ -32,6 +32,11 @@
   .front .contact svg { width: 7.5pt; height: 7.5pt; flex: none; margin-top: 0.5pt;
                         fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+  .front .tagline { position: absolute; right: 0.28in; top: 0.24in; height: 0.4in; text-align: right;
+                    display: flex; flex-direction: column; justify-content: center; }
+  .front .tagline strong { font-weight: 800; font-size: 13pt; letter-spacing: 0.04em; color: var(--red); line-height: 1; }
+  .front .tagline span { margin-top: 3pt; font-size: 6.6pt; font-weight: 500; color: var(--navy); }
+
   /* Sport icons, same SVGs as the homepage, in its order: hockey, soccer, then coming soon */
   .front .sports { position: absolute; left: 0.28in; right: 0.28in; top: 0.83in;
                    display: flex; justify-content: space-between; }
@@ -50,8 +55,8 @@
   // Card details. Empty string = line left off the card.
   const CARD = {
     name:    "Kurt Crockett",
-    title:   "President",
-    phone:   "303.946.5337",
+    title:   "Founder",
+    phone:   "",
     email:   "hello@centerlinesports.app",
     address: ["", ""],    // street line, city/state/zip; left off on purpose
     web:     "centerlinesports.app",
@@ -61,6 +66,7 @@
 <section class="card front">
   <div class="stripe"></div>
   <img class="logo" src="logo.png" alt="Centerline Sports">
+  <div class="tagline"><strong>FREE APPS</strong><span>for coaches and players</span></div>
   <div class="sports" aria-label="Hockey, soccer, football, baseball, basketball, lacrosse, golf, volleyball">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="14" width="54" height="36" rx="14" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M22 15.5 V48.5 M42 15.5 V48.5" stroke="#4fa8d8" stroke-width="2.5"/><circle cx="32" cy="32" r="7" fill="none" stroke="#4fa8d8" stroke-width="1.5"/><path d="M32 15.5 V48.5" stroke="#c8102e" stroke-width="3"/><circle cx="32" cy="32" r="2" fill="#c8102e"/></svg>
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="12" width="54" height="40" rx="3" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><g stroke="#0b1f3a" stroke-width="1.6" fill="none"><path d="M32 12 V52"/><circle cx="32" cy="32" r="7"/><rect x="5" y="22" width="9" height="20"/><rect x="50" y="22" width="9" height="20"/></g><path d="M5 28 V36 M59 28 V36" stroke="#4fa8d8" stroke-width="4"/><circle cx="32" cy="32" r="2.2" fill="#c8102e"/></svg>
