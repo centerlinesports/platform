@@ -2,6 +2,7 @@
 // Transport-agnostic: each client is anything with send(obj) and an id.
 
 import { Race, createCar, MAX_CARS, COLORS, lapOf, MODES, CLEAN_TIMES, CPU_LEVELS } from './race.js';
+import { TRACKS } from './tracks.js';
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O, they look like 1 and 0
 const ROOM_IDLE_MS = 10 * 60 * 1000;
@@ -10,7 +11,10 @@ const BOT_NAMES = ['Slick', 'Glaze', 'Frosty', 'Shiver', 'Polar', 'Blizzard', 'S
 // Season points by finishing place, like a racing series. A DNF scores nothing.
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
 export const CLEANEST_BONUS = 2;
-export const THEMES = ['arena', 'pond', 'night']; // extra points for the Cleanest sheet award
+export const THEMES = ['arena', 'pond', 'night']; // how the big screen dresses the rink
+// Custom Zambonis: a hat for the driver, and the driver's name on the side.
+export const HATS = ['none', 'toque', 'cap', 'helmet', 'cowboy', 'crown', 'party'];
+const BOT_HATS = ['helmet', 'toque', 'cap', 'cowboy', 'party', 'crown', 'toque', 'cap'];
 
 export function makeCode(taken) {
   for (;;) {
@@ -37,6 +41,7 @@ export class Room {
     this.cpuLevel = 'normal';
     this.spectators = new Set(); // screens that only watch (parents' phones)
     this.theme = 'arena'; // how the big screen draws the rink
+    this.track = 'oval'; // track layout (src/tracks.js)
     // Season: points across races in this room, by player id.
     this.season = new Map(); // id -> { num, name, bot, points, races, wins, cleanest }
     this.racesRun = 0;
@@ -72,12 +77,13 @@ export class Room {
       cpuLevel: this.cpuLevel,
       spectators: this.spectators.size,
       theme: this.theme,
+      track: this.track,
       racesRun: this.racesRun,
       season: this.seasonTable(),
       phase: this.phase(),
       players: [...this.players.values()]
         .sort((a, b) => a.num - b.num)
-        .map((p) => ({ num: p.num, name: p.name, bot: p.isBot, color: COLORS[p.num - 1], online: p.isBot || !!p.client, assist: !!p.assist })),
+        .map((p) => ({ num: p.num, name: p.name, bot: p.isBot, color: COLORS[p.num - 1], online: p.isBot || !!p.client, assist: !!p.assist, hat: p.hat ?? 'none', decal: p.decal !== false })),
     };
   }
 
@@ -134,7 +140,7 @@ export class Room {
     const num = this.freeNumber();
     if (num == null) return;
     const id = `bot${num}-${Math.random().toString(36).slice(2, 6)}`;
-    this.players.set(id, { id, num, name: BOT_NAMES[num - 1], isBot: true, client: null, input: null });
+    this.players.set(id, { id, num, name: BOT_NAMES[num - 1], isBot: true, client: null, input: null, hat: BOT_HATS[num - 1], decal: true });
     this.broadcastLobby();
   }
 
@@ -195,6 +201,21 @@ export class Room {
   setItems(on) {
     if (this.race && this.race.phase !== 'finished') return;
     this.items = !!on;
+    this.broadcastLobby();
+  }
+
+  setTrack(id) {
+    if (this.race && this.race.phase !== 'finished') return;
+    if (TRACKS[id]) this.track = id;
+    this.broadcastLobby();
+  }
+
+  // A phone's own look: { hat, decal }. The big screen redraws that Zamboni.
+  setStyle(playerId, { hat, decal } = {}) {
+    const p = this.players.get(playerId);
+    if (!p || p.isBot) return;
+    if (HATS.includes(hat)) p.hat = hat;
+    if (decal !== undefined) p.decal = !!decal;
     this.broadcastLobby();
   }
 
@@ -262,7 +283,7 @@ export class Room {
       car.assist = !!p.assist;
       return car;
     });
-    this.race = new Race(cars, this.laps, { mode: this.mode, timeLimit: this.timeLimit, items: this.items });
+    this.race = new Race(cars, this.laps, { mode: this.mode, timeLimit: this.timeLimit, items: this.items, track: this.track });
     this.broadcastLobby();
     return true;
   }

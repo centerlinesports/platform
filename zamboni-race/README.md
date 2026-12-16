@@ -123,6 +123,15 @@ Tilt needs an https page, so it works on https://centerlinesports.app/zamboni-ra
 
 How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, gamma) and the screen rotation into the direction of "up" as seen from the screen. Steering is the right edge's lean, gas and brake are the top edge's rise, both measured from the neutral pose, then passed through a dead zone and scaled to -1..1. The race already accepted analog steering and throttle, so nothing changed on the big screen or the server. Tests are in `test/tilt.test.js`.
 
+## Tracks and custom Zambonis (v1.6)
+
+- **Tracks** live in `src/tracks.js`. Each is the same rink with its own solid shapes (`rects`: cone islands, slalom gates and the half-rink's closed end with `wall: true`; `circles`: the figure-8's cone circles), a `start` line and, except the Oval, a `path`: the racing line sampled every 0.5 m from the start line in the racing direction.
+- **Lap counting:** the Oval keeps its original angle math. On path tracks `angleOf()` in `src/race.js` finds the nearest path sample, searching only ±15 m from the car's last one, and turns its index into an angle (a lap is 2π), so the rest of the race code is unchanged. The local search is what stops figure-8 shortcuts: looping one circle never reaches the other half of the line.
+- **CPUs and kid assist** aim 5.5 m (Slalom: 3 m) along the path, in their own lane scaled by the track's `lane` width. Pinned CPUs back out for a moment. A puddle's extra drag fades below 4 m/s, so a gentle throttle can always crawl out.
+- **Clean the ice** works out the drivable cells per track (`drivableFor`), so percentages are of the ice you can actually reach.
+- **Room and protocol:** host message `track` (between races), phone message `style` `{hat, decal}`; both appear in the lobby message (`track`, and `hat`/`decal` per player). The race snapshot carries `track` too.
+- **Drawing:** `public/zamboni.js` builds each track's cones, gates, divider and start line, and the driver (jacket, head and one of the `HATS` from `src/rooms.js`) under a tinted see-through roof, plus a name decal along both sides. Tests: `test/tracks.test.js`.
+
 ## Game modes and scoring
 
 - **Resurfacing:** `src/race.js` `CleanGrid` splits the rink into 1 m cells (only cells inside the boards and outside the cone island count). Each tick, a Zamboni moving forward sweeps the cells under its conditioner, 2.25 m behind its center and 2.3 m wide; the first car over a cell owns it (`car.cleaned`). The race snapshot carries each car's share (`cl`, %) and the whole sheet's (`clean`). The host's frosty ice drawing is separate and only visual.
@@ -184,7 +193,7 @@ Yes, with the web version. Open the site on the iPad and add it to the Home Scre
 - `server.js` serves the pages and runs every race over WebSockets. The server owns the race clock and the physics at 30 updates a second, so every screen agrees on who won.
 - `src/protocol.js` is the message handling both versions share. In the web version `public/p2p.js` runs it inside the big screen's page, with PeerJS data channels in place of WebSockets. `public/transport.js` says which version a page is; the build switches it to `p2p`.
 - `scripts/build-web.js` copies the pages, the shared game code and the libraries into `site/`.
-- `src/race.js` has the rink, the driving physics, lap counting and the CPU drivers. The browser reuses it for the starting grid.
+- `src/tracks.js` has the track layouts. `src/race.js` has the driving physics, lap counting and the CPU drivers. The browser reuses it for the starting grid.
 - `src/rooms.js` handles room codes, joining, numbers and results. A phone that reloads or drops Wi-Fi rejoins its own Zamboni.
 - `public/host.js` and `public/zamboni.js` draw the arena with three.js. The Zambonis clean the scuffed ice as they drive.
 - `public/play.js` is the phone controller, and `public/tilt.js` is the tilt math it uses.

@@ -41,6 +41,7 @@ const STATIC = {
   '/help.html': 'public/help.html',
   '/version.js': 'src/version.js',
   '/race.js': 'src/race.js',
+  '/tracks.js': 'src/tracks.js',
   '/vendor/three.module.js': 'node_modules/three/build/three.module.js',
   '/vendor/three.core.js': 'node_modules/three/build/three.core.js',
 };

@@ -1,9 +1,20 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.5.0';
+export const VERSION = '1.6.0';
 
 export const CHANGES = [
+  {
+    version: '1.6.0',
+    date: '2026-12-16',
+    title: 'New tracks and custom Zambonis',
+    items: [
+      'Four tracks: the Oval, Slalom (weave through cone gates), Figure-8 (with a crossing at center ice) and Half rink (short and tight, behind a divider). Pick one in the big screen lobby.',
+      'Pick a hat for your driver on your phone: toque, ball cap, helmet, cowboy hat, crown or party hat.',
+      'Your name now rides along the side of your Zamboni. Turn it off on your phone if you like.',
+      'CPU Zambonis back out when they get pinned, and puddles can no longer trap a slow Zamboni.',
+    ],
+  },
   {
     version: '1.5.0',
     date: '2026-12-16',

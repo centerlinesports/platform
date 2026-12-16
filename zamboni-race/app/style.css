@@ -1693,3 +1693,55 @@ body.reduce-motion .solo-pad.on {
   margin: 0.4rem auto;
   opacity: 0.9;
 }
+
+/* ---------- Tracks and custom Zambonis (v1.6) ---------- */
+
+.track-seg {
+  max-width: 40rem;
+}
+
+.track-seg button {
+  background: #0f2a4d;
+  font-size: 0.95rem;
+}
+
+.my-look {
+  margin: 0.8rem 0 0.4rem;
+  text-align: center;
+}
+
+.hat-picker {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+  margin: 0.4rem 0 0.5rem;
+}
+
+.hat-picker button {
+  font-size: 1.5rem;
+  padding: 0.35rem 0;
+  border-radius: 12px;
+  background: #13325a;
+  border: 2px solid transparent;
+}
+
+.hat-picker button[aria-pressed='true'] {
+  border-color: #ffd23f;
+  background: #1d4475;
+}
+
+.my-look .check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.my-look .check input {
+  width: 1.4em;
+  height: 1.4em;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  accent-color: #ffd23f;
+}

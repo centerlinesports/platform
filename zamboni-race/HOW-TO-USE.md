@@ -44,6 +44,23 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 - Counter-clockwise around the cones. First past the checkered line after the last lap wins; others get 20 seconds to finish.
 - Bumping costs speed; the Zamboni behind loses more. Up to 8 Zambonis.
 
+## Tracks
+
+Pick a track in the big screen lobby. The race counts laps along each track's racing line, so shortcuts don't count.
+
+- **⭕ Oval:** round the cones in the middle. The classic.
+- **🚧 Slalom:** the Oval with four cone gates on the back straight. Weave through the gaps.
+- **♾️ Figure-8:** two cone circles with a crossing at center ice. Watch for traffic coming the other way.
+- **🥅 Half rink:** a short, tight track in one end, behind a padded divider. Great for little ones.
+
+Every game mode, power-ups and Clean the ice work on every track.
+
+## Your Zamboni
+
+- On your phone, in the lobby, pick a **hat** for your driver: toque, ball cap, helmet, cowboy hat, crown or party hat. CPU drivers wear hats too.
+- Your **name** rides along the side of your Zamboni. Untick **My name on my Zamboni** to hide it.
+- Your phone remembers your choice for next time.
+
 ## Clean the ice
 
 - Drive anywhere (around the cones). Your Zamboni cleans a stripe behind it; the first Zamboni over a patch gets the credit.

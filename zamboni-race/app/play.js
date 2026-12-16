@@ -54,6 +54,7 @@ const handlers = {
       assistSynced = false;
       sessionStorage.setItem('zr-player', JSON.stringify(joined));
       $('join-error').textContent = '';
+      sendStyle();
     } else if (msg.t === 'kicked') {
       joined = null;
       sessionStorage.removeItem('zr-player');
@@ -98,6 +99,41 @@ for (let n = 1; n <= MAX_CARS; n++) {
   b.addEventListener('click', () => net.send({ t: 'pick', num: n }));
   $('picker').append(b);
 }
+
+// ---------- Custom Zamboni: a hat for the driver and a name decal ----------
+const HATS = [
+  ['none', '🚫', 'No hat'],
+  ['toque', '🧶', 'Toque'],
+  ['cap', '🧢', 'Ball cap'],
+  ['helmet', '⛑️', 'Helmet'],
+  ['cowboy', '🤠', 'Cowboy hat'],
+  ['crown', '👑', 'Crown'],
+  ['party', '🥳', 'Party hat'],
+];
+const STYLE_KEY = 'zr-style';
+const style = { hat: 'none', decal: true, ...JSON.parse(localStorage.getItem(STYLE_KEY) || '{}') };
+function sendStyle() {
+  net.send({ t: 'style', hat: style.hat, decal: style.decal });
+}
+function setStyle(change) {
+  Object.assign(style, change);
+  localStorage.setItem(STYLE_KEY, JSON.stringify(style));
+  for (const b of $('hat-picker').children) b.setAttribute('aria-pressed', String(b.dataset.hat === style.hat));
+  $('decal').checked = style.decal;
+  if (joined) sendStyle();
+}
+for (const [id, emoji, label] of HATS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.hat = id;
+  b.textContent = emoji;
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.addEventListener('click', () => setStyle({ hat: id }));
+  $('hat-picker').append(b);
+}
+$('decal').addEventListener('change', (e) => setStyle({ decal: e.target.checked }));
+setStyle({});
 
 let lastLobby = null;
 function onLobby(msg) {
