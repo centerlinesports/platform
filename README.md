@@ -146,14 +146,14 @@ The contact form lives on its own page, [`/contact/`](https://centerlinesports.a
 ```mermaid
 flowchart LR
     F["Contact form<br/>centerlinesports.app/contact/"] -- "POST (fetch)" --> W["Web3Forms<br/>api.web3forms.com/submit"]
-    W -- "email" --> IM["ImprovMX<br/>hello@centerlinesports.app"]
-    IM -- "forward" --> G["Owner's Gmail<br/>(filtered into labels)"]
+    W -- "email" --> G["Owner's Gmail<br/>(filtered into labels)"]
 ```
 
 | Item | Detail |
 |---|---|
 | Service | [Web3Forms](https://web3forms.com), free plan: 250 submissions per month |
 | Endpoint | `https://api.web3forms.com/submit` |
+| Delivery | The Web3Forms account (and its access key) is registered to the owner's Gmail address, so every form message is emailed straight to that inbox. It doesn't go through ImprovMX or `hello@`. To change where messages land, create a new key on web3forms.com for the new address and replace `access_key` in `contact/index.html`. |
 | Access key | `a616cab1-9cc7-42c4-a488-7f4672434845`, in a hidden `access_key` field. The key is public by design: it only routes messages to the inbox it was created for and doesn't reveal the address. |
 | Sending | The page's script posts with `fetch`, so visitors stay on the page and see "Thanks! Your message was sent." It gives up after 20 seconds with "Couldn't send just now." If the script can't run, the form posts normally and `redirect` returns to `/contact/?sent=1`. |
 | Spam | Hidden honeypot checkbox `botcheck` |
@@ -340,7 +340,7 @@ Each app is a static single-page web app. Details are in each folder's own READM
 | "This Connection Is Not Private" on some devices, while the Mac works | A stray GoDaddy A record or Forwarding sends some lookups to GoDaddy; no valid certificate | Keep only the four GitHub A records, turn off Forwarding, then fix HTTPS below |
 | Settings → Pages: "certificate has not yet been issued" | GitHub's DNS check failed | Fix DNS, wait 10–15 min, clear the custom domain and Save, re-enter `centerlinesports.app` and Save, wait for the green check, then tick **Enforce HTTPS** |
 | Email to `hello@` doesn't arrive | MX/SPF records wrong, an old MX record remains, or Gmail's self-send quirk | ImprovMX → **Check again**; test from a different account; check Spam |
-| Contact form says "Couldn't send just now" | Web3Forms is down, the monthly limit was reached, or the access key changed | Try again later; check the Web3Forms dashboard and email; check ImprovMX logs |
+| Contact form says "Couldn't send just now" | Web3Forms is down, the monthly limit was reached, or the access key changed | Try again later; check the Web3Forms dashboard and the Gmail inbox it delivers to (and Spam) |
 | A change isn't showing | Publish still running or stalled, or the browser cache | Check the repo's Actions tab (the retry workflow re-runs a stalled publish); hard-refresh |
 | A Home Screen icon opens partway down the page | The icon saved an address with `#section`, or iOS resumed the last scroll position | Delete the icon, open the page at the top in Safari, then Add to Home Screen again |
 | New icon or link preview not showing | Browsers and messaging apps cache them | Usually clears within a day |
