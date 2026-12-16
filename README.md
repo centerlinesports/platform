@@ -215,8 +215,9 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   └── hockey-/soccer-preview.jpg    "See the apps" screenshots
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
+├── zamboni-race/         Zamboni Race party game (source only, not on the site yet; see its README)
 ├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
-└── .github/workflows/    hockey-, soccer-tests.yml; pages-retry.yml
+└── .github/workflows/    hockey-, soccer-, zamboni-race-tests.yml; pages-retry.yml
 ```
 
 Everything in the repo is public and reachable at `centerlinesports.app/<path>`, including the folders that aren't linked from the homepage.
