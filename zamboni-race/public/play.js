@@ -4,6 +4,7 @@ import { MODE } from './transport.js';
 import { COLORS, MAX_CARS } from './race.js';
 import { pose, tiltInput, neutralFrom } from './tilt.js';
 import { showVersion, wireHelpButtons, maybeShowWhatsNew } from './whatsnew.js';
+import { buzz, hapticsOn, setHaptics } from './haptics.js';
 
 showVersion();
 wireHelpButtons();
@@ -114,6 +115,7 @@ function onLobby(msg) {
 }
 
 let wasCounting = false;
+let lastCount = 0;
 
 const ORD = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 
@@ -136,6 +138,13 @@ function onRace(msg) {
   show('race-screen');
   const counting = msg.phase === 'countdown';
   if (counting && !wasCounting) startCountdownCalibration();
+  // Buzzes: each countdown number, GO, and whatever happened to my Zamboni.
+  const n = counting ? Math.ceil(-msg.clock) : 0;
+  if (counting && n !== lastCount) buzz('count');
+  if (!counting && wasCounting) buzz('go');
+  lastCount = n;
+  for (const e of new Set(msg.ev ?? [])) buzz(e);
+  $('race-boost').classList.toggle('hidden', !msg.boost);
   wasCounting = counting;
   $('count').classList.toggle('hidden', !counting && msg.clock > 0.8);
   $('count').textContent = counting ? Math.ceil(-msg.clock) : 'GO!';
@@ -398,6 +407,11 @@ $('tilt-pedals').addEventListener('change', (e) => {
   settings.pedals = e.target.checked;
   saveSettings();
   refreshTiltUI();
+});
+$('haptics').checked = hapticsOn();
+$('haptics').addEventListener('change', (e) => {
+  setHaptics(e.target.checked);
+  if (e.target.checked) buzz('bump');
 });
 $('tilt-sens').addEventListener('change', (e) => {
   settings.sens = e.target.value;

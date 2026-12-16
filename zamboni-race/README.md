@@ -129,6 +129,14 @@ How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, 
 - **Clean the ice** (`mode: 'clean'`): the race ends at `timeLimit` (60/90/120/180 s) or at 97% clean, and standings sort by `cleaned`. CPUs weave between lanes to find scuffed ice.
 - **Season:** `src/rooms.js` scores each finished race into `room.season` (keyed by player id, so changing numbers keeps points): `POINTS = [10, 8, 6, 5, 4, 3, 2, 1]`, 0 for a lap-race DNF, +2 for Cleanest sheet in lap races. The lobby message carries `mode`, `timeLimit`, `racesRun` and the `season` table. Host messages `mode`, `time` and `resetSeason` change them between races. Tests: `test/scoring.test.js`.
 
+## Power-ups, themes, sound and haptics
+
+- **Items:** `src/race.js` `Items` places 3 turbos, 2 puddles, 2 slush patches and 3 pucks on random lane spots (not near the start). `touch(car)` returns physics mods for `stepCar(car, dt, mods)`: turbo raises top speed to 16 and doubles acceleration for 2.5 s; puddle caps speed at 6 with extra drag; slush caps at 7 and cuts steering to 45%; a puck halves speed and turns the car. Turbos and pucks respawn elsewhere. The room's `items` flag (lobby checkbox, host message `items`) turns them on or off. Tests: `test/items.test.js`.
+- **Events:** each tick a race records `[carNum, kind]` for bump, wall, turbo, puck, puddle, slush and finish (bumps and walls rate-limited per car). `sendState` sends them once: all to the big screen (`ev`), each phone its own.
+- **Themes:** `public/zamboni.js` `buildArena(scene, ice, theme)` builds the arena into a group the host swaps when the room's `theme` changes (arena, pond, night). `Ice.setTheme` redraws the markings (the pond has none).
+- **Sound:** `public/sound.js` synthesizes everything with Web Audio (no files): oscillators and filtered noise. It unlocks on the first tap or key press; on/off in localStorage `zr-sound`.
+- **Haptics:** `public/haptics.js` uses `navigator.vibrate` (Android). iOS Safari has no vibrate, so it clicks a hidden `<input type=checkbox switch>`, which iOS 18+ answers with a light tap when Safari allows. On/off in localStorage `zr-haptics`.
+
 ## Version, Help and What's new
 
 - **Version:** `src/version.js` holds `VERSION` and `CHANGES` (newest first: version, date, title, items). `package.json` carries the same version; `test/version.test.js` fails if they drift.
@@ -173,6 +181,4 @@ Yes, with the web version. Open the site on the iPad and add it to the Home Scre
 
 ## Ideas for later
 
-- Sound: crowd noise, horn at the start, engine hum.
-- Power-ups like a snow dump that slows the car behind.
 - A native SwiftUI app only if you want it in the App Store.

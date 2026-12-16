@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { connect } from './net.js';
 import { MODE } from './transport.js';
 import { gridSpot, COLORS, CLEAN_TIMES } from './race.js';
-import { Ice, buildArena, buildZamboni } from './zamboni.js';
+import { Ice, buildArena, buildZamboni, buildItem } from './zamboni.js';
+import { sfx, unlock, engineHum, soundOn, setSound } from './sound.js';
 import { showVersion, wireHelpButtons, maybeShowWhatsNew } from './whatsnew.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,8 +26,18 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a1220);
 scene.fog = new THREE.Fog(0x0a1220, 70, 140);
 
-const ice = new Ice();
-buildArena(scene, ice);
+// The rink theme comes from the room, so every screen watching it matches.
+let theme = 'arena';
+const ice = new Ice(theme);
+let arena = buildArena(scene, ice, theme);
+function setTheme(next) {
+  if (next === theme) return;
+  theme = next;
+  scene.remove(arena);
+  arena.traverse((o) => o.geometry?.dispose?.());
+  ice.setTheme(theme);
+  arena = buildArena(scene, ice, theme);
+}
 
 const topCam = new THREE.PerspectiveCamera(36, 16 / 9, 1, 300);
 const driverCam = new THREE.PerspectiveCamera(70, 16 / 9, 0.1, 200);
@@ -161,6 +172,9 @@ function onLobby(msg) {
     : 'Race laps: first past the checkered line after the last lap wins. Cleanest sheet earns 2 bonus points.';
   $('lobby-season').classList.toggle('hidden', !renderSeason('lobby', msg));
   if (phase === 'finished') renderSeason('results', msg);
+  setTheme(msg.theme ?? 'arena');
+  for (const b of document.querySelectorAll('[data-theme]')) b.setAttribute('aria-pressed', String(b.dataset.theme === msg.theme));
+  $('items-toggle').checked = msg.items !== false;
   const grid = $('player-grid');
   grid.innerHTML = '';
   if (!msg.players.length) {
@@ -187,11 +201,56 @@ function onLobby(msg) {
   }
 }
 
+// ---------- Power-ups and hazards ----------
+const itemMeshes = new Map(); // id -> mesh
+function syncItems(list) {
+  const live = new Set(list.map((it) => it.id));
+  for (const [id, mesh] of itemMeshes) {
+    if (!live.has(id)) {
+      scene.remove(mesh);
+      itemMeshes.delete(id);
+    }
+  }
+  for (const it of list) {
+    if (itemMeshes.has(it.id)) continue;
+    const mesh = buildItem(it.k);
+    mesh.position.set(it.x, 0, -it.y);
+    scene.add(mesh);
+    itemMeshes.set(it.id, mesh);
+  }
+}
+
+// ---------- Sound cues from the race ----------
+let lastCount = null;
+function playCues(msg) {
+  if (msg.phase === 'countdown') {
+    const n = Math.ceil(-msg.clock);
+    if (n !== lastCount && n >= 1 && n <= 3) sfx.beep();
+    lastCount = n;
+  } else if (msg.phase === 'racing' && lastCount != null) {
+    sfx.go();
+    lastCount = null;
+  }
+  const seen = new Set();
+  for (const [, e] of msg.ev ?? []) {
+    if (seen.has(e)) continue; // one of each per update is plenty
+    seen.add(e);
+    sfx[e]?.();
+  }
+}
+
 function onState(msg) {
   if (msg.phase === 'countdown' && phase !== 'countdown') {
     ice.reset();
     snaps.length = 0;
     syncCars(msg.cars.map((c) => c.n));
+  }
+  syncItems(msg.phase === 'finished' ? [] : msg.items ?? []);
+  playCues(msg);
+  if (msg.phase === 'finished' && phase !== 'finished') setTimeout(sfx.cheer, 600);
+  for (const c of msg.cars) {
+    const car = cars.get(c.n);
+    if (car) car.mesh.userData.flame.visible = !!c.b;
   }
   latest = msg;
   snaps.push({ at: performance.now(), cars: new Map(msg.cars.map((c) => [c.n, c])) });
@@ -205,6 +264,7 @@ function setPhase(p) {
   phase = p;
   $('lobby').classList.toggle('hidden', p !== 'lobby');
   for (const id of ['standings', 'lap-banner', 'pip-frame']) $(id).classList.toggle('hidden', p === 'lobby');
+  if (p === 'lobby') syncItems([]);
   if (p === 'finished') resultsShownAt = performance.now() + 1800; // let the winner cross the line first
   else $('results').classList.add('hidden');
 }
@@ -302,6 +362,19 @@ function stepTime(dir) {
 $('time-down').addEventListener('click', () => stepTime(-1));
 $('time-up').addEventListener('click', () => stepTime(1));
 $('reset-season').addEventListener('click', () => net.send({ t: 'resetSeason' }));
+for (const b of document.querySelectorAll('[data-theme]')) b.addEventListener('click', () => net.send({ t: 'theme', theme: b.dataset.theme }));
+$('items-toggle').addEventListener('change', (e) => net.send({ t: 'items', on: e.target.checked }));
+// Sound: browsers only start audio after a tap or key press.
+addEventListener('pointerdown', unlock);
+addEventListener('keydown', unlock);
+function refreshSoundBtn() {
+  $('sound-btn').textContent = soundOn() ? '🔊 Sound' : '🔇 Sound off';
+}
+$('sound-btn').addEventListener('click', () => {
+  setSound(!soundOn());
+  refreshSoundBtn();
+});
+refreshSoundBtn();
 $('again').addEventListener('click', () => net.send({ t: 'start' }));
 $('to-lobby').addEventListener('click', () => net.send({ t: 'lobby' }));
 function toggleFullscreen() {
@@ -433,6 +506,11 @@ function frame(now) {
     }
   }
   ice.update();
+  for (const mesh of itemMeshes.values()) if (mesh.userData.spin) mesh.userData.spin.rotation.y = now / 400;
+  if (phase === 'racing' && latest) {
+    const avg = latest.cars.reduce((a, c) => a + Math.abs(c.s), 0) / Math.max(1, latest.cars.length);
+    engineHum(Math.min(1, avg / 11));
+  } else engineHum(0);
 
   if (phase === 'finished' && resultsShownAt && now > resultsShownAt) {
     $('results').classList.remove('hidden');

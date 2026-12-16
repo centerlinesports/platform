@@ -13,6 +13,8 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 
 ## The big screen
 
+- **Rink:** 🏟️ Arena, 🌲 Outdoor pond or 🌙 Night game (looks only). **⚡ Power-ups and hazards** on or off.
+- **🔊 Sound** (bottom left) turns big-screen sound on or off.
 - **Lobby:** the QR code, the room code and every driver. **✕** removes a driver. **+ CPU Zamboni** adds a computer driver.
 - **Game:** **🏁 Race laps** (Laps − / + sets 1 to 10) or **🧽 Clean the ice** (Time − / + sets 1, 1½, 2 or 3 minutes).
 - **Race:** top view, a driver cam that cuts between the leaders, live standings, the lap and the clock.
@@ -53,6 +55,18 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 - Each race in the room scores **10, 8, 6, 5, 4, 3, 2, 1** by place (0 for a DNF in a lap race).
 - The **Season** table (lobby and results) shows points, wins 🏆 and Cleanest sheet awards 🧽. Points follow the driver, not the number.
 - **Reset season** starts over. Phones show the points earned and the season total.
+
+## Power-ups and hazards
+
+- **⚡ Turbo** (gold gem): 2½ s boost; the phone shows ⚡ TURBO. Respawns elsewhere.
+- **💧 Puddle**: slows you while you're in it. **Slush**: slow and heavy steering.
+- **Puck**: knocks you sideways and costs speed. Respawns elsewhere.
+- Never on the start line; new spots every race.
+
+## Sound and buzzes
+
+- Big screen: engine hum, 3-2-1 beeps, start horn, bumps, turbo whoosh, puck clack, splash, crowd cheer. Starts after the first tap (browser rule).
+- Phones buzz on the countdown, GO, bumps, boards, turbos, pucks, puddles and the finish. Android vibrates; iPhone (iOS 18+) gets a light tap when Safari allows. Off switch under ⚙︎ Controls.
 
 ## CPU Zambonis
 
