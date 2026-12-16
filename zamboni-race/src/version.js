@@ -1,9 +1,20 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 
 export const CHANGES = [
+  {
+    version: '1.5.0',
+    date: '2026-12-16',
+    title: 'Install as an app, colorblind colors and bigger controls',
+    items: [
+      '📲 Install as an app: add Zamboni Race to your Home Screen, Dock or desktop. It opens full screen and keeps working if the Wi-Fi blinks.',
+      'Colorblind-safe colors: one tap swaps the Zamboni colors to a set everyone can tell apart (⚙︎ Display on the big screen, or Controls on a phone).',
+      'Bigger controls and text for small hands and the back row.',
+      'Reduced motion: no camera cuts or spins. It turns on by itself if your device asks for less motion.',
+    ],
+  },
   {
     version: '1.4.0',
     date: '2026-12-16',

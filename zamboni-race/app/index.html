@@ -19,11 +19,17 @@
           <a href="play.html"><button>Join on my phone</button></a>
           <a href="host.html?solo"><button>Play solo vs CPU</button></a>
         </div>
+        <p class="install-row"><button type="button" id="install-btn">📲 Install as an app</button></p>
+        <p class="install-note hidden" id="install-note"></p>
         <p class="landing-foot"><a href="help.html">Help: everything you can do</a> · <span class="version-tag" data-version></span></p>
       </div>
     </main>
     <script type="module">
       import { showVersion, maybeShowWhatsNew } from './whatsnew.js';
+      import { registerServiceWorker, wireInstallButton } from './pwa.js';
+      import './access.js';
+      registerServiceWorker();
+      wireInstallButton(document.getElementById('install-btn'), document.getElementById('install-note'));
       showVersion();
       maybeShowWhatsNew();
     </script>

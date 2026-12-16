@@ -83,6 +83,19 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 
 - Scan the small **Watch on your phone** QR code. The phone shows the live rink, standings and results, and can't change anything. Up to 12 watchers; the big screen shows the count.
 
+## Install as an app
+
+- On the start page tap **📲 Install as an app**. Chrome, Edge and Android install in one tap. **iPhone/iPad:** Safari › Share › **Add to Home Screen**. **Mac Safari:** File › **Add to Dock**.
+- It opens full screen with no browser bars, and the big screen turns sideways where the device allows it.
+- It keeps a copy of itself, so it opens even if the Wi-Fi blinks. Racing still needs a connection. Updates arrive the next time it opens online.
+
+## Display: colors, size, motion
+
+- Big screen: **⚙︎ Display**. Phone: **⚙︎ Controls › Display**. Each device remembers its choice.
+- **Colorblind-safe colors** swaps to a palette people with red-green or blue-yellow color blindness can tell apart.
+- **Bigger controls and text** for small hands and the back row.
+- **Reduced motion** stops camera cuts and spins. It starts on when the device's Reduce Motion setting is on.
+
 ## What's new popup and version
 
 - The version number shows on the big screen, the phones and the Help page.
@@ -94,3 +107,32 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 - **"No race with that code":** check the code; the big screen must stay open.
 - **A phone can't join on some Wi-Fi:** switch that phone to mobile data.
 - **Tilt is greyed out:** no motion sensor, or not the https site.
+
+## Testing on real devices
+
+Run this before a big event, and after each update. Use the live site (https), not a Mac on Wi-Fi.
+
+**Big screen (iPad, Mac or TV)**
+- [ ] Start page opens; **📲 Install as an app** adds it to the Home Screen / Dock, and it opens full screen.
+- [ ] Lobby shows the join QR and the watch QR; the version and What's new popup show once.
+- [ ] Sound plays after the first tap; 🔊 turns it off.
+- [ ] ⚙︎ Display: colorblind colors change the lobby and the Zambonis; bigger text; reduced motion stops camera cuts.
+- [ ] Leave it 10 minutes in the lobby: it doesn't dim or drop the room (Auto-Lock set to Never on iPad).
+
+**iPhone (Safari)**
+- [ ] Scan the join QR on mobile data (Wi-Fi off): it joins and picks a number.
+- [ ] Tilt: tap **Use tilt**, allow Motion & Orientation; steering follows the lean in portrait and landscape.
+- [ ] Buzz on bumps (iOS 18+, may be silent on older iOS). Kid assist keeps the gas on.
+- [ ] Lock the phone for 10 seconds mid-race and unlock: it rejoins its own Zamboni.
+- [ ] Add to Home Screen: the controller opens full screen and still joins.
+
+**Android (Chrome)**
+- [ ] Join on mobile data; tilt works with no permission prompt; buzz works.
+- [ ] Install prompt appears from the start page.
+
+**Spectator and solo**
+- [ ] A third phone scans the watch QR: it sees the live race, held upright and sideways.
+- [ ] `host.html?solo` on an iPad: on-screen pads drive, CPUs race.
+
+**School or office Wi-Fi**
+- [ ] A phone on the venue Wi-Fi joins. If not, mobile data is the fix (say so in the briefing).

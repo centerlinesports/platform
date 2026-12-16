@@ -145,12 +145,19 @@ How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, 
 - **Spectators** (`host.html?watch=CODE`): the `watch` message adds the screen to `room.spectators` (max 12), which get the same `lobby` and `state` messages as the big screen and control nothing. In the web version they connect like phones (`joinPeer`). On tall screens the top camera turns so the rink runs up the screen, and fog is pushed back with the camera.
 - Tests: `test/play-modes.test.js`.
 
+## Install, offline and accessibility (v1.5)
+
+- **Install (PWA):** `public/manifest.webmanifest` (big screen, `id: host.html`, landscape) and `public/play.webmanifest` (controller). `public/pwa.js` registers the service worker (secure contexts only), keeps Chrome's `beforeinstallprompt` for the **📲 Install as an app** button, shows Safari's Add to Home Screen / Add to Dock steps otherwise, and calls `screen.orientation.lock('landscape')` after full screen where supported.
+- **Offline shell:** `public/sw.js` is network-first with a cache fallback, so updates show at once and a dropped connection still opens the app. The cache is named `zr-<VERSION>` and old ones are deleted on activate; `test/version.test.js` fails if the name drifts from `VERSION` or a cached file isn't in the build. Cross-origin traffic (PeerJS broker, QR images) is never cached.
+- **Accessibility:** `public/access.js` keeps `{colorblind, big, reduceMotion}` per device in localStorage `zr-access` (reduced motion defaults to `prefers-reduced-motion`). `colorFor(num)` returns the normal color or the Okabe-Ito colorblind-safe palette; host and phone use it everywhere a Zamboni's color is drawn, and rebuild meshes on change. Body classes `colorblind`, `big-ui` and `reduce-motion` drive the CSS. Reduced motion also keeps the driver cam on the leader with no cuts and stops the turbo spin.
+- **Real-device checklist:** see "Testing on real devices" in `HOW-TO-USE.md`.
+
 ## Version, Help and What's new
 
 - **Version:** `src/version.js` holds `VERSION` and `CHANGES` (newest first: version, date, title, items). `package.json` carries the same version; `test/version.test.js` fails if they drift.
 - **Help:** `public/help.html` is the in-game guide. The big screen and phones open it in a full-screen frame over the game (`public/whatsnew.js` `openHelp`), so a phone stays connected to the race. `HOW-TO-USE.md` is the same guide for GitHub.
 - **What's new:** `public/whatsnew.js` compares `VERSION` with localStorage `zr-seen-version` on each device and shows the unseen `CHANGES` once, then saves the version. A first visit sees just the newest entry.
-- **Shipping a feature:** bump `VERSION` and `package.json`, add a `CHANGES` entry at the top, update `help.html`, `HOW-TO-USE.md` and this README, then `npm run build:web app`.
+- **Shipping a feature:** bump `VERSION` and `package.json`, add a `CHANGES` entry at the top, update `help.html`, `HOW-TO-USE.md` and this README, then `npm run build:web app`. The service worker cache name in `public/sw.js` must change with the version.
 
 ## Questions and answers
 
@@ -181,6 +188,7 @@ Yes, with the web version. Open the site on the iPad and add it to the Home Scre
 - `src/rooms.js` handles room codes, joining, numbers and results. A phone that reloads or drops Wi-Fi rejoins its own Zamboni.
 - `public/host.js` and `public/zamboni.js` draw the arena with three.js. The Zambonis clean the scuffed ice as they drive.
 - `public/play.js` is the phone controller, and `public/tilt.js` is the tilt math it uses.
+- `public/pwa.js`, `public/sw.js` and `public/access.js` are the installable app, the offline copy and the Display options.
 - `src/version.js` and `public/whatsnew.js` are the version number, the What's new popup and the Help overlay. `public/help.html` is the in-game guide.
 
 ## Test

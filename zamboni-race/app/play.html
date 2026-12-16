@@ -7,6 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#0b1f3a" />
     <title>Zamboni Race · Controller</title>
+    <link rel="manifest" href="play.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Zamboni Pad" />
     <link rel="apple-touch-icon" href="icons/icon-180.png" />
     <link rel="icon" href="icons/icon-192.png" />
     <link rel="stylesheet" href="style.css" />
@@ -113,6 +115,8 @@
           </div>
           <div class="settings-note">Hold the phone however is comfortable and tap Recalibrate. That pose means straight and coasting. It also resets at every countdown.</div>
         </div>
+        <div class="settings-label">Display</div>
+        <div id="display-options"></div>
         <label class="check"><input type="checkbox" id="assist" /> 🧒 Kid assist</label>
         <div class="settings-note">The gas stays on (tap BRAKE to slow), steering is gentler, and the Zamboni steers itself around the rink when you let go. A bit slower on top.</div>
         <label class="check"><input type="checkbox" id="haptics" checked /> Buzz on bumps, turbos and the finish</label>

@@ -25,3 +25,19 @@ test('What\'s new shows unseen versions once, and the newest on a first visit', 
   assert.deepEqual(unseenChanges(VERSION), []);
   assert.ok(unseenChanges('0.0.1').length === CHANGES.length);
 });
+
+test('the offline cache is named for this version, so a new release replaces it', async () => {
+  const sw = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
+  assert.match(sw, new RegExp(`const CACHE = 'zr-${VERSION.replace(/\./g, '\\.')}';`));
+});
+
+test('every offline shell file is in the web build', async () => {
+  const sw = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
+  const build = await readFile(new URL('../scripts/build-web.js', import.meta.url), 'utf8');
+  const shell = [...sw.matchAll(/'([\w./-]+\.(?:html|m?js|css|webmanifest|png))'/g)].map((m) => m[1]);
+  assert.ok(shell.length > 20);
+  for (const f of shell) {
+    if (f === 'transport.js' || f.startsWith('icons/')) continue; // written by the build / copied as a folder
+    assert.ok(build.includes(`'${f}'`), `${f} is copied by scripts/build-web.js`);
+  }
+});
