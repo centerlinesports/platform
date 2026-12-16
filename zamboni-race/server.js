@@ -37,6 +37,7 @@ const STATIC = {
   '/play.webmanifest': 'public/play.webmanifest',
   '/sound.js': 'public/sound.js',
   '/haptics.js': 'public/haptics.js',
+  '/sharecard.js': 'public/sharecard.js',
   '/help': 'public/help.html',
   '/help.html': 'public/help.html',
   '/version.js': 'src/version.js',

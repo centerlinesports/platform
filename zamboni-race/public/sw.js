@@ -1,7 +1,7 @@
 // Service worker: lets Zamboni Race open from the Home Screen even on a shaky
 // connection. Network first, so an update shows up right away; the cache is only
 // a fallback. CACHE must match VERSION in src/version.js (a test checks it).
-const CACHE = 'zr-1.6.0';
+const CACHE = 'zr-1.7.0';
 const SHELL = [
   './',
   'index.html',
@@ -18,6 +18,7 @@ const SHELL = [
   'whatsnew.js',
   'sound.js',
   'haptics.js',
+  'sharecard.js',
   'access.js',
   'pwa.js',
   'version.js',

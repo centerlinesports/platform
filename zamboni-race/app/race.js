@@ -32,6 +32,12 @@ const PHYSICS = {
 };
 
 export const COUNTDOWN_SECONDS = 3;
+// Team mode: odd numbers race for Team Frost, even numbers for Team Blaze.
+export const TEAMS = {
+  frost: { name: 'Team Frost', emoji: '❄️', color: '#56B4E9' },
+  blaze: { name: 'Team Blaze', emoji: '🔥', color: '#E69F00' },
+};
+export const teamOf = (num) => (num % 2 ? 'frost' : 'blaze');
 export const MODES = ['laps', 'clean']; // first to finish, or most ice cleaned
 export const CLEAN_TIMES = [60, 90, 120, 180]; // seconds for a Clean the ice game
 export const CLEAN_FINISH = 0.97; // a Clean the ice game ends early at 97% clean

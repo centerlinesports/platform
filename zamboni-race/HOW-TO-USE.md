@@ -73,6 +73,18 @@ Every game mode, power-ups and Clean the ice work on every track.
 - The **Season** table (lobby and results) shows points, wins 🏆 and Cleanest sheet awards 🧽. Points follow the driver, not the number.
 - **Reset season** starts over. Phones show the points earned and the season total.
 
+## Replay, photo finish and sharing
+
+- **▶ Replay finish** on the results screen (or press **R**) plays the last few seconds before and after the winner crossed the line, in slow motion.
+- **📸 Photo finish:** when the top two finish less than half a second apart, the results show a photo of the winner at the line and the winning margin.
+- **📤 Share results** on the big screen makes a picture of the results (with the photo finish, if there was one). **📤 Share my result** on a phone makes a picture of your own result. iPhone, iPad, Android and Mac Safari open the share sheet; other browsers save a PNG.
+
+## Teams
+
+- Tick **👥 Teams** in the lobby. Odd numbers race for **❄️ Team Frost**, even numbers for **🔥 Team Blaze**. Pick your number on your phone to pick your team.
+- A lap race adds up each team's race points; Clean the ice adds up the ice each team cleaned. The results show the team totals and the season's team wins.
+- 2v2 is four drivers, but any mix works, CPUs included.
+
 ## Power-ups and hazards
 
 - **⚡ Turbo** (gold gem): 2½ s boost; the phone shows ⚡ TURBO. Respawns elsewhere.

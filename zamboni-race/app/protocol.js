@@ -78,12 +78,14 @@ export function handleMessage(lobby, client, msg, joinUrlFor) {
     case 'items':
     case 'theme':
     case 'track':
+    case 'teams':
     case 'cpu':
       if (client.role !== 'host' || !room) return;
       if (msg.t === 'cpu') room.setCpuLevel(msg.level);
       if (msg.t === 'items') room.setItems(msg.on);
       if (msg.t === 'theme') room.setTheme(msg.theme);
       if (msg.t === 'track') room.setTrack(msg.track);
+      if (msg.t === 'teams') room.setTeams(msg.on);
       if (msg.t === 'mode') room.setMode(msg.mode);
       if (msg.t === 'time') room.setTimeLimit(msg.seconds);
       if (msg.t === 'resetSeason') room.resetSeason();

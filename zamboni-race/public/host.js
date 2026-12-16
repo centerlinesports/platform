@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { connect } from './net.js';
 import { MODE } from './transport.js';
-import { gridSpot, CLEAN_TIMES, trackById } from './race.js';
+import { gridSpot, CLEAN_TIMES, trackById, TEAMS, teamOf } from './race.js';
+import { drawResultsCard, shareCanvas } from './sharecard.js';
 import { access, colorFor, onAccessChange, displayOptions } from './access.js';
 import { registerServiceWorker, lockLandscape } from './pwa.js';
 registerServiceWorker();
@@ -307,6 +308,8 @@ function onLobby(msg) {
   for (const b of document.querySelectorAll('[data-track]')) b.setAttribute('aria-pressed', String(b.dataset.track === track.id));
   $('track-help').textContent = `${track.name}: ${track.blurb}`;
   $('items-toggle').checked = msg.items !== false;
+  $('teams-toggle').checked = !!msg.teams;
+  document.body.classList.toggle('teams', !!msg.teams);
   const grid = $('player-grid');
   grid.innerHTML = '';
   if (!msg.players.length) {
@@ -316,7 +319,7 @@ function onLobby(msg) {
     const el = document.createElement('div');
     el.className = 'player-card';
     el.innerHTML = `<span class="badge" style="background:${colorFor(p.num)}">${p.num}</span><span class="name"></span><span class="tag">${
-      p.bot ? 'CPU' : p.online ? '' : 'offline'
+      (msg.teams ? `${TEAMS[teamOf(p.num)].emoji} ` : '') + (p.bot ? 'CPU' : p.online ? '' : 'offline')
     }</span>${p.bot ? '' : `<button class="assist-btn" aria-pressed="${p.assist}" title="Kid assist: auto-gas and gentle steering">🧒</button>`}<button class="remove-btn" title="Remove">✕</button>`;
     el.querySelector('.name').textContent = p.name;
     el.querySelector('.remove-btn').addEventListener('click', () => net.send({ t: 'remove', num: p.num }));
@@ -380,8 +383,11 @@ function onState(msg) {
   if (msg.phase === 'countdown' && phase !== 'countdown') {
     ice.reset();
     snaps.length = 0;
+    tape.length = 0;
+    photo = null;
     syncCars(msg.cars.map((c) => c.n));
   }
+  if (msg.phase !== 'countdown' && msg.clock > (tape.at(-1)?.clock ?? -1)) tape.push({ clock: msg.clock, cars: new Map(msg.cars.map((c) => [c.n, c])) });
   syncItems(msg.phase === 'finished' ? [] : msg.items ?? []);
   playCues(msg);
   if (msg.phase === 'finished' && phase !== 'finished') setTimeout(sfx.cheer, 600);
@@ -440,7 +446,7 @@ function updateHud(msg) {
   $('standings-rows').innerHTML = msg.cars
     .map(
       (c) =>
-        `<div class="row"><span class="place">${c.place}</span><span class="badge" style="background:${colorFor(c.n)}">${c.n}</span><span class="name">${escapeHtml(
+        `<div class="row"><span class="place">${c.place}</span><span class="badge" style="background:${colorFor(c.n)}">${c.n}</span><span class="name">${msg.teams ? TEAMS[teamOf(c.n)].emoji : ''}${escapeHtml(
           c.name,
         )}</span><span class="lap">${clean ? `${Math.round(c.cl)}%` : c.fin != null ? '🏁' : `L${c.lap}`}</span></div>`,
     )
@@ -473,13 +479,138 @@ function updateHud(msg) {
         (r) =>
           `<div class="row"><span class="place">${ORD[r.place - 1] ?? `${r.place}th`}</span><span class="badge" style="background:${
             colorFor(r.num)
-          }">${r.num}</span><span class="name">${escapeHtml(r.name)}${r.bot ? ' <small>(CPU)</small>' : ''}</span><span class="time">${
+          }">${r.num}</span><span class="name">${r.team ? `${TEAMS[r.team].emoji} ` : ''}${escapeHtml(r.name)}${r.bot ? ' <small>(CPU)</small>' : ''}</span><span class="time">${
             clean ? `${r.cleaned}%` : r.time != null ? `${r.time.toFixed(1)}s` : 'DNF'
           }</span><span class="gain">+${r.points}</span></div>`,
       )
       .join('');
     if (lobbyInfo) renderSeason('results', lobbyInfo);
+    renderTeamResult(msg);
+    if (!photo && !clean) takeFinishPhoto(msg);
+    showPhoto();
+    const extras = !!msg.teamScore || !$('photo-finish').classList.contains('hidden');
+    document.querySelector('.results-card').classList.toggle('compact', extras);
   }
+}
+
+// ---------- Teams ----------
+function renderTeamResult(msg) {
+  const ts = msg.teamScore;
+  $('team-result').classList.toggle('hidden', !ts);
+  if (!ts) return;
+  const won = ts.winner === 'tie' ? null : TEAMS[ts.winner];
+  const wins = lobbyInfo?.teamWins;
+  $('team-result').innerHTML = `<b style="color:${won?.color ?? '#fff'}">${won ? `${won.emoji} ${won.name} wins!` : 'The teams tied!'}</b> ❄️ ${ts.frost} ${ts.unit} · 🔥 ${
+    ts.blaze
+  } ${ts.unit}${wins ? `<span class="team-wins">Team wins this season: ❄️ ${wins.frost} · 🔥 ${wins.blaze}</span>` : ''}`;
+}
+
+// ---------- Replay and photo finish ----------
+// The big screen keeps every state of the race (the tape). After the race it can
+// play the finish again in slow motion, and it takes a photo of the winner at the line.
+const tape = []; // { clock, cars: Map(num -> car state) }
+let replay = null; // { from, to, start }
+let photo = null; // { url, margin, canvas }
+const REPLAY_SPEED = 0.5;
+
+function tapeAt(clock) {
+  if (!tape.length) return null;
+  let i = tape.findIndex((f) => f.clock >= clock);
+  if (i < 0) i = tape.length - 1;
+  const b = tape[i];
+  const a = tape[Math.max(0, i - 1)];
+  const k = b.clock === a.clock ? 1 : THREE.MathUtils.clamp((clock - a.clock) / (b.clock - a.clock), 0, 1);
+  const out = new Map();
+  for (const [n, cb] of b.cars) {
+    const ca = a.cars.get(n) ?? cb;
+    out.set(n, { x: ca.x + (cb.x - ca.x) * k, y: ca.y + (cb.y - ca.y) * k, h: lerpAngle(ca.h, cb.h, k), s: cb.s });
+  }
+  return out;
+}
+
+function finishMoment() {
+  const fins = latest?.results?.map((r) => r.time).filter((t) => t != null) ?? [];
+  if (fins.length) return Math.min(...fins);
+  return tape.at(-1)?.clock ?? 0; // Clean the ice: the last moments
+}
+
+function startReplay() {
+  if (!tape.length || replay) return;
+  const end = finishMoment();
+  replay = { from: Math.max(tape[0].clock, end - 4), to: Math.min(tape.at(-1).clock, end + 1.5), start: performance.now() };
+  smoothLook.set(0, 0, 0); // the driver cam jumps back in time too, so don't ease into it
+  $('results').classList.add('hidden');
+  $('replay-banner').classList.remove('hidden');
+}
+
+function stopReplay() {
+  replay = null;
+  smoothLook.set(0, 0, 0);
+  $('replay-banner').classList.add('hidden');
+  if (phase === 'finished') $('results').classList.remove('hidden');
+}
+
+const photoCam = new THREE.PerspectiveCamera(32, 16 / 9, 0.5, 200);
+const photoTarget = new THREE.WebGLRenderTarget(960, 540, { colorSpace: THREE.SRGBColorSpace });
+// Puts the Zambonis where they were as the winner crossed the line, and photographs the line from above.
+function takeFinishPhoto(msg) {
+  const [first, second] = msg.results;
+  if (!first || first.time == null) return;
+  const state = tapeAt(first.time);
+  if (!state) return;
+  const keep = new Map([...cars].map(([n, c]) => [n, [c.mesh.position.clone(), c.mesh.rotation.y]]));
+  for (const [n, s] of state) if (cars.get(n)) placeCar(cars.get(n), s.x, s.y, s.h);
+  const st = track.start;
+  const midY = (st.y1 + st.y2) / 2;
+  photoCam.position.set(st.x + 1.5, 17, -midY + 9);
+  photoCam.lookAt(st.x, 0, -midY);
+  renderer.setRenderTarget(photoTarget);
+  renderer.setViewport(0, 0, 960, 540);
+  renderer.setScissor(0, 0, 960, 540);
+  renderer.render(scene, photoCam);
+  const px = new Uint8Array(960 * 540 * 4);
+  renderer.readRenderTargetPixels(photoTarget, 0, 0, 960, 540, px);
+  renderer.setRenderTarget(null);
+  for (const [n, [pos, ry]] of keep) {
+    cars.get(n).mesh.position.copy(pos);
+    cars.get(n).mesh.rotation.y = ry;
+  }
+  // WebGL rows start at the bottom; flip them into a canvas.
+  const c = document.createElement('canvas');
+  c.width = 960;
+  c.height = 540;
+  const g = c.getContext('2d');
+  const img = g.createImageData(960, 540);
+  for (let row = 0; row < 540; row++) img.data.set(px.subarray((539 - row) * 960 * 4, (540 - row) * 960 * 4), row * 960 * 4);
+  g.putImageData(img, 0, 0);
+  const margin = second?.time != null ? second.time - first.time : null;
+  photo = { canvas: c, url: c.toDataURL('image/jpeg', 0.85), margin };
+}
+
+// The photo shows when the finish was close (under half a second).
+const PHOTO_MARGIN = 0.5;
+function showPhoto() {
+  const close = photo && photo.margin != null && photo.margin < PHOTO_MARGIN;
+  $('photo-finish').classList.toggle('hidden', !close);
+  if (!close) return;
+  $('photo-img').src = photo.url;
+  $('photo-label').textContent = `📸 Photo finish! Won by ${photo.margin.toFixed(2)} s`;
+}
+
+async function shareResults() {
+  if (!latest?.results) return;
+  const close = photo && photo.margin != null && photo.margin < PHOTO_MARGIN;
+  const card = drawResultsCard({
+    results: latest.results,
+    mode: latest.mode,
+    trackName: track.name,
+    colorFor,
+    teamScore: latest.teamScore,
+    photo: close ? photo.canvas : null,
+    margin: close ? photo.margin : null,
+  });
+  const w = latest.results[0];
+  await shareCanvas(card, 'zamboni-race-results.png', `Zamboni #${w.num} ${w.name} won the Zamboni Race!`);
 }
 
 function escapeHtml(s) {
@@ -504,6 +635,9 @@ for (const b of document.querySelectorAll('[data-cpu]')) b.addEventListener('cli
 for (const b of document.querySelectorAll('[data-theme]')) b.addEventListener('click', () => net.send({ t: 'theme', theme: b.dataset.theme }));
 for (const b of document.querySelectorAll('[data-track]')) b.addEventListener('click', () => net.send({ t: 'track', track: b.dataset.track }));
 $('items-toggle').addEventListener('change', (e) => net.send({ t: 'items', on: e.target.checked }));
+$('teams-toggle').addEventListener('change', (e) => net.send({ t: 'teams', on: e.target.checked }));
+$('replay-btn').addEventListener('click', startReplay);
+$('share-btn').addEventListener('click', shareResults);
 // Sound: browsers only start audio after a tap or key press.
 addEventListener('pointerdown', unlock);
 addEventListener('keydown', unlock);
@@ -525,6 +659,7 @@ function toggleFullscreen() {
 addEventListener('keydown', (e) => {
   if (e.key === 'v' || e.key === 'V') bigIsTop = !bigIsTop;
   if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  if ((e.key === 'r' || e.key === 'R') && phase === 'finished') startReplay();
 });
 // Buttons for touch screens like an iPad, which have no V or F key.
 $('swap-btn').addEventListener('click', () => (bigIsTop = !bigIsTop));
@@ -638,7 +773,12 @@ function renderView(cam, x, y, w, h) {
 function frame(now) {
   requestAnimationFrame(frame);
 
-  if (phase !== 'lobby') {
+  if (replay && phase !== 'finished') stopReplay(); // a new race started
+  const replayClock = replay ? replay.from + ((now - replay.start) / 1000) * REPLAY_SPEED : null;
+  if (replay && replayClock > replay.to) stopReplay();
+  if (replay) {
+    for (const [num, s] of tapeAt(replayClock)) if (cars.get(num)) placeCar(cars.get(num), s.x, s.y, s.h);
+  } else if (phase !== 'lobby') {
     const state = interpolatedCars(now);
     if (state) {
       for (const [num, s] of state) {
@@ -663,7 +803,7 @@ function frame(now) {
     engineHum(Math.min(1, avg / 11));
   } else engineHum(0);
 
-  if (phase === 'finished' && resultsShownAt && now > resultsShownAt) {
+  if (phase === 'finished' && resultsShownAt && now > resultsShownAt && !replay) {
     $('results').classList.remove('hidden');
     resultsShownAt = 0;
   }
