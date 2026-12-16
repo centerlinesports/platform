@@ -110,6 +110,54 @@ for (const dev of DEVICES) {
     await page.click('[data-act=animReset]');
   });
 
+  await test(D, 'Pause stops the animation (tap or click)', async () => {
+    const press = () => dev.hasTouch ? page.tap('#btnPlay') : page.click('#btnPlay');
+    await page.evaluate(() => openDrill(plan.drills[1].id));
+    await press();
+    await page.waitForFunction(() => A && A.playing && A.t > 0.3);
+    ok(await page.locator('#btnPlay').textContent() === '⏸ Pause', 'shows Pause while playing');
+    await press();
+    const t0 = await page.evaluate(() => ({ playing: A.playing, t: A.t, si: A.si }));
+    await page.waitForTimeout(500);
+    const t1 = await page.evaluate(() => ({ playing: A.playing, t: A.t, si: A.si }));
+    ok(!t0.playing && t0.t === t1.t && t0.si === t1.si, JSON.stringify({ t0, t1 }));
+    ok(await page.locator('#btnPlay').textContent() === '▶︎ Play', 'shows Play when paused');
+    // Step ▸ playback can be paused too
+    await page.click('[data-act=animReset]');
+    await page.click('[data-act=animNext]');
+    await page.waitForFunction(() => A && A.playing && A.t > 0.2);
+    await press();
+    ok(await page.evaluate(() => !A.playing), 'Step playback pauses');
+    await page.click('[data-act=animReset]');
+  });
+
+  await test(D, 'setting hides running lines while playing', async () => {
+    const count = () => page.evaluate(() => document.querySelectorAll('#linesLayer [data-lid]').length);
+    const all = await count();
+    await page.evaluate(() => { settings.animLines = 'hide'; animInit(); animDraw(); renderLines(); });
+    ok(await count() === 0, 'hidden while playing');
+    await page.evaluate(() => { settings.animLines = 'current'; renderLines(); });
+    const cur = await count();
+    ok(cur > 0 && cur < all, `only this step: ${cur} of ${all}`);
+    await page.click('[data-act=animReset]');
+    ok(await count() === all, 'lines come back after reset');
+    await page.evaluate(() => { settings.animLines = 'all'; });
+  });
+
+  await test(D, 'highlights the player who has the ball, not after a pass', async () => {
+    // Sample drill 2: F1 carries (step 1), passes to F2 (step 2), F2 shoots (step 3).
+    const who = (si, t) => page.evaluate(([si, t]) => { animInit(); A.si = si; A.t = t; animDraw();
+      return [...frame.hl].map(id => objName(drill.objects.find(o => o.id === id)).split(' ')[0]).sort().join(','); }, [si, t]);
+    ok(await who(0, 0) === 'F1', 'F1 starts with the ball: ' + await who(0, 0));
+    const midPass = await page.evaluate(() => { animInit(); const st = A.steps[1], tr = st.tracks.find(x => x.l.kind === 'pass'); return tr.delay + tr.move / 2; });
+    ok(await who(1, midPass) === '', 'nobody while the pass is in the air: ' + await who(1, midPass));
+    ok(await who(1, 99) === 'F2', 'F2 after receiving: ' + await who(1, 99));
+    ok(await page.evaluate(() => document.querySelectorAll('#objLayer .hl').length) === 1, 'one glow drawn');
+    await page.screenshot({ path: path.join(out, `${D}-ball-highlight.png`) });
+    await page.click('[data-act=animReset]');
+    await page.evaluate(() => openDrill(plan.drills[0].id));
+  });
+
   await test(D, 'saves and reloads from IndexedDB', async () => {
     const want = await page.evaluate(() => drill.objects.length);
     await page.evaluate(() => saveNow());

@@ -1,7 +1,7 @@
 // Fixed tables: line kinds, colours, roles, views, symbols, default settings.
 
 /* ================= constants ================= */
-export const APP_VERSION='2026.12.13';
+export const APP_VERSION='2026.12.16';
 export const STORE='hockeyPlanner.v1', SSTORE='hockeyPlanner.settings.v1';
 export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75}};
 export const LINE_KINDS=Object.keys(KIND);
@@ -20,4 +20,4 @@ export const NET_DIRS=[['up','↑ Up',270],['left','← Left',180],['right','→
 export const netDirOf=o=>{ const r=((o.rot||0)%360+360)%360; const d=NET_DIRS.find(x=>x[2]===r); return d?d[0]:''; };
 export const RES_STYLES=[['classic','Classic'],['stripe','Team stripe'],['trail','Wet-ice trail']];
 export const isMover=o=>o.type==='player'||o.type==='coach'||o.type==='resurfacer';
-export const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role'};
+export const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all',hlPuck:true};

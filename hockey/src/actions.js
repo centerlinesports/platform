@@ -116,9 +116,19 @@ export const ACT={
   setPw:async()=>{ const a=$('#pw1').value, b=$('#pw2').value; if(a.length<3){ toast('Use at least 3 characters'); return; } if(a!==b){ toast('Passwords do not match'); return; } G.settings.pwHash=await hashPw(a); saveSettings(); renderPwBox(); toast('Password saved'); },
   removePw:()=>{ if(!confirm('Remove the password? The app will always open in edit mode.')) return; G.settings.pwHash=null; saveSettings(); renderPwBox(); toast('Password removed'); }
 };
+// While a drill plays the rink redraws every frame. iPhone/iPad Safari can then drop a tap
+// (it sees the page changing under the finger and never sends the click), which made Pause
+// look broken. So buttons in the play bar act on a finger's pointerup, and the click that may
+// follow is ignored. A scroll of the bar sends pointercancel instead, so it presses nothing.
+G.tapDown=null, G.tapDone=null;
+const barBtn=e=>{ const b=e.target.closest&&e.target.closest('#animBar button[data-act]'); return b&&!b.disabled&&ACT[b.dataset.act]?b:null; };
+document.addEventListener('pointerdown',e=>{ G.tapDown=e.pointerType!=='mouse'&&e.isPrimary?barBtn(e):null; });
+document.addEventListener('pointercancel',()=>{ G.tapDown=null; });
+document.addEventListener('pointerup',e=>{ const b=G.tapDown; G.tapDown=null; if(!b||barBtn(e)!==b) return; G.tapDone={b,t:Date.now()}; ACT[b.dataset.act](b,e); });
 document.addEventListener('click',e=>{
   if(menu.classList.contains('show')&&!e.target.closest('#btnMore')) closeMenu();
   const b=e.target.closest('[data-act]'); if(!b||b.tagName==='SELECT'||b.disabled) return;
+  if(G.tapDone&&G.tapDone.b===b&&Date.now()-G.tapDone.t<1000){ G.tapDone=null; e.preventDefault(); return; }
   const f=ACT[b.dataset.act]; if(f){ e.preventDefault(); f(b,e); }
 });
 ctxEl.addEventListener('change',e=>{ if(e.target.dataset.act==='rid'){ const o=selPlayer(); if(o){ pushUndo(); setRoster(o,e.target.value); commit(); } return; }

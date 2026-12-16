@@ -1,5 +1,6 @@
 // Backup reminder, notices, menus, modals, lock.
 import { G } from './g.js';
+import { computeFrame } from './anim.js';
 import { APP_VERSION } from './constants.js';
 import { saveSettings } from './data.js';
 import { exportPlans, logoSVG } from './files.js';
@@ -70,7 +71,11 @@ export function openSettings(tab){
    <span>Print style</span><select id="sPStyle"><option value="same">Same as rink style</option>${Object.entries(RINK_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
    <span>Rink direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
   </div>
-  <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label></div>
+  <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
+  <h4>While a drill plays</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+   <span>Skating lines</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select></div>
+  <label class="chk"><input type="checkbox" id="sHl"${G.settings.hlPuck!==false?' checked':''}> Highlight the player who has the puck</label>
+  <p class="note" style="margin-top:4px">Also used for 🎬 Video. Lines come back when you press ⏮ or start editing.</p></div>
   <div class="pane" data-tab="center"><p class="note" style="margin-top:0">Tip: double-tap center ice on the rink to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
   <div class="pane" data-tab="data"><div id="dataBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -81,8 +86,9 @@ export function openSettings(tab){
   for(const tm of ['A','B']){ const ta=$('#ros'+tm); ta.addEventListener('change',()=>{ G.settings.roster=G.settings.roster||{A:[],B:[]}; G.settings.roster[tm]=parseRoster(tm,ta.value); saveSettings(); syncRosterNames(); refresh(); }); }
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; saveSettings(); applyView(); renderRink(); refresh(); };
-  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlPuck=$('#sHl').checked; saveSettings(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+  $('#sALines').value=G.settings.animLines||'all';
+  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHl'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox();
 }
 export function rinkTilesH(){ const cur=G.settings.rinkStyle||'classic'; let h='';

@@ -15,7 +15,7 @@
 - Gear: tires, sticks, and bumpers
 - Text labels on the rink, numbered markers (0–9), a Color tool to repaint any line or object with a tap, and a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
 - Nets facing up, down, left, or right, plus mini nets
-- Step-by-step animation with play, pause, single step, speed control, and loop
+- Step-by-step animation with play, pause, single step, speed control, and loop. The player who has the puck glows yellow while it plays, and a setting shows all lines, only the current step's lines, or none during playback
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the net)
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time
 - **Run practice** mode for the bench: drill countdown with an alarm, next drill, notes, attendance and groups, station rotation timer, and the screen kept awake

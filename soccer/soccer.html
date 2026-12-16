@@ -323,7 +323,7 @@ const G = {};
 // Fixed tables: line kinds, colours, roles, views, symbols, default settings.
 
 /* ================= constants ================= */
-const APP_VERSION='2026.12.13';
+const APP_VERSION='2026.12.16';
 const STORE='soccerPlanner.v1', SSTORE='soccerPlanner.settings.v1';
 const KIND={skate:{label:'Run',speed:14},back:{label:'Backpedal',speed:8},carry:{label:'Dribble',speed:11},pass:{label:'Pass',speed:34},shot:{label:'Shot',speed:60}};
 const LINE_KINDS=Object.keys(KIND);
@@ -345,7 +345,7 @@ const ORDER={hurdle:.5,ladder:.4,mannequin:2.5,number:4.5,text:5,net:0,minigoal:
 const NET_DIRS=[['up','↑ Up',270],['left','← Left',180],['right','→ Right',0],['down','↓ Down',90]];
 const netDirOf=o=>{ const r=((o.rot||0)%360+360)%360; const d=NET_DIRS.find(x=>x[2]===r); return d?d[0]:''; };
 const isMover=o=>o.type==='player'||o.type==='coach';
-const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role'};
+const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all',hlPuck:true};
 const FIELDS={stripes:{label:'Striped grass',bg:'#5aa85a',st:{c:'#64b464',dir:'v',n:14},ln:'#fff'},checker:{label:'Stadium checkerboard',bg:'#3f9a46',st:{c:'#48a650',dir:'chk',n:12},ln:'#fff'},bands:{label:'Horizontal stripes',bg:'#4f9d55',st:{c:'#5aab60',dir:'h',n:8},ln:'#fff'},flat:{label:'Classic coaching board',bg:'#2f8f46',st:null,ln:'#fff'},white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ln:'#16a34a'}};
 
 /* ---------- util.js ---------- */
@@ -691,9 +691,12 @@ function objMarkup(o,x,y,opt={}){
   else if(o.type==='number'){ rr=2.3*k; const c=o.color||'#0f172a'; s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.4*k)}"/><text${cr} ${FONT} font-size="${R1(2.9*k)}" fill="${textOn(c)}">${o.n??1}</text>`+ring(rr+1*k); }
   else if(o.type==='text'){ const fs=o.size||3, t=o.text||'Text', tw=Math.max(2,t.length*fs*.56);
     s=`<rect x="${R1(-tw/2-.7)}" y="${R1(-fs*.75)}" width="${R1(tw+1.4)}" height="${R1(fs*1.5)}" fill="#000" fill-opacity="0"/>`+(opt.sel?`<rect x="${R1(-tw/2-1)}" y="${R1(-fs*.85)}" width="${R1(tw+2)}" height="${R1(fs*1.7)}" rx=".6" fill="none" stroke="#f59e0b" stroke-width=".4" stroke-dasharray="1.2 .7"/>`:'')+`<text${cr} font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".35em" font-size="${R1(fs)}" fill="${inkFix(o.color||'#111827')}">${esc(t)}</text>`; }
+  if(opt.hl&&(o.type==='player'||o.type==='coach')) s=hlMarkup(o.type==='coach'?rr*1.42:rr,k)+s;
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
 }
+// Glow behind the player who has the ball while the drill plays.
+function hlMarkup(rr,k){ return `<circle class="hl" r="${R1(rr+1.9*k)}" fill="#facc15" fill-opacity=".45" stroke="#eab308" stroke-width="${R1(.55*k)}"/>`; }
 function ghostMarkup(g){ const k=G.settings.size; return g.puck?`<g opacity=".85">${ballMarkup(g.x,g.y,1.25*k)}</g>`:`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(2.4*k)}" fill="none" stroke="#475569" stroke-width=".4" stroke-dasharray="1 .7"/>`; }
 function drillSVG(d,sfx,px,styleKey,fr){
   const saveD=G.drill, saveT=G.themeOverride; G.drill=d; if(styleKey) G.themeOverride=styleKey; const b=getView(d.view);
@@ -752,12 +755,13 @@ function applyView(){
 function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot); if(G.cam!=='flat') fitTilt(); }
 function renderLines(){
   const show=G.settings.showSteps&&maxStep()>1, cur=G.A?G.A.si+1:0; let s='';
-  for(const l of G.drill.lines){ s+=lineMarkup(l,{hit:true,rot:G.rot,showSteps:show,sel:(G.selection&&G.selection.kind==='line'&&G.selection.id===l.id)||inMulti('lines',l.id),op:G.A?(l.step===cur?1:.22):1}); }
+  const mode=G.A?(G.settings.animLines||'all'):'all';
+  if(mode!=='hide') for(const l of G.drill.lines){ if(mode==='current'&&l.step!==cur) continue; s+=lineMarkup(l,{hit:true,rot:G.rot,showSteps:show,sel:(G.selection&&G.selection.kind==='line'&&G.selection.id===l.id)||inMulti('lines',l.id),op:G.A?(l.step===cur?1:.22):1}); }
   linesLayer.innerHTML=s;
 }
 function renderObjects(){
   const pos=G.frame&&G.frame.pos; let s='';
-  for(const o of [...G.drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; s+=objMarkup(o,p.x,p.y,{rot:G.rot,heading:p.rot,anim:!!G.frame,sel:(G.selection&&G.selection.kind==='obj'&&G.selection.id===o.id)||inMulti('objs',o.id)}); }
+  for(const o of [...G.drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; s+=objMarkup(o,p.x,p.y,{rot:G.rot,heading:p.rot,anim:!!G.frame,hl:!!(G.frame&&G.frame.hl&&G.frame.hl.has(o.id)),sel:(G.selection&&G.selection.kind==='obj'&&G.selection.id===o.id)||inMulti('objs',o.id)}); }
   if(G.frame) for(const g of G.frame.ghosts) s+=ghostMarkup(g);
   if(G.frame&&G.frame.trails.length) s=G.frame.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+s;
   objLayer.innerHTML=s;
@@ -868,11 +872,14 @@ function renderDrawer(){ renderCaptions(); renderStations();
   $('#dNets').checked=G.drill.nets!==false; $('#dNets').disabled=!canEdit(); $('#pStart').value=G.plan.startTime||''; $('#pStart').disabled=!canEdit();
 }
 function renderCapView(){ const el=$('#capView'); if(!el) return; const c=G.A&&G.drill.captions&&G.drill.captions[G.A.si+1]; el.hidden=!c; if(c) el.textContent=(G.A.steps.length>1?`Step ${G.A.si+1}: `:'')+c; }
+const setText=(el,t)=>{ if(el&&el.textContent!==t) el.textContent=t; };
 function renderAnimBar(){ renderCapView();
   const be=$('#btnErase'); if(be) be.style.display=(G.drill.lines.length||G.drill.objects.length)?'':'none';
   const n=G.A?G.A.steps.length:maxStep();
-  $('#stepLbl').textContent=G.A?`Step ${G.A.si+1} of ${n}`:(G.drill.lines.length?`${n} step${n>1?'s':''}`:'No lines yet');
-  $('#btnPlay').textContent=(G.A&&G.A.playing&&!G.A.once)?'⏸ Pause':'▶︎ Play';
+  // Only touch the DOM when the text changes: this runs every animation frame, and rewriting
+  // the Play button under a finger can make iPhone/iPad Safari drop the tap.
+  setText($('#stepLbl'),G.A?`Step ${G.A.si+1} of ${n}`:(G.drill.lines.length?`${n} step${n>1?'s':''}`:'No lines yet'));
+  const bp=$('#btnPlay'), playing=!!(G.A&&G.A.playing); setText(bp,playing?'⏸ Pause':'▶︎ Play'); bp.setAttribute('aria-pressed',String(playing));
   $('#btnLoop').classList.toggle('on',G.loop);
 }
 function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`Field: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
@@ -1091,11 +1098,21 @@ function buildTimeline(){
 function computeFrame(){
   const st=G.A.steps[G.A.si], pos=clone(st.startPos), ghosts=[], trails=[], t=Math.max(0,G.A.t);
   for(let j=0;j<G.A.si;j++) for(const tr of G.A.steps[j].tracks) if(tr.trail) trails.push(tr.S.pts);
-  for(const tr of st.tracks){ const d=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur)))*tr.S.len, p=at(tr.S,d);
+  const flying=new Set();
+  for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), d=f*tr.S.len, p=at(tr.S,d), inAir=!isSkate(tr.l.kind)&&f>0&&f<1;
     if(tr.trail&&d>0.2){ const a=tr.S.pts.filter((q,i)=>tr.S.cum[i]<d); a.push({x:p.x,y:p.y}); trails.push(a); }
-    if(tr.actor) pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind)});
+    if(tr.actor){ pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; if(inAir) flying.add(tr.actor); } else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind),inAir});
     if(tr.l.kind==='carry'){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
-  G.frame={pos,ghosts,trails};
+  G.frame={pos,ghosts,trails,hl:puckCarriers(pos,ghosts,flying)};
+}
+// Who has the ball right now: the player or coach nearest each puck that is not in the air
+// (a pass or shot on its way). The ball leaving a player clears the highlight; arriving sets it.
+function puckCarriers(pos,ghosts,flying){
+  const hl=new Set(); if(!G.settings.hlPuck) return hl;
+  const R=5*Math.max(1,G.settings.size), people=G.drill.objects.filter(o=>o.type==='player'||o.type==='coach');
+  const pucks=G.drill.objects.filter(o=>o.type==='puck'&&!flying.has(o.id)).map(o=>pos[o.id]).concat(ghosts.filter(g=>g.puck&&!g.inAir));
+  for(const q of pucks){ let best=null, bd=R; for(const o of people){ const p=pos[o.id]; const dd=Math.hypot(p.x-q.x,p.y-q.y); if(dd<=bd){ bd=dd; best=o.id; } } if(best) hl.add(best); }
+  return hl;
 }
 function animInit(){ if(G.A) return true; if(!G.drill.lines.length){ toast('Draw some lines first'); return false; } G.A={steps:buildTimeline(),si:0,t:0,playing:false,once:false,done:false,shownSi:-1}; return true; }
 function animReset(quiet){ cancelAnimationFrame(G.raf); G.A=null; G.frame=null; if(!quiet){ renderLines(); renderObjects(); renderUI(); renderAnimBar(); } }
@@ -1113,8 +1130,9 @@ function tick(now){
   }
   animDraw(); if(G.A&&G.A.playing) G.raf=requestAnimationFrame(tick);
 }
-function animPlay(){ if(!animInit()) return; if(G.A.playing&&!G.A.once){ G.A.playing=false; renderAnimBar(); return; }
+function animPlay(){ if(!animInit()) return; if(G.A.playing){ animPause(); return; }
   if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; } G.A.once=false; G.A.playing=true; startLoop(); }
+function animPause(){ if(!G.A) return; G.A.playing=false; cancelAnimationFrame(G.raf); renderAnimBar(); }
 function animNext(){ if(!animInit()) return; const st=G.A.steps[G.A.si];
   if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; } else if(G.A.t>=st.dur-1e-6){ if(G.A.si<G.A.steps.length-1){ G.A.si++; G.A.t=0; } else { G.A.si=0; G.A.t=0; } }
   G.A.once=true; G.A.playing=true; startLoop(); }
@@ -1256,14 +1274,14 @@ async function recordVideo(){
   if(!mime||!probe.captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return; }
   if(!G.drill.lines.length){ toast('Draw some lines first'); return; }
   animReset(); const d=G.drill, b=getView(d.view), W=1280, RH=Math.round(W*b.h/b.w/2)*2, TOP=84, CAPH=Object.keys(d.captions||{}).length?96:0, H=TOP+RH+CAPH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
-  const steps=buildTimeline(), n=steps.length, show=G.settings.showSteps&&n>1, HOLD0=1, GAP=.4, HOLD1=1.6, speed=G.speedMul||1;
+  const steps=buildTimeline(), n=steps.length, show=G.settings.showSteps&&n>1, HOLD0=1, GAP=.4, HOLD1=1.6, speed=G.speedMul||1, lm=G.settings.animLines||'all';
   const bounds=[]; let T=HOLD0; steps.forEach((st,i)=>{ bounds.push({i,start:T,end:T+st.dur}); T+=st.dur+(i<n-1?GAP:0); }); const total=T+HOLD1;
   const at=t=>{ if(t<HOLD0) return {si:0,t:0}; for(const x of bounds){ if(t<x.start) return {si:x.i,t:0}; if(t<=x.end) return {si:x.i,t:t-x.start}; } return {si:n-1,t:steps[n-1].dur}; };
   const svgWrap=(inner,sfx)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" width="${W}" height="${RH}"><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><g clip-path="url(#vc${sfx})">${inner}</g></svg>`;
-  const bgs=[]; for(let i=0;i<n;i++) bgs.push(await svgImg(svgWrap(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/>`+rinkMarkup('vb'+i,d.nets!==false)+stationMarkup(d)+d.lines.map(l=>lineMarkup(l,{showSteps:show,op:n>1&&l.step!==i+1?.22:1})).join(''),'b'+i)));
+  const bgs=[]; for(let i=0;i<n;i++) bgs.push(await svgImg(svgWrap(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/>`+rinkMarkup('vb'+i,d.nets!==false)+stationMarkup(d)+d.lines.filter(l=>lm==='all'||(lm==='current'&&l.step===i+1)).map(l=>lineMarkup(l,{showSteps:show,op:n>1&&l.step!==i+1?.22:1})).join(''),'b'+i)));
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
   const frameAt=(si,t)=>{ const sA=G.A, sF=G.frame; G.A={steps,si,t}; computeFrame(); const f=G.frame; G.A=sA; G.frame=sF; return f; };
-  const overlay=f=>svgWrap(f.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+objs.map(o=>{ const q=f.pos[o.id]||o; return objMarkup(o,q.x,q.y,{noId:1,heading:q.rot,anim:1}); }).join('')+f.ghosts.map(ghostMarkup).join(''),'o');
+  const overlay=f=>svgWrap(f.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+objs.map(o=>{ const q=f.pos[o.id]||o; return objMarkup(o,q.x,q.y,{noId:1,heading:q.rot,anim:1,hl:f.hl&&f.hl.has(o.id)}); }).join('')+f.ghosts.map(ghostMarkup).join(''),'o');
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
   const header=si=>{ g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,TOP); g.fillStyle='#fff'; g.font=`700 38px ${FONTV}`; g.textBaseline='middle';
     const nm=(d.name||'Drill'); g.fillText(nm.length>48?nm.slice(0,47)+'…':nm,28,TOP/2); if(n>1){ const st=`Step ${si+1} of ${n}`; g.font=`600 30px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(st,W-28-g.measureText(st).width,TOP/2); } };
@@ -1599,7 +1617,11 @@ function openSettings(tab){
    <span>Print style</span><select id="sPStyle"><option value="same">Same as field style</option>${Object.entries(FIELD_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
    <span>Field direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
   </div>
-  <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label></div>
+  <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
+  <h4>While a drill plays</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+   <span>Running lines</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select></div>
+  <label class="chk"><input type="checkbox" id="sHl"${G.settings.hlPuck!==false?' checked':''}> Highlight the player who has the ball</label>
+  <p class="note" style="margin-top:4px">Also used for 🎬 Video. Lines come back when you press ⏮ or start editing.</p></div>
   <div class="pane" data-tab="center"><p class="note" style="margin-top:0">Tip: double-tap the center circle on the field to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
   <div class="pane" data-tab="data"><div id="dataBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -1610,8 +1632,9 @@ function openSettings(tab){
   for(const tm of ['A','B']){ const ta=$('#ros'+tm); ta.addEventListener('change',()=>{ G.settings.roster=G.settings.roster||{A:[],B:[]}; G.settings.roster[tm]=parseRoster(tm,ta.value); saveSettings(); syncRosterNames(); refresh(); }); }
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; saveSettings(); applyView(); renderRink(); refresh(); };
-  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlPuck=$('#sHl').checked; saveSettings(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+  $('#sALines').value=G.settings.animLines||'all';
+  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHl'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox();
 }
 function rinkTilesH(){ const cur=G.settings.field||'stripes'; let h='';
@@ -1777,9 +1800,19 @@ const ACT={
   setPw:async()=>{ const a=$('#pw1').value, b=$('#pw2').value; if(a.length<3){ toast('Use at least 3 characters'); return; } if(a!==b){ toast('Passwords do not match'); return; } G.settings.pwHash=await hashPw(a); saveSettings(); renderPwBox(); toast('Password saved'); },
   removePw:()=>{ if(!confirm('Remove the password? The app will always open in edit mode.')) return; G.settings.pwHash=null; saveSettings(); renderPwBox(); toast('Password removed'); }
 };
+// While a drill plays the field redraws every frame. iPhone/iPad Safari can then drop a tap
+// (it sees the page changing under the finger and never sends the click), which made Pause
+// look broken. So buttons in the play bar act on a finger's pointerup, and the click that may
+// follow is ignored. A scroll of the bar sends pointercancel instead, so it presses nothing.
+G.tapDown=null, G.tapDone=null;
+const barBtn=e=>{ const b=e.target.closest&&e.target.closest('#animBar button[data-act]'); return b&&!b.disabled&&ACT[b.dataset.act]?b:null; };
+document.addEventListener('pointerdown',e=>{ G.tapDown=e.pointerType!=='mouse'&&e.isPrimary?barBtn(e):null; });
+document.addEventListener('pointercancel',()=>{ G.tapDown=null; });
+document.addEventListener('pointerup',e=>{ const b=G.tapDown; G.tapDown=null; if(!b||barBtn(e)!==b) return; G.tapDone={b,t:Date.now()}; ACT[b.dataset.act](b,e); });
 document.addEventListener('click',e=>{
   if(menu.classList.contains('show')&&!e.target.closest('#btnMore')) closeMenu();
   const b=e.target.closest('[data-act]'); if(!b||b.tagName==='SELECT'||b.disabled) return;
+  if(G.tapDone&&G.tapDone.b===b&&Date.now()-G.tapDone.t<1000){ G.tapDone=null; e.preventDefault(); return; }
   const f=ACT[b.dataset.act]; if(f){ e.preventDefault(); f(b,e); }
 });
 ctxEl.addEventListener('change',e=>{ if(e.target.dataset.act==='rid'){ const o=selPlayer(); if(o){ pushUndo(); setRoster(o,e.target.value); commit(); } return; }
