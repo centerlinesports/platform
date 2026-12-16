@@ -10,6 +10,7 @@
 | `build.mjs` | Renders `card.html` with Playwright/Chromium |
 | `business-card.pdf` | Print-ready, 3.5 × 2 in, page 1 front, page 2 back |
 | `business-card-front.png`, `business-card-back.png` | 2100 × 1200 (600 dpi) previews |
+| `card.html` sport icons | Same SVGs as the homepage sport cards (hockey, soccer, then the coming-soon sports) |
 | `logo.png`, `logo-white.png` | The site logo (`assets/center-line-sports-logo.png`) cropped, plus a white version for the navy back |
 
 To rebuild after editing `card.html`:
@@ -21,6 +22,6 @@ NODE_PATH=$(npm root -g) node brand/business-card/build.mjs   # global Playwrigh
 
 Colors match the site: navy `#0B1F3A`, center-line red `#C8102E`, ice blue `#4FA8D8`. Text is Inter (the site font).
 
-Note: everything in this repo is published on centerlinesports.app, so these files are public at `/brand/...`.
+Note: everything in this repo is published on centerlinesports.app, so these files are public at `/brand/...` (Kurt OK'd this).
 
 The card replaces the older "Center Line Ice" card that lived in `kurt-crockett/ai/centerlineice/`.
