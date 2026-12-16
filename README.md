@@ -348,7 +348,7 @@ Each app is a static single-page web app. Details are in each folder's own READM
 ## 11. Planned / optional
 
 - **GoatCounter** (privacy-friendly visit counts, free for non-commercial sites): sign up, pick a site code, and add its one-line script to `index.html`.
-- **Pages for the coming-soon sports and games**, as they're built, each with a launch post on the blog.
+- **Pages for the coming-soon sports**, as they're built, each with a launch post on the blog.
 - **A "Latest from the blog" strip** on the homepage showing the newest 2–3 posts.
 
 ---
