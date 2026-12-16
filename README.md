@@ -14,6 +14,8 @@ The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) fo
 
 The Mahjong Hand Finder was removed from the site in December 2026 (the `mahjong/` folder, its blog post, screenshot, and test workflow were deleted; `/mahjong/` now shows the 404 page). It's still in the git history if it's ever needed again.
 
+Brand files (business card) live in [`brand/`](brand/README.md). They are print files, not linked from any page.
+
 Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Volleyball.
 
 There are no servers, databases, or accounts. Everything is static files served by GitHub Pages, and each app keeps its data in the visitor's own browser.
