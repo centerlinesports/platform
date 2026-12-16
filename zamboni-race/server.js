@@ -29,6 +29,7 @@ const STATIC = {
   '/play.js': 'public/play.js',
   '/zamboni.js': 'public/zamboni.js',
   '/net.js': 'public/net.js',
+  '/tilt.js': 'public/tilt.js',
   '/race.js': 'src/race.js',
   '/vendor/three.module.js': 'node_modules/three/build/three.module.js',
   '/vendor/three.core.js': 'node_modules/three/build/three.core.js',

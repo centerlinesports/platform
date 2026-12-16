@@ -31,6 +31,7 @@
       <div style="text-align: center; margin-bottom: 0.6rem">Pick your Zamboni number</div>
       <div class="number-picker" id="picker"></div>
       <div class="waiting" id="waiting">Waiting for the big screen to start the race…</div>
+      <button class="settings-btn lobby-settings" type="button" data-open-settings>⚙︎ Controls: <span class="mode-name">Buttons</span></button>
     </section>
 
     <section id="race-screen" class="screen race-screen hidden">
@@ -38,9 +39,19 @@
         <span class="badge" id="race-badge">1</span>
         <span class="place" id="race-place">P1</span>
         <span id="race-lap">Lap 1/3</span>
+        <button class="settings-btn gear" type="button" data-open-settings aria-label="Controls settings">⚙︎</button>
       </div>
       <div class="controls" id="controls">
-        <button class="tilt-toggle hidden" id="tilt-toggle" type="button">Tilt to steer</button>
+        <div class="tilt-panel">
+          <div class="tilt-gauge" aria-hidden="true">
+            <span class="g-label g-gas">GAS</span><span class="g-label g-brake">BRAKE</span>
+            <span class="g-label g-left">◀</span><span class="g-label g-right">▶</span>
+            <div class="g-dot"></div>
+          </div>
+          <div class="tilt-hint" id="tilt-hint"></div>
+          <button class="tilt-enable hidden" type="button" data-tilt-enable>Tap to turn on tilt</button>
+          <button class="tilt-recal" type="button" data-recal>Recalibrate</button>
+        </div>
         <div class="side steer">
           <div class="pad" data-key="left">◀</div>
           <div class="pad" data-key="right">▶</div>
@@ -59,6 +70,40 @@
       <div id="result-detail"></div>
       <div id="result-wait" class="waiting" style="margin: 0">Waiting for the next race…</div>
     </section>
+
+    <div id="settings" class="settings hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-card">
+        <h2 id="settings-title">Controls</h2>
+        <div class="seg" role="group" aria-label="Control style">
+          <button type="button" data-mode="buttons">Buttons</button>
+          <button type="button" data-mode="tilt">Tilt the phone</button>
+        </div>
+        <div class="settings-note" id="tilt-unsupported"></div>
+        <div id="tilt-options">
+          <label class="check"><input type="checkbox" id="tilt-pedals" /> Tilt for gas and brake too</label>
+          <div class="settings-note">Forward is gas, back is brake. Turn this off to tilt only for steering and keep the GAS and BRAKE buttons.</div>
+          <label class="row">Sensitivity
+            <select id="tilt-sens">
+              <option value="low">Low</option>
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <div class="tilt-panel in-settings">
+            <div class="tilt-gauge" aria-hidden="true">
+              <span class="g-label g-gas">GAS</span><span class="g-label g-brake">BRAKE</span>
+              <span class="g-label g-left">◀</span><span class="g-label g-right">▶</span>
+              <div class="g-dot"></div>
+            </div>
+            <button class="tilt-enable hidden" type="button" data-tilt-enable>Tap to turn on tilt</button>
+            <button class="tilt-recal" type="button" data-recal>Recalibrate</button>
+          </div>
+          <div class="settings-note">Hold the phone however is comfortable and tap Recalibrate. That pose means straight and coasting. It also resets at every countdown.</div>
+        </div>
+        <div class="error" id="tilt-error"></div>
+        <button class="primary" type="button" id="settings-done">Done</button>
+      </div>
+    </div>
 
     <div id="offline" class="offline hidden">Reconnecting…</div>
     <script type="module" src="play.js"></script>
