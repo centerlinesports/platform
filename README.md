@@ -205,7 +205,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── contact/index.html    Contact page with the Web3Forms form
 ├── blog/                 Blog (centerlinesports.app/blog/), see section 7
 │   ├── index.html        Blog home: "From the bench" with a card per post
-│   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; change N on every page whenever the file changes so browsers fetch the new copy. Today About links ?v=card1 and the others ?v=3)
+│   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; change N on every page whenever the file changes so browsers fetch the new copy. All pages currently link ?v=4)
 │   ├── feed.xml          RSS feed
 │   └── <slug>/index.html One folder per post (welcome, practice-planners)
 ├── CNAME                 Custom domain for GitHub Pages
@@ -276,7 +276,7 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 
 - **Blog home:** a navy hero with the red center-line stripe, then a grid of post cards (image, date, title, summary, "Read post →"). Cards fill two or three columns depending on screen width.
 - **Post page:** "← All posts", the date, title, and summary in the hero, then the article (about 760px wide) with screenshots and captions, a navy call-to-action box with buttons to the app, and links to the other posts.
-- **Shared header and footer:** the menu is Sports · Apps · Blog · About · FAQ · Contact (Sports and Apps point back to `/#sports` and `/#see-apps`; there's no Games link on these pages yet), with the current page highlighted. The footer has Home, Blog, RSS, About, FAQ, and Contact links.
+- **Shared header and footer:** the same menu as the homepage, Sports · Games · Apps · Blog · About · FAQ · Contact (the first three point back to `/#sports`, `/#games`, and `/#see-apps`), with the current page highlighted. The footer has Home, Blog, RSS, About, FAQ, and Contact links.
 - **Styles:** everything lives in `blog/blog.css`, with the same brand colors as the homepage.
 - **Each page's `<head>`:** title, description, canonical URL, site icons, a link to the RSS feed, and link-preview tags using the post's image.
 
