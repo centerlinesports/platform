@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0b1f3a" />
+    <title>Zamboni Race · Controller</title>
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="play">
+    <section id="join-screen" class="screen">
+      <form id="join-form" class="join-form">
+        <h1>ZAMBONI RACE</h1>
+        <div>Type the code on the big screen.</div>
+        <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" />
+        <input id="name" maxlength="14" autocomplete="nickname" placeholder="Your name" />
+        <button class="primary" type="submit">Join</button>
+        <div class="error" id="join-error"></div>
+      </form>
+    </section>
+
+    <section id="lobby-screen" class="screen hidden">
+      <div class="my-zamboni">
+        <span class="badge" id="my-badge">1</span>
+        <div class="who" id="my-name">Zamboni #1</div>
+      </div>
+      <div style="text-align: center; margin-bottom: 0.6rem">Pick your Zamboni number</div>
+      <div class="number-picker" id="picker"></div>
+      <div class="waiting" id="waiting">Waiting for the big screen to start the race…</div>
+    </section>
+
+    <section id="race-screen" class="screen race-screen hidden">
+      <div class="race-status">
+        <span class="badge" id="race-badge">1</span>
+        <span class="place" id="race-place">P1</span>
+        <span id="race-lap">Lap 1/3</span>
+      </div>
+      <div class="controls" id="controls">
+        <button class="tilt-toggle hidden" id="tilt-toggle" type="button">Tilt to steer</button>
+        <div class="side steer">
+          <div class="pad" data-key="left">◀</div>
+          <div class="pad" data-key="right">▶</div>
+        </div>
+        <div class="side pedals">
+          <div class="pad gas" data-key="gas">GAS</div>
+          <div class="pad rev" data-key="rev">BRAKE / REVERSE</div>
+        </div>
+      </div>
+      <div class="big-count hidden" id="count"></div>
+    </section>
+
+    <section id="result-screen" class="screen result-screen hidden">
+      <span class="badge" id="result-badge" style="font-size: 2.4rem; margin: 0 auto">1</span>
+      <div class="big" id="result-place">1st!</div>
+      <div id="result-detail"></div>
+      <div id="result-wait" class="waiting" style="margin: 0">Waiting for the next race…</div>
+    </section>
+
+    <div id="offline" class="offline hidden">Reconnecting…</div>
+    <script type="module" src="play.js"></script>
+  </body>
+</html>

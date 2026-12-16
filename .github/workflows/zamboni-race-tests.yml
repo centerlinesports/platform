@@ -1,0 +1,23 @@
+name: Zamboni Race tests
+on:
+  pull_request:
+    paths: ['zamboni-race/**', '.github/workflows/zamboni-race-tests.yml']
+  push:
+    branches: [main]
+    paths: ['zamboni-race/**']
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: zamboni-race
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Web version builds
+        run: npm run build:web

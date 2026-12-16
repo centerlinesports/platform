@@ -1,0 +1,145 @@
+# Zamboni Race
+
+A party game for a big screen. Everyone else joins on their phone with a room code and steers a numbered Zamboni around an ice rink. The big screen shows a top view of the rink, a driver cam that cuts between the leaders, live standings, and the winner at the end.
+
+It's a web app, so it runs in Safari on iPhone, iPad and Mac with nothing to install. The art is original and made from simple 3D shapes.
+
+There are two ways to run it:
+
+- **On an iPad, no Mac needed (web version).** The big screen's browser runs the race and phones connect straight to it. It's plain web pages, so it can live on GitHub Pages. See [Hosting from an iPad](#hosting-from-an-ipad-web-version).
+- **On your Mac (server version).** A small Node server runs the race. See below.
+
+## Running on your Mac
+
+### 1. Make sure Node is ready
+
+You need Node 20 or later. Check it with `node -v`. If it isn't installed, get it from https://nodejs.org.
+
+### 2. Go to the game folder first
+
+npm only finds the game from inside its folder. If you run `npm start` from your home folder you get an `ENOENT ... package.json` error.
+
+    cd ~/Developer/centerlinesports/platform/zamboni-race
+
+### 3. Start the game
+
+The first time, and after any update, install its parts:
+
+    npm install
+
+Then start it:
+
+    npm start
+
+Leave this Terminal window open while you play. It prints the big screen address and the address phones use.
+
+### 4. Open the big screen
+
+On the Mac, open http://localhost:3000/host in Safari.
+
+- Press **F** for full screen, or AirPlay the window to a TV.
+- To leave full screen, press **Esc**. Close the tab when you're done.
+
+### 5. Join from phones
+
+Phones must be on the same Wi-Fi as the Mac.
+
+- Scan the QR code on the big screen with the phone camera, or
+- Open `http://<your Mac's Wi-Fi address>:3000/play` (the big screen shows the exact address under the QR code) and type the 4-letter room code.
+
+Each player picks a Zamboni number, then press **Start race** on the big screen. Add CPU Zambonis to fill the field or to try it alone. A person joining a full race takes over a CPU's spot.
+
+### 6. Stop the game
+
+Click into the Terminal window where the game is running and press **Control+C**. Closing that Terminal window also stops it. (`npm stop` does not stop it.)
+
+### Get updates
+
+    cd ~/Developer/centerlinesports/platform
+    git pull
+    cd zamboni-race
+    npm install
+
+## Hosting from an iPad (web version)
+
+`npm run build:web` builds the web version into `site/`. Those files go on any static web host, such as GitHub Pages. Nothing runs on a Mac.
+
+### On the iPad
+
+1. Open the site's `host.html` in Safari.
+2. Tap **Share**, then **Add to Home Screen**. Next time, open Zamboni Race from the Home Screen icon. It opens full screen like an app.
+3. To show it on a TV, use Screen Mirroring to an Apple TV, or a USB-C to HDMI adapter.
+
+The page asks the iPad to keep its screen awake. If it still dims, set **Settings > Display & Brightness > Auto-Lock** to Never while you play. Keep Zamboni Race in front during a race, because the race pauses if you switch apps.
+
+### On the phones
+
+Scan the QR code with the camera. Phones can be on any network, Wi-Fi or mobile data. Tilt steering works here because the site is https.
+
+### How phones find the iPad
+
+The iPad page registers its room code with PeerJS's free public matchmaking service. Phones look up the code there, then connect straight to the iPad over WebRTC, so the race itself never goes through a server.
+
+Some strict networks, such as some office or school Wi-Fi, block those direct connections. PeerJS then relays them through its free relay. If a phone still can't join, it says so, and switching that phone to mobile data usually fixes it.
+
+### Try it on a Mac first
+
+    npm install
+    npm run build:web
+    npx http-server site -p 8080
+
+Then open http://localhost:8080/host.html. The QR code points at the address the big screen is using, so for phones to join, use the published https site instead.
+
+## Controls
+
+- **Phone:** ◀ ▶ steer, GAS goes, BRAKE / REVERSE backs out of the boards. Turn the phone sideways for the best layout.
+- **Mac keyboard on the phone page:** arrow keys or W A S D.
+- **Big screen:** V swaps the big view and the driver cam. F toggles full screen. On an iPad, use the **Swap views** button in the corner.
+
+The race goes counter-clockwise around the cones in the middle. The first Zamboni past the checkered line after the last lap wins. Everyone else gets 20 seconds after the winner to finish.
+
+## Tilt steering
+
+The phone page offers "Tilt to steer" only on an https address, because iPhone only shares motion with secure pages. To try it, put the server behind an https tunnel (for example `cloudflared tunnel --url http://localhost:3000`) and start it with that address so the QR code points there:
+
+    PUBLIC_URL=https://your-tunnel-address npm start
+
+## Questions and answers
+
+**I ran `npm start` and got an `ENOENT ... package.json` error.**
+You ran it from your home folder. Move into the game folder first, then start it:
+
+    cd ~/Developer/centerlinesports/platform/zamboni-race
+    npm start
+
+**How do I stop the game? `npm stop` doesn't work.**
+Click into the Terminal window where the game is running and press **Control+C**. Closing that Terminal window also stops it.
+
+**Can the host be a web page on the internet, so players just scan the QR code from anywhere?**
+Yes. Deploy the game server to a public host such as Render, Railway or Fly.io. The host page then gets a real web address, and the QR code sends phones there from any network, with no Mac running the game and no shared Wi-Fi needed. It also gives you https, which makes tilt steering work on iPhones. Hosting is free or a few dollars a month. This isn't set up yet.
+
+**Can it run from a public GitHub repo instead?**
+Yes, with the web version. Run `npm run build:web` and publish the `site/` folder with GitHub Pages. See [Hosting from an iPad](#hosting-from-an-ipad-web-version).
+
+**Can I host from my iPad instead of my Mac?**
+Yes, with the web version. Open the site on the iPad and add it to the Home Screen.
+
+## How it works
+
+- `server.js` serves the pages and runs every race over WebSockets. The server owns the race clock and the physics at 30 updates a second, so every screen agrees on who won.
+- `src/protocol.js` is the message handling both versions share. In the web version `public/p2p.js` runs it inside the big screen's page, with PeerJS data channels in place of WebSockets. `public/transport.js` says which version a page is; the build switches it to `p2p`.
+- `scripts/build-web.js` copies the pages, the shared game code and the libraries into `site/`.
+- `src/race.js` has the rink, the driving physics, lap counting and the CPU drivers. The browser reuses it for the starting grid.
+- `src/rooms.js` handles room codes, joining, numbers and results. A phone that reloads or drops Wi-Fi rejoins its own Zamboni.
+- `public/host.js` and `public/zamboni.js` draw the arena with three.js. The Zambonis clean the scuffed ice as they drive.
+- `public/play.js` is the phone controller.
+
+## Test
+
+    npm test
+
+## Ideas for later
+
+- Sound: crowd noise, horn at the start, engine hum.
+- Power-ups like a snow dump that slows the car behind.
+- A native SwiftUI app only if you want it in the App Store.
