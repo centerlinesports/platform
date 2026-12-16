@@ -74,6 +74,10 @@ footer a { color: inherit; }
 .fact strong { display: block; color: var(--navy); font-size: 2rem; letter-spacing: -.03em; line-height: 1.1; }
 .fact span { color: var(--muted); font-size: .92rem; }
 .fact + .fact { padding-top: 12px; border-top: 1px solid var(--line); }
+.about-side { display: grid; gap: 24px; }
+.biz-card { margin: 0; text-align: center; }
+.biz-card img { display: block; width: 100%; height: auto; border: 0; border-radius: 6px; box-shadow: 0 14px 34px rgba(11,31,58,.16), 0 2px 6px rgba(11,31,58,.08); transform: rotate(-3.5deg); }
+.biz-card figcaption { margin-top: 14px; color: var(--muted); font-size: .88rem; }
 .values { max-width: 1000px; margin: 56px auto 0; }
 .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
 .value { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: white; }

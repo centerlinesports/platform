@@ -198,7 +198,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 /
 ├── index.html            Homepage (centerlinesports.app)
 ├── 404.html              "Offside: That page isn't here" page
-├── about/index.html      About page (story, at-a-glance facts, values)
+├── about/index.html      About page (story, at-a-glance facts, tilted business card, values)
 ├── faq/index.html        FAQ page (tap-to-open questions)
 ├── contact/index.html    Contact page with the Web3Forms form
 ├── blog/                 Blog (centerlinesports.app/blog/), see section 7
@@ -253,7 +253,7 @@ These pages share one look (`blog/blog.css`): the same header menu, a navy hero 
 
 | Page | Path | Contents |
 |---|---|---|
-| About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, values, contact panel |
+| About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, the business card (front PNG from `brand/business-card/`, tilted -3.5° with a shadow), values, contact panel |
 | FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
 | Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
 
