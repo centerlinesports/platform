@@ -99,6 +99,7 @@ Then open http://localhost:8080/host.html. The QR code points at the address the
 ## Controls
 
 - **Phone, buttons (the default):** ◀ ▶ steer, GAS goes, BRAKE / REVERSE backs out of the boards. Turn the phone sideways for the best layout.
+- **Driving view:** under **⚙︎ Controls**, pick **Auto** (follows how you hold the phone), **Upright** or **Sideways**. iPhone Safari can't lock a web page's orientation, so Upright and Sideways turn the race screen 90° themselves when the phone is the other way. Sideways works even with Portrait Orientation Lock on: hold the phone with its top to the left. Saved on each phone with the other controls.
 - **Phone, tilt:** tap **⚙︎ Controls** (in the lobby, or the gear during a race) and pick **Tilt the phone**. Lean the phone left or right to steer, tip it forward for gas and back to brake. See [Tilt steering](#tilt-steering).
 - **Mac keyboard on the phone page:** arrow keys or W A S D.
 - **Big screen:** V swaps the big view and the driver cam. F toggles full screen. On an iPad, use the **Swap views** button in the corner.
@@ -107,7 +108,7 @@ The race goes counter-clockwise around the cones in the middle. The first Zambon
 
 ## Tilt steering
 
-Each phone picks **Buttons** or **Tilt the phone** under **⚙︎ Controls**. The choice is saved on that phone (localStorage `zr-controls`), so it's still set next time.
+Each phone picks **Buttons** or **Tilt the phone** under **⚙︎ Controls**. The choice is saved on that phone (localStorage `zr-controls`, which also holds the driving view), so it's still set next time. Tilt works in every driving view, including when Sideways has turned the screen.
 
 - **Steer:** lean the phone so its right edge dips to turn right, left edge to turn left, like a steering wheel. Works in landscape or portrait.
 - **Gas and brake:** tip the top edge away from you for gas, toward you to brake and reverse. The further you tip, the harder it goes. Turn off **Tilt for gas and brake too** to tilt only for steering and keep the GAS and BRAKE buttons.

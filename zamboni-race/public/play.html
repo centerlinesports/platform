@@ -74,11 +74,19 @@
     <div id="settings" class="settings hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="settings-card">
         <h2 id="settings-title">Controls</h2>
+        <div class="settings-label">Drive with</div>
         <div class="seg" role="group" aria-label="Control style">
           <button type="button" data-mode="buttons">Buttons</button>
           <button type="button" data-mode="tilt">Tilt the phone</button>
         </div>
         <div class="settings-note" id="tilt-unsupported"></div>
+        <div class="settings-label">Driving view</div>
+        <div class="seg seg3" role="group" aria-label="Driving view">
+          <button type="button" data-view="auto">Auto</button>
+          <button type="button" data-view="portrait">Upright</button>
+          <button type="button" data-view="landscape">Sideways</button>
+        </div>
+        <div class="settings-note" id="view-note"></div>
         <div id="tilt-options">
           <label class="check"><input type="checkbox" id="tilt-pedals" /> Tilt for gas and brake too</label>
           <div class="settings-note">Forward is gas, back is brake. Turn this off to tilt only for steering and keep the GAS and BRAKE buttons.</div>
