@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Zamboni Race · Big screen</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Zamboni Race" />
+    <meta name="theme-color" content="#0a1220" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+  </head>
+  <body class="host">
+    <canvas id="scene"></canvas>
+    <div class="jumbo-title">ZAMBONI RACE</div>
+
+    <div id="standings" class="standings hidden">
+      <h2>STANDINGS</h2>
+      <div id="standings-rows"></div>
+    </div>
+    <div id="lap-banner" class="lap-banner hidden">
+      <div id="lap-text">LAP 1 / 3</div>
+      <div class="clock" id="clock">0:00.0</div>
+    </div>
+    <div id="pip-frame" class="pip-frame hidden"><div class="label" id="pip-label">DRIVER CAM</div></div>
+    <div id="countdown" class="countdown hidden"></div>
+
+    <div id="lobby" class="panel">
+      <div class="card lobby-card">
+        <div class="join-box">
+          <div>Join on your phone</div>
+          <img id="qr" alt="QR code to join" />
+          <div>Room code</div>
+          <div class="code" id="code">····</div>
+          <div class="url" id="join-url"></div>
+        </div>
+        <div class="lobby-players">
+          <h2>Drivers</h2>
+          <div id="player-grid" class="player-grid"></div>
+          <div class="lobby-controls">
+            <button id="add-bot">+ CPU Zamboni</button>
+            <div class="laps">
+              Laps
+              <button id="laps-down">−</button>
+              <span id="laps">3</span>
+              <button id="laps-up">+</button>
+            </div>
+            <button id="start" class="primary">Start race</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="results" class="panel hidden">
+      <div class="card results-card">
+        <div>CHECKERED FLAG</div>
+        <div class="winner" id="winner">ZAMBONI #1 WINS!</div>
+        <div class="winner-name" id="winner-name"></div>
+        <div class="results-list" id="results-list"></div>
+        <div class="lobby-controls" style="justify-content: center">
+          <button id="again" class="primary">Race again</button>
+          <button id="to-lobby">Change drivers</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="offline" class="offline hidden">Lost connection to the game server. Reconnecting…</div>
+    <div class="host-buttons">
+      <button id="swap-btn" type="button" title="Swap the big view and the driver cam (V)">⇄ Swap views</button>
+      <button id="fs-btn" type="button" title="Full screen (F)">⛶ Full screen</button>
+    </div>
+    <script type="module" src="host.js"></script>
+  </body>
+</html>

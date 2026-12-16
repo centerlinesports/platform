@@ -9,6 +9,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 |---|---|---|
 | Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
+| Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis (not linked from the homepage yet) |
 
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
 
@@ -215,7 +216,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   └── hockey-/soccer-preview.jpg    "See the apps" screenshots
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
-├── zamboni-race/         Zamboni Race party game (source only, not on the site yet; see its README)
+├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
 ├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
 └── .github/workflows/    hockey-, soccer-, zamboni-race-tests.yml; pages-retry.yml
 ```
