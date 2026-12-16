@@ -34,6 +34,23 @@ export function handleMessage(lobby, client, msg, joinUrlFor) {
       if (r.race) r.sendState();
       break;
     }
+    case 'watch': {
+      // A spectator screen: sees what the big screen sees, controls nothing.
+      const r = lobby.get(msg.code);
+      if (!r) return client.send({ t: 'error', msg: 'No race with that code. Check the big screen.' });
+      if (!r.spectators.has(client) && !r.addSpectator(client)) return client.send({ t: 'error', msg: 'Too many people are watching this race.' });
+      client.role = 'spectator';
+      client.room = r;
+      client.send({ t: 'room', code: r.code, joinUrl: joinUrlFor(r.code), watching: true });
+      r.broadcastLobby();
+      if (r.race) r.sendState();
+      break;
+    }
+    case 'assist':
+      // From a phone: its own Zamboni. From the big screen: any person's.
+      if (client.role === 'player' && room) room.setAssist(room.players.get(client.playerId)?.num, msg.on);
+      if (client.role === 'host' && room) room.setAssist(msg.num, msg.on);
+      break;
     case 'input':
       if (client.role === 'player' && room) room.setInput(client.playerId, msg);
       break;
@@ -57,7 +74,9 @@ export function handleMessage(lobby, client, msg, joinUrlFor) {
     case 'resetSeason':
     case 'items':
     case 'theme':
+    case 'cpu':
       if (client.role !== 'host' || !room) return;
+      if (msg.t === 'cpu') room.setCpuLevel(msg.level);
       if (msg.t === 'items') room.setItems(msg.on);
       if (msg.t === 'theme') room.setTheme(msg.theme);
       if (msg.t === 'mode') room.setMode(msg.mode);
@@ -78,6 +97,10 @@ export function handleClose(client) {
   if (!room) return;
   room.lastActive = Date.now();
   if (client.role === 'host' && room.host === client) room.host = null;
+  if (client.role === 'spectator') {
+    room.spectators.delete(client);
+    room.broadcastLobby();
+  }
   if (client.role === 'player') {
     const p = room.players.get(client.playerId);
     if (p && p.client === client) {

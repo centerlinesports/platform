@@ -52,7 +52,9 @@ function layout() {
   const w = Math.round(viewport.w * 0.3);
   const h = Math.round((w * 9) / 16);
   const margin = Math.round(viewport.w * 0.015);
-  pip = { x: viewport.w - w - margin, y: margin, w, h }; // y measured from the bottom (WebGL)
+  // Solo puts touch pads in both bottom corners, so the driver cam sits between them.
+  const soloLayout = new URLSearchParams(location.search).has('solo');
+  pip = { x: soloLayout ? Math.round((viewport.w - w) / 2) : viewport.w - w - margin, y: margin, w, h }; // y measured from the bottom (WebGL)
   const frame = $('pip-frame');
   Object.assign(frame.style, { left: `${pip.x - 4}px`, bottom: `${pip.y - 4}px`, width: `${w + 8}px`, height: `${h + 8}px` });
 }
@@ -63,9 +65,19 @@ function fitTopCam(cam, aspect) {
   cam.aspect = aspect;
   const vfov = THREE.MathUtils.degToRad(cam.fov);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-  const height = Math.max(36 / Math.tan(hfov / 2), 19 / Math.tan(vfov / 2));
-  cam.position.set(0, height, height * 0.3);
-  cam.lookAt(0, 0, 1.5);
+  if (aspect < 0.9) {
+    // Tall screens (a phone held upright): turn the rink so its long side runs up the screen.
+    const height = Math.max(19 / Math.tan(hfov / 2), 36 / Math.tan(vfov / 2));
+    cam.up.set(1, 0, 0);
+    cam.position.set(-height * 0.3, height, 0);
+    cam.lookAt(-1.5, 0, 0);
+  } else {
+    const height = Math.max(36 / Math.tan(hfov / 2), 19 / Math.tan(vfov / 2));
+    cam.up.set(0, 1, 0);
+    cam.position.set(0, height, height * 0.3);
+    cam.lookAt(0, 0, 1.5);
+  }
+  cam.far = Math.max(300, cam.position.length() * 2);
   cam.updateProjectionMatrix();
 }
 
@@ -109,19 +121,35 @@ let latest = null; // latest race state
 const snaps = []; // recent states with arrival time, for smooth motion
 let resultsShownAt = 0;
 
+// ?watch=CODE: a spectator screen (say, a parent's phone) that shows the race
+// but controls nothing. ?solo: you drive on this screen against CPU Zambonis.
+const params = new URLSearchParams(location.search);
+const watchCode = (params.get('watch') || '').trim().toUpperCase() || null;
+const solo = !watchCode && params.has('solo');
+document.body.classList.toggle('watching', !!watchCode);
+document.body.classList.toggle('solo', solo);
+
 const handlers = {
+  code: watchCode, // phones-style connection for spectators (p2p)
   onOpen() {
-    net.send({ t: 'host', code: sessionStorage.getItem('zr-host-code') });
+    if (watchCode) net.send({ t: 'watch', code: watchCode });
+    else net.send({ t: 'host', code: sessionStorage.getItem('zr-host-code') });
   },
   onStatus(ok) {
     $('offline').classList.toggle('hidden', ok);
   },
   onMessage(msg) {
     if (msg.t === 'room') {
-      sessionStorage.setItem('zr-host-code', msg.code);
+      if (!watchCode) sessionStorage.setItem('zr-host-code', msg.code);
       $('code').textContent = msg.code;
       $('join-url').textContent = msg.joinUrl.replace(/\?code=.*/, '');
-      showQr(msg.joinUrl);
+      showQr(msg.joinUrl, 'qr');
+      // The spectator link is the join link pointed at this page instead.
+      showQr(msg.joinUrl.replace(/\/play(\.html)?\?code=/, '/host$1?watch='), 'watch-qr');
+      if (solo) startSolo(msg.code);
+    } else if (msg.t === 'error' && watchCode) {
+      $('offline').textContent = msg.msg;
+      $('offline').classList.remove('hidden');
     } else if (msg.t === 'lobby') {
       onLobby(msg);
     } else if (msg.t === 'state') {
@@ -130,17 +158,90 @@ const handlers = {
   },
 };
 // With the Node server it runs the race; without it (static site) this page does (see p2p.js).
-const net = MODE === 'p2p' ? (await import('./p2p.js')).hostLocally(handlers) : connect(handlers);
+const p2p = MODE === 'p2p' ? await import('./p2p.js') : null;
+const net = p2p ? (watchCode ? p2p.joinPeer(handlers) : p2p.hostLocally(handlers)) : connect(handlers);
 if (MODE === 'p2p') $('offline').textContent = "Can't reach the matchmaking service, so new phones can't join yet. Retrying…";
 
-async function showQr(url) {
-  if (MODE !== 'p2p') return void ($('qr').src = `qr.svg?text=${encodeURIComponent(url)}`);
+async function showQr(url, imgId) {
+  if (MODE !== 'p2p') return void ($(imgId).src = `qr.svg?text=${encodeURIComponent(url)}`);
   const { default: qrcode } = await import('./vendor/qrcode.mjs');
   const qr = qrcode(0, 'M');
   qr.addData(url);
   qr.make();
   const svg = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true }).replace(/fill="black"/g, 'fill="#0b1f3a"');
-  $('qr').src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  $(imgId).src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+// ---------- Solo: drive on this screen ----------
+let soloNet = null;
+let soloNum = null;
+let soloJoined = false;
+function startSolo(code) {
+  if (soloNet) return;
+  const playerHandlers = {
+    onOpen() {
+      const saved = JSON.parse(sessionStorage.getItem('zr-solo-player') || 'null');
+      soloNet.send({ t: 'join', code, name: localStorage.getItem('zr-name') || 'You', playerId: saved?.code === code ? saved.playerId : undefined });
+    },
+    onMessage(msg) {
+      if (msg.t === 'joined') {
+        sessionStorage.setItem('zr-solo-player', JSON.stringify({ code: msg.code, playerId: msg.playerId }));
+        if (!soloJoined) {
+          soloJoined = true;
+          // Fill the field with CPUs the first time.
+          if ((lobbyInfo?.players.length ?? 0) <= 1) for (let i = 0; i < 3; i++) net.send({ t: 'addBot' });
+        }
+      } else if (msg.t === 'lobby') {
+        soloNum = msg.you;
+      } else if (msg.t === 'me') {
+        $('solo-boost').classList.toggle('hidden', !msg.boost);
+      }
+    },
+  };
+  soloNet = p2p ? net.localPlayer(playerHandlers) : connect(playerHandlers);
+}
+
+const soloHeld = { left: false, right: false, gas: false, rev: false };
+function sendSolo() {
+  if (!soloNet) return;
+  const steer = (soloHeld.left ? 1 : 0) - (soloHeld.right ? 1 : 0);
+  const throttle = phase === 'racing' ? (soloHeld.gas ? 1 : 0) - (soloHeld.rev ? 1 : 0) : 0;
+  soloNet.send({ t: 'input', steer, throttle });
+}
+if (solo) {
+  const SOLO_KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'gas', ArrowDown: 'rev', a: 'left', d: 'right', w: 'gas', s: 'rev' };
+  addEventListener('keydown', (e) => {
+    if (!SOLO_KEYS[e.key]) return;
+    e.preventDefault();
+    soloHeld[SOLO_KEYS[e.key]] = true;
+    sendSolo();
+  });
+  addEventListener('keyup', (e) => {
+    if (!SOLO_KEYS[e.key]) return;
+    soloHeld[SOLO_KEYS[e.key]] = false;
+    sendSolo();
+  });
+  const pointers = new Map();
+  for (const pad of document.querySelectorAll('.solo-pad')) {
+    const key = pad.dataset.key;
+    pad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      pad.setPointerCapture?.(e.pointerId);
+      pointers.set(e.pointerId, key);
+      soloHeld[key] = true;
+      pad.classList.add('on');
+      sendSolo();
+    });
+    const up = (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      soloHeld[key] = [...pointers.values()].includes(key);
+      pad.classList.toggle('on', soloHeld[key]);
+      sendSolo();
+    };
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, up);
+  }
+  setInterval(sendSolo, 150); // so a lost message never sticks a key
 }
 
 const fmtClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
@@ -173,7 +274,8 @@ function onLobby(msg) {
   $('lobby-season').classList.toggle('hidden', !renderSeason('lobby', msg));
   if (phase === 'finished') renderSeason('results', msg);
   setTheme(msg.theme ?? 'arena');
-  for (const b of document.querySelectorAll('[data-theme]')) b.setAttribute('aria-pressed', String(b.dataset.theme === msg.theme));
+  for (const b of document.querySelectorAll('[data-cpu]')) b.addEventListener('click', () => net.send({ t: 'cpu', level: b.dataset.cpu }));
+for (const b of document.querySelectorAll('[data-theme]')) b.setAttribute('aria-pressed', String(b.dataset.theme === msg.theme));
   $('items-toggle').checked = msg.items !== false;
   const grid = $('player-grid');
   grid.innerHTML = '';
@@ -185,11 +287,15 @@ function onLobby(msg) {
     el.className = 'player-card';
     el.innerHTML = `<span class="badge" style="background:${p.color}">${p.num}</span><span class="name"></span><span class="tag">${
       p.bot ? 'CPU' : p.online ? '' : 'offline'
-    }</span><button title="Remove">✕</button>`;
+    }</span>${p.bot ? '' : `<button class="assist-btn" aria-pressed="${p.assist}" title="Kid assist: auto-gas and gentle steering">🧒</button>`}<button class="remove-btn" title="Remove">✕</button>`;
     el.querySelector('.name').textContent = p.name;
-    el.querySelector('button').addEventListener('click', () => net.send({ t: 'remove', num: p.num }));
+    el.querySelector('.remove-btn').addEventListener('click', () => net.send({ t: 'remove', num: p.num }));
+    el.querySelector('.assist-btn')?.addEventListener('click', () => net.send({ t: 'assist', num: p.num, on: !p.assist }));
     grid.append(el);
   }
+  for (const b of document.querySelectorAll('[data-cpu]')) b.setAttribute('aria-pressed', String(b.dataset.cpu === (msg.cpuLevel ?? 'normal')));
+  $('watchers').textContent = msg.spectators ? `${msg.spectators} watching` : '';
+  if (watchCode) $('watch-note').textContent = `Watching room ${msg.code}. The race shows here when the big screen starts it.`;
   $('start').disabled = msg.players.length === 0;
   $('add-bot').disabled = msg.players.length >= 8;
 
@@ -262,6 +368,7 @@ function onState(msg) {
 function setPhase(p) {
   if (p === phase) return;
   phase = p;
+  document.body.classList.toggle('racing', p === 'countdown' || p === 'racing');
   $('lobby').classList.toggle('hidden', p !== 'lobby');
   for (const id of ['standings', 'lap-banner', 'pip-frame']) $(id).classList.toggle('hidden', p === 'lobby');
   if (p === 'lobby') syncItems([]);
@@ -362,6 +469,7 @@ function stepTime(dir) {
 $('time-down').addEventListener('click', () => stepTime(-1));
 $('time-up').addEventListener('click', () => stepTime(1));
 $('reset-season').addEventListener('click', () => net.send({ t: 'resetSeason' }));
+for (const b of document.querySelectorAll('[data-cpu]')) b.addEventListener('click', () => net.send({ t: 'cpu', level: b.dataset.cpu }));
 for (const b of document.querySelectorAll('[data-theme]')) b.addEventListener('click', () => net.send({ t: 'theme', theme: b.dataset.theme }));
 $('items-toggle').addEventListener('change', (e) => net.send({ t: 'items', on: e.target.checked }));
 // Sound: browsers only start audio after a tap or key press.
@@ -447,6 +555,7 @@ function pickDriverCamCar(now) {
     const nums = [...cars.keys()].sort((a, b) => a - b);
     return nums[0] ?? null;
   }
+  if (solo && soloNum && cars.has(soloNum)) return soloNum;
   if (phase === 'finished' || phase === 'countdown') return latest.cars[0]?.n ?? null;
   const slot = Math.floor(now / 5000) % CAM_SEQUENCE.length;
   const place = Math.min(CAM_SEQUENCE[slot], latest.cars.length);
@@ -480,7 +589,16 @@ function renderView(cam, x, y, w, h) {
   renderer.setScissor(x, y, w, h);
   const cabin = cam === driverCam ? cars.get(driverCamNum)?.mesh.userData.cabin ?? [] : [];
   for (const m of cabin) m.visible = false;
+  // The top camera can sit far back on narrow screens; push the fog out with it.
+  const fog = scene.fog;
+  const keep = [fog.near, fog.far];
+  if (cam === topCam) {
+    const d = cam.position.length();
+    fog.near = Math.max(fog.near, d * 0.9);
+    fog.far = Math.max(fog.far, d * 1.8);
+  }
   renderer.render(scene, cam);
+  [fog.near, fog.far] = keep;
   for (const m of cabin) m.visible = true;
 }
 

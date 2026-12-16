@@ -131,7 +131,15 @@ export function gridSpot(index) {
   return { x, y, heading: 0 };
 }
 
-export function createCar(num, name, isBot = false) {
+// CPU skill: how hard they push the gas and how tidy their line is.
+export const CPU_LEVELS = {
+  easy: { skill: [0.6, 0.68], lane: 5, steer: 1.4 },
+  normal: { skill: [0.84, 0.94], lane: 3, steer: 2.2 },
+  hard: { skill: [0.97, 1.0], lane: 1.5, steer: 2.6 },
+};
+
+export function createCar(num, name, isBot = false, level = 'normal') {
+  const cpu = CPU_LEVELS[level] ?? CPU_LEVELS.normal;
   return {
     num,
     name,
@@ -147,8 +155,10 @@ export function createCar(num, name, isBot = false) {
     lastAngle: START_ANGLE,
     finishTime: null,
     cleaned: 0, // ice cells this Zamboni cleaned first
-    botSkill: isBot ? 0.84 + Math.random() * 0.1 : 0,
-    botLane: isBot ? (Math.random() - 0.5) * 3 : 0, // each CPU drives its own line
+    botSkill: isBot ? cpu.skill[0] + Math.random() * (cpu.skill[1] - cpu.skill[0]) : 0,
+    botLane: isBot ? (Math.random() - 0.5) * cpu.lane : 0, // each CPU drives its own line
+    botSteer: cpu.steer,
+    assist: false, // kid assist: auto-gas, gentler steering, help around the rink
   };
 }
 
@@ -290,8 +300,26 @@ function driveBot(car, wander, dt = 1 / 30) {
   const target = lanePoint(angle + 0.45, car.botLane);
   const want = Math.atan2(target.y - car.y, target.x - car.x);
   const diff = wrapAngle(want - car.heading);
-  car.steer = clamp(diff * 2.2, -1, 1);
+  car.steer = clamp(diff * (car.botSteer ?? 2.2), -1, 1);
   car.throttle = Math.abs(diff) > 1.2 ? 0.4 : car.botSkill;
+}
+
+// Steering that follows the middle of the lane, for kid assist.
+function laneSteer(car) {
+  const target = lanePoint(trackAngle(car.x, car.y) + 0.45, 0);
+  const diff = wrapAngle(Math.atan2(target.y - car.y, target.x - car.x) - car.heading);
+  return clamp(diff * 2.2, -1, 1);
+}
+
+// Kid assist: the gas is on unless they brake, steering is softened and
+// nudged toward the lane, and top speed is a little lower.
+export function assistInput(car) {
+  const braking = car.throttle < -0.1;
+  const throttle = braking ? car.throttle : Math.max(car.throttle, 0.8);
+  // A small nudge when they steer, a firm one when they let go.
+  const help = Math.abs(car.steer) > 0.2 ? 0.35 : 0.8;
+  const steer = clamp(car.steer * 0.7 * (1 - help) + laneSteer(car) * help + car.steer * 0.3, -1, 1);
+  return { throttle, steer };
 }
 
 // mods change the physics for a moment: turbo, puddles and slush (see items).
@@ -474,6 +502,10 @@ export class Race {
         driveBot(car, this.mode === 'clean', dt);
       }
       const mods = this.items && car.finishTime == null ? this.items.touch(car, dt) : {};
+      if (car.assist && !car.isBot && car.finishTime == null) {
+        Object.assign(car, assistInput(car));
+        mods.maxSpeed = Math.min(mods.maxSpeed ?? 9.5, 9.5);
+      }
       stepCar(car, dt, mods);
     }
     this.items?.step(dt);

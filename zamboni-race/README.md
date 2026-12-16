@@ -137,6 +137,14 @@ How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, 
 - **Sound:** `public/sound.js` synthesizes everything with Web Audio (no files): oscillators and filtered noise. It unlocks on the first tap or key press; on/off in localStorage `zr-sound`.
 - **Haptics:** `public/haptics.js` uses `navigator.vibrate` (Android). iOS Safari has no vibrate, so it clicks a hidden `<input type=checkbox switch>`, which iOS 18+ answers with a light tap when Safari allows. On/off in localStorage `zr-haptics`.
 
+## Solo, CPU skill, kid assist and spectators
+
+- **Solo** (`host.html?solo`): the big screen also joins its own room as a player: in the web version through `p2p.js` `localPlayer()` (an in-page client, no network), with the Node server through a second WebSocket. It adds three CPUs the first time, drives from arrow keys/WASD or on-screen pads, and points the driver cam at you.
+- **CPU skill:** `CPU_LEVELS` in `src/race.js` sets each CPU's throttle range, line spread and steering gain; the room's `cpuLevel` (host message `cpu`) applies at the start.
+- **Kid assist:** `assistInput(car)` in `src/race.js` keeps throttle at least 0.8 unless braking, blends the driver's steering with lane-following steering (mostly lane-following when they let go) and caps speed at 9.5. Per person in the room (`assist` message from the phone, or from the big screen with a number); it updates a running race too.
+- **Spectators** (`host.html?watch=CODE`): the `watch` message adds the screen to `room.spectators` (max 12), which get the same `lobby` and `state` messages as the big screen and control nothing. In the web version they connect like phones (`joinPeer`). On tall screens the top camera turns so the rink runs up the screen, and fog is pushed back with the camera.
+- Tests: `test/play-modes.test.js`.
+
 ## Version, Help and What's new
 
 - **Version:** `src/version.js` holds `VERSION` and `CHANGES` (newest first: version, date, title, items). `package.json` carries the same version; `test/version.test.js` fails if they drift.

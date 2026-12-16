@@ -48,6 +48,7 @@ const handlers = {
       }
     } else if (msg.t === 'joined') {
       joined = { code: msg.code, playerId: msg.playerId };
+      assistSynced = false;
       sessionStorage.setItem('zr-player', JSON.stringify(joined));
       $('join-error').textContent = '';
     } else if (msg.t === 'kicked') {
@@ -109,12 +110,22 @@ function onLobby(msg) {
     b.classList.toggle('taken', !!owner && !owner.bot && n !== myNum);
     b.disabled = !!owner && !owner.bot && n !== myNum;
   });
+  // Kid assist: the room remembers it per driver; this phone remembers it too.
+  if (!assistSynced) {
+    assistSynced = true;
+    if (!!settings.assist !== !!me.assist) net.send({ t: 'assist', on: !!settings.assist });
+  } else if (!!me.assist !== !!settings.assist) {
+    settings.assist = !!me.assist; // the big screen changed it
+    saveSettings();
+  }
+  $('assist').checked = !!settings.assist;
   phase = msg.phase;
   if (msg.phase === 'lobby') show('lobby-screen');
   else if (msg.phase === 'countdown' || msg.phase === 'racing') show('race-screen');
 }
 
 let wasCounting = false;
+let assistSynced = false;
 let lastCount = 0;
 
 const ORD = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
@@ -145,6 +156,7 @@ function onRace(msg) {
   lastCount = n;
   for (const e of new Set(msg.ev ?? [])) buzz(e);
   $('race-boost').classList.toggle('hidden', !msg.boost);
+  $('race-assist').classList.toggle('hidden', !msg.assist);
   wasCounting = counting;
   $('count').classList.toggle('hidden', !counting && msg.clock > 0.8);
   $('count').textContent = counting ? Math.ceil(-msg.clock) : 'GO!';
@@ -407,6 +419,12 @@ $('tilt-pedals').addEventListener('change', (e) => {
   settings.pedals = e.target.checked;
   saveSettings();
   refreshTiltUI();
+});
+$('assist').checked = !!settings.assist;
+$('assist').addEventListener('change', (e) => {
+  settings.assist = e.target.checked;
+  saveSettings();
+  net.send({ t: 'assist', on: settings.assist });
 });
 $('haptics').checked = hapticsOn();
 $('haptics').addEventListener('change', (e) => {

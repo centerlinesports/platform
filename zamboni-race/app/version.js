@@ -1,9 +1,20 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 
 export const CHANGES = [
+  {
+    version: '1.4.0',
+    date: '2026-12-16',
+    title: 'Solo play, CPU skill, kid assist and spectators',
+    items: [
+      'Play solo vs CPU: one screen, no phones. Drive with the arrow keys or the on-screen pads against three CPU Zambonis.',
+      'CPU skill: Easy, Normal or Hard, in the lobby.',
+      '🧒 Kid assist: the gas stays on, steering is gentler and the Zamboni steers itself round the rink when let go. Turn it on under ⚙︎ Controls, or tap 🧒 next to a driver on the big screen.',
+      'Watch on your phone: parents and fans scan the second QR code to see the race live on their own phone.',
+    ],
+  },
   {
     version: '1.3.0',
     date: '2026-12-16',
