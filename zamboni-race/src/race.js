@@ -35,6 +35,9 @@ const PHYSICS = {
 };
 
 export const COUNTDOWN_SECONDS = 3;
+export const MODES = ['laps', 'clean']; // first to finish, or most ice cleaned
+export const CLEAN_TIMES = [60, 90, 120, 180]; // seconds for a Clean the ice game
+export const CLEAN_FINISH = 0.97; // a Clean the ice game ends early at 97% clean
 export const FINISH_GRACE_SECONDS = 20; // after the winner, how long the others get
 
 // The angle of a point around the rink, scaled so the long rink reads as a circle.
@@ -47,6 +50,71 @@ function wrapAngle(a) {
   while (a > Math.PI) a -= TWO_PI;
   while (a < -Math.PI) a += TWO_PI;
   return a;
+}
+
+// ---------- Resurfacing ----------
+// The ice is a grid of 1 m cells. A cell is scuffed until a Zamboni's
+// conditioner (at its back) passes over it; the first Zamboni there gets the credit.
+export const CELL = 1;
+const COLS = Math.round((RINK.halfLength * 2) / CELL);
+const ROWS = Math.round((RINK.halfWidth * 2) / CELL);
+const CONDITIONER_BACK = 2.25; // meters behind the center
+const CONDITIONER_HALF_WIDTH = 1.15;
+
+function cellCenter(i) {
+  const col = i % COLS;
+  const row = Math.floor(i / COLS);
+  return { x: -RINK.halfLength + (col + 0.5) * CELL, y: -RINK.halfWidth + (row + 0.5) * CELL };
+}
+
+// Cells a Zamboni can reach: inside the rounded boards, outside the cone island.
+const DRIVABLE = (() => {
+  const ok = new Uint8Array(COLS * ROWS);
+  const { halfLength: L, halfWidth: W, cornerRadius: R } = RINK;
+  for (let i = 0; i < ok.length; i++) {
+    const { x, y } = cellCenter(i);
+    const ax = Math.abs(x);
+    const ay = Math.abs(y);
+    const inCorner = ax > L - R && ay > W - R && Math.hypot(ax - (L - R), ay - (W - R)) > R - 0.5;
+    const inIsland = ax < RINK.island.halfLength + 0.5 && ay < RINK.island.halfWidth + 0.5;
+    ok[i] = inCorner || inIsland ? 0 : 1;
+  }
+  return ok;
+})();
+export const DRIVABLE_CELLS = DRIVABLE.reduce((a, b) => a + b, 0);
+
+export class CleanGrid {
+  constructor() {
+    this.owner = new Uint8Array(COLS * ROWS); // 0 = scuffed, otherwise the car number
+    this.total = 0;
+  }
+
+  // Credit the cells under a conditioner centered at (x, y) facing heading.
+  sweep(car) {
+    const c = Math.cos(car.heading);
+    const s = Math.sin(car.heading);
+    const bx = car.x - c * CONDITIONER_BACK;
+    const by = car.y - s * CONDITIONER_BACK;
+    let got = 0;
+    // Sample across the conditioner's width.
+    for (let k = -CONDITIONER_HALF_WIDTH; k <= CONDITIONER_HALF_WIDTH + 1e-6; k += CELL / 2) {
+      const px = bx - s * k;
+      const py = by + c * k;
+      const col = Math.floor((px + RINK.halfLength) / CELL);
+      const row = Math.floor((py + RINK.halfWidth) / CELL);
+      if (col < 0 || row < 0 || col >= COLS || row >= ROWS) continue;
+      const i = row * COLS + col;
+      if (!DRIVABLE[i] || this.owner[i]) continue;
+      this.owner[i] = car.num;
+      got++;
+    }
+    car.cleaned += got;
+    this.total += got;
+  }
+
+  fraction() {
+    return this.total / DRIVABLE_CELLS;
+  }
 }
 
 // Start line is at x = 0 on the south side (y < 0); progress 0 means on the line.
@@ -78,6 +146,7 @@ export function createCar(num, name, isBot = false) {
     progress: 0, // radians travelled around the rink since the start line
     lastAngle: START_ANGLE,
     finishTime: null,
+    cleaned: 0, // ice cells this Zamboni cleaned first
     botSkill: isBot ? 0.84 + Math.random() * 0.1 : 0,
     botLane: isBot ? (Math.random() - 0.5) * 3 : 0, // each CPU drives its own line
   };
@@ -95,6 +164,7 @@ export function placeOnGrid(cars) {
     car.steer = 0;
     car.throttle = 0;
     car.finishTime = null;
+    car.cleaned = 0;
     car.lastAngle = trackAngle(car.x, car.y);
     car.progress = wrapAngle(car.lastAngle - START_ANGLE);
   });
@@ -209,7 +279,12 @@ function lanePoint(angle, offset = 0) {
   };
 }
 
-function driveBot(car) {
+function driveBot(car, wander, dt = 1 / 30) {
+  if (wander) {
+    // In Clean the ice, CPUs drift between lanes to find scuffed ice.
+    car.botWander = (car.botWander ?? Math.random() * 10) + dt;
+    car.botLane = Math.sin(car.botWander * 0.35 + car.num) * 4.2;
+  }
   const angle = trackAngle(car.x, car.y);
   const target = lanePoint(angle + 0.45, car.botLane);
   const want = Math.atan2(target.y - car.y, target.x - car.x);
@@ -252,7 +327,9 @@ export function lapOf(car, laps) {
 }
 
 // Finished cars by finish time, then the rest by how far they got.
-export function standings(cars) {
+// In Clean the ice it's simply who cleaned the most.
+export function standings(cars, mode = 'laps') {
+  if (mode === 'clean') return [...cars].sort((a, b) => b.cleaned - a.cleaned || b.progress - a.progress);
   return [...cars].sort((a, b) => {
     if (a.finishTime != null && b.finishTime != null) return a.finishTime - b.finishTime;
     if (a.finishTime != null) return -1;
@@ -262,10 +339,15 @@ export function standings(cars) {
 }
 
 // One race. phase goes countdown -> racing -> finished.
+// mode 'laps': first past the line after the last lap. mode 'clean': most ice
+// cleaned when the clock runs out (timeLimit seconds) or the sheet is clean.
 export class Race {
-  constructor(cars, laps) {
+  constructor(cars, laps, { mode = 'laps', timeLimit = 90 } = {}) {
     this.cars = cars;
     this.laps = laps;
+    this.mode = MODES.includes(mode) ? mode : 'laps';
+    this.timeLimit = timeLimit;
+    this.ice = new CleanGrid();
     this.phase = 'countdown';
     this.clock = -COUNTDOWN_SECONDS; // race time; negative during the countdown
     this.winnerTime = null;
@@ -285,13 +367,23 @@ export class Race {
         car.throttle = -0.3;
         car.steer = 0;
       } else if (car.isBot) {
-        driveBot(car);
+        driveBot(car, this.mode === 'clean', dt);
       }
       stepCar(car, dt);
     }
     collideCars(this.cars);
     for (const car of this.cars) {
       updateProgress(car);
+      if (car.speed > 0.3 && car.finishTime == null) this.ice.sweep(car);
+    }
+    if (this.mode === 'clean') {
+      if (this.clock >= this.timeLimit || this.ice.fraction() >= CLEAN_FINISH) {
+        this.clock = Math.min(this.clock, this.timeLimit);
+        this.phase = 'finished';
+      }
+      return;
+    }
+    for (const car of this.cars) {
       if (car.finishTime == null && car.progress >= this.laps * TWO_PI) {
         car.finishTime = this.clock;
         if (this.winnerTime == null) this.winnerTime = this.clock;
@@ -304,12 +396,20 @@ export class Race {
     if (allDone || graceOver) this.phase = 'finished';
   }
 
+  // Share of the whole sheet a car cleaned, 0..100.
+  cleanPct(car) {
+    return Math.round((car.cleaned / DRIVABLE_CELLS) * 1000) / 10;
+  }
+
   snapshot() {
-    const order = standings(this.cars);
+    const order = standings(this.cars, this.mode);
     return {
       phase: this.phase,
       clock: Math.round(this.clock * 100) / 100,
       laps: this.laps,
+      mode: this.mode,
+      timeLimit: this.timeLimit,
+      clean: Math.round(this.ice.fraction() * 1000) / 10,
       cars: order.map((c, i) => ({
         n: c.num,
         name: c.name,
@@ -321,6 +421,7 @@ export class Race {
         lap: lapOf(c, this.laps),
         place: i + 1,
         fin: c.finishTime == null ? null : Math.round(c.finishTime * 100) / 100,
+        cl: this.cleanPct(c),
       })),
     };
   }

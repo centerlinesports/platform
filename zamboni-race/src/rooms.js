@@ -1,11 +1,14 @@
 // Rooms: a host screen plus the phones that joined it with the room code.
 // Transport-agnostic: each client is anything with send(obj) and an id.
 
-import { Race, createCar, MAX_CARS, COLORS, lapOf } from './race.js';
+import { Race, createCar, MAX_CARS, COLORS, lapOf, MODES, CLEAN_TIMES } from './race.js';
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O, they look like 1 and 0
 const ROOM_IDLE_MS = 10 * 60 * 1000;
 const BOT_NAMES = ['Slick', 'Glaze', 'Frosty', 'Shiver', 'Polar', 'Blizzard', 'Sleet', 'Chill'];
+// Season points by finishing place, like a racing series. A DNF scores nothing.
+export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
+export const CLEANEST_BONUS = 2; // extra points for the Cleanest sheet award
 
 export function makeCode(taken) {
   for (;;) {
@@ -26,6 +29,11 @@ export class Room {
     this.host = null;
     this.players = new Map(); // playerId -> { id, num, name, isBot, client, input }
     this.laps = 3;
+    this.mode = 'laps';
+    this.timeLimit = 90;
+    // Season: points across races in this room, by player id.
+    this.season = new Map(); // id -> { num, name, bot, points, races, wins, cleanest }
+    this.racesRun = 0;
     this.race = null;
     this.results = null;
     this.lastActive = Date.now();
@@ -52,6 +60,10 @@ export class Room {
       t: 'lobby',
       code: this.code,
       laps: this.laps,
+      mode: this.mode,
+      timeLimit: this.timeLimit,
+      racesRun: this.racesRun,
+      season: this.seasonTable(),
       phase: this.phase(),
       players: [...this.players.values()]
         .sort((a, b) => a.num - b.num)
@@ -120,6 +132,7 @@ export class Room {
     for (const p of this.players.values()) {
       if (p.num === Number(num)) {
         this.players.delete(p.id);
+        this.season.delete(p.id);
         p.client?.send({ t: 'kicked' });
         if (p.client) p.client.playerId = null;
       }
@@ -131,6 +144,58 @@ export class Room {
     laps = Math.round(Number(laps));
     if (laps >= 1 && laps <= 10) this.laps = laps;
     this.broadcastLobby();
+  }
+
+  setMode(mode) {
+    if (this.race && this.race.phase !== 'finished') return;
+    if (MODES.includes(mode)) this.mode = mode;
+    this.broadcastLobby();
+  }
+
+  setTimeLimit(seconds) {
+    if (this.race && this.race.phase !== 'finished') return;
+    seconds = Number(seconds);
+    if (CLEAN_TIMES.includes(seconds)) this.timeLimit = seconds;
+    this.broadcastLobby();
+  }
+
+  // Season standings, most points first.
+  seasonTable() {
+    return [...this.season.entries()]
+      .map(([id, r]) => {
+        const p = this.players.get(id);
+        return { num: p?.num ?? r.num, name: p?.name ?? r.name, bot: r.bot, points: r.points, races: r.races, wins: r.wins, cleanest: r.cleanest };
+      })
+      .sort((a, b) => b.points - a.points || b.wins - a.wins || a.num - b.num);
+  }
+
+  resetSeason() {
+    if (this.race && this.race.phase !== 'finished') return;
+    this.season.clear();
+    this.racesRun = 0;
+    this.broadcastLobby();
+  }
+
+  // Score a finished race into the season and build the results list.
+  scoreRace(race) {
+    const snap = race.snapshot();
+    const best = Math.max(...snap.cars.map((c) => c.cl));
+    const cleanest = best > 0 ? snap.cars.find((c) => c.cl === best).n : null;
+    this.racesRun++;
+    return snap.cars.map((c) => {
+      const car = race.cars.find((x) => x.num === c.n);
+      const finished = race.mode === 'clean' || c.fin != null;
+      const isCleanest = c.n === cleanest;
+      const points = (finished ? POINTS[c.place - 1] ?? 0 : 0) + (isCleanest && race.mode === 'laps' ? CLEANEST_BONUS : 0);
+      const rec = this.season.get(car.playerId) ?? { num: c.n, name: c.name, bot: c.bot, points: 0, races: 0, wins: 0, cleanest: 0 };
+      Object.assign(rec, { num: c.n, name: c.name });
+      rec.points += points;
+      rec.races++;
+      if (c.place === 1) rec.wins++;
+      if (isCleanest) rec.cleanest++;
+      this.season.set(car.playerId, rec);
+      return { place: c.place, num: c.n, name: c.name, bot: c.bot, time: c.fin, cleaned: c.cl, cleanest: isCleanest, points, season: rec.points };
+    });
   }
 
   setInput(playerId, input) {
@@ -152,7 +217,7 @@ export class Room {
       car.playerId = p.id;
       return car;
     });
-    this.race = new Race(cars, this.laps);
+    this.race = new Race(cars, this.laps, { mode: this.mode, timeLimit: this.timeLimit });
     this.broadcastLobby();
     return true;
   }
@@ -177,7 +242,8 @@ export class Room {
     }
     race.step(dt);
     if (race.phase === 'finished' && !this.results) {
-      this.results = race.snapshot().cars.map((c) => ({ place: c.place, num: c.n, name: c.name, bot: c.bot, time: c.fin }));
+      this.results = this.scoreRace(race);
+      this.broadcastLobby(); // new season table
     }
     return true;
   }
@@ -196,6 +262,9 @@ export class Room {
         phase: snap.phase,
         clock: snap.clock,
         laps: race.laps,
+        mode: race.mode,
+        left: race.mode === 'clean' ? Math.max(0, Math.round((race.timeLimit - Math.max(0, snap.clock)) * 10) / 10) : null,
+        cl: mine.cl,
         lap: lapOf(car, race.laps),
         place: mine.place,
         count: snap.cars.length,

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { connect } from './net.js';
 import { MODE } from './transport.js';
-import { gridSpot, COLORS } from './race.js';
+import { gridSpot, COLORS, CLEAN_TIMES } from './race.js';
 import { Ice, buildArena, buildZamboni } from './zamboni.js';
 import { showVersion, wireHelpButtons, maybeShowWhatsNew } from './whatsnew.js';
 
@@ -132,9 +132,35 @@ async function showQr(url) {
   $('qr').src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+const fmtClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+
+function renderSeason(prefix, msg) {
+  const table = msg.season ?? [];
+  $(`${prefix}-season-races`).textContent = msg.racesRun ? `${msg.racesRun} race${msg.racesRun === 1 ? '' : 's'}` : '';
+  $(`${prefix}-season-rows`).innerHTML = table
+    .map(
+      (r, i) =>
+        `<div class="row"><span class="place">${i + 1}</span><span class="badge" style="background:${COLORS[r.num - 1]}">${r.num}</span><span class="name">${escapeHtml(
+          r.name,
+        )}${r.bot ? ' <small>(CPU)</small>' : ''}</span><span class="wins" title="Wins">${r.wins ? `🏆${r.wins}` : ''}${r.cleanest ? ` 🧽${r.cleanest}` : ''}</span><span class="pts">${r.points} pts</span></div>`,
+    )
+    .join('');
+  return table.length > 0;
+}
+
 function onLobby(msg) {
   lobbyInfo = msg;
   $('laps').textContent = msg.laps;
+  $('time').textContent = fmtClock(msg.timeLimit ?? 90);
+  const clean = msg.mode === 'clean';
+  for (const b of document.querySelectorAll('[data-game-mode]')) b.setAttribute('aria-pressed', String(b.dataset.gameMode === msg.mode));
+  $('laps-box').classList.toggle('hidden', clean);
+  $('time-box').classList.toggle('hidden', !clean);
+  $('mode-help').textContent = clean
+    ? 'Clean the ice: drive anywhere. Whoever cleans the most scuffed ice before time runs out wins.'
+    : 'Race laps: first past the checkered line after the last lap wins. Cleanest sheet earns 2 bonus points.';
+  $('lobby-season').classList.toggle('hidden', !renderSeason('lobby', msg));
+  if (phase === 'finished') renderSeason('results', msg);
   const grid = $('player-grid');
   grid.innerHTML = '';
   if (!msg.players.length) {
@@ -193,7 +219,10 @@ const fmtTime = (t) => {
 const ORD = ['1st', '2nd', '3rd'];
 let lastHud = 0;
 
+const MEDALS = ['🥇', '🥈', '🥉'];
+
 function updateHud(msg) {
+  const clean = msg.mode === 'clean';
   const counting = msg.phase === 'countdown';
   const cd = $('countdown');
   cd.classList.toggle('hidden', !(counting || (msg.phase === 'racing' && msg.clock < 1)));
@@ -203,31 +232,55 @@ function updateHud(msg) {
   if (now - lastHud < 200 && msg.phase !== 'finished') return;
   lastHud = now;
   const leader = msg.cars[0];
-  $('lap-text').textContent = leader?.fin != null ? 'FINISH' : `LAP ${leader?.lap ?? 1} / ${msg.laps}`;
-  $('clock').textContent = fmtTime(msg.clock);
+  if (clean) {
+    $('lap-text').textContent = `CLEAN THE ICE · ${Math.floor(msg.clean)}%`;
+    $('clock').textContent = `${fmtTime(Math.max(0, msg.timeLimit - Math.max(0, msg.clock)))} left`;
+  } else {
+    $('lap-text').textContent = leader?.fin != null ? 'FINISH' : `LAP ${leader?.lap ?? 1} / ${msg.laps}`;
+    $('clock').textContent = fmtTime(msg.clock);
+  }
   $('standings-rows').innerHTML = msg.cars
     .map(
       (c) =>
         `<div class="row"><span class="place">${c.place}</span><span class="badge" style="background:${COLORS[c.n - 1]}">${c.n}</span><span class="name">${escapeHtml(
           c.name,
-        )}</span><span class="lap">${c.fin != null ? '🏁' : `L${c.lap}`}</span></div>`,
+        )}</span><span class="lap">${clean ? `${Math.round(c.cl)}%` : c.fin != null ? '🏁' : `L${c.lap}`}</span></div>`,
     )
     .join('');
 
   if (msg.phase === 'finished' && msg.results) {
     const w = msg.results[0];
+    $('results-kicker').textContent = clean ? 'TIME! THE ICE IS CLEAN' : 'CHECKERED FLAG';
     $('winner').textContent = `ZAMBONI #${w.num} WINS!`;
     $('winner-name').textContent = `${w.name}${w.bot ? ' (CPU)' : ''}`;
+    // Podium: 2nd, 1st, 3rd, so the winner stands in the middle.
+    $('podium').innerHTML = [1, 0, 2]
+      .map((i) => msg.results[i])
+      .filter(Boolean)
+      .map(
+        (r) =>
+          `<div class="step p${r.place}"><span class="badge" style="background:${COLORS[r.num - 1]}">${r.num}</span><div class="who">${escapeHtml(
+            r.name,
+          )}</div><div class="block">${MEDALS[r.place - 1]}<b>${r.place}</b></div></div>`,
+      )
+      .join('');
+    const c = msg.results.find((r) => r.cleanest);
+    $('awards').innerHTML = c
+      ? `<span class="award">🧽 Cleanest sheet: <span class="badge" style="background:${COLORS[c.num - 1]}">${c.num}</span> ${escapeHtml(c.name)} · ${c.cleaned}% of the ice${
+          clean ? '' : ' · +2 pts'
+        }</span>`
+      : '';
     $('results-list').innerHTML = msg.results
       .map(
         (r) =>
           `<div class="row"><span class="place">${ORD[r.place - 1] ?? `${r.place}th`}</span><span class="badge" style="background:${
             COLORS[r.num - 1]
           }">${r.num}</span><span class="name">${escapeHtml(r.name)}${r.bot ? ' <small>(CPU)</small>' : ''}</span><span class="time">${
-            r.time != null ? `${r.time.toFixed(1)}s` : 'DNF'
-          }</span></div>`,
+            clean ? `${r.cleaned}%` : r.time != null ? `${r.time.toFixed(1)}s` : 'DNF'
+          }</span><span class="gain">+${r.points}</span></div>`,
       )
       .join('');
+    if (lobbyInfo) renderSeason('results', lobbyInfo);
   }
 }
 
@@ -241,6 +294,14 @@ $('add-bot').addEventListener('click', () => net.send({ t: 'addBot' }));
 $('laps-down').addEventListener('click', () => net.send({ t: 'laps', laps: (lobbyInfo?.laps ?? 3) - 1 }));
 $('laps-up').addEventListener('click', () => net.send({ t: 'laps', laps: (lobbyInfo?.laps ?? 3) + 1 }));
 $('start').addEventListener('click', () => net.send({ t: 'start' }));
+for (const b of document.querySelectorAll('[data-game-mode]')) b.addEventListener('click', () => net.send({ t: 'mode', mode: b.dataset.gameMode }));
+function stepTime(dir) {
+  const i = CLEAN_TIMES.indexOf(lobbyInfo?.timeLimit ?? 90);
+  net.send({ t: 'time', seconds: CLEAN_TIMES[Math.max(0, Math.min(CLEAN_TIMES.length - 1, i + dir))] });
+}
+$('time-down').addEventListener('click', () => stepTime(-1));
+$('time-up').addEventListener('click', () => stepTime(1));
+$('reset-season').addEventListener('click', () => net.send({ t: 'resetSeason' }));
 $('again').addEventListener('click', () => net.send({ t: 'start' }));
 $('to-lobby').addEventListener('click', () => net.send({ t: 'lobby' }));
 function toggleFullscreen() {

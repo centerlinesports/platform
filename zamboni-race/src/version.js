@@ -1,9 +1,20 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 export const CHANGES = [
+  {
+    version: '1.2.0',
+    date: '2026-12-16',
+    title: 'Clean the ice, season points and a podium',
+    items: [
+      'New game: Clean the ice. Drive anywhere; whoever cleans the most scuffed ice before time runs out wins. Pick it in the big screen lobby.',
+      'Every Zamboni now scores the ice it cleans. The Cleanest sheet award earns 2 bonus points in lap races.',
+      'Season points across races (10, 8, 6, 5, 4, 3, 2, 1), shown in the lobby and after each race. Reset season starts over.',
+      'A podium for the top three, and each phone shows its points for the race and the season.',
+    ],
+  },
   {
     version: '1.1.0',
     date: '2026-12-16',
