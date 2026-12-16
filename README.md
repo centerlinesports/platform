@@ -231,7 +231,7 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 |---|---|
 | Header | Wordmark plus a menu: Sports · Apps · Blog · About · FAQ · Contact (Sports and Apps scroll on the page; the rest open their own pages) |
 | Hero | Logo, "Play at Center Line.", one-line intro |
-| Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 6 coming-soon cards |
+| Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 6 coming-soon cards, each with a one-line description of what its planner is planned to do |
 | See the apps | Hockey and Soccer screenshots (two columns); each opens its app. |
 | Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
 | Footer | © year (filled in automatically), Blog, About, FAQ, and Contact links |
@@ -240,7 +240,7 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 - **Sport icons** are inline SVG in the page, with no image files, so they stay sharp at any size.
 - **Responsive:** one breakpoint at 760px. Below it, cards stack, coming-soon cards show two per row, and the contact panel stacks.
 - **`<head>`:** description, favicon and Home Screen icon, `theme-color`, Open Graph and Twitter tags (link previews use `assets/share.png`).
-- **Script (end of page):** sets the footer year, labels the coming-soon cards, and redirects old `/#faq` and `/#contact` links to the new pages.
+- **Script (end of page):** sets the footer year, labels the coming-soon cards (sport, "coming soon", its description, and "Ask to be notified") for screen readers, and redirects old `/#faq` and `/#contact` links to the new pages.
 
 ---
 
