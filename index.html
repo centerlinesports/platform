@@ -93,6 +93,8 @@
     .sport span:last-child { color: var(--muted); font-size: .92rem; }
     .group-head { margin: 52px 0 0; }
     .sports.two { grid-template-columns: repeat(2, 1fr); }
+    .sports.one { grid-template-columns: 1fr; }
+    .sport .app.game { background: #e8f3fa; color: #1f6f99; }
     .sports .soon-card { justify-content: center; }
     .sports .soon-card svg { width: 76px; height: 76px; }
     .soon { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 18px; }
@@ -144,6 +146,7 @@
     <a class="wordmark" href="https://centerlinesports.app/">CENTER LINE SPORTS</a>
     <nav class="site-nav" aria-label="Page sections">
       <a href="#sports">Sports</a>
+      <a href="#games">Games</a>
       <a href="#see-apps">Apps</a>
       <a href="/blog/">Blog</a>
       <a href="/about/">About</a>
@@ -179,6 +182,13 @@
       <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Golf" data-sport="Golf" aria-label="Golf, coming soon. Plan range, putting, and short-game practice. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="51" rx="25" ry="7" fill="#eef6fb" stroke="#4fa8d8" stroke-width="2"/><ellipse cx="30" cy="51" rx="4" ry="1.6" fill="#0b1f3a"/><path d="M30 51 V9" stroke="#0b1f3a" stroke-width="2.5" stroke-linecap="round"/><path d="M31 10 L50 16 L31 22Z" fill="#c8102e"/><circle cx="45" cy="47" r="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="1.8"/></svg><strong>Golf</strong><span class="desc">Plan range, putting, and short-game practice.</span><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
       <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Volleyball" data-sport="Volleyball" aria-label="Volleyball, coming soon. Draw rotations and animate drills on the court. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><g fill="none" stroke="#4fa8d8" stroke-width="2.4" stroke-linecap="round"><path d="M32 32 C30 22 24 14 15 12"/><path d="M38 10 C34 18 34 26 32 32"/><path d="M32 32 C42 30 50 34 55 40"/><path d="M53 22 C46 24 38 28 32 32"/><path d="M32 32 C26 40 24 48 26 55"/><path d="M16 49 C22 44 28 38 32 32"/></g><circle cx="32" cy="32" r="2.6" fill="#c8102e"/></svg><strong>Volleyball</strong><span class="desc">Draw rotations and animate drills on the court.</span><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
     </section>
+    <div class="eyebrow group-head" id="games">Games</div>
+    <nav class="sports one" aria-label="Games">
+      <a class="sport" href="https://centerlinesports.app/zamboni-race/">
+        <svg class="sport-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 50 H60" stroke="#4fa8d8" stroke-width="3" stroke-linecap="round"/><path d="M8 44 V30 Q8 26 12 26 H30 V18 Q30 14 34 14 H46 Q50 14 51 18 L55 30 Q56 32 56 34 V44 Z" fill="#fff" stroke="#0b1f3a" stroke-width="3" stroke-linejoin="round"/><path d="M35 19 H45 L48 28 H35 Z" fill="#e8f3fa" stroke="#0b1f3a" stroke-width="2" stroke-linejoin="round"/><path d="M8 34 H30" stroke="#c8102e" stroke-width="3"/><rect x="3" y="40" width="8" height="6" rx="1.5" fill="#0b1f3a"/><circle cx="19" cy="45" r="5.5" fill="#0b1f3a"/><circle cx="45" cy="45" r="5.5" fill="#0b1f3a"/><circle cx="19" cy="45" r="2" fill="#fff"/><circle cx="45" cy="45" r="2" fill="#fff"/></svg>
+        <span class="number">03 / PARTY GAME</span><strong>Zamboni Race</strong><em class="app game">Play now</em><span>An iPad or TV is the rink. Everyone steers a Zamboni from their phone.</span>
+      </a>
+    </nav>
     <div class="eyebrow group-head" id="see-apps">See the apps</div>
     <section class="shots" aria-label="App screenshots">
       <a class="shot" href="https://centerlinesports.app/hockey/"><img src="assets/hockey-preview.jpg" alt="Hockey Practice Planner showing a warm-up drill drawn on a full rink" loading="lazy" width="800" height="445"><span><strong>Hockey Practice Planner</strong><em>Open the app →</em></span></a>
