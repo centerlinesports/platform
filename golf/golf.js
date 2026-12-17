@@ -13,7 +13,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.2.0';
+  const VERSION = '1.3.0';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -279,7 +279,7 @@
   const ART_NAMES = ['Fairway', 'Flagstick', 'Ball on a tee', 'Hole map', 'Scorecard'];
   // Settings live under their own key, so importing a backup from another device never changes them.
   const SKEY = 'clsGolf.settings';
-  const settings = (() => { try { return Object.assign({ art: 5 }, JSON.parse(localStorage.getItem(SKEY))); } catch (e) { return { art: 5 }; } })();
+  const settings = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) {} return Object.assign({ art: 5, goals: {} }, v); })();
   const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {} };
   const artIndex = () => (settings.art >= 1 && settings.art <= ART.length ? settings.art : 5);
   const startArt = () => ART[artIndex() - 1]();
@@ -287,8 +287,9 @@
     sheet(`<h2>Settings</h2>
       <span class="label">Start screen picture</span>
       <div class="artpick" role="radiogroup" aria-label="Start screen picture">${ART.map((f, i) => `<button role="radio" data-act="setArt" data-v="${i + 1}" aria-checked="${artIndex() === i + 1}">${f()}<span>${ART_NAMES[i]}</span></button>`).join('')}</div>
-      <p class="note">Saved on this device only. Each person can pick their own.</p>
-      <div class="row end"><button class="btn pri" data-act="close">Done</button></div>`);
+      ${goalsForm()}
+      <p class="note">Settings are saved on this device only, so each person can set up their own.</p>
+      <div class="row end"><button class="btn pri" data-act="closeSettings">Done</button></div>`);
   }
   const golfBallArt = () => `<svg viewBox="0 0 320 110" class="holepic" style="height:110px" aria-hidden="true"><path d="M20 92 C90 30 150 30 190 64 S 270 96 300 46" fill="none" stroke="#86ad8b" stroke-width="20" stroke-linecap="round"/><circle cx="300" cy="46" r="16" fill="#a9cbab"/><circle cx="300" cy="46" r="8" fill="none" stroke="#24603f" stroke-width="4"/></svg>`;
 
@@ -302,6 +303,106 @@
   function moveTo(r, i) {
     r.cur = Math.max(0, Math.min(r.holes.length - 1, i));
     step = 1; r.updated = Date.now(); save(); renderPlay(); window.scrollTo(0, 0);
+  }
+
+
+  /* ---------- Goals ---------- */
+  // Each goal compares a round, scaled to 18 holes, with a target. Settings keep { on, t } per goal on this device.
+  const GOALS = [
+    { k: 'score', def: 90, step: 1, label: t => `Score under ${t}`, val: s => s.strokes / s.n * 18, ok: (v, t) => v < t, show: v => Math.round(v) },
+    { k: 'putts', def: 32, step: 1, on: true, label: t => `Under ${t} putts`, val: s => s.putts / s.n * 18, ok: (v, t) => v < t, show: v => Math.round(v) },
+    { k: 'fw', def: 50, step: 5, label: t => `Fairways ${t}%+`, val: s => s.fwN ? 100 * s.fwHit / s.fwN : null, ok: (v, t) => v >= t, show: v => Math.round(v) + '%' },
+    { k: 'gir', def: 50, step: 5, label: t => `GIR ${t}%+`, val: s => 100 * s.gir / s.n, ok: (v, t) => v >= t, show: v => Math.round(v) + '%' },
+    { k: 'updn', def: 40, step: 5, label: t => `Up & down ${t}%+`, val: s => s.scrN ? 100 * s.scrY / s.scrN : null, ok: (v, t) => v >= t, show: v => Math.round(v) + '%' },
+    { k: 'three', def: 1, step: 1, label: t => `${t} or fewer 3-putts`, val: s => s.three / s.n * 18, ok: (v, t) => v <= t, show: v => Math.round(v) },
+    { k: 'pen', def: 1, step: 1, label: t => `${t} or fewer penalties`, val: s => s.pen / s.n * 18, ok: (v, t) => v <= t, show: v => Math.round(v) },
+  ];
+  const goalCfg = g => { const c = settings.goals[g.k] || {}; return { on: c.on != null ? c.on : !!g.on, t: c.t != null ? c.t : g.def }; };
+  // Results for a round's stats: [{ g, label, met, shown }] for each goal that is on. Needs at least 9 holes.
+  function goalResults(st) {
+    if (st.n < 9) return [];
+    return GOALS.map(g => ({ g, c: goalCfg(g) })).filter(x => x.c.on).map(({ g, c }) => {
+      const v = g.val(st);
+      return { g, label: g.label(c.t), met: v != null && g.ok(v, c.t), shown: v == null ? '–' : g.show(v) };
+    });
+  }
+  const goalChips = st => { const gr = goalResults(st); return gr.length ? `<span class="goals">${gr.map(x => `<span class="goal ${x.met ? 'met' : 'miss'}">${x.met ? '✓' : '✗'} ${esc(x.label)}</span>`).join('')}</span>` : ''; };
+  function goalsCard(st) {
+    const gr = goalResults(st);
+    return `<div class="card"><div class="eyebrow">Your goals</div><h2>${gr.length ? gr.filter(x => x.met).length + ' of ' + gr.length + ' met' : 'Goals'}</h2>
+      ${gr.length ? gr.map(x => `<div class="statline">${x.met ? '✓' : '✗'} ${esc(x.label)} <b>${x.shown}</b></div>`).join('') : `<p class="muted">${st.n < 9 ? 'Goals are checked once 9 holes are in.' : 'No goals turned on.'}</p>`}
+      <p class="note">Counts are scaled to 18 holes. Change your goals in ⋯ → Settings.</p></div>`;
+  }
+  function goalsForm() {
+    return `<span class="label">Goals</span><p class="note" style="margin-top:-4px">Turn on the goals you want. Each round card and scorecard shows ✓ or ✗.</p>
+      <div class="goalform">${GOALS.map(g => { const c = goalCfg(g); return `<div class="goalrow">
+        <label><input type="checkbox" data-goal="${g.k}" ${c.on ? 'checked' : ''}> <span>${esc(g.label(c.t))}</span></label>
+        <div class="stepper sm"><button data-act="goalT" data-k="${g.k}" data-d="-${g.step}" aria-label="Lower target">−</button><output>${c.t}</output><button data-act="goalT" data-k="${g.k}" data-d="${g.step}" aria-label="Raise target">+</button></div></div>`; }).join('')}</div>`;
+  }
+
+  /* ---------- Share card ---------- */
+  // Draws a 1080×1350 round summary on a canvas, for texting to friends.
+  function shareCanvas(r) {
+    const st = stats(r.holes), W = 1080, H = 1350, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const x = c.getContext('2d'), F = (w, px) => `${w} ${px}px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif`;
+    const rr = (X, Y, w, h, rad, fill) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, rad) : x.rect(X, Y, w, h); x.fillStyle = fill; x.fill(); };
+    x.fillStyle = '#183d2b'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#24603f'; x.beginPath(); x.ellipse(W - 80, 120, 360, 260, 0, 0, Math.PI * 2); x.fill();
+    x.textBaseline = 'alphabetic'; x.fillStyle = '#a9cbab'; x.font = F(800, 30);
+    x.fillText('CENTER  |  LINE  SPORTS', 72, 104); x.fillStyle = '#fff'; x.font = F(700, 40); x.fillText('Golf Stats', 72, 152);
+    // course and date
+    x.font = F(700, 56); let name = r.course.name; while (x.measureText(name).width > 640 && name.length > 4) name = name.slice(0, -2);
+    if (name !== r.course.name) name = name.trim() + '…';
+    x.fillText(name, 72, 270);
+    x.font = F(500, 38); x.fillStyle = '#cfe2d2'; x.textAlign = 'right'; x.fillText(numDate(r.date), W - 72, 270); x.textAlign = 'left';
+    if (r.course.tees) x.fillText(r.course.tees + ' tees', 72, 322);
+    // score
+    x.fillStyle = '#fff'; x.font = F(800, 250); const sc = String(st.n ? st.strokes : '–'); x.fillText(sc, 64, 580);
+    const sx = 64 + x.measureText(sc).width + 40;
+    x.font = F(800, 54); const tp = st.n ? sgn(st.toPar) : ''; const tw = x.measureText(tp).width + 36;
+    rr(sx, 380, tw, 76, 14, st.toPar < 0 ? '#c8102e' : '#fff'); x.fillStyle = st.toPar < 0 ? '#fff' : '#183d2b'; x.fillText(tp, sx + 18, 438);
+    x.fillStyle = '#cfe2d2'; x.font = F(700, 42); x.fillText(st.n === r.holes.length ? r.holes.length + ' holes' : 'Thru ' + st.n, sx, 520);
+    const bird = st.dist.birdie + st.dist.eagle;
+    if (bird) { x.fillText(bird + ' birdie' + (bird === 1 ? '' : 's') + (st.dist.eagle ? ' or better' : ''), sx, 576); }
+    // tiles
+    const tiles = [[st.fwN ? pct(st.fwHit, st.fwN) + '%' : '–', 'FWY'], [st.n ? pct(st.gir, st.n) + '%' : '–', 'GIR'], [st.scrN ? pct(st.scrY, st.scrN) + '%' : '–', 'UP&DN'], [st.n ? String(st.putts) : '–', 'PUTTS']];
+    const tW = (W - 144 - 3 * 24) / 4;
+    tiles.forEach(([v, k], i) => { const X = 72 + i * (tW + 24); rr(X, 640, tW, 190, 24, '#24603f');
+      x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = F(800, 72); x.fillText(v, X + tW / 2, 742); x.fillStyle = '#cfe2d2'; x.font = F(600, 32); x.fillText(k, X + tW / 2, 796); x.textAlign = 'left'; });
+    // hole by hole
+    const rows = r.holes.length > 9 ? [r.holes.slice(0, 9), r.holes.slice(9)] : [r.holes];
+    const cw = (W - 144) / 9;
+    rows.forEach((hs, ri) => { const Y = 900 + ri * 150;
+      hs.forEach((h, i) => { const cx = 72 + cw * i + cw / 2; x.textAlign = 'center';
+        x.fillStyle = '#a9cbab'; x.font = F(600, 26); x.fillText(String(h.n), cx, Y);
+        if (!h.done) { x.fillStyle = '#5b7264'; x.font = F(700, 40); x.fillText('·', cx, Y + 70); return; }
+        const d = h.strokes - h.par; x.strokeStyle = d < 0 ? '#ff9aa8' : '#a9cbab'; x.lineWidth = 4;
+        if (d <= -1) { x.beginPath(); x.arc(cx, Y + 56, 30, 0, Math.PI * 2); x.stroke(); if (d <= -2) { x.beginPath(); x.arc(cx, Y + 56, 38, 0, Math.PI * 2); x.stroke(); } }
+        if (d === 1) x.strokeRect(cx - 29, Y + 27, 58, 58);
+        if (d >= 2) { x.fillStyle = '#2f7a50'; x.fillRect(cx - 29, Y + 27, 58, 58); }
+        x.fillStyle = '#fff'; x.font = F(800, 40); x.fillText(String(h.strokes), cx, Y + 70); });
+      x.textAlign = 'left'; });
+    // goals and footer
+    const gr = goalResults(st);
+    if (gr.length) { let gx = 72; x.font = F(700, 30);
+      gr.slice(0, 3).forEach(g => { const t = (g.met ? '✓ ' : '✗ ') + g.label, w = x.measureText(t).width + 40; if (gx + w > W - 72) return;
+        rr(gx, 1188, w, 58, 29, g.met ? '#2f7a50' : '#3a5546'); x.fillStyle = '#fff'; x.fillText(t, gx + 20, 1228); gx += w + 14; }); }
+    x.fillStyle = '#86ad8b'; x.font = F(600, 30); x.fillText('centerlinesports.app/golf', 72, H - 50);
+    return c;
+  }
+  let shareFile = null;
+  function shareSheet(r) {
+    const c = shareCanvas(r), url = c.toDataURL('image/png');
+    shareFile = null;
+    c.toBlob(b => { if (b) shareFile = new File([b], `golf-${r.date}.png`, { type: 'image/png' }); }, 'image/png');
+    const canShare = !!(navigator.share && navigator.canShare);
+    sheet(`<h2>Share your round</h2>
+      <img class="sharepreview" src="${url}" alt="Round summary image: ${esc(r.course.name)}, ${stats(r.holes).strokes}">
+      <p class="note">On iPhone or iPad you can also press and hold the picture to save or share it.</p>
+      <div class="row end"><button class="btn" data-act="close">Close</button>
+      ${canShare ? '<button class="btn" data-act="saveShare">Save image</button><button class="btn pri" data-act="doShare">Share…</button>' : '<button class="btn pri" data-act="saveShare">Save image</button>'}</div>`);
+    $('#sheet').dataset.url = url; $('#sheet').dataset.name = `golf-${r.date}.png`;
   }
 
   /* ---------- Round summary / scorecard ---------- */
@@ -365,6 +466,7 @@
         <div class="row noprint">
           ${isActive ? `<button class="btn pri" data-go="play">Keep playing</button><button class="btn" data-act="finish">Finish round</button>` : ''}
           ${r.finished ? `<button class="btn" data-act="reopen">Edit holes</button>` : !isActive ? `<button class="btn pri" data-act="reopen">Resume round</button><button class="btn" data-act="finish">Finish round</button>` : ''}
+          <button class="btn" data-act="share">Share image</button>
           <button class="btn" data-act="print">Print / PDF</button>
           <button class="btn danger" data-act="delRound">Delete</button>
         </div>
@@ -379,6 +481,7 @@
           <h3>Score mix</h3>${mixBars(st)}</div>
         <div class="card"><div class="eyebrow">Tee shots</div><h2>Fairway misses</h2>${missBars(st)}
           <p class="note">Counted on par 4s and 5s where you picked a fairway result.</p></div>
+        ${goalsCard(st)}
       </div>`;
   }
   function mixBars(st) {
@@ -436,8 +539,17 @@
           ${[3, 4, 5].map(p => { const b = all.byPar[p]; return b[0] ? `<div class="statline">Par ${p}s <b>${(p + b[1] / b[0]).toFixed(2)} <small>· ${sgn1(b[1] / b[0])} per hole</small></b></div>` : ''; }).join('')}
           <h3>Score mix</h3>${mixBars(all)}</div>
         <div class="card"><div class="eyebrow">Tee shots</div><h2>Fairway misses</h2>${missBars(all)}</div>
+        ${goalsOverTime(per)}
         ${holeByHole(rs)}
       </div>`;
+  }
+  function goalsOverTime(per) {
+    const on = GOALS.filter(g => goalCfg(g).on), rows = per.filter(p => p.s.n >= 9);
+    if (!on.length || !rows.length) return '';
+    return `<div class="card"><div class="eyebrow">Your goals</div><h2>How often you hit them</h2>${on.map(g => {
+      const res = rows.map(p => goalResults(p.s).find(x => x.g === g)).filter(Boolean), met = res.filter(x => x.met).length;
+      return `<div class="hbar"><span>${esc(g.label(goalCfg(g).t))}</span><div class="bar"><i style="width:${res.length ? 100 * met / res.length : 0}%"></i></div><b>${met}/${res.length}</b></div>`; }).join('')}
+      <p class="note">Rounds in this selection with at least 9 holes.</p></div>`;
   }
   const shortDate = s => { try { return new Date(s + 'T12:00').toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' }); } catch (e) { return s; } };
   function holeByHole(rs) {
@@ -532,7 +644,7 @@
         <span><b>${s.n ? pct(s.gir, s.n) + '%' : '–'}</b>GIR</span>
         <span><b>${s.scrN ? pct(s.scrY, s.scrN) + '%' : '–'}</b>Up&amp;Dn</span>
         <span><b>${s.n ? s.putts : '–'}</b>Putts</span>
-      </span></button>`;
+      </span>${goalChips(s)}</button>`;
   }
 
   /* ---------- Courses ---------- */
@@ -775,6 +887,12 @@
       case 'sample': closeSheet(); loadSample(); break;
       case 'unsample': closeSheet(); removeSample(); break;
       case 'settings': settingsSheet(); break;
+      case 'goalT': { const g = GOALS.find(x => x.k === b.dataset.k), c = goalCfg(g); c.t = Math.max(0, c.t + +b.dataset.d); if (/fw|gir|updn/.test(g.k)) c.t = Math.min(100, c.t);
+        settings.goals[g.k] = c; saveSettings(); const row = b.closest('.goalrow'); row.querySelector('output').textContent = c.t; row.querySelector('label span').textContent = g.label(c.t); break; }
+      case 'closeSettings': closeSheet(); render(); break;
+      case 'share': { const rr = round(viewRound); if (rr) shareSheet(rr); break; }
+      case 'doShare': if (shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] })) navigator.share({ files: [shareFile], title: 'My round' }).catch(() => {}); else toast('Sharing isn\'t available here. Use Save image.'); break;
+      case 'saveShare': { const a = document.createElement('a'); a.href = $('#sheet').dataset.url; a.download = $('#sheet').dataset.name; document.body.appendChild(a); a.click(); a.remove(); break; }
       case 'setArt': settings.art = +b.dataset.v; saveSettings(); $$('[data-act="setArt"]').forEach(x => x.setAttribute('aria-checked', x === b)); if (view === 'play') renderPlay(); break;
       case 'howto': closeSheet(); window.open('how-to.html', '_blank', 'noopener'); break;
     }
@@ -782,6 +900,7 @@
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset && t.dataset.act === 'statCourse') { statCourse = t.value; renderStats(); }
+    if (t.dataset && t.dataset.goal) { const g = GOALS.find(x => x.k === t.dataset.goal), c = goalCfg(g); c.on = t.checked; settings.goals[g.k] = c; saveSettings(); }
     if (t.dataset && t.dataset.k === 'size') {
       readCourseForm();
       const n = +t.value;
@@ -811,7 +930,7 @@
   }
 
   // Test and console hooks.
-  window.golf = { get db() { return db; }, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+  window.golf = { get db() { return db; }, settings, goalResults, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
 
   go(activeRound() ? 'play' : 'play');
 })();

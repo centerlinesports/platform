@@ -232,6 +232,19 @@ table.sc{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;fo
 .rcard .rtiles b{display:block;font-size:20px;color:var(--ink);letter-spacing:0;text-transform:none}
 @media (min-width:900px){#rounds .list{display:grid;grid-template-columns:repeat(2,1fr)}}
 
+/* Goals */
+.goals{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.goal{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px}
+.goal.met{background:#dcefe0;color:var(--green)}
+.goal.miss{background:#f6e3e1;color:var(--red)}
+.goalform{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.goalrow{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+.goalrow label{display:flex;align-items:center;gap:10px;font-weight:600;min-width:0}
+.goalrow input{width:22px;height:22px;accent-color:var(--green);flex:none}
+.goalrow .stepper{flex:none;padding:2px}
+.goalrow .stepper output{min-width:44px}
+.sharepreview{display:block;width:100%;max-width:420px;margin:0 auto 10px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+
 /* Forms */
 .field{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
 .field span{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650}

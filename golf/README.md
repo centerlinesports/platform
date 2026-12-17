@@ -41,7 +41,11 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - **GIR is never stored**; it's derived: `strokes - putts <= par - 2`. Scrambling = missed GIR and par or better. Sand save = `sand` and par or better.
 - **Export** writes `{ app: "centerline-golf", version, exported, courses, rounds }`. **Import** merges by `id`; on a clash the record with the newer `updated` wins.
 - Another open tab's changes are picked up through the `storage` event.
-- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings` (`{ art: 1-5 }`, default 5 = Scorecard, the start-screen picture from the `ART` list in `golf.js`). They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
+- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ art: 1-5, goals: { <key>: { on, t } } }`. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
+
+## Share image
+
+`shareCanvas(r)` draws a 1080×1350 PNG on a `<canvas>` (no library). The sheet pre-builds a `File` from `toBlob` when it opens, so the **Share…** tap can call `navigator.share({ files })` immediately (iOS needs the call inside the tap). Without Web Share it falls back to a download link.
 
 ## Handicap estimate
 

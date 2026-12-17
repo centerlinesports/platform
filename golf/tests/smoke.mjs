@@ -49,6 +49,7 @@ let passed = 0, failed = 0;
 const results = [];
 let current = null;
 async function test(device, name, fn) {
+  if (process.env.VERBOSE) console.log("…", device, name);
   try { await fn(); passed++; results.push(`  ✓ ${device}: ${name}`); }
   catch (e) { if (current) await current.screenshot({ path: path.join(out, `FAILED-${device}-${name.replace(/\W+/g, '-').slice(0, 40)}.png`) }).catch(() => {}); failed++; results.push(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
 }
@@ -125,7 +126,7 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.locator('#sheet [data-act=setArt][data-v="4"]').click();
     ok(await page.locator('#sheet [data-v="4"][aria-checked=true]').count() === 1, 'checked');
     await page.screenshot({ path: path.join(out, `${D}-1b-settings.png`) });
-    await tap(page, '#sheet [data-act=close]');
+    await tap(page, '#sheet [data-act=closeSettings]');
     await page.reload();
     await page.waitForFunction(() => window.golf);
     ok(await page.locator('#play svg[aria-label^="Map of a golf hole"]').count() === 1, 'hole map on start screen');
@@ -225,6 +226,30 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     const hi = await page.locator('.tile').nth(1).textContent();
     ok(/\d/.test(hi), 'handicap estimate ' + hi);
     await page.screenshot({ path: path.join(out, `${D}-6-stats.png`), fullPage: true });
+  });
+
+  await test(D, 'goals: turn one on in Settings, see ✓/✗ on round cards and the scorecard', async () => {
+    await tap(page, '#menuBtn'); await tap(page, '#sheet [data-act=settings]');
+    await page.check('#sheet [data-goal=score]');
+    for (let i = 0; i < 2; i++) await page.locator('#sheet [data-act=goalT][data-k=score][data-d="1"]').click();
+    ok((await page.locator('#sheet .goalrow').first().textContent()).includes('Score under 92'), 'target changed');
+    await tap(page, '#sheet [data-act=closeSettings]');
+    const gr = await page.evaluate(() => golf.goalResults(golf.stats(golf.db.rounds.find(r => r.sample).holes)).map(x => x.g.k));
+    ok(gr.includes('score') && gr.includes('putts'), 'score and putts goals on: ' + gr);
+    await page.locator('[data-go=rounds]:visible').first().click();
+    ok(await page.locator('#rounds .rcard .goal').count() >= 2, 'goal chips on cards');
+    await page.locator('#rounds .rcard').first().click();
+    ok(await page.getByText('Your goals').first().isVisible(), 'goals card on scorecard');
+  });
+
+  await test(D, 'share image: draws the round card and offers save', async () => {
+    await page.locator('#summary [data-act=share]').click();
+    await page.waitForSelector('#sheet img.sharepreview');
+    const w = await page.locator('#sheet img.sharepreview').evaluate(i => i.naturalWidth);
+    ok(w === 1080, 'image width ' + w);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#sheet [data-act=saveShare]').click()]);
+    ok(/\.png$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+    await page.keyboard.press('Escape');
   });
 
   await test(D, 'export then import restores everything', async () => {
