@@ -220,7 +220,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
-├── shared/               Code more than one app uses: gist-sync.js, sync between devices (see shared/README.md)
+├── shared/               Code more than one app uses: planner/ (the practice planner core every sport shares) and gist-sync.js (sync between devices); see shared/README.md
 ├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
 ├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
@@ -320,7 +320,7 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 | | Hockey / Soccer planners | Golf Stats | Zamboni Race |
 |---|---|---|---|
-| Code | ES modules in `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS) and `golf.js` (logic); no build except `build.mjs` for `how-to.html` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
+| Code | One shared planner core (`shared/planner/`, ES modules) plus a small sport pack in each app's `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS) and `golf.js` (logic); no build except `build.mjs` for `how-to.html` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
 | Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to our servers; optional sync goes to the user's own GitHub (below). | localStorage key `clsGolf.v1` (courses and rounds). Nothing is sent to a server. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
 | Moving data | Optional sync between devices through an encrypted secret Gist in the user's own GitHub account (`shared/gist-sync.js`); Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Export/Import one JSON backup; import merges by id | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
 | Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted | `sw.js` keeps a copy for use on the course with no signal | Needs a connection (phones talk to the big screen live) |
@@ -336,11 +336,11 @@ Each app is a static web app. Details are in each folder's own README and docs.
 1. Work in the clone at `~/Developer/centerlinesports/platform`. Start from `main`: `git switch main && git pull`, then `git switch -c hockey/short-description`.
 2. Preview with `python3 -m http.server 8000` and open `http://localhost:8000`.
 3. Commit, push the branch, and merge it with a pull request. Never push to `main` directly. Merging publishes in about 1–2 minutes.
-4. For the planners, edit `src/`, run `node hockey/build.mjs` (or `soccer/build.mjs`), and commit both the source and the built HTML.
+4. For the planners, edit the sport's `src/` or the shared core in `shared/planner/`, run `node hockey/build.mjs` and `node soccer/build.mjs`, and commit both the source and the built HTML. A core change reaches every planner.
    For Golf Stats, edit `golf/index.html` and `golf/golf.js` directly; after changing `golf/HOW-TO-USE.md`, run `node golf/build.mjs`.
 5. For Zamboni Race, edit `src/` and `public/`, run `npm run build:web app` in `zamboni-race/`, and commit `app/` too. Bump the version and add a What's new entry as its README describes.
 
-**Adding a coming-soon sport as a live app:** add its folder (for example `/football/`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
+**Adding a coming-soon sport as a live app:** add its folder (for example `/football/`) with a sport pack copied from `hockey/` or `soccer/` (see `shared/README.md`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
 
 **Releases:** tag each app separately, for example `hockey-v1.2.0`. Zamboni Race also carries its version in `zamboni-race/src/version.js` and `package.json`.
 

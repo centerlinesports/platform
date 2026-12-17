@@ -2,28 +2,59 @@
 
 Code that more than one Center Line Sports app uses.
 
+## planner/: the practice planner core
+
+Every practice planner (hockey and soccer today; basketball, lacrosse, football,
+baseball and volleyball next) is this one core plus a small **sport pack**.
+Fix or add something here once and every sport gets it.
+
+| Core (`shared/planner/`) | Sport pack (`<sport>/src/`) |
+|---|---|
+| Drill editor, tools, undo, copy/paste, transform | `sport.js`: id, words (rink/field, puck/ball), line names and speeds, roles, colors, views, object names, gear, default settings |
+| Animation, video, snapshots, print and PDF | `markup.js`: drawing the rink or field, players, gear, nets or goals, line styles |
+| Plan list, drills, library, templates, version history | `ui.js`: sport-only controls (nets, resurfacer, goals), style and center pickers, logo, first help lines |
+| Storage (IndexedDB), several windows, export/import, drill links | `samples.js`: sample plan, built-in templates, library tags |
+| Run practice, roster, attendance, settings, lock, sync | `app.html` (page, styles, colors), `main.js` (module order, startup), `dev.js` |
+
+**How the two meet.** Core modules import the pack as `sport/<file>.js`. In the
+unbuilt source, `<sport>/src/app.html` has an import map (`"sport/": "./"`) that
+points those imports at its own folder. The pack imports the core by relative path
+(`../../shared/planner/...`). `buildPlanner()` in `planner/build.mjs` joins the core
+and the pack, in the order the pack's `main.js` imports them, into one
+`<sport>.html` with no imports, so the shipped app still works offline and from
+`file://`. Each `<sport>/build.mjs` is a three-line call to it.
+
+**The pack contract.** A pack must export the names the core imports from
+`sport/...`; for example `SPORT`, `TERM`, `KIND`, `VIEWS`, `PLACE_TOOLS`,
+`SNAP_TYPES` (sport.js), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
+`SURFACE_STYLES` (markup.js), `toolCtxH`, `objCtxTopH`, `objCtxEndH`, `placeObj`,
+`PACK_ACT`, `migrateSettings`, `HELP_TOP`, `logoSVG` (ui.js) and `samplePlan`,
+`BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/` or `soccer/src/`
+as the starting point for a new sport. `SPORT.id` names the saved data
+(`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
+
+**After a change** to anything in `planner/`, rebuild every planner and commit the results:
+
+```
+node hockey/build.mjs && node soccer/build.mjs
+```
+
+CI (`hockey-tests.yml`, `soccer-tests.yml`) runs on any change under `shared/`.
+Both builds fail if two modules declare the same top-level name.
+
 ## gist-sync.js: sync between devices
 
 Keeps an app's records the same on a user's iPhone, iPad and Mac through one
 secret GitHub Gist in their own account, encrypted on the device. No server,
 no account with us. Used by Hockey and Soccer; Golf can adopt it the same way.
 
-**Editing:** this file is the one to change. Hockey and soccer inline their
-copies at `hockey/src/gistsync.js` and `soccer/src/gistsync.js` (their one-file
-builds work offline and from `file://`, so they can't load it from here).
-After a change:
-
-```
-cp shared/gist-sync.js hockey/src/gistsync.js
-cp shared/gist-sync.js soccer/src/gistsync.js
-node hockey/build.mjs && node soccer/build.mjs
-```
-
-The builds (and CI) fail if a copy differs from this file. Every top-level
-name starts with `gs`/`GS` so it can't clash with app code in one script.
+**Editing:** the planners import this file directly (through
+`planner/sync.js`) and their builds inline it, so there are no copies to keep in
+step. After a change, run `node hockey/build.mjs && node soccer/build.mjs`.
+Every top-level name starts with `gs`/`GS` so it can't clash with app code in one script.
 
 **Using it in an app:** describe the collections and how to apply a merge;
-see `hockey/src/sync.js` for a full example.
+see `planner/sync.js` for a full example.
 
 ```js
 const sync = createGistSync({
