@@ -643,9 +643,11 @@ $('items-toggle').addEventListener('change', (e) => net.send({ t: 'items', on: e
 $('teams-toggle').addEventListener('change', (e) => net.send({ t: 'teams', on: e.target.checked }));
 $('replay-btn').addEventListener('click', startReplay);
 $('share-btn').addEventListener('click', shareResults);
-// Sound: browsers only start audio after a tap or key press.
-addEventListener('pointerdown', unlock);
-addEventListener('keydown', unlock);
+// Sound: browsers only start audio after a tap or key press. iPhones and iPads
+// count only a finished touch, so listen for touchend and click too.
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+  addEventListener(type, unlock, { capture: true, passive: true });
+}
 function refreshSoundBtn() {
   $('sound-btn').textContent = soundOn() ? '🔊 Sound' : '🔇 Sound off';
 }

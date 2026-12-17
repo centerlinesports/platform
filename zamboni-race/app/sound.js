@@ -1,7 +1,14 @@
 // Big-screen sound, made on the fly with Web Audio (no sound files to load):
 // engine hum that follows the field's speed, countdown beeps, a start horn,
 // thuds, turbo whooshes, puck clacks, splashes and a crowd cheer at the finish.
-// Browsers only allow sound after a tap or key press, so unlock() runs on the first one.
+// Browsers only allow sound after a tap or key press, so unlock() runs on each one
+// until the sound is running. iPhones and iPads also need these:
+// - the tap has to be a finished touch (touchend / click), not just a finger down;
+// - a short silent sound played inside that tap, which wakes the audio up;
+// - audioSession 'playback', so the sound still plays with the ring/silent switch
+//   on silent (Safari 17 and later; older iPhones stay quiet on silent).
+// - after a phone call or switching apps, iOS pauses the sound ('interrupted'),
+//   so the next tap resumes it.
 
 const KEY = 'zr-sound';
 let ctx = null;
@@ -23,6 +30,9 @@ export function unlock() {
   if (!on) return;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  } catch {}
   if (!ctx) {
     ctx = new AC();
     master = ctx.createGain();
@@ -32,7 +42,15 @@ export function unlock() {
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state !== 'running') {
+    const p = ctx.resume();
+    if (p && p.catch) p.catch(() => {});
+    // A one-sample silent sound inside the tap: older iOS only starts audio this way.
+    const s = ctx.createBufferSource();
+    s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    s.connect(ctx.destination);
+    s.start(0);
+  }
 }
 
 function ready() {

@@ -1,9 +1,17 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.8.0';
+export const VERSION = '1.8.1';
 
 export const CHANGES = [
+  {
+    version: '1.8.1',
+    date: '2026-12-16',
+    title: 'Sound on iPhone and iPad',
+    items: [
+      'Sound now plays on iPhones and iPads after the first tap, and keeps playing even with the ring/silent switch on silent (iOS 17 or later).',
+    ],
+  },
   {
     version: '1.8.0',
     date: '2026-12-16',
