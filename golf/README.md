@@ -41,11 +41,22 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - **GIR is never stored**; it's derived: `strokes - putts <= par - 2`. Scrambling = missed GIR and par or better. Sand save = `sand` and par or better.
 - **Export** writes `{ app: "centerline-golf", version, exported, courses, rounds }`. **Import** merges by `id`; on a clash the record with the newer `updated` wins.
 - Another open tab's changes are picked up through the `storage` event.
-- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ art: 1-5, goals: { <key>: { on, t } } }`. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
+- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ art: 1-5, goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey' }`. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
 
 ## Share image
 
 `shareCanvas(r)` draws a 1080×1350 PNG on a `<canvas>` (no library). The sheet pre-builds a `File` from `toBlob` when it opens, so the **Share…** tap can call `navigator.share({ files })` immediately (iOS needs the call inside the tap). Without Web Share it falls back to a download link.
+
+## Strokes gained (estimate)
+
+`strokesGained(holes, 'scratch' | 'bogey')` returns `{ total, tee, approach, short, putting }` per 18 holes from the entered stats only (no shot distances):
+- total = (par + over × holes) − strokes, with `over` 0 (scratch) or 1 (bogey);
+- putting = (GIR × ppg + missed × pngir) − putts, from `SG_BASE`;
+- tee = `SG_FW` (0.8) × (fairways hit − baseline rate × fairways) + (baseline penalties − penalties);
+- approach = `SG_GIR` (1.0) × (GIR − baseline rate × holes);
+- short = total − the other three (residual, so the parts always sum to the total).
+
+Baselines (`SG_BASE`) are rough tour-data-style averages: scratch 60% FW, 67% GIR, 1.80 putts per GIR, 1.50 per missed green, 0.3 penalties; bogey 45%, 22%, 2.05, 1.80, 1.2. The chosen baseline is `settings.sgBase`.
 
 ## Handicap estimate
 

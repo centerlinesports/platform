@@ -13,7 +13,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.3.0';
+  const VERSION = '1.4.0';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -340,6 +340,44 @@
         <div class="stepper sm"><button data-act="goalT" data-k="${g.k}" data-d="-${g.step}" aria-label="Lower target">−</button><output>${c.t}</output><button data-act="goalT" data-k="${g.k}" data-d="${g.step}" aria-label="Raise target">+</button></div></div>`; }).join('')}</div>`;
   }
 
+
+  /* ---------- Strokes gained (simple estimate) ---------- */
+  // Real strokes gained needs every shot's distance. This estimate uses the stats you enter on each hole and
+  // compares them with a typical scratch or bogey golfer. The four parts always add up to the total.
+  const SG_BASE = {
+    scratch: { name: 'Scratch golfer', over: 0, fw: 0.60, gir: 0.67, ppg: 1.80, pngir: 1.50, pen: 0.3 },
+    bogey: { name: 'Bogey golfer', over: 1, fw: 0.45, gir: 0.22, ppg: 2.05, pngir: 1.80, pen: 1.2 },
+  };
+  const SG_FW = 0.8;   // strokes a fairway is worth versus a miss
+  const SG_GIR = 1.0;  // strokes a green in regulation is worth versus a miss (the extra chip)
+  // Strokes gained per 18 holes for a set of holes: { total, tee, approach, short, putting, n }
+  function strokesGained(holes, baseKey) {
+    const B = SG_BASE[baseKey] || SG_BASE.scratch, s = stats(holes);
+    if (!s.n) return null;
+    const k = 18 / s.n;
+    const total = (s.par + B.over * s.n) - s.strokes;
+    const putting = (s.gir * B.ppg + (s.n - s.gir) * B.pngir) - s.putts;
+    const tee = (s.fwN ? SG_FW * (s.fwHit - B.fw * s.fwN) : 0) + (B.pen * s.n / 18 - s.pen);
+    const approach = SG_GIR * (s.gir - B.gir * s.n);
+    const short = total - putting - tee - approach;
+    const f = v => Math.round(v * k * 10) / 10;
+    return { total: f(total), tee: f(tee), approach: f(approach), short: f(short), putting: f(putting), n: s.n };
+  }
+  const sgBase = () => (SG_BASE[settings.sgBase] ? settings.sgBase : 'scratch');
+  function sgCard(holes, sub) {
+    const g = strokesGained(holes, sgBase());
+    if (!g || g.n < 9) return `<div class="card"><div class="eyebrow">Strokes gained</div><h2>Where your strokes go</h2><p class="muted">Shows once 9 holes are in.</p></div>`;
+    const parts = [['Off the tee', g.tee], ['Approach', g.approach], ['Short game', g.short], ['Putting', g.putting]];
+    const max = Math.max(1, ...parts.map(p => Math.abs(p[1])), Math.abs(g.total) / 2);
+    const worst = parts.slice().sort((a, b) => a[1] - b[1])[0], best = parts.slice().sort((a, b) => b[1] - a[1])[0];
+    const row = (name, v, cls) => `<div class="sgrow ${cls || ''}"><span>${name}</span><div class="sgbar"><i class="${v >= 0 ? 'pos' : 'neg'}" style="${v >= 0 ? 'left:50%' : 'right:50%'};width:${Math.min(50, 50 * Math.abs(v) / max)}%"></i></div><b class="${v >= 0 ? 'pos' : 'neg'}">${sgn1(v)}</b></div>`;
+    return `<div class="card"><div class="eyebrow">Strokes gained · estimate</div><h2>Where your strokes go</h2>
+      <div class="chips" role="group" aria-label="Compare with" style="margin-bottom:8px">${Object.keys(SG_BASE).map(k => `<button data-act="sgBase" data-v="${k}" aria-pressed="${sgBase() === k}">vs ${SG_BASE[k].name.replace(' golfer', '')}</button>`).join('')}</div>
+      ${parts.map(p => row(p[0], p[1])).join('')}${row('Total', g.total, 'tot')}
+      <p class="sgsum">${worst[1] < 0 ? `<b>${worst[0]}</b> costs you the most (${sgn1(worst[1])}).` : 'You beat the baseline everywhere.'}${best[1] > 0 ? ` <b>${best[0]}</b> is your strength (${sgn1(best[1])}).` : ''}</p>
+      <p class="note">Per 18 holes${sub ? ', ' + sub : ''}, compared with a ${SG_BASE[sgBase()].name.toLowerCase()}. + means strokes gained, − strokes lost. It's an estimate from fairways, greens, putts and penalties, since the app doesn't track shot distances.</p></div>`;
+  }
+
   /* ---------- Share card ---------- */
   // Draws a 1080×1350 round summary on a canvas, for texting to friends.
   function shareCanvas(r) {
@@ -482,6 +520,7 @@
         <div class="card"><div class="eyebrow">Tee shots</div><h2>Fairway misses</h2>${missBars(st)}
           <p class="note">Counted on par 4s and 5s where you picked a fairway result.</p></div>
         ${goalsCard(st)}
+        ${sgCard(r.holes)}
       </div>`;
   }
   function mixBars(st) {
@@ -539,6 +578,7 @@
           ${[3, 4, 5].map(p => { const b = all.byPar[p]; return b[0] ? `<div class="statline">Par ${p}s <b>${(p + b[1] / b[0]).toFixed(2)} <small>· ${sgn1(b[1] / b[0])} per hole</small></b></div>` : ''; }).join('')}
           <h3>Score mix</h3>${mixBars(all)}</div>
         <div class="card"><div class="eyebrow">Tee shots</div><h2>Fairway misses</h2>${missBars(all)}</div>
+        ${sgCard(rs.flatMap(r => r.holes), 'averaged over these rounds')}
         ${goalsOverTime(per)}
         ${holeByHole(rs)}
       </div>`;
@@ -889,6 +929,7 @@
       case 'settings': settingsSheet(); break;
       case 'goalT': { const g = GOALS.find(x => x.k === b.dataset.k), c = goalCfg(g); c.t = Math.max(0, c.t + +b.dataset.d); if (/fw|gir|updn/.test(g.k)) c.t = Math.min(100, c.t);
         settings.goals[g.k] = c; saveSettings(); const row = b.closest('.goalrow'); row.querySelector('output').textContent = c.t; row.querySelector('label span').textContent = g.label(c.t); break; }
+      case 'sgBase': settings.sgBase = b.dataset.v; saveSettings(); render(); break;
       case 'closeSettings': closeSheet(); render(); break;
       case 'share': { const rr = round(viewRound); if (rr) shareSheet(rr); break; }
       case 'doShare': if (shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] })) navigator.share({ files: [shareFile], title: 'My round' }).catch(() => {}); else toast('Sharing isn\'t available here. Use Save image.'); break;
@@ -930,7 +971,7 @@
   }
 
   // Test and console hooks.
-  window.golf = { get db() { return db; }, settings, goalResults, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+  window.golf = { get db() { return db; }, settings, strokesGained, goalResults, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
 
   go(activeRound() ? 'play' : 'play');
 })();
