@@ -326,44 +326,66 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 
 <script>
 'use strict';
-/* Built by build.mjs from src/. Edit the files in src/, then run: node build.mjs */
-/* ---------- g.js ---------- */
+/* Built by build.mjs from shared/planner/ and soccer/src/. Edit those files, then run: node soccer/build.mjs */
+/* ---------- shared/planner/g.js ---------- */
 // Mutable app state shared by every module (current plan, drill, tool, selection, run mode...).
 
 // ES module imports are read-only, so values that change live here as G.name.
 const G = {};
 
-/* ---------- constants.js ---------- */
-// Fixed tables: line kinds, colours, roles, views, symbols, default settings.
+/* ---------- soccer/src/sport.js ---------- */
+// Soccer's sport pack: the facts about soccer that the shared planner core
+// (shared/planner/) asks for. Plain data only, no imports, so it can load first.
+// The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
-/* ================= constants ================= */
+/* ================= sport pack: soccer ================= */
 const APP_VERSION='2026.12.17';
-const STORE='soccerPlanner.v1', SSTORE='soccerPlanner.settings.v1';
-const SYNC={key:'soccerPlanner.sync.v1',file:'soccer-planner-sync.json',desc:'Soccer Practice Planner sync (encrypted)',app:'SoccerPracticePlanner'};
-const KIND={skate:{label:'Run',speed:14},back:{label:'Backpedal',speed:8},carry:{label:'Dribble',speed:11},pass:{label:'Pass',speed:34},shot:{label:'Shot',speed:60}};
-const LINE_KINDS=Object.keys(KIND);
-const isLineTool=t=>LINE_KINDS.includes(t);
-const isSkate=k=>k==='skate'||k==='back'||k==='carry';
-const COLORS=['#111827','#ffffff','#dc2626','#2563eb','#facc15','#9333ea'];
-const ROLES=['F','W','M','D','G'];
+// id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
+// sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
 const FL=200, MU=200/105, FW=Math.round(68*MU*100)/100, CY=FW/2;
+const SPORT={id:'soccer',name:'Soccer',emoji:'⚽',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:CY,r:17.5}};
+// Words the shared screens use for this sport.
+const TERM={surface:'field',Surface:'Field',area:'field',ball:'ball',Ball:'Ball',center:'center logo',Center:'Center logo',centerTip:'double-tap the center circle on the field',moveLines:'Running lines'};
+const KIND={skate:{label:'Run',speed:14},back:{label:'Backpedal',speed:8},carry:{label:'Dribble',speed:11},pass:{label:'Pass',speed:34},shot:{label:'Shot',speed:60}};
+const COLORS=['#111827','#ffffff','#dc2626','#2563eb','#facc15','#9333ea'];
+const ROLES=['F','W','M','D','G'];
 const VIEWS={full:{x:-6,y:-6,w:212,h:FW+12},half:{x:94,y:-6,w:112,h:FW+12},zone:{x:128,y:-6,w:78,h:FW+12},halfL:{x:-6,y:-6,w:112,h:FW+12},zoneL:{x:-6,y:-6,w:78,h:FW+12}};
-const isLeftView=v=>v==='halfL'||v==='zoneL';
-const RED='#c8102e', BLUE='#0033a0';
-const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
 const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Ball',pucks:'Balls',cone:'Cone',disc:'Marker',pole:'Pole',net:'Goal',minigoal:'Mini goal',text:'Text',number:'Number',hurdle:'Hurdle',ladder:'Ladder',mannequin:'Mannequin',gear:'Gear'};
 const GEAR=[['hurdle','Hurdle'],['ladder','Ladder'],['mannequin','Mannequin']];
 const GOAL={net:{h:6.97,d:3.8},minigoal:{h:3,d:2.2}};
 const isGoal=t=>t==='net'||t==='minigoal';
 const ORDER={hurdle:.5,ladder:.4,mannequin:2.5,number:4.5,text:5,net:0,minigoal:0,disc:1,cone:1,pole:1,pucks:2,player:3,coach:3,puck:4};
-const NET_DIRS=[['up','↑ Up',270],['left','← Left',180],['right','→ Right',0],['down','↓ Down',90]];
-const netDirOf=o=>{ const r=((o.rot||0)%360+360)%360; const d=NET_DIRS.find(x=>x[2]===r); return d?d[0]:''; };
 const isMover=o=>o.type==='player'||o.type==='coach';
+// Things a line snaps to when it starts or ends on them.
+const SNAP_TYPES=['player','coach','puck'];
+// The place-an-object tools, between Select and the line tools.
+const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Ball'},{id:'cone',label:'Cone'},{id:'disc',label:'Marker'},{id:'pole',label:'Pole'},{id:'gear',label:'Gear'},{id:'net',label:'Goal'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
 const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all',hlPuck:true};
 const FIELDS={stripes:{label:'Striped grass',bg:'#5aa85a',st:{c:'#64b464',dir:'v',n:14},ln:'#fff'},checker:{label:'Stadium checkerboard',bg:'#3f9a46',st:{c:'#48a650',dir:'chk',n:12},ln:'#fff'},bands:{label:'Horizontal stripes',bg:'#4f9d55',st:{c:'#5aab60',dir:'h',n:8},ln:'#fff'},flat:{label:'Classic coaching board',bg:'#2f8f46',st:null,ln:'#fff'},white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ln:'#16a34a'}};
 
-/* ---------- util.js ---------- */
+/* ---------- shared/planner/constants.js ---------- */
+// Fixed tables every sport shares: line kinds, views, net directions, storage keys.
+// Sport facts (line names and speeds, roles, gear, rink or field size) come from the
+// sport pack's sport.js, loaded through the "sport/" import map entry in app.html.
+
+/* ================= constants ================= */
+// Saved-data names all come from the sport id, e.g. hockeyPlanner.v1 for hockey.
+const DBNAME=SPORT.id+'Planner';
+const STORE=DBNAME+'.v1', SSTORE=DBNAME+'.settings.v1';
+const APP_NAME=SPORT.name+'PracticePlanner'; // the "app" field in exported files and the sync gist
+const SYNC={key:DBNAME+'.sync.v1',file:SPORT.id+'-planner-sync.json',desc:SPORT.name+' Practice Planner sync (encrypted)',app:APP_NAME};
+const TITLE=SPORT.name+' Plans';
+const LINE_KINDS=Object.keys(KIND);
+const isLineTool=t=>LINE_KINDS.includes(t);
+const isSkate=k=>k==='skate'||k==='back'||k==='carry';
+const isLeftView=v=>v==='halfL'||v==='zoneL';
+const RED='#c8102e', BLUE='#0033a0';
+const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
+const NET_DIRS=[['up','↑ Up',270],['left','← Left',180],['right','→ Right',0],['down','↓ Down',90]];
+const netDirOf=o=>{ const r=((o.rot||0)%360+360)%360; const d=NET_DIRS.find(x=>x[2]===r); return d?d[0]:''; };
+
+/* ---------- shared/planner/util.js ---------- */
 // Small helpers: DOM lookup, ids, rounding, escaping, dates.
 
 /* ================= helpers ================= */
@@ -382,12 +404,26 @@ function clockAt(start,addMin){ const m=/^(\d{1,2}):(\d{2})/.exec(start||''); if
 const offsetMin=(p,i)=>p.drills.slice(0,i).reduce((a,d)=>a+(+d.minutes||0),0);
 const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 
-/* ---------- data.js ---------- */
+/* ---------- shared/planner/data.js ---------- */
 // Plan and drill shapes: sample plan, new drills, normalising old data.
 
 /* ================= data ================= */
 function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[]},objects:[],lines:[]}; }
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
+function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
+  d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
+  d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
+  return d; }
+function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),lastUsed:+x.lastUsed||0,uses:+x.uses||0,drill:normDrill(x.drill)}; }
+function normTpl(x){ if(!x||!Array.isArray(x.drills)) return null; return {id:x.id||uid(),name:String(x.name||'Template'),saved:+x.saved||Date.now(),drills:x.drills.map(normDrill)}; }
+function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.ranAt=+p.ranAt||0; p.absent=Array.isArray(p.absent)?p.absent.map(String):[]; p.groups=Array.isArray(p.groups)?p.groups.filter(Array.isArray).map(g=>g.map(String)):[]; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,roster:{A:[],B:[],...(s.roster||{})},teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
+function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(G.settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
+
+/* ---------- soccer/src/samples.js ---------- */
+// Soccer's starting content: the sample plan, built-in plan templates and library tags.
+
+/* ================= sample plan ================= */
 function samplePlan(){
   const p=newPlan('Sample practice'); p.sample=true; p.drills=[];
   const o=(type,x,y,extra={})=>({id:uid(),type,x,y,...extra});
@@ -410,24 +446,22 @@ function samplePlan(){
     L('shot',[[168,84],[199,58]],'#111827',3)];
   p.drills=[w,r]; p.sample=p.updated; return p; // sample===updated means never edited
 }
-function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
-  d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
-  d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
-  return d; }
-function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),lastUsed:+x.lastUsed||0,uses:+x.uses||0,drill:normDrill(x.drill)}; }
-function normTpl(x){ if(!x||!Array.isArray(x.drills)) return null; return {id:x.id||uid(),name:String(x.name||'Template'),saved:+x.saved||Date.now(),drills:x.drills.map(normDrill)}; }
-function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.ranAt=+p.ranAt||0; p.absent=Array.isArray(p.absent)?p.absent.map(String):[]; p.groups=Array.isArray(p.groups)?p.groups.filter(Array.isArray).map(g=>g.map(String)):[]; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
-function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,roster:{A:[],B:[],...(s.roster||{})},teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
-function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(G.settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 
-/* ---------- storage.js ---------- */
+/* ================= plan templates and drill tags ================= */
+const BUILTIN_TPL=[
+  {id:'b60',name:'60 min team practice',drills:[['Warm-up with the ball',10,'Dribbling, dynamic stretches.'],['Passing and receiving',10,'Two-touch, first touch away from pressure.'],['Rondo',10,'4v1 or 5v2, quick passing.'],['Finishing',12,'Shots after a pass or a dribble.'],['Small-sided game',13,'4v4 with goals, quick decisions.'],['Cool-down',5,'']]},
+  {id:'b45',name:'45 min U8 stations',drills:[['Warm-up and fun',7,'Tag with a ball, red light green light.'],['Stations (rotate every 8 min)',24,'Three stations: dribbling, passing, shooting.'],['Small-sided game',10,'3v3, no goalkeepers.'],['Wrap-up',4,'Water, high fives.']]},
+  {id:'b75',name:'75 min with goalkeepers',drills:[['Warm-up and keeper handling',10,''],['Possession',15,'Rondos into positional play.'],['Build-up from the back',15,'Keeper and back line, play through the thirds.'],['Attacking patterns',15,'Overlaps, crosses and finishing.'],['Set pieces',8,'Corners and free kicks.'],['Scrimmage',12,'']]}];
+const TAG_PRESETS=['Warm-up','Dribbling','Passing','Shooting','Finishing','Possession','Rondos','Pressing','Defending','Transitions','Small-sided games','Goalkeepers','Set pieces','Conditioning','Cool-down','Fun','Full field','Half field','Stations','U8','U10','U12','U14','U16+'];
+
+/* ---------- shared/planner/storage.js ---------- */
 // Saving: IndexedDB (one record per plan), localStorage fallback, other-window sync.
 
 /* ---- storage: IndexedDB (one record per plan) with a localStorage fallback ---- */
 const TAB_ID=uid();
 const HIST_EVERY=10*60e3, HIST_MAX=30, forceHist=new Set();
 const store={ idb:null, cache:new Map(), revs:new Map(), histT:new Map(), metaJ:'', libJ:'', chan:null, persisted:null,
-  open(){ return new Promise(res=>{ try{ if(!window.indexedDB) return res(false); const r=indexedDB.open('soccerPlanner',1);
+  open(){ return new Promise(res=>{ try{ if(!window.indexedDB) return res(false); const r=indexedDB.open(DBNAME,1);
       r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains('kv')) r.result.createObjectStore('kv'); };
       r.onsuccess=()=>{ this.idb=r.result; this.idb.onversionchange=()=>this.idb.close(); res(true); }; r.onerror=()=>res(false); r.onblocked=()=>res(false);
       setTimeout(()=>res(!!this.idb),4000); }catch(e){ res(false); } }); },
@@ -448,7 +482,7 @@ async function loadDB(){
       else { d=lsLoad()||freshDB(); d.migratedFromLS=!!lsLoad(); }
       d=normDB(d); if(!all.meta||!plans.length){ store.metaJ=''; await persist(d,true); }
       else { d.plans.forEach(p=>store.remember(p)); store.metaJ=JSON.stringify(metaOf(d)); store.libJ=JSON.stringify({l:d.library,t:d.templates}); }
-      store.chan=window.BroadcastChannel?new BroadcastChannel('soccerPlanner'):null; if(store.chan) store.chan.onmessage=e=>onOtherTab(e.data);
+      store.chan=window.BroadcastChannel?new BroadcastChannel(DBNAME):null; if(store.chan) store.chan.onmessage=e=>onOtherTab(e.data);
       return d;
     }catch(e){ store.idb=null; }
   }
@@ -507,7 +541,7 @@ async function onOtherTab(m){
 }
 function touch(){ G.plan.updated=Date.now(); }
 
-/* ---------- state.js ---------- */
+/* ---------- shared/planner/state.js ---------- */
 // App state, DOM handles, undo/redo.
 
 /* ================= state ================= */
@@ -515,7 +549,7 @@ G.settings=loadSettings();
 G.db=null, G.plan=null, G.drill=null;
 G.editMode=!G.settings.pwHash, G.run=null;
 const canEdit=()=>G.editMode&&!G.run;
-G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind='hurdle', G.playerRole='F', G.team='A', G.lineColor='#111827', G.curStep=1, G.stopEnd='arrow';
+G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind=GEAR[0][0], G.playerRole='F', G.team='A', G.lineColor='#111827', G.curStep=1, G.stopEnd='arrow';
 G.selection=null, G.drawing=null, G.drag=null, G.lastCenterTap=null;
 G.undoStack=[], G.redoStack=[];
 G.rot=0, G.cam='flat', G.zoom=null;
@@ -553,10 +587,10 @@ const inMulti=(k,id)=>G.selection&&G.selection.kind==='multi'&&G.selection[k].in
 function getSel(){ if(!G.selection) return null;
   if(G.selection.kind==='multi'){ const objs=G.selection.objs.map(objById).filter(Boolean), lines=G.selection.lines.map(lineById).filter(Boolean); return objs.length+lines.length?{kind:'multi',objs,lines}:null; }
   if(G.selection.kind==='obj'){ const o=objById(G.selection.id); return o?{kind:'obj',o}:null; } const l=lineById(G.selection.id); return l?{kind:'line',l}:null; }
-function objName(o){ if(o.type==='player'){ const r=rosterOf(o); return playerLabel(o)+(r&&r.name?' '+r.name:'')+' · '+(G.settings.teams[o.team]||G.settings.teams.A).name; } if(o.type==='coach') return 'Coach '+playerLabel(o); if(o.type==='puck'){ const i=G.drill.objects.filter(x=>x.type==='puck').indexOf(o); return 'Ball '+(i+1); } if(o.type==='text') return 'Text: '+(o.text||''); if(o.type==='number') return 'Number '+(o.n??''); return OBJ_NAMES[o.type]; }
+function objName(o){ if(o.type==='player'){ const r=rosterOf(o); return playerLabel(o)+(r&&r.name?' '+r.name:'')+' · '+(G.settings.teams[o.team]||G.settings.teams.A).name; } if(o.type==='coach') return 'Coach '+playerLabel(o); if(o.type==='puck'){ const i=G.drill.objects.filter(x=>x.type==='puck').indexOf(o); return TERM.Ball+' '+(i+1); } if(o.type==='text') return 'Text: '+(o.text||''); if(o.type==='number') return 'Number '+(o.n??''); return OBJ_NAMES[o.type]; }
 
-/* ---------- geometry.js ---------- */
-// Field coordinates, views, rotation, curves.
+/* ---------- shared/planner/geometry.js ---------- */
+// Rink or field coordinates, views, rotation, curves.
 
 /* ================= geometry ================= */
 function densePts(pts){
@@ -599,7 +633,7 @@ function rdp(pts,eps){ if(pts.length<3) return pts; let dm=0, idx=0; const a=pts
   if(dm>eps){ const l=rdp(pts.slice(0,idx+1),eps), r=rdp(pts.slice(idx),eps); return l.slice(0,-1).concat(r); }
   return [a,b]; }
 
-/* ---------- markup.js ---------- */
+/* ---------- soccer/src/markup.js ---------- */
 // SVG markup for the field, players, gear and lines.
 
 /* ================= drawing markup ================= */
@@ -611,6 +645,7 @@ function netInner(){ return goalInner('net'); }
 // Field styles (Settings → Field). Each has a name for menus and an outside colour (bg).
 const FIELD_STYLES=Object.fromEntries(Object.entries(FIELDS).map(([k,v])=>[k,{...v,name:v.label,arena:true}]));
 G.themeOverride=null;
+const SURFACE_STYLES=FIELD_STYLES; // the name the shared core uses
 const TH=()=>FIELD_STYLES[G.themeOverride||G.settings.field]||FIELD_STYLES.stripes;
 const inkFix=c=>c;
 function ballMarkup(x,y,r){ let p=''; for(let i=0;i<5;i++){ const a=-Math.PI/2+i*2*Math.PI/5; p+=(i?'L':'M')+R1(x+Math.cos(a)*r*.42)+' '+R1(y+Math.sin(a)*r*.42); } return `<circle cx="${R1(x)}" cy="${R1(y)}" r="${R1(r)}" fill="#fff" stroke="#111" stroke-width="${R1(r*.16)}"/><path d="${p}Z" fill="#111"/>`; }
@@ -649,7 +684,6 @@ function rinkMarkup(sfx,nets,r=0){
 }
 const H2=R1(FW/2);
 const STN_REGIONS={2:[[0,0,100,FW],[100,0,100,FW]],3:[[0,0,66.67,FW],[66.67,0,66.66,FW],[133.33,0,66.67,FW]],4:[[0,0,100,H2],[100,0,100,H2],[0,H2,100,H2],[100,H2,100,H2]]};
-const stnName=(d,i)=>(d.stations&&d.stations.names[i])||'Station '+(i+1);
 function stationMarkup(d,r=0){ const st=d.stations; if(!st||!st.n) return ''; const R=STN_REGIONS[st.n]; let s='<g>';
   const lines=st.n===2?[[100,0,100,FW]]:st.n===3?[[66.67,0,66.67,FW],[133.33,0,133.33,FW]]:[[100,0,100,FW],[0,H2,200,H2]];
   for(const [x1,y1,x2,y2] of lines) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7c3aed" stroke-width=".9" stroke-dasharray="3 2" opacity=".85"/>`;
@@ -716,9 +750,26 @@ function objMarkup(o,x,y,opt={}){
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
 }
-// Glow behind the player who has the ball while the drill plays.
-function hlMarkup(rr,k){ return `<circle class="hl" r="${R1(rr+1.9*k)}" fill="#facc15" fill-opacity=".45" stroke="#eab308" stroke-width="${R1(.55*k)}"/>`; }
 function ghostMarkup(g){ const k=G.settings.size; return g.puck?`<g opacity=".85">${ballMarkup(g.x,g.y,1.25*k)}</g>`:`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(2.4*k)}" fill="none" stroke="#475569" stroke-width=".4" stroke-dasharray="1 .7"/>`; }
+function objIcon(type){
+  const o={type,role:G.playerRole,team:G.team,num:0,rot:0};
+  if(type==='gear') return `<svg viewBox="-6.8 -6.8 13.6 13.6">${objMarkup({type:G.gearKind},0,0,{k:1,noId:1,noTheme:1})}</svg>`;
+  const vb={player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3.4 -3.4 6.8 6.8',cone:'-2.6 -2.6 5.2 5.2',disc:'-2.4 -2.4 4.8 4.8',pole:'-2.2 -2.2 4.4 4.4',net:'-6 -8 8 16',minigoal:'-3.4 -4 4.6 8',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
+  if(type==='number') o.n=G.numDigit;
+  if(type==='puck') return '<svg viewBox="-3.6 -3.6 7.2 7.2">'+objMarkup({type:'pucks'},0,0,{k:1,noId:1,noTheme:1})+'</svg>';
+  if(type==='net') return netIcon(180,G.netMini).replace(' style="width:26px;height:26px"','');
+  return `<svg viewBox="${vb}">${objMarkup(o,0,0,{k:1,noId:1,noTheme:1})}</svg>`;
+}
+function netIcon(rotDeg,mini){ const g=GOAL[mini?'minigoal':'net']; return `<svg viewBox="-8 -8 16 16" style="width:26px;height:26px"><g transform="rotate(${rotDeg}) translate(${R1(g.d/2)} 0)">${goalInner(mini?'minigoal':'net')}</g></svg>`; }
+
+/* ---------- shared/planner/draw.js ---------- */
+// Drawing every sport shares: a whole drill as one SVG, line icons, toolbar icons, station names.
+// The rink or field itself, and the players and gear on it, are drawn by the sport pack's markup.js.
+
+/* ================= shared drawing ================= */
+const stnName=(d,i)=>(d.stations&&d.stations.names[i])||'Station '+(i+1);
+// Glow behind the player who has the puck (or ball) while the drill plays.
+function hlMarkup(rr,k){ return `<circle class="hl" r="${R1(rr+1.9*k)}" fill="#facc15" fill-opacity=".45" stroke="#eab308" stroke-width="${R1(.55*k)}"/>`; }
 function drillSVG(d,sfx,px,styleKey,fr){
   const saveD=G.drill, saveT=G.themeOverride; G.drill=d; if(styleKey) G.themeOverride=styleKey; const b=getView(d.view);
   const show=G.settings.showSteps&&maxStep()>1;
@@ -739,18 +790,69 @@ const SVGI={
   redo:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
-function objIcon(type){
-  const o={type,role:G.playerRole,team:G.team,num:0,rot:0};
-  if(type==='gear') return `<svg viewBox="-6.8 -6.8 13.6 13.6">${objMarkup({type:G.gearKind},0,0,{k:1,noId:1,noTheme:1})}</svg>`;
-  const vb={player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3.4 -3.4 6.8 6.8',cone:'-2.6 -2.6 5.2 5.2',disc:'-2.4 -2.4 4.8 4.8',pole:'-2.2 -2.2 4.4 4.4',net:'-6 -8 8 16',minigoal:'-3.4 -4 4.6 8',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
-  if(type==='number') o.n=G.numDigit;
-  if(type==='puck') return '<svg viewBox="-3.6 -3.6 7.2 7.2">'+objMarkup({type:'pucks'},0,0,{k:1,noId:1,noTheme:1})+'</svg>';
-  if(type==='net') return netIcon(180,G.netMini).replace(' style="width:26px;height:26px"','');
-  return `<svg viewBox="${vb}">${objMarkup(o,0,0,{k:1,noId:1,noTheme:1})}</svg>`;
-}
-function netIcon(rotDeg,mini){ const g=GOAL[mini?'minigoal':'net']; return `<svg viewBox="-8 -8 16 16" style="width:26px;height:26px"><g transform="rotate(${rotDeg}) translate(${R1(g.d/2)} 0)">${goalInner(mini?'minigoal':'net')}</g></svg>`; }
 
-/* ---------- render.js ---------- */
+/* ---------- soccer/src/ui.js ---------- */
+// Soccer's own controls and screens for the shared planner core: goals and mini goals,
+// the field style and center logo pickers, the logo and the first help lines.
+// The core calls these by name; every sport pack's ui.js exports the same names.
+
+/* ================= sport pack: soccer controls ================= */
+// Context bar for a sport tool with nothing selected; null means "not one of mine".
+function toolCtxH(sel){
+  if(G.tool==='gear') return `<span class="clab">Gear</span>`+segH(GEAR.map(([v,t])=>[v,`<svg viewBox="-6.8 -6.8 13.6 13.6" style="width:22px;height:22px">${objMarkup({type:v},0,0,{k:1,noId:1,noTheme:1})}</svg>${t}`]),G.gearKind,'gearKind')+`<span class="hint">Tap the field to place · turn it with Transform</span>`;
+  if(sel===null&&G.tool==='puck') return `<span class="clab">Ball</span>`+segH([['puck','⚽ Single ball'],['pucks','⁘ Bag of balls']],G.puckKind,'puckKind')+`<span class="hint">Tap the field to place</span>`;
+  if(G.tool==='net') return `<span class="clab">Goal</span>`+segH([['auto','<svg viewBox="-6 -4.2 12 8.4" style="width:38px;height:26px"><g transform="translate(-1 0)">'+netInner()+'</g><g transform="translate(1 0) rotate(180)">'+netInner()+'</g></svg>','Auto: faces the middle'],...NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Opening faces '+d[0]])],G.netDir,'netDir')+`<button class="chip ${G.netMini?'on':''}" data-act="netMini" title="Mini goal" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button>`;
+  return null; }
+// Context bar extras for a selected object: after the player controls, then before Copy.
+function objCtxTopH(){ return ''; }
+function objCtxEndH(o){ return isGoal(o.type)?segH(NET_DIRS.map(d=>[d[0],netIcon(d[2],o.type==='minigoal'),'Opening faces '+d[0]]),netDirOf(o),'netDir')+`<button class="chip ${o.type==='minigoal'?'on':''}" data-act="netMini" title="Mini goal" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button><button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`:''; }
+// A new object of this sport's kind, just placed at p.
+function placeObj(o,p){
+  if(o.type==='net'){ if(G.netMini) o.type='minigoal'; o.rot=G.netDir==='auto'?(p.x>100?180:0):NET_DIRS.find(d=>d[0]===G.netDir)[2]; }
+}
+// Buttons the core's ACT table does not know.
+const PACK_ACT={
+  netDir:b=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=NET_DIRS.find(d=>d[0]===b.dataset.v)[2]; commit(); } else { G.netDir=b.dataset.v; renderCtx(); } },
+  netMini:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.type=s.o.type==='net'?'minigoal':'net'; commit(); } else { G.netMini=!G.netMini; renderCtx(); renderTools(); } },
+  rotL:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)-45+360)%360; commit(); } },
+  rotR:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
+};
+// Settings changes from older versions of this app, before the core checks the values.
+function migrateSettings(){
+  if(G.settings.printWhite){ G.settings.printStyle='white'; } delete G.settings.printWhite;
+  if(!['none','crest','shield','image'].includes(G.settings.center.type)) G.settings.center.type='none';
+}
+// Help → How to use: the lines about placing things, players and lines.
+const HELP_TOP=`<li><b>Place:</b> pick Player, Coach, Ball, Cone, Marker, Pole, Gear or Goal, then tap the field. Drag anything to move it.</li>
+  <li><b>Players:</b> choose F, W, M, D or G and the team before placing. Numbers (F1, F2…) are added for you; change them with − / +.</li>
+  <li><b>Lines:</b> pick Run, Backpedal, Dribble, Pass or Shot. Drag to draw a curve, or tap points and press Finish (or tap the last point again). Starting on a player links the line to that player.</li>
+  <li><b>Edit a line:</b> Select, tap the line, then drag its dots, or change its type, color, step, end, delay or speed.</li>
+  <li><b>Animate:</b> give lines step numbers. Everything in step 1 moves together, then step 2, and so on. A pass or shot moves the ball that sits at the start of the line. Press Play, or Step ▸ for one step at a time.</li>`;
+function rinkTilesH(){ const cur=G.settings.field||'stripes'; let h='';
+  for(const [k,v] of Object.entries(FIELD_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="-6 -6 212 ${R1(FW+12)}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(/ \(.*\)$/,''))}</button>`; }
+  G.themeOverride=null; return h; }
+function centerTilesH(){ const cur=G.settings.center.type||'none';
+  const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['image','My image']];
+  return items.map(([k,l])=>{ let g=k==='none'?'':centerInner(k,'tile'+k); if(k==='image'&&!g) g='<text y="3" font-size="10" text-anchor="middle" fill="#94a3b8" font-family="Helvetica">＋</text>';
+    return `<button class="rtile ${k===cur?'on':''}" data-act="centerType" data-v="${k}"><svg viewBox="-16 -16 32 32" style="background:#4f9d55"><circle r="15" fill="none" stroke="#fff" stroke-width=".5"/><line x1="0" y1="-16" x2="0" y2="16" stroke="#fff" stroke-width=".5"/>${g}</svg>${l}</button>`; }).join(''); }
+function renderCenterBox(){ const box=$('#centerBox'); if(!box) return; const c=G.settings.center; let h='';
+  if(c.type==='crest') h=`<label class="fld">Team name<input id="cText" maxlength="18" placeholder="${esc(G.settings.teams.A.name)}" value="${esc(c.text)}"></label>`;
+  else if(c.type==='shield') h=`<label class="fld">Initials (up to 3)<input id="cInit" maxlength="3" placeholder="${esc((G.settings.teams.A.name||'').split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3))}" value="${esc(c.initials)}"></label>`;
+  else if(c.type==='image') h=`<div class="row" style="justify-content:flex-start;align-items:center">${c.image?`<img src="${c.image}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid #e2e8f0;border-radius:10px;background:#f8fbff">`:''}<button class="btn" data-act="pickLogo">${c.image?'Change image…':'Choose image…'}</button>${c.image?'<button class="btn danger" data-act="removeLogo">Remove</button>':''}</div><p class="note">PNG with a clear background looks best. The image is resized and saved on this device only. Use a logo you have permission to use.</p>`;
+  if(c.type&&c.type!=='none'&&c.type!=='image') h+=colorRowH('c1','Main color',c.c1,true)+colorRowH('c2','Accent color',c.c2||'#0f172a',false);
+  box.innerHTML=h;
+  const upd=()=>{ $('#centerTiles').innerHTML=centerTilesH(); saveSettings(); renderRink(); };
+  const t=$('#cText'); if(t) t.addEventListener('input',()=>{ c.text=t.value; upd(); });
+  const i=$('#cInit'); if(i) i.addEventListener('input',()=>{ c.initials=i.value; upd(); });
+  box.querySelectorAll('input[type=color]').forEach(inp=>inp.addEventListener('input',()=>{ c[inp.dataset.k]=inp.value; upd(); inp.closest('.palette').querySelectorAll('.sw').forEach(x=>x.classList.remove('on')); inp.parentElement.classList.add('on'); inp.parentElement.style.background=inp.value; }));
+  box.querySelectorAll('input[type=color]').forEach(inp=>inp.addEventListener('change',()=>renderCenterBox()));
+}
+function logoSVG(dark,h){
+  const n=dark?'#FFFFFF':'#14532d', F='font-family="-apple-system,\'Helvetica Neue\',Arial,sans-serif"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" height="${h}" width="${Math.round(h*400/120)}" role="img" aria-label="Soccer Practice Planner"><g transform="translate(60 60)">${ballMarkup(0,0,46)}</g><text x="122" y="58" ${F} font-weight="800" font-size="44" fill="${n}">SOCCER</text><text x="123" y="92" ${F} font-weight="600" font-size="22" letter-spacing="2" fill="${n}" opacity=".8">PRACTICE PLANNER</text></svg>`;
+}
+
+/* ---------- shared/planner/render.js ---------- */
 // Rendering the board, toolbar, drill list and side panels.
 
 /* ================= rendering ================= */
@@ -798,7 +900,7 @@ function renderUI(){
   if(G.drag&&G.drag.type==='marq'&&G.drag.cur){ const a=G.drag.start,b=G.drag.cur; s+=`<rect x="${R1(Math.min(a.x,b.x))}" y="${R1(Math.min(a.y,b.y))}" width="${R1(Math.abs(a.x-b.x))}" height="${R1(Math.abs(a.y-b.y))}" fill="#3b82f6" fill-opacity=".08" stroke="#2563eb" stroke-width=".35" stroke-dasharray="1.4 .9"/>`; }
   uiLayer.innerHTML=s;
 }
-const TOOLS=[{id:'select',label:'Select'},{sep:1},{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Ball'},{id:'cone',label:'Cone'},{id:'disc',label:'Marker'},{id:'pole',label:'Pole'},{id:'gear',label:'Gear'},{id:'net',label:'Goal'},{id:'text',label:'Text'},{id:'number',label:'Number'},{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label})),{sep:1},{id:'paint',label:'Color'},{id:'xform',label:'Transform'}];
+const TOOLS=[{id:'select',label:'Select'},{sep:1},...PLACE_TOOLS,{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label})),{sep:1},{id:'paint',label:'Color'},{id:'xform',label:'Transform'}];
 function renderTools(){
   let h=`<button class="tool" data-act="undo" ${G.undoStack.length?'':'disabled'}>${SVGI.undo}<span>Undo</span></button><button class="tool" data-act="redo" ${G.redoStack.length?'':'disabled'}>${SVGI.redo}<span>Redo</span></button><span class="sep"></span>`;
   for(const t of TOOLS){ if(t.sep){ h+='<span class="sep"></span>'; continue; }
@@ -823,7 +925,7 @@ const cname=c=>COLOR_NAMES[c]||c;
 const PAINT=['#111827','#dc2626','#ea580c','#ca8a04','#16a34a','#0ea5e9','#2563eb','#7c3aed','#db2777','#ffffff'];
 const XMODES=[['move','✥ Move'],['rotate','⟳ Rotate'],['scale','⤢ Scale'],['width','━ Line width']];
 function xSlider(sel){
-  if(!sel) return `<span class="hint">Tap an item, then drag on the field${G.xMode==='width'?' (lines only)':''}</span>`;
+  if(!sel) return `<span class="hint">Tap an item, then drag on the ${TERM.surface}${G.xMode==='width'?' (lines only)':''}</span>`;
   const it=sel.o||sel.l;
   if(G.xMode==='rotate'){ const v=sel.o?Math.round(((sel.o.rot||0)+540)%360-180):0; return sel.o?`<input type="range" class="xr" data-x="rot" min="-180" max="180" step="5" value="${v}"><span class="hint">${v}°</span><button class="btn" data-act="xReset">Reset</button>`:`<span class="hint">Drag to turn the line around its middle</span>`; }
   if(G.xMode==='scale'){ return sel.o?`<input type="range" class="xr" data-x="scale" min="30" max="300" step="5" value="${Math.round((sel.o.scale||1)*100)}"><span class="hint">${Math.round((sel.o.scale||1)*100)}%</span><button class="btn" data-act="xReset">Reset</button>`:`<span class="hint">Drag away from or toward the middle to resize the line</span>`; }
@@ -831,7 +933,7 @@ function xSlider(sel){
   return `<span class="hint">Drag to move</span>`;
 }
 function renderCtx(){
-  let h=''; const sel=getSel();
+  let h='', x; const sel=getSel();
   if(G.tool==='paint'&&!G.drawing){ ctxEl.innerHTML=`<span class="clab">Color</span><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===G.paintColor?'on':''}" data-act="paintColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw ${PAINT.includes(G.paintColor)||G.paintColor==='reset'?'':'on'}" style="width:28px;height:28px"><input type="color" id="paintPick" value="${G.paintColor==='reset'?'#dc2626':G.paintColor}"></label><button class="chip ${G.paintColor==='reset'?'on':''}" data-act="paintColor" data-v="reset" title="Back to the normal color">↺ Normal</button></div><span class="hint">Tap any line, player, or object to paint it</span>`; const pp=$('#paintPick'); pp.addEventListener('input',()=>{ G.paintColor=pp.value; }); pp.addEventListener('change',()=>renderCtx()); return; }
   if(G.tool==='xform'&&!G.drawing){ ctxEl.innerHTML=`<span class="clab">Transform</span>`+segH(XMODES,G.xMode,'xMode')+xSlider(sel); bindXSlider(); return; }
   if(sel&&sel.kind==='multi'){ const n=sel.objs.length+sel.lines.length; ctxEl.innerHTML=`<span class="clab">${n} selected</span><span class="hint">Drag any of them to move the group</span><button class="btn danger" data-act="del">🗑 Delete ${n}</button><button class="btn" data-act="clearSel">Clear selection</button>`; return; }
@@ -839,23 +941,22 @@ function renderCtx(){
   else if(sel&&sel.kind==='obj'){ const o=sel.o; h=`<span class="clab">${OBJ_NAMES[o.type]}</span>`;
     if(o.type==='player'){ h+=segH(ROLES.map(r=>[r,r]),o.role,'role')+teamH(o.team)+`<div class="stepper"><button data-act="numDec" aria-label="Lower number">−</button><span>#${o.num||'–'}</span><button data-act="numInc" aria-label="Higher number">+</button></div>`;
       const ros=(G.settings.roster||{})[o.team]||[]; h+=`<select class="csel" data-act="rid" title="Name from the roster"><option value="">${ros.length?'Name: none':'Name: add a roster in Settings → Teams'}</option>${ros.map(r=>`<option value="${r.id}"${o.rid===r.id?' selected':''}>${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</option>`).join('')}</select>`; }
+    h+=objCtxTopH(o); // sport pack extras (ui.js)
     if(o.type==='number') h+=segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(o.n??0),'numDigit');
     if(o.type!=='text') h+=objColorsH(o);
     if(o.type==='text') h+=`<input class="csel" id="ctxText" style="max-width:220px;font-size:16px" maxlength="60" value="${esc(o.text||'')}" placeholder="Type text"><div class="stepper"><button data-act="tSize" data-v="-0.5">−</button><span>Size</span><button data-act="tSize" data-v="0.5">+</button></div><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`;
-    if(isGoal(o.type)) h+=segH(NET_DIRS.map(d=>[d[0],netIcon(d[2],o.type==='minigoal'),'Opening faces '+d[0]]),netDirOf(o),'netDir')+`<button class="chip ${o.type==='minigoal'?'on':''}" data-act="netMini" title="Mini goal" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button><button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`;
+    h+=objCtxEndH(o); // nets, goals and other sport gear (ui.js)
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
     h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+stopH(endOf(l))+actorH(l)+timingH(l)+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
-  else if(G.tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),G.playerRole,'role')+teamH(G.team)+`<span class="hint">Tap the field to place</span>`;
+  else if(G.tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),G.playerRole,'role')+teamH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
   else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`;
-  else if(G.tool==='gear') h=`<span class="clab">Gear</span>`+segH(GEAR.map(([v,t])=>[v,`<svg viewBox="-6.8 -6.8 13.6 13.6" style="width:22px;height:22px">${objMarkup({type:v},0,0,{k:1,noId:1,noTheme:1})}</svg>${t}`]),G.gearKind,'gearKind')+`<span class="hint">Tap the field to place · turn it with Transform</span>`;
-  else if(sel===null&&G.tool==='puck') h=`<span class="clab">Ball</span>`+segH([['puck','⚽ Single ball'],['pucks','⁘ Bag of balls']],G.puckKind,'puckKind')+`<span class="hint">Tap the field to place</span>`;
-  else if(G.tool==='net') h=`<span class="clab">Goal</span>`+segH([['auto','<svg viewBox="-6 -4.2 12 8.4" style="width:38px;height:26px"><g transform="translate(-1 0)">'+netInner()+'</g><g transform="translate(1 0) rotate(180)">'+netInner()+'</g></svg>','Auto: faces the middle'],...NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Opening faces '+d[0]])],G.netDir,'netDir')+`<button class="chip ${G.netMini?'on':''}" data-act="netMini" title="Mini goal" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button>`;
-  else if(G.tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(G.numDigit),'numDigit')+`<span class="hint">Tap the field to place · goes up by 1 each time</span>`;
-  else if(G.tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the field to paste ${G.clip?esc(G.clip.label):''} · tap again for more · Select when done</span>`;
-  else if(G.tool==='text') h=`<span class="clab">Text</span><span class="hint">Tap the field to add text</span>`;
+  else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
+  else if(G.tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(G.numDigit),'numDigit')+`<span class="hint">Tap the ${TERM.surface} to place · goes up by 1 each time</span>`;
+  else if(G.tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the ${TERM.surface} to paste ${G.clip?esc(G.clip.label):''} · tap again for more · Select when done</span>`;
+  else if(G.tool==='text') h=`<span class="clab">Text</span><span class="hint">Tap the ${TERM.surface} to add text</span>`;
   else if(G.tool==='select') h=`<span class="hint">Tap an item to edit it · drag to move it · drag a line's dots to reshape it</span>`;
-  else h=`<span class="clab">${OBJ_NAMES[G.tool]}</span><span class="hint">Tap the field to place · drag to move</span>`;
+  else h=`<span class="clab">${OBJ_NAMES[G.tool]}</span><span class="hint">Tap the ${TERM.surface} to place · drag to move</span>`;
   ctxEl.innerHTML=h;
   const op=$('#oPick'); if(op){ let pushed=false; op.addEventListener('input',()=>{ const s2=getSel(); if(s2&&s2.o){ if(!pushed){ pushUndo(); pushed=true; } s2.o.color=op.value; touch(); save(); renderObjects(); } }); }
   const ti=$('#ctxText'); if(ti){ let pushed=false; ti.addEventListener('focus',()=>{ if(!pushed){ pushUndo(); pushed=true; } }); ti.addEventListener('input',()=>{ const s2=getSel(); if(s2&&s2.o){ s2.o.text=ti.value; touch(); save(); renderObjects(); } }); }
@@ -867,7 +968,7 @@ function bindXSlider(){ ctxEl.querySelectorAll('.xr').forEach(r=>{ let pushed=fa
     r.nextElementSibling.textContent=r.dataset.x==='rot'?v+'°':v+'%'; touch(); save(); renderLines(); renderObjects(); renderUI(); }); }); }
 function renderHeader(){
   $('#drillSel').innerHTML=G.plan.drills.map((d,i)=>`<option value="${d.id}"${d===G.drill?' selected':''}>${i+1}. ${esc(d.name||'Drill')}</option>`).join('');
-  $('#title').textContent='⚽ '+(G.plan.name||'Soccer Plans');
+  $('#title').textContent=SPORT.emoji+' '+(G.plan.name||TITLE);
   const base=G.drill.view.replace(/L$/,''); document.querySelectorAll('#viewSeg button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===base));
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(G.drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(G.drill.view)?'left':'right')+' end. Switch ends.');
 }
@@ -884,7 +985,7 @@ function renderCaptions(){ const box=$('#capBox'); if(!box) return; const n=G.dr
   box.innerHTML=`<div class="fld" style="margin-bottom:2px">Step captions <span class="note">(shown while the drill plays, and on snapshots and video)</span></div>`+[...Array(n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-cap="${i+1}" maxlength="140" placeholder="Step ${i+1}: what to watch for" value="${esc(caps[i+1]||'')}"${canEdit()?'':' disabled'}></label>`).join(''); }
 function renderStations(){ const box=$('#stnBox'); if(!box) return; const st=G.drill.stations, dis=canEdit()?'':' disabled';
   const k=G.drill.id+':'+st.n+':'+canEdit(); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
-  box.innerHTML=`<div class="fld" style="margin-bottom:4px">Stations <span class="note">(split the field and rotate groups)</span></div><div class="cseg" style="display:inline-flex">${[[0,'None'],[2,'2'],[3,'3'],[4,'4']].map(([v,l])=>`<button class="${st.n===v?'on':''}" data-act="stnN" data-v="${v}"${dis}>${l}</button>`).join('')}</div>`+
+  box.innerHTML=`<div class="fld" style="margin-bottom:4px">Stations <span class="note">(split the ${TERM.area} and rotate groups)</span></div><div class="cseg" style="display:inline-flex">${[[0,'None'],[2,'2'],[3,'3'],[4,'4']].map(([v,l])=>`<button class="${st.n===v?'on':''}" data-act="stnN" data-v="${v}"${dis}>${l}</button>`).join('')}</div>`+
    (st.n?`<label class="fld">Rotate every (minutes)<input id="stnEvery" type="number" min="1" max="60" inputmode="numeric" value="${st.every}"${dis}></label>`+[...Array(st.n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-stn="${i}" maxlength="30" placeholder="Station ${i+1}" value="${esc(st.names[i]||'')}"${dis}></label>`).join(''):''); }
 function renderDrawer(){ renderCaptions(); renderStations();
   renderPlanList(); renderDrillList();
@@ -904,11 +1005,11 @@ function renderAnimBar(){ renderCapView();
   $('#btnLoop').classList.toggle('on',G.loop);
   const bl=$('#btnLines'); if(bl){ const on=G.settings.animLines!=='hide'; if(bl.classList.contains('on')!==on){ bl.classList.toggle('on',on); bl.setAttribute('aria-pressed',String(on)); } }
 }
-function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`Field: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
+function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`${TERM.Surface}: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
 function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 function renderAll(){ document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
 
-/* ---------- edit.js ---------- */
+/* ---------- shared/planner/edit.js ---------- */
 // Editing: add, move, copy, delete, undo.
 
 /* ================= editing ================= */
@@ -924,11 +1025,11 @@ function makeObj(type,p){ if(type==='puck') type=G.puckKind; if(type==='gear') t
   if(type==='number'){ o.n=G.numDigit; G.numDigit=(G.numDigit+1)%10; }
   if(type==='player'){ o.role=G.playerRole; o.team=G.team; o.num=nextNum(G.team,G.playerRole); }
   if(type==='coach') o.num=nextNum(null,'CO');
-  if(type==='net'){ if(G.netMini) o.type='minigoal'; o.rot=G.netDir==='auto'?(p.x>100?180:0):NET_DIRS.find(d=>d[0]===G.netDir)[2]; }
+  placeObj(o,p); // nets, goals and other sport gear set themselves up in the sport pack (ui.js)
   return o; }
 function snapPt(p,excludeLine){
   const R=3.2*G.settings.size; let best=null, bd=R;
-  for(const o of G.drill.objects){ if(!['player','coach','puck'].includes(o.type)) continue; const d=dist(p,o); if(d<bd){bd=d;best={x:o.x,y:o.y};} }
+  for(const o of G.drill.objects){ if(!SNAP_TYPES.includes(o.type)) continue; const d=dist(p,o); if(d<bd){bd=d;best={x:o.x,y:o.y};} }
   for(const l of G.drill.lines){ if(l.id===excludeLine) continue; for(const q of [l.points[0],l.points[l.points.length-1]]){ const d=dist(p,q); if(d<bd){bd=d;best={x:q.x,y:q.y};} } }
   return best||{x:R1(p.x),y:R1(p.y)};
 }
@@ -951,7 +1052,7 @@ function delSel(){ const s=getSel(); if(!s) return; pushUndo();
   G.selection=null; commit(); }
 function copySel(){ const s=getSel(); if(!s){ toast('Select something to copy'); return; } if(s.kind==='multi'){ toast('Copy works on one item at a time'); return; }
   G.clip=s.kind==='obj'?{kind:'obj',data:clone(s.o),label:objName(s.o).split(' · ')[0]}:{kind:'line',data:clone(s.l),label:KIND[s.l.kind].label+' line'};
-  renderTools(); renderCtx(); toast(`Copied ${G.clip.label} — tap Paste, then tap the field`); }
+  renderTools(); renderCtx(); toast(`Copied ${G.clip.label} — tap Paste, then tap the ${TERM.surface}`); }
 function pasteAt(p){ if(!G.clip) return; pushUndo();
   if(G.clip.kind==='obj'){ const o={...clone(G.clip.data),id:uid()};
     if(p){ o.x=R1(p.x); o.y=R1(p.y); } else { o.x=R1(o.x+5); o.y=R1(o.y+5); }
@@ -965,14 +1066,14 @@ function dupSel(){ const s=getSel(); if(!s||s.kind==='multi') return; pushUndo()
   else { const l={...clone(s.l),id:uid(),actor:null}; l.points=l.points.map(q=>({x:q.x+5,y:q.y+5})); G.drill.lines.push(l); G.selection={kind:'line',id:l.id}; }
   commit(); }
 
-/* ---------- input.js ---------- */
+/* ---------- shared/planner/input.js ---------- */
 // Pointer, pinch zoom and drawing input.
 
 /* ================= pointer input ================= */
 function toWorld(e){ const pt=board.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const m=world.getScreenCTM(); return m?pt.matrixTransform(m.inverse()):{x:0,y:0}; }
 /* ---- pinch to zoom (two fingers), trackpad pinch / ctrl+wheel, two-finger pan ---- */
 const touchPts=new Map(); G.pinch=null, G.preTouch=null;
-function zoomAround(s,user,screen){ // keep the field point `user` under the screen point `screen`
+function zoomAround(s,user,screen){ // keep the rink/field point `user` under the screen point `screen`
   const b=getView(G.drill.view), vb=baseVB(b); s=Math.min(6,Math.max(1,s)); if(s<1.03){ G.zoom=null; applyView(); return; }
   const r=board.getBoundingClientRect(), w=vb[2]/s, h=vb[3]/s, sc=Math.min(r.width/w,r.height/h), ox=r.left+(r.width-w*sc)/2, oy=r.top+(r.height-h*sc)/2;
   G.zoom={s,rot:G.rot,view:G.drill.view,x:user.x-(screen.x-ox)/sc,y:user.y-(screen.y-oy)/sc}; applyView(); }
@@ -1032,7 +1133,7 @@ board.addEventListener('pointerdown',e=>{
     G.drag={type:'obj',id:o.id,start:p,orig:{x:o.x,y:o.y},attached:attachedPts(o),snap:snap(),moved:false};
     renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); return; } }
   if(G.tool==='select'&&!(tgt&&tgt.dataset.lid)){
-    const now=Date.now(), onCenter=Math.hypot(p.x-100,p.y-CY)<=17.5;
+    const now=Date.now(), cs=SPORT.centerSpot, onCenter=Math.hypot(p.x-cs.x,p.y-cs.y)<=cs.r;
     if(onCenter&&G.lastCenterTap&&now-G.lastCenterTap.t<400&&dist(p,G.lastCenterTap)<4){ G.lastCenterTap=null; G.selection=null; refresh(); openSettings('center'); return; }
     G.lastCenterTap=onCenter?{t:now,x:p.x,y:p.y}:null;
   }
@@ -1089,11 +1190,11 @@ function endDrag(e){
     refresh(); return; }
   if(d.moved){ if(d.type==='pt'){ const l=lineById(d.lid); if(l&&(d.i===0||d.i===l.points.length-1)) l.points[d.i]=snapPt(l.points[d.i],l.id); } commit(); }
 }
-// Type straight onto the field: an input laid over the text box. Enter or tapping away keeps
+// Type straight onto the rink or field: an input laid over the text box. Enter or tapping away keeps
 // the change (one Undo step); Escape puts the old text back.
 function editTextInPlace(o){
   const g=objLayer.querySelector(`[data-oid="${o.id}"]`); if(!g) return; const r=(g.querySelector('text')||g).getBoundingClientRect(), s0=snap(), before=o.text||'';
-  const inp=document.createElement('input'); inp.className='tedit'; inp.value=before; inp.maxLength=60; inp.setAttribute('aria-label','Text on the field'); inp.enterKeyHint='done';
+  const inp=document.createElement('input'); inp.className='tedit'; inp.value=before; inp.maxLength=60; inp.setAttribute('aria-label','Text on the '+TERM.surface); inp.enterKeyHint='done';
   // 16px or more stops iPhone Safari zooming the page in when the field gets focus.
   Object.assign(inp.style,{left:R1(r.left+r.width/2)+'px',top:R1(r.top+r.height/2)+'px',fontSize:R1(Math.max(16,Math.min(40,Math.min(r.width,r.height)*.62)))+'px',color:o.color&&o.color!=='#ffffff'?o.color:'#111827',width:Math.round(Math.min(innerWidth-24,Math.max(160,Math.max(r.width,r.height)*1.3+40)))+'px'});
   document.body.appendChild(inp); inp.focus(); inp.select();
@@ -1105,7 +1206,7 @@ function editTextInPlace(o){
 board.addEventListener('pointerup',endDrag);
 board.addEventListener('pointercancel',endDrag);
 
-/* ---------- anim.js ---------- */
+/* ---------- shared/planner/anim.js ---------- */
 // Animation timeline and playback.
 
 /* ================= animation ================= */
@@ -1144,8 +1245,8 @@ function computeFrame(){
     if(tr.l.kind==='carry'){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
   G.frame={pos,ghosts,trails,hl:puckCarriers(pos,ghosts,flying)};
 }
-// Who has the ball right now: the player or coach nearest each puck that is not in the air
-// (a pass or shot on its way). The ball leaving a player clears the highlight; arriving sets it.
+// Who has the puck (or ball) right now: the player or coach nearest each puck that is not in the air
+// (a pass or shot on its way). The puck leaving a player clears the highlight; arriving sets it.
 function puckCarriers(pos,ghosts,flying){
   const hl=new Set(); if(!G.settings.hlPuck) return hl;
   const R=5*Math.max(1,G.settings.size), people=G.drill.objects.filter(o=>o.type==='player'||o.type==='coach');
@@ -1178,7 +1279,7 @@ function animNext(){ if(!animInit()) return; const st=G.A.steps[G.A.si];
 function animBack(){ if(!animInit()) return; G.A.playing=false; G.A.done=false; cancelAnimationFrame(G.raf);
   if(G.A.t>0.05) G.A.t=0; else if(G.A.si>0){ G.A.si--; G.A.t=0; } animDraw(); }
 
-/* ---------- files.js ---------- */
+/* ---------- shared/planner/files.js ---------- */
 // Plans and drills, import/export, images, PDF, print.
 
 /* ================= plans & drills ================= */
@@ -1205,7 +1306,7 @@ async function shareOrDownload(blob,name,mime){
   return true;
 }
 const FILE_VERSION=2;
-function exportPlans(plans,name,all){ const data={app:'SoccerPracticePlanner',version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
+function exportPlans(plans,name,all){ const data={app:APP_NAME,version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
   if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); }
   return shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name,'application/json'); }
 function readFileData(data){ // accepts every file format this app has written
@@ -1257,12 +1358,8 @@ $('#logoIn').addEventListener('change',async e=>{
   let data=cv.toDataURL('image/png'); if(data.length>500000) data=cv.toDataURL('image/jpeg',.85);
   const old=G.settings.center.image; G.settings.center.image=data; G.settings.center.type='image';
   if(!saveSettings()){ G.settings.center.image=old; return; }
-  renderRink(); if($('#centerTiles')){ $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); } toast('Center logo image saved');
+  renderRink(); if($('#centerTiles')){ $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); } toast(TERM.Center+' image saved');
 });
-function logoSVG(dark,h){
-  const n=dark?'#FFFFFF':'#14532d', F='font-family="-apple-system,\'Helvetica Neue\',Arial,sans-serif"';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" height="${h}" width="${Math.round(h*400/120)}" role="img" aria-label="Soccer Practice Planner"><g transform="translate(60 60)">${ballMarkup(0,0,46)}</g><text x="122" y="58" ${F} font-weight="800" font-size="44" fill="${n}">SOCCER</text><text x="123" y="92" ${F} font-weight="600" font-size="22" letter-spacing="2" fill="${n}" opacity=".8">PRACTICE PLANNER</text></svg>`;
-}
 async function svgImg(svg){ const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); try{ await img.decode(); }catch(e){ await new Promise(r=>{ img.onload=r; setTimeout(r,800); }); } return img; }
 function wrapText(g,text,maxW){ const out=[]; for(const para of String(text||'').split('\n')){ if(!para.trim()){ out.push(''); continue; } let line=''; for(const w of para.split(/\s+/)){ const t=line?line+' '+w:w; if(g.measureText(t).width>maxW&&line){ out.push(line); line=w; } else line=t; } out.push(line); } return out; }
 async function snapshotCanvas(){
@@ -1302,7 +1399,7 @@ async function savePDF(){
   }catch(e){ toast('Could not make the PDF'); }
 }
 
-/* ---------- video.js ---------- */
+/* ---------- shared/planner/video.js ---------- */
 // Animation video export.
 
 /* ---- video of the animation (MP4 where the browser can record it, otherwise WebM) ---- */
@@ -1356,9 +1453,9 @@ function printBench(){
   return h+'</table></div>'; }
 function choosePrint(){
   openModal(`<h3>🖨 Print or save PDF</h3><div class="plist">
-   <button class="btn" data-act="printGo" data-v="full"><b>Full plan</b><span>Each drill with a large field and all notes</span></button>
-   <button class="btn" data-act="printGo" data-v="sheet"><b>One-page sheet</b><span>All drills on one page (about 6 per page), small rinks</span></button>
-   <button class="btn" data-act="printGo" data-v="bench"><b>Bench card</b><span>Large type: times, drill names and key points, no rinks</span></button></div>
+   <button class="btn" data-act="printGo" data-v="full"><b>Full plan</b><span>Each drill with a large ${TERM.surface} and all notes</span></button>
+   <button class="btn" data-act="printGo" data-v="sheet"><b>One-page sheet</b><span>All drills on one page (about 6 per page), small ${TERM.surface}s</span></button>
+   <button class="btn" data-act="printGo" data-v="bench"><b>Bench card</b><span>Large type: times, drill names and key points, no ${TERM.surface}s</span></button></div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 function doPrint(mode){
   if(mode==='sheet'||mode==='bench'){ $('#printArea').className=mode; $('#printArea').innerHTML=mode==='sheet'?printSheet():printBench(); setTimeout(()=>window.print(),60); return; }
@@ -1368,11 +1465,11 @@ function doPrint(mode){
   $('#printArea').innerHTML=h; setTimeout(()=>window.print(),60);
 }
 
-/* ---------- run.js ---------- */
+/* ---------- shared/planner/run.js ---------- */
 // Run practice mode.
 
 /* ================= run practice mode ================= */
-const RUNKEY='soccerPlanner.run';
+const RUNKEY=DBNAME+'.run';
 G.runTick=0, G.wakeLock=null, G.audioCtx=null, G.notesOpen=false;
 const runIdx=()=>G.plan.drills.indexOf(G.drill);
 function runSave(){ try{ if(G.run) localStorage.setItem(RUNKEY,JSON.stringify(G.run)); else localStorage.removeItem(RUNKEY); }catch(e){} }
@@ -1423,7 +1520,7 @@ function runResume(){ try{ const r=JSON.parse(localStorage.getItem(RUNKEY)); if(
   if(!p||Date.now()-r.start>6*3600e3){ localStorage.removeItem(RUNKEY); return; }
   G.plan=p; G.drill=p.drills.find(d=>d.id===r.drillId)||p.drills[0]; resetEditor(); G.run=r; runStart(true); }catch(e){} }
 
-/* ---------- people.js ---------- */
+/* ---------- shared/planner/people.js ---------- */
 // Roster, attendance and groups.
 
 /* ================= roster ================= */
@@ -1462,7 +1559,7 @@ function makeGroups(n,shuffle){ const here=rosterAll().filter(r=>r.team==='A'&&i
   if(shuffle) for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
   const g=[...Array(n)].map(()=>[]); list.forEach((id,i)=>g[i%n].push(id)); G.plan.groups=g; touch(); save(); openAttend(); }
 
-/* ---------- history.js ---------- */
+/* ---------- shared/planner/history.js ---------- */
 // Plan version history and templates.
 
 /* ================= plan version history ================= */
@@ -1480,10 +1577,7 @@ async function histPick(t,asCopy){ const h=(await store.get('hist:'+G.plan.id))|
   clearHistory(); resetEditor(); closeModal(); await saveNow(); renderAll(); toast(asCopy?'Opened the old version as a copy':'Version restored'); }
 
 /* ================= plan templates ================= */
-const BUILTIN_TPL=[
-  {id:'b60',name:'60 min team practice',drills:[['Warm-up with the ball',10,'Dribbling, dynamic stretches.'],['Passing and receiving',10,'Two-touch, first touch away from pressure.'],['Rondo',10,'4v1 or 5v2, quick passing.'],['Finishing',12,'Shots after a pass or a dribble.'],['Small-sided game',13,'4v4 with goals, quick decisions.'],['Cool-down',5,'']]},
-  {id:'b45',name:'45 min U8 stations',drills:[['Warm-up and fun',7,'Tag with a ball, red light green light.'],['Stations (rotate every 8 min)',24,'Three stations: dribbling, passing, shooting.'],['Small-sided game',10,'3v3, no goalkeepers.'],['Wrap-up',4,'Water, high fives.']]},
-  {id:'b75',name:'75 min with goalkeepers',drills:[['Warm-up and keeper handling',10,''],['Possession',15,'Rondos into positional play.'],['Build-up from the back',15,'Keeper and back line, play through the thirds.'],['Attacking patterns',15,'Overlaps, crosses and finishing.'],['Set pieces',8,'Corners and free kicks.'],['Scrimmage',12,'']]}];
+// The built-in templates (BUILTIN_TPL) are in the sport pack's samples.js.
 function tplToPlan(t){ const p=newPlan(t.name); p.drills=t.drills.map(d=>{ if(Array.isArray(d)){ const n=newDrill(d[0]); n.minutes=d[1]; n.notes=d[2]; return n; } const c=clone(d); c.id=uid(); delete c.libId; return normDrill(c); }); return p; }
 function openNewPlan(){ const mine=G.db.templates||[];
   openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button>
@@ -1493,11 +1587,11 @@ function openNewPlan(){ const mine=G.db.templates||[];
 function newFromTpl(id){ const t=(G.db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
 function saveTemplate(){ const name=prompt('Template name',G.plan.name); if(name===null) return; const t={id:uid(),name:name.trim()||G.plan.name,saved:Date.now(),drills:G.plan.drills.map(d=>{ const c=clone(d); delete c.libId; return c; })}; G.db.templates=[...(G.db.templates||[]),t]; saveNow(); toast('Saved as a template. Use ＋ New plan to start from it.'); }
 
-/* ---------- library.js ---------- */
+/* ---------- shared/planner/library.js ---------- */
 // Drill library.
 
 /* ================= drill library ================= */
-const TAG_PRESETS=['Warm-up','Dribbling','Passing','Shooting','Finishing','Possession','Rondos','Pressing','Defending','Transitions','Small-sided games','Goalkeepers','Set pieces','Conditioning','Cool-down','Fun','Full field','Half field','Stations','U8','U10','U12','U14','U16+'];
+// Suggested tags (TAG_PRESETS) are in the sport pack's samples.js.
 G.libQuery='', G.libTags=[], G.libSort='name';
 const libAllTags=()=>[...new Set([...(G.db.library||[]).flatMap(x=>x.tags)])].sort((a,b)=>a.localeCompare(b));
 function libDrillCopy(d){ const c=clone(d); delete c.libId; c.objects.forEach(o=>o.id=o.id||uid()); return c; }
@@ -1538,11 +1632,11 @@ function libAdd(id){ const x=G.db.library.find(e=>e.id===id); if(!x) return; con
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
   G.plan.drills.splice(runIdx()+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}” to ${G.plan.name}`); }
 
-/* ---------- share.js ---------- */
+/* ---------- shared/planner/share.js ---------- */
 // Share a drill by link.
 
 /* ================= share a drill by link ================= */
-const LIVE_URL='https://centerlinesports.app/soccer/soccer.html';
+const LIVE_URL=`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html`;
 const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
   dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
 async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
@@ -1566,7 +1660,7 @@ async function readDrillCode(text){
   return unpackDrill(JSON.parse(new TextDecoder().decode(bytes))); }
 async function shareDrill(){
   let url; try{ url=await drillLink(G.drill); }catch(e){ toast('Could not make a link'); return; }
-  const title=`Soccer drill: ${G.drill.name}`;
+  const title=`${SPORT.name} drill: ${G.drill.name}`;
   if(matchMedia('(pointer:coarse)').matches&&navigator.share){ try{ await navigator.share({title,text:title,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
   openModal(`<h3>🔗 Share this drill</h3><p class="note" style="margin-top:0">Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.</p>
    <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
@@ -1593,7 +1687,7 @@ function openPasteLink(){
   setTimeout(()=>$('#pasteUrl').focus(),50); }
 addEventListener('hashchange',()=>{ if(G.db) checkHashDrill(); });
 
-/* ---------- menu.js ---------- */
+/* ---------- shared/planner/menu.js ---------- */
 // Backup reminder, notices, menus, modals, lock.
 
 /* ================= backup reminder & notices ================= */
@@ -1618,11 +1712,13 @@ function renderUpdate(){ const u=$('#updPop'); if(!u) return;
     <div class="ubtns"><button class="btn" data-act="updateLater">Not now</button><button class="btn pri" data-act="reloadApp">Update now</button></div>
     <p class="unote">Not now? It updates by itself the next time you open the app.</p></div>`;
   u.hidden=false; const b=u.querySelector('.btn.pri'); if(b&&!G.run) setTimeout(()=>b.focus(),50); }
+// After "Update now" reloads the page, confirm it worked.
+function justUpdated(){ try{ if(!sessionStorage.getItem(UPD_KEY)) return; sessionStorage.removeItem(UPD_KEY); }catch(e){ return; } setTimeout(()=>toast(`✓ Updated to version ${APP_VERSION}`),2400); }
 function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.db) return;
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
   if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
-async function backupNow(){ const ok=await exportPlans(G.db.plans,`soccer-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
+async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
 /* ================= menu, modals, lock ================= */
 function openMenu(){
@@ -1638,7 +1734,7 @@ function closeMenu(){ menu.classList.remove('show'); }
 function openModal(html){ modal.innerHTML=`<div class="mcard" role="dialog" aria-modal="true">${html}</div>`; modal.classList.add('show'); }
 function closeModal(){ modal.classList.remove('show'); modal.innerHTML=''; if(typeof G.chooseRes==='function'){ const r=G.chooseRes; G.chooseRes=null; r(null); } }
 modal.addEventListener('click',e=>{ if(e.target===modal) closeModal(); });
-async function hashPw(p){ try{ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('soccer-planner:'+p)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+async function hashPw(p){ try{ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SPORT.id+'-planner:'+p)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
   catch(e){ let h=5381; for(const c of p) h=((h<<5)+h+c.charCodeAt(0))|0; return 'd'+h; } }
 function askPassword(){
   openModal(`<h3>Unlock editing</h3><form id="pwForm"><input type="password" id="pwIn" placeholder="Password" autocomplete="current-password"><div class="row"><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri">Unlock</button></div></form>`);
@@ -1651,32 +1747,32 @@ function titleTap(){ const now=Date.now(); if(now-G.tapT>1500) G.taps=0; G.tapT=
   if(!G.editMode) askPassword(); else if(G.settings.pwHash) lockNow(); else toast('Set a password in Settings to lock editing'); }
 $('#title').addEventListener('click',titleTap); $('#title2').addEventListener('click',titleTap);
 G.lastTab='teams';
-try{ G.lastTab=localStorage.getItem('soccerPlanner.tab')||'teams'; }catch(e){}
-const STABS=[['teams','👥','Teams'],['rink','⚽','Field'],['center','⭐','Center logo'],['data','💾','Data'],['sync','🔄','Sync'],['lock','🔒','Lock']];
-function setTab(id){ G.lastTab=id; try{ localStorage.setItem('soccerPlanner.tab',id); }catch(e){}
+try{ G.lastTab=localStorage.getItem(DBNAME+'.tab')||'teams'; }catch(e){}
+const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,TERM.Surface],['center','⭐',TERM.Center],['data','💾','Data'],['sync','🔄','Sync'],['lock','🔒','Lock']];
+function setTab(id){ G.lastTab=id; try{ localStorage.setItem(DBNAME+'.tab',id); }catch(e){}
   document.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.tab===id)); const b=$('.sbody'); if(b) b.scrollTop=0; }
 function openSettings(tab){
   if(typeof tab==='string') G.lastTab=tab; if(!STABS.some(x=>x[0]===G.lastTab)) G.lastTab='teams';
   const t=G.settings.teams;
   openModal(`<div class="shead">${logoSVG(false,46)}<h3>Settings</h3></div><div class="stabs">${STABS.map(([id,ic,l])=>`<button data-act="stab" data-v="${id}"><span>${ic}</span>${l}</button>`).join('')}</div><div class="sbody">
-  <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default center logo color.</p><div class="mgrid">
+  <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default ${TERM.center} color.</p><div class="mgrid">
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
   </div>
-  <h4>Roster</h4><p class="note" style="margin-top:0">One player per line, jersey number first, for example <b>17 Jake Smith</b>. Then select a player on the field and pick a name, or use <b>Assign roster names</b> in the Plans panel. Names stay on this device; drill links never include them.</p>
+  <h4>Roster</h4><p class="note" style="margin-top:0">One player per line, jersey number first, for example <b>17 Jake Smith</b>. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b> in the Plans panel. Names stay on this device; drill links never include them.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="fld" style="flex:1 1 180px">${esc(t.A.name)}<textarea id="rosA" rows="7" style="min-height:120px" placeholder="17 Jake Smith&#10;4 Ava Lee">${esc(rosterText('A'))}</textarea></label><label class="fld" style="flex:1 1 180px">${esc(t.B.name)}<textarea id="rosB" rows="7" style="min-height:120px">${esc(rosterText('B'))}</textarea></label></div>
   <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div>
-  <div class="pane" data-tab="rink"><div class="mlab">Field style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
+  <div class="pane" data-tab="rink"><div class="mlab">${TERM.Surface} style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
-   <span>Print style</span><select id="sPStyle"><option value="same">Same as field style</option>${Object.entries(FIELD_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
-   <span>Field direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
+   <span>Print style</span><select id="sPStyle"><option value="same">Same as ${TERM.surface} style</option>${Object.entries(SURFACE_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
+   <span>${TERM.Surface} direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
   </div>
   <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
   <h4>While a drill plays</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
-   <span>Running lines</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select></div>
-  <label class="chk"><input type="checkbox" id="sHl"${G.settings.hlPuck!==false?' checked':''}> Highlight the player who has the ball</label>
+   <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select></div>
+  <label class="chk"><input type="checkbox" id="sHl"${G.settings.hlPuck!==false?' checked':''}> Highlight the player who has the ${TERM.ball}</label>
   <p class="note" style="margin-top:4px">Also used for 🎬 Video. Lines come back when you press ⏮ or start editing.</p></div>
-  <div class="pane" data-tab="center"><p class="note" style="margin-top:0">Tip: double-tap the center circle on the field to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
+  <div class="pane" data-tab="center"><p class="note" style="margin-top:0">Tip: ${TERM.centerTip} to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
   <div class="pane" data-tab="data"><div id="dataBox"></div></div>
   <div class="pane" data-tab="sync"><div id="syncBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -1692,13 +1788,6 @@ function openSettings(tab){
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHl'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox();
 }
-function rinkTilesH(){ const cur=G.settings.field||'stripes'; let h='';
-  for(const [k,v] of Object.entries(FIELD_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="-6 -6 212 ${R1(FW+12)}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(/ \(.*\)$/,''))}</button>`; }
-  G.themeOverride=null; return h; }
-function centerTilesH(){ const cur=G.settings.center.type||'none';
-  const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['image','My image']];
-  return items.map(([k,l])=>{ let g=k==='none'?'':centerInner(k,'tile'+k); if(k==='image'&&!g) g='<text y="3" font-size="10" text-anchor="middle" fill="#94a3b8" font-family="Helvetica">＋</text>';
-    return `<button class="rtile ${k===cur?'on':''}" data-act="centerType" data-v="${k}"><svg viewBox="-16 -16 32 32" style="background:#4f9d55"><circle r="15" fill="none" stroke="#fff" stroke-width=".5"/><line x1="0" y1="-16" x2="0" y2="16" stroke="#fff" stroke-width=".5"/>${g}</svg>${l}</button>`; }).join(''); }
 const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
 function colorRowH(k,label,cur,teamOpt){
   const isPreset=v=>PALETTE.includes(v);
@@ -1708,18 +1797,6 @@ function colorRowH(k,label,cur,teamOpt){
   const custom=cur&&!isPreset(cur);
   h+=`<label class="sw csw ${custom?'on':''}" title="Pick any color"${custom?` style="background:${cur}"`:''}><input type="color" data-k="${k}" value="${cur||teamColor('A')}"></label></div>`;
   return h; }
-function renderCenterBox(){ const box=$('#centerBox'); if(!box) return; const c=G.settings.center; let h='';
-  if(c.type==='crest') h=`<label class="fld">Team name<input id="cText" maxlength="18" placeholder="${esc(G.settings.teams.A.name)}" value="${esc(c.text)}"></label>`;
-  else if(c.type==='shield') h=`<label class="fld">Initials (up to 3)<input id="cInit" maxlength="3" placeholder="${esc((G.settings.teams.A.name||'').split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3))}" value="${esc(c.initials)}"></label>`;
-  else if(c.type==='image') h=`<div class="row" style="justify-content:flex-start;align-items:center">${c.image?`<img src="${c.image}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid #e2e8f0;border-radius:10px;background:#f8fbff">`:''}<button class="btn" data-act="pickLogo">${c.image?'Change image…':'Choose image…'}</button>${c.image?'<button class="btn danger" data-act="removeLogo">Remove</button>':''}</div><p class="note">PNG with a clear background looks best. The image is resized and saved on this device only. Use a logo you have permission to use.</p>`;
-  if(c.type&&c.type!=='none'&&c.type!=='image') h+=colorRowH('c1','Main color',c.c1,true)+colorRowH('c2','Accent color',c.c2||'#0f172a',false);
-  box.innerHTML=h;
-  const upd=()=>{ $('#centerTiles').innerHTML=centerTilesH(); saveSettings(); renderRink(); };
-  const t=$('#cText'); if(t) t.addEventListener('input',()=>{ c.text=t.value; upd(); });
-  const i=$('#cInit'); if(i) i.addEventListener('input',()=>{ c.initials=i.value; upd(); });
-  box.querySelectorAll('input[type=color]').forEach(inp=>inp.addEventListener('input',()=>{ c[inp.dataset.k]=inp.value; upd(); inp.closest('.palette').querySelectorAll('.sw').forEach(x=>x.classList.remove('on')); inp.parentElement.classList.add('on'); inp.parentElement.style.background=inp.value; }));
-  box.querySelectorAll('input[type=color]').forEach(inp=>inp.addEventListener('change',()=>renderCenterBox()));
-}
 async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   let used=''; try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); if(e.usage!=null) used=(e.usage/1048576).toFixed(1)+' MB used'; } }catch(e){}
   const off=navigator.serviceWorker&&navigator.serviceWorker.controller;
@@ -1746,23 +1823,19 @@ const GUIDE=/\/src\/[^/]*$/.test(location.pathname)?'../how-to.html':'how-to.htm
 function openGuide(){ closeMenu(); let w=null; try{ w=window.open(GUIDE,'_blank'); }catch(e){} if(!w) openHelp(); }
 function openHelp(){
   openModal(`<h3>How to use</h3><ul>
-  <li><b>Place:</b> pick Player, Coach, Ball, Cone, Marker, Pole, Gear or Goal, then tap the field. Drag anything to move it.</li>
-  <li><b>Players:</b> choose F, W, M, D or G and the team before placing. Numbers (F1, F2…) are added for you; change them with − / +.</li>
-  <li><b>Lines:</b> pick Run, Backpedal, Dribble, Pass or Shot. Drag to draw a curve, or tap points and press Finish (or tap the last point again). Starting on a player links the line to that player.</li>
-  <li><b>Edit a line:</b> Select, tap the line, then drag its dots, or change its type, color, step, end, delay or speed.</li>
-  <li><b>Animate:</b> give lines step numbers. Everything in step 1 moves together, then step 2, and so on. A pass or shot moves the ball that sits at the start of the line. Press Play, or Step ▸ for one step at a time.</li>
+  ${HELP_TOP}
   <li><b>Plans:</b> ☰ opens your plans and drills, with minutes and notes. Everything saves automatically on this device.</li>
   <li><b>Move plans between devices:</b> ⋯ → Export this plan, send the file (AirDrop, iCloud Drive), then ⋯ → Import plans on the other device.</li>
   <li><b>Print:</b> ⋯ → Print / save PDF prints every drill in the plan with notes. 🎬 Video saves the animation to send to players.</li>
   <li><b>At practice:</b> ⋯ → Run practice shows one drill at a time with a countdown and keeps the screen on. Set a Start time in ☰ to see clock times.</li>
   <li><b>Reuse drills:</b> ☰ → Save to library, then 📚 Library → Add to plan. ⋯ → Share drill link sends one drill to another coach.</li>
-  <li><b>Roster:</b> ⋯ → Settings → Teams. Type players as “17 Jake Smith”, then pick names for players on the field.</li>
+  <li><b>Roster:</b> ⋯ → Settings → Teams. Type players as “17 Jake Smith”, then pick names for players on the ${TERM.surface}.</li>
   <li><b>Zoom:</b> pinch with two fingers (trackpad pinch on a Mac). Tap ⤢ Fit to zoom out.</li>
   <li><b>Works offline</b> once it has opened with internet. Back up with ⋯ → Export all plans; the app reminds you.</li></ul>
   <div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Got it</button></div>`);
 }
 
-/* ---------- gistsync.js ---------- */
+/* ---------- shared/gist-sync.js ---------- */
 // Gist sync engine for the Center Line Sports apps.
 //
 // Keeps an app's records (plans, drills, rounds...) the same on every device
@@ -1773,10 +1846,11 @@ function openHelp(){
 // key" that stays on the user's devices (and in the setup link they send to
 // themselves). The token and sync state live in this device's localStorage.
 //
-// This file is the one copy to edit. hockey/src/gistsync.js and
-// soccer/src/gistsync.js must be byte-for-byte copies (their build --check
-// fails otherwise). It has no imports and every top-level name starts with
-// gs/GS, so the app builds can inline it into one shared script scope.
+// This file is the one copy to edit. The practice planners (hockey, soccer)
+// import it straight from here through shared/planner/sync.js and their builds
+// inline it. golf/gistsync.js must be a byte-for-byte copy (node golf/build.mjs
+// writes it; its --check fails otherwise). It has no imports and every top-level
+// name starts with gs/GS, so it fits in one shared script scope.
 //
 // Usage: const sync = createGistSync({ ...see GS_DOC below... }); sync.boot();
 
@@ -1993,7 +2067,7 @@ function createGistSync(cfg){
   return api;
 }
 
-/* ---------- sync.js ---------- */
+/* ---------- shared/planner/sync.js ---------- */
 // Sync between devices: this app's side of the shared Gist sync engine (gistsync.js).
 // It says what to sync (plans, the drill library, templates), how to apply a merged
 // result to the open editor, and draws Settings → Sync. Settings, roster and version
@@ -2056,7 +2130,7 @@ function renderSyncBox(){
    <p class="note">To add a device, tap <b>Copy setup link</b>, send it to yourself (AirDrop, Notes, Messages), then open the app on the other device and paste it in Settings → 🔄 Sync → <b>Setup link</b>. The link holds your token and sync key, so keep it to yourself. Plans sync when the app opens, a few seconds after a change, when you leave the app, and every 2 minutes while it's open.</p><div id="syExtra"></div>`;
 }
 
-/* ---------- actions.js ---------- */
+/* ---------- shared/planner/actions.js ---------- */
 // Button actions, form inputs and keyboard shortcuts.
 
 /* ================= actions ================= */
@@ -2087,10 +2161,6 @@ const ACT={
   numDigit:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='number'){ pushUndo(); s.o.n=+b.dataset.v; commit(); } else { G.numDigit=+b.dataset.v; renderCtx(); renderTools(); } },
   oColor:b=>{ const s=getSel(); if(s&&s.o){ pushUndo(); if(b.dataset.v) s.o.color=b.dataset.v; else delete s.o.color; commit(); } },
   paste:()=>{ if(!G.clip) return; G.tool='paste'; G.selection=null; G.drawing=null; refresh(); },
-  netDir:b=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=NET_DIRS.find(d=>d[0]===b.dataset.v)[2]; commit(); } else { G.netDir=b.dataset.v; renderCtx(); } },
-  netMini:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.type=s.o.type==='net'?'minigoal':'net'; commit(); } else { G.netMini=!G.netMini; renderCtx(); renderTools(); } },
-  rotL:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)-45+360)%360; commit(); } },
-  rotR:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
   finish:()=>finishDrawing(false), cancelDraw:()=>{ G.drawing=null; refresh(); },
   undo, redo,
   flipEnd:()=>{ const v=G.drill.view; if(v==='full') return; ACT.view({dataset:{v:isLeftView(v)?v.slice(0,-1):v+'L'}}); },
@@ -2113,7 +2183,7 @@ const ACT={
   drillUp:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>0){ [G.plan.drills[i-1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i-1]]; touch(); save(); renderDrillList(); renderHeader(); } },
   drillDown:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>=0&&i<G.plan.drills.length-1){ [G.plan.drills[i+1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i+1]]; touch(); save(); renderDrillList(); renderHeader(); } },
   animReset:()=>animReset(), animBack, animPlay, animNext,
-  // Play-bar shortcut for Settings → Field → While a drill plays → Running lines.
+  // Play-bar shortcut for Settings → Rink (Field) → While a drill plays → Skating (Running) lines.
   linesTog:()=>{ const hide=G.settings.animLines!=='hide'; if(hide) G.settings.lastAnimLines=G.settings.animLines||'all'; G.settings.animLines=hide?'hide':(G.settings.lastAnimLines||'all'); saveSettings(); renderLines(); renderAnimBar(); if(!G.A) toast(hide?'Lines will be hidden while the drill plays':'Lines will show while the drill plays'); const s=$('#sALines'); if(s) s.value=G.settings.animLines; },
   loop:()=>{ G.loop=!G.loop; renderAnimBar(); },
   img:saveImage, pdf:savePDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
@@ -2168,7 +2238,7 @@ const ACT={
   importPlans:()=>$('#fileIn').click(),
   clearDrill:()=>{ if(!G.drill.objects.length&&!G.drill.lines.length) return; if(!confirm('Remove everything from this drill? (You can undo.)')) return; pushUndo(); G.drill.objects=[]; G.drill.lines=[]; G.selection=null; animReset(true); commit(); },
   stab:b=>setTab(b.dataset.v),
-  rinkStyle:b=>{ G.settings.field=b.dataset.v; saveSettings(); applyView(); renderRink(); refresh(); const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); },
+  rinkStyle:b=>{ G.settings[SPORT.styleKey]=b.dataset.v; saveSettings(); applyView(); renderRink(); refresh(); const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); },
   centerType:b=>{ G.settings.center.type=b.dataset.v; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); if(b.dataset.v==='image'&&!G.settings.center.image) $('#logoIn').click(); },
   pickLogo:()=>$('#logoIn').click(),
   cColor:b=>{ G.settings.center[b.dataset.k]=b.dataset.v||null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
@@ -2176,9 +2246,10 @@ const ACT={
   settings:openSettings, help:openGuide, closeModal,
   lock:lockNow, unlock:askPassword,
   setPw:async()=>{ const a=$('#pw1').value, b=$('#pw2').value; if(a.length<3){ toast('Use at least 3 characters'); return; } if(a!==b){ toast('Passwords do not match'); return; } G.settings.pwHash=await hashPw(a); saveSettings(); renderPwBox(); toast('Password saved'); },
+  ...PACK_ACT, // the sport pack's own buttons (ui.js)
   removePw:()=>{ if(!confirm('Remove the password? The app will always open in edit mode.')) return; G.settings.pwHash=null; saveSettings(); renderPwBox(); toast('Password removed'); }
 };
-// While a drill plays the field redraws every frame. iPhone/iPad Safari can then drop a tap
+// While a drill plays the rink or field redraws every frame. iPhone/iPad Safari can then drop a tap
 // (it sees the page changing under the finger and never sends the click), which made Pause
 // look broken. So buttons in the play bar act on a finger's pointerup, and the click that may
 // follow is ignored. A scroll of the bar sends pointercancel instead, so it presses nothing.
@@ -2228,14 +2299,19 @@ addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
 new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G.rot!==old){ renderRink(); renderLines(); renderObjects(); renderUI(); } }).observe(stage);
 
-/* ---------- main.js ---------- */
-// Startup.
+/* ---------- shared/planner/boot.js ---------- */
+// Startup every sport shares: check settings, load plans, draw, then the extras.
 
-G.settings.center={type:'none',text:'',initials:'',image:null,...(G.settings.center||{})};
-if(G.settings.printWhite){ G.settings.printStyle='white'; } delete G.settings.printWhite;
-if(!['none','crest','shield','image'].includes(G.settings.center.type)) G.settings.center.type='none';
-if(!FIELD_STYLES[G.settings.field]) G.settings.field='stripes';
-if(G.settings.printStyle!=='same'&&!FIELD_STYLES[G.settings.printStyle]) G.settings.printStyle='same';
+/* ================= startup ================= */
+function startPlanner(){
+  G.settings.center={type:'none',text:'',initials:'',image:null,...(G.settings.center||{})};
+  migrateSettings(); // the sport pack's fixes for settings saved by older versions (ui.js)
+  const sk=SPORT.styleKey; if(!SURFACE_STYLES[G.settings[sk]]) G.settings[sk]=SPORT.styleDefault;
+  if(G.settings.printStyle!=='same'&&!SURFACE_STYLES[G.settings.printStyle]) G.settings.printStyle='same';
+  boot();
+  // Console and test hooks: window.plan, window.drill, etc. read and write the shared state.
+  for (const k of Object.keys(G)) Object.defineProperty(window, k, { get: () => G[k], set: v => { G[k] = v; }, configurable: true });
+}
 async function boot(){
   G.db=await loadDB();
   G.plan=G.db.plans.find(p=>p.id===G.db.cur)||G.db.plans[0];
@@ -2243,8 +2319,6 @@ async function boot(){
   G.histDrill=G.drill; renderAll(); renderNotice(); justUpdated(); bootExtras(); runResume(); checkHashDrill(); bootSync();
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }
-// After "Update now" reloads the page, confirm it worked.
-function justUpdated(){ try{ if(!sessionStorage.getItem(UPD_KEY)) return; sessionStorage.removeItem(UPD_KEY); }catch(e){ return; } setTimeout(()=>toast(`✓ Updated to version ${APP_VERSION}`),2400); }
 function bootExtras(){
   // No offline worker for the unbuilt modules in src/ (see build.mjs): it would serve stale code while you edit.
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/\/src\/app\.html$/.test(location.pathname)){
@@ -2252,10 +2326,14 @@ function bootExtras(){
     navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{ const c=navigator.serviceWorker.controller; if(c) c.postMessage('hello'); }).catch(()=>{});
   }
 }
-boot();
 
-// Console and test hooks: window.plan, window.drill, etc. read and write the shared state.
-for (const k of Object.keys(G)) Object.defineProperty(window, k, { get: () => G[k], set: v => { G[k] = v; }, configurable: true });
+/* ---------- soccer/src/main.js ---------- */
+// Startup for the Soccer Practice Planner. Most of the app is the planner core every sport
+// shares (shared/planner/); this folder holds the soccer pack: sport.js (facts and words),
+// markup.js (drawing the field), ui.js (soccer-only controls) and samples.js (sample plan,
+// templates, tags). The imports below are also the order build.mjs joins the files in.
+
+startPlanner();
 </script>
 </body>
 </html>

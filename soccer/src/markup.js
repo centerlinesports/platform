@@ -1,9 +1,11 @@
 // SVG markup for the field, players, gear and lines.
-import { G } from './g.js';
-import { CY, FIELDS, FL, FONT, FW, GOAL, MU, ORDER, VIEWS, isGoal } from './constants.js';
-import { at, lineGeom } from './geometry.js';
-import { firstName, innerLabel, maxStep, playerLabel, rosterOf, teamColor } from './state.js';
-import { R1, esc, textOn } from './util.js';
+import { G } from '../../shared/planner/g.js';
+import { FONT } from '../../shared/planner/constants.js';
+import { hlMarkup, stnName } from '../../shared/planner/draw.js';
+import { at, lineGeom } from '../../shared/planner/geometry.js';
+import { CY, FIELDS, FL, FW, GOAL, MU, VIEWS, isGoal } from './sport.js';
+import { firstName, innerLabel, playerLabel, rosterOf, teamColor } from '../../shared/planner/state.js';
+import { R1, esc, textOn } from '../../shared/planner/util.js';
 
 /* ================= drawing markup ================= */
 export function goalInner(t){ const g=GOAL[t]||GOAL.net, h=g.h, d=g.d; let m='';
@@ -14,6 +16,7 @@ export function netInner(){ return goalInner('net'); }
 // Field styles (Settings → Field). Each has a name for menus and an outside colour (bg).
 export const FIELD_STYLES=Object.fromEntries(Object.entries(FIELDS).map(([k,v])=>[k,{...v,name:v.label,arena:true}]));
 G.themeOverride=null;
+export const SURFACE_STYLES=FIELD_STYLES; // the name the shared core uses
 export const TH=()=>FIELD_STYLES[G.themeOverride||G.settings.field]||FIELD_STYLES.stripes;
 export const inkFix=c=>c;
 export function ballMarkup(x,y,r){ let p=''; for(let i=0;i<5;i++){ const a=-Math.PI/2+i*2*Math.PI/5; p+=(i?'L':'M')+R1(x+Math.cos(a)*r*.42)+' '+R1(y+Math.sin(a)*r*.42); } return `<circle cx="${R1(x)}" cy="${R1(y)}" r="${R1(r)}" fill="#fff" stroke="#111" stroke-width="${R1(r*.16)}"/><path d="${p}Z" fill="#111"/>`; }
@@ -52,7 +55,6 @@ export function rinkMarkup(sfx,nets,r=0){
 }
 const H2=R1(FW/2);
 export const STN_REGIONS={2:[[0,0,100,FW],[100,0,100,FW]],3:[[0,0,66.67,FW],[66.67,0,66.66,FW],[133.33,0,66.67,FW]],4:[[0,0,100,H2],[100,0,100,H2],[0,H2,100,H2],[100,H2,100,H2]]};
-export const stnName=(d,i)=>(d.stations&&d.stations.names[i])||'Station '+(i+1);
 export function stationMarkup(d,r=0){ const st=d.stations; if(!st||!st.n) return ''; const R=STN_REGIONS[st.n]; let s='<g>';
   const lines=st.n===2?[[100,0,100,FW]]:st.n===3?[[66.67,0,66.67,FW],[133.33,0,133.33,FW]]:[[100,0,100,FW],[0,H2,200,H2]];
   for(const [x1,y1,x2,y2] of lines) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7c3aed" stroke-width=".9" stroke-dasharray="3 2" opacity=".85"/>`;
@@ -119,29 +121,7 @@ export function objMarkup(o,x,y,opt={}){
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
 }
-// Glow behind the player who has the ball while the drill plays.
-export function hlMarkup(rr,k){ return `<circle class="hl" r="${R1(rr+1.9*k)}" fill="#facc15" fill-opacity=".45" stroke="#eab308" stroke-width="${R1(.55*k)}"/>`; }
 export function ghostMarkup(g){ const k=G.settings.size; return g.puck?`<g opacity=".85">${ballMarkup(g.x,g.y,1.25*k)}</g>`:`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(2.4*k)}" fill="none" stroke="#475569" stroke-width=".4" stroke-dasharray="1 .7"/>`; }
-export function drillSVG(d,sfx,px,styleKey,fr){
-  const saveD=G.drill, saveT=G.themeOverride; G.drill=d; if(styleKey) G.themeOverride=styleKey; const b=getView(d.view);
-  const show=G.settings.showSteps&&maxStep()>1;
-  const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
-  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"${px?` width="${Math.round(b.w*px)}" height="${Math.round(b.h*px)}"`:''}><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/><g clip-path="url(#vc${sfx})">${rinkMarkup(sfx,d.nets!==false)}${stationMarkup(d)}${d.lines.map(l=>lineMarkup(l,{showSteps:show})).join('')}${objs.map(o=>{ const q=(fr&&fr.pos[o.id])||o; return objMarkup(o,q.x,q.y,{noId:1,heading:q.rot}); }).join('')}${fr?fr.ghosts.map(ghostMarkup).join(''):''}</g></svg>`;
-  G.drill=saveD; G.themeOverride=saveT; return s;
-}
-export const ICONPTS=[{x:1.5,y:5},{x:22,y:5}];
-export const lineIcon=(kind,color)=>`<svg viewBox="0 0 24 10">${lineMarkup({kind,color,points:ICONPTS,stop:false},{w:.9})}</svg>`;
-export const SVGI={
-  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>',
-  paste:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#fff"/><path d="M9 12h6M9 16h4"/></svg>',
-  text:'<svg viewBox="0 0 24 24"><path d="M5 5h14v3M12 5v14M9 19h6" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  paint:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.4 0 2-1 2-2 0-1.4-1.3-1.6-1.3-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 004-4C21 6.5 17 3 12 3z" fill="#fde68a" stroke="#334155" stroke-width="1.4"/><circle cx="7.5" cy="11" r="1.6" fill="#dc2626"/><circle cx="10" cy="7" r="1.6" fill="#2563eb"/><circle cx="15" cy="7.5" r="1.6" fill="#16a34a"/></svg>',
-  xform:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>',
-  select:'<svg viewBox="0 0 24 24"><path d="M6 3l13 8.5-6 1.2-3.2 5.6z" fill="#334155"/></svg>',
-  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>',
-  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>',
-  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
-};
 export function objIcon(type){
   const o={type,role:G.playerRole,team:G.team,num:0,rot:0};
   if(type==='gear') return `<svg viewBox="-6.8 -6.8 13.6 13.6">${objMarkup({type:G.gearKind},0,0,{k:1,noId:1,noTheme:1})}</svg>`;
