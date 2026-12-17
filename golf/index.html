@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golf Stats · Center Line Sports</title>
+<meta name="description" content="Track every hole of your golf round: score, fairways, greens in regulation, putts, scrambling and trends. Free, no account.">
+<meta name="theme-color" content="#24603f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Golf Stats">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:title" content="Golf Stats · Center Line Sports">
+<meta property="og:description" content="Track every hole: score, fairways, greens in regulation, putts and trends. Free, no account.">
+<meta property="og:image" content="https://centerlinesports.app/golf/icon.png">
+<meta property="og:url" content="https://centerlinesports.app/golf/">
+<style>
+:root{
+  --bg:#edf2ed; --card:#fff; --line:#d9e3dc; --soft:#e3eee5; --soft2:#f3f6f2;
+  --green:#24603f; --green2:#2f7a50; --fair:#86ad8b; --ink:#183d2b; --muted:#5b7264;
+  --red:#b3261e; --blue:#2c5f8a; --gold:#a86b00;
+  --r:22px; --tap:52px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--green)}
+.hidden{display:none!important}
+
+/* Top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:rgba(237,242,237,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;flex-direction:column;line-height:1.1;text-decoration:none;color:var(--ink);margin-right:auto;min-width:0}
+.brand b{white-space:nowrap;font-size:13px;letter-spacing:.14em;font-weight:800}
+.brand b i{font-style:normal;color:var(--fair);margin:0 .15em}
+.brand span{font-size:19px;font-weight:750;letter-spacing:-.01em}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:999px}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:999px;font-weight:650;font-size:15px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.tabs button[aria-current="page"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(24,61,43,.15)}
+.tabs svg{width:18px;height:18px}
+@media (max-width:1060px){.tabs svg{display:none}.tabs button{padding:8px 11px}}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:20px;flex:none}
+
+/* Layout */
+main{max-width:1180px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) calc(110px + var(--safe-b)) max(16px,env(safe-area-inset-left))}
+.view{display:none}
+.view.on{display:block}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:26px;margin:2px 0 4px;letter-spacing:-.01em}
+h1 small{font-size:17px;color:var(--muted);font-weight:650}
+h2{font-size:22px;margin:4px 0 10px}
+h3{font-size:15px;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:650}
+.sub{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:0 1px 0 rgba(24,61,43,.03)}
+.grid3{display:grid;gap:18px}
+.grid3>*{min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:650;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.wide{width:100%}
+.btn.danger{color:var(--red)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:14px;border-radius:11px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.spacer{flex:1}
+.muted{color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+
+/* Play: round header */
+.roundbar{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.roundbar .pill{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.roundbar .pill.topar{background:var(--green);border-color:var(--green);color:#fff}
+.roundbar .course{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-weight:600}
+.holedots{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:8px;scrollbar-width:none}
+.holedots::-webkit-scrollbar{display:none}
+.holedots button{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--muted)}
+.holedots button.done{background:var(--soft);color:var(--ink);border-color:var(--soft)}
+.holedots button.cur{background:var(--green);border-color:var(--green);color:#fff}
+
+.holecard .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.holecard .meta{color:var(--muted);font-size:14px;margin-top:2px}
+.holepic{margin:14px 0 18px;background:var(--soft);border-radius:18px;height:130px;display:block;width:100%}
+.label{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:16px 0 8px}
+.stepper{display:flex;align-items:center;background:var(--soft2);border-radius:16px;padding:6px}
+.stepper button{width:var(--tap);height:var(--tap);border:0;border-radius:12px;background:none;font-size:26px;font-weight:600;color:var(--ink)}
+.stepper button:active{background:var(--soft)}
+.stepper output{flex:1;text-align:center;font-size:28px;font-weight:800;line-height:1.1}
+.stepper output small{display:block;font-size:13px;font-weight:650;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.choices button{min-height:var(--tap);border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:650;font-size:15px;padding:4px 6px}
+.choices button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.choices.two{grid-template-columns:repeat(2,1fr)}
+.par3note{background:var(--soft2);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:15px}
+.putts{display:flex;justify-content:space-between;gap:8px;margin:18px 0 22px}
+.putts button{flex:1 1 0;min-width:0;max-width:66px;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--soft2);font-size:22px;font-weight:600}
+.putts button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.sofar{background:var(--soft2);border-radius:16px;padding:16px 18px;margin:14px 0}
+.sofar p{margin:8px 0 0;font-size:17px}
+.gir{display:flex;align-items:center;gap:10px;background:var(--soft2);border-radius:14px;padding:12px 14px;font-weight:650}
+.gir .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--green);flex:none}
+.gir.yes .dot{background:var(--green)}
+.gir small{display:block;font-weight:500;color:var(--muted);font-size:14px}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+details.more summary{cursor:pointer;font-weight:650;padding:10px 0;color:var(--green);list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+ "}
+details.more[open] summary::before{content:"− "}
+.stepper.sm button{width:44px;height:44px;font-size:22px}
+.stepper.sm output{font-size:22px}
+.navbtns{display:flex;gap:10px;margin-top:20px}
+.navbtns .btn{flex:1}
+.navbtns .btn.back{flex:0 0 auto;width:56px;padding:0}
+.warn{color:var(--red);font-size:14px;margin:6px 0 0}
+
+/* Phone: one step at a time. iPad: score and putts side by side, summary below. Mac: three cards side by side, like the mockup. */
+#play[data-step="1"] .s2, #play[data-step="2"] .s1, #play .s3{display:none}
+@media (min-width:700px){
+  .grid3{grid-template-columns:repeat(2,1fr);align-items:start}
+  #play .s1, #play .s2, #play .s3{display:block!important}
+  #play .s3{grid-column:1/-1}
+  #play .onlyphone{display:none!important}
+}
+@media (min-width:980px){
+  .grid3{grid-template-columns:repeat(3,1fr)}
+  #play .s3{grid-column:auto}
+}
+
+/* Summary */
+.scorebox{background:var(--soft);border-radius:18px;padding:16px 22px;margin:10px 0 18px}
+.scorebox b{font-size:38px;line-height:1.1}
+.scorebox b small{font-size:17px;font-weight:600;margin-left:6px}
+.statline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}
+.statline b{font-size:18px;letter-spacing:0}
+.statline small{font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500}
+.bar{height:9px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green2);border-radius:99px}
+.minigrid{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;text-align:center;font-size:14px;margin-top:6px}
+.minigrid span{padding:3px 0}
+.minigrid .n{color:var(--muted);font-size:12px}
+.minigrid button{border:0;background:none;padding:3px 0;font-weight:650;border-radius:8px}
+.minigrid button:hover{background:var(--soft)}
+
+/* Scorecard grid */
+.sc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px -4px 0;padding:0 4px}
+table.sc{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;font-size:15px;text-align:center}
+.sc th,.sc td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.sc th:first-child,.sc td:first-child{text-align:left;color:var(--muted);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;padding-right:10px}
+.sc thead th{background:var(--soft);font-weight:700}
+.sc thead th:first-child{border-radius:12px 0 0 12px}
+.sc thead th:last-child{border-radius:0 12px 12px 0}
+.sc .tot{font-weight:800;background:var(--soft2)}
+.sc button{border:0;background:none;padding:0;font:inherit;width:100%;cursor:pointer}
+.sv{display:inline-grid;place-items:center;min-width:30px;height:30px;font-weight:700;border-radius:4px}
+.sv.eagle{border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 0 0 4px #fff,0 0 0 6px var(--gold);color:var(--gold)}
+.sv.birdie{border-radius:50%;box-shadow:0 0 0 2px var(--red);color:var(--red)}
+.sv.bogey{box-shadow:0 0 0 2px var(--blue);color:var(--blue)}
+.sv.dbl{background:var(--blue);color:#fff}
+.sv.none{color:#b5c2b9}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:10px;align-items:center}
+.legend .sv{min-width:22px;height:22px;font-size:12px;margin-right:9px;vertical-align:middle}
+.sc .gdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green)}
+.sc .fw{font-weight:700}
+.sc .fw.hit{color:var(--green)}
+.sc .fw.miss{color:var(--muted)}
+
+/* Stats */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:650;font-size:14px;min-height:40px}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 16px}
+.filters select{min-height:40px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:4px 10px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.tile .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.tile .v{font-size:28px;font-weight:800;line-height:1.15;margin-top:2px}
+.tile .d{font-size:13px;color:var(--muted)}
+.tile.hero{background:var(--green);border-color:var(--green);color:#fff}
+.tile.hero .k,.tile.hero .d{color:#d6eadb}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.charts{display:grid;gap:18px;margin-top:18px}
+@media (min-width:900px){.charts{grid-template-columns:repeat(2,1fr)}}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .legend svg{display:inline-block;width:22px;vertical-align:middle}
+.chart .ax{fill:var(--muted);font-size:11px}
+.chart .gl{stroke:#e5ece6;stroke-width:1}
+.chart .base{stroke:#9fb3a6;stroke-width:1}
+.chart rect.m{fill:var(--green2)}
+.chart rect.m.neg{fill:var(--red)}
+.chart rect.hit{fill:transparent}
+.chart rect.hit:hover + rect.m, .chart g.b:hover rect.m{opacity:.8}
+.hbar{display:grid;grid-template-columns:110px 1fr 54px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.hbar .bar{height:14px}
+.hbar b{text-align:right}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:240px}
+.empty{text-align:center;padding:36px 18px}
+.empty svg{width:90px;height:90px}
+
+/* Lists */
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;text-align:left;width:100%}
+.item .big{font-size:26px;font-weight:800;min-width:56px;text-align:center}
+.item .big small{display:block;font-size:13px;color:var(--muted);font-weight:650}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t span{font-size:14px;color:var(--muted)}
+.tag{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--soft);color:var(--green);border-radius:999px;padding:3px 9px}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.field span{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.field input,.field select{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;font-size:17px;width:100%}
+.fields2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.holes-edit{width:100%;border-collapse:collapse;font-size:15px}
+.holes-edit th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px}
+.holes-edit td{padding:4px;border-top:1px solid var(--line)}
+.holes-edit td:first-child{font-weight:800;width:34px;text-align:center}
+.holes-edit input{width:100%;min-height:42px;border:2px solid var(--line);border-radius:10px;padding:4px 8px;font-size:16px;background:#fff}
+.parpick{display:flex;gap:4px}
+.parpick button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:700}
+.parpick button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+
+/* Sheet (menus, dialogs) */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(24,61,43,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet .panel{background:#fff;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + var(--safe-b))}
+@media (min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:24px}}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 8px;border:0;border-bottom:1px solid var(--line);background:none;font-size:17px;font-weight:600}
+.menu button:last-child{border-bottom:0}
+.menu button em{font-style:normal;margin-left:auto;font-size:14px;color:var(--muted);font-weight:500}
+.toast{pointer-events:none;position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top,0px));max-width:calc(100% - 32px);text-align:center;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;z-index:60;font-weight:600;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+
+/* Bottom tab bar on phones and narrow iPads */
+.bottom{display:none}
+@media (max-width:760px){
+  .top .tabs{display:none}
+  .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left)) calc(6px + var(--safe-b))}
+  .bottom button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:650;color:var(--muted);padding:6px 0;min-height:52px}
+  .bottom button[aria-current="page"]{color:var(--green)}
+  .bottom svg{width:24px;height:24px}
+  .card{padding:18px}
+  h1{font-size:24px}
+}
+@media (max-width:360px){
+  .choices button{font-size:14px}
+}
+
+/* Print: the scorecard only */
+.printonly{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  .top,.bottom,.noprint,.view:not(#summary){display:none!important}
+  main{padding:0;max-width:none}
+  #summary{display:block!important}
+  .printonly{display:block}
+  .card{border:1px solid #bbb;box-shadow:none;break-inside:avoid}
+  .grid3{grid-template-columns:1fr 1fr!important}
+  table.sc{min-width:0}
+  .sc-wrap{overflow:visible}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://centerlinesports.app/" aria-label="Center Line Sports home"><b>CENTER<i>|</i>LINE SPORTS</b><span>Golf Stats</span></a>
+  <nav class="tabs" aria-label="Sections">
+    <button data-go="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 21V3l11 4-11 4"/></svg>Play</button>
+    <button data-go="summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>Scorecard</button>
+    <button data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Stats</button>
+    <button data-go="rounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Rounds</button>
+    <button data-go="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19c4-1 6-6 9-7s5 1 7-1"/><circle cx="18" cy="7" r="2"/></svg>Courses</button>
+  </nav>
+  <button class="iconbtn" id="menuBtn" aria-label="Menu: backup, import, print, help">⋯</button>
+</header>
+
+<main>
+  <section class="view" id="play" data-step="1" aria-label="Play a round"></section>
+  <section class="view" id="summary" aria-label="Scorecard"></section>
+  <section class="view" id="stats" aria-label="Stats over time"></section>
+  <section class="view" id="rounds" aria-label="Rounds"></section>
+  <section class="view" id="courses" aria-label="Courses"></section>
+</main>
+
+<nav class="bottom" aria-label="Sections">
+  <button data-go="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 21V3l11 4-11 4"/></svg>Play</button>
+  <button data-go="summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>Card</button>
+  <button data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Stats</button>
+  <button data-go="rounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Rounds</button>
+  <button data-go="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19c4-1 6-6 9-7s5 1 7-1"/><circle cx="18" cy="7" r="2"/></svg>Courses</button>
+</nav>
+
+<input type="file" id="importFile" accept=".json,application/json" class="hidden">
+<script src="golf.js"></script>
+</body>
+</html>

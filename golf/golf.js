@@ -1,0 +1,739 @@
+/* Center Line Sports · Golf Stats
+   One plain script, no build step and no libraries. Data lives in this
+   browser's localStorage under one key; Export/Import moves it between devices.
+
+   Data model (saved as JSON):
+     courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated }]
+     rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date,
+                 holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done }],
+                 cur, finished, sample, updated }]
+   fw is 'hit' | 'left' | 'right' | 'short' | null (null = not recorded, and always null on par 3s).
+   Green in regulation is never stored: it is worked out as strokes - putts <= par - 2. */
+(function () {
+  'use strict';
+
+  const KEY = 'clsGolf.v1';
+  const VERSION = '1.0.0';
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const pct = (a, b) => b ? Math.round(100 * a / b) : null;
+  const sgn = n => n === 0 ? 'E' : (n > 0 ? '+' + n : String(n));
+  const sgn1 = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1);
+  const fmtDate = s => { try { return new Date(s + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return s; } };
+  const STD_PARS = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5];
+  const STD_HCP = [7, 1, 15, 11, 3, 13, 17, 5, 9, 8, 2, 16, 12, 4, 14, 18, 6, 10];
+
+  /* ---------- Storage ---------- */
+  let db = load();
+  function blank() { return { v: 1, courses: [], rounds: [], active: null, lastBackup: null }; }
+  function load() {
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.rounds)) return Object.assign(blank(), d); } catch (e) {}
+    return blank();
+  }
+  let persistAsked = false;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); }
+    catch (e) { toast('Could not save on this device (storage full or private mode).'); }
+    if (!persistAsked && navigator.storage && navigator.storage.persist) { persistAsked = true; navigator.storage.persist().catch(() => {}); }
+  }
+  const course = id => db.courses.find(c => c.id === id);
+  const round = id => db.rounds.find(r => r.id === id);
+  const activeRound = () => { const r = round(db.active); return r && !r.finished ? r : null; };
+
+  /* ---------- Golf math ---------- */
+  const girOf = h => h.strokes - h.putts <= h.par - 2;
+  function holeName(d) {
+    return d <= -3 ? 'Albatross' : d === -2 ? 'Eagle' : d === -1 ? 'Birdie' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : d === 2 ? 'Double bogey' : d === 3 ? 'Triple bogey' : '+' + d;
+  }
+  function svClass(d) { return d <= -2 ? 'eagle' : d === -1 ? 'birdie' : d === 0 ? '' : d === 1 ? 'bogey' : 'dbl'; }
+
+  // All the per-round numbers, from the holes that have been entered.
+  function stats(holes) {
+    const s = { n: 0, strokes: 0, par: 0, putts: 0, fwHit: 0, fwN: 0, fwL: 0, fwR: 0, fwS: 0, gir: 0, puttsGir: 0,
+      scrN: 0, scrY: 0, sandN: 0, sandY: 0, pen: 0, three: 0, one: 0,
+      dist: { eagle: 0, birdie: 0, par: 0, bogey: 0, dbl: 0 }, byPar: { 3: [0, 0], 4: [0, 0], 5: [0, 0] } };
+    holes.forEach(h => {
+      if (!h.done) return;
+      const d = h.strokes - h.par, g = girOf(h);
+      s.n++; s.strokes += h.strokes; s.par += h.par; s.putts += h.putts; s.pen += h.pen || 0;
+      if (h.putts >= 3) s.three++;
+      if (h.putts === 1) s.one++;
+      if (h.par >= 4 && h.fw) { s.fwN++; if (h.fw === 'hit') s.fwHit++; else if (h.fw === 'left') s.fwL++; else if (h.fw === 'right') s.fwR++; else s.fwS++; }
+      if (g) { s.gir++; s.puttsGir += h.putts; } else { s.scrN++; if (d <= 0) s.scrY++; }
+      if (h.sand) { s.sandN++; if (d <= 0) s.sandY++; }
+      s.dist[d <= -2 ? 'eagle' : d === -1 ? 'birdie' : d === 0 ? 'par' : d === 1 ? 'bogey' : 'dbl']++;
+      const bp = s.byPar[Math.min(5, Math.max(3, h.par))]; bp[0]++; bp[1] += d;
+    });
+    s.toPar = s.strokes - s.par;
+    return s;
+  }
+  // Score differential (World Handicap System formula) for a finished 18-hole round on a rated course.
+  function differential(r) {
+    const c = r.course;
+    if (!r.finished || r.holes.length !== 18 || !c.rating || !c.slope) return null;
+    if (r.holes.some(h => !h.done)) return null;
+    const st = stats(r.holes);
+    return Math.round((st.strokes - c.rating) * 113 / c.slope * 10) / 10;
+  }
+  // Handicap index estimate: WHS uses the best 8 of the last 20 differentials, fewer when you have fewer rounds.
+  function handicapIndex() {
+    const diffs = db.rounds.filter(r => r.finished).sort((a, b) => b.date.localeCompare(a.date))
+      .map(differential).filter(d => d != null).slice(0, 20);
+    const n = diffs.length;
+    if (n < 3) return { n, value: null };
+    const table = { 3: [1, -2], 4: [1, -1], 5: [1, 0], 6: [2, -1], 7: [2, 0], 8: [2, 0], 9: [3, 0], 10: [3, 0], 11: [3, 0], 12: [4, 0], 13: [4, 0], 14: [4, 0], 15: [5, 0], 16: [5, 0], 17: [6, 0], 18: [6, 0], 19: [7, 0], 20: [8, 0] };
+    const [use, adj] = table[n];
+    const best = diffs.slice().sort((a, b) => a - b).slice(0, use);
+    const v = Math.floor((best.reduce((a, b) => a + b, 0) / use + adj) * 10) / 10;
+    return { n, value: Math.max(-10, Math.min(54, v)) };
+  }
+
+  /* ---------- Navigation ---------- */
+  let view = 'play', viewRound = null;
+  function go(v, opts) {
+    view = v;
+    if (opts && opts.round) viewRound = opts.round;
+    $$('.view').forEach(s => s.classList.toggle('on', s.id === v));
+    $$('[data-go]').forEach(b => b.setAttribute('aria-current', b.dataset.go === v ? 'page' : 'false'));
+    render();
+    window.scrollTo(0, 0);
+  }
+  function render() {
+    if (view === 'play') renderPlay();
+    else if (view === 'summary') renderSummary();
+    else if (view === 'stats') renderStats();
+    else if (view === 'rounds') renderRounds();
+    else if (view === 'courses') renderCourses();
+  }
+
+  /* ---------- Play ---------- */
+  let step = 1;
+  function holePic(h) {
+    const paths = {
+      3: 'M70 96 C120 88 180 70 232 52',
+      4: 'M34 98 C110 100 140 42 252 48',
+      5: 'M26 100 C80 40 130 40 168 72 S 248 104 290 52',
+    };
+    const p = paths[Math.min(5, Math.max(3, h.par))];
+    const end = { 3: [232, 52], 4: [252, 48], 5: [290, 52] }[Math.min(5, Math.max(3, h.par))];
+    const flip = h.n % 2 === 0 ? 'transform="translate(0 130) scale(1 -1)"' : '';
+    return `<svg class="holepic" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Par ${h.par} hole shape">
+      <g ${flip}><path d="${p}" fill="none" stroke="#86ad8b" stroke-width="22" stroke-linecap="round"/>
+      <circle cx="${end[0]}" cy="${end[1]}" r="17" fill="#a9cbab"/>
+      <circle cx="${end[0]}" cy="${end[1]}" r="9" fill="none" stroke="#24603f" stroke-width="4"/></g></svg>`;
+  }
+  function holeSoFar(h) {
+    const parts = [`${h.strokes} stroke${h.strokes === 1 ? '' : 's'}`];
+    if (h.par >= 4) parts.push(h.fw ? (h.fw === 'hit' ? 'Fairway hit' : 'Missed ' + h.fw) : 'Fairway not set');
+    const g = girOf(h);
+    return `<p>${parts.join(' · ')}</p><p>GIR ${g ? 'hit' : 'missed'} · ${h.putts} putt${h.putts === 1 ? '' : 's'}${h.pen ? ' · ' + h.pen + ' penalt' + (h.pen === 1 ? 'y' : 'ies') : ''}${h.sand ? ' · bunker' : ''}</p>`;
+  }
+  function renderPlay() {
+    const el = $('#play');
+    const r = activeRound();
+    if (!r) { el.innerHTML = startScreen(); return; }
+    const h = r.holes[r.cur];
+    const st = stats(r.holes);
+    const last = r.cur === r.holes.length - 1;
+    const maxPutts = Math.max(0, h.strokes - 1);
+    el.dataset.step = step;
+    el.innerHTML = `
+      <div class="roundbar">
+        <span class="pill topar" aria-label="Score to par">${st.n ? sgn(st.toPar) : 'E'}</span>
+        <span class="pill">Thru ${st.n}</span>
+        <span class="course">${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span>
+      </div>
+      <div class="holedots" role="group" aria-label="Jump to hole">${r.holes.map((x, i) =>
+        `<button data-act="hole" data-i="${i}" class="${i === r.cur ? 'cur' : x.done ? 'done' : ''}" aria-label="Hole ${x.n}${x.done ? ', ' + x.strokes : ''}">${x.n}</button>`).join('')}</div>
+      <div class="grid3">
+        <div class="card holecard s1">
+          <div class="eyebrow">Round in progress</div>
+          <div class="head"><h1>Hole ${h.n} <small>· Par ${h.par}</small></h1></div>
+          <div class="meta">${h.yards ? h.yards + ' yds' : ''}${h.yards && h.hcp ? ' · ' : ''}${h.hcp ? 'Handicap ' + h.hcp : ''}
+            <button class="btn small" data-act="editHole" style="margin-left:6px;min-height:30px;padding:2px 10px">Edit par</button></div>
+          ${holePic(h)}
+          <span class="label" id="lblScore">Your score</span>
+          <div class="stepper" role="group" aria-labelledby="lblScore">
+            <button data-act="strokes" data-d="-1" aria-label="One less stroke">−</button>
+            <output aria-live="polite">${h.strokes}<small>${holeName(h.strokes - h.par)}</small></output>
+            <button data-act="strokes" data-d="1" aria-label="One more stroke">+</button>
+          </div>
+          <span class="label">Fairway</span>
+          ${h.par >= 4 ? `<div class="choices" role="group" aria-label="Fairway">
+            ${['left', 'hit', 'right', 'short'].map(f => `<button data-act="fw" data-v="${f}" aria-pressed="${h.fw === f}">${{ left: '← Left', hit: '✓ Hit', right: 'Right →', short: '↓ Short' }[f]}</button>`).join('')}
+          </div>` : `<div class="par3note">Par 3: no fairway to hit. Your tee shot counts toward the green.</div>`}
+          <div class="navbtns onlyphone">
+            ${r.cur > 0 ? `<button class="btn back" data-act="prev" aria-label="Previous hole">←</button>` : ''}
+            <button class="btn pri" data-act="step2">Next: putts →</button>
+          </div>
+        </div>
+        <div class="card s2">
+          <div class="eyebrow">Finishing hole ${h.n}</div>
+          <h1>Add your putts</h1>
+          <p class="sub">How many times did you putt?</p>
+          <div class="putts" role="group" aria-label="Putts">
+            ${[0, 1, 2, 3].map(n => `<button data-act="putts" data-v="${n}" aria-pressed="${h.putts === n}" ${n > maxPutts ? 'disabled style="opacity:.35"' : ''}>${n}</button>`).join('')}
+            <button data-act="putts" data-v="4+" aria-pressed="${h.putts >= 4}" ${maxPutts < 4 ? 'disabled style="opacity:.35"' : ''} aria-label="Four or more putts${h.putts >= 4 ? ', now ' + h.putts : ''}">${h.putts >= 4 ? h.putts : '4+'}</button>
+          </div>
+          <div class="gir ${girOf(h) ? 'yes' : ''}"><i class="dot"></i><div>Green in regulation: ${girOf(h) ? 'Yes' : 'No'}<small>${h.strokes - h.putts} shot${h.strokes - h.putts === 1 ? '' : 's'} to the green, par ${h.par} allows ${h.par - 2}</small></div></div>
+          <details class="more" ${h.pen || h.sand ? 'open' : ''}>
+            <summary>Penalties and bunkers</summary>
+            <span class="label" id="lblPen">Penalty strokes</span>
+            <div class="stepper sm" role="group" aria-labelledby="lblPen">
+              <button data-act="pen" data-d="-1" aria-label="One less penalty">−</button>
+              <output>${h.pen || 0}</output>
+              <button data-act="pen" data-d="1" aria-label="One more penalty">+</button>
+            </div>
+            <span class="label">Greenside bunker</span>
+            <div class="choices two" role="group" aria-label="Were you in a greenside bunker?">
+              <button data-act="sand" data-v="0" aria-pressed="${!h.sand}">No</button>
+              <button data-act="sand" data-v="1" aria-pressed="${!!h.sand}">Yes</button>
+            </div>
+            <p class="note">Sand saves and up-and-downs are worked out for you from your score.</p>
+          </details>
+          <div class="sofar"><div class="eyebrow">Hole ${h.n} so far</div>${holeSoFar(h)}</div>
+          <div class="navbtns">
+            <button class="btn back onlyphone" data-act="step1" aria-label="Back to score">←</button>
+            <button class="btn pri" data-act="next">${last ? 'Finish round ✓' : 'Next hole →'}</button>
+          </div>
+        </div>
+        <div class="card s3">${summaryCard(r, true)}</div>
+      </div>`;
+  }
+  function startScreen() {
+    const fin = db.rounds.filter(r => r.finished).length;
+    return `<div class="grid3">
+      <div class="card">
+        <div class="eyebrow">Golf, made simple</div>
+        <h1>Track every hole</h1>
+        <p class="sub">Score, fairways, greens in regulation and putts, one tap at a time. Everything saves on this device.</p>
+        ${golfBallArt()}
+        <button class="btn pri wide" data-act="newRound">Start a round →</button>
+        ${db.courses.length ? '' : `<p class="note" style="margin-top:14px">First time? Starting a round walks you through adding your course. Or <a href="#" data-act="sample">load sample rounds</a> to look around.</p>`}
+      </div>
+      <div class="card">
+        <div class="eyebrow">What you get</div>
+        <h2>Every stat that matters</h2>
+        <ul style="padding-left:1.2em;margin:0;line-height:1.9">
+          <li>Fairways hit, and which way you miss</li>
+          <li>Greens in regulation, worked out for you</li>
+          <li>Putts, putts per green, three-putts</li>
+          <li>Scrambling and sand saves</li>
+          <li>Scoring on par 3s, 4s and 5s</li>
+          <li>Trends over time and a handicap estimate</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Your game</div>
+        <h2>${fin ? fin + ' round' + (fin === 1 ? '' : 's') + ' saved' : 'No rounds yet'}</h2>
+        <p class="sub">${fin ? 'See your trends on the Stats tab.' : 'Your scorecards and trends show up here after your first round.'}</p>
+        <div class="row">${fin ? `<button class="btn" data-go="stats">See stats</button><button class="btn" data-go="rounds">All rounds</button>` : `<button class="btn" data-go="courses">Add a course</button>`}</div>
+        <p class="note" style="margin-top:18px">Free, no ads, no account. Back up with ⋯ → Export.</p>
+      </div>
+    </div>`;
+  }
+  const golfBallArt = () => `<svg viewBox="0 0 320 110" class="holepic" style="height:110px" aria-hidden="true"><path d="M20 92 C90 30 150 30 190 64 S 270 96 300 46" fill="none" stroke="#86ad8b" stroke-width="20" stroke-linecap="round"/><circle cx="300" cy="46" r="16" fill="#a9cbab"/><circle cx="300" cy="46" r="8" fill="none" stroke="#24603f" stroke-width="4"/></svg>`;
+
+  function setHole(fn) {
+    const r = activeRound(); if (!r) return;
+    const h = r.holes[r.cur];
+    fn(h, r);
+    if (h.putts > h.strokes - 1) h.putts = Math.max(0, h.strokes - 1);
+    r.updated = Date.now(); save(); renderPlay();
+  }
+  function moveTo(r, i) {
+    r.cur = Math.max(0, Math.min(r.holes.length - 1, i));
+    step = 1; r.updated = Date.now(); save(); renderPlay(); window.scrollTo(0, 0);
+  }
+
+  /* ---------- Round summary / scorecard ---------- */
+  function summaryCard(r, live) {
+    const st = stats(r.holes);
+    const all = st.n === r.holes.length;
+    const title = !st.n ? 'No holes yet' : all ? (r.finished ? 'Final · ' : '') + r.holes.length + ' holes' : 'Through ' + st.n + ' hole' + (st.n === 1 ? '' : 's');
+    const fw = st.fwN ? st.fwHit / st.fwN : 0, gir = st.n ? st.gir / st.n : 0;
+    const first9 = r.holes.slice(0, 9), back9 = r.holes.slice(9);
+    const mini = hs => `<div class="minigrid">${hs.map(h => `<span class="n">${h.n}</span>`).join('')}${hs.map(h => h.done
+      ? `<button data-act="openHole" data-r="${r.id}" data-i="${r.holes.indexOf(h)}" aria-label="Hole ${h.n}: ${h.strokes}"><span class="sv ${svClass(h.strokes - h.par)}" style="min-width:24px;height:24px">${h.strokes}</span></button>`
+      : `<span class="muted">·</span>`).join('')}</div>`;
+    return `<div class="eyebrow">Round summary</div>
+      <h1>${title}</h1>
+      <div class="scorebox"><div class="eyebrow">Your score</div><b>${st.n ? st.strokes : '–'}<small>${st.n ? '(' + sgn(st.toPar) + ')' : ''}</small></b></div>
+      <div class="statline">Fairways hit <b>${st.fwHit} / ${st.fwN}</b></div><div class="bar"><i style="width:${fw * 100}%"></i></div>
+      <div class="statline">Greens in regulation <b>${st.gir} / ${st.n}</b></div><div class="bar"><i style="width:${gir * 100}%"></i></div>
+      <div class="statline">Putts <b>${st.putts} <small>· ${st.n ? (st.putts / st.n).toFixed(1) : '0.0'} / hole</small></b></div>
+      ${live ? '' : `<div class="statline">Putts per GIR <b>${st.gir ? (st.puttsGir / st.gir).toFixed(2) : '–'}</b></div>
+      <div class="statline">Scrambling <b>${st.scrN ? st.scrY + ' / ' + st.scrN + ' <small>· ' + pct(st.scrY, st.scrN) + '%</small>' : '–'}</b></div>
+      <div class="statline">Sand saves <b>${st.sandN ? st.sandY + ' / ' + st.sandN : '–'}</b></div>
+      <div class="statline">Penalties <b>${st.pen}</b></div>
+      <div class="statline">3-putts <b>${st.three}</b></div>`}
+      <div class="statline" style="margin-top:20px">Hole-by-hole</div>
+      ${mini(first9)}${back9.length ? mini(back9) : ''}
+      <p class="note">Tap any hole to review or edit it.</p>`;
+  }
+  function scorecard(r) {
+    const parts = r.holes.length > 9 ? [r.holes.slice(0, 9), r.holes.slice(9)] : [r.holes];
+    const names = r.holes.length > 9 ? ['Out', 'In'] : [r.holes[0] && r.holes[0].n === 10 ? 'In' : 'Out'];
+    const sum = (hs, f) => hs.reduce((a, h) => a + (f(h) || 0), 0);
+    const doneSum = (hs, f) => hs.some(h => h.done) ? sum(hs.filter(h => h.done), f) : '';
+    const fwCell = h => !h.done || h.par < 4 ? '' : !h.fw ? '<span class="muted">·</span>' : h.fw === 'hit' ? '<span class="fw hit" aria-label="hit">✓</span>' : `<span class="fw miss" aria-label="missed ${h.fw}">${{ left: '←', right: '→', short: '↓' }[h.fw]}</span>`;
+    return parts.map((hs, pi) => `<div class="sc-wrap"><table class="sc">
+      <thead><tr><th>Hole</th>${hs.map(h => `<th>${h.n}</th>`).join('')}<th class="tot">${names[pi]}</th>${pi === parts.length - 1 && parts.length > 1 ? '<th class="tot">Tot</th>' : ''}</tr></thead>
+      <tbody>
+        ${r.holes.some(h => h.yards) ? `<tr><td>Yards</td>${hs.map(h => `<td class="muted">${h.yards || ''}</td>`).join('')}<td class="tot">${sum(hs, h => h.yards) || ''}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${sum(r.holes, h => h.yards) || ''}</td>` : ''}</tr>` : ''}
+        <tr><td>Par</td>${hs.map(h => `<td>${h.par}</td>`).join('')}<td class="tot">${sum(hs, h => h.par)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${sum(r.holes, h => h.par)}</td>` : ''}</tr>
+        <tr><td>Score</td>${hs.map(h => `<td><button data-act="openHole" data-r="${r.id}" data-i="${r.holes.indexOf(h)}" aria-label="Hole ${h.n}${h.done ? ': ' + h.strokes + ', ' + holeName(h.strokes - h.par) : ', not played'}">${h.done ? `<span class="sv ${svClass(h.strokes - h.par)}">${h.strokes}</span>` : '<span class="sv none">–</span>'}</button></td>`).join('')}<td class="tot">${doneSum(hs, h => h.strokes)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${doneSum(r.holes, h => h.strokes)}</td>` : ''}</tr>
+        <tr><td>Putts</td>${hs.map(h => `<td>${h.done ? h.putts : ''}</td>`).join('')}<td class="tot">${doneSum(hs, h => h.putts)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${doneSum(r.holes, h => h.putts)}</td>` : ''}</tr>
+        <tr><td>Fairway</td>${hs.map(h => `<td>${fwCell(h)}</td>`).join('')}<td class="tot">${(() => { const s = stats(hs); return s.fwN ? s.fwHit + '/' + s.fwN : ''; })()}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${(() => { const s = stats(r.holes); return s.fwN ? s.fwHit + '/' + s.fwN : ''; })()}</td>` : ''}</tr>
+        <tr><td>GIR</td>${hs.map(h => `<td>${h.done ? (girOf(h) ? '<span class="gdot" aria-label="yes"></span>' : '<span class="muted" aria-label="no">·</span>') : ''}</td>`).join('')}<td class="tot">${(() => { const s = stats(hs); return s.n ? s.gir + '/' + s.n : ''; })()}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${(() => { const s = stats(r.holes); return s.n ? s.gir + '/' + s.n : ''; })()}</td>` : ''}</tr>
+      </tbody></table></div>`).join('<div style="height:10px"></div>') +
+      `<div class="legend"><span><span class="sv eagle">3</span>Eagle or better</span><span><span class="sv birdie">3</span>Birdie</span><span><span class="sv bogey">5</span>Bogey</span><span><span class="sv dbl">6</span>Double or worse</span><span>✓ fairway hit, ← → ↓ missed left, right, short</span><span><span class="gdot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);margin-right:4px"></span>green in regulation</span></div>`;
+  }
+  function renderSummary() {
+    const el = $('#summary');
+    let r = round(viewRound) || activeRound() || db.rounds.slice().sort((a, b) => (b.date + b.updated).localeCompare(a.date + a.updated))[0];
+    if (!r) { el.innerHTML = emptyState('No scorecards yet', 'Start a round and your scorecard shows up here.', '<button class="btn pri" data-act="newRound">Start a round</button>'); return; }
+    viewRound = r.id;
+    const st = stats(r.holes);
+    const diff = differential(r);
+    const isActive = db.active === r.id && !r.finished;
+    el.innerHTML = `
+      <div class="printonly"><b style="letter-spacing:.14em">CENTER | LINE SPORTS</b> · Golf Stats</div>
+      <div class="row" style="margin-bottom:14px">
+        <div style="min-width:0"><div class="eyebrow">${fmtDate(r.date)}${r.sample ? ' · <span class="tag">Sample</span>' : ''}</div>
+        <h1 style="margin:0">${esc(r.course.name)}</h1>
+        <div class="muted">${[r.course.tees && esc(r.course.tees) + ' tees', r.course.rating && 'Rating ' + r.course.rating, r.course.slope && 'Slope ' + r.course.slope, diff != null && 'Differential ' + diff].filter(Boolean).join(' · ')}</div></div>
+        <span class="spacer"></span>
+        <div class="row noprint">
+          ${isActive ? `<button class="btn pri" data-go="play">Keep playing</button><button class="btn" data-act="finish">Finish round</button>` : ''}
+          ${r.finished ? `<button class="btn" data-act="reopen">Edit holes</button>` : !isActive ? `<button class="btn pri" data-act="reopen">Resume round</button><button class="btn" data-act="finish">Finish round</button>` : ''}
+          <button class="btn" data-act="print">Print / PDF</button>
+          <button class="btn danger" data-act="delRound">Delete</button>
+        </div>
+      </div>
+      <div class="grid3" style="grid-template-columns:none">
+        <div class="card">${scorecard(r)}</div>
+      </div>
+      <div class="grid3" style="margin-top:18px">
+        <div class="card">${summaryCard(r, false)}</div>
+        <div class="card"><div class="eyebrow">Scoring</div><h2>By par</h2>
+          ${[3, 4, 5].map(p => { const b = st.byPar[p]; return b[0] ? `<div class="statline">Par ${p}s <b>${(p + b[1] / b[0]).toFixed(2)} <small>· ${sgn1(b[1] / b[0])} · ${b[0]} hole${b[0] === 1 ? '' : 's'}</small></b></div>` : ''; }).join('') || '<p class="muted">No holes entered yet.</p>'}
+          <h3>Score mix</h3>${mixBars(st)}</div>
+        <div class="card"><div class="eyebrow">Tee shots</div><h2>Fairway misses</h2>${missBars(st)}
+          <p class="note">Counted on par 4s and 5s where you picked a fairway result.</p></div>
+      </div>`;
+  }
+  function mixBars(st) {
+    const rows = [['Eagle+', st.dist.eagle], ['Birdie', st.dist.birdie], ['Par', st.dist.par], ['Bogey', st.dist.bogey], ['Double+', st.dist.dbl]];
+    return rows.map(([k, v]) => `<div class="hbar"><span>${k}</span><div class="bar"><i style="width:${st.n ? 100 * v / st.n : 0}%"></i></div><b>${v}</b></div>`).join('');
+  }
+  function missBars(st) {
+    if (!st.fwN) return '<p class="muted">No fairways recorded yet.</p>';
+    const rows = [['Hit', st.fwHit], ['Left', st.fwL], ['Right', st.fwR], ['Short', st.fwS]];
+    return rows.map(([k, v]) => `<div class="hbar"><span>${k}</span><div class="bar"><i style="width:${100 * v / st.fwN}%"></i></div><b>${pct(v, st.fwN)}%</b></div>`).join('');
+  }
+  const emptyState = (t, s, btn) => `<div class="card empty">${golfBallArt()}<h2>${t}</h2><p class="sub">${s}</p>${btn || ''}</div>`;
+
+  /* ---------- Stats over time ---------- */
+  let statN = 10, statCourse = '';
+  function renderStats() {
+    const el = $('#stats');
+    const pool = db.rounds.filter(r => r.finished && r.holes.some(h => h.done)).filter(r => !statCourse || r.courseId === statCourse)
+      .sort((a, b) => (a.date + a.updated).localeCompare(b.date + b.updated));
+    const rs = statN ? pool.slice(-statN) : pool;
+    const courseIds = [...new Set(db.rounds.map(r => r.courseId))];
+    const filters = `<div class="filters noprint">
+      <div class="chips" role="group" aria-label="How many rounds">${[[5, 'Last 5'], [10, 'Last 10'], [20, 'Last 20'], [0, 'All']].map(([n, t]) => `<button data-act="statN" data-v="${n}" aria-pressed="${statN === n}">${t}</button>`).join('')}</div>
+      <select data-act="statCourse" aria-label="Course"><option value="">All courses</option>${courseIds.map(id => { const r = db.rounds.find(x => x.courseId === id); return `<option value="${esc(id)}" ${statCourse === id ? 'selected' : ''}>${esc(r.course.name)}</option>`; }).join('')}</select>
+    </div>`;
+    if (!rs.length) { el.innerHTML = `<div class="eyebrow">Stats over time</div><h1>Your trends</h1>${filters}` + emptyState('No rounds to show', 'Finish a round (or load the sample rounds from the ⋯ menu) and your trends appear here. Rounds in progress are left out until you finish them.', '<button class="btn pri" data-act="newRound">Start a round</button>'); return; }
+    const all = stats(rs.flatMap(r => r.holes));
+    const per18 = v => all.n ? (v / all.n * 18) : 0;
+    const full = rs.filter(r => r.holes.length === 18 && r.holes.every(h => h.done));
+    const avg18 = full.length ? full.reduce((a, r) => a + stats(r.holes).strokes, 0) / full.length : null;
+    const hi = handicapIndex();
+    const tile = (k, v, d, hero) => `<div class="tile${hero ? ' hero' : ''}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d || '&nbsp;'}</div></div>`;
+    const per = rs.map(r => ({ r, s: stats(r.holes) }));
+    el.innerHTML = `<div class="eyebrow">Stats over time</div><h1>Your trends</h1>
+      <p class="sub">${rs.length} round${rs.length === 1 ? '' : 's'}, ${all.n} holes${rs.some(r => r.sample) ? ' (includes sample rounds)' : ''}</p>
+      ${filters}
+      <div class="tiles">
+        ${tile('Scoring average', avg18 != null ? avg18.toFixed(1) : sgn1(per18(all.toPar)), avg18 != null ? `${full.length} full 18-hole round${full.length === 1 ? '' : 's'}` : 'to par, per 18 holes', true)}
+        ${tile('Handicap estimate', hi.value != null ? hi.value.toFixed(1) : '–', hi.value != null ? `from ${hi.n} rated rounds` : 'needs 3 rated 18-hole rounds')}
+        ${tile('Fairways hit', all.fwN ? pct(all.fwHit, all.fwN) + '%' : '–', `${all.fwHit} of ${all.fwN}`)}
+        ${tile('Greens in reg.', pct(all.gir, all.n) + '%', `${(per18(all.gir)).toFixed(1)} per 18 holes`)}
+        ${tile('Putts per round', per18(all.putts).toFixed(1), 'per 18 holes')}
+        ${tile('Putts per GIR', all.gir ? (all.puttsGir / all.gir).toFixed(2) : '–', `3-putts: ${per18(all.three).toFixed(1)} per 18`)}
+        ${tile('Scrambling', all.scrN ? pct(all.scrY, all.scrN) + '%' : '–', `par or better after missing the green`)}
+        ${tile('Sand saves', all.sandN ? pct(all.sandY, all.sandN) + '%' : '–', `${all.sandY} of ${all.sandN} · penalties ${per18(all.pen).toFixed(1)}/18`)}
+      </div>
+      <div class="charts">
+        <div class="card chart"><div class="eyebrow">By round</div><h2>Score to par</h2>${barChart(per.map(({ r, s }) => ({ v: s.toPar, tip: `${fmtDate(r.date)} · ${esc(r.course.name)}<br>${s.strokes} (${sgn(s.toPar)}) over ${s.n} holes`, lab: shortDate(r.date) })), v => sgn(v))}
+          <p class="note">Lower is better. 9-hole rounds show their 9-hole score.</p></div>
+        <div class="card chart"><div class="eyebrow">By round</div><h2>Putts per 18 holes</h2>${barChart(per.map(({ r, s }) => ({ v: Math.round(s.putts / s.n * 18 * 10) / 10, tip: `${fmtDate(r.date)}<br>${s.putts} putts over ${s.n} holes`, lab: shortDate(r.date) })), v => String(v))}</div>
+        <div class="card chart"><div class="eyebrow">By round</div><h2>Fairways and greens hit</h2>${lineChart(per, [
+          { name: 'Fairways', color: '#2f7a50', get: s => s.fwN ? 100 * s.fwHit / s.fwN : null },
+          { name: 'Greens', color: '#c77d14', get: s => 100 * s.gir / s.n, dash: '6 4' }])}</div>
+        <div class="card"><div class="eyebrow">Scoring</div><h2>By par</h2>
+          ${[3, 4, 5].map(p => { const b = all.byPar[p]; return b[0] ? `<div class="statline">Par ${p}s <b>${(p + b[1] / b[0]).toFixed(2)} <small>· ${sgn1(b[1] / b[0])} per hole</small></b></div>` : ''; }).join('')}
+          <h3>Score mix</h3>${mixBars(all)}</div>
+        <div class="card"><div class="eyebrow">Tee shots</div><h2>Fairway misses</h2>${missBars(all)}</div>
+        ${holeByHole(rs)}
+      </div>`;
+  }
+  const shortDate = s => { try { return new Date(s + 'T12:00').toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' }); } catch (e) { return s; } };
+  function holeByHole(rs) {
+    const cid = statCourse || (new Set(rs.map(r => r.courseId)).size === 1 ? rs[0].courseId : '');
+    if (!cid) return `<div class="card"><div class="eyebrow">Holes</div><h2>Best and worst holes</h2><p class="muted">Pick one course above to see how you play each hole.</p></div>`;
+    const byN = {};
+    rs.filter(r => r.courseId === cid).forEach(r => r.holes.forEach(h => { if (!h.done) return; (byN[h.n] = byN[h.n] || { n: h.n, par: h.par, c: 0, d: 0 }); byN[h.n].c++; byN[h.n].d += h.strokes - h.par; }));
+    const list = Object.values(byN).map(x => ({ ...x, avg: x.d / x.c })).sort((a, b) => a.n - b.n);
+    if (!list.length) return '';
+    const sorted = list.slice().sort((a, b) => a.avg - b.avg);
+    const best = sorted.slice(0, 3), worst = sorted.slice(-3).reverse();
+    return `<div class="card chart" style="grid-column:1/-1"><div class="eyebrow">${esc(rs.find(r => r.courseId === cid).course.name)}</div><h2>Average to par, hole by hole</h2>
+      ${barChart(list.map(x => ({ v: Math.round(x.avg * 100) / 100, lab: String(x.n), tip: `Hole ${x.n} · par ${x.par}<br>Average ${(x.par + x.avg).toFixed(2)} (${sgn1(x.avg)}) over ${x.c} round${x.c === 1 ? '' : 's'}` })), v => sgn1(v), 1100)}
+      <div class="row" style="margin-top:10px;gap:24px"><span><b>Best:</b> ${best.map(x => `#${x.n} (${sgn1(x.avg)})`).join(', ')}</span><span><b>Toughest:</b> ${worst.map(x => `#${x.n} (${sgn1(x.avg)})`).join(', ')}</span></div></div>`;
+  }
+  function niceTicks(lo, hi, count) {
+    const span = hi - lo || 1, raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+    const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, t = [];
+    for (let v = a; v <= b + 1e-9; v += step) t.push(Math.round(v * 100) / 100);
+    return t;
+  }
+  // One-series bar chart from a zero baseline; every bar has a hover/tap tooltip.
+  function barChart(items, fmt, W) {
+    W = innerWidth < 600 ? 380 : (W || 560);
+    const H = 210, L = 34, R = 8, T = 10, B = 26;
+    const vals = items.map(i => i.v);
+    const ticks = niceTicks(Math.min(0, ...vals), Math.max(0, ...vals, 1), 4);
+    const lo = ticks[0], hi = ticks[ticks.length - 1];
+    const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const bw = (W - L - R) / items.length, w = Math.max(2, Math.min(28, bw - 4));
+    const every = Math.ceil(items.length / (W < 500 ? 7 : 12));
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart">
+      ${ticks.map(t => `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join('')}
+      <line class="base" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>
+      ${items.map((it, i) => { const x = L + i * bw + (bw - w) / 2, y0 = y(0), y1 = y(it.v), top = Math.min(y0, y1), h = Math.max(1, Math.abs(y1 - y0));
+        const rr = Math.min(4, w / 2, h);
+        const d = it.v >= 0 ? `M${x} ${y0}V${top + rr}Q${x} ${top} ${x + rr} ${top}H${x + w - rr}Q${x + w} ${top} ${x + w} ${top + rr}V${y0}Z` : `M${x} ${y0}V${top + h - rr}Q${x} ${top + h} ${x + rr} ${top + h}H${x + w - rr}Q${x + w} ${top + h} ${x + w} ${top + h - rr}V${y0}Z`;
+        return `<g class="b" data-tip="${esc(it.tip)}"><rect x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent"/><path d="${d}" fill="#2f7a50"/></g>${i % every === 0 ? `<text class="ax" x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${esc(it.lab)}</text>` : ''}`; }).join('')}
+    </svg>`;
+  }
+  // Two percentage series on one 0–100 axis, with a legend and labels at the line ends.
+  function lineChart(per, series) {
+    const W = innerWidth < 600 ? 400 : 560, H = 210, L = 34, R = 72, T = 12, B = 26;
+    const n = per.length, x = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1), y = v => T + (H - T - B) * (1 - v / 100);
+    const every = Math.ceil(n / (W < 500 ? 5 : 10));
+    const ends = [];
+    const out = series.map(s => {
+      const pts = per.map((p, i) => [i, s.get(p.s)]).filter(p => p[1] != null);
+      if (!pts.length) return '';
+      const last = pts[pts.length - 1];
+      ends.push({ y: y(last[1]), name: s.name, v: Math.round(last[1]), color: s.color });
+      return `<path d="${pts.map((p, k) => (k ? 'L' : 'M') + x(p[0]) + ' ' + y(p[1])).join('')}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''}/>
+        ${pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="${s.color}" stroke="#fff" stroke-width="2"/>`).join('')}`;
+    }).join('');
+    ends.sort((a, b) => a.y - b.y);
+    if (ends.length === 2 && ends[1].y - ends[0].y < 16) { const m = (ends[0].y + ends[1].y) / 2; ends[0].y = m - 8; ends[1].y = m + 8; }
+    return `<div class="legend" style="margin:0 0 6px">${series.map(s => `<span><svg width="22" height="10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke="${s.color}" stroke-width="2" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''}/></svg> ${s.name}</span>`).join('')}</div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fairways and greens hit per round, percent">
+      ${[0, 25, 50, 75, 100].map(t => `<line class="${t ? 'gl' : 'base'}" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`).join('')}
+      ${per.map((p, i) => `<g class="b" data-tip="${esc(fmtDate(p.r.date))}<br>Fairways ${p.s.fwN ? p.s.fwHit + '/' + p.s.fwN : '–'} · Greens ${p.s.gir}/${p.s.n}"><rect x="${x(i) - (W - L - R) / Math.max(1, n - 1) / 2}" y="${T}" width="${(W - L - R) / Math.max(1, n - 1)}" height="${H - T - B}" fill="transparent"/></g>${i % every === 0 ? `<text class="ax" x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(shortDate(p.r.date))}</text>` : ''}`).join('')}
+      ${out}
+      ${ends.map(e => `<text x="${W - R + 8}" y="${e.y + 4}" font-size="12" fill="#183d2b" font-weight="600">${e.name} ${e.v}%</text>`).join('')}
+    </svg>`;
+  }
+
+  /* ---------- Rounds list ---------- */
+  function renderRounds() {
+    const el = $('#rounds');
+    const rs = db.rounds.slice().sort((a, b) => (b.date + b.updated).localeCompare(a.date + a.updated));
+    el.innerHTML = `<div class="row"><div><div class="eyebrow">History</div><h1>Rounds</h1></div><span class="spacer"></span><button class="btn pri" data-act="newRound">+ New round</button></div>
+      ${rs.length ? `<div class="list" style="margin-top:14px">${rs.map(r => { const s = stats(r.holes); return `<button class="item" data-act="viewRound" data-r="${r.id}">
+        <span class="big">${s.n ? s.strokes : '–'}<small>${s.n ? sgn(s.toPar) : ''}</small></span>
+        <span class="t"><b>${esc(r.course.name)}</b><span>${fmtDate(r.date)} · ${s.n === r.holes.length ? r.holes.length + ' holes' : 'thru ' + s.n + ' of ' + r.holes.length} · ${s.putts} putts · GIR ${s.gir}/${s.n}</span></span>
+        ${!r.finished ? '<span class="tag">In progress</span>' : r.sample ? '<span class="tag">Sample</span>' : ''}</button>`; }).join('')}</div>`
+        : emptyState('No rounds yet', 'Your rounds are listed here, newest first.', '')}`;
+  }
+
+  /* ---------- Courses ---------- */
+  function renderCourses() {
+    const el = $('#courses');
+    el.innerHTML = `<div class="row"><div><div class="eyebrow">Saved on this device</div><h1>Courses</h1></div><span class="spacer"></span><button class="btn pri" data-act="newCourse">+ Add course</button></div>
+      ${db.courses.length ? `<div class="list" style="margin-top:14px">${db.courses.map(c => { const par = c.holes.reduce((a, h) => a + h.par, 0), yd = c.holes.reduce((a, h) => a + (h.yards || 0), 0), n = db.rounds.filter(r => r.courseId === c.id).length; return `<button class="item" data-act="editCourse" data-c="${c.id}">
+        <span class="big">${par}<small>par</small></span>
+        <span class="t"><b>${esc(c.name)}</b><span>${[c.tees && esc(c.tees) + ' tees', c.holes.length + ' holes', yd && yd + ' yds', c.rating && c.slope && c.rating + ' / ' + c.slope, n + ' round' + (n === 1 ? '' : 's')].filter(Boolean).join(' · ')}</span></span></button>`; }).join('')}</div>`
+        : emptyState('No courses yet', 'Add the course you play: name, par for each hole, and (if you like) yardage, handicap, rating and slope.', '<button class="btn pri" data-act="newCourse">Add a course</button>')}`;
+  }
+  let draft = null, afterCourse = null;
+  function courseEditor(c, then) {
+    afterCourse = then || null;
+    draft = c ? JSON.parse(JSON.stringify(c)) : { id: null, name: '', tees: '', rating: null, slope: null, holes: STD_PARS.map((p, i) => ({ par: p, yards: null, hcp: STD_HCP[i] })) };
+    sheet(`<h2>${c ? 'Edit course' : 'Add a course'}</h2><div id="courseForm"></div>`);
+    drawCourseForm();
+  }
+  function drawCourseForm() {
+    const c = draft, f = $('#courseForm'); if (!f) return;
+    const par = c.holes.reduce((a, h) => a + h.par, 0);
+    f.innerHTML = `
+      <label class="field"><span>Course name</span><input data-k="name" value="${esc(c.name)}" placeholder="e.g. Pine Valley Muni" autocomplete="off"></label>
+      <div class="fields2">
+        <label class="field"><span>Tees</span><input data-k="tees" value="${esc(c.tees)}" placeholder="White"></label>
+        <label class="field"><span>Holes</span><select data-k="size"><option value="18" ${c.holes.length === 18 ? 'selected' : ''}>18</option><option value="9" ${c.holes.length === 9 ? 'selected' : ''}>9</option></select></label>
+        <label class="field"><span>Course rating</span><input data-k="rating" inputmode="decimal" value="${c.rating ?? ''}" placeholder="71.2"></label>
+        <label class="field"><span>Slope</span><input data-k="slope" inputmode="numeric" value="${c.slope ?? ''}" placeholder="125"></label>
+      </div>
+      <p class="note" style="margin-top:-4px">Rating and slope are on the scorecard. They are only needed for the handicap estimate.</p>
+      <h3>Holes · par ${par}</h3>
+      <table class="holes-edit"><thead><tr><th>#</th><th>Par</th><th>Yards</th><th>Hcp</th></tr></thead><tbody>
+      ${c.holes.map((h, i) => `<tr><td>${i + 1}</td><td><div class="parpick" role="group" aria-label="Hole ${i + 1} par">${[3, 4, 5].map(p => `<button type="button" data-act="cpar" data-i="${i}" data-v="${p}" aria-pressed="${h.par === p}">${p}</button>`).join('')}</div></td>
+        <td><input data-h="${i}" data-f="yards" inputmode="numeric" value="${h.yards ?? ''}" aria-label="Hole ${i + 1} yards"></td>
+        <td><input data-h="${i}" data-f="hcp" inputmode="numeric" value="${h.hcp ?? ''}" aria-label="Hole ${i + 1} handicap"></td></tr>`).join('')}
+      </tbody></table>
+      <div class="row" style="margin-top:18px">
+        ${c.id ? '<button class="btn danger" data-act="delCourse">Delete</button>' : ''}
+        <span class="spacer"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveCourse">Save course</button>
+      </div>`;
+  }
+  function readCourseForm() {
+    const f = $('#courseForm'); if (!f) return;
+    $$('[data-k]', f).forEach(i => {
+      const k = i.dataset.k;
+      if (k === 'size') return;
+      if (k === 'rating' || k === 'slope') { const v = parseFloat(i.value); draft[k] = isFinite(v) && v > 0 ? v : null; }
+      else draft[k] = i.value.trim();
+    });
+    $$('[data-h]', f).forEach(i => { const v = parseInt(i.value, 10); draft.holes[+i.dataset.h][i.dataset.f] = isFinite(v) && v > 0 ? v : null; });
+  }
+
+  /* ---------- New round ---------- */
+  function newRound() {
+    if (activeRound()) { confirmSheet('You have a round in progress', 'Finish it first, or start a new one and keep the current round as unfinished?', 'Start new round', () => { db.active = null; save(); newRound(); }); return; }
+    if (!db.courses.length) { courseEditor(null, c => newRound()); toast('First, add the course you are playing.'); return; }
+    const last = db.rounds.slice().sort((a, b) => b.updated - a.updated)[0];
+    const pre = (last && course(last.courseId)) ? last.courseId : db.courses[0].id;
+    sheet(`<h2>Start a round</h2>
+      <label class="field"><span>Course</span><select id="nrCourse">${db.courses.map(c => `<option value="${c.id}" ${c.id === pre ? 'selected' : ''}>${esc(c.name)}${c.tees ? ' · ' + esc(c.tees) : ''}</option>`).join('')}</select></label>
+      <div class="fields2">
+        <label class="field"><span>Date</span><input type="date" id="nrDate" value="${today()}"></label>
+        <label class="field"><span>Holes</span><select id="nrHoles"></select></label>
+      </div>
+      <div class="row"><button class="btn" data-act="newCourseFromRound">+ Different course</button><span class="spacer"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="startRound">Tee off →</button></div>`);
+    const fill = () => { const c = course($('#nrCourse').value); $('#nrHoles').innerHTML = c.holes.length === 18 ? '<option value="all">18 holes</option><option value="front">Front 9</option><option value="back">Back 9</option>' : '<option value="all">9 holes</option>'; };
+    $('#nrCourse').addEventListener('change', fill); fill();
+  }
+  function startRound(cid, date, which) {
+    const c = course(cid);
+    let hs = c.holes.map((h, i) => ({ n: i + 1, par: h.par, yards: h.yards, hcp: h.hcp }));
+    if (which === 'front') hs = hs.slice(0, 9); else if (which === 'back') hs = hs.slice(9);
+    const r = { id: uid(), courseId: c.id, course: { name: c.name, tees: c.tees, rating: c.rating, slope: c.slope, size: c.holes.length }, date: date || today(),
+      holes: hs.map(h => ({ ...h, strokes: h.par, putts: 2, fw: null, pen: 0, sand: false, done: false })), cur: 0, finished: false, updated: Date.now() };
+    db.rounds.push(r); db.active = r.id; step = 1; save(); closeSheet(); go('play');
+  }
+  function finishRound(r) {
+    r.finished = true; r.updated = Date.now(); if (db.active === r.id) db.active = null; save();
+    viewRound = r.id; go('summary'); toast('Round saved. Nice playing!');
+  }
+
+  /* ---------- Export / import / sample ---------- */
+  function exportAll() {
+    const data = { app: 'centerline-golf', version: VERSION, exported: new Date().toISOString(), courses: db.courses, rounds: db.rounds };
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `golf-stats-${today()}.json`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    db.lastBackup = Date.now(); save(); toast('Exported. On iPhone or iPad choose Save to Files.');
+  }
+  function importData(text) {
+    let d;
+    try { d = JSON.parse(text); } catch (e) { toast('That file is not a Golf Stats backup.'); return; }
+    if (!d || d.app !== 'centerline-golf' || !Array.isArray(d.rounds)) { toast('That file is not a Golf Stats backup.'); return; }
+    let nc = 0, nr = 0;
+    const merge = (list, items, ok) => items.forEach(it => { if (!ok(it)) return; const i = list.findIndex(x => x.id === it.id);
+      if (i < 0) { list.push(it); return 1; } if ((it.updated || 0) > (list[i].updated || 0)) list[i] = it; });
+    (d.courses || []).forEach(c => { if (c && c.id && Array.isArray(c.holes)) { const had = course(c.id); merge(db.courses, [c], () => true); if (!had) nc++; } });
+    d.rounds.forEach(r => { if (r && r.id && Array.isArray(r.holes) && r.course) { const had = round(r.id); merge(db.rounds, [r], () => true); if (!had) nr++; } });
+    save(); render(); toast(`Imported ${nr} new round${nr === 1 ? '' : 's'} and ${nc} new course${nc === 1 ? '' : 's'}.`);
+  }
+  function loadSample() {
+    if (db.rounds.some(r => r.sample)) { toast('Sample rounds are already loaded.'); return; }
+    const c = { id: 'sample-course', name: 'Sample Links', tees: 'White', rating: 70.4, slope: 124, sample: true, updated: Date.now(),
+      holes: STD_PARS.map((p, i) => ({ par: p, yards: p === 3 ? 150 + (i * 7) % 40 : p === 4 ? 340 + (i * 13) % 70 : 490 + (i * 11) % 50, hcp: STD_HCP[i] })) };
+    if (!course(c.id)) db.courses.push(c);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 8; k++) {
+      const d = new Date(); d.setDate(d.getDate() - (8 - k) * 9);
+      const skill = 0.55 - k * 0.025;
+      const holes = c.holes.map((h, i) => {
+        const fwHit = rnd() > skill - 0.1, gir = rnd() > skill + 0.05;
+        const putts = gir ? (rnd() < 0.18 ? 1 : rnd() < 0.85 ? 2 : 3) : (rnd() < 0.35 ? 1 : rnd() < 0.9 ? 2 : 3);
+        const toGreen = gir ? h.par - 2 - (h.par === 5 && rnd() < 0.15 ? 1 : 0) : h.par - 1 + (rnd() < 0.35 ? 1 : 0);
+        const pen = rnd() < 0.06 ? 1 : 0;
+        const fw = h.par < 4 ? null : fwHit ? 'hit' : ['left', 'right', 'right', 'short'][Math.floor(rnd() * 4)];
+        return { n: i + 1, par: h.par, yards: h.yards, hcp: h.hcp, strokes: toGreen + putts + pen, putts, fw, pen, sand: !gir && rnd() < 0.2, done: true };
+      });
+      db.rounds.push({ id: 'sample-' + k, courseId: c.id, course: { name: c.name, tees: c.tees, rating: c.rating, slope: c.slope, size: 18 }, date: new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), holes, cur: 17, finished: true, sample: true, updated: Date.now() + k });
+    }
+    save(); toast('Loaded 8 sample rounds. Remove them any time from the ⋯ menu.'); go('stats');
+  }
+  function removeSample() {
+    db.rounds = db.rounds.filter(r => !r.sample);
+    db.courses = db.courses.filter(c => !c.sample || db.rounds.some(r => r.courseId === c.id));
+    save(); render(); toast('Sample rounds removed.');
+  }
+
+  /* ---------- Sheets, toasts, tooltips ---------- */
+  function sheet(html) {
+    closeSheet();
+    const s = document.createElement('div'); s.className = 'sheet'; s.id = 'sheet';
+    s.innerHTML = `<div class="panel" role="dialog" aria-modal="true">${html}</div>`;
+    s.addEventListener('click', e => { if (e.target === s) closeSheet(); });
+    document.body.appendChild(s);
+    const first = $('input,select,button', s); if (first && first.tagName !== 'BUTTON' && matchMedia('(pointer:fine)').matches) first.focus();
+  }
+  function closeSheet() { const s = $('#sheet'); if (s) s.remove(); }
+  let confirmFn = null;
+  function confirmSheet(title, text, yes, fn) {
+    confirmFn = fn;
+    sheet(`<h2>${title}</h2><p class="sub">${text}</p><div class="row end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="confirmYes">${yes}</button></div>`);
+  }
+  let toastT;
+  function toast(msg) {
+    let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+  function menu() {
+    const r = round(viewRound) || activeRound();
+    sheet(`<h2>Golf Stats</h2><div class="menu">
+      <button data-act="export">⬆︎ Export backup<em>${db.lastBackup ? 'last ' + new Date(db.lastBackup).toLocaleDateString() : 'never backed up'}</em></button>
+      <button data-act="import">⬇︎ Import backup<em>merges with what's here</em></button>
+      ${r ? '<button data-act="printFromMenu">🖨 Print scorecard / save PDF</button>' : ''}
+      ${db.rounds.some(x => x.sample) ? '<button data-act="unsample">✕ Remove sample rounds</button>' : '<button data-act="sample">⛳ Load sample rounds<em>to try the stats</em></button>'}
+      <button data-act="howto">? How to use</button>
+      <button data-act="close">Close<em>v${VERSION}</em></button>
+    </div><p class="note">Your rounds are saved in this browser on this device only. Use Export to back up or to move them to another device, then Import there.</p>`);
+  }
+
+  // Tooltips for chart marks: hover on a Mac, tap on iPhone and iPad.
+  const tip = document.createElement('div'); tip.className = 'tip hidden'; document.body.appendChild(tip);
+  function showTip(g, x, y) {
+    tip.innerHTML = g.dataset.tip; tip.classList.remove('hidden');
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px';
+    tip.style.top = Math.max(8, y - h - 14) + 'px';
+  }
+  document.addEventListener('pointermove', e => { const g = e.target.closest && e.target.closest('[data-tip]'); if (g && e.pointerType === 'mouse') showTip(g, e.clientX, e.clientY); else if (e.pointerType === 'mouse') tip.classList.add('hidden'); });
+  document.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('[data-tip]'); if (g) showTip(g, e.clientX, e.clientY); else tip.classList.add('hidden'); });
+  addEventListener('scroll', () => tip.classList.add('hidden'), { passive: true });
+
+  /* ---------- Events ---------- */
+  document.addEventListener('click', e => {
+    const goBtn = e.target.closest('[data-go]');
+    if (goBtn) { closeSheet(); if (goBtn.dataset.go === 'summary' && activeRound()) viewRound = db.active; go(goBtn.dataset.go); return; }
+    const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+    const a = b.dataset.act, r = activeRound();
+    if (b.tagName === 'A') e.preventDefault();
+    switch (a) {
+      case 'strokes': setHole(h => { h.strokes = Math.max(1, Math.min(15, h.strokes + +b.dataset.d)); }); break;
+      case 'fw': setHole(h => { h.fw = h.fw === b.dataset.v ? null : b.dataset.v; }); break;
+      case 'putts': setHole(h => { h.putts = b.dataset.v === '4+' ? (h.putts >= 4 ? (h.putts + 1 > h.strokes - 1 || h.putts >= 9 ? 4 : h.putts + 1) : 4) : +b.dataset.v; }); break;
+      case 'pen': setHole(h => { h.pen = Math.max(0, Math.min(h.strokes - 1, (h.pen || 0) + +b.dataset.d)); }); break;
+      case 'sand': setHole(h => { h.sand = b.dataset.v === '1'; }); break;
+      case 'step2': step = 2; renderPlay(); window.scrollTo(0, 0); break;
+      case 'step1': step = 1; renderPlay(); window.scrollTo(0, 0); break;
+      case 'prev': if (r) moveTo(r, r.cur - 1); break;
+      case 'hole': if (r) moveTo(r, +b.dataset.i); break;
+      case 'next': if (!r) break;
+        r.holes[r.cur].done = true;
+        if (r.cur === r.holes.length - 1) { const left = r.holes.filter(h => !h.done).length;
+          if (left) { confirmSheet('Finish the round?', `${left} hole${left === 1 ? ' has' : 's have'} no score yet. They will be left off your stats.`, 'Finish round', () => finishRound(r)); save(); renderPlay(); }
+          else finishRound(r); }
+        else { const nxt = r.holes.findIndex((h, i) => i > r.cur && !h.done); moveTo(r, nxt > 0 ? nxt : r.cur + 1); }
+        break;
+      case 'editHole': if (r) { const h = r.holes[r.cur];
+        sheet(`<h2>Hole ${h.n}</h2><span class="label">Par</span><div class="parpick" style="gap:10px">${[3, 4, 5].map(p => `<button data-act="setPar" data-v="${p}" aria-pressed="${h.par === p}" style="width:56px;height:56px;font-size:20px">${p}</button>`).join('')}</div>
+          <div class="fields2" style="margin-top:14px"><label class="field"><span>Yards</span><input id="ehY" inputmode="numeric" value="${h.yards ?? ''}"></label><label class="field"><span>Handicap</span><input id="ehH" inputmode="numeric" value="${h.hcp ?? ''}"></label></div>
+          <p class="note">Changes are saved to this round and to the course.</p><div class="row end"><button class="btn pri" data-act="saveHole">Done</button></div>`); }
+        break;
+      case 'setPar': $$('[data-act="setPar"]').forEach(x => x.setAttribute('aria-pressed', x === b)); break;
+      case 'saveHole': if (r) { const h = r.holes[r.cur], p = $('[data-act="setPar"][aria-pressed="true"]'); const y = parseInt($('#ehY').value, 10), hc = parseInt($('#ehH').value, 10);
+        const was = h.par; h.par = p ? +p.dataset.v : h.par; h.yards = y > 0 ? y : null; h.hcp = hc > 0 ? hc : null;
+        if (!h.done && h.strokes === was) h.strokes = h.par;
+        if (h.par < 4) h.fw = null;
+        const c = course(r.courseId); if (c && c.holes[h.n - 1]) { Object.assign(c.holes[h.n - 1], { par: h.par, yards: h.yards, hcp: h.hcp }); c.updated = Date.now(); }
+        r.updated = Date.now(); save(); closeSheet(); renderPlay(); }
+        break;
+      case 'newRound': newRound(); break;
+      case 'startRound': startRound($('#nrCourse').value, $('#nrDate').value, $('#nrHoles').value); break;
+      case 'newCourseFromRound': courseEditor(null, () => newRound()); break;
+      case 'finish': { const rr = round(viewRound); if (rr) { const left = rr.holes.filter(h => !h.done).length;
+        if (left) confirmSheet('Finish the round?', `${left} hole${left === 1 ? ' has' : 's have'} no score yet. They will be left off your stats.`, 'Finish round', () => finishRound(rr)); else finishRound(rr); } break; }
+      case 'reopen': { const rr = round(viewRound); if (rr) { if (activeRound() && db.active !== rr.id) { toast('Finish your round in progress first.'); break; } rr.finished = false; db.active = rr.id; step = 1; save(); go('play'); } break; }
+      case 'openHole': { const rr = round(b.dataset.r); if (!rr) break;
+        if (rr.finished || db.active !== rr.id) { if (activeRound() && db.active !== rr.id) { toast('Finish your round in progress first.'); break; } rr.finished = false; db.active = rr.id; }
+        rr.cur = +b.dataset.i; step = 1; save(); go('play'); break; }
+      case 'viewRound': viewRound = b.dataset.r; go('summary'); break;
+      case 'delRound': { const rr = round(viewRound); if (rr) confirmSheet('Delete this round?', `${esc(rr.course.name)}, ${fmtDate(rr.date)}. This can't be undone (unless it's in a backup you exported).`, 'Delete round', () => {
+        db.rounds = db.rounds.filter(x => x.id !== rr.id); if (db.active === rr.id) db.active = null; viewRound = null; save(); closeSheet(); go('rounds'); }); break; }
+      case 'print': case 'printFromMenu': closeSheet(); if (view !== 'summary') go('summary'); setTimeout(() => window.print(), 50); break;
+      case 'statN': statN = +b.dataset.v; renderStats(); break;
+      case 'newCourse': courseEditor(null); break;
+      case 'editCourse': courseEditor(course(b.dataset.c)); break;
+      case 'cpar': readCourseForm(); draft.holes[+b.dataset.i].par = +b.dataset.v; drawCourseForm(); break;
+      case 'saveCourse': { readCourseForm();
+        if (!draft.name) { toast('Give the course a name.'); $('[data-k="name"]').focus(); break; }
+        draft.updated = Date.now();
+        if (draft.id) { const i = db.courses.findIndex(c => c.id === draft.id); db.courses[i] = draft; } else { draft.id = uid(); db.courses.push(draft); }
+        save(); closeSheet(); const then = afterCourse; afterCourse = null; if (then) then(draft); else renderCourses(); toast('Course saved.'); break; }
+      case 'delCourse': { const id = draft.id, n = db.rounds.filter(r2 => r2.courseId === id).length;
+        confirmSheet('Delete this course?', n ? `Your ${n} round${n === 1 ? '' : 's'} on it stay saved, with their scorecards.` : 'This removes it from your list.', 'Delete course', () => { db.courses = db.courses.filter(c => c.id !== id); save(); closeSheet(); renderCourses(); }); break; }
+      case 'confirmYes': { const f = confirmFn; confirmFn = null; closeSheet(); if (f) f(); break; }
+      case 'close': closeSheet(); break;
+      case 'export': closeSheet(); exportAll(); break;
+      case 'import': closeSheet(); $('#importFile').click(); break;
+      case 'sample': closeSheet(); loadSample(); break;
+      case 'unsample': closeSheet(); removeSample(); break;
+      case 'howto': closeSheet(); window.open('how-to.html', '_blank', 'noopener'); break;
+    }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.act === 'statCourse') { statCourse = t.value; renderStats(); }
+    if (t.dataset && t.dataset.k === 'size') {
+      readCourseForm();
+      const n = +t.value;
+      draft.holes = n === 9 ? draft.holes.slice(0, 9) : draft.holes.concat(STD_PARS.slice(draft.holes.length).map((p, i) => ({ par: p, yards: null, hcp: STD_HCP[draft.holes.length + i] })));
+      drawCourseForm();
+    }
+  });
+  $('#menuBtn').addEventListener('click', menu);
+  $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(importData); e.target.value = ''; });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeSheet(); return; }
+    if (view !== 'play' || $('#sheet') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    const r = activeRound(); if (!r) return;
+    if (e.key === 'ArrowRight') moveTo(r, r.cur + 1);
+    else if (e.key === 'ArrowLeft') moveTo(r, r.cur - 1);
+    else if (e.key === '+' || e.key === '=') setHole(h => { h.strokes = Math.min(15, h.strokes + 1); });
+    else if (e.key === '-') setHole(h => { h.strokes = Math.max(1, h.strokes - 1); });
+    else if (/^[0-4]$/.test(e.key)) setHole(h => { h.putts = +e.key; });
+  });
+  // Another tab changed the data: reload it.
+  addEventListener('storage', e => { if (e.key === KEY) { db = load(); render(); } });
+
+  // Offline: a service worker keeps the app on the device after the first visit.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'update-ready') toast('A new version is ready. Reopen the app to use it.'); });
+  }
+
+  // Test and console hooks.
+  window.golf = { get db() { return db; }, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+
+  go(activeRound() ? 'play' : 'play');
+})();
