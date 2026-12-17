@@ -5,15 +5,17 @@
    Data model (saved as JSON):
      courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated }]
      rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date,
-                 holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done }],
+                 holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps }],
+                 players: [{ name }], games: { skins, skinAmt, nassau, nassauAmt },
                  cur, finished, sample, updated }]
+   players are the (up to 3) other people in the group; h.ps holds their scores in the same order.
    fw is 'hit' | 'left' | 'right' | 'short' | null (null = not recorded, and always null on par 3s).
    Green in regulation is never stored: it is worked out as strokes - putts <= par - 2. */
 (function () {
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.4.0';
+  const VERSION = '1.5.0';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -147,6 +149,7 @@
             <output aria-live="polite">${h.strokes}<small>${holeName(h.strokes - h.par)}</small></output>
             <button data-act="strokes" data-d="1" aria-label="One more stroke">+</button>
           </div>
+          ${partnerSteppers(r, h)}
           <span class="label">Fairway</span>
           ${h.par >= 4 ? `<div class="choices" role="group" aria-label="Fairway">
             ${['left', 'hit', 'right', 'short'].map(f => `<button data-act="fw" data-v="${f}" aria-pressed="${h.fw === f}">${{ left: '← Left', hit: '✓ Hit', right: 'Right →', short: '↓ Short' }[f]}</button>`).join('')}
@@ -285,6 +288,7 @@
   const startArt = () => ART[artIndex() - 1]();
   function settingsSheet() {
     sheet(`<h2>Settings</h2>
+      <label class="field"><span>Your name (for playing partners)</span><input data-setting="name" maxlength="20" autocomplete="off" placeholder="You" value="${esc(settings.name || '')}"></label>
       <span class="label">Start screen picture</span>
       <div class="artpick" role="radiogroup" aria-label="Start screen picture">${ART.map((f, i) => `<button role="radio" data-act="setArt" data-v="${i + 1}" aria-checked="${artIndex() === i + 1}">${f()}<span>${ART_NAMES[i]}</span></button>`).join('')}</div>
       ${goalsForm()}
@@ -376,6 +380,115 @@
       ${parts.map(p => row(p[0], p[1])).join('')}${row('Total', g.total, 'tot')}
       <p class="sgsum">${worst[1] < 0 ? `<b>${worst[0]}</b> costs you the most (${sgn1(worst[1])}).` : 'You beat the baseline everywhere.'}${best[1] > 0 ? ` <b>${best[0]}</b> is your strength (${sgn1(best[1])}).` : ''}</p>
       <p class="note">Per 18 holes${sub ? ', ' + sub : ''}, compared with a ${SG_BASE[sgBase()].name.toLowerCase()}. + means strokes gained, − strokes lost. It's an estimate from fairways, greens, putts and penalties, since the app doesn't track shot distances.</p></div>`;
+  }
+
+  /* ---------- Playing partners, skins and Nassau ---------- */
+  // A round can have up to 3 other players: r.players = [{ name }], and each hole keeps their scores in
+  // h.ps (same order). Games live in r.games = { skins, skinAmt, nassau, nassauAmt }. Scores are gross (no strokes given).
+  const MAX_OTHERS = 3;
+  const myName = () => (settings.name || '').trim() || 'You';
+  const others = r => (r.players || []).filter(p => p && p.name);
+  const hasGroup = r => others(r).length > 0;
+  const groupNames = r => [myName(), ...others(r).map(p => p.name)];
+  const scoreOf = (h, p) => p === 0 ? h.strokes : ((h.ps && h.ps[p - 1]) || h.par);
+  // Skins: the lowest score on a hole wins a skin, but only if nobody ties it. A tie carries the skin to the next hole.
+  function skins(r) {
+    const N = groupNames(r).length, won = Array(N).fill(0), log = [];
+    let carry = 1;
+    r.holes.forEach(h => {
+      if (!h.done) return;
+      const sc = Array.from({ length: N }, (_, p) => scoreOf(h, p)), lo = Math.min(...sc), at = sc.map((s, p) => s === lo ? p : -1).filter(p => p >= 0);
+      if (at.length === 1) { won[at[0]] += carry; log.push({ n: h.n, p: at[0], v: carry }); carry = 1; }
+      else { log.push({ n: h.n, p: -1, v: 0 }); carry++; }
+    });
+    return { won, log, carry: carry - 1 };
+  }
+  // Nassau: three bets, front 9, back 9 and the full 18 (one bet for a 9-hole round). Lowest total wins; a tie pushes.
+  function nassau(r) {
+    const N = groupNames(r).length;
+    const segs = r.holes.length > 9 ? [['Front 9', r.holes.slice(0, 9)], ['Back 9', r.holes.slice(9)], ['Overall', r.holes]] : [['Match', r.holes]];
+    return segs.map(([name, hs]) => {
+      const tot = Array.from({ length: N }, (_, p) => hs.filter(h => h.done).reduce((a, h) => a + scoreOf(h, p), 0));
+      const played = hs.filter(h => h.done).length, over = played === hs.length;
+      const lo = Math.min(...tot), at = tot.map((t, p) => t === lo ? p : -1).filter(p => p >= 0);
+      return { name, tot, played, size: hs.length, over, winner: played && at.length === 1 ? at[0] : -1 };
+    });
+  }
+  // Money: each skin, and each Nassau bet that is over, is paid to the winner by every other player.
+  function settle(r) {
+    const N = groupNames(r).length, net = Array(N).fill(0), g = r.games || {};
+    const pay = (w, amt) => net.forEach((_, p) => { net[p] += p === w ? amt * (N - 1) : -amt; });
+    if (g.skins && g.skinAmt) skins(r).log.forEach(x => { if (x.p >= 0) pay(x.p, x.v * g.skinAmt); });
+    if (g.nassau && g.nassauAmt) nassau(r).forEach(s => { if (s.over && s.winner >= 0) pay(s.winner, g.nassauAmt); });
+    return net.map(v => Math.round(v * 100) / 100);
+  }
+  const money = v => (v < 0 ? '−' : v > 0 ? '+' : '') + '$' + (Math.abs(v) % 1 ? Math.abs(v).toFixed(2) : Math.abs(v));
+  function gamesCard(r) {
+    if (!hasGroup(r)) return '';
+    const names = groupNames(r), g = r.games || {};
+    const done = r.holes.filter(h => h.done);
+    const tot = names.map((_, p) => done.reduce((a, h) => a + scoreOf(h, p), 0));
+    const par = done.reduce((a, h) => a + h.par, 0);
+    const order = names.map((_, p) => p).sort((a, b) => tot[a] - tot[b]);
+    let html = `<div class="card gamescard"><div class="eyebrow">Your group</div><h2>Leaderboard</h2>
+      ${order.map((p, i) => `<div class="statline"><span>${i === 0 || tot[p] !== tot[order[i - 1]] ? i + 1 : '='}. ${esc(names[p])}</span><b>${par ? tot[p] + ' <small>· ' + sgn(tot[p] - par) + '</small>' : '–'}</b></div>`).join('')}`;
+    if (g.skins) {
+      const s = skins(r);
+      html += `<h3>Skins${g.skinAmt ? ` <small class="muted">· ${money(g.skinAmt).replace('+', '')} a skin</small>` : ''}</h3>
+        ${s.log.length ? `<div class="skinstrip" role="list" aria-label="Skins by hole">${s.log.map(x => `<span role="listitem" class="${x.p < 0 ? 'tie' : x.p === 0 ? 'me' : ''}" aria-label="Hole ${x.n}: ${x.p < 0 ? 'tied, carries over' : esc(names[x.p]) + ' wins ' + x.v}">${x.n}<b>${x.p < 0 ? '–' : esc(names[x.p].slice(0, 3))}</b>${x.v > 1 ? `<i>×${x.v}</i>` : ''}</span>`).join('')}</div>` : ''}
+        ${names.map((nm, p) => `<div class="statline"><span>${esc(nm)}</span><b>${s.won[p]} skin${s.won[p] === 1 ? '' : 's'}</b></div>`).join('')}
+        ${s.carry ? `<p class="note">${s.carry} skin${s.carry === 1 ? '' : 's'} carrying over${r.holes.every(h => h.done) ? ' with nobody left to win ' + (s.carry === 1 ? 'it' : 'them') : ''}.</p>` : ''}`;
+    }
+    if (g.nassau) {
+      html += `<h3>Nassau${g.nassauAmt ? ` <small class="muted">· ${money(g.nassauAmt).replace('+', '')} a bet</small>` : ''}</h3>
+        ${nassau(r).map(s => `<div class="statline"><span>${s.name}</span><b>${!s.played ? '<small>not started</small>' : s.winner < 0 ? (s.over ? 'Push (tie)' : 'All square <small>· thru ' + s.played + '</small>') : esc(names[s.winner]) + (s.over ? ' wins' : ' leads') + ` <small>· ${s.tot[s.winner]}${s.over ? '' : ' thru ' + s.played}</small>`}</b></div>`).join('')}`;
+    }
+    if ((g.skins && g.skinAmt) || (g.nassau && g.nassauAmt)) {
+      const net = settle(r);
+      html += `<h3>Money</h3>${names.map((nm, p) => `<div class="statline"><span>${esc(nm)}</span><b class="${net[p] > 0 ? 'pos' : net[p] < 0 ? 'neg' : ''}">${money(net[p])}</b></div>`).join('')}
+        <p class="note">The winner of each skin and each finished Nassau bet is paid by every other player. Scores are gross (no handicap strokes).</p>`;
+    }
+    return html + '</div>';
+  }
+  // The form used in Start a round and in Players and games.
+  function playersForm(r) {
+    const ps = r ? others(r) : [], g = (r && r.games) || {};
+    const past = [...new Set(db.rounds.flatMap(x => others(x).map(p => p.name)))].slice(0, 40);
+    return `<span class="label">Playing with <small style="text-transform:none;letter-spacing:0">(optional, up to 3)</small></span>
+      <datalist id="pastPlayers">${past.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+      <div class="pnames">${[0, 1, 2].map(i => `<input data-pname="${i}" list="pastPlayers" maxlength="20" autocomplete="off" placeholder="Player ${i + 2}" aria-label="Player ${i + 2} name" value="${esc(ps[i] ? ps[i].name : '')}">`).join('')}</div>
+      <span class="label">Games</span>
+      <div class="gamerow"><label><input type="checkbox" data-game="skins" ${g.skins ? 'checked' : ''}> Skins</label><label class="amt">$ <input data-amt="skinAmt" inputmode="decimal" placeholder="0" value="${g.skinAmt || ''}" aria-label="Dollars per skin"> a skin</label></div>
+      <div class="gamerow"><label><input type="checkbox" data-game="nassau" ${g.nassau ? 'checked' : ''}> Nassau</label><label class="amt">$ <input data-amt="nassauAmt" inputmode="decimal" placeholder="0" value="${g.nassauAmt || ''}" aria-label="Dollars per Nassau bet"> a bet</label></div>
+      <p class="note">Games count when you play with at least one other person. Leave $ empty to play for fun.</p>`;
+  }
+  function readPlayersForm(r) {
+    const seen = new Set();
+    const names = $$('[data-pname]').map(i => i.value.trim()).filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, MAX_OTHERS);
+    const old = others(r);
+    // Keep each player's scores when their name stays; new names start at par.
+    const keep = names.map(n => old.findIndex(p => p.name === n));
+    r.holes.forEach(h => { const prev = h.ps || []; h.ps = names.map((_, i) => keep[i] >= 0 && prev[keep[i]] ? prev[keep[i]] : h.par); });
+    r.players = names.map(name => ({ name }));
+    const amt = k => { const el = $(`[data-amt="${k}"]`), v = el ? parseFloat(el.value) : NaN; return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null; };
+    const chk = k => { const el = $(`[data-game="${k}"]`); return !!(el && el.checked); };
+    r.games = { skins: chk('skins'), skinAmt: amt('skinAmt'), nassau: chk('nassau'), nassauAmt: amt('nassauAmt') };
+  }
+  function playersSheet(r) {
+    sheet(`<h2>Players and games</h2><p class="sub">${esc(r.course.name)}, ${fmtDate(r.date)}. You show up as “${esc(myName())}”; change it in ⋯ → Settings.</p>
+      ${playersForm(r)}
+      <div class="row end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="savePlayers" data-r="${r.id}">Save</button></div>`);
+  }
+  // Partner score steppers on the hole card.
+  function partnerSteppers(r, h) {
+    if (!hasGroup(r)) return '';
+    return `<span class="label">Your group</span><div class="pscores">${others(r).map((p, i) => { const v = scoreOf(h, i + 1); return `<div class="prow">
+      <span class="pn">${esc(p.name)}</span>
+      <div class="stepper sm" role="group" aria-label="${esc(p.name)} score">
+        <button data-act="pstroke" data-p="${i}" data-d="-1" aria-label="One less for ${esc(p.name)}">−</button>
+        <output>${v}<small>${holeName(v - h.par)}</small></output>
+        <button data-act="pstroke" data-p="${i}" data-d="1" aria-label="One more for ${esc(p.name)}">+</button>
+      </div></div>`; }).join('')}</div>`;
   }
 
   /* ---------- Share card ---------- */
@@ -479,7 +592,8 @@
       <tbody>
         ${r.holes.some(h => h.yards) ? `<tr><td>Yards</td>${hs.map(h => `<td class="muted">${h.yards || ''}</td>`).join('')}<td class="tot">${sum(hs, h => h.yards) || ''}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${sum(r.holes, h => h.yards) || ''}</td>` : ''}</tr>` : ''}
         <tr><td>Par</td>${hs.map(h => `<td>${h.par}</td>`).join('')}<td class="tot">${sum(hs, h => h.par)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${sum(r.holes, h => h.par)}</td>` : ''}</tr>
-        <tr><td>Score</td>${hs.map(h => `<td><button data-act="openHole" data-r="${r.id}" data-i="${r.holes.indexOf(h)}" aria-label="Hole ${h.n}${h.done ? ': ' + h.strokes + ', ' + holeName(h.strokes - h.par) : ', not played'}">${h.done ? `<span class="sv ${svClass(h.strokes - h.par)}">${h.strokes}</span>` : '<span class="sv none">–</span>'}</button></td>`).join('')}<td class="tot">${doneSum(hs, h => h.strokes)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${doneSum(r.holes, h => h.strokes)}</td>` : ''}</tr>
+        <tr><td>${hasGroup(r) ? esc(myName()) : 'Score'}</td>${hs.map(h => `<td><button data-act="openHole" data-r="${r.id}" data-i="${r.holes.indexOf(h)}" aria-label="Hole ${h.n}${h.done ? ': ' + h.strokes + ', ' + holeName(h.strokes - h.par) : ', not played'}">${h.done ? `<span class="sv ${svClass(h.strokes - h.par)}">${h.strokes}</span>` : '<span class="sv none">–</span>'}</button></td>`).join('')}<td class="tot">${doneSum(hs, h => h.strokes)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${doneSum(r.holes, h => h.strokes)}</td>` : ''}</tr>
+        ${others(r).map((p, k) => `<tr class="pscrow"><td>${esc(p.name)}</td>${hs.map(h => `<td>${h.done ? `<span class="sv ${svClass(scoreOf(h, k + 1) - h.par)}">${scoreOf(h, k + 1)}</span>` : ''}</td>`).join('')}<td class="tot">${doneSum(hs, h => scoreOf(h, k + 1))}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${doneSum(r.holes, h => scoreOf(h, k + 1))}</td>` : ''}</tr>`).join('')}
         <tr><td>Putts</td>${hs.map(h => `<td>${h.done ? h.putts : ''}</td>`).join('')}<td class="tot">${doneSum(hs, h => h.putts)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${doneSum(r.holes, h => h.putts)}</td>` : ''}</tr>
         <tr><td>Fairway</td>${hs.map(h => `<td>${fwCell(h)}</td>`).join('')}<td class="tot">${(() => { const s = stats(hs); return s.fwN ? s.fwHit + '/' + s.fwN : ''; })()}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${(() => { const s = stats(r.holes); return s.fwN ? s.fwHit + '/' + s.fwN : ''; })()}</td>` : ''}</tr>
         <tr><td>GIR</td>${hs.map(h => `<td>${h.done ? (girOf(h) ? '<span class="gdot" aria-label="yes"></span>' : '<span class="muted" aria-label="no">·</span>') : ''}</td>`).join('')}<td class="tot">${(() => { const s = stats(hs); return s.n ? s.gir + '/' + s.n : ''; })()}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${(() => { const s = stats(r.holes); return s.n ? s.gir + '/' + s.n : ''; })()}</td>` : ''}</tr>
@@ -504,6 +618,7 @@
         <div class="row noprint">
           ${isActive ? `<button class="btn pri" data-go="play">Keep playing</button><button class="btn" data-act="finish">Finish round</button>` : ''}
           ${r.finished ? `<button class="btn" data-act="reopen">Edit holes</button>` : !isActive ? `<button class="btn pri" data-act="reopen">Resume round</button><button class="btn" data-act="finish">Finish round</button>` : ''}
+          <button class="btn" data-act="editPlayers">${hasGroup(r) ? 'Players and games' : '+ Players'}</button>
           <button class="btn" data-act="share">Share image</button>
           <button class="btn" data-act="print">Print / PDF</button>
           <button class="btn danger" data-act="delRound">Delete</button>
@@ -514,6 +629,7 @@
       </div>
       <div class="grid3" style="margin-top:18px">
         <div class="card">${summaryCard(r, false)}</div>
+        ${gamesCard(r)}
         <div class="card"><div class="eyebrow">Scoring</div><h2>By par</h2>
           ${[3, 4, 5].map(p => { const b = st.byPar[p]; return b[0] ? `<div class="statline">Par ${p}s <b>${(p + b[1] / b[0]).toFixed(2)} <small>· ${sgn1(b[1] / b[0])} · ${b[0]} hole${b[0] === 1 ? '' : 's'}</small></b></div>` : ''; }).join('') || '<p class="muted">No holes entered yet.</p>'}
           <h3>Score mix</h3>${mixBars(st)}</div>
@@ -684,7 +800,7 @@
         <span><b>${s.n ? pct(s.gir, s.n) + '%' : '–'}</b>GIR</span>
         <span><b>${s.scrN ? pct(s.scrY, s.scrN) + '%' : '–'}</b>Up&amp;Dn</span>
         <span><b>${s.n ? s.putts : '–'}</b>Putts</span>
-      </span>${goalChips(s)}</button>`;
+      </span>${hasGroup(r) ? `<span class="rwith">With ${others(r).map(p => esc(p.name)).join(', ')}${(() => { const g = r.games || {}; const t = [g.skins && 'skins', g.nassau && 'Nassau'].filter(Boolean); return t.length ? ' · ' + t.join(' and ') : ''; })()}</span>` : ''}${goalChips(s)}</button>`;
   }
 
   /* ---------- Courses ---------- */
@@ -749,7 +865,8 @@
         <label class="field"><span>Date</span><input type="date" id="nrDate" value="${today()}"></label>
         <label class="field"><span>Holes</span><select id="nrHoles"></select></label>
       </div>
-      <button class="btn small" data-act="newCourseFromRound" style="margin:-2px 0 18px">+ Add a different course</button>
+      <button class="btn small" data-act="newCourseFromRound" style="margin:-2px 0 4px">+ Add a different course</button>
+      <details class="more" style="margin:8px 0 18px"><summary>Playing with others? Add players, skins and Nassau</summary>${playersForm(null)}</details>
       <div class="row end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="startRound" style="flex:1;max-width:260px">Tee off →</button></div>`);
     const fill = () => { const c = course($('#nrCourse').value); $('#nrHoles').innerHTML = c.holes.length === 18 ? '<option value="all">18 holes</option><option value="front">Front 9</option><option value="back">Back 9</option>' : '<option value="all">9 holes</option>'; };
     $('#nrCourse').addEventListener('change', fill); fill();
@@ -760,6 +877,7 @@
     if (which === 'front') hs = hs.slice(0, 9); else if (which === 'back') hs = hs.slice(9);
     const r = { id: uid(), courseId: c.id, course: { name: c.name, tees: c.tees, rating: c.rating, slope: c.slope, size: c.holes.length }, date: date || today(),
       holes: hs.map(h => ({ ...h, strokes: h.par, putts: 2, fw: null, pen: 0, sand: false, done: false })), cur: 0, finished: false, updated: Date.now() };
+    readPlayersForm(r);
     db.rounds.push(r); db.active = r.id; step = 1; save(); closeSheet(); go('play');
   }
   function finishRound(r) {
@@ -805,6 +923,13 @@
         return { n: i + 1, par: h.par, yards: h.yards, hcp: h.hcp, strokes: toGreen + putts + pen, putts, fw, pen, sand: !gir && rnd() < 0.2, done: true };
       });
       db.rounds.push({ id: 'sample-' + k, courseId: c.id, course: { name: c.name, tees: c.tees, rating: c.rating, slope: c.slope, size: 18 }, date: new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), holes, cur: 17, finished: true, sample: true, updated: Date.now() + k });
+    }
+    // The latest sample round was played with a group, with skins and Nassau.
+    const lastR = db.rounds.find(r => r.id === 'sample-7');
+    if (lastR) {
+      lastR.players = [{ name: 'Alex' }, { name: 'Sam' }, { name: 'Jordan' }];
+      lastR.games = { skins: true, skinAmt: 2, nassau: true, nassauAmt: 5 };
+      lastR.holes.forEach(h => { h.ps = [0.5, 0.35, 0.6].map(sk => { const x = rnd(); return h.par + (x < sk * 0.3 ? -1 : x < sk ? 0 : x < sk + 0.35 ? 1 : 2); }); });
     }
     save(); toast('Loaded 8 sample rounds. Remove them any time from the ⋯ menu.'); go('stats');
   }
@@ -929,6 +1054,9 @@
       case 'settings': settingsSheet(); break;
       case 'goalT': { const g = GOALS.find(x => x.k === b.dataset.k), c = goalCfg(g); c.t = Math.max(0, c.t + +b.dataset.d); if (/fw|gir|updn/.test(g.k)) c.t = Math.min(100, c.t);
         settings.goals[g.k] = c; saveSettings(); const row = b.closest('.goalrow'); row.querySelector('output').textContent = c.t; row.querySelector('label span').textContent = g.label(c.t); break; }
+      case 'pstroke': setHole(h => { const k = +b.dataset.p; h.ps = h.ps || []; h.ps[k] = Math.max(1, Math.min(15, (h.ps[k] || h.par) + +b.dataset.d)); }); break;
+      case 'editPlayers': { const rr = round(viewRound); if (rr) playersSheet(rr); break; }
+      case 'savePlayers': { const rr = round(b.dataset.r); if (rr) { readPlayersForm(rr); rr.updated = Date.now(); save(); closeSheet(); render(); } break; }
       case 'sgBase': settings.sgBase = b.dataset.v; saveSettings(); render(); break;
       case 'closeSettings': closeSheet(); render(); break;
       case 'share': { const rr = round(viewRound); if (rr) shareSheet(rr); break; }
@@ -940,6 +1068,7 @@
   });
   document.addEventListener('change', e => {
     const t = e.target;
+    if (t.dataset && t.dataset.setting === 'name') { settings.name = t.value.trim(); saveSettings(); }
     if (t.dataset && t.dataset.act === 'statCourse') { statCourse = t.value; renderStats(); }
     if (t.dataset && t.dataset.goal) { const g = GOALS.find(x => x.k === t.dataset.goal), c = goalCfg(g); c.on = t.checked; settings.goals[g.k] = c; saveSettings(); }
     if (t.dataset && t.dataset.k === 'size') {
@@ -971,7 +1100,7 @@
   }
 
   // Test and console hooks.
-  window.golf = { get db() { return db; }, settings, strokesGained, goalResults, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+  window.golf = { get db() { return db; }, settings, strokesGained, goalResults, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
 
   go(activeRound() ? 'play' : 'play');
 })();

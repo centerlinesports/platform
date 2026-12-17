@@ -256,6 +256,35 @@ table.sc{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;fo
 .sgrow b{text-align:right}
 .sgrow b.pos{color:var(--green)}
 .sgrow b.neg{color:var(--red)}
+
+/* Playing partners, skins and Nassau */
+.pscores{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:10px}
+.prow .pn{flex:1;min-width:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .stepper{flex:none;width:190px;padding:2px}
+.prow .stepper output{font-size:20px}
+.prow .stepper output small{font-size:11px}
+.pnames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pnames input,.gamerow input[inputmode]{min-width:0;width:100%;-webkit-appearance:none;appearance:none;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;font-size:17px}
+.gamerow{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-weight:650}
+.gamerow>label:first-child{display:flex;align-items:center;gap:8px;min-width:96px}
+.gamerow input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.gamerow .amt{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;font-size:15px}
+.gamerow .amt input{width:78px!important}
+.gamescard .statline{text-transform:none;letter-spacing:0;margin:10px 0 4px}
+.gamescard b.pos{color:var(--green)}
+.gamescard b.neg{color:var(--red)}
+.skinstrip{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
+.skinstrip span{position:relative;display:flex;flex-direction:column;align-items:center;min-width:34px;padding:3px 2px;border-radius:9px;background:var(--soft2);font-size:11px;color:var(--muted);font-weight:650}
+.skinstrip span b{font-size:12px;color:var(--ink)}
+.skinstrip span.me{background:var(--green);color:#dfeee2}
+.skinstrip span.me b{color:#fff}
+.skinstrip span.tie b{color:var(--muted)}
+.skinstrip i{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:10px;background:var(--red);color:#fff;border-radius:999px;padding:0 4px}
+.rcard .rwith{font-size:14px;color:var(--muted);font-weight:600}
+.sc tr.pscrow td{color:var(--muted)}
+.sc tr.pscrow td:first-child{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:420px){.pnames{grid-template-columns:1fr}.prow .stepper{width:170px}}
 .sgsum{margin:10px 0 0}
 
 /* Forms */

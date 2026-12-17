@@ -43,6 +43,19 @@ The bar at the top shows your score to par and how many holes you've played. The
 
 Everything saves as you tap, so you can close the app between holes.
 
+### Playing with others: skins and Nassau
+
+In **Start a round**, tap **Playing with others?** and type up to 3 names (names you've used before are suggested). Tick **Skins** and/or **Nassau** and, if you're playing for money, type the $ amount (leave it empty to play for fun).
+
+- On each hole, **Your group** shows a − / + score for each player under your score. They start at par, like yours.
+- The scorecard gets a row for each player, and a **Your group** card shows the leaderboard, the skins won on each hole, the Nassau, and who owes what.
+- **Skins:** the lowest score on a hole wins a skin, but only if nobody ties it. A tie carries the skin over, so the next hole is worth 2 (shown as ×2), and so on.
+- **Nassau:** three bets, the front 9, the back 9 and the full 18 (one bet on a 9-hole round). Lowest total wins; a tie is a push. Until a nine is finished it shows who leads.
+- **Money:** the winner of each skin and each finished Nassau bet is paid that amount by every other player. Scores are gross (no handicap strokes).
+- Forgot to add someone? On the scorecard tap **+ Players** (or **Players and games**) to add, rename or remove players and change the games. Removing a player keeps everyone else's scores.
+- Your own name shows as **You** until you set it in **⋯ → Settings**.
+- Only your own score goes into your stats, goals, handicap and strokes gained.
+
 **Keyboard on a Mac:** ← and → change holes, + and − change the score, 0–4 set putts.
 
 ## 4. The scorecard
@@ -102,6 +115,7 @@ It's an estimate: true strokes gained needs the distance of every shot, which th
 
 **⋯ → Settings** lets you make the app your own. Settings are saved on this device only, so everyone in the family can set up their own, and importing a backup never changes them.
 
+- **Your name:** how you show up on the scorecard and leaderboard when you play with others (otherwise **You**).
 - **Start screen picture:** pick Fairway, Flagstick, Ball on a tee, Hole map or Scorecard (the default).
 - **Goals:** tick the goals you want and set the target with − and +:
 
