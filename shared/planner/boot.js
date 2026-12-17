@@ -1,7 +1,7 @@
 // Startup every sport shares: check settings, load plans, draw, then the extras.
 import { G } from './g.js';
 import { SURFACE_STYLES } from 'sport/markup.js';
-import { justUpdated, renderNotice } from './menu.js';
+import { justUpdated, renderNotice, verTagH } from './menu.js';
 import { renderAll } from './render.js';
 import { runResume } from './run.js';
 import { checkHashDrill } from './share.js';
@@ -9,10 +9,16 @@ import { SPORT } from 'sport/sport.js';
 import { loadDB, store } from './storage.js';
 import { bootSync } from './sync.js';
 import { migrateSettings } from 'sport/ui.js';
+import { $ } from './util.js';
 
 /* ================= startup ================= */
 export function startPlanner(){
   G.settings.center={type:'none',text:'',initials:'',image:null,...(G.settings.center||{})};
+  // The version, at the right end of the bottom bar. It shows only where the bar has room
+  // for it (Mac, iPad landscape), so it never pushes the play controls off screen.
+  const bar=$('#animBar'); bar.insertAdjacentHTML('beforeend',verTagH()); const ver=bar.lastElementChild;
+  const fitVer=()=>{ ver.hidden=false; ver.hidden=bar.scrollWidth>bar.clientWidth+1; };
+  const ro=new ResizeObserver(fitVer); for(const el of [bar,...bar.children]) if(el!==ver) ro.observe(el); // the step label grows once a drill loads
   migrateSettings(); // the sport pack's fixes for settings saved by older versions (ui.js)
   const sk=SPORT.styleKey; if(!SURFACE_STYLES[G.settings[sk]]) G.settings[sk]=SPORT.styleDefault;
   if(G.settings.printStyle!=='same'&&!SURFACE_STYLES[G.settings.printStyle]) G.settings.printStyle='same';

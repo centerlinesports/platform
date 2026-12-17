@@ -43,6 +43,8 @@ After the app has opened once with internet, it keeps a copy on the device and o
 
 When a new version of the app is posted, an **Update ready** popup shows the version you have now. Tap **Update now** to switch to it; when the app reopens, a short message confirms **Updated to version …**. Tap **Not now** to keep working, and it updates by itself the next time you open the app. Your plans are never touched. The popup waits while you're running a practice.
 
+To see which version you have and what changed, tap the version at the right end of the animation bar, or go to ⋯ → Settings → 💾 Data → **What's new**.
+
 The first time you open the app, it loads a **Sample practice** with two drills so you can try everything right away. You can delete that plan whenever you like. To get it back the way it came, use **⋯ → Settings → 💾 Data → ↺ Reset the sample plan** (it asks first, and your own plans are not touched).
 
 ---
@@ -60,7 +62,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
 | **Field** | Where you build the drill. Pinch with two fingers to zoom in; tap **⤢ Fit** (top right of the field) to zoom back out. |
 | **Snapshot bar** | Download the drill as a PNG, PDF, or video, or erase the drawing. |
-| **Animation bar** (bottom) | Reset, Back, Play/Pause, Step, speed, Loop. |
+| **Animation bar** (bottom) | Reset, Back, Play/Pause, Step, speed, Loop. At the right end, when there is room (Mac, iPad held sideways), the small gray **app version**: tap it for **What's new**. |
 
 On an iPhone held upright, the field turns to run up and down so it can be drawn bigger. The end you're working in (the attacking end) is at the top, for either end.
 
@@ -523,7 +525,7 @@ To get a PDF instead of paper:
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **⚽ Field** | Field style pictures, item size, print style, field direction, step numbers, and what shows while a drill plays |
 | **⭐ Center logo** | Center circle logo, team name or initials, main and accent colors, your own image |
-| **💾 Data** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version |
+| **💾 Data** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link |
 | **🔄 Sync** | Turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
 | **🔒 Lock** | Password lock |
 

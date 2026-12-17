@@ -30,6 +30,7 @@
 - **Sync between devices** through a secret GitHub Gist, encrypted on the device, with both versions kept when two devices edit the same plan
 - Automatic saving, undo/redo (kept per drill), and export/import to move plans between devices, with a reminder to back up and a clear choice when an imported plan is already on the device
 - **Works offline** after the first visit, and shows an Update ready popup (Update now / Not now) when a new version is posted
+- The app version shows at the right end of the animation bar where there is room (Mac, iPad held sideways) and in Settings → Data; tap it for What's new (the list is `CHANGES` in `/shared/planner/menu.js`, shared by every sport)
 - Snapshot bar: download the drill as a PNG or PDF page (at any animation step), or erase the drawing
 - Optional password lock that opens the app in view-only mode
 
