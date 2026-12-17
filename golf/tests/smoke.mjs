@@ -122,6 +122,23 @@ const visible = (page, sel) => page.locator(sel).first().isVisible();
     ok(x.n[0].winner === -1 && x.n[1].winner === 1 && x.n[2].winner === 1, 'nassau ' + x.n.map(s => s.winner)); // front tied, Pat wins back and overall
     ok(x.m[0] === -17 && x.m[1] === 17, 'money ' + x.m);
   });
+  await test('Math', 'scorecard paste: labeled rows, split nines, totals skipped', async () => {
+    const pc = await page.evaluate(() => golf.parseScorecard(`Hole 1 2 3 4 5 6 7 8 9 Out
+Blue 402 365 158 512 388 371 166 420 530 3312
+Par 4 4 3 5 4 4 3 4 5 36
+Handicap 7 1 15 11 3 13 17 5 9
+Hole 10 11 12 13 14 15 16 17 18 In Tot
+Blue 380 410 172 545 395 360 150 415 505 3332 6644
+Par 4 4 3 5 4 4 3 4 5 36 72
+Handicap 8 2 16 12 4 14 18 6 10
+Rating 71.2 / Slope 128`));
+    ok(pc.par.length === 18 && pc.par.reduce((a, b) => a + b, 0) === 72, 'par ' + pc.par);
+    ok(pc.yards.length === 18 && pc.yards[0] === 402 && pc.yards[17] === 505, 'yards ' + pc.yards);
+    ok(pc.hcp.length === 18 && pc.hcp[1] === 1, 'hcp ' + pc.hcp);
+    ok(pc.rating === 71.2 && pc.slope === 128, 'rating/slope');
+    const bare = await page.evaluate(() => golf.parseScorecard('4 4 3 5 4 4 3 4 5'));
+    ok(bare.par.length === 9, 'unlabeled par row');
+  });
   await ctx.close();
 }
 
@@ -150,6 +167,21 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.reload();
     await page.waitForFunction(() => window.golf);
     ok(await page.locator('#play svg[aria-label^="Map of a golf hole"]').count() === 1, 'hole map on start screen');
+  });
+
+  await test(D, 'course quick fill: common layout and pasted scorecard', async () => {
+    await page.locator('[data-go=courses]:visible').first().click();
+    await tap(page, '#courses [data-act=newCourse]');
+    await page.locator('#sheet [data-act=layout][data-v="Par 70"]').click();
+    ok((await page.locator('#courseForm h3').textContent()).includes('par 70'), 'par 70 layout');
+    await page.fill('#pasteCard', 'Par 4 4 3 5 4 4 3 4 5\nYards 400 380 150 520 410 390 160 420 530\nRating 35.6 Slope 121');
+    await page.locator('#sheet [data-act=pasteFill]').click();
+    ok((await page.locator('#courseForm h3').textContent()).includes('par 36'), '9 holes pasted');
+    ok(await page.locator('#courseForm [data-h="3"][data-f=yards]').inputValue() === '520', 'yards filled');
+    ok(await page.locator('#courseForm [data-k=slope]').inputValue() === '121', 'slope filled');
+    await page.screenshot({ path: path.join(out, `${D}-2a-quickfill.png`) });
+    await page.keyboard.press('Escape');
+    await page.locator('[data-go=play]:visible').first().click();
   });
 
   await test(D, 'first round asks for a course, then tees off', async () => {

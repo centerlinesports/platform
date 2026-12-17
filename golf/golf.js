@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.5.4';
+  const VERSION = '1.6.0';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -832,6 +832,14 @@
         <label class="field"><span>Slope</span><input data-k="slope" inputmode="numeric" value="${c.slope ?? ''}" placeholder="125"></label>
       </div>
       <p class="note" style="margin-top:-4px">Rating and slope are on the scorecard. They are only needed for the handicap estimate.</p>
+      <details class="more quick" ${c.id ? '' : 'open'}><summary>Quick fill</summary>
+        <span class="label">Common layouts</span>
+        <div class="chips" role="group" aria-label="Fill pars from a common layout">${Object.keys(LAYOUTS).map(k => `<button type="button" data-act="layout" data-v="${k}">${k}</button>`).join('')}</div>
+        <span class="label">Or paste the scorecard</span>
+        <textarea id="pasteCard" rows="4" placeholder="Copy the rows from the course website or type them, e.g.&#10;Par 4 4 3 5 4 4 3 4 5 36&#10;Yards 402 365 158 512 …&#10;Handicap 7 1 15 11 …"></textarea>
+        <button type="button" class="btn small" data-act="pasteFill">Fill from text</button>
+        <p class="note">Rows labeled Par, Yards (or a tee color) and Handicap are picked up, front and back nine on separate rows is fine, and totals are skipped. Rating and slope are read too.</p>
+      </details>
       <h3>Holes · par ${par}</h3>
       <table class="holes-edit"><thead><tr><th>#</th><th>Par</th><th>Yards</th><th>Hcp</th></tr></thead><tbody>
       ${c.holes.map((h, i) => `<tr><td>${i + 1}</td><td><div class="parpick" role="group" aria-label="Hole ${i + 1} par">${[3, 4, 5].map(p => `<button type="button" data-act="cpar" data-i="${i}" data-v="${p}" aria-pressed="${h.par === p}">${p}</button>`).join('')}</div></td>
@@ -842,6 +850,36 @@
         ${c.id ? '<button class="btn danger" data-act="delCourse">Delete</button>' : ''}
         <span class="spacer"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveCourse">Save course</button>
       </div>`;
+  }
+  // Quick fill: common par layouts, and a forgiving parser for a pasted scorecard.
+  const LAYOUTS = {
+    'Par 72': STD_PARS,
+    'Par 71': [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 4, 4, 4, 3, 4, 5],
+    'Par 70': [4, 4, 3, 4, 4, 4, 3, 4, 5, 4, 4, 3, 4, 4, 4, 3, 4, 5],
+    'Par 3 course': Array(18).fill(3),
+    '9 holes, par 36': STD_PARS.slice(0, 9),
+  };
+  function parseScorecard(text) {
+    const out = { par: [], yards: [], hcp: [], rating: null, slope: null };
+    const m1 = /rating\D{0,12}(\d{2}(?:\.\d)?)/i.exec(text), m2 = /slope\D{0,12}(\d{2,3})/i.exec(text);
+    if (m1) out.rating = parseFloat(m1[1]);
+    if (m2) out.slope = parseInt(m2[1], 10);
+    const unlabeled = [];
+    text.split(/\r?\n/).forEach(line => {
+      const label = line.replace(/[\d.,\s\t|/-]+/g, ' ').trim().toLowerCase();
+      const nums = (line.match(/\d+/g) || []).map(Number);
+      if (!nums.length || /rating|slope/.test(label)) return;
+      if (/^(hole|holes|#)\b/.test(label)) return;
+      if (/\bpar\b/.test(label)) out.par.push(...nums.filter(n => n >= 3 && n <= 6));
+      else if (/hcp|handicap|hdcp|\bsi\b|stroke|index/.test(label)) out.hcp.push(...nums.filter(n => n >= 1 && n <= 18));
+      else if (/yard|yds|black|blue|gold|copper|white|red|silver|bronze|green|tee|men|women|back|middle|forward/.test(label)) out.yards.push(...nums.filter(n => n >= 50 && n <= 700));
+      else unlabeled.push(nums);
+    });
+    // A row with no label: 9 or 18 numbers between 3 and 6 is the par row.
+    if (!out.par.length) unlabeled.forEach(nums => { const p = nums.filter(n => n >= 3 && n <= 6); if (p.length >= 9 && p.length >= nums.length - 3) out.par.push(...p); });
+    if (!out.yards.length) unlabeled.forEach(nums => { const y = nums.filter(n => n >= 50 && n <= 700); if (y.length >= 9) out.yards.push(...y); });
+    ['par', 'yards', 'hcp'].forEach(k => { out[k] = out[k].slice(0, 18); });
+    return out;
   }
   function readCourseForm() {
     const f = $('#courseForm'); if (!f) return;
@@ -1058,6 +1096,18 @@
       case 'statN': statN = +b.dataset.v; renderStats(); break;
       case 'newCourse': courseEditor(null); break;
       case 'editCourse': courseEditor(course(b.dataset.c)); break;
+      case 'layout': { readCourseForm(); const ps = LAYOUTS[b.dataset.v];
+        draft.holes = ps.map((p, i) => ({ par: p, yards: (draft.holes[i] || {}).yards || null, hcp: (draft.holes[i] || {}).hcp || STD_HCP[i] }));
+        drawCourseForm(); toast(`Pars set for ${ps.length} holes (par ${ps.reduce((a, b2) => a + b2, 0)}).`); break; }
+      case 'pasteFill': { const t = $('#pasteCard').value; readCourseForm(); const pc = parseScorecard(t);
+        if (!pc.par.length && !pc.yards.length && !pc.hcp.length) { toast('No par, yards or handicap rows found. Label each row, e.g. "Par 4 4 3 …".'); break; }
+        const n = pc.par.length >= 18 || pc.yards.length >= 18 || pc.hcp.length >= 18 ? 18 : pc.par.length > 9 || pc.yards.length > 9 ? 18 : 9;
+        draft.holes = Array.from({ length: n }, (_, i) => { const o = draft.holes[i] || { par: STD_PARS[i], yards: null, hcp: null };
+          return { par: pc.par[i] || o.par || STD_PARS[i], yards: pc.yards[i] || o.yards || null, hcp: pc.hcp[i] || o.hcp || null }; });
+        if (pc.rating) draft.rating = pc.rating; if (pc.slope) draft.slope = pc.slope;
+        drawCourseForm();
+        toast([pc.par.length && `par for ${pc.par.length}`, pc.yards.length && `yards for ${pc.yards.length}`, pc.hcp.length && `handicap for ${pc.hcp.length}`, pc.rating && 'rating', pc.slope && 'slope'].filter(Boolean).join(', ').replace(/^/, 'Filled ') + '. Check them below.');
+        break; }
       case 'cpar': readCourseForm(); draft.holes[+b.dataset.i].par = +b.dataset.v; drawCourseForm(); break;
       case 'saveCourse': { readCourseForm();
         if (!draft.name) { toast('Give the course a name.'); $('[data-k="name"]').focus(); break; }
@@ -1121,7 +1171,7 @@
   }
 
   // Test and console hooks.
-  window.golf = { get db() { return db; }, settings, strokesGained, goalResults, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+  window.golf = { get db() { return db; }, settings, strokesGained, goalResults, parseScorecard, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
 
   go(activeRound() ? 'play' : 'play');
 })();
