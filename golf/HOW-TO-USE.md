@@ -132,7 +132,7 @@ It's an estimate: true strokes gained needs the distance of every shot, which th
 Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
 
 - **This round** (the round you're on or last looked at): **Share image**, **Print or save PDF**, and **Players and games**.
-- **Your app:** **Settings** and **How to use**.
+- **Your app:** **Settings**, **Sync between devices** (shows whether sync is on and when it last ran) and **How to use**.
 - **Backup:** **Export backup** (shows when you last backed up) and **Import backup**. If you have real rounds and haven't backed up in a month, a yellow note at the top reminds you.
 - **Load sample rounds** / **Remove sample rounds**, then **Done**.
 
@@ -162,8 +162,32 @@ On a round's scorecard tap **Share image**. It makes a picture of the round: cou
 
 ## 10. Saving, backup and moving to another device
 
-Your rounds and courses are saved **in this browser on this device only**. Nothing is sent anywhere.
+Your rounds and courses are saved **in this browser on this device**. Unless you turn on sync, nothing is sent anywhere.
 
 - **⋯ → Export backup** downloads one file (`golf-stats-YYYY-MM-DD.json`) with all your courses and rounds. On iPhone or iPad choose **Save to Files** (iCloud Drive is a good spot).
 - **⋯ → Import backup** on any device adds the rounds and courses from that file. It merges: rounds already there are kept, and if the same round is in both, the newer copy wins.
-- Safari can clear website data you haven't visited in a while. Using the Home Screen app and exporting now and then keeps your rounds safe.
+- Safari can clear website data you haven't visited in a while. Using the Home Screen app and exporting now and then (or turning on sync) keeps your rounds safe.
+
+### Sync between devices (optional)
+
+Sync keeps your courses and rounds the same on your iPhone, iPad and Mac. Play on your iPhone and the round is on your iPad when you get home. Your data goes into a **secret gist** (a private note) in **your own free GitHub account**, and it is **encrypted** before it leaves the device, so the gist holds only scrambled text. There is no Center Line Sports account and no server of ours in the middle.
+
+**Turn it on (first device):**
+
+1. Sign in at github.com (a free account is fine). Go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Under **Account permissions** set **Gists** to **Read and write**, and nothing else. (A classic token with only the **gist** box ticked works too.) Copy the token.
+2. In Golf Stats tap **⋯ → Sync between devices**, paste the token under **GitHub token** and tap **Turn on sync**.
+
+**Add another device:**
+
+1. On the device where sync is on, tap **⋯ → Sync between devices → Copy setup link**, and send the link to yourself (AirDrop, Notes or Messages).
+2. On the new device open Golf Stats, tap **⋯ → Sync between devices**, paste the link under **Setup link** and tap **Use setup link**. (On a Mac you can also just open the link.) Use the paste way for the iPhone and iPad Home Screen app, because it keeps its own data apart from Safari.
+
+The setup link holds your token and sync key, so send it only to yourself.
+
+**What syncs:** courses and rounds, including rounds in progress, players, clubs and shot distances. **What stays on each device:** Settings (name, clubs in your bag, start picture, goals), sample rounds, and which round is open.
+
+**When it syncs:** when the app opens, a few seconds after a change, when you switch away from the app, every 2 minutes while it's open, and when you tap **Sync now**. It works offline too: changes wait and sync the next time there's a signal.
+
+- Rounds played on different devices are all kept. Deleting a round on one device deletes it on the others. If the same round was changed on two devices before they synced, the newer change wins.
+- If the menu row says **⚠︎ Needs attention**, open it: usually the GitHub token expired. Make a new one and use **Change token**.
+- **Turn off on this device** stops syncing here and keeps your rounds on this device and in the gist. Exporting a backup now and then is still a good idea.

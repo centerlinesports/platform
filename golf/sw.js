@@ -2,8 +2,8 @@
    Strategy: answer from the cache right away, then check the network in the
    background. If a page changed, store the new copy and tell the page,
    which shows a "new version is ready" message. */
-const CACHE = 'golf-stats-v12';
-const FILES = ['./', 'index.html', 'how-to.html', 'golf.js', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
+const CACHE = 'golf-stats-v13';
+const FILES = ['./', 'index.html', 'how-to.html', 'golf.js', 'gistsync.js', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
