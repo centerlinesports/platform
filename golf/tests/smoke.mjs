@@ -110,6 +110,18 @@ const visible = (page, sel) => page.locator(sel).first().isVisible();
     for (const x of g) ok(Math.abs(x.tee + x.approach + x.short + x.putting - x.total) < 0.25, JSON.stringify(x));
     ok(g[0].total === -6 && g[1].total === 12, 'totals ' + g[0].total + ' ' + g[1].total); // +3 over 9 holes = +6 per 18
   });
+  await test('Math', 'skins carry over on ties; Nassau front, back, overall; money', async () => {
+    const x = await page.evaluate(() => {
+      // You vs Pat: tie on 1 carries, you win 2 (2 skins), Pat wins 3, ties on 4-10 carry, Pat wins 11 (8 skins), 12-18 carry 7.
+      const holes = Array.from({ length: 18 }, (_, i) => ({ n: i + 1, par: 4, strokes: i === 1 ? 3 : 4, putts: 2, done: true, ps: [i === 2 ? 3 : 4] }));
+      holes[10].ps = [3]; // Pat wins hole 11 on the back nine
+      const r = { players: [{ name: 'Pat' }], games: { skins: true, skinAmt: 1, nassau: true, nassauAmt: 5 }, holes };
+      return { s: golf.skins(r), n: golf.nassau(r), m: golf.settle(r) };
+    });
+    ok(x.s.won[0] === 2 && x.s.won[1] === 9 && x.s.carry === 7, 'skins ' + JSON.stringify(x.s.won) + ' carry ' + x.s.carry);
+    ok(x.n[0].winner === -1 && x.n[1].winner === 1 && x.n[2].winner === 1, 'nassau ' + x.n.map(s => s.winner)); // front tied, Pat wins back and overall
+    ok(x.m[0] === -17 && x.m[1] === 17, 'money ' + x.m);
+  });
   await ctx.close();
 }
 
@@ -153,6 +165,10 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.waitForSelector('#nrCourse');
     const [d1, h1] = [await page.locator('#nrDate').boundingBox(), await page.locator('#nrHoles').boundingBox()];
     ok(d1.x + d1.width <= h1.x + 1, `Date (right edge ${Math.round(d1.x + d1.width)}) overlaps Holes (left ${Math.round(h1.x)})`);
+    await page.locator('#sheet details.more summary').click();
+    await page.fill('[data-pname="0"]', 'Pat');
+    await page.locator('[data-game=skins]').check();
+    await page.fill('[data-amt=skinAmt]', '2');
     await page.screenshot({ path: path.join(out, `${D}-2b-start-round.png`) });
     await tap(page, '[data-act=startRound]');
     await page.waitForSelector('.holecard');
@@ -160,6 +176,11 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok(await page.evaluate(() => golf.db.courses.length === 1 && golf.db.rounds.length === 1), 'saved');
     ok(await page.evaluate(() => golf.db.courses[0].tees === 'Blue'), 'tees saved');
     ok(!(await page.locator('#play .holepic').count()), 'no hole picture');
+    const r = await page.evaluate(() => golf.db.rounds[0]);
+    ok(r.players.length === 1 && r.players[0].name === 'Pat' && r.games.skins && r.games.skinAmt === 2 && !r.games.nassau, 'players and games saved ' + JSON.stringify([r.players, r.games]));
+    ok(r.holes.every(h => h.ps.length === 1 && h.ps[0] === h.par), 'partner starts at par');
+    await page.locator('[data-act=pstroke][data-p="0"][data-d="1"]').click();
+    ok(await page.evaluate(() => golf.db.rounds[0].holes[0].ps[0] === 5), 'partner + works');
   });
 
   await test(D, 'hole 1: bogey, missed left, two putts, GIR worked out', async () => {
@@ -267,6 +288,26 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await card.locator('[data-act=sgBase][data-v=bogey]').click();
     ok(await page.evaluate(() => golf.settings.sgBase === 'bogey'), 'saved');
     ok(await page.locator('#stats [data-act=sgBase][data-v=bogey][aria-pressed=true]').count() === 1, 'pressed');
+  });
+
+  await test(D, 'playing partners: leaderboard, skins, Nassau and money on the scorecard', async () => {
+    await page.locator('[data-go=rounds]:visible').first().click();
+    await page.locator('#rounds .rcard', { hasText: 'With Alex, Sam, Jordan' }).click();
+    await page.waitForSelector('#summary .gamescard');
+    const card = page.locator('#summary .gamescard');
+    ok(await card.locator('.skinstrip span').count() === 18, 'a skins cell per hole');
+    ok(/Front 9[\s\S]*Back 9[\s\S]*Overall/.test(await card.textContent()), 'three Nassau bets');
+    ok(await page.locator('#summary table.sc tr.pscrow').count() === 6, 'a scorecard row per partner on both nines');
+    const net = await page.evaluate(() => golf.settle(golf.db.rounds.find(r => r.id === 'sample-7')));
+    ok(Math.abs(net.reduce((a, b) => a + b, 0)) < 0.001, 'money adds to zero ' + net);
+    await page.screenshot({ path: path.join(out, `${D}-6b-group.png`), fullPage: true });
+    // Edit players: remove Jordan, keep Alex's scores.
+    const before = await page.evaluate(() => golf.db.rounds.find(r => r.id === 'sample-7').holes.map(h => h.ps[0]).join());
+    await page.locator('#summary [data-act=editPlayers]').first().click();
+    await page.fill('[data-pname="2"]', '');
+    await page.locator('#sheet [data-act=savePlayers]').click();
+    const after = await page.evaluate(() => { const r = golf.db.rounds.find(r => r.id === 'sample-7'); return { n: r.players.length, a: r.holes.map(h => h.ps[0]).join(), len: r.holes[0].ps.length }; });
+    ok(after.n === 2 && after.len === 2 && after.a === before, 'Jordan removed, Alex kept ' + JSON.stringify(after));
   });
 
   await test(D, 'export then import restores everything', async () => {

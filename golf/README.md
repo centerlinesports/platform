@@ -31,7 +31,8 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 { v: 1, active: <round id or null>, lastBackup: <ms>,
   courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated }],
   rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date: "YYYY-MM-DD",
-              holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done }],
+              holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps }],
+              players: [{ name }], games: { skins, skinAmt, nassau, nassauAmt },
               cur, finished, sample, updated }] }
 ```
 
@@ -41,9 +42,17 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - **GIR is never stored**; it's derived: `strokes - putts <= par - 2`. Scrambling = missed GIR and par or better. Sand save = `sand` and par or better.
 - **Export** writes `{ app: "centerline-golf", version, exported, courses, rounds }`. **Import** merges by `id`; on a clash the record with the newer `updated` wins.
 - Another open tab's changes are picked up through the `storage` event.
-- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ art: 1-5, goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey' }`. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
+- `players` are the other people in the group (up to 3, optional; older rounds simply have none). `h.ps` holds their scores in the same order; a missing value counts as par. Removing a player in **Players and games** drops their column and keeps the others' scores (matched by name).
+- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ name, art: 1-5, goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey' }`. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
 
-## Share image
+## Playing partners, skins and Nassau
+
+All computed from `players`, `h.ps` and `games`, never stored, so editing a hole re-scores everything. Only holes marked `done` count. Scores are gross.
+
+- `skins(r)`: per hole, a unique low score wins `carry` skins (carry starts at 1, +1 on each tie). Returns `{ won[], log[{ n, p, v }], carry }` (player 0 is you).
+- `nassau(r)`: front 9, back 9 and overall for 18 holes, one `Match` for 9. Unique low total wins; a tie pushes; `over` is false until every hole of that segment is done (the card then says who leads).
+- `settle(r)`: each skin and each finished Nassau bet pays the winner `amount` from every other player, so the net always sums to zero.
+
 
 `shareCanvas(r)` draws a 1080×1350 PNG on a `<canvas>` (no library). The sheet pre-builds a `File` from `toBlob` when it opens, so the **Share…** tap can call `navigator.share({ files })` immediately (iOS needs the call inside the tap). Without Web Share it falls back to a download link.
 
