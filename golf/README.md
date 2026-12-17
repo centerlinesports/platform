@@ -41,6 +41,7 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - **GIR is never stored**; it's derived: `strokes - putts <= par - 2`. Scrambling = missed GIR and par or better. Sand save = `sand` and par or better.
 - **Export** writes `{ app: "centerline-golf", version, exported, courses, rounds }`. **Import** merges by `id`; on a clash the record with the newer `updated` wins.
 - Another open tab's changes are picked up through the `storage` event.
+- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings` (`{ art: 1-5 }`, the start-screen picture from the `ART` list in `golf.js`). They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
 
 ## Handicap estimate
 

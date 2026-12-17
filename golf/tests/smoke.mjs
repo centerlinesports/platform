@@ -117,6 +117,19 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.screenshot({ path: path.join(out, `${D}-1-start.png`) });
   });
 
+  await test(D, 'Settings: pick a start picture, kept after reload', async () => {
+    await tap(page, '#menuBtn');
+    await tap(page, '#sheet [data-act=settings]');
+    ok(await page.locator('#sheet [data-act=setArt]').count() === 5, 'five pictures');
+    await page.locator('#sheet [data-act=setArt][data-v="4"]').click();
+    ok(await page.locator('#sheet [data-v="4"][aria-checked=true]').count() === 1, 'checked');
+    await page.screenshot({ path: path.join(out, `${D}-1b-settings.png`) });
+    await tap(page, '#sheet [data-act=close]');
+    await page.reload();
+    await page.waitForFunction(() => window.golf);
+    ok(await page.locator('#play svg[aria-label^="Map of a golf hole"]').count() === 1, 'hole map on start screen');
+  });
+
   await test(D, 'first round asks for a course, then tees off', async () => {
     await tap(page, '[data-act=newRound]');
     await page.fill('[data-k=name]', 'Maple Ridge');

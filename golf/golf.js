@@ -224,7 +224,7 @@
       </div>
     </div>`;
   }
-  // Start-screen pictures. Kurt is choosing one; until then ?art=1..5 in the address picks one (default 1).
+  // Start-screen pictures. Each person picks one in ⋯ → Settings (saved on this device only).
   const ART = [
     // 1. Fairway: the winding fairway and green (the original)
     () => `<svg viewBox="0 0 320 140" class="startart" role="img" aria-label="A winding fairway to the green">
@@ -277,7 +277,19 @@
       <circle cx="276" cy="112" r="13" fill="#fff" stroke="#c9d6cc" stroke-width="2"/></svg>`,
   ];
   const ART_NAMES = ['Fairway', 'Flagstick', 'Ball on a tee', 'Hole map', 'Scorecard'];
-  const startArt = () => { const n = parseInt(new URLSearchParams(location.search).get('art'), 10); return ART[(n >= 1 && n <= ART.length ? n : 1) - 1](); };
+  // Settings live under their own key, so importing a backup from another device never changes them.
+  const SKEY = 'clsGolf.settings';
+  const settings = (() => { try { return Object.assign({ art: 1 }, JSON.parse(localStorage.getItem(SKEY))); } catch (e) { return { art: 1 }; } })();
+  const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {} };
+  const artIndex = () => (settings.art >= 1 && settings.art <= ART.length ? settings.art : 1);
+  const startArt = () => ART[artIndex() - 1]();
+  function settingsSheet() {
+    sheet(`<h2>Settings</h2>
+      <span class="label">Start screen picture</span>
+      <div class="artpick" role="radiogroup" aria-label="Start screen picture">${ART.map((f, i) => `<button role="radio" data-act="setArt" data-v="${i + 1}" aria-checked="${artIndex() === i + 1}">${f()}<span>${ART_NAMES[i]}</span></button>`).join('')}</div>
+      <p class="note">Saved on this device only. Each person can pick their own.</p>
+      <div class="row end"><button class="btn pri" data-act="close">Done</button></div>`);
+  }
   const golfBallArt = () => `<svg viewBox="0 0 320 110" class="holepic" style="height:110px" aria-hidden="true"><path d="M20 92 C90 30 150 30 190 64 S 270 96 300 46" fill="none" stroke="#86ad8b" stroke-width="20" stroke-linecap="round"/><circle cx="300" cy="46" r="16" fill="#a9cbab"/><circle cx="300" cy="46" r="8" fill="none" stroke="#24603f" stroke-width="4"/></svg>`;
 
   function setHole(fn) {
@@ -677,6 +689,7 @@
       <button data-act="import">⬇︎ Import backup<em>merges with what's here</em></button>
       ${r ? '<button data-act="printFromMenu">🖨 Print scorecard / save PDF</button>' : ''}
       ${db.rounds.some(x => x.sample) ? '<button data-act="unsample">✕ Remove sample rounds</button>' : '<button data-act="sample">⛳ Load sample rounds<em>to try the stats</em></button>'}
+      <button data-act="settings">⚙︎ Settings<em>start picture</em></button>
       <button data-act="howto">? How to use</button>
       <button data-act="close">Close<em>v${VERSION}</em></button>
     </div><p class="note">Your rounds are saved in this browser on this device only. Use Export to back up or to move them to another device, then Import there.</p>`);
@@ -761,6 +774,8 @@
       case 'import': closeSheet(); $('#importFile').click(); break;
       case 'sample': closeSheet(); loadSample(); break;
       case 'unsample': closeSheet(); removeSample(); break;
+      case 'settings': settingsSheet(); break;
+      case 'setArt': settings.art = +b.dataset.v; saveSettings(); $$('[data-act="setArt"]').forEach(x => x.setAttribute('aria-checked', x === b)); if (view === 'play') renderPlay(); break;
       case 'howto': closeSheet(); window.open('how-to.html', '_blank', 'noopener'); break;
     }
   });
