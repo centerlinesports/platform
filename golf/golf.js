@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.7.0';
+  const VERSION = '1.8.0';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,6 +41,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
     catch (e) { toast('Could not save on this device (storage full or private mode).'); }
     if (!persistAsked && navigator.storage && navigator.storage.persist) { persistAsked = true; navigator.storage.persist().catch(() => {}); }
+    if (sync && !sync.applying) sync.schedule();                  // sync a few seconds after the last change
   }
   const course = id => db.courses.find(c => c.id === id);
   const round = id => db.rounds.find(r => r.id === id);
@@ -1101,6 +1102,75 @@
     }));
     save(); toast('Loaded 8 sample rounds. Remove them any time from the ⋯ menu.'); go('stats');
   }
+  /* ---------- Sync between devices ---------- */
+  // Courses and rounds stay the same on every device through one secret, encrypted gist in the
+  // user's own GitHub account, using the engine the hockey and soccer planners share
+  // (gistsync.js, a copy of shared/gist-sync.js). It merges item by item, so rounds played on
+  // different devices all end up everywhere. Sample data, settings, which round is open and a
+  // half-measured GPS shot stay on each device.
+  let sync = null, syncMsg = '', gsParse = null;
+  const syncOn = () => !!(sync && sync.on());
+  function syncInit(m) {
+    gsParse = m.gsParseSetup;
+    sync = m.createGistSync({
+      key: 'clsGolf.sync', file: 'golf-stats-sync.json', desc: 'Center Line Sports Golf Stats sync (encrypted)', app: 'centerline-golf',
+      collections: [
+        { kind: 'c', name: 'courses', time: x => +x.updated || 0 },
+        { kind: 'r', name: 'rounds', time: x => +x.updated || 0 }],
+      local: () => ({ courses: db.courses, rounds: db.rounds }),
+      clean: x => { if (x.sample) return null; delete x.gpsFrom; return x; },
+      apply: syncApply,
+      status: m => { syncMsg = m; if (m) toast(m); renderSyncBox(); },
+      done: ({ changedLocal, quiet }) => { if (!quiet) toast(changedLocal ? 'Synced: updated from your other devices.' : 'Synced.'); },
+      toast,
+      render: renderSyncBox,
+    });
+    sync.boot();
+  }
+  function syncApply(d) {
+    const marks = new Map(db.rounds.filter(r => r.gpsFrom).map(r => [r.id, r.gpsFrom]));
+    db.courses = d.courses.concat(db.courses.filter(c => c.sample));
+    db.rounds = d.rounds.map(r => marks.has(r.id) ? { ...r, gpsFrom: marks.get(r.id) } : r).concat(db.rounds.filter(r => r.sample));
+    if (db.active && !activeRound()) db.active = null;
+    save(); render();
+  }
+  const syncAgo = t => { if (!t) return 'not yet'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t).toLocaleDateString(); };
+  function syncBoxHtml() {
+    if (!sync) return `<p class="sub">Sync works when the app is opened from centerlinesports.app (not from a file on your computer).</p>`;
+    if (!syncOn()) return `<p class="sub">Keep your courses and rounds the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and sample rounds stay on each device.</p>
+      <div class="syh">Already syncing on another device?</div>
+      <p class="note">There, open ⋯ → Sync and tap <b>Copy setup link</b>. Send it to yourself (AirDrop, Notes, Messages), copy it and paste it here. On iPhone and iPad this is the way to set up the Home Screen app, because it doesn't open links.</p>
+      <label class="field"><span>Setup link</span><input id="syLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#sync=…"></label>
+      <div class="row"><button class="btn pri" data-act="syncUseLink">Use setup link</button></div>
+      <div class="syh">First device</div>
+      <ol class="note"><li>On GitHub, create a token: Settings → Developer settings → Fine-grained tokens → <b>Generate new token</b>, with <b>Account permissions → Gists: Read and write</b> (nothing else). A classic token with only the <b>gist</b> scope works too.</li><li>Paste it below and tap <b>Turn on sync</b>.</li></ol>
+      <label class="field"><span>GitHub token</span><input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <label class="field" id="syKeyRow" hidden><span>Sync key (from your other device)</span><input id="syKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="row"><button class="btn pri" data-act="syncOn">Turn on sync</button></div><p class="note" id="syMsg" role="status"></p>`;
+    const s = sync.state();
+    return `<p class="sub">✅ Sync is on. Last synced <b>${syncAgo(s.last)}</b>.</p>${syncMsg ? `<p class="mwarn" role="alert">${esc(syncMsg)}</p>` : ''}
+      <div class="row wrap"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="syncLink">Copy setup link</button></div>
+      <input id="syLinkOut" class="linkout" readonly hidden aria-label="Setup link">
+      <p class="note">To add a device, tap <b>Copy setup link</b>, send it to yourself, then on the other device open ⋯ → Sync and paste it under <b>Setup link</b>. The link holds your token and sync key, so keep it to yourself. Rounds sync when the app opens, a few seconds after a change, when you leave the app, and every 2 minutes while it's open.</p>
+      <details class="quick"><summary>Change token</summary><p class="note">Use this when GitHub turns down the old one (tokens can expire).</p>
+        <label class="field"><span>New GitHub token</span><input id="syNewTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <div class="row"><button class="btn" data-act="syncToken">Save token</button></div></details>
+      <details class="quick"><summary>Show sync key</summary><p class="note">Only needed if you set up another device with a token instead of the setup link.</p><code class="synckey">${esc(s.k)}</code></details>
+      <div class="row"><button class="btn danger" data-act="syncOff">Turn off on this device</button></div>`;
+  }
+  function renderSyncBox() { const b = $('#syncBox'); if (b) b.innerHTML = syncBoxHtml(); }
+  function syncSheet() { sheet(`<h2>Sync between devices</h2><div id="syncBox">${syncBoxHtml()}</div><div class="row end"><button class="btn pri" data-act="close">Done</button></div>`); }
+  async function syncStart(fn) {
+    const msg = $('#syMsg'); if (msg) msg.textContent = 'Connecting to GitHub…';
+    try { await fn(); toast('Sync is on.'); renderSyncBox(); }
+    catch (e) {
+      if (e.code === 'needkey') { const k = $('#syKeyRow'); if (k) k.hidden = false; }
+      if (msg) msg.textContent = e.code === 'needkey' ? 'Sync is already set up on another device. Use its setup link above, or paste its sync key (⋯ → Sync → Show sync key there).'
+        : e.code === 'auth' ? 'GitHub turned down that token. Check it has Gists: Read and write.'
+        : e.code === 'key' ? 'That sync key does not match the one your other device uses.'
+        : e.code === 'link' ? e.message : 'Could not turn on sync: ' + (e.message || e);
+    }
+  }
   function removeSample() {
     db.rounds = db.rounds.filter(r => !r.sample);
     db.courses = db.courses.filter(c => !c.sample || db.rounds.some(r => r.courseId === c.id));
@@ -1137,13 +1207,15 @@
     up: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/>',
     down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 15v4h14v-4"/>',
     flag: '<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>',
+    sync: '<path d="M20 11a8 8 0 0 0-14.6-4.6L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.6L20 16"/><path d="M20 21v-5h-5"/>',
   };
   const mrow = (act, tone, icon, title, sub) => `<button class="mrow" data-act="${act}"><span class="mi ${tone}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${MI[icon]}</svg></span><span class="mt">${title}${sub ? `<small>${sub}</small>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`;
   function menu() {
     const r = round(viewRound) || activeRound();
     if (r) viewRound = r.id;
     const real = db.rounds.some(x => !x.sample);
-    const stale = real && (!db.lastBackup || Date.now() - db.lastBackup > 30 * 864e5);
+    const stale = real && !syncOn() && (!db.lastBackup || Date.now() - db.lastBackup > 30 * 864e5);
+    const syncSub = !syncOn() ? 'iPhone, iPad and Mac' : syncMsg ? '⚠︎ Needs attention' : 'On · last synced ' + syncAgo(sync.state().last);
     sheet(`<div class="mmenu"><h2>Golf Stats</h2><p class="msub">Free, no ads, no account · v${VERSION}</p>
       ${stale ? `<div class="mwarn" role="note">⚠︎ ${db.lastBackup ? 'Last backup was over a month ago.' : 'Not backed up yet.'} Export a copy so you don't lose your rounds.</div>` : ''}
       ${r ? `<div class="mgt">This round</div><div class="mgrp">
@@ -1151,13 +1223,14 @@
         ${mrow('printFromMenu', 'g', 'print', 'Print or save PDF')}
         ${mrow('editPlayers', 'g', 'people', 'Players and games', hasGroup(r) ? 'With ' + others(r).map(p => esc(p.name)).join(', ') : 'Add the people you played with')}</div>` : ''}
       <div class="mgt">Your app</div><div class="mgrp">
-        ${mrow('settings', 'b', 'gear', 'Settings', 'Your name, start picture, goals')}
+        ${mrow('settings', 'b', 'gear', 'Settings', 'Name, clubs, picture, goals')}
+        ${mrow('sync', 'b', 'sync', 'Sync between devices', syncSub)}
         ${mrow('howto', 'b', 'help', 'How to use')}</div>
       <div class="mgt">Backup</div><div class="mgrp">
         ${mrow('export', 'a', 'up', 'Export backup', db.lastBackup ? 'Last backup ' + new Date(db.lastBackup).toLocaleDateString() : 'Never backed up')}
         ${mrow('import', 'a', 'down', 'Import backup', 'Merges with what is here')}</div>
       <div class="mgrp">${db.rounds.some(x => x.sample) ? mrow('unsample', 'm', 'flag', 'Remove sample rounds') : mrow('sample', 'm', 'flag', 'Load sample rounds', 'To try out the stats')}</div>
-      <div class="mfoot"><span>Rounds are saved on this device only. Export to back up or move them to another device.</span><button class="btn pri" data-act="close">Done</button></div></div>`);
+      <div class="mfoot"><span>${syncOn() ? 'Rounds sync between your devices through your own GitHub account.' : 'Rounds are saved on this device only. Export to back up, or turn on Sync.'}</span><button class="btn pri" data-act="close">Done</button></div></div>`);
   }
 
   // Tooltips for chart marks: hover on a Mac, tap on iPhone and iPad.
@@ -1250,6 +1323,16 @@
       case 'export': closeSheet(); exportAll(); break;
       case 'import': closeSheet(); $('#importFile').click(); break;
       case 'sample': closeSheet(); loadSample(); break;
+      case 'sync': syncSheet(); break;
+      case 'syncOn': syncStart(() => sync.setup($('#syTok').value, $('#syKey').value)); break;
+      case 'syncUseLink': syncStart(() => { const v = gsParse($('#syLink').value); if (!v) { const e = new Error('That is not a setup link. Copy it again on your other device (⋯ → Sync → Copy setup link).'); e.code = 'link'; throw e; } return sync.setup(v.t, v.k); }); break;
+      case 'syncNow': sync.now(false); break;
+      case 'syncLink': { const link = sync.link(), out = $('#syLinkOut');
+        if (out) { out.value = link; out.hidden = false; out.select(); }
+        (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Setup link copied. Send it only to yourself.'), () => toast('Copy the link shown below.'));
+        break; }
+      case 'syncToken': sync.setToken($('#syNewTok').value).then(ok => { if (ok) { toast('Token saved. Sync is running again.'); renderSyncBox(); } }); break;
+      case 'syncOff': confirmSheet('Turn off sync on this device?', 'Your rounds stay on this device and in the gist. Other devices keep syncing.', 'Turn off', () => { sync.off(); toast('Sync is off on this device.'); }); break;
       case 'unsample': closeSheet(); removeSample(); break;
       case 'settings': settingsSheet(); break;
       case 'goalT': { const g = GOALS.find(x => x.k === b.dataset.k), c = goalCfg(g); c.t = Math.max(0, c.t + +b.dataset.d); if (/fw|gir|updn/.test(g.k)) c.t = Math.min(100, c.t);
@@ -1307,7 +1390,11 @@
   }
 
   // Test and console hooks.
-  window.golf = { get db() { return db; }, settings, strokesGained, goalResults, yardsBetween, clubStats, parseScorecard, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+  window.golf = { get db() { return db; }, get sync() { return sync; }, settings, strokesGained, goalResults, yardsBetween, clubStats, parseScorecard, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+
+  // The sync engine is an ES module shared with the other apps; load it once the app is up.
+  // (Browsers won't load modules from a file:// page, so there sync just stays unavailable.)
+  if (/^https?:$/.test(location.protocol)) window.golfSyncReady = import('./gistsync.js').then(syncInit, e => console.warn('sync unavailable', e));
 
   go(activeRound() ? 'play' : 'play');
 })();

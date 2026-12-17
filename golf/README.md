@@ -2,20 +2,21 @@
 
 **Live:** https://centerlinesports.app/golf/ · **Guide:** [HOW-TO-USE.md](HOW-TO-USE.md) (also built into `how-to.html`, opened from ⋯ → How to use)
 
-A free, phone-first golf stat tracker. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round, trends over time, a handicap estimate, export/import and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
+A free, phone-first golf stat tracker. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round, trends over time, a handicap estimate, export/import, optional sync between devices and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The page: markup and all CSS (soft greens, rounded cards, big tap targets) |
-| `golf.js` | All app logic in one plain script (no modules, no build, no libraries) |
+| `golf.js` | All app logic in one plain script (no build, no libraries); it loads `gistsync.js` with a dynamic `import()` |
+| `gistsync.js` | Copy of the shared sync engine `shared/gist-sync.js` (same one hockey and soccer use). Don't edit it here: edit the shared file, then run `node golf/build.mjs` |
 | `sw.js` | Service worker: caches the app so it opens with no signal on the course |
 | `manifest.webmanifest`, `icon.png`, `apple-touch-icon.png` | Home Screen app install |
 | `HOW-TO-USE.md` → `how-to.html` | User guide. Edit the `.md`, then run `node golf/build.mjs` (uses `hockey/howto.mjs`) |
 | `tests/smoke.mjs` | Playwright smoke tests at iPhone, iPad and Mac sizes |
 
-Unlike hockey and soccer there is no app build step: `index.html` and `golf.js` are edited directly. `build.mjs` only regenerates `how-to.html`; CI runs `node golf/build.mjs --check`.
+Unlike hockey and soccer there is no app build step: `index.html` and `golf.js` are edited directly. `build.mjs` only regenerates `how-to.html` and copies `shared/gist-sync.js` to `gistsync.js`; CI runs `node golf/build.mjs --check`, which fails if either is out of date.
 
 ## Layout by screen size
 
@@ -54,9 +55,20 @@ All computed from `players`, `h.ps` and `games`, never stored, so editing a hole
 - `settle(r)`: each skin and each finished Nassau bet pays the winner `amount` from every other player, so the net always sums to zero.
 
 
+## Sync between devices
+
+Optional, off by default (⋯ → Sync between devices). Same design as hockey and soccer: one **secret gist** in the user's own GitHub account holds `{ courses, rounds, deleted, saved }`, sealed with **AES-GCM** under a random 256-bit sync key that never leaves the user's devices (deflate-raw compressed first). The token, key and sync bookkeeping live in `localStorage` `clsGolf.sync`; `clsGolf.sync.copy` caches the last gist text.
+
+- `golf.js` loads the engine with `import('./gistsync.js')` after start-up (browsers won't load modules on `file://`, so there sync just isn't offered) and calls `createGistSync()` with two collections: courses (`c`) and rounds (`r`), timed by `updated`.
+- **Merge** is item by item and three-way (hash of each item at the last sync), so rounds from different devices all survive and a deletion on one device deletes everywhere; the timestamp only breaks a tie when both devices changed the same item (newer wins; there is no "both kept" copy for rounds, so stats never count a round twice). Deletions are remembered for 180 days.
+- **Stays per device:** sample courses and rounds (`clean()` drops them, `syncApply()` puts them back), `active`, `lastBackup`, a half-measured GPS shot (`gpsFrom`), and all Settings.
+- **When it runs:** on open, 6 s after the last `save()`, right away when the app is hidden (iOS may close it), when back online, every 2 min while visible, and on **Sync now**.
+- **Adding a device:** **Copy setup link** makes `…/golf/#sync=<base64url {t: token, k: key}>`. Opening it offers to join; pasting it into **Setup link** does the same (the iPhone/iPad Home Screen app has its own storage and can't open links). The hash is removed from the address bar at once.
+- A token GitHub refuses, a wrong key or a missing gist shows "⚠︎ Needs attention" on the menu row and a message in the Sync sheet; rate limits and offline just retry.
+
 ## ⋯ menu
 
-`menu()` builds grouped rows (`.mgrp` / `.mrow`, icons from `MI` as inline SVG): This round (shown when a round is viewed or active; sets `viewRound` so Share and Players act on it), Your app, Backup, then load/remove samples. The backup reminder shows when there are non-sample rounds and `lastBackup` is empty or older than 30 days. Every row keeps its old `data-act`.
+`menu()` builds grouped rows (`.mgrp` / `.mrow`, icons from `MI` as inline SVG): This round (shown when a round is viewed or active; sets `viewRound` so Share and Players act on it), Your app (Settings, Sync, How to use), Backup, then load/remove samples. The backup reminder shows when there are non-sample rounds, sync is off, and `lastBackup` is empty or older than 30 days. Every row keeps its old `data-act`.
 
 ## Course quick fill
 

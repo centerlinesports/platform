@@ -1,10 +1,10 @@
 name: Golf smoke tests
 on:
   pull_request:
-    paths: ['golf/**', 'hockey/howto.mjs', '.github/workflows/golf-tests.yml']
+    paths: ['golf/**', 'hockey/howto.mjs', 'shared/gist-sync.js', '.github/workflows/golf-tests.yml']
   push:
     branches: [main]
-    paths: ['golf/**']
+    paths: ['golf/**', 'shared/gist-sync.js']
   workflow_dispatch:
 jobs:
   smoke:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: how-to.html matches HOW-TO-USE.md
+      - name: how-to.html and gistsync.js are up to date
         run: node ../build.mjs --check
       - run: npm install
       - run: npx playwright install --with-deps ${{ matrix.browser }}
