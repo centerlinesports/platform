@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.5.2';
+  const VERSION = '1.5.3';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -128,17 +128,17 @@
     const st = stats(r.holes);
     const last = r.cur === r.holes.length - 1;
     const maxPutts = Math.max(0, h.strokes - 1);
-    const nextLabel = last ? 'Finish ✓' : 'Next hole →';
+    const nextLabel = last ? 'Finish ✓' : '<span class="long">Next hole</span><span class="short">Next</span> →';
     const phoneBack = step === 2 ? 'step1' : r.cur > 0 ? 'prev' : '';
     el.dataset.step = step;
     pinTop();
     el.innerHTML = `
       <div class="pinned">
         <div class="roundnav">
-          ${phoneBack ? `<button class="btn back onlyphone" data-act="${phoneBack}" aria-label="${phoneBack === 'step1' ? 'Back to score' : 'Previous hole'}">‹</button>` : '<span class="btn back ghost onlyphone" aria-hidden="true"></span>'}
-          ${r.cur > 0 ? `<button class="btn back onlywide" data-act="prev" aria-label="Previous hole">‹</button>` : '<span class="btn back ghost onlywide" aria-hidden="true"></span>'}
-          <div class="mid"><b>Hole ${h.n} · Par ${h.par}</b><span><i class="tp" aria-label="Score to par">${st.n ? sgn(st.toPar) : 'E'}</i> Thru ${st.n} · ${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span></div>
-          ${step === 1 ? `<button class="btn pri onlyphone" data-act="step2">Next: putts →</button>` : `<button class="btn pri onlyphone" data-act="next">${nextLabel}</button>`}
+          ${phoneBack ? `<button class="btn back onlyphone" data-act="${phoneBack}" aria-label="${phoneBack === 'step1' ? 'Back to score' : 'Previous hole'}">‹</button>` : ''}
+          ${r.cur > 0 ? `<button class="btn back onlywide" data-act="prev" aria-label="Previous hole">‹</button>` : ''}
+          <div class="mid"><b>Hole ${h.n} <span class="par">· Par ${h.par}</span></b><span><i class="tp" aria-label="Score to par">${st.n ? sgn(st.toPar) : 'E'}</i> Thru ${st.n} · ${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span></div>
+          ${step === 1 ? `<button class="btn pri onlyphone" data-act="step2"><span class="long">Next: putts</span><span class="short">Putts</span> →</button>` : `<button class="btn pri onlyphone" data-act="next">${nextLabel}</button>`}
           <button class="btn pri onlywide" data-act="next">${nextLabel}</button>
         </div>
         <div class="holedots" role="group" aria-label="Jump to hole">${r.holes.map((x, i) =>
