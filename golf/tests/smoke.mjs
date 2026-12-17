@@ -102,6 +102,14 @@ const visible = (page, sel) => page.locator(sel).first().isVisible();
     ok(r.d === 17.4, 'differential ' + r.d);            // (90-70)*113/130 = 17.38
     ok(r.hi.n === 3 && r.hi.value === 11, 'index ' + JSON.stringify(r.hi)); // 3 rounds: lowest differential (85 → 13.0) minus 2
   });
+  await test('Math', 'strokes gained: parts add up to the total, scaled to 18', async () => {
+    const g = await page.evaluate(() => {
+      const holes = [4, 4, 3, 5, 4, 4, 3, 4, 5].map((par, i) => ({ par, strokes: par + (i % 3 === 0 ? 1 : 0), putts: 2, fw: par > 3 ? (i % 2 ? 'hit' : 'left') : null, pen: i === 4 ? 1 : 0, done: true }));
+      return [golf.strokesGained(holes, 'scratch'), golf.strokesGained(holes, 'bogey')];
+    });
+    for (const x of g) ok(Math.abs(x.tee + x.approach + x.short + x.putting - x.total) < 0.25, JSON.stringify(x));
+    ok(g[0].total === -6 && g[1].total === 12, 'totals ' + g[0].total + ' ' + g[1].total); // +3 over 9 holes = +6 per 18
+  });
   await ctx.close();
 }
 
@@ -250,6 +258,15 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#sheet [data-act=saveShare]').click()]);
     ok(/\.png$/.test(dl.suggestedFilename()), dl.suggestedFilename());
     await page.keyboard.press('Escape');
+  });
+
+  await test(D, 'strokes gained card on stats with scratch/bogey switch', async () => {
+    await page.locator('[data-go=stats]:visible').first().click();
+    const card = page.locator('#stats .card', { hasText: 'Where your strokes go' });
+    ok(await card.locator('.sgrow').count() === 5, 'four parts and total');
+    await card.locator('[data-act=sgBase][data-v=bogey]').click();
+    ok(await page.evaluate(() => golf.settings.sgBase === 'bogey'), 'saved');
+    ok(await page.locator('#stats [data-act=sgBase][data-v=bogey][aria-pressed=true]').count() === 1, 'pressed');
   });
 
   await test(D, 'export then import restores everything', async () => {

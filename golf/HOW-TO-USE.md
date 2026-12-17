@@ -69,6 +69,12 @@ Tap **Stats**. Pick **Last 5**, **Last 10**, **Last 20** or **All** rounds, and 
 
 Want to look around first? **⋯ → Load sample rounds** adds 8 made-up rounds at "Sample Links". **⋯ → Remove sample rounds** takes them out again.
 
+### Strokes gained (estimate)
+
+The **Where your strokes go** card (on Stats, and on each round's scorecard) splits your score into **Off the tee**, **Approach**, **Short game** and **Putting**, compared with a **scratch** or **bogey** golfer (tap **vs Scratch** or **vs Bogey**; your choice is remembered). A **+** number means strokes you gain on that golfer, **−** means strokes you lose. It names the part that costs you the most and your strength. Everything is per 18 holes, and the four parts always add up to the total.
+
+It's an estimate: true strokes gained needs the distance of every shot, which this app doesn't ask for. Section 6 shows how it's worked out.
+
 ## 6. How the stats are worked out
 
 | Stat | How it's counted |
@@ -79,6 +85,11 @@ Want to look around first? **⋯ → Load sample rounds** adds 8 made-up rounds 
 | Scrambling (up and down) | Holes where you missed the green in regulation but made par or better. |
 | Sand save | Holes where you were in a greenside bunker and made par or better. |
 | Scoring average | Average score over full 18-hole rounds in the selection. |
+| Strokes gained: putting | Putts a baseline golfer would take with your greens (1.80 per GIR and 1.50 per missed green for scratch; 2.05 and 1.80 for bogey) minus your putts. |
+| Strokes gained: off the tee | 0.8 stroke per fairway hit above or below the baseline rate (60% scratch, 45% bogey), plus baseline penalties (0.3 or 1.2 per 18) minus yours. |
+| Strokes gained: approach | 1 stroke per green in regulation above or below the baseline rate (67% scratch, 22% bogey). |
+| Strokes gained: short game | What's left: total minus the other three, so the parts always add up. |
+| Strokes gained: total | Baseline score (par for scratch, par + 1 a hole for bogey) minus your score. |
 | Handicap estimate | World Handicap System method: each finished 18-hole round on a course with rating and slope gets a differential, (score − rating) × 113 ÷ slope. The estimate averages your best 8 of the last 20 (fewer when you have fewer rounds; it needs at least 3). It uses your gross score, with no net double bogey cap, so it is an estimate, not an official handicap. |
 
 ## 7. Rounds and courses

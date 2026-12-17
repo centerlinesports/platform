@@ -245,6 +245,19 @@ table.sc{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;fo
 .goalrow .stepper output{min-width:44px}
 .sharepreview{display:block;width:100%;max-width:420px;margin:0 auto 10px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
 
+/* Strokes gained */
+.sgrow{display:grid;grid-template-columns:96px 1fr 52px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.sgrow.tot{border-top:1px solid var(--line);padding-top:10px;font-weight:700}
+.sgbar{position:relative;height:16px;background:var(--soft2);border-radius:6px}
+.sgbar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#9fb3a6}
+.sgbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.sgbar i.pos{background:var(--green2)}
+.sgbar i.neg{background:var(--red)}
+.sgrow b{text-align:right}
+.sgrow b.pos{color:var(--green)}
+.sgrow b.neg{color:var(--red)}
+.sgsum{margin:10px 0 0}
+
 /* Forms */
 .field{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
 .field span{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650}
