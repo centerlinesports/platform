@@ -362,6 +362,19 @@ for (const dev of DEVICES) {
     await tab.close();
   });
 
+  await test(D, 'version shows in the bottom bar where it fits and opens What\'s new', async () => {
+    await page.evaluate(() => closeModal());
+    const v = await page.evaluate(() => { const e = document.querySelector('#animBar .ab.ver'), bar = document.querySelector('#animBar');
+      return { has: !!e, text: e && e.textContent, shown: !!e && !e.hidden, overflow: bar.scrollWidth > bar.clientWidth + 1, ver: APP_VERSION }; });
+    ok(v.has && v.text === 'v' + v.ver, JSON.stringify(v));
+    if (D === 'Mac') ok(v.shown, 'shown on Mac');
+    if (v.shown) ok(!v.overflow, 'never pushes the bar into scrolling');
+    if (D === 'iPhone') ok(!v.shown, 'hidden on iPhone');
+    await page.evaluate(() => ACT.whatsNew());
+    ok(await page.locator('#modal h3', { hasText: "What's new" }).count() === 1 && (await page.locator('#modal').innerText()).includes(v.ver), 'What\'s new opens');
+    await page.evaluate(() => closeModal());
+  });
+
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });
   await ctx.close();
 }

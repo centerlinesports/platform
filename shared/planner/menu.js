@@ -134,7 +134,7 @@ export async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <li>${off?'✅ Ready to work offline.':'Offline use starts after the app has loaded once from the internet.'}</li></ul>
   <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
-  <p class="note">Version ${APP_VERSION}</p>`; }
+  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>`; }
 export function renderPwBox(){
   const box=$('#pwBox'); if(!box) return;
   box.innerHTML=(G.settings.pwHash?`<p class="note">A password is set. The app opens view-only on this device; tap the title 5 times to unlock editing.</p>`:`<p class="note">With a password, the app opens view-only (play, print, export). Tap the title 5 times to unlock editing. It is stored only on this device and stops casual edits; it is not strong security.</p>`)+
@@ -157,4 +157,23 @@ export function openHelp(){
   <li><b>Zoom:</b> pinch with two fingers (trackpad pinch on a Mac). Tap ⤢ Fit to zoom out.</li>
   <li><b>Works offline</b> once it has opened with internet. Back up with ⋯ → Export all plans; the app reminds you.</li></ul>
   <div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Got it</button></div>`);
+}
+/* ================= version and what's new ================= */
+// Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
+export const CHANGES=[
+  {v:'2026.12.17',items:()=>[
+    'The version now shows at the right end of the bottom bar when there is room (Mac, iPad held sideways), and in Settings → Data. Tap it to see what changed.',
+    'Sync plans, the drill library and templates between your iPhone, iPad and Mac: ⋯ → Settings → 🔄 Sync.',
+    'When a new version is ready, a popup offers Update now or Not now. Your plans are never touched.']},
+  {v:'2026.12.16',items:()=>[
+    `Type straight onto the ${TERM.surface}: double-tap a text box.`,
+    `〰 Lines hides the lines while a drill plays, and the player who has the ${TERM.ball} glows.`,
+    'Pause works on iPhone and iPad while a drill plays.',
+    'A bigger Short side view, ↺ Reset the sample plan (Settings → Data), and the full guide opens in a new tab.']}];
+// The small gray version in the bottom bar (hidden on narrow phones; Settings → Data shows it too).
+export const verTagH=()=>`<button class="ab ver" data-act="whatsNew" title="Version ${APP_VERSION}: what's new" aria-label="Version ${APP_VERSION}, what's new">v${APP_VERSION}</button>`;
+export function openWhatsNew(){
+  openModal(`<h3>What's new</h3><p class="note" style="margin-top:0">You have version <b>${APP_VERSION}</b>.</p>`+
+    CHANGES.map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
+    `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }

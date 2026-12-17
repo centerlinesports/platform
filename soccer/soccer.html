@@ -71,6 +71,10 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 .ab.pri{background:#16a34a;border-color:#16a34a;color:#fff;min-width:96px}
 .ab.on{background:var(--accentBg);border-color:#60a5fa;color:#1e3a8a}
 #stepLbl{font-size:13px;color:#334155;font-weight:600;white-space:nowrap}
+/* Version at the right end of the bottom bar; tap for What's new. boot.js hides it where the bar is too tight. */
+.ab.ver{border:0;background:none;min-width:0;padding:0 2px 0 6px;font-size:11.5px;font-weight:500;color:#94a3b8}
+.ab.ver:hover{color:#475569;text-decoration:underline}
+.ab.ver[hidden]{display:none}
 .camseg{display:flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff;flex:0 0 auto}
 .camseg button{border:0;border-right:1px solid #e2e8f0;background:none;padding:3px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;font-weight:600;color:#334155;height:46px;min-width:58px}
 .camseg button:last-child{border-right:0}
@@ -1810,7 +1814,7 @@ async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <li>${off?'✅ Ready to work offline.':'Offline use starts after the app has loaded once from the internet.'}</li></ul>
   <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
-  <p class="note">Version ${APP_VERSION}</p>`; }
+  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>`; }
 function renderPwBox(){
   const box=$('#pwBox'); if(!box) return;
   box.innerHTML=(G.settings.pwHash?`<p class="note">A password is set. The app opens view-only on this device; tap the title 5 times to unlock editing.</p>`:`<p class="note">With a password, the app opens view-only (play, print, export). Tap the title 5 times to unlock editing. It is stored only on this device and stops casual edits; it is not strong security.</p>`)+
@@ -1833,6 +1837,25 @@ function openHelp(){
   <li><b>Zoom:</b> pinch with two fingers (trackpad pinch on a Mac). Tap ⤢ Fit to zoom out.</li>
   <li><b>Works offline</b> once it has opened with internet. Back up with ⋯ → Export all plans; the app reminds you.</li></ul>
   <div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Got it</button></div>`);
+}
+/* ================= version and what's new ================= */
+// Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
+const CHANGES=[
+  {v:'2026.12.17',items:()=>[
+    'The version now shows at the right end of the bottom bar when there is room (Mac, iPad held sideways), and in Settings → Data. Tap it to see what changed.',
+    'Sync plans, the drill library and templates between your iPhone, iPad and Mac: ⋯ → Settings → 🔄 Sync.',
+    'When a new version is ready, a popup offers Update now or Not now. Your plans are never touched.']},
+  {v:'2026.12.16',items:()=>[
+    `Type straight onto the ${TERM.surface}: double-tap a text box.`,
+    `〰 Lines hides the lines while a drill plays, and the player who has the ${TERM.ball} glows.`,
+    'Pause works on iPhone and iPad while a drill plays.',
+    'A bigger Short side view, ↺ Reset the sample plan (Settings → Data), and the full guide opens in a new tab.']}];
+// The small gray version in the bottom bar (hidden on narrow phones; Settings → Data shows it too).
+const verTagH=()=>`<button class="ab ver" data-act="whatsNew" title="Version ${APP_VERSION}: what's new" aria-label="Version ${APP_VERSION}, what's new">v${APP_VERSION}</button>`;
+function openWhatsNew(){
+  openModal(`<h3>What's new</h3><p class="note" style="margin-top:0">You have version <b>${APP_VERSION}</b>.</p>`+
+    CHANGES.map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
+    `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }
 
 /* ---------- shared/gist-sync.js ---------- */
@@ -2235,6 +2258,7 @@ const ACT={
   backupLater:()=>{ G.db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ try{ sessionStorage.setItem(UPD_KEY,'1'); }catch(e){} saveNow().then(()=>location.reload()); },
   updateLater:()=>{ G.updateLater=true; renderUpdate(); },
+  whatsNew:()=>{ closeModal(); openWhatsNew(); },
   importPlans:()=>$('#fileIn').click(),
   clearDrill:()=>{ if(!G.drill.objects.length&&!G.drill.lines.length) return; if(!confirm('Remove everything from this drill? (You can undo.)')) return; pushUndo(); G.drill.objects=[]; G.drill.lines=[]; G.selection=null; animReset(true); commit(); },
   stab:b=>setTab(b.dataset.v),
@@ -2305,6 +2329,11 @@ new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G
 /* ================= startup ================= */
 function startPlanner(){
   G.settings.center={type:'none',text:'',initials:'',image:null,...(G.settings.center||{})};
+  // The version, at the right end of the bottom bar. It shows only where the bar has room
+  // for it (Mac, iPad landscape), so it never pushes the play controls off screen.
+  const bar=$('#animBar'); bar.insertAdjacentHTML('beforeend',verTagH()); const ver=bar.lastElementChild;
+  const fitVer=()=>{ ver.hidden=false; ver.hidden=bar.scrollWidth>bar.clientWidth+1; };
+  const ro=new ResizeObserver(fitVer); for(const el of [bar,...bar.children]) if(el!==ver) ro.observe(el); // the step label grows once a drill loads
   migrateSettings(); // the sport pack's fixes for settings saved by older versions (ui.js)
   const sk=SPORT.styleKey; if(!SURFACE_STYLES[G.settings[sk]]) G.settings[sk]=SPORT.styleDefault;
   if(G.settings.printStyle!=='same'&&!SURFACE_STYLES[G.settings.printStyle]) G.settings.printStyle='same';
