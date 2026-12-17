@@ -82,6 +82,7 @@ h3{font-size:15px;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.05e
 
 .holecard .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .holecard .meta{color:var(--muted);font-size:14px;margin-top:2px}
+.startart{display:block;width:100%;height:auto;margin:14px 0 18px}
 .holepic{margin:14px 0 18px;background:var(--soft);border-radius:18px;height:130px;display:block;width:100%}
 .label{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:16px 0 8px}
 .stepper{display:flex;align-items:center;background:var(--soft2);border-radius:16px;padding:6px}
@@ -208,10 +209,30 @@ table.sc{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;fo
 .item .t span{font-size:14px;color:var(--muted)}
 .tag{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--soft);color:var(--green);border-radius:999px;padding:3px 9px}
 
+/* Round cards (Rounds list) */
+.rcard{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+.rcard .rtop{display:flex;align-items:flex-start;gap:8px}
+.rcard .rtop svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--green)}
+.rcard .rtop b{flex:1;min-width:0;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.rcard .rtop .rdate{flex:none;color:var(--muted);font-size:15px;margin-top:1px}
+.rcard .rmid{display:flex;align-items:center;gap:14px;margin:8px 0 12px;flex-wrap:wrap}
+.rcard .rscore{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.rcard .rpar{display:inline-block;background:var(--ink);color:#fff;border-radius:7px;padding:2px 8px;font-weight:800;font-size:15px}
+.rcard .rpar.under{background:var(--red)}
+.rcard .rmeta{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--muted);font-weight:600}
+.rcard .rmid .tag{margin-left:auto}
+.rcard .rtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rcard .rtiles span{background:var(--soft2);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.rcard .rtiles b{display:block;font-size:20px;color:var(--ink);letter-spacing:0;text-transform:none}
+@media (min-width:900px){#rounds .list{display:grid;grid-template-columns:repeat(2,1fr)}}
+
 /* Forms */
 .field{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
 .field span{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650}
-.field input,.field select{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;font-size:17px;width:100%}
+.field{min-width:0}
+.field input[type=date]::-webkit-date-and-time-value{text-align:left}
+.field input,.field select{min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;font-size:17px;width:100%}
+.field select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23183d2b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:38px}
 .fields2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .holes-edit{width:100%;border-collapse:collapse;font-size:15px}
 .holes-edit th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px}

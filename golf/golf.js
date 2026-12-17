@@ -13,7 +13,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -199,7 +199,7 @@
         <div class="eyebrow">Golf, made simple</div>
         <h1>Track every hole</h1>
         <p class="sub">Score, fairways, greens in regulation and putts, one tap at a time. Everything saves on this device.</p>
-        ${golfBallArt()}
+        ${startArt()}
         <button class="btn pri wide" data-act="newRound">Start a round →</button>
         ${db.courses.length ? '' : `<p class="note" style="margin-top:14px">First time? Starting a round walks you through adding your course. Or <a href="#" data-act="sample">load sample rounds</a> to look around.</p>`}
       </div>
@@ -224,6 +224,60 @@
       </div>
     </div>`;
   }
+  // Start-screen pictures. Kurt is choosing one; until then ?art=1..5 in the address picks one (default 1).
+  const ART = [
+    // 1. Fairway: the winding fairway and green (the original)
+    () => `<svg viewBox="0 0 320 140" class="startart" role="img" aria-label="A winding fairway to the green">
+      <rect width="320" height="140" rx="18" fill="#e3eee5"/>
+      <path d="M26 112 C90 40 150 40 190 78 S 270 116 296 58" fill="none" stroke="#86ad8b" stroke-width="22" stroke-linecap="round"/>
+      <circle cx="296" cy="58" r="18" fill="#a9cbab"/><circle cx="296" cy="58" r="9" fill="none" stroke="#24603f" stroke-width="4"/></svg>`,
+    // 2. Flagstick: the green, the cup, a ball rolling in
+    () => `<svg viewBox="0 0 320 140" class="startart" role="img" aria-label="A ball rolling toward the cup and flag">
+      <rect width="320" height="140" rx="18" fill="#e3eee5"/>
+      <ellipse cx="170" cy="112" rx="150" ry="26" fill="#a9cbab"/><ellipse cx="170" cy="112" rx="110" ry="17" fill="#bcd8be"/>
+      <ellipse cx="196" cy="110" rx="9" ry="3.5" fill="#183d2b"/>
+      <path d="M196 110 V22" stroke="#183d2b" stroke-width="4" stroke-linecap="round"/>
+      <path d="M199 23 L250 38 L199 54 Z" fill="#c8102e"/>
+      <path d="M70 118 Q130 122 182 112" fill="none" stroke="#24603f" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <circle cx="64" cy="117" r="9" fill="#fff" stroke="#9fb3a6" stroke-width="1.5"/></svg>`,
+    // 3. Ball on a tee, with the flag far down the hole
+    () => `<svg viewBox="0 0 320 140" class="startart" role="img" aria-label="A golf ball on a tee, flag in the distance">
+      <defs><clipPath id="ballc"><circle cx="110" cy="62" r="34"/></clipPath></defs>
+      <rect width="320" height="140" rx="18" fill="#e3eee5"/>
+      <path d="M0 108 Q160 86 320 100 V122 Q320 140 302 140 H18 Q0 140 0 122 Z" fill="#86ad8b"/>
+      <path d="M170 100 Q240 80 320 88 V100 Q240 96 170 104 Z" fill="#a9cbab"/>
+      <path d="M262 84 V44" stroke="#183d2b" stroke-width="2.5"/><path d="M263 45 L284 51 L263 57Z" fill="#c8102e"/>
+      <path d="M100 96 H120 L113 104 V128 L110 132 L107 128 V104 Z" fill="#f3ead2" stroke="#c9b98f" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="110" cy="62" r="34" fill="#fff" stroke="#c9d6cc" stroke-width="2"/>
+      <g clip-path="url(#ballc)" fill="#dfe8e1">${[...Array(42)].map((_, i) => { const x = 80 + (i % 7) * 10 + (Math.floor(i / 7) % 2) * 5, y = 34 + Math.floor(i / 7) * 10; return `<circle cx="${x}" cy="${y}" r="2.6"/>`; }).join('')}</g>
+      <circle cx="98" cy="50" r="9" fill="#fff" opacity=".7"/></svg>`,
+    // 4. Hole map: tee box, fairway, bunkers, water, green, with the shot line
+    () => `<svg viewBox="0 0 320 140" class="startart" role="img" aria-label="Map of a golf hole with bunkers and water">
+      <rect width="320" height="140" rx="18" fill="#a9cbab"/>
+      <path d="M40 104 C100 104 120 46 190 46 S 270 70 282 60" fill="none" stroke="#86ad8b" stroke-width="38" stroke-linecap="round"/>
+      <ellipse cx="150" cy="96" rx="26" ry="14" fill="#9cc6d9"/>
+      <ellipse cx="214" cy="20" rx="20" ry="8" fill="#eadfbf"/><ellipse cx="292" cy="88" rx="14" ry="7" fill="#eadfbf"/>
+      <circle cx="280" cy="58" r="22" fill="#c4e0c2"/>
+      <rect x="22" y="94" width="26" height="20" rx="4" fill="#c4e0c2"/>
+      <path d="M36 104 Q110 70 168 50 T 280 58" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <circle cx="168" cy="50" r="4" fill="#fff"/>
+      <path d="M280 58 V26" stroke="#183d2b" stroke-width="2.5"/><path d="M281 27 L300 33 L281 39Z" fill="#c8102e"/></svg>`,
+    // 5. Scorecard and pencil
+    () => `<svg viewBox="0 0 320 140" class="startart" role="img" aria-label="A golf scorecard with a pencil and ball">
+      <rect width="320" height="140" rx="18" fill="#e3eee5"/>
+      <g transform="rotate(-6 150 70)"><rect x="46" y="22" width="210" height="96" rx="8" fill="#fff" stroke="#c9d6cc" stroke-width="2"/>
+      <rect x="46" y="22" width="210" height="20" rx="8" fill="#24603f"/><rect x="46" y="34" width="210" height="8" fill="#24603f"/>
+      ${[...Array(9)].map((_, i) => `<text x="${70 + i * 21}" y="36" font-size="10" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">${i + 1}</text>`).join('')}
+      ${[0, 1, 2].map(r => `<line x1="52" x2="250" y1="${66 + r * 22}" y2="${66 + r * 22}" stroke="#e3eee5" stroke-width="1.5"/>`).join('')}
+      ${[4, 5, 3, 4, 4, 3, 5, 4, 4].map((v, i) => `<text x="${70 + i * 21}" y="60" font-size="12" fill="#5b7264" text-anchor="middle" font-family="sans-serif">${v}</text>`).join('')}
+      ${[4, 6, 2, 4, 5, 3, 5, 4, 3].map((v, i) => `<text x="${70 + i * 21}" y="82" font-size="13" fill="#183d2b" text-anchor="middle" font-family="sans-serif" font-weight="700">${v}</text>`).join('')}
+      <circle cx="112" cy="78" r="8" fill="none" stroke="#c8102e" stroke-width="1.6"/><circle cx="238" cy="78" r="8" fill="none" stroke="#c8102e" stroke-width="1.6"/>
+      <rect x="83" y="70" width="16" height="16" fill="none" stroke="#2c5f8a" stroke-width="1.6"/></g>
+      <g transform="rotate(32 250 90)"><rect x="196" y="84" width="100" height="11" rx="2" fill="#f2c14e"/><path d="M296 84 L312 89.5 L296 95Z" fill="#f3ead2"/><path d="M306 87.5 L312 89.5 L306 91.5Z" fill="#183d2b"/><rect x="186" y="84" width="12" height="11" rx="2" fill="#e59a9a"/></g>
+      <circle cx="276" cy="112" r="13" fill="#fff" stroke="#c9d6cc" stroke-width="2"/></svg>`,
+  ];
+  const ART_NAMES = ['Fairway', 'Flagstick', 'Ball on a tee', 'Hole map', 'Scorecard'];
+  const startArt = () => { const n = parseInt(new URLSearchParams(location.search).get('art'), 10); return ART[(n >= 1 && n <= ART.length ? n : 1) - 1](); };
   const golfBallArt = () => `<svg viewBox="0 0 320 110" class="holepic" style="height:110px" aria-hidden="true"><path d="M20 92 C90 30 150 30 190 64 S 270 96 300 46" fill="none" stroke="#86ad8b" stroke-width="20" stroke-linecap="round"/><circle cx="300" cy="46" r="16" fill="#a9cbab"/><circle cx="300" cy="46" r="8" fill="none" stroke="#24603f" stroke-width="4"/></svg>`;
 
   function setHole(fn) {
@@ -443,11 +497,30 @@
     const el = $('#rounds');
     const rs = db.rounds.slice().sort((a, b) => (b.date + b.updated).localeCompare(a.date + a.updated));
     el.innerHTML = `<div class="row"><div><div class="eyebrow">History</div><h1>Rounds</h1></div><span class="spacer"></span><button class="btn pri" data-act="newRound">+ New round</button></div>
-      ${rs.length ? `<div class="list" style="margin-top:14px">${rs.map(r => { const s = stats(r.holes); return `<button class="item" data-act="viewRound" data-r="${r.id}">
-        <span class="big">${s.n ? s.strokes : '–'}<small>${s.n ? sgn(s.toPar) : ''}</small></span>
-        <span class="t"><b>${esc(r.course.name)}</b><span>${fmtDate(r.date)} · ${s.n === r.holes.length ? r.holes.length + ' holes' : 'thru ' + s.n + ' of ' + r.holes.length} · ${s.putts} putts · GIR ${s.gir}/${s.n}</span></span>
-        ${!r.finished ? '<span class="tag">In progress</span>' : r.sample ? '<span class="tag">Sample</span>' : ''}</button>`; }).join('')}</div>`
+      ${rs.length ? `<div class="list" style="margin-top:14px">${rs.map(roundCard).join('')}</div>`
         : emptyState('No rounds yet', 'Your rounds are listed here, newest first.', '')}`;
+  }
+
+  const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  const numDate = d => { try { return new Date(d + 'T12:00').toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' }); } catch (e) { return d; } };
+  // One round in the Rounds list: course and date across the top, the score, then FW / GIR / Up & down / Putts.
+  function roundCard(r) {
+    const s = stats(r.holes), all = s.n === r.holes.length;
+    const birdies = s.dist.birdie + s.dist.eagle;
+    return `<button class="rcard" data-act="viewRound" data-r="${r.id}">
+      <span class="rtop">${PIN}<b>${esc(r.course.name)}${r.course.tees ? ` <span class="muted" style="font-weight:600;font-size:15px">· ${esc(r.course.tees)}</span>` : ''}</b><span class="rdate">${numDate(r.date)}</span></span>
+      <span class="rmid">
+        <span class="rscore">${s.n ? s.strokes : '–'}</span>
+        <span class="rmeta">${s.n ? `<span><span class="rpar${s.toPar < 0 ? ' under' : ''}">${sgn(s.toPar)}</span></span>` : ''}<span>${all ? r.holes.length + ' holes' : 'Thru ' + s.n + ' of ' + r.holes.length}</span></span>
+        ${birdies ? `<span class="rmeta"><span style="color:var(--red);letter-spacing:2px">${'●'.repeat(Math.min(birdies, 6))}</span><span>${birdies} birdie${birdies === 1 ? '' : 's'} or better</span></span>` : ''}
+        ${!r.finished ? '<span class="tag">In progress</span>' : r.sample ? '<span class="tag">Sample</span>' : ''}
+      </span>
+      <span class="rtiles">
+        <span><b>${s.fwN ? pct(s.fwHit, s.fwN) + '%' : '–'}</b>FW</span>
+        <span><b>${s.n ? pct(s.gir, s.n) + '%' : '–'}</b>GIR</span>
+        <span><b>${s.scrN ? pct(s.scrY, s.scrN) + '%' : '–'}</b>Up&amp;Dn</span>
+        <span><b>${s.n ? s.putts : '–'}</b>Putts</span>
+      </span></button>`;
   }
 
   /* ---------- Courses ---------- */
@@ -512,7 +585,8 @@
         <label class="field"><span>Date</span><input type="date" id="nrDate" value="${today()}"></label>
         <label class="field"><span>Holes</span><select id="nrHoles"></select></label>
       </div>
-      <div class="row"><button class="btn" data-act="newCourseFromRound">+ Different course</button><span class="spacer"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="startRound">Tee off →</button></div>`);
+      <button class="btn small" data-act="newCourseFromRound" style="margin:-2px 0 18px">+ Add a different course</button>
+      <div class="row end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="startRound" style="flex:1;max-width:260px">Tee off →</button></div>`);
     const fill = () => { const c = course($('#nrCourse').value); $('#nrHoles').innerHTML = c.holes.length === 18 ? '<option value="all">18 holes</option><option value="front">Front 9</option><option value="back">Back 9</option>' : '<option value="all">9 holes</option>'; };
     $('#nrCourse').addEventListener('change', fill); fill();
   }

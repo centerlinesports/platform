@@ -82,7 +82,7 @@ Want to look around first? **⋯ → Load sample rounds** adds 8 made-up rounds 
 
 ## 7. Rounds and courses
 
-- **Rounds** lists every round, newest first. Tap one to open its scorecard. **Delete** removes it.
+- **Rounds** lists every round, newest first. Each card shows the course, tees and date across the top, your score with ± par, the holes played, any birdies, and four tiles: **FW** (fairways hit %), **GIR** (%), **Up&Dn** (scrambling %) and **Putts**. Tap a card to open its scorecard. **Delete** removes it.
 - A round you haven't finished shows **In progress**. You play one round at a time: if you start a new one, the old one waits in **Rounds**, where **Resume round** picks it up again.
 - **Courses** lists your courses. Tap one to edit it. Deleting a course keeps the rounds you played on it.
 

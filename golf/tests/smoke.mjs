@@ -128,6 +128,9 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.screenshot({ path: path.join(out, `${D}-2-course.png`) });
     await tap(page, '[data-act=saveCourse]');
     await page.waitForSelector('#nrCourse');
+    const [d1, h1] = [await page.locator('#nrDate').boundingBox(), await page.locator('#nrHoles').boundingBox()];
+    ok(d1.x + d1.width <= h1.x + 1, `Date (right edge ${Math.round(d1.x + d1.width)}) overlaps Holes (left ${Math.round(h1.x)})`);
+    await page.screenshot({ path: path.join(out, `${D}-2b-start-round.png`) });
     await tap(page, '[data-act=startRound]');
     await page.waitForSelector('.holecard');
     ok((await page.locator('.holecard h1').textContent()).includes('Hole 1'), 'hole 1');
@@ -225,9 +228,10 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
 
   await test(D, 'rounds list, courses list and print layout', async () => {
     await page.locator('[data-go=rounds]:visible').first().click();
-    ok(await page.locator('#rounds .item').count() === 9, 'rounds listed');
+    ok(await page.locator('#rounds .rcard').count() === 9, 'rounds listed');
+    ok(/FW/.test(await page.locator('#rounds .rcard').first().textContent()), 'round card tiles');
     await page.screenshot({ path: path.join(out, `${D}-7-rounds.png`) });
-    await page.locator('#rounds .item').first().click();
+    await page.locator('#rounds .rcard').first().click();
     await page.waitForSelector('#summary.on');
     await page.emulateMedia({ media: 'print' });
     ok(await page.locator('#summary table.sc').first().isVisible(), 'scorecard prints');
