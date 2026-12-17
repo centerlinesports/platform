@@ -14,7 +14,7 @@ const KEY = 'zr-sound';
 const ENGINE_KEY = 'zr-engine';
 // Engine voices: the Zamboni's low hum, or a high-revving race car (F1-style,
 // synthesized here; no recordings or team sounds).
-export const ENGINES = ['zamboni', 'racecar'];
+export const ENGINES = ['zamboni', 'racecar', 'rc-v6', 'rc-v10', 'rc-v8'];
 let engineType = ENGINES.includes(localStorage.getItem(ENGINE_KEY)) ? localStorage.getItem(ENGINE_KEY) : 'zamboni';
 export const engineSound = () => engineType;
 export function setEngineSound(type) {
@@ -25,6 +25,7 @@ export function setEngineSound(type) {
     // Rebuild the voice on the next frame.
     engine.g.gain.value = 0;
     for (const n of engine.nodes) n.stop?.();
+    engine.g.disconnect();
     engine = null;
   }
 }
@@ -124,18 +125,50 @@ export const sfx = {
   cheer: () => noise(2.5, { freq: 1500, q: 0.6, gain: 0.35, attack: 0.4 }),
 };
 
-// Race car pitch (Hz) for a field speed of 0..1: seven gears. Each gear revs
-// up to a slightly higher top note, then the shift drops the pitch by about
-// a third, the way a race car sounds going down a straight.
-export function raceCarPitch(level) {
-  const GEARS = 7;
-  const x = Math.max(0, Math.min(1, level)) * GEARS;
-  const gear = Math.min(GEARS - 1, Math.floor(x));
+// Race car voices, all synthesized here (no recordings or team sounds).
+// Each is a set of oscillators at multiples of the engine note, pushed
+// through a soft clipper and filters. Pitch follows a gearbox: each gear
+// revs from `drop` of its top note up to the top, then the shift drops it.
+export const RACE_VOICES = {
+  // The first race car voice (v1.9): bright and nasal.
+  racecar: {
+    label: 'Original', gears: 7, idle: 120, top: 560, topStep: 25, drop: 0.68,
+    oscs: [{ type: 'sawtooth', mult: 1, gain: 1 }, { type: 'square', mult: 2.006, gain: 0.5 }],
+    drive: 3, hp: 140, peak: [2200, 1.2, 6], lp: 5000, gain: [0.025, 0.045],
+  },
+  // Modern hybrid V6: lower, smoother note with a turbo whistle on top.
+  'rc-v6': {
+    label: 'V6 hybrid', gears: 8, idle: 160, top: 420, topStep: 14, drop: 0.74,
+    oscs: [{ type: 'sawtooth', mult: 1, gain: 1 }, { type: 'triangle', mult: 0.5, gain: 0.6 }, { type: 'sawtooth', mult: 1.5, gain: 0.25 }],
+    drive: 2, hp: 70, peak: [900, 1.5, 5], lp: 2600, gain: [0.03, 0.05],
+    whine: { mult: 9, gain: 0.05 }, whoosh: 0.05,
+  },
+  // Classic V10 screamer: very high and pure, revving to the sky.
+  'rc-v10': {
+    label: 'V10 screamer', gears: 7, idle: 200, top: 760, topStep: 30, drop: 0.7,
+    oscs: [{ type: 'sawtooth', mult: 1, gain: 1 }, { type: 'sawtooth', mult: 2.003, gain: 0.45 }, { type: 'sine', mult: 3.01, gain: 0.3 }],
+    drive: 1.4, hp: 250, peak: [3200, 2, 8], lp: 9000, gain: [0.02, 0.04],
+  },
+  // Big V8: low, lumpy rumble with a rasp, like a muscle or rally car.
+  'rc-v8': {
+    label: 'V8 rumble', gears: 6, idle: 55, top: 190, topStep: 10, drop: 0.66,
+    oscs: [{ type: 'square', mult: 1, gain: 1 }, { type: 'sawtooth', mult: 0.5, gain: 0.8 }, { type: 'sawtooth', mult: 2.01, gain: 0.3 }],
+    drive: 5, hp: 35, peak: [500, 1, 7], lp: 1600, gain: [0.035, 0.05],
+    lope: { mult: 0.25, depth: 0.45 },
+  },
+};
+
+// Engine note (Hz) for a voice at a field speed of 0..1.
+export function enginePitch(voice, level) {
+  const v = RACE_VOICES[voice] ?? RACE_VOICES.racecar;
+  const x = Math.max(0, Math.min(1, level)) * v.gears;
+  const gear = Math.min(v.gears - 1, Math.floor(x));
   const rev = Math.min(1, x - gear);
-  const top = 560 + gear * 25;
-  const bottom = gear === 0 ? 120 : top * 0.68;
+  const top = v.top + gear * v.topStep;
+  const bottom = gear === 0 ? v.idle : top * v.drop;
   return bottom + rev * (top - bottom);
 }
+export const raceCarPitch = (level) => enginePitch('racecar', level);
 
 function softClip(amount) {
   const n = 1024;
@@ -150,41 +183,83 @@ function softClip(amount) {
 function buildEngine() {
   const g = ctx.createGain();
   g.gain.value = 0;
-  if (engineType === 'racecar') {
-    // Two detuned buzzy oscillators, driven into soft clipping and shaped
-    // to a bright, nasal scream.
-    const a = ctx.createOscillator();
-    a.type = 'sawtooth';
-    const b = ctx.createOscillator();
-    b.type = 'square';
-    const bMix = ctx.createGain();
-    bMix.gain.value = 0.5;
+  const v = RACE_VOICES[engineType];
+  if (v) {
     const shaper = ctx.createWaveShaper();
-    shaper.curve = softClip(3);
+    shaper.curve = softClip(v.drive);
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = 140;
+    hp.frequency.value = v.hp;
     const peak = ctx.createBiquadFilter();
     peak.type = 'peaking';
-    peak.frequency.value = 2200;
-    peak.Q.value = 1.2;
-    peak.gain.value = 6;
+    [peak.frequency.value, peak.Q.value, peak.gain.value] = v.peak;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 5000;
-    a.connect(shaper);
-    b.connect(bMix).connect(shaper);
-    shaper.connect(hp).connect(peak).connect(lp).connect(g).connect(master);
-    a.start();
-    b.start();
+    lp.frequency.value = v.lp;
+    // The V8's lope: the level wobbles at a fraction of the engine note.
+    const body = ctx.createGain();
+    shaper.connect(hp).connect(peak).connect(lp).connect(body).connect(g).connect(master);
+    const nodes = [];
+    const oscs = v.oscs.map(({ type, mult, gain }) => {
+      const o = ctx.createOscillator();
+      o.type = type;
+      const og = ctx.createGain();
+      og.gain.value = gain;
+      o.connect(og).connect(shaper);
+      o.start();
+      nodes.push(o);
+      return { o, mult };
+    });
+    let lope = null;
+    if (v.lope) {
+      const lfo = ctx.createOscillator();
+      const depth = ctx.createGain();
+      depth.gain.value = v.lope.depth;
+      body.gain.value = 1 - v.lope.depth / 2;
+      lfo.connect(depth).connect(body.gain);
+      lfo.start();
+      nodes.push(lfo);
+      lope = lfo;
+    }
+    // Turbo whistle: a quiet sine high above the note.
+    let whine = null;
+    if (v.whine) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      const wg = ctx.createGain();
+      wg.gain.value = v.whine.gain;
+      o.connect(wg).connect(g);
+      o.start();
+      nodes.push(o);
+      whine = o;
+    }
+    // Turbo whoosh: filtered noise that grows with speed.
+    let whoosh = null;
+    if (v.whoosh) {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.value = 2500;
+      f.Q.value = 0.8;
+      const wg = ctx.createGain();
+      wg.gain.value = 0;
+      src.connect(f).connect(wg).connect(g);
+      src.start();
+      nodes.push(src);
+      whoosh = wg;
+    }
     return {
       g,
-      nodes: [a, b],
+      nodes,
       set(level, t) {
-        const f = raceCarPitch(level);
-        a.frequency.setTargetAtTime(f, t, 0.04);
-        b.frequency.setTargetAtTime(f * 2.006, t, 0.04);
-        g.gain.setTargetAtTime(level > 0.01 ? 0.025 + level * 0.045 : 0, t, 0.12);
+        const f = enginePitch(engineType, level);
+        for (const { o, mult } of oscs) o.frequency.setTargetAtTime(f * mult, t, 0.04);
+        if (lope) lope.frequency.setTargetAtTime(f * v.lope.mult, t, 0.04);
+        if (whine) whine.frequency.setTargetAtTime(f * v.whine.mult, t, 0.06);
+        if (whoosh) whoosh.gain.setTargetAtTime(level * v.whoosh, t, 0.2);
+        g.gain.setTargetAtTime(level > 0.01 ? v.gain[0] + level * v.gain[1] : 0, t, 0.12);
       },
     };
   }

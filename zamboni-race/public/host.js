@@ -779,7 +779,7 @@ for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
 }
 // The Sound button steps through Zamboni sound, race car sound, and off.
 function refreshSoundBtn() {
-  $('sound-btn').textContent = !soundOn() ? '🔇 Sound off' : engineSound() === 'racecar' ? '🏎️ Race car sound' : '🔊 Zamboni sound';
+  $('sound-btn').textContent = !soundOn() ? '🔇 Sound off' : engineSound() !== 'zamboni' ? '🏎️ Race car sound' : '🔊 Zamboni sound';
 }
 $('sound-btn').addEventListener('click', () => {
   if (!soundOn()) {
