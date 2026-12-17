@@ -1886,3 +1886,37 @@ body.watching .poster-btn,
 body.watching #coach-btn {
   display: none;
 }
+
+/* ---------- v1.8.2: keep the lobby clear of the bottom buttons ---------- */
+/* host.js measures the button bar into --toolbar-space; the lobby card ends above it
+   and scrolls inside, so Start race is never under the buttons. */
+#lobby {
+  box-sizing: border-box;
+  padding: max(1vh, env(safe-area-inset-top)) 0 var(--toolbar-space, 8vh);
+}
+
+#lobby .lobby-card {
+  max-height: 100%;
+}
+
+.host-buttons {
+  right: max(1.5vw, env(safe-area-inset-right));
+  flex-wrap: wrap;
+}
+
+.host-buttons button {
+  white-space: nowrap;
+}
+
+/* Narrow screens: center the buttons and put the version just above them. */
+@media (max-width: 700px) {
+  .host-buttons {
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .host .version-tag {
+    bottom: calc(var(--toolbar-space, 8vh) - 4px);
+    right: max(2vw, env(safe-area-inset-right));
+  }
+}

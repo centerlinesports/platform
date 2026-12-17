@@ -1,9 +1,18 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.8.1';
+export const VERSION = '1.8.2';
 
 export const CHANGES = [
+  {
+    version: '1.8.2',
+    date: '2026-12-17',
+    title: 'Lobby fits phones, power-ups start off',
+    items: [
+      'On phones the Start race button no longer sits under the buttons at the bottom of the big screen.',
+      '⚡ Power-ups and hazards now start off. Tick it in the lobby to turn them on.',
+    ],
+  },
   {
     version: '1.8.1',
     date: '2026-12-16',

@@ -37,7 +37,7 @@ export class Room {
     this.laps = 3;
     this.mode = 'laps';
     this.timeLimit = 90;
-    this.items = true; // power-ups and hazards on the ice
+    this.items = false; // power-ups and hazards on the ice (off until the host turns them on)
     this.cpuLevel = 'normal';
     this.spectators = new Set(); // screens that only watch (parents' phones)
     this.theme = 'arena'; // how the big screen draws the rink
