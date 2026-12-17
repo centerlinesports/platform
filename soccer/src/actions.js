@@ -2,13 +2,13 @@
 import { G } from './g.js';
 import { animBack, animNext, animPlay, animReset } from './anim.js';
 import { NET_DIRS, isGoal, isLeftView, isSkate } from './constants.js';
-import { newDrill, newPlan, saveSettings } from './data.js';
+import { newDrill, newPlan, samplePlan, saveSettings } from './data.js';
 import { commit, copySel, delSel, dupSel, finishDrawing, nextNum, pasteAt, pushUndo, redo, undo } from './edit.js';
 import { closeDrawer, exportPlans, freshIds, openDrawer, openDrill, openPlan, resetEditor, saveImage, savePDF, slug } from './files.js';
 import { histPick, newFromTpl, openHistory, openNewPlan, saveTemplate } from './history.js';
 import { boardPt, zoomAround } from './input.js';
 import { libAdd, libSaveGo, openLibSave, openLibrary, renderLibList } from './library.js';
-import { askPassword, backupNow, centerTilesH, closeMenu, closeModal, hashPw, lockNow, openHelp, openMenu, openSettings, renderCenterBox, renderNotice, renderPwBox, rinkTilesH, setTab } from './menu.js';
+import { askPassword, backupNow, centerTilesH, closeMenu, closeModal, hashPw, lockNow, openGuide, openHelp, openMenu, openSettings, renderCenterBox, renderNotice, renderPwBox, rinkTilesH, setTab } from './menu.js';
 import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
 import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderTools, renderUI } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
@@ -59,6 +59,11 @@ export const ACT={
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
   dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
+  resetSample:()=>{ const fresh=samplePlan(), old=G.db.plans.find(p=>p.sample)||G.db.plans.find(p=>p.name===fresh.name);
+    if(old){ if(!confirm(`Put “${old.name}” back to the original sample plan? Changes you made to it will be replaced. Your other plans are not touched.`)) return;
+      Object.assign(old,{name:fresh.name,date:fresh.date,drills:fresh.drills,sample:true,startTime:'',absent:[],groups:[]}); }
+    else G.db.plans.push(fresh);
+    const p=old||fresh; G.plan=p; G.drill=p.drills[0]; G.undoStack=[]; G.redoStack=[]; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(old?'Sample plan reset':'Sample plan added'); },
   delPlan:()=>{ if(!confirm(`Delete the plan "${G.plan.name}" and all its drills? This can't be undone.`)) return; G.db.plans=G.db.plans.filter(p=>p!==G.plan); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
   openDrill:b=>openDrill(b.dataset.id),
   addDrill:()=>{ const d=newDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
@@ -67,9 +72,11 @@ export const ACT={
   drillUp:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>0){ [G.plan.drills[i-1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i-1]]; touch(); save(); renderDrillList(); renderHeader(); } },
   drillDown:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>=0&&i<G.plan.drills.length-1){ [G.plan.drills[i+1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i+1]]; touch(); save(); renderDrillList(); renderHeader(); } },
   animReset:()=>animReset(), animBack, animPlay, animNext,
+  // Play-bar shortcut for Settings → Field → While a drill plays → Running lines.
+  linesTog:()=>{ const hide=G.settings.animLines!=='hide'; if(hide) G.settings.lastAnimLines=G.settings.animLines||'all'; G.settings.animLines=hide?'hide':(G.settings.lastAnimLines||'all'); saveSettings(); renderLines(); renderAnimBar(); if(!G.A) toast(hide?'Lines will be hidden while the drill plays':'Lines will show while the drill plays'); const s=$('#sALines'); if(s) s.value=G.settings.animLines; },
   loop:()=>{ G.loop=!G.loop; renderAnimBar(); },
   img:saveImage, pdf:savePDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
-  eraseLines:()=>{ if(!G.drill.lines.length&&!G.drill.objects.length) return; pushUndo(); G.drill.lines=[]; G.drill.objects=[]; G.selection=null; G.drawing=null; animReset(true); commit(); toast('Drawing erased — tap Undo to bring it back'); },
+  eraseLines:()=>{ if(!G.drill.lines.length&&!G.drill.objects.length) return; if(!confirm(`Erase everything drawn on “${G.drill.name||'this drill'}”? (You can undo.)`)) return; pushUndo(); G.drill.lines=[]; G.drill.objects=[]; G.selection=null; G.drawing=null; animReset(true); commit(); toast('Drawing erased — tap Undo to bring it back'); },
   clearSel:()=>{ G.selection=null; refresh(); },
   exportPlan:()=>exportPlans([G.plan],slug(G.plan.name)+'.json'),
   exportAll:()=>backupNow(),
@@ -110,7 +117,7 @@ export const ACT={
   pickLogo:()=>$('#logoIn').click(),
   cColor:b=>{ G.settings.center[b.dataset.k]=b.dataset.v||null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
   removeLogo:()=>{ G.settings.center.image=null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
-  settings:openSettings, help:openHelp, closeModal,
+  settings:openSettings, help:openGuide, closeModal,
   lock:lockNow, unlock:askPassword,
   setPw:async()=>{ const a=$('#pw1').value, b=$('#pw2').value; if(a.length<3){ toast('Use at least 3 characters'); return; } if(a!==b){ toast('Passwords do not match'); return; } G.settings.pwHash=await hashPw(a); saveSettings(); renderPwBox(); toast('Password saved'); },
   removePw:()=>{ if(!confirm('Remove the password? The app will always open in edit mode.')) return; G.settings.pwHash=null; saveSettings(); renderPwBox(); toast('Password removed'); }

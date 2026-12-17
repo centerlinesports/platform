@@ -1,7 +1,9 @@
 // Builds hockey.html, the one-file app, from the ES modules in src/.
 //
 //   node build.mjs          write hockey.html
-//   node build.mjs --check  exit 1 if hockey.html is out of date (CI runs this)
+//   node build.mjs --check  exit 1 if hockey.html or how-to.html is out of date (CI runs this)
+//
+// It also turns HOW-TO-USE.md into how-to.html (see howto.mjs).
 //
 // No dependencies. The modules came from a single script, so their top-level
 // names never clash: the build joins them in the order main.js imports them,
@@ -11,6 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { howtoPage } from './howto.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, 'src');
@@ -35,14 +38,17 @@ if (!tags.test(html)) throw new Error('app.html: module script tags not found');
 const built = html.replace(tags, () =>
   `<script>\n'use strict';\n/* Built by build.mjs from src/. Edit the files in src/, then run: node build.mjs */\n${js}\n</script>`);
 
-const target = join(here, 'hockey.html');
+// how-to.html: the full guide, opened from ⋯ → How to use.
+const guide = howtoPage({ md: readFileSync(join(here, 'HOW-TO-USE.md'), 'utf8'), title: 'Hockey Plans: How to use', app: 'hockey.html', accent: '#1d4ed8' });
+const outputs = [['hockey.html', built], ['how-to.html', guide]];
 if (process.argv.includes('--check')) {
-  if (readFileSync(target, 'utf8') !== built) {
-    console.error('hockey.html is out of date with src/. Run: node hockey/build.mjs');
+  const stale = outputs.filter(([f, body]) => { try { return readFileSync(join(here, f), 'utf8') !== body; } catch { return true; } }).map(([f]) => f);
+  if (stale.length) {
+    console.error(`${stale.join(' and ')} out of date with src/ and HOW-TO-USE.md. Run: node hockey/build.mjs`);
     process.exit(1);
   }
-  console.log('hockey.html is up to date');
+  console.log('hockey.html and how-to.html are up to date');
 } else {
-  writeFileSync(target, built);
-  console.log(`wrote hockey.html (${order.length} modules, ${built.length} bytes)`);
+  for (const [f, body] of outputs) writeFileSync(join(here, f), body);
+  console.log(`wrote hockey.html (${order.length} modules, ${built.length} bytes) and how-to.html`);
 }

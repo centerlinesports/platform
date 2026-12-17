@@ -64,6 +64,8 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 #stage.tilted{background:#ffffff!important}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block}
 #snapBar{display:flex;align-items:center;gap:6px;background:#f8fafc;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
+input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px solid #2563eb;border-radius:9px;padding:3px 10px;font-weight:700;font-family:-apple-system,Helvetica,Arial,sans-serif;text-align:center;background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.25);outline:none}
+#btnLines:not(.on){color:#94a3b8;text-decoration:line-through}
 #animBar{display:flex;align-items:center;gap:6px;background:#fff;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
 .ab{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:9px;height:36px;min-width:40px;padding:0 10px;font-weight:600;font-size:14px}
 .ab.pri{background:#16a34a;border-color:#16a34a;color:#fff;min-width:96px}
@@ -279,7 +281,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <button id="zoomBtn" data-act="zoomReset" hidden></button>
    <div id="capView" aria-live="polite" hidden></div>
    <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Field">
-    <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
+    <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><rect id="viewFitR" fill="none" stroke="none" pointer-events="none"/><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
    </svg>
   </div>
   <div id="snapBar">
@@ -298,6 +300,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <span class="spacer"></span>
    <div id="camSeg" class="camseg" role="group" aria-label="Camera view"><button data-act="cam" data-v="flat" class="on" title="Flat: top-down, for drawing"><svg viewBox="0 0 44 26"><rect x="2" y="3" width="40" height="20" fill="#4f9d55" stroke="#14532d" stroke-width="1.4"/><g fill="none" stroke="#fff" stroke-width="1"><line x1="22" y1="3.5" x2="22" y2="22.5"/><circle cx="22" cy="13" r="3.4"/><rect x="2.5" y="8" width="5" height="10"/><rect x="36.5" y="8" width="5" height="10"/></g></svg><span>Flat</span></button><button data-act="cam" data-v="long" title="Long side: from the touchline"><svg viewBox="0 0 44 26"><path d="M7 6H37L42.5 23H1.5Z" fill="#4f9d55" stroke="#14532d" stroke-width="1.4"/><g fill="none" stroke="#fff" stroke-width="1"><line x1="22" y1="6.5" x2="22" y2="22.5"/><ellipse cx="22" cy="15" rx="4.2" ry="2.6"/></g></svg><span>Long side</span></button><button data-act="cam" data-v="short" title="Short side: from behind the goal"><svg viewBox="0 0 44 26"><path d="M15 2.5H29L34 24H10Z" fill="#4f9d55" stroke="#14532d" stroke-width="1.4"/><g fill="none" stroke="#fff" stroke-width="1"><line x1="12.6" y1="13" x2="31.4" y2="13"/><rect x="17" y="19.5" width="10" height="4"/></g></svg><span>Short side</span></button></div>
    <select id="speedSel" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+   <button class="ab on" data-act="linesTog" id="btnLines" title="Show or hide the lines while the drill plays" aria-pressed="true">〰 Lines</button>
    <button class="ab" data-act="loop" id="btnLoop">⟲ Loop</button>
   </footer>
  </div>

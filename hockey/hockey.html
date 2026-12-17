@@ -69,6 +69,8 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 #splash svg{max-width:80vw;height:auto}
 #splash .sub{font:600 20px -apple-system,Helvetica,Arial,sans-serif;color:#0B1F3A;letter-spacing:.06em;text-transform:uppercase}
 #splash .tap{font:14px -apple-system,Helvetica,Arial,sans-serif;color:#64748b;margin-top:18px}
+input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px solid #2563eb;border-radius:9px;padding:3px 10px;font-weight:700;font-family:-apple-system,Helvetica,Arial,sans-serif;text-align:center;background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.25);outline:none}
+#btnLines:not(.on){color:#94a3b8;text-decoration:line-through}
 #animBar{display:flex;align-items:center;gap:6px;background:#fff;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
 .ab{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:9px;height:36px;min-width:40px;padding:0 10px;font-weight:600;font-size:14px}
 .ab.pri{background:#16a34a;border-color:#16a34a;color:#fff;min-width:96px}
@@ -284,7 +286,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <button id="zoomBtn" data-act="zoomReset" hidden></button>
    <div id="capView" aria-live="polite" hidden></div>
    <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rink">
-    <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
+    <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><rect id="viewFitR" fill="none" stroke="none" pointer-events="none"/><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
    </svg>
   </div>
   <div id="snapBar">
@@ -303,11 +305,12 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <span class="spacer"></span>
    <div id="camSeg" class="camseg" role="group" aria-label="Camera view"><button data-act="cam" data-v="flat" class="on" title="Flat: top-down, for drawing"><svg viewBox="0 0 44 26"><rect x="2" y="3" width="40" height="20" rx="7" fill="#fff" stroke="#334155" stroke-width="1.6"/><line x1="22" y1="4" x2="22" y2="22" stroke="#c8102e" stroke-width="1.4"/><line x1="15" y1="4" x2="15" y2="22" stroke="#0033a0" stroke-width="1.2"/><line x1="29" y1="4" x2="29" y2="22" stroke="#0033a0" stroke-width="1.2"/><circle cx="22" cy="13" r="3.2" fill="none" stroke="#0033a0" stroke-width=".9"/></svg><span>Flat</span></button><button data-act="cam" data-v="long" title="Long side: from the side boards"><svg viewBox="0 0 44 26"><path d="M9 6H35Q38 6 39.5 9L42.5 19Q43.5 23 39 23H5Q.5 23 1.5 19L4.5 9Q6 6 9 6Z" fill="#fff" stroke="#334155" stroke-width="1.6"/><line x1="22" y1="6.6" x2="22" y2="22.4" stroke="#c8102e" stroke-width="1.4"/><line x1="16" y1="6.6" x2="14.2" y2="22.4" stroke="#0033a0" stroke-width="1.2"/><line x1="28" y1="6.6" x2="29.8" y2="22.4" stroke="#0033a0" stroke-width="1.2"/><ellipse cx="22" cy="15" rx="3.8" ry="2.4" fill="none" stroke="#0033a0" stroke-width=".9"/></svg><span>Long side</span></button><button data-act="cam" data-v="short" title="Short side: from behind the net"><svg viewBox="0 0 44 26"><path d="M17 2.5H27Q31 2.5 31.4 6L33.6 20Q34 24 29 24H15Q10 24 10.4 20L12.6 6Q13 2.5 17 2.5Z" fill="#fff" stroke="#334155" stroke-width="1.6"/><line x1="11.8" y1="12.2" x2="32.2" y2="12.2" stroke="#c8102e" stroke-width="1.4"/><line x1="12.4" y1="8.6" x2="31.6" y2="8.6" stroke="#0033a0" stroke-width="1.1"/><line x1="11.2" y1="16.4" x2="32.8" y2="16.4" stroke="#0033a0" stroke-width="1.2"/><rect x="20" y="21" width="4" height="1.8" fill="none" stroke="#c8102e" stroke-width=".8"/></svg><span>Short side</span></button></div>
    <select id="speedSel" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+   <button class="ab on" data-act="linesTog" id="btnLines" title="Show or hide the lines while the drill plays" aria-pressed="true">〰 Lines</button>
    <button class="ab" data-act="loop" id="btnLoop">⟲ Loop</button>
   </footer>
  </div>
 </div>
-<div id="splash" role="dialog" aria-label="Center Line Ice"><div id="splashLogo"></div><div class="sub">Hockey Practice Planner</div><div class="tap">Tap to start</div></div>
+<div id="splash" role="dialog" aria-label="Center Line Sports"><div id="splashLogo"></div><div class="sub">Hockey Practice Planner</div><div class="tap">Tap to start</div></div>
 <div id="scrim" data-act="drawerClose"></div>
 <div id="menu" role="menu" aria-label="More"></div>
 <div id="modal"></div>
@@ -329,7 +332,7 @@ const G = {};
 // Fixed tables: line kinds, colours, roles, views, symbols, default settings.
 
 /* ================= constants ================= */
-const APP_VERSION='2026.12.16';
+const APP_VERSION='2026.12.17';
 const STORE='hockeyPlanner.v1', SSTORE='hockeyPlanner.settings.v1';
 const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75}};
 const LINE_KINDS=Object.keys(KIND);
@@ -376,7 +379,7 @@ const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[]},objects:[],lines:[]}; }
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 function samplePlan(){
-  const p=newPlan('Sample practice'); p.drills=[];
+  const p=newPlan('Sample practice'); p.sample=true; p.drills=[];
   const o=(type,x,y,extra={})=>({id:uid(),type,x,y,...extra});
   const P=(role,num,team,x,y)=>o('player',x,y,{role,num,team});
   const L=(kind,pts,color,step,extra={})=>({id:uid(),kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x,y})),...extra});
@@ -504,14 +507,19 @@ G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', 
 G.selection=null, G.drawing=null, G.drag=null, G.lastCenterTap=null;
 G.undoStack=[], G.redoStack=[];
 G.rot=0, G.cam='flat', G.zoom=null;
-const CAM={long:40,short:50};
+const CAM={long:40,short:50,shortTall:32};
 function fitTilt(){
   stage.classList.toggle('tilted',G.cam!=='flat'); board.style.transformOrigin='50% 50%';
   if(G.cam==='flat'){ board.style.transform=''; return; }
   const sr=stage.getBoundingClientRect(); if(!sr.width) return;
-  const P=Math.round(Math.max(sr.width,sr.height)*1.5), base=`perspective(${P}px) rotateX(${G.cam==='long'?CAM.long:CAM.short}deg)`;
+  const P=Math.round(Math.max(sr.width,sr.height)*1.5), tall=sr.height>sr.width*1.05,
+    // On a tall screen (iPhone, iPad upright) the wide Short side view runs out of width long before
+    // height, so tilt it less: the rink stands taller and fills more of the screen.
+    base=`perspective(${P}px) rotateX(${G.cam==='long'?CAM.long:(tall?CAM.shortTall:CAM.short)}deg)`;
   board.style.transform=base;
-  const r=rinkLayer.getBoundingClientRect(); if(!r.width) return;
+  // Fit the part of the rink that is on show (Half and Zone hide the rest), not the whole rink
+  // drawing: measuring the hidden half left the tilted views small with empty space beside them.
+  const fr=$('#viewFitR'), r=(fr&&fr.getAttribute('width')?fr:rinkLayer).getBoundingClientRect(); if(!r.width) return;
   const sc=Math.min(sr.width*.96/r.width, sr.height*.92/r.height);
   const ox=sr.left+sr.width/2, oy=sr.top+sr.height/2, cx=r.left+r.width/2, cy=r.top+r.height/2;
   board.style.transform=`translate(${R1(-sc*(cx-ox))}px,${R1(-sc*(cy-oy))}px) scale(${R1(sc*1000)/1000}) ${base}`;
@@ -801,7 +809,7 @@ function applyView(){
   if(G.rot) world.setAttribute('transform',`rotate(${G.rot})`); else world.removeAttribute('transform');
   fitTilt();
   document.querySelectorAll('#camSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===G.cam));
-  const cr=$('#viewClipR'); cr.setAttribute('x',b.x); cr.setAttribute('y',b.y); cr.setAttribute('width',b.w); cr.setAttribute('height',b.h);
+  for(const r of [$('#viewClipR'),$('#viewFitR')]){ r.setAttribute('x',b.x); r.setAttribute('y',b.y); r.setAttribute('width',b.w); r.setAttribute('height',b.h); }
 }
 function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot); if(G.cam!=='flat') fitTilt(); }
 function renderLines(){
@@ -935,6 +943,7 @@ function renderAnimBar(){ renderCapView();
   setText($('#stepLbl'),G.A?`Step ${G.A.si+1} of ${n}`:(G.drill.lines.length?`${n} step${n>1?'s':''}`:'No lines yet'));
   const bp=$('#btnPlay'), playing=!!(G.A&&G.A.playing); setText(bp,playing?'⏸ Pause':'▶︎ Play'); bp.setAttribute('aria-pressed',String(playing));
   $('#btnLoop').classList.toggle('on',G.loop);
+  const bl=$('#btnLines'); if(bl){ const on=G.settings.animLines!=='hide'; if(bl.classList.contains('on')!==on){ bl.classList.toggle('on',on); bl.setAttribute('aria-pressed',String(on)); } }
 }
 function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`Rink: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
 function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
@@ -1058,6 +1067,9 @@ board.addEventListener('pointerdown',e=>{
   if(G.tool==='select'&&tgt&&((tgt.dataset.oid&&inMulti('objs',tgt.dataset.oid))||(tgt.dataset.lid&&inMulti('lines',tgt.dataset.lid)))){
     const sm=getSel(); G.drag={type:'group',start:p,objs:sm.objs.map(o=>({o,x:o.x,y:o.y})),lines:sm.lines.map(l=>({l,pts:l.points.map(q=>({...q}))})),snap:snap(),moved:false}; return; }
   if(tgt&&tgt.dataset.oid){ const o=objById(tgt.dataset.oid); if(o){
+    // Double-click / double-tap a text box to type in place (the editor opens on pointerup,
+    // because iPhone/iPad only show the keyboard for a focus made when the finger lifts).
+    if(o.type==='text'&&G.tool==='select'){ const now=Date.now(); if(G.lastTextTap&&G.lastTextTap.id===o.id&&now-G.lastTextTap.t<450){ G.lastTextTap=null; G.textEditId=o.id; } else G.lastTextTap={id:o.id,t:now}; }
     G.selection=G.tool==='select'?{kind:'obj',id:o.id}:null;
     G.drag={type:'obj',id:o.id,start:p,orig:{x:o.x,y:o.y},attached:attachedPts(o),snap:snap(),moved:false};
     renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); return; } }
@@ -1101,6 +1113,7 @@ board.addEventListener('pointermove',e=>{
     renderLines(); renderObjects(); renderUI(); const sl=ctxEl.querySelector('.xr'); if(sl){ const sel=getSel(); if(sel){ const v=G.xMode==='rotate'&&sel.o?Math.round(((sel.o.rot||0)+540)%360-180):G.xMode==='scale'&&sel.o?Math.round((sel.o.scale||1)*100):G.xMode==='width'&&sel.l?Math.round((sel.l.width||1)*100):null; if(v!==null){ sl.value=v; sl.nextElementSibling.textContent=v+(G.xMode==='rotate'?'°':'%'); } } } }
 });
 function endDrag(e){
+  if(G.textEditId){ const id=G.textEditId; G.textEditId=null; const dr=G.drag; G.drag=null; if(!(dr&&dr.moved)&&e.type!=='pointercancel'){ const o=objById(id); if(o){ refresh(); editTextInPlace(o); } return; } if(dr&&dr.moved) commit(); return; }
   if(!G.drag) return; const d=G.drag; G.drag=null;
   const p=e.type==='pointercancel'?(d.last||d.start):toWorld(e);
   if(d.type==='draw'){
@@ -1117,6 +1130,19 @@ function endDrag(e){
       G.selection=objs.length+lines.length===0?null:(objs.length+lines.length===1?(objs.length?{kind:'obj',id:objs[0]}:{kind:'line',id:lines[0]}):{kind:'multi',objs,lines}); }
     refresh(); return; }
   if(d.moved){ if(d.type==='pt'){ const l=lineById(d.lid); if(l&&(d.i===0||d.i===l.points.length-1)) l.points[d.i]=snapPt(l.points[d.i],l.id); } commit(); }
+}
+// Type straight onto the rink: an input laid over the text box. Enter or tapping away keeps
+// the change (one Undo step); Escape puts the old text back.
+function editTextInPlace(o){
+  const g=objLayer.querySelector(`[data-oid="${o.id}"]`); if(!g) return; const r=(g.querySelector('text')||g).getBoundingClientRect(), s0=snap(), before=o.text||'';
+  const inp=document.createElement('input'); inp.className='tedit'; inp.value=before; inp.maxLength=60; inp.setAttribute('aria-label','Text on the rink'); inp.enterKeyHint='done';
+  // 16px or more stops iPhone Safari zooming the page in when the field gets focus.
+  Object.assign(inp.style,{left:R1(r.left+r.width/2)+'px',top:R1(r.top+r.height/2)+'px',fontSize:R1(Math.max(16,Math.min(40,Math.min(r.width,r.height)*.62)))+'px',color:o.color&&o.color!=='#ffffff'?o.color:'#111827',width:Math.round(Math.min(innerWidth-24,Math.max(160,Math.max(r.width,r.height)*1.3+40)))+'px'});
+  document.body.appendChild(inp); inp.focus(); inp.select();
+  let done=false; const finish=keep=>{ if(done) return; done=true; const v=inp.value; inp.remove();
+    if(keep&&v.trim()&&v!==before){ pushUndo(s0); o.text=v; commit(); } else refresh(); };
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); finish(true); } else if(ev.key==='Escape'){ ev.preventDefault(); finish(false); } });
+  inp.addEventListener('blur',()=>finish(true));
 }
 board.addEventListener('pointerup',endDrag);
 board.addEventListener('pointercancel',endDrag);
@@ -1277,7 +1303,7 @@ $('#logoIn').addEventListener('change',async e=>{
 });
 function logoSVG(dark,h){
   const n=dark?'#FFFFFF':'#0B1F3A', ice=dark?'#9FD3F0':'#4FA8D8', F='font-family="Barlow Condensed,\'Arial Narrow\',\'Helvetica Neue\',Arial,sans-serif"', T=w=>`textLength="${w}" lengthAdjust="spacingAndGlyphs"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 140" height="${h}" width="${Math.round(h*380/140)}" role="img" aria-label="Center Line Ice"><text x="176" y="78" text-anchor="end" ${T(168)} ${F} font-weight="800" font-size="74" fill="${n}">CENTER</text><rect x="186" y="8" width="9" height="78" fill="#C8102E"/><text x="205" y="78" ${T(150)} ${F} font-weight="800" font-size="74" fill="${n}">LINE</text><line x1="40" y1="104" x2="160" y2="104" stroke="${ice}" stroke-width="2"/><line x1="222" y1="104" x2="342" y2="104" stroke="${ice}" stroke-width="2"/><text x="190.5" y="114" text-anchor="middle" ${T(56)} ${F} font-size="30" font-weight="600" fill="${ice}" letter-spacing="10">ICE</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 140" height="${h}" width="${Math.round(h*380/140)}" role="img" aria-label="Center Line Sports"><text x="176" y="78" text-anchor="end" ${T(168)} ${F} font-weight="800" font-size="74" fill="${n}">CENTER</text><rect x="186" y="8" width="9" height="78" fill="#C8102E"/><text x="205" y="78" ${T(150)} ${F} font-weight="800" font-size="74" fill="${n}">LINE</text><line x1="30" y1="104" x2="112" y2="104" stroke="${ice}" stroke-width="2"/><line x1="270" y1="104" x2="352" y2="104" stroke="${ice}" stroke-width="2"/><text x="190.5" y="114" text-anchor="middle" ${T(132)} ${F} font-size="30" font-weight="600" fill="${ice}">S P O R T S</text></svg>`;
 }
 async function svgImg(svg){ const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); try{ await img.decode(); }catch(e){ await new Promise(r=>{ img.onload=r; setTimeout(r,800); }); } return img; }
 function wrapText(g,text,maxW){ const out=[]; for(const para of String(text||'').split('\n')){ if(!para.trim()){ out.push(''); continue; } let line=''; for(const w of para.split(/\s+/)){ const t=line?line+' '+w:w; if(g.measureText(t).width>maxW&&line){ out.push(line); line=w; } else line=t; } out.push(line); } return out; }
@@ -1731,12 +1757,19 @@ async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <li>${store.persisted?'✅ Protected: the browser has agreed not to clear this data on its own.':'⚠︎ Not protected: the browser may clear it when space is low, or Safari may after 7 days without a visit. On iPhone and iPad, use the Home Screen app to avoid this.'}</li>
   ${used?`<li>${used}</li>`:''}
   <li>${off?'✅ Ready to work offline.':'Offline use starts after the app has loaded once from the internet.'}</li></ul>
+  <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
+  <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
   <p class="note">Version ${APP_VERSION}</p>`; }
 function renderPwBox(){
   const box=$('#pwBox'); if(!box) return;
   box.innerHTML=(G.settings.pwHash?`<p class="note">A password is set. The app opens view-only on this device; tap the title 5 times to unlock editing.</p>`:`<p class="note">With a password, the app opens view-only (play, print, export). Tap the title 5 times to unlock editing. It is stored only on this device and stops casual edits; it is not strong security.</p>`)+
    `<input type="password" id="pw1" placeholder="${G.settings.pwHash?'New password':'Password'}" autocomplete="new-password"><input type="password" id="pw2" placeholder="Repeat password" autocomplete="new-password"><div class="row" style="justify-content:flex-start"><button class="btn" data-act="setPw">${G.settings.pwHash?'Change password':'Set password'}</button>${G.settings.pwHash?'<button class="btn danger" data-act="removePw">Remove password</button>':''}</div>`;
 }
+// ⋯ → How to use opens the full guide (how-to.html, built from HOW-TO-USE.md) in a new tab.
+// If the browser blocks the new tab, the short in-app summary shows instead.
+// (When developing from src/app.html the guide is one folder up.)
+const GUIDE=/\/src\/[^/]*$/.test(location.pathname)?'../how-to.html':'how-to.html';
+function openGuide(){ closeMenu(); let w=null; try{ w=window.open(GUIDE,'_blank'); }catch(e){} if(!w) openHelp(); }
 function openHelp(){
   openModal(`<h3>How to use</h3><ul>
   <li><b>Place:</b> pick Player, Coach, Puck, Pucks, Cone or Net, then tap the rink. Drag anything to move it.</li>
@@ -1752,7 +1785,7 @@ function openHelp(){
   <li><b>Roster:</b> ⋯ → Settings → Teams. Type players as “17 Jake Smith”, then pick names for players on the rink.</li>
   <li><b>Zoom:</b> pinch with two fingers (trackpad pinch on a Mac). Tap ⤢ Fit to zoom out.</li>
   <li><b>Works offline</b> once it has opened with internet. Back up with ⋯ → Export all plans; the app reminds you.</li></ul>
-  <div class="row"><button class="btn pri" data-act="closeModal">Got it</button></div>`);
+  <div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Got it</button></div>`);
 }
 
 /* ---------- actions.js ---------- */
@@ -1800,6 +1833,11 @@ const ACT={
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
   dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
+  resetSample:()=>{ const fresh=samplePlan(), old=G.db.plans.find(p=>p.sample)||G.db.plans.find(p=>p.name===fresh.name);
+    if(old){ if(!confirm(`Put “${old.name}” back to the original sample plan? Changes you made to it will be replaced. Your other plans are not touched.`)) return;
+      Object.assign(old,{name:fresh.name,date:fresh.date,drills:fresh.drills,sample:true,startTime:'',absent:[],groups:[]}); }
+    else G.db.plans.push(fresh);
+    const p=old||fresh; G.plan=p; G.drill=p.drills[0]; G.undoStack=[]; G.redoStack=[]; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(old?'Sample plan reset':'Sample plan added'); },
   delPlan:()=>{ if(!confirm(`Delete the plan "${G.plan.name}" and all its drills? This can't be undone.`)) return; G.db.plans=G.db.plans.filter(p=>p!==G.plan); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
   openDrill:b=>openDrill(b.dataset.id),
   addDrill:()=>{ const d=newDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
@@ -1808,9 +1846,11 @@ const ACT={
   drillUp:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>0){ [G.plan.drills[i-1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i-1]]; touch(); save(); renderDrillList(); renderHeader(); } },
   drillDown:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>=0&&i<G.plan.drills.length-1){ [G.plan.drills[i+1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i+1]]; touch(); save(); renderDrillList(); renderHeader(); } },
   animReset:()=>animReset(), animBack, animPlay, animNext,
+  // Play-bar shortcut for Settings → Rink → While a drill plays → Skating lines.
+  linesTog:()=>{ const hide=G.settings.animLines!=='hide'; if(hide) G.settings.lastAnimLines=G.settings.animLines||'all'; G.settings.animLines=hide?'hide':(G.settings.lastAnimLines||'all'); saveSettings(); renderLines(); renderAnimBar(); if(!G.A) toast(hide?'Lines will be hidden while the drill plays':'Lines will show while the drill plays'); const s=$('#sALines'); if(s) s.value=G.settings.animLines; },
   loop:()=>{ G.loop=!G.loop; renderAnimBar(); },
   img:saveImage, pdf:savePDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
-  eraseLines:()=>{ if(!G.drill.lines.length&&!G.drill.objects.length) return; pushUndo(); G.drill.lines=[]; G.drill.objects=[]; G.selection=null; G.drawing=null; animReset(true); commit(); toast('Drawing erased — tap Undo to bring it back'); },
+  eraseLines:()=>{ if(!G.drill.lines.length&&!G.drill.objects.length) return; if(!confirm(`Erase everything drawn on “${G.drill.name||'this drill'}”? (You can undo.)`)) return; pushUndo(); G.drill.lines=[]; G.drill.objects=[]; G.selection=null; G.drawing=null; animReset(true); commit(); toast('Drawing erased — tap Undo to bring it back'); },
   clearSel:()=>{ G.selection=null; refresh(); },
   exportPlan:()=>exportPlans([G.plan],slug(G.plan.name)+'.json'),
   exportAll:()=>backupNow(),
@@ -1851,7 +1891,7 @@ const ACT={
   pickLogo:()=>$('#logoIn').click(),
   cColor:b=>{ G.settings.center[b.dataset.k]=b.dataset.v||null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
   removeLogo:()=>{ G.settings.center.image=null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
-  settings:openSettings, help:openHelp, closeModal,
+  settings:openSettings, help:openGuide, closeModal,
   lock:lockNow, unlock:askPassword,
   setPw:async()=>{ const a=$('#pw1').value, b=$('#pw2').value; if(a.length<3){ toast('Use at least 3 characters'); return; } if(a!==b){ toast('Passwords do not match'); return; } G.settings.pwHash=await hashPw(a); saveSettings(); renderPwBox(); toast('Password saved'); },
   removePw:()=>{ if(!confirm('Remove the password? The app will always open in edit mode.')) return; G.settings.pwHash=null; saveSettings(); renderPwBox(); toast('Password removed'); }

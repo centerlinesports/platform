@@ -69,6 +69,8 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 #splash svg{max-width:80vw;height:auto}
 #splash .sub{font:600 20px -apple-system,Helvetica,Arial,sans-serif;color:#0B1F3A;letter-spacing:.06em;text-transform:uppercase}
 #splash .tap{font:14px -apple-system,Helvetica,Arial,sans-serif;color:#64748b;margin-top:18px}
+input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px solid #2563eb;border-radius:9px;padding:3px 10px;font-weight:700;font-family:-apple-system,Helvetica,Arial,sans-serif;text-align:center;background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.25);outline:none}
+#btnLines:not(.on){color:#94a3b8;text-decoration:line-through}
 #animBar{display:flex;align-items:center;gap:6px;background:#fff;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
 .ab{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:9px;height:36px;min-width:40px;padding:0 10px;font-weight:600;font-size:14px}
 .ab.pri{background:#16a34a;border-color:#16a34a;color:#fff;min-width:96px}
@@ -284,7 +286,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <button id="zoomBtn" data-act="zoomReset" hidden></button>
    <div id="capView" aria-live="polite" hidden></div>
    <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rink">
-    <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
+    <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><rect id="viewFitR" fill="none" stroke="none" pointer-events="none"/><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
    </svg>
   </div>
   <div id="snapBar">
@@ -303,11 +305,12 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <span class="spacer"></span>
    <div id="camSeg" class="camseg" role="group" aria-label="Camera view"><button data-act="cam" data-v="flat" class="on" title="Flat: top-down, for drawing"><svg viewBox="0 0 44 26"><rect x="2" y="3" width="40" height="20" rx="7" fill="#fff" stroke="#334155" stroke-width="1.6"/><line x1="22" y1="4" x2="22" y2="22" stroke="#c8102e" stroke-width="1.4"/><line x1="15" y1="4" x2="15" y2="22" stroke="#0033a0" stroke-width="1.2"/><line x1="29" y1="4" x2="29" y2="22" stroke="#0033a0" stroke-width="1.2"/><circle cx="22" cy="13" r="3.2" fill="none" stroke="#0033a0" stroke-width=".9"/></svg><span>Flat</span></button><button data-act="cam" data-v="long" title="Long side: from the side boards"><svg viewBox="0 0 44 26"><path d="M9 6H35Q38 6 39.5 9L42.5 19Q43.5 23 39 23H5Q.5 23 1.5 19L4.5 9Q6 6 9 6Z" fill="#fff" stroke="#334155" stroke-width="1.6"/><line x1="22" y1="6.6" x2="22" y2="22.4" stroke="#c8102e" stroke-width="1.4"/><line x1="16" y1="6.6" x2="14.2" y2="22.4" stroke="#0033a0" stroke-width="1.2"/><line x1="28" y1="6.6" x2="29.8" y2="22.4" stroke="#0033a0" stroke-width="1.2"/><ellipse cx="22" cy="15" rx="3.8" ry="2.4" fill="none" stroke="#0033a0" stroke-width=".9"/></svg><span>Long side</span></button><button data-act="cam" data-v="short" title="Short side: from behind the net"><svg viewBox="0 0 44 26"><path d="M17 2.5H27Q31 2.5 31.4 6L33.6 20Q34 24 29 24H15Q10 24 10.4 20L12.6 6Q13 2.5 17 2.5Z" fill="#fff" stroke="#334155" stroke-width="1.6"/><line x1="11.8" y1="12.2" x2="32.2" y2="12.2" stroke="#c8102e" stroke-width="1.4"/><line x1="12.4" y1="8.6" x2="31.6" y2="8.6" stroke="#0033a0" stroke-width="1.1"/><line x1="11.2" y1="16.4" x2="32.8" y2="16.4" stroke="#0033a0" stroke-width="1.2"/><rect x="20" y="21" width="4" height="1.8" fill="none" stroke="#c8102e" stroke-width=".8"/></svg><span>Short side</span></button></div>
    <select id="speedSel" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+   <button class="ab on" data-act="linesTog" id="btnLines" title="Show or hide the lines while the drill plays" aria-pressed="true">〰 Lines</button>
    <button class="ab" data-act="loop" id="btnLoop">⟲ Loop</button>
   </footer>
  </div>
 </div>
-<div id="splash" role="dialog" aria-label="Center Line Ice"><div id="splashLogo"></div><div class="sub">Hockey Practice Planner</div><div class="tap">Tap to start</div></div>
+<div id="splash" role="dialog" aria-label="Center Line Sports"><div id="splashLogo"></div><div class="sub">Hockey Practice Planner</div><div class="tap">Tap to start</div></div>
 <div id="scrim" data-act="drawerClose"></div>
 <div id="menu" role="menu" aria-label="More"></div>
 <div id="modal"></div>

@@ -15,7 +15,8 @@
 - Gear: hurdles, agility ladders, and mannequins
 - Text labels on the field, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
 - Goals facing up, down, left, or right, plus mini goals
-- Step-by-step animation with play, pause, single step, speed control, and loop. The player who has the ball glows yellow while it plays, and a setting shows all lines, only the current step's lines, or none during playback
+- Double-click or double-tap a text box to edit it right on the drawing
+- Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the ball glows yellow while it plays, and a setting shows all lines, only the current step's lines, or none during playback
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the goal)
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time
 - **Run practice** mode for the sideline: drill countdown with an alarm, next drill, notes, attendance and groups, station rotation timer, and the screen kept awake
@@ -44,11 +45,13 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `index.html` | Short link: sends `centerlinesports.app/soccer/` to `soccer.html` (keeps any `?` or `#drill=` part) |
 | `soccer.html` | The whole app in one file, built from `src/` (don't edit it by hand) |
 | `src/` | The app's source: `app.html` (page and styles) and one ES module per area (see below) |
-| `build.mjs` | Builds `soccer.html` from `src/` (`node soccer/build.mjs`) |
+| `build.mjs` | Builds `soccer.html` from `src/`, and `how-to.html` from `HOW-TO-USE.md` (`node soccer/build.mjs`) |
+| `howto.mjs` | Small Markdown-to-HTML converter used for `how-to.html` (no dependencies) |
+| `how-to.html` | The full guide as a web page; **⋯ → How to use** opens it in a new tab. Built, don't edit |
 | `sw.js` | Service worker: keeps a copy of the app for offline use and spots new versions |
 | `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
 | `tests/` | Playwright smoke tests (see below) |
-| `HOW-TO-USE.md` | User guide |
+| `HOW-TO-USE.md` | User guide (edit this; `how-to.html` is built from it) |
 | `apple-touch-icon.png`, `icon-rounded-512.png` | App icons |
 
 ## How it works (technical)

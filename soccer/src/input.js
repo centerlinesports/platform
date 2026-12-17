@@ -6,7 +6,7 @@ import { attachedPts, commit, finishDrawing, makeObj, pasteAt, pushUndo, snap, s
 import { getView } from './markup.js';
 import { closeMenu, openSettings } from './menu.js';
 import { applyView, baseVB, refresh, renderCtx, renderLines, renderObjects, renderTools, renderUI } from './render.js';
-import { board, canEdit, ctxEl, getSel, inMulti, lineById, objById, world } from './state.js';
+import { board, canEdit, ctxEl, getSel, inMulti, lineById, objById, objLayer, world } from './state.js';
 import { save, touch } from './storage.js';
 import { $, R1, clone, dist, toast } from './util.js';
 
@@ -67,6 +67,9 @@ board.addEventListener('pointerdown',e=>{
   if(G.tool==='select'&&tgt&&((tgt.dataset.oid&&inMulti('objs',tgt.dataset.oid))||(tgt.dataset.lid&&inMulti('lines',tgt.dataset.lid)))){
     const sm=getSel(); G.drag={type:'group',start:p,objs:sm.objs.map(o=>({o,x:o.x,y:o.y})),lines:sm.lines.map(l=>({l,pts:l.points.map(q=>({...q}))})),snap:snap(),moved:false}; return; }
   if(tgt&&tgt.dataset.oid){ const o=objById(tgt.dataset.oid); if(o){
+    // Double-click / double-tap a text box to type in place (the editor opens on pointerup,
+    // because iPhone/iPad only show the keyboard for a focus made when the finger lifts).
+    if(o.type==='text'&&G.tool==='select'){ const now=Date.now(); if(G.lastTextTap&&G.lastTextTap.id===o.id&&now-G.lastTextTap.t<450){ G.lastTextTap=null; G.textEditId=o.id; } else G.lastTextTap={id:o.id,t:now}; }
     G.selection=G.tool==='select'?{kind:'obj',id:o.id}:null;
     G.drag={type:'obj',id:o.id,start:p,orig:{x:o.x,y:o.y},attached:attachedPts(o),snap:snap(),moved:false};
     renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); return; } }
@@ -110,6 +113,7 @@ board.addEventListener('pointermove',e=>{
     renderLines(); renderObjects(); renderUI(); const sl=ctxEl.querySelector('.xr'); if(sl){ const sel=getSel(); if(sel){ const v=G.xMode==='rotate'&&sel.o?Math.round(((sel.o.rot||0)+540)%360-180):G.xMode==='scale'&&sel.o?Math.round((sel.o.scale||1)*100):G.xMode==='width'&&sel.l?Math.round((sel.l.width||1)*100):null; if(v!==null){ sl.value=v; sl.nextElementSibling.textContent=v+(G.xMode==='rotate'?'°':'%'); } } } }
 });
 export function endDrag(e){
+  if(G.textEditId){ const id=G.textEditId; G.textEditId=null; const dr=G.drag; G.drag=null; if(!(dr&&dr.moved)&&e.type!=='pointercancel'){ const o=objById(id); if(o){ refresh(); editTextInPlace(o); } return; } if(dr&&dr.moved) commit(); return; }
   if(!G.drag) return; const d=G.drag; G.drag=null;
   const p=e.type==='pointercancel'?(d.last||d.start):toWorld(e);
   if(d.type==='draw'){
@@ -126,6 +130,19 @@ export function endDrag(e){
       G.selection=objs.length+lines.length===0?null:(objs.length+lines.length===1?(objs.length?{kind:'obj',id:objs[0]}:{kind:'line',id:lines[0]}):{kind:'multi',objs,lines}); }
     refresh(); return; }
   if(d.moved){ if(d.type==='pt'){ const l=lineById(d.lid); if(l&&(d.i===0||d.i===l.points.length-1)) l.points[d.i]=snapPt(l.points[d.i],l.id); } commit(); }
+}
+// Type straight onto the field: an input laid over the text box. Enter or tapping away keeps
+// the change (one Undo step); Escape puts the old text back.
+export function editTextInPlace(o){
+  const g=objLayer.querySelector(`[data-oid="${o.id}"]`); if(!g) return; const r=(g.querySelector('text')||g).getBoundingClientRect(), s0=snap(), before=o.text||'';
+  const inp=document.createElement('input'); inp.className='tedit'; inp.value=before; inp.maxLength=60; inp.setAttribute('aria-label','Text on the field'); inp.enterKeyHint='done';
+  // 16px or more stops iPhone Safari zooming the page in when the field gets focus.
+  Object.assign(inp.style,{left:R1(r.left+r.width/2)+'px',top:R1(r.top+r.height/2)+'px',fontSize:R1(Math.max(16,Math.min(40,Math.min(r.width,r.height)*.62)))+'px',color:o.color&&o.color!=='#ffffff'?o.color:'#111827',width:Math.round(Math.min(innerWidth-24,Math.max(160,Math.max(r.width,r.height)*1.3+40)))+'px'});
+  document.body.appendChild(inp); inp.focus(); inp.select();
+  let done=false; const finish=keep=>{ if(done) return; done=true; const v=inp.value; inp.remove();
+    if(keep&&v.trim()&&v!==before){ pushUndo(s0); o.text=v; commit(); } else refresh(); };
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); finish(true); } else if(ev.key==='Escape'){ ev.preventDefault(); finish(false); } });
+  inp.addEventListener('blur',()=>finish(true));
 }
 board.addEventListener('pointerup',endDrag);
 board.addEventListener('pointercancel',endDrag);

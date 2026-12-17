@@ -130,12 +130,19 @@ export async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <li>${store.persisted?'✅ Protected: the browser has agreed not to clear this data on its own.':'⚠︎ Not protected: the browser may clear it when space is low, or Safari may after 7 days without a visit. On iPhone and iPad, use the Home Screen app to avoid this.'}</li>
   ${used?`<li>${used}</li>`:''}
   <li>${off?'✅ Ready to work offline.':'Offline use starts after the app has loaded once from the internet.'}</li></ul>
+  <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
+  <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
   <p class="note">Version ${APP_VERSION}</p>`; }
 export function renderPwBox(){
   const box=$('#pwBox'); if(!box) return;
   box.innerHTML=(G.settings.pwHash?`<p class="note">A password is set. The app opens view-only on this device; tap the title 5 times to unlock editing.</p>`:`<p class="note">With a password, the app opens view-only (play, print, export). Tap the title 5 times to unlock editing. It is stored only on this device and stops casual edits; it is not strong security.</p>`)+
    `<input type="password" id="pw1" placeholder="${G.settings.pwHash?'New password':'Password'}" autocomplete="new-password"><input type="password" id="pw2" placeholder="Repeat password" autocomplete="new-password"><div class="row" style="justify-content:flex-start"><button class="btn" data-act="setPw">${G.settings.pwHash?'Change password':'Set password'}</button>${G.settings.pwHash?'<button class="btn danger" data-act="removePw">Remove password</button>':''}</div>`;
 }
+// ⋯ → How to use opens the full guide (how-to.html, built from HOW-TO-USE.md) in a new tab.
+// If the browser blocks the new tab, the short in-app summary shows instead.
+// (When developing from src/app.html the guide is one folder up.)
+export const GUIDE=/\/src\/[^/]*$/.test(location.pathname)?'../how-to.html':'how-to.html';
+export function openGuide(){ closeMenu(); let w=null; try{ w=window.open(GUIDE,'_blank'); }catch(e){} if(!w) openHelp(); }
 export function openHelp(){
   openModal(`<h3>How to use</h3><ul>
   <li><b>Place:</b> pick Player, Coach, Ball, Cone, Marker, Pole, Gear or Goal, then tap the field. Drag anything to move it.</li>
@@ -151,5 +158,5 @@ export function openHelp(){
   <li><b>Roster:</b> ⋯ → Settings → Teams. Type players as “17 Jake Smith”, then pick names for players on the field.</li>
   <li><b>Zoom:</b> pinch with two fingers (trackpad pinch on a Mac). Tap ⤢ Fit to zoom out.</li>
   <li><b>Works offline</b> once it has opened with internet. Back up with ⋯ → Export all plans; the app reminds you.</li></ul>
-  <div class="row"><button class="btn pri" data-act="closeModal">Got it</button></div>`);
+  <div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Got it</button></div>`);
 }

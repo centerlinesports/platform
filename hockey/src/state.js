@@ -13,14 +13,19 @@ G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', 
 G.selection=null, G.drawing=null, G.drag=null, G.lastCenterTap=null;
 G.undoStack=[], G.redoStack=[];
 G.rot=0, G.cam='flat', G.zoom=null;
-export const CAM={long:40,short:50};
+export const CAM={long:40,short:50,shortTall:32};
 export function fitTilt(){
   stage.classList.toggle('tilted',G.cam!=='flat'); board.style.transformOrigin='50% 50%';
   if(G.cam==='flat'){ board.style.transform=''; return; }
   const sr=stage.getBoundingClientRect(); if(!sr.width) return;
-  const P=Math.round(Math.max(sr.width,sr.height)*1.5), base=`perspective(${P}px) rotateX(${G.cam==='long'?CAM.long:CAM.short}deg)`;
+  const P=Math.round(Math.max(sr.width,sr.height)*1.5), tall=sr.height>sr.width*1.05,
+    // On a tall screen (iPhone, iPad upright) the wide Short side view runs out of width long before
+    // height, so tilt it less: the rink stands taller and fills more of the screen.
+    base=`perspective(${P}px) rotateX(${G.cam==='long'?CAM.long:(tall?CAM.shortTall:CAM.short)}deg)`;
   board.style.transform=base;
-  const r=rinkLayer.getBoundingClientRect(); if(!r.width) return;
+  // Fit the part of the rink that is on show (Half and Zone hide the rest), not the whole rink
+  // drawing: measuring the hidden half left the tilted views small with empty space beside them.
+  const fr=$('#viewFitR'), r=(fr&&fr.getAttribute('width')?fr:rinkLayer).getBoundingClientRect(); if(!r.width) return;
   const sc=Math.min(sr.width*.96/r.width, sr.height*.92/r.height);
   const ox=sr.left+sr.width/2, oy=sr.top+sr.height/2, cx=r.left+r.width/2, cy=r.top+r.height/2;
   board.style.transform=`translate(${R1(-sc*(cx-ox))}px,${R1(-sc*(cy-oy))}px) scale(${R1(sc*1000)/1000}) ${base}`;
