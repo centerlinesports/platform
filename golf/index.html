@@ -122,6 +122,18 @@ details.more[open] summary::before{content:"− "}
 .navbtns .btn.back{flex:0 0 auto;width:56px;padding:0}
 .warn{color:var(--red);font-size:14px;margin:6px 0 0}
 
+/* Round bar: pinned under the header so Back and Next are always in reach */
+#play .pinned{position:sticky;top:var(--toph,64px);z-index:15;background:rgba(237,242,237,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);margin:-6px -16px 12px;padding:8px 16px 0;border-bottom:1px solid var(--line)}
+#play .roundnav{display:flex;align-items:center;gap:8px;padding-bottom:8px}
+#play .roundnav .btn{min-height:46px;padding:4px 14px;font-size:15px;white-space:nowrap}
+#play .roundnav .back{flex:none;width:46px;padding:0;font-size:26px;line-height:1}
+#play .roundnav .ghost{visibility:hidden}
+#play .roundnav .mid{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+#play .roundnav .mid b{font-size:16px;white-space:nowrap}
+#play .roundnav .mid span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#play .roundnav .tp{font-style:normal;background:var(--green);color:#fff;border-radius:999px;padding:0 7px;font-weight:700}
+#play .pinned .holedots{margin-bottom:0;padding-bottom:8px}
+#play .onlywide{display:none!important}
 /* Phone: one step at a time. iPad: score and putts side by side, summary below. Mac: three cards side by side, like the mockup. */
 #play[data-step="1"] .s2, #play[data-step="2"] .s1, #play .s3{display:none}
 @media (min-width:700px){
@@ -129,6 +141,9 @@ details.more[open] summary::before{content:"− "}
   #play .s1, #play .s2, #play .s3{display:block!important}
   #play .s3{grid-column:1/-1}
   #play .onlyphone{display:none!important}
+  #play .onlywide{display:inline-flex!important}
+  #play .roundnav .mid b{font-size:18px}
+  #play .roundnav .mid span{font-size:14px}
 }
 @media (min-width:980px){
   .grid3{grid-template-columns:repeat(3,1fr)}
