@@ -340,6 +340,23 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok(!page.errors.length, page.errors.join('; '));
   });
 
+  await test(D, '⋯ menu: grouped into This round, Your app and Backup', async () => {
+    await page.locator('[data-go=rounds]:visible').first().click();
+    await page.locator('#rounds .rcard').first().click();
+    await tap(page, '#menuBtn');
+    const groups = await page.locator('#sheet .mgt').allTextContents();
+    ok(JSON.stringify(groups) === JSON.stringify(['This round', 'Your app', 'Backup']), 'groups ' + groups);
+    for (const a of ['share', 'printFromMenu', 'editPlayers', 'settings', 'howto', 'export', 'import']) ok(await page.locator(`#sheet .mrow[data-act=${a}]`).count() === 1, 'row ' + a);
+    await page.screenshot({ path: path.join(out, `${D}-8-menu.png`) });
+    await page.locator('#sheet [data-act=editPlayers]').click();
+    ok(await page.locator('#sheet [data-act=savePlayers]').count() === 1, 'Players and games opens from the menu');
+    await page.keyboard.press('Escape');
+    await page.locator('[data-go=play]:visible').first().click();
+    await tap(page, '#menuBtn');
+    ok(await page.locator('#sheet .mgt').count() === 3, 'This round shows the last round viewed');
+    await tap(page, '#sheet [data-act=close]');
+  });
+
   await test(D, 'fits the screen (no sideways scrolling)', async () => {
     for (const v of ['play', 'summary', 'stats', 'rounds', 'courses']) {
       await page.locator(`[data-go=${v}]:visible`).first().click();

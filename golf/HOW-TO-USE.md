@@ -111,6 +111,15 @@ It's an estimate: true strokes gained needs the distance of every shot, which th
 - A round you haven't finished shows **In progress**. You play one round at a time: if you start a new one, the old one waits in **Rounds**, where **Resume round** picks it up again.
 - **Courses** lists your courses. Tap one to edit it. Deleting a course keeps the rounds you played on it.
 
+### The ⋯ menu
+
+Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
+
+- **This round** (the round you're on or last looked at): **Share image**, **Print or save PDF**, and **Players and games**.
+- **Your app:** **Settings** and **How to use**.
+- **Backup:** **Export backup** (shows when you last backed up) and **Import backup**. If you have real rounds and haven't backed up in a month, a yellow note at the top reminds you.
+- **Load sample rounds** / **Remove sample rounds**, then **Done**.
+
 ## 8. Settings
 
 **⋯ → Settings** lets you make the app your own. Settings are saved on this device only, so everyone in the family can set up their own, and importing a backup never changes them.
