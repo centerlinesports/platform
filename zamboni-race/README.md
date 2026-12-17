@@ -153,6 +153,9 @@ How it works: `public/tilt.js` turns Safari's `deviceorientation` angles (beta, 
 
 ## Power-ups, themes, sound and haptics
 
+- Power-ups and hazards start off (`room.items = false` in `src/rooms.js`); the host ticks them on per room.
+- The big screen's lobby reserves space for the bottom button bar: `public/host.js` measures the bar into the CSS variable `--toolbar-space`, and `#lobby` pads by it so the lobby card scrolls above the bar (v1.8.2).
+
 - **Items:** `src/race.js` `Items` places 3 turbos, 2 puddles, 2 slush patches and 3 pucks on random lane spots (not near the start). `touch(car)` returns physics mods for `stepCar(car, dt, mods)`: turbo raises top speed to 16 and doubles acceleration for 2.5 s; puddle caps speed at 6 with extra drag; slush caps at 7 and cuts steering to 45%; a puck halves speed and turns the car. Turbos and pucks respawn elsewhere. The room's `items` flag (lobby checkbox, host message `items`) turns them on or off. Tests: `test/items.test.js`.
 - **Events:** each tick a race records `[carNum, kind]` for bump, wall, turbo, puck, puddle, slush and finish (bumps and walls rate-limited per car). `sendState` sends them once: all to the big screen (`ev`), each phone its own.
 - **Themes:** `public/zamboni.js` `buildArena(scene, ice, theme)` builds the arena into a group the host swaps when the room's `theme` changes (arena, pond, night). `Ice.setTheme` redraws the markings (the pond has none).

@@ -675,6 +675,18 @@ const canFullscreen = document.fullscreenEnabled || document.webkitFullscreenEna
 $('fs-btn').classList.toggle('hidden', standalone || !canFullscreen);
 $('fs-btn').addEventListener('click', toggleFullscreen);
 
+// The lobby leaves room for the button bar at the bottom (its height changes
+// with screen size, wrapping and Bigger controls), so measure it.
+const toolbar = document.querySelector('.host-buttons');
+function measureToolbar() {
+  const r = toolbar.getBoundingClientRect();
+  const space = r.height ? innerHeight - r.top + 8 : 0;
+  document.documentElement.style.setProperty('--toolbar-space', `${Math.round(space)}px`);
+}
+new ResizeObserver(measureToolbar).observe(toolbar);
+addEventListener('resize', measureToolbar);
+measureToolbar();
+
 // Keep the screen awake during a party (iPad and iPhone dim and lock otherwise).
 let wakeLock = null;
 async function stayAwake() {

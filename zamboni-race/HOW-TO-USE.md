@@ -87,6 +87,7 @@ Every game mode, power-ups and Clean the ice work on every track.
 
 ## Power-ups and hazards
 
+- Off by default. Tick **⚡ Power-ups and hazards** in the lobby to turn them on.
 - **⚡ Turbo** (gold gem): 2½ s boost; the phone shows ⚡ TURBO. Respawns elsewhere.
 - **💧 Puddle**: slows you while you're in it. **Slush**: slow and heavy steering.
 - **Puck**: knocks you sideways and costs speed. Respawns elsewhere.
