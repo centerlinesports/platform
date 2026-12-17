@@ -88,7 +88,7 @@ Want to look around first? **⋯ → Load sample rounds** adds 8 made-up rounds 
 
 ## 8. Settings
 
-**⋯ → Settings** lets you make the app your own. **Start screen picture:** pick Fairway, Flagstick, Ball on a tee, Hole map or Scorecard for the start screen. It's saved on this device only, so everyone in the family can pick their own, and importing a backup never changes it.
+**⋯ → Settings** lets you make the app your own. **Start screen picture:** pick Fairway, Flagstick, Ball on a tee, Hole map or Scorecard (the default) for the start screen. It's saved on this device only, so everyone in the family can pick their own, and importing a backup never changes it.
 
 ## 9. Saving, backup and moving to another device
 

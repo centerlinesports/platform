@@ -112,6 +112,7 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
   const wide = dev.viewport.width >= 700;
 
   await test(D, 'opens on the start screen with no errors', async () => {
+    ok(await page.locator('#play svg[aria-label^="A golf scorecard"]').count() === 1, 'Scorecard picture by default');
     ok(await page.getByText('Track every hole').isVisible(), 'start card');
     ok(!page.errors.length, page.errors.join('; '));
     await page.screenshot({ path: path.join(out, `${D}-1-start.png`) });

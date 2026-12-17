@@ -279,9 +279,9 @@
   const ART_NAMES = ['Fairway', 'Flagstick', 'Ball on a tee', 'Hole map', 'Scorecard'];
   // Settings live under their own key, so importing a backup from another device never changes them.
   const SKEY = 'clsGolf.settings';
-  const settings = (() => { try { return Object.assign({ art: 1 }, JSON.parse(localStorage.getItem(SKEY))); } catch (e) { return { art: 1 }; } })();
+  const settings = (() => { try { return Object.assign({ art: 5 }, JSON.parse(localStorage.getItem(SKEY))); } catch (e) { return { art: 5 }; } })();
   const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {} };
-  const artIndex = () => (settings.art >= 1 && settings.art <= ART.length ? settings.art : 1);
+  const artIndex = () => (settings.art >= 1 && settings.art <= ART.length ? settings.art : 5);
   const startArt = () => ART[artIndex() - 1]();
   function settingsSheet() {
     sheet(`<h2>Settings</h2>
