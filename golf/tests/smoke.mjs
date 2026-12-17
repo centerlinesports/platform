@@ -55,12 +55,12 @@ async function test(device, name, fn) {
 }
 function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
-async function openApp(ctx) {
+async function openApp(ctx, url = APP) {
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
-  await page.goto(APP);
+  await page.goto(url);
   await page.waitForFunction(() => window.golf && document.querySelector('#play').innerHTML.length > 0);
   return page;
 }
@@ -448,6 +448,91 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     }
   });
   await ctx.close();
+}
+
+// Sync between devices, checked once at Mac size against a stand-in for GitHub's gist API.
+if (!ONLY || ONLY === 'Mac') {
+  const D = 'Mac';
+  await test(D, 'syncs courses and rounds between devices through an encrypted gist', async () => {
+    const gists = new Map(); let n = 0;
+    const tag = c => '"' + c.length + '-' + [...c].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) + '"';
+    const fake = async route => {
+      const req = route.request(), u = new URL(req.url()), auth = req.headers()['authorization'];
+      const json = (status, body, headers = {}) => route.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', ...headers }, body: body === null ? '' : JSON.stringify(body) });
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Authorization, Content-Type, If-None-Match', 'access-control-allow-methods': 'GET,POST,PATCH' } });
+      if (auth !== 'Bearer good-token') return json(401, { message: 'Bad credentials' });
+      const m = u.pathname.match(/^\/gists(?:\/(\w+))?$/);
+      if (!m) return json(404, {});
+      if (!m[1] && req.method() === 'GET') return json(200, [...gists].map(([id, g]) => ({ id, files: { [g.name]: {} } })));
+      if (!m[1] && req.method() === 'POST') { const b = JSON.parse(req.postData()), name = Object.keys(b.files)[0], id = 'g' + (++n); gists.set(id, { name, content: b.files[name].content, public: b.public }); return json(201, { id }); }
+      const g = gists.get(m[1]); if (!g) return json(404, {});
+      if (req.method() === 'PATCH') { const b = JSON.parse(req.postData()); g.content = b.files[g.name].content; }
+      const et = tag(g.content);
+      // Playwright can't answer 304 in WebKit, so there an unchanged gist comes back in full (the app handles both).
+      if (BROWSER !== 'webkit' && req.method() === 'GET' && req.headers()['if-none-match'] === et) return json(304, null, { ETag: et });
+      return json(200, { id: m[1], files: { [g.name]: { content: g.content, truncated: false } } }, { ETag: et });
+    };
+    // No service worker: in WebKit, Playwright's routes miss requests from a page a service worker controls.
+    const opts = { viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' };
+    const ctxA = await browser.newContext(opts), ctxB = await browser.newContext(opts);
+    await ctxA.route('https://api.github.com/**', fake); await ctxB.route('https://api.github.com/**', fake);
+    const a = await openApp(ctxA); current = a;
+    await a.evaluate(() => window.golfSyncReady);
+    // Device A has a real course and round, plus sample rounds (which stay on A).
+    await a.evaluate(() => { const g = window.golf.db, t = Date.now();
+      g.courses.push({ id: 'c1', name: 'Home Club', tees: 'White', rating: 70, slope: 120, holes: Array.from({ length: 9 }, () => ({ par: 4, yards: 380, hcp: 1 })), updated: t });
+      g.rounds.push({ id: 'r1', courseId: 'c1', course: { name: 'Home Club', tees: 'White', rating: 70, slope: 120, size: 9 }, date: '2026-12-01', holes: Array.from({ length: 9 }, (_, i) => ({ n: i + 1, par: 4, strokes: 5, putts: 2, fw: 'hit', pen: 0, sand: false, done: true })), cur: 8, finished: true, updated: t }); });
+    await tap(a, '#menuBtn'); await tap(a, '#sheet [data-act=sync]');
+    ok(await visible(a, '#syTok'), 'sync sheet shows the token field');
+    await a.fill('#syTok', 'good-token');
+    await a.click('[data-act=syncOn]');
+    await a.waitForFunction(() => window.golf.sync.on() && window.golf.sync.state().last);
+    ok(gists.size === 1 && [...gists.values()][0].public === false, 'one secret gist');
+    await a.screenshot({ path: path.join(out, `${D}-sync-on.png`) });
+    const stored = [...gists.values()][0].content;
+    ok(!stored.includes('Home Club') && JSON.parse(stored).format === 1, 'gist holds only ciphertext');
+    // Sample rounds are loaded on A after sync is on: they must not reach the gist.
+    await a.evaluate(() => { document.querySelector('#sheet') && document.querySelector('#sheet').remove(); });
+    await tap(a, '#menuBtn'); await tap(a, '#sheet [data-act=sample]');
+    await a.evaluate(() => window.golf.sync.now());
+    // Device B pastes A's setup link (the Home Screen app way): it gets the course and round, not the samples.
+    const link = await a.evaluate(() => window.golf.sync.link());
+    ok(/#sync=/.test(link), 'setup link');
+    const b = await openApp(ctxB); current = b;
+    await b.evaluate(() => window.golfSyncReady);
+    await tap(b, '#menuBtn'); await tap(b, '#sheet [data-act=sync]');
+    await b.fill('#syLink', 'Here you go: ' + link);
+    await b.click('[data-act=syncUseLink]');
+    await b.waitForFunction(() => window.golf.db.rounds.some(r => r.id === 'r1'));
+    const bData = await b.evaluate(() => ({ c: window.golf.db.courses.map(c => c.name).join('|'), r: window.golf.db.rounds.length }));
+    ok(bData.c === 'Home Club' && bData.r === 1, JSON.stringify(bData));
+    // An edit on B reaches A; A keeps its sample rounds.
+    await b.evaluate(async () => { const r = window.golf.db.rounds[0]; r.holes[0].strokes = 3; r.updated = Date.now(); await window.golf.sync.now(); });
+    await a.evaluate(() => window.golf.sync.now());
+    ok(await a.evaluate(() => window.golf.db.rounds.find(r => r.id === 'r1').holes[0].strokes === 3), 'edit synced');
+    ok(await a.evaluate(() => window.golf.db.rounds.filter(r => r.sample).length === 8), 'samples kept on A');
+    // A round played on A while B also played one: both end up on both.
+    await a.evaluate(async () => { const g = window.golf.db, r = JSON.parse(JSON.stringify(g.rounds.find(x => x.id === 'r1'))); r.id = 'rA'; r.date = '2026-12-05'; r.updated = Date.now(); g.rounds.push(r); });
+    await b.evaluate(async () => { const g = window.golf.db, r = JSON.parse(JSON.stringify(g.rounds.find(x => x.id === 'r1'))); r.id = 'rB'; r.date = '2026-12-06'; r.updated = Date.now(); g.rounds.push(r); });
+    await a.evaluate(() => window.golf.sync.now()); await b.evaluate(() => window.golf.sync.now()); await a.evaluate(() => window.golf.sync.now());
+    const ids = p => p.evaluate(() => window.golf.db.rounds.filter(r => !r.sample).map(r => r.id).sort().join(','));
+    ok(await ids(a) === 'r1,rA,rB' && await ids(b) === 'r1,rA,rB', (await ids(a)) + ' / ' + (await ids(b)));
+    // Deleting a round on B deletes it on A.
+    await b.evaluate(async () => { const g = window.golf.db; g.rounds.splice(g.rounds.findIndex(r => r.id === 'rB'), 1); await window.golf.sync.now(); });
+    await a.evaluate(() => window.golf.sync.now());
+    ok(await ids(a) === 'r1,rA', 'deletion synced: ' + await ids(a));
+    // The ⋯ menu says sync is on.
+    await a.evaluate(() => { const s = document.querySelector('#sheet'); if (s) s.remove(); });
+    await tap(a, '#menuBtn');
+    ok(/last synced/.test(await a.locator('[data-act=sync]').innerText()), 'menu shows sync status');
+    ok(!a.errors.length && !b.errors.length, a.errors.concat(b.errors).join('; '));
+    // A token GitHub turns down stops sync with a message.
+    await a.evaluate(() => { const s = window.golf.sync.state(); s.token = 'expired'; localStorage.setItem('clsGolf.sync', JSON.stringify(s)); return window.golf.sync.now(); });
+    await a.evaluate(() => { const s = document.querySelector('#sheet'); if (s) s.remove(); });
+    await tap(a, '#menuBtn');
+    ok(/Needs attention/.test(await a.locator('[data-act=sync]').innerText()), 'expired token shows in the menu');
+    await ctxA.close(); await ctxB.close();
+  });
 }
 
 await browser.close();
