@@ -12,7 +12,7 @@ Golf Stats keeps score and tracks the stats that matter on every hole: fairways,
 ## 2. Add your course
 
 1. Tap **Courses → + Add course** (or just tap **Start a round**; it asks for a course the first time).
-2. Type the **name** and **tees**. Pick **18** or **9** holes.
+2. Type the **name**, pick the **tees** (Black, Blue, Gold, Copper, White, Red, Silver or Bronze), and pick **18** or **9** holes.
 3. Tap **3**, **4** or **5** for each hole's par. It starts with a standard par-72 layout, so you only change the holes that differ.
 4. Yardage and hole handicap are optional. They show on the hole screen and the scorecard.
 5. **Course rating** and **slope** are optional too. They are printed on the scorecard, and you only need them for the handicap estimate.
@@ -39,7 +39,7 @@ Each hole takes two quick steps (on an iPad or Mac both show side by side, with 
 - **Hole so far** reads back what you entered.
 - Tap **Next hole →**. On the last hole it says **Finish round ✓**.
 
-The bar at the top shows your score to par and how many holes you've played. The numbered circles jump to any hole; filled ones are done.
+The bar at the top shows your score to par and how many holes you've played. The numbered circles jump to any hole; filled ones are done. The strip scrolls by itself so the hole you're on is always in view.
 
 Everything saves as you tap, so you can close the app between holes.
 
@@ -52,7 +52,7 @@ Tap **Scorecard** (**Card** on iPhone) to see the round:
 - A front-9 and back-9 grid with yards, par, score, putts, fairway and GIR, plus Out, In and Total.
 - Scores are marked like a printed card: **circle** = birdie, **double circle** = eagle or better, **square** = bogey, **filled square** = double bogey or worse.
 - Fairway: ✓ hit, ← → ↓ missed left, right or short. GIR: a dot when you hit the green in regulation.
-- Round totals: fairways hit, greens in regulation, putts (and per hole), putts per GIR, scrambling, sand saves, penalties and 3-putts. Also scoring on par 3s, 4s and 5s, your score mix, and which way you miss fairways.
+- Round totals: fairways hit and GIR (greens in regulation), each as a count and a percentage, putts (and per hole), putts per GIR, scrambling, sand saves, penalties and 3-putts. Also scoring on par 3s, 4s and 5s, your score mix, and which way you miss fairways.
 - **Tap any score** to go back to that hole and change it.
 - **Finish round** saves it to your history. **Edit holes** reopens a finished round.
 - **Print / PDF** prints just the scorecard. On iPhone or iPad pick **Print**, then pinch out on the preview (or tap Share) to save a PDF.
