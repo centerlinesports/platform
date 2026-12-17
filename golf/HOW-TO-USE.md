@@ -1,0 +1,95 @@
+# Golf Stats: How to use
+
+Golf Stats keeps score and tracks the stats that matter on every hole: fairways, greens in regulation, putts, scrambling and sand saves. It is free, with no ads and no account. Open it at **https://centerlinesports.app/golf/** on an iPhone, iPad or Mac.
+
+---
+
+## 1. Put it on your Home Screen
+
+- **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**. It opens full screen like an app and works with no signal on the course after the first visit.
+- **Mac (Safari):** **File → Add to Dock**. In Chrome, use the install icon in the address bar.
+
+## 2. Add your course
+
+1. Tap **Courses → + Add course** (or just tap **Start a round**; it asks for a course the first time).
+2. Type the **name** and **tees**. Pick **18** or **9** holes.
+3. Tap **3**, **4** or **5** for each hole's par. It starts with a standard par-72 layout, so you only change the holes that differ.
+4. Yardage and hole handicap are optional. They show on the hole screen and the scorecard.
+5. **Course rating** and **slope** are optional too. They are printed on the scorecard, and you only need them for the handicap estimate.
+
+You can fix a hole's par in the middle of a round with **Edit par** on the hole screen. The change is saved to the course too.
+
+## 3. Play a round
+
+Tap **Play → Start a round**, pick the course, the date and **18 holes**, **Front 9** or **Back 9**, then **Tee off**.
+
+Each hole takes two quick steps (on an iPad or Mac both show side by side, with your round summary next to them):
+
+**Step 1: score and fairway**
+
+- **Your score:** tap **−** or **+**. It starts at par and shows the name (Birdie, Par, Bogey…).
+- **Fairway:** tap **← Left**, **✓ Hit**, **Right →** or **↓ Short**. Tap it again to clear it. Par 3s have no fairway, so this is hidden.
+- Tap **Next: putts →**.
+
+**Step 2: putts**
+
+- Tap **0**, **1**, **2**, **3** or **4+** (tap **4+** again for 5, 6…). Putts can't be more than your score minus one, so those buttons are greyed out.
+- **Green in regulation** is worked out for you (see section 6).
+- **Penalties and bunkers** (optional): add penalty strokes, and say if you were in a greenside bunker.
+- **Hole so far** reads back what you entered.
+- Tap **Next hole →**. On the last hole it says **Finish round ✓**.
+
+The bar at the top shows your score to par and how many holes you've played. The numbered circles jump to any hole; filled ones are done.
+
+Everything saves as you tap, so you can close the app between holes.
+
+**Keyboard on a Mac:** ← and → change holes, + and − change the score, 0–4 set putts.
+
+## 4. The scorecard
+
+Tap **Scorecard** (**Card** on iPhone) to see the round:
+
+- A front-9 and back-9 grid with yards, par, score, putts, fairway and GIR, plus Out, In and Total.
+- Scores are marked like a printed card: **circle** = birdie, **double circle** = eagle or better, **square** = bogey, **filled square** = double bogey or worse.
+- Fairway: ✓ hit, ← → ↓ missed left, right or short. GIR: a dot when you hit the green in regulation.
+- Round totals: fairways hit, greens in regulation, putts (and per hole), putts per GIR, scrambling, sand saves, penalties and 3-putts. Also scoring on par 3s, 4s and 5s, your score mix, and which way you miss fairways.
+- **Tap any score** to go back to that hole and change it.
+- **Finish round** saves it to your history. **Edit holes** reopens a finished round.
+- **Print / PDF** prints just the scorecard. On iPhone or iPad pick **Print**, then pinch out on the preview (or tap Share) to save a PDF.
+
+## 5. Stats over time
+
+Tap **Stats**. Pick **Last 5**, **Last 10**, **Last 20** or **All** rounds, and one course or all of them. Only finished rounds count.
+
+- **Tiles:** scoring average (full 18-hole rounds), handicap estimate, fairways hit %, greens in regulation %, putts per round, putts per GIR, scrambling % and sand save %. Numbers "per 18" let 9- and 18-hole rounds mix fairly.
+- **Charts:** score to par by round, putts per 18 holes, and fairways and greens hit by round. Hover (Mac) or tap (iPhone, iPad) a bar or point for the details.
+- **By par** and **score mix**, and **fairway misses** (left, right, short).
+- **Hole by hole:** pick one course to see your average to par on each hole, with your best and toughest holes.
+
+Want to look around first? **⋯ → Load sample rounds** adds 8 made-up rounds at "Sample Links". **⋯ → Remove sample rounds** takes them out again.
+
+## 6. How the stats are worked out
+
+| Stat | How it's counted |
+|---|---|
+| Fairway hit | Par 4s and 5s where you picked a fairway result. Par 3s never count. |
+| Green in regulation (GIR) | Strokes minus putts is par minus 2 or fewer (1 shot on a par 3, 2 on a par 4, 3 on a par 5). |
+| Putts per GIR | Putts on the holes where you hit the green in regulation, divided by those holes. |
+| Scrambling (up and down) | Holes where you missed the green in regulation but made par or better. |
+| Sand save | Holes where you were in a greenside bunker and made par or better. |
+| Scoring average | Average score over full 18-hole rounds in the selection. |
+| Handicap estimate | World Handicap System method: each finished 18-hole round on a course with rating and slope gets a differential, (score − rating) × 113 ÷ slope. The estimate averages your best 8 of the last 20 (fewer when you have fewer rounds; it needs at least 3). It uses your gross score, with no net double bogey cap, so it is an estimate, not an official handicap. |
+
+## 7. Rounds and courses
+
+- **Rounds** lists every round, newest first. Tap one to open its scorecard. **Delete** removes it.
+- A round you haven't finished shows **In progress**. You play one round at a time: if you start a new one, the old one waits in **Rounds**, where **Resume round** picks it up again.
+- **Courses** lists your courses. Tap one to edit it. Deleting a course keeps the rounds you played on it.
+
+## 8. Saving, backup and moving to another device
+
+Your rounds and courses are saved **in this browser on this device only**. Nothing is sent anywhere.
+
+- **⋯ → Export backup** downloads one file (`golf-stats-YYYY-MM-DD.json`) with all your courses and rounds. On iPhone or iPad choose **Save to Files** (iCloud Drive is a good spot).
+- **⋯ → Import backup** on any device adds the rounds and courses from that file. It merges: rounds already there are kept, and if the same round is in both, the newer copy wins.
+- Safari can clear website data you haven't visited in a while. Using the Home Screen app and exporting now and then keeps your rounds safe.

@@ -9,6 +9,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 |---|---|---|
 | Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
+| Golf Stats | [`/golf/`](https://centerlinesports.app/golf/) | Track every hole (score, fairways, greens in regulation, putts), scorecards, trends and a handicap estimate ([`golf/README.md`](golf/README.md)) |
 | Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis with buttons or by tilting (linked from the homepage under **Games**) |
 
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
@@ -17,7 +18,7 @@ The Mahjong Hand Finder was removed from the site in December 2026 (the `mahjong
 
 Brand files (business card) live in [`brand/`](brand/README.md). They're mostly print files; the About page shows the card's front image (`brand/business-card/business-card-front.png`).
 
-Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Volleyball.
+Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Volleyball.
 
 There are no servers, databases, or accounts. Everything is static files served by GitHub Pages, and each app keeps its data in the visitor's own browser. The one outside service an app uses is PeerJS's free public matchmaking, which Zamboni Race phones use to find the big screen (the race itself then runs device to device; see [`zamboni-race/README.md`](zamboni-race/README.md#how-phones-find-the-ipad)).
 
@@ -65,7 +66,7 @@ flowchart LR
 | Email | ImprovMX (free plan) | Forwards `hello@centerlinesports.app` to the owner's Gmail |
 | Contact form | Web3Forms (free plan) | Emails contact-form messages to the owner's Gmail (section 4) |
 | Game matchmaking | PeerJS public cloud (free) | Lets Zamboni Race phones find the big screen by room code; the race runs device to device over WebRTC |
-| Automation | GitHub Actions | App tests (hockey, soccer, Zamboni Race); retries a stalled Pages publish |
+| Automation | GitHub Actions | App tests (hockey, soccer, golf, Zamboni Race); retries a stalled Pages publish |
 
 ---
 
@@ -215,13 +216,14 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── favicon.svg, favicon-32.png   Browser tab icon
 │   ├── apple-touch-icon.png          iPhone/iPad Home Screen icon (180×180)
 │   ├── share.png                     Link-preview image (1200×630): "Free practice planners for coaches · Hockey · Soccer"
-│   └── hockey-/soccer-preview.jpg    "See the apps" screenshots
+│   └── hockey-/soccer-/golf-preview.jpg   "See the apps" screenshots
 ├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
+├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
 ├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
-└── .github/workflows/    hockey-, soccer-, zamboni-race-tests.yml; pages-retry.yml
+└── .github/workflows/    hockey-, soccer-, golf-, zamboni-race-tests.yml; pages-retry.yml
 ```
 
 Everything in the repo is public and reachable at `centerlinesports.app/<path>`, including the folders that aren't linked from the homepage.
@@ -315,16 +317,16 @@ Writing tips: lead with what the reader gets, use short sections with headings, 
 
 Each app is a static web app. Details are in each folder's own README and docs.
 
-| | Hockey / Soccer planners | Zamboni Race |
-|---|---|---|
-| Code | ES modules in `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
-| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to a server. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
-| Moving data | Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
-| Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted | Needs a connection (phones talk to the big screen live) |
-| Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | `app/manifest.webmanifest` |
-| Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | `node --test` unit tests in `test/`; the workflow also fails if `app/` doesn't match the source |
-| Version | (none shown) | `src/version.js`, shown in the game with a What's new popup |
-| Docs | `README.md`, `HOW-TO-USE.md` | `README.md`, `HOW-TO-USE.md`, and the in-game `help.html` |
+| | Hockey / Soccer planners | Golf Stats | Zamboni Race |
+|---|---|---|---|
+| Code | ES modules in `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS) and `golf.js` (logic); no build except `build.mjs` for `how-to.html` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
+| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to a server. | localStorage key `clsGolf.v1` (courses and rounds). Nothing is sent to a server. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
+| Moving data | Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Export/Import one JSON backup; import merges by id | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
+| Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted | `sw.js` keeps a copy for use on the course with no signal | Needs a connection (phones talk to the big screen live) |
+| Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | `manifest.webmanifest` | `app/manifest.webmanifest` |
+| Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | Playwright smoke tests in `golf/tests/` (also check the golf math) | `node --test` unit tests in `test/`; the workflow also fails if `app/` doesn't match the source |
+| Version | (none shown) | `VERSION` in `golf.js`, shown in the ⋯ menu | `src/version.js`, shown in the game with a What's new popup |
+| Docs | `README.md`, `HOW-TO-USE.md` | `README.md`, `HOW-TO-USE.md` (→ `how-to.html`) | `README.md`, `HOW-TO-USE.md`, and the in-game `help.html` |
 
 ---
 
@@ -334,6 +336,7 @@ Each app is a static web app. Details are in each folder's own README and docs.
 2. Preview with `python3 -m http.server 8000` and open `http://localhost:8000`.
 3. Commit, push the branch, and merge it with a pull request. Never push to `main` directly. Merging publishes in about 1–2 minutes.
 4. For the planners, edit `src/`, run `node hockey/build.mjs` (or `soccer/build.mjs`), and commit both the source and the built HTML.
+   For Golf Stats, edit `golf/index.html` and `golf/golf.js` directly; after changing `golf/HOW-TO-USE.md`, run `node golf/build.mjs`.
 5. For Zamboni Race, edit `src/` and `public/`, run `npm run build:web app` in `zamboni-race/`, and commit `app/` too. Bump the version and add a What's new entry as its README describes.
 
 **Adding a coming-soon sport as a live app:** add its folder (for example `/football/`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".

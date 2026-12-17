@@ -1,0 +1,37 @@
+name: Golf smoke tests
+on:
+  pull_request:
+    paths: ['golf/**', 'hockey/howto.mjs', '.github/workflows/golf-tests.yml']
+  push:
+    branches: [main]
+    paths: ['golf/**']
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    name: smoke (${{ matrix.browser }})
+    defaults:
+      run:
+        working-directory: golf/tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: how-to.html matches HOW-TO-USE.md
+        run: node ../build.mjs --check
+      - run: npm install
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node smoke.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.browser }}
+          path: golf/tests/out/
+          if-no-files-found: ignore

@@ -1,0 +1,60 @@
+# Golf Stats
+
+**Live:** https://centerlinesports.app/golf/ · **Guide:** [HOW-TO-USE.md](HOW-TO-USE.md) (also built into `how-to.html`, opened from ⋯ → How to use)
+
+A free, phone-first golf stat tracker. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round, trends over time, a handicap estimate, export/import and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The page: markup and all CSS (soft greens, rounded cards, big tap targets) |
+| `golf.js` | All app logic in one plain script (no modules, no build, no libraries) |
+| `sw.js` | Service worker: caches the app so it opens with no signal on the course |
+| `manifest.webmanifest`, `icon.png`, `apple-touch-icon.png` | Home Screen app install |
+| `HOW-TO-USE.md` → `how-to.html` | User guide. Edit the `.md`, then run `node golf/build.mjs` (uses `hockey/howto.mjs`) |
+| `tests/smoke.mjs` | Playwright smoke tests at iPhone, iPad and Mac sizes |
+
+Unlike hockey and soccer there is no app build step: `index.html` and `golf.js` are edited directly. `build.mjs` only regenerates `how-to.html`; CI runs `node golf/build.mjs --check`.
+
+## Layout by screen size
+
+- **iPhone (under 700 px):** one step at a time. Step 1 is score and fairway, step 2 is putts and extras. Bottom tab bar.
+- **iPad (700 to 979 px):** steps 1 and 2 side by side, live round summary below. Top tabs.
+- **Mac (980 px and up):** steps 1, 2 and the round summary as three cards side by side.
+
+## Data
+
+Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per round). The app asks for persistent storage (`navigator.storage.persist()`).
+
+```
+{ v: 1, active: <round id or null>, lastBackup: <ms>,
+  courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated }],
+  rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date: "YYYY-MM-DD",
+              holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done }],
+              cur, finished, sample, updated }] }
+```
+
+- Each round keeps a **copy** of the course's name, rating, slope and hole pars, so editing or deleting a course never changes old scorecards.
+- `fw` is `hit | left | right | short | null`; always `null` on par 3s.
+- A hole counts toward stats only when `done` (set by **Next hole**, or when it's reopened and changed).
+- **GIR is never stored**; it's derived: `strokes - putts <= par - 2`. Scrambling = missed GIR and par or better. Sand save = `sand` and par or better.
+- **Export** writes `{ app: "centerline-golf", version, exported, courses, rounds }`. **Import** merges by `id`; on a clash the record with the newer `updated` wins.
+- Another open tab's changes are picked up through the `storage` event.
+
+## Handicap estimate
+
+World Handicap System formula: differential = (gross score − course rating) × 113 ÷ slope, for finished 18-hole rounds on courses with rating and slope. Index = average of the lowest differentials from the last 20 (WHS table: 3 rounds → lowest 1 − 2.0, 4 → lowest 1 − 1.0, 5 → lowest 1, 6 → lowest 2 − 1.0, … 20 → lowest 8), truncated to one decimal. It does not apply net double bogey or the 9-hole rules, so it is labeled an estimate.
+
+## Charts
+
+Hand-written inline SVG (no chart library): single-series bar charts from a zero baseline, and a two-series line chart (fairways `#2f7a50`, greens `#c77d14` dashed, checked for color-blind separation) with a legend and end labels. Every bar or point has a hover/tap tooltip. Charts use a narrower viewBox on phones so labels stay readable.
+
+## Tests
+
+```
+cd golf/tests && npm install && npx playwright install chromium
+node smoke.mjs                 # BROWSER=webkit for Safari's engine; ONLY=iPhone for one size
+```
+
+Covers the golf math (GIR, scrambling, sand saves, putts per GIR, WHS differential and index), adding a course, playing 18 holes, putt limits, par-3 fairways, editing from the scorecard, sample rounds and stats, export/import, print layout and no sideways scrolling. CI: `.github/workflows/golf-tests.yml` (Chromium and WebKit).

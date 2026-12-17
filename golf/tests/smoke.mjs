@@ -1,0 +1,247 @@
+// Smoke tests for Golf Stats.
+// Runs the real app at iPhone, iPad and Mac sizes and checks the main flows:
+// adding a course, playing a round hole by hole, the scorecard and its totals,
+// stats over time, export/import, sample rounds and printing. Also checks the
+// golf math (GIR, scrambling, sand saves, handicap differential and index).
+//
+//   cd golf/tests && npm install && npx playwright install chromium
+//   npm test                      (or: node smoke.mjs; BROWSER=webkit for Safari's engine)
+//
+// Screenshots go to golf/tests/out/.
+import { chromium, webkit } from 'playwright';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');           // the golf/ folder
+const out = path.join(here, 'out');
+fs.mkdirSync(out, { recursive: true });
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
+  if (!p.startsWith('/golf/')) { res.writeHead(404); return res.end(); }
+  p = p.slice('/golf/'.length) || 'index.html';
+  const f = path.join(root, p);
+  if (!f.startsWith(root)) { res.writeHead(403); return res.end(); }
+  fs.readFile(f, (err, body) => {
+    if (err) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+    res.end(body);
+  });
+});
+await new Promise(r => server.listen(0, r));
+const APP = `http://localhost:${server.address().port}/golf/`;
+
+const ONLY = process.env.ONLY;
+const DEVICES = [
+  { name: 'iPhone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },
+  { name: 'iPad', viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },
+  { name: 'Mac', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+];
+const BROWSER = process.env.BROWSER || 'chromium';
+const browser = await (BROWSER === 'webkit' ? webkit : chromium).launch();
+console.log(`Browser: ${BROWSER}`);
+
+let passed = 0, failed = 0;
+const results = [];
+let current = null;
+async function test(device, name, fn) {
+  try { await fn(); passed++; results.push(`  ✓ ${device}: ${name}`); }
+  catch (e) { if (current) await current.screenshot({ path: path.join(out, `FAILED-${device}-${name.replace(/\W+/g, '-').slice(0, 40)}.png`) }).catch(() => {}); failed++; results.push(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
+}
+function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+
+async function openApp(ctx) {
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', e => page.errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
+  await page.goto(APP);
+  await page.waitForFunction(() => window.golf && document.querySelector('#play').innerHTML.length > 0);
+  return page;
+}
+const tap = (page, sel) => page.locator(sel).first().click();
+const visible = (page, sel) => page.locator(sel).first().isVisible();
+
+// Golf math, checked once (no browser layout needed).
+{
+  const ctx = await browser.newContext();
+  const page = await openApp(ctx);
+  await test('Math', 'GIR, scrambling, sand saves, putts per GIR', async () => {
+    const s = await page.evaluate(() => golf.stats([
+      { par: 4, strokes: 4, putts: 2, fw: 'hit', done: true },              // GIR, par
+      { par: 4, strokes: 4, putts: 1, fw: 'left', sand: true, done: true }, // missed GIR, up and down from sand
+      { par: 3, strokes: 4, putts: 3, fw: null, done: true },               // GIR (1 shot), 3-putt bogey
+      { par: 5, strokes: 7, putts: 2, fw: 'short', pen: 1, done: true },    // missed GIR, double
+      { par: 5, strokes: 4, putts: 1, fw: 'hit', done: true },              // GIR, birdie... 3 shots to green = par-2
+      { par: 4, strokes: 9, putts: 2, done: false },                        // not entered: ignored
+    ]));
+    ok(s.n === 5 && s.strokes === 23 && s.par === 21 && s.toPar === 2, JSON.stringify(s));
+    ok(s.gir === 3 && s.puttsGir === 6, 'gir ' + s.gir + ' puttsGir ' + s.puttsGir);
+    ok(s.fwN === 4 && s.fwHit === 2 && s.fwL === 1 && s.fwS === 1, 'fairways');
+    ok(s.scrN === 2 && s.scrY === 1, 'scrambling');
+    ok(s.sandN === 1 && s.sandY === 1, 'sand');
+    ok(s.pen === 1 && s.three === 1, 'pen/three');
+    ok(s.dist.birdie === 1 && s.dist.par === 2 && s.dist.bogey === 1 && s.dist.dbl === 1, 'dist');
+  });
+  await test('Math', 'handicap differential and index (WHS)', async () => {
+    const r = await page.evaluate(() => {
+      const holes = Array.from({ length: 18 }, () => ({ par: 4, strokes: 5, putts: 2, done: true })); // 90
+      const mk = (id, strokes) => ({ id, courseId: 'c', course: { name: 'T', rating: 70, slope: 130, size: 18 }, date: '2026-01-0' + id, finished: true, updated: 1,
+        holes: holes.map((h, i) => ({ ...h, strokes: i === 0 ? strokes - 85 : 5 })) });
+      const d = golf.differential(mk(1, 90));
+      golf.db.rounds.push(mk(1, 90), mk(2, 95), mk(3, 85));
+      const hi = golf.handicapIndex();
+      golf.reset();
+      return { d, hi };
+    });
+    ok(r.d === 17.4, 'differential ' + r.d);            // (90-70)*113/130 = 17.38
+    ok(r.hi.n === 3 && r.hi.value === 11, 'index ' + JSON.stringify(r.hi)); // 3 rounds: lowest differential (85 → 13.0) minus 2
+  });
+  await ctx.close();
+}
+
+for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
+  const D = dev.name;
+  const ctx = await browser.newContext({ ...dev, acceptDownloads: true });
+  const page = await openApp(ctx);
+  current = page;
+  const wide = dev.viewport.width >= 700;
+
+  await test(D, 'opens on the start screen with no errors', async () => {
+    ok(await page.getByText('Track every hole').isVisible(), 'start card');
+    ok(!page.errors.length, page.errors.join('; '));
+    await page.screenshot({ path: path.join(out, `${D}-1-start.png`) });
+  });
+
+  await test(D, 'first round asks for a course, then tees off', async () => {
+    await tap(page, '[data-act=newRound]');
+    await page.fill('[data-k=name]', 'Maple Ridge');
+    await page.fill('[data-k=tees]', 'Blue');
+    await page.fill('[data-k=rating]', '71.2');
+    await page.fill('[data-k=slope]', '128');
+    await page.fill('[data-h="0"][data-f=yards]', '402');
+    await page.screenshot({ path: path.join(out, `${D}-2-course.png`) });
+    await tap(page, '[data-act=saveCourse]');
+    await page.waitForSelector('#nrCourse');
+    await tap(page, '[data-act=startRound]');
+    await page.waitForSelector('.holecard');
+    ok((await page.locator('.holecard h1').textContent()).includes('Hole 1'), 'hole 1');
+    ok(await page.evaluate(() => golf.db.courses.length === 1 && golf.db.rounds.length === 1), 'saved');
+  });
+
+  await test(D, 'hole 1: bogey, missed left, two putts, GIR worked out', async () => {
+    await tap(page, '[data-act=strokes][data-d="1"]');
+    await tap(page, '[data-act=fw][data-v=left]');
+    if (!wide) { ok(!(await visible(page, '.s2')), 'one step at a time on phones'); await tap(page, '[data-act=step2]'); }
+    else ok(await visible(page, '.s2') && await visible(page, '.s3'), 'three cards side by side');
+    await page.screenshot({ path: path.join(out, `${D}-3-hole.png`) });
+    await tap(page, '[data-act=putts][data-v="2"]');
+    ok((await page.locator('.gir').textContent()).includes('No'), 'GIR no (3 shots to the green on a par 4)');
+    ok((await page.locator('.sofar').textContent()).includes('Missed left'), 'so far');
+    await page.screenshot({ path: path.join(out, `${D}-4-putts.png`) });
+    await tap(page, '[data-act=next]');
+    const h = await page.evaluate(() => golf.db.rounds[0].holes[0]);
+    ok(h.strokes === 5 && h.putts === 2 && h.fw === 'left' && h.done, JSON.stringify(h));
+    ok((await page.locator('.holecard h1').textContent()).includes('Hole 2'), 'moved to hole 2');
+  });
+
+  await test(D, 'putts can never be more than strokes minus one; par 3 hides fairway', async () => {
+    await page.evaluate(() => { const r = golf.db.rounds[0]; });
+    await page.locator('.holedots button').nth(2).click();          // hole 3 is a par 3
+    ok(await page.locator('.par3note').isVisible(), 'par 3 note');
+    ok(!(await page.locator('[data-act=fw]').count()), 'no fairway buttons on a par 3');
+    for (let i = 0; i < 2; i++) await tap(page, '[data-act=strokes][data-d="-1"]'); // 1 = ace
+    if (!wide) await tap(page, '[data-act=step2]');
+    ok(await page.locator('[data-act=putts][data-v="1"]').isDisabled(), '1 putt disabled on an ace');
+    const h = await page.evaluate(() => golf.db.rounds[0].holes[2]);
+    ok(h.strokes === 1 && h.putts === 0, JSON.stringify(h));
+    await page.locator('.holedots button').nth(1).click();
+  });
+
+  await test(D, 'plays the rest of the round and finishes', async () => {
+    for (let i = 1; i < 18; i++) {
+      if (!wide && await visible(page, '[data-act=step2]')) await tap(page, '[data-act=step2]');
+      await tap(page, '[data-act=next]');
+    }
+    await page.waitForSelector('#summary.on table.sc');
+    const r = await page.evaluate(() => golf.db.rounds[0]);
+    ok(r.finished && r.holes.every(h => h.done), 'all holes done');
+    const total = r.holes.reduce((a, h) => a + h.strokes, 0);
+    ok(total === 72 + 1 - 2, 'total ' + total);          // bogey on 1, ace on a par 3
+    ok((await page.locator('#summary .scorebox').textContent()).includes(String(total)), 'score shown');
+    ok(await page.locator('.sv.bogey').count() >= 1 && await page.locator('.sv.eagle').count() >= 1, 'colored scores');
+    await page.screenshot({ path: path.join(out, `${D}-5-scorecard.png`), fullPage: true });
+  });
+
+  await test(D, 'tapping a hole on the scorecard reopens it for editing', async () => {
+    await page.locator('table.sc [data-act=openHole]').nth(4).click();
+    await page.waitForSelector('#play.on .holecard');
+    ok((await page.locator('.holecard h1').textContent()).includes('Hole 5'), 'hole 5');
+    await tap(page, '[data-act=strokes][data-d="1"]');
+    await page.locator('[data-go=summary]:visible').first().click();
+    await tap(page, '[data-act=finish]');
+    const r = await page.evaluate(() => golf.db.rounds[0]);
+    ok(r.finished && r.holes[4].strokes === r.holes[4].par + 1, 'edited');
+  });
+
+  await test(D, 'sample rounds fill the stats screen with charts', async () => {
+    await tap(page, '#menuBtn');
+    await tap(page, '#sheet [data-act=sample]');
+    await page.waitForSelector('#stats.on .tiles');
+    ok(await page.locator('#stats .chart svg').count() >= 3, 'charts');
+    ok(await page.locator('.tile').count() === 8, 'tiles');
+    await page.selectOption('[data-act=statCourse]', 'sample-course');
+    ok(await page.getByText('Average to par, hole by hole').isVisible(), 'hole by hole');
+    const hi = await page.locator('.tile').nth(1).textContent();
+    ok(/\d/.test(hi), 'handicap estimate ' + hi);
+    await page.screenshot({ path: path.join(out, `${D}-6-stats.png`), fullPage: true });
+  });
+
+  await test(D, 'export then import restores everything', async () => {
+    await tap(page, '#menuBtn');
+    const [dl] = await Promise.all([page.waitForEvent('download'), tap(page, '[data-act=export]')]);
+    const f = path.join(out, `${D}-backup.json`);
+    await dl.saveAs(f);
+    const data = JSON.parse(fs.readFileSync(f, 'utf8'));
+    ok(data.app === 'centerline-golf' && data.rounds.length === 9 && data.courses.length === 2, 'backup contents');
+    await page.evaluate(() => golf.reset());
+    await page.setInputFiles('#importFile', f);
+    await page.waitForFunction(() => golf.db.rounds.length === 9);
+    ok(await page.evaluate(() => golf.db.courses.length === 2), 'courses back');
+  });
+
+  await test(D, 'rounds list, courses list and print layout', async () => {
+    await page.locator('[data-go=rounds]:visible').first().click();
+    ok(await page.locator('#rounds .item').count() === 9, 'rounds listed');
+    await page.screenshot({ path: path.join(out, `${D}-7-rounds.png`) });
+    await page.locator('#rounds .item').first().click();
+    await page.waitForSelector('#summary.on');
+    await page.emulateMedia({ media: 'print' });
+    ok(await page.locator('#summary table.sc').first().isVisible(), 'scorecard prints');
+    ok(!(await page.locator('.top').isVisible()), 'toolbar hidden in print');
+    if (D === 'Mac') await page.pdf?.({ path: path.join(out, 'scorecard.pdf') }).catch(() => {});
+    await page.emulateMedia({ media: 'screen' });
+    await page.locator('[data-go=courses]:visible').first().click();
+    ok(await page.locator('#courses .item').count() === 2, 'courses listed');
+    ok(!page.errors.length, page.errors.join('; '));
+  });
+
+  await test(D, 'fits the screen (no sideways scrolling)', async () => {
+    for (const v of ['play', 'summary', 'stats', 'rounds', 'courses']) {
+      await page.locator(`[data-go=${v}]:visible`).first().click();
+      const w = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      ok(w <= 1, `${v} overflows by ${w}px`);
+    }
+  });
+  await ctx.close();
+}
+
+await browser.close();
+server.close();
+console.log(results.join('\n'));
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
