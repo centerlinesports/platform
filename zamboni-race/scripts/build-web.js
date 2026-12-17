@@ -28,6 +28,7 @@ const FILES = {
   'sharecard.js': 'public/sharecard.js',
   'stats.js': 'public/stats.js',
   'poster.html': 'public/poster.html',
+  'engines.html': 'public/engines.html',
   'help.html': 'public/help.html',
   'version.js': 'src/version.js',
   'race.js': 'src/race.js',

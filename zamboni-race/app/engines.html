@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Zamboni Race · Engine sounds</title>
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body.engines { margin: 0; min-height: 100vh; background: #0b1f3a; color: #fff; font-family: inherit; }
+      .engines main { max-width: 640px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 18px 40px; }
+      .engines h1 { color: #ffd43b; margin: 0 0 6px; }
+      .engines .voice { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #12305a; border: 2px solid #2b4d7e; border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
+      .engines .voice.playing { border-color: #ffd43b; }
+      .engines .voice .name { flex: 1 1 180px; }
+      .engines .voice .name b { font-size: 1.15rem; display: block; }
+      .engines .voice .name span { opacity: 0.8; font-size: 0.9rem; }
+      .engines button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 0.6em 1em; background: #1d4fd8; color: #fff; cursor: pointer; }
+      .engines button.primary { background: #ffd43b; color: #0b1f3a; }
+      .engines .speed { margin: 18px 0; background: #12305a; border-radius: 16px; padding: 14px 16px; }
+      .engines input[type='range'] { width: 100%; }
+      .engines .note { opacity: 0.8; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body class="engines">
+    <main>
+      <h1>🏎️ Race car sounds</h1>
+      <p class="note">Tap <b>▶ Lap</b> to hear a car pull away, shift up through the gears, lift for a corner and go again. Or tap <b>Hold</b> and drag the speed slider yourself. Turn the volume up (and the silent switch off on older iPhones).</p>
+      <div id="voices"></div>
+      <div class="speed">
+        <label for="speed"><b>Speed</b> <span id="speed-out">0%</span></label>
+        <input type="range" id="speed" min="0" max="100" value="0" />
+      </div>
+      <button type="button" id="stop">⏹ Stop</button>
+      <p class="note">In the game, the big screen's Sound button steps through the Zamboni hum, these four and off.</p>
+    </main>
+    <script type="module">
+      import { unlock, setSound, setEngineSound, engineHum, RACE_VOICES } from './sound.js';
+      const blurbs = {
+        'rc-v6': 'Modern hybrid: lower and smoother, with a turbo whistle and whoosh.',
+        'rc-v10': 'Classic screamer: very high and pure, revs to the sky.',
+        'rc-v8': 'Big V8: low, lumpy rumble with a rasp.',
+        racecar: 'The first race car sound (v1.9): bright and nasal.',
+      };
+      const order = ['rc-v6', 'rc-v10', 'rc-v8', 'racecar'];
+      const $ = (id) => document.getElementById(id);
+      let level = 0;
+      let lap = null; // start time of the scripted lap
+      let playing = null;
+      for (const [i, id] of order.entries()) {
+        const row = document.createElement('div');
+        row.className = 'voice';
+        row.dataset.voice = id;
+        row.innerHTML = `<div class="name"><b>${String.fromCharCode(65 + i)}. ${RACE_VOICES[id].label}</b><span>${blurbs[id]}</span></div>
+          <button type="button" class="primary" data-lap>▶ Lap</button><button type="button" data-hold>Hold</button>`;
+        row.querySelector('[data-lap]').addEventListener('click', () => start(id, true));
+        row.querySelector('[data-hold]').addEventListener('click', () => start(id, false));
+        $('voices').append(row);
+      }
+      function start(id, scripted) {
+        setSound(true);
+        unlock();
+        setEngineSound(id);
+        playing = id;
+        lap = scripted ? performance.now() : null;
+        if (!scripted && level < 0.05) setLevel(0.5);
+        for (const r of document.querySelectorAll('.voice')) r.classList.toggle('playing', r.dataset.voice === id);
+      }
+      function setLevel(l) {
+        level = l;
+        $('speed').value = Math.round(l * 100);
+        $('speed-out').textContent = `${Math.round(l * 100)}%`;
+      }
+      // A 12-second lap: launch to full speed, lift for a corner, back up, coast down.
+      function lapLevel(t) {
+        const keys = [[0, 0], [0.4, 0.02], [5, 1], [6, 1], [7, 0.45], [8, 0.45], [10.5, 0.95], [11.5, 0.3], [12.5, 0]];
+        for (let i = 1; i < keys.length; i++) {
+          const [t1, l1] = keys[i];
+          const [t0, l0] = keys[i - 1];
+          if (t <= t1) return l0 + ((t - t0) / (t1 - t0)) * (l1 - l0);
+        }
+        return null;
+      }
+      $('speed').addEventListener('input', (e) => {
+        lap = null;
+        setLevel(e.target.value / 100);
+      });
+      $('stop').addEventListener('click', () => {
+        playing = null;
+        lap = null;
+        setLevel(0);
+        for (const r of document.querySelectorAll('.voice')) r.classList.remove('playing');
+      });
+      for (const type of ['touchend', 'click', 'keydown']) addEventListener(type, unlock, { capture: true, passive: true });
+      (function frame(now) {
+        requestAnimationFrame(frame);
+        if (lap != null) {
+          const l = lapLevel((now - lap) / 1000);
+          if (l == null) lap = null;
+          setLevel(l ?? 0);
+        }
+        engineHum(playing ? level : 0);
+      })(performance.now());
+    </script>
+  </body>
+</html>

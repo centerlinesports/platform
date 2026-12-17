@@ -1,9 +1,18 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.9.0';
+export const VERSION = '1.10.0';
 
 export const CHANGES = [
+  {
+    version: '1.10.0',
+    date: '2026-12-17',
+    title: 'Four race car sounds',
+    items: [
+      '🏎️ The Sound button now steps through the Zamboni hum and four race car sounds: V6 hybrid with a turbo whistle, V10 screamer, V8 rumble and the original racer. Then off.',
+      'Hear them all side by side on the new Listen to the race car sounds page, linked from Help.',
+    ],
+  },
   {
     version: '1.9.0',
     date: '2026-12-17',
