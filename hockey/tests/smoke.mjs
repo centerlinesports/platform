@@ -15,16 +15,20 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the hockey/ folder
+const shared = path.resolve(root, '..', 'shared');
 const out = path.join(here, 'out');
 fs.mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
-  if (!p.startsWith('/hockey/')) { res.writeHead(404); return res.end(); }
-  p = p.slice('/hockey/'.length) || 'index.html';
-  const f = path.join(root, p);
-  if (!f.startsWith(root)) { res.writeHead(403); return res.end(); }
+  // /hockey/ is the app; /shared/ holds the planner core the unbuilt modules in src/ load (SOURCE=1).
+  let base = root;
+  if (p.startsWith('/shared/')) { base = shared; p = p.slice('/shared/'.length); }
+  else if (p.startsWith('/hockey/')) p = p.slice('/hockey/'.length) || 'index.html';
+  else { res.writeHead(404); return res.end(); }
+  const f = path.join(base, p);
+  if (!f.startsWith(base)) { res.writeHead(403); return res.end(); }
   fs.readFile(f, (err, body) => {
     if (err) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });

@@ -1,9 +1,11 @@
 // SVG markup for the rink, players, gear and lines.
-import { G } from './g.js';
-import { FONT, ORDER, RED, VIEWS } from './constants.js';
-import { at, lineGeom } from './geometry.js';
-import { firstName, innerLabel, maxStep, playerLabel, rosterOf, teamColor } from './state.js';
-import { R1, esc, textOn } from './util.js';
+import { G } from '../../shared/planner/g.js';
+import { FONT, RED } from '../../shared/planner/constants.js';
+import { hlMarkup, stnName } from '../../shared/planner/draw.js';
+import { at, lineGeom } from '../../shared/planner/geometry.js';
+import { VIEWS } from './sport.js';
+import { firstName, innerLabel, playerLabel, rosterOf, teamColor } from '../../shared/planner/state.js';
+import { R1, esc, textOn } from '../../shared/planner/util.js';
 
 /* ================= drawing markup ================= */
 export function netInner(col){ const C=col||RED; return `<path d="M0 -3H-2.4Q-3.4 -3 -3.4 -2V2Q-3.4 3 -2.4 3H0" fill="#e2e8f0" stroke="${C}" stroke-width=".35"/><path d="M-.85 -2.9V2.9M-1.7 -2.9V2.9M-2.55 -2.9V2.9M-.1 -1.5H-3.3M-.1 0H-3.3M-.1 1.5H-3.3" stroke="#94a3b8" stroke-width=".08"/><circle cy="-3" r=".3" fill="${C}"/><circle cy="3" r=".3" fill="${C}"/>`; }
@@ -16,6 +18,7 @@ export const RINK_STYLES={
  print:{name:'Light gray (print-friendly)',bg:'#e5e7eb',ice:'#ffffff',board:'#9ca3af',bw:.6,red:'#d1d5db',blue:'#cbd5e1',th:.17,crease:'#f3f4f6',thick:'#d1d5db'}
 };
 G.themeOverride=null;
+export const SURFACE_STYLES=RINK_STYLES; // the name the shared core uses
 export const TH=()=>RINK_STYLES[G.themeOverride||G.settings.rinkStyle]||RINK_STYLES.classic;
 export const inkFix=c=>{ const T=TH(); return (T.ink&&(c==='#111827'||c==='#111'))?T.ink:c; };
 export function centerInner(type,sfx){
@@ -85,7 +88,6 @@ export function benchMarkup(kind,r){
   return s;
 }
 export const STN_REGIONS={2:[[0,0,100,85],[100,0,100,85]],3:[[0,0,75,85],[75,0,50,85],[125,0,75,85]],4:[[0,0,100,42.5],[100,0,100,42.5],[0,42.5,100,42.5],[100,42.5,100,42.5]]};
-export const stnName=(d,i)=>(d.stations&&d.stations.names[i])||'Station '+(i+1);
 export function stationMarkup(d,r=0){ const st=d.stations; if(!st||!st.n) return ''; const R=STN_REGIONS[st.n]; let s='<g>';
   const lines=st.n===2?[[100,0,100,85]]:st.n===3?[[75,0,75,85],[125,0,125,85]]:[[100,0,100,85],[0,42.5,200,42.5]];
   for(const [x1,y1,x2,y2] of lines) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7c3aed" stroke-width=".7" stroke-dasharray="2.4 1.6" opacity=".8"/>`;
@@ -155,29 +157,7 @@ export function objMarkup(o,x,y,opt={}){
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
 }
-// Glow behind the player who has the puck while the drill plays.
-export function hlMarkup(rr,k){ return `<circle class="hl" r="${R1(rr+1.9*k)}" fill="#facc15" fill-opacity=".45" stroke="#eab308" stroke-width="${R1(.55*k)}"/>`; }
 export function ghostMarkup(g){ const k=G.settings.size; return g.puck?`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(1.1*k)}" fill="${inkFix('#111')}" opacity=".85"/>`:`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(2.4*k)}" fill="none" stroke="${TH().dark?'#cbd5e1':'#475569'}" stroke-width=".4" stroke-dasharray="1 .7"/>`; }
-export function drillSVG(d,sfx,px,styleKey,fr){
-  const saveD=G.drill, saveT=G.themeOverride; G.drill=d; if(styleKey) G.themeOverride=styleKey; const b=getView(d.view);
-  const show=G.settings.showSteps&&maxStep()>1;
-  const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
-  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"${px?` width="${Math.round(b.w*px)}" height="${Math.round(b.h*px)}"`:''}><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/><g clip-path="url(#vc${sfx})">${rinkMarkup(sfx,d.nets!==false)}${stationMarkup(d)}${d.lines.map(l=>lineMarkup(l,{showSteps:show})).join('')}${objs.map(o=>{ const q=(fr&&fr.pos[o.id])||o; return objMarkup(o,q.x,q.y,{noId:1,heading:q.rot}); }).join('')}${fr?fr.ghosts.map(ghostMarkup).join(''):''}</g></svg>`;
-  G.drill=saveD; G.themeOverride=saveT; return s;
-}
-export const ICONPTS=[{x:1.5,y:5},{x:22,y:5}];
-export const lineIcon=(kind,color)=>`<svg viewBox="0 0 24 10">${lineMarkup({kind,color,points:ICONPTS,stop:false},{w:.9})}</svg>`;
-export const SVGI={
-  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>',
-  paste:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#fff"/><path d="M9 12h6M9 16h4"/></svg>',
-  text:'<svg viewBox="0 0 24 24"><path d="M5 5h14v3M12 5v14M9 19h6" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  paint:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.4 0 2-1 2-2 0-1.4-1.3-1.6-1.3-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 004-4C21 6.5 17 3 12 3z" fill="#fde68a" stroke="#334155" stroke-width="1.4"/><circle cx="7.5" cy="11" r="1.6" fill="#dc2626"/><circle cx="10" cy="7" r="1.6" fill="#2563eb"/><circle cx="15" cy="7.5" r="1.6" fill="#16a34a"/></svg>',
-  xform:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>',
-  select:'<svg viewBox="0 0 24 24"><path d="M6 3l13 8.5-6 1.2-3.2 5.6z" fill="#334155"/></svg>',
-  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>',
-  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>',
-  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
-};
 export function resInner(st,withTrail,col){
   const tyres='<g fill="#111"><rect x="3.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="3.8" y="3.5" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="3.5" width="2.2" height=".7" rx=".3"/></g>';
   const blade='<rect x="-7.6" y="-3.9" width="1.6" height="7.8" rx=".5" fill="#475569"/>';
