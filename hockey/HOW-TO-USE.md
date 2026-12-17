@@ -44,7 +44,7 @@ On a Mac, just bookmark the page in Safari or Chrome. Chrome also offers **Insta
 ### Works without internet
 After the app has opened once with internet, it keeps a copy on the device and opens even with no signal at the rink. Your plans are always on the device, so everything works offline.
 
-When a new version of the app is posted, a blue bar says **A new version of the app is ready**. Tap **Reload** to switch to it. Nothing is lost.
+When a new version of the app is posted, an **Update ready** popup shows the version you have now. Tap **Update now** to switch to it; when the app reopens, a short message confirms **Updated to version …**. Tap **Not now** to keep working, and it updates by itself the next time you open the app. Your plans are never touched. The popup waits while you're running a practice.
 
 The first time you open the app, it loads a **Sample practice** with two drills so you can try everything right away. You can delete that plan whenever you like. To get it back the way it came, use **⋯ → Settings → 💾 Data → ↺ Reset the sample plan** (it asks first, and your own plans are not touched).
 
@@ -599,4 +599,4 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **Video button says the browser can't record:** use Safari or Chrome.
 - **New app icon not showing:** iPhones and iPads don't update an icon already on the Home Screen. Delete the Hockey Plans icon (your plans are not deleted), open the link in Safari again, and choose **Add to Home Screen**.
 - **Logo looks boxy:** use a PNG with a transparent background instead of a photo or JPG.
-- **Updated version not showing:** the app shows a **Reload** bar when it finds a new version. If you don't see it, close and reopen the app; it checks each time it opens. A few minutes can pass after a new version is posted before it appears.
+- **Updated version not showing:** the app shows an **Update ready** popup when it finds a new version. If you don't see it, close and reopen the app; it checks each time it opens. A few minutes can pass after a new version is posted before it appears.

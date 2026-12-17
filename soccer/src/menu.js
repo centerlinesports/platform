@@ -1,7 +1,7 @@
 // Backup reminder, notices, menus, modals, lock.
 import { G } from './g.js';
 import { computeFrame } from './anim.js';
-import { APP_VERSION, FW } from './constants.js';
+import { APP_VERSION, STORE, FW } from './constants.js';
 import { saveSettings } from './data.js';
 import { exportPlans, logoSVG } from './files.js';
 import { FIELD_STYLES, centerInner, rinkMarkup } from './markup.js';
@@ -18,9 +18,23 @@ export function backupDue(){ if(!G.db) return false; const now=Date.now(), last=
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
   return edited&&now-Math.max(last,G.db.created||now)>14*DAY; }
 export function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
-G.updateReady=false;
-export function renderNotice(){ const n=$('#notice'); if(!n||!G.db) return;
-  if(G.updateReady){ n.className='upd'; n.innerHTML=`<span class="msg">A new version of the app is ready.</span><button class="btn pri" data-act="reloadApp">Reload</button>`; n.hidden=false; return; }
+G.updateReady=false; G.updateLater=false;
+/* New-version popup: the service worker has already saved the new copy, so
+   "Update now" just saves and reloads; "Not now" leaves it for the next open.
+   CSS hides it while a practice is running and brings it back afterwards. */
+export const UPD_KEY=STORE+'.justUpdated';
+export function renderUpdate(){ const u=$('#updPop'); if(!u) return;
+  if(!G.updateReady||G.updateLater){ u.hidden=true; u.innerHTML=''; return; }
+  if(!u.hidden) return;
+  u.innerHTML=`<div class="ucard" role="alertdialog" aria-modal="true" aria-labelledby="updT" aria-describedby="updD">
+    <div class="uic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div>
+    <h3 id="updT">Update ready</h3>
+    <p id="updD">A new version of ${esc(document.title)} is ready to use. Your plans are saved and won't change.</p>
+    <span class="uver">You have version ${APP_VERSION}</span>
+    <div class="ubtns"><button class="btn" data-act="updateLater">Not now</button><button class="btn pri" data-act="reloadApp">Update now</button></div>
+    <p class="unote">Not now? It updates by itself the next time you open the app.</p></div>`;
+  u.hidden=false; const b=u.querySelector('.btn.pri'); if(b&&!G.run) setTimeout(()=>b.focus(),50); }
+export function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.db) return;
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
   if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }

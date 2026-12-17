@@ -184,9 +184,18 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 #notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fef3c7;border-bottom:1px solid #fcd34d;color:#78350f;padding:7px max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left));font-size:14px;flex:0 0 auto}
 #notice[hidden]{display:none}
 #notice .msg{flex:1 1 200px}
-#notice.upd{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a}
 #runBar{display:flex;align-items:center;gap:8px;background:#0b1f3a;color:#fff;padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));flex:0 0 auto;flex-wrap:wrap}
 #runBar[hidden],.running #snapBar,.running #notice{display:none}
+#updPop{position:fixed;inset:0;z-index:75;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#updPop[hidden],.running #updPop{display:none}
+.ucard{background:#fff;border-radius:16px;width:100%;max-width:380px;padding:22px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;color:var(--ink)}
+.ucard .uic{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--accentBg);color:var(--accent);margin-bottom:10px}
+.ucard h3{margin:0 0 6px;font-size:19px}
+.ucard p{margin:0 0 6px;font-size:15px;line-height:1.4;color:#334155}
+.ucard .uver{display:inline-block;margin:2px 0 8px;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:var(--muted);font-size:12px;font-weight:600}
+.ucard .ubtns{display:flex;gap:10px;margin-top:14px}
+.ucard .ubtns .btn{flex:1 1 0;height:44px;font-size:15px;border-radius:10px}
+.ucard .unote{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 #runBar .rb{flex:0 0 auto;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;height:40px;min-width:44px;padding:0 12px;font-weight:700;font-size:15px}
 #runBar .rb.go{background:#16a34a;border-color:#16a34a;min-width:92px}
 #runBar .rinfo{flex:1 1 140px;min-width:0;line-height:1.2}
@@ -208,7 +217,7 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 @media print{
  @page{margin:12mm}
  html,body{height:auto;position:static;overflow:visible;background:#fff}
- #app,#modal,#menu,#toast,#scrim{display:none!important}
+ #app,#modal,#menu,#toast,#scrim,#updPop{display:none!important}
  #printArea{display:block;color:#000;font:11pt/1.35 -apple-system,Helvetica,Arial,sans-serif}
  #printArea h1{font-size:18pt;margin:0 0 2pt}
  #printArea .meta{color:#444;margin-bottom:6pt}
@@ -315,6 +324,7 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 <div id="scrim" data-act="drawerClose"></div>
 <div id="menu" role="menu" aria-label="More"></div>
 <div id="modal"></div>
+<div id="updPop" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -1647,9 +1657,23 @@ function backupDue(){ if(!G.db) return false; const now=Date.now(), last=G.db.la
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
   return edited&&now-Math.max(last,G.db.created||now)>14*DAY; }
 function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
-G.updateReady=false;
-function renderNotice(){ const n=$('#notice'); if(!n||!G.db) return;
-  if(G.updateReady){ n.className='upd'; n.innerHTML=`<span class="msg">A new version of the app is ready.</span><button class="btn pri" data-act="reloadApp">Reload</button>`; n.hidden=false; return; }
+G.updateReady=false; G.updateLater=false;
+/* New-version popup: the service worker has already saved the new copy, so
+   "Update now" just saves and reloads; "Not now" leaves it for the next open.
+   CSS hides it while a practice is running and brings it back afterwards. */
+const UPD_KEY=STORE+'.justUpdated';
+function renderUpdate(){ const u=$('#updPop'); if(!u) return;
+  if(!G.updateReady||G.updateLater){ u.hidden=true; u.innerHTML=''; return; }
+  if(!u.hidden) return;
+  u.innerHTML=`<div class="ucard" role="alertdialog" aria-modal="true" aria-labelledby="updT" aria-describedby="updD">
+    <div class="uic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div>
+    <h3 id="updT">Update ready</h3>
+    <p id="updD">A new version of ${esc(document.title)} is ready to use. Your plans are saved and won't change.</p>
+    <span class="uver">You have version ${APP_VERSION}</span>
+    <div class="ubtns"><button class="btn" data-act="updateLater">Not now</button><button class="btn pri" data-act="reloadApp">Update now</button></div>
+    <p class="unote">Not now? It updates by itself the next time you open the app.</p></div>`;
+  u.hidden=false; const b=u.querySelector('.btn.pri'); if(b&&!G.run) setTimeout(()=>b.focus(),50); }
+function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.db) return;
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
   if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
@@ -2195,7 +2219,8 @@ const ACT={
   syncToken:()=>{ $('#syExtra').innerHTML=`<label class="fld">New GitHub token<input id="syNewTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><button class="btn pri" data-act="syncTokenSave">Save token</button>`; },
   syncTokenSave:async()=>{ const t=$('#syNewTok').value.trim(); if(!t) return; await syncSetToken(t); },
   backupLater:()=>{ G.db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
-  reloadApp:()=>{ saveNow().then(()=>location.reload()); },
+  reloadApp:()=>{ try{ sessionStorage.setItem(UPD_KEY,'1'); }catch(e){} saveNow().then(()=>location.reload()); },
+  updateLater:()=>{ G.updateLater=true; renderUpdate(); },
   importPlans:()=>$('#fileIn').click(),
   clearDrill:()=>{ if(!G.drill.objects.length&&!G.drill.lines.length) return; if(!confirm('Remove everything from this drill? (You can undo.)')) return; pushUndo(); G.drill.objects=[]; G.drill.lines=[]; G.selection=null; animReset(true); commit(); },
   stab:b=>setTab(b.dataset.v),
@@ -2270,9 +2295,11 @@ async function boot(){
   G.db=await loadDB();
   G.plan=G.db.plans.find(p=>p.id===G.db.cur)||G.db.plans[0];
   G.drill=G.plan.drills.find(d=>d.id===G.db.curDrill)||G.plan.drills[0];
-  G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); runResume(); checkHashDrill(); bootSync();
+  G.histDrill=G.drill; renderAll(); renderNotice(); justUpdated(); bootExtras(); runResume(); checkHashDrill(); bootSync();
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }
+// After "Update now" reloads the page, confirm it worked.
+function justUpdated(){ try{ if(!sessionStorage.getItem(UPD_KEY)) return; sessionStorage.removeItem(UPD_KEY); }catch(e){ return; } setTimeout(()=>toast(`✓ Updated to version ${APP_VERSION}`),2400); }
 function bootExtras(){
   // No offline worker for the unbuilt modules in src/ (see build.mjs): it would serve stale code while you edit.
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/\/src\/app\.html$/.test(location.pathname)){

@@ -9,6 +9,8 @@ Golf Stats keeps score and tracks the stats that matter on every hole: fairways,
 - **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**. It opens full screen like an app and works with no signal on the course after the first visit.
 - **Mac (Safari):** **File → Add to Dock**. In Chrome, use the install icon in the address bar.
 
+**Updates:** when a new version of Golf Stats is posted, an **Update ready** popup shows the version you have now. Tap **Update now** to switch (a short message then confirms **Updated to version …**), or **Not now** to keep playing; it updates by itself the next time you open the app. Your rounds and courses are never touched.
+
 ## 2. Add your course
 
 1. Tap **Courses → + Add course** (or just tap **Start a round**; it asks for a course the first time).

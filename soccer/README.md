@@ -29,7 +29,7 @@
 - **Video** of a drill's animation (MP4) to send to players
 - **Sync between devices** through a secret GitHub Gist, encrypted on the device, with both versions kept when two devices edit the same plan
 - Automatic saving, undo/redo (kept per drill), and export/import to move plans between devices, with a reminder to back up and a clear choice when an imported plan is already on the device
-- **Works offline** after the first visit, and shows a Reload banner when a new version is posted
+- **Works offline** after the first visit, and shows an Update ready popup (Update now / Not now) when a new version is posted
 - Snapshot bar: download the drill as a PNG or PDF page (at any animation step), or erase the drawing
 - Optional password lock that opens the app in view-only mode
 

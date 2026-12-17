@@ -8,7 +8,7 @@ import { closeDrawer, exportPlans, freshIds, openDrawer, openDrill, openPlan, re
 import { histPick, newFromTpl, openHistory, openNewPlan, saveTemplate } from './history.js';
 import { boardPt, zoomAround } from './input.js';
 import { libAdd, libSaveGo, openLibSave, openLibrary, renderLibList } from './library.js';
-import { askPassword, backupNow, centerTilesH, closeMenu, closeModal, hashPw, lockNow, openGuide, openHelp, openMenu, openSettings, renderCenterBox, renderNotice, renderPwBox, rinkTilesH, setTab } from './menu.js';
+import { askPassword, backupNow, centerTilesH, closeMenu, closeModal, hashPw, lockNow, openGuide, openHelp, openMenu, openSettings, renderCenterBox, renderNotice, renderPwBox, renderUpdate, UPD_KEY, rinkTilesH, setTab } from './menu.js';
 import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
 import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderTools, renderUI } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
@@ -124,7 +124,8 @@ export const ACT={
   syncToken:()=>{ $('#syExtra').innerHTML=`<label class="fld">New GitHub token<input id="syNewTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><button class="btn pri" data-act="syncTokenSave">Save token</button>`; },
   syncTokenSave:async()=>{ const t=$('#syNewTok').value.trim(); if(!t) return; await syncSetToken(t); },
   backupLater:()=>{ G.db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
-  reloadApp:()=>{ saveNow().then(()=>location.reload()); },
+  reloadApp:()=>{ try{ sessionStorage.setItem(UPD_KEY,'1'); }catch(e){} saveNow().then(()=>location.reload()); },
+  updateLater:()=>{ G.updateLater=true; renderUpdate(); },
   importPlans:()=>$('#fileIn').click(),
   clearDrill:()=>{ if(!G.drill.objects.length&&!G.drill.lines.length) return; if(!confirm('Remove everything from this drill? (You can undo.)')) return; pushUndo(); G.drill.objects=[]; G.drill.lines=[]; G.selection=null; animReset(true); commit(); },
   stab:b=>setTab(b.dataset.v),

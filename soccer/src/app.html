@@ -179,9 +179,18 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 #notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fef3c7;border-bottom:1px solid #fcd34d;color:#78350f;padding:7px max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left));font-size:14px;flex:0 0 auto}
 #notice[hidden]{display:none}
 #notice .msg{flex:1 1 200px}
-#notice.upd{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a}
 #runBar{display:flex;align-items:center;gap:8px;background:#0b1f3a;color:#fff;padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));flex:0 0 auto;flex-wrap:wrap}
 #runBar[hidden],.running #snapBar,.running #notice{display:none}
+#updPop{position:fixed;inset:0;z-index:75;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#updPop[hidden],.running #updPop{display:none}
+.ucard{background:#fff;border-radius:16px;width:100%;max-width:380px;padding:22px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;color:var(--ink)}
+.ucard .uic{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--accentBg);color:var(--accent);margin-bottom:10px}
+.ucard h3{margin:0 0 6px;font-size:19px}
+.ucard p{margin:0 0 6px;font-size:15px;line-height:1.4;color:#334155}
+.ucard .uver{display:inline-block;margin:2px 0 8px;padding:2px 9px;border-radius:999px;background:#f1f5f9;color:var(--muted);font-size:12px;font-weight:600}
+.ucard .ubtns{display:flex;gap:10px;margin-top:14px}
+.ucard .ubtns .btn{flex:1 1 0;height:44px;font-size:15px;border-radius:10px}
+.ucard .unote{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 #runBar .rb{flex:0 0 auto;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;height:40px;min-width:44px;padding:0 12px;font-weight:700;font-size:15px}
 #runBar .rb.go{background:#16a34a;border-color:#16a34a;min-width:92px}
 #runBar .rinfo{flex:1 1 140px;min-width:0;line-height:1.2}
@@ -203,7 +212,7 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 @media print{
  @page{margin:12mm}
  html,body{height:auto;position:static;overflow:visible;background:#fff}
- #app,#modal,#menu,#toast,#scrim{display:none!important}
+ #app,#modal,#menu,#toast,#scrim,#updPop{display:none!important}
  #printArea{display:block;color:#000;font:11pt/1.35 -apple-system,Helvetica,Arial,sans-serif}
  #printArea h1{font-size:18pt;margin:0 0 2pt}
  #printArea .meta{color:#444;margin-bottom:6pt}
@@ -309,6 +318,7 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 <div id="scrim" data-act="drawerClose"></div>
 <div id="menu" role="menu" aria-label="More"></div>
 <div id="modal"></div>
+<div id="updPop" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
