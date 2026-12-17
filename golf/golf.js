@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.5.0';
+  const VERSION = '1.5.1';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -959,17 +959,37 @@
     let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3200);
   }
+  // ⋯ menu: grouped rows like iPhone Settings (This round, Your app, Backup, sample rounds).
+  const MI = {
+    share: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 13v7h14v-7"/>',
+    print: '<path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v7H7z"/>',
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/>',
+    up: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/>',
+    down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 15v4h14v-4"/>',
+    flag: '<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>',
+  };
+  const mrow = (act, tone, icon, title, sub) => `<button class="mrow" data-act="${act}"><span class="mi ${tone}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${MI[icon]}</svg></span><span class="mt">${title}${sub ? `<small>${sub}</small>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`;
   function menu() {
     const r = round(viewRound) || activeRound();
-    sheet(`<h2>Golf Stats</h2><div class="menu">
-      <button data-act="export">⬆︎ Export backup<em>${db.lastBackup ? 'last ' + new Date(db.lastBackup).toLocaleDateString() : 'never backed up'}</em></button>
-      <button data-act="import">⬇︎ Import backup<em>merges with what's here</em></button>
-      ${r ? '<button data-act="printFromMenu">🖨 Print scorecard / save PDF</button>' : ''}
-      ${db.rounds.some(x => x.sample) ? '<button data-act="unsample">✕ Remove sample rounds</button>' : '<button data-act="sample">⛳ Load sample rounds<em>to try the stats</em></button>'}
-      <button data-act="settings">⚙︎ Settings<em>start picture</em></button>
-      <button data-act="howto">? How to use</button>
-      <button data-act="close">Close<em>v${VERSION}</em></button>
-    </div><p class="note">Your rounds are saved in this browser on this device only. Use Export to back up or to move them to another device, then Import there.</p>`);
+    if (r) viewRound = r.id;
+    const real = db.rounds.some(x => !x.sample);
+    const stale = real && (!db.lastBackup || Date.now() - db.lastBackup > 30 * 864e5);
+    sheet(`<div class="mmenu"><h2>Golf Stats</h2><p class="msub">Free, no ads, no account · v${VERSION}</p>
+      ${stale ? `<div class="mwarn" role="note">⚠︎ ${db.lastBackup ? 'Last backup was over a month ago.' : 'Not backed up yet.'} Export a copy so you don't lose your rounds.</div>` : ''}
+      ${r ? `<div class="mgt">This round</div><div class="mgrp">
+        ${mrow('share', 'g', 'share', 'Share image', esc(r.course.name) + ' · ' + fmtDate(r.date))}
+        ${mrow('printFromMenu', 'g', 'print', 'Print or save PDF')}
+        ${mrow('editPlayers', 'g', 'people', 'Players and games', hasGroup(r) ? 'With ' + others(r).map(p => esc(p.name)).join(', ') : 'Add the people you played with')}</div>` : ''}
+      <div class="mgt">Your app</div><div class="mgrp">
+        ${mrow('settings', 'b', 'gear', 'Settings', 'Your name, start picture, goals')}
+        ${mrow('howto', 'b', 'help', 'How to use')}</div>
+      <div class="mgt">Backup</div><div class="mgrp">
+        ${mrow('export', 'a', 'up', 'Export backup', db.lastBackup ? 'Last backup ' + new Date(db.lastBackup).toLocaleDateString() : 'Never backed up')}
+        ${mrow('import', 'a', 'down', 'Import backup', 'Merges with what is here')}</div>
+      <div class="mgrp">${db.rounds.some(x => x.sample) ? mrow('unsample', 'm', 'flag', 'Remove sample rounds') : mrow('sample', 'm', 'flag', 'Load sample rounds', 'To try out the stats')}</div>
+      <div class="mfoot"><span>Rounds are saved on this device only. Export to back up or move them to another device.</span><button class="btn pri" data-act="close">Done</button></div></div>`);
   }
 
   // Tooltips for chart marks: hover on a Mac, tap on iPhone and iPad.
