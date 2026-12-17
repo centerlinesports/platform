@@ -87,7 +87,10 @@
       transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
     }
     .sport:hover, .sport:focus-visible { transform: translateY(-3px); border-color: var(--blue); box-shadow: 0 12px 28px rgba(11,31,58,.1); }
-    .sport-icon { position: absolute; top: 20px; right: 20px; width: 88px; height: 88px; }
+    .sport { --icon: 88px; }
+    .sport-icon { position: absolute; top: 20px; right: 20px; width: var(--icon); height: var(--icon); }
+    /* Keep the kicker, title and pill clear of the corner icon so they wrap instead of running under it. */
+    .sport .number, .sport strong, .sport .app { margin-right: calc(var(--icon) + 6px); }
     .sport .number { color: var(--red); font-size: .78rem; font-weight: 800; letter-spacing: .12em; }
     .sport strong { font-size: 1.5rem; }
     .sport .app { align-self: flex-start; margin: 6px 0 14px; padding: 4px 11px; border-radius: 999px; background: #fdecef; color: var(--red); font-style: normal; font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -136,7 +139,7 @@
       .logo { width: min(100%, 430px); margin: 0 auto; }
       .sports { grid-template-columns: 1fr; }
       .sport { min-height: 140px; }
-      .sport-icon { width: 68px; height: 68px; }
+      .sport { --icon: 68px; }
       .soon { grid-template-columns: repeat(2, 1fr); }
       .shots { grid-template-columns: 1fr; }
       .sports.two { grid-template-columns: 1fr; }
