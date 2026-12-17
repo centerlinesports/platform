@@ -115,6 +115,7 @@ function drawMarkings(theme = 'arena', track = TRACKS.oval) {
     g.fillStyle = 'rgba(80, 140, 230, 0.55)';
     g.fill();
   }
+  if (theme === 'pro') drawProMarkings(g);
   }
 
   // Half rink: the far end is closed off, so shade it.
@@ -229,11 +230,68 @@ export class Ice {
   }
 }
 
+// Pro rink extras, all generic: faceoff hash marks and the L-shapes by the
+// end-zone dots, the goalie trapezoids, and the referee's crease by the
+// penalty boxes (south boards).
+function drawProMarkings(g) {
+  const m = PX_PER_M;
+  const red = '#d62b3a';
+  g.fillStyle = red;
+  const rect = (xm, ym, wm, hm) => {
+    const [px, py] = toPx(xm, ym);
+    g.fillRect(px, py, wm * m, hm * m);
+  };
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      const cx = sx * 20.5;
+      const cy = sy * 6.7;
+      // Hash marks on the circle, top and bottom, either side.
+      for (const hx of [-0.9, 0.9]) {
+        for (const hy of [-1, 1]) rect(cx + hx - 0.025, cy + hy * 4.5 + (hy > 0 ? 0.6 : 0), 0.05, 0.6);
+      }
+      // L-shapes around the faceoff dot.
+      for (const lx of [-1, 1]) {
+        for (const ly of [-1, 1]) {
+          const x0 = cx + lx * 0.3;
+          const y0 = cy + ly * 0.45;
+          rect(Math.min(x0, x0 + lx * 1.2), y0 + (ly > 0 ? 0.05 : 0), 1.2, 0.05);
+          rect(x0 - 0.025, Math.max(y0, y0 + ly * 0.9), 0.05, 0.9);
+        }
+      }
+    }
+    // Trapezoid behind the goal line.
+    const [gx, gy0] = toPx(sx * 26.6, 3.3);
+    const [ex, ey0] = toPx(sx * RINK.halfLength, 4.3);
+    const [, gy1] = toPx(0, -3.3);
+    const [, ey1] = toPx(0, -4.3);
+    g.strokeStyle = red;
+    g.lineWidth = 0.06 * m;
+    g.beginPath();
+    g.moveTo(gx, gy0);
+    g.lineTo(ex, ey0);
+    g.moveTo(gx, gy1);
+    g.lineTo(ex, ey1);
+    g.stroke();
+    // Goal frame outline on the goal line.
+    g.strokeStyle = red;
+    g.lineWidth = 0.08 * m;
+    g.strokeRect(...toPx(sx > 0 ? 26.6 : -27.7, 0.9), 1.1 * m, 1.8 * m);
+  }
+  // Referee's crease: a half circle at the south boards, center ice.
+  const [rx, ry] = toPx(0, -RINK.halfWidth);
+  g.strokeStyle = red;
+  g.lineWidth = 0.08 * m;
+  g.beginPath();
+  g.arc(rx, ry, 3 * m, Math.PI, 0);
+  g.stroke();
+}
+
 // Themes: how the big screen dresses the rink. The race itself is the same.
 export const THEME_LOOK = {
   arena: { sky: 0x0a1220, fogNear: 70, fogFar: 140 },
   pond: { sky: 0x9fd0ee, fogNear: 90, fogFar: 220 },
   night: { sky: 0x020409, fogNear: 60, fogFar: 130 },
+  pro: { sky: 0x0d1626, fogNear: 75, fogFar: 150 },
 };
 
 // Builds the arena for a theme into a group (removed and rebuilt to switch themes).
@@ -351,6 +409,8 @@ export function buildArena(scene, ice, theme = 'arena', track = TRACKS.oval) {
   }
   }
 
+  if (theme === 'pro') buildBenches(root);
+
   // Cones around the islands, gates and circles of the track.
   const coneGeo = new THREE.ConeGeometry(0.3, 0.8, 16);
   const coneMat = new THREE.MeshStandardMaterial({ color: 0xf2771f, roughness: 0.5 });
@@ -419,6 +479,106 @@ export function buildArena(scene, ice, theme = 'arena', track = TRACKS.oval) {
 }
 
 // Pine trees and a few people in winter coats around an outdoor pond.
+// Pro rink: two team benches on the north side and two penalty boxes with
+// the timekeeper between them on the south side, in the gap between the
+// boards and the first row of seats. Generic home (blue) and away (red).
+const HOME = 0x1d4fd8;
+const AWAY = 0xd62b3a;
+function hockeyPlayer(jersey, { standing = false, cap = false } = {}) {
+  const p = new THREE.Group();
+  const shirt = new THREE.MeshStandardMaterial({ color: jersey, roughness: 0.7 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.6 });
+  const skin = new THREE.MeshStandardMaterial({ color: 0xe8b996, roughness: 0.8 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.42, 4, 10), shirt);
+  torso.position.y = standing ? 1.25 : 0.95;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), skin);
+  head.position.y = torso.position.y + 0.45;
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.165, 12, 8, 0, Math.PI * 2, 0, Math.PI / 1.8), cap ? shirt : dark);
+  helmet.position.copy(head.position).add(new THREE.Vector3(0, 0.02, 0));
+  const legs = new THREE.Mesh(new THREE.BoxGeometry(0.36, standing ? 0.9 : 0.25, standing ? 0.3 : 0.55), dark);
+  legs.position.set(0, standing ? 0.45 : 0.6, standing ? 0 : 0.2);
+  for (const part of [torso, head, helmet, legs]) part.castShadow = true;
+  p.add(torso, head, helmet, legs);
+  if (!standing) {
+    const shins = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.5, 0.2), dark);
+    shins.position.set(0, 0.25, 0.45);
+    p.add(shins);
+    const stick = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.5, 0.04), new THREE.MeshStandardMaterial({ color: 0xc8a46a }));
+    stick.position.set(0.28, 0.85, 0.35);
+    stick.rotation.x = -0.25;
+    p.add(stick);
+  }
+  return p;
+}
+
+function buildBenches(root) {
+  const { halfWidth: W } = RINK;
+  const near = W + 0.35; // outside of the boards
+  const depth = 1.75;
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0x23262d, roughness: 1 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf7f9fc, roughness: 0.5 });
+  const seatMat = new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: 0.8 });
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.22, roughness: 0.05 });
+  // side: -1 = north (race y +, three z -), +1 = south.
+  const box = (x0, x1, side, { seat = true, glassBack = false } = {}) => {
+    const len = x1 - x0;
+    const cx = (x0 + x1) / 2;
+    const zMid = side * (near + depth / 2);
+    const zBack = side * (near + depth);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(len, 0.12, depth), floorMat);
+    floor.position.set(cx, 0.06, zMid);
+    floor.receiveShadow = true;
+    root.add(floor);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(len, 1.1, 0.12), wallMat);
+    back.position.set(cx, 0.55, zBack);
+    root.add(back);
+    for (const x of [x0, x1]) {
+      const end = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, depth), wallMat);
+      end.position.set(x, 0.55, zMid);
+      root.add(end);
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.4, depth), glassMat);
+      pane.position.set(x, 1.8, zMid);
+      root.add(pane);
+    }
+    if (glassBack) {
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(len, 1.4, 0.04), glassMat);
+      pane.position.set(cx, 1.8, zBack);
+      root.add(pane);
+    }
+    if (seat) {
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(len - 0.3, 0.5, 0.5), seatMat);
+      bench.position.set(cx, 0.37, side * (near + depth - 0.4));
+      root.add(bench);
+    }
+  };
+  // Seated players face the ice: their front (+z of the model) points at it.
+  const seat = (x, side, jersey) => {
+    const p = hockeyPlayer(jersey);
+    p.position.set(x, 0.12, side * (near + depth - 0.45));
+    p.rotation.y = side < 0 ? 0 : Math.PI;
+    root.add(p);
+  };
+  for (const [x0, x1, jersey] of [[-10, -3, HOME], [3, 10, AWAY]]) {
+    box(x0, x1, -1);
+    for (let x = x0 + 0.6; x < x1 - 0.3; x += 0.75) if (Math.random() > 0.2) seat(x, -1, jersey);
+    const coachman = hockeyPlayer(0x2b2f38, { standing: true, cap: true });
+    coachman.position.set((x0 + x1) / 2 + 1.5, 0.12, -(near + depth - 0.12));
+    coachman.scale.setScalar(0.95);
+    root.add(coachman);
+  }
+  box(-5.5, -1.5, 1, { glassBack: true });
+  box(-1.5, 1.5, 1, { seat: false });
+  box(1.5, 5.5, 1, { glassBack: true });
+  seat(3.5, 1, AWAY); // somebody's serving two minutes
+  const keeper = hockeyPlayer(0x111111, { standing: true, cap: true });
+  keeper.position.set(0, 0.12, near + depth - 0.5);
+  keeper.rotation.y = Math.PI;
+  root.add(keeper);
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 0.5), wallMat);
+  desk.position.set(0, 0.57, near + 0.5);
+  root.add(desk);
+}
+
 function buildPondScenery(root) {
   const { halfLength: L, halfWidth: W } = RINK;
   const needles = new THREE.MeshStandardMaterial({ color: 0x1f5a3a, roughness: 0.9 });
@@ -630,6 +790,7 @@ export function buildZamboni(num, color, look = {}) {
   group.add(tag);
   cabin.push(tag);
   group.userData.cabin = cabin;
+  group.userData.tag = tag;
 
   // Turbo flame out the back, shown while boosting.
   const flame = new THREE.Mesh(

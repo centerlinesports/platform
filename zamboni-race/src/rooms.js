@@ -11,7 +11,7 @@ const BOT_NAMES = ['Slick', 'Glaze', 'Frosty', 'Shiver', 'Polar', 'Blizzard', 'S
 // Season points by finishing place, like a racing series. A DNF scores nothing.
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
 export const CLEANEST_BONUS = 2;
-export const THEMES = ['arena', 'pond', 'night']; // how the big screen dresses the rink
+export const THEMES = ['arena', 'pond', 'night', 'pro']; // how the big screen dresses the rink
 // Custom Zambonis: a hat for the driver, and the driver's name on the side.
 export const HATS = ['none', 'toque', 'cap', 'helmet', 'cowboy', 'crown', 'party'];
 const BOT_HATS = ['helmet', 'toque', 'cap', 'cowboy', 'party', 'crown', 'toque', 'cap'];
@@ -322,8 +322,10 @@ export class Room {
     return true;
   }
 
-  backToLobby() {
-    if (this.race && this.race.phase !== 'finished') return;
+  // Back to the lobby after a race. force also stops a race that's still
+  // going (the big screen's Start over); a stopped race scores nothing.
+  backToLobby(force = false) {
+    if (this.race && this.race.phase !== 'finished' && !force) return;
     this.race = null;
     this.results = null;
     this.broadcastLobby();

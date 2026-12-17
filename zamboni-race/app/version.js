@@ -1,9 +1,21 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.8.2';
+export const VERSION = '1.9.0';
 
 export const CHANGES = [
+  {
+    version: '1.9.0',
+    date: '2026-12-17',
+    title: 'Race car sound, pro rink and a TV-camera replay',
+    items: [
+      '🏎️ Race car sound: tap the Sound button to switch the Zamboni hum for a high-revving race car that shifts through the gears.',
+      '🏒 Pro rink: full pro markings, two team benches full of players, and the penalty boxes.',
+      '⏮ Start over (or Esc) goes back to the lobby at any time. During a race it asks first.',
+      '🔍 Move the view: drag the rink, and scroll or pinch to zoom in. ⌖ Reset view shows it all again.',
+      '⏪ Replays now come from a TV camera in the stands that follows the winner, with super slow motion at the line.',
+    ],
+  },
   {
     version: '1.8.2',
     date: '2026-12-17',

@@ -11,6 +11,23 @@
 //   so the next tap resumes it.
 
 const KEY = 'zr-sound';
+const ENGINE_KEY = 'zr-engine';
+// Engine voices: the Zamboni's low hum, or a high-revving race car (F1-style,
+// synthesized here; no recordings or team sounds).
+export const ENGINES = ['zamboni', 'racecar'];
+let engineType = ENGINES.includes(localStorage.getItem(ENGINE_KEY)) ? localStorage.getItem(ENGINE_KEY) : 'zamboni';
+export const engineSound = () => engineType;
+export function setEngineSound(type) {
+  if (!ENGINES.includes(type) || type === engineType) return;
+  engineType = type;
+  localStorage.setItem(ENGINE_KEY, type);
+  if (engine) {
+    // Rebuild the voice on the next frame.
+    engine.g.gain.value = 0;
+    for (const n of engine.nodes) n.stop?.();
+    engine = null;
+  }
+}
 let ctx = null;
 let master = null;
 let engine = null;
@@ -107,25 +124,93 @@ export const sfx = {
   cheer: () => noise(2.5, { freq: 1500, q: 0.6, gain: 0.35, attack: 0.4 }),
 };
 
-// Engine hum: speed 0..1 of the field's average. Call every frame or so.
+// Race car pitch (Hz) for a field speed of 0..1: seven gears. Each gear revs
+// up to a slightly higher top note, then the shift drops the pitch by about
+// a third, the way a race car sounds going down a straight.
+export function raceCarPitch(level) {
+  const GEARS = 7;
+  const x = Math.max(0, Math.min(1, level)) * GEARS;
+  const gear = Math.min(GEARS - 1, Math.floor(x));
+  const rev = Math.min(1, x - gear);
+  const top = 560 + gear * 25;
+  const bottom = gear === 0 ? 120 : top * 0.68;
+  return bottom + rev * (top - bottom);
+}
+
+function softClip(amount) {
+  const n = 1024;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    curve[i] = Math.tanh(x * amount);
+  }
+  return curve;
+}
+
+function buildEngine() {
+  const g = ctx.createGain();
+  g.gain.value = 0;
+  if (engineType === 'racecar') {
+    // Two detuned buzzy oscillators, driven into soft clipping and shaped
+    // to a bright, nasal scream.
+    const a = ctx.createOscillator();
+    a.type = 'sawtooth';
+    const b = ctx.createOscillator();
+    b.type = 'square';
+    const bMix = ctx.createGain();
+    bMix.gain.value = 0.5;
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = softClip(3);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 140;
+    const peak = ctx.createBiquadFilter();
+    peak.type = 'peaking';
+    peak.frequency.value = 2200;
+    peak.Q.value = 1.2;
+    peak.gain.value = 6;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 5000;
+    a.connect(shaper);
+    b.connect(bMix).connect(shaper);
+    shaper.connect(hp).connect(peak).connect(lp).connect(g).connect(master);
+    a.start();
+    b.start();
+    return {
+      g,
+      nodes: [a, b],
+      set(level, t) {
+        const f = raceCarPitch(level);
+        a.frequency.setTargetAtTime(f, t, 0.04);
+        b.frequency.setTargetAtTime(f * 2.006, t, 0.04);
+        g.gain.setTargetAtTime(level > 0.01 ? 0.025 + level * 0.045 : 0, t, 0.12);
+      },
+    };
+  }
+  const o = ctx.createOscillator();
+  o.type = 'sawtooth';
+  const f = ctx.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = 400;
+  o.connect(f).connect(g).connect(master);
+  o.start();
+  return {
+    g,
+    nodes: [o],
+    set(level, t) {
+      o.frequency.setTargetAtTime(45 + level * 70, t, 0.1);
+      g.gain.setTargetAtTime(level > 0.01 ? 0.05 + level * 0.07 : 0, t, 0.15);
+    },
+  };
+}
+
+// Engine sound: speed 0..1 of the field's average. Call every frame or so.
 export function engineHum(level) {
   if (!ready()) {
     if (engine && ctx) engine.g.gain.value = 0;
     return;
   }
-  if (!engine) {
-    const o = ctx.createOscillator();
-    o.type = 'sawtooth';
-    const f = ctx.createBiquadFilter();
-    f.type = 'lowpass';
-    f.frequency.value = 400;
-    const g = ctx.createGain();
-    g.gain.value = 0;
-    o.connect(f).connect(g).connect(master);
-    o.start();
-    engine = { o, g };
-  }
-  const t = ctx.currentTime;
-  engine.o.frequency.setTargetAtTime(45 + level * 70, t, 0.1);
-  engine.g.gain.setTargetAtTime(level > 0.01 ? 0.05 + level * 0.07 : 0, t, 0.15);
+  if (!engine) engine = buildEngine();
+  engine.set(level, ctx.currentTime);
 }

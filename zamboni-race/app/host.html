@@ -72,6 +72,7 @@
               <button type="button" data-theme="arena">🏟️ Arena</button>
               <button type="button" data-theme="pond">🌲 Outdoor pond</button>
               <button type="button" data-theme="night">🌙 Night game</button>
+              <button type="button" data-theme="pro">🏒 Pro rink</button>
             </div>
             <div class="seg cpu-seg" role="group" aria-label="CPU skill">
               <button type="button" data-cpu="easy">CPU Easy</button>
@@ -145,6 +146,17 @@
       </div>
     </div>
 
+    <div id="restart-panel" class="settings hidden" role="dialog" aria-modal="true" aria-labelledby="restart-title">
+      <div class="settings-card">
+        <h2 id="restart-title">Start over?</h2>
+        <div class="settings-note">This stops the race and goes back to the lobby. Nobody gets points for this race; season points so far stay.</div>
+        <div class="settings-note">Press Esc again or Enter to stop, or tap Keep racing.</div>
+        <div class="lobby-controls" style="justify-content: center">
+          <button class="primary" type="button" id="restart-go">⏮ Start over</button>
+          <button type="button" id="restart-cancel">Keep racing</button>
+        </div>
+      </div>
+    </div>
     <div id="coach-panel" class="settings hidden" role="dialog" aria-modal="true" aria-labelledby="coach-title">
       <div class="settings-card">
         <h2 id="coach-title">Coach mode</h2>
@@ -179,7 +191,9 @@
     <div class="host-buttons">
       <button id="swap-btn" type="button" title="Swap the big view and the driver cam (V)">⇄ Swap views</button>
       <button id="fs-btn" type="button" title="Full screen (F)">⛶ Full screen</button>
-      <button id="sound-btn" type="button" title="Sound on the big screen">🔊 Sound</button>
+      <button id="view-reset" type="button" class="hidden" title="Show the whole rink again (0 or double-click)">⌖ Reset view</button>
+      <button id="restart-btn" type="button" class="hidden" title="Stop and go back to the lobby (Esc)">⏮ Start over</button>
+      <button id="sound-btn" type="button" title="Sound on the big screen: Zamboni, race car or off">🔊 Sound</button>
       <button id="display-btn" type="button" title="Colorblind colors, bigger text, reduced motion">⚙︎ Display</button>
       <button id="coach-btn" type="button" title="Lock the settings with a PIN">🔒 Coach</button>
       <button type="button" data-help title="Every feature, explained">? Help</button>

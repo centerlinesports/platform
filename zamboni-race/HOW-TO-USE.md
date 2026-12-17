@@ -13,7 +13,7 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 
 ## The big screen
 
-- **Rink:** 🏟️ Arena, 🌲 Outdoor pond or 🌙 Night game (looks only). **⚡ Power-ups and hazards** on or off.
+- **Rink:** 🏟️ Arena, 🌲 Outdoor pond, 🌙 Night game or 🏒 Pro rink with team benches and penalty boxes (looks only). **⚡ Power-ups and hazards** on or off.
 - **🔊 Sound** (bottom left) turns big-screen sound on or off.
 - **Lobby:** the QR code, the room code and every driver. **✕** removes a driver. **+ CPU Zamboni** adds a computer driver.
 - **Game:** **🏁 Race laps** (Laps − / + sets 1 to 10) or **🧽 Clean the ice** (Time − / + sets 1, 1½, 2 or 3 minutes).
@@ -112,6 +112,13 @@ Every game mode, power-ups and Clean the ice work on every track.
 ## Watch on your phone
 
 - Scan the small **Watch on your phone** QR code. The phone shows the live rink, standings and results, and can't change anything. Up to 12 watchers; the big screen shows the count.
+
+## Start over, moving the view and the race car sound
+
+- **⏮ Start over** or **Esc** on the big screen goes back to the lobby. During a race it asks first (Esc again or Enter stops it; Keep racing cancels). A stopped race scores nothing. Locked in coach mode.
+- **Move the view:** drag the top view to slide it; scroll, pinch or **+ / −** to zoom. **⌖ Reset view**, double-click, double tap or **0** shows the whole rink.
+- **Sound button** steps through 🔊 Zamboni sound, 🏎️ Race car sound (F1-style, shifts through the gears) and 🔇 off.
+- **Replay** now uses a TV camera in the stands that follows the winner: half speed on the run-up, super slow motion at the line.
 
 ## Coach mode
 
