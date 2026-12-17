@@ -13,7 +13,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,6 +23,7 @@
   const sgn = n => n === 0 ? 'E' : (n > 0 ? '+' + n : String(n));
   const sgn1 = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1);
   const fmtDate = s => { try { return new Date(s + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return s; } };
+  const TEES = ['Black', 'Blue', 'Gold', 'Copper', 'White', 'Red', 'Silver', 'Bronze'];
   const STD_PARS = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5];
   const STD_HCP = [7, 1, 15, 11, 3, 13, 17, 5, 9, 8, 2, 16, 12, 4, 14, 18, 6, 10];
 
@@ -111,20 +112,6 @@
 
   /* ---------- Play ---------- */
   let step = 1;
-  function holePic(h) {
-    const paths = {
-      3: 'M70 96 C120 88 180 70 232 52',
-      4: 'M34 98 C110 100 140 42 252 48',
-      5: 'M26 100 C80 40 130 40 168 72 S 248 104 290 52',
-    };
-    const p = paths[Math.min(5, Math.max(3, h.par))];
-    const end = { 3: [232, 52], 4: [252, 48], 5: [290, 52] }[Math.min(5, Math.max(3, h.par))];
-    const flip = h.n % 2 === 0 ? 'transform="translate(0 130) scale(1 -1)"' : '';
-    return `<svg class="holepic" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Par ${h.par} hole shape">
-      <g ${flip}><path d="${p}" fill="none" stroke="#86ad8b" stroke-width="22" stroke-linecap="round"/>
-      <circle cx="${end[0]}" cy="${end[1]}" r="17" fill="#a9cbab"/>
-      <circle cx="${end[0]}" cy="${end[1]}" r="9" fill="none" stroke="#24603f" stroke-width="4"/></g></svg>`;
-  }
   function holeSoFar(h) {
     const parts = [`${h.strokes} stroke${h.strokes === 1 ? '' : 's'}`];
     if (h.par >= 4) parts.push(h.fw ? (h.fw === 'hit' ? 'Fairway hit' : 'Missed ' + h.fw) : 'Fairway not set');
@@ -154,7 +141,6 @@
           <div class="head"><h1>Hole ${h.n} <small>· Par ${h.par}</small></h1></div>
           <div class="meta">${h.yards ? h.yards + ' yds' : ''}${h.yards && h.hcp ? ' · ' : ''}${h.hcp ? 'Handicap ' + h.hcp : ''}
             <button class="btn small" data-act="editHole" style="margin-left:6px;min-height:30px;padding:2px 10px">Edit par</button></div>
-          ${holePic(h)}
           <span class="label" id="lblScore">Your score</span>
           <div class="stepper" role="group" aria-labelledby="lblScore">
             <button data-act="strokes" data-d="-1" aria-label="One less stroke">−</button>
@@ -202,6 +188,9 @@
         </div>
         <div class="card s3">${summaryCard(r, true)}</div>
       </div>`;
+    // Keep the hole you're on in view in the scrolling strip of hole numbers.
+    const strip = $('.holedots', el), cur = strip && $('.cur', strip);
+    if (cur) { const a = strip.getBoundingClientRect(), b = cur.getBoundingClientRect(); strip.scrollLeft += (b.left - a.left) - (a.width - b.width) / 2; }
   }
   function startScreen() {
     const fin = db.rounds.filter(r => r.finished).length;
@@ -262,8 +251,8 @@
     return `<div class="eyebrow">Round summary</div>
       <h1>${title}</h1>
       <div class="scorebox"><div class="eyebrow">Your score</div><b>${st.n ? st.strokes : '–'}<small>${st.n ? '(' + sgn(st.toPar) + ')' : ''}</small></b></div>
-      <div class="statline">Fairways hit <b>${st.fwHit} / ${st.fwN}</b></div><div class="bar"><i style="width:${fw * 100}%"></i></div>
-      <div class="statline">Greens in regulation <b>${st.gir} / ${st.n}</b></div><div class="bar"><i style="width:${gir * 100}%"></i></div>
+      <div class="statline">Fairways hit <b>${st.fwHit} / ${st.fwN}${st.fwN ? ' <small>· ' + pct(st.fwHit, st.fwN) + '%</small>' : ''}</b></div><div class="bar"><i style="width:${fw * 100}%"></i></div>
+      <div class="statline">GIR <b>${st.gir} / ${st.n}${st.n ? ' <small>· ' + pct(st.gir, st.n) + '%</small>' : ''}</b></div><div class="bar"><i style="width:${gir * 100}%"></i></div>
       <div class="statline">Putts <b>${st.putts} <small>· ${st.n ? (st.putts / st.n).toFixed(1) : '0.0'} / hole</small></b></div>
       ${live ? '' : `<div class="statline">Putts per GIR <b>${st.gir ? (st.puttsGir / st.gir).toFixed(2) : '–'}</b></div>
       <div class="statline">Scrambling <b>${st.scrN ? st.scrY + ' / ' + st.scrN + ' <small>· ' + pct(st.scrY, st.scrN) + '%</small>' : '–'}</b></div>
@@ -364,7 +353,7 @@
         ${tile('Scoring average', avg18 != null ? avg18.toFixed(1) : sgn1(per18(all.toPar)), avg18 != null ? `${full.length} full 18-hole round${full.length === 1 ? '' : 's'}` : 'to par, per 18 holes', true)}
         ${tile('Handicap estimate', hi.value != null ? hi.value.toFixed(1) : '–', hi.value != null ? `from ${hi.n} rated rounds` : 'needs 3 rated 18-hole rounds')}
         ${tile('Fairways hit', all.fwN ? pct(all.fwHit, all.fwN) + '%' : '–', `${all.fwHit} of ${all.fwN}`)}
-        ${tile('Greens in reg.', pct(all.gir, all.n) + '%', `${(per18(all.gir)).toFixed(1)} per 18 holes`)}
+        ${tile('GIR', pct(all.gir, all.n) + '%', `${(per18(all.gir)).toFixed(1)} per 18 holes`)}
         ${tile('Putts per round', per18(all.putts).toFixed(1), 'per 18 holes')}
         ${tile('Putts per GIR', all.gir ? (all.puttsGir / all.gir).toFixed(2) : '–', `3-putts: ${per18(all.three).toFixed(1)} per 18`)}
         ${tile('Scrambling', all.scrN ? pct(all.scrY, all.scrN) + '%' : '–', `par or better after missing the green`)}
@@ -483,7 +472,7 @@
     f.innerHTML = `
       <label class="field"><span>Course name</span><input data-k="name" value="${esc(c.name)}" placeholder="e.g. Pine Valley Muni" autocomplete="off"></label>
       <div class="fields2">
-        <label class="field"><span>Tees</span><input data-k="tees" value="${esc(c.tees)}" placeholder="White"></label>
+        <label class="field"><span>Tees</span><select data-k="tees">${(TEES.includes(c.tees) || !c.tees ? TEES : [c.tees, ...TEES]).map(t => `<option ${t === (c.tees || 'White') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
         <label class="field"><span>Holes</span><select data-k="size"><option value="18" ${c.holes.length === 18 ? 'selected' : ''}>18</option><option value="9" ${c.holes.length === 9 ? 'selected' : ''}>9</option></select></label>
         <label class="field"><span>Course rating</span><input data-k="rating" inputmode="decimal" value="${c.rating ?? ''}" placeholder="71.2"></label>
         <label class="field"><span>Slope</span><input data-k="slope" inputmode="numeric" value="${c.slope ?? ''}" placeholder="125"></label>

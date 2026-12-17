@@ -120,7 +120,8 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
   await test(D, 'first round asks for a course, then tees off', async () => {
     await tap(page, '[data-act=newRound]');
     await page.fill('[data-k=name]', 'Maple Ridge');
-    await page.fill('[data-k=tees]', 'Blue');
+    ok(JSON.stringify(await page.locator('[data-k=tees] option').allTextContents()) === JSON.stringify(['Black', 'Blue', 'Gold', 'Copper', 'White', 'Red', 'Silver', 'Bronze']), 'tees list');
+    await page.selectOption('[data-k=tees]', 'Blue');
     await page.fill('[data-k=rating]', '71.2');
     await page.fill('[data-k=slope]', '128');
     await page.fill('[data-h="0"][data-f=yards]', '402');
@@ -131,6 +132,8 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.waitForSelector('.holecard');
     ok((await page.locator('.holecard h1').textContent()).includes('Hole 1'), 'hole 1');
     ok(await page.evaluate(() => golf.db.courses.length === 1 && golf.db.rounds.length === 1), 'saved');
+    ok(await page.evaluate(() => golf.db.courses[0].tees === 'Blue'), 'tees saved');
+    ok(!(await page.locator('#play .holepic').count()), 'no hole picture');
   });
 
   await test(D, 'hole 1: bogey, missed left, two putts, GIR worked out', async () => {
@@ -164,6 +167,10 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
 
   await test(D, 'plays the rest of the round and finishes', async () => {
     for (let i = 1; i < 18; i++) {
+      if (i === 15) {
+        const vis = await page.evaluate(() => { const s = document.querySelector('.holedots'), c = s.querySelector('.cur'); const a = s.getBoundingClientRect(), b = c.getBoundingClientRect(); return b.left >= a.left - 1 && b.right <= a.right + 1; });
+        ok(vis, 'current hole visible in the hole strip');
+      }
       if (!wide && await visible(page, '[data-act=step2]')) await tap(page, '[data-act=step2]');
       await tap(page, '[data-act=next]');
     }
@@ -173,6 +180,8 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     const total = r.holes.reduce((a, h) => a + h.strokes, 0);
     ok(total === 72 + 1 - 2, 'total ' + total);          // bogey on 1, ace on a par 3
     ok((await page.locator('#summary .scorebox').textContent()).includes(String(total)), 'score shown');
+    const card = await page.locator('#summary .card').nth(1).textContent();
+    ok(/GIR\s*\d+ \/ 18 · \d+%/.test(card) && /Fairways hit\s*\d+ \/ \d+ · \d+%/.test(card), 'GIR and fairway percentages');
     ok(await page.locator('.sv.bogey').count() >= 1 && await page.locator('.sv.eagle').count() >= 1, 'colored scores');
     await page.screenshot({ path: path.join(out, `${D}-5-scorecard.png`), fullPage: true });
   });
