@@ -1,10 +1,10 @@
 name: Soccer smoke tests
 on:
   pull_request:
-    paths: ['soccer/**', '.github/workflows/soccer-tests.yml']
+    paths: ['soccer/**', 'shared/**', '.github/workflows/soccer-tests.yml']
   push:
     branches: [main]
-    paths: ['soccer/**']
+    paths: ['soccer/**', 'shared/**']
   workflow_dispatch:
 jobs:
   smoke:

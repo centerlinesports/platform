@@ -220,6 +220,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
+├── shared/               Code more than one app uses: gist-sync.js, sync between devices (see shared/README.md)
 ├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
 ├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
@@ -320,8 +321,8 @@ Each app is a static web app. Details are in each folder's own README and docs.
 | | Hockey / Soccer planners | Golf Stats | Zamboni Race |
 |---|---|---|---|
 | Code | ES modules in `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS) and `golf.js` (logic); no build except `build.mjs` for `how-to.html` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
-| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to a server. | localStorage key `clsGolf.v1` (courses and rounds). Nothing is sent to a server. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
-| Moving data | Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Export/Import one JSON backup; import merges by id | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
+| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to our servers; optional sync goes to the user's own GitHub (below). | localStorage key `clsGolf.v1` (courses and rounds). Nothing is sent to a server. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
+| Moving data | Optional sync between devices through an encrypted secret Gist in the user's own GitHub account (`shared/gist-sync.js`); Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Export/Import one JSON backup; import merges by id | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
 | Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted | `sw.js` keeps a copy for use on the course with no signal | Needs a connection (phones talk to the big screen live) |
 | Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | `manifest.webmanifest` | `app/manifest.webmanifest` |
 | Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | Playwright smoke tests in `golf/tests/` (also check the golf math) | `node --test` unit tests in `test/`; the workflow also fails if `app/` doesn't match the source |
