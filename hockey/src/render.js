@@ -26,7 +26,7 @@ export function applyView(){
   if(G.rot) world.setAttribute('transform',`rotate(${G.rot})`); else world.removeAttribute('transform');
   fitTilt();
   document.querySelectorAll('#camSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===G.cam));
-  const cr=$('#viewClipR'); cr.setAttribute('x',b.x); cr.setAttribute('y',b.y); cr.setAttribute('width',b.w); cr.setAttribute('height',b.h);
+  for(const r of [$('#viewClipR'),$('#viewFitR')]){ r.setAttribute('x',b.x); r.setAttribute('y',b.y); r.setAttribute('width',b.w); r.setAttribute('height',b.h); }
 }
 export function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot); if(G.cam!=='flat') fitTilt(); }
 export function renderLines(){
@@ -160,6 +160,7 @@ export function renderAnimBar(){ renderCapView();
   setText($('#stepLbl'),G.A?`Step ${G.A.si+1} of ${n}`:(G.drill.lines.length?`${n} step${n>1?'s':''}`:'No lines yet'));
   const bp=$('#btnPlay'), playing=!!(G.A&&G.A.playing); setText(bp,playing?'⏸ Pause':'▶︎ Play'); bp.setAttribute('aria-pressed',String(playing));
   $('#btnLoop').classList.toggle('on',G.loop);
+  const bl=$('#btnLines'); if(bl){ const on=G.settings.animLines!=='hide'; if(bl.classList.contains('on')!==on){ bl.classList.toggle('on',on); bl.setAttribute('aria-pressed',String(on)); } }
 }
 export function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`Rink: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
 export function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }

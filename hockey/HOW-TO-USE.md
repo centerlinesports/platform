@@ -30,7 +30,7 @@ Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad
 
 ## 1. Install on iPhone / iPad
 
-When the app opens, a short **Center Line Ice** intro screen shows for about two seconds. Tap it to skip.
+When the app opens, a short **Center Line Sports** intro screen shows for about two seconds. Tap it to skip.
 
 
 1. Open the link above in **Safari**.
@@ -46,7 +46,7 @@ After the app has opened once with internet, it keeps a copy on the device and o
 
 When a new version of the app is posted, a blue bar says **A new version of the app is ready**. Tap **Reload** to switch to it. Nothing is lost.
 
-The first time you open the app, it loads a **Sample practice** with two drills so you can try everything right away. You can delete that plan whenever you like.
+The first time you open the app, it loads a **Sample practice** with two drills so you can try everything right away. You can delete that plan whenever you like. To get it back the way it came, use **⋯ → Settings → 💾 Data → ↺ Reset the sample plan** (it asks first, and your own plans are not touched).
 
 ---
 
@@ -183,7 +183,7 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 | **Cone** | Orange cone | |
 | **Net** | Goal net | Tap a net picture to choose which way the opening faces: **Auto** (two nets: toward center ice), up, left, right, or down. Tap **Mini** for a small net. Change both later by selecting the net. |
 | **Number** | Circled number 0–9 | Pick a starting number, then tap the rink. Each tap places the next number (3, 4, 5…). Great for stations or order of play. Select a number to change it. |
-| **Text** | Words on the rink | Tap the rink, then type. Change the words, **Size − / +**, and color in the options bar. |
+| **Text** | Words on the rink | Tap the rink, then type. To change the words later, **double-click** (Mac) or **double-tap** (iPhone/iPad) the text and type right on the rink; **Enter** or tapping away keeps it, **Esc** cancels. **Size − / +** and color are in the options bar. |
 | **Resurfacer** | Ice resurfacer seen from above | Three looks: **Classic**, **Team stripe** (uses Team A and Team B colors), or **Wet-ice trail** (with a flooded strip behind it). Pick the look in the options bar before placing, or select it later to change it. Rotate it in 45° steps. It can drive during animation (see [Animation](#9-animation)). |
 
 To move anything, drag it. This works with Select or any object tool. Lines that start or end exactly on a player (or puck) move with it.
@@ -347,10 +347,11 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **▶︎ Play / ⏸ Pause** | Play all steps from where you are, or pause. Pause also stops a **Step ▸** that is playing. |
 | **Step ▸** | Play just the next step, then stop. Good for explaining a drill one part at a time. |
 | **0.5× – 2×** | Playback speed |
+| **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Skating lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the rink as if you're watching from the side boards at center ice, like a TV broadcast. **Short side** shows it from behind the right-hand net, looking up the ice, so a rush comes toward you. |
 
-**Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+**Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted rink fills the screen: in **Half** and **Zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the rink stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the rink to edit automatically resets the animation.
 
@@ -462,8 +463,8 @@ The whole drill is inside the link itself, so nothing is uploaded anywhere. The 
 
 ### Snapshot bar (PNG, PDF, Erase)
 The bar just above the animation controls holds:
-- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Center Line Ice** logo at the top right, the drill's **name** as the title with a navy rule, the rink drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
-- **⌫ Erase drawing**: clears the whole drill: players, objects, and lines. It only appears once something is on the rink. Tap **Undo** to bring everything back.
+- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Center Line Sports** logo at the top right, the drill's **name** as the title with a navy rule, the rink drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
+- **⌫ Erase drawing**: clears the whole drill: players, objects, and lines. It only appears once something is on the rink. It asks before erasing, and **Undo** brings everything back.
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
 
@@ -503,7 +504,7 @@ To get a PDF instead of paper:
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **🏒 Rink** | Rink style pictures, item size, print style, rink direction, step numbers, and what shows while a drill plays |
 | **⭐ Center ice** | Center ice logo, team name or initials, main and accent colors, your own image |
-| **💾 Data** | Last backup, Export all / Import, storage status, offline status, app version |
+| **💾 Data** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version |
 | **🔒 Lock** | Password lock |
 
 Details:

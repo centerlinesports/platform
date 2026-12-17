@@ -15,7 +15,8 @@
 - Gear: tires, sticks, and bumpers
 - Text labels on the rink, numbered markers (0–9), a Color tool to repaint any line or object with a tap, and a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
 - Nets facing up, down, left, or right, plus mini nets
-- Step-by-step animation with play, pause, single step, speed control, and loop. The player who has the puck glows yellow while it plays, and a setting shows all lines, only the current step's lines, or none during playback
+- Double-click or double-tap a text box to edit it right on the drawing
+- Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the puck glows yellow while it plays, and a setting shows all lines, only the current step's lines, or none during playback
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the net)
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time
 - **Run practice** mode for the bench: drill countdown with an alarm, next drill, notes, attendance and groups, station rotation timer, and the screen kept awake
@@ -29,8 +30,8 @@
 - Automatic saving, undo/redo (kept per drill), and export/import to move plans between devices, with a reminder to back up and a clear choice when an imported plan is already on the device
 - **Works offline** after the first visit, and shows a Reload banner when a new version is posted
 - Print or save a PDF of the whole plan
-- Snapshot bar: download the drill as a PNG or PDF page with the Center Line Ice logo (at any animation step), or erase the drawing
-- Center Line Ice intro screen
+- Snapshot bar: download the drill as a PNG or PDF page with the Center Line Sports logo (at any animation step), or erase the drawing
+- Center Line Sports intro screen
 - Optional password lock that opens the app in view-only mode
 
 ## Install on iPhone / iPad
@@ -46,11 +47,13 @@ If you added it before the new icon, delete the old icon and add it again to see
 | `index.html` | Short link: sends `centerlinesports.app/hockey/` to `hockey.html` (keeps any `?` or `#drill=` part) |
 | `hockey.html` | The whole app in one file, built from `src/` (don't edit it by hand) |
 | `src/` | The app's source: `app.html` (page and styles) and one ES module per area (see below) |
-| `build.mjs` | Builds `hockey.html` from `src/` (`node hockey/build.mjs`) |
+| `build.mjs` | Builds `hockey.html` from `src/`, and `how-to.html` from `HOW-TO-USE.md` (`node hockey/build.mjs`) |
+| `howto.mjs` | Small Markdown-to-HTML converter used for `how-to.html` (no dependencies) |
+| `how-to.html` | The full guide as a web page; **⋯ → How to use** opens it in a new tab. Built, don't edit |
 | `sw.js` | Service worker: keeps a copy of the app for offline use and spots new versions |
 | `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
 | `tests/` | Playwright smoke tests (see below) |
-| `HOW-TO-USE.md` | User guide: features, animation, rink styles, center ice, printing, and more |
+| `HOW-TO-USE.md` | User guide: features, animation, rink styles, center ice, printing, and more (edit this; `how-to.html` is built from it) |
 | `apple-touch-icon.png` | Home Screen icon (180 × 180) |
 | `icon.png` | App icon with rounded corners (512 × 512) |
 

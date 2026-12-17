@@ -3,7 +3,7 @@
    background. If hockey.html changed, store the new copy and tell the page,
    which shows a "new version is ready" banner. */
 const CACHE = 'hockey-planner-v1';
-const FILES = ['./', 'index.html', 'hockey.html', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
+const FILES = ['./', 'index.html', 'hockey.html', 'how-to.html', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

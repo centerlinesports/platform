@@ -280,6 +280,68 @@ for (const dev of DEVICES) {
     ok(await page.evaluate(() => drill.name) === 'Before');
   });
 
+  await test(D, 'Short side and Long side fill the screen in Half view', async () => {
+    await page.evaluate(() => { const p = db.plans.find(p => p.sample) || db.plans.find(p => p.drills.length > 1 && p.drills[1].lines.length); openPlan(p.id); openDrill(plan.drills[1].id); });
+    for (const v of ['short', 'long']) {
+      await page.click(`#camSeg [data-v=${v}]`); await page.waitForTimeout(150);
+      const f = await page.evaluate(() => { const s = stage.getBoundingClientRect(), r = document.querySelector('#viewFitR').getBoundingClientRect();
+        return { w: r.width / s.width, h: r.height / s.height, inside: r.left >= s.left - 1 && r.right <= s.right + 1 && r.top >= s.top - 1 && r.bottom <= s.bottom + 1 }; });
+      ok(f.inside && Math.max(f.w, f.h) > 0.85, `${v}: ${JSON.stringify(f)}`);
+    }
+    await page.click('#camSeg [data-v=flat]');
+  });
+
+  await test(D, 'double-click a text box to type in place', async () => {
+    await page.evaluate(() => { const o = makeObj('text', { x: 150, y: 20 }); o.text = 'Old'; drill.objects.push(o); G_textId = o.id; refresh(); });
+    const box = await page.locator(`#objLayer [data-oid="${await page.evaluate(() => G_textId)}"]`).boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    if (dev.hasTouch) { await page.touchscreen.tap(x, y); await page.touchscreen.tap(x, y); } else await page.mouse.dblclick(x, y);
+    await page.waitForSelector('input.tedit');
+    await page.fill('input.tedit', 'Breakout');
+    await page.press('input.tedit', 'Enter');
+    ok(await page.evaluate(() => drill.objects.find(o => o.id === G_textId).text) === 'Breakout', 'text changed');
+    ok(!(await page.$('input.tedit')), 'editor closed');
+    await page.evaluate(() => undo());
+    ok(await page.evaluate(() => drill.objects.find(o => o.id === G_textId).text) === 'Old', 'one undo step');
+    await page.evaluate(() => { drill.objects = drill.objects.filter(o => o.id !== G_textId); refresh(); });
+  });
+
+  await test(D, 'Lines button in the play bar hides lines while playing', async () => {
+    ok(await page.evaluate(() => drill.lines.length) > 0, 'drill has lines');
+    await page.click('#btnLines');
+    ok(await page.evaluate(() => settings.animLines) === 'hide' && !(await page.evaluate(() => btnLines.classList.contains('on'))), 'off');
+    await page.evaluate(() => { animInit(); animDraw(); renderLines(); });
+    ok(await page.evaluate(() => document.querySelectorAll('#linesLayer [data-lid]').length) === 0, 'hidden while playing');
+    await page.click('#btnLines');
+    ok(await page.evaluate(() => settings.animLines) === 'all', 'back on');
+    await page.click('[data-act=animReset]');
+  });
+
+  await test(D, 'Erase drawing asks first', async () => {
+    let asked = '';
+    page.removeAllListeners('dialog'); page.on('dialog', d => { asked = d.message(); d.dismiss(); });
+    await page.evaluate(() => ACT.eraseLines());
+    ok(/Erase everything/.test(asked), 'confirm shown: ' + asked);
+    ok(await page.evaluate(() => drill.objects.length + drill.lines.length) > 0, 'Cancel keeps the drawing');
+    page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
+  });
+
+  await test(D, 'Reset the sample plan', async () => {
+    const before = await page.evaluate(() => db.plans.length);
+    const had = await page.evaluate(() => { const p = db.plans.find(p => p.sample) || db.plans.find(p => p.name === 'Sample practice'); if (p) { p.drills[0].name = 'Changed'; p.drills.pop(); } return !!p; });
+    await page.evaluate(() => ACT.resetSample());
+    const s = await page.evaluate(() => ({ n: db.plans.length, names: plan.drills.map(d => d.name), cur: plan.name }));
+    ok(s.n === before + (had ? 0 : 1) && s.cur === 'Sample practice' && s.names.length === 2 && s.names[0] !== 'Changed', JSON.stringify(s));
+  });
+
+  await test(D, 'logo says Center Line Sports; How to use opens the full guide', async () => {
+    ok(await page.evaluate(() => /S P O R T S/.test(logoSVG(false, 50)) && !/>ICE</.test(logoSVG(false, 50))), 'logo');
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), page.evaluate(() => ACT.help())]);
+    await tab.waitForLoadState();
+    ok(/how-to\.html$/.test(tab.url()) && await tab.locator('[id="9-animation"]').count() === 1, tab.url());
+    await tab.close();
+  });
+
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });
   await ctx.close();
 }

@@ -7,7 +7,7 @@ import { clone, toast, today, uid } from './util.js';
 export function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[]},objects:[],lines:[]}; }
 export function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 export function samplePlan(){
-  const p=newPlan('Sample practice'); p.drills=[];
+  const p=newPlan('Sample practice'); p.sample=true; p.drills=[];
   const o=(type,x,y,extra={})=>({id:uid(),type,x,y,...extra});
   const P=(role,num,team,x,y)=>o('player',x,y,{role,num,team});
   const L=(kind,pts,color,step,extra={})=>({id:uid(),kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x,y})),...extra});

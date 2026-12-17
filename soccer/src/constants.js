@@ -1,7 +1,7 @@
 // Fixed tables: line kinds, colours, roles, views, symbols, default settings.
 
 /* ================= constants ================= */
-export const APP_VERSION='2026.12.16';
+export const APP_VERSION='2026.12.17';
 export const STORE='soccerPlanner.v1', SSTORE='soccerPlanner.settings.v1';
 export const KIND={skate:{label:'Run',speed:14},back:{label:'Backpedal',speed:8},carry:{label:'Dribble',speed:11},pass:{label:'Pass',speed:34},shot:{label:'Shot',speed:60}};
 export const LINE_KINDS=Object.keys(KIND);

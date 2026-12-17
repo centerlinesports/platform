@@ -1,7 +1,7 @@
 // Fixed tables: line kinds, colours, roles, views, symbols, default settings.
 
 /* ================= constants ================= */
-export const APP_VERSION='2026.12.16';
+export const APP_VERSION='2026.12.17';
 export const STORE='hockeyPlanner.v1', SSTORE='hockeyPlanner.settings.v1';
 export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75}};
 export const LINE_KINDS=Object.keys(KIND);

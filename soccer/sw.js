@@ -3,7 +3,7 @@
    background. If soccer.html changed, store the new copy and tell the page,
    which shows a "new version is ready" banner. */
 const CACHE = 'soccer-planner-v1';
-const FILES = ['./', 'index.html', 'soccer.html', 'manifest.webmanifest', 'icon-rounded-512.png', 'apple-touch-icon.png'];
+const FILES = ['./', 'index.html', 'soccer.html', 'how-to.html', 'manifest.webmanifest', 'icon-rounded-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
