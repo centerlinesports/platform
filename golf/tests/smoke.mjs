@@ -207,6 +207,12 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok(box.y >= top - 2 && box.y <= top + 30, `bar at ${Math.round(box.y)}, header ends at ${Math.round(top)}`);
     ok(await page.locator('#play .pinned [data-act=next]:visible, #play .pinned [data-act=step2]:visible').count() === 1, 'one Next button visible');
     ok(!(await page.locator('#play .navbtns').count()), 'no buttons left at the bottom');
+    for (const w of [320, 375, dev.viewport.width]) {   // 320 = iPhone with Display Zoom (larger text)
+      await page.setViewportSize({ width: w, height: dev.viewport.height });
+      const gap = await page.evaluate(() => { const t = document.querySelector('.roundnav .mid b').getBoundingClientRect(); const n = [...document.querySelectorAll('.roundnav .btn.pri')].find(b => b.offsetParent).getBoundingClientRect(); return n.left - t.right; });
+      ok(gap >= 0, `title runs under the Next button by ${-gap}px at ${w}px wide`);
+    }
+    await page.setViewportSize(dev.viewport);
     await page.evaluate(() => scrollTo(0, 0));
   });
 
