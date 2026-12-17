@@ -17,6 +17,11 @@ Golf Stats keeps score and tracks the stats that matter on every hole: fairways,
 4. Yardage and hole handicap are optional. They show on the hole screen and the scorecard.
 5. **Course rating** and **slope** are optional too. They are printed on the scorecard, and you only need them for the handicap estimate.
 
+**Quick fill** (at the top of the course form) saves typing:
+
+- **Common layouts:** tap **Par 72**, **Par 71**, **Par 70**, **Par 3 course** or **9 holes, par 36** to set every par at once, then change the few holes that differ.
+- **Paste the scorecard:** copy the rows from the course's website (or type them) into the box and tap **Fill from text**. Rows labeled **Par**, **Yards** (or a tee color like Blue) and **Handicap** are picked up; front and back nine on separate rows is fine; Out/In/Total numbers are skipped; and "Rating 71.2 Slope 128" fills those boxes. Check the holes below before saving.
+
 You can fix a hole's par in the middle of a round with **Edit par** on the hole screen. The change is saved to the course too.
 
 ## 3. Play a round
