@@ -55,6 +55,7 @@ Tap **Scorecard** (**Card** on iPhone) to see the round:
 - Round totals: fairways hit and GIR (greens in regulation), each as a count and a percentage, putts (and per hole), putts per GIR, scrambling, sand saves, penalties and 3-putts. Also scoring on par 3s, 4s and 5s, your score mix, and which way you miss fairways.
 - **Tap any score** to go back to that hole and change it.
 - **Finish round** saves it to your history. **Edit holes** reopens a finished round.
+- **Share image** makes a picture of the round to text to friends (see section 9).
 - **Print / PDF** prints just the scorecard. On iPhone or iPad pick **Print**, then pinch out on the preview (or tap Share) to save a PDF.
 
 ## 5. Stats over time
@@ -88,9 +89,28 @@ Want to look around first? **⋯ → Load sample rounds** adds 8 made-up rounds 
 
 ## 8. Settings
 
-**⋯ → Settings** lets you make the app your own. **Start screen picture:** pick Fairway, Flagstick, Ball on a tee, Hole map or Scorecard (the default) for the start screen. It's saved on this device only, so everyone in the family can pick their own, and importing a backup never changes it.
+**⋯ → Settings** lets you make the app your own. Settings are saved on this device only, so everyone in the family can set up their own, and importing a backup never changes them.
 
-## 9. Saving, backup and moving to another device
+- **Start screen picture:** pick Fairway, Flagstick, Ball on a tee, Hole map or Scorecard (the default).
+- **Goals:** tick the goals you want and set the target with − and +:
+
+  | Goal | Met when (scaled to 18 holes) |
+  |---|---|
+  | Score under 90 | your score is below the target |
+  | Under 32 putts (on by default) | your putts are below the target |
+  | Fairways 50%+ | fairways hit % is at or above the target |
+  | GIR 50%+ | greens in regulation % is at or above the target |
+  | Up & down 40%+ | scrambling % is at or above the target |
+  | 1 or fewer 3-putts | 3-putts are at or below the target |
+  | 1 or fewer penalties | penalty strokes are at or below the target |
+
+  Each round card in **Rounds** shows a green ✓ or red ✗ chip for every goal that's on, the scorecard has a **Your goals** card, and **Stats** shows how often you hit each goal. Rounds need at least 9 holes; 9-hole rounds are scaled to 18 (so 15 putts counts as 30).
+
+## 9. Share your round
+
+On a round's scorecard tap **Share image**. It makes a picture of the round: course, date, score and ± par, birdies, FWY / GIR / UP&DN / PUTTS tiles, every hole's score (circles for birdies, squares for bogeys), your goals, and the Center Line Sports name. Tap **Share…** to text or post it (iPhone, iPad and Safari on Mac), or **Save image** to download it. On iPhone or iPad you can also press and hold the picture.
+
+## 10. Saving, backup and moving to another device
 
 Your rounds and courses are saved **in this browser on this device only**. Nothing is sent anywhere.
 
