@@ -41,8 +41,6 @@ const STATIC = {
   '/stats.js': 'public/stats.js',
   '/poster': 'public/poster.html',
   '/poster.html': 'public/poster.html',
-  '/engines': 'public/engines.html',
-  '/engines.html': 'public/engines.html',
   '/help': 'public/help.html',
   '/help.html': 'public/help.html',
   '/version.js': 'src/version.js',

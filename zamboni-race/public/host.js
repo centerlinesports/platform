@@ -9,7 +9,7 @@ import { access, colorFor, onAccessChange, displayOptions } from './access.js';
 import { registerServiceWorker, lockLandscape } from './pwa.js';
 registerServiceWorker();
 import { Ice, buildArena, buildZamboni, buildItem } from './zamboni.js';
-import { sfx, unlock, engineHum, soundOn, setSound, engineSound, setEngineSound, ENGINES, RACE_VOICES } from './sound.js';
+import { sfx, unlock, engineHum, soundOn, setSound } from './sound.js';
 import { showVersion, wireHelpButtons, maybeShowWhatsNew } from './whatsnew.js';
 
 const $ = (id) => document.getElementById(id);
@@ -777,18 +777,12 @@ $('share-btn').addEventListener('click', shareResults);
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
   addEventListener(type, unlock, { capture: true, passive: true });
 }
-// The Sound button steps through the Zamboni hum, each race car voice, and off.
+// The Sound button turns the big screen's sound on and off.
 function refreshSoundBtn() {
-  const e = engineSound();
-  $('sound-btn').textContent = !soundOn() ? '🔇 Sound off' : e === 'zamboni' ? '🔊 Zamboni sound' : `🏎️ ${RACE_VOICES[e].label}`;
+  $('sound-btn').textContent = soundOn() ? '🔊 Sound on' : '🔇 Sound off';
 }
 $('sound-btn').addEventListener('click', () => {
-  const next = ENGINES.indexOf(engineSound()) + 1;
-  if (!soundOn()) {
-    setEngineSound('zamboni');
-    setSound(true);
-  } else if (next < ENGINES.length) setEngineSound(ENGINES[next]);
-  else setSound(false);
+  setSound(!soundOn());
   refreshSoundBtn();
 });
 refreshSoundBtn();

@@ -113,11 +113,11 @@ Every game mode, power-ups and Clean the ice work on every track.
 
 - Scan the small **Watch on your phone** QR code. The phone shows the live rink, standings and results, and can't change anything. Up to 12 watchers; the big screen shows the count.
 
-## Start over, moving the view and the race car sound
+## Start over, moving the view and the sound
 
 - **⏮ Start over** or **Esc** on the big screen goes back to the lobby. During a race it asks first (Esc again or Enter stops it; Keep racing cancels). A stopped race scores nothing. Locked in coach mode.
 - **Move the view:** drag the top view to slide it; scroll, pinch or **+ / −** to zoom. **⌖ Reset view**, double-click, double tap or **0** shows the whole rink.
-- **Sound button** steps through 🔊 Zamboni sound, four race car sounds (🏎️ V6 hybrid, 🏎️ V10 screamer, 🏎️ V8 rumble, 🏎️ Original racer; each shifts through the gears) and 🔇 off. Hear them all on `engines.html` (the Help page links it).
+- **Sound button** turns the big screen's sound on and off.
 - **Replay** now uses a TV camera in the stands that follows the winner: half speed on the run-up, super slow motion at the line.
 
 ## Coach mode
