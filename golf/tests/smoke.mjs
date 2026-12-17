@@ -199,6 +199,17 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok((await page.locator('.holecard h1').textContent()).includes('Hole 2'), 'moved to hole 2');
   });
 
+  await test(D, 'round bar stays pinned at the top with Back and Next', async () => {
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(100);
+    const box = await page.locator('#play .pinned').boundingBox();
+    const top = await page.evaluate(() => document.querySelector('.top').getBoundingClientRect().bottom);
+    ok(box.y >= top - 2 && box.y <= top + 30, `bar at ${Math.round(box.y)}, header ends at ${Math.round(top)}`);
+    ok(await page.locator('#play .pinned [data-act=next]:visible, #play .pinned [data-act=step2]:visible').count() === 1, 'one Next button visible');
+    ok(!(await page.locator('#play .navbtns').count()), 'no buttons left at the bottom');
+    await page.evaluate(() => scrollTo(0, 0));
+  });
+
   await test(D, 'putts can never be more than strokes minus one; par 3 hides fairway', async () => {
     await page.evaluate(() => { const r = golf.db.rounds[0]; });
     await page.locator('.holedots button').nth(2).click();          // hole 3 is a par 3

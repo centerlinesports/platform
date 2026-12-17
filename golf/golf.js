@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.5.1';
+  const VERSION = '1.5.2';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -128,15 +128,22 @@
     const st = stats(r.holes);
     const last = r.cur === r.holes.length - 1;
     const maxPutts = Math.max(0, h.strokes - 1);
+    const nextLabel = last ? 'Finish ✓' : 'Next hole →';
+    const phoneBack = step === 2 ? 'step1' : r.cur > 0 ? 'prev' : '';
     el.dataset.step = step;
+    pinTop();
     el.innerHTML = `
-      <div class="roundbar">
-        <span class="pill topar" aria-label="Score to par">${st.n ? sgn(st.toPar) : 'E'}</span>
-        <span class="pill">Thru ${st.n}</span>
-        <span class="course">${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span>
+      <div class="pinned">
+        <div class="roundnav">
+          ${phoneBack ? `<button class="btn back onlyphone" data-act="${phoneBack}" aria-label="${phoneBack === 'step1' ? 'Back to score' : 'Previous hole'}">‹</button>` : '<span class="btn back ghost onlyphone" aria-hidden="true"></span>'}
+          ${r.cur > 0 ? `<button class="btn back onlywide" data-act="prev" aria-label="Previous hole">‹</button>` : '<span class="btn back ghost onlywide" aria-hidden="true"></span>'}
+          <div class="mid"><b>Hole ${h.n} · Par ${h.par}</b><span><i class="tp" aria-label="Score to par">${st.n ? sgn(st.toPar) : 'E'}</i> Thru ${st.n} · ${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span></div>
+          ${step === 1 ? `<button class="btn pri onlyphone" data-act="step2">Next: putts →</button>` : `<button class="btn pri onlyphone" data-act="next">${nextLabel}</button>`}
+          <button class="btn pri onlywide" data-act="next">${nextLabel}</button>
+        </div>
+        <div class="holedots" role="group" aria-label="Jump to hole">${r.holes.map((x, i) =>
+          `<button data-act="hole" data-i="${i}" class="${i === r.cur ? 'cur' : x.done ? 'done' : ''}" aria-label="Hole ${x.n}${x.done ? ', ' + x.strokes : ''}">${x.n}</button>`).join('')}</div>
       </div>
-      <div class="holedots" role="group" aria-label="Jump to hole">${r.holes.map((x, i) =>
-        `<button data-act="hole" data-i="${i}" class="${i === r.cur ? 'cur' : x.done ? 'done' : ''}" aria-label="Hole ${x.n}${x.done ? ', ' + x.strokes : ''}">${x.n}</button>`).join('')}</div>
       <div class="grid3">
         <div class="card holecard s1">
           <div class="eyebrow">Round in progress</div>
@@ -154,10 +161,6 @@
           ${h.par >= 4 ? `<div class="choices" role="group" aria-label="Fairway">
             ${['left', 'hit', 'right', 'short'].map(f => `<button data-act="fw" data-v="${f}" aria-pressed="${h.fw === f}">${{ left: '← Left', hit: '✓ Hit', right: 'Right →', short: '↓ Short' }[f]}</button>`).join('')}
           </div>` : `<div class="par3note">Par 3: no fairway to hit. Your tee shot counts toward the green.</div>`}
-          <div class="navbtns onlyphone">
-            ${r.cur > 0 ? `<button class="btn back" data-act="prev" aria-label="Previous hole">←</button>` : ''}
-            <button class="btn pri" data-act="step2">Next: putts →</button>
-          </div>
         </div>
         <div class="card s2">
           <div class="eyebrow">Finishing hole ${h.n}</div>
@@ -184,10 +187,6 @@
             <p class="note">Sand saves and up-and-downs are worked out for you from your score.</p>
           </details>
           <div class="sofar"><div class="eyebrow">Hole ${h.n} so far</div>${holeSoFar(h)}</div>
-          <div class="navbtns">
-            <button class="btn back onlyphone" data-act="step1" aria-label="Back to score">←</button>
-            <button class="btn pri" data-act="next">${last ? 'Finish round ✓' : 'Next hole →'}</button>
-          </div>
         </div>
         <div class="card s3">${summaryCard(r, true)}</div>
       </div>`;
@@ -195,6 +194,9 @@
     const strip = $('.holedots', el), cur = strip && $('.cur', strip);
     if (cur) { const a = strip.getBoundingClientRect(), b = cur.getBoundingClientRect(); strip.scrollLeft += (b.left - a.left) - (a.width - b.width) / 2; }
   }
+  // The round bar sticks just under the app header; its height changes with the safe area and screen size.
+  function pinTop() { const t = $('.top'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); }
+  addEventListener('resize', pinTop);
   function startScreen() {
     const fin = db.rounds.filter(r => r.finished).length;
     return `<div class="grid3">
