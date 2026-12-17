@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.5.3';
+  const VERSION = '1.5.4';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -137,7 +137,7 @@
         <div class="roundnav">
           ${phoneBack ? `<button class="btn back onlyphone" data-act="${phoneBack}" aria-label="${phoneBack === 'step1' ? 'Back to score' : 'Previous hole'}">‹</button>` : ''}
           ${r.cur > 0 ? `<button class="btn back onlywide" data-act="prev" aria-label="Previous hole">‹</button>` : ''}
-          <div class="mid"><b>Hole ${h.n} <span class="par">· Par ${h.par}</span></b><span><i class="tp" aria-label="Score to par">${st.n ? sgn(st.toPar) : 'E'}</i> Thru ${st.n} · ${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span></div>
+          <div class="mid"><b>Hole ${h.n} <span class="par">· Par ${h.par}</span></b><span><i class="tp" aria-label="Score to par">${st.n ? sgn(st.toPar) : 'E'}</i> Thru ${st.n}</span></div>
           ${step === 1 ? `<button class="btn pri onlyphone" data-act="step2"><span class="long">Next: putts</span><span class="short">Putts</span> →</button>` : `<button class="btn pri onlyphone" data-act="next">${nextLabel}</button>`}
           <button class="btn pri onlywide" data-act="next">${nextLabel}</button>
         </div>
@@ -146,10 +146,9 @@
       </div>
       <div class="grid3">
         <div class="card holecard s1">
-          <div class="eyebrow">Round in progress</div>
-          <div class="head"><h1>Hole ${h.n} <small>· Par ${h.par}</small></h1></div>
-          <div class="meta">${h.yards ? h.yards + ' yds' : ''}${h.yards && h.hcp ? ' · ' : ''}${h.hcp ? 'Handicap ' + h.hcp : ''}
-            <button class="btn small" data-act="editHole" style="margin-left:6px;min-height:30px;padding:2px 10px">Edit par</button></div>
+          <div class="meta"><span class="cname">${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span>
+            <span>${[h.yards && h.yards + ' yds', h.hcp && 'Handicap ' + h.hcp].filter(Boolean).join(' · ')}</span>
+            <button class="btn small" data-act="editHole">Edit par</button></div>
           <span class="label" id="lblScore">Your score</span>
           <div class="stepper" role="group" aria-labelledby="lblScore">
             <button data-act="strokes" data-d="-1" aria-label="One less stroke">−</button>
@@ -159,7 +158,7 @@
           ${partnerSteppers(r, h)}
           <span class="label">Fairway</span>
           ${h.par >= 4 ? `<div class="choices" role="group" aria-label="Fairway">
-            ${['left', 'hit', 'right', 'short'].map(f => `<button data-act="fw" data-v="${f}" aria-pressed="${h.fw === f}">${{ left: '← Left', hit: '✓ Hit', right: 'Right →', short: '↓ Short' }[f]}</button>`).join('')}
+            ${['left', 'hit', 'right', 'short'].map(f => `<button data-act="fw" data-v="${f}" aria-pressed="${h.fw === f}"><i aria-hidden="true">${{ left: '←', hit: '✓', right: '→', short: '↓' }[f]}</i>${{ left: 'Left', hit: 'Hit', right: 'Right', short: 'Short' }[f]}</button>`).join('')}
           </div>` : `<div class="par3note">Par 3: no fairway to hit. Your tee shot counts toward the green.</div>`}
         </div>
         <div class="card s2">
