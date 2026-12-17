@@ -1070,9 +1070,15 @@ body.rot-ccw .race-screen {
 }
 
 .whats-new-version {
-  opacity: 0.7;
-  font-size: 0.9em;
-  margin-bottom: 0.6em;
+  display: inline-block;
+  margin: 0.4em 0 0.5em;
+  padding: 0.15em 0.7em;
+  border-radius: 999px;
+  border: 1px solid #2b4d7e;
+  background: #081830;
+  font-size: 0.85em;
+  font-weight: 600;
+  opacity: 0.85;
 }
 
 .whats-new-card h3 {
@@ -1091,10 +1097,18 @@ body.rot-ccw .race-screen {
 
 .whats-new-buttons {
   display: flex;
-  justify-content: flex-end;
   gap: 0.6em;
-  margin-top: 1em;
-  flex-wrap: wrap;
+  margin-top: 1.2em;
+  padding-top: 1em;
+  border-top: 1px solid #2b4d7e;
+  flex-wrap: wrap-reverse;
+}
+
+/* Equal buttons side by side; on a narrow phone they stack full width with
+   Got it on top. */
+.whats-new-buttons button {
+  flex: 1 1 10em;
+  min-height: 48px;
 }
 
 /* The Help page itself. */

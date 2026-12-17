@@ -1192,6 +1192,33 @@
     confirmFn = fn;
     sheet(`<h2>${title}</h2><p class="sub">${text}</p><div class="row end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="confirmYes">${yes}</button></div>`);
   }
+  // New-version popup. The service worker has already saved the new copy, so
+  // "Update now" just reloads (everything is saved as you tap); "Not now" leaves
+  // it for the next time the app opens. After the reload a toast confirms it.
+  const UPD_KEY = KEY + '.justUpdated';
+  let updLater = false;
+  function showUpdate() {
+    if (updLater || $('#updPop')) return;
+    const u = document.createElement('div'); u.id = 'updPop'; u.className = 'sheet updpop';
+    u.innerHTML = `<div class="panel" role="alertdialog" aria-modal="true" aria-labelledby="updT" aria-describedby="updD">
+      <div class="uic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div>
+      <h2 id="updT">Update ready</h2>
+      <p id="updD" class="sub">A new version of Golf Stats is ready to use. Your rounds and courses are saved and won't change.</p>
+      <span class="uver">You have version ${VERSION}</span>
+      <div class="ubtns"><button class="btn" data-upd="later">Not now</button><button class="btn pri" data-upd="now">Update now</button></div>
+      <p class="note">Not now? It updates by itself the next time you open the app.</p></div>`;
+    u.addEventListener('click', e => {
+      const b = e.target.closest('[data-upd]'); if (!b) return;
+      if (b.dataset.upd === 'now') { try { save(); sessionStorage.setItem(UPD_KEY, '1'); } catch (err) {} location.reload(); }
+      else { updLater = true; u.remove(); }
+    });
+    document.body.appendChild(u);
+    setTimeout(() => { const b = $('[data-upd="now"]', u); if (b) b.focus(); }, 50);
+  }
+  function justUpdated() {
+    try { if (!sessionStorage.getItem(UPD_KEY)) return; sessionStorage.removeItem(UPD_KEY); } catch (err) { return; }
+    setTimeout(() => toast(`✓ Updated to version ${VERSION}`), 400);
+  }
   let toastT;
   function toast(msg) {
     let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
@@ -1385,8 +1412,9 @@
 
   // Offline: a service worker keeps the app on the device after the first visit.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'update-ready') toast('A new version is ready. Reopen the app to use it.'); });
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'update-ready') showUpdate(); });
+    // Say hello so a worker that found an update before this page listened can still tell it.
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { const c = navigator.serviceWorker.controller; if (c) c.postMessage('hello'); }).catch(() => {});
   }
 
   // Test and console hooks.
@@ -1397,4 +1425,5 @@
   if (/^https?:$/.test(location.protocol)) window.golfSyncReady = import('./gistsync.js').then(syncInit, e => console.warn('sync unavailable', e));
 
   go(activeRound() ? 'play' : 'play');
+  justUpdated();
 })();

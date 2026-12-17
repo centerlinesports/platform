@@ -11,7 +11,7 @@ A free, phone-first golf stat tracker. Enter each hole in two quick steps (score
 | `index.html` | The page: markup and all CSS (soft greens, rounded cards, big tap targets) |
 | `golf.js` | All app logic in one plain script (no build, no libraries); it loads `gistsync.js` with a dynamic `import()` |
 | `gistsync.js` | Copy of the shared sync engine `shared/gist-sync.js` (same one hockey and soccer use). Don't edit it here: edit the shared file, then run `node golf/build.mjs` |
-| `sw.js` | Service worker: caches the app so it opens with no signal on the course |
+| `sw.js` | Service worker: caches the app so it opens with no signal on the course, and tells the page when a new version is saved. The page shows an **Update ready** popup (`showUpdate()` in `golf.js`): **Update now** reloads and a toast confirms the version; **Not now** waits for the next open |
 | `manifest.webmanifest`, `icon.png`, `apple-touch-icon.png` | Home Screen app install |
 | `HOW-TO-USE.md` → `how-to.html` | User guide. Edit the `.md`, then run `node golf/build.mjs` (uses `hockey/howto.mjs`) |
 | `tests/smoke.mjs` | Playwright smoke tests at iPhone, iPad and Mac sizes |

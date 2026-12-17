@@ -1,7 +1,7 @@
 // Startup every sport shares: check settings, load plans, draw, then the extras.
 import { G } from './g.js';
 import { SURFACE_STYLES } from 'sport/markup.js';
-import { renderNotice } from './menu.js';
+import { justUpdated, renderNotice } from './menu.js';
 import { renderAll } from './render.js';
 import { runResume } from './run.js';
 import { checkHashDrill } from './share.js';
@@ -24,7 +24,7 @@ async function boot(){
   G.db=await loadDB();
   G.plan=G.db.plans.find(p=>p.id===G.db.cur)||G.db.plans[0];
   G.drill=G.plan.drills.find(d=>d.id===G.db.curDrill)||G.plan.drills[0];
-  G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); runResume(); checkHashDrill(); bootSync();
+  G.histDrill=G.drill; renderAll(); renderNotice(); justUpdated(); bootExtras(); runResume(); checkHashDrill(); bootSync();
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }
 function bootExtras(){
