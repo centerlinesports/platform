@@ -95,7 +95,7 @@ export function handleMessage(lobby, client, msg, joinUrlFor) {
       if (msg.t === 'remove') room.removePlayer(msg.num);
       if (msg.t === 'laps') room.setLaps(msg.laps);
       if (msg.t === 'start') room.start();
-      if (msg.t === 'lobby') room.backToLobby();
+      if (msg.t === 'lobby') room.backToLobby(msg.force === true);
       break;
   }
 }

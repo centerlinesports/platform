@@ -1845,7 +1845,7 @@ body.reduce-motion .replay-banner {
 
 /* ---------- Coach mode and QR poster (v1.8) ---------- */
 
-body.coach-locked :is(.mode-row, .options-row, #add-bot, #laps-box, #time-box, #reset-season, .player-card button) {
+body.coach-locked :is(.mode-row, .options-row, #add-bot, #laps-box, #time-box, #reset-season, .player-card button, #restart-btn) {
   opacity: 0.45;
   pointer-events: none;
 }
@@ -1883,6 +1883,7 @@ body.racing .coach-tag {
 }
 
 body.watching .poster-btn,
+body.watching #restart-btn,
 body.watching #coach-btn {
   display: none;
 }

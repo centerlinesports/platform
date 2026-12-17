@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import { connect } from './net.js';
 import { MODE } from './transport.js';
-import { gridSpot, CLEAN_TIMES, trackById, TEAMS, teamOf } from './race.js';
+import { gridSpot, CLEAN_TIMES, trackById, TEAMS, teamOf, RINK } from './race.js';
 import { drawResultsCard, shareCanvas } from './sharecard.js';
 import { count } from './stats.js';
 import { access, colorFor, onAccessChange, displayOptions } from './access.js';
 import { registerServiceWorker, lockLandscape } from './pwa.js';
 registerServiceWorker();
 import { Ice, buildArena, buildZamboni, buildItem } from './zamboni.js';
-import { sfx, unlock, engineHum, soundOn, setSound } from './sound.js';
+import { sfx, unlock, engineHum, soundOn, setSound, engineSound, setEngineSound } from './sound.js';
 import { showVersion, wireHelpButtons, maybeShowWhatsNew } from './whatsnew.js';
 
 const $ = (id) => document.getElementById(id);
@@ -57,6 +57,21 @@ function setTrack(id) {
 
 const topCam = new THREE.PerspectiveCamera(36, 16 / 9, 1, 300);
 const driverCam = new THREE.PerspectiveCamera(70, 16 / 9, 0.1, 200);
+// Replay side camera: a TV camera up in the south stands (by the finish line)
+// with a long lens, on a rail that slides along with the car it follows.
+const sideCam = new THREE.PerspectiveCamera(30, 16 / 9, 0.5, 250);
+let sideCamX = null;
+const sideLook = new THREE.Vector3();
+function aimSideCam(s) {
+  if (!s) return;
+  const goal = THREE.MathUtils.clamp(s.x, -RINK.halfLength + 4, RINK.halfLength - 4);
+  sideCamX = sideCamX == null ? goal : sideCamX + (goal - sideCamX) * 0.06;
+  sideCam.position.set(sideCamX, 7.5, RINK.halfWidth + 9);
+  const target = new THREE.Vector3(s.x + Math.cos(s.h) * 1.5, 0.6, -(s.y + Math.sin(s.h) * 1.5));
+  if (sideLook.lengthSq() === 0) sideLook.copy(target);
+  else sideLook.lerp(target, 0.15);
+  sideCam.lookAt(sideLook);
+}
 
 let bigIsTop = true; // V swaps which view is big
 let viewport = { w: innerWidth, h: innerHeight };
@@ -77,7 +92,12 @@ function layout() {
 addEventListener('resize', layout);
 layout();
 
-function fitTopCam(cam, aspect) {
+// The big top view can be moved: drag to slide it, scroll or pinch to zoom,
+// double-click or ⌖ Reset view to put it back. view.zoom 1 = the whole rink.
+const view = { zoom: 1, x: 0, z: 0 };
+const VIEW_ZOOM = [1, 5];
+let bigView = 'top';
+function fitTopCam(cam, aspect, movable = false) {
   cam.aspect = aspect;
   const vfov = THREE.MathUtils.degToRad(cam.fov);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
@@ -93,9 +113,101 @@ function fitTopCam(cam, aspect) {
     cam.position.set(0, height, height * 0.3);
     cam.lookAt(0, 0, 1.5);
   }
+  if (movable && (view.zoom !== 1 || view.x || view.z)) {
+    const look = new THREE.Vector3();
+    cam.getWorldDirection(look);
+    // The point the camera looks at on the ice, then slide and move in.
+    const t = -cam.position.y / look.y;
+    const target = cam.position.clone().addScaledVector(look, t);
+    const offset = cam.position.clone().sub(target).divideScalar(view.zoom);
+    target.x += view.x;
+    target.z += view.z;
+    cam.position.copy(target).add(offset);
+    cam.lookAt(target);
+  }
   cam.far = Math.max(300, cam.position.length() * 2);
   cam.updateProjectionMatrix();
 }
+
+function clampView() {
+  view.zoom = THREE.MathUtils.clamp(view.zoom, VIEW_ZOOM[0], VIEW_ZOOM[1]);
+  view.x = THREE.MathUtils.clamp(view.x, -RINK.halfLength, RINK.halfLength);
+  view.z = THREE.MathUtils.clamp(view.z, -RINK.halfWidth - 4, RINK.halfWidth + 4);
+  $('view-reset').classList.toggle('hidden', view.zoom === 1 && !view.x && !view.z);
+}
+function resetView() {
+  Object.assign(view, { zoom: 1, x: 0, z: 0 });
+  clampView();
+}
+$('view-reset').addEventListener('click', resetView);
+// Screen pixels to meters on the ice, along the camera's own right and up.
+function panBy(dx, dy) {
+  const cam = topCam;
+  const dist = cam.position.distanceTo(new THREE.Vector3(view.x, 0, view.z));
+  const perPx = (2 * dist * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / viewport.h;
+  const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).setY(0).normalize();
+  const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).setY(0).normalize();
+  view.x += (-right.x * dx + up.x * dy) * perPx;
+  view.z += (-right.z * dx + up.z * dy) * perPx;
+  clampView();
+}
+const viewPointers = new Map();
+let pinchFrom = null;
+canvas.style.touchAction = 'none';
+let lastTap = { t: 0, x: 0, y: 0 };
+canvas.addEventListener('pointerdown', (e) => {
+  if (bigView !== 'top') return;
+  // A quick double tap resets the view (iPad Safari has no double-click here).
+  if (e.pointerType === 'touch') {
+    const now = performance.now();
+    if (now - lastTap.t < 300 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) resetView();
+    lastTap = { t: now, x: e.clientX, y: e.clientY };
+  }
+  canvas.setPointerCapture(e.pointerId);
+  viewPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  pinchFrom = null;
+});
+canvas.addEventListener('pointermove', (e) => {
+  const last = viewPointers.get(e.pointerId);
+  if (!last) return;
+  const now = { x: e.clientX, y: e.clientY };
+  if (viewPointers.size === 1) panBy(now.x - last.x, now.y - last.y);
+  viewPointers.set(e.pointerId, now);
+  if (viewPointers.size === 2) {
+    const [a, b] = [...viewPointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinchFrom) {
+      view.zoom *= d / pinchFrom;
+      clampView();
+    }
+    pinchFrom = d;
+  }
+});
+for (const type of ['pointerup', 'pointercancel']) {
+  canvas.addEventListener(type, (e) => {
+    viewPointers.delete(e.pointerId);
+    pinchFrom = null;
+  });
+}
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    if (bigView !== 'top') return;
+    e.preventDefault();
+    view.zoom *= Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)); // ctrlKey: a trackpad pinch
+    clampView();
+  },
+  { passive: false },
+);
+canvas.addEventListener('dblclick', resetView);
+addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input, textarea') || bigView !== 'top') return;
+  if (e.key === '+' || e.key === '=') view.zoom *= 1.25;
+  else if (e.key === '-' || e.key === '_') view.zoom /= 1.25;
+  else if (e.key === '0') return resetView();
+  else return;
+  clampView();
+});
 
 // ---------- Zambonis ----------
 
@@ -413,7 +525,12 @@ function setPhase(p) {
   document.body.classList.toggle('racing', p === 'countdown' || p === 'racing');
   $('lobby').classList.toggle('hidden', p !== 'lobby');
   for (const id of ['standings', 'lap-banner', 'pip-frame']) $(id).classList.toggle('hidden', p === 'lobby');
-  if (p === 'lobby') syncItems([]);
+  if (p === 'lobby') {
+    syncItems([]);
+    if (replay) stopReplay();
+    $('restart-panel').classList.add('hidden');
+  }
+  $('restart-btn').classList.toggle('hidden', p === 'lobby');
   if (p === 'finished') resultsShownAt = performance.now() + 1800; // let the winner cross the line first
   else $('results').classList.add('hidden');
 }
@@ -514,9 +631,16 @@ function renderTeamResult(msg) {
 // The big screen keeps every state of the race (the tape). After the race it can
 // play the finish again in slow motion, and it takes a photo of the winner at the line.
 const tape = []; // { clock, cars: Map(num -> car state) }
-let replay = null; // { from, to, start }
+let replay = null; // { from, to, clock, last, follow }
 let photo = null; // { url, margin, canvas }
-const REPLAY_SPEED = 0.5;
+const REPLAY_SPEED = 0.5; // the run-up plays at half speed...
+const SLOWMO_SPEED = 0.15; // ...and the moment at the line in super slow motion
+const SLOWMO_WINDOW = 0.6; // seconds either side of the finish
+
+// Replay speed at a point of the race clock.
+function replaySpeed(clock, finish) {
+  return Math.abs(clock - finish) < SLOWMO_WINDOW ? SLOWMO_SPEED : REPLAY_SPEED;
+}
 
 function tapeAt(clock) {
   if (!tape.length) return null;
@@ -542,7 +666,11 @@ function finishMoment() {
 function startReplay() {
   if (!tape.length || replay) return;
   const end = finishMoment();
-  replay = { from: Math.max(tape[0].clock, end - 4), to: Math.min(tape.at(-1).clock, end + 1.5), start: performance.now() };
+  const from = Math.max(tape[0].clock, end - 4);
+  // The side camera follows the winner (or the leader at the end of Clean the ice).
+  const follow = latest?.results?.[0]?.n ?? latest?.cars?.find((c) => c.place === 1)?.n ?? null;
+  replay = { from, to: Math.min(tape.at(-1).clock, end + 1.5), finish: end, clock: from, last: performance.now(), follow };
+  sideCamX = null;
   smoothLook.set(0, 0, 0); // the driver cam jumps back in time too, so don't ease into it
   $('results').classList.add('hidden');
   $('replay-banner').classList.remove('hidden');
@@ -550,6 +678,7 @@ function startReplay() {
 
 function stopReplay() {
   replay = null;
+  sideLook.set(0, 0, 0);
   smoothLook.set(0, 0, 0);
   $('replay-banner').classList.add('hidden');
   if (phase === 'finished') $('results').classList.remove('hidden');
@@ -648,11 +777,16 @@ $('share-btn').addEventListener('click', shareResults);
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
   addEventListener(type, unlock, { capture: true, passive: true });
 }
+// The Sound button steps through Zamboni sound, race car sound, and off.
 function refreshSoundBtn() {
-  $('sound-btn').textContent = soundOn() ? '🔊 Sound' : '🔇 Sound off';
+  $('sound-btn').textContent = !soundOn() ? '🔇 Sound off' : engineSound() === 'racecar' ? '🏎️ Race car sound' : '🔊 Zamboni sound';
 }
 $('sound-btn').addEventListener('click', () => {
-  setSound(!soundOn());
+  if (!soundOn()) {
+    setEngineSound('zamboni');
+    setSound(true);
+  } else if (engineSound() === 'zamboni') setEngineSound('racecar');
+  else setSound(false);
   refreshSoundBtn();
 });
 refreshSoundBtn();
@@ -661,8 +795,36 @@ $('to-lobby').addEventListener('click', () => net.send({ t: 'lobby' }));
 function toggleFullscreen() {
   const el = document.documentElement;
   if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document);
-  else Promise.resolve((el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el)).then(lockLandscape, () => {});
+  else
+    Promise.resolve((el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el)).then(() => {
+      lockLandscape();
+      // Chrome and Edge: let Esc mean Start over in full screen (hold Esc to leave full screen).
+      navigator.keyboard?.lock?.(['Escape']).catch(() => {});
+    }, () => {});
 }
+// Start over: back to the lobby. A race that's still going asks first.
+function askRestart() {
+  if (watchCode || phase === 'lobby' || coach.locked) return;
+  if (phase === 'finished') return net.send({ t: 'lobby' });
+  $('restart-panel').classList.remove('hidden');
+  $('restart-go').focus();
+}
+function restartNow() {
+  $('restart-panel').classList.add('hidden');
+  net.send({ t: 'lobby', force: true });
+}
+$('restart-btn').addEventListener('click', askRestart);
+$('restart-go').addEventListener('click', restartNow);
+$('restart-cancel').addEventListener('click', () => $('restart-panel').classList.add('hidden'));
+addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input, textarea')) return;
+  const asking = !$('restart-panel').classList.contains('hidden');
+  if (asking && (e.key === 'Escape' || e.key === 'Enter')) {
+    e.preventDefault();
+    return restartNow();
+  }
+  if (e.key === 'Escape' && $('coach-panel').classList.contains('hidden')) askRestart();
+});
 addEventListener('keydown', (e) => {
   if (e.key === 'v' || e.key === 'V') bigIsTop = !bigIsTop;
   if (e.key === 'f' || e.key === 'F') toggleFullscreen();
@@ -774,7 +936,9 @@ let driverCamNum = null;
 function renderView(cam, x, y, w, h) {
   renderer.setViewport(x, y, w, h);
   renderer.setScissor(x, y, w, h);
-  const cabin = cam === driverCam ? cars.get(driverCamNum)?.mesh.userData.cabin ?? [] : [];
+  // The side camera is close enough to read the numbers on the Zambonis, so the floating tags go.
+  const cabin =
+    cam === driverCam ? cars.get(driverCamNum)?.mesh.userData.cabin ?? [] : cam === sideCam ? [...cars.values()].map((c) => c.mesh.userData.tag).filter(Boolean) : [];
   for (const m of cabin) m.visible = false;
   // The top camera can sit far back on narrow screens; push the fog out with it.
   const fog = scene.fog;
@@ -793,10 +957,16 @@ function frame(now) {
   requestAnimationFrame(frame);
 
   if (replay && phase !== 'finished') stopReplay(); // a new race started
-  const replayClock = replay ? replay.from + ((now - replay.start) / 1000) * REPLAY_SPEED : null;
-  if (replay && replayClock > replay.to) stopReplay();
   if (replay) {
-    for (const [num, s] of tapeAt(replayClock)) if (cars.get(num)) placeCar(cars.get(num), s.x, s.y, s.h);
+    replay.clock += Math.min(0.25, (now - replay.last) / 1000) * replaySpeed(replay.clock, replay.finish);
+    replay.last = now;
+    if (replay.clock > replay.to) stopReplay();
+  }
+  if (replay) {
+    const state = tapeAt(replay.clock);
+    for (const [num, s] of state) if (cars.get(num)) placeCar(cars.get(num), s.x, s.y, s.h);
+    aimSideCam(state.get(replay.follow) ?? state.values().next().value);
+    $('replay-banner').textContent = replaySpeed(replay.clock, replay.finish) === SLOWMO_SPEED ? '⏪ REPLAY · SUPER SLOW MOTION' : '⏪ REPLAY · slow motion';
   } else if (phase !== 'lobby') {
     const state = interpolatedCars(now);
     if (state) {
@@ -830,26 +1000,30 @@ function frame(now) {
   const camNum = pickDriverCamCar(now);
   const hasDriver = camNum != null && aimDriverCam(camNum);
   driverCamNum = camNum;
-  const pipOn = hasDriver && phase !== 'lobby';
+  const pipOn = (hasDriver && phase !== 'lobby') || !!replay;
   $('pip-frame').classList.toggle('hidden', !pipOn);
-  if (pipOn) {
+  if (replay) $('pip-label').textContent = bigIsTop ? 'REPLAY · TOP VIEW' : 'REPLAY · SIDE CAM';
+  else if (pipOn) {
     const p = latest?.cars.find((c) => c.n === camNum);
     $('pip-label').textContent = `${bigIsTop ? 'DRIVER CAM' : 'TOP VIEW'} · ZAMBONI #${camNum}${p ? ` · P${p.place}` : ''}`;
   }
 
-  const big = bigIsTop || !pipOn ? topCam : driverCam;
-  const small = big === topCam ? driverCam : topCam;
-  if (big === topCam) fitTopCam(topCam, viewport.w / viewport.h);
+  // In a replay the side camera takes the driver cam's place.
+  const other = replay ? sideCam : driverCam;
+  const big = replay ? (bigIsTop ? sideCam : topCam) : bigIsTop || !pipOn ? topCam : driverCam;
+  const small = big === topCam ? other : topCam;
+  bigView = big === topCam ? 'top' : 'other';
+  if (big === topCam) fitTopCam(topCam, viewport.w / viewport.h, true);
   else {
-    driverCam.aspect = viewport.w / viewport.h;
-    driverCam.updateProjectionMatrix();
+    big.aspect = viewport.w / viewport.h;
+    big.updateProjectionMatrix();
   }
   renderView(big, 0, 0, viewport.w, viewport.h);
   if (pipOn) {
     if (small === topCam) fitTopCam(topCam, pip.w / pip.h);
     else {
-      driverCam.aspect = pip.w / pip.h;
-      driverCam.updateProjectionMatrix();
+      small.aspect = pip.w / pip.h;
+      small.updateProjectionMatrix();
     }
     renderView(small, pip.x, pip.y, pip.w, pip.h);
   }
