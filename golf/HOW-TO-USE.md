@@ -28,7 +28,7 @@ Each hole takes two quick steps (on an iPad or Mac both show side by side, with 
 **Step 1: score and fairway**
 
 - **Your score:** tap **−** or **+**. It starts at par and shows the name (Birdie, Par, Bogey…).
-- **Fairway:** tap **← Left**, **✓ Hit**, **Right →** or **↓ Short**. Tap it again to clear it. Par 3s have no fairway, so this is hidden.
+- **Fairway:** tap **Left**, **Hit**, **Right** or **Short** (each with its arrow). Tap it again to clear it. Par 3s have no fairway, so this is hidden.
 - Tap **Next: putts →** in the bar at the top.
 
 **Step 2: putts**
@@ -39,7 +39,7 @@ Each hole takes two quick steps (on an iPad or Mac both show side by side, with 
 - **Hole so far** reads back what you entered.
 - Tap **Next hole →** in the bar at the top. On the last hole it says **Finish ✓**.
 
-The bar at the top stays pinned while you scroll. It shows the hole and par, your score to par, how many holes you've played and the course, with **‹** (back) on the left and **Next** on the right, so you never have to scroll down to move on. On iPhone, **‹** goes back to the score step from putts, or to the previous hole; on iPad and Mac it goes to the previous hole. The numbered circles under it jump to any hole; filled ones are done. The strip scrolls by itself so the hole you're on is always in view.
+The bar at the top stays pinned while you scroll. It shows the hole and par, your score to par and how many holes you've played, with **‹** (back) on the left and **Next** on the right, so you never have to scroll down to move on. On iPhone, **‹** goes back to the score step from putts, or to the previous hole; on iPad and Mac it goes to the previous hole. The numbered circles under it jump to any hole; filled ones are done. The strip scrolls by itself so the hole you're on is always in view.
 
 Everything saves as you tap, so you can close the app between holes.
 

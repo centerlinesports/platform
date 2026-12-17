@@ -172,7 +172,7 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.screenshot({ path: path.join(out, `${D}-2b-start-round.png`) });
     await tap(page, '[data-act=startRound]');
     await page.waitForSelector('.holecard');
-    ok((await page.locator('.holecard h1').textContent()).includes('Hole 1'), 'hole 1');
+    ok((await page.locator('.roundnav .mid b').textContent()).includes('Hole 1'), 'hole 1');
     ok(await page.evaluate(() => golf.db.courses.length === 1 && golf.db.rounds.length === 1), 'saved');
     ok(await page.evaluate(() => golf.db.courses[0].tees === 'Blue'), 'tees saved');
     ok(!(await page.locator('#play .holepic').count()), 'no hole picture');
@@ -196,7 +196,7 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await tap(page, '[data-act=next]');
     const h = await page.evaluate(() => golf.db.rounds[0].holes[0]);
     ok(h.strokes === 5 && h.putts === 2 && h.fw === 'left' && h.done, JSON.stringify(h));
-    ok((await page.locator('.holecard h1').textContent()).includes('Hole 2'), 'moved to hole 2');
+    ok((await page.locator('.roundnav .mid b').textContent()).includes('Hole 2'), 'moved to hole 2');
   });
 
   await test(D, 'round bar stays pinned at the top with Back and Next', async () => {
@@ -253,7 +253,7 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
   await test(D, 'tapping a hole on the scorecard reopens it for editing', async () => {
     await page.locator('table.sc [data-act=openHole]').nth(4).click();
     await page.waitForSelector('#play.on .holecard');
-    ok((await page.locator('.holecard h1').textContent()).includes('Hole 5'), 'hole 5');
+    ok((await page.locator('.roundnav .mid b').textContent()).includes('Hole 5'), 'hole 5');
     await tap(page, '[data-act=strokes][data-d="1"]');
     await page.locator('[data-go=summary]:visible').first().click();
     await tap(page, '[data-act=finish]');
