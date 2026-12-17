@@ -46,11 +46,13 @@ Both builds fail if two modules declare the same top-level name.
 
 Keeps an app's records the same on a user's iPhone, iPad and Mac through one
 secret GitHub Gist in their own account, encrypted on the device. No server,
-no account with us. Used by Hockey and Soccer; Golf can adopt it the same way.
+no account with us. Used by Hockey, Soccer and Golf.
 
 **Editing:** the planners import this file directly (through
-`planner/sync.js`) and their builds inline it, so there are no copies to keep in
-step. After a change, run `node hockey/build.mjs && node soccer/build.mjs`.
+`planner/sync.js`) and their builds inline it. Golf keeps a byte-for-byte copy,
+`golf/gistsync.js`, which `node golf/build.mjs` writes (its `--check` fails if
+the copy drifts). After a change, run
+`node hockey/build.mjs && node soccer/build.mjs && node golf/build.mjs`.
 Every top-level name starts with `gs`/`GS` so it can't clash with app code in one script.
 
 **Using it in an app:** describe the collections and how to apply a merge;

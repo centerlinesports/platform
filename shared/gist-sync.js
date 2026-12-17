@@ -8,9 +8,11 @@
 // key" that stays on the user's devices (and in the setup link they send to
 // themselves). The token and sync state live in this device's localStorage.
 //
-// The practice planners (hockey, soccer) import this file straight from here
-// through shared/planner/sync.js; their builds inline it. It has no imports and
-// every top-level name starts with gs/GS, so it fits in one shared script scope.
+// This file is the one copy to edit. The practice planners (hockey, soccer)
+// import it straight from here through shared/planner/sync.js and their builds
+// inline it. golf/gistsync.js must be a byte-for-byte copy (node golf/build.mjs
+// writes it; its --check fails otherwise). It has no imports and every top-level
+// name starts with gs/GS, so it fits in one shared script scope.
 //
 // Usage: const sync = createGistSync({ ...see GS_DOC below... }); sync.boot();
 
