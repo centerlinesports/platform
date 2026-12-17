@@ -14,7 +14,7 @@ const KEY = 'zr-sound';
 const ENGINE_KEY = 'zr-engine';
 // Engine voices: the Zamboni's low hum, or a high-revving race car (F1-style,
 // synthesized here; no recordings or team sounds).
-export const ENGINES = ['zamboni', 'racecar', 'rc-v6', 'rc-v10', 'rc-v8'];
+export const ENGINES = ['zamboni', 'rc-v6', 'rc-v10', 'rc-v8', 'racecar'];
 let engineType = ENGINES.includes(localStorage.getItem(ENGINE_KEY)) ? localStorage.getItem(ENGINE_KEY) : 'zamboni';
 export const engineSound = () => engineType;
 export function setEngineSound(type) {
@@ -132,7 +132,7 @@ export const sfx = {
 export const RACE_VOICES = {
   // The first race car voice (v1.9): bright and nasal.
   racecar: {
-    label: 'Original', gears: 7, idle: 120, top: 560, topStep: 25, drop: 0.68,
+    label: 'Original racer', gears: 7, idle: 120, top: 560, topStep: 25, drop: 0.68,
     oscs: [{ type: 'sawtooth', mult: 1, gain: 1 }, { type: 'square', mult: 2.006, gain: 0.5 }],
     drive: 3, hp: 140, peak: [2200, 1.2, 6], lp: 5000, gain: [0.025, 0.045],
   },
@@ -160,7 +160,7 @@ export const RACE_VOICES = {
 
 // Engine note (Hz) for a voice at a field speed of 0..1.
 export function enginePitch(voice, level) {
-  const v = RACE_VOICES[voice] ?? RACE_VOICES.racecar;
+  const v = RACE_VOICES[voice] ?? RACE_VOICES['rc-v10'];
   const x = Math.max(0, Math.min(1, level)) * v.gears;
   const gear = Math.min(v.gears - 1, Math.floor(x));
   const rev = Math.min(1, x - gear);
@@ -168,7 +168,6 @@ export function enginePitch(voice, level) {
   const bottom = gear === 0 ? v.idle : top * v.drop;
   return bottom + rev * (top - bottom);
 }
-export const raceCarPitch = (level) => enginePitch('racecar', level);
 
 function softClip(amount) {
   const n = 1024;

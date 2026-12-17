@@ -32,15 +32,15 @@
         <input type="range" id="speed" min="0" max="100" value="0" />
       </div>
       <button type="button" id="stop">⏹ Stop</button>
-      <p class="note">This page is only for choosing a sound. It's not part of the game.</p>
+      <p class="note">In the game, the big screen's Sound button steps through the Zamboni hum, these four and off.</p>
     </main>
     <script type="module">
       import { unlock, setSound, setEngineSound, engineHum, RACE_VOICES } from './sound.js';
       const blurbs = {
-        racecar: 'The current sound in v1.9: bright and nasal.',
         'rc-v6': 'Modern hybrid: lower and smoother, with a turbo whistle and whoosh.',
         'rc-v10': 'Classic screamer: very high and pure, revs to the sky.',
         'rc-v8': 'Big V8: low, lumpy rumble with a rasp.',
+        racecar: 'The first race car sound (v1.9): bright and nasal.',
       };
       const order = ['rc-v6', 'rc-v10', 'rc-v8', 'racecar'];
       const $ = (id) => document.getElementById(id);

@@ -117,7 +117,7 @@ Every game mode, power-ups and Clean the ice work on every track.
 
 - **⏮ Start over** or **Esc** on the big screen goes back to the lobby. During a race it asks first (Esc again or Enter stops it; Keep racing cancels). A stopped race scores nothing. Locked in coach mode.
 - **Move the view:** drag the top view to slide it; scroll, pinch or **+ / −** to zoom. **⌖ Reset view**, double-click, double tap or **0** shows the whole rink.
-- **Sound button** steps through 🔊 Zamboni sound, 🏎️ Race car sound (F1-style, shifts through the gears) and 🔇 off.
+- **Sound button** steps through 🔊 Zamboni sound, four race car sounds (🏎️ V6 hybrid, 🏎️ V10 screamer, 🏎️ V8 rumble, 🏎️ Original racer; each shifts through the gears) and 🔇 off. Hear them all on `engines.html` (the Help page links it).
 - **Replay** now uses a TV camera in the stands that follows the winner: half speed on the run-up, super slow motion at the line.
 
 ## Coach mode

@@ -4,7 +4,7 @@ import { Lobby, THEMES } from '../src/rooms.js';
 import { handleMessage } from '../src/protocol.js';
 
 globalThis.localStorage ??= { getItem: () => null, setItem() {} };
-const { raceCarPitch } = await import('../public/sound.js');
+const { enginePitch, RACE_VOICES, ENGINES } = await import('../public/sound.js');
 
 test('Start over stops a running race only when forced, and scores nothing', () => {
   const lobby = new Lobby();
@@ -36,15 +36,19 @@ test('power-ups start off and the pro rink is a theme', () => {
   assert.equal(host.room.theme, 'pro');
 });
 
-test('race car pitch climbs through the gears and drops on each shift', () => {
-  let drops = 0;
-  let prev = raceCarPitch(0);
-  for (let l = 0.005; l <= 1; l += 0.005) {
-    const f = raceCarPitch(l);
-    if (f < prev - 50) drops++;
-    prev = f;
+test('each race car voice climbs through its gears and drops on each shift', () => {
+  assert.deepEqual(ENGINES, ['zamboni', 'rc-v6', 'rc-v10', 'rc-v8', 'racecar']);
+  for (const [id, v] of Object.entries(RACE_VOICES)) {
+    let drops = 0;
+    let prev = enginePitch(id, 0);
+    for (let l = 0.002; l <= 1; l += 0.002) {
+      const f = enginePitch(id, l);
+      if (f < prev - 10) drops++;
+      prev = f;
+    }
+    assert.equal(drops, v.gears - 1, `${id}: ${v.gears} gears`);
+    assert.ok(enginePitch(id, 1) > enginePitch(id, 0.5));
   }
-  assert.equal(drops, 6, 'seven gears, six shifts');
-  assert.ok(raceCarPitch(1) > raceCarPitch(0.5));
-  assert.ok(raceCarPitch(0) >= 100 && raceCarPitch(1) <= 800);
+  assert.ok(enginePitch('rc-v8', 1) < enginePitch('rc-v6', 1), 'the V8 is the lowest');
+  assert.ok(enginePitch('rc-v6', 1) < enginePitch('rc-v10', 1), 'the V10 is the highest');
 });
