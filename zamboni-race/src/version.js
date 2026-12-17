@@ -1,9 +1,17 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.10.0';
+export const VERSION = '1.11.0';
 
 export const CHANGES = [
+  {
+    version: '1.11.0',
+    date: '2026-12-17',
+    title: 'Race car sounds removed',
+    items: [
+      '🔊 The race car engine sounds are gone. The big screen plays the Zamboni hum again, and the Sound button simply turns sound on or off.',
+    ],
+  },
   {
     version: '1.10.0',
     date: '2026-12-17',
