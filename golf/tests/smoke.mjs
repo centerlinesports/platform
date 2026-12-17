@@ -122,6 +122,20 @@ const visible = (page, sel) => page.locator(sel).first().isVisible();
     ok(x.n[0].winner === -1 && x.n[1].winner === 1 && x.n[2].winner === 1, 'nassau ' + x.n.map(s => s.winner)); // front tied, Pat wins back and overall
     ok(x.m[0] === -17 && x.m[1] === 17, 'money ' + x.m);
   });
+  await test('Math', 'yards between GPS points and per-club stats', async () => {
+    const x = await page.evaluate(() => {
+      const y = golf.yardsBetween({ lat: 44.5, lng: -93.2 }, { lat: 44.5 + 0.002, lng: -93.2 }); // 0.002° of latitude ≈ 222.4 m ≈ 243 yds
+      const cs = golf.clubStats([
+        { par: 4, strokes: 4, putts: 2, done: true, fw: 'hit', tee: 'Driver', appr: '8i', shots: [{ club: 'Driver', yds: 240 }, { club: '8i', yds: 150 }] },
+        { par: 4, strokes: 5, putts: 2, done: true, fw: 'left', tee: 'Driver', appr: '6i', shots: [{ club: 'Driver', yds: 260 }] },
+        { par: 3, strokes: 3, putts: 2, done: true, fw: null, tee: '7i', shots: [] }]);
+      return { y, cs };
+    });
+    ok(Math.abs(x.y - 243.2) < 1, 'yards ' + x.y);
+    const d = x.cs.find(c => c.club === 'Driver'), i8 = x.cs.find(c => c.club === '8i'), i7 = x.cs.find(c => c.club === '7i');
+    ok(d.avg === 250 && d.long === 260 && d.fwN === 2 && d.fwHit === 1 && d.miss === 'left', 'driver ' + JSON.stringify(d));
+    ok(i8.appr === 1 && i8.gir === 1 && i7.appr === 1 && i7.gir === 1, 'approach clubs');
+  });
   await test('Math', 'scorecard paste: labeled rows, split nines, totals skipped', async () => {
     const pc = await page.evaluate(() => golf.parseScorecard(`Hole 1 2 3 4 5 6 7 8 9 Out
 Blue 402 365 158 512 388 371 166 420 530 3312
@@ -144,7 +158,8 @@ Rating 71.2 / Slope 128`));
 
 for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
   const D = dev.name;
-  const ctx = await browser.newContext({ ...dev, acceptDownloads: true });
+  const TEE = { latitude: 44.5, longitude: -93.2, accuracy: 4 };
+  const ctx = await browser.newContext({ ...dev, acceptDownloads: true, geolocation: TEE, permissions: ['geolocation'] });
   const page = await openApp(ctx);
   current = page;
   const wide = dev.viewport.width >= 700;
@@ -213,6 +228,23 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok(r.holes.every(h => h.ps.length === 1 && h.ps[0] === h.par), 'partner starts at par');
     await page.locator('[data-act=pstroke][data-p="0"][data-d="1"]').click();
     ok(await page.evaluate(() => golf.db.rounds[0].holes[0].ps[0] === 5), 'partner + works');
+  });
+
+  await test(D, 'clubs and Mark ball: GPS measures the drive', async () => {
+    await page.locator('#play [data-act=teeClub][data-v=Driver]').click();
+    ok(await page.evaluate(() => golf.db.rounds[0].holes[0].tee === 'Driver'), 'tee club saved');
+    await page.waitForFunction(() => /GPS ready/.test(document.querySelector('#shotPanel .gps').textContent), null, { timeout: 5000 });
+    await page.locator('#play [data-act=markBall]').click();
+    ok(await page.evaluate(() => !!golf.db.rounds[0].gpsFrom), 'start marked');
+    await ctx.setGeolocation({ latitude: 44.5 + 250 / 1.0936133 / 111195, longitude: -93.2, accuracy: 4 }); // 250 yds north
+    await page.waitForTimeout(400);
+    await page.locator('#play [data-act=markBall]').click();
+    const sh = await page.evaluate(() => golf.db.rounds[0].holes[0].shots);
+    ok(sh && sh.length === 1 && Math.abs(sh[0].yds - 250) <= 2 && sh[0].club === 'Driver', 'shot ' + JSON.stringify(sh));
+    ok(/250 yds/.test(await page.locator('#shotPanel .shotlist').textContent()), 'shot shown');
+    await page.screenshot({ path: path.join(out, `${D}-3a-markball.png`) });
+    await page.locator('#play [data-act=cancelMark]').click();
+    await ctx.setGeolocation(TEE);
   });
 
   await test(D, 'hole 1: bogey, missed left, two putts, GIR worked out', async () => {
@@ -303,6 +335,8 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok(await page.getByText('Average to par, hole by hole').isVisible(), 'hole by hole');
     const hi = await page.locator('.tile').nth(1).textContent();
     ok(/\d/.test(hi), 'handicap estimate ' + hi);
+    const clubs = page.locator('#stats .clubscard');
+    ok(await clubs.count() === 1 && /Driver/.test(await clubs.textContent()), 'clubs card on stats');
     await page.screenshot({ path: path.join(out, `${D}-6-stats.png`), fullPage: true });
   });
 
