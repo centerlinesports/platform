@@ -272,7 +272,7 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 |---|---|
 | Blog home ("From the bench") | [`/blog/`](https://centerlinesports.app/blog/) |
 | Welcome to Center Line Sports | [`/blog/welcome/`](https://centerlinesports.app/blog/welcome/) |
-| Hockey and Soccer Practice Planners are live | [`/blog/practice-planners/`](https://centerlinesports.app/blog/practice-planners/) |
+| The Hockey Practice Planner is live | [`/blog/practice-planners/`](https://centerlinesports.app/blog/practice-planners/) |
 | Inside the Soccer Practice Planner | [`/blog/soccer-practice-planner/`](https://centerlinesports.app/blog/soccer-practice-planner/) |
 | Golf Stats: know where your strokes go | [`/blog/golf-stats/`](https://centerlinesports.app/blog/golf-stats/) |
 | RSS feed | [`/blog/feed.xml`](https://centerlinesports.app/blog/feed.xml) |
