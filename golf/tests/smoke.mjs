@@ -55,12 +55,12 @@ async function test(device, name, fn) {
 }
 function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
-async function openApp(ctx) {
+async function openApp(ctx, url = APP) {
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
-  await page.goto(APP);
+  await page.goto(url);
   await page.waitForFunction(() => window.golf && document.querySelector('#play').innerHTML.length > 0);
   return page;
 }
@@ -122,12 +122,44 @@ const visible = (page, sel) => page.locator(sel).first().isVisible();
     ok(x.n[0].winner === -1 && x.n[1].winner === 1 && x.n[2].winner === 1, 'nassau ' + x.n.map(s => s.winner)); // front tied, Pat wins back and overall
     ok(x.m[0] === -17 && x.m[1] === 17, 'money ' + x.m);
   });
+  await test('Math', 'yards between GPS points and per-club stats', async () => {
+    const x = await page.evaluate(() => {
+      const y = golf.yardsBetween({ lat: 44.5, lng: -93.2 }, { lat: 44.5 + 0.002, lng: -93.2 }); // 0.002° of latitude ≈ 222.4 m ≈ 243 yds
+      const cs = golf.clubStats([
+        { par: 4, strokes: 4, putts: 2, done: true, fw: 'hit', tee: 'Driver', appr: '8i', shots: [{ club: 'Driver', yds: 240 }, { club: '8i', yds: 150 }] },
+        { par: 4, strokes: 5, putts: 2, done: true, fw: 'left', tee: 'Driver', appr: '6i', shots: [{ club: 'Driver', yds: 260 }] },
+        { par: 3, strokes: 3, putts: 2, done: true, fw: null, tee: '7i', shots: [] }]);
+      return { y, cs };
+    });
+    ok(Math.abs(x.y - 243.2) < 1, 'yards ' + x.y);
+    const d = x.cs.find(c => c.club === 'Driver'), i8 = x.cs.find(c => c.club === '8i'), i7 = x.cs.find(c => c.club === '7i');
+    ok(d.avg === 250 && d.long === 260 && d.fwN === 2 && d.fwHit === 1 && d.miss === 'left', 'driver ' + JSON.stringify(d));
+    ok(i8.appr === 1 && i8.gir === 1 && i7.appr === 1 && i7.gir === 1, 'approach clubs');
+  });
+  await test('Math', 'scorecard paste: labeled rows, split nines, totals skipped', async () => {
+    const pc = await page.evaluate(() => golf.parseScorecard(`Hole 1 2 3 4 5 6 7 8 9 Out
+Blue 402 365 158 512 388 371 166 420 530 3312
+Par 4 4 3 5 4 4 3 4 5 36
+Handicap 7 1 15 11 3 13 17 5 9
+Hole 10 11 12 13 14 15 16 17 18 In Tot
+Blue 380 410 172 545 395 360 150 415 505 3332 6644
+Par 4 4 3 5 4 4 3 4 5 36 72
+Handicap 8 2 16 12 4 14 18 6 10
+Rating 71.2 / Slope 128`));
+    ok(pc.par.length === 18 && pc.par.reduce((a, b) => a + b, 0) === 72, 'par ' + pc.par);
+    ok(pc.yards.length === 18 && pc.yards[0] === 402 && pc.yards[17] === 505, 'yards ' + pc.yards);
+    ok(pc.hcp.length === 18 && pc.hcp[1] === 1, 'hcp ' + pc.hcp);
+    ok(pc.rating === 71.2 && pc.slope === 128, 'rating/slope');
+    const bare = await page.evaluate(() => golf.parseScorecard('4 4 3 5 4 4 3 4 5'));
+    ok(bare.par.length === 9, 'unlabeled par row');
+  });
   await ctx.close();
 }
 
 for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
   const D = dev.name;
-  const ctx = await browser.newContext({ ...dev, acceptDownloads: true });
+  const TEE = { latitude: 44.5, longitude: -93.2, accuracy: 4 };
+  const ctx = await browser.newContext({ ...dev, acceptDownloads: true, geolocation: TEE, permissions: ['geolocation'] });
   const page = await openApp(ctx);
   current = page;
   const wide = dev.viewport.width >= 700;
@@ -152,6 +184,21 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok(await page.locator('#play svg[aria-label^="Map of a golf hole"]').count() === 1, 'hole map on start screen');
   });
 
+  await test(D, 'course quick fill: common layout and pasted scorecard', async () => {
+    await page.locator('[data-go=courses]:visible').first().click();
+    await tap(page, '#courses [data-act=newCourse]');
+    await page.locator('#sheet [data-act=layout][data-v="Par 70"]').click();
+    ok((await page.locator('#courseForm h3').textContent()).includes('par 70'), 'par 70 layout');
+    await page.fill('#pasteCard', 'Par 4 4 3 5 4 4 3 4 5\nYards 400 380 150 520 410 390 160 420 530\nRating 35.6 Slope 121');
+    await page.locator('#sheet [data-act=pasteFill]').click();
+    ok((await page.locator('#courseForm h3').textContent()).includes('par 36'), '9 holes pasted');
+    ok(await page.locator('#courseForm [data-h="3"][data-f=yards]').inputValue() === '520', 'yards filled');
+    ok(await page.locator('#courseForm [data-k=slope]').inputValue() === '121', 'slope filled');
+    await page.screenshot({ path: path.join(out, `${D}-2a-quickfill.png`) });
+    await page.keyboard.press('Escape');
+    await page.locator('[data-go=play]:visible').first().click();
+  });
+
   await test(D, 'first round asks for a course, then tees off', async () => {
     await tap(page, '[data-act=newRound]');
     await page.fill('[data-k=name]', 'Maple Ridge');
@@ -172,7 +219,7 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.screenshot({ path: path.join(out, `${D}-2b-start-round.png`) });
     await tap(page, '[data-act=startRound]');
     await page.waitForSelector('.holecard');
-    ok((await page.locator('.holecard h1').textContent()).includes('Hole 1'), 'hole 1');
+    ok((await page.locator('.roundnav .mid b').textContent()).includes('Hole 1'), 'hole 1');
     ok(await page.evaluate(() => golf.db.courses.length === 1 && golf.db.rounds.length === 1), 'saved');
     ok(await page.evaluate(() => golf.db.courses[0].tees === 'Blue'), 'tees saved');
     ok(!(await page.locator('#play .holepic').count()), 'no hole picture');
@@ -181,6 +228,23 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok(r.holes.every(h => h.ps.length === 1 && h.ps[0] === h.par), 'partner starts at par');
     await page.locator('[data-act=pstroke][data-p="0"][data-d="1"]').click();
     ok(await page.evaluate(() => golf.db.rounds[0].holes[0].ps[0] === 5), 'partner + works');
+  });
+
+  await test(D, 'clubs and Mark ball: GPS measures the drive', async () => {
+    await page.locator('#play [data-act=teeClub][data-v=Driver]').click();
+    ok(await page.evaluate(() => golf.db.rounds[0].holes[0].tee === 'Driver'), 'tee club saved');
+    await page.waitForFunction(() => /GPS ready/.test(document.querySelector('#shotPanel .gps').textContent), null, { timeout: 5000 });
+    await page.locator('#play [data-act=markBall]').click();
+    ok(await page.evaluate(() => !!golf.db.rounds[0].gpsFrom), 'start marked');
+    await ctx.setGeolocation({ latitude: 44.5 + 250 / 1.0936133 / 111195, longitude: -93.2, accuracy: 4 }); // 250 yds north
+    await page.waitForTimeout(400);
+    await page.locator('#play [data-act=markBall]').click();
+    const sh = await page.evaluate(() => golf.db.rounds[0].holes[0].shots);
+    ok(sh && sh.length === 1 && Math.abs(sh[0].yds - 250) <= 2 && sh[0].club === 'Driver', 'shot ' + JSON.stringify(sh));
+    ok(/250 yds/.test(await page.locator('#shotPanel .shotlist').textContent()), 'shot shown');
+    await page.screenshot({ path: path.join(out, `${D}-3a-markball.png`) });
+    await page.locator('#play [data-act=cancelMark]').click();
+    await ctx.setGeolocation(TEE);
   });
 
   await test(D, 'hole 1: bogey, missed left, two putts, GIR worked out', async () => {
@@ -196,7 +260,7 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await tap(page, '[data-act=next]');
     const h = await page.evaluate(() => golf.db.rounds[0].holes[0]);
     ok(h.strokes === 5 && h.putts === 2 && h.fw === 'left' && h.done, JSON.stringify(h));
-    ok((await page.locator('.holecard h1').textContent()).includes('Hole 2'), 'moved to hole 2');
+    ok((await page.locator('.roundnav .mid b').textContent()).includes('Hole 2'), 'moved to hole 2');
   });
 
   await test(D, 'round bar stays pinned at the top with Back and Next', async () => {
@@ -253,7 +317,7 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
   await test(D, 'tapping a hole on the scorecard reopens it for editing', async () => {
     await page.locator('table.sc [data-act=openHole]').nth(4).click();
     await page.waitForSelector('#play.on .holecard');
-    ok((await page.locator('.holecard h1').textContent()).includes('Hole 5'), 'hole 5');
+    ok((await page.locator('.roundnav .mid b').textContent()).includes('Hole 5'), 'hole 5');
     await tap(page, '[data-act=strokes][data-d="1"]');
     await page.locator('[data-go=summary]:visible').first().click();
     await tap(page, '[data-act=finish]');
@@ -271,6 +335,8 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok(await page.getByText('Average to par, hole by hole').isVisible(), 'hole by hole');
     const hi = await page.locator('.tile').nth(1).textContent();
     ok(/\d/.test(hi), 'handicap estimate ' + hi);
+    const clubs = page.locator('#stats .clubscard');
+    ok(await clubs.count() === 1 && /Driver/.test(await clubs.textContent()), 'clubs card on stats');
     await page.screenshot({ path: path.join(out, `${D}-6-stats.png`), fullPage: true });
   });
 
@@ -382,6 +448,91 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     }
   });
   await ctx.close();
+}
+
+// Sync between devices, checked once at Mac size against a stand-in for GitHub's gist API.
+if (!ONLY || ONLY === 'Mac') {
+  const D = 'Mac';
+  await test(D, 'syncs courses and rounds between devices through an encrypted gist', async () => {
+    const gists = new Map(); let n = 0;
+    const tag = c => '"' + c.length + '-' + [...c].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) + '"';
+    const fake = async route => {
+      const req = route.request(), u = new URL(req.url()), auth = req.headers()['authorization'];
+      const json = (status, body, headers = {}) => route.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', ...headers }, body: body === null ? '' : JSON.stringify(body) });
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Authorization, Content-Type, If-None-Match', 'access-control-allow-methods': 'GET,POST,PATCH' } });
+      if (auth !== 'Bearer good-token') return json(401, { message: 'Bad credentials' });
+      const m = u.pathname.match(/^\/gists(?:\/(\w+))?$/);
+      if (!m) return json(404, {});
+      if (!m[1] && req.method() === 'GET') return json(200, [...gists].map(([id, g]) => ({ id, files: { [g.name]: {} } })));
+      if (!m[1] && req.method() === 'POST') { const b = JSON.parse(req.postData()), name = Object.keys(b.files)[0], id = 'g' + (++n); gists.set(id, { name, content: b.files[name].content, public: b.public }); return json(201, { id }); }
+      const g = gists.get(m[1]); if (!g) return json(404, {});
+      if (req.method() === 'PATCH') { const b = JSON.parse(req.postData()); g.content = b.files[g.name].content; }
+      const et = tag(g.content);
+      // Playwright can't answer 304 in WebKit, so there an unchanged gist comes back in full (the app handles both).
+      if (BROWSER !== 'webkit' && req.method() === 'GET' && req.headers()['if-none-match'] === et) return json(304, null, { ETag: et });
+      return json(200, { id: m[1], files: { [g.name]: { content: g.content, truncated: false } } }, { ETag: et });
+    };
+    // No service worker: in WebKit, Playwright's routes miss requests from a page a service worker controls.
+    const opts = { viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' };
+    const ctxA = await browser.newContext(opts), ctxB = await browser.newContext(opts);
+    await ctxA.route('https://api.github.com/**', fake); await ctxB.route('https://api.github.com/**', fake);
+    const a = await openApp(ctxA); current = a;
+    await a.evaluate(() => window.golfSyncReady);
+    // Device A has a real course and round, plus sample rounds (which stay on A).
+    await a.evaluate(() => { const g = window.golf.db, t = Date.now();
+      g.courses.push({ id: 'c1', name: 'Home Club', tees: 'White', rating: 70, slope: 120, holes: Array.from({ length: 9 }, () => ({ par: 4, yards: 380, hcp: 1 })), updated: t });
+      g.rounds.push({ id: 'r1', courseId: 'c1', course: { name: 'Home Club', tees: 'White', rating: 70, slope: 120, size: 9 }, date: '2026-12-01', holes: Array.from({ length: 9 }, (_, i) => ({ n: i + 1, par: 4, strokes: 5, putts: 2, fw: 'hit', pen: 0, sand: false, done: true })), cur: 8, finished: true, updated: t }); });
+    await tap(a, '#menuBtn'); await tap(a, '#sheet [data-act=sync]');
+    ok(await visible(a, '#syTok'), 'sync sheet shows the token field');
+    await a.fill('#syTok', 'good-token');
+    await a.click('[data-act=syncOn]');
+    await a.waitForFunction(() => window.golf.sync.on() && window.golf.sync.state().last);
+    ok(gists.size === 1 && [...gists.values()][0].public === false, 'one secret gist');
+    await a.screenshot({ path: path.join(out, `${D}-sync-on.png`) });
+    const stored = [...gists.values()][0].content;
+    ok(!stored.includes('Home Club') && JSON.parse(stored).format === 1, 'gist holds only ciphertext');
+    // Sample rounds are loaded on A after sync is on: they must not reach the gist.
+    await a.evaluate(() => { document.querySelector('#sheet') && document.querySelector('#sheet').remove(); });
+    await tap(a, '#menuBtn'); await tap(a, '#sheet [data-act=sample]');
+    await a.evaluate(() => window.golf.sync.now());
+    // Device B pastes A's setup link (the Home Screen app way): it gets the course and round, not the samples.
+    const link = await a.evaluate(() => window.golf.sync.link());
+    ok(/#sync=/.test(link), 'setup link');
+    const b = await openApp(ctxB); current = b;
+    await b.evaluate(() => window.golfSyncReady);
+    await tap(b, '#menuBtn'); await tap(b, '#sheet [data-act=sync]');
+    await b.fill('#syLink', 'Here you go: ' + link);
+    await b.click('[data-act=syncUseLink]');
+    await b.waitForFunction(() => window.golf.db.rounds.some(r => r.id === 'r1'));
+    const bData = await b.evaluate(() => ({ c: window.golf.db.courses.map(c => c.name).join('|'), r: window.golf.db.rounds.length }));
+    ok(bData.c === 'Home Club' && bData.r === 1, JSON.stringify(bData));
+    // An edit on B reaches A; A keeps its sample rounds.
+    await b.evaluate(async () => { const r = window.golf.db.rounds[0]; r.holes[0].strokes = 3; r.updated = Date.now(); await window.golf.sync.now(); });
+    await a.evaluate(() => window.golf.sync.now());
+    ok(await a.evaluate(() => window.golf.db.rounds.find(r => r.id === 'r1').holes[0].strokes === 3), 'edit synced');
+    ok(await a.evaluate(() => window.golf.db.rounds.filter(r => r.sample).length === 8), 'samples kept on A');
+    // A round played on A while B also played one: both end up on both.
+    await a.evaluate(async () => { const g = window.golf.db, r = JSON.parse(JSON.stringify(g.rounds.find(x => x.id === 'r1'))); r.id = 'rA'; r.date = '2026-12-05'; r.updated = Date.now(); g.rounds.push(r); });
+    await b.evaluate(async () => { const g = window.golf.db, r = JSON.parse(JSON.stringify(g.rounds.find(x => x.id === 'r1'))); r.id = 'rB'; r.date = '2026-12-06'; r.updated = Date.now(); g.rounds.push(r); });
+    await a.evaluate(() => window.golf.sync.now()); await b.evaluate(() => window.golf.sync.now()); await a.evaluate(() => window.golf.sync.now());
+    const ids = p => p.evaluate(() => window.golf.db.rounds.filter(r => !r.sample).map(r => r.id).sort().join(','));
+    ok(await ids(a) === 'r1,rA,rB' && await ids(b) === 'r1,rA,rB', (await ids(a)) + ' / ' + (await ids(b)));
+    // Deleting a round on B deletes it on A.
+    await b.evaluate(async () => { const g = window.golf.db; g.rounds.splice(g.rounds.findIndex(r => r.id === 'rB'), 1); await window.golf.sync.now(); });
+    await a.evaluate(() => window.golf.sync.now());
+    ok(await ids(a) === 'r1,rA', 'deletion synced: ' + await ids(a));
+    // The ⋯ menu says sync is on.
+    await a.evaluate(() => { const s = document.querySelector('#sheet'); if (s) s.remove(); });
+    await tap(a, '#menuBtn');
+    ok(/last synced/.test(await a.locator('[data-act=sync]').innerText()), 'menu shows sync status');
+    ok(!a.errors.length && !b.errors.length, a.errors.concat(b.errors).join('; '));
+    // A token GitHub turns down stops sync with a message.
+    await a.evaluate(() => { const s = window.golf.sync.state(); s.token = 'expired'; localStorage.setItem('clsGolf.sync', JSON.stringify(s)); return window.golf.sync.now(); });
+    await a.evaluate(() => { const s = document.querySelector('#sheet'); if (s) s.remove(); });
+    await tap(a, '#menuBtn');
+    ok(/Needs attention/.test(await a.locator('[data-act=sync]').innerText()), 'expired token shows in the menu');
+    await ctxA.close(); await ctxB.close();
+  });
 }
 
 await browser.close();

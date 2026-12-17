@@ -5,7 +5,7 @@
    Data model (saved as JSON):
      courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated }]
      rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date,
-                 holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps }],
+                 holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps, tee, appr, shots }],
                  players: [{ name }], games: { skins, skinAmt, nassau, nassauAmt },
                  cur, finished, sample, updated }]
    players are the (up to 3) other people in the group; h.ps holds their scores in the same order.
@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.5.3';
+  const VERSION = '1.8.0';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,6 +41,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
     catch (e) { toast('Could not save on this device (storage full or private mode).'); }
     if (!persistAsked && navigator.storage && navigator.storage.persist) { persistAsked = true; navigator.storage.persist().catch(() => {}); }
+    if (sync && !sync.applying) sync.schedule();                  // sync a few seconds after the last change
   }
   const course = id => db.courses.find(c => c.id === id);
   const round = id => db.rounds.find(r => r.id === id);
@@ -98,6 +99,7 @@
   let view = 'play', viewRound = null;
   function go(v, opts) {
     view = v;
+    if (v !== 'play') gpsStop();
     if (opts && opts.round) viewRound = opts.round;
     $$('.view').forEach(s => s.classList.toggle('on', s.id === v));
     $$('[data-go]').forEach(b => b.setAttribute('aria-current', b.dataset.go === v ? 'page' : 'false'));
@@ -118,12 +120,13 @@
     const parts = [`${h.strokes} stroke${h.strokes === 1 ? '' : 's'}`];
     if (h.par >= 4) parts.push(h.fw ? (h.fw === 'hit' ? 'Fairway hit' : 'Missed ' + h.fw) : 'Fairway not set');
     const g = girOf(h);
-    return `<p>${parts.join(' · ')}</p><p>GIR ${g ? 'hit' : 'missed'} · ${h.putts} putt${h.putts === 1 ? '' : 's'}${h.pen ? ' · ' + h.pen + ' penalt' + (h.pen === 1 ? 'y' : 'ies') : ''}${h.sand ? ' · bunker' : ''}</p>`;
+    const clubs = [h.tee && h.tee + ' off the tee', h.par >= 4 && h.appr && h.appr + ' in', (h.shots || []).length && h.shots.map(x => x.yds + ' yds').join(', ')].filter(Boolean);
+    return `<p>${parts.join(' · ')}</p><p>GIR ${g ? 'hit' : 'missed'} · ${h.putts} putt${h.putts === 1 ? '' : 's'}${h.pen ? ' · ' + h.pen + ' penalt' + (h.pen === 1 ? 'y' : 'ies') : ''}${h.sand ? ' · bunker' : ''}</p>${clubs.length ? `<p>${clubs.join(' · ')}</p>` : ''}`;
   }
   function renderPlay() {
     const el = $('#play');
     const r = activeRound();
-    if (!r) { el.innerHTML = startScreen(); return; }
+    if (!r) { gpsStop(); el.innerHTML = startScreen(); return; }
     const h = r.holes[r.cur];
     const st = stats(r.holes);
     const last = r.cur === r.holes.length - 1;
@@ -131,13 +134,13 @@
     const nextLabel = last ? 'Finish ✓' : '<span class="long">Next hole</span><span class="short">Next</span> →';
     const phoneBack = step === 2 ? 'step1' : r.cur > 0 ? 'prev' : '';
     el.dataset.step = step;
-    pinTop();
+    pinTop(); gpsStart();
     el.innerHTML = `
       <div class="pinned">
         <div class="roundnav">
           ${phoneBack ? `<button class="btn back onlyphone" data-act="${phoneBack}" aria-label="${phoneBack === 'step1' ? 'Back to score' : 'Previous hole'}">‹</button>` : ''}
           ${r.cur > 0 ? `<button class="btn back onlywide" data-act="prev" aria-label="Previous hole">‹</button>` : ''}
-          <div class="mid"><b>Hole ${h.n} <span class="par">· Par ${h.par}</span></b><span><i class="tp" aria-label="Score to par">${st.n ? sgn(st.toPar) : 'E'}</i> Thru ${st.n} · ${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span></div>
+          <div class="mid"><b>Hole ${h.n} <span class="par">· Par ${h.par}</span></b><span><i class="tp" aria-label="Score to par">${st.n ? sgn(st.toPar) : 'E'}</i> Thru ${st.n}</span></div>
           ${step === 1 ? `<button class="btn pri onlyphone" data-act="step2"><span class="long">Next: putts</span><span class="short">Putts</span> →</button>` : `<button class="btn pri onlyphone" data-act="next">${nextLabel}</button>`}
           <button class="btn pri onlywide" data-act="next">${nextLabel}</button>
         </div>
@@ -146,10 +149,9 @@
       </div>
       <div class="grid3">
         <div class="card holecard s1">
-          <div class="eyebrow">Round in progress</div>
-          <div class="head"><h1>Hole ${h.n} <small>· Par ${h.par}</small></h1></div>
-          <div class="meta">${h.yards ? h.yards + ' yds' : ''}${h.yards && h.hcp ? ' · ' : ''}${h.hcp ? 'Handicap ' + h.hcp : ''}
-            <button class="btn small" data-act="editHole" style="margin-left:6px;min-height:30px;padding:2px 10px">Edit par</button></div>
+          <div class="meta"><span class="cname">${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span>
+            <span>${[h.yards && h.yards + ' yds', h.hcp && 'Handicap ' + h.hcp].filter(Boolean).join(' · ')}</span>
+            <button class="btn small" data-act="editHole">Edit par</button></div>
           <span class="label" id="lblScore">Your score</span>
           <div class="stepper" role="group" aria-labelledby="lblScore">
             <button data-act="strokes" data-d="-1" aria-label="One less stroke">−</button>
@@ -159,8 +161,11 @@
           ${partnerSteppers(r, h)}
           <span class="label">Fairway</span>
           ${h.par >= 4 ? `<div class="choices" role="group" aria-label="Fairway">
-            ${['left', 'hit', 'right', 'short'].map(f => `<button data-act="fw" data-v="${f}" aria-pressed="${h.fw === f}">${{ left: '← Left', hit: '✓ Hit', right: 'Right →', short: '↓ Short' }[f]}</button>`).join('')}
+            ${['left', 'hit', 'right', 'short'].map(f => `<button data-act="fw" data-v="${f}" aria-pressed="${h.fw === f}"><i aria-hidden="true">${{ left: '←', hit: '✓', right: '→', short: '↓' }[f]}</i>${{ left: 'Left', hit: 'Hit', right: 'Right', short: 'Short' }[f]}</button>`).join('')}
           </div>` : `<div class="par3note">Par 3: no fairway to hit. Your tee shot counts toward the green.</div>`}
+          <span class="label">Club off the tee${h.par === 3 ? ' (into the green)' : ''} <small class="opt">optional</small></span>
+          ${clubChips('teeClub', h.tee, 'Club off the tee')}
+          ${shotPanel(r, h)}
         </div>
         <div class="card s2">
           <div class="eyebrow">Finishing hole ${h.n}</div>
@@ -171,6 +176,7 @@
             <button data-act="putts" data-v="4+" aria-pressed="${h.putts >= 4}" ${maxPutts < 4 ? 'disabled style="opacity:.35"' : ''} aria-label="Four or more putts${h.putts >= 4 ? ', now ' + h.putts : ''}">${h.putts >= 4 ? h.putts : '4+'}</button>
           </div>
           <div class="gir ${girOf(h) ? 'yes' : ''}"><i class="dot"></i><div>Green in regulation: ${girOf(h) ? 'Yes' : 'No'}<small>${h.strokes - h.putts} shot${h.strokes - h.putts === 1 ? '' : 's'} to the green, par ${h.par} allows ${h.par - 2}</small></div></div>
+          ${h.par >= 4 ? `<span class="label">Club into the green <small class="opt">optional</small></span>${clubChips('apprClub', h.appr, 'Club into the green')}` : ''}
           <details class="more" ${h.pen || h.sand ? 'open' : ''}>
             <summary>Penalties and bunkers</summary>
             <span class="label" id="lblPen">Penalty strokes</span>
@@ -291,6 +297,7 @@
   function settingsSheet() {
     sheet(`<h2>Settings</h2>
       <label class="field"><span>Your name (for playing partners)</span><input data-setting="name" maxlength="20" autocomplete="off" placeholder="You" value="${esc(settings.name || '')}"></label>
+      ${bagForm()}
       <span class="label">Start screen picture</span>
       <div class="artpick" role="radiogroup" aria-label="Start screen picture">${ART.map((f, i) => `<button role="radio" data-act="setArt" data-v="${i + 1}" aria-checked="${artIndex() === i + 1}">${f()}<span>${ART_NAMES[i]}</span></button>`).join('')}</div>
       ${goalsForm()}
@@ -307,7 +314,9 @@
     r.updated = Date.now(); save(); renderPlay();
   }
   function moveTo(r, i) {
-    r.cur = Math.max(0, Math.min(r.holes.length - 1, i));
+    const to = Math.max(0, Math.min(r.holes.length - 1, i));
+    if (to !== r.cur) r.gpsFrom = null; // a new hole starts a new chain of shots
+    r.cur = to;
     step = 1; r.updated = Date.now(); save(); renderPlay(); window.scrollTo(0, 0);
   }
 
@@ -493,6 +502,112 @@
       </div></div>`; }).join('')}</div>`;
   }
 
+  /* ---------- Clubs and GPS shot distances ---------- */
+  // Per hole: h.tee = club off the tee, h.appr = club into the green (par 4/5; on a par 3 the tee shot is the approach).
+  // h.shots = [{ club, yds, from: {lat, lng}, to: {lat, lng}, t }] measured with "Mark ball". All optional.
+  const CLUBS = ['Driver', '3W', '5W', '7W', 'Hybrid', '3i', '4i', '5i', '6i', '7i', '8i', '9i', 'PW', 'GW', 'SW', 'LW'];
+  const DEFAULT_BAG = ['Driver', '3W', '5W', 'Hybrid', '5i', '6i', '7i', '8i', '9i', 'PW', 'GW', 'SW', 'LW'];
+  const bag = () => { const b = Array.isArray(settings.bag) && settings.bag.length ? settings.bag : DEFAULT_BAG; return CLUBS.filter(c => b.includes(c)); };
+  function clubChips(act, cur, label) {
+    const list = bag(); if (cur && !list.includes(cur)) list.push(cur);
+    return `<div class="clubs" role="group" aria-label="${label}">${list.map(c => `<button data-act="${act}" data-v="${c}" aria-pressed="${cur === c}">${c}</button>`).join('')}</div>`;
+  }
+  function bagForm() {
+    const b = bag();
+    return `<span class="label">My bag <small style="text-transform:none;letter-spacing:0">(clubs offered on the hole screen)</small></span>
+      <div class="clubs wrap" role="group" aria-label="Clubs in my bag">${CLUBS.map(c => `<button data-act="bagClub" data-v="${c}" aria-pressed="${b.includes(c)}">${c}</button>`).join('')}</div>`;
+  }
+  // Great-circle distance in yards (haversine). Good to a few yards at golf distances.
+  function yardsBetween(a, b) {
+    const R = 6371008.8, rad = x => x * Math.PI / 180;
+    const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h)) * 1.0936133;
+  }
+  // GPS: watch only while a round is on screen. Keep the last few good fixes (accuracy ≤ GPS_OK m) and average them.
+  const GPS_OK = 12;
+  let gpsWatch = null, gpsFixes = [], gpsLast = null, gpsErr = '';
+  function gpsStart() {
+    if (gpsWatch != null || !navigator.geolocation) return;
+    gpsErr = '';
+    gpsWatch = navigator.geolocation.watchPosition(p => {
+      gpsLast = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
+      if (gpsLast.acc <= GPS_OK) { gpsFixes.push(gpsLast); gpsFixes = gpsFixes.filter(f => Date.now() - f.t < 8000).slice(-4); }
+      updateGpsUI();
+    }, e => { gpsErr = e.code === 1 ? 'Location is off for this site. Allow it in Settings → Safari → Location (or your browser settings).' : 'Waiting for GPS…'; updateGpsUI(); },
+    { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  }
+  function gpsStop() { if (gpsWatch != null && navigator.geolocation) navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; gpsFixes = []; gpsLast = null; }
+  function gpsFix() {
+    const last = gpsFixes[gpsFixes.length - 1];
+    if (!last || Date.now() - last.t > 8000) return null;
+    // Average only the recent fixes that agree with the latest one (within 6 m), so walking doesn't smear the spot.
+    const fs = gpsFixes.filter(f => Date.now() - f.t < 8000 && yardsBetween(f, last) < 6.6);
+    return { lat: fs.reduce((a, f) => a + f.lat, 0) / fs.length, lng: fs.reduce((a, f) => a + f.lng, 0) / fs.length, acc: Math.min(...fs.map(f => f.acc)) };
+  }
+  function gpsStatus() {
+    if (!navigator.geolocation) return 'GPS isn’t available in this browser.';
+    if (gpsErr && !gpsLast) return gpsErr;
+    if (!gpsLast) return 'Finding GPS…';
+    return gpsLast.acc <= GPS_OK ? `GPS ready (±${Math.round(gpsLast.acc * 1.09)} yds)` : `Waiting for a better GPS signal (±${Math.round(gpsLast.acc * 1.09)} yds)`;
+  }
+  // The club a new shot belongs to: the first shot on a hole is the tee club, the next is the approach club.
+  const shotClub = h => (!h.shots || !h.shots.length) ? (h.tee || null) : (h.par >= 4 ? h.appr || null : null);
+  function shotPanel(r, h) {
+    const shots = h.shots || [];
+    return `<div class="shotpanel" id="shotPanel">
+      <div class="shotrow"><span class="label" style="margin:0">Shot distance</span><span class="gps">${esc(gpsStatus())}</span></div>
+      ${shots.length ? `<div class="shotlist">${shots.map((s, i) => `<span class="shot"><b>${s.yds}</b> yds${s.club ? ' · ' + esc(s.club) : ''}<button data-act="delShot" data-i="${i}" aria-label="Remove ${s.yds} yard shot">×</button></span>`).join('')}</div>` : ''}
+      <button class="btn wide markball${r.gpsFrom ? ' pri' : ''}" data-act="markBall">${r.gpsFrom ? '📍 At your ball: tap to measure' : '📍 Mark where you hit from'}</button>
+      ${r.gpsFrom ? `<button class="linkbtn" data-act="cancelMark">Cancel</button>` : `<p class="note" style="margin:6px 0 0">Tap where you hit from, walk to your ball, tap again. Each measured shot starts the next one.</p>`}
+    </div>`;
+  }
+  function updateGpsUI() { const g = $('#shotPanel .gps'); if (g) g.textContent = gpsStatus(); }
+  function markBall() {
+    const r = activeRound(); if (!r) return;
+    const f = gpsFix();
+    if (!f) { toast(gpsLast ? 'GPS isn’t accurate enough yet. Hold on a few seconds and try again.' : gpsStatus()); return; }
+    const h = r.holes[r.cur];
+    if (!r.gpsFrom) { r.gpsFrom = { lat: f.lat, lng: f.lng }; r.updated = Date.now(); save(); renderPlay(); toast('Start marked. Tap again at your ball.'); return; }
+    const yds = Math.round(yardsBetween(r.gpsFrom, f));
+    if (yds < 5) { toast('That’s only a few yards. Walk to your ball, then tap.'); return; }
+    if (yds > 450) { toast(`That reads ${yds} yds, which looks wrong. Tap Cancel and mark again.`); return; }
+    h.shots = h.shots || [];
+    h.shots.push({ club: shotClub(h), yds, from: r.gpsFrom, to: { lat: f.lat, lng: f.lng }, t: Date.now() });
+    r.gpsFrom = { lat: f.lat, lng: f.lng };
+    r.updated = Date.now(); save(); renderPlay(); toast(`${yds} yds${h.shots[h.shots.length - 1].club ? ' with ' + h.shots[h.shots.length - 1].club : ''}.`);
+  }
+  // Per-club numbers over a set of holes: tee clubs (fairways), approach clubs (greens), measured distances.
+  function clubStats(holes) {
+    const m = {};
+    const get = c => (m[c] = m[c] || { club: c, tee: 0, fwN: 0, fwHit: 0, fwL: 0, fwR: 0, appr: 0, gir: 0, yds: [] });
+    holes.forEach(h => {
+      if (!h.done) return;
+      if (h.tee) { const s = get(h.tee); s.tee++; if (h.par >= 4 && h.fw) { s.fwN++; if (h.fw === 'hit') s.fwHit++; else if (h.fw === 'left') s.fwL++; else if (h.fw === 'right') s.fwR++; } if (h.par === 3) { s.appr++; if (girOf(h)) s.gir++; } }
+      if (h.appr && h.par >= 4) { const s = get(h.appr); s.appr++; if (girOf(h)) s.gir++; }
+      (h.shots || []).forEach(sh => { if (sh.club) get(sh.club).yds.push(sh.yds); });
+    });
+    return CLUBS.map(c => m[c]).filter(Boolean).map(s => {
+      const y = s.yds.slice().sort((a, b) => a - b), n = y.length;
+      const avg = n ? Math.round(y.reduce((a, b) => a + b, 0) / n) : null;
+      const lo = n >= 4 ? y[Math.floor(n * 0.25)] : null, hi = n >= 4 ? y[Math.ceil(n * 0.75) - 1] : null;
+      const miss = s.fwN - s.fwHit ? (s.fwL > s.fwR ? 'left' : s.fwR > s.fwL ? 'right' : 'both ways') : null;
+      return { ...s, n, avg, long: n ? y[n - 1] : null, lo, hi, miss };
+    });
+  }
+  function clubsCard(holes, sub) {
+    const cs = clubStats(holes);
+    if (!cs.length) return '';
+    return `<div class="card clubscard"><div class="eyebrow">Clubs${sub ? ' · ' + sub : ''}</div><h2>Your bag</h2>
+      <table class="ctable"><thead><tr><th>Club</th><th>Avg yds</th><th>Long</th><th>Result</th></tr></thead><tbody>
+      ${cs.map(s => `<tr><td><b>${esc(s.club)}</b></td>
+        <td>${s.avg != null ? s.avg : '–'}${s.lo != null ? `<small class="muted"><br>${s.lo}–${s.hi}</small>` : ''}</td>
+        <td>${s.long != null ? s.long : '–'}</td>
+        <td>${[s.fwN && `${pct(s.fwHit, s.fwN)}% fairways<small class="muted"><br>${s.fwN} tee shot${s.fwN === 1 ? '' : 's'}${s.miss ? ', misses ' + s.miss : ''}</small>`, s.appr && `${pct(s.gir, s.appr)}% greens<small class="muted"><br>${s.appr} approach${s.appr === 1 ? '' : 'es'}</small>`].filter(Boolean).join('<br>') || '–'}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="note">Avg and Long come from shots you measured with Mark ball (the range under Avg is your middle half once you have 4 or more). Fairway and green percentages come from the clubs you picked.</p></div>`;
+  }
+
   /* ---------- Share card ---------- */
   // Draws a 1080×1350 round summary on a canvas, for texting to friends.
   function shareCanvas(r) {
@@ -639,6 +754,7 @@
           <p class="note">Counted on par 4s and 5s where you picked a fairway result.</p></div>
         ${goalsCard(st)}
         ${sgCard(r.holes)}
+        ${clubsCard(r.holes, 'this round')}
       </div>`;
   }
   function mixBars(st) {
@@ -696,6 +812,7 @@
           ${[3, 4, 5].map(p => { const b = all.byPar[p]; return b[0] ? `<div class="statline">Par ${p}s <b>${(p + b[1] / b[0]).toFixed(2)} <small>· ${sgn1(b[1] / b[0])} per hole</small></b></div>` : ''; }).join('')}
           <h3>Score mix</h3>${mixBars(all)}</div>
         <div class="card"><div class="eyebrow">Tee shots</div><h2>Fairway misses</h2>${missBars(all)}</div>
+        ${clubsCard(rs.flatMap(r => r.holes), 'these rounds')}
         ${sgCard(rs.flatMap(r => r.holes), 'averaged over these rounds')}
         ${goalsOverTime(per)}
         ${holeByHole(rs)}
@@ -833,6 +950,14 @@
         <label class="field"><span>Slope</span><input data-k="slope" inputmode="numeric" value="${c.slope ?? ''}" placeholder="125"></label>
       </div>
       <p class="note" style="margin-top:-4px">Rating and slope are on the scorecard. They are only needed for the handicap estimate.</p>
+      <details class="more quick" ${c.id ? '' : 'open'}><summary>Quick fill</summary>
+        <span class="label">Common layouts</span>
+        <div class="chips" role="group" aria-label="Fill pars from a common layout">${Object.keys(LAYOUTS).map(k => `<button type="button" data-act="layout" data-v="${k}">${k}</button>`).join('')}</div>
+        <span class="label">Or paste the scorecard</span>
+        <textarea id="pasteCard" rows="4" placeholder="Copy the rows from the course website or type them, e.g.&#10;Par 4 4 3 5 4 4 3 4 5 36&#10;Yards 402 365 158 512 …&#10;Handicap 7 1 15 11 …"></textarea>
+        <button type="button" class="btn small" data-act="pasteFill">Fill from text</button>
+        <p class="note">Rows labeled Par, Yards (or a tee color) and Handicap are picked up, front and back nine on separate rows is fine, and totals are skipped. Rating and slope are read too.</p>
+      </details>
       <h3>Holes · par ${par}</h3>
       <table class="holes-edit"><thead><tr><th>#</th><th>Par</th><th>Yards</th><th>Hcp</th></tr></thead><tbody>
       ${c.holes.map((h, i) => `<tr><td>${i + 1}</td><td><div class="parpick" role="group" aria-label="Hole ${i + 1} par">${[3, 4, 5].map(p => `<button type="button" data-act="cpar" data-i="${i}" data-v="${p}" aria-pressed="${h.par === p}">${p}</button>`).join('')}</div></td>
@@ -843,6 +968,36 @@
         ${c.id ? '<button class="btn danger" data-act="delCourse">Delete</button>' : ''}
         <span class="spacer"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveCourse">Save course</button>
       </div>`;
+  }
+  // Quick fill: common par layouts, and a forgiving parser for a pasted scorecard.
+  const LAYOUTS = {
+    'Par 72': STD_PARS,
+    'Par 71': [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 4, 4, 4, 3, 4, 5],
+    'Par 70': [4, 4, 3, 4, 4, 4, 3, 4, 5, 4, 4, 3, 4, 4, 4, 3, 4, 5],
+    'Par 3 course': Array(18).fill(3),
+    '9 holes, par 36': STD_PARS.slice(0, 9),
+  };
+  function parseScorecard(text) {
+    const out = { par: [], yards: [], hcp: [], rating: null, slope: null };
+    const m1 = /rating\D{0,12}(\d{2}(?:\.\d)?)/i.exec(text), m2 = /slope\D{0,12}(\d{2,3})/i.exec(text);
+    if (m1) out.rating = parseFloat(m1[1]);
+    if (m2) out.slope = parseInt(m2[1], 10);
+    const unlabeled = [];
+    text.split(/\r?\n/).forEach(line => {
+      const label = line.replace(/[\d.,\s\t|/-]+/g, ' ').trim().toLowerCase();
+      const nums = (line.match(/\d+/g) || []).map(Number);
+      if (!nums.length || /rating|slope/.test(label)) return;
+      if (/^(hole|holes|#)\b/.test(label)) return;
+      if (/\bpar\b/.test(label)) out.par.push(...nums.filter(n => n >= 3 && n <= 6));
+      else if (/hcp|handicap|hdcp|\bsi\b|stroke|index/.test(label)) out.hcp.push(...nums.filter(n => n >= 1 && n <= 18));
+      else if (/yard|yds|black|blue|gold|copper|white|red|silver|bronze|green|tee|men|women|back|middle|forward/.test(label)) out.yards.push(...nums.filter(n => n >= 50 && n <= 700));
+      else unlabeled.push(nums);
+    });
+    // A row with no label: 9 or 18 numbers between 3 and 6 is the par row.
+    if (!out.par.length) unlabeled.forEach(nums => { const p = nums.filter(n => n >= 3 && n <= 6); if (p.length >= 9 && p.length >= nums.length - 3) out.par.push(...p); });
+    if (!out.yards.length) unlabeled.forEach(nums => { const y = nums.filter(n => n >= 50 && n <= 700); if (y.length >= 9) out.yards.push(...y); });
+    ['par', 'yards', 'hcp'].forEach(k => { out[k] = out[k].slice(0, 18); });
+    return out;
   }
   function readCourseForm() {
     const f = $('#courseForm'); if (!f) return;
@@ -883,7 +1038,7 @@
     db.rounds.push(r); db.active = r.id; step = 1; save(); closeSheet(); go('play');
   }
   function finishRound(r) {
-    r.finished = true; r.updated = Date.now(); if (db.active === r.id) db.active = null; save();
+    r.gpsFrom = null; r.finished = true; r.updated = Date.now(); if (db.active === r.id) db.active = null; save();
     viewRound = r.id; go('summary'); toast('Round saved. Nice playing!');
   }
 
@@ -933,7 +1088,88 @@
       lastR.games = { skins: true, skinAmt: 2, nassau: true, nassauAmt: 5 };
       lastR.holes.forEach(h => { h.ps = [0.5, 0.35, 0.6].map(sk => { const x = rnd(); return h.par + (x < sk * 0.3 ? -1 : x < sk ? 0 : x < sk + 0.35 ? 1 : 2); }); });
     }
+    // Clubs and measured distances on every sample hole, so the Clubs card has something to show.
+    const IRON = [[200, 'Hybrid'], [185, '5i'], [172, '6i'], [160, '7i'], [148, '8i'], [136, '9i'], [122, 'PW'], [105, 'GW'], [0, 'SW']];
+    const ironFor = y => IRON.find(([d]) => y >= d)[1];
+    db.rounds.filter(r => r.sample).forEach(r => r.holes.forEach(h => {
+      if (h.par === 3) { h.tee = ironFor(h.yards); h.shots = [{ club: h.tee, yds: Math.round(h.yards - 8 + rnd() * 16), t: 0 }]; return; }
+      h.tee = h.par === 4 && h.yards < 360 && rnd() < 0.5 ? '3W' : 'Driver';
+      const d = Math.round((h.tee === 'Driver' ? 228 : 205) + (rnd() - 0.5) * 50);
+      const left = h.par === 5 ? Math.max(90, h.yards - d - 215) : Math.max(60, h.yards - d);
+      h.appr = ironFor(left);
+      h.shots = [{ club: h.tee, yds: d, t: 0 }];
+      if (h.par === 5) h.shots.push({ club: '3W', yds: Math.round(200 + (rnd() - 0.5) * 30), t: 0 });
+    }));
     save(); toast('Loaded 8 sample rounds. Remove them any time from the ⋯ menu.'); go('stats');
+  }
+  /* ---------- Sync between devices ---------- */
+  // Courses and rounds stay the same on every device through one secret, encrypted gist in the
+  // user's own GitHub account, using the engine the hockey and soccer planners share
+  // (gistsync.js, a copy of shared/gist-sync.js). It merges item by item, so rounds played on
+  // different devices all end up everywhere. Sample data, settings, which round is open and a
+  // half-measured GPS shot stay on each device.
+  let sync = null, syncMsg = '', gsParse = null;
+  const syncOn = () => !!(sync && sync.on());
+  function syncInit(m) {
+    gsParse = m.gsParseSetup;
+    sync = m.createGistSync({
+      key: 'clsGolf.sync', file: 'golf-stats-sync.json', desc: 'Center Line Sports Golf Stats sync (encrypted)', app: 'centerline-golf',
+      collections: [
+        { kind: 'c', name: 'courses', time: x => +x.updated || 0 },
+        { kind: 'r', name: 'rounds', time: x => +x.updated || 0 }],
+      local: () => ({ courses: db.courses, rounds: db.rounds }),
+      clean: x => { if (x.sample) return null; delete x.gpsFrom; return x; },
+      apply: syncApply,
+      status: m => { syncMsg = m; if (m) toast(m); renderSyncBox(); },
+      done: ({ changedLocal, quiet }) => { if (!quiet) toast(changedLocal ? 'Synced: updated from your other devices.' : 'Synced.'); },
+      toast,
+      render: renderSyncBox,
+    });
+    sync.boot();
+  }
+  function syncApply(d) {
+    const marks = new Map(db.rounds.filter(r => r.gpsFrom).map(r => [r.id, r.gpsFrom]));
+    db.courses = d.courses.concat(db.courses.filter(c => c.sample));
+    db.rounds = d.rounds.map(r => marks.has(r.id) ? { ...r, gpsFrom: marks.get(r.id) } : r).concat(db.rounds.filter(r => r.sample));
+    if (db.active && !activeRound()) db.active = null;
+    save(); render();
+  }
+  const syncAgo = t => { if (!t) return 'not yet'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t).toLocaleDateString(); };
+  function syncBoxHtml() {
+    if (!sync) return `<p class="sub">Sync works when the app is opened from centerlinesports.app (not from a file on your computer).</p>`;
+    if (!syncOn()) return `<p class="sub">Keep your courses and rounds the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and sample rounds stay on each device.</p>
+      <div class="syh">Already syncing on another device?</div>
+      <p class="note">There, open ⋯ → Sync and tap <b>Copy setup link</b>. Send it to yourself (AirDrop, Notes, Messages), copy it and paste it here. On iPhone and iPad this is the way to set up the Home Screen app, because it doesn't open links.</p>
+      <label class="field"><span>Setup link</span><input id="syLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#sync=…"></label>
+      <div class="row"><button class="btn pri" data-act="syncUseLink">Use setup link</button></div>
+      <div class="syh">First device</div>
+      <ol class="note"><li>On GitHub, create a token: Settings → Developer settings → Fine-grained tokens → <b>Generate new token</b>, with <b>Account permissions → Gists: Read and write</b> (nothing else). A classic token with only the <b>gist</b> scope works too.</li><li>Paste it below and tap <b>Turn on sync</b>.</li></ol>
+      <label class="field"><span>GitHub token</span><input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <label class="field" id="syKeyRow" hidden><span>Sync key (from your other device)</span><input id="syKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="row"><button class="btn pri" data-act="syncOn">Turn on sync</button></div><p class="note" id="syMsg" role="status"></p>`;
+    const s = sync.state();
+    return `<p class="sub">✅ Sync is on. Last synced <b>${syncAgo(s.last)}</b>.</p>${syncMsg ? `<p class="mwarn" role="alert">${esc(syncMsg)}</p>` : ''}
+      <div class="row wrap"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="syncLink">Copy setup link</button></div>
+      <input id="syLinkOut" class="linkout" readonly hidden aria-label="Setup link">
+      <p class="note">To add a device, tap <b>Copy setup link</b>, send it to yourself, then on the other device open ⋯ → Sync and paste it under <b>Setup link</b>. The link holds your token and sync key, so keep it to yourself. Rounds sync when the app opens, a few seconds after a change, when you leave the app, and every 2 minutes while it's open.</p>
+      <details class="quick"><summary>Change token</summary><p class="note">Use this when GitHub turns down the old one (tokens can expire).</p>
+        <label class="field"><span>New GitHub token</span><input id="syNewTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <div class="row"><button class="btn" data-act="syncToken">Save token</button></div></details>
+      <details class="quick"><summary>Show sync key</summary><p class="note">Only needed if you set up another device with a token instead of the setup link.</p><code class="synckey">${esc(s.k)}</code></details>
+      <div class="row"><button class="btn danger" data-act="syncOff">Turn off on this device</button></div>`;
+  }
+  function renderSyncBox() { const b = $('#syncBox'); if (b) b.innerHTML = syncBoxHtml(); }
+  function syncSheet() { sheet(`<h2>Sync between devices</h2><div id="syncBox">${syncBoxHtml()}</div><div class="row end"><button class="btn pri" data-act="close">Done</button></div>`); }
+  async function syncStart(fn) {
+    const msg = $('#syMsg'); if (msg) msg.textContent = 'Connecting to GitHub…';
+    try { await fn(); toast('Sync is on.'); renderSyncBox(); }
+    catch (e) {
+      if (e.code === 'needkey') { const k = $('#syKeyRow'); if (k) k.hidden = false; }
+      if (msg) msg.textContent = e.code === 'needkey' ? 'Sync is already set up on another device. Use its setup link above, or paste its sync key (⋯ → Sync → Show sync key there).'
+        : e.code === 'auth' ? 'GitHub turned down that token. Check it has Gists: Read and write.'
+        : e.code === 'key' ? 'That sync key does not match the one your other device uses.'
+        : e.code === 'link' ? e.message : 'Could not turn on sync: ' + (e.message || e);
+    }
   }
   function removeSample() {
     db.rounds = db.rounds.filter(r => !r.sample);
@@ -971,13 +1207,15 @@
     up: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/>',
     down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 15v4h14v-4"/>',
     flag: '<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>',
+    sync: '<path d="M20 11a8 8 0 0 0-14.6-4.6L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.6L20 16"/><path d="M20 21v-5h-5"/>',
   };
   const mrow = (act, tone, icon, title, sub) => `<button class="mrow" data-act="${act}"><span class="mi ${tone}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${MI[icon]}</svg></span><span class="mt">${title}${sub ? `<small>${sub}</small>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`;
   function menu() {
     const r = round(viewRound) || activeRound();
     if (r) viewRound = r.id;
     const real = db.rounds.some(x => !x.sample);
-    const stale = real && (!db.lastBackup || Date.now() - db.lastBackup > 30 * 864e5);
+    const stale = real && !syncOn() && (!db.lastBackup || Date.now() - db.lastBackup > 30 * 864e5);
+    const syncSub = !syncOn() ? 'iPhone, iPad and Mac' : syncMsg ? '⚠︎ Needs attention' : 'On · last synced ' + syncAgo(sync.state().last);
     sheet(`<div class="mmenu"><h2>Golf Stats</h2><p class="msub">Free, no ads, no account · v${VERSION}</p>
       ${stale ? `<div class="mwarn" role="note">⚠︎ ${db.lastBackup ? 'Last backup was over a month ago.' : 'Not backed up yet.'} Export a copy so you don't lose your rounds.</div>` : ''}
       ${r ? `<div class="mgt">This round</div><div class="mgrp">
@@ -985,13 +1223,14 @@
         ${mrow('printFromMenu', 'g', 'print', 'Print or save PDF')}
         ${mrow('editPlayers', 'g', 'people', 'Players and games', hasGroup(r) ? 'With ' + others(r).map(p => esc(p.name)).join(', ') : 'Add the people you played with')}</div>` : ''}
       <div class="mgt">Your app</div><div class="mgrp">
-        ${mrow('settings', 'b', 'gear', 'Settings', 'Your name, start picture, goals')}
+        ${mrow('settings', 'b', 'gear', 'Settings', 'Name, clubs, picture, goals')}
+        ${mrow('sync', 'b', 'sync', 'Sync between devices', syncSub)}
         ${mrow('howto', 'b', 'help', 'How to use')}</div>
       <div class="mgt">Backup</div><div class="mgrp">
         ${mrow('export', 'a', 'up', 'Export backup', db.lastBackup ? 'Last backup ' + new Date(db.lastBackup).toLocaleDateString() : 'Never backed up')}
         ${mrow('import', 'a', 'down', 'Import backup', 'Merges with what is here')}</div>
       <div class="mgrp">${db.rounds.some(x => x.sample) ? mrow('unsample', 'm', 'flag', 'Remove sample rounds') : mrow('sample', 'm', 'flag', 'Load sample rounds', 'To try out the stats')}</div>
-      <div class="mfoot"><span>Rounds are saved on this device only. Export to back up or move them to another device.</span><button class="btn pri" data-act="close">Done</button></div></div>`);
+      <div class="mfoot"><span>${syncOn() ? 'Rounds sync between your devices through your own GitHub account.' : 'Rounds are saved on this device only. Export to back up, or turn on Sync.'}</span><button class="btn pri" data-act="close">Done</button></div></div>`);
   }
 
   // Tooltips for chart marks: hover on a Mac, tap on iPhone and iPad.
@@ -1059,6 +1298,18 @@
       case 'statN': statN = +b.dataset.v; renderStats(); break;
       case 'newCourse': courseEditor(null); break;
       case 'editCourse': courseEditor(course(b.dataset.c)); break;
+      case 'layout': { readCourseForm(); const ps = LAYOUTS[b.dataset.v];
+        draft.holes = ps.map((p, i) => ({ par: p, yards: (draft.holes[i] || {}).yards || null, hcp: (draft.holes[i] || {}).hcp || STD_HCP[i] }));
+        drawCourseForm(); toast(`Pars set for ${ps.length} holes (par ${ps.reduce((a, b2) => a + b2, 0)}).`); break; }
+      case 'pasteFill': { const t = $('#pasteCard').value; readCourseForm(); const pc = parseScorecard(t);
+        if (!pc.par.length && !pc.yards.length && !pc.hcp.length) { toast('No par, yards or handicap rows found. Label each row, e.g. "Par 4 4 3 …".'); break; }
+        const n = pc.par.length >= 18 || pc.yards.length >= 18 || pc.hcp.length >= 18 ? 18 : pc.par.length > 9 || pc.yards.length > 9 ? 18 : 9;
+        draft.holes = Array.from({ length: n }, (_, i) => { const o = draft.holes[i] || { par: STD_PARS[i], yards: null, hcp: null };
+          return { par: pc.par[i] || o.par || STD_PARS[i], yards: pc.yards[i] || o.yards || null, hcp: pc.hcp[i] || o.hcp || null }; });
+        if (pc.rating) draft.rating = pc.rating; if (pc.slope) draft.slope = pc.slope;
+        drawCourseForm();
+        toast([pc.par.length && `par for ${pc.par.length}`, pc.yards.length && `yards for ${pc.yards.length}`, pc.hcp.length && `handicap for ${pc.hcp.length}`, pc.rating && 'rating', pc.slope && 'slope'].filter(Boolean).join(', ').replace(/^/, 'Filled ') + '. Check them below.');
+        break; }
       case 'cpar': readCourseForm(); draft.holes[+b.dataset.i].par = +b.dataset.v; drawCourseForm(); break;
       case 'saveCourse': { readCourseForm();
         if (!draft.name) { toast('Give the course a name.'); $('[data-k="name"]').focus(); break; }
@@ -1072,6 +1323,16 @@
       case 'export': closeSheet(); exportAll(); break;
       case 'import': closeSheet(); $('#importFile').click(); break;
       case 'sample': closeSheet(); loadSample(); break;
+      case 'sync': syncSheet(); break;
+      case 'syncOn': syncStart(() => sync.setup($('#syTok').value, $('#syKey').value)); break;
+      case 'syncUseLink': syncStart(() => { const v = gsParse($('#syLink').value); if (!v) { const e = new Error('That is not a setup link. Copy it again on your other device (⋯ → Sync → Copy setup link).'); e.code = 'link'; throw e; } return sync.setup(v.t, v.k); }); break;
+      case 'syncNow': sync.now(false); break;
+      case 'syncLink': { const link = sync.link(), out = $('#syLinkOut');
+        if (out) { out.value = link; out.hidden = false; out.select(); }
+        (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Setup link copied. Send it only to yourself.'), () => toast('Copy the link shown below.'));
+        break; }
+      case 'syncToken': sync.setToken($('#syNewTok').value).then(ok => { if (ok) { toast('Token saved. Sync is running again.'); renderSyncBox(); } }); break;
+      case 'syncOff': confirmSheet('Turn off sync on this device?', 'Your rounds stay on this device and in the gist. Other devices keep syncing.', 'Turn off', () => { sync.off(); toast('Sync is off on this device.'); }); break;
       case 'unsample': closeSheet(); removeSample(); break;
       case 'settings': settingsSheet(); break;
       case 'goalT': { const g = GOALS.find(x => x.k === b.dataset.k), c = goalCfg(g); c.t = Math.max(0, c.t + +b.dataset.d); if (/fw|gir|updn/.test(g.k)) c.t = Math.min(100, c.t);
@@ -1079,6 +1340,12 @@
       case 'pstroke': setHole(h => { const k = +b.dataset.p; h.ps = h.ps || []; h.ps[k] = Math.max(1, Math.min(15, (h.ps[k] || h.par) + +b.dataset.d)); }); break;
       case 'editPlayers': { const rr = round(viewRound); if (rr) playersSheet(rr); break; }
       case 'savePlayers': { const rr = round(b.dataset.r); if (rr) { readPlayersForm(rr); rr.updated = Date.now(); save(); closeSheet(); render(); } break; }
+      case 'teeClub': setHole(h => { h.tee = h.tee === b.dataset.v ? null : b.dataset.v; if (h.shots && h.shots[0] && !h.shots[0].club) h.shots[0].club = h.tee; }); break;
+      case 'apprClub': setHole(h => { h.appr = h.appr === b.dataset.v ? null : b.dataset.v; if (h.shots && h.shots[1] && !h.shots[1].club) h.shots[1].club = h.appr; }); break;
+      case 'bagClub': { const cur = bag(); const v = b.dataset.v; settings.bag = cur.includes(v) ? cur.filter(c => c !== v) : [...cur, v]; if (!settings.bag.length) settings.bag = [v]; saveSettings(); b.setAttribute('aria-pressed', settings.bag.includes(v)); break; }
+      case 'markBall': markBall(); break;
+      case 'cancelMark': if (r) { r.gpsFrom = null; save(); renderPlay(); } break;
+      case 'delShot': setHole(h => { h.shots.splice(+b.dataset.i, 1); }); break;
       case 'sgBase': settings.sgBase = b.dataset.v; saveSettings(); render(); break;
       case 'closeSettings': closeSheet(); render(); break;
       case 'share': { const rr = round(viewRound); if (rr) shareSheet(rr); break; }
@@ -1112,6 +1379,7 @@
     else if (e.key === '-') setHole(h => { h.strokes = Math.max(1, h.strokes - 1); });
     else if (/^[0-4]$/.test(e.key)) setHole(h => { h.putts = +e.key; });
   });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) gpsStop(); else if (view === 'play' && activeRound()) gpsStart(); });
   // Another tab changed the data: reload it.
   addEventListener('storage', e => { if (e.key === KEY) { db = load(); render(); } });
 
@@ -1122,7 +1390,11 @@
   }
 
   // Test and console hooks.
-  window.golf = { get db() { return db; }, settings, strokesGained, goalResults, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+  window.golf = { get db() { return db; }, get sync() { return sync; }, settings, strokesGained, goalResults, yardsBetween, clubStats, parseScorecard, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+
+  // The sync engine is an ES module shared with the other apps; load it once the app is up.
+  // (Browsers won't load modules from a file:// page, so there sync just stays unavailable.)
+  if (/^https?:$/.test(location.protocol)) window.golfSyncReady = import('./gistsync.js').then(syncInit, e => console.warn('sync unavailable', e));
 
   go(activeRound() ? 'play' : 'play');
 })();

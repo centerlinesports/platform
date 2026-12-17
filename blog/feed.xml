@@ -7,6 +7,20 @@
     <description>News, app updates, and tips for coaches and players from Center Line Sports.</description>
     <language>en-us</language>
     <item>
+      <title>Golf Stats: know where your strokes go</title>
+      <link>https://centerlinesports.app/blog/golf-stats/</link>
+      <guid isPermaLink="true">https://centerlinesports.app/blog/golf-stats/</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 -0700</pubDate>
+      <description>A free golf stat tracker for iPhone, iPad, and Mac: two taps a hole, a real scorecard, trends, strokes gained, and skins and Nassau with friends.</description>
+    </item>
+    <item>
+      <title>Inside the Soccer Practice Planner</title>
+      <link>https://centerlinesports.app/blog/soccer-practice-planner/</link>
+      <guid isPermaLink="true">https://centerlinesports.app/blog/soccer-practice-planner/</guid>
+      <pubDate>Thu, 17 Dec 2026 11:00:00 -0700</pubDate>
+      <description>Draw sessions on a full-size field, watch them from the touchline, and run practice from your phone with a clock, stations, and notes.</description>
+    </item>
+    <item>
       <title>Welcome to Center Line Sports</title>
       <link>https://centerlinesports.app/blog/welcome/</link>
       <guid isPermaLink="true">https://centerlinesports.app/blog/welcome/</guid>
@@ -14,11 +28,11 @@
       <description>A new home for free coaching apps: practice planners for hockey and soccer, with more sports on the way.</description>
     </item>
     <item>
-      <title>Hockey and Soccer Practice Planners are live</title>
+      <title>The Hockey Practice Planner is live</title>
       <link>https://centerlinesports.app/blog/practice-planners/</link>
       <guid isPermaLink="true">https://centerlinesports.app/blog/practice-planners/</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 -0700</pubDate>
-      <description>Draw drills on a real rink or field, animate them step by step, and run the whole practice from your phone or iPad.</description>
+      <description>Draw drills on a real NHL rink, watch them play out from the stands, and run the whole practice from the bench on your phone or iPad.</description>
     </item>
   </channel>
 </rss>

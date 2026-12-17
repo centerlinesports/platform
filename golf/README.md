@@ -2,20 +2,21 @@
 
 **Live:** https://centerlinesports.app/golf/ · **Guide:** [HOW-TO-USE.md](HOW-TO-USE.md) (also built into `how-to.html`, opened from ⋯ → How to use)
 
-A free, phone-first golf stat tracker. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round, trends over time, a handicap estimate, export/import and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
+A free, phone-first golf stat tracker. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round, trends over time, a handicap estimate, export/import, optional sync between devices and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The page: markup and all CSS (soft greens, rounded cards, big tap targets) |
-| `golf.js` | All app logic in one plain script (no modules, no build, no libraries) |
+| `golf.js` | All app logic in one plain script (no build, no libraries); it loads `gistsync.js` with a dynamic `import()` |
+| `gistsync.js` | Copy of the shared sync engine `shared/gist-sync.js` (same one hockey and soccer use). Don't edit it here: edit the shared file, then run `node golf/build.mjs` |
 | `sw.js` | Service worker: caches the app so it opens with no signal on the course |
 | `manifest.webmanifest`, `icon.png`, `apple-touch-icon.png` | Home Screen app install |
 | `HOW-TO-USE.md` → `how-to.html` | User guide. Edit the `.md`, then run `node golf/build.mjs` (uses `hockey/howto.mjs`) |
 | `tests/smoke.mjs` | Playwright smoke tests at iPhone, iPad and Mac sizes |
 
-Unlike hockey and soccer there is no app build step: `index.html` and `golf.js` are edited directly. `build.mjs` only regenerates `how-to.html`; CI runs `node golf/build.mjs --check`.
+Unlike hockey and soccer there is no app build step: `index.html` and `golf.js` are edited directly. `build.mjs` only regenerates `how-to.html` and copies `shared/gist-sync.js` to `gistsync.js`; CI runs `node golf/build.mjs --check`, which fails if either is out of date.
 
 ## Layout by screen size
 
@@ -31,7 +32,7 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 { v: 1, active: <round id or null>, lastBackup: <ms>,
   courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated }],
   rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date: "YYYY-MM-DD",
-              holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps }],
+              holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps, tee, appr, shots }],
               players: [{ name }], games: { skins, skinAmt, nassau, nassauAmt },
               cur, finished, sample, updated }] }
 ```
@@ -43,7 +44,7 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - **Export** writes `{ app: "centerline-golf", version, exported, courses, rounds }`. **Import** merges by `id`; on a clash the record with the newer `updated` wins.
 - Another open tab's changes are picked up through the `storage` event.
 - `players` are the other people in the group (up to 3, optional; older rounds simply have none). `h.ps` holds their scores in the same order; a missing value counts as par. Removing a player in **Players and games** drops their column and keeps the others' scores (matched by name).
-- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ name, art: 1-5, goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey' }`. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
+- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ name, art: 1-5, goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey', bag: [clubs] }`. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
 
 ## Playing partners, skins and Nassau
 
@@ -53,6 +54,35 @@ All computed from `players`, `h.ps` and `games`, never stored, so editing a hole
 - `nassau(r)`: front 9, back 9 and overall for 18 holes, one `Match` for 9. Unique low total wins; a tie pushes; `over` is false until every hole of that segment is done (the card then says who leads).
 - `settle(r)`: each skin and each finished Nassau bet pays the winner `amount` from every other player, so the net always sums to zero.
 
+
+## Sync between devices
+
+Optional, off by default (⋯ → Sync between devices). Same design as hockey and soccer: one **secret gist** in the user's own GitHub account holds `{ courses, rounds, deleted, saved }`, sealed with **AES-GCM** under a random 256-bit sync key that never leaves the user's devices (deflate-raw compressed first). The token, key and sync bookkeeping live in `localStorage` `clsGolf.sync`; `clsGolf.sync.copy` caches the last gist text.
+
+- `golf.js` loads the engine with `import('./gistsync.js')` after start-up (browsers won't load modules on `file://`, so there sync just isn't offered) and calls `createGistSync()` with two collections: courses (`c`) and rounds (`r`), timed by `updated`.
+- **Merge** is item by item and three-way (hash of each item at the last sync), so rounds from different devices all survive and a deletion on one device deletes everywhere; the timestamp only breaks a tie when both devices changed the same item (newer wins; there is no "both kept" copy for rounds, so stats never count a round twice). Deletions are remembered for 180 days.
+- **Stays per device:** sample courses and rounds (`clean()` drops them, `syncApply()` puts them back), `active`, `lastBackup`, a half-measured GPS shot (`gpsFrom`), and all Settings.
+- **When it runs:** on open, 6 s after the last `save()`, right away when the app is hidden (iOS may close it), when back online, every 2 min while visible, and on **Sync now**.
+- **Adding a device:** **Copy setup link** makes `…/golf/#sync=<base64url {t: token, k: key}>`. Opening it offers to join; pasting it into **Setup link** does the same (the iPhone/iPad Home Screen app has its own storage and can't open links). The hash is removed from the address bar at once.
+- A token GitHub refuses, a wrong key or a missing gist shows "⚠︎ Needs attention" on the menu row and a message in the Sync sheet; rate limits and offline just retry.
+
+## ⋯ menu
+
+`menu()` builds grouped rows (`.mgrp` / `.mrow`, icons from `MI` as inline SVG): This round (shown when a round is viewed or active; sets `viewRound` so Share and Players act on it), Your app (Settings, Sync, How to use), Backup, then load/remove samples. The backup reminder shows when there are non-sample rounds, sync is off, and `lastBackup` is empty or older than 30 days. Every row keeps its old `data-act`.
+
+## Course quick fill
+
+`LAYOUTS` holds common par sets (72, 71, 70, par-3, 9-hole 36). `parseScorecard(text)` reads pasted text line by line: the label (letters left after removing numbers) decides the row: `par` keeps values 3-6, `hcp|handicap|hdcp|si|stroke|index` keeps 1-18, `yards|yds|<tee color>|tee` keeps 50-700, so Out/In/Tot totals drop out by range. An unlabeled row of 9+ values in 3-6 counts as par. `Rating nn.n` and `Slope nnn` are matched anywhere. Results fill `draft` and redraw the form; nothing saves until **Save course**.
+
+## Clubs and GPS distances
+
+Per hole: `tee` (club off the tee; on par 3s also the club into the green), `appr` (club into the green on par 4/5) and `shots: [{ club, yds, from, to, t }]`. `settings.bag` picks which `CLUBS` show (default `DEFAULT_BAG`).
+
+- GPS: `navigator.geolocation.watchPosition` (high accuracy) runs only while the hole screen shows an active round, and stops on other screens and when the page is hidden. Fixes with accuracy > 12 m are ignored; `gpsFix()` averages recent fixes within 6 m of the latest one.
+- **Mark ball**: the first tap stores `r.gpsFrom`; the next computes `yardsBetween()` (haversine, metres × 1.0936) and pushes a shot (club = `tee` for the first shot on a hole, then `appr`), then chains `gpsFrom` to the ball. Changing hole or finishing clears it. Shots under 5 or over 450 yds are refused as GPS errors.
+- `clubStats(holes)` / `clubsCard()` compute per club: count, average, longest, middle range (4+ shots), fairway % and miss side for tee clubs, GIR % for approach clubs. Computed on render, never stored.
+
+## Share image
 
 `shareCanvas(r)` draws a 1080×1350 PNG on a `<canvas>` (no library). The sheet pre-builds a `File` from `toBlob` when it opens, so the **Share…** tap can call `navigator.share({ files })` immediately (iOS needs the call inside the tap). Without Web Share it falls back to a download link.
 
