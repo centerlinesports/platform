@@ -317,6 +317,26 @@ table.sc{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;fo
 .field select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23183d2b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:38px}
 .fields2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 details.quick{margin:0 0 6px}
+/* Clubs and GPS shot distances */
+.label .opt{text-transform:none;letter-spacing:0;font-weight:500;color:#9aaa9f}
+.clubs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.clubs::-webkit-scrollbar{display:none}
+.clubs.wrap{flex-wrap:wrap;overflow:visible}
+.clubs button{flex:none;min-height:40px;min-width:48px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:650;font-size:14px;color:var(--ink)}
+.clubs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.shotpanel{margin-top:16px;background:var(--soft2);border-radius:16px;padding:12px}
+.shotpanel .shotrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.shotpanel .gps{font-size:12px;color:var(--muted);text-align:right}
+.shotpanel .markball{width:100%;min-height:50px}
+.shotlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.shot{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:4px 4px 4px 12px;font-size:14px}
+.shot button{border:0;background:var(--soft);border-radius:50%;width:26px;height:26px;font-size:16px;line-height:1;color:var(--muted)}
+.linkbtn{display:block;margin:8px auto 0;border:0;background:none;color:var(--green);font-weight:650;font-size:15px;padding:6px}
+.clubscard{min-width:0}
+.ctable{width:100%;border-collapse:collapse;font-size:15px}
+.ctable th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:6px 6px;border-bottom:1px solid var(--line)}
+.ctable td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ctable small{font-size:12px}
 details.quick .chips{display:flex;flex-wrap:wrap;gap:8px}
 details.quick textarea{display:block;width:100%;min-width:0;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;margin:0 0 10px;resize:vertical;background:#fff}
 .holes-edit{width:100%;border-collapse:collapse;font-size:15px}

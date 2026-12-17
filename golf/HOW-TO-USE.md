@@ -48,6 +48,15 @@ The bar at the top stays pinned while you scroll. It shows the hole and par, you
 
 Everything saves as you tap, so you can close the app between holes.
 
+### Clubs and GPS shot distances (optional)
+
+- **Club off the tee:** on the score step, tap the club you hit (Driver, 3W, 7i…). On a par 3 that's the club into the green.
+- **Club into the green:** on the putts step of a par 4 or 5, tap the club you hit into the green.
+- **Mark ball (GPS):** tap **📍 Mark where you hit from** on the tee, walk to your ball, then tap **At your ball: tap to measure**. The yardage is saved with the tee club (the next measured shot goes with the approach club), and the next measurement starts from where your ball is. Tap **×** on a shot to remove it, or **Cancel** to start over.
+- The first time, your phone asks to use your location; say Allow. GPS works without a cell signal. It only runs while the hole screen is open, and readings worse than about ±13 yds are ignored, so wait for "GPS ready". Phone GPS is good to about ±5 yards: great for drives, rough for short shots.
+- **⋯ → Settings → My bag** chooses which clubs show on the hole screen.
+- **Stats → Your bag** shows, per club, average and longest measured distance (plus your middle range once you have 4 or more), fairway % and miss side for tee clubs, and green % for approach clubs. Each scorecard has the same card for that round.
+
 ### Playing with others: skins and Nassau
 
 In **Start a round**, tap **Playing with others?** and type up to 3 names (names you've used before are suggested). Tick **Skins** and/or **Nassau** and, if you're playing for money, type the $ amount (leave it empty to play for fun).
