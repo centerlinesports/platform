@@ -19,5 +19,7 @@ import * as history_ from './history.js';
 import * as library_ from './library.js';
 import * as share_ from './share.js';
 import * as menu_ from './menu.js';
+import * as gistsync_ from './gistsync.js';
+import * as sync_ from './sync.js';
 import * as actions_ from './actions.js';
-for (const m of [constants_, util_, data_, storage_, state_, geometry_, markup_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, menu_, actions_]) Object.assign(window, m);
+for (const m of [constants_, util_, data_, storage_, state_, geometry_, markup_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, menu_, gistsync_, sync_, actions_]) Object.assign(window, m);

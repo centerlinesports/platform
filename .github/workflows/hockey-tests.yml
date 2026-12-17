@@ -1,10 +1,10 @@
 name: Hockey smoke tests
 on:
   pull_request:
-    paths: ['hockey/**', '.github/workflows/hockey-tests.yml']
+    paths: ['hockey/**', 'shared/**', '.github/workflows/hockey-tests.yml']
   push:
     branches: [main]
-    paths: ['hockey/**']
+    paths: ['hockey/**', 'shared/**']
   workflow_dispatch:
 jobs:
   smoke:

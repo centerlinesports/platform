@@ -1,0 +1,229 @@
+// Gist sync engine for the Center Line Sports apps.
+//
+// Keeps an app's records (plans, drills, rounds...) the same on every device
+// through one secret GitHub Gist in the user's own account. Each device keeps
+// its own local copy and works offline; a sync pulls the gist, merges it with
+// the local records item by item, and pushes the result if anything changed.
+// The gist only ever holds ciphertext: AES-GCM under a random 256-bit "sync
+// key" that stays on the user's devices (and in the setup link they send to
+// themselves). The token and sync state live in this device's localStorage.
+//
+// This file is the one copy to edit. hockey/src/gistsync.js and
+// soccer/src/gistsync.js must be byte-for-byte copies (their build --check
+// fails otherwise). It has no imports and every top-level name starts with
+// gs/GS, so the app builds can inline it into one shared script scope.
+//
+// Usage: const sync = createGistSync({ ...see GS_DOC below... }); sync.boot();
+
+const GS_API='https://api.github.com';
+const GS_TOMB_DAYS=180;
+/* GS_DOC: createGistSync(cfg)
+   cfg.key        localStorage key for this app's sync state
+   cfg.file       gist file name, one per app (e.g. hockey-planner-sync.json)
+   cfg.desc       gist description shown on GitHub
+   cfg.app        app id written into the file
+   cfg.collections [{kind:'p', name:'plans', time:x=>ms, norm:x=>x|null (fills defaults, must be idempotent), conflict?:loser=>copy}]
+   cfg.local()    current local data, {plans:[...], ...} (one array per collection)
+   cfg.clean(x)   optional: drop device-only fields from an item (gets a copy; it is hashed and uploaded)
+   cfg.ready()    optional async: save pending edits; return false to try again in a moment
+   cfg.apply(data,{joined}) replace the local collections with the merged ones
+   cfg.joinDrop(data) optional: on a device that joins existing sync, drop throwaway items (untouched sample)
+   cfg.status(msg) show a lasting problem ('' clears it)
+   cfg.done({conflicts,changedLocal,quiet}) after a good sync (toasts)
+   cfg.render()   redraw the Sync settings box */
+
+/* ---- bytes, hashing, encryption ---- */
+export const gsB64={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
+  dec:t=>{ const s=atob(String(t).replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
+async function gsPipe(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+// Canonical JSON (sorted keys, no "rev") so the same content always hashes the same.
+function gsCanon(v){ if(Array.isArray(v)) return '['+v.map(gsCanon).join(',')+']'; if(v&&typeof v==='object') return '{'+Object.keys(v).filter(k=>k!=='rev'&&v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+gsCanon(v[k])).join(',')+'}'; return JSON.stringify(v===undefined?null:v); }
+export function gsHash(v){ const s=gsCanon(v); let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193); } return (h>>>0).toString(36)+'.'+s.length.toString(36); }
+function gsErr(code,msg){ const e=new Error(msg||code); e.code=code; return e; }
+async function gsAes(k){ return crypto.subtle.importKey('raw',gsB64.dec(k),'AES-GCM',false,['encrypt','decrypt']); }
+export function gsNewKey(){ return gsB64.enc(crypto.getRandomValues(new Uint8Array(32))); }
+export async function gsSeal(obj,k,app){
+  let bytes=new TextEncoder().encode(JSON.stringify(obj)), z=0;
+  if(window.CompressionStream){ bytes=await gsPipe(bytes,new CompressionStream('deflate-raw')); z=1; }
+  const iv=crypto.getRandomValues(new Uint8Array(12)), ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await gsAes(k),bytes);
+  return JSON.stringify({app,format:1,z,iv:gsB64.enc(iv),data:gsB64.enc(new Uint8Array(ct))});
+}
+export async function gsUnseal(text,k){
+  let f; try{ f=JSON.parse(text); }catch(e){ throw gsErr('format'); } if(!f||f.format!==1||!f.data) throw gsErr('format');
+  let bytes;
+  try{ bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:gsB64.dec(f.iv)},await gsAes(k),gsB64.dec(f.data))); }
+  catch(e){ throw gsErr('key'); }
+  if(f.z){ if(!window.DecompressionStream) throw gsErr('old','This browser is too old to read synced data'); bytes=await gsPipe(bytes,new DecompressionStream('deflate-raw')); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+/* ---- setup link: carries the token and sync key to another device ---- */
+export function gsSetupCode(token,k){ return gsB64.enc(new TextEncoder().encode(JSON.stringify({t:token,k}))); }
+// Accepts a whole setup link or just the code after #sync=. Returns {t,k} or null.
+export function gsParseSetup(text){
+  const s=String(text||'').trim(), m=s.match(/#sync=([\w-]+)/), code=m?m[1]:/^[\w-]{20,}$/.test(s)?s:'';
+  if(!code) return null;
+  try{ const v=JSON.parse(new TextDecoder().decode(gsB64.dec(code))); return v&&v.t&&v.k?v:null; }catch(e){ return null; }
+}
+
+/* ---- GitHub ---- */
+async function gsGh(token,path,opt={}){
+  // Only headers GitHub's CORS allows (Authorization, Content-Type, If-None-Match...).
+  const r=await fetch(GS_API+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}});
+  const limited=r.headers.get('x-ratelimit-remaining')==='0'||r.headers.get('retry-after')!=null||r.status===429;
+  if(limited&&(r.status===403||r.status===429)) throw gsErr('rate');
+  if(r.status===401||r.status===403) throw gsErr('auth');
+  if(r.status===404) throw gsErr('missing');
+  if(r.status!==304&&!r.ok) throw gsErr('http','GitHub error '+r.status);
+  return r;
+}
+export async function gsFindGist(token,file){
+  for(let page=1;page<=10;page++){
+    const list=await (await gsGh(token,`/gists?per_page=100&page=${page}`)).json();
+    const g=list.find(x=>x.files&&x.files[file]); if(g) return g.id;
+    if(list.length<100) return null;
+  }
+  return null;
+}
+async function gsRead(s,file){
+  const r=await gsGh(s.token,'/gists/'+s.gist,{headers:s.etag?{'If-None-Match':s.etag}:{}});
+  if(r.status===304) return null;
+  const g=await r.json(), f=g.files&&g.files[file]; if(!f) throw gsErr('missing');
+  let text=f.content; if(f.truncated&&f.raw_url) text=await (await fetch(f.raw_url,{cache:'no-store'})).text();
+  return {etag:r.headers.get('etag')||'',text};
+}
+async function gsWrite(s,file,text){ await gsGh(s.token,'/gists/'+s.gist,{method:'PATCH',body:JSON.stringify({files:{[file]:{content:text}}})}); }
+async function gsCreate(token,cfg,text){ const r=await gsGh(token,'/gists',{method:'POST',body:JSON.stringify({description:cfg.desc,public:false,files:{[cfg.file]:{content:text}}})}); return (await r.json()).id; }
+
+/* ---- merging ---- */
+// Merge one collection item by item, three-way: base[id]={h,t} is the hash and
+// time of the item when this device last synced. tomb['kind:id'] is when the
+// item was deleted on some device. Hashes decide who changed what, so the
+// result doesn't depend on the devices' clocks agreeing; time only breaks a tie
+// when both sides changed the same item. An edit beats a deletion.
+export function gsMergeList(kind,local,remote,base,tomb,timeOf,onConflict){
+  const L=new Map(local.map(x=>[x.id,x])), R=new Map(remote.map(x=>[x.id,x])), out=[], now=Date.now();
+  const ids=[...new Set([...L.keys(),...R.keys()])];
+  for(const id of ids){ const l=L.get(id), r=R.get(id), b=base[id], t=tomb[kind+':'+id];
+    if(l&&r){ const hl=gsHash(l), hr=gsHash(r);
+      if(hl===hr) out.push(l);
+      else if(b&&hl===b.h) out.push(r);                            // only the other device changed it
+      else if(b&&hr===b.h) out.push(l);                            // only this device changed it
+      else { const mineNewer=timeOf(l)>=timeOf(r); out.push(mineNewer?l:r); if(onConflict) onConflict(mineNewer?r:l,out); } }
+    else if(l){ const edited=!b||gsHash(l)!==b.h;
+      if(t&&!(edited&&timeOf(l)>t)) continue;                      // deleted elsewhere (unless edited here after that)
+      out.push(l); }
+    else { if(b&&gsHash(r)===b.h){ tomb[kind+':'+id]=tomb[kind+':'+id]||now; continue; } // deleted here
+      if(t&&!(timeOf(r)>t)) continue;                              // deleted before (a write that raced ours brought it back)
+      out.push(r); } }
+  return out;
+}
+
+/* ---- the sync runner ---- */
+export function createGistSync(cfg){
+  const clean=cfg.clean||(x=>x), cols=cfg.collections;
+  const state=()=>{ try{ return JSON.parse(localStorage.getItem(cfg.key))||null; }catch(e){ return null; } };
+  const setState=s=>{ if(s) localStorage.setItem(cfg.key,JSON.stringify(s)); else localStorage.removeItem(cfg.key); };
+  const on=()=>{ const s=state(); return !!(s&&s.token&&s.gist&&s.k); };
+  const emptyBase=()=>Object.fromEntries(cols.map(c=>[c.kind,{}]));
+  // Local items go through the same clean-up and normalising as remote ones, so an item that only
+  // gained default fields still hashes the same on both sides.
+  const prep=(c,x)=>{ x=clean(JSON.parse(JSON.stringify(x))); return c.norm?c.norm(x):x; };
+  const localData=()=>{ const d=cfg.local(); return Object.fromEntries(cols.map(c=>[c.name,(d[c.name]||[]).map(x=>prep(c,x)).filter(Boolean)])); };
+  const hashData=(d,del)=>gsHash({...Object.fromEntries(cols.map(c=>[c.kind,d[c.name]||[]])),...(del?{d:del}:{})});
+  let running=null, queued=null, timer=0, poll=0, msg='';
+  const api={ state, on, get msg(){ return msg; }, applying:false };
+
+  function merge(local,remote,s){
+    const tomb={...(s.tomb||{}),...(remote.deleted||{})}, base=s.base||emptyBase(), conflicts=[], data={};
+    for(const c of cols){
+      const rem=(remote[c.name]||[]).map(x=>prep(c,x)).filter(Boolean);
+      data[c.name]=gsMergeList(c.kind,local[c.name]||[],rem,base[c.kind]||{},tomb,c.time,c.conflict?(loser,out)=>{ const cp=c.conflict(loser); out.push(cp); conflicts.push(cp); }:null);
+    }
+    const cut=Date.now()-GS_TOMB_DAYS*864e5; for(const k of Object.keys(tomb)) if(tomb[k]<cut) delete tomb[k];
+    const nb=emptyBase(); for(const c of cols) for(const x of data[c.name]) nb[c.kind][x.id]={h:gsHash(x),t:c.time(x)};
+    data.deleted=tomb; return {data,base:nb,conflicts};
+  }
+  function setMsg(m){ if(msg!==m){ msg=m; cfg.status(m); } }
+  function schedule(ms=6000){ if(!on()||api.applying) return; clearTimeout(timer); timer=setTimeout(()=>{ timer=0; now(); },ms); }
+  function now(quiet=true){
+    if(!on()) return Promise.resolve(false);
+    // Asked while one runs: wait for it, then run once more so it sees the latest edits.
+    if(running){ if(!queued) queued=running.then(()=>{ queued=null; return now(quiet); }); return queued; }
+    running=run(quiet).finally(()=>{ running=null; });
+    return running;
+  }
+  async function run(quiet){
+    const s=state();
+    try{
+      if(cfg.ready&&!(await cfg.ready())){ schedule(3000); return false; }
+      let local=localData(); const localJ=hashData(local);
+      let got=await gsRead(s,cfg.file);                            // null: unchanged since we last read it (304)
+      if(!got){
+        if(s.lastLocal===localJ){ s.last=Date.now(); setState(s); setMsg(''); return true; } // nothing new on either side
+        const copy=localStorage.getItem(cfg.key+'.copy');
+        got=copy?{etag:s.etag,text:copy}:await gsRead({...s,etag:''},cfg.file);
+      }
+      const remote=await gsUnseal(got.text,s.k); let joined=false;
+      if(s.join){ delete s.join; if(cols.some(c=>(remote[c.name]||[]).length)&&cfg.joinDrop){ const kept=cfg.joinDrop(local); if(hashData(kept)!==localJ){ local=kept; joined=true; } } }
+      const before=hashData(Object.fromEntries(cols.map(c=>[c.name,remote[c.name]||[]])),remote.deleted||{});
+      const m=merge(local,remote,s);
+      const changedLocal=joined||hashData(m.data)!==localJ;
+      if(changedLocal){ api.applying=true; try{ cfg.apply(m.data,{joined}); }finally{ setTimeout(()=>{ api.applying=false; },0); } }
+      let etag=got.etag, copy=got.text;
+      if(hashData(m.data,m.data.deleted)!==before){ copy=await gsSeal({...m.data,saved:Date.now()},s.k,cfg.app); await gsWrite(s,cfg.file,copy); etag=''; } // the next read fetches the new ETag
+      try{ localStorage.setItem(cfg.key+'.copy',copy); }catch(e){}
+      // lastLocal is what this sync saw, so an edit made while it ran still counts as new next time.
+      // tomb keeps our deletions here too, so a write from another device that raced ours can't bring them back.
+      Object.assign(s,{etag,base:m.base,tomb:m.data.deleted,last:Date.now(),lastLocal:hashData(m.data)}); setState(s);
+      setMsg(''); cfg.done&&cfg.done({conflicts:m.conflicts,changedLocal,quiet}); return true;
+    }catch(e){
+      console.warn('sync',e);
+      const t=e.code==='auth'?'Sync stopped: GitHub turned down the token (it may have expired). Add a new one in Settings → Sync.'
+        :e.code==='key'?'Sync stopped: the sync key on this device does not match. Check it in Settings → Sync.'
+        :e.code==='missing'?'Sync stopped: the sync gist is gone. Turn sync off and on again in Settings → Sync.'
+        :e.code==='old'?'Sync stopped: '+e.message+'.'
+        :e.code==='rate'?'GitHub asked the app to slow down; sync will try again in a few minutes.'
+        :navigator.onLine===false?'':'Sync failed this time; it will try again.';
+      // Passing problems don't need a lasting notice; ones the user must fix do.
+      setMsg(['auth','key','missing','old'].includes(e.code)?t:''); if(!quiet&&t) cfg.toast&&cfg.toast(t); return false;
+    }finally{ cfg.render(); }
+  }
+  async function setup(token,key){
+    token=String(token||'').trim(); key=String(key||'').trim();
+    if(!token) throw gsErr('notoken','Paste a GitHub token first');
+    let gist=await gsFindGist(token,cfg.file);
+    if(gist){
+      if(!key) throw gsErr('needkey');
+      const s={token,gist,k:key,base:emptyBase(),join:1}; const got=await gsRead(s,cfg.file); await gsUnseal(got.text,key); // checks the key
+      setState(s);
+    } else {
+      const k=key||gsNewKey(), text=await gsSeal({...Object.fromEntries(cols.map(c=>[c.name,[]])),deleted:{},saved:Date.now()},k,cfg.app);
+      gist=await gsCreate(token,cfg,text); setState({token,gist,k,base:emptyBase()});
+    }
+    localStorage.removeItem(cfg.key+'.copy');
+    loop(); await now(false); return true;
+  }
+  function off(){ setState(null); try{ localStorage.removeItem(cfg.key+'.copy'); }catch(e){} clearInterval(poll); clearTimeout(timer); setMsg(''); cfg.render(); }
+  async function setToken(t){ const s=state(); t=String(t||'').trim(); if(!s||!t) return false; s.token=t; setState(s); setMsg(''); return now(false); }
+  function link(){ const s=state(); return s?location.href.split('#')[0]+'#sync='+gsSetupCode(s.token,s.k):''; }
+  function loop(){ clearInterval(poll); if(!on()) return; poll=setInterval(()=>{ if(document.visibilityState==='visible') now(); },120e3); }
+  // Opened from a setup link (…#sync=…): take it out of the address at once, then offer to turn sync on.
+  async function checkLink(){
+    const h=location.hash; if(!h.startsWith('#sync=')) return false;
+    history.replaceState(null,'',location.pathname+location.search);
+    const v=gsParseSetup(h); if(!v){ cfg.toast&&cfg.toast('That sync link is damaged'); return true; }
+    if(!confirm('Turn on sync on this device? Data from your other devices will be added here, and data on this device will be shared with them.')) return true;
+    try{ await setup(v.t,v.k); cfg.toast&&cfg.toast('Sync is on'); }catch(e){ cfg.toast&&cfg.toast(e.code==='auth'?'GitHub turned down the token in that link':'Could not turn on sync: '+(e.message||e)); }
+    return true;
+  }
+  function boot(){
+    // Sync when the app comes back to the screen or online, and push right away when it is hidden
+    // (on iPhone and iPad the app can be closed for good once it is in the background).
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') schedule(800); else if(on()&&timer){ clearTimeout(timer); timer=0; now(); } });
+    addEventListener('online',()=>schedule(800));
+    checkLink().then(done=>{ if(!done&&on()){ loop(); schedule(1200); } });
+  }
+  Object.assign(api,{schedule,now,setup,off,setToken,link,checkLink,boot,loop});
+  return api;
+}

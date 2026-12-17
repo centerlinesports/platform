@@ -148,6 +148,7 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 .mgrid input[type=text],.mgrid select{border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;width:100%;background:#fff}
 .mgrid input[type=color]{width:44px;height:34px;border:0;padding:0;background:none}
 .note{font-size:12.5px;color:var(--muted)}
+.syh{margin:14px 0 2px;font-size:13.5px}
 .mlab{font-size:13px;font-weight:600;color:#334155;margin:4px 0 2px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:6px 0 12px}
 .rtile{border:2px solid #e2e8f0;border-radius:12px;padding:6px;background:#fff;text-align:center;font-size:12.5px;font-weight:600;color:#334155;position:relative}
@@ -334,6 +335,7 @@ const G = {};
 /* ================= constants ================= */
 const APP_VERSION='2026.12.17';
 const STORE='hockeyPlanner.v1', SSTORE='hockeyPlanner.settings.v1';
+const SYNC={key:'hockeyPlanner.sync.v1',file:'hockey-planner-sync.json',desc:'Hockey Practice Planner sync (encrypted)',app:'HockeyPracticePlanner'};
 const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75}};
 const LINE_KINDS=Object.keys(KIND);
 const isLineTool=t=>LINE_KINDS.includes(t);
@@ -397,7 +399,7 @@ function samplePlan(){
     L('pass',[[162,27],[166,60]],'#111827',2),
     L('skate',[[162,27],[172,32],[180,36]],'#111827',2),
     L('shot',[[166,60],[188.5,44.5]],'#111827',3)];
-  p.drills=[w,r]; return p;
+  p.drills=[w,r]; p.sample=p.updated; return p; // sample===updated means never edited
 }
 function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
@@ -470,6 +472,7 @@ function persist(d,first){
       const ids=done.map(x=>x.id);
       if(store.chan&&(ids.length||dels.length||libChanged)) store.chan.postMessage({from:TAB_ID,ids,dels,lib:libChanged});
       if(conflicts.length) resolveConflicts(conflicts);
+      if(!first&&(ids.length||dels.length||libChanged)) scheduleSync();
       res(); };
     tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);
   });
@@ -1647,7 +1650,8 @@ function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DA
 G.updateReady=false;
 function renderNotice(){ const n=$('#notice'); if(!n||!G.db) return;
   if(G.updateReady){ n.className='upd'; n.innerHTML=`<span class="msg">A new version of the app is ready.</span><button class="btn pri" data-act="reloadApp">Reload</button>`; n.hidden=false; return; }
-  if(canEdit()&&backupDue()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
+  if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
+  if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
 async function backupNow(){ const ok=await exportPlans(G.db.plans,`hockey-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
@@ -1679,7 +1683,7 @@ function titleTap(){ const now=Date.now(); if(now-G.tapT>1500) G.taps=0; G.tapT=
 $('#title').addEventListener('click',titleTap); $('#title2').addEventListener('click',titleTap);
 G.lastTab='teams';
 try{ G.lastTab=localStorage.getItem('hockeyPlanner.tab')||'teams'; }catch(e){}
-const STABS=[['teams','👥','Teams'],['rink','🏒','Rink'],['center','⭐','Center ice'],['data','💾','Data'],['lock','🔒','Lock']];
+const STABS=[['teams','👥','Teams'],['rink','🏒','Rink'],['center','⭐','Center ice'],['data','💾','Data'],['sync','🔄','Sync'],['lock','🔒','Lock']];
 function setTab(id){ G.lastTab=id; try{ localStorage.setItem('hockeyPlanner.tab',id); }catch(e){}
   document.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.tab===id)); const b=$('.sbody'); if(b) b.scrollTop=0; }
 function openSettings(tab){
@@ -1705,6 +1709,7 @@ function openSettings(tab){
   <p class="note" style="margin-top:4px">Also used for 🎬 Video. Lines come back when you press ⏮ or start editing.</p></div>
   <div class="pane" data-tab="center"><p class="note" style="margin-top:0">Tip: double-tap center ice on the rink to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
   <div class="pane" data-tab="data"><div id="dataBox"></div></div>
+  <div class="pane" data-tab="sync"><div id="syncBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
   </div><div class="row sfoot"><button class="btn pri" data-act="closeModal">Done</button></div>`);
   modal.querySelector('.mcard').classList.add('settings'); setTab(G.lastTab);
@@ -1716,7 +1721,7 @@ function openSettings(tab){
     G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlPuck=$('#sHl').checked; saveSettings(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all';
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHl'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
-  renderPwBox(); renderCenterBox(); renderDataBox();
+  renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox();
 }
 function rinkTilesH(){ const cur=G.settings.rinkStyle||'classic'; let h='';
   for(const [k,v] of Object.entries(RINK_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="${v.benches?'-4 -10 208 106':'-4 -4 208 93'}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(' (print-friendly)',''))}</button>`; }
@@ -1786,6 +1791,300 @@ function openHelp(){
   <li><b>Zoom:</b> pinch with two fingers (trackpad pinch on a Mac). Tap ⤢ Fit to zoom out.</li>
   <li><b>Works offline</b> once it has opened with internet. Back up with ⋯ → Export all plans; the app reminds you.</li></ul>
   <div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Got it</button></div>`);
+}
+
+/* ---------- gistsync.js ---------- */
+// Gist sync engine for the Center Line Sports apps.
+//
+// Keeps an app's records (plans, drills, rounds...) the same on every device
+// through one secret GitHub Gist in the user's own account. Each device keeps
+// its own local copy and works offline; a sync pulls the gist, merges it with
+// the local records item by item, and pushes the result if anything changed.
+// The gist only ever holds ciphertext: AES-GCM under a random 256-bit "sync
+// key" that stays on the user's devices (and in the setup link they send to
+// themselves). The token and sync state live in this device's localStorage.
+//
+// This file is the one copy to edit. hockey/src/gistsync.js and
+// soccer/src/gistsync.js must be byte-for-byte copies (their build --check
+// fails otherwise). It has no imports and every top-level name starts with
+// gs/GS, so the app builds can inline it into one shared script scope.
+//
+// Usage: const sync = createGistSync({ ...see GS_DOC below... }); sync.boot();
+
+const GS_API='https://api.github.com';
+const GS_TOMB_DAYS=180;
+/* GS_DOC: createGistSync(cfg)
+   cfg.key        localStorage key for this app's sync state
+   cfg.file       gist file name, one per app (e.g. hockey-planner-sync.json)
+   cfg.desc       gist description shown on GitHub
+   cfg.app        app id written into the file
+   cfg.collections [{kind:'p', name:'plans', time:x=>ms, norm:x=>x|null (fills defaults, must be idempotent), conflict?:loser=>copy}]
+   cfg.local()    current local data, {plans:[...], ...} (one array per collection)
+   cfg.clean(x)   optional: drop device-only fields from an item (gets a copy; it is hashed and uploaded)
+   cfg.ready()    optional async: save pending edits; return false to try again in a moment
+   cfg.apply(data,{joined}) replace the local collections with the merged ones
+   cfg.joinDrop(data) optional: on a device that joins existing sync, drop throwaway items (untouched sample)
+   cfg.status(msg) show a lasting problem ('' clears it)
+   cfg.done({conflicts,changedLocal,quiet}) after a good sync (toasts)
+   cfg.render()   redraw the Sync settings box */
+
+/* ---- bytes, hashing, encryption ---- */
+const gsB64={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
+  dec:t=>{ const s=atob(String(t).replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
+async function gsPipe(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+// Canonical JSON (sorted keys, no "rev") so the same content always hashes the same.
+function gsCanon(v){ if(Array.isArray(v)) return '['+v.map(gsCanon).join(',')+']'; if(v&&typeof v==='object') return '{'+Object.keys(v).filter(k=>k!=='rev'&&v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+gsCanon(v[k])).join(',')+'}'; return JSON.stringify(v===undefined?null:v); }
+function gsHash(v){ const s=gsCanon(v); let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193); } return (h>>>0).toString(36)+'.'+s.length.toString(36); }
+function gsErr(code,msg){ const e=new Error(msg||code); e.code=code; return e; }
+async function gsAes(k){ return crypto.subtle.importKey('raw',gsB64.dec(k),'AES-GCM',false,['encrypt','decrypt']); }
+function gsNewKey(){ return gsB64.enc(crypto.getRandomValues(new Uint8Array(32))); }
+async function gsSeal(obj,k,app){
+  let bytes=new TextEncoder().encode(JSON.stringify(obj)), z=0;
+  if(window.CompressionStream){ bytes=await gsPipe(bytes,new CompressionStream('deflate-raw')); z=1; }
+  const iv=crypto.getRandomValues(new Uint8Array(12)), ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await gsAes(k),bytes);
+  return JSON.stringify({app,format:1,z,iv:gsB64.enc(iv),data:gsB64.enc(new Uint8Array(ct))});
+}
+async function gsUnseal(text,k){
+  let f; try{ f=JSON.parse(text); }catch(e){ throw gsErr('format'); } if(!f||f.format!==1||!f.data) throw gsErr('format');
+  let bytes;
+  try{ bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:gsB64.dec(f.iv)},await gsAes(k),gsB64.dec(f.data))); }
+  catch(e){ throw gsErr('key'); }
+  if(f.z){ if(!window.DecompressionStream) throw gsErr('old','This browser is too old to read synced data'); bytes=await gsPipe(bytes,new DecompressionStream('deflate-raw')); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+/* ---- setup link: carries the token and sync key to another device ---- */
+function gsSetupCode(token,k){ return gsB64.enc(new TextEncoder().encode(JSON.stringify({t:token,k}))); }
+// Accepts a whole setup link or just the code after #sync=. Returns {t,k} or null.
+function gsParseSetup(text){
+  const s=String(text||'').trim(), m=s.match(/#sync=([\w-]+)/), code=m?m[1]:/^[\w-]{20,}$/.test(s)?s:'';
+  if(!code) return null;
+  try{ const v=JSON.parse(new TextDecoder().decode(gsB64.dec(code))); return v&&v.t&&v.k?v:null; }catch(e){ return null; }
+}
+
+/* ---- GitHub ---- */
+async function gsGh(token,path,opt={}){
+  // Only headers GitHub's CORS allows (Authorization, Content-Type, If-None-Match...).
+  const r=await fetch(GS_API+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}});
+  const limited=r.headers.get('x-ratelimit-remaining')==='0'||r.headers.get('retry-after')!=null||r.status===429;
+  if(limited&&(r.status===403||r.status===429)) throw gsErr('rate');
+  if(r.status===401||r.status===403) throw gsErr('auth');
+  if(r.status===404) throw gsErr('missing');
+  if(r.status!==304&&!r.ok) throw gsErr('http','GitHub error '+r.status);
+  return r;
+}
+async function gsFindGist(token,file){
+  for(let page=1;page<=10;page++){
+    const list=await (await gsGh(token,`/gists?per_page=100&page=${page}`)).json();
+    const g=list.find(x=>x.files&&x.files[file]); if(g) return g.id;
+    if(list.length<100) return null;
+  }
+  return null;
+}
+async function gsRead(s,file){
+  const r=await gsGh(s.token,'/gists/'+s.gist,{headers:s.etag?{'If-None-Match':s.etag}:{}});
+  if(r.status===304) return null;
+  const g=await r.json(), f=g.files&&g.files[file]; if(!f) throw gsErr('missing');
+  let text=f.content; if(f.truncated&&f.raw_url) text=await (await fetch(f.raw_url,{cache:'no-store'})).text();
+  return {etag:r.headers.get('etag')||'',text};
+}
+async function gsWrite(s,file,text){ await gsGh(s.token,'/gists/'+s.gist,{method:'PATCH',body:JSON.stringify({files:{[file]:{content:text}}})}); }
+async function gsCreate(token,cfg,text){ const r=await gsGh(token,'/gists',{method:'POST',body:JSON.stringify({description:cfg.desc,public:false,files:{[cfg.file]:{content:text}}})}); return (await r.json()).id; }
+
+/* ---- merging ---- */
+// Merge one collection item by item, three-way: base[id]={h,t} is the hash and
+// time of the item when this device last synced. tomb['kind:id'] is when the
+// item was deleted on some device. Hashes decide who changed what, so the
+// result doesn't depend on the devices' clocks agreeing; time only breaks a tie
+// when both sides changed the same item. An edit beats a deletion.
+function gsMergeList(kind,local,remote,base,tomb,timeOf,onConflict){
+  const L=new Map(local.map(x=>[x.id,x])), R=new Map(remote.map(x=>[x.id,x])), out=[], now=Date.now();
+  const ids=[...new Set([...L.keys(),...R.keys()])];
+  for(const id of ids){ const l=L.get(id), r=R.get(id), b=base[id], t=tomb[kind+':'+id];
+    if(l&&r){ const hl=gsHash(l), hr=gsHash(r);
+      if(hl===hr) out.push(l);
+      else if(b&&hl===b.h) out.push(r);                            // only the other device changed it
+      else if(b&&hr===b.h) out.push(l);                            // only this device changed it
+      else { const mineNewer=timeOf(l)>=timeOf(r); out.push(mineNewer?l:r); if(onConflict) onConflict(mineNewer?r:l,out); } }
+    else if(l){ const edited=!b||gsHash(l)!==b.h;
+      if(t&&!(edited&&timeOf(l)>t)) continue;                      // deleted elsewhere (unless edited here after that)
+      out.push(l); }
+    else { if(b&&gsHash(r)===b.h){ tomb[kind+':'+id]=tomb[kind+':'+id]||now; continue; } // deleted here
+      if(t&&!(timeOf(r)>t)) continue;                              // deleted before (a write that raced ours brought it back)
+      out.push(r); } }
+  return out;
+}
+
+/* ---- the sync runner ---- */
+function createGistSync(cfg){
+  const clean=cfg.clean||(x=>x), cols=cfg.collections;
+  const state=()=>{ try{ return JSON.parse(localStorage.getItem(cfg.key))||null; }catch(e){ return null; } };
+  const setState=s=>{ if(s) localStorage.setItem(cfg.key,JSON.stringify(s)); else localStorage.removeItem(cfg.key); };
+  const on=()=>{ const s=state(); return !!(s&&s.token&&s.gist&&s.k); };
+  const emptyBase=()=>Object.fromEntries(cols.map(c=>[c.kind,{}]));
+  // Local items go through the same clean-up and normalising as remote ones, so an item that only
+  // gained default fields still hashes the same on both sides.
+  const prep=(c,x)=>{ x=clean(JSON.parse(JSON.stringify(x))); return c.norm?c.norm(x):x; };
+  const localData=()=>{ const d=cfg.local(); return Object.fromEntries(cols.map(c=>[c.name,(d[c.name]||[]).map(x=>prep(c,x)).filter(Boolean)])); };
+  const hashData=(d,del)=>gsHash({...Object.fromEntries(cols.map(c=>[c.kind,d[c.name]||[]])),...(del?{d:del}:{})});
+  let running=null, queued=null, timer=0, poll=0, msg='';
+  const api={ state, on, get msg(){ return msg; }, applying:false };
+
+  function merge(local,remote,s){
+    const tomb={...(s.tomb||{}),...(remote.deleted||{})}, base=s.base||emptyBase(), conflicts=[], data={};
+    for(const c of cols){
+      const rem=(remote[c.name]||[]).map(x=>prep(c,x)).filter(Boolean);
+      data[c.name]=gsMergeList(c.kind,local[c.name]||[],rem,base[c.kind]||{},tomb,c.time,c.conflict?(loser,out)=>{ const cp=c.conflict(loser); out.push(cp); conflicts.push(cp); }:null);
+    }
+    const cut=Date.now()-GS_TOMB_DAYS*864e5; for(const k of Object.keys(tomb)) if(tomb[k]<cut) delete tomb[k];
+    const nb=emptyBase(); for(const c of cols) for(const x of data[c.name]) nb[c.kind][x.id]={h:gsHash(x),t:c.time(x)};
+    data.deleted=tomb; return {data,base:nb,conflicts};
+  }
+  function setMsg(m){ if(msg!==m){ msg=m; cfg.status(m); } }
+  function schedule(ms=6000){ if(!on()||api.applying) return; clearTimeout(timer); timer=setTimeout(()=>{ timer=0; now(); },ms); }
+  function now(quiet=true){
+    if(!on()) return Promise.resolve(false);
+    // Asked while one runs: wait for it, then run once more so it sees the latest edits.
+    if(running){ if(!queued) queued=running.then(()=>{ queued=null; return now(quiet); }); return queued; }
+    running=run(quiet).finally(()=>{ running=null; });
+    return running;
+  }
+  async function run(quiet){
+    const s=state();
+    try{
+      if(cfg.ready&&!(await cfg.ready())){ schedule(3000); return false; }
+      let local=localData(); const localJ=hashData(local);
+      let got=await gsRead(s,cfg.file);                            // null: unchanged since we last read it (304)
+      if(!got){
+        if(s.lastLocal===localJ){ s.last=Date.now(); setState(s); setMsg(''); return true; } // nothing new on either side
+        const copy=localStorage.getItem(cfg.key+'.copy');
+        got=copy?{etag:s.etag,text:copy}:await gsRead({...s,etag:''},cfg.file);
+      }
+      const remote=await gsUnseal(got.text,s.k); let joined=false;
+      if(s.join){ delete s.join; if(cols.some(c=>(remote[c.name]||[]).length)&&cfg.joinDrop){ const kept=cfg.joinDrop(local); if(hashData(kept)!==localJ){ local=kept; joined=true; } } }
+      const before=hashData(Object.fromEntries(cols.map(c=>[c.name,remote[c.name]||[]])),remote.deleted||{});
+      const m=merge(local,remote,s);
+      const changedLocal=joined||hashData(m.data)!==localJ;
+      if(changedLocal){ api.applying=true; try{ cfg.apply(m.data,{joined}); }finally{ setTimeout(()=>{ api.applying=false; },0); } }
+      let etag=got.etag, copy=got.text;
+      if(hashData(m.data,m.data.deleted)!==before){ copy=await gsSeal({...m.data,saved:Date.now()},s.k,cfg.app); await gsWrite(s,cfg.file,copy); etag=''; } // the next read fetches the new ETag
+      try{ localStorage.setItem(cfg.key+'.copy',copy); }catch(e){}
+      // lastLocal is what this sync saw, so an edit made while it ran still counts as new next time.
+      // tomb keeps our deletions here too, so a write from another device that raced ours can't bring them back.
+      Object.assign(s,{etag,base:m.base,tomb:m.data.deleted,last:Date.now(),lastLocal:hashData(m.data)}); setState(s);
+      setMsg(''); cfg.done&&cfg.done({conflicts:m.conflicts,changedLocal,quiet}); return true;
+    }catch(e){
+      console.warn('sync',e);
+      const t=e.code==='auth'?'Sync stopped: GitHub turned down the token (it may have expired). Add a new one in Settings → Sync.'
+        :e.code==='key'?'Sync stopped: the sync key on this device does not match. Check it in Settings → Sync.'
+        :e.code==='missing'?'Sync stopped: the sync gist is gone. Turn sync off and on again in Settings → Sync.'
+        :e.code==='old'?'Sync stopped: '+e.message+'.'
+        :e.code==='rate'?'GitHub asked the app to slow down; sync will try again in a few minutes.'
+        :navigator.onLine===false?'':'Sync failed this time; it will try again.';
+      // Passing problems don't need a lasting notice; ones the user must fix do.
+      setMsg(['auth','key','missing','old'].includes(e.code)?t:''); if(!quiet&&t) cfg.toast&&cfg.toast(t); return false;
+    }finally{ cfg.render(); }
+  }
+  async function setup(token,key){
+    token=String(token||'').trim(); key=String(key||'').trim();
+    if(!token) throw gsErr('notoken','Paste a GitHub token first');
+    let gist=await gsFindGist(token,cfg.file);
+    if(gist){
+      if(!key) throw gsErr('needkey');
+      const s={token,gist,k:key,base:emptyBase(),join:1}; const got=await gsRead(s,cfg.file); await gsUnseal(got.text,key); // checks the key
+      setState(s);
+    } else {
+      const k=key||gsNewKey(), text=await gsSeal({...Object.fromEntries(cols.map(c=>[c.name,[]])),deleted:{},saved:Date.now()},k,cfg.app);
+      gist=await gsCreate(token,cfg,text); setState({token,gist,k,base:emptyBase()});
+    }
+    localStorage.removeItem(cfg.key+'.copy');
+    loop(); await now(false); return true;
+  }
+  function off(){ setState(null); try{ localStorage.removeItem(cfg.key+'.copy'); }catch(e){} clearInterval(poll); clearTimeout(timer); setMsg(''); cfg.render(); }
+  async function setToken(t){ const s=state(); t=String(t||'').trim(); if(!s||!t) return false; s.token=t; setState(s); setMsg(''); return now(false); }
+  function link(){ const s=state(); return s?location.href.split('#')[0]+'#sync='+gsSetupCode(s.token,s.k):''; }
+  function loop(){ clearInterval(poll); if(!on()) return; poll=setInterval(()=>{ if(document.visibilityState==='visible') now(); },120e3); }
+  // Opened from a setup link (…#sync=…): take it out of the address at once, then offer to turn sync on.
+  async function checkLink(){
+    const h=location.hash; if(!h.startsWith('#sync=')) return false;
+    history.replaceState(null,'',location.pathname+location.search);
+    const v=gsParseSetup(h); if(!v){ cfg.toast&&cfg.toast('That sync link is damaged'); return true; }
+    if(!confirm('Turn on sync on this device? Data from your other devices will be added here, and data on this device will be shared with them.')) return true;
+    try{ await setup(v.t,v.k); cfg.toast&&cfg.toast('Sync is on'); }catch(e){ cfg.toast&&cfg.toast(e.code==='auth'?'GitHub turned down the token in that link':'Could not turn on sync: '+(e.message||e)); }
+    return true;
+  }
+  function boot(){
+    // Sync when the app comes back to the screen or online, and push right away when it is hidden
+    // (on iPhone and iPad the app can be closed for good once it is in the background).
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') schedule(800); else if(on()&&timer){ clearTimeout(timer); timer=0; now(); } });
+    addEventListener('online',()=>schedule(800));
+    checkLink().then(done=>{ if(!done&&on()){ loop(); schedule(1200); } });
+  }
+  Object.assign(api,{schedule,now,setup,off,setToken,link,checkLink,boot,loop});
+  return api;
+}
+
+/* ---------- sync.js ---------- */
+// Sync between devices: this app's side of the shared Gist sync engine (gistsync.js).
+// It says what to sync (plans, the drill library, templates), how to apply a merged
+// result to the open editor, and draws Settings → Sync. Settings, roster and version
+// history stay on each device.
+
+const syncStrip=p=>{ const q=clone(p); delete q.rev; return q; };
+const syncHash=p=>gsHash(normPlan(syncStrip(p))); // as the engine hashes it
+const sync=createGistSync({
+  ...SYNC,
+  collections:[
+    {kind:'p',name:'plans',time:p=>+p.updated||0,norm:normPlan,conflict:loser=>{ const c=freshIds(clone(loser)); c.name=(c.name||'Practice')+' (other device)'; return c; }},
+    {kind:'l',name:'library',time:x=>Math.max(+x.saved||0,+x.lastUsed||0),norm:normLib},
+    {kind:'t',name:'templates',time:x=>+x.saved||0,norm:normTpl}],
+  local:()=>({plans:G.db.plans,library:G.db.library,templates:G.db.templates}),
+  clean:syncStrip,
+  ready:async()=>{ if(G.drag||G.drawing) return false; await saveNow(); return true; },
+  joinDrop:d=>({...d,plans:d.plans.filter(p=>!(p.sample&&p.sample===p.updated))}), // a new device: drop its untouched sample plan
+  apply:syncApply,
+  status:m=>{ G.syncMsg=m; renderNotice(); },
+  done:({conflicts,changedLocal,quiet})=>{
+    if(conflicts.length) toast(`${conflicts.length===1?'A plan was':conflicts.length+' plans were'} changed on two devices. Both versions were kept.`);
+    else if(!quiet) toast(changedLocal?'Synced: updated from your other devices':'Synced'); },
+  toast,
+  render:()=>renderSyncBox(),
+});
+G.syncMsg='';
+const syncState=sync.state, syncOn=sync.on;
+const syncNow=q=>sync.now(q), scheduleSync=ms=>sync.schedule(ms), syncOff=()=>sync.off(), setupLink=()=>sync.link(), bootSync=()=>sync.boot();
+const syncSetup=(t,k)=>sync.setup(t,k), syncSetToken=t=>sync.setToken(t);
+async function syncUseLink(text){ const v=gsParseSetup(text); if(!v){ const e=new Error('That is not a setup link. Copy it again on your other device (Settings → Sync → Copy setup link).'); e.code='link'; throw e; } return sync.setup(v.t,v.k); }
+
+function syncApply(d,{joined}){
+  const curId=G.plan&&G.plan.id, did=G.drill&&G.drill.id, curBefore=G.plan&&syncHash(G.plan);
+  const old=new Map(G.db.plans.map(p=>[p.id,p]));
+  const plans=d.plans.map(p=>{ const o=old.get(p.id); if(o&&syncHash(o)===gsHash(p)) return o; const n=normPlan(clone(p)); if(o&&o.rev) n.rev=o.rev; return n; });
+  if(!plans.length) return;
+  G.db.plans=plans; G.db.library=d.library.map(x=>normLib(clone(x))).filter(Boolean); G.db.templates=d.templates.map(x=>normTpl(clone(x))).filter(Boolean);
+  const np=G.db.plans.find(p=>p.id===curId);
+  if(!np){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; clearHistory(); resetEditor(); if(!joined) toast('The plan you had open was deleted on another device'); }
+  else if(np!==G.plan||syncHash(np)!==curBefore){ G.plan=np; G.drill=np.drills.find(x=>x.id===did)||np.drills[0]; clearHistory(); resetEditor(); }
+  saveNow(); renderAll();
+}
+
+/* ---- Settings → Sync ---- */
+const syncAgo=t=>{ if(!t) return 'never'; const s=Math.round((Date.now()-t)/1000); return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString(); };
+function renderSyncBox(){
+  const box=$('#syncBox'); if(!box) return; const s=syncState();
+  if(!syncOn()){ box.innerHTML=`<p class="note" style="margin-top:0">Keep plans, the drill library and templates the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and the roster stay on each device.</p>
+    <h4 class="syh">Already syncing on another device?</h4>
+    <p class="note">On that device tap <b>Copy setup link</b> (Settings → 🔄 Sync), send it to yourself (Notes, Messages, AirDrop), copy it here and paste it below. On iPhone and iPad this is the way to set up the Home Screen app, because it doesn't open links.</p>
+    <label class="fld">Setup link<input id="syLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#sync=…"></label>
+    <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="syncUseLink">Use setup link</button></div>
+    <h4 class="syh">First device</h4>
+    <ol class="note"><li>On GitHub, create a token: Settings → Developer settings → Fine-grained tokens → <b>Generate new token</b>, with <b>Account permissions → Gists: Read and write</b> (nothing else). A classic token with only the <b>gist</b> scope works too.</li><li>Paste it below and tap <b>Turn on sync</b>.</li></ol>
+    <label class="fld">GitHub token<input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <label class="fld" id="syKeyRow" hidden>Sync key (from your other device)<input id="syKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="syncOn">Turn on sync</button></div><p class="note" id="syMsg" role="status"></p>`; return; }
+  box.innerHTML=`<p class="note" style="margin-top:0">✅ Sync is on. Last synced <b>${syncAgo(s.last)}</b>.${G.syncMsg?`<br><b style="color:#b91c1c">${esc(G.syncMsg)}</b>`:''}</p>
+   <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="syncLink">Copy setup link</button><button class="btn" data-act="syncKey">Show sync key</button><button class="btn" data-act="syncToken">Change token</button><button class="btn danger" data-act="syncOff">Turn off on this device</button></div>
+   <p class="note">To add a device, tap <b>Copy setup link</b>, send it to yourself (AirDrop, Notes, Messages), then open the app on the other device and paste it in Settings → 🔄 Sync → <b>Setup link</b>. The link holds your token and sync key, so keep it to yourself. Plans sync when the app opens, a few seconds after a change, when you leave the app, and every 2 minutes while it's open.</p><div id="syExtra"></div>`;
 }
 
 /* ---------- actions.js ---------- */
@@ -1881,6 +2180,20 @@ const ACT={
   delTpl:b=>{ const t=G.db.templates.find(x=>x.id===b.dataset.id); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; G.db.templates=G.db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },
   history:openHistory, histRestore:b=>histPick(b.dataset.t,false), histCopy:b=>histPick(b.dataset.t,true),
   stnN:b=>{ pushUndo(); G.drill.stations.n=+b.dataset.v; if(G.drill.stations.n&&G.drill.stations.every*G.drill.stations.n>(+G.drill.minutes||0)) G.drill.minutes=G.drill.stations.every*G.drill.stations.n; touch(); save(); renderRink(); renderDrawer(); renderRunBar(); },
+  openSync:()=>openSettings('sync'),
+  syncOn:async b=>{ const msg=$('#syMsg'), tok=$('#syTok').value, key=$('#syKey')?$('#syKey').value:''; b.disabled=true; msg.textContent='Connecting to GitHub…';
+    try{ await syncSetup(tok,key); toast('Sync is on'); }
+    catch(e){ b.disabled=false; if(e.code==='needkey'){ $('#syKeyRow').hidden=false; msg.textContent='This GitHub account already has synced plans. Enter the sync key from your other device (Settings → Sync → Show sync key), or paste a setup link above instead.'; }
+      else msg.textContent=e.code==='auth'?'GitHub turned down that token. Check that it has Gists: Read and write.':e.code==='key'?'That sync key does not match your synced plans.':'Could not turn on sync: '+(e.message||e); } },
+  syncUseLink:async b=>{ const msg=$('#syMsg'); b.disabled=true; msg.textContent='Connecting to GitHub…';
+    try{ await syncUseLink($('#syLink').value); toast('Sync is on'); }
+    catch(e){ b.disabled=false; msg.textContent=e.code==='auth'?'GitHub turned down the token in that link. Make a new link on your other device.':e.code==='key'?'The sync key in that link does not match your synced plans.':e.message||String(e); } },
+  syncNow:()=>syncNow(false),
+  syncOff:()=>{ if(confirm('Turn off sync on this device? Plans here stay as they are, and your other devices keep syncing.')) syncOff(); },
+  syncLink:async()=>{ const l=setupLink(); $('#syExtra').innerHTML=`<label class="fld">Setup link (keep it private)<textarea rows="3" readonly onfocus="this.select()">${esc(l)}</textarea></label>`; try{ await navigator.clipboard.writeText(l); toast('Setup link copied. Send it to yourself and paste it on your other device.'); }catch(e){ toast('Copy the setup link below'); } },
+  syncKey:()=>{ const s=syncState(); $('#syExtra').innerHTML=`<label class="fld">Sync key<input readonly value="${esc(s.k)}" onfocus="this.select()"></label><p class="note">Anyone with this key and access to your GitHub account can read your synced plans.</p>`; },
+  syncToken:()=>{ $('#syExtra').innerHTML=`<label class="fld">New GitHub token<input id="syNewTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><button class="btn pri" data-act="syncTokenSave">Save token</button>`; },
+  syncTokenSave:async()=>{ const t=$('#syNewTok').value.trim(); if(!t) return; await syncSetToken(t); },
   backupLater:()=>{ G.db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
@@ -1957,7 +2270,7 @@ async function boot(){
   G.db=await loadDB();
   G.plan=G.db.plans.find(p=>p.id===G.db.cur)||G.db.plans[0];
   G.drill=G.plan.drills.find(d=>d.id===G.db.curDrill)||G.plan.drills[0];
-  G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); runResume(); checkHashDrill();
+  G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); runResume(); checkHashDrill(); bootSync();
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }
 function bootExtras(){
