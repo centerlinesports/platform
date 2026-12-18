@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.9.0';
+  const VERSION = '1.9.1';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -530,7 +530,7 @@
     ['Hybrids', ['2H', '3H', '4H', '5H', '6H', '7H']],
     ['Irons', ['1i', '2i', '3i', '4i', '5i', '6i', '7i', '8i', '9i']],
     ['Wedges', ['PW', 'GW', 'AW', 'SW', 'LW']],
-    ['Wedges by loft', ['46°', '48°', '50°', '52°', '54°', '56°', '58°', '60°', '62°', '64°']],
+    ['Wedges by loft', ['46°', '48°', '50°', '52°', '54°', '56°', '58°', '60°', '62°', '64°', '69°']],
   ];
   const CLUBS = CLUB_GROUPS.flatMap(g => g[1]);
   CLUBS.splice(CLUBS.indexOf('7H') + 1, 0, 'Hybrid');
