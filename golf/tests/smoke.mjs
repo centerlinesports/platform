@@ -342,7 +342,10 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok((await page.locator('.roundnav .mid b').textContent()).includes('Hole 5'), 'hole 5');
     await tap(page, '[data-act=strokes][data-d="1"]');
     await page.locator('[data-go=summary]:visible').first().click();
+    ok(await page.locator('#summary .scpend').isVisible(), 'open round: card says fairway, GIR and putts fill in at the finish');
+    ok(await page.locator('#summary .scA tr.ann .gd, #summary .scA tr.ann .gn').count() === 0, 'open round: no GIR marks yet');
     await tap(page, '[data-act=finish]');
+    ok(await page.locator('#summary .scA tr.ann .gd, #summary .scA tr.ann .gn').count() === 18, 'finished: a GIR mark per hole');
     const r = await page.evaluate(() => golf.db.rounds[0]);
     ok(r.finished && r.holes[4].strokes === r.holes[4].par + 1, 'edited');
   });
@@ -374,6 +377,23 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     ok(await page.locator('#rounds .rcard .goal').count() >= 2, 'goal chips on cards');
     await page.locator('#rounds .rcard').first().click();
     ok(await page.getByText('Your goals').first().isVisible(), 'goals card on scorecard');
+  });
+
+  await test(D, 'scorecard styles: Classic, Hole by hole and Picture, remembered', async () => {
+    ok(await page.locator('#summary .scA').count() === 1, 'Classic is the default');
+    ok(await page.locator('#summary .scA tr.ann .fw').count() >= 1, 'fairway marks on a finished round');
+    await page.locator('#summary .cardstyle [data-act=setCard][data-v=list]').click();
+    ok(await page.locator('#summary .scB td.n').count() === 18 && await page.locator('#summary .scB svg.fwi').count() >= 1, 'a row per hole with fairway pictures');
+    await page.screenshot({ path: path.join(out, `${D}-5b-card-list.png`), fullPage: true });
+    await page.locator('#summary .cardstyle [data-act=setCard][data-v=picture]').click();
+    ok(await page.locator('#summary .scC .tile').count() === 18 && await page.locator('#summary .scC .tile svg.gri').count() === 18, 'a tile per hole with a green');
+    await page.screenshot({ path: path.join(out, `${D}-5c-card-picture.png`), fullPage: true });
+    ok(await page.evaluate(() => JSON.parse(localStorage.getItem('clsGolf.settings')).card) === 'picture', 'saved in settings');
+    await tap(page, '#menuBtn'); await tap(page, '#sheet [data-act=settings]');
+    ok(await page.locator('#sheet [data-act=setCard][data-v=picture][aria-checked=true]').count() === 1, 'Settings shows the style');
+    await page.locator('#sheet [data-act=setCard][data-v=classic]').click();
+    await tap(page, '#sheet [data-act=closeSettings]');
+    ok(await page.locator('#summary .scA').count() === 1, 'back to Classic');
   });
 
   await test(D, 'share image: draws the round card and offers save', async () => {

@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.9.1';
+  const VERSION = '1.10';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -311,11 +311,14 @@
   const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {} };
   const artIndex = () => (settings.art >= 1 && settings.art <= ART.length ? settings.art : 5);
   const startArt = () => ART[artIndex() - 1]();
+  const cardPicker = () => `<div class="chips cardpick" role="radiogroup" aria-label="Scorecard style">${CARD_STYLES.map(([k, n]) => `<button role="radio" data-act="setCard" data-v="${k}" aria-checked="${cardStyle() === k}">${n}</button>`).join('')}</div>`;
   function settingsSheet() {
     sheet(`<h2>Settings</h2>
       <label class="field"><span>Your name (for playing partners)</span><input data-setting="name" maxlength="20" autocomplete="off" placeholder="You" value="${esc(settings.name || '')}"></label>
       <span class="label">My bag</span>
       <button class="btn wide" data-act="bag" style="justify-content:space-between">${bagSet() ? bag().length + ' clubs · ' + bag().slice(0, 4).join(', ') + (bag().length > 4 ? '…' : '') : 'Set up my bag'} ›</button>
+      <span class="label">Scorecard style</span>
+      ${cardPicker()}
       <span class="label">Start screen picture</span>
       <div class="artpick" role="radiogroup" aria-label="Start screen picture">${ART.map((f, i) => `<button role="radio" data-act="setArt" data-v="${i + 1}" aria-checked="${artIndex() === i + 1}">${f()}<span>${ART_NAMES[i]}</span></button>`).join('')}</div>
       ${goalsForm()}
@@ -754,24 +757,84 @@
       ${mini(first9)}${back9.length ? mini(back9) : ''}
       <p class="note">Tap any hole to review or edit it.</p>`;
   }
+  /* ---------- Scorecard: three styles, picked in Settings (settings.card) ----------
+     classic: a printed clubhouse card, nines across.  list: one row per hole, top to bottom.
+     picture: a tile per hole with a little fairway, green and putt dots.
+     While a round is open the card shows scores only; fairway, GIR and putts fill in once
+     it is finished. */
+  const CARD_STYLES = [['classic', 'Classic'], ['list', 'Hole by hole'], ['picture', 'Picture']];
+  const cardStyle = () => (CARD_STYLES.some(s => s[0] === settings.card) ? settings.card : 'classic');
+  const TEE_COLORS = { black: '#1d1d1d', blue: '#2c5f8a', gold: '#c9a227', copper: '#b87333', white: '#ffffff', red: '#b3261e', silver: '#b8bec4', bronze: '#8c6239', green: '#2f7a50', yellow: '#e2c541', orange: '#d9822b' };
+  const teeColor = t => TEE_COLORS[String(t || '').trim().toLowerCase()] || '#c9cfc9';
+  // A small fairway with a ball where the tee shot finished: center (hit), left, right or short.
+  function fwIcon(f, s = 24) {
+    const hit = f === 'hit', bx = { hit: 11, left: 3.2, right: 18.8, short: 11 }[f], by = { hit: 8, left: 9, right: 9, short: 19.5 }[f];
+    return `<svg class="fwi" width="${s}" height="${s}" viewBox="0 0 22 22" role="img" aria-label="Fairway ${hit ? 'hit' : 'missed ' + f}"><path d="M7 21C6.5 14 7.5 7 8.5 1.5h5C14.5 7 15.5 14 15 21Z" fill="${hit ? '#9cc79f' : '#d7e6d8'}"/><circle cx="11" cy="3.4" r="1.6" fill="#24603f" opacity=".55"/><circle cx="${bx}" cy="${by}" r="2.6" fill="${hit ? '#fff' : '#c0392b'}" stroke="${hit ? '#24603f' : '#fff'}" stroke-width="1.2"/></svg>`;
+  }
+  // A green with a flag: filled when the green was hit in regulation.
+  const greenIcon = (g, s = 16) => `<svg class="gri" width="${s}" height="${s}" viewBox="0 0 18 18" role="img" aria-label="Green in regulation: ${g ? 'yes' : 'no'}"><ellipse cx="9" cy="11" rx="7.5" ry="5.5" fill="${g ? '#2f7a50' : 'none'}" stroke="${g ? '#2f7a50' : '#c5d0c8'}" stroke-width="1.4"/><path d="M9 11V1.5l5 2.2-5 2.2" fill="${g ? '#b3261e' : 'none'}" stroke="${g ? '#183d2b' : '#c5d0c8'}" stroke-width="1.2"/></svg>`;
   function scorecard(r) {
+    const fin = !!r.finished, style = cardStyle();
     const parts = r.holes.length > 9 ? [r.holes.slice(0, 9), r.holes.slice(9)] : [r.holes];
     const names = r.holes.length > 9 ? ['Out', 'In'] : [r.holes[0] && r.holes[0].n === 10 ? 'In' : 'Out'];
     const sum = (hs, f) => hs.reduce((a, h) => a + (f(h) || 0), 0);
     const doneSum = (hs, f) => hs.some(h => h.done) ? sum(hs.filter(h => h.done), f) : '';
-    const fwCell = h => !h.done || h.par < 4 ? '' : !h.fw ? '<span class="muted">·</span>' : h.fw === 'hit' ? '<span class="fw hit" aria-label="hit">✓</span>' : `<span class="fw miss" aria-label="missed ${h.fw}">${{ left: '←', right: '→', short: '↓' }[h.fw]}</span>`;
-    return parts.map((hs, pi) => `<div class="sc-wrap"><table class="sc">
-      <thead><tr><th>Hole</th>${hs.map(h => `<th>${h.n}</th>`).join('')}<th class="tot">${names[pi]}</th>${pi === parts.length - 1 && parts.length > 1 ? '<th class="tot">Tot</th>' : ''}</tr></thead>
-      <tbody>
-        ${r.holes.some(h => h.yards) ? `<tr><td>Yards</td>${hs.map(h => `<td class="muted">${h.yards || ''}</td>`).join('')}<td class="tot">${sum(hs, h => h.yards) || ''}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${sum(r.holes, h => h.yards) || ''}</td>` : ''}</tr>` : ''}
-        <tr><td>Par</td>${hs.map(h => `<td>${h.par}</td>`).join('')}<td class="tot">${sum(hs, h => h.par)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${sum(r.holes, h => h.par)}</td>` : ''}</tr>
-        <tr><td>${hasGroup(r) ? esc(myName()) : 'Score'}</td>${hs.map(h => `<td><button data-act="openHole" data-r="${r.id}" data-i="${r.holes.indexOf(h)}" aria-label="Hole ${h.n}${h.done ? ': ' + h.strokes + ', ' + holeName(h.strokes - h.par) : ', not played'}">${h.done ? `<span class="sv ${svClass(h.strokes - h.par)}">${h.strokes}</span>` : '<span class="sv none">–</span>'}</button></td>`).join('')}<td class="tot">${doneSum(hs, h => h.strokes)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${doneSum(r.holes, h => h.strokes)}</td>` : ''}</tr>
-        ${others(r).map((p, k) => `<tr class="pscrow"><td>${esc(p.name)}</td>${hs.map(h => `<td>${h.done ? `<span class="sv ${svClass(scoreOf(h, k + 1) - h.par)}">${scoreOf(h, k + 1)}</span>` : ''}</td>`).join('')}<td class="tot">${doneSum(hs, h => scoreOf(h, k + 1))}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${doneSum(r.holes, h => scoreOf(h, k + 1))}</td>` : ''}</tr>`).join('')}
-        <tr><td>Putts</td>${hs.map(h => `<td>${h.done ? h.putts : ''}</td>`).join('')}<td class="tot">${doneSum(hs, h => h.putts)}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${doneSum(r.holes, h => h.putts)}</td>` : ''}</tr>
-        <tr><td>Fairway</td>${hs.map(h => `<td>${fwCell(h)}</td>`).join('')}<td class="tot">${(() => { const s = stats(hs); return s.fwN ? s.fwHit + '/' + s.fwN : ''; })()}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${(() => { const s = stats(r.holes); return s.fwN ? s.fwHit + '/' + s.fwN : ''; })()}</td>` : ''}</tr>
-        <tr><td>GIR</td>${hs.map(h => `<td>${h.done ? (girOf(h) ? '<span class="gdot" aria-label="yes"></span>' : '<span class="muted" aria-label="no">·</span>') : ''}</td>`).join('')}<td class="tot">${(() => { const s = stats(hs); return s.n ? s.gir + '/' + s.n : ''; })()}</td>${pi === parts.length - 1 && parts.length > 1 ? `<td class="tot">${(() => { const s = stats(r.holes); return s.n ? s.gir + '/' + s.n : ''; })()}</td>` : ''}</tr>
-      </tbody></table></div>`).join('<div style="height:10px"></div>') +
-      `<div class="legend"><span><span class="sv eagle">3</span>Eagle or better</span><span><span class="sv birdie">3</span>Birdie</span><span><span class="sv bogey">5</span>Bogey</span><span><span class="sv dbl">6</span>Double or worse</span><span>✓ fairway hit, ← → ↓ missed left, right, short</span><span><span class="gdot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);margin-right:4px"></span>green in regulation</span></div>`;
+    const fwTot = hs => { const s = stats(hs); return s.fwN ? s.fwHit + '/' + s.fwN : ''; };
+    const girTot = hs => { const s = stats(hs); return s.n ? s.gir + '/' + s.n : ''; };
+    const hasY = r.holes.some(h => h.yards), hasH = r.holes.some(h => h.hcp);
+    const yds = sum(r.holes, h => h.yards), st = stats(r.holes), toPar = st.n ? sgn(st.strokes - st.par) : '';
+    const mark = h => h.done ? `<span class="sv ${svClass(h.strokes - h.par)}">${h.strokes}</span>` : '<span class="sv none">–</span>';
+    const tap = (h, inner) => `<button data-act="openHole" data-r="${r.id}" data-i="${r.holes.indexOf(h)}" aria-label="Hole ${h.n}${h.done ? ': ' + h.strokes + ', ' + holeName(h.strokes - h.par) : ', not played'}">${inner}</button>`;
+    const tee = r.course.tees ? `<span class="teechip"><i style="background:${teeColor(r.course.tees)}"></i>${esc(r.course.tees)}</span>` : '';
+    const sub = [fmtDate(r.date), yds && yds.toLocaleString() + ' yds', r.course.rating && 'Rating ' + r.course.rating, r.course.slope && 'Slope ' + r.course.slope].filter(Boolean).join(' · ');
+    const pend = fin ? '' : '<div class="scpend noprint">Fairway, GIR and putts fill in when you tap <b>Finish round</b>.</div>';
+    const totbar = `<div class="sctot"><div><b>${st.n ? st.strokes : '–'}</b><span>${fin || st.n === r.holes.length ? 'Total' : st.n ? 'Thru ' + st.n : 'Score'}</span></div><div><b>${toPar || '–'}</b><span>To par</span></div><div><b>${fin && st.fwN ? st.fwHit + '/' + st.fwN : '–'}</b><span>Fairways</span></div><div><b>${fin && st.n ? st.gir + '/' + st.n : '–'}</b><span>GIR</span></div><div><b>${fin && st.n ? st.putts : '–'}</b><span>Putts</span></div></div>`;
+    const marks = '<span><span class="sv birdie">3</span>Birdie</span><span><span class="sv eagle">2</span>Eagle or better</span><span><span class="sv bogey">5</span>Bogey</span><span><span class="sv dbl">6</span>Double+</span>';
+    const fwLegend = `<span class="ico">${fwIcon('hit', 18)}hit ${fwIcon('left', 18)}left ${fwIcon('right', 18)}right ${fwIcon('short', 18)}short</span>`;
+    // Playing partners' scores, for the styles that have no room for extra rows.
+    const partners = () => !hasGroup(r) ? '' : `<div class="scpart"><div class="nl">Group</div>${parts.map((hs, pi) => `<table class="sc scmini"><thead><tr><th>Hole</th>${hs.map(h => `<th>${h.n}</th>`).join('')}<th class="tot">${names[pi]}</th></tr></thead><tbody>
+      <tr><td>${esc(myName())}</td>${hs.map(h => `<td>${h.done ? `<span class="sv ${svClass(h.strokes - h.par)}">${h.strokes}</span>` : ''}</td>`).join('')}<td class="tot">${doneSum(hs, h => h.strokes)}</td></tr>
+      ${others(r).map((p, k) => `<tr class="pscrow"><td>${esc(p.name)}</td>${hs.map(h => `<td>${h.done ? `<span class="sv ${svClass(scoreOf(h, k + 1) - h.par)}">${scoreOf(h, k + 1)}</span>` : ''}</td>`).join('')}<td class="tot">${doneSum(hs, h => scoreOf(h, k + 1))}</td></tr>`).join('')}</tbody></table>`).join('')}</div>`;
+    const head = `<div class="schead"><div style="min-width:0"><small>Scorecard</small><b>${esc(r.course.name)}</b><span>${sub}</span></div>${tee}</div>`;
+
+    if (style === 'list') {
+      const cols = `<tr><th>#</th><th>Par</th>${hasY ? '<th>Yds</th>' : ''}${hasH ? '<th>Hcp</th>' : ''}<th>Score</th><th>Fwy</th><th>GIR</th><th>Putts</th></tr>`;
+      const blank = '<span class="wr"></span>';
+      const rows = (hs, lab) => hs.map(h => `<tr><td class="n"><span>${h.n}</span></td><td class="p">${h.par}</td>${hasY ? `<td class="y">${h.yards || ''}</td>` : ''}${hasH ? `<td class="h">${h.hcp || ''}</td>` : ''}
+        <td>${tap(h, mark(h))}</td>
+        <td>${h.par < 4 ? '<span class="p3">par 3</span>' : fin && h.done ? (h.fw ? fwIcon(h.fw) : '<span class="muted">·</span>') : blank}</td>
+        <td>${fin && h.done ? (girOf(h) ? '<span class="gd" aria-label="GIR yes"></span>' : '<span class="gn" aria-label="GIR no"></span>') : blank}</td>
+        <td class="pu">${fin && h.done ? h.putts : blank}</td></tr>`).join('') +
+        `<tr class="sub"><td>${lab}</td><td>${sum(hs, h => h.par)}</td>${hasY ? `<td class="y">${sum(hs, h => h.yards) || ''}</td>` : ''}${hasH ? '<td></td>' : ''}<td>${doneSum(hs, h => h.strokes)}</td><td class="sm">${fin ? fwTot(hs) : ''}</td><td class="sm">${fin ? girTot(hs) : ''}</td><td>${fin ? doneSum(hs, h => h.putts) : ''}</td></tr>`;
+      const totRow = parts.length > 1 ? `<tr class="all"><td colspan="2">Total</td>${hasY ? `<td class="y">${yds || ''}</td>` : ''}${hasH ? '<td></td>' : ''}<td>${doneSum(r.holes, h => h.strokes)}</td><td class="sm">${fin ? fwTot(r.holes) : ''}</td><td class="sm">${fin ? girTot(r.holes) : ''}</td><td>${fin ? doneSum(r.holes, h => h.putts) : ''}</td></tr>` : '';
+      return `<div class="scard scB">${head}${pend}<div class="scB-nines">${parts.map((hs, pi) => `<table class="scl">${cols}${rows(hs, names[pi])}${pi === parts.length - 1 ? totRow : ''}</table>`).join('')}</div>
+        ${partners()}<div class="sclegend">${marks}${fwLegend}<span><span class="gd"></span>green in regulation</span></div></div>`;
+    }
+
+    if (style === 'picture') {
+      return `<div class="scard scC">${head}${pend}${parts.map((hs, pi) => `<div class="nine"><div class="nl"><span>${r.holes.length > 9 ? (pi ? 'Back 9' : 'Front 9') : names[pi] === 'In' ? 'Back 9' : 'Front 9'}</span><span>Par ${sum(hs, h => h.par)}${hasY ? ' · ' + sum(hs, h => h.yards) + ' yds' : ''}</span></div>
+        <div class="tiles">${hs.map(h => `<button class="tile ${h.done ? '' : 'empty'}" data-act="openHole" data-r="${r.id}" data-i="${r.holes.indexOf(h)}" aria-label="Hole ${h.n}${h.done ? ': ' + h.strokes + ', ' + holeName(h.strokes - h.par) : ', not played'}">
+          <span class="hn">${h.n}</span><span class="py"><b>Par ${h.par}</b>${h.yards ? '<br>' + h.yards : ''}${h.hcp ? '<br>hcp ' + h.hcp : ''}</span><span class="scv">${mark(h)}</span>
+          ${fin && h.done ? `${h.par >= 4 && h.fw ? fwIcon(h.fw) : '<span class="fwsp"></span>'}${greenIcon(girOf(h))}<span class="pt" aria-label="${h.putts} putt${h.putts === 1 ? '' : 's'}">${'<i></i>'.repeat(Math.min(h.putts, 5))}</span>` : ''}</button>`).join('')}</div>
+        <div class="nt"><span>${names[pi]} <b>${doneSum(hs, h => h.strokes) || '–'}</b></span>${fin ? `<span>Fwy <b>${fwTot(hs) || '–'}</b> · GIR <b>${girTot(hs)}</b> · Putts <b>${doneSum(hs, h => h.putts)}</b></span>` : ''}</div></div>`).join('')}
+        ${totbar}${partners()}<div class="sclegend"><span class="ico">Tee shot: ${fwIcon('hit', 18)}hit ${fwIcon('left', 18)}left ${fwIcon('right', 18)}right ${fwIcon('short', 18)}short</span><span class="ico">${greenIcon(true, 15)}green in regulation</span><span><span class="pt1"></span>one putt</span>${marks}</div></div>`;
+    }
+
+    // classic
+    const row = (cls, lab, hs, pi, cell, tot, all) => `<tr class="${cls}"><td>${lab}</td>${hs.map(cell).join('')}<td class="tot">${tot}</td>${parts.length > 1 ? `<td class="tot all">${pi === parts.length - 1 ? all : ''}</td>` : ''}</tr>`;
+    return `<div class="scard scA">${head}${parts.map((hs, pi) => { const last = pi === parts.length - 1 && parts.length > 1;
+      return `<table class="sc scA-t ${last ? 'w2' : ''}"><thead><tr><th>Hole</th>${hs.map(h => `<th>${h.n}</th>`).join('')}<th class="tot">${names[pi]}</th>${parts.length > 1 ? `<th class="tot all">${last ? 'Tot' : ''}</th>` : ''}</tr></thead><tbody>
+        ${hasY ? row('tee', `<i class="tsw" style="background:${teeColor(r.course.tees)}"></i>${r.course.tees ? esc(r.course.tees) : 'Yards'}`, hs, pi, h => `<td>${h.yards || ''}</td>`, sum(hs, h => h.yards) || '', yds || '') : ''}
+        ${hasH ? row('hcp', 'Hcp', hs, pi, h => `<td>${h.hcp || ''}</td>`, '', '') : ''}
+        ${row('par', 'Par', hs, pi, h => `<td>${h.par}</td>`, sum(hs, h => h.par), sum(r.holes, h => h.par))}
+        ${row('score', hasGroup(r) ? esc(myName()) : 'Score', hs, pi, h => `<td>${tap(h, mark(h))}</td>`, doneSum(hs, h => h.strokes), doneSum(r.holes, h => h.strokes))}
+        ${others(r).map((p, k) => row('pscrow', esc(p.name), hs, pi, h => `<td>${h.done ? `<span class="sv ${svClass(scoreOf(h, k + 1) - h.par)}">${scoreOf(h, k + 1)}</span>` : ''}</td>`, doneSum(hs, h => scoreOf(h, k + 1)), doneSum(r.holes, h => scoreOf(h, k + 1)))).join('')}
+        ${row('ann', 'Fwy', hs, pi, h => `<td>${!fin || !h.done ? '' : h.par < 4 ? '<span class="na">–</span>' : !h.fw ? '<span class="muted">·</span>' : h.fw === 'hit' ? '<span class="fw hit" aria-label="fairway hit">✓</span>' : `<span class="fw miss" aria-label="missed ${h.fw}">${{ left: '←', right: '→', short: '↓' }[h.fw]}</span>`}</td>`, fin ? fwTot(hs) : '', fin ? fwTot(r.holes) : '')}
+        ${row('ann', 'GIR', hs, pi, h => `<td>${fin && h.done ? (girOf(h) ? '<span class="gd" aria-label="yes"></span>' : '<span class="gn" aria-label="no"></span>') : ''}</td>`, fin ? girTot(hs).split('/')[0] : '', fin ? girTot(r.holes).split('/')[0] : '')}
+        ${row('ann', 'Putts', hs, pi, h => `<td>${fin && h.done ? h.putts : ''}</td>`, fin ? doneSum(hs, h => h.putts) : '', fin ? doneSum(r.holes, h => h.putts) : '')}
+      </tbody></table>`; }).join('<div class="gap"></div>')}
+      ${totbar}${pend}<div class="sclegend">${marks}<span><b class="fw hit">✓</b> fairway hit · <b class="fw miss">← → ↓</b> missed left, right, short</span><span><span class="gd"></span>green in regulation</span></div>
+      <div class="scsig"><span>Player: ${esc(myName() === 'You' ? '' : myName())}</span><span>Attest:</span></div></div>`;
   }
   function renderSummary() {
     const el = $('#summary');
@@ -798,7 +861,8 @@
         </div>
       </div>
       <div class="grid3" style="grid-template-columns:none">
-        <div class="card">${scorecard(r)}</div>
+        <div class="cardstyle noprint"><span class="muted">Card style</span>${cardPicker()}</div>
+        <div class="card sccard">${scorecard(r)}</div>
       </div>
       <div class="grid3" style="margin-top:18px">
         <div class="card">${summaryCard(r, false)}</div>
@@ -1306,7 +1370,7 @@
         ${mrow('printFromMenu', 'g', 'print', 'Print or save PDF')}
         ${mrow('editPlayers', 'g', 'people', 'Players and games', hasGroup(r) ? 'With ' + others(r).map(p => esc(p.name)).join(', ') : 'Add the people you played with')}</div>` : ''}
       <div class="mgt">Your app</div><div class="mgrp">
-        ${mrow('settings', 'b', 'gear', 'Settings', 'Name, clubs, picture, goals')}
+        ${mrow('settings', 'b', 'gear', 'Settings', 'Name, clubs, scorecard, picture, goals')}
         ${mrow('sync', 'b', 'sync', 'Sync between devices', syncSub)}
         ${mrow('howto', 'b', 'help', 'How to use')}</div>
       <div class="mgt">Backup</div><div class="mgrp">
@@ -1432,6 +1496,7 @@
       case 'markBall': markBall(); break;
       case 'cancelMark': if (r) { r.gpsFrom = null; save(); renderPlay(); } break;
       case 'delShot': setHole(h => { h.shots.splice(+b.dataset.i, 1); }); break;
+      case 'setCard': settings.card = b.dataset.v; saveSettings(); $$('[data-act="setCard"]').forEach(x => x.setAttribute('aria-checked', x.dataset.v === settings.card)); if (view === 'summary') renderSummary(); break;
       case 'sgBase': settings.sgBase = b.dataset.v; saveSettings(); render(); break;
       case 'closeSettings': closeSheet(); render(); break;
       case 'share': { const rr = round(viewRound); if (rr) shareSheet(rr); break; }
