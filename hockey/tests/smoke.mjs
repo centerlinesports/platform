@@ -378,6 +378,77 @@ for (const dev of DEVICES) {
     await page.evaluate(() => closeModal());
   });
 
+  await test(D, '✨ Describe a drill: key setup, AI draft, Keep / Change / Discard (AI mocked)', async () => {
+    await page.evaluate(() => closeModal());
+    const drillJSON = { name: '2-on-0 from the corners', minutes: 10, view: 'full', notes: 'Pass tape to tape.\\nShoot far side.',
+      objects: [{ id: 'F1', type: 'player', role: 'F', team: 'A', num: 1, x: 14, y: 14 }, { id: 'F2', type: 'player', role: 'F', team: 'A', num: 2, x: 14, y: 71 },
+        { id: 'G1', type: 'player', role: 'G', team: 'B', num: 1, x: 185.5, y: 42.5 }, { id: 'zz', type: 'spaceship', x: 5, y: 5 }, { id: 'c1', type: 'cone', x: 999, y: -40 }],
+      lines: [{ kind: 'carry', step: 1, by: 'F1', points: [[20, 20], [75, 13]] }, { kind: 'skate', step: 1, by: 'F2', points: [[14, 71], [75, 71]] },
+        { kind: 'pass', step: 2, by: 'F1', to: 'F2', points: [[70, 10], [100, 100]] }, { kind: 'skate', step: 2, by: 'F2', points: [[75, 71], [110, 62]] },
+        { kind: 'shot', step: 3, by: 'F2', points: [[110, 62], [188, 42]] }, { kind: 'warp', step: 1, points: [[0, 0], [1, 1]] }],
+      captions: { 1: 'Up the boards', 2: 'Pass across', 3: 'Shoot' } };
+    // The AI service is stubbed in the page (fetch), so no request leaves the test in any browser engine.
+    await page.evaluate(reply => { window.__aiSent = []; window.__aiReply = { status: 200, body: reply }; const real = window.fetch;
+      window.fetch = async (url, init) => { if (!/^https:\/\/api\.anthropic\.com\//.test(String(url))) return real(url, init);
+        window.__aiSent.push({ b: JSON.parse(init.body), h: init.headers });
+        return new Response(JSON.stringify(window.__aiReply.body), { status: window.__aiReply.status, headers: { 'content-type': 'application/json' } }); }; },
+      { type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: '```json\n' + JSON.stringify(drillJSON) + '\n```' }] });
+    const sentNow = () => page.evaluate(() => window.__aiSent);
+    // No key yet: the menu item explains the feature and offers setup
+    await page.click('#btnMore'); await page.click('#menu [data-act=aiOpen]');
+    ok(await page.locator('#modal', { hasText: 'your own AI key' }).count() === 1, 'setup explainer');
+    await page.click('#modal [data-act=aiSettings]');
+    ok(await page.isVisible('#aiBox [data-act=aiKeyPaste]') && await page.getAttribute('#aiBox a.btn', 'href') === 'https://platform.claude.com/settings/keys', 'Get a key + Paste key');
+    await page.evaluate(() => { document.querySelector('.aiman').open = true; });
+    await page.fill('#aiKeyIn', 'sk-ant-api03-test-0123456789abcdef'); await page.click('[data-act=aiKeySave]');
+    await page.waitForSelector('#aiKeyMsg.ok');
+    ok(/Ready/.test(await page.textContent('#aiKeyMsg')), 'key checked');
+    await page.evaluate(() => closeModal());
+    // Describe → draft after the open drill, joined to players, clamped, cleaned
+    const before = await page.evaluate(() => ({ n: plan.drills.length, i: plan.drills.indexOf(drill) }));
+    await page.evaluate(() => ACT.aiOpen());
+    await page.fill('#aiText', '2 on 0 from opposite corners, pass down the ice, shoot on the goalie');
+    await page.click('#aiGo');
+    await page.waitForFunction(() => drill.ai && !document.querySelector('#aiDraft').hidden);
+    const d = await page.evaluate(() => { const by = id => drill.objects.find(o => o.id === id);
+      const L = drill.lines.map(l => ({ k: l.kind, s: l.step, a: l.actor && by(l.actor) ? by(l.actor).role + by(l.actor).num : null, p0: l.points[0], p1: l.points[l.points.length - 1] }));
+      return { name: drill.name, idx: plan.drills.indexOf(drill), n: plan.drills.length, types: drill.objects.map(o => o.type).sort().join(','), cone: drill.objects.find(o => o.type === 'cone'), L, cap: drill.captions[2] }; });
+    ok(d.name === '2-on-0 from the corners' && d.n === before.n + 1 && d.idx === before.i + 1, JSON.stringify(d));
+    ok(!/spaceship/.test(d.types) && /puck/.test(d.types) && d.L.length === 5, 'unknown types dropped, puck added: ' + d.types);
+    ok(d.cone.x <= 200 && d.cone.y >= 0, 'clamped to the surface');
+    ok(d.L[0].a === 'F1' && d.L[0].p0.x === 14 && d.L[0].p0.y === 14, 'carry starts at F1: ' + JSON.stringify(d.L[0]));
+    const pass = d.L.find(l => l.k === 'pass');
+    ok(pass.p0.x === 75 && pass.p0.y === 13 && pass.p1.x === 110 && pass.p1.y === 62, 'pass from F1 to where F2 ends: ' + JSON.stringify(pass));
+    ok(d.cap === 'Pass across', 'captions');
+    let sent = await sentNow(); const req = sent[sent.length - 1];
+    ok(req.h['x-api-key'] === 'sk-ant-api03-test-0123456789abcdef' && req.h['anthropic-dangerous-direct-browser-access'] === 'true' && /two lines|opposite corners/.test(req.b.messages[0].content), 'request');
+    await page.screenshot({ path: path.join(out, `${D}-ai-draft.png`) });
+    // Change… sends the current drill back with the request
+    await page.click('#aiDraft [data-act=aiChange]'); await page.fill('#aiText', 'make it 3 on 0'); await page.click('#aiGo');
+    await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('show'));
+    sent = await sentNow();
+    ok(/Here is the current drill/.test(sent[sent.length - 1].b.messages[0].content) && /make it 3 on 0/.test(sent[sent.length - 1].b.messages[0].content), 'change request');
+    ok(await page.evaluate(n => plan.drills.length === n, before.n + 1), 'change replaces the draft');
+    // Discard removes it; a second draft can be kept
+    await page.evaluate(() => animReset());
+    await page.click('#aiDraft [data-act=aiDiscard]');
+    ok(await page.evaluate(n => plan.drills.length === n && document.querySelector('#aiDraft').hidden, before.n), 'discarded');
+    await page.evaluate(() => ACT.aiOpen()); await page.click('#aiGo');
+    await page.waitForFunction(() => drill.ai);
+    await page.evaluate(() => animReset());
+    await page.click('#aiDraft [data-act=aiKeep]');
+    ok(await page.evaluate(() => !drill.ai && document.querySelector('#aiDraft').hidden), 'kept');
+    // The key stays on this device only
+    ok(await page.evaluate(() => !JSON.stringify(db).includes('sk-ant-api03')), 'key not in saved plans/exports');
+    // Bad key → plain message
+    await page.evaluate(() => { window.__aiReply = { status: 401, body: { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } } }; });
+    await page.evaluate(() => ACT.aiOpen()); await page.click('#aiGo');
+    await page.waitForSelector('#aiStatus.err');
+    ok(/not accepted/.test(await page.textContent('#aiStatus')), 'bad key message');
+    await page.evaluate(() => closeModal());
+    await page.evaluate(() => localStorage.removeItem(AI_KEY));
+  });
+
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });
   await ctx.close();
 }

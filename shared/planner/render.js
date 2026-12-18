@@ -5,6 +5,7 @@ import { SVGI, lineIcon } from './draw.js';
 import { pushUndo } from './edit.js';
 import { TH, getView, ghostMarkup, lineMarkup, objIcon, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
 import { renderRunBar } from './run.js';
+import { aiRenderDraft } from './ai.js';
 import { COLORS, KIND, OBJ_NAMES, ORDER, PLACE_TOOLS, ROLES, SPORT, TERM, isMover } from 'sport/sport.js';
 import { board, canEdit, ctxEl, fitTilt, getSel, inMulti, linesLayer, maxStep, objLayer, objName, rinkLayer, stage, teamColor, toolsEl, uiLayer, world } from './state.js';
 import { save, touch } from './storage.js';
@@ -163,4 +164,4 @@ export function renderAnimBar(){ renderCapView();
 }
 export function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`${TERM.Surface}: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
 export function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
-export function renderAll(){ document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
+export function renderAll(){ document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }

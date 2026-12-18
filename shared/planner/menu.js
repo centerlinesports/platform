@@ -11,6 +11,7 @@ import { APP_VERSION, SPORT, TERM } from 'sport/sport.js';
 import { canEdit, menu, modal, teamColor } from './state.js';
 import { saveNow, store } from './storage.js';
 import { renderSyncBox, syncOn } from './sync.js';
+import { renderAiBox } from './ai.js';
 import { HELP_TOP, centerTilesH, logoSVG, renderCenterBox, rinkTilesH } from 'sport/ui.js';
 import { $, esc, toast, today } from './util.js';
 
@@ -47,7 +48,7 @@ export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPOR
 /* ================= menu, modals, lock ================= */
 export function openMenu(){
   const it=(a,l)=>`<button role="menuitem" data-act="${a}">${l}</button>`;
-  let h=it('runStart','▶︎&nbsp; Run practice')+(G.editMode?it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('video','🎬&nbsp; Download animation video')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(G.editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
+  let h=it('runStart','▶︎&nbsp; Run practice')+(G.editMode?it('aiOpen','✨&nbsp; Describe a drill (AI)')+it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('video','🎬&nbsp; Download animation video')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(G.editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(G.editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(G.settings.pwHash) h+=G.editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
   h+=it('ask','💬&nbsp; Ask a question')+it('help','❓&nbsp; How to use');
@@ -72,7 +73,7 @@ export function titleTap(){ const now=Date.now(); if(now-G.tapT>1500) G.taps=0; 
 $('#title').addEventListener('click',titleTap); $('#title2').addEventListener('click',titleTap);
 G.lastTab='teams';
 try{ G.lastTab=localStorage.getItem(DBNAME+'.tab')||'teams'; }catch(e){}
-export const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,TERM.Surface],['center','⭐',TERM.Center],['data','💾','Data'],['sync','🔄','Sync'],['lock','🔒','Lock']];
+export const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,TERM.Surface],['center','⭐',TERM.Center],['data','💾','Data'],['sync','🔄','Sync'],['ai','✨','AI'],['lock','🔒','Lock']];
 export function setTab(id){ G.lastTab=id; try{ localStorage.setItem(DBNAME+'.tab',id); }catch(e){}
   document.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.tab===id)); const b=$('.sbody'); if(b) b.scrollTop=0; }
 export function openSettings(tab){
@@ -99,6 +100,7 @@ export function openSettings(tab){
   <div class="pane" data-tab="center"><p class="note" style="margin-top:0">Tip: ${TERM.centerTip} to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
   <div class="pane" data-tab="data"><div id="dataBox"></div></div>
   <div class="pane" data-tab="sync"><div id="syncBox"></div></div>
+  <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
   </div><div class="row sfoot"><button class="btn pri" data-act="closeModal">Done</button></div>`);
   modal.querySelector('.mcard').classList.add('settings'); setTab(G.lastTab);
@@ -110,7 +112,7 @@ export function openSettings(tab){
     G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlPuck=$('#sHl').checked; saveSettings(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all';
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHl'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
-  renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox();
+  renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
 }
 export const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
 export function colorRowH(k,label,cur,teamOpt){
@@ -161,6 +163,8 @@ export function openHelp(){
 /* ================= version and what's new ================= */
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 export const CHANGES=[
+  {v:'2026.12.18.2',items:()=>[
+    `✨ Describe a drill: type or say a drill in plain words and AI draws the players, lines, passes and steps on the ${TERM.surface}. Keep it, change it, or try again. Optional: it uses your own Claude, ChatGPT or Gemini key (⋯ → Settings → ✨ AI, with 🔑 Get a key and 📋 Paste key).`]},
   {v:'2026.12.18',items:()=>[
     '💬 Ask a question: a help chat that answers from the How to use guide. Tap ? in the top bar (Mac, iPad) or ⋯ → Ask a question, or press ? on a Mac keyboard. It works offline and sends nothing anywhere.']},
   {v:'2026.12.17',items:()=>[

@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-export const APP_VERSION='2026.12.18';
+export const APP_VERSION='2026.12.18.2';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -27,3 +27,11 @@ export const SNAP_TYPES=['player','coach','puck'];
 export const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Ball'},{id:'cone',label:'Cone'},{id:'disc',label:'Marker'},{id:'pole',label:'Pole'},{id:'gear',label:'Gear'},{id:'net',label:'Goal'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
 export const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all',hlPuck:true};
 export const FIELDS={stripes:{label:'Striped grass',bg:'#5aa85a',st:{c:'#64b464',dir:'v',n:14},ln:'#fff'},checker:{label:'Stadium checkerboard',bg:'#3f9a46',st:{c:'#48a650',dir:'chk',n:12},ln:'#fff'},bands:{label:'Horizontal stripes',bg:'#4f9d55',st:{c:'#5aab60',dir:'h',n:8},ln:'#fff'},flat:{label:'Classic coaching board',bg:'#2f8f46',st:null,ln:'#fff'},white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ln:'#16a34a'}};
+// ✨ Describe a drill (shared/planner/ai.js): the field facts the AI needs to place players
+// and lines. w × h is the drawing area in the same units the drill uses (1 metre = 1.905 units).
+export const AI_PACK={w:FL,h:FW,unit:'units (1 metre = 1.905 units)',guide:`The field is a 105 × 68 metre pitch seen from above, drawn in units: x runs 0 to 200 from the left goal line to the right goal line, y runs 0 to ${FW} from the top touchline to the bottom touchline (1 metre = 1.905 units).
+Landmarks: center spot (100,${CY}); halfway line x=100; center circle radius 17.4.
+Goals are drawn automatically in the middle of each goal line at (0,${CY}) (left) and (200,${CY}) (right), 14 units wide. Do NOT add "net" objects unless the coach asks for extra goals; use "minigoal" for small goals. To shoot at the right goal, end the shot at about (199,${CY}); at the left goal, (1,${CY}).
+Penalty areas: x 0 to 31.4 (left) and 168.6 to 200 (right), y 26.4 to 103.2. Goal areas: x 0 to 10.5 and 189.5 to 200, y 47.3 to 82.2. Penalty spots (21,${CY}) and (179,${CY}).
+A goalkeeper stands just in front of the goal: (196,${CY}) right, (4,${CY}) left. Corners: top-left (2,2), bottom-left (2,${Math.round((FW-2)*10)/10}), top-right (198,2), bottom-right (198,${Math.round((FW-2)*10)/10}).
+"Down the field" means toward the far goal. The "puck" object type is the ball and "pucks" is a pile of balls.`};
