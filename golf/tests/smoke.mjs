@@ -20,6 +20,8 @@ const out = path.join(here, 'out');
 fs.mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+// Set by a test to act as if a file changed on the server: { 'how-to.html': body => newBody }
+const serverEdit = {};
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
   if (!p.startsWith('/golf/')) { res.writeHead(404); return res.end(); }
@@ -29,7 +31,8 @@ const server = http.createServer((req, res) => {
   fs.readFile(f, (err, body) => {
     if (err) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
-    res.end(body);
+    const ed = serverEdit[p];
+    res.end(ed ? ed(body.toString()) : body);
   });
 });
 await new Promise(r => server.listen(0, r));
@@ -766,6 +769,31 @@ for (const D of ['iPhone 320', 'Mac']) {
     ok(!errs.length, errs.join('; '));
   });
   await actx.close();
+}
+
+// Update ready: only a new app version shows it, never the guide that 💬 Ask a question reads.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+  const p = await openApp(ctx);
+  await test('Offline', 'a changed guide (Ask a question) does not show Update ready; a new version does', async () => {
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+    serverEdit['how-to.html'] = b => b + '<!-- guide edited -->';
+    serverEdit['helpchat.js'] = b => b + '\n// edited';
+    try {
+      await p.evaluate(() => document.querySelector('#menuBtn').click());
+      await p.locator('[data-act="ask"]').first().click();
+      await p.fill('#askBody input', 'How do skins work?'); await p.press('#askBody input', 'Enter');
+      await p.waitForSelector('#askBody .msg.bot .ans'); await p.waitForTimeout(1500);
+      ok(!(await p.$('#updPop')), 'popup appeared after Ask a question read the changed guide');
+      await p.reload(); await p.waitForTimeout(1500);
+      ok(!(await p.$('#updPop')), 'popup appeared after reload');
+      serverEdit['golf.js'] = b => b.replace(/const VERSION = '[^']+'/, "const VERSION = '99.0'");
+      await p.reload(); await p.waitForSelector('#updPop', { timeout: 5000 });
+      ok(/99\.0|version/i.test(await p.textContent('#updPop')), 'popup for the new version');
+    } finally { for (const k of Object.keys(serverEdit)) delete serverEdit[k]; }
+  });
+  await ctx.close();
 }
 
 await browser.close();

@@ -1,8 +1,13 @@
 /* Golf Stats service worker: lets the app open with no internet.
    Strategy: answer from the cache right away, then check the network in the
-   background. If a page changed, store the new copy and tell the page,
-   which shows a "new version is ready" message. */
-const CACHE = 'golf-stats-v18';
+   background. If the app itself changed (APP_FILES), store the new copy, bring
+   the other files along, and tell the page, which shows the "Update ready" popup
+   (the page also checks that golf.js has a new VERSION first). Other files, like
+   the guide that 💬 Ask a question reads, are updated quietly: a change there is
+   not a new app version, and announcing it showed the popup on the current
+   version. Same rule as the hockey and soccer planners. */
+const CACHE = 'golf-stats-v19';
+const APP_FILES = ['./', 'index.html', 'golf.js', 'courselist.js'];
 const FILES = ['./', 'index.html', 'how-to.html', 'golf.js', 'courselist.js', 'gistsync.js', 'helpchat.js', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -29,6 +34,10 @@ async function refresh(req, cached) {
       const [a, b] = await Promise.all([cached.text(), res.clone().text()]);
       if (a !== b) {
         await cache.put(req, res.clone());
+        const scope = new URL('./', location).pathname, rel = new URL(req.url).pathname.slice(scope.length) || './';
+        if (!APP_FILES.includes(rel)) return res;   // the guide, helpchat.js...: no popup
+        // A new app version: bring the guide and the rest along now, so they match it.
+        await cache.addAll(FILES.filter(f => f !== rel).map(f => new Request(f, { cache: 'reload' }))).catch(() => {});
         pendingUpdate = true;
         const clients = await self.clients.matchAll({ type: 'window' });
         clients.forEach(c => c.postMessage({ type: 'update-ready' }));
