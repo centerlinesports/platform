@@ -237,7 +237,7 @@
   // Publish: read the latest file, apply the changes to it, back up the old copy, write
   // the new one (with the sha, so a change made in between is never overwritten), and
   // keep only the newest backups. Tries once more if the file changed in between.
-  async function publish({ token, changes, note, fetchFn, now, progress }) {
+  async function publish({ token, changes, customTees, note, fetchFn, now, progress }) {
     const gh = github(token, fetchFn), say = progress || (() => {});
     for (let attempt = 0; ; attempt++) {
       try {
@@ -247,7 +247,11 @@
         if (!validList(old)) throw new Error('golf/courses.json on GitHub isn\'t a course list. Fix it on GitHub first.');
         const { courses, ids } = applyChanges(old.courses, changes);
         const when = now ? now() : new Date();
-        const data = { version: when.toISOString().slice(0, 16) + 'Z', updated: when.toISOString().slice(0, 10), courses };
+        // Custom tee names (not in the standard list) used anywhere or added by the admin, so every device offers them.
+        const std = ['Black', 'Blue', 'Gold', 'Copper', 'White', 'Red', 'Silver', 'Bronze', 'Green'], custom = [];
+        [...(old.customTees || []), ...(customTees || []), ...courses.flatMap(c => c.tees.map(t => t.name))].forEach(n => {
+          n = String(n || '').trim(); if (n && !std.some(x => x.toLowerCase() === n.toLowerCase()) && !custom.some(x => x.toLowerCase() === n.toLowerCase())) custom.push(n); });
+        const data = { version: when.toISOString().slice(0, 16) + 'Z', updated: when.toISOString().slice(0, 10), customTees: custom.sort(), courses };
         const n = Object.keys(changes).length;
         const msg = `Golf course list: ${note ? note.trim() : n + ' change' + (n === 1 ? '' : 's')}`;
         let backup = null;

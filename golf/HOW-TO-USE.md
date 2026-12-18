@@ -29,7 +29,7 @@ If your course isn't in the list, add it by hand:
 ### Add it by hand
 
 1. Tap **Courses → + Add by hand** (or **+ Add by hand** in Start a round, or in Find a course).
-2. Type the **name**, pick the **tees** (Black, Blue, Gold, Copper, White, Red, Silver or Bronze), and pick **18** or **9** holes.
+2. Type the **name**, pick the **tees** (Black, Blue, Gold, Copper, White, Red, Silver, Bronze, Green, or a custom tee from the course list), and pick **18** or **9** holes.
 3. Tap **3**, **4** or **5** for each hole's par. It starts with a standard par-72 layout, so you only change the holes that differ.
 4. Yardage and hole handicap are optional. They show on the hole screen and the scorecard.
 5. **Course rating** and **slope** are optional too. They are printed on the scorecard, and you only need them for the handicap estimate.
@@ -244,7 +244,8 @@ A **Course list** tab then shows on an iPad or Mac, and **⋯ → Edit the share
 - **+ New course**, or tap a course to edit it. Fill in the name, city and state.
 - **Clubhouse location:** at the clubhouse, tap **📍 Use my location**. Or open the course in Google Maps or Apple Maps, tap **Share → Copy link**, and paste it in **Or paste a map link**. **Check it on a map** opens the spot to make sure.
 - **Paste the scorecard:** copy the scorecard from the course's website (or type it), one row per tee, and tap **Fill from text**. Rows starting with a tee color (Black, Blue, White…), **Par** and **Handicap** are read; front and back nine on separate rows is fine; totals are skipped; "Blue rating 71.2 slope 128" or "Blue 71.2/128" fills that tee's rating and slope.
-- **Tees:** each tee has a name, rating and slope. **+ Add tee** adds one; **×** removes it. Tap a tee name above the holes to see and edit its yards.
+- **Tees:** pick each tee from the list (Black, Blue, Gold, Copper, White, Red, Silver, Bronze, Green) and type its rating and slope. **+ Add tee** adds one; **×** removes it. Tap a tee name above the holes to see and edit its yards.
+- **Custom tees:** if a tee isn't in the list, pick **+ Custom tee…** and type its name (for example Combo). It's in the list from then on, and once you publish it's in the tee list on all your devices, and players can pick it for their own courses too.
 - The checks under the holes say what's right (✓) and what's missing (!). Red ones must be fixed before publishing.
 - **Done** goes back to the list. Changes are kept on the device until you publish, even if you close the app. **Undo my changes** puts a course back the way it was published. **Delete course** takes it off the list (players who already added it keep their copy).
 
