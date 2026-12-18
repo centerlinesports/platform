@@ -33,6 +33,19 @@ and the pack, in the order the pack's `main.js` imports them, into one
 as the starting point for a new sport. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
 
+**Help chat (`planner/ask.js`).** ⋯ → 💬 Ask a question (and **?** in the top
+bar on screens 600px and wider, or the **?** key) answers questions from the
+sport's own guide. It fetches `how-to.html` (already kept offline by the service
+worker, so no build step and no new file), splits it into pieces (paragraphs,
+list items, table rows, with a lead-in ending in “:” kept with its list) tagged
+with their section and anchor, and ranks them with BM25 plus a heading bonus, a
+bonus for question words in the same order, and a weight for how many question
+words a piece holds. Words are stemmed and a small synonym list adds other words
+at lower weight (delete → remove, puck → ball). No AI service, no key, nothing
+leaves the device. In the built app `askTop('question')` in the console shows
+the ranked pieces with scores. Because it reads the guide, a guide change never
+changes the app file, so it doesn't trigger the Update ready popup.
+
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 
 ```

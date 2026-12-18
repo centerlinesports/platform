@@ -59,7 +59,8 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **☰** (top left) | Opens the **Plans panel**: your plans, the drill list, and drill notes. On a Mac or a wide iPad screen this panel is always visible on the left. |
 | **Drill menu** (top) | Switch between the drills in the current plan. |
 | **Full / Half / Zone** | Change how much of the rink the drill shows. **L / R** (next to them) switches Half and Zone between the left and right end. |
-| **⋯** (top right) | Image, print/PDF, export, import, settings, lock, and help. |
+| **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
+| **⋯** (top right) | Image, print/PDF, export, import, settings, lock, and help (💬 Ask a question, ❓ How to use). |
 | **Toolbar** | Undo/Redo, Select, objects to place, line types, Delete. |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
@@ -580,6 +581,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 | **Delete / Backspace** | Delete selected item |
 | **Return** | Finish the line you're drawing |
 | **Esc** | Cancel the line you're drawing, clear the selection, or close a dialog |
+| **?** | Open 💬 Ask a question |
 | **Space** | Play / pause animation |
 | **+ / −** | Zoom in / out on the rink |
 | **0** | Fit the whole rink again |
@@ -589,6 +591,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 ---
 
 ## 17. Tips and troubleshooting
+
 
 - **Build progressions fast:** finish a drill, use **Duplicate drill**, then add or change a step.
 - **Chain actions:** start each new line exactly where the previous one ended (it snaps), and give it the next step number.
@@ -602,3 +605,10 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **New app icon not showing:** iPhones and iPads don't update an icon already on the Home Screen. Delete the Hockey Plans icon (your plans are not deleted), open the link in Safari again, and choose **Add to Home Screen**.
 - **Logo looks boxy:** use a PNG with a transparent background instead of a photo or JPG.
 - **Updated version not showing:** the app shows an **Update ready** popup when it finds a new version. If you don't see it, close and reopen the app; it checks each time it opens. A few minutes can pass after a new version is posted before it appears.
+
+### Ask a question (help chat)
+Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*
+- The answer is the matching part of this guide, with the section it comes from and **Open in guide ↗** to read the rest. When other parts match closely, they show under **Also in the guide**.
+- It searches this guide on your device: no internet needed once the app has opened online, no account, and your questions are not sent anywhere.
+- It matches words, not meaning, so if an answer misses, try the name of the button or tool (for example *pivot*, *board pass*, *roster*). Questions about things the guide doesn't cover get *I couldn't find that in the guide*.
+- The chat stays while the app is open, so you can close it, try something on the rink, and come back.

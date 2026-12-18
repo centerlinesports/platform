@@ -25,6 +25,7 @@ import '../../shared/planner/history.js';
 import '../../shared/planner/library.js';
 import '../../shared/planner/share.js';
 import '../../shared/planner/menu.js';
+import '../../shared/planner/ask.js';
 import '../../shared/gist-sync.js';
 import '../../shared/planner/sync.js';
 import '../../shared/planner/actions.js';

@@ -50,7 +50,7 @@ export function openMenu(){
   let h=it('runStart','▶︎&nbsp; Run practice')+(G.editMode?it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('video','🎬&nbsp; Download animation video')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(G.editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(G.editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(G.settings.pwHash) h+=G.editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
-  h+=it('help','❓&nbsp; How to use');
+  h+=it('ask','💬&nbsp; Ask a question')+it('help','❓&nbsp; How to use');
   menu.innerHTML=h; const r=$('#btnMore').getBoundingClientRect();
   menu.style.top=(r.bottom+6)+'px'; menu.style.right=Math.max(8,innerWidth-r.right)+'px'; menu.classList.add('show');
 }
@@ -156,11 +156,13 @@ export function openHelp(){
   <li><b>Roster:</b> ⋯ → Settings → Teams. Type players as “17 Jake Smith”, then pick names for players on the ${TERM.surface}.</li>
   <li><b>Zoom:</b> pinch with two fingers (trackpad pinch on a Mac). Tap ⤢ Fit to zoom out.</li>
   <li><b>Works offline</b> once it has opened with internet. Back up with ⋯ → Export all plans; the app reminds you.</li></ul>
-  <div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Got it</button></div>`);
+  <div class="row"><button class="btn" data-act="ask">💬 Ask a question</button><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Got it</button></div>`);
 }
 /* ================= version and what's new ================= */
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 export const CHANGES=[
+  {v:'2026.12.18',items:()=>[
+    '💬 Ask a question: a help chat that answers from the How to use guide. Tap ? in the top bar (Mac, iPad) or ⋯ → Ask a question, or press ? on a Mac keyboard. It works offline and sends nothing anywhere.']},
   {v:'2026.12.17',items:()=>[
     'The version now shows at the right end of the bottom bar when there is room (Mac, iPad held sideways), and in Settings → Data. Tap it to see what changed.',
     'Sync plans, the drill library and templates between your iPhone, iPad and Mac: ⋯ → Settings → 🔄 Sync.',

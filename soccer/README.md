@@ -49,7 +49,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `src/` | The soccer pack: `app.html` (page and styles), `sport.js` (field size, words, lines, roles, gear), `markup.js` (drawing the field), `ui.js` (goals, field and center logo pickers, logo), `samples.js` (sample plan, templates, tags), `main.js` (module order, startup). The rest of the app is `/shared/planner/` |
 | `build.mjs` | Builds `soccer.html` from `/shared/planner/` and `src/`, and `how-to.html` from `HOW-TO-USE.md` (`node soccer/build.mjs`) |
 | `howto.mjs` | Small Markdown-to-HTML converter used for `how-to.html` (no dependencies) |
-| `how-to.html` | The full guide as a web page; **⋯ → How to use** opens it in a new tab. Built, don't edit |
+| `how-to.html` | The full guide as a web page; **⋯ → How to use** opens it in a new tab, and **💬 Ask a question** (the help chat, `shared/planner/ask.js`) searches it to answer questions. Built, don't edit |
 | `sw.js` | Service worker: keeps a copy of the app for offline use and spots new versions (only a change to `soccer.html` shows Update ready; the guide and `index.html` update quietly) |
 | `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
 | `tests/` | Playwright smoke tests (see below) |

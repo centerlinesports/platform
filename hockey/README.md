@@ -51,7 +51,7 @@ If you added it before the new icon, delete the old icon and add it again to see
 | `src/` | The hockey pack: `app.html` (page and styles), `sport.js` (rink size, words, lines, roles, gear), `markup.js` (drawing the rink), `ui.js` (nets, resurfacer, rink and center ice pickers, logo), `samples.js` (sample plan, templates, tags), `main.js` (module order, startup, intro screen). The rest of the app is `/shared/planner/` |
 | `build.mjs` | Builds `hockey.html` from `/shared/planner/` and `src/`, and `how-to.html` from `HOW-TO-USE.md` (`node hockey/build.mjs`) |
 | `howto.mjs` | Small Markdown-to-HTML converter used for `how-to.html` (no dependencies) |
-| `how-to.html` | The full guide as a web page; **⋯ → How to use** opens it in a new tab. Built, don't edit |
+| `how-to.html` | The full guide as a web page; **⋯ → How to use** opens it in a new tab, and **💬 Ask a question** (the help chat, `shared/planner/ask.js`) searches it to answer questions. Built, don't edit |
 | `sw.js` | Service worker: keeps a copy of the app for offline use and spots new versions |
 | `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
 | `tests/` | Playwright smoke tests (see below) |
