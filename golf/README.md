@@ -2,7 +2,7 @@
 
 **Live:** https://centerlinesports.app/golf/ · **Guide:** [HOW-TO-USE.md](HOW-TO-USE.md) (also built into `how-to.html`, opened from ⋯ → How to use)
 
-A free, phone-first golf stat tracker. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round, trends over time, a handicap estimate, export/import, optional sync between devices and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
+A free, phone-first golf stat tracker. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round (Classic, Hole by hole or Picture style), trends over time, a handicap estimate, export/import, optional sync between devices and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
 
 ## Files
 
@@ -44,7 +44,7 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - **Export** writes `{ app: "centerline-golf", version, exported, courses, rounds }`. **Import** merges by `id`; on a clash the record with the newer `updated` wins.
 - Another open tab's changes are picked up through the `storage` event.
 - `players` are the other people in the group (up to 3, optional; older rounds simply have none). `h.ps` holds their scores in the same order; a missing value counts as par. Removing a player in **Players and games** drops their column and keeps the others' scores (matched by name).
-- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ name, art: 1-5, goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey', bag: [clubs] }`. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
+- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ name, art: 1-5, card: 'classic' | 'list' | 'picture', goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey', bag: [clubs] }`. `card` is the scorecard style (`scorecard(r)` in `golf.js` draws all three; default classic). While a round is open (`!r.finished`) every style shows scores only; fairway, GIR and putts appear once the round is finished. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
 
 ## Playing partners, skins and Nassau
 
@@ -115,4 +115,4 @@ cd golf/tests && npm install && npx playwright install chromium
 node smoke.mjs                 # BROWSER=webkit for Safari's engine; ONLY=iPhone for one size
 ```
 
-Covers the golf math (GIR, scrambling, sand saves, putts per GIR, WHS differential and index), adding a course, playing 18 holes, putt limits, par-3 fairways, editing from the scorecard, My bag and the centered club picker, sample rounds and stats, export/import, print layout and no sideways scrolling. CI: `.github/workflows/golf-tests.yml` (Chromium and WebKit).
+Covers the golf math (GIR, scrambling, sand saves, putts per GIR, WHS differential and index), adding a course, playing 18 holes, putt limits, par-3 fairways, editing from the scorecard, the three scorecard styles and the open-round card, My bag and the centered club picker, sample rounds and stats, export/import, print layout and no sideways scrolling. CI: `.github/workflows/golf-tests.yml` (Chromium and WebKit).

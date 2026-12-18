@@ -79,9 +79,15 @@ In **Start a round**, tap **Playing with others?** and type up to 3 names (names
 
 Tap **Scorecard** (**Card** on iPhone) to see the round:
 
-- A front-9 and back-9 grid with yards, par, score, putts, fairway and GIR, plus Out, In and Total.
+- The card is drawn from your course: name, tee color, date, yards, hole handicap, par, rating and slope.
+- Pick how it looks with **Card style** above the card (or **⋯ → Settings → Scorecard style**). Your choice is remembered on this device:
+  - **Classic** (the default): looks like the paper card from the pro shop. Front and back nine across, a row in your tee color, then Par, Score, Fwy, GIR and Putts, totals underneath and a Player / Attest line.
+  - **Hole by hole:** one row per hole, top to bottom, with Par, Yds, Hcp, Score, Fwy, GIR and Putts. It never scrolls sideways, even on the smallest iPhone. On a Mac or iPad the nines sit side by side.
+  - **Picture:** a tile for each hole with its score, a little fairway showing where your tee shot finished, a green with a flag (filled when you hit it in regulation) and a dot per putt.
+- **While a round is open** the card shows only your scores, like a card in your pocket. **Fairway, GIR and putts fill in when you tap Finish round** (and stay filled in if you later use Edit holes).
 - Scores are marked like a printed card: **circle** = birdie, **double circle** = eagle or better, **square** = bogey, **filled square** = double bogey or worse.
-- Fairway: ✓ hit, ← → ↓ missed left, right or short. GIR: a dot when you hit the green in regulation.
+- Fairway: ✓ hit, ← → ↓ missed left, right or short (Classic), or a little fairway with the ball in the middle, left, right or short of it (Hole by hole and Picture). GIR: a dot (or a filled green) when you hit the green in regulation.
+- Playing with others? Classic adds a row for each player. Hole by hole and Picture show everyone's scores in a **Group** table under the card.
 - Round totals: fairways hit and GIR (greens in regulation), each as a count and a percentage, putts (and per hole), putts per GIR, scrambling, sand saves, penalties and 3-putts. Also scoring on par 3s, 4s and 5s, your score mix, and which way you miss fairways.
 - **Tap any score** to go back to that hole and change it.
 - **Finish round** saves it to your history. **Edit holes** reopens a finished round.
@@ -142,6 +148,7 @@ Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
 **⋯ → Settings** lets you make the app your own. Settings are saved on this device only, so everyone in the family can set up their own, and importing a backup never changes them.
 
 - **Your name:** how you show up on the scorecard and leaderboard when you play with others (otherwise **You**).
+- **Scorecard style:** Classic (the default), Hole by hole or Picture. See section 4. You can also switch it right above the card.
 - **Start screen picture:** pick Fairway, Flagstick, Ball on a tee, Hole map or Scorecard (the default).
 - **Goals:** tick the goals you want and set the target with − and +:
 
