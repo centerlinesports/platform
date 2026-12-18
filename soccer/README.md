@@ -50,7 +50,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `build.mjs` | Builds `soccer.html` from `/shared/planner/` and `src/`, and `how-to.html` from `HOW-TO-USE.md` (`node soccer/build.mjs`) |
 | `howto.mjs` | Small Markdown-to-HTML converter used for `how-to.html` (no dependencies) |
 | `how-to.html` | The full guide as a web page; **⋯ → How to use** opens it in a new tab. Built, don't edit |
-| `sw.js` | Service worker: keeps a copy of the app for offline use and spots new versions |
+| `sw.js` | Service worker: keeps a copy of the app for offline use and spots new versions (only a change to `soccer.html` shows Update ready; the guide and `index.html` update quietly) |
 | `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
 | `tests/` | Playwright smoke tests (see below) |
 | `HOW-TO-USE.md` | User guide (edit this; `how-to.html` is built from it) |
