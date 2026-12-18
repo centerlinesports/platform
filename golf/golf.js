@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.8.0';
+  const VERSION = '1.9.0';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -127,6 +127,7 @@
     const el = $('#play');
     const r = activeRound();
     if (!r) { gpsStop(); el.innerHTML = startScreen(); return; }
+    const prevClubs = clubScroll(el);
     const h = r.holes[r.cur];
     const st = stats(r.holes);
     const last = r.cur === r.holes.length - 1;
@@ -164,7 +165,7 @@
             ${['left', 'hit', 'right', 'short'].map(f => `<button data-act="fw" data-v="${f}" aria-pressed="${h.fw === f}"><i aria-hidden="true">${{ left: '←', hit: '✓', right: '→', short: '↓' }[f]}</i>${{ left: 'Left', hit: 'Hit', right: 'Right', short: 'Short' }[f]}</button>`).join('')}
           </div>` : `<div class="par3note">Par 3: no fairway to hit. Your tee shot counts toward the green.</div>`}
           <span class="label">Club off the tee${h.par === 3 ? ' (into the green)' : ''} <small class="opt">optional</small></span>
-          ${clubChips('teeClub', h.tee, 'Club off the tee')}
+          ${clubChips('teeClub', h.tee, 'Club off the tee', h.par === 3 ? 'appr' : 'tee', h.par === 3 ? h.yards : null)}
           ${shotPanel(r, h)}
         </div>
         <div class="card s2">
@@ -176,7 +177,7 @@
             <button data-act="putts" data-v="4+" aria-pressed="${h.putts >= 4}" ${maxPutts < 4 ? 'disabled style="opacity:.35"' : ''} aria-label="Four or more putts${h.putts >= 4 ? ', now ' + h.putts : ''}">${h.putts >= 4 ? h.putts : '4+'}</button>
           </div>
           <div class="gir ${girOf(h) ? 'yes' : ''}"><i class="dot"></i><div>Green in regulation: ${girOf(h) ? 'Yes' : 'No'}<small>${h.strokes - h.putts} shot${h.strokes - h.putts === 1 ? '' : 's'} to the green, par ${h.par} allows ${h.par - 2}</small></div></div>
-          ${h.par >= 4 ? `<span class="label">Club into the green <small class="opt">optional</small></span>${clubChips('apprClub', h.appr, 'Club into the green')}` : ''}
+          ${h.par >= 4 ? `<span class="label">Club into the green <small class="opt">optional</small></span>${clubChips('apprClub', h.appr, 'Club into the green', 'appr', apprYards(h))}` : ''}
           <details class="more" ${h.pen || h.sand ? 'open' : ''}>
             <summary>Penalties and bunkers</summary>
             <span class="label" id="lblPen">Penalty strokes</span>
@@ -199,6 +200,22 @@
     // Keep the hole you're on in view in the scrolling strip of hole numbers.
     const strip = $('.holedots', el), cur = strip && $('.cur', strip);
     if (cur) { const a = strip.getBoundingClientRect(), b = cur.getBoundingClientRect(); strip.scrollLeft += (b.left - a.left) - (a.width - b.width) / 2; }
+
+    el.dataset.hole = r.id + ':' + r.cur;
+    centerClubs(el, prevClubs._h === el.dataset.hole ? prevClubs : {});
+  }
+  // Club pickers scroll sideways. Keep the picked club (or the suggested one, before you pick) in the
+  // middle of the row. The row is redrawn on every tap, so it starts from where it was and glides over.
+  function clubScroll(el) { const m = { _h: el.dataset.hole }; $$('.clubs.pick', el).forEach(row => { m[row.getAttribute('aria-label')] = row.scrollLeft; }); return m; }
+  function centerClubs(el, prev) {
+    $$('.clubs.pick', el).forEach(row => {
+      const b = $('[data-mid]', row); if (!b) return;
+      const was = prev[row.getAttribute('aria-label')];
+      const to = b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2;
+      if (was == null) { row.scrollLeft = to; return; }
+      row.scrollLeft = was;
+      if (Math.abs(was - to) > 1) row.scrollTo({ left: to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
   }
   // The round bar sticks just under the app header; its height changes with the safe area and screen size.
   function pinTop() { const t = $('.top'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); }
@@ -297,7 +314,8 @@
   function settingsSheet() {
     sheet(`<h2>Settings</h2>
       <label class="field"><span>Your name (for playing partners)</span><input data-setting="name" maxlength="20" autocomplete="off" placeholder="You" value="${esc(settings.name || '')}"></label>
-      ${bagForm()}
+      <span class="label">My bag</span>
+      <button class="btn wide" data-act="bag" style="justify-content:space-between">${bagSet() ? bag().length + ' clubs · ' + bag().slice(0, 4).join(', ') + (bag().length > 4 ? '…' : '') : 'Set up my bag'} ›</button>
       <span class="label">Start screen picture</span>
       <div class="artpick" role="radiogroup" aria-label="Start screen picture">${ART.map((f, i) => `<button role="radio" data-act="setArt" data-v="${i + 1}" aria-checked="${artIndex() === i + 1}">${f()}<span>${ART_NAMES[i]}</span></button>`).join('')}</div>
       ${goalsForm()}
@@ -505,17 +523,55 @@
   /* ---------- Clubs and GPS shot distances ---------- */
   // Per hole: h.tee = club off the tee, h.appr = club into the green (par 4/5; on a par 3 the tee shot is the approach).
   // h.shots = [{ club, yds, from: {lat, lng}, to: {lat, lng}, t }] measured with "Mark ball". All optional.
-  const CLUBS = ['Driver', '3W', '5W', '7W', 'Hybrid', '3i', '4i', '5i', '6i', '7i', '8i', '9i', 'PW', 'GW', 'SW', 'LW'];
-  const DEFAULT_BAG = ['Driver', '3W', '5W', 'Hybrid', '5i', '6i', '7i', '8i', '9i', 'PW', 'GW', 'SW', 'LW'];
-  const bag = () => { const b = Array.isArray(settings.bag) && settings.bag.length ? settings.bag : DEFAULT_BAG; return CLUBS.filter(c => b.includes(c)); };
-  function clubChips(act, cur, label) {
-    const list = bag(); if (cur && !list.includes(cur)) list.push(cur);
-    return `<div class="clubs" role="group" aria-label="${label}">${list.map(c => `<button data-act="${act}" data-v="${c}" aria-pressed="${cur === c}">${c}</button>`).join('')}</div>`;
+  // Every club you can put in your bag, longest to shortest. 'Hybrid' is the old generic hybrid from
+  // before numbered hybrids; it stays so rounds saved with it still show up in the Clubs card.
+  const CLUB_GROUPS = [
+    ['Woods', ['Driver', '2W', '3W', '4W', '5W', '7W', '9W']],
+    ['Hybrids', ['2H', '3H', '4H', '5H', '6H', '7H']],
+    ['Irons', ['1i', '2i', '3i', '4i', '5i', '6i', '7i', '8i', '9i']],
+    ['Wedges', ['PW', 'GW', 'AW', 'SW', 'LW']],
+    ['Wedges by loft', ['46°', '48°', '50°', '52°', '54°', '56°', '58°', '60°', '62°', '64°']],
+  ];
+  const CLUBS = CLUB_GROUPS.flatMap(g => g[1]);
+  CLUBS.splice(CLUBS.indexOf('7H') + 1, 0, 'Hybrid');
+  const DEFAULT_BAG = ['Driver', '3W', '5W', '4H', '5i', '6i', '7i', '8i', '9i', 'PW', 'GW', 'SW', 'LW'];
+  const bagSet = () => Array.isArray(settings.bag) && settings.bag.length > 0;
+  const bag = () => { const b = bagSet() ? settings.bag : DEFAULT_BAG; return CLUBS.filter(c => b.includes(c)); };
+  // The club to put in the middle of a picker when none is picked yet: Driver off a par 4/5 tee,
+  // otherwise the bag club whose measured average is closest to the yards left (or a mid iron).
+  function suggestClub(list, kind, yards) {
+    if (!list.length) return null;
+    if (kind === 'tee') return list.includes('Driver') ? 'Driver' : list[0];
+    let best = null, gap = Infinity;
+    if (yards > 0) clubStats(db.rounds.flatMap(r => r.holes)).forEach(s => { if (s.avg && list.includes(s.club) && Math.abs(s.avg - yards) < gap) { gap = Math.abs(s.avg - yards); best = s.club; } });
+    return best || (list.includes('7i') ? '7i' : list[Math.floor(list.length / 2)]);
   }
-  function bagForm() {
-    const b = bag();
-    return `<span class="label">My bag <small style="text-transform:none;letter-spacing:0">(clubs offered on the hole screen)</small></span>
-      <div class="clubs wrap" role="group" aria-label="Clubs in my bag">${CLUBS.map(c => `<button data-act="bagClub" data-v="${c}" aria-pressed="${b.includes(c)}">${c}</button>`).join('')}</div>`;
+  // Yards left for the approach on a par 4, when the tee shot was measured with Mark ball.
+  const apprYards = h => h.par === 4 && h.yards && h.shots && h.shots[0] ? h.yards - h.shots[0].yds : null;
+  function clubChips(act, cur, label, kind, yards) {
+    const inBag = bag(), list = CLUBS.filter(c => inBag.includes(c) || c === cur);
+    const mid = cur || suggestClub(list, kind, yards);
+    return `<div class="clubs pick" role="group" aria-label="${label}">${list.map(c => `<button data-act="${act}" data-v="${c}" aria-pressed="${cur === c}"${c === mid ? ' data-mid="1"' : ''}>${c}</button>`).join('')}</div>
+      <button class="bagedit" data-act="bag">${bagSet() ? `My bag · ${inBag.length} club${inBag.length === 1 ? '' : 's'}` : 'Set up my bag'} ›</button>`;
+  }
+  // Redraw the bag sheet where it was scrolled, and the hole screen behind it so its pickers match.
+  let bagFrom = null;
+  function bagChanged() {
+    const p = $('#sheet .panel'), top = p ? p.scrollTop : 0;
+    bagSheet(); const q = $('#sheet .panel'); if (q) q.scrollTop = top;
+    if (view === 'play') renderPlay();
+  }
+  // My bag: pick the clubs you carry; only these show in the club pickers on the hole screen.
+  function bagSheet() {
+    const b = bag(), n = b.length;
+    sheet(`<h2>My bag</h2>
+      <p class="sub">Tap the clubs you carry. Only these show when you pick your club off the tee and into the green.</p>
+      <p class="bagcount ${n > 14 ? 'over' : ''}" aria-live="polite"><b>${n}</b> club${n === 1 ? '' : 's'} in your bag${n > 14 ? ' · the rules allow 14 (plus a putter is not counted here)' : ''}</p>
+      ${CLUB_GROUPS.map(([g, cs]) => `<span class="label">${g}</span>
+      <div class="clubs wrap" role="group" aria-label="${g}">${cs.map(c => `<button data-act="bagClub" data-v="${c}" aria-pressed="${b.includes(c)}">${c}</button>`).join('')}</div>`).join('')}
+      ${b.includes('Hybrid') ? `<span class="label">Older</span><div class="clubs wrap"><button data-act="bagClub" data-v="Hybrid" aria-pressed="true">Hybrid</button></div>` : ''}
+      <p class="note">Your bag is saved on this device. Putter isn't listed: putts are counted on their own.</p>
+      <div class="row end"><button class="btn" data-act="bagReset">Use the standard set</button><button class="btn pri" data-act="closeBag">Done</button></div>`);
   }
   // Great-circle distance in yards (haversine). Good to a few yards at golf distances.
   function yardsBetween(a, b) {
@@ -1369,7 +1425,10 @@
       case 'savePlayers': { const rr = round(b.dataset.r); if (rr) { readPlayersForm(rr); rr.updated = Date.now(); save(); closeSheet(); render(); } break; }
       case 'teeClub': setHole(h => { h.tee = h.tee === b.dataset.v ? null : b.dataset.v; if (h.shots && h.shots[0] && !h.shots[0].club) h.shots[0].club = h.tee; }); break;
       case 'apprClub': setHole(h => { h.appr = h.appr === b.dataset.v ? null : b.dataset.v; if (h.shots && h.shots[1] && !h.shots[1].club) h.shots[1].club = h.appr; }); break;
-      case 'bagClub': { const cur = bag(); const v = b.dataset.v; settings.bag = cur.includes(v) ? cur.filter(c => c !== v) : [...cur, v]; if (!settings.bag.length) settings.bag = [v]; saveSettings(); b.setAttribute('aria-pressed', settings.bag.includes(v)); break; }
+      case 'bagClub': { const cur = bag(); const v = b.dataset.v; if (cur.includes(v) && cur.length === 1) { toast('Keep at least one club in your bag.'); break; } settings.bag = cur.includes(v) ? cur.filter(c => c !== v) : [...cur, v]; saveSettings(); bagChanged(); break; }
+      case 'bag': bagFrom = $('#sheet') && $('[data-act="closeSettings"]', $('#sheet')) ? 'settings' : null; bagSheet(); break;
+      case 'bagReset': settings.bag = DEFAULT_BAG.slice(); saveSettings(); bagChanged(); break;
+      case 'closeBag': if (bagFrom === 'settings') settingsSheet(); else closeSheet(); break;
       case 'markBall': markBall(); break;
       case 'cancelMark': if (r) { r.gpsFrom = null; save(); renderPlay(); } break;
       case 'delShot': setHole(h => { h.shots.splice(+b.dataset.i, 1); }); break;

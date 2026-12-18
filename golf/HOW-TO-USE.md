@@ -56,7 +56,8 @@ Everything saves as you tap, so you can close the app between holes.
 - **Club into the green:** on the putts step of a par 4 or 5, tap the club you hit into the green.
 - **Mark ball (GPS):** tap **📍 Mark where you hit from** on the tee, walk to your ball, then tap **At your ball: tap to measure**. The yardage is saved with the tee club (the next measured shot goes with the approach club), and the next measurement starts from where your ball is. Tap **×** on a shot to remove it, or **Cancel** to start over.
 - The first time, your phone asks to use your location; say Allow. GPS works without a cell signal. It only runs while the hole screen is open, and readings worse than about ±13 yds are ignored, so wait for "GPS ready". Phone GPS is good to about ±5 yards: great for drives, rough for short shots.
-- **⋯ → Settings → My bag** chooses which clubs show on the hole screen.
+- **My bag:** tap **Set up my bag ›** under a club picker (or **⋯ → Settings → My bag**) and tap the clubs you carry: woods, hybrids, irons, wedges, or wedges by loft (52°, 56°…). The count shows how many you have and turns red over 14. Only your bag clubs show when you pick your club off the tee and into the green. **Use the standard set** puts back the default 13.
+- **The club stays in the middle:** the club row scrolls sideways, and the club you pick slides to the middle so you can always see it. Before you pick, the row starts on a likely club (Driver off a par 4 or 5 tee, or on a par 3 the club whose measured average is closest to the hole's yards).
 - **Stats → Your bag** shows, per club, average and longest measured distance (plus your middle range once you have 4 or more), fairway % and miss side for tee clubs, and green % for approach clubs. Each scorecard has the same card for that round.
 
 ### Playing with others: skins and Nassau

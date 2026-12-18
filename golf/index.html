@@ -324,6 +324,16 @@ details.quick{margin:0 0 6px}
 .clubs.wrap{flex-wrap:wrap;overflow:visible}
 .clubs button{flex:none;min-height:40px;min-width:48px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:650;font-size:14px;color:var(--ink)}
 .clubs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+/* Hole-screen pickers: spacers at both ends let any club, even Driver or LW, sit in the middle; edges fade to show the row scrolls */
+.clubs.pick::before,.clubs.pick::after{content:"";flex:none;width:calc(50% - 36px)}
+.clubs.pick{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.clubs.pick button{scroll-snap-align:center}
+.clubs.pick button[aria-pressed="true"]{transform:scale(1.08);box-shadow:0 2px 8px rgba(24,61,43,.25)}
+.clubs.pick{padding-top:4px;padding-bottom:8px}
+.bagedit{display:block;margin:0 0 4px auto;border:0;background:none;color:var(--green);font-weight:650;font-size:13px;padding:4px 2px}
+.bagcount{margin:4px 0 6px;color:var(--muted)}
+.bagcount b{color:var(--ink);font-size:18px}
+.bagcount.over b,.bagcount.over{color:var(--red)}
 .shotpanel{margin-top:16px;background:var(--soft2);border-radius:16px;padding:12px}
 .shotpanel .shotrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
 .shotpanel .gps{font-size:12px;color:var(--muted);text-align:right}

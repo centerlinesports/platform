@@ -76,7 +76,10 @@ Optional, off by default (⋯ → Sync between devices). Same design as hockey a
 
 ## Clubs and GPS distances
 
-Per hole: `tee` (club off the tee; on par 3s also the club into the green), `appr` (club into the green on par 4/5) and `shots: [{ club, yds, from, to, t }]`. `settings.bag` picks which `CLUBS` show (default `DEFAULT_BAG`).
+Per hole: `tee` (club off the tee; on par 3s also the club into the green), `appr` (club into the green on par 4/5) and `shots: [{ club, yds, from, to, t }]`. `settings.bag` picks which `CLUBS` show (default `DEFAULT_BAG` until the golfer sets it up).
+
+- **My bag** (`bagSheet()`, opened from ⋯ → Settings or the "My bag ›" link under each picker): the full list in `CLUB_GROUPS` (woods Driver–9W, hybrids 2H–7H, irons 1i–9i, PW/GW/AW/SW/LW, and wedges by loft 46°–64°), shown as toggle chips with a live count that turns red over 14. At least one club must stay in. Toggling saves `settings.bag`, redraws the sheet at the same scroll position and redraws the hole screen behind it. The old generic `Hybrid` stays in `CLUBS` so older rounds still count in the Clubs card, and only shows in the sheet if it's in the bag.
+- **Pickers** (`clubChips()`): only bag clubs (plus the club already saved on that hole, if it's no longer in the bag). The picked club, or before you pick a suggested one (`suggestClub()`: Driver off a par 4/5 tee; on par 3s and approaches the bag club whose measured average is closest to the yards left, else 7i), is marked `data-mid` and scrolled to the middle of the row by `centerClubs()` after each render. Because a tap redraws the hole screen, the row's old `scrollLeft` is restored first and then smooth-scrolled (instant with reduced motion), so the chip glides to the middle; a new hole snaps straight there. Spacer pseudo-elements at both ends (`calc(50% - 36px)`) let even the first and last club sit in the middle, and the edges fade to show the row scrolls.
 
 - GPS: `navigator.geolocation.watchPosition` (high accuracy) runs only while the hole screen shows an active round, and stops on other screens and when the page is hidden. Fixes with accuracy > 12 m are ignored; `gpsFix()` averages recent fixes within 6 m of the latest one.
 - **Mark ball**: the first tap stores `r.gpsFrom`; the next computes `yardsBetween()` (haversine, metres × 1.0936) and pushes a shot (club = `tee` for the first shot on a hole, then `appr`), then chains `gpsFrom` to the ball. Changing hole or finishing clears it. Shots under 5 or over 450 yds are refused as GPS errors.
@@ -112,4 +115,4 @@ cd golf/tests && npm install && npx playwright install chromium
 node smoke.mjs                 # BROWSER=webkit for Safari's engine; ONLY=iPhone for one size
 ```
 
-Covers the golf math (GIR, scrambling, sand saves, putts per GIR, WHS differential and index), adding a course, playing 18 holes, putt limits, par-3 fairways, editing from the scorecard, sample rounds and stats, export/import, print layout and no sideways scrolling. CI: `.github/workflows/golf-tests.yml` (Chromium and WebKit).
+Covers the golf math (GIR, scrambling, sand saves, putts per GIR, WHS differential and index), adding a course, playing 18 holes, putt limits, par-3 fairways, editing from the scorecard, My bag and the centered club picker, sample rounds and stats, export/import, print layout and no sideways scrolling. CI: `.github/workflows/golf-tests.yml` (Chromium and WebKit).
