@@ -735,6 +735,14 @@ for (const D of ['iPhone 320', 'Mac']) {
     ok(await a.inputValue('[data-af=lat]') === '48.8642', 'location from the link');
     const checks = await a.locator('#admChecks').innerText();
     ok(/18 pars, par 72/.test(checks) && /Handicaps 1 to 18/.test(checks) && /Every tee has 18 yardages/.test(checks), checks);
+    // A custom tee from the tee dropdown: kept for next time and published with the list.
+    await cc(a, '[data-act=admAddTee]');
+    await a.selectOption('[data-tf=name][data-ti="2"]', '__custom');
+    await a.fill('#ctName', 'combo');
+    await cc(a, '[data-act=ctAdd]');
+    ok(await a.$eval('[data-tf=name][data-ti="2"]', s => s.value) === 'Combo', 'custom tee picked');
+    ok(await a.locator('[data-tf=name][data-ti="0"] option', { hasText: 'Combo' }).count() === 1, 'custom tee offered on the other tees too');
+    await a.fill('[data-tf=rating][data-ti="2"]', '67.5');
     await a.screenshot({ path: path.join(out, `${D}-admin-edit.png`), fullPage: true });
     ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling');
     await cc(a, '[data-act=admDone] >> nth=0');
@@ -757,7 +765,7 @@ for (const D of ['iPhone 320', 'Mac']) {
     const f = JSON.parse(files.get('golf/courses.json').text);
     ok(f.courses.map(c => c.id).join() === 'aspen-meadows,cedar-flats,wilderness-club-eureka-mt', f.courses.map(c => c.id).join());
     const w = f.courses[2];
-    ok(w.lat === 48.8642 && w.tees.length === 2 && w.tees[0].yards[9] === 410 && w.tees[1].rating === 69 && w.hcp[17] === 14, JSON.stringify(w).slice(0, 200));
+    ok(w.lat === 48.8642 && w.tees.length === 3 && w.tees[2].name === 'Combo' && w.tees[2].rating === 67.5 && f.customTees.join() === 'Combo' && w.tees[0].yards[9] === 410 && w.tees[1].rating === 69 && w.hcp[17] === 14, JSON.stringify(w).slice(0, 200));
     ok(f.courses[0].tees[0].yards[6] === 182, 'edit published');
     ok(files.get('golf/courses.json').message === 'Golf course list: Added Wilderness Club', 'commit message');
     ok([...files.keys()].some(k => /^golf\/backups\/courses-\d{8}-\d{6}\.json$/.test(k)), 'backup saved');

@@ -55,7 +55,7 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 `golf/courses.json` lists courses anyone can pick (**Courses → Find a course**, or from **Start a round**), so players don't type scorecards:
 
 ```
-{ version: "2026-12-18T17:55Z", updated: "2026-12-18",
+{ version: "2026-12-18T17:55Z", updated: "2026-12-18", customTees: ["Combo"],
   courses: [{ id: "aspen-meadows", name, city, state, lat, lon, holes: 18 | 9,
               par: [18], hcp: [18], tees: [{ name: "Blue", rating, slope, yards: [18] }] }] }
 ```
@@ -63,6 +63,7 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - **Loading:** the app fetches `courses.json?t=<now>` with `cache: 'no-store'` at start when its copy is over 6 hours old, when Find a course opens and the copy is over an hour old, and on **⋯ → Reload course list**. The copy lives in `localStorage` `clsGolf.v1.courseList` for offline use. The service worker skips this file. A fetched file with an older `version` than the copy is ignored (the website can serve the old file for a minute after a publish).
 - **Near me:** the browser's location (`getCurrentPosition`, 5-minute cache) and the haversine distance to each course's `lat`/`lon` (the clubhouse). Courses within `settings.radius` miles (5/10/25/50/100, default 10), nearest first. Typing in search ignores the radius and matches every word against name, city and state (accents ignored).
 - **Picking a course** copies one set of tees into the player's own courses with `GolfCourses.toLocal()`: id `cl-<course id>-<tee>` (the same on every device, so sync doesn't duplicate it) and `src: { id, tee }`. When a newer list loads, copies with `src` are refreshed (`useList()` in `golf.js`); rounds keep their own copy of the course, so old scorecards don't change. Saving a course in the course editor drops `src`: an edited copy is the player's own.
+- **Tee names:** the standard list is `TEES` in `golf.js` (Black, Blue, Gold, Copper, White, Red, Silver, Bronze, Green). The admin's tee dropdown has **+ Custom tee…**: a new name waits in `clsGolf.v1.admin` `customTees` until the next publish, which writes every non-standard tee name (old `customTees`, new ones and any used by a course) to `courses.json` `customTees`. Every device then offers them (`allTees()`), in the admin editor and in the player's own course editor.
 - **Course ids** never change once published (new ones come from the name, city and state, made unique), so players' copies keep following the right course.
 
 ### Admin editor and publish

@@ -2,7 +2,7 @@
    Strategy: answer from the cache right away, then check the network in the
    background. If a page changed, store the new copy and tell the page,
    which shows a "new version is ready" message. */
-const CACHE = 'golf-stats-v18';
+const CACHE = 'golf-stats-v19';
 const FILES = ['./', 'index.html', 'how-to.html', 'golf.js', 'courselist.js', 'gistsync.js', 'helpchat.js', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

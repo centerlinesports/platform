@@ -16,7 +16,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.12';
+  const VERSION = '1.13';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,7 +26,7 @@
   const sgn = n => n === 0 ? 'E' : (n > 0 ? '+' + n : String(n));
   const sgn1 = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1);
   const fmtDate = s => { try { return new Date(s + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return s; } };
-  const TEES = ['Black', 'Blue', 'Gold', 'Copper', 'White', 'Red', 'Silver', 'Bronze'];
+  const TEES = ['Black', 'Blue', 'Gold', 'Copper', 'White', 'Red', 'Silver', 'Bronze', 'Green'];
   const STD_PARS = [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5];
   const STD_HCP = [7, 1, 15, 11, 3, 13, 17, 5, 9, 8, 2, 16, 12, 4, 14, 18, 6, 10];
 
@@ -1070,7 +1070,7 @@
     f.innerHTML = `
       <label class="field"><span>Course name</span><input data-k="name" value="${esc(c.name)}" placeholder="e.g. Pine Valley Muni" autocomplete="off"></label>
       <div class="fields2">
-        <label class="field"><span>Tees</span><select data-k="tees">${(TEES.includes(c.tees) || !c.tees ? TEES : [c.tees, ...TEES]).map(t => `<option ${t === (c.tees || 'White') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <label class="field"><span>Tees</span><select data-k="tees">${(allTees().includes(c.tees) || !c.tees ? allTees() : [c.tees, ...allTees()]).map(t => `<option ${t === (c.tees || 'White') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
         <label class="field"><span>Holes</span><select data-k="size"><option value="18" ${c.holes.length === 18 ? 'selected' : ''}>18</option><option value="9" ${c.holes.length === 9 ? 'selected' : ''}>9</option></select></label>
         <label class="field"><span>Course rating</span><input data-k="rating" inputmode="decimal" value="${c.rating ?? ''}" placeholder="71.2"></label>
         <label class="field"><span>Slope</span><input data-k="slope" inputmode="numeric" value="${c.slope ?? ''}" placeholder="125"></label>
@@ -1197,7 +1197,7 @@
     return listBusy;
   }
   function useList(d) {
-    shared = { version: d.version || null, updated: d.updated || null, courses: d.courses, fetched: Date.now() }; saveShared();
+    shared = { version: d.version || null, updated: d.updated || null, customTees: Array.isArray(d.customTees) ? d.customTees : [], courses: d.courses, fetched: Date.now() }; saveShared();
     let n = 0;
     db.courses.forEach((c, i) => {
       if (!c.src) return;
@@ -1216,9 +1216,21 @@
     return loadList().then(ch => { toast(ch ? `Course list updated: ${listLabel()}.` : `Course list is up to date (${listLabel()}).`); if ($('#fcList')) drawFind(); },
       () => toast('Couldn\'t reach the course list. Using the copy saved on this device.'));
   }
+  // Tee names: the standard ones, plus custom tees the admin added to the course list
+  // (published in courses.json as customTees, so they show on every device), plus any
+  // custom tee added on this admin device and not published yet.
+  const sameName = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  function allTees() {
+    const out = TEES.slice();
+    const add = n => { n = String(n || '').trim(); if (n && !out.some(x => sameName(x, n))) out.push(n); };
+    (shared.customTees || []).forEach(add);
+    if (typeof adm !== 'undefined') { ((adm.base && adm.base.customTees) || []).forEach(add); (adm.customTees || []).forEach(add); }
+    return out;
+  }
   const RADII = [5, 10, 25, 50, 100];
   const radius = () => (RADII.includes(settings.radius) ? settings.radius : 10);
-  const teeDots = tees => `<span class="teedots" aria-hidden="true">${tees.map(t => `<i style="background:${teeColor(t.name)}"></i>`).join('')}</span>`;
+  // Each tee as a colored dot with its name, so a white tee doesn't look like an empty circle.
+  const teeDots = tees => tees.length ? `<span class="teedots">${tees.map(t => `<em><i style="background:${teeColor(t.name)}" aria-hidden="true"></i>${esc(t.name || 'Tees')}</em>`).join('')}</span>` : '';
   const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const fmtMi = d => d == null ? '' : d < 10 ? d.toFixed(1) + ' mi' : Math.round(d) + ' mi';
 
@@ -1305,7 +1317,7 @@
     GC.github(adm.token).read().then(f => {
       const d = f.text ? JSON.parse(f.text) : { courses: [] };
       if (!GC.validList(d)) throw new Error('golf/courses.json on GitHub isn\'t a course list.');
-      adm.base = { sha: f.sha, version: d.version || null, courses: d.courses, at: Date.now() };
+      adm.base = { sha: f.sha, version: d.version || null, customTees: Array.isArray(d.customTees) ? d.customTees : [], courses: d.courses, at: Date.now() };
       // Drop changes that now match GitHub (someone published the same thing).
       Object.keys(adm.changes).forEach(id => { const b = d.courses.find(c => c.id === id), ch = adm.changes[id]; if ((ch === null && !b && !/^new-/.test(id)) || (ch && b && GC.same(b, ch))) delete adm.changes[id]; });
       saveAdm();
@@ -1340,8 +1352,8 @@
     const del = Object.keys(adm.changes).filter(id => adm.changes[id] === null).map(id => admBase().find(c => c.id === id)).filter(Boolean);
     el.innerHTML = `<div class="chips admf" role="group" aria-label="Show"><button data-act="admF" data-v="all" aria-pressed="${admF === 'all'}">All ${all.length}</button><button data-act="admF" data-v="changed" aria-pressed="${admF === 'changed'}">Changed ${chg.length + del.length}</button><button data-act="admF" data-v="fix" aria-pressed="${admF === 'fix'}">Needs fixing ${fix.length}</button></div>
       <div class="list">${rows.map(({ c, st }) => { const p = GC.check(GC.clean(c)), err = p.some(x => x.k === 'err'), noLoc = p.some(x => x.fix);
-        return `<button class="item${admSel === c.id ? ' sel' : ''}" data-act="admOpen" data-c="${esc(c.id)}"><span class="t"><b>${c.name ? esc(c.name) : '<i class="muted">New course</i>'}</b><span>${esc([c.city, c.state].filter(Boolean).join(', ') || '–')} · ${c.holes} holes</span>${teeDots(c.tees)}</span>
-          ${err ? '<span class="badge warn">FIX</span>' : noLoc ? '<span class="badge warn">NO LOCATION</span>' : ''}${st === 'new' ? '<span class="badge new">NEW</span>' : st === 'ed' ? '<span class="badge ed">EDITED</span>' : ''}<span class="chev" aria-hidden="true">›</span></button>`; }).join('')}
+        return `<button class="item${admSel === c.id ? ' sel' : ''}" data-act="admOpen" data-c="${esc(c.id)}"><span class="t"><b>${c.name ? esc(c.name) : '<i class="muted">New course</i>'}</b><span>${[c.city, c.state].filter(Boolean).length ? esc([c.city, c.state].filter(Boolean).join(', ')) + ' · ' : ''}${c.holes} holes</span>${teeDots(c.tees)}</span>
+          <span class="badges">${err ? '<span class="badge fix">FIX</span>' : noLoc ? '<span class="badge fix">NO LOCATION</span>' : ''}${st === 'new' ? '<span class="badge new">NEW</span>' : st === 'ed' ? '<span class="badge ed">EDITED</span>' : ''}</span><span class="chev" aria-hidden="true">›</span></button>`; }).join('')}
       ${admF !== 'fix' ? del.map(c => `<div class="item gone"><span class="t"><b>${esc(c.name)}</b><span>Will be deleted when you publish</span></span><button class="btn small" data-act="admUndel" data-c="${esc(c.id)}">Undo</button></div>`).join('') : ''}</div>
       ${!all.length && !del.length ? `<p class="sub" style="margin-top:12px">${admLoading ? 'Loading…' : 'No courses yet. Tap + New course, paste the scorecard, and publish.'}</p>` : !rows.length ? '<p class="sub" style="margin-top:12px">Nothing here.</p>' : ''}`;
   }
@@ -1375,12 +1387,12 @@
           <div class="row"><button class="btn small" data-act="admHere">📍 Use my location</button><input id="admMap" class="maplink" placeholder="Or paste a map link" autocomplete="off" aria-label="Paste a Google or Apple Maps link"></div>
           <p class="note" id="admLocMsg">${loc ? `<a href="https://maps.apple.com/?ll=${c.lat},${c.lon}&q=${encodeURIComponent(c.name || 'Course')}" target="_blank" rel="noopener">Check it on a map</a>` : 'At the clubhouse? Tap Use my location. Or share the course from Google Maps or Apple Maps and paste the link.'}</p></div>
         <div class="row" style="margin-top:14px"><span class="label" style="margin:0;flex:1">Tees</span><button class="btn small" data-act="admAddTee">+ Add tee</button></div>
-        <datalist id="teeNames">${GC.TEE_NAMES.map(x => `<option value="${x}">`).join('')}</datalist>
-        <div class="teeedit">${c.tees.map((x, i) => `<div class="teerow${i === admTee ? ' on' : ''}"><i style="background:${teeColor(x.name)}"></i>
-          <input data-tf="name" data-ti="${i}" value="${esc(x.name)}" list="teeNames" aria-label="Tee name" placeholder="Name">
-          <input data-tf="rating" data-ti="${i}" value="${x.rating ?? ''}" inputmode="decimal" placeholder="Rating" aria-label="${esc(x.name)} rating">
-          <input data-tf="slope" data-ti="${i}" value="${x.slope ?? ''}" inputmode="numeric" placeholder="Slope" aria-label="${esc(x.name)} slope">
-          <button class="x" data-act="admDelTee" data-ti="${i}" aria-label="Remove ${esc(x.name)} tees">×</button></div>`).join('')}</div>
+        <div class="teeedit">${c.tees.map((x, i) => { const names = allTees(); if (x.name && !names.some(n => sameName(n, x.name))) names.push(x.name);
+          return `<div class="teerow${i === admTee ? ' on' : ''}"><i style="background:${teeColor(x.name)}"></i>
+          <select class="tname" data-tf="name" data-ti="${i}" aria-label="Tee name">${x.name ? '' : '<option value="" selected>Pick tees</option>'}${names.map(n => `<option ${sameName(n, x.name) ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__custom">+ Custom tee…</option></select>
+          <button class="x" data-act="admDelTee" data-ti="${i}" aria-label="Remove ${esc(x.name)} tees">×</button>
+          <label class="tf r"><span>Rating</span><input data-tf="rating" data-ti="${i}" value="${x.rating ?? ''}" inputmode="decimal" placeholder="71.2" aria-label="${esc(x.name)} rating"></label>
+          <label class="tf s"><span>Slope</span><input data-tf="slope" data-ti="${i}" value="${x.slope ?? ''}" inputmode="numeric" placeholder="128" aria-label="${esc(x.name)} slope"></label></div>`; }).join('')}</div>
       </div>
       <div class="card"><span class="label" style="margin-top:0">Paste the scorecard</span>
         <textarea id="admPaste" rows="6" placeholder="Copy the scorecard from the course website, or type it. One row per tee, e.g.&#10;Blue 402 365 158 512 …&#10;Par 4 4 3 5 …&#10;Handicap 7 1 15 11 …&#10;Blue rating 71.2 slope 128"></textarea>
@@ -1412,6 +1424,7 @@
       admEd[k] = k === 'lat' || k === 'lon' ? nv(t.value) : t.value;
     } else if (t.dataset.tf) {
       const x = admEd.tees[+t.dataset.ti]; if (!x) return;
+      if (t.dataset.tf === 'name' && t.value === '__custom') { t.value = x.name; customTeeSheet(+t.dataset.ti); return; }
       x[t.dataset.tf] = t.dataset.tf === 'name' ? t.value : nv(t.value);
       if (t.dataset.tf === 'name') { const dot = t.parentNode.querySelector('i'); if (dot) dot.style.background = teeColor(t.value); }
     } else if (t.dataset.hf) {
@@ -1444,9 +1457,9 @@
     admNote = ($('#admNote') || {}).value || '';
     btn.disabled = true;
     const prog = s => { const p = $('#admProg'); if (p) { p.classList.remove('warn'); p.textContent = s; } };
-    GC.publish({ token: adm.token, changes: adm.changes, note: admNote, progress: prog }).then(res => {
-      adm.base = { sha: res.sha, version: res.data.version, courses: res.data.courses, at: Date.now() };
-      adm.changes = {}; admNote = ''; admSel = null; admEd = null; saveAdm();
+    GC.publish({ token: adm.token, changes: adm.changes, customTees: adm.customTees || [], note: admNote, progress: prog }).then(res => {
+      adm.base = { sha: res.sha, version: res.data.version, customTees: res.data.customTees || [], courses: res.data.courses, at: Date.now() };
+      adm.changes = {}; adm.customTees = []; admNote = ''; admSel = null; admEd = null; saveAdm();
       useList(res.data); closeSheet(); renderAdmin();
       toast(`Published: ${res.data.courses.length} course${res.data.courses.length === 1 ? '' : 's'}. Live for everyone in about a minute.`);
     }).catch(e => { const p = $('#admProg'); if (p) { p.classList.add('warn'); p.textContent = e.message || String(e); } btn.disabled = false; });
@@ -1456,6 +1469,25 @@
     toast('Finding where you are…');
     navigator.geolocation.getCurrentPosition(p => { if (!admEd) return; admEd.lat = Math.round(p.coords.latitude * 1e5) / 1e5; admEd.lon = Math.round(p.coords.longitude * 1e5) / 1e5; admCommit(); drawAdmEd(); toast(`Location set (within about ${Math.round(p.coords.accuracy * 1.094)} yards).`); },
       e => toast(e.code === 1 ? 'Location is off for this site. Allow it in your browser settings.' : 'Couldn\'t find where you are. Try again outside.'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  }
+  // A tee name that isn't in the list: kept on this device until the next publish, then in
+  // courses.json (customTees), so it's in the tee list on every device after that.
+  function customTeeSheet(i) {
+    sheet(`<h2>Add a custom tee</h2><p class="sub">For tees that aren't in the list, like Combo or Family. It's saved with the course list when you publish, so it shows in the tee list next time, on all your devices.</p>
+      <label class="field"><span>Tee name</span><input id="ctName" maxlength="20" autocomplete="off" placeholder="e.g. Combo"></label>
+      <p class="note" id="ctMsg" role="status"></p>
+      <div class="row end"><button class="btn" data-act="admBackToEd">Cancel</button><button class="btn pri" data-act="ctAdd" data-ti="${i}">Add tee</button></div>`);
+    setTimeout(() => { const f = $('#ctName'); if (f) f.focus(); }, 50);
+  }
+  function addCustomTee(i) {
+    let n = ($('#ctName').value || '').trim().replace(/\s+/g, ' ');
+    if (!n) { $('#ctMsg').textContent = 'Type a name first.'; return; }
+    n = n[0].toUpperCase() + n.slice(1);
+    const known = allTees().find(x => sameName(x, n));
+    if (admEd && admEd.tees.some((t, j) => j !== i && sameName(t.name, known || n))) { $('#ctMsg').textContent = 'This course already has those tees.'; return; }
+    if (!known) { adm.customTees = (adm.customTees || []).concat(n); }
+    if (admEd && admEd.tees[i]) { admEd.tees[i].name = known || n; admTee = i; admCommit(); }
+    saveAdm(); closeSheet(); drawAdmEd(); toast(known ? `${known} is already in the list.` : `${n} added to the tee list.`);
   }
   function adminSettings() {
     return `<span class="label">Course list admin</span>${isAdmin()
@@ -1781,8 +1813,10 @@
       case 'admNew': { admLeave(); const id = 'new-' + uid(); const c = GC.blankCourse(id); adm.changes[id] = GC.clean(c); saveAdm(); admOpen(id); drawAdmTop(); drawAdmList(); drawAdmEd(); window.scrollTo(0, 0); const f = $('[data-af="name"]'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); break; }
       case 'admOpen': admLeave(); admOpen(b.dataset.c); drawAdmList(); drawAdmEd(); drawAdmTop(); window.scrollTo(0, 0); break;
       case 'admBack': case 'admDone': admLeave(); renderAdmin(); window.scrollTo(0, 0); break;
+      case 'ctAdd': addCustomTee(+b.dataset.ti); break;
+      case 'admBackToEd': closeSheet(); drawAdmEd(); break;
       case 'admTee': admTee = +b.dataset.ti; drawAdmEd(); break;
-      case 'admAddTee': { const used = admEd.tees.map(t => t.name); const name = TEES.find(t => !used.includes(t)) || ''; admEd.tees.push({ name, rating: null, slope: null, yards: Array(admEd.holes).fill(null) }); admTee = admEd.tees.length - 1; admCommit(); drawAdmEd(); break; }
+      case 'admAddTee': { const used = admEd.tees.map(t => t.name); const name = TEES.find(t => !used.some(u => sameName(u, t))) || ''; admEd.tees.push({ name, rating: null, slope: null, yards: Array(admEd.holes).fill(null) }); admTee = admEd.tees.length - 1; admCommit(); drawAdmEd(); break; }
       case 'admDelTee': if (admEd.tees.length <= 1) { toast('Keep at least one set of tees.'); break; } admEd.tees.splice(+b.dataset.ti, 1); admTee = 0; admCommit(); drawAdmEd(); break;
       case 'admPaste': { const pc = GC.parseCard($('#admPaste').value);
         if (!pc.par.length && !pc.hcp.length && !pc.tees.length) { $('#admFound').textContent = 'No Par, Handicap or tee rows found. Start each row with its label, e.g. "Par 4 4 3 …" or "Blue 402 365 …".'; break; }
