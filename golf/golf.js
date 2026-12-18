@@ -16,7 +16,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.12';
+  const VERSION = '1.13';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1661,6 +1661,15 @@
     document.body.appendChild(u);
     setTimeout(() => { const b = $('[data-upd="now"]', u); if (b) b.focus(); }, 50);
   }
+  // Show the popup only when the saved golf.js really has a different VERSION, so a
+  // file that changed without a new version (or a slow web cache) never shows it.
+  async function updateIfNewer() {
+    try {
+      const t = await (await fetch('golf.js')).text(), m = t.match(/const VERSION = '([^']+)'/);
+      if (m && m[1] === VERSION) return;
+    } catch (err) {}
+    showUpdate();
+  }
   function justUpdated() {
     try { if (!sessionStorage.getItem(UPD_KEY)) return; sessionStorage.removeItem(UPD_KEY); } catch (err) { return; }
     setTimeout(() => toast(`✓ Updated to version ${VERSION}`), 400);
@@ -1906,7 +1915,7 @@
 
   // Offline: a service worker keeps the app on the device after the first visit.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'update-ready') showUpdate(); });
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'update-ready') updateIfNewer(); });
     // Say hello so a worker that found an update before this page listened can still tell it.
     navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { const c = navigator.serviceWorker.controller; if (c) c.postMessage('hello'); }).catch(() => {});
   }
