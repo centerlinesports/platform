@@ -39,7 +39,9 @@ If your course isn't in the list, add it by hand:
 - **Common layouts:** tap **Par 72**, **Par 71**, **Par 70**, **Par 3 course** or **9 holes, par 36** to set every par at once, then change the few holes that differ.
 - **Paste the scorecard:** copy the rows from the course's website (or type them) into the box and tap **Fill from text**. Rows labeled **Par**, **Yards** (or a tee color like Blue) and **Handicap** are picked up; front and back nine on separate rows is fine; Out/In/Total numbers are skipped; and "Rating 71.2 Slope 128" fills those boxes. Check the holes below before saving.
 
-You can fix a hole's par in the middle of a round with **Edit par** on the hole screen. The change is saved to the course too.
+You can fix a hole's par, yards or handicap in the middle of a round with **Edit par** on the hole screen. The change is saved to the course too.
+
+Courses **from the course list** are locked, so the list stays right for everyone and your copy keeps getting its updates. The hole screen shows **🔒 From the course list** with a **Fix this round** button instead. Use it when something is different just for today, like a moved tee box. It changes this round's par and stats only, not the course. On a device that keeps the course list (section 12), the button is **Edit in course list**. It opens that course in the editor at that hole, so your fix goes to everyone when you publish.
 
 ## 3. Play a round
 
