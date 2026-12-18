@@ -51,7 +51,7 @@ let current = null;
 async function test(device, name, fn) {
   if (process.env.VERBOSE) console.log("…", device, name);
   try { await fn(); passed++; results.push(`  ✓ ${device}: ${name}`); }
-  catch (e) { if (current) await current.screenshot({ path: path.join(out, `FAILED-${device}-${name.replace(/\W+/g, '-').slice(0, 40)}.png`) }).catch(() => {}); failed++; results.push(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
+  catch (e) { if (current) await current.screenshot({ path: path.join(out, `FAILED-${device}-${name.replace(/\W+/g, '-').slice(0, 40)}.png`) }).catch(() => {}); failed++; results.push(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split("\n").slice(0, process.env.VERBOSE ? 30 : 1).join("\n      ")}`); }
 }
 function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 
@@ -65,6 +65,8 @@ async function openApp(ctx, url = APP) {
   return page;
 }
 const tap = (page, sel) => page.locator(sel).first().click();
+// Click after scrolling the element to the middle (the bottom bar on phones can cover the very bottom).
+const cc = async (page, sel) => { const l = page.locator(sel).first(); await l.evaluate(el => el.scrollIntoView({ block: 'center' })); await l.click(); };
 const visible = (page, sel) => page.locator(sel).first().isVisible();
 
 // Golf math, checked once (no browser layout needed).
@@ -575,6 +577,180 @@ if (!ONLY || ONLY === 'Mac') {
     ok(/Needs attention/.test(await a.locator('[data-act=sync]').innerText()), 'expired token shows in the menu');
     await ctxA.close(); await ctxB.close();
   });
+}
+
+// Shared course list: Find a course (Near me, search, tees) and the admin editor that publishes to GitHub.
+// A made-up list for the tests; the real golf/courses.json is edited in the app.
+const T18 = (a, b) => Array.from({ length: 18 }, (_, i) => a + ((i * b) % 120));
+const LIST = { version: '2026-12-10T10:00Z', updated: '2026-12-10', courses: [
+  { id: 'aspen-meadows', name: 'Aspen Meadows', city: 'Lakeview', state: 'CO', lat: 39.76, lon: -105.0, holes: 18, par: [4,4,3,5,4,4,3,4,5,4,4,3,5,4,4,3,4,5], hcp: [7,1,15,11,3,13,17,5,9,8,2,16,12,4,14,18,6,10],
+    tees: [{ name: 'Blue', rating: 71.2, slope: 128, yards: T18(300, 37) }, { name: 'White', rating: 69.1, slope: 121, yards: T18(280, 31) }] },
+  { id: 'cedar-flats', name: 'Cedar Flats', city: 'Millbrook', state: 'CO', lat: 39.85, lon: -105.05, holes: 9, par: [4,4,3,5,4,4,3,4,5], hcp: [1,3,5,7,9,2,4,6,8],
+    tees: [{ name: 'White', rating: 34.5, slope: 113, yards: [350,360,150,480,370,340,160,390,500] }] },
+  { id: 'pine-hollow', name: 'Pine Hollow', city: 'Far Town', state: 'MT', lat: 46.5, lon: -112.0, holes: 18, par: [4,4,3,5,4,4,3,4,5,4,4,3,5,4,4,3,4,5], hcp: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],
+    tees: [{ name: 'Gold', rating: 70, slope: 125, yards: T18(310, 29) }] },
+] };
+{
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await openApp(ctx);
+  await test('Math', 'course list: scorecard paste with a row per tee, map links, miles', async () => {
+    const r = await page.evaluate(() => {
+      const G = window.GolfCourses;
+      const pc = G.parseCard(`Hole 1 2 3 4 5 6 7 8 9 Out\nBlack 431 388 176 548 410 395 189 445 561 3543\nBlue 402 365 158 512 388 371 166 420 530 3312\nPar 4 4 3 5 4 4 3 4 5 36\nHandicap 7 1 15 11 3 13 17 5 9\nBlack 431 388 176 548 410 395 189 445 561\nBlue 410 172 545 380 395 415 190 405 520 3432\nPar 4 3 5 4 4 4 3 4 5\nHandicap 8 16 2 12 4 10 18 6 14\nBlue rating 71.2 slope 128\nBlack 73.4/135`);
+      return { holes: pc.holes, par: pc.par.length, tees: pc.tees.map(t => `${t.name}:${t.yards.length}:${t.rating}/${t.slope}`).join(' '),
+        g: G.parseLatLon('https://www.google.com/maps/place/X/@39.9,-104.8,17z/data=!3m1!4b1!4m6!3m5!8m2!3d39.9512!4d-104.8401'),
+        a: G.parseLatLon('https://maps.apple.com/?ll=48.8642,-115.0517&q=Club'), plain: G.parseLatLon('39.7, -105.0'), bad: G.parseLatLon('no numbers'),
+        mi: G.miles({ lat: 39.7392, lon: -104.9903 }, { lat: 40.015, lon: -105.2705 }),
+        ids: G.applyChanges([{ id: 'oak-park', name: 'Oak Park', holes: 9, par: [], hcp: [], tees: [] }], { 'new-1': { ...G.blankCourse('new-1'), name: 'Oak Park' } }).courses.map(c => c.id).join(',') };
+    });
+    ok(r.holes === 18 && r.par === 18, 'pars ' + JSON.stringify(r));
+    ok(r.tees === 'Black:18:73.4/135 Blue:18:71.2/128', r.tees);
+    ok(r.g.lat === 39.9512 && r.g.lon === -104.8401, 'google pin ' + JSON.stringify(r.g));
+    ok(r.a.lat === 48.8642 && r.plain.lon === -105 && r.bad === null, 'apple and plain');
+    ok(Math.abs(r.mi - 24.4) < 0.5, 'Denver to Boulder ' + r.mi);
+    ok(r.ids === 'oak-park,oak-park-2', 'new ids stay unique: ' + r.ids);
+  });
+  await ctx.close();
+}
+for (const D of ['iPhone 320', 'Mac']) {
+  if (ONLY && !D.startsWith(ONLY)) continue;
+  const vp = D === 'Mac' ? { viewport: { width: 1440, height: 900 } } : { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true };
+  // Near Aspen Meadows (about 1 mile) and Cedar Flats (about 7 miles); Pine Hollow is far away.
+  const ctx = await browser.newContext({ ...vp, serviceWorkers: 'block', geolocation: { latitude: 39.75, longitude: -105.01 }, permissions: ['geolocation'] });
+  let listBody = JSON.stringify(LIST);
+  await ctx.route('**/golf/courses.json*', r => r.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: listBody }));
+  const page = await openApp(ctx); current = page;
+  await page.waitForFunction(() => window.golf.shared.courses.length === 3);
+  await test(D, 'find a course: near me, search, pick tees, then tee off there', async () => {
+    await page.click('[data-act=newRound]');
+    await page.waitForSelector('#sheet #fcList .item');
+    await page.waitForFunction(() => /within 10 miles/.test(document.querySelector('#fcList').textContent));
+    const names = await page.locator('#fcList .item b').allTextContents();
+    ok(names.join('|') === 'Aspen Meadows|Cedar Flats', 'nearest first, far course hidden: ' + names.join('|'));
+    ok(/mi/.test(await page.locator('#fcList .dist').first().textContent()), 'distance shown');
+    await page.screenshot({ path: path.join(out, `${D}-find-near-me.png`) });
+    await page.fill('#fcQ', 'pine');
+    ok((await page.locator('#fcList .item b').allTextContents()).join() === 'Pine Hollow', 'search finds the far course');
+    await page.fill('#fcQ', '');
+    await page.click('#fcList [data-c="aspen-meadows"]');
+    await page.click('#fcList [data-act=findTee][data-t="White"]');
+    await page.waitForSelector('#sheet #nrCourse');
+    ok(await page.$eval('#nrCourse', s => s.options[s.selectedIndex].text) === 'Aspen Meadows · White', 'new round has the course picked');
+    const c = await page.evaluate(() => window.golf.db.courses[0]);
+    ok(c.id === 'cl-aspen-meadows-white' && c.rating === 69.1 && c.holes.length === 18 && c.holes[0].yards === 280 && c.src.tee === 'White', JSON.stringify(c).slice(0, 200));
+    await page.click('[data-act=startRound]');
+    ok(await page.evaluate(() => window.golf.db.rounds[0].course.name === 'Aspen Meadows'), 'round started');
+  });
+  await test(D, 'Reload picks up a new list and the added course follows it', async () => {
+    const l2 = JSON.parse(JSON.stringify(LIST)); l2.version = '2026-12-11T10:00Z'; l2.updated = '2026-12-11'; l2.courses[0].tees[1].rating = 69.5;
+    listBody = JSON.stringify(l2);
+    await page.evaluate(() => document.querySelector('#sheet') && document.querySelector('#sheet').remove());
+    await tap(page, '#menuBtn');
+    ok(/3 courses/.test(await page.locator('#sheet [data-act=reloadCourses]').innerText()), 'menu shows the list');
+    await page.click('#sheet [data-act=reloadCourses]');
+    await page.waitForFunction(() => window.golf.shared.version === '2026-12-11T10:00Z');
+    ok(await page.evaluate(() => window.golf.db.courses[0].rating === 69.5), 'copied course updated');
+    ok(await page.evaluate(() => window.golf.db.rounds[0].course.rating === 69.1), 'the round keeps what it was played with');
+  });
+  await test(D, 'Settings: Near me distance', async () => {
+    await tap(page, '#menuBtn'); await page.click('#sheet [data-act=settings]');
+    await page.click('#sheet [data-act=radius][data-v="5"]');
+    ok(await page.evaluate(() => window.golf.settings.radius === 5), 'saved');
+    await page.click('[data-act=closeSettings]');
+    await page.click('[data-go=courses] >> visible=true');
+    await page.click('#courses [data-act=findCourse]');
+    await page.waitForFunction(() => /within 5 miles/.test(document.querySelector('#fcList').textContent));
+    ok((await page.locator('#fcList .item b').allTextContents()).join() === 'Aspen Meadows', 'only the closest one now');
+    await page.click('[data-act=findNear][data-v="0"]');
+    ok(await page.locator('#fcList .item').count() === 3, 'All courses');
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    ok(sw, 'no sideways scrolling');
+    await page.evaluate(() => document.querySelector('#sheet').remove());
+  });
+  await ctx.close();
+
+  // Admin: a stand-in for GitHub's contents API holds the repo's files.
+  const files = new Map([['golf/courses.json', { sha: 's1', text: JSON.stringify(LIST) }]]); let shaN = 1, conflictOnce = true;
+  const gh = async route => {
+    const req = route.request(), u = new URL(req.url());
+    const json = (status, body) => route.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Authorization, Content-Type, Accept, X-GitHub-Api-Version', 'access-control-allow-methods': 'GET,PUT,DELETE' } });
+    if (req.headers()['authorization'] !== 'Bearer admin-token') return json(401, { message: 'Bad credentials' });
+    const p = decodeURIComponent(u.pathname.replace('/repos/centerlinesports/platform/contents/', ''));
+    if (req.method() === 'GET') {
+      if (p === 'golf/backups') return json(200, [...files].filter(([k]) => k.startsWith('golf/backups/')).map(([k, v]) => ({ name: k.split('/').pop(), path: k, sha: v.sha })));
+      const f = files.get(p); if (!f) return json(404, { message: 'Not Found' });
+      return json(200, { sha: f.sha, content: Buffer.from(f.text).toString('base64') });
+    }
+    const b = JSON.parse(req.postData());
+    if (req.method() === 'DELETE') { files.delete(p); return json(200, {}); }
+    const f = files.get(p);
+    if (p === 'golf/courses.json' && conflictOnce) { conflictOnce = false; files.set(p, { sha: 's-other', text: f.text }); return json(409, { message: 'conflict' }); }
+    if (f && b.sha !== f.sha) return json(409, { message: 'sha mismatch' });
+    const sha = 's' + (++shaN); files.set(p, { sha, text: Buffer.from(b.content, 'base64').toString(), message: b.message });
+    return json(f ? 200 : 201, { content: { sha } });
+  };
+  const actx = await browser.newContext({ ...vp, serviceWorkers: 'block', geolocation: { latitude: 48.8642, longitude: -115.0517 }, permissions: ['geolocation'] });
+  await actx.route('**/golf/courses.json*', r => r.fulfill({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(LIST) }));
+  await actx.route('https://api.github.com/**', gh);
+  const a = await openApp(actx); current = a;
+  await test(D, 'course list admin: token in Settings, then the admin list', async () => {
+    await tap(a, '#menuBtn'); await a.click('#sheet [data-act=settings]');
+    await a.click('#sheet details.quick summary >> text=Keep the shared course list');
+    await a.fill('#admTok', 'wrong');
+    await a.click('[data-act=admSaveTok]');
+    await a.waitForFunction(() => /turned down the token/.test(document.querySelector('#admTokMsg').textContent));
+    await a.fill('#admTok', 'admin-token');
+    await a.click('[data-act=admSaveTok]');
+    await a.waitForSelector('#admin.on #admList .item');
+    await a.waitForFunction(() => /On GitHub: 3 courses/.test(document.querySelector('#admStatus').textContent));
+    ok(await a.locator('#admList .item').count() === 3, 'three courses');
+    if (D === 'Mac') ok(await a.locator('.tabs .admtab').isVisible(), 'Course list tab on the Mac');
+  });
+  await test(D, 'course list admin: new course from a pasted scorecard and a map link', async () => {
+    await cc(a, '[data-act=admNew]');
+    await a.fill('[data-af=name]', 'Wilderness Club');
+    await a.fill('[data-af=city]', 'Eureka'); await a.fill('[data-af=state]', 'MT');
+    await a.fill('#admPaste', 'Blue 402 365 158 512 388 371 166 420 530\nWhite 371 340 139 480 360 344 148 392 498\nPar 4 4 3 5 4 4 3 4 5\nHandicap 7 1 15 11 3 13 17 5 9\nBlue 410 172 545 380 395 415 190 405 520\nWhite 380 150 500 350 360 380 170 370 480\nPar 4 3 5 4 4 4 3 4 5\nHandicap 8 16 2 12 4 10 18 6 14\nBlue rating 71.2 slope 128\nWhite 69.0/122');
+    await cc(a, '[data-act=admPaste]');
+    ok(/Filled/.test(await a.locator('#admFound').textContent()), 'paste filled');
+    await cc(a, '[data-act=admTee][data-ti="1"]');
+    ok(await a.inputValue('[data-hf=yds][data-i="0"]') === '371', 'White yards on hole 1');
+    await a.fill('#admMap', 'https://maps.apple.com/?ll=48.8642,-115.0517&q=Wilderness');
+    ok(await a.inputValue('[data-af=lat]') === '48.8642', 'location from the link');
+    const checks = await a.locator('#admChecks').innerText();
+    ok(/18 pars, par 72/.test(checks) && /Handicaps 1 to 18/.test(checks) && /Every tee has 18 yardages/.test(checks), checks);
+    await a.screenshot({ path: path.join(out, `${D}-admin-edit.png`), fullPage: true });
+    ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling');
+    await cc(a, '[data-act=admDone] >> nth=0');
+    ok(/NEW/.test(await a.locator('#admList .item', { hasText: 'Wilderness Club' }).innerText()), 'NEW badge');
+  });
+  await test(D, 'course list admin: edit, delete, review and publish to GitHub', async () => {
+    await cc(a, '#admList [data-c="aspen-meadows"]');
+    await a.fill('[data-hf=yds][data-i="6"]', '182');
+    await cc(a, '[data-act=admDone] >> nth=0');
+    await cc(a, '#admList [data-c="pine-hollow"]');
+    await cc(a, '[data-act=admDel]'); await a.click('[data-act=confirmYes]');
+    ok(/3 changes/.test(await a.locator('.pubbar').innerText()), 'bar counts changes');
+    await cc(a, '[data-act=admReview]');
+    const rv = await a.locator('#sheet').innerText();
+    ok(/Added\s+Wilderness Club/.test(rv) && /Changed\s+Aspen Meadows/.test(rv) && /Blue tees, hole 7: \d+ → 182 yds/.test(rv) && /Deleted\s+Pine Hollow/.test(rv), rv.slice(0, 300));
+    await a.screenshot({ path: path.join(out, `${D}-admin-review.png`) });
+    await a.fill('#admNote', 'Added Wilderness Club');
+    await cc(a, '[data-act=admPublish]');
+    await a.waitForFunction(() => !document.querySelector('#sheet') && !document.querySelector('.pubbar'));
+    const f = JSON.parse(files.get('golf/courses.json').text);
+    ok(f.courses.map(c => c.id).join() === 'aspen-meadows,cedar-flats,wilderness-club-eureka-mt', f.courses.map(c => c.id).join());
+    const w = f.courses[2];
+    ok(w.lat === 48.8642 && w.tees.length === 2 && w.tees[0].yards[9] === 410 && w.tees[1].rating === 69 && w.hcp[17] === 14, JSON.stringify(w).slice(0, 200));
+    ok(f.courses[0].tees[0].yards[6] === 182, 'edit published');
+    ok(files.get('golf/courses.json').message === 'Golf course list: Added Wilderness Club', 'commit message');
+    ok([...files.keys()].some(k => /^golf\/backups\/courses-\d{8}-\d{6}\.json$/.test(k)), 'backup saved');
+    ok(await a.evaluate(() => window.golf.shared.courses.length === 3 && !Object.keys(window.golf.admin.changes).length), 'app uses the new list right away');
+    const errs = a.errors.filter(e => !/Failed to load resource/.test(e));   // the 401 and 409 above are on purpose
+    ok(!errs.length, errs.join('; '));
+  });
+  await actx.close();
 }
 
 await browser.close();

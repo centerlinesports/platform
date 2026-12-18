@@ -2,7 +2,7 @@
 
 **Live:** https://centerlinesports.app/golf/ · **Guide:** [HOW-TO-USE.md](HOW-TO-USE.md) (also built into `how-to.html`, opened from ⋯ → How to use)
 
-A free, phone-first golf stat tracker. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round (Classic, Hole by hole or Picture style), trends over time, a handicap estimate, export/import, optional sync between devices and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
+A free, phone-first golf stat tracker. Pick your course from a shared course list (Near me and search) or add it by hand. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round (Classic, Hole by hole or Picture style), trends over time, a handicap estimate, export/import, optional sync between devices and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
 
 ## Files
 
@@ -10,6 +10,9 @@ A free, phone-first golf stat tracker. Enter each hole in two quick steps (score
 |---|---|
 | `index.html` | The page: markup and all CSS (soft greens, rounded cards, big tap targets) |
 | `golf.js` | All app logic in one plain script (no build, no libraries); it loads `gistsync.js` with a dynamic `import()` |
+| `courselist.js` | Shared course list logic with no page access (`window.GolfCourses`): scorecard paste with a row per tee, map-link coordinates, haversine miles, checks, diff, and the GitHub publish. Loaded before `golf.js` |
+| `courses.json` | The shared course list players pick from. Edited in the app by the admin (see below), not by hand |
+| `backups/` | Created by the first publish: `courses-YYYYMMDD-HHMMSS.json`, the list as it was before each publish (newest 20 kept) |
 | `gistsync.js` | Copy of the shared sync engine `shared/gist-sync.js` (same one hockey and soccer use). Don't edit it here: edit the shared file, then run `node golf/build.mjs` |
 | `sw.js` | Service worker: caches the app so it opens with no signal on the course, and tells the page when a new version is saved. The page shows an **Update ready** popup (`showUpdate()` in `golf.js`): **Update now** reloads and a toast confirms the version; **Not now** waits for the next open |
 | `manifest.webmanifest`, `icon.png`, `apple-touch-icon.png` | Home Screen app install |
@@ -30,7 +33,7 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 
 ```
 { v: 1, active: <round id or null>, lastBackup: <ms>,
-  courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated }],
+  courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated, src? }],
   rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date: "YYYY-MM-DD",
               holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps, tee, appr, shots }],
               players: [{ name }], games: { skins, skinAmt, nassau, nassauAmt },
@@ -44,7 +47,31 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - **Export** writes `{ app: "centerline-golf", version, exported, courses, rounds }`. **Import** merges by `id`; on a clash the record with the newer `updated` wins.
 - Another open tab's changes are picked up through the `storage` event.
 - `players` are the other people in the group (up to 3, optional; older rounds simply have none). `h.ps` holds their scores in the same order; a missing value counts as par. Removing a player in **Players and games** drops their column and keeps the others' scores (matched by name).
-- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ name, art: 1-5, card: 'classic' | 'list' | 'picture', goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey', bag: [clubs] }`. `card` is the scorecard style (`scorecard(r)` in `golf.js` draws all three; default classic). While a round is open (`!r.finished`) every style shows scores only; fairway, GIR and putts appear once the round is finished. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
+- **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ name, radius, art: 1-5, card: 'classic' | 'list' | 'picture', goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey', bag: [clubs] }`. `card` is the scorecard style (`scorecard(r)` in `golf.js` draws all three; default classic). While a round is open (`!r.finished`) every style shows scores only; fairway, GIR and putts appear once the round is finished. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
+
+## Shared course list
+
+`golf/courses.json` lists courses anyone can pick (**Courses → Find a course**, or from **Start a round**), so players don't type scorecards:
+
+```
+{ version: "2026-12-18T17:55Z", updated: "2026-12-18",
+  courses: [{ id: "aspen-meadows", name, city, state, lat, lon, holes: 18 | 9,
+              par: [18], hcp: [18], tees: [{ name: "Blue", rating, slope, yards: [18] }] }] }
+```
+
+- **Loading:** the app fetches `courses.json?t=<now>` with `cache: 'no-store'` at start when its copy is over 6 hours old, when Find a course opens and the copy is over an hour old, and on **⋯ → Reload course list**. The copy lives in `localStorage` `clsGolf.v1.courseList` for offline use. The service worker skips this file. A fetched file with an older `version` than the copy is ignored (the website can serve the old file for a minute after a publish).
+- **Near me:** the browser's location (`getCurrentPosition`, 5-minute cache) and the haversine distance to each course's `lat`/`lon` (the clubhouse). Courses within `settings.radius` miles (5/10/25/50/100, default 10), nearest first. Typing in search ignores the radius and matches every word against name, city and state (accents ignored).
+- **Picking a course** copies one set of tees into the player's own courses with `GolfCourses.toLocal()`: id `cl-<course id>-<tee>` (the same on every device, so sync doesn't duplicate it) and `src: { id, tee }`. When a newer list loads, copies with `src` are refreshed (`useList()` in `golf.js`); rounds keep their own copy of the course, so old scorecards don't change. Saving a course in the course editor drops `src`: an edited copy is the player's own.
+- **Course ids** never change once published (new ones come from the name, city and state, made unique), so players' copies keep following the right course.
+
+### Admin editor and publish
+
+Same idea as the old Mahjong card editor. **⋯ → Settings → Keep the shared course list** saves a fine-grained token (repository `centerlinesports/platform`, **Contents: Read and write**) in `localStorage` `clsGolf.v1.admin`, together with the unpublished changes (`changes: { id: course | null }`, `null` = delete; new courses use a temporary `new-…` id) and the last copy read from the API (`base`). The token is checked with one read, and is only ever sent to `api.github.com`.
+
+- The **Course list** view (`#admin`, a top tab on iPad and Mac when a token is saved; ⋯ menu on any device) reads the file through the GitHub contents API, so it sees a publish at once instead of after the Pages rebuild. Two columns at 1000 px and up (list, editor); one screen at a time below that.
+- Every edit goes straight into `changes` (no Save button); a course edited back to the published version drops out of `changes`. `GolfCourses.check()` gives ✓/! lines; errors (`k: 'err'`) block publishing.
+- **Publish** (`GolfCourses.publish()`): GET `contents/golf/courses.json` (sha + content; over 1 MB falls back to `git/blobs`), apply `changes` on top of that latest copy, PUT the old text to `golf/backups/courses-<UTC stamp>.json`, PUT the new file with the sha (`version` = publish time), then delete backups past the newest 20. A 409/422 (someone published in between) re-reads and tries once more, so changes are merged rather than overwritten. Commit message: `Golf course list: <note>`. Errors are turned into plain messages (401 token expired, 403 no write access, 404 repo not visible).
+- After a publish the admin's own app uses the new list right away (`useList()`), and players get it within about a minute (Pages rebuild) on their next check or Reload.
 
 ## Playing partners, skins and Nassau
 
@@ -115,4 +142,4 @@ cd golf/tests && npm install && npx playwright install chromium
 node smoke.mjs                 # BROWSER=webkit for Safari's engine; ONLY=iPhone for one size
 ```
 
-Covers the golf math (GIR, scrambling, sand saves, putts per GIR, WHS differential and index), adding a course, playing 18 holes, putt limits, par-3 fairways, editing from the scorecard, the three scorecard styles and the open-round card, My bag and the centered club picker, sample rounds and stats, export/import, print layout and no sideways scrolling. CI: `.github/workflows/golf-tests.yml` (Chromium and WebKit).
+Covers the golf math (GIR, scrambling, sand saves, putts per GIR, WHS differential and index), adding a course, playing 18 holes, putt limits, par-3 fairways, editing from the scorecard, the three scorecard styles and the open-round card, My bag and the centered club picker, sample rounds and stats, export/import, print layout and no sideways scrolling. The shared course list part checks the scorecard paste with a row per tee, map links and miles, then (at 320 px and Mac sizes, with a made-up list and a stand-in for GitHub's contents API) Find a course with Near me, search and tees, Reload updating added courses, the Near me distance setting, and the admin editor: token check, new course from a paste and a map link, edit, delete, review, publish with a backup, and a publish that hits a conflict and retries. CI: `.github/workflows/golf-tests.yml` (Chromium and WebKit).

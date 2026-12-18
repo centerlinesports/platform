@@ -510,6 +510,107 @@ details.quick textarea{display:block;width:100%;min-width:0;box-sizing:border-bo
 
 /* Print: the scorecard only */
 .printonly{display:none}
+/* Find a course (shared course list) */
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:0 12px;min-height:48px;color:var(--muted);margin:0 0 10px}
+.search svg{flex:none}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:17px;padding:10px 0;-webkit-appearance:none;appearance:none}
+.findmode{margin:0 0 10px}
+.findhead{margin:2px 0 8px}
+.findlist .list{gap:8px}
+.findlist .item{padding:11px 12px;gap:10px}
+.findlist .item .t span{display:block}
+.teedots{display:flex;gap:3px;margin-top:5px}
+.item .t .teedots,#admList .item .t .teedots,.findlist .item .t .teedots{display:flex}
+.teedots i{display:block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.dist{font-weight:750;font-size:14px;white-space:nowrap;color:var(--ink)}
+.item .chev{color:#a9b8ae;font-size:22px;line-height:1}
+.badge{font-size:11px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:2px 8px;flex:none;white-space:nowrap}
+.badge.in,.badge.new{background:#dff0e4;color:var(--green)}
+.badge.ed{background:#fbefd5;color:var(--gold)}
+.badge.warn{background:#f9e0de;color:var(--red)}
+.fitem.open .item{border-color:var(--green);border-bottom-left-radius:0;border-bottom-right-radius:0}
+.teepick{border:2px solid var(--green);border-top:0;border-radius:0 0 18px 18px;padding:4px 12px 12px;background:var(--soft2);display:flex;flex-direction:column;gap:6px}
+.teepick .label{margin:8px 0 2px}
+.teepick button{display:flex;align-items:center;gap:10px;min-height:48px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:6px 12px;text-align:left;font-size:15px}
+.teepick button i{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.2)}
+.teepick button span{color:var(--muted);font-size:14px;margin-left:auto;text-align:right}
+.listinfo{margin:12px 0 10px}
+.inlink{border:0;background:none;padding:0;color:var(--green);font-weight:700;font-size:inherit;text-decoration:underline;cursor:pointer}
+.fromlist{display:block;font-size:12.5px;color:var(--green);font-weight:650}
+
+/* Course list admin */
+.admtag{background:var(--gold);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:3px 8px;vertical-align:4px}
+#admTop{position:sticky;top:var(--toph,64px);z-index:12;margin:-6px 0 12px;background:var(--bg);padding-top:6px}
+.pubbar{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 10px 8px 14px;margin-bottom:8px}
+.pubbar .t{flex:1;min-width:0;line-height:1.25;font-size:14px}.pubbar .t b{display:block;font-size:15.5px}
+.pubbar .btn{background:#fff;border-color:#fff;color:var(--ink)}
+.pubbar .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+@media (max-width:699px){.onlywide2{display:none!important}
+  .fields3{grid-template-columns:1fr 1fr}.fields3 .field:first-child{grid-column:1/-1}}
+.pubbar .t>span{display:block}
+.admstatus{margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);background:var(--soft2);border-radius:12px;padding:8px 12px}
+.admstatus .dot{width:9px;height:9px;border-radius:50%;background:var(--green2);flex:none}
+.admstatus .dot.bad{background:var(--red)}
+.admstatus span:nth-child(2){flex:1;min-width:0}
+.adm{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+.admhead{margin-bottom:10px;align-items:flex-end}
+.admhead h1{white-space:nowrap}
+.admf{margin:0 0 10px}
+#admList .list{gap:8px}
+#admList .item{padding:11px 12px;gap:10px}
+#admList .item .t span{display:block}
+#admList .item.sel{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+#admList .item.gone{opacity:.7;border-style:dashed}
+.adm.editing .admside{display:none}
+.adm:not(.editing) .admed{display:none}
+.admgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.admed,.admside{min-width:0}
+.admholes .holes-edit{table-layout:fixed}
+.admholes .holes-edit th:first-child{width:30px}
+.admgrid .card{padding:16px}
+.admname{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fields3{display:grid;grid-template-columns:1fr 74px 84px;gap:10px;margin-top:8px}
+.locbox{background:var(--soft2);border-radius:14px;padding:12px 12px 4px}
+.locbox .field{margin-bottom:8px}
+.locbox .row{gap:8px}
+.maplink{flex:1;min-width:150px;min-height:38px;border:2px solid var(--line);border-radius:11px;padding:4px 10px;font-size:15px;background:#fff}
+.teeedit{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.teerow{display:grid;grid-template-columns:16px minmax(0,1fr) 62px 54px 30px;gap:6px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:6px 8px;background:#fff}
+.teerow.on{border-color:var(--green)}
+.teerow i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.teerow input{min-width:0;width:100%;min-height:38px;border:2px solid var(--line);border-radius:10px;padding:4px 7px;font-size:16px;background:#fff}
+.teerow .x{width:32px;height:32px;border-radius:50%;border:0;background:var(--soft2);font-size:20px;line-height:1;color:var(--muted)}
+#admPaste{display:block;width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 10px;resize:vertical;background:#fff}
+#admFound.found{background:#dff0e4;color:var(--green);border-radius:12px;padding:9px 12px;font-weight:600}
+.teetabs button{min-height:34px;padding:3px 11px;font-size:13.5px}
+.admholes .row{margin-bottom:8px}
+.hgrid{display:grid;gap:0 18px}
+.admholes .holes-edit td{padding:3px}
+.admholes .holes-edit input{min-height:38px;padding:3px 6px;text-align:center}
+.admholes .holes-edit tr.tot td{font-weight:800;text-align:center;border-top:2px solid var(--line)}
+.checks{font-size:14px;margin:10px 0 0}
+.checks div{margin:3px 0}
+.checks b{display:inline-block;width:16px}
+.checks .ok b{color:var(--green)}.checks .err{color:var(--red)}.checks .warn b{color:var(--gold)}
+.diff{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.diff b{font-size:15px}
+.diff .k{font-weight:800}.diff .k.a{color:var(--green)}.diff .k.c{color:var(--gold)}.diff .k.d{color:var(--red)}
+.diff ul{margin:4px 0 0;padding-left:18px;color:var(--muted)}
+.admsteps{padding-left:18px;margin:6px 0}
+@media (max-width:699px){
+  .teerow{grid-template-columns:14px minmax(0,1fr) 52px 46px 26px;gap:5px;padding:6px}
+  .teerow input{padding:4px 5px;font-size:15px}.teerow .x{width:26px;height:26px;font-size:17px}
+}
+@media (min-width:1000px){
+  .adm{grid-template-columns:360px minmax(0,1fr)}
+  .adm.editing .admside,.adm:not(.editing) .admed{display:block}
+  .admgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .admholes{grid-column:1/-1}
+  .hgrid{grid-template-columns:1fr 1fr}
+  .onlynarrow{display:none!important}
+  .adm .admside{position:sticky;top:calc(var(--toph,64px) + 70px);max-height:calc(100vh - var(--toph,64px) - 90px);overflow:auto;padding:2px}
+}
+
 @media print{
   @page{margin:12mm}
   body{background:#fff}
@@ -535,6 +636,7 @@ details.quick textarea{display:block;width:100%;min-width:0;box-sizing:border-bo
     <button data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Stats</button>
     <button data-go="rounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Rounds</button>
     <button data-go="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19c4-1 6-6 9-7s5 1 7-1"/><circle cx="18" cy="7" r="2"/></svg>Courses</button>
+    <button data-go="admin" class="admtab hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Course list</button>
   </nav>
   <button class="iconbtn" id="menuBtn" aria-label="Menu: backup, import, print, help">⋯</button>
 </header>
@@ -545,6 +647,7 @@ details.quick textarea{display:block;width:100%;min-width:0;box-sizing:border-bo
   <section class="view" id="stats" aria-label="Stats over time"></section>
   <section class="view" id="rounds" aria-label="Rounds"></section>
   <section class="view" id="courses" aria-label="Courses"></section>
+  <section class="view" id="admin" aria-label="Course list admin"></section>
 </main>
 
 <nav class="bottom" aria-label="Sections">
@@ -556,6 +659,7 @@ details.quick textarea{display:block;width:100%;min-width:0;box-sizing:border-bo
 </nav>
 
 <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+<script src="courselist.js"></script>
 <script src="golf.js"></script>
 </body>
 </html>

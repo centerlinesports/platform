@@ -13,7 +13,22 @@ Golf Stats keeps score and tracks the stats that matter on every hole: fairways,
 
 ## 2. Add your course
 
-1. Tap **Courses → + Add course** (or just tap **Start a round**; it asks for a course the first time).
+### Find it in the course list (fastest)
+
+Golf Stats has a shared **course list** with par, handicap, yardage, rating and slope for each set of tees, so you don't have to type the scorecard.
+
+1. Tap **Courses → Find a course** (or **Start a round → Find a course**; the first time you start a round it opens by itself).
+2. **Near me** shows the courses close to you, nearest first, with the distance. The first time, your iPhone or iPad asks to share your location: tap **Allow**. Change how far it looks in **⋯ → Settings → Near me distance** (10 miles to start). Tap **All courses** to see every course.
+3. Or type in the **search** box: part of the name, the city or the state (for example "pine" or "golden co"). Search looks at every course, near or far.
+4. Tap the course, then the **tees** you play. It's added to your courses (marked **From the course list**) and, if you were starting a round, it's picked for you.
+
+The app keeps a copy of the list so it works with no signal. It checks for a newer list a few times a day; **⋯ → Reload course list** checks right away. When a course you added is updated in the list (say, a new slope), your copy updates too. Rounds you already played keep what they were played with. If you edit a course you added from the list, it becomes your own and stops following the list.
+
+If your course isn't in the list, add it by hand:
+
+### Add it by hand
+
+1. Tap **Courses → + Add by hand** (or **+ Add by hand** in Start a round, or in Find a course).
 2. Type the **name**, pick the **tees** (Black, Blue, Gold, Copper, White, Red, Silver or Bronze), and pick **18** or **9** holes.
 3. Tap **3**, **4** or **5** for each hole's par. It starts with a standard par-72 layout, so you only change the holes that differ.
 4. Yardage and hole handicap are optional. They show on the hole screen and the scorecard.
@@ -132,14 +147,15 @@ It's an estimate: true strokes gained needs the distance of every shot, which th
 
 - **Rounds** lists every round, newest first. Each card shows the course, tees and date across the top, your score with ± par, the holes played, any birdies, and four tiles: **FW** (fairways hit %), **GIR** (%), **Up&Dn** (scrambling %) and **Putts**. Tap a card to open its scorecard. **Delete** removes it.
 - A round you haven't finished shows **In progress**. You play one round at a time: if you start a new one, the old one waits in **Rounds**, where **Resume round** picks it up again.
-- **Courses** lists your courses. Tap one to edit it. Deleting a course keeps the rounds you played on it.
+- **Courses** lists your courses. Tap one to edit it. Deleting a course keeps the rounds you played on it. **Find a course** adds one from the course list (section 2).
 
 ### The ⋯ menu
 
 Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
 
 - **This round** (the round you're on or last looked at): **Share image**, **Print or save PDF**, and **Players and games**.
-- **Your app:** **Settings**, **Sync between devices** (shows whether sync is on and when it last ran) and **How to use**.
+- **Your app:** **Settings**, **Sync between devices** (shows whether sync is on and when it last ran), **Reload course list** (shows how many courses it has and when it was updated) and **How to use**.
+- **Course list admin** (only on a device set up to keep the course list, section 11): **Edit the shared course list**.
 - **Backup:** **Export backup** (shows when you last backed up) and **Import backup**. If you have real rounds and haven't backed up in a month, a yellow note at the top reminds you.
 - **Load sample rounds** / **Remove sample rounds**, then **Done**.
 
@@ -149,6 +165,8 @@ Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
 
 - **Your name:** how you show up on the scorecard and leaderboard when you play with others (otherwise **You**).
 - **Scorecard style:** Classic (the default), Hole by hole or Picture. See section 4. You can also switch it right above the card.
+- **Near me distance:** 5, 10 (the default), 25, 50 or 100 miles. **Find a course → Near me** lists the courses this close to you.
+- **Course list admin:** only for whoever keeps the shared course list (section 11).
 - **Start screen picture:** pick Fairway, Flagstick, Ball on a tee, Hole map or Scorecard (the default).
 - **Goals:** tick the goals you want and set the target with − and +:
 
@@ -199,3 +217,32 @@ The setup link holds your token and sync key, so send it only to yourself.
 - Rounds played on different devices are all kept. Deleting a round on one device deletes it on the others. If the same round was changed on two devices before they synced, the newer change wins.
 - If the menu row says **⚠︎ Needs attention**, open it: usually the GitHub token expired. Make a new one and use **Change token**.
 - **Turn off on this device** stops syncing here and keeps your rounds on this device and in the gist. Exporting a backup now and then is still a good idea.
+
+## 11. Keeping the course list (admin)
+
+The course list everyone picks from is one file on the Center Line Sports website (`golf/courses.json`). Whoever looks after it edits it right in the app and publishes it with one tap. Players never need this.
+
+**Set up a device (once):**
+
+1. Sign in at github.com. Go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Under **Repository access** choose **Only select repositories → centerlinesports/platform**, and under **Repository permissions** set **Contents** to **Read and write**. Copy the token.
+2. In Golf Stats tap **⋯ → Settings → Keep the shared course list**, paste the token and tap **Check and save**. The token stays on that device only. **Forget token** removes it.
+
+A **Course list** tab then shows on an iPad or Mac, and **⋯ → Edit the shared course list** opens it on any device.
+
+**Edit the list:**
+
+- The list shows every course with its tees. Search by name, city or state. **Changed** shows what you haven't published yet, and **Needs fixing** shows courses with a problem (for example no location, so they can't show up in Near me). Badges say **NEW**, **EDITED** or **FIX**.
+- **+ New course**, or tap a course to edit it. Fill in the name, city and state.
+- **Clubhouse location:** at the clubhouse, tap **📍 Use my location**. Or open the course in Google Maps or Apple Maps, tap **Share → Copy link**, and paste it in **Or paste a map link**. **Check it on a map** opens the spot to make sure.
+- **Paste the scorecard:** copy the scorecard from the course's website (or type it), one row per tee, and tap **Fill from text**. Rows starting with a tee color (Black, Blue, White…), **Par** and **Handicap** are read; front and back nine on separate rows is fine; totals are skipped; "Blue rating 71.2 slope 128" or "Blue 71.2/128" fills that tee's rating and slope.
+- **Tees:** each tee has a name, rating and slope. **+ Add tee** adds one; **×** removes it. Tap a tee name above the holes to see and edit its yards.
+- The checks under the holes say what's right (✓) and what's missing (!). Red ones must be fixed before publishing.
+- **Done** goes back to the list. Changes are kept on the device until you publish, even if you close the app. **Undo my changes** puts a course back the way it was published. **Delete course** takes it off the list (players who already added it keep their copy).
+
+**Publish:**
+
+1. The dark bar at the top counts the changes you haven't published. Tap **Review & publish**.
+2. Check the list of changes (for example "Blue tees, hole 7: 178 → 182 yds"), add a note if you like, and tap **Publish to GitHub**.
+3. The old file is saved to `golf/backups/` first (the newest 20 are kept), then the new list is saved. It's live for everyone in about a minute; players get it the next time their app checks, or right away with **Reload course list**.
+
+If someone else published in between, your changes are put on top of theirs, so nothing is lost. **Discard all** (in the review) throws away your unpublished changes.
