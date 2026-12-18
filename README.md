@@ -9,7 +9,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 |---|---|---|
 | Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
-| Golf Stats | [`/golf/`](https://centerlinesports.app/golf/) | Track every hole (score, fairways, greens in regulation, putts), scorecards, trends and a handicap estimate ([`golf/README.md`](golf/README.md)) |
+| Golf Stats | [`/golf/`](https://centerlinesports.app/golf/) | Track every hole (score, fairways, greens in regulation, putts), scorecards, trends and a handicap estimate, with a shared course list to pick from ([`golf/README.md`](golf/README.md)) |
 | Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis with buttons or by tilting (linked from the homepage under **Games**) |
 
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
@@ -209,7 +209,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── index.html        Blog home: "From the bench" with a card per post
 │   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; change N on every page whenever the file changes so browsers fetch the new copy. All pages currently link ?v=4)
 │   ├── feed.xml          RSS feed
-│   └── <slug>/index.html One folder per post (welcome, practice-planners)
+│   └── <slug>/index.html One folder per post (welcome, practice-planners, soccer-practice-planner, golf-stats)
 ├── CNAME                 Custom domain for GitHub Pages
 ├── README.md             This file
 ├── assets/
@@ -221,7 +221,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
-├── shared/               Code more than one app uses: planner/ (the practice planner core every sport shares) and gist-sync.js (sync between devices); see shared/README.md
+├── shared/               Code more than one app uses: planner/ (the practice planner core every sport shares), gist-sync.js (sync between devices) and help-chat.js (💬 Ask a question); see shared/README.md
 ├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
 ├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
@@ -323,15 +323,15 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 | | Hockey / Soccer planners | Golf Stats | Zamboni Race |
 |---|---|---|---|
-| Code | One shared planner core (`shared/planner/`, ES modules) plus a small sport pack in each app's `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS) and `golf.js` (logic); no build except `build.mjs` for `how-to.html` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
-| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to our servers; optional sync goes to the user's own GitHub (below). | localStorage key `clsGolf.v1` (courses and rounds). Nothing is sent to a server. The shared course list is the static file `golf/courses.json`, edited in the app and published to this repo with a GitHub token. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
-| Moving data | Optional sync between devices through an encrypted secret Gist in the user's own GitHub account (`shared/gist-sync.js`); Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Export/Import one JSON backup; import merges by id | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
-| Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted | `sw.js` keeps a copy for use on the course with no signal | Needs a connection (phones talk to the big screen live) |
+| Code | One shared planner core (`shared/planner/`, ES modules) plus a small sport pack in each app's `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS), `golf.js` (logic) and `courselist.js` (shared course list); no app build. `build.mjs` only makes `how-to.html` and copies the shared `gistsync.js` and `helpchat.js` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
+| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to our servers; optional sync goes to the user's own GitHub (below). | localStorage key `clsGolf.v1` (courses and rounds), settings in `clsGolf.settings`. Nothing is sent to our servers; optional sync goes to the user's own GitHub. The shared course list is the static file `golf/courses.json`, edited in the app and published to this repo with a GitHub token. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
+| Moving data | Optional sync between devices through an encrypted secret Gist in the user's own GitHub account (`shared/gist-sync.js`); Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Optional sync between devices (same `shared/gist-sync.js` engine as the planners); Export/Import one JSON backup; import merges by id | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
+| Offline | `sw.js` service worker keeps a copy; shows an **Update ready** popup (Update now / Not now) when a new `hockey.html` / `soccer.html` is posted | `sw.js` keeps a copy for use on the course with no signal; same **Update ready** popup, only when `golf.js` `VERSION` changes | Needs a connection (phones talk to the big screen live) |
 | Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | `manifest.webmanifest` | `app/manifest.webmanifest` |
 | Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | Playwright smoke tests in `golf/tests/` (also check the golf math) | `node --test` unit tests in `test/`; the workflow also fails if `app/` doesn't match the source |
-| Version | (none shown) | `VERSION` in `golf.js`, shown in the ⋯ menu | `src/version.js`, shown in the game with a What's new popup |
+| Version | `APP_VERSION` in each `src/sport.js` (a date, like 2026.12.18), shown in the bottom bar and Settings → Data; tap it for What's new (`CHANGES` in `shared/planner/menu.js`) | `VERSION` in `golf.js`, shown in the ⋯ menu | `src/version.js`, shown in the game with a What's new popup |
 | AI | Optional ✨ Describe a drill (`shared/planner/ai.js`), bring your own key (below) | (none) | (none) |
-| Docs | `README.md`, `HOW-TO-USE.md` | `README.md`, `HOW-TO-USE.md` (→ `how-to.html`) | `README.md`, `HOW-TO-USE.md`, and the in-game `help.html` |
+| Docs | `README.md`, `HOW-TO-USE.md` (→ `how-to.html`, which 💬 Ask a question searches) | `README.md`, `HOW-TO-USE.md` (→ `how-to.html`, which 💬 Ask a question searches) | `README.md`, `HOW-TO-USE.md`, and the in-game `help.html` |
 
 ### AI drill builder: bring your own key (design decision, 2026-12-18)
 
@@ -367,7 +367,7 @@ Each app is a static web app. Details are in each folder's own README and docs.
 2. Preview with `python3 -m http.server 8000` and open `http://localhost:8000`.
 3. Commit, push the branch, and merge it with a pull request. Never push to `main` directly. Merging publishes in about 1–2 minutes.
 4. For the planners, edit the sport's `src/` or the shared core in `shared/planner/`, run `node hockey/build.mjs` and `node soccer/build.mjs`, and commit both the source and the built HTML. A core change reaches every planner.
-   For Golf Stats, edit `golf/index.html` and `golf/golf.js` directly; after changing `golf/HOW-TO-USE.md`, run `node golf/build.mjs`.
+   For Golf Stats, edit `golf/index.html`, `golf/golf.js` and `golf/courselist.js` directly; after changing `golf/HOW-TO-USE.md` or anything in `shared/`, run `node golf/build.mjs`.
 5. For Zamboni Race, edit `src/` and `public/`, run `npm run build:web app` in `zamboni-race/`, and commit `app/` too. Bump the version and add a What's new entry as its README describes.
 
 **Adding a coming-soon sport as a live app:** add its folder (for example `/football/`) with a sport pack copied from `hockey/` or `soccer/` (see `shared/README.md`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
