@@ -14,12 +14,13 @@ A free, phone-first golf stat tracker. Pick your course from a shared course lis
 | `courses.json` | The shared course list players pick from. Edited in the app by the admin (see below), not by hand |
 | `backups/` | Created by the first publish: `courses-YYYYMMDD-HHMMSS.json`, the list as it was before each publish (newest 20 kept) |
 | `gistsync.js` | Copy of the shared sync engine `shared/gist-sync.js` (same one hockey and soccer use). Don't edit it here: edit the shared file, then run `node golf/build.mjs` |
+| `helpchat.js` | Copy of the shared help chat `shared/help-chat.js` (⋯ → Ask a question, or the ? key): answers questions from `how-to.html` on the device. Don't edit it here: edit the shared file, then run `node golf/build.mjs` |
 | `sw.js` | Service worker: caches the app so it opens with no signal on the course, and tells the page when a new version is saved. The page shows an **Update ready** popup (`showUpdate()` in `golf.js`): **Update now** reloads and a toast confirms the version; **Not now** waits for the next open |
 | `manifest.webmanifest`, `icon.png`, `apple-touch-icon.png` | Home Screen app install |
 | `HOW-TO-USE.md` → `how-to.html` | User guide. Edit the `.md`, then run `node golf/build.mjs` (uses `hockey/howto.mjs`) |
 | `tests/smoke.mjs` | Playwright smoke tests at iPhone, iPad and Mac sizes |
 
-Unlike hockey and soccer there is no app build step: `index.html` and `golf.js` are edited directly. `build.mjs` only regenerates `how-to.html` and copies `shared/gist-sync.js` to `gistsync.js`; CI runs `node golf/build.mjs --check`, which fails if either is out of date.
+Unlike hockey and soccer there is no app build step: `index.html` and `golf.js` are edited directly. `build.mjs` only regenerates `how-to.html` and copies `shared/gist-sync.js` to `gistsync.js` and `shared/help-chat.js` to `helpchat.js`; CI runs `node golf/build.mjs --check`, which fails if any of them is out of date.
 
 ## Layout by screen size
 

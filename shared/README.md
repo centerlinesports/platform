@@ -33,6 +33,10 @@ and the pack, in the order the pack's `main.js` imports them, into one
 as the starting point for a new sport. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
 
+**Help chat (`planner/ask.js`).** ⋯ → 💬 Ask a question (and **?** in the top
+bar on screens 600px and wider, or the **?** key) opens the shared help chat,
+`help-chat.js` (below), in a modal, with planner words added to its synonyms.
+
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 
 ```
@@ -73,3 +77,30 @@ sync.schedule();        // after each local save
 Each record needs a stable `id` and a time field. `norm` must be idempotent
 (it fills defaults), because the merge compares hashes of normalised records.
 How it works is described under "Sync" in `hockey/README.md`.
+
+## help-chat.js: 💬 Ask a question
+
+The help chat every app uses (Hockey, Soccer, Golf). It answers questions from the
+app's own guide, `how-to.html`, on the device: no server, no AI service, no key, and
+nothing leaves the device. It works offline because each app's service worker keeps
+`how-to.html`, and since it reads the guide at runtime a guide-only change never
+changes the app file (so the planners' Update ready popup isn't triggered by it).
+
+**How it ranks:** it parses `how-to.html` with `DOMParser` into pieces (paragraphs,
+list items, table rows; a lead-in ending in “:” keeps its list), each tagged with its
+section and anchor. The contents list and the guide's own “Ask a question” section are
+skipped. Words are stemmed and filler words dropped; a synonym list (shared plus each
+app's own) adds other words at 0.45 weight. Scoring is BM25 (k1 1.2, b 0.75), plus a
+bonus when a word is in the section heading or a table row's first cell, a bonus for
+question words in the same order, and a weight for how many question words a piece
+holds. Up to two more answers show when they score within 55% of the best.
+
+**Using it in an app:** `const chat = createHelpChat({ guide, app, starters, synonyms })`,
+then `chat.mount(el)` inside a flex-column element, and `chat.top(q)` for tests or the
+console (`askTop('…')` in the built planners, `golf.askTop('…')` in Golf).
+
+**Editing:** the planners import it through `planner/ask.js` and their builds inline
+it. Golf keeps a byte-for-byte copy, `golf/helpchat.js`, which `node golf/build.mjs`
+writes and loads with a dynamic `import()` the first time the chat opens. After a
+change, run `node hockey/build.mjs && node soccer/build.mjs && node golf/build.mjs`.
+Every top-level name starts with `hc`/`HC`.

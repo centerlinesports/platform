@@ -154,8 +154,8 @@ It's an estimate: true strokes gained needs the distance of every shot, which th
 Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
 
 - **This round** (the round you're on or last looked at): **Share image**, **Print or save PDF**, and **Players and games**.
-- **Your app:** **Settings**, **Sync between devices** (shows whether sync is on and when it last ran), **Reload course list** (shows how many courses it has and when it was updated) and **How to use**.
-- **Course list admin** (only on a device set up to keep the course list, section 11): **Edit the shared course list**.
+- **Your app:** **Settings**, **Sync between devices** (shows whether sync is on and when it last ran), **Reload course list** (shows how many courses it has and when it was updated), **Ask a question** (see [Ask a question](#11-ask-a-question)) and **How to use**.
+- **Course list admin** (only on a device set up to keep the course list, section 12): **Edit the shared course list**.
 - **Backup:** **Export backup** (shows when you last backed up) and **Import backup**. If you have real rounds and haven't backed up in a month, a yellow note at the top reminds you.
 - **Load sample rounds** / **Remove sample rounds**, then **Done**.
 
@@ -166,7 +166,7 @@ Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
 - **Your name:** how you show up on the scorecard and leaderboard when you play with others (otherwise **You**).
 - **Scorecard style:** Classic (the default), Hole by hole or Picture. See section 4. You can also switch it right above the card.
 - **Near me distance:** 5, 10 (the default), 25, 50 or 100 miles. **Find a course → Near me** lists the courses this close to you.
-- **Course list admin:** only for whoever keeps the shared course list (section 11).
+- **Course list admin:** only for whoever keeps the shared course list (section 12).
 - **Start screen picture:** pick Fairway, Flagstick, Ball on a tee, Hole map or Scorecard (the default).
 - **Goals:** tick the goals you want and set the target with − and +:
 
@@ -218,7 +218,16 @@ The setup link holds your token and sync key, so send it only to yourself.
 - If the menu row says **⚠︎ Needs attention**, open it: usually the GitHub token expired. Make a new one and use **Change token**.
 - **Turn off on this device** stops syncing here and keeps your rounds on this device and in the gist. Exporting a backup now and then is still a good idea.
 
-## 11. Keeping the course list (admin)
+## 11. Ask a question
+
+Tap **⋯ → Ask a question** (or press **?** on a Mac keyboard) and type a question in your own words, for example *How is GIR worked out?* or *How do skins work?*
+
+- The answer is the matching part of this guide, with the section it comes from and **Open in guide ↗** to read the rest. When other parts match closely, they show under **Also in the guide**.
+- It searches this guide on your device: no internet needed once the app has opened online, no account, and your questions are not sent anywhere.
+- It matches words, not meaning, so if an answer misses, try the name of the button or stat (for example *fairway*, *putts*, *handicap*). Questions the guide doesn't cover get *I couldn't find that in the guide*.
+- The chat stays while the app is open, so you can close it, check something, and come back.
+
+## 12. Keeping the course list (admin)
 
 The course list everyone picks from is one file on the Center Line Sports website (`golf/courses.json`). Whoever looks after it edits it right in the app and publishes it with one tap. Players never need this.
 

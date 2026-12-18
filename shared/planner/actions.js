@@ -9,6 +9,7 @@ import { histPick, newFromTpl, openHistory, openNewPlan, saveTemplate } from './
 import { boardPt, zoomAround } from './input.js';
 import { libAdd, libSaveGo, openLibSave, openLibrary, renderLibList } from './library.js';
 import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow, openGuide, openMenu, openSettings, openWhatsNew, renderNotice, renderPwBox, renderUpdate, setTab } from './menu.js';
+import { openAsk } from './ask.js';
 import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
 import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderTools, renderUI } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
@@ -133,7 +134,7 @@ export const ACT={
   pickLogo:()=>$('#logoIn').click(),
   cColor:b=>{ G.settings.center[b.dataset.k]=b.dataset.v||null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
   removeLogo:()=>{ G.settings.center.image=null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
-  settings:openSettings, help:openGuide, closeModal,
+  settings:openSettings, help:openGuide, ask:openAsk, closeModal,
   lock:lockNow, unlock:askPassword,
   setPw:async()=>{ const a=$('#pw1').value, b=$('#pw2').value; if(a.length<3){ toast('Use at least 3 characters'); return; } if(a!==b){ toast('Passwords do not match'); return; } G.settings.pwHash=await hashPw(a); saveSettings(); renderPwBox(); toast('Password saved'); },
   ...PACK_ACT, // the sport pack's own buttons (ui.js)
@@ -171,6 +172,7 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset.act){ e.preventDefault(); e.target.click(); return; }
   if(e.key==='Escape'&&modal.classList.contains('show')){ closeModal(); return; }
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||modal.classList.contains('show')) return;
+  if(e.key==='?'){ e.preventDefault(); openAsk(); return; }
   if(e.key===' '){ e.preventDefault(); animPlay(); return; }
   if((e.key==='='||e.key==='+'||e.key==='-')&&!e.metaKey&&!e.ctrlKey&&G.cam==='flat'){ const r=board.getBoundingClientRect(), c={x:r.left+r.width/2,y:r.top+r.height/2}; zoomAround((G.zoom?G.zoom.s:1)*(e.key==='-'?1/1.25:1.25),boardPt(c.x,c.y),c); return; }
   if(e.key==='0'&&G.zoom&&!e.metaKey){ G.zoom=null; applyView(); return; }
