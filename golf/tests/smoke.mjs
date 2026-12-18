@@ -670,6 +670,31 @@ for (const D of ['iPhone 320', 'Mac']) {
     ok(await page.evaluate(() => window.golf.db.courses[0].rating === 69.5), 'copied course updated');
     ok(await page.evaluate(() => window.golf.db.rounds[0].course.rating === 69.1), 'the round keeps what it was played with');
   });
+  await test(D, 'course list par is locked: fix this round only, admins edit the list', async () => {
+    await page.route('https://api.github.com/**', r => r.fulfill({ status: 401, body: '{"message":"Bad credentials"}' }));
+    await page.click('[data-go=play] >> visible=true');
+    await page.click('.holedots [data-i="0"]');
+    ok(/From the course list/.test(await page.locator('.holecard .meta .lockpar').textContent()), 'lock note');
+    ok(await page.locator('.holecard [data-act=editHole]').innerText() === 'Fix this round', 'player button');
+    await page.click('.holecard [data-act=editHole]');
+    ok(/this round only/.test(await page.locator('#sheet .note').textContent()), 'sheet says round only');
+    await page.click('#sheet [data-act=setPar][data-v="3"]');
+    await page.screenshot({ path: path.join(out, `${D}-fix-this-round.png`) });
+    await page.click('#sheet [data-act=saveHole]');
+    const r = await page.evaluate(() => ({ rp: window.golf.db.rounds[0].holes[0].par, cp: window.golf.db.courses[0].holes[0].par, src: !!window.golf.db.courses[0].src }));
+    ok(r.rp === 3 && r.cp === 4 && r.src, 'round changed, course untouched and still follows the list ' + JSON.stringify(r));
+    await page.evaluate(() => { window.golf.admin.token = 'test-token'; });
+    await page.click('.holedots [data-i="1"]');
+    ok(await page.locator('.holecard [data-act=editInList]').count() === 1 && await page.locator('.holecard [data-act=editHole]').count() === 0, 'admin button');
+    await page.screenshot({ path: path.join(out, `${D}-edit-in-list-button.png`) });
+    await page.click('.holecard [data-act=editInList]');
+    await page.waitForSelector('#admEd [data-hf="par"][data-i="1"]');
+    ok(await page.evaluate(() => document.activeElement.matches('[data-hf="par"][data-i="1"]')), 'hole 2 par focused in the editor');
+    ok(/Aspen Meadows/.test(await page.locator('#admEd').textContent()), 'right course open');
+    await page.evaluate(() => { window.golf.admin.token = ''; });
+    await page.unroute('https://api.github.com/**');
+    await page.click('[data-go=play] >> visible=true');
+  });
   await test(D, 'Settings: Near me distance', async () => {
     await tap(page, '#menuBtn'); await page.click('#sheet [data-act=settings]');
     await page.click('#sheet [data-act=radius][data-v="5"]');

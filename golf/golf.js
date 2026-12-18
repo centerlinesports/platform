@@ -16,7 +16,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.14';
+  const VERSION = '1.15';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -154,7 +154,7 @@
         <div class="card holecard s1">
           <div class="meta"><span class="cname">${esc(r.course.name)}${r.course.tees ? ' · ' + esc(r.course.tees) : ''}</span>
             <span>${[h.yards && h.yards + ' yds', h.hcp && 'Handicap ' + h.hcp].filter(Boolean).join(' · ')}</span>
-            <button class="btn small" data-act="editHole">Edit par</button></div>
+            ${holeEditBtn(r)}</div>
           <span class="label" id="lblScore">Your score</span>
           <div class="stepper" role="group" aria-labelledby="lblScore">
             <button data-act="strokes" data-d="-1" aria-label="One less stroke">−</button>
@@ -1298,6 +1298,25 @@
   let adm = (() => { const d = { token: '', changes: {}, base: null }; try { return Object.assign(d, JSON.parse(localStorage.getItem(AKEY)) || {}); } catch (e) { return d; } })();
   const saveAdm = () => { try { localStorage.setItem(AKEY, JSON.stringify(adm)); } catch (e) { toast('Could not save on this device.'); } };
   const isAdmin = () => !!adm.token;
+  // A course picked from the shared list follows that list, so par is locked there:
+  // players can fix it for this round only, admins jump to the course list editor.
+  const fromList = r => { const c = course(r.courseId); return c && c.src ? c : null; };
+  function holeEditBtn(r) {
+    if (!fromList(r)) return '<button class="btn small" data-act="editHole">Edit par</button>';
+    return `<span class="lockpar" title="Par comes from the shared course list">🔒 From the course list</span>${isAdmin()
+      ? '<button class="btn small" data-act="editInList">Edit in course list</button>'
+      : '<button class="btn small" data-act="editHole">Fix this round</button>'}`;
+  }
+  function editInList(r) {
+    const c = fromList(r); if (!c) return;
+    admLeave(); admOpen(c.src.id);
+    if (!admEd) { toast('That course isn\'t in the course list any more.'); return; }
+    admTee = Math.max(0, admEd.tees.findIndex(t => sameName(t.name, c.src.tee)));
+    const n = r.holes[r.cur].n;
+    go('admin');
+    const f = $(`[data-hf="par"][data-i="${n - 1}"]`);
+    if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); f.select(); }
+  }
   let admSel = null, admEd = null, admQ = '', admF = 'all', admTee = 0, admNote = '', admLoading = false, admErr = '';
   const admBase = () => (adm.base ? adm.base.courses : shared.courses);
   function admRows() {
@@ -1790,16 +1809,17 @@
         else { const nxt = r.holes.findIndex((h, i) => i > r.cur && !h.done); moveTo(r, nxt > 0 ? nxt : r.cur + 1); }
         break;
       case 'editHole': if (r) { const h = r.holes[r.cur];
-        sheet(`<h2>Hole ${h.n}</h2><span class="label">Par</span><div class="parpick" style="gap:10px">${[3, 4, 5].map(p => `<button data-act="setPar" data-v="${p}" aria-pressed="${h.par === p}" style="width:56px;height:56px;font-size:20px">${p}</button>`).join('')}</div>
+        sheet(`<h2>Hole ${h.n}${fromList(r) ? ' · this round' : ''}</h2><span class="label">Par</span><div class="parpick" style="gap:10px">${[3, 4, 5].map(p => `<button data-act="setPar" data-v="${p}" aria-pressed="${h.par === p}" style="width:56px;height:56px;font-size:20px">${p}</button>`).join('')}</div>
           <div class="fields2" style="margin-top:14px"><label class="field"><span>Yards</span><input id="ehY" inputmode="numeric" value="${h.yards ?? ''}"></label><label class="field"><span>Handicap</span><input id="ehH" inputmode="numeric" value="${h.hcp ?? ''}"></label></div>
-          <p class="note">Changes are saved to this round and to the course.</p><div class="row end"><button class="btn pri" data-act="saveHole">Done</button></div>`); }
+          <p class="note">${fromList(r) ? '🔒 This course comes from the shared course list. Your fix changes <b>this round only</b>, so the course keeps getting course list updates.' : 'Changes are saved to this round and to the course.'}</p><div class="row end"><button class="btn pri" data-act="saveHole">Done</button></div>`); }
         break;
+      case 'editInList': if (r) editInList(r); break;
       case 'setPar': $$('[data-act="setPar"]').forEach(x => x.setAttribute('aria-pressed', x === b)); break;
       case 'saveHole': if (r) { const h = r.holes[r.cur], p = $('[data-act="setPar"][aria-pressed="true"]'); const y = parseInt($('#ehY').value, 10), hc = parseInt($('#ehH').value, 10);
         const was = h.par; h.par = p ? +p.dataset.v : h.par; h.yards = y > 0 ? y : null; h.hcp = hc > 0 ? hc : null;
         if (!h.done && h.strokes === was) h.strokes = h.par;
         if (h.par < 4) h.fw = null;
-        const c = course(r.courseId); if (c && c.holes[h.n - 1]) { Object.assign(c.holes[h.n - 1], { par: h.par, yards: h.yards, hcp: h.hcp }); c.updated = Date.now(); }
+        const c = course(r.courseId); if (c && !c.src && c.holes[h.n - 1]) { Object.assign(c.holes[h.n - 1], { par: h.par, yards: h.yards, hcp: h.hcp }); c.updated = Date.now(); }
         r.updated = Date.now(); save(); closeSheet(); renderPlay(); }
         break;
       case 'newRound': newRound(); break;
