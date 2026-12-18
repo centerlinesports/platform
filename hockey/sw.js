@@ -1,8 +1,11 @@
 /* Hockey Practice Planner service worker: lets the app open with no internet.
    Strategy: answer from the cache right away, then check the network in the
    background. If hockey.html changed, store the new copy and tell the page,
-   which shows a "new version is ready" banner. */
+   which shows the "Update ready" popup. Other pages (the guide, the short-link
+   index.html) are updated quietly: a change there is not a new app version, and
+   announcing it made the popup appear right after updating (opening the guide). */
 const CACHE = 'hockey-planner-v1';
+const APP = 'hockey.html';
 const FILES = ['./', 'index.html', 'hockey.html', 'how-to.html', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -29,6 +32,9 @@ async function refresh(req, cached) {
       const [a, b] = await Promise.all([cached.text(), res.clone().text()]);
       if (a !== b) {
         await cache.put(req, res.clone());
+        if (!new URL(req.url).pathname.endsWith('/' + APP)) return res; // not the app itself: no popup
+        // A new app version: bring the guide and the rest along now, so they match it.
+        await cache.addAll(FILES.filter(f => f !== APP).map(f => new Request(f, { cache: 'reload' }))).catch(() => {});
         pendingUpdate = true;
         const clients = await self.clients.matchAll({ type: 'window' });
         clients.forEach(c => c.postMessage({ type: 'update-ready' }));

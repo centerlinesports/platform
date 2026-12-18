@@ -20,6 +20,7 @@ const out = path.join(here, 'out');
 fs.mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+let guideEdit = ''; // set by a test to act as if the guide changed on the server
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
   // /hockey/ is the app; /shared/ holds the planner core the unbuilt modules in src/ load (SOURCE=1).
@@ -32,7 +33,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(f, (err, body) => {
     if (err) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
-    res.end(body);
+    res.end(f.endsWith('how-to.html') ? body + guideEdit : body);
   });
 });
 await new Promise(r => server.listen(0, r));
@@ -494,6 +495,20 @@ for (const dev of DEVICES) {
     await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
     await ctx.setOffline(false);
     await ctx.close();
+  });
+
+  await test(D, 'a changed guide alone does not show the Update ready popup', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx, BASE);
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+    guideEdit = '<!-- guide edited -->';
+    try {
+      const g = await ctx.newPage(); await g.goto(BASE + 'how-to.html'); await g.waitForTimeout(1500);
+      ok(await p.evaluate(() => document.getElementById('updPop').hidden), 'popup appeared after opening the changed guide');
+      await p.reload(); await p.waitForTimeout(1500);
+      ok(await p.evaluate(() => document.getElementById('updPop').hidden), 'popup appeared after reload');
+    } finally { guideEdit = ''; await ctx.close(); }
   });
 
   await test(D, 'records the animation as a video', async () => {
