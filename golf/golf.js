@@ -3,7 +3,8 @@
    browser's localStorage under one key; Export/Import moves it between devices.
 
    Data model (saved as JSON):
-     courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated }]
+     courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated, src? }]
+              (src: { id, tee } when the course was picked from the shared course list, courses.json)
      rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date,
                  holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps, tee, appr, shots }],
                  players: [{ name }], games: { skins, skinAmt, nassau, nassauAmt },
@@ -15,7 +16,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.11';
+  const VERSION = '1.12';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -112,6 +113,7 @@
     else if (view === 'stats') renderStats();
     else if (view === 'rounds') renderRounds();
     else if (view === 'courses') renderCourses();
+    else if (view === 'admin') renderAdmin();
   }
 
   /* ---------- Play ---------- */
@@ -321,7 +323,11 @@
       ${cardPicker()}
       <span class="label">Start screen picture</span>
       <div class="artpick" role="radiogroup" aria-label="Start screen picture">${ART.map((f, i) => `<button role="radio" data-act="setArt" data-v="${i + 1}" aria-checked="${artIndex() === i + 1}">${f()}<span>${ART_NAMES[i]}</span></button>`).join('')}</div>
+      <span class="label">Near me distance</span>
+      <div class="chips" role="radiogroup" aria-label="Near me distance">${RADII.map(r => `<button role="radio" data-act="radius" data-v="${r}" aria-checked="${radius() === r}" aria-pressed="${radius() === r}">${r} mi</button>`).join('')}</div>
+      <p class="note" style="margin-top:6px">Find a course lists the courses this close to you first.</p>
       ${goalsForm()}
+      ${adminSettings()}
       <p class="note">Settings are saved on this device only, so each person can set up their own.</p>
       <div class="row end"><button class="btn pri" data-act="closeSettings">Done</button></div>`);
   }
@@ -1045,11 +1051,11 @@
   /* ---------- Courses ---------- */
   function renderCourses() {
     const el = $('#courses');
-    el.innerHTML = `<div class="row"><div><div class="eyebrow">Saved on this device</div><h1>Courses</h1></div><span class="spacer"></span><button class="btn pri" data-act="newCourse">+ Add course</button></div>
+    el.innerHTML = `<div class="row"><div><div class="eyebrow">Saved on this device</div><h1>Courses</h1></div><span class="spacer"></span><button class="btn" data-act="newCourse">+ Add by hand</button><button class="btn pri" data-act="findCourse">Find a course</button></div>
       ${db.courses.length ? `<div class="list" style="margin-top:14px">${db.courses.map(c => { const par = c.holes.reduce((a, h) => a + h.par, 0), yd = c.holes.reduce((a, h) => a + (h.yards || 0), 0), n = db.rounds.filter(r => r.courseId === c.id).length; return `<button class="item" data-act="editCourse" data-c="${c.id}">
         <span class="big">${par}<small>par</small></span>
-        <span class="t"><b>${esc(c.name)}</b><span>${[c.tees && esc(c.tees) + ' tees', c.holes.length + ' holes', yd && yd + ' yds', c.rating && c.slope && c.rating + ' / ' + c.slope, n + ' round' + (n === 1 ? '' : 's')].filter(Boolean).join(' · ')}</span></span></button>`; }).join('')}</div>`
-        : emptyState('No courses yet', 'Add the course you play: name, par for each hole, and (if you like) yardage, handicap, rating and slope.', '<button class="btn pri" data-act="newCourse">Add a course</button>')}`;
+        <span class="t"><b>${esc(c.name)}</b><span>${[c.tees && esc(c.tees) + ' tees', c.holes.length + ' holes', yd && yd + ' yds', c.rating && c.slope && c.rating + ' / ' + c.slope, n + ' round' + (n === 1 ? '' : 's')].filter(Boolean).join(' · ')}</span>${c.src ? '<small class="fromlist">From the course list</small>' : ''}</span></button>`; }).join('')}</div>`
+        : emptyState('No courses yet', 'Find your course in the course list, or add it by hand: name, par for each hole, and (if you like) yardage, handicap, rating and slope.', '<div class="row" style="justify-content:center"><button class="btn" data-act="newCourse">Add by hand</button><button class="btn pri" data-act="findCourse">Find a course</button></div>')}`;
   }
   let draft = null, afterCourse = null;
   function courseEditor(c, then) {
@@ -1131,18 +1137,22 @@
   }
 
   /* ---------- New round ---------- */
-  function newRound() {
+  function newRound(pick) {
     if (activeRound()) { confirmSheet('You have a round in progress', 'Finish it first, or start a new one and keep the current round as unfinished?', 'Start new round', () => { db.active = null; save(); newRound(); }); return; }
-    if (!db.courses.length) { courseEditor(null, c => newRound()); toast('First, add the course you are playing.'); return; }
+    if (!db.courses.length) {
+      if (shared.courses.length) { findSheet(id => newRound(id)); toast('First, find the course you are playing.'); }
+      else { courseEditor(null, c => newRound(c.id)); toast('First, add the course you are playing.'); }
+      return;
+    }
     const last = db.rounds.slice().sort((a, b) => b.updated - a.updated)[0];
-    const pre = (last && course(last.courseId)) ? last.courseId : db.courses[0].id;
+    const pre = pick && course(pick) ? pick : (last && course(last.courseId)) ? last.courseId : db.courses[0].id;
     sheet(`<h2>Start a round</h2>
       <label class="field"><span>Course</span><select id="nrCourse">${db.courses.map(c => `<option value="${c.id}" ${c.id === pre ? 'selected' : ''}>${esc(c.name)}${c.tees ? ' · ' + esc(c.tees) : ''}</option>`).join('')}</select></label>
       <div class="fields2">
         <label class="field"><span>Date</span><input type="date" id="nrDate" value="${today()}"></label>
         <label class="field"><span>Holes</span><select id="nrHoles"></select></label>
       </div>
-      <button class="btn small" data-act="newCourseFromRound" style="margin:-2px 0 4px">+ Add a different course</button>
+      <div class="row" style="margin:-2px 0 4px;gap:8px"><button class="btn small" data-act="findFromRound">Find a course</button><button class="btn small" data-act="newCourseFromRound">+ Add by hand</button></div>
       <details class="more" style="margin:8px 0 18px"><summary>Playing with others? Add players, skins and Nassau</summary>${playersForm(null)}</details>
       <div class="row end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="startRound" style="flex:1;max-width:260px">Tee off →</button></div>`);
     const fill = () => { const c = course($('#nrCourse').value); $('#nrHoles').innerHTML = c.holes.length === 18 ? '<option value="all">18 holes</option><option value="front">Front 9</option><option value="back">Back 9</option>' : '<option value="all">9 holes</option>'; };
@@ -1161,6 +1171,306 @@
     r.gpsFrom = null; r.finished = true; r.updated = Date.now(); if (db.active === r.id) db.active = null; save();
     viewRound = r.id; go('summary'); toast('Round saved. Nice playing!');
   }
+
+  /* ---------- Shared course list (golf/courses.json) ----------
+     One file on the website lists courses anyone can pick. The app keeps the last copy it
+     loaded (so it works offline), checks for a new one now and then, and ⋯ → Reload course
+     list fetches it right away. Courses picked from it are copied into your own list (one set
+     of tees each) and follow later updates, until you edit them by hand. */
+  const GC = window.GolfCourses;
+  const LKEY = KEY + '.courseList';
+  let shared = (() => { try { const d = JSON.parse(localStorage.getItem(LKEY)); if (GC.validList(d)) return d; } catch (e) {} return { version: null, updated: null, courses: [], fetched: 0 }; })();
+  const saveShared = () => { try { localStorage.setItem(LKEY, JSON.stringify(shared)); } catch (e) {} };
+  let listBusy = null;
+  function loadList() {
+    if (!/^https?:$/.test(location.protocol)) return Promise.reject(new Error('offline page'));
+    if (listBusy) return listBusy;
+    listBusy = fetch('courses.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+      .then(d => {
+        if (!GC.validList(d)) throw new Error('not a course list');
+        // Right after a publish the website can still serve the older file for a minute: keep the newer one.
+        if (shared.version && d.version && d.version < shared.version) { shared.fetched = Date.now(); saveShared(); return false; }
+        const changed = d.version !== shared.version; useList(d); return changed;
+      })
+      .finally(() => { listBusy = null; });
+    return listBusy;
+  }
+  function useList(d) {
+    shared = { version: d.version || null, updated: d.updated || null, courses: d.courses, fetched: Date.now() }; saveShared();
+    let n = 0;
+    db.courses.forEach((c, i) => {
+      if (!c.src) return;
+      const sc = shared.courses.find(x => x.id === c.src.id);
+      if (!sc || !sc.tees.some(t => t.name === c.src.tee)) return;
+      const nc = GC.toLocal(sc, c.src.tee);
+      if (GC.localKey(nc) !== GC.localKey(c)) { db.courses[i] = { ...c, ...nc, id: c.id, updated: Date.now() }; n++; }
+    });
+    if (n) save();
+    if (view === 'courses') renderCourses();
+    return n;
+  }
+  const listLabel = () => shared.fetched ? `${shared.courses.length} course${shared.courses.length === 1 ? '' : 's'}${shared.updated ? ', updated ' + fmtDate(shared.updated) : ''}` : 'Not loaded yet';
+  function reloadList() {
+    toast('Checking for a new course list…');
+    return loadList().then(ch => { toast(ch ? `Course list updated: ${listLabel()}.` : `Course list is up to date (${listLabel()}).`); if ($('#fcList')) drawFind(); },
+      () => toast('Couldn\'t reach the course list. Using the copy saved on this device.'));
+  }
+  const RADII = [5, 10, 25, 50, 100];
+  const radius = () => (RADII.includes(settings.radius) ? settings.radius : 10);
+  const teeDots = tees => `<span class="teedots" aria-hidden="true">${tees.map(t => `<i style="background:${teeColor(t.name)}"></i>`).join('')}</span>`;
+  const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const fmtMi = d => d == null ? '' : d < 10 ? d.toFixed(1) + ' mi' : Math.round(d) + ' mi';
+
+  /* Find a course: search, and the courses near you (Settings → Near me distance). */
+  let findQ = '', findNear = true, findPos = null, findErr = null, findWait = false, findThen = null, findOpen = null;
+  function findSheet(then) {
+    findThen = then || null; findOpen = null;
+    sheet(`<h2>Find a course</h2>
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="fcQ" type="search" placeholder="Search name, city or state" autocomplete="off" enterkeyhint="search" value="${esc(findQ)}" aria-label="Search courses"></label>
+      <div class="chips findmode" role="group" aria-label="Which courses"><button data-act="findNear" data-v="1" aria-pressed="${findNear}">Near me · ${radius()} mi</button><button data-act="findNear" data-v="0" aria-pressed="${!findNear}">All courses</button></div>
+      <div id="fcList" class="findlist"></div>
+      <p class="note listinfo">Course list: <span id="fcInfo">${listLabel()}</span> · <button class="inlink" data-act="reloadCourses">Reload</button></p>
+      <div class="row end"><button class="btn" data-act="newCourseFromFind">+ Add by hand</button><button class="btn pri" data-act="close">Done</button></div>`);
+    $('#fcQ').addEventListener('input', e => { findQ = e.target.value; findOpen = null; drawFind(); });
+    drawFind();
+    if (findNear) locate();
+    if (Date.now() - shared.fetched > 36e5) loadList().then(() => { if ($('#fcList')) drawFind(); }, () => {});
+  }
+  function locate() {
+    if (findPos && Date.now() - findPos.t < 5 * 6e4) return;
+    if (!navigator.geolocation) { findErr = 'This browser can\'t share your location, so here is every course.'; drawFind(); return; }
+    findErr = null; findWait = true; drawFind();
+    navigator.geolocation.getCurrentPosition(p => { findWait = false; findPos = { lat: p.coords.latitude, lon: p.coords.longitude, t: Date.now() }; drawFind(); },
+      e => { findWait = false; findErr = e.code === 1 ? 'Location is off for this site, so here is every course. To turn it on: Settings → Privacy → Location Services → Safari Websites.' : 'Couldn\'t find where you are, so here is every course.'; drawFind(); },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  }
+  function findResults() {
+    const words = fold(findQ).split(/\s+/).filter(Boolean);
+    let rows = shared.courses.map(c => ({ c, d: findPos ? GC.miles(findPos, c) : null }));
+    if (words.length) rows = rows.filter(({ c }) => { const h = fold([c.name, c.city, c.state].join(' ')); return words.every(w => h.includes(w)); });
+    else if (findNear && findPos) rows = rows.filter(r => r.d != null && r.d <= radius());
+    return rows.sort((a, b) => (a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d) || a.c.name.localeCompare(b.c.name));
+  }
+  function drawFind() {
+    const el = $('#fcList'); if (!el) return;
+    $('#fcInfo') && ($('#fcInfo').textContent = listLabel());
+    const rows = findResults(), q = findQ.trim(), mine = new Set(db.courses.filter(c => c.src).map(c => c.src.id));
+    let head = '';
+    if (!q && findNear) head = findWait ? 'Finding where you are…' : findErr ? findErr : findPos ? `${rows.length} course${rows.length === 1 ? '' : 's'} within ${radius()} miles` : '';
+    else if (q) head = `${rows.length} match${rows.length === 1 ? '' : 'es'}`;
+    let body;
+    if (!shared.courses.length) body = `<p class="sub">${shared.fetched ? 'The course list has no courses yet.' : 'The course list hasn\'t loaded yet.'} Tap Reload, or add your course by hand.</p>`;
+    else if (!rows.length) body = `<p class="sub">${q ? `No course matches “${esc(q)}”.` : `No courses within ${radius()} miles.`} ${findNear && !q ? 'Search by name, tap All courses, or change the distance in ⋯ → Settings.' : 'Try fewer letters, or add it by hand.'}</p>`;
+    else body = `<div class="list">${rows.slice(0, 60).map(({ c, d }) => `<div class="fitem${findOpen === c.id ? ' open' : ''}"><button class="item" data-act="findPick" data-c="${esc(c.id)}" aria-expanded="${findOpen === c.id}">
+        <span class="t"><b>${esc(c.name)}</b><span>${esc([c.city, c.state].filter(Boolean).join(', '))}${c.city || c.state ? ' · ' : ''}${c.holes} holes · par ${c.par.reduce((a, b) => a + b, 0)}</span>${teeDots(c.tees)}</span>
+        ${mine.has(c.id) ? '<span class="badge in">ADDED</span>' : ''}${d != null ? `<span class="dist">${fmtMi(d)}</span>` : ''}<span class="chev" aria-hidden="true">›</span></button>
+        ${findOpen === c.id ? `<div class="teepick" role="group" aria-label="Which tees"><span class="label">Which tees do you play?</span>${c.tees.map(t => { const y = t.yards.reduce((a, b) => a + (b || 0), 0); return `<button data-act="findTee" data-c="${esc(c.id)}" data-t="${esc(t.name)}"><i style="background:${teeColor(t.name)}"></i><b>${esc(t.name)}</b><span>${[y && y.toLocaleString() + ' yds', t.rating && t.slope && t.rating + ' / ' + t.slope].filter(Boolean).join(' · ')}</span></button>`; }).join('')}</div>` : ''}</div>`).join('')}</div>${rows.length > 60 ? `<p class="note">Showing the first 60. Type more of the name to narrow it down.</p>` : ''}`;
+    el.innerHTML = (head ? `<p class="note findhead">${esc(head)}</p>` : '') + body;
+  }
+  function addFromList(id, tee) {
+    const sc = shared.courses.find(c => c.id === id); if (!sc) return;
+    const lc = GC.toLocal(sc, tee);
+    if (!course(lc.id)) { db.courses.push({ ...lc, updated: Date.now() }); save(); }
+    closeSheet();
+    toast(`${sc.name}${lc.tees ? ' (' + lc.tees + ' tees)' : ''} is in your courses.`);
+    const then = findThen; findThen = null;
+    if (then) then(lc.id); else if (view === 'courses') renderCourses();
+  }
+
+  /* ---------- Course list admin ----------
+     Whoever keeps the list edits it here and publishes it to GitHub, like the Mahjong card
+     editor did: a fine-grained token (Contents: read and write on centerlinesports/platform)
+     saved on this device only. Unpublished changes are kept on the device until published. */
+  const AKEY = KEY + '.admin';
+  let adm = (() => { const d = { token: '', changes: {}, base: null }; try { return Object.assign(d, JSON.parse(localStorage.getItem(AKEY)) || {}); } catch (e) { return d; } })();
+  const saveAdm = () => { try { localStorage.setItem(AKEY, JSON.stringify(adm)); } catch (e) { toast('Could not save on this device.'); } };
+  const isAdmin = () => !!adm.token;
+  let admSel = null, admEd = null, admQ = '', admF = 'all', admTee = 0, admNote = '', admLoading = false, admErr = '';
+  const admBase = () => (adm.base ? adm.base.courses : shared.courses);
+  function admRows() {
+    const base = admBase(), ch = adm.changes;
+    const rows = base.filter(c => ch[c.id] !== null).map(c => ch[c.id] ? { c: ch[c.id], st: 'ed' } : { c, st: '' });
+    Object.keys(ch).forEach(id => { if (ch[id] && !base.some(c => c.id === id)) rows.push({ c: ch[id], st: 'new' }); });
+    return rows.sort((a, b) => (a.c.name ? 1 : 0) - (b.c.name ? 1 : 0) || a.c.name.localeCompare(b.c.name));
+  }
+  function admCounts() {
+    const base = admBase(), ids = Object.keys(adm.changes);
+    const del = ids.filter(id => adm.changes[id] === null).length, add = ids.filter(id => adm.changes[id] && !base.some(c => c.id === id)).length;
+    return { n: ids.length, add, del, ed: ids.length - add - del };
+  }
+  function admRefresh() {
+    if (!isAdmin() || admLoading) return;
+    admLoading = true; admErr = '';
+    GC.github(adm.token).read().then(f => {
+      const d = f.text ? JSON.parse(f.text) : { courses: [] };
+      if (!GC.validList(d)) throw new Error('golf/courses.json on GitHub isn\'t a course list.');
+      adm.base = { sha: f.sha, version: d.version || null, courses: d.courses, at: Date.now() };
+      // Drop changes that now match GitHub (someone published the same thing).
+      Object.keys(adm.changes).forEach(id => { const b = d.courses.find(c => c.id === id), ch = adm.changes[id]; if ((ch === null && !b && !/^new-/.test(id)) || (ch && b && GC.same(b, ch))) delete adm.changes[id]; });
+      saveAdm();
+    }).catch(e => { admErr = e.message || String(e); }).finally(() => { admLoading = false; if (view === 'admin') { drawAdmTop(); drawAdmList(); } });
+  }
+  function renderAdmin() {
+    const el = $('#admin');
+    if (!isAdmin()) { el.innerHTML = emptyState('Course list admin', 'To edit the course list everyone picks from, paste a GitHub token in ⋯ → Settings → Course list admin.', '<button class="btn pri" data-act="settings">Open Settings</button>'); return; }
+    el.innerHTML = `<div id="admTop"></div><div class="adm${admSel ? ' editing' : ''}">
+      <div class="admside"><div class="row admhead"><div><div class="eyebrow">Shared with every Golf Stats user</div><h1>Course list <span class="admtag">ADMIN</span></h1></div><span class="spacer"></span><button class="btn small pri" data-act="admNew">+ New course</button></div>
+        <div id="admStatus"></div>
+        <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="admQ" type="search" placeholder="Search name, city or state" autocomplete="off" value="${esc(admQ)}" aria-label="Search the course list"></label>
+        <div id="admList"></div></div>
+      <div class="admed" id="admEd"></div></div>`;
+    $('#admQ').addEventListener('input', e => { admQ = e.target.value; drawAdmList(); });
+    drawAdmTop(); drawAdmList(); drawAdmEd();
+    if (!adm.base || Date.now() - (adm.base.at || 0) > 6e4) admRefresh();
+  }
+  function drawAdmTop() {
+    const el = $('#admTop'); if (!el) return;
+    const k = admCounts();
+    const status = `<div class="admstatus"><span class="dot${admErr ? ' bad' : ''}"></span><span>${admErr ? esc(admErr) : admLoading ? 'Checking GitHub…' : adm.base ? `On GitHub: ${adm.base.courses.length} course${adm.base.courses.length === 1 ? '' : 's'}${adm.base.version ? ', published ' + fmtDate(adm.base.version.slice(0, 10)) : ''}` : 'Not read from GitHub yet'}</span><button class="inlink" data-act="admReload">Reload from GitHub</button></div>`;
+    el.innerHTML = k.n ? `<div class="pubbar" role="region" aria-label="Unpublished changes"><div class="t"><b>${k.n} change${k.n === 1 ? '' : 's'}<span class="onlywide2"> not published</span></b><span>${[k.add && k.add + ' new', k.ed && k.ed + ' edited', k.del && k.del + ' deleted'].filter(Boolean).join(', ')}</span></div><button class="btn small ghost onlywide2" data-act="admDiscard">Discard</button><button class="btn small" data-act="admReview">Review &amp; publish</button></div>` : '';
+    const st = $('#admStatus'); if (st) st.innerHTML = status;
+  }
+  function drawAdmList() {
+    const el = $('#admList'); if (!el) return;
+    const all = admRows(), words = fold(admQ).split(/\s+/).filter(Boolean);
+    const fix = all.filter(r => GC.needsFix(GC.clean(r.c))), chg = all.filter(r => r.st);
+    let rows = admF === 'changed' ? chg : admF === 'fix' ? fix : all;
+    if (words.length) rows = rows.filter(({ c }) => { const h = fold([c.name, c.city, c.state].join(' ')); return words.every(w => h.includes(w)); });
+    const del = Object.keys(adm.changes).filter(id => adm.changes[id] === null).map(id => admBase().find(c => c.id === id)).filter(Boolean);
+    el.innerHTML = `<div class="chips admf" role="group" aria-label="Show"><button data-act="admF" data-v="all" aria-pressed="${admF === 'all'}">All ${all.length}</button><button data-act="admF" data-v="changed" aria-pressed="${admF === 'changed'}">Changed ${chg.length + del.length}</button><button data-act="admF" data-v="fix" aria-pressed="${admF === 'fix'}">Needs fixing ${fix.length}</button></div>
+      <div class="list">${rows.map(({ c, st }) => { const p = GC.check(GC.clean(c)), err = p.some(x => x.k === 'err'), noLoc = p.some(x => x.fix);
+        return `<button class="item${admSel === c.id ? ' sel' : ''}" data-act="admOpen" data-c="${esc(c.id)}"><span class="t"><b>${c.name ? esc(c.name) : '<i class="muted">New course</i>'}</b><span>${esc([c.city, c.state].filter(Boolean).join(', ') || '–')} · ${c.holes} holes</span>${teeDots(c.tees)}</span>
+          ${err ? '<span class="badge warn">FIX</span>' : noLoc ? '<span class="badge warn">NO LOCATION</span>' : ''}${st === 'new' ? '<span class="badge new">NEW</span>' : st === 'ed' ? '<span class="badge ed">EDITED</span>' : ''}<span class="chev" aria-hidden="true">›</span></button>`; }).join('')}
+      ${admF !== 'fix' ? del.map(c => `<div class="item gone"><span class="t"><b>${esc(c.name)}</b><span>Will be deleted when you publish</span></span><button class="btn small" data-act="admUndel" data-c="${esc(c.id)}">Undo</button></div>`).join('') : ''}</div>
+      ${!all.length && !del.length ? `<p class="sub" style="margin-top:12px">${admLoading ? 'Loading…' : 'No courses yet. Tap + New course, paste the scorecard, and publish.'}</p>` : !rows.length ? '<p class="sub" style="margin-top:12px">Nothing here.</p>' : ''}`;
+  }
+  function admOpen(id) {
+    const row = admRows().find(r => r.c.id === id);
+    if (!row) { admSel = null; admEd = null; return; }
+    admSel = id; admEd = GC.resize(JSON.parse(JSON.stringify(row.c)), row.c.holes === 9 ? 9 : 18);
+    if (!admEd.tees.length) admEd.tees.push({ name: 'White', rating: null, slope: null, yards: Array(admEd.holes).fill(null) });
+    admTee = 0;
+  }
+  function admCommit() {
+    if (!admEd) return;
+    const b = admBase().find(c => c.id === admEd.id);
+    if (b && GC.same(b, admEd)) delete adm.changes[admEd.id]; else adm.changes[admEd.id] = GC.clean(admEd);
+    saveAdm(); drawAdmTop(); drawAdmList(); drawAdmChecks();
+  }
+  const ainp = (k, v, ph, extra = '') => `<input data-af="${k}" value="${esc(v == null ? '' : v)}" placeholder="${ph}" autocomplete="off" ${extra}>`;
+  function drawAdmEd() {
+    const el = $('#admEd'); if (!el) return;
+    $('.adm') && $('.adm').classList.toggle('editing', !!admSel);
+    if (!admEd) { el.innerHTML = `<div class="card admpick"><h2>Pick a course</h2><p class="sub">Choose one on the left to edit it, or tap <b>+ New course</b>. Paste the scorecard to fill it in fast.</p></div>`; return; }
+    const c = admEd, n = c.holes, isNew = !admBase().some(x => x.id === c.id), t = c.tees[admTee] || c.tees[0];
+    const loc = c.lat != null && c.lon != null;
+    el.innerHTML = `<div class="admgrid">
+      <div class="card"><div class="row" style="align-items:flex-start"><button class="btn small back onlynarrow" data-act="admBack" aria-label="Back to the list">‹ List</button><div style="min-width:0;flex:1"><div class="eyebrow">${isNew ? 'New course' : adm.changes[c.id] ? 'Edited, not published' : 'Published'}</div><h2 class="admname">${c.name ? esc(c.name) : 'New course'}</h2></div><button class="btn small pri" data-act="admDone">Done</button></div>
+        <label class="field"><span>Course name</span>${ainp('name', c.name, 'e.g. Riverdale Dunes')}</label>
+        <div class="fields3"><label class="field"><span>City</span>${ainp('city', c.city, 'Town')}</label><label class="field"><span>State</span>${ainp('state', c.state, 'CO', 'maxlength="3" autocapitalize="characters"')}</label>
+          <label class="field"><span>Holes</span><select data-af="holes"><option ${n === 18 ? 'selected' : ''}>18</option><option ${n === 9 ? 'selected' : ''}>9</option></select></label></div>
+        <span class="label">Clubhouse location (for Near me)</span>
+        <div class="locbox"><div class="fields2"><label class="field"><span>Latitude</span>${ainp('lat', c.lat, '39.95000', 'inputmode="decimal"')}</label><label class="field"><span>Longitude</span>${ainp('lon', c.lon, '-104.84000', 'inputmode="decimal"')}</label></div>
+          <div class="row"><button class="btn small" data-act="admHere">📍 Use my location</button><input id="admMap" class="maplink" placeholder="Or paste a map link" autocomplete="off" aria-label="Paste a Google or Apple Maps link"></div>
+          <p class="note" id="admLocMsg">${loc ? `<a href="https://maps.apple.com/?ll=${c.lat},${c.lon}&q=${encodeURIComponent(c.name || 'Course')}" target="_blank" rel="noopener">Check it on a map</a>` : 'At the clubhouse? Tap Use my location. Or share the course from Google Maps or Apple Maps and paste the link.'}</p></div>
+        <div class="row" style="margin-top:14px"><span class="label" style="margin:0;flex:1">Tees</span><button class="btn small" data-act="admAddTee">+ Add tee</button></div>
+        <datalist id="teeNames">${GC.TEE_NAMES.map(x => `<option value="${x}">`).join('')}</datalist>
+        <div class="teeedit">${c.tees.map((x, i) => `<div class="teerow${i === admTee ? ' on' : ''}"><i style="background:${teeColor(x.name)}"></i>
+          <input data-tf="name" data-ti="${i}" value="${esc(x.name)}" list="teeNames" aria-label="Tee name" placeholder="Name">
+          <input data-tf="rating" data-ti="${i}" value="${x.rating ?? ''}" inputmode="decimal" placeholder="Rating" aria-label="${esc(x.name)} rating">
+          <input data-tf="slope" data-ti="${i}" value="${x.slope ?? ''}" inputmode="numeric" placeholder="Slope" aria-label="${esc(x.name)} slope">
+          <button class="x" data-act="admDelTee" data-ti="${i}" aria-label="Remove ${esc(x.name)} tees">×</button></div>`).join('')}</div>
+      </div>
+      <div class="card"><span class="label" style="margin-top:0">Paste the scorecard</span>
+        <textarea id="admPaste" rows="6" placeholder="Copy the scorecard from the course website, or type it. One row per tee, e.g.&#10;Blue 402 365 158 512 …&#10;Par 4 4 3 5 …&#10;Handicap 7 1 15 11 …&#10;Blue rating 71.2 slope 128"></textarea>
+        <button class="btn small" data-act="admPaste">Fill from text</button>
+        <p class="note" id="admFound">Rows for each tee color, Par and Handicap are read. Front and back nine on separate rows is fine, and totals are skipped.</p>
+      </div>
+      <div class="card admholes"><div class="row"><span class="label" style="margin:0;flex:1">Holes · yards for</span><div class="chips teetabs" role="group" aria-label="Yards for which tees">${c.tees.map((x, i) => `<button data-act="admTee" data-ti="${i}" aria-pressed="${i === admTee}">${esc(x.name || 'Tee ' + (i + 1))}</button>`).join('')}</div></div>
+        <div class="hgrid">${[0, 9].filter(s => s < n).map(s => `<table class="holes-edit"><thead><tr><th>#</th><th>Par</th><th>Hcp</th><th>${esc(t ? t.name : '')} yds</th></tr></thead><tbody>
+          ${c.par.slice(s, s + 9).map((p, j) => { const i = s + j; return `<tr><td>${i + 1}</td><td><input data-hf="par" data-i="${i}" value="${p ?? ''}" inputmode="numeric" aria-label="Hole ${i + 1} par"></td><td><input data-hf="hcp" data-i="${i}" value="${c.hcp[i] ?? ''}" inputmode="numeric" aria-label="Hole ${i + 1} handicap"></td><td><input data-hf="yds" data-i="${i}" value="${t && t.yards[i] != null ? t.yards[i] : ''}" inputmode="numeric" aria-label="Hole ${i + 1} yards"></td></tr>`; }).join('')}
+          <tr class="tot"><td></td><td>${c.par.slice(s, s + 9).reduce((a, b) => a + (b || 0), 0)}</td><td></td><td>${t ? t.yards.slice(s, s + 9).reduce((a, b) => a + (b || 0), 0) || '' : ''}</td></tr></tbody></table>`).join('')}</div>
+        <div id="admChecks" class="checks"></div>
+        <div class="row" style="margin-top:14px"><button class="btn danger" data-act="admDel">Delete course</button>${adm.changes[c.id] && !isNew ? '<button class="btn" data-act="admRevert">Undo my changes</button>' : ''}<span class="spacer"></span><button class="btn pri" data-act="admDone">Done</button></div>
+      </div></div>`;
+    $('#admMap').addEventListener('input', e => { const p = GC.parseLatLon(e.target.value); if (p) { admEd.lat = p.lat; admEd.lon = p.lon; admCommit(); drawAdmEd(); toast('Location set from the link.'); } else if (e.target.value.trim()) $('#admLocMsg').textContent = 'No coordinates in that link yet. In Google Maps, open the course and share it; in Apple Maps, tap Share → Copy Link.'; });
+    drawAdmChecks();
+  }
+  function drawAdmChecks() {
+    const el = $('#admChecks'); if (!el || !admEd) return;
+    el.innerHTML = GC.check(GC.clean(admEd)).map(p => `<div class="${p.k}"><b>${p.k === 'ok' ? '✓' : '!'}</b> ${esc(p.m)}</div>`).join('');
+    const h = $('.admname'); if (h) h.textContent = admEd.name || 'New course';
+  }
+  // Typing in the editor: keep the course up to date without redrawing (so the keyboard stays put).
+  function admInput(t) {
+    if (!admEd) return;
+    const nv = v => { const x = parseFloat(v); return isFinite(x) ? x : null; };
+    if (t.dataset.af) {
+      const k = t.dataset.af;
+      if (k === 'holes') { GC.resize(admEd, +t.value); admCommit(); drawAdmEd(); return; }
+      admEd[k] = k === 'lat' || k === 'lon' ? nv(t.value) : t.value;
+    } else if (t.dataset.tf) {
+      const x = admEd.tees[+t.dataset.ti]; if (!x) return;
+      x[t.dataset.tf] = t.dataset.tf === 'name' ? t.value : nv(t.value);
+      if (t.dataset.tf === 'name') { const dot = t.parentNode.querySelector('i'); if (dot) dot.style.background = teeColor(t.value); }
+    } else if (t.dataset.hf) {
+      const i = +t.dataset.i, v = nv(t.value), f = t.dataset.hf;
+      if (f === 'par') admEd.par[i] = v; else if (f === 'hcp') admEd.hcp[i] = v; else if (admEd.tees[admTee]) admEd.tees[admTee].yards[i] = v;
+    } else return;
+    admCommit();
+  }
+  function admLeave() {
+    if (admEd && /^new-/.test(admEd.id) && !admEd.name.trim() && !admEd.par.some((p, i) => p !== GC.blankCourse('').par[i]) && !admEd.tees.some(t => t.yards.some(Boolean))) delete adm.changes[admEd.id];
+    saveAdm(); admSel = null; admEd = null;
+  }
+  function admReview() {
+    const base = admBase(), ids = Object.keys(adm.changes);
+    if (!ids.length) { toast('Nothing to publish.'); return; }
+    const bad = ids.filter(id => adm.changes[id] && GC.hasErrors(GC.clean(adm.changes[id])));
+    const items = ids.map(id => { const ch = adm.changes[id], b = base.find(c => c.id === id);
+      if (ch === null) return `<div class="diff"><span class="k d">− Deleted</span> <b>${esc(b ? b.name : id)}</b></div>`;
+      const lines = GC.diff(b ? GC.clean(b) : null, GC.clean(ch));
+      return `<div class="diff"><span class="k ${b ? 'c' : 'a'}">${b ? '✎ Changed' : '+ Added'}</span> <b>${esc(ch.name || 'New course')}</b><ul>${lines.slice(0, 6).map(l => `<li>${esc(l)}</li>`).join('')}${lines.length > 6 ? `<li>and ${lines.length - 6} more</li>` : ''}</ul></div>`; }).join('');
+    sheet(`<div class="eyebrow">Publish to GitHub</div><h2>Review ${ids.length} change${ids.length === 1 ? '' : 's'}</h2>${items}
+      ${bad.length ? `<p class="warn">Fix ${bad.map(id => esc(adm.changes[id].name || 'the new course')).join(', ')} first: ${esc(GC.check(GC.clean(adm.changes[bad[0]])).find(x => x.k === 'err').m.toLowerCase())}.</p>` : ''}
+      <label class="field" style="margin-top:12px"><span>Note for the history (optional)</span><input id="admNote" maxlength="80" value="${esc(admNote)}" placeholder="e.g. Added Wilderness Club"></label>
+      <ul class="note admsteps"><li>The old file is saved to <b>golf/backups/</b> first (the newest ${GC.KEEP_BACKUPS} are kept).</li><li>The list gets a new version, so every app picks it up next time it checks, or right away with Reload.</li></ul>
+      <p class="note" id="admProg" role="status"></p>
+      <div class="row end"><button class="btn danger" data-act="admDiscard" style="margin-right:auto">Discard all</button><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="admPublish" ${bad.length ? 'disabled' : ''}>Publish to GitHub</button></div>
+      <p class="note" style="text-align:center">Saves golf/courses.json in centerlinesports/platform. Live for everyone in about a minute.</p>`);
+  }
+  function admPublish(btn) {
+    admNote = ($('#admNote') || {}).value || '';
+    btn.disabled = true;
+    const prog = s => { const p = $('#admProg'); if (p) { p.classList.remove('warn'); p.textContent = s; } };
+    GC.publish({ token: adm.token, changes: adm.changes, note: admNote, progress: prog }).then(res => {
+      adm.base = { sha: res.sha, version: res.data.version, courses: res.data.courses, at: Date.now() };
+      adm.changes = {}; admNote = ''; admSel = null; admEd = null; saveAdm();
+      useList(res.data); closeSheet(); renderAdmin();
+      toast(`Published: ${res.data.courses.length} course${res.data.courses.length === 1 ? '' : 's'}. Live for everyone in about a minute.`);
+    }).catch(e => { const p = $('#admProg'); if (p) { p.classList.add('warn'); p.textContent = e.message || String(e); } btn.disabled = false; });
+  }
+  function admHere() {
+    if (!navigator.geolocation) { toast('This browser can\'t share your location.'); return; }
+    toast('Finding where you are…');
+    navigator.geolocation.getCurrentPosition(p => { if (!admEd) return; admEd.lat = Math.round(p.coords.latitude * 1e5) / 1e5; admEd.lon = Math.round(p.coords.longitude * 1e5) / 1e5; admCommit(); drawAdmEd(); toast(`Location set (within about ${Math.round(p.coords.accuracy * 1.094)} yards).`); },
+      e => toast(e.code === 1 ? 'Location is off for this site. Allow it in your browser settings.' : 'Couldn\'t find where you are. Try again outside.'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  }
+  function adminSettings() {
+    return `<span class="label">Course list admin</span>${isAdmin()
+      ? `<p class="note" style="margin-top:0">This device can edit and publish the shared course list.</p><div class="row"><button class="btn small" data-act="goAdmin">Edit the course list</button><button class="btn small danger" data-act="admForget">Forget token</button></div>`
+      : `<details class="quick"><summary>Keep the shared course list</summary><p class="note">Only for whoever looks after the course list everyone picks from. On GitHub, make a fine-grained token with access to <b>centerlinesports/platform</b> and <b>Contents: Read and write</b>, then paste it here. It stays on this device only.</p>
+        <label class="field"><span>GitHub token</span><input id="admTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><button class="btn small" data-act="admSaveTok">Check and save</button><p class="note" id="admTokMsg" role="status"></p></details>`}`;
+  }
+  function admSaveTok() {
+    const tok = ($('#admTok').value || '').trim(), msg = $('#admTokMsg');
+    if (!tok) { msg.textContent = 'Paste the token first.'; return; }
+    msg.textContent = 'Checking with GitHub…';
+    GC.github(tok).read().then(() => { adm.token = tok; adm.base = null; saveAdm(); closeSheet(); updateAdminTab(); go('admin'); toast('Token saved on this device. You can edit the course list.'); },
+      e => { msg.textContent = e.message || String(e); });
+  }
+  const updateAdminTab = () => $$('.admtab').forEach(b => b.classList.toggle('hidden', !isAdmin()));
 
   /* ---------- Export / import / sample ---------- */
   function exportAll() {
@@ -1370,6 +1680,8 @@
     up: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/>',
     down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 15v4h14v-4"/>',
     flag: '<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>',
+    list: '<path d="M4 19c4-1 6-6 9-7s5 1 7-1"/><circle cx="18" cy="7" r="2"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',
     sync: '<path d="M20 11a8 8 0 0 0-14.6-4.6L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.6L20 16"/><path d="M20 21v-5h-5"/>',
   };
@@ -1389,8 +1701,10 @@
       <div class="mgt">Your app</div><div class="mgrp">
         ${mrow('settings', 'b', 'gear', 'Settings', 'Name, clubs, scorecard, picture, goals')}
         ${mrow('sync', 'b', 'sync', 'Sync between devices', syncSub)}
+        ${mrow('reloadCourses', 'b', 'list', 'Reload course list', listLabel())}
         ${mrow('ask', 'b', 'chat', 'Ask a question', 'Answers from the guide')}
         ${mrow('howto', 'b', 'help', 'How to use')}</div>
+      ${isAdmin() ? `<div class="mgt">Course list admin</div><div class="mgrp">${mrow('goAdmin', 'a', 'edit', 'Edit the shared course list', (() => { const k = admCounts(); return k.n ? `${k.n} change${k.n === 1 ? '' : 's'} not published` : 'Add courses and publish them'; })())}</div>` : ''}
       <div class="mgt">Backup</div><div class="mgrp">
         ${mrow('export', 'a', 'up', 'Export backup', db.lastBackup ? 'Last backup ' + new Date(db.lastBackup).toLocaleDateString() : 'Never backed up')}
         ${mrow('import', 'a', 'down', 'Import backup', 'Merges with what is here')}</div>
@@ -1449,7 +1763,41 @@
         break;
       case 'newRound': newRound(); break;
       case 'startRound': startRound($('#nrCourse').value, $('#nrDate').value, $('#nrHoles').value); break;
-      case 'newCourseFromRound': courseEditor(null, () => newRound()); break;
+      case 'newCourseFromRound': courseEditor(null, c => newRound(c.id)); break;
+      case 'findFromRound': findSheet(id => newRound(id)); break;
+      case 'findCourse': findSheet(); break;
+      case 'findNear': findNear = b.dataset.v === '1'; $$('[data-act="findNear"]').forEach(x => x.setAttribute('aria-pressed', x === b)); if (findNear) locate(); drawFind(); break;
+      case 'findPick': { const sc = shared.courses.find(c => c.id === b.dataset.c); if (!sc) break;
+        if (sc.tees.length <= 1) addFromList(sc.id, sc.tees[0] && sc.tees[0].name); else { findOpen = findOpen === sc.id ? null : sc.id; drawFind(); } break; }
+      case 'findTee': addFromList(b.dataset.c, b.dataset.t); break;
+      case 'newCourseFromFind': { const then = findThen; findThen = null; courseEditor(null, c => { if (then) then(c.id); else renderCourses(); }); break; }
+      case 'reloadCourses': if (b.closest('.mmenu')) closeSheet(); reloadList(); break;
+      case 'radius': settings.radius = +b.dataset.v; saveSettings(); $$('[data-act="radius"]').forEach(x => { x.setAttribute('aria-checked', x === b); x.setAttribute('aria-pressed', x === b); }); break;
+      case 'goAdmin': closeSheet(); go('admin'); break;
+      case 'admSaveTok': admSaveTok(); break;
+      case 'admForget': confirmSheet('Forget the GitHub token on this device?', Object.keys(adm.changes).length ? 'Your unpublished course list changes on this device are dropped too.' : 'You can paste it again any time.', 'Forget token', () => { adm = { token: '', changes: {}, base: null }; admSel = null; admEd = null; saveAdm(); updateAdminTab(); if (view === 'admin') go('play'); toast('Token removed from this device.'); }); break;
+      case 'admReload': adm.base = null; admRefresh(); drawAdmTop(); break;
+      case 'admF': admF = b.dataset.v; drawAdmList(); break;
+      case 'admNew': { admLeave(); const id = 'new-' + uid(); const c = GC.blankCourse(id); adm.changes[id] = GC.clean(c); saveAdm(); admOpen(id); drawAdmTop(); drawAdmList(); drawAdmEd(); window.scrollTo(0, 0); const f = $('[data-af="name"]'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); break; }
+      case 'admOpen': admLeave(); admOpen(b.dataset.c); drawAdmList(); drawAdmEd(); drawAdmTop(); window.scrollTo(0, 0); break;
+      case 'admBack': case 'admDone': admLeave(); renderAdmin(); window.scrollTo(0, 0); break;
+      case 'admTee': admTee = +b.dataset.ti; drawAdmEd(); break;
+      case 'admAddTee': { const used = admEd.tees.map(t => t.name); const name = TEES.find(t => !used.includes(t)) || ''; admEd.tees.push({ name, rating: null, slope: null, yards: Array(admEd.holes).fill(null) }); admTee = admEd.tees.length - 1; admCommit(); drawAdmEd(); break; }
+      case 'admDelTee': if (admEd.tees.length <= 1) { toast('Keep at least one set of tees.'); break; } admEd.tees.splice(+b.dataset.ti, 1); admTee = 0; admCommit(); drawAdmEd(); break;
+      case 'admPaste': { const pc = GC.parseCard($('#admPaste').value);
+        if (!pc.par.length && !pc.hcp.length && !pc.tees.length) { $('#admFound').textContent = 'No Par, Handicap or tee rows found. Start each row with its label, e.g. "Par 4 4 3 …" or "Blue 402 365 …".'; break; }
+        GC.fillFromCard(admEd, pc); admTee = 0; admCommit(); drawAdmEd();
+        $('#admFound').innerHTML = '<b>Filled:</b> ' + esc([pc.par.length && `par for ${pc.par.length} holes`, pc.hcp.length && `handicap for ${pc.hcp.length}`, pc.tees.length && `yards for ${pc.tees.map(t => t.name + (t.rating ? ' (' + t.rating + (t.slope ? '/' + t.slope : '') + ')' : '')).join(', ')}`].filter(Boolean).join(', ')) + '. Check them below.';
+        $('#admFound').classList.add('found'); break; }
+      case 'admHere': admHere(); break;
+      case 'admDel': { const c = admEd, isNew = !admBase().some(x => x.id === c.id);
+        confirmSheet(`Delete ${esc(c.name || 'this course')}?`, isNew ? 'It hasn\'t been published, so it just goes away.' : 'It comes off the list for everyone when you publish. Players who already added it keep their copy.', 'Delete', () => {
+          if (isNew) delete adm.changes[c.id]; else adm.changes[c.id] = null; admSel = null; admEd = null; saveAdm(); renderAdmin(); }); break; }
+      case 'admRevert': delete adm.changes[admEd.id]; saveAdm(); admOpen(admEd.id); drawAdmTop(); drawAdmList(); drawAdmEd(); toast('Back to the published version.'); break;
+      case 'admUndel': delete adm.changes[b.dataset.c]; saveAdm(); drawAdmTop(); drawAdmList(); break;
+      case 'admDiscard': confirmSheet('Discard all unpublished changes?', 'The course list goes back to what is on GitHub.', 'Discard', () => { adm.changes = {}; admSel = null; admEd = null; saveAdm(); renderAdmin(); }); break;
+      case 'admReview': admReview(); break;
+      case 'admPublish': admPublish(b); break;
       case 'finish': { const rr = round(viewRound); if (rr) { const left = rr.holes.filter(h => !h.done).length;
         if (left) confirmSheet('Finish the round?', `${left} hole${left === 1 ? ' has' : 's have'} no score yet. They will be left off your stats.`, 'Finish round', () => finishRound(rr)); else finishRound(rr); } break; }
       case 'reopen': { const rr = round(viewRound); if (rr) { if (activeRound() && db.active !== rr.id) { toast('Finish your round in progress first.'); break; } rr.finished = false; db.active = rr.id; step = 1; save(); go('play'); } break; }
@@ -1478,7 +1826,7 @@
       case 'cpar': readCourseForm(); draft.holes[+b.dataset.i].par = +b.dataset.v; drawCourseForm(); break;
       case 'saveCourse': { readCourseForm();
         if (!draft.name) { toast('Give the course a name.'); $('[data-k="name"]').focus(); break; }
-        draft.updated = Date.now();
+        draft.updated = Date.now(); delete draft.src;   // edited by hand: it stops following the course list
         if (draft.id) { const i = db.courses.findIndex(c => c.id === draft.id); db.courses[i] = draft; } else { draft.id = uid(); db.courses.push(draft); }
         save(); closeSheet(); const then = afterCourse; afterCourse = null; if (then) then(draft); else renderCourses(); toast('Course saved.'); break; }
       case 'delCourse': { const id = draft.id, n = db.rounds.filter(r2 => r2.courseId === id).length;
@@ -1528,6 +1876,7 @@
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset && t.dataset.setting === 'name') { settings.name = t.value.trim(); saveSettings(); }
+    if (t.dataset && t.dataset.af === 'holes' && t.closest('#admEd')) admInput(t);
     if (t.dataset && t.dataset.act === 'statCourse') { statCourse = t.value; renderStats(); }
     if (t.dataset && t.dataset.goal) { const g = GOALS.find(x => x.k === t.dataset.goal), c = goalCfg(g); c.on = t.checked; settings.goals[g.k] = c; saveSettings(); }
     if (t.dataset && t.dataset.k === 'size') {
@@ -1537,6 +1886,7 @@
       drawCourseForm();
     }
   });
+  document.addEventListener('input', e => { const t = e.target; if (t.closest && t.closest('#admEd') && t.dataset && (t.dataset.tf || t.dataset.hf || (t.dataset.af && t.dataset.af !== 'holes'))) admInput(t); });
   $('#menuBtn').addEventListener('click', menu);
   $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(importData); e.target.value = ''; });
   document.addEventListener('keydown', e => {
@@ -1562,12 +1912,15 @@
   }
 
   // Test and console hooks.
-  window.golf = { get db() { return db; }, get sync() { return sync; }, settings, strokesGained, goalResults, yardsBetween, clubStats, parseScorecard, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); }, askTop: q => getHelpChat().then(c => c.top(q)) };
+  window.golf = { get db() { return db; }, get sync() { return sync; }, settings, strokesGained, goalResults, yardsBetween, clubStats, parseScorecard, get shared() { return shared; }, get admin() { return adm; }, loadList, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); }, askTop: q => getHelpChat().then(c => c.top(q)) };
 
   // The sync engine is an ES module shared with the other apps; load it once the app is up.
   // (Browsers won't load modules from a file:// page, so there sync just stays unavailable.)
   if (/^https?:$/.test(location.protocol)) window.golfSyncReady = import('./gistsync.js').then(syncInit, e => console.warn('sync unavailable', e));
 
+  updateAdminTab();
+  // The shared course list: check for a new one a few times a day (⋯ → Reload course list any time).
+  if (Date.now() - shared.fetched > 6 * 36e5) loadList().catch(() => {});
   go(activeRound() ? 'play' : 'play');
   justUpdated();
 })();

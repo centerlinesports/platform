@@ -2,8 +2,8 @@
    Strategy: answer from the cache right away, then check the network in the
    background. If a page changed, store the new copy and tell the page,
    which shows a "new version is ready" message. */
-const CACHE = 'golf-stats-v17';
-const FILES = ['./', 'index.html', 'how-to.html', 'golf.js', 'gistsync.js', 'helpchat.js', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
+const CACHE = 'golf-stats-v18';
+const FILES = ['./', 'index.html', 'how-to.html', 'golf.js', 'courselist.js', 'gistsync.js', 'helpchat.js', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -47,6 +47,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (!isApp(url)) return;
+  // The shared course list is always read from the network; the app keeps its own copy for offline use.
+  if (/\/courses\.json$/.test(url.pathname)) return;
   // The page's address can carry a shared drill after #; the cache key ignores it.
   const key = new Request(url.origin + url.pathname, { credentials: 'same-origin' });
   e.respondWith((async () => {
