@@ -222,7 +222,7 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
   await test(D, 'first round asks for a course, then tees off', async () => {
     await tap(page, '[data-act=newRound]');
     await page.fill('[data-k=name]', 'Maple Ridge');
-    ok(JSON.stringify(await page.locator('[data-k=tees] option').allTextContents()) === JSON.stringify(['Black', 'Blue', 'Gold', 'Copper', 'White', 'Red', 'Silver', 'Bronze']), 'tees list');
+    ok(JSON.stringify(await page.locator('[data-k=tees] option').allTextContents()) === JSON.stringify(['Black', 'Blue', 'Gold', 'Copper', 'White', 'Red', 'Silver', 'Bronze', 'Green']), 'tees list');
     await page.selectOption('[data-k=tees]', 'Blue');
     await page.fill('[data-k=rating]', '71.2');
     await page.fill('[data-k=slope]', '128');
