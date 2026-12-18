@@ -139,7 +139,7 @@ It's an estimate: true strokes gained needs the distance of every shot, which th
 Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
 
 - **This round** (the round you're on or last looked at): **Share image**, **Print or save PDF**, and **Players and games**.
-- **Your app:** **Settings**, **Sync between devices** (shows whether sync is on and when it last ran) and **How to use**.
+- **Your app:** **Settings**, **Sync between devices** (shows whether sync is on and when it last ran), **Ask a question** (see [Ask a question](#11-ask-a-question)) and **How to use**.
 - **Backup:** **Export backup** (shows when you last backed up) and **Import backup**. If you have real rounds and haven't backed up in a month, a yellow note at the top reminds you.
 - **Load sample rounds** / **Remove sample rounds**, then **Done**.
 
@@ -199,3 +199,12 @@ The setup link holds your token and sync key, so send it only to yourself.
 - Rounds played on different devices are all kept. Deleting a round on one device deletes it on the others. If the same round was changed on two devices before they synced, the newer change wins.
 - If the menu row says **⚠︎ Needs attention**, open it: usually the GitHub token expired. Make a new one and use **Change token**.
 - **Turn off on this device** stops syncing here and keeps your rounds on this device and in the gist. Exporting a backup now and then is still a good idea.
+
+## 11. Ask a question
+
+Tap **⋯ → Ask a question** (or press **?** on a Mac keyboard) and type a question in your own words, for example *How is GIR worked out?* or *How do skins work?*
+
+- The answer is the matching part of this guide, with the section it comes from and **Open in guide ↗** to read the rest. When other parts match closely, they show under **Also in the guide**.
+- It searches this guide on your device: no internet needed once the app has opened online, no account, and your questions are not sent anywhere.
+- It matches words, not meaning, so if an answer misses, try the name of the button or stat (for example *fairway*, *putts*, *handicap*). Questions the guide doesn't cover get *I couldn't find that in the guide*.
+- The chat stays while the app is open, so you can close it, check something, and come back.
