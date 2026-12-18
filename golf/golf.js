@@ -15,7 +15,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.10';
+  const VERSION = '1.11';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1307,6 +1307,22 @@
     const first = $('input,select,button', s); if (first && first.tagName !== 'BUTTON' && matchMedia('(pointer:fine)').matches) first.focus();
   }
   function closeSheet() { const s = $('#sheet'); if (s) s.remove(); }
+  // 💬 Ask a question: the help chat all the Center Line Sports apps share. It answers from
+  // how-to.html, on the device (helpchat.js, a copy of shared/help-chat.js, explains how).
+  // It loads as a module the first time, so a file:// page can't use it.
+  let helpChat = null;
+  const getHelpChat = () => helpChat || (helpChat = import('./helpchat.js').then(m => m.createHelpChat({
+    guide: 'how-to.html', app: 'Golf Stats',
+    starters: ['How do I add my course?', 'How is GIR worked out?', 'How do skins work?', 'How do I share my round?', 'How do I move rounds to my iPad?'],
+    synonyms: [['fairway', 'fw', 'fairways'], ['gir', 'green', 'greens', 'regulation'], ['putt', 'putts', 'putting', 'putter'], ['handicap', 'index', 'differential'],
+      ['tee', 'tees'], ['club', 'clubs', 'bag', 'driver', 'iron', 'wedge', 'hybrid', 'wood'], ['score', 'strokes', 'stroke'], ['skins', 'nassau', 'bet', 'game', 'games', 'wager', 'money'],
+      ['partner', 'partners', 'friend', 'buddy', 'group'], ['scorecard', 'card'], ['gps', 'distance', 'yards', 'yardage'], ['picture', 'image', 'photo'], ['goal', 'goals', 'target']],
+  })).catch(e => { helpChat = null; throw e; }));
+  function askSheet() {
+    sheet(`<div class="askp"><div class="askh"><h2>Ask a question<small>Answers come from the How to use guide</small></h2><button class="btn" data-act="close">Close</button></div><div id="askBody"></div></div>`);
+    $('#sheet .panel').classList.add('askpanel');
+    getHelpChat().then(c => { const el = $('#askBody'); if (el) c.mount(el); }, () => { closeSheet(); toast('Ask a question needs the app opened from the web. Try ⋯ → How to use.'); });
+  }
   let confirmFn = null;
   function confirmSheet(title, text, yes, fn) {
     confirmFn = fn;
@@ -1354,6 +1370,7 @@
     up: '<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/>',
     down: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 15v4h14v-4"/>',
     flag: '<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',
     sync: '<path d="M20 11a8 8 0 0 0-14.6-4.6L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.6L20 16"/><path d="M20 21v-5h-5"/>',
   };
   const mrow = (act, tone, icon, title, sub) => `<button class="mrow" data-act="${act}"><span class="mi ${tone}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${MI[icon]}</svg></span><span class="mt">${title}${sub ? `<small>${sub}</small>` : ''}</span><span class="chev" aria-hidden="true">›</span></button>`;
@@ -1372,6 +1389,7 @@
       <div class="mgt">Your app</div><div class="mgrp">
         ${mrow('settings', 'b', 'gear', 'Settings', 'Name, clubs, scorecard, picture, goals')}
         ${mrow('sync', 'b', 'sync', 'Sync between devices', syncSub)}
+        ${mrow('ask', 'b', 'chat', 'Ask a question', 'Answers from the guide')}
         ${mrow('howto', 'b', 'help', 'How to use')}</div>
       <div class="mgt">Backup</div><div class="mgrp">
         ${mrow('export', 'a', 'up', 'Export backup', db.lastBackup ? 'Last backup ' + new Date(db.lastBackup).toLocaleDateString() : 'Never backed up')}
@@ -1504,6 +1522,7 @@
       case 'saveShare': { const a = document.createElement('a'); a.href = $('#sheet').dataset.url; a.download = $('#sheet').dataset.name; document.body.appendChild(a); a.click(); a.remove(); break; }
       case 'setArt': settings.art = +b.dataset.v; saveSettings(); $$('[data-act="setArt"]').forEach(x => x.setAttribute('aria-checked', x === b)); if (view === 'play') renderPlay(); break;
       case 'howto': closeSheet(); window.open('how-to.html', '_blank', 'noopener'); break;
+      case 'ask': askSheet(); break;
     }
   });
   document.addEventListener('change', e => {
@@ -1522,6 +1541,7 @@
   $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(importData); e.target.value = ''; });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeSheet(); return; }
+    if (e.key === '?' && !$('#sheet') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); askSheet(); return; }
     if (view !== 'play' || $('#sheet') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     const r = activeRound(); if (!r) return;
     if (e.key === 'ArrowRight') moveTo(r, r.cur + 1);
@@ -1542,7 +1562,7 @@
   }
 
   // Test and console hooks.
-  window.golf = { get db() { return db; }, get sync() { return sync; }, settings, strokesGained, goalResults, yardsBetween, clubStats, parseScorecard, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); } };
+  window.golf = { get db() { return db; }, get sync() { return sync; }, settings, strokesGained, goalResults, yardsBetween, clubStats, parseScorecard, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); }, askTop: q => getHelpChat().then(c => c.top(q)) };
 
   // The sync engine is an ES module shared with the other apps; load it once the app is up.
   // (Browsers won't load modules from a file:// page, so there sync just stays unavailable.)

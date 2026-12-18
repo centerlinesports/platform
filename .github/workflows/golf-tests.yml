@@ -1,10 +1,10 @@
 name: Golf smoke tests
 on:
   pull_request:
-    paths: ['golf/**', 'hockey/howto.mjs', 'shared/gist-sync.js', '.github/workflows/golf-tests.yml']
+    paths: ['golf/**', 'hockey/howto.mjs', 'shared/gist-sync.js', 'shared/help-chat.js', '.github/workflows/golf-tests.yml']
   push:
     branches: [main]
-    paths: ['golf/**', 'shared/gist-sync.js']
+    paths: ['golf/**', 'shared/gist-sync.js', 'shared/help-chat.js']
   workflow_dispatch:
 jobs:
   smoke:

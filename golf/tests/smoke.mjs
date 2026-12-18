@@ -171,6 +171,21 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.screenshot({ path: path.join(out, `${D}-1-start.png`) });
   });
 
+  await test(D, '💬 Ask a question answers from the guide', async () => {
+    await tap(page, '#menuBtn'); await tap(page, '[data-act="ask"]');
+    await page.waitForSelector('#askBody .hclog');
+    await page.fill('#askBody input', 'How do skins work?'); await page.press('#askBody input', 'Enter');
+    await page.waitForSelector('#askBody .msg.bot .ans');
+    const a = await page.textContent('#askBody .msg.bot:last-child .ans');
+    ok(/Skins/.test(a) && /ties/.test(a) && /skins and Nassau/.test(a), a);
+    ok(/how-to\.html#playing-with-others-skins-and-nassau$/.test(await page.getAttribute('#askBody .msg.bot:last-child .ans a', 'href')), 'guide link');
+    await page.fill('#askBody input', 'banana smoothie recipe'); await page.press('#askBody input', 'Enter');
+    await page.waitForFunction(() => /couldn't find/.test(document.querySelector('#askBody .msg.bot:last-child').textContent));
+    await page.screenshot({ path: path.join(out, `${D}-ask.png`) });
+    await tap(page, '#sheet [data-act="close"]');
+    ok(!page.errors.length, page.errors.join('; '));
+  });
+
   await test(D, 'Settings: pick a start picture, kept after reload', async () => {
     await tap(page, '#menuBtn');
     await tap(page, '#sheet [data-act=settings]');
