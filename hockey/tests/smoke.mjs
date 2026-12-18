@@ -88,6 +88,24 @@ for (const dev of DEVICES) {
     await page.screenshot({ path: path.join(out, `${D}-start.png`) });
   });
 
+  await test(D, '💬 Ask answers from the guide (End: Screen line type)', async () => {
+    // phones reach it from ⋯; wider screens also get the ? in the top bar
+    const qVisible = await page.isVisible('#btnAsk');
+    ok(qVisible === (dev.viewport.width >= 600), 'top-bar ? shown only on wide screens');
+    await page.click('#btnMore'); await page.click('#menu [data-act=ask]');
+    await page.fill('#askIn', 'What is the end screen line type?'); await page.press('#askIn', 'Enter');
+    await page.waitForSelector('#askLog .msg.bot .ans');
+    const a = await page.textContent('#askLog .msg.bot:last-child .ans');
+    ok(/End: Screen/.test(a) && /Line types/.test(a) && /hold position/.test(a), a);
+    const href = await page.getAttribute('#askLog .msg.bot:last-child .ans a', 'href');
+    ok(/how-to\.html#line-types$/.test(href), href);
+    await page.fill('#askIn', 'banana smoothie recipe'); await page.press('#askIn', 'Enter');
+    await page.waitForFunction(() => /couldn't find/.test(document.querySelector('#askLog .msg.bot:last-child').textContent));
+    await page.screenshot({ path: path.join(out, `${D}-ask.png`) });
+    await page.click('#modal [data-act=closeModal]');
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
   await test(D, 'places a player and draws a skate line', async () => {
     const before = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
     await page.click('[data-act=tool][data-v=player]');
