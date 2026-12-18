@@ -33,6 +33,7 @@
 - The app version shows at the right end of the animation bar where there is room (Mac, iPad held sideways) and in Settings → Data; tap it for What's new (the list is `CHANGES` in `/shared/planner/menu.js`, shared by every sport)
 - Snapshot bar: download the drill as a PNG or PDF page (at any animation step), or erase the drawing
 - Optional password lock that opens the app in view-only mode
+- **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
 
 Plans, settings, and passwords from the earlier version of the app carry over: on first start, plans move from browser storage into the new database.
 
