@@ -26,7 +26,7 @@ and the pack, in the order the pack's `main.js` imports them, into one
 
 **The pack contract.** A pack must export the names the core imports from
 `sport/...`; for example `SPORT`, `TERM`, `KIND`, `VIEWS`, `PLACE_TOOLS`,
-`SNAP_TYPES` (sport.js), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
+`SNAP_TYPES`, `AI_PACK` (sport.js), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
 `SURFACE_STYLES` (markup.js), `toolCtxH`, `objCtxTopH`, `objCtxEndH`, `placeObj`,
 `PACK_ACT`, `migrateSettings`, `HELP_TOP`, `logoSVG` (ui.js) and `samplePlan`,
 `BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/` or `soccer/src/`
@@ -36,6 +36,14 @@ as the starting point for a new sport. `SPORT.id` names the saved data
 **Help chat (`planner/ask.js`).** ⋯ → 💬 Ask a question (and **?** in the top
 bar on screens 600px and wider, or the **?** key) opens the shared help chat,
 `help-chat.js` (below), in a modal, with planner words added to its synonyms.
+
+**✨ Describe a drill (`planner/ai.js`).** The optional AI drill builder: the coach's own
+Claude, OpenAI or Gemini key (Settings → ✨ AI, kept only in localStorage), a prompt built from
+the pack, a direct `fetch()` to the AI company, and `aiBuildDrill()`, which turns the model's
+JSON into a checked, normal drill. Each pack exports `AI_PACK` from `sport.js`:
+`{w, h, unit, guide}`, the surface size in drill units and a plain-English description of the
+landmarks (lines, nets/goals, faceoff dots, corners) with their coordinates. A new sport needs
+only that. The design and trade-offs are in section 8 of the site `README.md`.
 
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 

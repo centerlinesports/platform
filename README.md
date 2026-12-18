@@ -66,6 +66,7 @@ flowchart LR
 | Email | ImprovMX (free plan) | Forwards `hello@centerlinesports.app` to the owner's Gmail |
 | Contact form | Web3Forms (free plan) | Emails contact-form messages to the owner's Gmail (section 4) |
 | Game matchmaking | PeerJS public cloud (free) | Lets Zamboni Race phones find the big screen by room code; the race runs device to device over WebRTC |
+| AI drill builder (optional) | The coach's own Claude, OpenAI or Gemini account | ✨ Describe a drill in the planners calls the AI company straight from the coach's browser with the coach's own key; no Center Line Sports server or cost (section 8) |
 | Automation | GitHub Actions | App tests (hockey, soccer, golf, Zamboni Race); retries a stalled Pages publish |
 
 ---
@@ -329,7 +330,34 @@ Each app is a static web app. Details are in each folder's own README and docs.
 | Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | `manifest.webmanifest` | `app/manifest.webmanifest` |
 | Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | Playwright smoke tests in `golf/tests/` (also check the golf math) | `node --test` unit tests in `test/`; the workflow also fails if `app/` doesn't match the source |
 | Version | (none shown) | `VERSION` in `golf.js`, shown in the ⋯ menu | `src/version.js`, shown in the game with a What's new popup |
+| AI | Optional ✨ Describe a drill (`shared/planner/ai.js`), bring your own key (below) | (none) | (none) |
 | Docs | `README.md`, `HOW-TO-USE.md` | `README.md`, `HOW-TO-USE.md` (→ `how-to.html`) | `README.md`, `HOW-TO-USE.md`, and the in-game `help.html` |
+
+### AI drill builder: bring your own key (design decision, 2026-12-18)
+
+**What it does.** In Hockey and Soccer, ✨ Describe a drill turns a typed or spoken description ("2 on 0 from opposite corners, pass down the ice, shoot on the goalie") into a drawn, animated drill: players, lines, passes, shots, steps, captions and notes. It opens as a draft the coach can Keep, Change, Try again or Discard. The code is one shared core module, `shared/planner/ai.js`, so every sport gets it; each sport pack adds only `AI_PACK` in `sport.js` (surface size and landmarks).
+
+**Why "bring your own key" (chosen over running our own AI server):**
+- **No cost and no server for Center Line Sports.** The site stays static GitHub Pages. Each coach pays the AI company directly, about 1 to 5 cents a drill, from a prepaid balance they control.
+- **AI is an optional extra.** The app works fully without a key; devices without one only see how to set it up.
+- **Easy setup in the app.** Settings → ✨ AI has **🔑 Get a key** (deep link to the company's API key page), step-by-step instructions including buying $5 of credit, and **📋 Paste key**, which reads the clipboard, detects the company from the key's prefix, and checks it with a tiny request (✓ Ready, or a plain error such as "no credit yet").
+- **More than one AI company:** Claude (Anthropic), ChatGPT (OpenAI) and Gemini (Google), so coaches can use an account they already have. Gemini has a free tier, so a coach can try it for nothing.
+- **Voice:** 🎤 Speak uses the browser's Web Speech API where present (Safari on Mac, iPhone and iPad; Chrome); the iOS keyboard's dictation mic always works too.
+- **Later, a no-key option:** some browsers (Chrome first) are shipping a small built-in AI model. It is free and offline but not in Safari on iPhone/iPad yet, so it can only be a bonus provider later.
+
+**How it works.**
+- The browser calls the AI company's public API with `fetch()` straight from the page: Anthropic Messages API (with the `anthropic-dangerous-direct-browser-access` header that allows browser calls), OpenAI Chat Completions (JSON mode), Gemini `generateContent` (JSON response type). No SDK, so the planners stay one file with no build dependencies.
+- The prompt is built from the sport pack: surface size and landmarks (`AI_PACK`), line kinds (`KIND`), object types (`OBJ_NAMES`), roles and views. The model returns compact JSON (objects with ids, lines with `by`/`to`, steps, captions).
+- The app never trusts the numbers blindly: `aiBuildDrill()` drops unknown types, clamps coordinates to the surface, links each movement line to its player, snaps each line's start to where that player is at that step, snaps pass ends to the receiver, times a pass to arrive with a moving receiver, and adds a puck/ball if the drill needs one. The result goes through the normal `normDrill()`, so it saves, syncs, prints and animates like any hand-drawn drill.
+- "Change…" sends the current drill (as the same JSON) plus the coach's change request, so edits build on the draft.
+
+**Trade-offs we accepted.**
+- **The key lives in the browser** (localStorage `<sport>Planner.ai.v1`). It is never exported, synced, shared in drill links or sent anywhere except the chosen AI company. Anyone with access to that device's app could use it, so the guide tells coaches to set a spend limit. There is no way to hide a key in a static web app without a server.
+- **Each device needs the key pasted once** (iOS Home Screen apps keep separate storage from Safari).
+- **Model names drift.** Defaults are set in `AI_PROVIDERS` in `ai.js` (Claude Opus 5.5, GPT-6.1 Terra, Gemini 3.6 Flash as of 2026-12-18); coaches can pick another listed model or type any model id, so a renamed model never strands them. Update the defaults when a company retires one.
+- **Quality varies by model.** Drafts are a head start; the coach can Change, Try again, or edit by hand.
+- **Needs internet** (everything else in the planners works offline).
+- **Privacy:** the description and drill go to the AI company the coach picked under that company's terms; roster names are never sent. Gemini's free tier may be used by Google to improve its products, which the in-app guide says.
 
 ---
 

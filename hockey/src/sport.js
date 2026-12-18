@@ -3,7 +3,7 @@
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-export const APP_VERSION='2026.12.18';
+export const APP_VERSION='2026.12.18.2';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -23,3 +23,11 @@ export const SNAP_TYPES=['player','coach','puck','resurfacer'];
 // The place-an-object tools, between Select and the line tools.
 export const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'gear',label:'Gear'},{id:'net',label:'Net'},{id:'resurfacer',label:'Resurfacer'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
 export const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all',hlPuck:true};
+// ✨ Describe a drill (shared/planner/ai.js): the rink facts the AI needs to place players
+// and lines. w × h is the drawing area in the same units the drill uses (feet here).
+export const AI_PACK={w:200,h:85,unit:'feet',guide:`The rink is an NHL rink seen from above: x runs 0 to 200 feet from the left boards to the right boards, y runs 0 to 85 feet from the top boards to the bottom boards. Corners are rounded (radius 28), so keep players at least 6 feet from the corner curve and 3 feet from the boards.
+Landmarks: center ice and the center faceoff dot (100,42.5); red center line x=100; blue lines x=75 (left) and x=125 (right); goal lines x=11 and x=189.
+Nets are drawn automatically on the goal lines at (11,42.5) (left net, opening faces right) and (189,42.5) (right net, opening faces left). Do NOT add "net" objects unless the coach asks for extra or mini nets. To shoot at the right net, end the shot at about (188.5,42.5); at the left net, (11.5,42.5).
+A goalie stands in the crease just in front of the net: (185.5,42.5) for the right net, (14.5,42.5) for the left net.
+End-zone faceoff dots: (31,20.5), (31,64.5), (169,20.5), (169,64.5). Corners for lining players up: top-left (12,12), bottom-left (12,73), top-right (188,12), bottom-right (188,73). Benches are along the top boards near center.
+"Down the rink" or "down the ice" means skating the length of the rink toward the far net.`};

@@ -10,6 +10,7 @@ import { boardPt, zoomAround } from './input.js';
 import { libAdd, libSaveGo, openLibSave, openLibrary, renderLibList } from './library.js';
 import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow, openGuide, openMenu, openSettings, openWhatsNew, renderNotice, renderPwBox, renderUpdate, setTab } from './menu.js';
 import { openAsk } from './ask.js';
+import { AI_ACT } from './ai.js';
 import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
 import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderTools, renderUI } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
@@ -137,6 +138,7 @@ export const ACT={
   settings:openSettings, help:openGuide, ask:openAsk, closeModal,
   lock:lockNow, unlock:askPassword,
   setPw:async()=>{ const a=$('#pw1').value, b=$('#pw2').value; if(a.length<3){ toast('Use at least 3 characters'); return; } if(a!==b){ toast('Passwords do not match'); return; } G.settings.pwHash=await hashPw(a); saveSettings(); renderPwBox(); toast('Password saved'); },
+  ...AI_ACT, // ✨ Describe a drill (ai.js)
   ...PACK_ACT, // the sport pack's own buttons (ui.js)
   removePw:()=>{ if(!confirm('Remove the password? The app will always open in edit mode.')) return; G.settings.pwHash=null; saveSettings(); renderPwBox(); toast('Password removed'); }
 };

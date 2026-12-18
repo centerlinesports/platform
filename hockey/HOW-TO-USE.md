@@ -25,6 +25,7 @@ Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad
 15. [Password lock (view-only mode)](#15-password-lock-view-only-mode)
 16. [Keyboard shortcuts (Mac)](#16-keyboard-shortcuts-mac)
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
+18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
 
 ---
 
@@ -93,6 +94,7 @@ Open the **Plans panel** (☰) to manage them.
 
 ### Drills
 - **＋ Drill** adds a new drill at the end of the plan.
+- **✨ AI** describes a drill in plain words (typed or spoken) and AI draws it. Optional; see [Describe a drill with AI](#18-describe-a-drill-with-ai-optional).
 - **📚 Library** opens your drill library to add a saved drill to the plan (see [Drill library](#11-drill-library)).
 - Tap a drill to open it, or use the drill menu at the top of the screen.
 - **▲ / ▼** change the drill order.
@@ -525,7 +527,7 @@ To get a PDF instead of paper:
 
 ## 14. Settings
 
-**⋯ → Settings** has six tabs. It reopens on the last tab you used.
+**⋯ → Settings** has seven tabs. It reopens on the last tab you used.
 
 | Tab | What's in it |
 |---|---|
@@ -534,6 +536,7 @@ To get a PDF instead of paper:
 | **⭐ Center ice** | Center ice logo, team name or initials, main and accent colors, your own image |
 | **💾 Data** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link |
 | **🔄 Sync** | Turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
+| **✨ AI** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). |
 | **🔒 Lock** | Password lock |
 
 Details:
@@ -612,3 +615,64 @@ Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Ask a question*
 - It searches this guide on your device: no internet needed once the app has opened online, no account, and your questions are not sent anywhere.
 - It matches words, not meaning, so if an answer misses, try the name of the button or tool (for example *pivot*, *board pass*, *roster*). Questions about things the guide doesn't cover get *I couldn't find that in the guide*.
 - The chat stays while the app is open, so you can close it, try something on the rink, and come back.
+
+---
+
+## 18. Describe a drill with AI (optional)
+
+Type or say a drill in plain words and AI draws it for you: the players, where they skate, the passes, the shot, the steps and the captions. For example:
+
+> *2 on 0: two lines in opposite corners. The first player in each line skates up the boards, they pass the puck back and forth down the rink, and one of them shoots on the goalie.*
+
+The drill opens as a **draft** on the rink and plays once so you can watch it. Then choose:
+
+| Button | What it does |
+|---|---|
+| **✓ Keep** | Keeps the drill. From here it's a normal drill: move players, reshape lines, change steps. |
+| **✎ Change…** | Say what to change (*make it 3 on 0*, *add a defender*, *shoot from the other side*) and AI redraws it. |
+| **↻ Try again** | Asks for a fresh version of the same description. |
+| **Discard** | Removes the draft and goes back to the drill you were on. |
+
+Open it with **⋯ → ✨ Describe a drill (AI)** or **✨ AI** next to **＋ Drill** in the Plans panel. The new drill goes right after the drill you were on.
+
+**Speak instead of typing:** tap **🎤 Speak** and talk; tap **■ Stop** when you're done. On iPhone and iPad you can also tap the 🎙 mic on the keyboard. Say who starts where, where they go, who passes to whom, and who shoots. Tip: on a Mac, ⌘+Return draws it.
+
+### What it costs, and why you need a key
+The app is free and has no server, so the AI isn't built in. You use **your own key** from one AI company and pay them directly, a little at a time:
+
+| AI service | What a drill costs (about) | Paying |
+|---|---|---|
+| **Claude** (Anthropic) | 5¢ with Opus 5.5 (best), 2¢ with Sonnet 5.5, a fraction of a cent with Haiku 5.5 | Prepaid credit by card, from $5 |
+| **ChatGPT** (OpenAI) | about a cent | Prepaid credit by card, from $5 |
+| **Gemini** (Google) | free within Google's daily limits; about a cent after that | Free to start; prepaid credit from $5 if you need more |
+
+So **$5 of credit is about 100 drills with Claude Opus**, and many hundreds with the cheaper models. Credit lasts a year. Nothing is charged until you use it, and nothing renews unless you turn on auto-reload.
+
+### Set it up (about 2 minutes, once per device)
+1. Open **⋯ → Settings → ✨ AI** and pick the **AI service**: Claude, ChatGPT (OpenAI) or Gemini.
+2. Tap **🔑 Get a key**. It opens that company's API key page in a new tab. Sign in or create an account.
+3. **Buy credit** (skip this for Gemini's free tier). It works like topping up a prepaid phone:
+   - **Claude:** in the Claude Console (platform.claude.com) open **Billing → Buy credits**, type **$5**, and pay by card. It's ready right away. Leave **auto-reload** off so you're never charged again unless you choose to.
+   - **ChatGPT (OpenAI):** in platform.openai.com open **Settings → Billing → Add payment details**, pick **$5** (the minimum) and pay. Auto-recharge is on by default on that screen: switch it off if you only want to pay once.
+   - **Gemini:** no card needed to start. To go past the free daily limits, choose **Set up billing** in AI Studio, pick **Prepay**, and add $5 or more.
+4. Create the key: **+ Create key** (Claude), **Create new secret key** (OpenAI) or **Create API key** (Gemini). Name it, for example *Practice planner*, and **copy** it. On Claude, if a *Your own machine* window with terminal commands appears, close it: this app doesn't need it.
+5. Come back to the app and tap **📋 Paste key**. The app reads the key from the clipboard, works out which company it's from, and checks it with a tiny test. You'll see **✓ Ready** or a plain message such as *the account has no credit yet*. (If your browser asks to allow pasting, allow it. If it won't, open **Type or paste the key by hand**, paste it, and tap **Save and test**.)
+6. Optional but smart: set a monthly spend limit on the company's site (**💳 Credits, billing and usage** opens it).
+
+Paste the key on each device you use. On iPhone and iPad, the Home Screen app keeps its own storage, so paste it there too, not only in Safari.
+
+**Model:** each service has a few models to pick from in **Settings → ✨ AI**. The default makes the best drills; the cheaper ones are faster but may need **Change…** more often. AI companies rename models from time to time; if you see *model name was not found*, pick another one, or choose **Other model id…** and type a current name.
+
+### Privacy
+- Your key is saved **only on this device**. It is never put in exports, backups, sync, or drill links. **Remove it** in Settings → ✨ AI.
+- When you describe a drill, your words (and the drill, when you change one) go **straight from this device to the AI company you picked**, using your key. Roster names are never sent. Nothing goes to Center Line Sports.
+- Anyone who can open the app on this device can use the key, so keep a spend limit on it.
+
+### If something goes wrong
+| Message | What to do |
+|---|---|
+| *The AI key was not accepted* | Copy the key again from the company's site and tap **📋 Paste key**. |
+| *The account has no credit yet* | Add $5 of credit on the company's billing page. |
+| *Slow down, or out of credit* | Wait a minute and try again; check the billing page. |
+| *Could not reach the AI service* | You're offline. Everything else in the app still works offline; only ✨ needs internet. |
+| The drill isn't quite right | Tap **✎ Change…** and say what to fix, or **Keep** it and fix it by hand. AI drafts are a head start, not the final word. |
