@@ -396,7 +396,6 @@ for (const dev of DEVICES) {
 
   await test(D, '✨ Describe a drill: key setup, AI draft, Keep / Change / Discard (AI mocked)', async () => {
     await page.evaluate(() => closeModal());
-    const sent = [];
     const drillJSON = { name: '2-on-0 from the corners', minutes: 10, view: 'full', notes: 'Pass tape to tape.\\nShoot far side.',
       objects: [{ id: 'F1', type: 'player', role: 'F', team: 'A', num: 1, x: 14, y: 14 }, { id: 'F2', type: 'player', role: 'F', team: 'A', num: 2, x: 14, y: 71 },
         { id: 'G1', type: 'player', role: 'G', team: 'B', num: 1, x: 185.5, y: 42.5 }, { id: 'zz', type: 'spaceship', x: 5, y: 5 }, { id: 'c1', type: 'cone', x: 999, y: -40 }],
@@ -404,8 +403,13 @@ for (const dev of DEVICES) {
         { kind: 'pass', step: 2, by: 'F1', to: 'F2', points: [[70, 10], [100, 100]] }, { kind: 'skate', step: 2, by: 'F2', points: [[75, 71], [110, 62]] },
         { kind: 'shot', step: 3, by: 'F2', points: [[110, 62], [188, 42]] }, { kind: 'warp', step: 1, points: [[0, 0], [1, 1]] }],
       captions: { 1: 'Up the boards', 2: 'Pass across', 3: 'Shoot' } };
-    await page.route('https://api.anthropic.com/**', r => { const b = JSON.parse(r.request().postData()); sent.push({ b, h: r.request().headers() });
-      r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: '```json\n' + JSON.stringify(drillJSON) + '\n```' }] }) }); });
+    // The AI service is stubbed in the page (fetch), so no request leaves the test in any browser engine.
+    await page.evaluate(reply => { window.__aiSent = []; window.__aiReply = { status: 200, body: reply }; const real = window.fetch;
+      window.fetch = async (url, init) => { if (!/^https:\/\/api\.anthropic\.com\//.test(String(url))) return real(url, init);
+        window.__aiSent.push({ b: JSON.parse(init.body), h: init.headers });
+        return new Response(JSON.stringify(window.__aiReply.body), { status: window.__aiReply.status, headers: { 'content-type': 'application/json' } }); }; },
+      { type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: '```json\n' + JSON.stringify(drillJSON) + '\n```' }] });
+    const sentNow = () => page.evaluate(() => window.__aiSent);
     // No key yet: the menu item explains the feature and offers setup
     await page.click('#btnMore'); await page.click('#menu [data-act=aiOpen]');
     ok(await page.locator('#modal', { hasText: 'your own AI key' }).count() === 1, 'setup explainer');
@@ -432,12 +436,13 @@ for (const dev of DEVICES) {
     const pass = d.L.find(l => l.k === 'pass');
     ok(pass.p0.x === 75 && pass.p0.y === 13 && pass.p1.x === 110 && pass.p1.y === 62, 'pass from F1 to where F2 ends: ' + JSON.stringify(pass));
     ok(d.cap === 'Pass across', 'captions');
-    const req = sent[sent.length - 1];
+    let sent = await sentNow(); const req = sent[sent.length - 1];
     ok(req.h['x-api-key'] === 'sk-ant-api03-test-0123456789abcdef' && req.h['anthropic-dangerous-direct-browser-access'] === 'true' && /two lines|opposite corners/.test(req.b.messages[0].content), 'request');
     await page.screenshot({ path: path.join(out, `${D}-ai-draft.png`) });
     // Change… sends the current drill back with the request
     await page.click('#aiDraft [data-act=aiChange]'); await page.fill('#aiText', 'make it 3 on 0'); await page.click('#aiGo');
     await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('show'));
+    sent = await sentNow();
     ok(/Here is the current drill/.test(sent[sent.length - 1].b.messages[0].content) && /make it 3 on 0/.test(sent[sent.length - 1].b.messages[0].content), 'change request');
     ok(await page.evaluate(n => plan.drills.length === n, before.n + 1), 'change replaces the draft');
     // Discard removes it; a second draft can be kept
@@ -452,14 +457,12 @@ for (const dev of DEVICES) {
     // The key stays on this device only
     ok(await page.evaluate(() => !JSON.stringify(db).includes('sk-ant-api03')), 'key not in saved plans/exports');
     // Bad key → plain message
-    await page.unroute('https://api.anthropic.com/**');
-    await page.route('https://api.anthropic.com/**', r => r.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}' }));
+    await page.evaluate(() => { window.__aiReply = { status: 401, body: { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } } }; });
     await page.evaluate(() => ACT.aiOpen()); await page.click('#aiGo');
     await page.waitForSelector('#aiStatus.err');
     ok(/not accepted/.test(await page.textContent('#aiStatus')), 'bad key message');
-    await page.evaluate(() => closeModal()); await page.unroute('https://api.anthropic.com/**');
+    await page.evaluate(() => closeModal());
     await page.evaluate(() => localStorage.removeItem(AI_KEY));
-    page.errors = page.errors.filter(e => !/status of 401/.test(e)); // the bad-key check above logs this on purpose
   });
 
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });
