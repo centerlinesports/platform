@@ -247,6 +247,28 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await ctx.setGeolocation(TEE);
   });
 
+  await test(D, 'my bag: only bag clubs show, and the picked club sits in the middle', async () => {
+    const mid = sel => page.evaluate(s => { const row = document.querySelector(s), b = row.querySelector('[data-mid]'); const a = row.getBoundingClientRect(), c = b.getBoundingClientRect(); return Math.abs((c.left + c.width / 2) - (a.left + a.width / 2)); }, sel);
+    await page.waitForTimeout(500);
+    ok(await mid('#play .clubs.pick[aria-label="Club off the tee"]') < 3, 'Driver centered off the tee');
+    await page.locator('#play .bagedit').first().click();
+    ok(/Set up my bag|My bag/.test(await page.locator('#sheet h2').textContent()), 'bag sheet opens');
+    await page.locator('#sheet [data-act=bagClub][data-v="3W"]').click();
+    await page.locator('#sheet [data-act=bagClub][data-v="3H"]').click();
+    await page.locator('#sheet [data-act=bagClub][data-v="56°"]').click();
+    ok(/14/.test(await page.locator('#sheet .bagcount').textContent()), 'count updates');
+    await page.screenshot({ path: path.join(out, `${D}-3b-bag.png`) });
+    await page.locator('#sheet [data-act=closeBag]').click();
+    const tee = await page.locator('#play .clubs.pick[aria-label="Club off the tee"] button').allTextContents();
+    ok(!tee.includes('3W') && tee.includes('3H') && tee.includes('56°') && !tee.includes('2i'), 'picker shows only bag clubs ' + tee.join(','));
+    await page.locator('#play [data-act=teeClub][data-v="7i"]').click();
+    await page.waitForTimeout(700);
+    ok(await mid('#play .clubs.pick[aria-label="Club off the tee"]') < 3, '7i glides to the middle');
+    await page.screenshot({ path: path.join(out, `${D}-3c-centered.png`) });
+    await page.locator('#play [data-act=teeClub][data-v="Driver"]').click();
+    await page.evaluate(() => { golf.settings.bag = null; localStorage.setItem('clsGolf.settings', JSON.stringify(golf.settings)); });
+  });
+
   await test(D, 'hole 1: bogey, missed left, two putts, GIR worked out', async () => {
     await tap(page, '[data-act=strokes][data-d="1"]');
     await tap(page, '[data-act=fw][data-v=left]');
