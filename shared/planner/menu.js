@@ -165,6 +165,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.5',only:'hockey',items:()=>[
+    'Adjust a lane: select it, drag either end to move it, and drag the orange dot at the wide end to make it wider or narrower. In the options bar, pick Fade or Solid, and Light, Medium or Strong shading.']},
   {v:'2026.12.19.4',only:'hockey',items:()=>[
     'New line types: One-timer (pass ★ shot), Rebound (shot that bounces off the goalie) and Lane, a shaded shooting or passing lane to show where the puck can go and what a defender should block.',
     'Referee (striped, orange armband) and Linesman (striped, L) in the toolbar. They can skate along lines and show in 🧊 3D.']},

@@ -36,10 +36,13 @@ export function finishDrawing(free){
   if(!G.drawing) return;
   let pts=G.drawing.points.map(q=>({x:q.x,y:q.y}));
   if(free) pts=rdp(pts,0.6);
+  if(KIND[G.drawing.kind].still&&pts.length>2) pts=[pts[0],pts[pts.length-1]]; // a lane is just its two ends
   pts=pts.filter((q,i,arr)=>i===0||dist(q,arr[i-1])>0.3);
   if(pts.length>=2){
     pts[pts.length-1]=snapPt(pts[pts.length-1],null);
-    if(lineGeom(pts).len>1.5){ pushUndo(); G.drill.lines.push({id:uid(),kind:G.drawing.kind,color:G.drawing.color,step:G.drawing.step,stop:G.drawing.stop,end:G.drawing.end||'',actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))}); }
+    if(lineGeom(pts).len>1.5){ pushUndo(); const nl={id:uid(),kind:G.drawing.kind,color:G.drawing.color,step:G.drawing.step,stop:G.drawing.stop,end:G.drawing.end||'',actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))};
+      if(KIND[nl.kind].wide){ if(G.laneLook.solid) nl.solid=true; if(G.laneLook.op!==.45) nl.op=G.laneLook.op; }
+      G.drill.lines.push(nl); }
   }
   G.drawing=null; commit();
 }

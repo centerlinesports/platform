@@ -113,11 +113,12 @@ export function lineMarkup(l,o={}){
   // as wide as a net at the far end. It fades out toward the target and moves nothing.
   if(l.kind==='lane'){ const a=S.pts[0], e=S.pts[S.pts.length-1], dl=Math.hypot(e.x-a.x,e.y-a.y)||1, px=-(e.y-a.y)/dl, py=(e.x-a.x)/dl, h0=o.w?.6:.9*k, h1=o.w?2.6:3*k*(l.width||1);
     const q='M'+[[a.x+px*h0,a.y+py*h0],[e.x+px*h1,e.y+py*h1],[e.x-px*h1,e.y-py*h1],[a.x-px*h0,a.y-py*h0]].map(([x,y])=>R1(x)+' '+R1(y)).join('L')+'Z';
+    const op=+l.op||.45, lw=o.w||0.5*k; // lw: edges keep one thickness however wide the lane is. Fade (default) goes from op to about a third of it; Solid keeps op.
     const gid='lane'+String(l.id||c).replace(/[^\w]/g,'');
-    if(o.sel) b+=`<path d="${q}" fill="none" stroke="#fbbf24" stroke-opacity=".7" stroke-width="${R1(w+1.4)}" stroke-linejoin="round"/>`;
-    b+=`<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${R1(a.x)}" y1="${R1(a.y)}" x2="${R1(e.x)}" y2="${R1(e.y)}"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity=".16"/></linearGradient></defs><path d="${q}" fill="url(#${gid})" stroke="${c}" stroke-opacity=".55" stroke-width="${R1(w*.4)}" stroke-dasharray="${R1(w*2)} ${R1(w*1.4)}" stroke-linejoin="round"/>`;
+    if(o.sel) b+=`<path d="${q}" fill="none" stroke="#fbbf24" stroke-opacity=".7" stroke-width="${R1(lw+1.4)}" stroke-linejoin="round"/>`;
+    b+=`<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${R1(a.x)}" y1="${R1(a.y)}" x2="${R1(e.x)}" y2="${R1(e.y)}"><stop offset="0" stop-color="${c}" stop-opacity="${op}"/><stop offset="1" stop-color="${c}" stop-opacity="${l.solid?op:R1(op*.35*100)/100}"/></linearGradient></defs><path d="${q}" fill="url(#${gid})" stroke="${c}" stroke-opacity=".55" stroke-width="${R1(lw*.4)}" stroke-dasharray="${R1(lw*2)} ${R1(lw*1.4)}" stroke-linejoin="round"/>`;
     if(o.showSteps){ const bx=a.x+(e.x-a.x)/dl*4-px*3*k, by=a.y+(e.y-a.y)/dl*4-py*3*k, cr=o.rot?` transform="rotate(${-o.rot})"`:'';
-      b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
+      b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(lw*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
     if(o.hit) b+=`<path d="${q}" fill="#000" fill-opacity="0" stroke="#000" stroke-opacity="0" stroke-width="3"/>`;
     return `<g${o.hit?` data-lid="${l.id}"`:''}${o.op!==undefined&&o.op<1?` opacity="${o.op}"`:''}>${b}</g>`; }
   // One-timer: a pass to the shooter, a star where it is shot, then the shot. Rebound: a shot,

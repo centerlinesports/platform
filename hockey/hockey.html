@@ -349,7 +349,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.19.4';
+const APP_VERSION='2026.12.19.5';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -358,8 +358,9 @@ const TERM={surface:'rink',Surface:'Rink',area:'ice',ball:'puck',Ball:'Puck',cen
 const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
   // One-timer and rebound are two-part lines that bend at a middle point (bend: the toolbar icon bends too).
   onetimer:{label:'One-timer',speed:55,bend:true},rebound:{label:'Rebound',speed:50,bend:true},
-  // A lane is a shaded wedge (shooting or passing lane), not a movement: still means nothing moves along it.
-  lane:{label:'Lane',speed:30,still:true}};
+  // A lane is a shaded wedge (shooting or passing lane), not a movement: still means nothing moves along it
+  // and it keeps only its two ends; wide gives it a width handle and the Fade/Solid and strength options.
+  lane:{label:'Lane',speed:30,still:true,wide:true}};
 const COLORS=['#111827','#dc2626','#2563eb','#16a34a','#ea580c','#9333ea'];
 const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
 const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90},halfL:{x:-2.5,y:-2.5,w:105.5,h:90},zoneL:{x:-2.5,y:-2.5,w:81,h:90}};
@@ -435,7 +436,7 @@ function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',v
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
-  d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
+  d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),...(l.solid?{solid:true}:{}),...(+l.op?{op:Math.min(.9,Math.max(.1,+l.op))}:{}),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
 function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),lastUsed:+x.lastUsed||0,uses:+x.uses||0,drill:normDrill(x.drill)}; }
 function normTpl(x){ if(!x||!Array.isArray(x.drills)) return null; return {id:x.id||uid(),name:String(x.name||'Template'),saved:+x.saved||Date.now(),drills:x.drills.map(normDrill)}; }
@@ -591,7 +592,7 @@ G.settings=loadSettings();
 G.db=null, G.plan=null, G.drill=null;
 G.editMode=!G.settings.pwHash, G.run=null;
 const canEdit=()=>G.editMode&&!G.run;
-G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind=GEAR[0][0], G.playerRole='F', G.team='A', G.lineColor='#111827', G.curStep=1, G.stopEnd='arrow';
+G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind=GEAR[0][0], G.playerRole='F', G.team='A', G.lineColor='#111827', G.curStep=1, G.stopEnd='arrow', G.laneLook={solid:false,op:.45};
 G.selection=null, G.drawing=null, G.drag=null, G.lastCenterTap=null;
 G.undoStack=[], G.redoStack=[];
 G.rot=0, G.cam='flat', G.zoom=null;
@@ -784,11 +785,12 @@ function lineMarkup(l,o={}){
   // as wide as a net at the far end. It fades out toward the target and moves nothing.
   if(l.kind==='lane'){ const a=S.pts[0], e=S.pts[S.pts.length-1], dl=Math.hypot(e.x-a.x,e.y-a.y)||1, px=-(e.y-a.y)/dl, py=(e.x-a.x)/dl, h0=o.w?.6:.9*k, h1=o.w?2.6:3*k*(l.width||1);
     const q='M'+[[a.x+px*h0,a.y+py*h0],[e.x+px*h1,e.y+py*h1],[e.x-px*h1,e.y-py*h1],[a.x-px*h0,a.y-py*h0]].map(([x,y])=>R1(x)+' '+R1(y)).join('L')+'Z';
+    const op=+l.op||.45, lw=o.w||0.5*k; // lw: edges keep one thickness however wide the lane is. Fade (default) goes from op to about a third of it; Solid keeps op.
     const gid='lane'+String(l.id||c).replace(/[^\w]/g,'');
-    if(o.sel) b+=`<path d="${q}" fill="none" stroke="#fbbf24" stroke-opacity=".7" stroke-width="${R1(w+1.4)}" stroke-linejoin="round"/>`;
-    b+=`<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${R1(a.x)}" y1="${R1(a.y)}" x2="${R1(e.x)}" y2="${R1(e.y)}"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity=".16"/></linearGradient></defs><path d="${q}" fill="url(#${gid})" stroke="${c}" stroke-opacity=".55" stroke-width="${R1(w*.4)}" stroke-dasharray="${R1(w*2)} ${R1(w*1.4)}" stroke-linejoin="round"/>`;
+    if(o.sel) b+=`<path d="${q}" fill="none" stroke="#fbbf24" stroke-opacity=".7" stroke-width="${R1(lw+1.4)}" stroke-linejoin="round"/>`;
+    b+=`<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${R1(a.x)}" y1="${R1(a.y)}" x2="${R1(e.x)}" y2="${R1(e.y)}"><stop offset="0" stop-color="${c}" stop-opacity="${op}"/><stop offset="1" stop-color="${c}" stop-opacity="${l.solid?op:R1(op*.35*100)/100}"/></linearGradient></defs><path d="${q}" fill="url(#${gid})" stroke="${c}" stroke-opacity=".55" stroke-width="${R1(lw*.4)}" stroke-dasharray="${R1(lw*2)} ${R1(lw*1.4)}" stroke-linejoin="round"/>`;
     if(o.showSteps){ const bx=a.x+(e.x-a.x)/dl*4-px*3*k, by=a.y+(e.y-a.y)/dl*4-py*3*k, cr=o.rot?` transform="rotate(${-o.rot})"`:'';
-      b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
+      b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(lw*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
     if(o.hit) b+=`<path d="${q}" fill="#000" fill-opacity="0" stroke="#000" stroke-opacity="0" stroke-width="3"/>`;
     return `<g${o.hit?` data-lid="${l.id}"`:''}${o.op!==undefined&&o.op<1?` opacity="${o.op}"`:''}>${b}</g>`; }
   // One-timer: a pass to the shooter, a star where it is shot, then the shot. Rebound: a shot,
@@ -1034,10 +1036,17 @@ function renderUI(){
     const marks=G.drawing.points.length>12?[G.drawing.points[0]]:G.drawing.points;
     for(const q of marks) s+=`<circle cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(.8*k)}" fill="#fff" stroke="${G.drawing.color}" stroke-width=".3"/>`; }
   const sel=getSel();
-  if(sel&&sel.kind==='line'&&!G.A) sel.l.points.forEach((q,i)=>{ s+=`<circle data-handle="${sel.l.id}:${i}" cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(1.5*k)}" fill="#fff" stroke="#f59e0b" stroke-width=".45"/>`; });
+  if(sel&&sel.kind==='line'&&!G.A){ const L=sel.l, P=L.points, K=KIND[L.kind]||{}, last=P.length-1;
+    P.forEach((q,i)=>{ if(K.still&&i>0&&i<last) return; s+=`<circle data-handle="${L.id}:${i}" cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(1.5*k)}" fill="#fff" stroke="#f59e0b" stroke-width=".45"/>`; });
+    // A lane's width handle: on the edge of the wide end. Drag it out or in.
+    if(K.wide){ const w=wideEdge(L,k); s+=`<g data-handle="${L.id}:w"><circle cx="${R1(w.x)}" cy="${R1(w.y)}" r="${R1(1.5*k)}" fill="#f59e0b" stroke="#fff" stroke-width=".45"/><path d="M${R1(w.x-w.px*.8*k)} ${R1(w.y-w.py*.8*k)}L${R1(w.x+w.px*.8*k)} ${R1(w.y+w.py*.8*k)}" stroke="#fff" stroke-width="${R1(.35*k)}" stroke-linecap="round"/></g>`; } }
   if(G.drag&&G.drag.type==='marq'&&G.drag.cur){ const a=G.drag.start,b=G.drag.cur; s+=`<rect x="${R1(Math.min(a.x,b.x))}" y="${R1(Math.min(a.y,b.y))}" width="${R1(Math.abs(a.x-b.x))}" height="${R1(Math.abs(a.y-b.y))}" fill="#3b82f6" fill-opacity=".08" stroke="#2563eb" stroke-width=".35" stroke-dasharray="1.4 .9"/>`; }
   uiLayer.innerHTML=s;
 }
+// The far edge of a wide line (a lane): half-width 3 × size × width, as lineMarkup draws it.
+function wideEdge(l,k=G.settings.size){ const a=l.points[0], e=l.points[l.points.length-1], d=Math.hypot(e.x-a.x,e.y-a.y)||1, px=-(e.y-a.y)/d, py=(e.x-a.x)/d, h=3*k*(l.width||1); return {x:e.x+px*h,y:e.y+py*h,px,py}; }
+const LANE_OPS=[[.25,'Light'],[.45,'Medium'],[.65,'Strong']];
+const laneH=x=>`<span class="clab">Shade</span>`+segH([['fade','Fade'],['solid','Solid']],x.solid?'solid':'fade','laneFade')+segH(LANE_OPS.map(([v,t])=>[String(v),t]),String(x.op||.45),'laneOp');
 const TOOLS=[{id:'select',label:'Select'},{sep:1},...PLACE_TOOLS,{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label})),{sep:1},{id:'paint',label:'Color'},{id:'xform',label:'Transform'}];
 function renderTools(){
   let h=`<button class="tool" data-act="undo" ${G.undoStack.length?'':'disabled'}>${SVGI.undo}<span>Undo</span></button><button class="tool" data-act="redo" ${G.redoStack.length?'':'disabled'}>${SVGI.redo}<span>Redo</span></button><span class="sep"></span>`;
@@ -1086,9 +1095,9 @@ function renderCtx(){
     h+=objCtxEndH(o); // nets, goals and other sport gear (ui.js)
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
-    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].wide?laneH(l):'')+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(G.tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),G.playerRole,'role')+teamH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
-  else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+(KIND[G.tool].still?`<span class="hint">Drag from the player to the net or a teammate</span>`:stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`);
+  else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+(KIND[G.tool].wide?laneH(G.laneLook):'')+(KIND[G.tool].still?`<span class="hint">Drag from the player to the net or a teammate</span>`:stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`);
   else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
   else if(G.tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(G.numDigit),'numDigit')+`<span class="hint">Tap the ${TERM.surface} to place · goes up by 1 each time</span>`;
   else if(G.tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the ${TERM.surface} to paste ${G.clip?esc(G.clip.label):''} · tap again for more · Select when done</span>`;
@@ -1176,10 +1185,13 @@ function finishDrawing(free){
   if(!G.drawing) return;
   let pts=G.drawing.points.map(q=>({x:q.x,y:q.y}));
   if(free) pts=rdp(pts,0.6);
+  if(KIND[G.drawing.kind].still&&pts.length>2) pts=[pts[0],pts[pts.length-1]]; // a lane is just its two ends
   pts=pts.filter((q,i,arr)=>i===0||dist(q,arr[i-1])>0.3);
   if(pts.length>=2){
     pts[pts.length-1]=snapPt(pts[pts.length-1],null);
-    if(lineGeom(pts).len>1.5){ pushUndo(); G.drill.lines.push({id:uid(),kind:G.drawing.kind,color:G.drawing.color,step:G.drawing.step,stop:G.drawing.stop,end:G.drawing.end||'',actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))}); }
+    if(lineGeom(pts).len>1.5){ pushUndo(); const nl={id:uid(),kind:G.drawing.kind,color:G.drawing.color,step:G.drawing.step,stop:G.drawing.stop,end:G.drawing.end||'',actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))};
+      if(KIND[nl.kind].wide){ if(G.laneLook.solid) nl.solid=true; if(G.laneLook.op!==.45) nl.op=G.laneLook.op; }
+      G.drill.lines.push(nl); }
   }
   G.drawing=null; commit();
 }
@@ -1260,7 +1272,7 @@ board.addEventListener('pointerdown',e=>{
       if(G.xMode==='width'&&!isL) toast('Line width works on lines');
       G.drag={type:'xf',isL,id:it.id,start:p,cy:e.clientY,c,a0:Math.atan2(p.y-c.y,p.x-c.x),r0:Math.max(1,dist(p,c)),orig:isL?{pts:it.points.map(q=>({...q})),width:it.width||1}:{x:it.x,y:it.y,rot:it.rot||0,scale:it.scale||1},attached:isL?[]:attachedPts(it),snap:snap(),moved:false}; }
     refresh(); return; }
-  if(tgt&&tgt.dataset.handle&&G.tool==='select'){ const [lid,i]=tgt.dataset.handle.split(':'); G.drag={type:'pt',lid,i:+i,snap:snap(),moved:false,start:p}; return; }
+  if(tgt&&tgt.dataset.handle&&G.tool==='select'){ const [lid,i]=tgt.dataset.handle.split(':'); G.drag={type:'pt',lid,i:i==='w'?'w':+i,snap:snap(),moved:false,start:p}; return; }
   if(G.tool==='select'&&tgt&&((tgt.dataset.oid&&inMulti('objs',tgt.dataset.oid))||(tgt.dataset.lid&&inMulti('lines',tgt.dataset.lid)))){
     const sm=getSel(); G.drag={type:'group',start:p,objs:sm.objs.map(o=>({o,x:o.x,y:o.y})),lines:sm.lines.map(l=>({l,pts:l.points.map(q=>({...q}))})),snap:snap(),moved:false}; return; }
   if(tgt&&tgt.dataset.oid){ const o=objById(tgt.dataset.oid); if(o){
@@ -1299,7 +1311,10 @@ board.addEventListener('pointermove',e=>{
   if(!G.drag.moved&&Math.hypot(dx,dy)<0.4) return;
   if(!G.drag.moved){ G.drag.moved=true; if(G.drag.snap) pushUndo(G.drag.snap); }
   if(G.drag.type==='obj'){ const o=objById(G.drag.id); if(!o) return; o.x=R1(G.drag.orig.x+dx); o.y=R1(G.drag.orig.y+dy); for(const a of G.drag.attached) a.l.points[a.i]={x:o.x,y:o.y}; if(G.drag.attached.length) renderLines(); renderObjects(); renderUI(); }
-  else if(G.drag.type==='pt'){ const l=lineById(G.drag.lid); if(!l) return; l.points[G.drag.i]={x:R1(p.x),y:R1(p.y)}; renderLines(); renderUI(); }
+  else if(G.drag.type==='pt'){ const l=lineById(G.drag.lid); if(!l) return;
+    if(G.drag.i==='w'){ const a=l.points[0], e=l.points[l.points.length-1], d=Math.hypot(e.x-a.x,e.y-a.y)||1; // width = distance from the lane's center line
+      const h=Math.abs((p.x-e.x)*-(e.y-a.y)/d+(p.y-e.y)*(e.x-a.x)/d); l.width=Math.round(Math.min(4,Math.max(.3,h/(3*G.settings.size)))*20)/20; }
+    else l.points[G.drag.i]={x:R1(p.x),y:R1(p.y)}; renderLines(); renderUI(); }
   else if(G.drag.type==='line'){ const l=lineById(G.drag.id); if(!l) return; l.points=G.drag.orig.map(q=>({x:R1(q.x+dx),y:R1(q.y+dy)})); renderLines(); renderUI(); }
   else if(G.drag.type==='group'){ for(const g of G.drag.objs){ g.o.x=R1(g.x+dx); g.o.y=R1(g.y+dy); } for(const g of G.drag.lines) g.l.points=g.pts.map(q=>({x:R1(q.x+dx),y:R1(q.y+dy)})); renderLines(); renderObjects(); renderUI(); }
   else if(G.drag.type==='xf'){ const it=G.drag.isL?lineById(G.drag.id):objById(G.drag.id); if(!it) return; const c=G.drag.c, O=G.drag.orig;
@@ -1979,6 +1994,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.5',only:'hockey',items:()=>[
+    'Adjust a lane: select it, drag either end to move it, and drag the orange dot at the wide end to make it wider or narrower. In the options bar, pick Fade or Solid, and Light, Medium or Strong shading.']},
   {v:'2026.12.19.4',only:'hockey',items:()=>[
     'New line types: One-timer (pass ★ shot), Rebound (shot that bounces off the goalie) and Lane, a shaded shooting or passing lane to show where the puck can go and what a defender should block.',
     'Referee (striped, orange armband) and Linesman (striped, L) in the toolbar. They can skate along lines and show in 🧊 3D.']},
@@ -3039,6 +3056,9 @@ const ACT={
   stepDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.step=Math.max(1,l.step-1); commit(); } else { G.curStep=Math.max(1,G.curStep-1); if(G.drawing) G.drawing.step=G.curStep; renderCtx(); } },
   endMode:b=>{ const v=b.dataset.v, apply=o=>{ o.stop=v==='stop'||v==='screen'; o.end=v==='pivot'||v==='screen'?v:''; }; const l=selLine(); if(l){ pushUndo(); apply(l); commit(); } else { G.stopEnd=v; if(G.drawing) apply(G.drawing); renderCtx(); renderUI(); } },
   stopToggle:()=>{ const l=selLine(); if(l){ pushUndo(); l.stop=!l.stop; commit(); } else { G.stopEnd=!G.stopEnd; if(G.drawing) G.drawing.stop=G.stopEnd; renderCtx(); renderUI(); } },
+  // A lane's look (KIND wide): Fade or Solid, and how strong the shading is. With no lane selected it sets the next lane.
+  laneFade:b=>{ const v=b.dataset.v==='solid', l=selLine(); G.laneLook.solid=v; if(l){ pushUndo(); if(v) l.solid=true; else delete l.solid; commit(); } else renderCtx(); },
+  laneOp:b=>{ const v=+b.dataset.v, l=selLine(); G.laneLook.op=v; if(l){ pushUndo(); l.op=v; commit(); } else renderCtx(); },
   kind:b=>{ const l=selLine(); if(!l) return; pushUndo(); if(isSkate(b.dataset.v)!==isSkate(l.kind)) l.actor=null; l.kind=b.dataset.v; commit(); },
   dup:dupSel, del:delSel,
   gearKind:b=>{ G.gearKind=b.dataset.v; renderTools(); renderCtx(); },
