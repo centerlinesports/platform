@@ -3643,7 +3643,7 @@ const EX_ADMIN='cls.exchange.admin';            // the admin's GitHub token (thi
 const EX_AGES=['U8','U10','U12','U14','U16+','Adult'];
 const EX_PAGE=24;
 const exSkills=()=>TAG_PRESETS.filter(t=>!/^U\d|^Adult|^Full |^Half |ice$|field$/i.test(t));
-const EX_AREA={full:'Full',half:'Half',zone:'Zone',halfL:'Half',zoneL:'Zone'};
+const EX_AREA={full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'};
 // Where the list is: beside the built app it is ../exchange/, beside src/app.html ../../exchange/;
 // opened from a file on the computer, the live site's copy.
 const exUrl=()=>/^https?:$/.test(location.protocol)?new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+EX_PATH,location.href).href:EX_LIVE+'/'+EX_PATH;
@@ -3710,7 +3710,7 @@ function exView(id){ const x=exVisible().find(e=>e.id===id); const d=x&&exDrill(
   openModal(`<div class="shead" style="margin-bottom:8px"><button class="btn" data-act="exTab" data-v="ex">‹ Exchange</button><button class="btn" data-act="closeModal">Close</button></div>
    <div class="exBig">${drillSVG(d,'exbig',0)}</div>
    <b style="font-size:17px">${esc(d.name)}</b>${x.pick?'<span class="exPick">⭐ Coach pick</span>':''}
-   <div class="exMeta">${+d.minutes||0} min · ${EX_AREA[d.view]||''} ${TERM.surface} · ${(x.ages||[]).join(', ')||'All ages'}<br>Shared by ${exBy(x)}${x.added?' · '+fmtDate(x.added):''}</div>
+   <div class="exMeta">${+d.minutes||0} min · ${EX_AREA[d.view]||''} · ${(x.ages||[]).join(', ')||'All ages'}<br>Shared by ${exBy(x)}${x.added?' · '+fmtDate(x.added):''}</div>
    <div class="tagrow" style="margin:0">${(x.tags||[]).map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>
    ${d.notes?`<p class="exNotes">${esc(d.notes)}</p>`:'<p></p>'}
    ${G.editMode?`<div class="exActs"><button class="btn pri" data-act="exAdd">＋ Add to “${esc(G.plan.name)}”</button><button class="btn" data-act="exLib">📚 Add to my library</button><button class="btn" data-act="exNewPlan">New plan</button></div>`:''}
@@ -3747,7 +3747,7 @@ function exSend(){ closeMenu(); const d=G.drill;
   const me=exGet(EX_ME,{}), sk=exSkills(), libE=d.libId&&G.db.library.find(x=>x.id===d.libId), had=new Set(libE?libE.tags:[]);
   openModal(`<div class="exForm"><h3>🌐 Share to the drill exchange</h3>
    <p class="note" style="margin-top:0">Every coach will be able to see and copy this drill, free. Your plans, roster and player names are not shared.</p>
-   <div class="exPrev">${drillSVG(d,'exsend',0)}<div><b>${esc(d.name)}</b><br><small class="note">${+d.minutes||0} min · ${EX_AREA[d.view]||''} ${TERM.surface}</small></div></div>
+   <div class="exPrev">${drillSVG(d,'exsend',0)}<div><b>${esc(d.name)}</b><br><small class="note">${+d.minutes||0} min · ${EX_AREA[d.view]||''}</small></div></div>
    <label class="fld">Drill name<input id="exN" value="${esc(d.name)}" maxlength="60"></label>
    <label class="fld">What it teaches and how to run it<textarea id="exT" rows="3" maxlength="1500">${esc(d.notes||'')}</textarea></label>
    <div class="mlab">Age groups</div><div class="tagrow" id="exAgesT">${EX_AGES.map(a=>`<button class="tag${had.has(a)?' on':''}" data-act="tagToggle" data-v="${a}">${a}</button>`).join('')}</div>
@@ -3876,7 +3876,7 @@ Object.assign(ACT,{
 @media (max-width:520px){.exGrid{grid-template-columns:1fr 1fr;gap:8px}.exCard b{font-size:13.5px}.exCard .tagrow{display:none}.exCard .ci{padding:6px 8px 8px}}
 .exEmpty{border:1px dashed #cbd5e1;border-radius:12px;padding:18px;text-align:center;color:#475569;font-size:14px}
 .exBig{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 8px;background:#fff}
-.exBig svg{width:100%;height:auto;display:block}
+.exBig svg{width:100%;height:auto;max-height:50vh;display:block;margin:0 auto}
 .exMeta{font-size:13px;color:var(--muted);margin:2px 0 6px}
 .exNotes{white-space:pre-wrap;margin:6px 0 10px;font-size:14px}
 .exActs{display:flex;flex-wrap:wrap;gap:6px}.exActs .btn{flex:1 1 auto}
