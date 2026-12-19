@@ -34,8 +34,4 @@ import * as sync_ from '../../shared/planner/sync.js';
 import * as actions_ from '../../shared/planner/actions.js';
 import * as playbook_ from '../../shared/planner/playbook.js';
 import * as boot_ from '../../shared/planner/boot.js';
-<<<<<<< HEAD
-for (const m of [g_, sport_, constants_, util_, data_, plays_, drills_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, menu_, ai_, gistsync_, sync_, actions_, playbook_, boot_]) Object.assign(window, m);
-=======
-for (const m of [sport_, constants_, util_, data_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, playbook_, boot_]) Object.assign(window, m);
->>>>>>> origin/main
+for (const m of [g_, sport_, constants_, util_, data_, plays_, drills_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, playbook_, boot_]) Object.assign(window, m);
