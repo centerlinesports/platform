@@ -443,6 +443,20 @@ Giving the apps away free does not lose money as long as that stays true. Money 
 - A **cheap default model**, with bigger models only where they matter.
 - Bring-your-own-key kept as the option for the free tier, so free users still cost nothing.
 
+**How a usage cap would work (Pro tier with included AI).** Example numbers to tune later, not decisions:
+- **Monthly AI allowance per user**, such as 100 AI requests a month (drill, plan, change, easier/harder). The app shows "42 of 100 left this month"; when it hits zero, AI pauses until the next month, or the coach can switch to their own key.
+- **A smaller, separate photo allowance**, such as 20 photo-to-drill requests a month, because photos cost the most.
+- **A per-request size limit**: cap the answer length and shrink photos on the device first (the apps already shrink to 1568 px).
+- **A daily and per-minute rate limit**, such as 20 requests a day and a few a minute, so a script or a shared login can't burn a month's budget in an hour.
+- **One account per coach**: sign-in required for included AI, with signs of shared logins (many devices or places at once) flagged.
+- **A hard monthly spending limit set at the AI company** on our key, so the total bill can never pass a set amount even if something goes wrong.
+- **A cheap default model**, with a bigger model only for the hard jobs (photo reading, whole practice plans).
+- **The server keeps the count**, not the browser, since a count in the browser can be reset by clearing site data.
+
+With caps like these, the worst case per user is known in advance: the allowance times the cost per request stays well under the subscription price.
+
+Today, with bring-your-own-key, the cap is the coach's own: the in-app guide tells coaches to set a spend limit at their AI company and to buy a small prepaid balance.
+
 ---
 
 ## Costs
