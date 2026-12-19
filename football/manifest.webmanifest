@@ -1,0 +1,14 @@
+{
+  "name": "Football Practice Planner",
+  "short_name": "Football Plans",
+  "description": "Draw, save, and animate football practice plans and plays on a full-size field.",
+  "start_url": "football.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4a2c12",
+  "theme_color": "#4a2c12",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-rounded-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

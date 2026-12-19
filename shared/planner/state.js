@@ -1,7 +1,7 @@
 // App state, DOM handles, undo/redo.
 import { G } from './g.js';
 import { loadSettings } from './data.js';
-import { GEAR, OBJ_NAMES, TERM } from 'sport/sport.js';
+import { GEAR, OBJ_NAMES, ROLES, TERM } from 'sport/sport.js';
 import { $, R1 } from './util.js';
 
 /* ================= state ================= */
@@ -9,7 +9,7 @@ G.settings=loadSettings();
 G.db=null, G.plan=null, G.drill=null;
 G.editMode=!G.settings.pwHash, G.run=null;
 export const canEdit=()=>G.editMode&&!G.run;
-G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind=GEAR[0][0], G.playerRole='F', G.team='A', G.lineColor='#111827', G.curStep=1, G.stopEnd='arrow', G.laneLook={solid:false,op:.45};
+G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind=GEAR[0][0], G.playerRole=ROLES[0], G.team='A', G.lineColor='#111827', G.curStep=1, G.stopEnd='arrow', G.laneLook={solid:false,op:.45};
 G.selection=null, G.drawing=null, G.drag=null, G.lastCenterTap=null;
 G.undoStack=[], G.redoStack=[];
 G.rot=0, G.cam='flat', G.zoom=null;

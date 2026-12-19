@@ -12,7 +12,8 @@ export const SYNC={key:DBNAME+'.sync.v1',file:SPORT.id+'-planner-sync.json',desc
 export const TITLE=SPORT.name+' Plans';
 export const LINE_KINDS=Object.keys(KIND);
 export const isLineTool=t=>LINE_KINDS.includes(t);
-export const isSkate=k=>k==='skate'||k==='back'||k==='carry';
+// Lines that move a player (not the puck or ball). A pack can add its own with move:true (football's Block, Motion).
+export const isSkate=k=>k==='skate'||k==='back'||k==='carry'||!!(KIND[k]&&KIND[k].move);
 export const isLeftView=v=>v==='halfL'||v==='zoneL';
 export const RED='#c8102e', BLUE='#0033a0';
 export const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';

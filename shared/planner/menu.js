@@ -327,6 +327,11 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.10',only:'football',items:()=>[
+    'The first Football Practice Planner: a full 120-yard field with end zones, yard lines, numbers, hash marks and goalposts.',
+    'Football positions (QB, RB, FB, WR, TE, OL, C, DL, LB, CB, S, K, P), Offense and Defense teams, and football lines: Route, Backpedal, Ball carrier, Motion, Block (ends in a T), Pass and Kick.',
+    'Football gear: tackling dummy, agility bag, blocking sled, ladder and hurdle, plus a goalpost for kicking drills.',
+    'Everything the hockey and soccer planners do: plans, library, animation, video, run practice, roster, sync, sharing, ✨ AI drills and 💬 help.']},
   {v:'2026.12.19.9',only:'hockey',items:()=>[
     '🧊 3D: the players now skate instead of walking: a low crouch with bent knees, a push out to the side and back with a glide between pushes, the stick low in front, a lean and crossovers on turns, and C-cuts when skating backward.',
     '🧊 3D: tap 👁 Player, then tap any player, to see the drill through their eyes: the camera rides at their helmet and looks where they skate. Drag to look around; double-tap to look ahead again. TV, End, Goalie or Top takes you back out.',
@@ -377,7 +382,8 @@ export const verTagH=()=>`<button class="ab ver" data-act="whatsNew" title="Vers
 export const verCmp=(a,b)=>{ const x=a.split('.').map(Number), y=b.split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d; } return 0; };
 export function openWhatsNew(){
   openModal(`<h3>What's new</h3><p class="note" style="margin-top:0">You have version <b>${APP_VERSION}</b>.</p>`+
-    // An entry newer than this app's version is another sport's release (CHANGES is shared).
-    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!c.only||c.only===SPORT.id)).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
+    // An entry newer than this app's version is another sport's release (CHANGES is shared), and one
+    // older than SPORT.since came before this sport existed.
+    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!SPORT.since||verCmp(c.v,SPORT.since)>=0)&&(!c.only||c.only===SPORT.id)).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
     `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }
