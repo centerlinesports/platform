@@ -140,7 +140,19 @@ for (const dev of DEVICES) {
     ok(r.o === before.o + 2 && r.l === before.l + 3, JSON.stringify(r));
     ok(['onetimer', 'rebound', 'lane'].every(k => r.kinds.includes(k)), 'all three kinds saved: ' + r.kinds);
     ok(r.offs >= 2 && r.lane && r.star && r.laneTracks === 0, JSON.stringify(r));
-    await page.evaluate(() => { for (let i = 0; i < 5; i++) undo(); });
+    // Adjust the lane: it keeps only its two ends, the width handle widens it, and Solid / Strong stick.
+    const lane = await page.evaluate(() => { const l = drill.lines.find(l => l.kind === 'lane'); selection = { kind: 'line', id: l.id }; tool = 'select'; refresh(); return { n: l.points.length, w: l.width || 1 }; });
+    ok(lane.n === 2, 'a lane keeps only its two ends: ' + lane.n);
+    const hb = await page.locator('[data-handle$=":w"] circle').boundingBox();
+    const eb = await page.locator('[data-handle$=":1"]').boundingBox(); // the lane's far end, on screen (the rink may be turned)
+    const e = { dx: hb.x - eb.x, dy: hb.y - eb.y }, n = Math.hypot(e.dx, e.dy) || 1;
+    await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down();
+    for (let i = 1; i <= 6; i++) await page.mouse.move(hb.x + hb.width / 2 + e.dx / n * i * 4, hb.y + hb.height / 2 + e.dy / n * i * 4);
+    await page.mouse.up();
+    await page.click('[data-act=laneFade][data-v=solid]'); await page.click('[data-act=laneOp][data-v="0.65"]');
+    const after = await page.evaluate(() => { const l = drill.lines.find(l => l.kind === 'lane'); return { w: l.width || 1, solid: !!l.solid, op: l.op }; });
+    ok(after.w > lane.w && after.solid && after.op === 0.65, JSON.stringify({ lane, after }));
+    await page.evaluate(() => { for (let i = 0; i < 8; i++) undo(); selection = null; refresh(); });
   });
 
   await test(D, 'undo history survives switching drills', async () => {

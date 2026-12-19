@@ -3,7 +3,7 @@
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-export const APP_VERSION='2026.12.19.4';
+export const APP_VERSION='2026.12.19.5';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -12,8 +12,9 @@ export const TERM={surface:'rink',Surface:'Rink',area:'ice',ball:'puck',Ball:'Pu
 export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
   // One-timer and rebound are two-part lines that bend at a middle point (bend: the toolbar icon bends too).
   onetimer:{label:'One-timer',speed:55,bend:true},rebound:{label:'Rebound',speed:50,bend:true},
-  // A lane is a shaded wedge (shooting or passing lane), not a movement: still means nothing moves along it.
-  lane:{label:'Lane',speed:30,still:true}};
+  // A lane is a shaded wedge (shooting or passing lane), not a movement: still means nothing moves along it
+  // and it keeps only its two ends; wide gives it a width handle and the Fade/Solid and strength options.
+  lane:{label:'Lane',speed:30,still:true,wide:true}};
 export const COLORS=['#111827','#dc2626','#2563eb','#16a34a','#ea580c','#9333ea'];
 export const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
 export const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90},halfL:{x:-2.5,y:-2.5,w:105.5,h:90},zoneL:{x:-2.5,y:-2.5,w:81,h:90}};
