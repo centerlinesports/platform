@@ -5,6 +5,7 @@ import { SVGI, lineIcon } from './draw.js';
 import { pushUndo } from './edit.js';
 import { TH, getView, ghostMarkup, lineMarkup, objIcon, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
 import { renderRunBar } from './run.js';
+import { hlLayers, hlStyle } from './highlight.js';
 import { aiRenderDraft } from './ai.js';
 import { COLORS, KIND, OBJ_NAMES, ORDER, PLACE_TOOLS, ROLES, SPORT, TERM, TOOL_GROUPS, isMover } from 'sport/sport.js';
 import { board, canEdit, ctxEl, fitTilt, getSel, inMulti, linesLayer, maxStep, objLayer, objName, rinkLayer, stage, teamColor, toolsEl, uiLayer, world } from './state.js';
@@ -41,7 +42,10 @@ export function renderLines(){
 }
 export function renderObjects(){
   const pos=G.frame&&G.frame.pos; let s='';
-  for(const o of [...G.drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; s+=objMarkup(o,p.x,p.y,{rot:G.rot,heading:p.rot,anim:!!G.frame,hl:!!(G.frame&&G.frame.hl&&G.frame.hl.has(o.id)),sel:(G.selection&&G.selection.kind==='obj'&&G.selection.id===o.id)||inMulti('objs',o.id)}); }
+  const HL=G.frame?hlLayers(G.frame,G.A,G.rot):null; // ring, pressure, spotlight (highlight.js)
+  linesLayer.style.opacity=HL&&HL.dim?'.35':'';
+  for(const o of [...G.drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; const m=objMarkup(o,p.x,p.y,{rot:G.rot,heading:p.rot,anim:!!G.frame,hl:!HL&&hlStyle()==='glow'&&!!(G.frame&&G.frame.hl&&G.frame.hl.has(o.id)),sel:(G.selection&&G.selection.kind==='obj'&&G.selection.id===o.id)||inMulti('objs',o.id)}); s+=HL&&HL.dim&&HL.dim.has(o.id)?`<g opacity=".3">${m}</g>`:m; }
+  if(HL) s=HL.under+s+HL.over;
   if(G.frame) for(const g of G.frame.ghosts) s+=ghostMarkup(g);
   if(G.frame&&G.frame.trails.length) s=G.frame.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+s;
   objLayer.innerHTML=s;

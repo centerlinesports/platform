@@ -404,7 +404,15 @@ Good to know:
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the rink to edit automatically resets the animation.
 
-**Who has the puck:** while the drill plays, the player (or coach) who has the puck gets a yellow glow. The glow moves with the puck: it goes off as soon as a pass or shot leaves the player, and comes on for the player who receives it. Turn it off in **⋯ → Settings → 🏒 Rink**, under **While a drill plays**.
+**Who has the puck:** while the drill plays, the player (or coach) who has the puck is highlighted. The highlight moves with the puck: it goes off as soon as a pass or shot leaves the player, and comes on for the player who receives it. Pick the look in **⋯ → Settings → 🏒 Rink**, under **While a drill plays** → **Highlight**:
+
+- **Glow** (the default): a yellow glow behind the player.
+- **Ring and pass target:** a spinning ring in the team color with a marker above the player. The teammate the next pass goes to gets a dashed target ring and a dashed passing lane.
+- **Pressure:** the nearest opponent (not the goalie) gets a ring and a dashed line to the player, and an arc on the player's ring faces them. A small bar over the player shows how much pressure there is. All of it goes yellow, then orange, then red as the opponent gets closer. The pass target turns green when open and orange when an opponent is near.
+- **Spotlight:** a soft glow and a name tag on the player, and a dashed ring on the pass target. Everyone else and the lines fade back.
+- **Off:** no highlight.
+
+The same look is used for 🎬 Video.
 
 **Hide the lines while it plays:** in **⋯ → Settings → 🏒 Rink**, under **While a drill plays**, set **Skating lines** to **Show all lines** (the usual view), **Only this step's lines**, or **Hide lines** to watch just the players and the puck move. The lines come back when you press **⏮** or touch the rink to edit. The same choice is used for **🎬 Video**; printed sheets and PNG/PDF snapshots always show the lines.
 
@@ -597,7 +605,7 @@ Details:
 | **Rink direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
 | **Skating lines** (While a drill plays) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
-| **Highlight the player who has the puck** (While a drill plays) | Yellow glow on the puck carrier during playback and in videos. On by default. |
+| **Highlight** (While a drill plays) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
 | **Password lock** | See below |
 
 Settings, including rink style and an uploaded center ice logo, are saved on each device and are not synced. Set them on every device you use.
