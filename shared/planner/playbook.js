@@ -1,7 +1,10 @@
 // Playbook: the plays a coach calls in games, kept beside the practice plans (football first).
 // A sport opts in by importing this module (after actions.js) and exporting PLAYBOOK from its
 // samples.js: {view, formations:[{id,name,side?,objs()}], samples(), tags:[…], flipWords:[[a,b],…],
-// first (true: a new device opens on the Playbook tab), practiceLabel (the other tab's name, 'Plans' if unset)}.
+// first (true: a new device opens on the Playbook tab), practiceLabel (the other tab's name, 'Plans' if unset),
+// sides ([[side, label]] for the ＋ Play tabs; formations may carry group (a heading) and view),
+// pack ([{id,tags,drill}] ready-made plays, never saved until added) and books ([{id,name,note,plays:[pack ids]}]
+// age-level sets of the pack)}.
 //
 // How it is stored: the playbook is one plan with book:true, and each play is a drill in it with
 // a few more fields (call, formation, tags). So plays save, sync, export, undo and keep version
@@ -124,6 +127,17 @@ body.running #pbChip{display:none}
 .fcard{border:1px solid #cbd5e1;border-radius:10px;padding:6px;text-align:center;font-size:12.5px;font-weight:600;background:#fff;color:inherit;position:relative}
 .fcard svg{width:100%;height:auto;border-radius:6px;display:block;margin-bottom:4px}
 .fcard .fx{position:absolute;top:2px;right:2px;border:0;background:#fff;border-radius:50%;width:24px;height:24px;font-size:13px;color:#b91c1c}
+.pbgrp{font-size:11.5px;color:var(--muted);font-weight:700;margin:2px 0 -2px}
+.pbpackbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:2px 0 10px;background:var(--accentBg);border-color:#bfdbfe}
+.pbpackbtn span,.pbbooks span{font-size:12px;color:var(--muted);font-weight:500}
+.pbbooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:4px 0 6px}
+.pbbooks .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}
+.pbprow{display:flex;gap:9px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}
+.pbprow svg{flex:0 0 auto;border-radius:6px;border:1px solid #cbd5e1}
+.pbprow .t{flex:1;min-width:0}
+.pbprow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbprow small{color:var(--muted);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbok{flex:0 0 auto;font-size:12px;color:#15803d;font-weight:700}
 .pbsub{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#475569;font-weight:700;margin:12px 0 4px}
 .pbseg{display:flex;gap:4px;background:#f1f5f9;border-radius:9px;padding:3px;margin:4px 0 10px}
 .pbseg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:7px;font-weight:700;font-size:13px;color:#475569}
@@ -187,7 +201,8 @@ function pbRenderList(){ const box=$('#pbList'); if(!box||!isBook(G.plan)) retur
   const list=pbShown(), groups=new Map();
   for(const d of list){ const f=(d.formation||'').trim()||'Other'; if(!groups.has(f)) groups.set(f,[]); groups.get(f).push(d); }
   box.innerHTML=list.length?[...groups].map(([f,ps])=>`<div class="pbg"><h4><span>${esc(f)}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>${ps.map(d=>`<div class="pbi ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="pbOpen" data-id="${d.id}">${playMini(d)}<div class="t"><b>${esc(d.name)}</b><small>${esc(pbTagsOf(d).join(' · ')||'No tags')}</small></div>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</div>`).join('')}</div>`).join('')
-    :`<p class="pbempty">No plays match. Clear the search or pick All.</p>`; }
+    :`<p class="pbempty">No plays match. Clear the search or pick All.</p>`;
+  if((PLAYBOOK.pack||[]).length&&!G.pbQ&&!G.pbTag) box.insertAdjacentHTML('beforeend',`<button class="btn pbpackbtn" data-act="pbPack" style="margin-top:10px"><b>📚 Play pack</b><span>${PLAYBOOK.pack.length} ready-made plays and playbooks by age</span></button>`); }
 
 function pbRenderPanel(){
   const book=isBook(G.plan), ed=G.editMode&&!G.run;
@@ -209,7 +224,7 @@ function pbRenderPlayBox(ed){ const box=$('#pbPlay'), d=G.drill, dis=ed?'':' dis
   const tags=[...new Set([...PLAYBOOK.tags,...pbAllTags()])];
   box.innerHTML=`<div class="g2"><label class="fld">Call<input id="pbCall" maxlength="12" placeholder="e.g. 92" autocapitalize="characters" value="${esc(d.call||'')}"${dis}></label><label class="fld">Formation<input id="pbForm" list="pbForms" maxlength="40" placeholder="e.g. Shotgun Trips" value="${esc(d.formation||'')}"${dis}></label></div><datalist id="pbForms">${forms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
    <div class="fld" style="margin-bottom:3px">Tags</div><div class="tagrow">${tags.map(t=>`<button class="tag ${pbTagsOf(d).includes(t)?'on':''}" data-act="pbTagT" data-v="${esc(t)}"${dis}>${esc(t)}</button>`).join('')}${ed?`<button class="tag" data-act="pbTagNew">＋ Tag</button>`:''}</div>
-   <div class="row edit-only"><button class="sm" data-act="pbFlip" title="A mirror copy: Right becomes Left">⇄ Flip</button><button class="sm pri" data-act="pbAdd">＋ Add to practice</button><button class="sm" data-act="pbSaveForm" title="Save where the players stand, to start new plays from">💾 Save formation</button></div>`;
+   <div class="row edit-only"><button class="sm" data-act="pbFlip" title="A mirror copy: Right becomes Left">⇄ Flip</button><button class="sm pri" data-act="pbAdd">＋ Add to practice</button><button class="sm" data-act="pbSaveForm" title="Save where the players stand, to start new plays from">💾 Save formation</button></div>${PLAYBOOK.hint&&ed?`<p class="note" style="margin:4px 0 0">${esc(PLAYBOOK.hint)}</p>`:''}`;
   const put=(id,f)=>$(id).addEventListener('input',e=>{ d[f]=e.target.value; touch(); save(); pbRenderList(); pbRenderHead(); });
   put('#pbCall','call'); put('#pbForm','formation'); }
 function pbRenderHead(){ if(!isBook(G.plan)) return; $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join(''); }
@@ -223,18 +238,49 @@ function pbRenderLinkBox(ed){ const box=$('#pbPlay'), d=G.drill, ps=linkedPlays(
 
 /* ---------------- new play, formations, flip ---------------- */
 const pbFreshObjs=objs=>clone(objs).map(o=>({...o,id:uid()}));
-function pbNewPlayFrom(objs,formation,name){ const b=bookOf(); const d=newDrill(name); d.view=PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
+function pbNewPlayFrom(objs,formation,name,view){ const b=bookOf(); const d=newDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
   b.drills.push(d); G.plan=b; G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); if(isNarrow()) closeDrawer(); renderAll(); }
 function pbNextName(f){ const b=bookOf(); let n=1; while(b.drills.some(x=>x.name===`${f} ${n}`)) n++; return `${f} ${n}`; }
 function pbOpenNew(){
-  const custom=bookOf().formations||[], built=PLAYBOOK.formations, side=G.pbSide||'offense';
+  const custom=bookOf().formations||[], built=PLAYBOOK.formations, side=G.pbSide||'offense', pack=PLAYBOOK.pack||[];
   const card=(f,i,own)=>`<button class="fcard" data-act="pbForm" data-v="${own?'c':'b'}${i}">${playMini({objects:own?f.objects:f.objs(),lines:[]},118,76)}${esc(f.name)}${own?`<span class="fx" role="button" data-act="pbFormDel" data-v="${i}" aria-label="Delete formation ${esc(f.name)}">✕</span>`:''}</button>`;
-  const sides=[['offense','Offense'],['defense','Defense'],['special','Special teams']].filter(([s])=>s==='offense'||built.some(f=>f.side===s));
-  openModal(`<h3>＋ New play</h3>${sides.length>1?`<div class="pbseg">${sides.map(([s,l])=>`<button class="${side===s?'on':''}" data-act="pbSide" data-v="${s}">${l}</button>`).join('')}</div>`:''}
-   <div class="pbsub">Start from a formation</div><div class="fgrid">${built.map((f,i)=>(f.side||'offense')===side?card(f,i,false):'').join('')}${side==='offense'?custom.map((f,i)=>card(f,i,true)).join(''):''}<button class="fcard" data-act="pbForm" data-v="blank" style="min-height:90px">Blank ${TERM.surface}</button></div>
+  const sides=(PLAYBOOK.sides||[['offense','Offense'],['defense','Defense'],['special','Special teams']]).filter(([s])=>s==='offense'||built.some(f=>f.side===s));
+  // Formations of this side under their group headings, in the order the pack lists them.
+  const mine=built.map((f,i)=>[f,i]).filter(([f])=>(f.side||'offense')===side), groups=[...new Set(mine.map(([f])=>f.group||''))];
+  const grid=groups.map(g=>`${groups.length>1&&g?`<div class="pbgrp">${esc(g)}</div>`:''}<div class="fgrid">${mine.filter(([f])=>(f.group||'')===g).map(([f,i])=>card(f,i,false)).join('')}</div>`).join('');
+  openModal(`<h3>＋ New play</h3>${pack.length?`<button class="btn pbpackbtn" data-act="pbPack"><b>📚 Play pack</b><span>${pack.length} ready-made plays${(PLAYBOOK.books||[]).length?', and playbooks by age':''}. Add one or a whole set.</span></button>`:''}
+   ${sides.length>1?`<div class="pbseg">${sides.map(([s,l])=>`<button class="${side===s?'on':''}" data-act="pbSide" data-v="${s}">${l}</button>`).join('')}</div>`:''}
+   <div class="pbsub">Start from a formation</div>${grid}<div class="fgrid">${side==='offense'?custom.map((f,i)=>card(f,i,true)).join(''):''}<button class="fcard" data-act="pbForm" data-v="blank" style="min-height:90px">Blank ${TERM.surface}</button></div>
    ${side==='offense'&&!custom.length?`<p class="note" style="margin-top:0">Your own formations show here too: line players up, then tap <b>💾 Save formation</b> under This play.</p>`:''}
    <div class="pbsub">Or let AI draw it</div><div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="pbAI">✨ Describe or 📷 photo of a play</button></div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
+
+/* ---------------- play pack and age-level playbooks ---------------- */
+// Pack plays are copied into the Playbook with fresh ids; d.packId remembers which one it was,
+// so the pack can show ✓ for plays already added.
+G.pbPackQ='', G.pbPackF='';
+const pbHas=id=>bookOf().drills.some(d=>d.packId===id);
+function pbPackCopy(e){ const d=clone(e.drill), map={}; d.id=uid(); d.packId=e.id; d.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; });
+  d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); return d; }
+function pbPackAdd(ids){ const b=bookOf(), pack=PLAYBOOK.pack||[]; let first=null, n=0;
+  for(const id of ids){ const e=pack.find(x=>x.id===id); if(!e||pbHas(id)) continue; const d=pbPackCopy(e); b.drills.push(d); first=first||d; n++; }
+  if(first){ G.plan=b; G.drill=first; resetEditor(); touch(); saveNow(); renderAll(); } return n; }
+function pbPackShown(){ const q=G.pbPackQ.trim().toLowerCase(), f=G.pbPackF;
+  return (PLAYBOOK.pack||[]).filter(e=>(!f||(e.drill.tags||[]).includes(f))&&(!q||[e.drill.name,e.drill.call,e.drill.formation,e.drill.notes,...(e.drill.tags||[])].join(' ').toLowerCase().includes(q))); }
+function pbPackRenderList(){ const box=$('#pbPackList'); if(!box) return; const list=pbPackShown();
+  document.querySelectorAll('#pbPackF .tag').forEach(t=>t.classList.toggle('on',t.dataset.v===G.pbPackF));
+  box.innerHTML=list.length?list.map(e=>{ const d=e.drill, has=pbHas(e.id); return `<div class="pbprow">${playMini(d,64,42)}<div class="t"><b>${esc(d.name)}</b><small>${esc([d.formation,...(d.tags||[]).slice(0,3)].filter(Boolean).join(' · '))}</small></div>${has?`<span class="pbok" title="Already in your Playbook">✓ Added</span>`:`<button class="btn sm" data-act="pbPackAdd" data-v="${e.id}" aria-label="Add ${esc(d.name)}">＋ Add</button>`}</div>`; }).join(''):`<p class="pbempty">No plays match.</p>`; }
+function pbOpenPack(){ const books=PLAYBOOK.books||[], pack=PLAYBOOK.pack||[];
+  const filters=['','Run','Pass','Screen','RPO','Play action','Defense','Special teams','Flag'].filter(t=>!t||pack.some(e=>(e.drill.tags||[]).includes(t)));
+  openModal(`<div class="shead" style="margin-bottom:4px"><h3>📚 Play pack</h3><button class="btn" data-act="closeModal">Done</button></div>
+   <p class="note" style="margin-top:0">${pack.length} ready-made plays, drawn and animated with coaching notes. Adding one puts your own copy in the Playbook to change however you like.</p>
+   ${books.length?`<div class="pbsub">Playbooks by age</div><div class="pbbooks">${books.map(k=>{ const left=k.plays.filter(id=>!pbHas(id)).length; return `<button class="btn" data-act="pbBook" data-v="${k.id}"${left?'':' disabled'}><b>${esc(k.name)}</b><span>${k.plays.length} plays${left?left<k.plays.length?` · ${left} new`:'':' · all added'}</span></button>`; }).join('')}</div>`:''}
+   <div class="pbsub">All plays</div><div class="pbtop"><input id="pbPackQ" type="search" placeholder="Search the pack" aria-label="Search the play pack" autocomplete="off" value="${esc(G.pbPackQ)}"></div>
+   <div class="pbchips" id="pbPackF">${filters.map(t=>`<button class="tag ${G.pbPackF===t?'on':''}" data-act="pbPackF" data-v="${esc(t)}">${t?esc(t):'All'}</button>`).join('')}</div>
+   <div id="pbPackList"></div>`);
+  modal.querySelector('.mcard').classList.add('wide');
+  $('#pbPackQ').addEventListener('input',e=>{ G.pbPackQ=e.target.value; pbPackRenderList(); });
+  pbPackRenderList(); }
 function pbFlipPlay(){ const d=G.drill, b=G.plan, H=AI_PACK.h; const c=clone(d); c.id=uid();
   const map={}; c.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; o.y=Math.round((H-o.y)*100)/100; if(typeof o.rot==='number') o.rot=-o.rot; });
   c.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; l.points.forEach(p=>p.y=Math.round((H-p.y)*100)/100); });
@@ -296,12 +342,18 @@ Object.assign(ACT,{
   pbForm:(b,e)=>{ if(e&&e.target.closest('[data-act="pbFormDel"]')) return ACT.pbFormDel(e.target.closest('[data-act="pbFormDel"]'));
     const v=b.dataset.v; if(v==='blank') return pbNewPlayFrom([],'',pbNextName('Play'));
     const f=v[0]==='c'?(bookOf().formations||[])[+v.slice(1)]:PLAYBOOK.formations[+v.slice(1)]; if(!f) return;
-    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name)); toast('Players are lined up. Draw the routes and blocks.'); },
+    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name),f.view); toast('Players are lined up. Draw the routes and blocks.'); },
   pbFormDel:b=>{ const fs=bookOf().formations||[], f=fs[+b.dataset.v]; if(!f||!confirm(`Delete the formation “${f.name}”? Plays drawn from it stay as they are.`)) return; fs.splice(+b.dataset.v,1); G.plan.updated=Date.now(); saveNow(); pbOpenNew(); },
   pbSaveForm:()=>{ const objs=G.drill.objects.filter(o=>o.type==='player'||o.type==='puck'); if(!objs.length){ toast('Put players on the field first'); return; }
     const name=prompt('Formation name',G.drill.formation||''); if(name===null) return; const nm=name.trim()||'My formation', b=bookOf();
     (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs)}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
   pbAI:()=>{ closeModal(); ACT.aiOpen(); },
+  pbPack:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenPack(); },
+  pbPackF:b=>{ G.pbPackF=b.dataset.v; pbPackRenderList(); },
+  pbPackAdd:b=>{ const e=(PLAYBOOK.pack||[]).find(x=>x.id===b.dataset.v); if(pbPackAdd([b.dataset.v])) toast(`Added “${e.drill.name}” to your Playbook`); pbPackRenderList(); },
+  pbBook:b=>{ const k=(PLAYBOOK.books||[]).find(x=>x.id===b.dataset.v); if(!k) return; const left=k.plays.filter(id=>!pbHas(id)).length; if(!left) return;
+    if(!confirm(`Add the ${k.name} playbook? ${left} play${left>1?'s':''} go into your Playbook.\n\n${k.note||''}`)) return;
+    const n=pbPackAdd(k.plays); closeModal(); toast(`Added ${n} play${n===1?'':'s'}: ${k.name}`); },
   pbTagT:b=>{ const d=G.drill, t=b.dataset.v; d.tags=pbTagsOf(d).includes(t)?pbTagsOf(d).filter(x=>x!==t):[...pbTagsOf(d),t]; touch(); save(); renderAll(); },
   pbTagNew:()=>{ const t=(prompt('New tag (for example Trick play)')||'').trim().slice(0,24); if(!t) return; const d=G.drill; if(!pbTagsOf(d).includes(t)) d.tags=[...pbTagsOf(d),t]; touch(); save(); renderAll(); },
   pbFlip:pbFlipPlay,

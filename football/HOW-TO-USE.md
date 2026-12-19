@@ -91,7 +91,8 @@ On iPhone and an iPad held upright, the panel always slides in from **☰**.
 The panel has three sections: **Practice plans**, **This plan** and **This drill**. Tap a section's name (▾) to fold it up and again to open it. A folded section shows a short summary, such as the plan's name or "2-on-1 rush · 12 min". The app remembers which sections you folded, on each device.
 
 ### Plans
-- **＋ New plan** starts a blank plan, one of your own templates, or a ready-made outline (90 min high school practice, 60 min youth practice, 45 min flag football).
+- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (90 min high school practice, 60 min youth practice, 45 min flag football), or a **⭐ starter practice by age** (see below).
+- **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **Flag** (45 min fun and fundamentals), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top, and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
@@ -445,7 +446,22 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 
 ## 11. Drill library
 
-The library keeps drills you use again and again, separate from any plan.
+The library keeps drills you use again and again, separate from any plan. It also comes with a **⭐ starter pack** of drills.
+
+### The starter pack
+The app comes with 34 ready-made football drills, all drawn and animated, with coaching points in the notes:
+- **Quarterbacks:** 3- and 5-step drops, shotgun snap-set-throw, rollout throws, play-action fake and boot.
+- **Receivers:** release vs press, route tree on air, sideline toe-tap catches, stalk block, catching gauntlet.
+- **Running backs:** handoff mesh, ball security gauntlet, jump cut, pass protection vs a blitzer.
+- **Offensive line:** stance and first step, sled drive, kick-slide pass set, pull and kick out.
+- **Defensive line:** get-off on the ball, swim and rip, shed and pursue.
+- **Linebackers:** shuffle and fill, zone drops, read steps (key the guard).
+- **Defensive backs:** backpedal and break (W drill), press jam and run, high-point the ball.
+- **Tackling:** form fit, angle tackling to the sideline, a 3-station tackling circuit.
+- **Special teams:** long snap and punt, kickoff coverage lanes, snap-hold-kick, catching punts.
+- **Flag, fun and conditioning:** flag pulling, sharks and minnows with flags, gassers.
+
+Each is tagged by position, skill and age (U8, U10, U12, U14, High school, Flag). In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap a tag such as **Linebackers** or **U10** to narrow the list. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
 ### Save a drill
 1. Open the drill, then in the Plans panel tap **📚 Save to library**.
@@ -777,7 +793,7 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 
 The **Playbook** holds the plays you call in games. It's the first tab at the top of the Plans panel (☰ on iPhone and an iPad held upright). The **Practice** tab next to it holds your practice plans. A new device opens on the Playbook. After that, the app opens where you left off.
 
-The Playbook starts with a few sample plays (Trips Right 92 Slant, Gun Mesh, I Right 26 Power, a 4-3 Cover 3, a punt and more). Change them, delete them, or use them as a start.
+The Playbook starts with a few sample plays (Trips Right 92 Slant, Gun Mesh, I Right 26 Power, a 4-3 Cover 3, a punt and more). Change them, delete them, or use them as a start. Many more are in the **📚 Play pack**, with whole playbooks by age (below).
 
 ### Find a play
 - Plays are grouped by **formation**. Each one shows a small picture, its tags, and its **call** (the short name or wristband number, such as **92**).
@@ -787,10 +803,48 @@ The Playbook starts with a few sample plays (Trips Right 92 Slant, Gun Mesh, I R
 
 ### Make a play
 1. Tap **＋ Play**.
-2. Pick a formation: **Shotgun Trips**, **Shotgun 2x2**, **I-Form**, **Singleback**, **Pistol** or **Empty**. **Defense** has a 4-3, and **Special teams** has a punt. **Blank field** starts with nothing.
-3. The 11 players line up. Draw the routes, blocks, motion, handoffs and passes with the usual tools (see [7. Drawing lines](#7-drawing-lines)). Steps set the order, just like a drill.
+2. Pick a formation. The tabs at the top pick the side:
+   - **Offense** (31 formations): **Shotgun** (2x2, Trips, Trey, Bunch, Twins, Split Backs, Wing), **Pistol** (Pistol, Doubles, Trips, Wing), **I formation** (I-Form, Offset I strong and weak, I Twins, I Tight, Power I), **Singleback** (Singleback, Doubles, Trips, Bunch, Wing), **Empty** (Empty, Quads, Bunch) and **Pro and youth** sets (Pro Set, Wing-T, Flexbone, Double Wing, Wishbone, Goal line Jumbo).
+   - **Defense** (13 fronts, each shown against a shotgun offense): 4-3, 4-3 Over, 4-3 Under, 46 Bear, 4-2-5 Nickel, Dime, 3-4, 3-3-5 Stack, 4-4, 5-3, 5-2, 6-2 and Goal line 6-3-2.
+   - **Special teams**: Punt, Field goal / PAT, Kickoff, Kick return and Punt return (kickoffs and returns open on the full field).
+   - **Flag**: 5v5 (Spread, Trips, Bunch, Stack, Offset Back and a 1-rush defense) and 7v7 (Doubles, Trips, Bunch, Empty and a Cover 2 defense). See [Flag football](#flag-football).
+   **Blank field** starts with nothing.
+3. The players line up. Draw the routes, blocks, motion, handoffs and passes with the usual tools (see [7. Drawing lines](#7-drawing-lines)), or use **↗ Route** and **🧱 Blocking** (below). Steps set the order, just like a drill.
 
 You can also tap **✨ Describe or 📷 photo of a play**: type the play in words ("Trips right, Z runs a slant, H to the flat") or take a picture of a whiteboard, and AI draws it as a new play (this needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
+
+### Play pack and playbooks by age
+**＋ Play → 📚 Play pack** (also at the bottom of the play list) has 68 ready-made plays, each drawn, animated and with coaching notes:
+- **Runs:** inside zone (gun, trips, pistol), iso, power, counter, outside zone, toss, dive, QB sneak, QB draw, jet sweep, Wing-T buck sweep and trap, Double Wing power, Flexbone rocket toss.
+- **Passes:** four verticals, smash, slant-flat, curl-flat, mesh, stick, flood, levels, dagger, drive, Y-cross, bunch triangle, quick hitches, quads flood, play-action boot and post, sprint out.
+- **Screens and RPOs:** RB screen, WR tunnel screen, bubble, zone-bubble RPO, zone-glance RPO.
+- **Defense:** Cover 0 blitz, Cover 1, Cover 2, Tampa 2, Cover 3, Cover 4 (quarters), 3-4 fire zone, 3-3-5 stack, 5-2 and 6-2 goal line.
+- **Special teams:** spread punt, kickoff, kick return, field goal and punt return.
+- **Flag:** eleven 5v5 and 7v7 plays and two flag defenses.
+
+Search the pack or tap a filter (Run, Pass, Screen, RPO, Play action, Defense, Special teams, Flag), then **＋ Add** to copy a play into your Playbook. A play you already added shows **✓ Added**. Your copy is yours to change; the pack itself never changes your plays.
+
+**Playbooks by age** add a whole set in one tap: **Flag (5v5, ages 5–8)**, **8U tackle**, **10U**, **12U**, **14U / middle school**, **High school** (every 11-player play in the pack) and **7v7 passing / flag**. Plays you already have are skipped, so you can start with 10U and add 12U later.
+
+### Routes from the route tree
+Tap a receiver, tight end or back, then **↗ Route** at the start of the bar above the field. Pick a route and it's drawn for that player:
+- The route tree **0–9**: 0 Hitch, 1 Flat, 2 Slant, 3 Comeback, 4 Curl, 5 Out, 6 Dig, 7 Corner, 8 Post, 9 Go.
+- Extras: Quick out, Drag, Stick (sit), Seam, Fade, Wheel, Swing, Bubble, Stalk block and Pass protect.
+
+Routes break toward the sideline or toward the ball depending on which side of the ball the player lines up, so a slant always goes inside. The route goes in the step after the snap (step 2 when the snap is in step 1). Picking a new route replaces the player's route in that step. Undo puts it back.
+
+### Blocking calls for the line
+Tap the center, any lineman or a tight end on the line, then **🧱 Blocking**. Pick **Call left** or **Call right**, then a call, and every lineman's block is drawn at once:
+- **Pass protection** and **Slide protection**
+- **Inside zone** and **Outside zone (stretch)**
+- **Man / drive**
+- **Power** (down blocks, the backside guard pulls), **Counter** (guard kicks out, tackle wraps), **Trap** and **Buck sweep** (both guards pull)
+- **Screen** (set, then release to lead the screen)
+
+Their old blocks in that step are replaced. Drag any block afterwards to fine-tune it. Undo takes the whole call back.
+
+### Flag football
+The **Flag** tab in **＋ Play** has 5v5 (center, QB and three) and 7v7 (center, QB and five) formations, and the play pack has flag plays and defenses, with rushers starting 7 yards back. They use the regular field; flag fields are smaller, so draw near the middle. No blocking is drawn in flag plays. Check your league's rules (no-run zones, rush lines, handoffs) before using a play.
 
 ### This play
 Under the play list, **This play** has:
@@ -798,6 +852,7 @@ Under the play list, **This play** has:
 - **Tags**: tap to turn one on or off. **＋ Tag** adds your own (for example "Trick play").
 - **⇄ Flip**: makes a mirror copy as a new play. The field flips top to bottom, and Right and Left swap in the name, so **Trips Right 92 Slant** becomes **Trips Left 92 Slant**.
 - **＋ Add to practice** (below).
+- **↗ Route** and **🧱 Blocking**: tap a player on the field to give a receiver a route from the route tree or draw a blocking call for the whole line (below).
 - **💾 Save formation**: saves where the players stand now under a name you choose. It shows in **＋ Play** next time. Tap ✕ on a saved formation there to delete it.
 - Step captions, notes, **Duplicate play**, **Clear play** and **Delete play**, just like a drill.
 
