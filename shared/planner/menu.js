@@ -3,13 +3,13 @@ import { G } from './g.js';
 import { computeFrame } from './anim.js';
 import { DBNAME, STORE } from './constants.js';
 import { saveSettings } from './data.js';
-import { exportPlans } from './files.js';
+import { closeDrawer, exportPlans, openDrawer } from './files.js';
 import { SURFACE_STYLES } from 'sport/markup.js';
 import { parseRoster, rosterText, syncRosterNames } from './people.js';
-import { applyView, refresh, renderAll, renderRink } from './render.js';
+import { applyView, refresh, renderAll, renderDrillList, renderHeader, renderRink } from './render.js';
 import { APP_VERSION, SPORT, TERM } from 'sport/sport.js';
 import { canEdit, menu, modal, teamColor } from './state.js';
-import { saveNow, store } from './storage.js';
+import { save, saveNow, store, touch } from './storage.js';
 import { renderSyncBox, syncOn } from './sync.js';
 import { renderAiBox } from './ai.js';
 import { HELP_TOP, centerTilesH, logoSVG, renderCenterBox, rinkTilesH } from 'sport/ui.js';
@@ -47,16 +47,167 @@ export function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.
 export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
 /* ================= menu, modals, lock ================= */
-export function openMenu(){
-  const it=(a,l)=>`<button role="menuitem" data-act="${a}">${l}</button>`;
-  let h=it('runStart','▶︎&nbsp; Run practice')+(G.editMode?it('aiOpen','✨&nbsp; Describe a drill (AI)')+it('aiChange','✨&nbsp; Change this drill (AI)')+it('aiPlanOpen','✨&nbsp; Plan a practice (AI)')+it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('video','🎬&nbsp; Download animation video')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(G.editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
-  if(G.editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
-  if(G.settings.pwHash) h+=G.editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
-  h+=it('ask','💬&nbsp; Ask a question')+it('help','❓&nbsp; How to use');
-  menu.innerHTML=h; const r=$('#btnMore').getBoundingClientRect();
-  menu.style.top=(r.bottom+6)+'px'; menu.style.right=Math.max(8,innerWidth-r.right)+'px'; menu.classList.add('show');
+/* The ⋯ menu: a short list whose rows open small submenus. On a wide screen a
+   submenu flies out to the left of the menu; on a phone it replaces the list,
+   with ‹ Back. ⚙ Settings has its own top-bar button from 600px up, so the
+   menu lists it only on phones. */
+export const MENU_SUBS={
+  ai:['✨','AI tools',()=>[['aiOpen','✨','Describe a drill','Type or say it, AI draws it'],['aiChange','✨','Change this drill','Easier, harder, more players…'],['aiPlanOpen','✨','Plan a practice','A whole plan from a few words']]],
+  dl:['⬇︎','Download & print',()=>[['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
+  share:['🔗','Share a drill',()=>[['shareDrill','🔗','Share drill link','Anyone can open it'],['openLink','📥','Open a drill link…','Paste a link someone sent']]],
+  backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
+  help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide']]]};
+const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
+const menuSubIt=k=>{ const [ic,l]=MENU_SUBS[k]; return `<button role="menuitem" aria-haspopup="menu" data-act="menuSub" data-v="${k}"><span class="mic">${ic}</span>${l}<span class="mchev" aria-hidden="true">›</span></button>`; };
+const menuSubList=k=>MENU_SUBS[k][2]().map(([a,ic,l,s])=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span><span class="msl">${l}${s?`<small>${s}</small>`:''}</span></button>`).join('');
+export let menuFly=null;
+function menuPlace(){ const r=$('#btnMore').getBoundingClientRect(); menu.style.left=''; menu.style.top=(r.bottom+6)+'px'; menu.style.right=Math.max(8,innerWidth-r.right)+'px'; menu.style.maxHeight=Math.max(160,innerHeight-r.bottom-14)+'px'; }
+export function openMenu(sub){
+  if(menuFly){ menuFly.remove(); menuFly=null; }
+  const ed=G.editMode;
+  let h=menuIt('runStart','▶︎','Run practice')+(ed?menuIt('library','📚','Drill library'):'')+'<hr>'
+    +(ed?menuSubIt('ai'):'')+menuSubIt('dl')+menuSubIt('share')+menuSubIt('backup')+'<hr>'
+    +(ed?`<span class="mset">${menuIt('settings','⚙︎','Settings')}</span>`:'');
+  if(G.settings.pwHash) h+=ed?menuIt('lock','🔒','Lock editing'):menuIt('unlock','🔓','Unlock editing');
+  h+=menuSubIt('help');
+  // A submenu on a narrow screen (or with no room to its left) takes the menu's place.
+  const inPlace=sub&&(innerWidth<600||$('#btnMore').getBoundingClientRect().right-250<270);
+  if(inPlace){ const [ic,l]=MENU_SUBS[sub]; menu.innerHTML=`<div class="mhead"><button class="mback" data-act="menuBack">‹ Back</button><b>${ic} ${l}</b></div>${menuSubList(sub)}`; }
+  else menu.innerHTML=h;
+  menuPlace(); menu.classList.add('show'); G.menuKind='more';
+  if(sub&&!inPlace){ const row=menu.querySelector(`[data-act="menuSub"][data-v="${sub}"]`); row.classList.add('hot'); row.setAttribute('aria-expanded','true');
+    const rr=row.getBoundingClientRect(), mr=menu.getBoundingClientRect();
+    menuFly=document.createElement('div'); menuFly.id='menuFly'; menuFly.setAttribute('role','menu'); menuFly.setAttribute('aria-label',MENU_SUBS[sub][1]);
+    menuFly.innerHTML=`<div class="mttl">${MENU_SUBS[sub][1]}</div>${menuSubList(sub)}`; document.body.append(menuFly);
+    menuFly.style.right=(innerWidth-mr.left+4)+'px'; menuFly.style.top=Math.max(8,Math.min(rr.top-6,innerHeight-menuFly.offsetHeight-8))+'px'; }
+  (sub?(inPlace?menu:menuFly).querySelector('[data-act]:not(.mback)'):null)?.focus?.({preventScroll:true});
 }
-export function closeMenu(){ menu.classList.remove('show'); }
+export function menuIsOpen(){ return menu.classList.contains('show'); }
+export function closeMenu(){ if(menu.classList.contains('show')){ G.menuWas=G.menuKind; G.menuShut=Date.now(); } G.menuKind=''; menu.classList.remove('show'); menu.style.left=''; menu.style.right=''; if(menuFly){ menuFly.remove(); menuFly=null; } }
+// With a mouse, resting on a row with › opens its submenu, like a Mac menu.
+menu.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const b=e.target.closest&&e.target.closest('[data-act]'); if(!b||b.classList.contains('hot')||innerWidth<600) return;
+  if(b.dataset.act==='menuSub') openMenu(b.dataset.v); else if(menuFly&&b.dataset.act!=='menuBack') openMenu(); });
+
+/* ================= plans panel (wide screens) ================= */
+/* From 1100px up the plans panel sits beside the rink. The sidebar button (in the
+   panel's header, and at the left of the top bar while it is hidden) or ⌘\ hides
+   and shows it; the choice is kept per device. Settings → Look → Plans panel:
+   Auto-hide makes it slide over the rink from the left edge instead. Narrower
+   screens keep the ☰ slide-in drawer, and the same keys open and close it. */
+export const SIDE_ICON=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>`;
+const PANEL_KEY=DBNAME+'.plansHidden';
+G.plansHidden=false; try{ G.plansHidden=localStorage.getItem(PANEL_KEY)==='1'; }catch(e){}
+export const wideLayout=()=>matchMedia('(min-width:1100px)').matches;
+export const plansAuto=()=>!!(G.settings&&G.settings.plansPanel==='auto');
+export function applyPanel(){ const auto=plansAuto(), bd=document.body; bd.classList.toggle('plansAuto',auto); bd.classList.toggle('plansHidden',!auto&&G.plansHidden); if(!auto) bd.classList.remove('plansPeek'); panelLabels(); }
+function panelLabels(){ const k=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘\\':'Ctrl+\\';
+  const sh=$('#btnShow'), hd=$('#btnSide'); if(sh) sh.title=`Show plans (${k})`; if(hd) hd.title=`Hide plans (${k})`; }
+export function setPeek(on){ clearTimeout(G.peekT); G.peekT=0; document.body.classList.toggle('plansPeek',!!on); }
+export function togglePlans(){
+  if(!wideLayout()){ $('#drawer').classList.contains('open')?closeDrawer():openDrawer(); return; }
+  if(plansAuto()){ setPeek(!document.body.classList.contains('plansPeek')); return; }
+  G.plansHidden=!G.plansHidden; try{ localStorage.setItem(PANEL_KEY,G.plansHidden?'1':''); }catch(e){} applyPanel(); }
+(()=>{ const dr=$('#drawer'), edge=document.createElement('div'); edge.id='plansEdge'; edge.setAttribute('aria-hidden','true'); document.body.append(edge);
+  const typing=()=>{ const a=document.activeElement; return a&&dr.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName); };
+  const leaveSoon=()=>{ clearTimeout(G.peekT); G.peekT=setTimeout(()=>{ G.peekT=0; if(!typing()&&!dr.matches(':hover')) setPeek(false); },350); };
+  edge.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse'&&plansAuto()&&!G.run) setPeek(true); });
+  // Moving the mouse well past the panel's edge puts it away (pointerleave misses the case
+  // where the panel slid in under a mouse that hadn't moved yet).
+  document.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse'||!plansAuto()||!document.body.classList.contains('plansPeek')) return;
+    if(e.clientX>dr.getBoundingClientRect().right+24&&!menuIsOpen()){ if(!G.peekT) leaveSoon(); } else { clearTimeout(G.peekT); G.peekT=0; } });
+  dr.addEventListener('focusout',()=>{ if(plansAuto()) setTimeout(()=>{ if(!dr.contains(document.activeElement)&&!dr.matches(':hover')) setPeek(false); },0); });
+  // A tap or click anywhere else puts an auto-hide panel away (touch screens have no "leave").
+  document.addEventListener('pointerdown',e=>{ if(plansAuto()&&document.body.classList.contains('plansPeek')&&!dr.contains(e.target)&&!e.target.closest('#btnShow,#modal,#menu,#menuFly')) setPeek(false); },true);
+  addEventListener('resize',()=>{ if(!wideLayout()) setPeek(false); });
+})();
+
+
+/* ================= Plans panel sections ================= */
+/* Practice plans, This plan and This drill fold up with their ▾ headers; which are
+   folded is kept per device. Plan actions sit in a ⋯ menu on This plan, and drills
+   are put in order by dragging ⋮⋮ (or Alt+↑ / Alt+↓ on a focused drill). */
+const SECS_KEY=DBNAME+'.secsClosed';
+export function applySecs(){ let closed=[]; try{ closed=JSON.parse(localStorage.getItem(SECS_KEY)||'[]'); }catch(e){}
+  document.querySelectorAll('#drawer .cs').forEach(c=>{ const shut=closed.includes(c.dataset.sec); c.classList.toggle('closed',shut); const h=c.querySelector('.csh'); if(h) h.setAttribute('aria-expanded',String(!shut)); }); }
+export function toggleSec(id){ let closed=[]; try{ closed=JSON.parse(localStorage.getItem(SECS_KEY)||'[]'); }catch(e){}
+  closed=closed.includes(id)?closed.filter(x=>x!==id):[...closed,id]; try{ localStorage.setItem(SECS_KEY,JSON.stringify(closed)); }catch(e){} applySecs(); }
+applySecs();
+export function openPlanMenu(){
+  if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
+  closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
+  menu.innerHTML=it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
+  const r=$('#btnPlanMenu').getBoundingClientRect(); menu.style.top=(r.bottom+6)+'px'; menu.style.right='auto'; menu.style.left=Math.max(8,Math.min(r.right-240,innerWidth-248))+'px'; menu.style.maxHeight=(innerHeight-r.bottom-14)+'px';
+  menu.classList.add('show'); G.menuKind='plan'; }
+(()=>{ const list=$('#drillList'); let drag=null;
+  list.addEventListener('pointerdown',e=>{ const g=e.target.closest&&e.target.closest('.grip'); if(!g||!canEdit()||e.button>0) return;
+    const it=g.closest('.ditem'); e.preventDefault(); drag={it,pid:e.pointerId,order:[...list.children].map(x=>x.dataset.id)}; try{ g.setPointerCapture(e.pointerId); }catch(x){} it.classList.add('dragging'); });
+  list.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.pid) return;
+    const nx=[...list.children].filter(o=>o!==drag.it).find(o=>{ const r=o.getBoundingClientRect(); return e.clientY<r.top+r.height/2; });
+    if(nx){ if(drag.it.nextElementSibling!==nx) list.insertBefore(drag.it,nx); } else if(list.lastElementChild!==drag.it) list.append(drag.it); });
+  const end=e=>{ if(!drag||e.pointerId!==drag.pid) return; const d=drag; drag=null; d.it.classList.remove('dragging'); G.dragEnd=Date.now();
+    const ids=[...list.children].map(x=>x.dataset.id); if(ids.join()===d.order.join()) return;
+    G.plan.drills=ids.map(id=>G.plan.drills.find(x=>x.id===id)).filter(Boolean); touch(); save(); renderDrillList(); renderHeader(); };
+  list.addEventListener('pointerup',end); list.addEventListener('pointercancel',end);
+  // The click that ends a drag must not open the drill under it.
+  list.addEventListener('click',e=>{ if(Date.now()-(G.dragEnd||0)<400){ e.stopPropagation(); e.preventDefault(); } },true);
+})();
+
+/* Styles for the menu, Settings tabs and plans panel, shared by every sport. */
+(()=>{ const st=document.createElement('style'); st.id='chromeCss'; st.textContent=`
+#pDate,#pStart{min-width:0}
+#menu{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#menu button,#menuFly button{align-items:center}
+.mic{width:1.35em;text-align:center;flex:0 0 auto}
+#menu .mchev{margin-left:auto;padding-left:12px;color:#94a3b8;font-size:19px;line-height:1}
+#menu button.hot{background:#eef2ff}
+#menu .mhead{display:flex;align-items:center;gap:4px;padding:2px 4px 6px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:15px;white-space:nowrap}
+#menu .mhead .mback{width:auto;padding:6px 8px;color:#2563eb;font-weight:700}
+.msl{display:flex;flex-direction:column;gap:1px;text-align:left}.msl small{font-size:12px;color:#64748b}
+#menuFly{position:fixed;z-index:61;background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:6px;min-width:250px}
+#menuFly button{display:flex;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font-size:15px;gap:10px;color:inherit}
+#menuFly button:hover,#menuFly button:focus-visible{background:#f1f5f9}
+#menuFly .mttl{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;padding:6px 12px 2px;text-transform:uppercase}
+.mset{display:contents}
+@media (min-width:600px){#menu .mset{display:none}}
+@media (max-width:599px){#btnSettings{display:none}
+ .stabs{display:grid;grid-template-columns:repeat(3,1fr)}.stabs button{flex-direction:row;justify-content:center;gap:5px;padding:8px 2px}.stabs button span{font-size:15px}}
+#btnSide,#btnShow{display:none;align-items:center;justify-content:center}
+#plansEdge{display:none;position:fixed;left:0;top:0;bottom:0;width:8px;z-index:38}
+@media (min-width:1100px){
+ #btnSide{display:inline-flex}
+ body.plansHidden #btnShow,body.plansAuto #btnShow{display:inline-flex}
+ body.plansHidden #drawer{display:none}
+ body.plansAuto #drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;transform:translateX(-104%);transition:transform .2s ease;box-shadow:6px 0 30px rgba(0,0,0,.28)}
+ body.plansAuto.plansPeek #drawer{transform:none}
+ body.plansAuto #plansEdge{display:block}
+}
+#menu button.mdanger{color:#b91c1c}
+#drawer .sech .csh{display:flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;flex:1;min-width:0;cursor:pointer}
+#drawer .csh .car{display:inline-block;width:12px;font-size:10px;color:#64748b;transition:transform .15s}
+#drawer .cs.closed .csh .car{transform:rotate(-90deg)}
+#drawer .cs.closed .csb{display:none}
+#drawer .cs.closed{padding-bottom:6px}
+#drawer .cssum{display:none;font-weight:600;text-transform:none;letter-spacing:0;color:#1e3a8a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+#drawer .cs.closed .cssum{display:block}
+#drawer .cs.closed [data-act=newPlanMenu]{display:none}
+#drawer .sm.dots{font-size:17px;line-height:1;padding:3px 10px;letter-spacing:1px}
+#drawer .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#drawer .g2 .fld input{min-width:0;padding:7px 6px}
+#drawer .runrow{display:flex;gap:8px;margin:4px 0 2px}#drawer .runrow .btn.pri{flex:1;justify-content:center;font-size:15px}
+#drawer .dhd{margin-top:12px}
+#drawer .dtot{font-size:12px;color:#64748b;margin:-4px 0 4px}
+#drawer .grip{color:#94a3b8;cursor:grab;letter-spacing:-2px;font-size:14px;padding:6px 4px 6px 0;margin:-6px 0;touch-action:none;user-select:none;-webkit-user-select:none}
+#drawer .ditem.dragging{background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.22);border-color:#93c5fd;position:relative;z-index:2}
+#drawer .ditem.dragging .grip{cursor:grabbing}
+#drawer .dcard{border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8fafc;margin-top:4px}
+#drawer .dcard .fld{margin:6px 0}#drawer .dcard .chk{margin:8px 0 2px}
+#drawer .mrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+#drawer .mrow .lbl{font-size:12px;font-weight:600;color:#475569}
+#drawer .step{display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;background:#fff}
+#drawer .step button{border:0;background:#fff;width:34px;height:34px;font-size:18px;color:#334155}
+#drawer .step input{width:54px;border:0;text-align:center;font-weight:700;font-size:15px;padding:6px 0;background:#fff;color:var(--ink);-moz-appearance:textfield}
+#drawer .step input::-webkit-inner-spin-button,#drawer .step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media print{#menuFly,#plansEdge{display:none!important}}`; document.head.append(st); })();
 export function openModal(html){ modal.innerHTML=`<div class="mcard" role="dialog" aria-modal="true">${html}</div>`; modal.classList.add('show'); }
 export function closeModal(){ modal.classList.remove('show'); modal.innerHTML=''; if(typeof G.chooseRes==='function'){ const r=G.chooseRes; G.chooseRes=null; r(null); } }
 modal.addEventListener('click',e=>{ if(e.target===modal) closeModal(); });
@@ -74,11 +225,14 @@ export function titleTap(){ const now=Date.now(); if(now-G.tapT>1500) G.taps=0; 
 $('#title').addEventListener('click',titleTap); $('#title2').addEventListener('click',titleTap);
 G.lastTab='teams';
 try{ G.lastTab=localStorage.getItem(DBNAME+'.tab')||'teams'; }catch(e){}
-export const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,TERM.Surface],['center','⭐',TERM.Center],['data','💾','Data'],['sync','🔄','Sync'],['ai','✨','AI'],['lock','🔒','Lock']];
-export function setTab(id){ G.lastTab=id; try{ localStorage.setItem(DBNAME+'.tab',id); }catch(e){}
+export const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,'Look'],['play','▶️','Playback'],['data','💾','Data & sync'],['ai','✨','AI key'],['lock','🔒','Lock']];
+// Tabs that became sections of another tab (Settings went from 7 tabs to 6 in v2026.12.19.x): tab, then the section to scroll to.
+export const STAB_ALIAS={center:['rink','centerSec'],sync:['data','syncSec']};
+export function setTab(id){ if(STAB_ALIAS[id]) id=STAB_ALIAS[id][0]; G.lastTab=id; try{ localStorage.setItem(DBNAME+'.tab',id); }catch(e){}
   document.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.tab===id)); const b=$('.sbody'); if(b) b.scrollTop=0; }
 export function openSettings(tab){
-  if(typeof tab==='string') G.lastTab=tab; if(!STABS.some(x=>x[0]===G.lastTab)) G.lastTab='teams';
+  let jump=null; if(typeof tab==='string'){ G.lastTab=tab; if(STAB_ALIAS[tab]) [G.lastTab,jump]=STAB_ALIAS[tab]; }
+  if(STAB_ALIAS[G.lastTab]) G.lastTab=STAB_ALIAS[G.lastTab][0]; if(!STABS.some(x=>x[0]===G.lastTab)) G.lastTab='teams';
   const t=G.settings.teams;
   openModal(`<div class="shead">${logoSVG(false,46)}<h3>Settings</h3></div><div class="stabs">${STABS.map(([id,ic,l])=>`<button data-act="stab" data-v="${id}"><span>${ic}</span>${l}</button>`).join('')}</div><div class="sbody">
   <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default ${TERM.center} color.</p><div class="mgrid">
@@ -92,27 +246,30 @@ export function openSettings(tab){
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
    <span>Print style</span><select id="sPStyle"><option value="same">Same as ${TERM.surface} style</option>${Object.entries(SURFACE_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
    <span>${TERM.Surface} direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
+   <span>Plans panel</span><select id="sPanel"><option value="button">Button: show or hide it yourself</option><option value="auto">Auto-hide: slides out from the left edge</option></select>
   </div>
+  <p class="note" style="margin-top:2px">Plans panel is for wide screens (Mac, iPad held sideways), where the plans sit beside the ${TERM.surface}. Hide or show them with the ${SIDE_ICON} button or <b>⌘\</b> (Ctrl+\ on Windows).</p>
+  <h4 id="centerSec">${TERM.Center}</h4><p class="note" style="margin-top:0">Tip: ${TERM.centerTip} to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
+  <div class="pane" data-tab="play"><p class="note" style="margin-top:0">How drills look while they play, in Run practice and in 🎬 Video.</p>
   <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
-  <h4>While a drill plays</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+  <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select></div>
   <label class="chk"><input type="checkbox" id="sHl"${G.settings.hlPuck!==false?' checked':''}> Highlight the player who has the ${TERM.ball}</label>
-  <p class="note" style="margin-top:4px">Also used for 🎬 Video. Lines come back when you press ⏮ or start editing.</p></div>
-  <div class="pane" data-tab="center"><p class="note" style="margin-top:0">Tip: ${TERM.centerTip} to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
-  <div class="pane" data-tab="data"><div id="dataBox"></div></div>
-  <div class="pane" data-tab="sync"><div id="syncBox"></div></div>
+  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p></div>
+  <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
   </div><div class="row sfoot"><button class="btn pri" data-act="closeModal">Done</button></div>`);
   modal.querySelector('.mcard').classList.add('settings'); setTab(G.lastTab);
+  if(jump){ const j=$('#'+jump); if(j) setTimeout(()=>j.scrollIntoView({block:'start'}),30); }
   $('#sLab').value=G.settings.labelMode||'role';
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   for(const tm of ['A','B']){ const ta=$('#ros'+tm); ta.addEventListener('change',()=>{ G.settings.roster=G.settings.roster||{A:[],B:[]}; G.settings.roster[tm]=parseRoster(tm,ta.value); saveSettings(); syncRosterNames(); refresh(); }); }
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlPuck=$('#sHl').checked; saveSettings(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
-  $('#sALines').value=G.settings.animLines||'all';
-  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHl'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlPuck=$('#sHl').checked; G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+  $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
+  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHl','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
 }
 export const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
@@ -156,7 +313,7 @@ export function openHelp(){
   <li><b>Print:</b> ⋯ → Print / save PDF prints every drill in the plan with notes. 🎬 Video saves the animation to send to players.</li>
   <li><b>At practice:</b> ⋯ → Run practice shows one drill at a time with a countdown and keeps the screen on. Set a Start time in ☰ to see clock times.</li>
   <li><b>Reuse drills:</b> ☰ → Save to library, then 📚 Library → Add to plan. ⋯ → Share drill link sends one drill to another coach.</li>
-  <li><b>Roster:</b> ⋯ → Settings → Teams. Type players as “17 Jake Smith”, then pick names for players on the ${TERM.surface}.</li>
+  <li><b>Roster:</b> ⚙︎ Settings → Teams. Type players as “17 Jake Smith”, then pick names for players on the ${TERM.surface}.</li>
   <li><b>Zoom:</b> pinch with two fingers (trackpad pinch on a Mac). Tap ⤢ Fit to zoom out.</li>
   <li><b>Works offline</b> once it has opened with internet. Back up with ⋯ → Export all plans; the app reminds you.</li></ul>
   <div class="row"><button class="btn" data-act="ask">💬 Ask a question</button><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Got it</button></div>`);
@@ -165,6 +322,12 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.7',items:()=>[
+    'A tidier top bar: ⚙︎ Settings has its own button (Mac and iPad), and the ⋯ menu is short: Run practice and Drill library, then AI tools, Download & print, Share a drill, Backup & import and Help, each opening with ›. On iPhone the whole menu now fits and scrolls on small screens.',
+    `Settings has six tabs: Teams, Look (${TERM.surface} style and ${TERM.center} together), Playback (new: what shows while a drill plays), Data & sync, AI key and Lock. On iPhone they sit in two rows.`,
+    `Hide the Plans panel on a Mac or a sideways iPad for a bigger ${TERM.surface}: the sidebar button at the top of the panel, or ⌘\\. Or set Settings → Look → Plans panel to Auto-hide, and it slides out from the left edge.`,
+    'The Plans panel is tidier: fold up Practice plans, This plan or This drill with ▾. Plan actions (Duplicate, Save as template, Versions, Delete) are in a ⋯ on This plan. Drag ⋮⋮ to put drills in order. Minutes has − and ＋.',
+    '🧹 Clear drill moved to ☰ → This drill, next to Delete drill. The Start time box no longer gets cut off.']},
   {v:'2026.12.19.6',items:()=>[
     'A tidier toolbar: the tools now sit in groups (People, Gear, '+(SPORT.id==='hockey'?'Skating':'Running')+', Pass & shoot, Labels). Tap a group to pick a tool from its menu. The group button keeps the last tool you used, so one tap gets it back, and tapping the '+TERM.surface+' closes the menu and places it.',
     'The old Gear tool is now called Training and is in the Gear group.'+(SPORT.id==='hockey'?' The Resurfacer is no longer in the toolbar; drills that already have one still show it.':'')]},

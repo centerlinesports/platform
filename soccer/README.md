@@ -33,8 +33,12 @@
 - **✨ More AI tools (optional, same key):** ✨ Change any drill by saying how, with one-tap − Easier, ＋ Harder and Age group (U8 to adults), and ↶ Put back; ✨ Plan a practice from a description ("60 min, U12, breakouts") into a new plan with every drill drawn; 📷 Photo of a whiteboard sketch or a screenshot of a drill turns into an animated drill with what it does written in the notes
 - Automatic saving, undo/redo (kept per drill), and export/import to move plans between devices, with a reminder to back up and a clear choice when an imported plan is already on the device
 - **Works offline** after the first visit, and shows an Update ready popup (Update now / Not now) when a new version is posted
-- The app version shows at the right end of the animation bar where there is room (Mac, iPad held sideways) and in Settings → Data; tap it for What's new (the list is `CHANGES` in `/shared/planner/menu.js`, shared by every sport)
+- The app version shows at the right end of the animation bar where there is room (Mac, iPad held sideways) and in Settings → Data & sync; tap it for What's new (the list is `CHANGES` in `/shared/planner/menu.js`, shared by every sport)
 - Snapshot bar: download the drill as a PNG or PDF page (at any animation step), or erase the drawing
+- Tidy top bar: **⚙︎ Settings** button (Mac and iPad), and a short **⋯** menu whose groups (AI tools, Download & print, Share a drill, Backup & import, Help) open beside it on a Mac or in place on iPhone
+- **Settings in six tabs:** Teams, Look (field style, field direction, Plans panel, center logo), Playback, Data & sync, AI key, Lock
+- **Plans panel sections** fold up (remembered per device), plan actions in a ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋
+- **Hide the Plans panel** on wide screens with the sidebar button or ⌘\\ for a bigger field, or set it to auto-hide and slide out from the left edge
 - Optional password lock that opens the app in view-only mode
 - **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
 
