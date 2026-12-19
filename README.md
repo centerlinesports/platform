@@ -428,7 +428,7 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 ## 11. Planned / optional
 
-- **GoatCounter** (privacy-friendly visit counts, free for non-commercial sites): sign up, pick a site code, and add its one-line script to `index.html`.
+- **GoatCounter** (privacy-friendly visit counts, free for non-commercial sites): the planners' counter is built (`shared/planner/stats.js`: one count per app open and per feature used in a visit, no cookies, nothing personal). It's off until `GOATCOUNTER_CODE` there is set to the site code; the homepage can add GoatCounter's one-line script to `index.html` with the same code.
 - **Pages for the coming-soon sports**, as they're built, each with a launch post on the blog.
 - **A "Latest from the blog" strip** on the homepage showing the newest 2–3 posts.
 
