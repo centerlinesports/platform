@@ -120,7 +120,7 @@ The panel has three sections: **Practice plans**, **This plan** and **This drill
 - **Name:** the drill's title.
 - **Minutes:** how long the drill runs. These add up to the plan total.
 - **Nets in normal position:** shows or hides the two standard nets on the goal lines. Turn it off if you're moving the nets and placing your own.
-- **Stations:** None, 2, 3, or 4. The rink is split with dashed purple lines (2: halves, 3: the three zones, 4: quarters) and each station gets a label. Name each station and set **Rotate every** (minutes). The drill's minutes grow to fit all rotations. In Run practice mode the app counts down to each rotation, beeps, and shows which group goes where.
+- **Stations:** None, 2, 3, or 4. The rink is split with dashed purple lines (2: halves, 3: the three zones, 4: quarters) and each station gets a numbered label. On a **Half** or **Zone** view the stations split what is on screen instead (2: top and bottom, 3: strips, 4: quarters), so you can run stations in one end. For each station type a **name**, a **coach** and a **focus** (the key point), all optional. **Rotate every** sets the rotation length, and the drill's minutes become stations × rotation (picking a station count keeps the drill's minutes and works out the rotation length). The **Rotation chart** underneath shows where each group is in each rotation, with clock times when the plan has a start time: group 1 starts at station 1, group 2 at station 2, and every group moves up one station at each rotation. It uses the plan's **👥 Groups** when you have made them (more groups than stations share a station), otherwise one group per station.
 - **Step captions:** one line per animation step, for example "F1 hits F2 backdoor". Captions show at the bottom of the rink while the drill plays, and appear on snapshots, prints, videos, and drill links.
 - **Notes:** setup, coaching points, progressions. Notes are included when you print.
 - **👥 Assign roster names** puts names from your roster on the players in this drill (see [Players, teams, and numbers](#6-players-teams-and-numbers)).
@@ -243,14 +243,28 @@ To change a player after placing it, choose **Select**, tap the player, then:
 
 Team names and colors can be changed in **⚙︎ Settings**.
 
-### Roster: names and jersey numbers
-1. Go to **⚙︎ Settings → 👥 Teams** and type each team's roster, one player per line with the jersey number first, for example `17 Jake Smith`.
-2. Choose **Player labels**: Position (F1), Jersey number (17), Position + first name below, or Jersey number + first name below.
-3. Put names on players in either of two ways:
+### Roster: names, numbers and positions
+Open **⋯ → 👥 Team & lines** (or **⚙︎ Settings → 👥 Teams → Open Team**).
+1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `17 Jake Smith C`.
+2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Position + first name below, or Jersey number + first name below.
+4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
+   - Use your lines (below).
 
-Renaming a player in the roster updates them everywhere. Names are kept on this device and in your own exports; drill links never include them.
+Renaming a player in the roster updates them everywhere. Names are kept on this device and in your own full exports; drill and plan links never include them, and parent links only when you turn names on.
+
+### Lines (forward lines, D pairs, goalies)
+In **👥 Team → Lines**, set up 4 forward lines (LW, C, RW), 3 D pairs (LD, RD) and 2 goalies for your team (Team A):
+- Pick a player for each spot, or tap **✨ Fill empty spots** to fill them from the roster by position. Fill skips players marked away for the open practice and never puts a player in two spots.
+- A yellow note lists anyone in your lines who is marked away for the open practice.
+- **Clear all** empties every line.
+
+**Put a line on a drill:** in the Plans panel under **This drill**, tap **🏒 Use lines**, pick a forward line, a D pair and a goalie, and tap **Use**. Each player in the drill gets a name by the position on it: LW, C and RW from the forward line (players marked F or W take any forward spot), LD and RD (or D) from the D pair, and G from the goalie. The drill remembers which lines it uses, so when you change your lines, its names change too. Run practice **📝 Notes** list who is on each line.
+
+### Video link
+Under **This drill** in the Plans panel, paste a **Video link** (YouTube or any link that starts with https://). **▶︎ Watch the video** opens it. It also shows in Run practice notes, and it goes along in drill, plan and parent links.
 
 ---
 
@@ -470,7 +484,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - If the app is closed or the phone restarts, opening it again returns to run mode with the clock where it was (for up to 6 hours).
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
-- **Station drills** show **Rotate in m:ss** next to the clock. At each rotation the app beeps and says **Rotate stations**; 📝 Notes shows which group goes to which station.
+- **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the rink show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
 
 ### Attendance and groups
 Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It needs a roster (⚙︎ Settings → Teams).
@@ -478,6 +492,7 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 - **Split into 2, 3, or 4** makes balanced groups from the players who are here (Team A, in roster order). **🔀 Shuffle** mixes them up. Groups show in run mode (📝 Notes) and on the bench card, and are used for station rotations.
 - **Assign roster names** skips absent players.
 - Attendance is saved with the plan. **Duplicate plan** clears it for the new practice.
+- Marking anyone (or tapping **Everyone here**) counts as taking attendance for that practice; the **Here** column in 👥 Team adds these up.
 
 ---
 
@@ -580,6 +595,19 @@ The whole drill is inside the link itself, so nothing is uploaded anywhere. The 
 
 **On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Share → Open a shared link…**, and paste it. This works for plan links too.
 
+
+### Parent & player link (read-only team page)
+Give families a page with this week's practices. They need no account and no app: the link opens in any browser.
+1. Choose **⋯ → 🔗 Share → 👪 Parent & player link**.
+2. Tick the practices to show. The first time, practices dated in the next 7 days are ticked. A ticked practice drops off the page a week after its date.
+3. Choose what to show: **Drill notes and step captions** (on) and **Players' first names and numbers** (off, so players show as positions like F1 and D2). Add a **Message to families** if you like.
+4. Pick the kind of link:
+   - **Team page (all season):** one link that stays the same. After you change a ticked practice and the app syncs, the page updates itself. It needs **🔄 Sync** turned on, because the page is kept in a secret gist on your own GitHub account, using your Sync token. It is encrypted, and the key is only in the link, so GitHub and anyone without the link see scrambled data. Any of your synced devices keeps it up to date. **Turn off** deletes it; families then see that it was turned off.
+   - **Snapshot (as it is now):** the practices go inside the link itself. Send a new link after you change them.
+5. Tap **👁 Preview** to see what families will see, then **Make team page** / **Copy link**, and send it.
+
+What families see: the team name and your message, then each practice with its date and time, and every drill with its picture, minutes, notes and video link. **▶︎ Watch it move** plays the drill on the rink; **‹ Team page** goes back. Nothing they do changes your plans. Their device keeps the last copy, so it still opens at the rink without internet, and **⋯ → 🔗 Share → 👪 Team page** opens it again later. Attendance, groups, last names and your other plans are never on the page.
+
 ---
 
 ## 13. Printing, images, and video
@@ -591,6 +619,17 @@ The bar just above the animation controls holds:
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
 
+### 📄 Practice as PDF (one page)
+**⋯ → ⬇︎ Download & print → 📄 Practice as PDF** (also the last button in **Print whole plan**) makes a real PDF file of the whole practice, ready to send to assistant coaches or print for the bench:
+- The plan name, date, start and end time, drill count and total minutes, with the Center Line Sports logo.
+- A key to only the line types this plan uses.
+- A card for every drill: number, name, clock time, minutes, the rink diagram (in your **Print style**), stations with coach, focus and the rotation chart, notes, and step captions.
+- The groups and who is absent at the bottom.
+
+It fits on **one US Letter page**: 1-2 drills fill the page, up to 6 drills sit in two columns, and up to 12 in three. Text gets smaller to fit, and very long notes end with "…". A plan with more than 12 drills carries on to a second page.
+
+The app draws the PDF itself, so there is no print dialog: on iPhone and iPad the Share sheet opens (Save to Files, Messages, Mail, AirDrop, or Print); on a Mac it downloads.
+
 ### Print / save as PDF (whole plan)
 **⋯ → ⬇︎ Download & print → Print whole plan** asks which layout you want:
 - **Full plan:** each drill with a large rink and all notes (below).
@@ -601,7 +640,7 @@ The full plan prints:
 - Plan name, date, drill count, and total minutes
 - A key to the line symbols
 - The rink in your **Print style** (see Settings)
-- Each drill's number, name, clock time, minutes, rink drawing, stations, notes, and step captions
+- Each drill's number, name, clock time, minutes, rink drawing, stations (with coach, focus and the rotation chart), notes, and step captions
 
 To get a PDF instead of paper:
 - **Mac:** use the **PDF** button in the print dialog.
@@ -614,7 +653,7 @@ To get a PDF instead of paper:
 - On iPhone/iPad the Share sheet opens: choose **Save Video** to put it in Photos, or send it in Messages.
 
 ### Download from the menu
-**⋯ → ⬇︎ Download & print → Drill as PNG / PDF** does the same as the snapshot bar buttons.
+**⋯ → ⬇︎ Download & print → Drill as PNG / PDF** (one drill) does the same as the snapshot bar buttons.
 
 ---
 

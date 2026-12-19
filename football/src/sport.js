@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-export const APP_VERSION='2026.12.19.13';
+export const APP_VERSION='2026.12.19.17';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -22,6 +22,8 @@ export const KIND={skate:{label:'Route',speed:13},back:{label:'Backpedal',speed:
 export const COLORS=['#111827','#ffffff','#dc2626','#2563eb','#facc15','#9333ea'];
 // Offense: QB, RB, FB, WR, TE, OL (C is the center). Defense: DL, LB, CB, S. K kicks, P punts.
 export const ROLES=['QB','RB','FB','WR','TE','OL','C','DL','LB','CB','S','K','P'];
+// 👥 Team (shared/planner/people.js): roster positions; no line sets in this sport.
+export const TEAM={positions:ROLES,lineSets:null};
 export const VIEWS={full:{x:-6,y:-6,w:212,h:FW+12},half:{x:94,y:-6,w:112,h:FW+12},zone:{x:136,y:-6,w:70,h:FW+12},halfL:{x:-6,y:-6,w:112,h:FW+12},zoneL:{x:-6,y:-6,w:70,h:FW+12}};
 export const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Ball',pucks:'Balls',cone:'Cone',disc:'Marker',pole:'Pole',net:'Goalpost',text:'Text',number:'Number',dummy:'Dummy',sled:'Sled',bag:'Bag',ladder:'Ladder',hurdle:'Hurdle',gear:'Training gear'};
 export const GEAR=[['dummy','Dummy'],['bag','Bag'],['sled','Sled'],['ladder','Ladder'],['hurdle','Hurdle']];

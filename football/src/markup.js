@@ -1,7 +1,7 @@
 // SVG markup for the field, players, gear and lines.
 import { G } from '../../shared/planner/g.js';
 import { FONT } from '../../shared/planner/constants.js';
-import { hlMarkup, stnName } from '../../shared/planner/draw.js';
+import { hlMarkup, stnMarkup } from '../../shared/planner/draw.js';
 import { at, lineGeom } from '../../shared/planner/geometry.js';
 import { CY, FIELDS, FL, FW, GL, GOAL, HASH, VIEWS, YD, isGoal } from './sport.js';
 import { firstName, innerLabel, playerLabel, rosterOf, teamColor } from '../../shared/planner/state.js';
@@ -86,12 +86,9 @@ export function depthMarkup(d,r=0){ if(!TH().depth||!d) return ''; const objs=d.
     const c=d2>0?'#0f766e':'#b45309', y=R1(HASH-3.2);
     s+=`<g transform="translate(${R1(x)} ${y})${rt}"><rect x="-2.6" y="-1.4" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text ${DN} fill="${c}">${d2>0?'+':'−'}${n}</text></g>`; }
   return s+'</g>'; }
-export function stationMarkup(d,r=0){ const dp=depthMarkup(d,r), st=d&&d.stations; if(!st||!st.n) return dp; const R=STN_REGIONS[st.n]; let s='<g>';
-  const lines=st.n===2?[[100,0,100,FW]]:st.n===3?[[66.67,0,66.67,FW],[133.33,0,133.33,FW]]:[[100,0,100,FW],[0,H2,200,H2]];
-  for(const [x1,y1,x2,y2] of lines) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7c3aed" stroke-width=".9" stroke-dasharray="3 2" opacity=".85"/>`;
-  R.forEach(([x,y,w,h],i)=>{ const t=`${i+1} · ${stnName(d,i)}`, fw=Math.min(w-8,t.length*1.75+3), cx=x+w/2, cy=y+(y===0?9:h-9);
-    s+=`<g transform="translate(${R1(cx)} ${R1(cy)})${r?` rotate(${-r})`:''}"><rect x="${R1(-fw/2)}" y="-2.4" width="${R1(fw)}" height="4.8" rx="2.4" fill="#7c3aed" opacity=".92"/><text font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="2.8" fill="#fff" text-anchor="middle" dy="1">${esc(t.length>34?t.slice(0,33)+'…':t)}</text></g>`; });
-  return dp+s+'</g>'; }
+// The stations (split the field and rotate groups) are drawn by the core; STN_REGIONS is the full-surface split.
+// The Coach depth grid rides along so every drawing of a drill (prints, thumbnails, video, 3D) gets it.
+export function stationMarkup(d,r=0,grp){ return depthMarkup(d,r)+stnMarkup(d,r,STN_REGIONS,1.2,grp); }
 export function getView(v){ return {...(VIEWS[v]||VIEWS.full)}; }
 export function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';
