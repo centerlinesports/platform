@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-export const APP_VERSION='2026.12.19.13';
+export const APP_VERSION='2026.12.19.14';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -14,6 +14,8 @@ export const TERM={surface:'field',Surface:'Field',area:'field',ball:'ball',Ball
 export const KIND={skate:{label:'Run',speed:14},back:{label:'Backpedal',speed:8},carry:{label:'Dribble',speed:11},pass:{label:'Pass',speed:34},shot:{label:'Shot',speed:60}};
 export const COLORS=['#111827','#ffffff','#dc2626','#2563eb','#facc15','#9333ea'];
 export const ROLES=['F','W','M','D','G'];
+// 👥 Team (shared/planner/people.js): roster positions; no line sets in this sport.
+export const TEAM={positions:ROLES,lineSets:null};
 export const VIEWS={full:{x:-6,y:-6,w:212,h:FW+12},half:{x:94,y:-6,w:112,h:FW+12},zone:{x:128,y:-6,w:78,h:FW+12},halfL:{x:-6,y:-6,w:112,h:FW+12},zoneL:{x:-6,y:-6,w:78,h:FW+12}};
 export const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Ball',pucks:'Balls',cone:'Cone',disc:'Marker',pole:'Pole',net:'Goal',minigoal:'Mini goal',text:'Text',number:'Number',hurdle:'Hurdle',ladder:'Ladder',mannequin:'Mannequin',gear:'Training gear'};
 export const GEAR=[['hurdle','Hurdle'],['ladder','Ladder'],['mannequin','Mannequin']];

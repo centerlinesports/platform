@@ -7,6 +7,7 @@ import { TH, getView, ghostMarkup, lineMarkup, objIcon, objMarkup, rinkMarkup, s
 import { renderRunBar } from './run.js';
 import { hlLayers, hlStyle } from './highlight.js';
 import { aiRenderDraft } from './ai.js';
+import { renderTeamBox } from './people.js';
 import { COLORS, KIND, OBJ_NAMES, ORDER, PLACE_TOOLS, ROLES, SPORT, TERM, TOOL_GROUPS, isMover } from 'sport/sport.js';
 import { board, canEdit, ctxEl, fitTilt, getSel, inMulti, linesLayer, maxStep, objLayer, objName, rinkLayer, stage, teamColor, toolsEl, uiLayer, world } from './state.js';
 import { save, touch } from './storage.js';
@@ -207,7 +208,7 @@ export function renderStnChart(){ const el=$('#stnChart'), st=G.drill.stations; 
   if(tot) tot.textContent=`${st.n} rotations × ${st.every} min = ${used} min${m&&m!==used?` (drill is ${m} min)`:''}`;
   const ng=G.plan.groups&&G.plan.groups.length;
   el.innerHTML=`<div class="fld" style="margin:8px 0 2px">Rotation chart</div>`+stnChartH(G.plan,G.drill,'stnc',true)+`<p class="note" style="margin:4px 0 0">Each group moves to the next station when the timer goes off. ${ng?`Uses this plan's ${ng} groups from 👥 Groups.`:`Make groups in 👥 Groups to rotate real players.`}</p>`; }
-export function renderDrawer(){ renderCaptions(); renderStations();
+export function renderDrawer(){ renderCaptions(); renderStations(); renderTeamBox();
   renderPlanList(); renderDrillList();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!canEdit(); };
   setV('#pName',G.plan.name); setV('#pDate',G.plan.date||''); setV('#dName',G.drill.name); setV('#dMin',G.drill.minutes); setV('#dNotes',G.drill.notes);

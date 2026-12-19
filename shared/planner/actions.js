@@ -11,9 +11,10 @@ import { libAdd, libSaveGo, openLibSave, openLibrary, renderLibList } from './li
 import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow, menuIsOpen, openGuide, openMenu, openSettings, openWhatsNew, renderNotice, renderPwBox, renderUpdate, setTab, toggleSec, openPlanMenu, togglePlans } from './menu.js';
 import { openAsk } from './ask.js';
 import { AI_ACT } from './ai.js';
-import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
+import { assignRoster, fillLines, linesData, makeGroups, openAttend, openTeam, openUseLines, rosAdd, rosDel, rosPasteGo, setRoster, teamSaved, useLinesGo, LINE_SETS } from './people.js';
 import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderStnChart, renderTools, renderUI, setTool, toolGroup, lastIn, closeFly, renderFly } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
+import { openLastTeam, openParentShare, pvBack, pvClose, pvGo, pvPreview, pvShare, pvStop, pvSyncSetup, pvWatch } from './parents.js';
 import { samplePlan } from 'sport/samples.js';
 import { openPasteLink, pasteLinkGo, shareDrill, sharePlan, sharedInto, sharedPlanKeep, sharedPlanOpen, sharedPlanRemove } from './share.js';
 import { SPORT } from 'sport/sport.js';
@@ -112,8 +113,15 @@ export const ACT={
   delayDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.delay=Math.max(0,Math.round(((+l.delay||0)-.5)*10)/10); commit(); } },
   lspeed:b=>{ const l=selLine(); if(l){ pushUndo(); l.speed=+b.dataset.v; commit(); } },
   attend:openAttend,
-  attToggle:b=>{ const id=b.dataset.id; G.plan.absent=G.plan.absent.includes(id)?G.plan.absent.filter(x=>x!==id):[...G.plan.absent,id]; touch(); save(); openAttend(); },
-  attAll:()=>{ G.plan.absent=[]; touch(); save(); openAttend(); },
+  // p.att marks a practice where attendance was taken (👥 Team's Here column counts those).
+  attToggle:b=>{ const id=b.dataset.id; G.plan.absent=G.plan.absent.includes(id)?G.plan.absent.filter(x=>x!==id):[...G.plan.absent,id]; G.plan.att=true; touch(); save(); openAttend(); },
+  attAll:()=>{ G.plan.absent=[]; G.plan.att=true; touch(); save(); openAttend(); },
+  team:b=>openTeam(b&&b.dataset&&b.dataset.v||undefined), teamTab:b=>openTeam(b.dataset.v), teamSide:b=>{ G.teamSide=b.dataset.v; G.teamPaste=false; openTeam(); },
+  rosAdd, rosDel:b=>rosDel(b.dataset.id), rosPaste:()=>{ G.teamPaste=!G.teamPaste; openTeam(); }, rosPasteGo,
+  linesFill:()=>{ const n=fillLines(); teamSaved(); openTeam(); toast(n?`Filled ${n} spot${n>1?'s':''}`:'No one left to fill empty spots (absent players are skipped)'); },
+  linesClear:()=>{ if(!confirm('Clear every line, pair and goalie?')) return; const L=linesData(); for(const s of LINE_SETS) L[s.id]=[]; teamSaved(); openTeam(); },
+  useLines:openUseLines, useLinesGo,
+  parentLink:openParentShare, pvKind:b=>{ G.pvKind=b.dataset.v; openParentShare(); }, pvGo, pvPreview, pvStop, pvShare, pvSyncSetup, pvWatch, pvBack, pvClose, openLastTeam,
   mkGroups:b=>makeGroups(+b.dataset.v,!!b.dataset.shuffle), clrGroups:()=>{ G.plan.groups=[]; touch(); save(); openAttend(); },
   newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.id), saveTpl:saveTemplate,
   delTpl:b=>{ const t=G.db.templates.find(x=>x.id===b.dataset.id); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; G.db.templates=G.db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },
