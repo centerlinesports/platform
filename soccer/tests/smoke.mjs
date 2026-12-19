@@ -435,7 +435,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['dupPlan', 'saveTpl', 'history', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');

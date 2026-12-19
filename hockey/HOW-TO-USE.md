@@ -62,7 +62,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **Full / Half / Zone** | Change how much of the rink the drill shows. **L / R** (next to them) switches Half and Zone between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
-| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share a drill**, **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
+| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Skating, Pass & shoot, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
@@ -91,12 +91,13 @@ On iPhone and an iPad held upright, the panel always slides in from **☰**.
 The panel has three sections: **Practice plans**, **This plan** and **This drill**. Tap a section's name (▾) to fold it up and again to open it. A folded section shows a short summary, such as the plan's name or "2-on-1 rush · 12 min". The app remembers which sections you folded, on each device.
 
 ### Plans
-- **＋ New plan** starts a blank plan, one of your own templates, or a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies).
+- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies), or a **⭐ starter practice by age** (see below).
+- **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (45 min stations), **U10** (60 min skills), **U12** (60 min breakouts and rushes), **U14** (75 min team play), **U16 / HS** (75 min game pace) and **Adult** (60 min drop-in). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top, and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
-- The **⋯** button on **This plan** has the plan actions: **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
+- The **⋯** button on **This plan** has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
 - **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
@@ -497,7 +498,12 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 
 ## 11. Drill library
 
-The library keeps drills you use again and again, separate from any plan.
+The library keeps drills you use again and again, separate from any plan. It also comes with a **⭐ starter pack** of drills.
+
+### The starter pack
+The app comes with 21 ready-made hockey drills, all drawn and animated, with coaching points in the notes: warm-ups and skating (figure-8 edges, stop-and-starts, backward crossovers, an agility station, sharks and minnows), puck control and passing (cone weave, triangle passing, partner passing, give-and-go), shooting and goalies (corner to slot, point shot with a screen, post-to-post), breakouts (D-to-D, wheel), rushes (2-on-0, 3-on-2), battles (circle keep-away, corner 1-on-1, net-front), small-area games (cross-ice 3-on-3 with small nets) and a power play umbrella. Each is tagged by skill and age (U8, U10, U12, U14, U16+, Adult).
+
+In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap an age tag such as **U8** to see the drills that suit it. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
 ### Save a drill
 1. Open the drill, then in the Plans panel tap **📚 Save to library**.
@@ -568,16 +574,26 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
 
+### Share a whole plan by link
+Send a whole practice to another coach, an assistant, or your players, with no file and no account:
+1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** on **This plan → 🔗 Share plan link**).
+   - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
+   - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
+2. Whoever opens the link sees the practice in any browser (iPhone, iPad, Mac, Android, Windows): the plan name, every drill with a small picture, and the minutes.
+3. **▶︎ Open and play** opens it in the planner and plays the first drill. Tap through the drills (☰ Drills) to play each one. A bar offers **✓ Keep plan** to save it, or **Remove** to take it back off that device.
+
+The link holds the plan's name and its drills (players, lines, steps, captions, stations, minutes and notes). It leaves out the date, start time, attendance, groups, roster names, your logo and your other plans. Like drill links, nothing is uploaded anywhere: the plan is packed inside the link itself. A six-drill practice is usually 2,000 to 5,000 characters; texts and email carry that fine.
+
 ### Share a drill by link
 Send one drill to another coach without a file:
-1. Open the drill and choose **⋯ → 🔗 Share a drill → Share drill link**.
+1. Open the drill and choose **⋯ → 🔗 Share → Share drill link**.
    - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
    - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
 2. When the other coach opens the link, they see a preview of the drill and can **Add** it to their current plan, start a **New plan** with it, or **Add to library**.
 
 The whole drill is inside the link itself, so nothing is uploaded anywhere. The link holds just that drill: no other plans, no logo, and no roster names. A typical drill link is about 600 characters.
 
-**On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Open a drill link…**, and paste it.
+**On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Share → Open a shared link…**, and paste it. This works for plan links too.
 
 
 ### Parent & player link (read-only team page)
@@ -770,9 +786,21 @@ The Change window has three one-tap buttons above the text box:
 Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
 
 ### Plan a whole practice
-**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**. Say how long, the age group or level, how many players, and what to work on, for example:
+**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**.
+
+**Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **U16/HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length for you (45 min for U8, 60 for U10 to U12, 75 for U14 and U16) unless you tap a different one. A line under the chips says what that age's practice looks like, and the AI follows hockey's rules for it, in the spirit of USA Hockey's American Development Model:
+- **U8 (Mites):** cross-ice stations, groups rotate every 6 to 8 minutes, games and races, a cross-ice 3-on-3 to finish. No full-ice rushes or systems.
+- **U10 (Squirts):** mostly stations and small areas, passing on the move, shooting in stride, 1-on-1s and small-area games.
+- **U12 (Peewees):** skill at game speed plus first team play: give-and-go, 2-on-1 and 3-on-2 rushes, simple breakouts and regroups.
+- **U14 (Bantams):** game-speed drills with pressure: breakouts under a forecheck, battles, D-zone coverage, a first look at special teams.
+- **U16/HS:** high tempo, full-ice systems, special teams, net-front battles.
+- **Adult:** a short warm-up, flowing drills with goalies, then a long scrimmage.
+
+With an age picked, the text box is optional. Add anything else, for example *14 skaters and 2 goalies, work on breakouts*. Without an age, describe the practice in words as before:
 
 > *60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.*
+
+The app remembers your last age and length. No AI key? **＋ New plan → ⭐ Starter practices by age** gives you a drawn practice for each age, free.
 
 AI plans the practice first (a warm-up, drills that build toward the focus, and a game or cooldown, with minutes that add up and coaching points for each), then draws every drill, three at a time; the window shows *Drawing the drills: 2 of 6 done*. It opens as a **new plan**, so your other plans are untouched. A bar offers **✓ Keep plan**, **Discard plan** (deletes it and goes back to the plan you were on) and **☰ Drills** to look through them. If one drill can't be drawn, it still comes with its name, minutes and coaching points, plus the setup written out in its notes: draw it yourself or try **✨ Change with AI** on it.
 
