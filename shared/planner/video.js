@@ -2,7 +2,7 @@
 import { G } from './g.js';
 import { animReset, buildTimeline, computeFrame } from './anim.js';
 import { LINE_KINDS } from './constants.js';
-import { ICONPTS, drillSVG, stnName } from './draw.js';
+import { ICONPTS, drillSVG, iconPts, stnName } from './draw.js';
 import { shareOrDownload, slug, svgImg, wrapText } from './files.js';
 import { TH, getView, ghostMarkup, lineMarkup, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
 import { closeModal, openModal } from './menu.js';
@@ -45,7 +45,7 @@ export async function recordVideo(){
   await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(G.plan.name)}-${slug(d.name)}.${ext}`,mime.split(';')[0]);
   if(ext!=='mp4') toast('Saved as WebM: this browser can’t record MP4');
 }
-export function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:ICONPTS},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,end:'pivot'},{w:.9})}</svg>Pivot</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true,end:'screen'},{w:.9})}</svg>Screen</span>`; }
+export function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:iconPts(k)},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,end:'pivot'},{w:.9})}</svg>Pivot</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true,end:'screen'},{w:.9})}</svg>Screen</span>`; }
 export function printSheet(){
   const ps=G.settings.printStyle==='same'?null:G.settings.printStyle;
   let h=`<div class="shtop"><div><h1>${esc(G.plan.name)}</h1><div class="meta">${esc(fmtDate(G.plan.date))}${G.plan.startTime?` · ${clockAt(G.plan.startTime,0)}–${clockAt(G.plan.startTime,sumMin(G.plan))}`:''} · ${G.plan.drills.length} drills · ${sumMin(G.plan)} min</div></div><div class="legend">${legendH()}</div></div><div class="sheet">`;

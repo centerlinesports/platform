@@ -103,12 +103,42 @@ export function lineMarkup(l,o={}){
   const end=S.pts[S.pts.length-1], pb=at(S,Math.max(0,S.len-Math.max(1,ah)));
   let ux=end.x-pb.x, uy=end.y-pb.y; const ul=Math.hypot(ux,uy)||1; ux/=ul; uy/=ul;
   const nx=-uy, ny=ux;
-  const bodyEnd=l.stop?S.len:Math.max(0,S.len-ah*0.8);
+  const bodyEnd=(l.stop||l._noHead)?S.len:Math.max(0,S.len-ah*0.8);
   const amp=w*1.7+0.3;
   const P=a=>'M'+a.map(q=>R1(q.x)+' '+R1(q.y)).join('L');
   const off=(fn,step)=>{ const a=[]; for(let d=0;d<bodyEnd;d+=step){ const p=at(S,d), f=fn(d); a.push({x:p.x-p.ty*f,y:p.y+p.tx*f}); } const p=at(S,bodyEnd), f=fn(bodyEnd); a.push({x:p.x-p.ty*f,y:p.y+p.tx*f}); return a; };
   const st=(sw,cap)=>`fill="none" stroke="${c}" stroke-width="${R1(sw)}" stroke-linecap="${cap||'round'}" stroke-linejoin="round"`;
   let b='';
+  // Lane: a shaded wedge from the first point (the puck carrier) to the last (the net or a teammate),
+  // as wide as a net at the far end. It fades out toward the target and moves nothing.
+  if(l.kind==='lane'){ const a=S.pts[0], e=S.pts[S.pts.length-1], dl=Math.hypot(e.x-a.x,e.y-a.y)||1, px=-(e.y-a.y)/dl, py=(e.x-a.x)/dl, h0=o.w?.6:.9*k, h1=o.w?2.6:3*k*(l.width||1);
+    const q='M'+[[a.x+px*h0,a.y+py*h0],[e.x+px*h1,e.y+py*h1],[e.x-px*h1,e.y-py*h1],[a.x-px*h0,a.y-py*h0]].map(([x,y])=>R1(x)+' '+R1(y)).join('L')+'Z';
+    const gid='lane'+String(l.id||c).replace(/[^\w]/g,'');
+    if(o.sel) b+=`<path d="${q}" fill="none" stroke="#fbbf24" stroke-opacity=".7" stroke-width="${R1(w+1.4)}" stroke-linejoin="round"/>`;
+    b+=`<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${R1(a.x)}" y1="${R1(a.y)}" x2="${R1(e.x)}" y2="${R1(e.y)}"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity=".16"/></linearGradient></defs><path d="${q}" fill="url(#${gid})" stroke="${c}" stroke-opacity=".55" stroke-width="${R1(w*.4)}" stroke-dasharray="${R1(w*2)} ${R1(w*1.4)}" stroke-linejoin="round"/>`;
+    if(o.showSteps){ const bx=a.x+(e.x-a.x)/dl*4-px*3*k, by=a.y+(e.y-a.y)/dl*4-py*3*k, cr=o.rot?` transform="rotate(${-o.rot})"`:'';
+      b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
+    if(o.hit) b+=`<path d="${q}" fill="#000" fill-opacity="0" stroke="#000" stroke-opacity="0" stroke-width="3"/>`;
+    return `<g${o.hit?` data-lid="${l.id}"`:''}${o.op!==undefined&&o.op<1?` opacity="${o.op}"`:''}>${b}</g>`; }
+  // One-timer: a pass to the shooter, a star where it is shot, then the shot. Rebound: a shot,
+  // a burst where it hits the goalie or net, then a dashed line where the puck bounces.
+  // Both split at the sharpest bend (or the middle of a straight line) and draw each half as an existing line.
+  if(l.kind==='onetimer'||l.kind==='rebound'){ let pts=l.points, mi=1;
+    if(pts.length<3) pts=[pts[0],{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2},pts[1]];
+    else { let best=-1; for(let i=1;i<pts.length-1;i++){ const a=pts[i-1], m=pts[i], e=pts[i+1], t=Math.abs(Math.atan2(e.y-m.y,e.x-m.x)-Math.atan2(m.y-a.y,m.x-a.x)), ang=t>Math.PI?2*Math.PI-t:t; if(ang>best){best=ang;mi=i;} } }
+    const ot=l.kind==='onetimer', inner=x=>x.replace(/^<g[^>]*>|<\/g>$/g,'');
+    let m=pts[mi];
+    if(o.sel) b+=`<path d="${P(S.pts)}" fill="none" stroke="#fbbf24" stroke-opacity=".55" stroke-width="${R1(w+2.2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    b+=inner(lineMarkup({...l,color:c,kind:ot?'pass':'shot',points:pts.slice(0,mi+1),stop:false,end:'',_noHead:1},{w}));
+    b+=inner(lineMarkup({...l,color:c,kind:ot?'shot':'pass',points:pts.slice(mi)},{w}));
+    // The star sits just before the shooter, so the shooter's circle doesn't hide it.
+    if(ot){ const pv=pts[mi-1], dl=Math.hypot(m.x-pv.x,m.y-pv.y)||1, back=Math.min(4.2*k,dl*.4); m={x:m.x-(m.x-pv.x)/dl*back,y:m.y-(m.y-pv.y)/dl*back}; }
+    if(ot){ const r=w*3.2, ri=r*.45; let d=''; for(let i=0;i<10;i++){ const rr=i%2?ri:r, an=-Math.PI/2+i*Math.PI/5; d+=(i?'L':'M')+R1(m.x+rr*Math.cos(an))+' '+R1(m.y+rr*Math.sin(an)); } b+=`<path d="${d}Z" fill="#f59e0b" stroke="${c}" stroke-width="${R1(w*.5)}" stroke-linejoin="round"/>`; }
+    else { const r=w*2.8; let d=''; for(let i=0;i<8;i++){ const an=i*Math.PI/4; d+=`M${R1(m.x+Math.cos(an)*r*.4)} ${R1(m.y+Math.sin(an)*r*.4)}L${R1(m.x+Math.cos(an)*r)} ${R1(m.y+Math.sin(an)*r)}`; } b+=`<path d="${d}" ${st(w*.6)}/>`; }
+    if(o.showSteps){ const p=at(S,Math.min(2.5,S.len*0.35)), bx=p.x-p.ty*2.6*k, by=p.y+p.tx*2.6*k, cr=o.rot?` transform="rotate(${-o.rot})"`:'';
+      b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
+    if(o.hit) b+=`<path d="${P(S.pts)}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="4.5"/>`;
+    return `<g${o.hit?` data-lid="${l.id}"`:''}${o.op!==undefined&&o.op<1?` opacity="${o.op}"`:''}>${b}</g>`; }
   if(o.sel) b+=`<path d="${P(S.pts)}" fill="none" stroke="#fbbf24" stroke-opacity=".55" stroke-width="${R1(w+2.2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   if(l.kind==='pass') b+=`<path d="${P(off(()=>0,0.5))}" ${st(w,'butt')} stroke-dasharray="${R1(w*3.2)} ${R1(w*2.6)}"/>`;
   else if(l.kind==='bank') b+=`<path d="${P(off(()=>0,0.5))}" ${st(w,'butt')} stroke-dasharray="${R1(w*5)} ${R1(w*1.6)} ${R1(w*1.1)} ${R1(w*1.6)}"/>`+l.points.slice(1,-1).map(q=>`<circle cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(w*1.3)}" fill="none" stroke="${c}" stroke-width="${R1(w*.6)}"/>`).join('');
@@ -116,7 +146,8 @@ export function lineMarkup(l,o={}){
   else if(l.kind==='carry'){ const per=w*5+1.2; b+=`<path d="${P(off(d=>amp*Math.sin(2*Math.PI*d/per)*Math.max(0,Math.min(1,d/1.2,(bodyEnd-d)/1.2)),0.2))}" ${st(w)}/>`; }
   else if(l.kind==='shot'){ const g=w*0.95; b+=`<path d="${P(off(()=>g,0.5))}" ${st(w*0.75)}/><path d="${P(off(()=>-g,0.5))}" ${st(w*0.75)}/>`; }
   else b+=`<path d="${P(off(()=>0,0.5))}" ${st(w)}/>`;
-  if(l.end==='screen'){ const h=aw*2.2; b+=`<path d="M${R1(end.x+nx*h)} ${R1(end.y+ny*h)}L${R1(end.x-nx*h)} ${R1(end.y-ny*h)}" ${st(w*2.2,'butt')}/>`; }
+  if(l._noHead){}
+  else if(l.end==='screen'){ const h=aw*2.2; b+=`<path d="M${R1(end.x+nx*h)} ${R1(end.y+ny*h)}L${R1(end.x-nx*h)} ${R1(end.y-ny*h)}" ${st(w*2.2,'butt')}/>`; }
   else if(l.stop){ for(const dd of [0,w*1.8]){ const qx=end.x-ux*dd, qy=end.y-uy*dd, h=aw*1.4; b+=`<path d="M${R1(qx+nx*h)} ${R1(qy+ny*h)}L${R1(qx-nx*h)} ${R1(qy-ny*h)}" ${st(w)}/>`; } }
   else { if(l.end==='pivot'){ const r=aw*1.5, cx=end.x-ux*(ah+r)+nx*r, cy=end.y-uy*(ah+r)+ny*r; b+=`<circle cx="${R1(cx)}" cy="${R1(cy)}" r="${R1(r)}" fill="none" stroke="${c}" stroke-width="${R1(w)}"/>`; }
     const bw=l.kind==='shot'?aw*1.35:aw, bx=end.x-ux*ah, by=end.y-uy*ah; b+=`<path d="M${R1(end.x)} ${R1(end.y)}L${R1(bx+nx*bw)} ${R1(by+ny*bw)}L${R1(bx-nx*bw)} ${R1(by-ny*bw)}Z" fill="${c}"/>`; }
@@ -153,10 +184,18 @@ export function objMarkup(o,x,y,opt={}){
   else if(o.type==='number'){ rr=2.3*k; const c=o.color||'#0f172a'; s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.4*k)}"/><text${cr} ${FONT} font-size="${R1(2.9*k)}" fill="${textOn(c)}">${o.n??1}</text>`+ring(rr+1*k); }
   else if(o.type==='text'){ const fs=o.size||3, t=o.text||'Text', tw=Math.max(2,t.length*fs*.56);
     s=`<rect x="${R1(-tw/2-.7)}" y="${R1(-fs*.75)}" width="${R1(tw+1.4)}" height="${R1(fs*1.5)}" fill="#000" fill-opacity="0"/>`+(opt.sel?`<rect x="${R1(-tw/2-1)}" y="${R1(-fs*.85)}" width="${R1(tw+2)}" height="${R1(fs*1.7)}" rx=".6" fill="none" stroke="#f59e0b" stroke-width=".4" stroke-dasharray="1.2 .7"/>`:'')+`<text${cr} font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".35em" font-size="${R1(fs)}" fill="${inkFix(o.color||'#111827')}">${esc(t)}</text>`; }
+  else if(o.type==='ref'||o.type==='linesman'){ rr=3*k; s=officialInner(o.type,k,o.id,cr)+ring(rr+1.2*k); }
   if(opt.hl&&(o.type==='player'||o.type==='coach')) s=hlMarkup(o.type==='coach'?rr*1.42:rr,k)+s;
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
 }
+// Referee and linesman: a black-and-white striped circle. The referee has the orange armband
+// (as in the NHL), the linesman a white center with an L.
+export function officialInner(type,k=1,id='',cr=''){ const rr=3*k, cid='off'+String(id||type).replace(/[^\w]/g,''); let st='';
+  for(let i=-4;i<4;i++) st+=`<rect x="${R1(i*.75*k)}" y="${R1(-rr)}" width="${R1(.75*k)}" height="${R1(2*rr)}" fill="${i%2?'#fff':'#111'}"/>`;
+  let s=`<clipPath id="${cid}"><circle r="${R1(rr)}"/></clipPath><g clip-path="url(#${cid})">${st}${type==='ref'?`<rect x="${R1(-rr)}" y="${R1(-.75*k)}" width="${R1(2*rr)}" height="${R1(1.5*k)}" fill="#f97316"/>`:''}</g><circle r="${R1(rr)}" fill="none" stroke="#0f172a" stroke-width="${R1(.35*k)}"/>`;
+  if(type==='linesman') s+=`<circle r="${R1(1.7*k)}" fill="#fff" stroke="#111" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1(2.3*k)}" fill="#111">L</text>`;
+  return s; }
 export function ghostMarkup(g){ const k=G.settings.size; return g.puck?`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(1.1*k)}" fill="${inkFix('#111')}" opacity=".85"/>`:`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(2.4*k)}" fill="none" stroke="${TH().dark?'#cbd5e1':'#475569'}" stroke-width=".4" stroke-dasharray="1 .7"/>`; }
 export function resInner(st,withTrail,col){
   const tyres='<g fill="#111"><rect x="3.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="3.8" y="3.5" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="3.5" width="2.2" height=".7" rx=".3"/></g>';
@@ -175,7 +214,7 @@ export function resInner(st,withTrail,col){
 export function objIcon(type){
   const o={type,role:G.playerRole,team:G.team,num:0,rot:0};
   if(type==='gear') return `<svg viewBox="-3.4 -3.4 6.8 6.8">${objMarkup({type:G.gearKind},0,0,{k:1,noId:1,noTheme:1})}</svg>`;
-  const vb={player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
+  const vb={ref:'-3.6 -3.6 7.2 7.2',linesman:'-3.6 -3.6 7.2 7.2',player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
   if(type==='number') o.n=G.numDigit;
   if(type==='puck') return '<svg viewBox="-3.4 -3.4 6.8 6.8">'+objMarkup({type:'pucks'},0,0,{k:1,noId:1,noTheme:1})+'</svg>';
   if(type==='resurfacer') o.style=G.resStyle;

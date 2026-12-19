@@ -165,6 +165,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.4',only:'hockey',items:()=>[
+    'New line types: One-timer (pass ★ shot), Rebound (shot that bounces off the goalie) and Lane, a shaded shooting or passing lane to show where the puck can go and what a defender should block.',
+    'Referee (striped, orange armband) and Linesman (striped, L) in the toolbar. They can skate along lines and show in 🧊 3D.']},
   {v:'2026.12.19.3',items:()=>[
     'The Update ready popup now shows only when there really is a newer version. Right after a release it could keep coming back, because the web server briefly handed out the old and new copies in turn.']},
   {v:'2026.12.19.2',items:()=>[

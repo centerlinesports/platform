@@ -812,7 +812,10 @@ function drillSVG(d,sfx,px,styleKey,fr){
   G.drill=saveD; G.themeOverride=saveT; return s;
 }
 const ICONPTS=[{x:1.5,y:5},{x:22,y:5}];
-const lineIcon=(kind,color)=>`<svg viewBox="0 0 24 10">${lineMarkup({kind,color,points:ICONPTS,stop:false},{w:.9})}</svg>`;
+// Two-part lines (KIND[k].bend: one-timer, rebound) get a bent icon so both parts show.
+const ICONBEND=[{x:1.5,y:8.5},{x:11,y:2},{x:22,y:6}];
+const iconPts=kind=>KIND[kind]&&KIND[kind].bend?ICONBEND:ICONPTS;
+const lineIcon=(kind,color)=>`<svg viewBox="0 0 24 10">${lineMarkup({kind,color,points:iconPts(kind),stop:false},{w:.9})}</svg>`;
 const SVGI={
   copy:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>',
   paste:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#fff"/><path d="M9 12h6M9 16h4"/></svg>',
@@ -977,14 +980,14 @@ function renderCtx(){
       const ros=(G.settings.roster||{})[o.team]||[]; h+=`<select class="csel" data-act="rid" title="Name from the roster"><option value="">${ros.length?'Name: none':'Name: add a roster in Settings → Teams'}</option>${ros.map(r=>`<option value="${r.id}"${o.rid===r.id?' selected':''}>${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</option>`).join('')}</select>`; }
     h+=objCtxTopH(o); // sport pack extras (ui.js)
     if(o.type==='number') h+=segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(o.n??0),'numDigit');
-    if(o.type!=='text') h+=objColorsH(o);
+    if(o.type!=='text'&&o.type!=='ref'&&o.type!=='linesman') h+=objColorsH(o);
     if(o.type==='text') h+=`<input class="csel" id="ctxText" style="max-width:220px;font-size:16px" maxlength="60" value="${esc(o.text||'')}" placeholder="Type text"><div class="stepper"><button data-act="tSize" data-v="-0.5">−</button><span>Size</span><button data-act="tSize" data-v="0.5">+</button></div><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`;
     h+=objCtxEndH(o); // nets, goals and other sport gear (ui.js)
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
-    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+stopH(endOf(l))+actorH(l)+timingH(l)+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(G.tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),G.playerRole,'role')+teamH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
-  else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`;
+  else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+(KIND[G.tool].still?`<span class="hint">Drag from the player to the net or a teammate</span>`:stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`);
   else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
   else if(G.tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(G.numDigit),'numDigit')+`<span class="hint">Tap the ${TERM.surface} to place · goes up by 1 each time</span>`;
   else if(G.tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the ${TERM.surface} to paste ${G.clip?esc(G.clip.label):''} · tap again for more · Select when done</span>`;
@@ -1253,6 +1256,7 @@ function buildTimeline(){
   for(let s=1;s<=n;s++){
     const startPos=clone(pos), tracks=[], claimed=new Set();
     for(const l of G.drill.lines.filter(l=>l.step===s)){
+      if(KIND[l.kind].still) continue; // a lane (or other marking) moves nothing
       const S=lineGeom(l.points); if(S.len<0.3) continue;
       const p0=l.points[0]; let actor=null, puck=null;
       if(l.actor&&objById(l.actor)) actor=l.actor; else actor=nearestId(startPos,isSkate(l.kind)?mover:puckF,p0,R,claimed);
@@ -1471,7 +1475,7 @@ async function recordVideo(){
   await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(G.plan.name)}-${slug(d.name)}.${ext}`,mime.split(';')[0]);
   if(ext!=='mp4') toast('Saved as WebM: this browser can’t record MP4');
 }
-function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:ICONPTS},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,end:'pivot'},{w:.9})}</svg>Pivot</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true,end:'screen'},{w:.9})}</svg>Screen</span>`; }
+function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:iconPts(k)},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,end:'pivot'},{w:.9})}</svg>Pivot</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true,end:'screen'},{w:.9})}</svg>Screen</span>`; }
 function printSheet(){
   const ps=G.settings.printStyle==='same'?null:G.settings.printStyle;
   let h=`<div class="shtop"><div><h1>${esc(G.plan.name)}</h1><div class="meta">${esc(fmtDate(G.plan.date))}${G.plan.startTime?` · ${clockAt(G.plan.startTime,0)}–${clockAt(G.plan.startTime,sumMin(G.plan))}`:''} · ${G.plan.drills.length} drills · ${sumMin(G.plan)} min</div></div><div class="legend">${legendH()}</div></div><div class="sheet">`;
@@ -1874,6 +1878,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.4',only:'hockey',items:()=>[
+    'New line types: One-timer (pass ★ shot), Rebound (shot that bounces off the goalie) and Lane, a shaded shooting or passing lane to show where the puck can go and what a defender should block.',
+    'Referee (striped, orange armband) and Linesman (striped, L) in the toolbar. They can skate along lines and show in 🧊 3D.']},
   {v:'2026.12.19.3',items:()=>[
     'The Update ready popup now shows only when there really is a newer version. Right after a release it could keep coming back, because the web server briefly handed out the old and new copies in turn.']},
   {v:'2026.12.19.2',items:()=>[
@@ -2094,7 +2101,7 @@ function createHelpChat(cfg){
 const ASK_SYN=[['puck','ball'],['rink','field','ice','pitch'],['player','skater','kid','athlete'],['zoom','pinch','magnify','enlarge'],
   ['roster','jersey'],['animation','animate','play','playback'],['step','order','sequence'],['speed','slow','fast','faster','slower'],
   ['text','label','caption','words'],['gear','cone','cones','equipment','tire','pylon'],['net','goal','nets','goals'],['drill','exercise'],
-  ['plan','practice','session'],['screen','pick','hold'],['pivot','turn'],['stop','halt'],['pass','passing'],['shot','shoot','shooting'],
+  ['plan','practice','session'],['screen','pick','hold'],['pivot','turn'],['stop','halt'],['pass','passing'],['lane','lanes','wedge','shaded'],['referee','ref','refs','official','officials','linesman','linesmen','zebra'],['shot','shoot','shooting'],
   ['template','templates'],['library','saved'],['line','arrow','path'],['video','movie','mp4','record','recording','film']];
 const askChat=createHelpChat({ guide:GUIDE, app:`the ${SPORT.name} planner`, synonyms:ASK_SYN,
   starters:['What is the End: Screen line type?','How do I animate a drill?','How do I move plans to my iPad?','How do I print a plan?','How do I add player names?'] });
@@ -2161,7 +2168,7 @@ const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].mod
 /* ================= the prompt ================= */
 // Everything sport-specific comes from the pack: AI_PACK (surface and landmarks), KIND (line
 // kinds), OBJ_NAMES (what can be placed), ROLES, VIEWS and TERM (rink/field, puck/ball).
-const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal'};
+const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal',onetimer:'a pass that is shot right away: 3 points, passer → shooter → net',rebound:'a shot that bounces off the goalie: 3 points, shooter → net → where the rebound goes',lane:'a shaded shooting or passing lane, not a movement: 2 points, from the player with the '+TERM.ball+' to the net or to a teammate; use red for a shooting lane and blue for a passing lane'};
 function aiSystem(){
   const kinds=Object.entries(KIND).map(([k,v])=>`"${k}" (${v.label}: ${AI_KIND_HELP[k]||v.label})`).join(', ');
   const types=Object.entries(OBJ_NAMES).filter(([k])=>k!=='gear').map(([k,v])=>`"${k}" (${v})`).join(', ');

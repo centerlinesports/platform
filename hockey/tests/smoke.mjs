@@ -122,6 +122,27 @@ for (const dev of DEVICES) {
     ok(after.o === before.o + 1 && after.l === before.l + 1, JSON.stringify({ before, after }));
   });
 
+  await test(D, 'Referee, Linesman, One-timer, Rebound and Lane draw; a lane moves nothing', async () => {
+    const c = await stageCenter(page);
+    const before = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
+    for (const [t, dx] of [['ref', -60], ['linesman', -30]]) { await page.click(`[data-act=tool][data-v=${t}]`); await page.mouse.click(c.x + dx, c.y + 40); }
+    const drag = async (kind, pts) => { await page.click(`[data-act=tool][data-v=${kind}]`); await page.mouse.move(c.x + pts[0][0], c.y + pts[0][1]); await page.mouse.down();
+      for (let i = 1; i < pts.length; i++) for (let j = 1; j <= 6; j++) await page.mouse.move(c.x + pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * j / 6, c.y + pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * j / 6);
+      await page.mouse.up(); };
+    await drag('onetimer', [[-80, 60], [-40, 20], [0, 50]]);
+    await drag('rebound', [[10, 60], [60, 30], [40, 70]]);
+    await drag('lane', [[-90, -30], [-20, -50]]);
+    await page.click('[data-act=tool][data-v=select]');
+    const r = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length, kinds: drill.lines.map(l => l.kind),
+      offs: document.querySelectorAll('#objLayer [clip-path], #board [clip-path]').length,
+      lane: !!document.querySelector('#linesLayer linearGradient'), star: [...document.querySelectorAll('#linesLayer path')].some(p => p.getAttribute('fill') === '#f59e0b'),
+      laneTracks: buildTimeline().flatMap(s => s.tracks).filter(t => t.l.kind === 'lane').length }));
+    ok(r.o === before.o + 2 && r.l === before.l + 3, JSON.stringify(r));
+    ok(['onetimer', 'rebound', 'lane'].every(k => r.kinds.includes(k)), 'all three kinds saved: ' + r.kinds);
+    ok(r.offs >= 2 && r.lane && r.star && r.laneTracks === 0, JSON.stringify(r));
+    await page.evaluate(() => { for (let i = 0; i < 5; i++) undo(); });
+  });
+
   await test(D, 'undo history survives switching drills', async () => {
     const n = await page.evaluate(() => undoStack.length);
     await page.evaluate(() => { openDrill(plan.drills[1].id); openDrill(plan.drills[0].id); });

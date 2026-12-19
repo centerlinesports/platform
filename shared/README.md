@@ -32,6 +32,9 @@ and the pack, in the order the pack's `main.js` imports them, into one
 `BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/` or `soccer/src/`
 as the starting point for a new sport. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
+Each `KIND` entry is `{label, speed}`; add `still:true` for a marking that moves
+nothing when animated (hockey's Lane), and `bend:true` for a two-part line whose
+toolbar and legend icon should bend (One-timer, Rebound).
 
 **Help chat (`planner/ask.js`).** ⋯ → 💬 Ask a question (and **?** in the top
 bar on screens 600px and wider, or the **?** key) opens the shared help chat,

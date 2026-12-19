@@ -2,7 +2,7 @@
 // The rink or field itself, and the players and gear on it, are drawn by the sport pack's markup.js.
 import { G } from './g.js';
 import { TH, getView, ghostMarkup, lineMarkup, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
-import { ORDER } from 'sport/sport.js';
+import { KIND, ORDER } from 'sport/sport.js';
 import { maxStep } from './state.js';
 import { R1 } from './util.js';
 
@@ -18,7 +18,10 @@ export function drillSVG(d,sfx,px,styleKey,fr){
   G.drill=saveD; G.themeOverride=saveT; return s;
 }
 export const ICONPTS=[{x:1.5,y:5},{x:22,y:5}];
-export const lineIcon=(kind,color)=>`<svg viewBox="0 0 24 10">${lineMarkup({kind,color,points:ICONPTS,stop:false},{w:.9})}</svg>`;
+// Two-part lines (KIND[k].bend: one-timer, rebound) get a bent icon so both parts show.
+export const ICONBEND=[{x:1.5,y:8.5},{x:11,y:2},{x:22,y:6}];
+export const iconPts=kind=>KIND[kind]&&KIND[kind].bend?ICONBEND:ICONPTS;
+export const lineIcon=(kind,color)=>`<svg viewBox="0 0 24 10">${lineMarkup({kind,color,points:iconPts(kind),stop:false},{w:.9})}</svg>`;
 export const SVGI={
   copy:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>',
   paste:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#fff"/><path d="M9 12h6M9 16h4"/></svg>',
