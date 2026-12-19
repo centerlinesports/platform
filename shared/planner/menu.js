@@ -333,6 +333,10 @@ export const CHANGES=[
     'It starts with 11 plays to change or copy: 1-3-1 bumper, umbrella and overload power plays, box and diamond penalty kills, standard and reverse breakouts, offensive and defensive zone faceoff wins, a 1-2-2 forecheck and a 6 on 5 with the goalie pulled.',
     '＋ Play starts from a formation (5 on 5, Power play or Penalty kill) or one you saved. ⇄ Flip makes a mirror copy. ＋ Add to practice puts plays in a plan as a period that follows the play when you change it.',
     '🖨 Print wristband cards or a call sheet for the bench, grouped by Power play, Penalty kill, Breakout, Faceoff…']},
+  {v:'2026.12.19.15',only:'hockey',items:()=>[
+    '🌐 Drill exchange: 📚 Library now has a 🌐 Exchange tab with drills other coaches shared. Search, filter by age group and skill, and copy any of them into your plan or library, free.',
+    '🌐 Share your own drill with every coach: ☰ → This drill → 🌐 Share to exchange. Add your name and team if you like; your plans, roster and player names are never shared.',
+    '⚑ Report a drill that doesn\'t belong, and drill links from others are now checked more carefully before they are drawn.']},
   {v:'2026.12.19.14',items:()=>[
     '👥 Team (⋯ menu): your roster as a list, with jersey numbers, names and positions. Add players one at a time or paste a whole list. A Here column counts the practices each player came to.',
     ...(LINE_SETS.length?['Lines: set up 4 forward lines, 3 D pairs and 2 goalies, or tap ✨ Fill empty spots to fill them from the roster by position (players away today are skipped).',

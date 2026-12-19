@@ -1,7 +1,7 @@
 name: Hockey smoke tests
 on:
   pull_request:
-    paths: ['hockey/**', 'shared/**', '.github/workflows/hockey-tests.yml']
+    paths: ['hockey/**', 'shared/**', 'workers/**', '.github/workflows/hockey-tests.yml']
   push:
     branches: [main]
     paths: ['hockey/**', 'shared/**']
@@ -25,6 +25,8 @@ jobs:
           node-version: 22
       - name: hockey.html matches src/
         run: node ../build.mjs --check
+      - name: drill exchange Worker tests
+        run: node ../../workers/drill-exchange/test.mjs
       - run: npm install
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node smoke.mjs
