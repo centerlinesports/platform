@@ -330,6 +330,10 @@ export function openHelp(){
 export const CHANGES=[
   {v:'2026.12.19.17',only:'football',items:()=>[
     'Four new field looks in Settings → Look: Scout card (black and white, prints clean on play cards and wristbands), Chalkboard (dark board with chalk lines), Coach depth grid (a line of scrimmage at the ball and + / − yards on every 5-yard line, so route depths read at a glance) and Blueprint (dark navy with bright lines). They work for Print style too.']},
+  {v:'2026.12.19.15',only:'hockey',items:()=>[
+    '🌐 Drill exchange: 📚 Library now has a 🌐 Exchange tab with drills other coaches shared. Search, filter by age group and skill, and copy any of them into your plan or library, free.',
+    '🌐 Share your own drill with every coach: ☰ → This drill → 🌐 Share to exchange. Add your name and team if you like; your plans, roster and player names are never shared.',
+    '⚑ Report a drill that doesn\'t belong, and drill links from others are now checked more carefully before they are drawn.']},
   {v:'2026.12.19.14',items:()=>[
     '👥 Team (⋯ menu): your roster as a list, with jersey numbers, names and positions. Add players one at a time or paste a whole list. A Here column counts the practices each player came to.',
     ...(LINE_SETS.length?['Lines: set up 4 forward lines, 3 D pairs and 2 goalies, or tap ✨ Fill empty spots to fill them from the roster by position (players away today are skipped).',
