@@ -2,7 +2,7 @@
 // into players, lines, steps and captions, and the drill opens as a draft on the rink/field.
 //
 // "Bring your own key": there is no Center Line Sports server and no cost to us. Each coach
-// pastes their own API key (Claude, OpenAI or Gemini) in Settings → ✨ AI. The key is kept
+// pastes their own API key (Claude, OpenAI or Gemini) in Settings → ✨ AI key. The key is kept
 // only in this device's localStorage (never in exports, sync, drill links or backups), and
 // the browser calls the AI company straight from the page. Without a key the app works as
 // before and this feature just shows how to get one.
@@ -25,7 +25,7 @@ import { AI_PACK, COLORS, KIND, OBJ_NAMES, ROLES, SPORT, TERM, VIEWS, isMover } 
 import { $, clone, esc, sumMin, toast, uid } from './util.js';
 
 /* ================= providers and settings ================= */
-// Models can be changed in Settings → ✨ AI (the "Model" box takes any model id).
+// Models can be changed in Settings → ✨ AI key (the "Model" box takes any model id).
 export const AI_PROVIDERS={
   claude:{name:'Claude (Anthropic)',short:'Claude',model:'claude-opus-5-5',
     models:[['claude-opus-5-5','Claude Opus 5.5 (best drills, about 5¢ each)'],['claude-sonnet-5-5','Claude Sonnet 5.5 (about 2¢ each)'],['claude-haiku-5-5','Claude Haiku 5.5 (cheapest, well under 1¢)']],
@@ -98,10 +98,10 @@ async function aiFetch(url,init,signal){
   let r; try{ r=await fetch(url,{...init,signal}); }catch(e){ if(e.name==='AbortError') throw e; throw new Error('Could not reach the AI service. Check the internet connection and try again.'); }
   let body=null; try{ body=await r.json(); }catch(e){}
   if(!r.ok){ const msg=(body&&(body.error&&(body.error.message||body.error)||body.message))||''; const m=String(typeof msg==='string'?msg:JSON.stringify(msg)).slice(0,240);
-    if(r.status===401||r.status===403) throw new Error('The AI key was not accepted. Check it in Settings → ✨ AI.'+(m?' ('+m+')':''));
-    if(r.status===402||/credit|billing|insufficient_quota|exceeded your current quota|balance/i.test(m)) throw new Error('The key works, but the account has no credit yet. Add $5 on the billing page (💳 in Settings → ✨ AI), then try again.'+(m?' ('+m+')':''));
+    if(r.status===401||r.status===403) throw new Error('The AI key was not accepted. Check it in Settings → ✨ AI key.'+(m?' ('+m+')':''));
+    if(r.status===402||/credit|billing|insufficient_quota|exceeded your current quota|balance/i.test(m)) throw new Error('The key works, but the account has no credit yet. Add $5 on the billing page (💳 in Settings → ✨ AI key), then try again.'+(m?' ('+m+')':''));
     if(r.status===429) throw new Error('The AI service says to slow down, or the account is out of credit. Check the billing page, wait a minute and try again.'+(m?' ('+m+')':''));
-    if(r.status===404) throw new Error('That model name was not found. Pick another model in Settings → ✨ AI.'+(m?' ('+m+')':''));
+    if(r.status===404) throw new Error('That model name was not found. Pick another model in Settings → ✨ AI key.'+(m?' ('+m+')':''));
     throw new Error('The AI service returned an error ('+r.status+')'+(m?': '+m:'.')); }
   return body;
 }
@@ -429,7 +429,7 @@ export function aiMic(){
 }
 export function aiMicStop(){ if(G.aiRec){ try{ G.aiRec.stop(); }catch(e){} G.aiRec=null; } }
 
-/* ================= Settings → ✨ AI ================= */
+/* ================= Settings → ✨ AI key ================= */
 export function renderAiBox(){
   const box=$('#aiBox'); if(!box) return; const s=aiLoad(), pid=s.provider, p=AI_PROVIDERS[pid], key=s.keys[pid]||'', model=aiModel(s);
   const known=p.models.some(m=>m[0]===model);
@@ -467,7 +467,7 @@ export function aiKeySave(){ return aiUseKey(($('#aiKeyIn')||{}).value); }
 export function aiKeyForget(){ const t=aiLoad(); delete t.keys[t.provider]; aiSave(t); renderAiBox(); aiKeyMsg('Key removed from this device.'); }
 export async function aiKeyTest(){ const t=aiLoad(), k=t.keys[t.provider]; if(!k) return false; aiKeyMsg('Checking the key with '+AI_PROVIDERS[t.provider].short+'…');
   try{ const out=await aiCall(t.provider,k,aiModel(t),'Reply with the JSON {"ok":true} and nothing else.','Test',undefined); aiParse(out); aiKeyMsg('✓ Ready. Your '+AI_PROVIDERS[t.provider].short+' key works. Use ✨ Describe a drill in the ⋯ menu or the Plans panel.','ok'); return true; }
-  catch(e){ aiKeyMsg((e.message||String(e)).replace(' Check it in Settings → ✨ AI.',' Copy it again and tap 📋 Paste key.'),'err'); return false; } }
+  catch(e){ aiKeyMsg((e.message||String(e)).replace(' Check it in Settings → ✨ AI key.',' Copy it again and tap 📋 Paste key.'),'err'); return false; } }
 
 export const AI_ACT={ aiOpen:()=>aiOpen('new'), aiChange:()=>aiOpen('change'), aiKeep, aiDiscard, aiRetry, aiMic,
   aiQuick:b=>aiGenerate(aiQuick(b.dataset.v),'change',null,b.dataset.v==='easier'?'Making it easier':'Making it harder'),

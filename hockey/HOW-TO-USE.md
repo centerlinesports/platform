@@ -47,9 +47,9 @@ After the app has opened once with internet, it keeps a copy on the device and o
 
 When a new version of the app is posted, an **Update ready** popup shows the version you have now. Tap **Update now** to switch to it; when the app reopens, a short message confirms **Updated to version …**. Tap **Not now** to keep working, and it updates by itself the next time you open the app. Your plans are never touched. The popup waits while you're running a practice.
 
-To see which version you have and what changed, tap the version at the right end of the animation bar, or go to ⋯ → Settings → 💾 Data → **What's new**.
+To see which version you have and what changed, tap the version at the right end of the animation bar, or go to ⚙︎ Settings → 💾 Data & sync → **What's new**.
 
-The first time you open the app, it loads a **Sample practice** with two drills so you can try everything right away. You can delete that plan whenever you like. To get it back the way it came, use **⋯ → Settings → 💾 Data → ↺ Reset the sample plan** (it asks first, and your own plans are not touched).
+The first time you open the app, it loads a **Sample practice** with two drills so you can try everything right away. You can delete that plan whenever you like. To get it back the way it came, use **⚙︎ Settings → 💾 Data & sync → ↺ Reset the sample plan** (it asks first, and your own plans are not touched).
 
 ---
 
@@ -57,11 +57,12 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 
 | Area | What it does |
 |---|---|
-| **☰** (top left) | Opens the **Plans panel**: your plans, the drill list, and drill notes. On a Mac or a wide iPad screen this panel is always visible on the left. |
+| **☰** (top left) | Opens the **Plans panel**: your plans, the drill list, and drill notes. On a Mac or an iPad held sideways the panel sits on the left instead; hide it with the **sidebar button** (▯ at the top of the panel) or **⌘\\** for a bigger rink, and bring it back with the same button at the top left. See [Hide the Plans panel](#hide-the-plans-panel). |
 | **Drill menu** (top) | Switch between the drills in the current plan. |
 | **Full / Half / Zone** | Change how much of the rink the drill shows. **L / R** (next to them) switches Half and Zone between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
-| **⋯** (top right) | Image, print/PDF, export, import, settings, lock, and help (💬 Ask a question, ❓ How to use). |
+| **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
+| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share a drill**, **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Skating, Pass & shoot, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
@@ -79,16 +80,27 @@ A **plan** is one practice. Each plan holds a list of **drills**. Each drill has
 
 Open the **Plans panel** (☰) to manage them.
 
+### Hide the Plans panel
+On a Mac, or an iPad held sideways, the Plans panel sits to the left of the rink. To give the rink the whole width, tap the **sidebar button** (▯) at the top of the panel, or press **⌘\\** (Ctrl+\\ on Windows). The same button at the top left of the screen, or ⌘\\ again, brings it back. The app remembers your choice on each device.
+
+Prefer it out of the way all the time? Choose **⚙︎ Settings → Look → Plans panel → Auto-hide**. The panel then slides out over the rink when you move the mouse to the left edge of the screen (or tap the sidebar button) and tucks away when you move off it. It stays out while you type in it.
+
+On iPhone and an iPad held upright, the panel always slides in from **☰**.
+
+### Fold up a section
+The panel has three sections: **Practice plans**, **This plan** and **This drill**. Tap a section's name (▾) to fold it up and again to open it. A folded section shows a short summary, such as the plan's name or "2-on-1 rush · 12 min". The app remembers which sections you folded, on each device.
+
 ### Plans
 - **＋ New plan** starts a blank plan, one of your own templates, or a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies).
 - Tap a plan in the list to open it. The newest-edited plans are at the top, and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
+- The **⋯** button on **This plan** has the plan actions: **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
 - **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
-- **👥 Attendance & groups**: see [Attendance and groups](#attendance-and-groups).
+- **👥 Groups** (Attendance & groups): see [Attendance and groups](#attendance-and-groups).
 - A plan you finished in Run practice mode shows **✓ run** in the list.
 - **Delete plan** permanently removes it. You'll be asked to confirm.
 
@@ -97,8 +109,9 @@ Open the **Plans panel** (☰) to manage them.
 - **✨ AI** describes a drill in plain words (typed or spoken) and AI draws it. Optional; see [Describe a drill with AI](#18-describe-a-drill-with-ai-optional).
 - **📚 Library** opens your drill library to add a saved drill to the plan (see [Drill library](#11-drill-library)).
 - Tap a drill to open it, or use the drill menu at the top of the screen.
-- **▲ / ▼** change the drill order.
-- The total practice time is shown next to **Drills**.
+- **Drag ⋮⋮** (at the left of a drill) up or down to change the drill order. With a keyboard, select a drill with Tab and press **Alt+↑** or **Alt+↓**.
+- The total practice time (and the end time, if the plan has a start time) is shown under **Drills**.
+- **Minutes** has **−** and **＋** buttons, or type the number.
 - **Duplicate drill** copies the current drill. Use it to build a progression, such as the same drill with one more player.
 - **Delete drill** removes it. A plan always keeps at least one drill.
 
@@ -138,7 +151,7 @@ When you print or save an image, only the chosen area is shown.
 The rink is drawn to official NHL measurements: blue lines, center red line, goal lines, five faceoff circles with hash marks, faceoff dots, goal creases, the goalie trapezoids, and the referee crease.
 
 ### Rink styles
-Choose the look in **⋯ → Settings → 🏒 Rink** tab by tapping a picture. The rink changes right away. The two bench styles add a little space above and below the rink for the benches, so the rink is slightly smaller on screen.
+Choose the look in **⚙︎ Settings → 🏒 Look** tab by tapping a picture. The rink changes right away. The two bench styles add a little space above and below the rink for the benches, so the rink is slightly smaller on screen.
 
 | Style | Looks like |
 |---|---|
@@ -152,7 +165,7 @@ Choose the look in **⋯ → Settings → 🏒 Rink** tab by tapping a picture. 
 **Print style** (a dropdown under the pictures) picks the style used for **Print / save PDF**. Leave it on **Same as rink style**, or plan in one style and print in another, such as Light gray to save ink.
 
 ### Center ice
-Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Center ice** tab. Shortcut: with **Select** chosen, **double-tap (or double-click) center ice** on the rink to open it straight away.
+Put a team mark in the center faceoff circle with **⚙︎ Settings → 🏒 Look** tab (the **Center ice** part at the bottom). Shortcut: with **Select** chosen, **double-tap (or double-click) center ice** on the rink to open it straight away.
 
 | Choice | What shows |
 |---|---|
@@ -227,10 +240,10 @@ To change a player after placing it, choose **Select**, tap the player, then:
 - Use **− / +** to set the number by hand. Use 0 for no number.
 - **Duplicate** or **Delete** it.
 
-Team names and colors can be changed in **⋯ → Settings**.
+Team names and colors can be changed in **⚙︎ Settings**.
 
 ### Roster: names and jersey numbers
-1. Go to **⋯ → Settings → 👥 Teams** and type each team's roster, one player per line with the jersey number first, for example `17 Jake Smith`.
+1. Go to **⚙︎ Settings → 👥 Teams** and type each team's roster, one player per line with the jersey number first, for example `17 Jake Smith`.
 2. Choose **Player labels**: Position (F1), Jersey number (17), Position + first name below, or Jersey number + first name below.
 3. Put names on players in either of two ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
@@ -329,7 +342,7 @@ With **Select** chosen, press on an empty part of the rink and drag to draw a re
 ### Undo and other tools
 - **Undo / Redo** in the toolbar keep up to 150 changes per drill. Each drill keeps its own history while the app is open, so you can switch drills and still undo. Closing the app clears it.
 - **Delete** in the toolbar removes whatever is selected.
-- **⋯ → Clear this drill** removes everything from the drill. You can undo it.
+- **☰ → This drill → 🧹 Clear drill** (or **⌫ Erase drawing** in the snapshot bar) removes everything from the drill. You can undo it.
 
 ---
 
@@ -404,9 +417,9 @@ Good to know:
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the rink to edit automatically resets the animation.
 
-**Who has the puck:** while the drill plays, the player (or coach) who has the puck gets a yellow glow. The glow moves with the puck: it goes off as soon as a pass or shot leaves the player, and comes on for the player who receives it. Turn it off in **⋯ → Settings → 🏒 Rink**, under **While a drill plays**.
+**Who has the puck:** while the drill plays, the player (or coach) who has the puck gets a yellow glow. The glow moves with the puck: it goes off as soon as a pass or shot leaves the player, and comes on for the player who receives it. Turn it off in **⚙︎ Settings → 🏒 Rink**, under **While a drill plays**.
 
-**Hide the lines while it plays:** in **⋯ → Settings → 🏒 Rink**, under **While a drill plays**, set **Skating lines** to **Show all lines** (the usual view), **Only this step's lines**, or **Hide lines** to watch just the players and the puck move. The lines come back when you press **⏮** or touch the rink to edit. The same choice is used for **🎬 Video**; printed sheets and PNG/PDF snapshots always show the lines.
+**Hide the lines while it plays:** in **⚙︎ Settings → ▶️ Playback**, set **Skating lines** to **Show all lines** (the usual view), **Only this step's lines**, or **Hide lines** to watch just the players and the puck move. The lines come back when you press **⏮** or touch the rink to edit. The same choice is used for **🎬 Video**; printed sheets and PNG/PDF snapshots always show the lines.
 
 To send the animation to players, use **🎬 Video** (see [Printing, images, and video](#13-printing-images-and-video)).
 
@@ -439,7 +452,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - **Station drills** show **Rotate in m:ss** next to the clock. At each rotation the app beeps and says **Rotate stations**; 📝 Notes shows which group goes to which station.
 
 ### Attendance and groups
-Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It needs a roster (⋯ → Settings → Teams).
+Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It needs a roster (⚙︎ Settings → Teams).
 - Tap a name to mark that player absent. **Everyone here** resets it.
 - **Split into 2, 3, or 4** makes balanced groups from the players who are here (Team A, in roster order). **🔀 Shuffle** mixes them up. Groups show in run mode (📝 Notes) and on the bench card, and are used for station rotations.
 - **Assign roster names** skips absent players.
@@ -476,7 +489,7 @@ The library and your plan templates are included in **Export all plans**, so the
 ### Automatic saving
 Plans are saved **on the device you're using**, in that browser's database. Your iPad, iPhone, and Mac each keep their own copy.
 
-- The app asks the browser to keep the data safe from automatic clean-up. **⋯ → Settings → 💾 Data** shows whether it agreed, how much space is used, when you last backed up, and whether the app is ready to work offline.
+- The app asks the browser to keep the data safe from automatic clean-up. **⚙︎ Settings → 💾 Data & sync** shows whether it agreed, how much space is used, when you last backed up, and whether the app is ready to work offline.
 - **Backup reminder:** if you've changed plans and haven't used **Export all plans** for 14 days, a yellow bar asks you to back up. Tap **Back up now**, or **Later** to be reminded again in 3 days.
 - **Two windows at once:** if the app is open in two tabs or windows, a change in one shows up in the other. If both change the same plan at the same moment, nothing is lost: you get both versions, one named "(this window)".
 
@@ -486,13 +499,13 @@ Sync keeps your plans the same on your Mac, iPad and iPhone without exporting fi
 **Turn it on (first device):**
 1. Sign in at github.com (a free account is fine) and open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
 2. Give it a name, pick an expiry, and under **Account permissions** set **Gists** to **Read and write**. Nothing else is needed. Copy the token. (A classic token with only the **gist** scope works too.)
-3. In the app, open **⋯ → Settings → 🔄 Sync**, paste the token and tap **Turn on sync**.
+3. In the app, open **⚙︎ Settings → 💾 Data & sync**, paste the token and tap **Turn on sync**.
 
 **Add another device:**
-1. On a device where sync is on, tap **Copy setup link** (Settings → 🔄 Sync) and send it to yourself: AirDrop, Notes, Messages or email.
-2. On the new device, open the app, go to **⋯ → Settings → 🔄 Sync**, paste the link into **Setup link** and tap **Use setup link**.
+1. On a device where sync is on, tap **Copy setup link** (Settings → 💾 Data & sync) and send it to yourself: AirDrop, Notes, Messages or email.
+2. On the new device, open the app, go to **⚙︎ Settings → 💾 Data & sync**, paste the link into **Setup link** and tap **Use setup link**.
 
-On iPhone and iPad, do step 2 **inside the app you use**. A Home Screen app keeps its own storage, separate from Safari, so tapping the link in Notes would turn sync on in Safari instead. If you use the app in Safari, tapping the link works too. You can also paste the same token and type the **sync key** (Settings → 🔄 Sync → **Show sync key**). An untouched sample plan on the new device is dropped; any other plans there are added to the shared set.
+On iPhone and iPad, do step 2 **inside the app you use**. A Home Screen app keeps its own storage, separate from Safari, so tapping the link in Notes would turn sync on in Safari instead. If you use the app in Safari, tapping the link works too. You can also paste the same token and type the **sync key** (Settings → 💾 Data & sync → **Show sync key**). An untouched sample plan on the new device is dropped; any other plans there are added to the shared set.
 
 **How it behaves:**
 - Changes sync a few seconds after you make them, right away when you leave the app or switch away from it, every 2 minutes while it is open, when you come back to it, and when you tap **Sync now**.
@@ -506,11 +519,11 @@ On iPhone and iPad, do step 2 **inside the app you use**. A Home Screen app keep
 Keep the token, sync key and setup link private: together they open your synced plans. The token is stored only in this app on each device. While sync is on, the backup reminder is turned off, but **Export all plans** still works as an extra copy.
 
 ### Move plans between devices or share with other coaches
-1. **⋯ → Export this plan** (or **Export all plans**).
+1. **⋯ → 💾 Backup & import → Export this plan** (or **Export all plans**).
    - On iPhone/iPad the Share sheet opens: AirDrop, Messages, Mail, or **Save to Files** (iCloud Drive).
    - On a Mac the file downloads as a `.json` file.
    - **Export all plans** also includes your drill library and roster.
-2. On the other device, open the app and choose **⋯ → Import plans**, then pick the file.
+2. On the other device, open the app and choose **⋯ → 💾 Backup & import → Import plans**, then pick the file.
 3. If a plan in the file is already on that device:
    - If the two are the same, it's skipped and counted as **already up to date**.
    - If they differ, the app shows when each copy was last edited and marks the **newer** one. Choose **Replace with file**, **Keep both**, or **Skip**. With several plans, tick **Do the same for the other plans** to answer once.
@@ -522,7 +535,7 @@ Back up now and then with **Export all plans**, saved to iCloud Drive or your Ma
 
 ### Share a drill by link
 Send one drill to another coach without a file:
-1. Open the drill and choose **⋯ → 🔗 Share drill link**.
+1. Open the drill and choose **⋯ → 🔗 Share a drill → Share drill link**.
    - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
    - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
 2. When the other coach opens the link, they see a preview of the drill and can **Add** it to their current plan, start a **New plan** with it, or **Add to library**.
@@ -543,7 +556,7 @@ The bar just above the animation controls holds:
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
 
 ### Print / save as PDF (whole plan)
-**⋯ → Print / save PDF** asks which layout you want:
+**⋯ → ⬇︎ Download & print → Print whole plan** asks which layout you want:
 - **Full plan:** each drill with a large rink and all notes (below).
 - **One-page sheet:** every drill in a two-column grid with small rinks and short notes, about 6 drills per page. Good for the clipboard.
 - **Bench card:** large type, no rinks: each drill's clock time (or number), name, minutes, and key points (captions, or the first lines of the notes), plus groups and who's absent.
@@ -559,28 +572,27 @@ To get a PDF instead of paper:
 - **iPhone / iPad:** use the Share button in the print preview, then Save to Files.
 
 ### Video of the animation
-**🎬 Video** in the snapshot bar (or **⋯ → Download animation video**) records the drill's animation, step by step, with the drill name and "Step x of y" across the top, and each step's caption across the bottom.
+**🎬 Video** in the snapshot bar (or **⋯ → ⬇︎ Download & print → Animation video**) records the drill's animation, step by step, with the drill name and "Step x of y" across the top, and each step's caption across the bottom.
 - It plays the drill once in real time at the speed chosen in the animation bar, so a 10-second drill takes about 10 seconds to record. Keep the screen open while it records; **Cancel** stops it.
 - The result is an **MP4** in Safari and Chrome. Some browsers (such as Firefox) can only make **WebM**; the app tells you when that happens.
 - On iPhone/iPad the Share sheet opens: choose **Save Video** to put it in Photos, or send it in Messages.
 
 ### Download from the menu
-**⋯ → Download drill as PNG / PDF** does the same as the snapshot bar buttons.
+**⋯ → ⬇︎ Download & print → Drill as PNG / PDF** does the same as the snapshot bar buttons.
 
 ---
 
 ## 14. Settings
 
-**⋯ → Settings** has seven tabs. It reopens on the last tab you used.
+**⚙︎ Settings** has six tabs. It reopens on the last tab you used. On iPhone the tabs sit in two rows of three.
 
 | Tab | What's in it |
 |---|---|
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
-| **🏒 Rink** | Rink style pictures, item size, print style, rink direction, step numbers, and what shows while a drill plays |
-| **⭐ Center ice** | Center ice logo, team name or initials, main and accent colors, your own image |
-| **💾 Data** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link |
-| **🔄 Sync** | Turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
-| **✨ AI** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). |
+| **🏒 Look** | Rink style pictures, item size, print style, rink direction, **Plans panel** (Button or Auto-hide), and the **Center ice** logo, team name or initials, colors, your own image |
+| **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
+| **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices**: turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
+| **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). |
 | **🔒 Lock** | Password lock |
 
 Details:
@@ -596,8 +608,9 @@ Details:
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
 | **Rink direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
-| **Skating lines** (While a drill plays) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
-| **Highlight the player who has the puck** (While a drill plays) | Yellow glow on the puck carrier during playback and in videos. On by default. |
+| **Skating lines** (Playback) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
+| **Highlight the player who has the puck** (Playback) | Yellow glow on the puck carrier during playback and in videos. On by default. |
+| **Plans panel** (Look) | **Button** (default): the panel stays beside the rink until you hide it with the sidebar button or ⌘\\. **Auto-hide**: the panel tucks away and slides out over the rink when you move the mouse to the left edge (or tap the sidebar button at the top left), and goes away again when you move off it. Wide screens only. |
 | **Password lock** | See below |
 
 Settings, including rink style and an uploaded center ice logo, are saved on each device and are not synced. Set them on every device you use.
@@ -608,7 +621,7 @@ Settings, including rink style and an uploaded center ice logo, are saved on eac
 
 Use this when you hand your iPad to an assistant or a player and don't want plans changed.
 
-- **Set it:** **⋯ → Settings → 🔒 Lock** tab, then enter the password twice and tap **Set password**.
+- **Set it:** **⚙︎ Settings → 🔒 Lock** tab, then enter the password twice and tap **Set password**.
 - When a password is set, the app **opens view-only**. You can browse plans, play animations, run a practice, zoom, print, share, export, and import, but the editing tools are hidden.
 - **Unlock editing:** tap the **title** (🏒 at the top, or in the Plans panel) **5 times quickly**, then enter the password. You can also use **⋯ → Unlock editing**.
 - **Lock again:** **⋯ → Lock editing**, or tap the title 5 times while unlocked.
@@ -634,6 +647,9 @@ The password is stored only on that device. It keeps out casual edits but is not
 | **0** | Fit the whole rink again |
 | **← / →** | Previous / next drill in Run practice mode |
 | **Tab, then Return** | Move to a plan or drill in the Plans panel and open it |
+| **Alt+↑ / Alt+↓** | Move the selected drill up or down in the plan |
+| **⌘\\** (Ctrl+\\) | Hide or show the Plans panel |
+| **Esc** | Close the ⋯ menu |
 
 ---
 
@@ -645,7 +661,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **The wrong player moves:** select the line and set **Moves:** to the right player or puck.
 - **A pass doesn't move the puck:** make sure the pass starts where the puck is at that moment (the end of the carry or previous pass), or set **Moves:** to the puck.
 - **Items too small on iPhone:** turn the phone sideways, use **Half** or **Zone**, or set **Item size → Large**.
-- **Plans missing on another device:** turn on sync (Settings → 🔄 Sync), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
+- **Plans missing on another device:** turn on sync (Settings → 💾 Data & sync), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
 - **Plans disappeared:** clearing Safari's website data deletes saved plans, and Safari can clear a site's data after 7 days without a visit in a Safari tab. Keep a backup with **Export all plans** (the app reminds you). Using the Home Screen app instead of a Safari tab avoids the 7-day rule.
 - **Screen turns off during practice:** see the note in [Run practice mode](#10-run-practice-mode) about Auto-Lock.
 - **Video button says the browser can't record:** use Safari or Chrome.
@@ -658,7 +674,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 **A private window starts empty.** Safari and Chrome private windows throw away everything the app saved (plans, library, settings, your AI key) when the window closes. Use a normal window or the Home Screen / Dock app for plans you want to keep.
 
 ### Ask a question (help chat)
-Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*
+Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Help → Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*
 - The answer is the matching part of this guide, with the section it comes from and **Open in guide ↗** to read the rest. When other parts match closely, they show under **Also in the guide**.
 - It searches this guide on your device: no internet needed once the app has opened online, no account, and your questions are not sent anywhere.
 - It matches words, not meaning, so if an answer misses, try the name of the button or tool (for example *pivot*, *board pass*, *roster*). Questions about things the guide doesn't cover get *I couldn't find that in the guide*.
@@ -681,12 +697,12 @@ The drill opens as a **draft** on the rink and plays once so you can watch it. T
 | **↻ Try again** | Asks for a fresh version of the same description. |
 | **Discard** | Removes the draft and goes back to the drill you were on. |
 
-Open it with **⋯ → ✨ Describe a drill (AI)** or **✨ AI** next to **＋ Drill** in the Plans panel. The new drill goes right after the drill you were on.
+Open it with **⋯ → ✨ AI tools → Describe a drill** or **✨ AI** next to **＋ Drill** in the Plans panel. The new drill goes right after the drill you were on.
 
 **Speak instead of typing:** tap **🎤 Speak** and talk; tap **■ Stop** when you're done. On iPhone and iPad you can also tap the 🎙 mic on the keyboard. Say who starts where, where they go, who passes to whom, and who shoots. Tip: on a Mac, ⌘+Return draws it.
 
 ### Change any drill by saying how
-Open any drill, then tap **☰ → This drill → ✨ Change with AI** (or **⋯ → ✨ Change this drill (AI)**). Say what to change, for example *add a defenseman who gaps up, or make it 3-on-2*, and tap **✨ Change it**. AI changes the drill in place: same spot in the plan, same library link and stations, and players it keeps keep their roster names. A bar then offers:
+Open any drill, then tap **☰ → This drill → ✨ Change with AI** (or **⋯ → ✨ AI tools → Change this drill**). Say what to change, for example *add a defenseman who gaps up, or make it 3-on-2*, and tap **✨ Change it**. AI changes the drill in place: same spot in the plan, same library link and stations, and players it keeps keep their roster names. A bar then offers:
 
 | Button | What it does |
 |---|---|
@@ -706,7 +722,7 @@ The Change window has three one-tap buttons above the text box:
 Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
 
 ### Plan a whole practice
-**⋯ → ✨ Plan a practice (AI)**, or **＋ New plan → ✨ Plan it with AI**. Say how long, the age group or level, how many players, and what to work on, for example:
+**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**. Say how long, the age group or level, how many players, and what to work on, for example:
 
 > *60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.*
 
@@ -733,7 +749,7 @@ The app is free and has no server, so the AI isn't built in. You use **your own 
 So **$5 of credit is about 100 drills with Claude Opus**, and many hundreds with the cheaper models. Credit lasts a year. Nothing is charged until you use it, and nothing renews unless you turn on auto-reload.
 
 ### Set it up (about 2 minutes, once per device)
-1. Open **⋯ → Settings → ✨ AI** and pick the **AI service**: Claude, ChatGPT (OpenAI) or Gemini.
+1. Open **⚙︎ Settings → ✨ AI key** and pick the **AI service**: Claude, ChatGPT (OpenAI) or Gemini.
 2. Tap **🔑 Get a key**. It opens that company's API key page in a new tab. Sign in or create an account.
 3. **Buy credit** (skip this for Gemini's free tier). It works like topping up a prepaid phone:
    - **Claude:** in the Claude Console (platform.claude.com) open **Billing → Buy credits**, type **$5**, and pay by card. It's ready right away. Leave **auto-reload** off so you're never charged again unless you choose to.
@@ -745,10 +761,10 @@ So **$5 of credit is about 100 drills with Claude Opus**, and many hundreds with
 
 Paste the key on each device you use. On iPhone and iPad, the Home Screen app keeps its own storage, so paste it there too, not only in Safari.
 
-**Model:** each service has a few models to pick from in **Settings → ✨ AI**. The default makes the best drills; the cheaper ones are faster but may need **Change…** more often. AI companies rename models from time to time; if you see *model name was not found*, pick another one, or choose **Other model id…** and type a current name.
+**Model:** each service has a few models to pick from in **Settings → ✨ AI key**. The default makes the best drills; the cheaper ones are faster but may need **Change…** more often. AI companies rename models from time to time; if you see *model name was not found*, pick another one, or choose **Other model id…** and type a current name.
 
 ### Privacy
-- Your key is saved **only on this device**. It is never put in exports, backups, sync, or drill links. **Remove it** in Settings → ✨ AI.
+- Your key is saved **only on this device**. It is never put in exports, backups, sync, or drill links. **Remove it** in Settings → ✨ AI key.
 - When you use ✨, your words (plus the drill when you change one, and the photo when you add one) go **straight from this device to the AI company you picked**, using your key. Roster names are never sent. Nothing goes to Center Line Sports.
 - Anyone who can open the app on this device can use the key, so keep a spend limit on it.
 

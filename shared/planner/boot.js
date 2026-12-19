@@ -1,7 +1,7 @@
 // Startup every sport shares: check settings, load plans, draw, then the extras.
 import { G } from './g.js';
 import { SURFACE_STYLES } from 'sport/markup.js';
-import { justUpdated, renderNotice, verTagH } from './menu.js';
+import { applyPanel, justUpdated, renderNotice, verTagH } from './menu.js';
 import { renderAll } from './render.js';
 import { runResume } from './run.js';
 import { checkHashDrill } from './share.js';
@@ -22,6 +22,7 @@ export function startPlanner(){
   migrateSettings(); // the sport pack's fixes for settings saved by older versions (ui.js)
   const sk=SPORT.styleKey; if(!SURFACE_STYLES[G.settings[sk]]) G.settings[sk]=SPORT.styleDefault;
   if(G.settings.printStyle!=='same'&&!SURFACE_STYLES[G.settings.printStyle]) G.settings.printStyle='same';
+  applyPanel(); // plans panel: shown, hidden or auto-hide (menu.js)
   boot();
   // Console and test hooks: window.plan, window.drill, etc. read and write the shared state.
   for (const k of Object.keys(G)) Object.defineProperty(window, k, { get: () => G[k], set: v => { G[k] = v; }, configurable: true });

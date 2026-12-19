@@ -20,7 +20,7 @@ export function assignRoster(){ let n=0; pushUndo();
   for(const t of ['A','B']){ const ros=(G.settings.roster||{})[t]||[]; const taken=new Set(G.drill.objects.filter(o=>o.type==='player'&&o.team===t&&o.rid).map(o=>o.rid));
     const free=ros.filter(r=>!taken.has(r.id)&&isPresent(r.id));
     for(const o of G.drill.objects){ if(o.type!=='player'||o.team!==t||o.rid||!free.length) continue; setRoster(o,free.shift().id); n++; } }
-  if(!n){ G.undoStack.pop(); toast(((G.settings.roster||{}).A||[]).length||((G.settings.roster||{}).B||[]).length?'Every player already has a name':'Add your roster in ⋯ → Settings → Teams first'); return; }
+  if(!n){ G.undoStack.pop(); toast(((G.settings.roster||{}).A||[]).length||((G.settings.roster||{}).B||[]).length?'Every player already has a name':'Add your roster in Settings → Teams first'); return; }
   commit(); toast(`Named ${n} player${n>1?'s':''} from the roster`); }
 
 /* ================= attendance & groups ================= */
@@ -29,7 +29,7 @@ export const rosterName=id=>{ const r=rosterAll().find(x=>x.id===id); return r?(
 export const isPresent=id=>!G.plan.absent.includes(id);
 export function groupsText(p){ return (p.groups||[]).map((g,i)=>`Group ${i+1}: `+g.map(rosterName).filter(Boolean).join(', ')).join('\n'); }
 export function openAttend(){ const all=rosterAll();
-  if(!all.length){ openModal(`<h3>👥 Attendance &amp; groups</h3><p>Add your roster first in <b>⋯ → Settings → 👥 Teams</b>.</p><div class="row"><button class="btn pri" data-act="closeModal">OK</button></div>`); return; }
+  if(!all.length){ openModal(`<h3>👥 Attendance &amp; groups</h3><p>Add your roster first in <b>Settings → 👥 Teams</b>.</p><div class="row"><button class="btn pri" data-act="closeModal">OK</button></div>`); return; }
   const here=all.filter(r=>isPresent(r.id)).length;
   openModal(`<div class="shead" style="margin-bottom:6px"><h3>👥 Attendance &amp; groups</h3><button class="btn" data-act="closeModal">Done</button></div>
    <p class="note" style="margin-top:0">Tap a name to mark them absent. <b>${here}</b> of ${all.length} here. Assign roster names and groups use only the players here.</p>

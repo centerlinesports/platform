@@ -8,7 +8,7 @@ import { closeDrawer, exportPlans, freshIds, openDrawer, openDrill, openPlan, re
 import { histPick, newFromTpl, openHistory, openNewPlan, saveTemplate } from './history.js';
 import { boardPt, zoomAround } from './input.js';
 import { libAdd, libSaveGo, openLibSave, openLibrary, renderLibList } from './library.js';
-import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow, openGuide, openMenu, openSettings, openWhatsNew, renderNotice, renderPwBox, renderUpdate, setTab } from './menu.js';
+import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow, menuIsOpen, openGuide, openMenu, openSettings, openWhatsNew, renderNotice, renderPwBox, renderUpdate, setTab, toggleSec, openPlanMenu, togglePlans } from './menu.js';
 import { openAsk } from './ask.js';
 import { AI_ACT } from './ai.js';
 import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
@@ -64,6 +64,9 @@ export const ACT={
   flipEnd:()=>{ const v=G.drill.view; if(v==='full') return; ACT.view({dataset:{v:isLeftView(v)?v.slice(0,-1):v+'L'}}); },
   view:b=>{ if(b.dataset.v!=='full'&&isLeftView(G.drill.view)&&!b.dataset.v.endsWith('L')) b={dataset:{v:b.dataset.v+'L'}}; if(G.drill.view===b.dataset.v) return; G.zoom=null; if(G.editMode) pushUndo(); G.drill.view=b.dataset.v; animReset(true); touch(); save(); applyView(); renderHeader(); refresh(); },
   menu:()=>{ menu.classList.contains('show')?closeMenu():openMenu(); },
+  menuSub:b=>openMenu(b.dataset.v), menuBack:()=>openMenu(), plansToggle:()=>togglePlans(),
+  secToggle:b=>toggleSec(b.dataset.v), planMenu:()=>openPlanMenu(),
+  minStep:b=>{ if(!canEdit()) return; G.drill.minutes=Math.min(180,Math.max(0,(+G.drill.minutes||0)+(+b.dataset.v))); $('#dMin').value=G.drill.minutes; touch(); save(); renderDrillList(); renderPlanList(); },
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
@@ -81,7 +84,7 @@ export const ACT={
   drillUp:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>0){ [G.plan.drills[i-1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i-1]]; touch(); save(); renderDrillList(); renderHeader(); } },
   drillDown:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>=0&&i<G.plan.drills.length-1){ [G.plan.drills[i+1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i+1]]; touch(); save(); renderDrillList(); renderHeader(); } },
   animReset:()=>animReset(), animBack, animPlay, animNext,
-  // Play-bar shortcut for Settings → Rink (Field) → While a drill plays → Skating (Running) lines.
+  // Play-bar shortcut for Settings → Playback → Skating (Running) lines.
   linesTog:()=>{ const hide=G.settings.animLines!=='hide'; if(hide) G.settings.lastAnimLines=G.settings.animLines||'all'; G.settings.animLines=hide?'hide':(G.settings.lastAnimLines||'all'); saveSettings(); renderLines(); renderAnimBar(); if(!G.A) toast(hide?'Lines will be hidden while the drill plays':'Lines will show while the drill plays'); const s=$('#sALines'); if(s) s.value=G.settings.animLines; },
   loop:()=>{ G.loop=!G.loop; renderAnimBar(); },
   img:saveImage, pdf:savePDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
@@ -119,7 +122,7 @@ export const ACT={
   openSync:()=>openSettings('sync'),
   syncOn:async b=>{ const msg=$('#syMsg'), tok=$('#syTok').value, key=$('#syKey')?$('#syKey').value:''; b.disabled=true; msg.textContent='Connecting to GitHub…';
     try{ await syncSetup(tok,key); toast('Sync is on'); }
-    catch(e){ b.disabled=false; if(e.code==='needkey'){ $('#syKeyRow').hidden=false; msg.textContent='This GitHub account already has synced plans. Enter the sync key from your other device (Settings → Sync → Show sync key), or paste a setup link above instead.'; }
+    catch(e){ b.disabled=false; if(e.code==='needkey'){ $('#syKeyRow').hidden=false; msg.textContent='This GitHub account already has synced plans. Enter the sync key from your other device (Settings → Data & sync → Show sync key), or paste a setup link above instead.'; }
       else msg.textContent=e.code==='auth'?'GitHub turned down that token. Check that it has Gists: Read and write.':e.code==='key'?'That sync key does not match your synced plans.':'Could not turn on sync: '+(e.message||e); } },
   syncUseLink:async b=>{ const msg=$('#syMsg'); b.disabled=true; msg.textContent='Connecting to GitHub…';
     try{ await syncUseLink($('#syLink').value); toast('Sync is on'); }
@@ -188,7 +191,10 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&G.fly&&!modal.classList.contains('show')){ closeFly(); return; }
   if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset.act){ e.preventDefault(); e.target.click(); return; }
   if(e.key==='Escape'&&modal.classList.contains('show')){ closeModal(); return; }
+  if(e.key==='Escape'&&menuIsOpen()){ closeMenu(); $('#btnMore').focus(); return; }
+  if(e.key==='\\'&&(e.metaKey||e.ctrlKey)&&!G.run){ e.preventDefault(); togglePlans(); return; }
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||modal.classList.contains('show')) return;
+  if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&e.target.classList&&e.target.classList.contains('ditem')&&canEdit()){ e.preventDefault(); const id=e.target.dataset.id; ACT[e.key==='ArrowUp'?'drillUp':'drillDown']({dataset:{id}}); const it=$(`#drillList [data-id="${id}"]`); if(it) it.focus(); return; }
   if(e.key==='?'){ e.preventDefault(); openAsk(); return; }
   if(e.key===' '){ e.preventDefault(); animPlay(); return; }
   if((e.key==='='||e.key==='+'||e.key==='-')&&!e.metaKey&&!e.ctrlKey&&G.cam==='flat'){ const r=board.getBoundingClientRect(), c={x:r.left+r.width/2,y:r.top+r.height/2}; zoomAround((G.zoom?G.zoom.s:1)*(e.key==='-'?1/1.25:1.25),boardPt(c.x,c.y),c); return; }
