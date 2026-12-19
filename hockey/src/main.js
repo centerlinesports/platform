@@ -13,6 +13,7 @@ import '../../shared/planner/geometry.js';
 import './markup.js';
 import '../../shared/planner/draw.js';
 import './ui.js';
+import '../../shared/planner/highlight.js';
 import '../../shared/planner/render.js';
 import '../../shared/planner/edit.js';
 import '../../shared/planner/input.js';

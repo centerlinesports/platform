@@ -63,6 +63,13 @@ three.js file in its `sw.js` list. Hockey has it today. Inside the 3D view: came
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
 
+**Player highlights (`planner/highlight.js`).** The look of the player with the puck or ball while a
+drill plays: Settings `hlStyle` = `off`, `glow`, `ring`, `pressure` or `focus` (read it through
+`hlStyle()`, which maps the older `hlPuck` true/false). Glow is drawn by the pack's `objMarkup`
+(`hl:true`); the others come from `hlLayers(frame, A, rot)` as SVG under and over the players, plus
+the ids to fade. `hlReceivers` and `hlPressers` find the pass target and the nearest opponent
+(role `G` is left out). Every pack must import it before `render.js` in `main.js`.
+
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 
 ```

@@ -6,6 +6,7 @@ import { renderAnimBar, renderLines, renderObjects, renderUI } from './render.js
 import { KIND, isMover } from 'sport/sport.js';
 import { maxStep, objById } from './state.js';
 import { clone, toast } from './util.js';
+import { hlStyle } from './highlight.js';
 
 /* ================= animation ================= */
 export function nearestId(pos,filter,p,R,claimed){ let best=null, bd=R; for(const o of G.drill.objects){ if(!filter(o)||claimed.has(o.id)) continue; const q=pos[o.id]; const d=Math.hypot(q.x-p.x,q.y-p.y); if(d<=bd){bd=d;best=o.id;} } return best; }
@@ -47,7 +48,7 @@ export function computeFrame(){
 // Who has the puck (or ball) right now: the player or coach nearest each puck that is not in the air
 // (a pass or shot on its way). The puck leaving a player clears the highlight; arriving sets it.
 export function puckCarriers(pos,ghosts,flying){
-  const hl=new Set(); if(!G.settings.hlPuck) return hl;
+  const hl=new Set(); if(hlStyle()==='off') return hl;
   const R=5*Math.max(1,G.settings.size), people=G.drill.objects.filter(o=>o.type==='player'||o.type==='coach');
   const pucks=G.drill.objects.filter(o=>o.type==='puck'&&!flying.has(o.id)).map(o=>pos[o.id]).concat(ghosts.filter(g=>g.puck&&!g.inAir));
   for(const q of pucks){ let best=null, bd=R; for(const o of people){ const p=pos[o.id]; const dd=Math.hypot(p.x-q.x,p.y-q.y); if(dd<=bd){ bd=dd; best=o.id; } } if(best) hl.add(best); }

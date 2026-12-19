@@ -11,8 +11,8 @@
 import { G } from './g.js';
 import { ACT } from './actions.js';
 import { animDraw, animInit, animReset, buildTimeline } from './anim.js';
-import { isSkate } from './constants.js';
 import { saveSettings } from './data.js';
+import { hlPressers, hlReceivers, hlStyle } from './highlight.js';
 import { at, lineGeom } from './geometry.js';
 import { shareOrDownload, slug, svgImg, wrapText } from './files.js';
 import { closeModal, openModal } from './menu.js';
@@ -20,7 +20,7 @@ import { videoMime } from './video.js';
 import { TH, getView, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
 import { SCENE3D } from 'sport/sport.js';
 import { innerLabel, linesLayer, rinkLayer, stage, teamColor } from './state.js';
-import { $, clone, esc, textOn, toast } from './util.js';
+import { $, esc, textOn, toast } from './util.js';
 
 /* ================= 3D view ================= */
 const V3={on:false,T:null,dirty:true,raf:0,objs:new Map(),ghosts:[],sig:'',texSig:'',texBusy:false,head:new Map(),prev:new Map(),preset:'',goalEnd:0};
@@ -347,25 +347,10 @@ function v3BarState(){ document.querySelectorAll('#v3bar button[data-v]').forEac
 // The setting is hlStyle ('off', 'glow', 'ring', 'pressure', 'focus'); before it existed, the
 // hlPuck checkbox was on or off. ✨ steps through the styles and keeps hlPuck in step.
 const V3_HL=['glow','ring','pressure','focus','off'], V3_HL_NAMES={glow:'Glow',ring:'Ring',pressure:'Pressure',focus:'Spotlight',off:'Off'};
-const v3HlStyle=()=>{ const s=G.settings.hlStyle||(G.settings.hlPuck===false?'off':'glow'); return V3_HL.includes(s)?s:'glow'; };
+const v3HlStyle=()=>{ const s=hlStyle(); return V3_HL.includes(s)?s:'glow'; };
 ACT.v3hl=()=>{ const i=V3_HL.indexOf(v3HlStyle()), s=V3_HL[(i+1)%V3_HL.length]; G.settings.hlStyle=s; G.settings.hlPuck=s!=='off'; saveSettings();
   if(G.A){ G.A.shownSi=-1; animDraw(); } v3BarState(); V3.lastF=undefined; V3.dirty=true;
   toast(s==='off'?'Highlight off':'Highlight: '+V3_HL_NAMES[s]+(G.A?'':' (press Play to see it)')); };
-function v3HlEndPos(st){ const p=clone(st.startPos); for(const tr of st.tracks) if(tr.actor){ const q=tr.S.pts[tr.S.pts.length-1]; p[tr.actor]={x:q.x,y:q.y}; } return p; }
-// The teammate a pass is going to: this step's pass (or, while carrying, the next step's).
-function v3HlReceivers(carriers){ const A=G.A, out=new Set(); if(!A) return out; const R=6*Math.max(1,G.settings.size);
-  for(const si of [A.si,A.si+1]){ const st=A.steps[si]; if(!st) continue; const ep=v3HlEndPos(st);
-    for(const tr of st.tracks){ const k=tr.l.kind; if(isSkate(k)||k==='carry'||k==='shot') continue;
-      if(si===A.si){ const f=(A.t-(tr.delay||0))/(tr.move||tr.dur); if(f>=1) continue; }
-      const e=tr.S.pts[tr.S.pts.length-1]; let best=null, bd=R;
-      for(const o of G.drill.objects){ if(o.type!=='player'||carriers.has(o.id)) continue; const q=ep[o.id]||o, d=Math.hypot(q.x-e.x,q.y-e.y); if(d<bd){ bd=d; best=o.id; } }
-      if(best) out.add(best); }
-    if(out.size) break; }
-  return out; }
-function v3HlPressers(pos,carriers){ const out=[]; for(const id of carriers){ const c=G.drill.objects.find(o=>o.id===id); if(!c||c.type!=='player') continue; const p=pos[id]; let best=null, bd=40;
-    for(const o of G.drill.objects){ if(o.type!=='player'||o.team===c.team||o.role==='G') continue; const q=pos[o.id]||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; best=o; } }
-    if(best) out.push({c,d:best,dist:bd}); }
-  return out; }
 const v3HlCol=o=>o.type==='coach'?(o.color||'#334155'):(o.color||teamColor(o.team));
 function v3HlMat(c,op=1){ const k='hl'+c+op; if(!V3.mats[k]) V3.mats[k]=new V3.T.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,side:V3.T.DoubleSide}); return V3.mats[k]; }
 function v3HlGeo(k,make){ V3.hlGeo=V3.hlGeo||new Map(); if(!V3.hlGeo.has(k)) V3.hlGeo.set(k,make()); return V3.hlGeo.get(k); }
@@ -385,7 +370,7 @@ function v3Highlights(F){
   for(const e of V3.objs.values()) if(e.ring) e.ring.visible=!!(F&&F.hl&&F.hl.has(e.o.id)&&st==='glow');
   v3Spot(focus?F:null);
   if(!F||!F.hl||!F.hl.size||st==='glow') return;
-  const S=v3Size(), rr=2.1*S, t=Math.max(0,G.A?G.A.t:0), pulse=.5+.5*Math.sin(t*6), carriers=F.hl, rec=v3HlReceivers(carriers);
+  const S=v3Size(), rr=2.1*S, t=Math.max(0,G.A?G.A.t:0), pulse=.5+.5*Math.sin(t*6), carriers=F.hl, rec=hlReceivers(carriers,G.A);
   const P=id=>{ const e=V3.objs.get(id); return e?e.g.position:null; }, O=id=>V3.objs.get(id)?.o;
   if(st==='ring'){
     for(const id of carriers){ const p=P(id), o=O(id); if(!p) continue; const c=v3HlCol(o);
@@ -397,7 +382,7 @@ function v3Highlights(F){
       for(const cid of carriers){ const q=P(cid); if(q) v3HlLane(q,p,v3HlMat(c,.7),t); } }
   } else if(st==='pressure'){
     for(const id of carriers){ const p=P(id), o=O(id); if(!p) continue; v3HlRing(p.x,p.z,0,rr+.6*S,v3HlMat('#ffffff',.55)); v3HlRing(p.x,p.z,rr+.6*S,.5*S,v3HlMat(v3HlCol(o),.95)); }
-    for(const {c,d,dist} of v3HlPressers(F.pos,carriers)){ const p=P(c.id), q=P(d.id); if(!p||!q) continue; const I=Math.max(0,Math.min(1,1-(dist-5)/30)), col=I>.66?'#dc2626':I>.33?'#f97316':'#facc15';
+    for(const {c,d,dist} of hlPressers(F.pos,carriers)){ const p=P(c.id), q=P(d.id); if(!p||!q) continue; const I=Math.max(0,Math.min(1,1-(dist-5)/30)), col=I>.66?'#dc2626':I>.33?'#f97316':'#facc15';
       const ang=Math.atan2(q.z-p.z,q.x-p.x), sw=.6+I*1.4, R=rr+1.5*S;
       // RingGeometry angles turn counter-clockwise seen from above after rotation.x=-90°, so mirror z.
       const a0=-ang-sw/2; v3HlRing(p.x,p.z,R,.9*S,v3HlMat(col,1),a0,sw,.09); v3HlRing(p.x,p.z,R+1.3*S,.35*S,v3HlMat(col,.4+.4*pulse),a0,sw,.09);
@@ -415,7 +400,7 @@ function v3Highlights(F){
 // Spotlight: dim the arena and shine lights on the carrier and the receiver.
 function v3Spot(F){ const T=V3.T, on=!!F; if(!V3.spots){ V3.spots=[0,1].map(()=>{ const s=new T.SpotLight('#fff3d6',0,0,.32,.55,0); s.position.set(0,90,0); V3.scene.add(s); V3.scene.add(s.target); return s; }); }
   V3.hemi.intensity=on?.55:2.2; V3.sun.intensity=on?.25:1.6;
-  const ids=on?[...F.hl,...v3HlReceivers(F.hl)].slice(0,2):[];
+  const ids=on?[...F.hl,...hlReceivers(F.hl,G.A)].slice(0,2):[];
   V3.spots.forEach((s,i)=>{ const e=ids[i]&&V3.objs.get(ids[i]); if(!e){ s.intensity=0; return; } const p=e.g.position; s.intensity=i===0?7:4.5; s.position.set(p.x-10,90,p.z+30); s.target.position.set(p.x,0,p.z); s.target.updateMatrixWorld(); }); }
 
 /* ---- 🎬 3D video: record the 3D view while the drill plays ---- */

@@ -18,7 +18,7 @@
 - Text labels on the rink, numbered markers (0–9), a Color tool to repaint any line or object with a tap, and a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
 - Nets facing up, down, left, or right, plus mini nets
 - Double-click or double-tap a text box to edit it right on the drawing
-- Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the puck glows yellow while it plays, and a setting shows all lines, only the current step's lines, or none during playback
+- Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the puck is highlighted while it plays (Glow, Ring and pass target, Pressure, Spotlight, or Off), and a setting shows all lines, only the current step's lines, or none during playback
 - Camera views for playback: flat, long side (TV broadcast angle), short side (from behind the net), or **🧊 3D**: the drill plays on a 3D rink with boards, glass, nets and simple player figures in team colors. Drag to turn, pinch or scroll to zoom, with TV, End (behind the net), Goalie (eye level in the crease) and Top camera buttons; 👁 tap any player to see the drill through their eyes; ✨ highlight styles in 3D (Glow, Ring, Pressure, Spotlight, Off); 🎬 Video records the 3D view (MP4)
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time
 - **Run practice** mode for the bench: drill countdown with an alarm, next drill, notes, attendance and groups, station rotation timer, and the screen kept awake
