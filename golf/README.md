@@ -64,7 +64,21 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - **Near me:** the browser's location (`getCurrentPosition`, 5-minute cache) and the haversine distance to each course's `lat`/`lon` (the clubhouse). Courses within `settings.radius` miles (5/10/25/50/100, default 10), nearest first. Typing in search ignores the radius and matches every word against name, city and state (accents ignored).
 - **Picking a course** copies one set of tees into the player's own courses with `GolfCourses.toLocal()`: id `cl-<course id>-<tee>` (the same on every device, so sync doesn't duplicate it) and `src: { id, tee }`. When a newer list loads, copies with `src` are refreshed (`useList()` in `golf.js`); rounds keep their own copy of the course, so old scorecards don't change. Saving a course in the course editor drops `src`: an edited copy is the player's own.
 - **Tee names:** the standard list is `TEES` in `golf.js` (Black, Blue, Gold, Copper, White, Red, Silver, Bronze, Green). The admin's tee dropdown has **+ Custom tee…**: a new name waits in `clsGolf.v1.admin` `customTees` until the next publish, which writes every non-standard tee name (old `customTees`, new ones and any used by a course) to `courses.json` `customTees`. Every device then offers them (`allTees()`), in the admin editor and in the player's own course editor.
+- **Not in the list?** Find a course can also search online (next section).
 - **Course ids** never change once published (new ones come from the name, city and state, made unique), so players' copies keep following the right course.
+
+### Online search (OpenGolfAPI)
+
+`courselist.js` `ogl*` functions, shown by `oglPanel()` under the list in Find a course. [OpenGolfAPI](https://opengolfapi.org) is a free public database: no key, works from the browser (CORS `*`), and limits lookups per internet connection per day (500 when checked in December 2026; HTTP 429 after that). One search is 1 lookup (2 when a "name + state" search finds nothing and is retried as typed); opening a course is 2 (`/holes` and `/tees`).
+
+- **Privacy:** requests go out only when the player taps the button. A name search sends the text; near me sends the location rounded to 0.01° (exact distances are computed on the device).
+- **License:** the data is ODbL. The credit line (`oglCredit()`) must stay visible wherever its data shows: the results, the check box and the Courses list.
+- **Mistakes are common,** so nothing is saved until the player has seen the course form. `oglDraft()` returns the notes shown above it: hole totals more than 10 yards off the listed tee total (over 3% says the holes may be wrong), yards that don't fit the par, missing pars, and what was left blank. A hole list that isn't exactly 9 or 18 is not used. Real example: the Ridge nine at Pole Creek (CO) carried the Meadow nine's holes.
+- A course saved this way has `og: <id>` (only for the ADDED badge and the credit line) and no `src`; it is the player's own and doesn't follow anything.
+
+### Two nines as one round
+
+Picking **+ another nine** in Start a round makes a round with `courseId: "<first>+<second>"` and a course copy from `GolfCourses.joinNines()`: rating is the sum and slope the average (null unless both nines have them), hole handicaps are re-ranked to odd and even. Use `courseIdsOf(r)`, `playedOn(r, id)` and `holeCourse(r, h)` instead of `course(r.courseId)`.
 
 ### Admin editor and publish
 
