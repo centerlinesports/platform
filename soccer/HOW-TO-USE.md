@@ -59,7 +59,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **Full / Half / Third** | Change how much of the field the drill shows. **L / R** (next to them) switches Half and Third between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
 | **⋯** (top right) | Image, print/PDF, export, import, settings, lock, and help (💬 Ask a question, ❓ How to use). |
-| **Toolbar** | Undo/Redo, Select, objects to place, line types, Delete. |
+| **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Running, Pass & shoot, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
 | **Field** | Where you build the drill. Pinch with two fingers to zoom in; tap **⤢ Fit** (top right of the field) to zoom back out. |
@@ -166,7 +166,23 @@ Put a team mark in the center circle with **⋯ → Settings → ⭐ Center logo
 
 ## 5. Placing objects
 
-1. Tap an object in the toolbar: **Player, Coach, Ball, Cone, Marker, Pole, Gear, Goal, Text,** or **Number**. For **Ball**, choose **Single ball** or **Bag of balls** in the options bar.
+### The toolbar groups
+Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrolls less on iPhone:
+
+| Group | Tools |
+|---|---|
+| **People** | Player, Coach |
+| **Gear** | Ball, Goal, Cone, Marker, Pole, Training (hurdle, ladder, mannequin) |
+| **Running** | Run, Backpedal, Dribble |
+| **Pass & shoot** | Pass, Shot |
+| **Labels** | Text, Number |
+
+- Tap a group to open its menu, then tap the tool you want. The menu closes.
+- The group button shows the **last tool you used** in it (a small triangle in its corner marks a group). Tapping the group picks that tool again right away, so for a row of cones you tap **Gear** once and start tapping the rink. Tapping the field also closes the menu.
+- Tap the group again, tap anywhere else, or press **Esc** to close the menu without changing tools.
+- Each device remembers its own last tools.
+
+1. Tap a group in the toolbar and pick an object: **People** (Player, Coach), **Gear** (Ball, Goal, Cone, Marker, Pole, Training), or **Labels** (Text, Number). For **Ball**, choose **Single ball** or **Bag of balls** in the options bar.
 2. Tap the field to place it. Keep holding and drag to fine-tune where it lands.
 3. The tool stays selected, so you can keep tapping to place more (for example, a row of cones).
 4. Tap **Select** when you're done placing.
@@ -180,7 +196,7 @@ Put a team mark in the center circle with **⋯ → Settings → ⭐ Center logo
 | **Cone** | Orange cone | |
 | **Marker** | Flat disc | Flat marker for grids and channels. Recolor it with the Color tool. |
 | **Pole** | Red-topped pole (seen from above) | Slalom or agility pole. |
-| **Gear** | Hurdle, ladder, or mannequin | Pick which in the options bar. Turn or resize it with Transform. |
+| **Training** (in Gear) | Hurdle, ladder, or mannequin | Pick which in the options bar. Turn or resize it with Transform. |
 | **Goal** | Full-size goal | Tap a goal picture to choose which way the opening faces: **Auto** (toward the middle of the field), up, left, right, or down. Tap **Mini** for a mini goal for small-sided games. Change both later by selecting the goal, and rotate it in 45° steps. |
 | **Number** | Circled number 0–9 | Pick a starting number, then tap the field. Each tap places the next number (3, 4, 5…). Great for stations or order of play. Select a number to change it. |
 | **Text** | Words on the field | Tap the field, then type. To change the words later, **double-click** (Mac) or **double-tap** (iPhone/iPad) the text and type right on the field; **Enter** or tapping away keeps it, **Esc** cancels. **Size − / +** and color are in the options bar. |
@@ -234,7 +250,7 @@ Renaming a player in the roster updates them everywhere. Names are kept on this 
 These follow the usual soccer coaching-diagram style: dashed for player movement, solid for the ball.
 
 ### How to draw
-1. Pick a line tool in the toolbar.
+1. Pick a line tool in the toolbar: **Running** (Run, Backpedal, Dribble) or **Pass & shoot** (Pass, Shot).
 2. In the options bar, pick a **color**, a **step number** (see [Animation](#9-animation)), and the **End**: arrow, stop, pivot, or screen.
 3. Draw the line in one of two ways:
    - **Drag:** press and drag a curve with your finger, Pencil, or mouse. The line finishes when you let go and is smoothed automatically.

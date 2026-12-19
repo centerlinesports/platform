@@ -3,7 +3,7 @@
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-export const APP_VERSION='2026.12.19.5';
+export const APP_VERSION='2026.12.19.6';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -18,7 +18,7 @@ export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9
 export const COLORS=['#111827','#dc2626','#2563eb','#16a34a','#ea580c','#9333ea'];
 export const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
 export const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90},halfL:{x:-2.5,y:-2.5,w:105.5,h:90},zoneL:{x:-2.5,y:-2.5,w:81,h:90}};
-export const OBJ_NAMES={player:'Player',coach:'Coach',ref:'Referee',linesman:'Linesman',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text',number:'Number',tire:'Tire',stick:'Stick',bumper:'Bumper',gear:'Gear'};
+export const OBJ_NAMES={player:'Player',coach:'Coach',ref:'Referee',linesman:'Linesman',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text',number:'Number',tire:'Tire',stick:'Stick',bumper:'Bumper',gear:'Training gear'};
 export const GEAR=[['tire','Tire'],['stick','Stick'],['bumper','Bumper']];
 export const ORDER={ref:3,linesman:3,tire:.5,stick:.6,bumper:.5,number:4.5,text:5,net:0,resurfacer:1,cone:1,pucks:2,player:3,coach:3,puck:4};
 export const RES_STYLES=[['classic','Classic'],['stripe','Team stripe'],['trail','Wet-ice trail']];
@@ -26,14 +26,22 @@ export const isMover=o=>o.type==='player'||o.type==='coach'||o.type==='ref'||o.t
 // Things a line snaps to when it starts or ends on them.
 export const SNAP_TYPES=['player','coach','ref','linesman','puck','resurfacer'];
 // The place-an-object tools, between Select and the line tools.
-export const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'ref',label:'Referee'},{id:'linesman',label:'Linesman'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'gear',label:'Gear'},{id:'net',label:'Net'},{id:'resurfacer',label:'Resurfacer'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
+export const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'ref',label:'Referee'},{id:'linesman',label:'Linesman'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'gear',label:'Training'},{id:'net',label:'Net'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
+// The toolbar's groups (shared/planner/render.js): each is one button with a flyout menu that
+// remembers the last tool used. Ids are PLACE_TOOLS ids and KIND keys.
+export const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach','ref','linesman']},
+  {id:'gear',label:'Gear',tools:['puck','net','cone','gear']},
+  {id:'skating',label:'Skating',tools:['skate','back','carry']},
+  {id:'passing',label:'Pass & shoot',tools:['pass','bank','shot','onetimer','rebound','lane']},
+  {id:'labels',label:'Labels',tools:['text','number']}];
 export const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all',hlPuck:true};
 // 🧊 3D view (shared/planner/view3d.js): the rink's shape and gear in feet. Boards 3.5 ft high with
 // glass above, rounded corners (radius 28), and the two nets on the goal lines (rot 0 = opening faces right).
 export const SCENE3D={w:200,h:85,corner:28,boards:3.5,glass:5,kick:'#f2c94c',goal:{w:6,h:4,d:3.4,color:'#c8102e'},nets:[{x:11,y:42.5,rot:0},{x:189,y:42.5,rot:180}]};
 // ✨ Describe a drill (shared/planner/ai.js): the rink facts the AI needs to place players
 // and lines. w × h is the drawing area in the same units the drill uses (feet here).
-export const AI_PACK={w:200,h:85,unit:'feet',guide:`The rink is an NHL rink seen from above: x runs 0 to 200 feet from the left boards to the right boards, y runs 0 to 85 feet from the top boards to the bottom boards. Corners are rounded (radius 28), so keep players at least 6 feet from the corner curve and 3 feet from the boards.
+// skip: object types the AI never adds (the resurfacer left the toolbar; saved drills still show theirs).
+export const AI_PACK={w:200,h:85,unit:'feet',skip:['resurfacer'],guide:`The rink is an NHL rink seen from above: x runs 0 to 200 feet from the left boards to the right boards, y runs 0 to 85 feet from the top boards to the bottom boards. Corners are rounded (radius 28), so keep players at least 6 feet from the corner curve and 3 feet from the boards.
 Landmarks: center ice and the center faceoff dot (100,42.5); red center line x=100; blue lines x=75 (left) and x=125 (right); goal lines x=11 and x=189.
 Nets are drawn automatically on the goal lines at (11,42.5) (left net, opening faces right) and (189,42.5) (right net, opening faces left). Do NOT add "net" objects unless the coach asks for extra or mini nets. To shoot at the right net, end the shot at about (188.5,42.5); at the left net, (11.5,42.5).
 A goalie stands in the crease just in front of the net: (185.5,42.5) for the right net, (14.5,42.5) for the left net.

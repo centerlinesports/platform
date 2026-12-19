@@ -12,7 +12,7 @@ import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow
 import { openAsk } from './ask.js';
 import { AI_ACT } from './ai.js';
 import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
-import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderTools, renderUI } from './render.js';
+import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderTools, renderUI, setTool, toolGroup, lastIn, closeFly, renderFly } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
 import { samplePlan } from 'sport/samples.js';
 import { openPasteLink, readDrillCode, shareDrill, sharedInto, showSharedDrill } from './share.js';
@@ -28,7 +28,11 @@ import { choosePrint, doPrint, recordVideo } from './video.js';
 export const selPlayer=()=>{ const s=getSel(); return s&&s.kind==='obj'&&s.o.type==='player'?s.o:null; };
 export const selLine=()=>{ const s=getSel(); return s&&s.kind==='line'?s.l:null; };
 export const ACT={
-  tool:b=>{ G.tool=b.dataset.v; G.drawing=null; if(G.tool!=='select'&&G.tool!=='xform') G.selection=null; refresh(); },
+  tool:b=>{ setTool(b.dataset.v); G.fly=null; refresh(); },
+  // A tool group button: picks the group's last tool (or keeps the current one if it's in the group)
+  // and opens the group's flyout; tapping it again closes the flyout.
+  toolGroup:b=>{ const g=toolGroup(b.dataset.v); if(!g) return; if(G.fly===g.id){ closeFly(); return; }
+    if(!g.tools.includes(G.tool)) setTool(lastIn(g)); G.fly=g.id; refresh(); },
   role:b=>{ const o=selPlayer(); if(o){ pushUndo(); o.role=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.playerRole=b.dataset.v; renderTools(); renderCtx(); } },
   team:b=>{ const o=selPlayer(); if(o){ pushUndo(); if(o.team!==b.dataset.v) setRoster(o,''); o.team=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.team=b.dataset.v; renderTools(); renderCtx(); } },
   numInc:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.min(99,(o.num||0)+1); commit(); } },
@@ -174,7 +178,14 @@ $('#dNets').addEventListener('change',e=>{ pushUndo(); G.drill.nets=e.target.che
 $('#dNotes').addEventListener('input',e=>{ G.drill.notes=e.target.value; touch(); save(); });
 $('#stnBox').addEventListener('input',e=>{ const st=G.drill.stations; if(e.target.id==='stnEvery'){ st.every=Math.min(60,Math.max(1,parseInt(e.target.value)||5)); } else if(e.target.dataset.stn!=null){ st.names[+e.target.dataset.stn]=e.target.value; renderRink(); } else return; touch(); save(); });
 $('#capBox').addEventListener('input',e=>{ const k=e.target.dataset.cap; if(!k) return; G.drill.captions=G.drill.captions||{}; const v=e.target.value; if(v.trim()) G.drill.captions[k]=v; else delete G.drill.captions[k]; touch(); save(); });
+// The tool flyout closes on any tap outside it (the tap still goes through, so tapping the
+// rink places the tool you just picked), on Escape, and when the toolbar scrolls its button away.
+document.addEventListener('pointerdown',e=>{ if(G.fly&&!(e.target.closest&&e.target.closest('#toolFly,[data-act="toolGroup"]'))) closeFly(); },true);
+$('#tools').addEventListener('scroll',()=>{ if(!G.fly) return; const b=$(`#tools [data-act="toolGroup"][data-v="${G.fly}"]`), r=b&&b.getBoundingClientRect(), t=$('#tools').getBoundingClientRect();
+  if(r&&r.left+r.width/2>t.left&&r.left+r.width/2<t.right) renderFly(); else closeFly(); },{passive:true});
+addEventListener('resize',()=>{ if(G.fly) renderFly(); });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&G.fly&&!modal.classList.contains('show')){ closeFly(); return; }
   if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset.act){ e.preventDefault(); e.target.click(); return; }
   if(e.key==='Escape'&&modal.classList.contains('show')){ closeModal(); return; }
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||modal.classList.contains('show')) return;

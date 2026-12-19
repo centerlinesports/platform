@@ -62,7 +62,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **Full / Half / Zone** | Change how much of the rink the drill shows. **L / R** (next to them) switches Half and Zone between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
 | **⋯** (top right) | Image, print/PDF, export, import, settings, lock, and help (💬 Ask a question, ❓ How to use). |
-| **Toolbar** | Undo/Redo, Select, objects to place, line types, Delete. |
+| **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Skating, Pass & shoot, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
 | **Rink** | Where you build the drill. Pinch with two fingers to zoom in; tap **⤢ Fit** (top right of the rink) to zoom back out. |
@@ -173,7 +173,23 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 
 ## 5. Placing objects
 
-1. Tap an object in the toolbar: **Player, Coach, Referee, Linesman, Puck, Cone, Gear, Net, Resurfacer, Text,** or **Number**. For **Puck**, choose **Single puck** or **Pucks** (a pile) in the options bar.
+### The toolbar groups
+Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrolls less on iPhone:
+
+| Group | Tools |
+|---|---|
+| **People** | Player, Coach, Referee, Linesman |
+| **Gear** | Puck, Net, Cone, Training (tire, stick, bumper) |
+| **Skating** | Skate, Backward, With puck |
+| **Pass & shoot** | Pass, Board pass, Shot, One-timer, Rebound, Lane |
+| **Labels** | Text, Number |
+
+- Tap a group to open its menu, then tap the tool you want. The menu closes.
+- The group button shows the **last tool you used** in it (a small triangle in its corner marks a group). Tapping the group picks that tool again right away, so for a row of cones you tap **Gear** once and start tapping the rink. Tapping the rink also closes the menu.
+- Tap the group again, tap anywhere else, or press **Esc** to close the menu without changing tools.
+- Each device remembers its own last tools.
+
+1. Tap a group in the toolbar and pick an object: **People** (Player, Coach, Referee, Linesman), **Gear** (Puck, Net, Cone, Training), or **Labels** (Text, Number). For **Puck**, choose **Single puck** or **Pucks** (a pile) in the options bar.
 2. Tap the rink to place it. Keep holding and drag to fine-tune where it lands.
 3. The tool stays selected, so you can keep tapping to place more (for example, a row of cones).
 4. Tap **Select** when you're done placing.
@@ -186,12 +202,12 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 | **Linesman** | Striped circle with a white center and **L** | Linesmen wear no armband. It can skate along a line like a player. |
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
-| **Gear** | Tire, stick, or bumper | Pick which in the options bar. Turn or resize it with Transform. |
+| **Training** (in Gear) | Tire, stick, or bumper | Pick which in the options bar. Turn or resize it with Transform. |
 | **Cone** | Orange cone | |
 | **Net** | Goal net | Tap a net picture to choose which way the opening faces: **Auto** (two nets: toward center ice), up, left, right, or down. Tap **Mini** for a small net. Change both later by selecting the net. |
 | **Number** | Circled number 0–9 | Pick a starting number, then tap the rink. Each tap places the next number (3, 4, 5…). Great for stations or order of play. Select a number to change it. |
 | **Text** | Words on the rink | Tap the rink, then type. To change the words later, **double-click** (Mac) or **double-tap** (iPhone/iPad) the text and type right on the rink; **Enter** or tapping away keeps it, **Esc** cancels. **Size − / +** and color are in the options bar. |
-| **Resurfacer** | Ice resurfacer seen from above | Three looks: **Classic**, **Team stripe** (uses Team A and Team B colors), or **Wet-ice trail** (with a flooded strip behind it). Pick the look in the options bar before placing, or select it later to change it. Rotate it in 45° steps. It can drive during animation (see [Animation](#9-animation)). |
+| **Resurfacer** (older drills only) | Ice resurfacer seen from above | No longer in the toolbar. Drills that already have one still show it, and you can select, move, recolor or delete it. Three looks: **Classic**, **Team stripe** (uses Team A and Team B colors), or **Wet-ice trail** (with a flooded strip behind it). Pick the look in the options bar before placing, or select it later to change it. Rotate it in 45° steps. It can drive during animation (see [Animation](#9-animation)). |
 
 To move anything, drag it. This works with Select or any object tool. Lines that start or end exactly on a player (or puck) move with it.
 
@@ -244,7 +260,7 @@ Renaming a player in the roster updates them everywhere. Names are kept on this 
 | **End: Screen** | One thick bar across the end | Skate there and hold position (screen). Pick any skating line (usually **Skate**), then tap **▮** under **End** in the options bar. |
 
 ### How to draw
-1. Pick a line tool in the toolbar.
+1. Pick a line tool in the toolbar: **Skating** (Skate, Backward, With puck) or **Pass & shoot** (Pass, Board pass, Shot, One-timer, Rebound, Lane).
 2. In the options bar, pick a **color**, a **step number** (see [Animation](#9-animation)), and the **End**: arrow, stop, pivot, or screen.
 3. Draw the line in one of two ways:
    - **Drag:** press and drag a curve with your finger, Pencil, or mouse. The line finishes when you let go and is smoothed automatically.

@@ -51,7 +51,7 @@ const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].mod
 const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal',onetimer:'a pass that is shot right away: 3 points, passer → shooter → net',rebound:'a shot that bounces off the goalie: 3 points, shooter → net → where the rebound goes',lane:'a shaded shooting or passing lane, not a movement: 2 points, from the player with the '+TERM.ball+' to the net or to a teammate; use red for a shooting lane and blue for a passing lane'};
 export function aiSystem(){
   const kinds=Object.entries(KIND).map(([k,v])=>`"${k}" (${v.label}: ${AI_KIND_HELP[k]||v.label})`).join(', ');
-  const types=Object.entries(OBJ_NAMES).filter(([k])=>k!=='gear').map(([k,v])=>`"${k}" (${v})`).join(', ');
+  const types=Object.entries(OBJ_NAMES).filter(([k])=>k!=='gear'&&!(AI_PACK.skip||[]).includes(k)).map(([k,v])=>`"${k}" (${v})`).join(', ');
   const W=AI_PACK.w, H=Math.round(AI_PACK.h*100)/100;
   return `You design ${SPORT.name.toLowerCase()} practice drills for a coach's drill-drawing app. The coach describes a drill in plain words; you return the drill as JSON that the app draws and animates on the ${TERM.surface}.
 
@@ -147,7 +147,7 @@ export function aiBuildDrill(j,base){
   d.notes=String(j.notes||'').replace(/\\n/g,'\n').slice(0,1200);
   const ids={}, byNum={}, was=base?aiIdsOf(base).byAi:{};
   for(const o of Array.isArray(j.objects)?j.objects:[]){
-    if(!o||!OBJ_NAMES[o.type]||o.type==='gear') continue;
+    if(!o||!OBJ_NAMES[o.type]||o.type==='gear'||(AI_PACK.skip||[]).includes(o.type)) continue;
     const n={id:uid(),type:o.type,x:cx(o.x),y:cy(o.y)};
     if(o.type==='player'){ n.role=ROLES.includes(o.role)?o.role:ROLES[0]; n.team=o.team==='B'?'B':'A'; const k=n.team+n.role; n.num=Math.min(99,Math.max(1,Math.round(aiNum(o.num,0))||((byNum[k]||0)+1))); byNum[k]=Math.max(byNum[k]||0,n.num); }
     if(o.type==='coach') n.num=Math.min(9,Math.max(1,Math.round(aiNum(o.num,1))));

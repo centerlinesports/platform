@@ -25,12 +25,15 @@ and the pack, in the order the pack's `main.js` imports them, into one
 `file://`. Each `<sport>/build.mjs` is a three-line call to it.
 
 **The pack contract.** A pack must export the names the core imports from
-`sport/...`; for example `SPORT`, `TERM`, `KIND`, `VIEWS`, `PLACE_TOOLS`,
+`sport/...`; for example `SPORT`, `TERM`, `KIND`, `VIEWS`, `PLACE_TOOLS`, `TOOL_GROUPS`,
 `SNAP_TYPES`, `AI_PACK` (sport.js), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
 `SURFACE_STYLES` (markup.js), `toolCtxH`, `objCtxTopH`, `objCtxEndH`, `placeObj`,
 `PACK_ACT`, `migrateSettings`, `HELP_TOP`, `logoSVG` (ui.js) and `samplePlan`,
 `BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/` or `soccer/src/`
-as the starting point for a new sport. `SPORT.id` names the saved data
+as the starting point for a new sport. `TOOL_GROUPS` lists the toolbar's groups
+(`{id,label,tools:[PLACE_TOOLS ids and KIND keys]}`); each becomes one button with a
+flyout menu that remembers the last tool used (localStorage `<id>Planner.toolLast`). A tool
+no group lists gets its own button, and a group of one is a plain button. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
 Each `KIND` entry is `{label, speed}`; add `still:true` for a marking that moves
 nothing when animated and keeps only its two ends (hockey's Lane), `wide:true` for

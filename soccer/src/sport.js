@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-export const APP_VERSION='2026.12.19.3';
+export const APP_VERSION='2026.12.19.6';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -15,7 +15,7 @@ export const KIND={skate:{label:'Run',speed:14},back:{label:'Backpedal',speed:8}
 export const COLORS=['#111827','#ffffff','#dc2626','#2563eb','#facc15','#9333ea'];
 export const ROLES=['F','W','M','D','G'];
 export const VIEWS={full:{x:-6,y:-6,w:212,h:FW+12},half:{x:94,y:-6,w:112,h:FW+12},zone:{x:128,y:-6,w:78,h:FW+12},halfL:{x:-6,y:-6,w:112,h:FW+12},zoneL:{x:-6,y:-6,w:78,h:FW+12}};
-export const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Ball',pucks:'Balls',cone:'Cone',disc:'Marker',pole:'Pole',net:'Goal',minigoal:'Mini goal',text:'Text',number:'Number',hurdle:'Hurdle',ladder:'Ladder',mannequin:'Mannequin',gear:'Gear'};
+export const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Ball',pucks:'Balls',cone:'Cone',disc:'Marker',pole:'Pole',net:'Goal',minigoal:'Mini goal',text:'Text',number:'Number',hurdle:'Hurdle',ladder:'Ladder',mannequin:'Mannequin',gear:'Training gear'};
 export const GEAR=[['hurdle','Hurdle'],['ladder','Ladder'],['mannequin','Mannequin']];
 export const GOAL={net:{h:6.97,d:3.8},minigoal:{h:3,d:2.2}};
 export const isGoal=t=>t==='net'||t==='minigoal';
@@ -24,7 +24,14 @@ export const isMover=o=>o.type==='player'||o.type==='coach';
 // Things a line snaps to when it starts or ends on them.
 export const SNAP_TYPES=['player','coach','puck'];
 // The place-an-object tools, between Select and the line tools.
-export const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Ball'},{id:'cone',label:'Cone'},{id:'disc',label:'Marker'},{id:'pole',label:'Pole'},{id:'gear',label:'Gear'},{id:'net',label:'Goal'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
+export const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Ball'},{id:'cone',label:'Cone'},{id:'disc',label:'Marker'},{id:'pole',label:'Pole'},{id:'gear',label:'Training'},{id:'net',label:'Goal'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
+// The toolbar's groups (shared/planner/render.js): each is one button with a flyout menu that
+// remembers the last tool used. Ids are PLACE_TOOLS ids and KIND keys.
+export const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach']},
+  {id:'gear',label:'Gear',tools:['puck','net','cone','disc','pole','gear']},
+  {id:'running',label:'Running',tools:['skate','back','carry']},
+  {id:'passing',label:'Pass & shoot',tools:['pass','shot']},
+  {id:'labels',label:'Labels',tools:['text','number']}];
 export const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all',hlPuck:true};
 export const FIELDS={stripes:{label:'Striped grass',bg:'#5aa85a',st:{c:'#64b464',dir:'v',n:14},ln:'#fff'},checker:{label:'Stadium checkerboard',bg:'#3f9a46',st:{c:'#48a650',dir:'chk',n:12},ln:'#fff'},bands:{label:'Horizontal stripes',bg:'#4f9d55',st:{c:'#5aab60',dir:'h',n:8},ln:'#fff'},flat:{label:'Classic coaching board',bg:'#2f8f46',st:null,ln:'#fff'},white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ln:'#16a34a'}};
 // ✨ Describe a drill (shared/planner/ai.js): the field facts the AI needs to place players
