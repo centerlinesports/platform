@@ -466,6 +466,10 @@ A summary of the football comparison chart (December 2026, updated after the Foo
 
 **Where Center Line stands.** Football apps mostly draw plays for game day (playbooks, wristbands, call sheets). Practice planners mostly write text or list drills. Center Line is the only one found that does all of this, free, offline and with no account: a playbook with formations, one-tap Flip, wristband cards and call sheets; timed practice plans with plays linked into team periods; a sideline run mode; AI that draws a drill or a whole practice, or reads a whiteboard photo; animation with TV-style camera angles; and field styles with a midfield logo.
 
+![Feature grid: Center Line against 12 football apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/football-feature-matrix.png)
+
+*Feature grid (December 2026). Bright green: yes. Dark green: partly, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column.*
+
 | App | Price (Dec 2026) | Platforms | What it is | AI | Animation | Wristbands | Account |
 |---|---|---|---|---|---|---|---|
 | **Center Line Football Playbook** | Free (coach's own AI key) | Web: Mac, iPad, iPhone | Playbook and practice plans, run mode | Draws drills and practices, photo to drill | Yes, TV camera angles | Yes, plus call sheets | None |
