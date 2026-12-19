@@ -328,6 +328,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.15',only:'hockey',items:()=>[
+    '🌐 Drill exchange: 📚 Library now has a 🌐 Exchange tab with drills other coaches shared. Search, filter by age group and skill, and copy any of them into your plan or library, free.',
+    '🌐 Share your own drill with every coach: ☰ → This drill → 🌐 Share to exchange. Add your name and team if you like; your plans, roster and player names are never shared.',
+    '⚑ Report a drill that doesn\'t belong, and drill links from others are now checked more carefully before they are drawn.']},
   {v:'2026.12.19.14',items:()=>[
     '👥 Team (⋯ menu): your roster as a list, with jersey numbers, names and positions. Add players one at a time or paste a whole list. A Here column counts the practices each player came to.',
     ...(LINE_SETS.length?['Lines: set up 4 forward lines, 3 D pairs and 2 goalies, or tap ✨ Fill empty spots to fill them from the roster by position (players away today are skipped).',
