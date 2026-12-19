@@ -24,7 +24,18 @@ Golf Stats has a shared **course list** with par, handicap, yardage, rating and 
 
 The app keeps a copy of the list so it works with no signal. It checks for a newer list a few times a day; **⋯ → Reload course list** checks right away. When a course you added is updated in the list (say, a new slope), your copy updates too. Rounds you already played keep what they were played with. If you edit a course you added from the list, it becomes your own and stops following the list.
 
-If your course isn't in the list, add it by hand:
+If your course isn't in the list, search online or add it by hand:
+
+### Search online
+
+Under the course list, **Search online** looks in OpenGolfAPI, a free public course database. You need a signal for this part, so do it before you leave home.
+
+1. In **Find a course**, tap **Look online near me**, or type part of the course's name (you can add the state, like "pine creek co") and tap **Search online**.
+2. Tap the course, then your **tees**. Some tees are listed twice, once for men and once for women (marked **women**), because their rating and slope differ.
+3. The course form opens, filled in, with a yellow **Check this against the scorecard** box. **Online details can be wrong**, so compare every hole. The box points out what it noticed: details that are missing (left blank), yards that don't add up to the listed total (sometimes the holes belong to another course), and yards that don't fit the par.
+4. Fix anything that's off and tap **Save course**. Nothing is saved before that. The course is then yours to edit, and it works with no signal.
+
+**What is sent:** only when you tap the button. A name search sends what you typed. **Look online near me** sends your location rounded to about a mile. Your rounds and scores are never sent. Each internet connection gets a limited number of free lookups a day; if they run out, try again tomorrow. Coverage is best in the United States.
 
 ### Add it by hand
 
@@ -46,6 +57,8 @@ Courses **from the course list** are locked, so the list stays right for everyon
 ## 3. Play a round
 
 Tap **Play → Start a round**, pick the course, the date and **18 holes**, **Front 9** or **Back 9**, then **Tee off**.
+
+**Clubs with three nines (27 holes):** save each nine as its own 9-hole course. In **Start a round** pick the nine you play first, then under **Holes** pick the second one (for example **+ Ranch**). The round is scored as one 18. The same works for going around a 9-hole course twice: **+ this nine again**. Ratings are added together and slopes averaged for the handicap estimate, and hole handicaps become 1 to 18 (odd on the first nine, even on the second). Each pairing shows as its own course in **Stats**.
 
 Each hole takes two quick steps (on an iPad or Mac both show side by side, with your round summary next to them):
 
@@ -190,7 +203,7 @@ On a round's scorecard tap **Share image**. It makes a picture of the round: cou
 
 ## 10. Saving, backup and moving to another device
 
-Your rounds and courses are saved **in this browser on this device**. Unless you turn on sync, nothing is sent anywhere.
+Your rounds and courses are saved **in this browser on this device**. Unless you turn on sync, your rounds and scores are not sent anywhere. Searching for a course online sends only the name you typed or your rough location (section 2).
 
 - **⋯ → Export backup** downloads one file (`golf-stats-YYYY-MM-DD.json`) with all your courses and rounds. On iPhone or iPad choose **Save to Files** (iCloud Drive is a good spot).
 - **⋯ → Import backup** on any device adds the rounds and courses from that file. It merges: rounds already there are kept, and if the same round is in both, the newer copy wins.
