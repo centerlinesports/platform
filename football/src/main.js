@@ -6,6 +6,8 @@ import './sport.js';
 import '../../shared/planner/constants.js';
 import '../../shared/planner/util.js';
 import '../../shared/planner/data.js';
+import './plays.js';
+import './drills.js';
 import './samples.js';
 import '../../shared/planner/storage.js';
 import '../../shared/planner/state.js';

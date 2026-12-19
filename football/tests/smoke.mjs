@@ -824,7 +824,7 @@ for (const dev of DEVICES) {
     ok(await p.evaluate(() => document.querySelectorAll('#pbList .pbi').length === 1), 'search');
     await p.fill('#pbQ', '');
     // New play from a formation
-    await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal .fcard[data-v="b0"]');
+    await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal .fcard[data-v="b1"]');
     s = await p.evaluate(() => ({ n: drill.objects.filter(o => o.type === 'player').length, f: drill.formation, name: drill.name, view: drill.view }));
     ok(s.n === 11 && s.f === 'Shotgun Trips' && /Shotgun Trips \d/.test(s.name) && s.view === 'half', JSON.stringify(s));
     await p.fill('#pbCall', '77'); await p.click('#pbPlay [data-act=pbTagT][data-v="Red zone"]');
@@ -876,6 +876,60 @@ for (const dev of DEVICES) {
     ok(w.sw <= w.cw + 1, JSON.stringify(w));
     await p.click('#pbList .pbi >> nth=1');
     ok(await p.evaluate(() => !document.querySelector('#drawer').classList.contains('open')), 'picking a play closes the panel');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, 'Library: formations, play pack, age playbooks, route tree, blocking, drill pack', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    await p.waitForFunction(() => document.body.classList.contains('book'));
+    // Every pack play and drill animates: each line finds the player (or ball) it moves.
+    const info = await p.evaluate(() => { const bad = [], keep = G.drill;
+      for (const e of [...PLAYBOOK.pack, ...STARTER_PACK]) { G.drill = clone(e.drill); for (const [i, st] of buildTimeline().entries()) for (const t of st.tracks) if (!t.actor) bad.push(`${e.id} step ${i + 1} ${t.l.kind}`); }
+      G.drill = keep; const sides = s => PLAYBOOK.formations.filter(f => (f.side || 'offense') === s).length;
+      return { bad, plays: PLAYBOOK.pack.length, ids: new Set(PLAYBOOK.pack.map(e => e.id)).size, drills: STARTER_PACK.length, off: sides('offense'), def: sides('defense'), flag: sides('flag'), sp: sides('special'),
+        books: PLAYBOOK.books.every(b => b.plays.length && b.plays.every(id => PLAYBOOK.pack.some(e => e.id === id))), mins: STARTER_PLANS.map(t => t.drills.reduce((a, d) => a + d.minutes, 0)) }; });
+    ok(!info.bad.length, info.bad.join(', '));
+    ok(info.plays >= 60 && info.ids === info.plays && info.drills >= 30 && info.off >= 30 && info.def >= 12 && info.flag >= 10 && info.sp >= 5 && info.books, JSON.stringify(info));
+    ok(info.mins.join() === '45,60,75,90,90,120', info.mins.join());
+    // ＋ Play: grouped formations and a Flag tab
+    await p.click('#pbSec [data-act=pbNew]');
+    ok(await p.evaluate(() => document.querySelectorAll('#modal .pbgrp').length >= 5), 'formation groups');
+    await p.click('#modal [data-act=pbSide][data-v=flag]');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#modal .fcard')].some(b => /5v5 Spread/.test(b.textContent))), 'flag formations');
+    // 📚 Play pack: filter, add one, then a whole age set
+    await p.click('#modal [data-act=pbPack]');
+    await p.click('#pbPackF [data-v=Defense]');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#pbPackList .pbprow b')].every(b => !/Zone Left|Smash/.test(b.textContent))), 'filter');
+    await p.click('#pbPackF [data-v=""]'); await p.fill('#pbPackQ', 'four verticals');
+    const n0 = await p.evaluate(() => plan.drills.length);
+    await p.click('#pbPackList [data-act=pbPackAdd]');
+    let s = await p.evaluate(() => ({ n: plan.drills.length, name: drill.name, pack: drill.packId, added: !!document.querySelector('#pbPackList .pbok') }));
+    ok(s.n === n0 + 1 && s.name === 'Gun Four Verticals' && s.pack === 'pp-verts' && s.added, JSON.stringify(s));
+    await p.click('#modal [data-act=pbBook][data-v="10u"]');
+    s = await p.evaluate(() => ({ n: plan.drills.length, k: PLAYBOOK.books.find(b => b.id === '10u').plays.length, ids: new Set(plan.drills.map(d => d.id)).size }));
+    ok(s.n === n0 + 1 + s.k && s.ids === s.n, JSON.stringify(s));
+    // Route tree: select a receiver, give him a post; again replaces it
+    await p.evaluate(() => { const o = drill.objects.find(x => x.type === 'player' && x.role === 'WR'); G.selection = { kind: 'obj', id: o.id }; G.tool = 'select'; renderAll(); });
+    await p.click('#ctx [data-act=fbRoute]'); await p.click('#modal [data-act=fbRouteGo][data-v="8"]');
+    await p.evaluate(() => { const o = drill.objects.find(x => x.type === 'player' && x.role === 'WR'); G.selection = { kind: 'obj', id: o.id }; renderAll(); });
+    const c0 = await p.evaluate(() => drill.lines.length);
+    await p.click('#ctx [data-act=fbRoute]'); await p.click('#modal [data-act=fbRouteGo][data-v="2"]');
+    s = await p.evaluate(() => { const o = drill.objects.find(x => x.type === 'player' && x.role === 'WR'), mine = drill.lines.filter(l => Math.hypot(l.points[0].x - o.x, l.points[0].y - o.y) < 2.5 && l.kind === 'skate'); return { n: drill.lines.length, mine: mine.length, fwd: mine[0] && mine[0].points.at(-1).x > o.x }; });
+    ok(s.n === c0 && s.mine === 1 && s.fwd, JSON.stringify(s));
+    // Blocking: power right on a play from the I formation draws a block for every lineman
+    await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal [data-act=pbSide][data-v=offense]'); await p.click('#modal .fcard >> text="I-Form"');
+    await p.evaluate(() => { const o = drill.objects.find(x => x.role === 'C'); G.selection = { kind: 'obj', id: o.id }; renderAll(); });
+    await p.click('#ctx [data-act=fbBlock]'); await p.click('#modal [data-act=fbBlockGo][data-v=power]');
+    s = await p.evaluate(() => ({ blocks: drill.lines.filter(l => l.kind === 'block').length, pull: drill.lines.some(l => l.kind === 'block' && l.points.length > 2) }));
+    ok(s.blocks === 6 && s.pull, JSON.stringify(s));
+    await p.evaluate(() => undo()); ok(await p.evaluate(() => !drill.lines.some(l => l.kind === 'block')), 'undo blocking');
+    // Starter drills in the library and starter practices by age
+    await p.click('.pbtabs [data-v=prac]');
+    await p.evaluate(() => openLibrary()); await p.selectOption('#libShow', 'starter');
+    ok(await p.locator('.libitem').count() === info.drills, 'starter drills listed');
+    ok(await p.evaluate(() => db.library.every(x => !x.starter)), 'pack not saved in the library');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

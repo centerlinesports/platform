@@ -2795,6 +2795,12 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.19',only:'football',items:()=>[
+    '📚 Play pack: 68 ready-made plays, drawn and animated with coaching notes. Runs, passes, screens, RPOs, coverages and blitzes, special teams, and flag 5v5 and 7v7. ＋ Play → 📚 Play pack, then ＋ Add.',
+    'Playbooks by age: add a whole Flag, 8U, 10U, 12U, 14U, High school or 7v7 set in one tap. Plays you already have are skipped.',
+    '60 formations in ＋ Play: 31 offense (Shotgun, Pistol, I, Singleback, Empty, Wing-T, Flexbone, Double Wing, Wishbone…), 13 defensive fronts (4-3, 3-4, 4-2-5, 3-3-5, 5-3, 6-2…), 5 special teams and a new Flag tab.',
+    '↗ Route: tap a receiver for the route tree (0 Hitch to 9 Go, plus drag, stick, seam, fade, wheel, swing, bubble…). 🧱 Blocking: tap a lineman and a call (pass pro, zone, power, counter, trap, buck sweep, screen) is drawn for the whole line (🔵 Coach and 🟣 Pro levels; the play pack and starter drills show at every level).',
+    '⭐ Starter drill pack: 34 position drills (QB, WR, RB, OL, DL, LB, DB, tackling, special teams, flag) in 📚 Library → Show → ⭐ Starter pack, and six drawn starter practices by age in ＋ New plan.']},
   {v:'2026.12.19.18',items:()=>[
     'Pick how much of the app you see: 🟢 Rookie (draw, play, print, run practice: the short menus), 🔵 Coach (adds ✨ AI, stations, roster, sync and more) or 🟣 Pro (everything'+(SPORT.id==='hockey'?', including 🧊 3D, 🎬 video and every line type':', including 🎬 video and every '+TERM.surface+' look')+'). The app asks once; change it anytime at the top of ⚙︎ Settings or ⋯ → Level.',
     'It only shortens the menus. Everything stays free, and hidden features keep your work. ⋯ → 👁 Show everything brings it all back for a moment, and ⋯ → Back to your level hides it again.']},
@@ -4180,6 +4186,7 @@ const FEATURES=[
   {id:'ai',min:'coach',say:'✨ AI tools: describe a drill, change it, plan a practice, 📷 photo to drill',
    sel:['[data-act=menuSub][data-v=ai]','[data-act^=ai]','[data-act=pbAI]','.stabs [data-v=ai]']},
   {id:'playbook',min:'coach',say:'Playbook tab',has:()=>G.pbOptional&&!!document.querySelector('.pbtabs'),sel:['body.pbopt .pbtabs']},
+  {id:'routes',min:'coach',say:'↗ Route tree and 🧱 blocking calls for the whole line',has:()=>!!ACT.fbRoute,sel:['[data-act=fbRoute]','[data-act=fbBlock]']},
   {id:'stations',min:'coach',say:'Stations and rotations',has:()=>true,sel:['#stnBox']},
   {id:'roster',min:'coach',say:'👥 Team roster, names on players, attendance and groups',has:()=>true,
    sel:['[data-feat~=roster]','[data-act=assignRoster]','[data-act=team]','[data-act=attend]','[data-act=useLines]','#teamBox','[data-act=teamTab]']},

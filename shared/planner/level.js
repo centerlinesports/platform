@@ -35,6 +35,7 @@ export const FEATURES=[
   {id:'ai',min:'coach',say:'✨ AI tools: describe a drill, change it, plan a practice, 📷 photo to drill',
    sel:['[data-act=menuSub][data-v=ai]','[data-act^=ai]','[data-act=pbAI]','.stabs [data-v=ai]']},
   {id:'playbook',min:'coach',say:'Playbook tab',has:()=>G.pbOptional&&!!document.querySelector('.pbtabs'),sel:['body.pbopt .pbtabs']},
+  {id:'routes',min:'coach',say:'↗ Route tree and 🧱 blocking calls for the whole line',has:()=>!!ACT.fbRoute,sel:['[data-act=fbRoute]','[data-act=fbBlock]']},
   {id:'stations',min:'coach',say:'Stations and rotations',has:()=>true,sel:['#stnBox']},
   {id:'roster',min:'coach',say:'👥 Team roster, names on players, attendance and groups',has:()=>true,
    sel:['[data-feat~=roster]','[data-act=assignRoster]','[data-act=team]','[data-act=attend]','[data-act=useLines]','#teamBox','[data-act=teamTab]']},

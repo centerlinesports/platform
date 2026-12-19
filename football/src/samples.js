@@ -1,7 +1,9 @@
 // Football's starting content: the sample plan, built-in plan templates and library tags.
 import { newDrill, newPlan } from '../../shared/planner/data.js';
 import { CY, FW } from './sport.js';
-import { uid } from '../../shared/planner/util.js';
+import { clone, uid } from '../../shared/planner/util.js';
+import { FD_DRILLS } from './drills.js';
+import { FP_BOOKS, FP_FORMS, FP_PACK } from './plays.js';
 
 /* ================= sample plan ================= */
 // The offense attacks to the right. The line of scrimmage is the opponent's 30-yard line (x≈133.3).
@@ -54,28 +56,15 @@ export const BUILTIN_TPL=[
   {id:'b90',name:'90 min high school practice',drills:[['Dynamic warm-up and stretch',10,'Lines, high knees, carioca, form running.'],['Individual (position groups)',20,'QBs and receivers, backs, line, linebackers, DBs.'],['Group: inside run and 7-on-7',20,'Run game up front, pass game outside.'],['Special teams',10,'Punt, kickoff, field goal.'],['Team period',20,'Script of plays vs scout defense.'],['Conditioning',10,'Gassers or 10 × 40 yards.']]},
   {id:'b60',name:'60 min youth practice',drills:[['Warm-up and agility',10,'Ladder, cones, form running.'],['Fundamentals',15,'Stance, start, form tackling, ball security.'],['Position stations (rotate every 5 min)',15,'Throwing and catching, handoffs, blocking.'],['Team plays',15,'Walk through, then full speed vs air.'],['Wrap-up',5,'Water, talk, high fives.']]},
   {id:'b45',name:'45 min flag football',drills:[['Warm-up and fun',8,'Tag with flags, relay races.'],['Flag pulling',8,'Break down, eyes on the hips, pull.'],['Routes and catching',12,'Slant, out, go; catch with the hands.'],['Plays vs air',7,'Three plays, everyone gets a turn.'],['Scrimmage',10,'']]}];
-export const TAG_PRESETS=['Warm-up','Agility','Conditioning','Tackling','Blocking','Ball security','Routes','Catching','Passing','Quarterbacks','Running backs','Receivers','Offensive line','Defensive line','Linebackers','Defensive backs','Run game','Pass game','7-on-7','Inside run','Team','Special teams','Kicking','Flag','Cool-down','Fun','U8','U10','U12','U14','High school'];
+export const TAG_PRESETS=['Warm-up','Agility','Conditioning','Tackling','Blocking','Ball security','Routes','Catching','Passing','Quarterbacks','Running backs','Receivers','Offensive line','Defensive line','Linebackers','Defensive backs','Run game','Pass game','7-on-7','Inside run','Team','Special teams','Kicking','Flag','Returns','Stations','Cool-down','Fun','U8','U10','U12','U14','High school'];
 
 /* ================= playbook (shared/planner/playbook.js) ================= */
 // The offense attacks to the right, so its right side is the bottom of the field (larger y).
 // Formations line up the 11 players; sample plays are the starting Playbook on a new device.
 const pbR=v=>Math.round(v*100)/100, pbC=pbR(CY), pbW=FW;
-const pb={o:(type,x,y,extra={})=>({id:uid(),type,x:pbR(x),y:pbR(y),...extra})};
-const pbP=(role,num,x,y,team='A')=>pb.o('player',x,y,{role,num,team});
 const pbL=(kind,pts,step,color='#111827',extra={})=>({id:uid(),kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x:pbR(x),y:pbR(y)})),...extra});
-const pbLine=()=>[pbP('C',1,131.5,pbC),pbP('OL',1,131.5,pbC-5),pbP('OL',2,131.5,pbC+5),pbP('OL',3,131.5,pbC-10),pbP('OL',4,131.5,pbC+10)];
-const pbBall=()=>pb.o('puck',133.5,pbC);
 const pbSnap=qx=>pbL('pass',[[133.5,pbC],[qx+1.5,pbC]],1);
-const PB_FORMS=[
-  {id:'trips',name:'Shotgun Trips',objs:()=>[...pbLine(),pbP('QB',1,124,pbC),pbP('RB',1,124,pbC-5),pbP('WR',1,132,12),pbP('WR',2,130,pbW-27),pbP('WR',3,130,pbW-18),pbP('WR',4,132,pbW-8),pbBall()]},
-  {id:'gun',name:'Shotgun 2x2',objs:()=>[...pbLine(),pbP('QB',1,124,pbC),pbP('RB',1,124,pbC+5),pbP('WR',1,132,12),pbP('WR',2,130,24),pbP('WR',3,130,pbW-24),pbP('WR',4,132,pbW-12),pbBall()]},
-  {id:'iform',name:'I-Form',objs:()=>[...pbLine(),pbP('QB',1,128,pbC),pbP('FB',1,123,pbC),pbP('RB',1,118,pbC),pbP('TE',1,131.5,pbC+15),pbP('WR',1,132,12),pbP('WR',2,132,pbW-12),pbBall()]},
-  {id:'ace',name:'Singleback',objs:()=>[...pbLine(),pbP('QB',1,128,pbC),pbP('RB',1,121,pbC),pbP('TE',1,131.5,pbC-15),pbP('TE',2,131.5,pbC+15),pbP('WR',1,132,12),pbP('WR',2,132,pbW-12),pbBall()]},
-  {id:'pistol',name:'Pistol',objs:()=>[...pbLine(),pbP('QB',1,125,pbC),pbP('RB',1,120,pbC),pbP('TE',1,131.5,pbC+15),pbP('WR',1,132,12),pbP('WR',2,130,22),pbP('WR',3,132,pbW-12),pbBall()]},
-  {id:'empty',name:'Empty',objs:()=>[...pbLine(),pbP('QB',1,124,pbC),pbP('WR',1,132,10),pbP('WR',2,130,20),pbP('RB',1,130,28),pbP('WR',3,130,pbW-22),pbP('WR',4,132,pbW-10),pbBall()]},
-  {id:'d43',name:'4-3 defense',side:'defense',objs:()=>[...pbLine(),pbP('QB',1,124,pbC),pbP('RB',1,124,pbC+5),pbP('WR',1,132,12),pbP('WR',2,132,pbW-12),pbP('TE',1,131.5,pbC+15),pbBall(),
-    pbP('DL',1,136,pbC-12,'B'),pbP('DL',2,136,pbC-3,'B'),pbP('DL',3,136,pbC+7,'B'),pbP('DL',4,136,pbC+17,'B'),pbP('LB',1,142,pbC-12,'B'),pbP('LB',2,142,pbC,'B'),pbP('LB',3,142,pbC+14,'B'),pbP('CB',1,141,12,'B'),pbP('CB',2,141,pbW-12,'B'),pbP('S',1,152,pbC-14,'B'),pbP('S',2,152,pbC+14,'B')]},
-  {id:'punt',name:'Punt',side:'special',objs:()=>[...pbLine(),pbP('P',1,111,pbC),pbP('RB',1,126,pbC-4),pbP('RB',2,126,pbC+4),pbP('WR',1,132,6),pbP('WR',2,132,pbW-6),pbP('FB',1,121,pbC),pbBall()]}];
+const PB_FORMS=FP_FORMS; // all formations live in plays.js
 function samplePlay(name,form,tags,call,lines,notes){ const f=PB_FORMS.find(x=>x.id===form); const d=newDrill(name); d.view='half'; d.minutes=0; d.objects=f.objs(); d.lines=lines||[]; d.formation=f.name; d.tags=tags; d.call=call; d.notes=notes||''; return d; }
 function samplePlays(){ const W=pbW, C=pbC; return [
   samplePlay('Trips Right 92 Slant','trips',['Pass','3rd down','Quick'],'92',[pbSnap(124),
@@ -91,7 +80,7 @@ function samplePlays(){ const W=pbW, C=pbC; return [
   samplePlay('I Right 26 Power','iform',['Run','Short yardage'],'26',[pbL('pass',[[133.5,C],[129.5,C]],1),pbL('pass',[[128,C],[124,C+3]],2),pbL('block',[[123,C],[131,C+12]],2,'#9333ea'),pbL('block',[[131.5,C-5],[129,C+2],[133,C+9]],2,'#9333ea'),pbL('carry',[[118,C],[124,C+3],[134,C+11],[150,C+16]],3,'#dc2626')],
     'Fullback kicks out the end, backside guard pulls and leads through the hole.'),
   samplePlay('I Right 34 Dive','iform',['Run','Goal line'],'34',[pbL('pass',[[133.5,C],[129.5,C]],1),pbL('carry',[[118,C],[125,C+2],[142,C+3]],2,'#dc2626'),pbL('block',[[123,C],[133,C+3]],2,'#9333ea')],
-    'Quick hitter in the 4 hole. Low pads, two hands on the pbBall.'),
+    'Quick hitter in the 4 hole. Low pads, two hands on the ball.'),
   samplePlay('Singleback Stick','ace',['Pass','Quick'],'Stick',[pbL('pass',[[133.5,C],[129.5,C]],1),pbL('skate',[[131.5,C+15],[140,C+15]],2,'#dc2626',{end:'pivot'}),pbL('skate',[[132,W-12],[160,W-12]],2),pbL('skate',[[121,C],[128,C+22]],2,'#2563eb')],
     'TE sits at 6 yards facing the QB. Flat first, stick second.'),
   samplePlay('Empty Stick','empty',['Pass','Red zone'],'E-Stick',[pbSnap(124),pbL('skate',[[130,W-22],[139,W-22]],2,'#dc2626',{end:'pivot'}),pbL('skate',[[132,W-10],[160,W-10]],2),pbL('skate',[[130,20],[138,20],[150,8]],2,'#2563eb')]),
@@ -99,11 +88,22 @@ function samplePlays(){ const W=pbW, C=pbC; return [
     'Corners and the free safety split the deep field in thirds. Strong safety rolls down.'),
   samplePlay('Punt','punt',['Special teams'],'Punt',[pbL('pass',[[133.5,C],[112.5,C]],1),pbL('shot',[[111,C],[175,C]],2)])]; }
 // Tags the Playbook offers first; the call sheet groups plays by them in this order.
-export const PLAYBOOK={view:'half',first:true,practiceLabel:'Practice',formations:PB_FORMS,samples:samplePlays,
-  tags:['Run','Pass','RPO','Quick','Play action','Screen','1st & 10','3rd down','Short yardage','Red zone','Goal line','2-minute','Defense','Special teams'],
+// pack: the starter play pack and books: age-level sets of it (plays.js), listed in ＋ Play → 📚 Play pack.
+export const PLAYBOOK={view:'half',first:true,practiceLabel:'Practice',formations:PB_FORMS,samples:samplePlays,pack:FP_PACK,books:FP_BOOKS,
+  hint:'Tap a player: ↗ Route gives receivers a route from the route tree; 🧱 Blocking on a lineman draws a blocking call for the whole line.',
+  sides:[['offense','Offense'],['defense','Defense'],['special','Special teams'],['flag','Flag']],
+  tags:['Run','Pass','RPO','Quick','Play action','Screen','1st & 10','3rd down','Short yardage','Red zone','Goal line','2-minute','Defense','Special teams','Flag'],
   // How a play is flipped: Right ↔ Left in its name, and the field mirrored top to bottom.
   flipWords:[['Right','Left'],['Rt','Lt']]};
 
-// No starter drill pack or drawn starter practices for this sport yet (hockey has both).
-export const STARTER_PACK=[];
-export const STARTER_PLANS=[];
+// The starter drill pack (drills.js) in the drill library, and drawn starter practices by age
+// in ＋ New plan: [drill id, minutes] pairs; minutes add up to the length.
+export const STARTER_PACK=FD_DRILLS;
+const fdPlan=(id,age,name,list)=>({id,age,name,drills:list.map(([k,m])=>{ const e=FD_DRILLS.find(x=>x.id===k); if(!e) throw new Error('no drill '+k); const d=clone(e.drill); d.minutes=m; return d; })});
+export const STARTER_PLANS=[
+  fdPlan('sFlag','Flag','Flag · 45 min fun and fundamentals',[['fd-sharks',7],['fd-flagpull',8],['fd-wrtree',12],['fd-wrgauntlet',10],['fd-rbmesh',8]]),
+  fdPlan('s8U','8U','8U tackle · 60 min fundamentals',[['fd-olstance',8],['fd-rbmesh',8],['fd-tkfit',10],['fd-rbgauntlet',8],['fd-tkangle',8],['fd-wrtree',8],['fd-qbdrops',5],['fd-gassers',5]]),
+  fdPlan('s10U','10U','10U · 75 min positions and tackling',[['fd-olstance',6],['fd-qbdrops',8],['fd-rbmesh',8],['fd-wrrelease',8],['fd-tkfit',10],['fd-tkangle',8],['fd-olsled',8],['fd-dbw',8],['fd-stko',6],['fd-gassers',5]]),
+  fdPlan('s12U','12U','12U · 90 min individual and special teams',[['fd-tkcircuit',12],['fd-qbgun',8],['fd-wrtree',10],['fd-rbcut',8],['fd-olkick',8],['fd-dlgetoff',8],['fd-lbshuffle',8],['fd-dbpress',8],['fd-stsnap',8],['fd-stfg',7],['fd-gassers',5]]),
+  fdPlan('s14U','14U','14U / middle school · 90 min',[['fd-qbroll',8],['fd-wrrelease',8],['fd-rbprotect',8],['fd-olpull',8],['fd-dlswim',8],['fd-lbread',8],['fd-dbhigh',8],['fd-tkangle',10],['fd-stko',8],['fd-stcatch',8],['fd-gassers',8]]),
+  fdPlan('sHS','HS','High school · 120 min',[['fd-qbpa',10],['fd-wrstalk',8],['fd-rbprotect',8],['fd-olpull',10],['fd-olkick',10],['fd-dlshed',10],['fd-lbdrops',10],['fd-dbpress',10],['fd-tkcircuit',12],['fd-stsnap',8],['fd-stfg',8],['fd-stcatch',8],['fd-gassers',8]])];
