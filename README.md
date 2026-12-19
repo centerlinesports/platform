@@ -9,7 +9,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 |---|---|---|
 | Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
-| Football Practice Planner | [`/football/`](https://centerlinesports.app/football/) | Draw plays, save, and animate drills on a football field ([`football/README.md`](football/README.md)) |
+| Football Playbook & Practice Planner | [`/football/`](https://centerlinesports.app/football/) | A playbook (plays by formation, flip, wristbands and call sheets) and practice plans that rep the plays, animated on a football field ([`football/README.md`](football/README.md)) |
 | Golf Stats | [`/golf/`](https://centerlinesports.app/golf/) | Track every hole (score, fairways, greens in regulation, putts), scorecards, trends and a handicap estimate, with a shared course list to pick from ([`golf/README.md`](golf/README.md)) |
 | Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis with buttons or by tilting (linked from the homepage under **Games**) |
 
@@ -187,7 +187,7 @@ flowchart LR
 |---|---|---|
 | Hockey Practice Planner | `Hockey` | `[CLS Hockey] New message from centerlinesports.app` |
 | Soccer Practice Planner | `Soccer` | `[CLS Soccer] New message from centerlinesports.app` |
-| Football Practice Planner | `Football` | `[CLS Football] New message from centerlinesports.app` |
+| Football Playbook & Practice Planner | `Football` | `[CLS Football] New message from centerlinesports.app` |
 | Coming soon: notify me or suggest a sport | `Coming soon` | `[CLS Coming Soon] …`, or `[CLS Coming Soon] Notify me: <Sport>` from a card |
 | Website or something else | `General` | `[CLS General] New message from centerlinesports.app` |
 
@@ -219,6 +219,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── 404.html              "Offside: That page isn't here" page
 ├── about/index.html      About page (story, at-a-glance facts, tilted business card, values)
 ├── faq/index.html        FAQ page (tap-to-open questions)
+├── features/index.html   Features page: "What each app does" grid, then features by category, biggest first, with sport badges
 ├── contact/index.html    Contact page with the Web3Forms form
 ├── blog/                 Blog (centerlinesports.app/blog/), see section 7
 │   ├── index.html        Blog home: "From the bench" with a card per post
@@ -232,11 +233,12 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── favicon.svg, favicon-32.png   Browser tab icon
 │   ├── apple-touch-icon.png          iPhone/iPad Home Screen icon (180×180)
 │   ├── share.png                     Link-preview image (1200×630): "Free practice planners for coaches · Hockey · Soccer"
-│   └── hockey-/soccer-/football-/golf-preview.jpg   "See the apps" screenshots
+│   ├── hockey-/soccer-/football-/golf-preview.jpg   "See the apps" screenshots
+│   └── features/                     Features page screenshots (ai, 3d, practice, golf, everywhere .jpg, 1200px wide)
 ├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
-├── football/             Football Practice Planner (live)
+├── football/             Football Playbook & Practice Planner (live)
 ├── shared/               Code more than one app uses: planner/ (the practice planner core every sport shares), gist-sync.js (sync between devices) and help-chat.js (💬 Ask a question); see shared/README.md
 ├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
@@ -254,10 +256,10 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 
 | Section | Notes |
 |---|---|
-| Header | Wordmark plus a menu: Sports · Games · Apps · Blog · About · FAQ · Contact (Sports, Games, and Apps scroll on the page; the rest open their own pages) |
+| Header | Wordmark plus a menu: Sports · Features · Games · Apps · Blog · About · FAQ · Contact (Sports, Games, and Apps scroll on the page; the rest open their own pages) |
 | Hero | Logo, "Find your game" eyebrow, "Play at Center Line.", and the intro line, which ends with a red **FREE** "(full version, no ads)" |
 | Free strip | A light-red band under the hero: "Every Center Line Sports app is **FREE**. No ads, no account." (`.free-strip`; the red bold word is `.free`) |
-| Sports | Hockey, Soccer, Football and Golf cards in two columns, then the coming-soon cards (Baseball, Basketball, Lacrosse, Volleyball), each with a one-line description of what its planner is planned to do |
+| Sports | Hockey, Soccer, Football and Golf cards in two columns, a navy **See all features →** banner (`.all-features`, links `/features/`), then the coming-soon cards (Baseball, Basketball, Lacrosse, Volleyball), each with a one-line description of what its planner is planned to do |
 | Games | One full-width card, **Zamboni Race** ("03 / Party game", ice-blue "Play now" tag) → `/zamboni-race/` |
 | See the apps | Hockey, Soccer, Football and Golf screenshots (two columns); each opens its app. |
 | Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
@@ -278,6 +280,7 @@ These pages share one look (`blog/blog.css`): the same header menu, a navy hero 
 | Page | Path | Contents |
 |---|---|---|
 | About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, the business card (front PNG from `brand/business-card/`, tilted -3.5° with a shadow), values, contact panel |
+| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (live sports and coming-soon sports; Practice plans, Playbook, Stats, Lineups & rotations, Best for; turns into cards under 640px), then six sections, biggest first: AI coach, See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
 | FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
 | Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
 
@@ -298,7 +301,7 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 
 - **Blog home:** a navy hero with the red center-line stripe, then a grid of post cards (image, date, title, summary, "Read post →"). Cards fill two or three columns depending on screen width.
 - **Post page:** "← All posts", the date, title, and summary in the hero, then the article (about 760px wide) with screenshots and captions, a navy call-to-action box with buttons to the app, and links to the other posts.
-- **Shared header and footer:** the same menu as the homepage, Sports · Games · Apps · Blog · About · FAQ · Contact (the first three point back to `/#sports`, `/#games`, and `/#see-apps`), with the current page highlighted. The footer has Home, Blog, RSS, About, FAQ, and Contact links.
+- **Shared header and footer:** the same menu as the homepage, Sports · Features · Games · Apps · Blog · About · FAQ · Contact (the first three point back to `/#sports`, `/#games`, and `/#see-apps`), with the current page highlighted. The footer has Home, Blog, RSS, About, FAQ, and Contact links.
 - **Styles:** everything lives in `blog/blog.css`, with the same brand colors as the homepage.
 - **Each page's `<head>`:** title, description, canonical URL, site icons, a link to the RSS feed, and link-preview tags using the post's image.
 
@@ -384,6 +387,8 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 ---
 
+**Stations and the practice PDF (planners).** Station layout lives in the core (`stnLayout`, `stnMarkup` in `shared/planner/draw.js`): each pack only gives its full-surface split (`STN_REGIONS`), and on a half or end view the core splits what is on screen. The rotation rule is simple and printed everywhere the same way: group *g* is at station *(g + rotation) mod stations*. **📄 Practice as PDF** (`planPDFCanvases` in `video.js`) draws the plan onto 1700×2200 canvases (US Letter at 200 dpi) and `pdfFromCanvases` in `files.js` writes the PDF by hand (one JPEG per page, no library), so it works offline and on iPhone without the print dialog.
+
 ## 9. Making changes
 
 1. Work in the clone at `~/Developer/centerlinesports/platform`. Start from `main`: `git switch main && git pull`, then `git switch -c hockey/short-description`.
@@ -457,6 +462,44 @@ Giving the apps away free does not lose money as long as that stays true. Money 
 With caps like these, the worst case per user is known in advance: the allowance times the cost per request stays well under the subscription price.
 
 Today, with bring-your-own-key, the cap is the coach's own: the in-app guide tells coaches to set a spend limit at their AI company and to buy a small prepaid balance.
+
+## 13. Football competitors (December 2026)
+
+A summary of the football comparison chart (December 2026, updated after the Football Playbook shipped in PR 84). Prices are from each maker's site or App Store listing in December 2026 and will change; nothing was installed or signed up for, so features behind a login are as the makers describe them.
+
+**Where Center Line stands.** Football apps mostly draw plays for game day (playbooks, wristbands, call sheets). Practice planners mostly write text or list drills. Center Line is the only one found that does all of this, free, offline and with no account: a playbook with formations, one-tap Flip, wristband cards and call sheets; timed practice plans with plays linked into team periods; a sideline run mode; AI that draws a drill or a whole practice, or reads a whiteboard photo; animation with TV-style camera angles; and field styles with a midfield logo.
+
+![Feature grid: Center Line against 12 football apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/football-feature-matrix.png)
+
+*Feature grid (December 2026). Bright green: yes. Dark green: partly, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column.*
+
+| App | Price (Dec 2026) | Platforms | What it is | AI | Animation | Wristbands | Account |
+|---|---|---|---|---|---|---|---|
+| **Center Line Football Playbook** | Free (coach's own AI key) | Web: Mac, iPad, iPhone | Playbook and practice plans, run mode | Draws drills and practices, photo to drill | Yes, TV camera angles | Yes, plus call sheets | None |
+| Endzone Engine | $109.99/yr Pro, $174.99/yr Elite | iPhone, iPad | Plays plus practice schedules | Text to play, image or PDF import | Yes | No | Yes |
+| RC Football | Free tier (10 AI actions/mo); $49 or $99/yr | Web | Plays, drill library, practice planner | Text to play, photo of a paper play | Not mentioned | Yes (top plan) | To save |
+| Wylie's Play Maker | Free | Web | Plays only | Text to play (Claude) | No | Yes | None |
+| Playwrist | $6.99 to $19.99/mo | Web | Flag football plays only | Text to play, critique, game-day calls | Yes | Yes | Yes |
+| Football Play Card | $36 to $948/yr; teams $192 to $768/yr | Web, iPhone, iPad | Playbook, game plans, practice scripts | Player quizzes only | Yes | Yes | Yes |
+| Pocket Coach Board | $17.99/yr | iPhone, iPad | Plays, practice scripts, drill cards | AI chat, drill generation | Yes | No | Sign in with Apple |
+| Tackle Football Playmaker X | $10.99 to $15.99/mo | iPhone, iPad | Plays only | No | Yes | Yes | Yes |
+| FirstDown PlayBook | Not shown (trial) | Web, phone, tablet | 35,000+ plays, practice scripts, scouting | Play search | No | Yes | Yes |
+| Football Blueprint | $19.99 once | iPhone, iPad, Mac | Drills on video, 94+ plays, practice plans | No | No | No | Not stated |
+| Coach Planner: USA Football | Free | iPhone, iPad | Expert drills, practice plans, team chat | No | No | No | Likely |
+| SnapCount AI | Free (3 plans/mo); $10/mo | Web | Text practice plans and game plans | Writes plans | No field | No | Yes |
+
+**Closest rivals.** Endzone Engine is closest on features (AI plays, photo import, animation, offline, practice schedules) but costs $110 a year with an account. Wylie's Play Maker is closest in spirit (free, browser-only, no account, AI on Claude) but has no animation or practice plans. Football Play Card is the best-known name (USA Football partner) and has the deepest formation set.
+
+**Where Center Line is still behind.**
+- **Library depth:** 8 formation presets plus your own, against Football Play Card's 36 formations with auto-aligned defenses and FirstDown's 35,000+ plays.
+- **Player accounts and quizzes** (Football Play Card); Center Line shares by drill link, video or print.
+- **Flag football** (5v5 to 9v9): Playwrist, RC Football and Wylie's support it; Center Line is 11-player with high school hashes.
+- **Bring-your-own key** is a hurdle next to RC Football's free AI actions (see section 12).
+- **Not in the App Store**, where eight of these are found.
+
+**Ideas from the comparison.** More formations and defensive fronts (Wing-T, Pro, Twins, 3-4, 4-2-5); a flag football field option; a whole-plan share link that plays every drill in a browser.
+
+Also looked at, not charted: TacticalPad (multi-sport 3D whiteboard, no American football; a rival for soccer), PlaySheet (a simple play-picture viewer), GoRout (wrist devices for play calls) and Pro Quick Draw (college and high school standard).
 
 ---
 

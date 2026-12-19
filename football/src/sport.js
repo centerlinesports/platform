@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-export const APP_VERSION='2026.12.19.12';
+export const APP_VERSION='2026.12.19.14';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -12,7 +12,7 @@ export const APP_VERSION='2026.12.19.12';
 export const FL=200, YD=200/120, FW=Math.round(160/3*YD*100)/100, CY=FW/2, GL=Math.round(10*YD*100)/100;
 // High school hash marks: 53 ft 4 in (17.78 yards) in from each sideline, so they split the width in thirds.
 export const HASH=Math.round(160/9*YD*100)/100;
-export const SPORT={id:'football',name:'Football',emoji:'🏈',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:CY,r:15},since:'2026.12.19.10'};
+export const SPORT={id:'football',name:'Football',title:'Football Playbook',emoji:'🏈',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:CY,r:15},since:'2026.12.19.10'};
 // Words the shared screens use for this sport.
 export const TERM={surface:'field',Surface:'Field',area:'field',ball:'ball',Ball:'Ball',center:'midfield logo',Center:'Midfield logo',centerTip:'double-tap the 50-yard line on the field',moveLines:'Running lines'};
 // skate/back/carry are the core's movement kinds; move:true makes Block and Motion move a player too.

@@ -15,6 +15,7 @@ Fix or add something here once and every sport gets it.
 | Plan list, drills, library, templates, version history | `ui.js`: sport-only controls (nets, resurfacer, goals), style and center pickers, logo, first help lines |
 | Storage (IndexedDB), several windows, export/import, drill links | `samples.js`: sample plan, built-in templates, library tags |
 | Run practice, roster, lines, attendance, parent links, settings, lock, sync | `app.html` (page, styles, colors), `main.js` (module order, startup), `dev.js` |
+| Optional: `playbook.js` (Playbook tab, plays, formations, flip, add to practice, wristband and call sheet print) | `samples.js` exports `PLAYBOOK`, and `main.js`/`dev.js` import `playbook.js` after `actions.js` (football does; see football/README.md) |
 
 **How the two meet.** Core modules import the pack as `sport/<file>.js`. In the
 unbuilt source, `<sport>/src/app.html` has an import map (`"sport/": "./"`) that

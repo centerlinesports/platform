@@ -21,7 +21,7 @@ export function resetEditor(){ G.selection=null; G.drawing=null; G.drag=null; G.
   if(G.histDrill!==G.drill){ const h=G.drill&&histories.get(G.drill.id); G.undoStack=h?h.u:[]; G.redoStack=h?h.r:[]; G.histDrill=G.drill; }
   animReset(true); }
 export function openPlan(id){ const p=G.db.plans.find(x=>x.id===id); if(!p) return; if(G.run&&p!==G.plan) runStop(); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); }
-export function openDrill(id){ const d=G.plan.drills.find(x=>x.id===id); if(!d) return; G.drill=d; resetEditor(); if(G.run&&G.run.drillId!==d.id){ G.run.drillId=d.id; G.run.start=Date.now(); if(G.run.paused) G.run.paused=G.run.start; G.run.beeped=false; G.run.rot=0; runSave(); } saveNow(); renderAll(); closeDrawer(); }
+export function openDrill(id){ const d=G.plan.drills.find(x=>x.id===id); if(!d) return; G.drill=d; resetEditor(); if(G.run&&G.run.drillId!==d.id){ G.run.drillId=d.id; G.run.start=Date.now(); if(G.run.paused) G.run.paused=G.run.start; G.run.beeped=false; G.run.rot=0; G.run.warn=0; runSave(); } G.stnRot=0; saveNow(); renderAll(); closeDrawer(); }
 export function isNarrow(){ return innerWidth<1100; }
 export function openDrawer(){ $('#drawer').classList.add('open'); $('#scrim').classList.add('show'); }
 export function closeDrawer(){ $('#drawer').classList.remove('open'); $('#scrim').classList.remove('show'); }
@@ -115,17 +115,21 @@ export async function snapshotCanvas(){
 }
 export function snapName(ext){ return `${slug(G.plan.name)}-${slug(G.drill.name)}${G.A?'-step'+(G.A.si+1):''}.${ext}`; }
 export async function saveImage(){ try{ const c=await snapshotCanvas(); c.toBlob(bl=>shareOrDownload(bl,snapName('png'),'image/png'),'image/png'); }catch(e){ toast('Could not make the image'); } }
+// A PDF with one US Letter page per canvas, each page a full-bleed JPEG. No library: the file is
+// built by hand (catalog, page tree, one page + image + content stream per canvas, xref table).
+export function pdfFromCanvases(cvs){
+  const enc=new TextEncoder(), parts=[], offs=[]; let len=0; const add=x=>{ const u=typeof x==='string'?enc.encode(x):x; parts.push(u); len+=u.length; };
+  const obj=(n,body)=>{ offs[n]=len; add(`${n} 0 obj\n${body}\nendobj\n`); }, N=cvs.length, last=2+3*N;
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>'); obj(2,`<</Type/Pages/Kids[${cvs.map((_,k)=>`${3+3*k} 0 R`).join(' ')}]/Count ${N}>>`);
+  cvs.forEach((c,k)=>{ const pg=3+3*k, im=pg+1, ct=pg+2, jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1]), img=new Uint8Array(jpg.length); for(let i=0;i<jpg.length;i++) img[i]=jpg.charCodeAt(i);
+    obj(pg,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</Im${k} ${im} 0 R>>>>/Contents ${ct} 0 R>>`);
+    offs[im]=len; add(`${im} 0 obj\n<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`); add(img); add('\nendstream\nendobj\n');
+    const cs=`q 612 0 0 792 0 0 cm /Im${k} Do Q`; obj(ct,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`); });
+  const xref=len; let x=`xref\n0 ${last+1}\n0000000000 65535 f \n`; for(let i=1;i<=last;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  add(x+`trailer\n<</Size ${last+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'}); }
 export async function savePDF(){
-  try{ const c=await snapshotCanvas(); const jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1]); const img=new Uint8Array(jpg.length); for(let i=0;i<jpg.length;i++) img[i]=jpg.charCodeAt(i);
-    const enc=new TextEncoder(), parts=[], offs=[]; let len=0; const add=x=>{ const u=typeof x==='string'?enc.encode(x):x; parts.push(u); len+=u.length; };
-    const obj=(n,body)=>{ offs[n]=len; add(`${n} 0 obj\n${body}\nendobj\n`); };
-    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-    obj(1,'<</Type/Catalog/Pages 2 0 R>>'); obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
-    obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>');
-    offs[4]=len; add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`); add(img); add('\nendstream\nendobj\n');
-    const cs='q 612 0 0 792 0 0 cm /Im0 Do Q'; obj(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
-    const xref=len; let x='xref\n0 6\n0000000000 65535 f \n'; for(let i=1;i<=5;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
-    add(x+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
-    shareOrDownload(new Blob(parts,{type:'application/pdf'}),snapName('pdf'),'application/pdf');
-  }catch(e){ toast('Could not make the PDF'); }
+  try{ const c=await snapshotCanvas(); shareOrDownload(pdfFromCanvases([c]),snapName('pdf'),'application/pdf'); }
+  catch(e){ toast('Could not make the PDF'); }
 }

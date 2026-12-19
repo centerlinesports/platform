@@ -25,10 +25,11 @@
 - **👥 Team:** roster with jersey numbers, names and positions (add one at a time or paste a list) and an attendance record per player; **lines** (4 forward lines, 3 D pairs, 2 goalies) filled by hand or from the roster by position, and **🏒 Use lines** to put a line's real names on a drill by position
 - **Video link** on any drill (YouTube or any https link), shown in the Plans panel and Run practice
 - **👪 Parent & player link:** a read-only page for families with the ticked practices, drill pictures, notes, video links and drills that play; a snapshot link, or (with Sync) one team page link for the season that updates itself. Names only if the coach turns them on
-- **Stations:** split the ice into 2–4 labeled stations with rotations
+- **Stations:** split the ice (or just the half or end on screen) into 2–4 labeled stations, each with an optional coach and focus, plus a rotation chart (groups × rotations, with clock times). Run practice shows gold group tags at each station, warns 10 seconds before a rotation and shows a big Rotate card
 - **Step captions** shown during playback and on snapshots, prints, and video
 - **Plan templates** (built-in outlines and your own) and **version history** for each plan
-- Three print layouts: full plan, one-page practice sheet, and large-type bench card
+- **📄 Practice as PDF:** the whole plan on one Letter page (diagrams, times, stations and rotations, notes, groups, absent), made in the app as a real PDF file, so iPhone and iPad go straight to the Share sheet
+- Three print layouts: full plan, one-page practice sheet, and large-type bench card (each shows station rotations)
 - **Drill library** with tags, search, and run history, to reuse drills in any plan
 - **⭐ Starter drill pack:** 21 original drills, drawn and animated with coaching notes, tagged by skill and age (U8 to Adult), in the library under Show → ⭐ Starter pack
 - **⭐ Starter practices by age** in ＋ New plan: U8 (45 min stations), U10, U12, U14, U16/HS and Adult, built from the starter pack
