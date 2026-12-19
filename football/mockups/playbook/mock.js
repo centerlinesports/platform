@@ -133,13 +133,13 @@ function renderPanel(){
   panel.innerHTML=`<div class="pbSearch"><input placeholder="Search plays, calls, tags" aria-label="Search plays"><button class="sm" data-x="new">＋ Play</button></div>
   <div class="pbChips">${['All','Run','Pass','RPO','3rd down','Red zone','Goal line','Defense','Special teams'].map(t=>`<span class="${t===filter?'on':''}">${t}</span>`).join('')}</div>
   ${[...g].map(([f,ps])=>`<div class="pbGroup"><h4><span>${f}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>
-    ${ps.map(p=>`<div class="pbItem ${p===cur||(cur===FLIP&&p===PLAYS[0])?'on':''}">${mini(p===PLAYS[0]&&cur===FLIP?FLIP:p)}<div class="t"><b>${(p===PLAYS[0]&&cur===FLIP?FLIP:p).name}</b><small>${p.tags.join(' · ')}</small></div><span class="call">${p.call}</span></div>`).join('')}</div>`).join('')}
+    ${ps.map(p=>`<div data-i="${PLAYS.indexOf(p)}" class="pbItem ${p===cur||(cur===FLIP&&p===PLAYS[0])?'on':''}">${mini(p===PLAYS[0]&&cur===FLIP?FLIP:p)}<div class="t"><b>${(p===PLAYS[0]&&cur===FLIP?FLIP:p).name}</b><small>${p.tags.join(' · ')}</small></div><span class="call">${p.call}</span></div>`).join('')}</div>`).join('')}
   <div class="pbThis"><div class="sech" style="margin:4px 0"><span>This play</span></div>
    <label>Name</label><input value="${cur.name}">
    <div style="display:flex;gap:8px"><div style="flex:1"><label>Call (wristband)</label><input value="${cur.call}"></div><div style="flex:1.4"><label>Formation</label><select><option>${cur.formation}</option></select></div></div>
    <label>Tags</label><div class="pbTags">${cur.tags.map(t=>`<span>${t}</span>`).join('')}<span class="add">＋ tag</span></div>
-   <div class="pbRow"><button class="btn">⇄ Flip</button><button class="btn">⧉ Duplicate</button><button class="btn pri">＋ Add to practice</button></div>
-   <div class="pbRow"><button class="btn">🖨 Wristband &amp; call sheet</button></div>
+   <div class="pbRow"><button class="btn" data-x="flip">⇄ Flip</button><button class="btn">⧉ Duplicate</button><button class="btn pri" data-x="add">＋ Add to practice</button></div>
+   <div class="pbRow"><button class="btn" data-x="print">🖨 Wristband &amp; call sheet</button></div>
    <label>Notes</label><textarea rows="4" style="width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font:inherit;font-size:14px">${cur.notes}</textarea>
   </div>`;
 }
@@ -148,6 +148,13 @@ function callChip(on){ let c=$('#pbCall'); if(!on){ if(c) c.remove(); return; } 
 function show(d){ const tt=$('#toast'); if(tt) tt.classList.remove('show'); $('#drawerBody').scrollTop=0; cur=d; G.drill=d; resetEditor(); renderAll(); patchHeader(); renderPanel(); callChip(true); }
 function patchHeader(){ const t=$('#title'); if(t) t.textContent='🏈 Playbook'; const s=$('#drillSel'); if(s){ s.innerHTML=PLAYS.map(p=>`<option ${p===cur?'selected':''}>${p===PLAYS[0]&&cur===FLIP?FLIP.name:p.name}</option>`).join(''); } }
 
+panel.addEventListener('click',e=>{ const x=e.target.closest('[data-x]'); if(x){ ({new:PBM.newPlay,flip:()=>cur===FLIP?PBM.book(0):PBM.flip(),add:PBM.addToPractice,print:()=>PBM.print('band')})[x.dataset.x](); return; }
+  const it=e.target.closest('.pbItem[data-i]'); if(it){ show(PLAYS[+it.dataset.i]); if(innerWidth<1100) PBM.drawer(false); } });
+// Mockup modals: the tab rows switch, the buttons close the sheet (Add shows the practice).
+document.addEventListener('click',e=>{ const mc=e.target.closest('#modal .mcard'); if(!mc||!document.body.classList.contains('pbm')) return;
+  const sp=e.target.closest('.seg2 span'); if(sp){ const t=sp.textContent; if(/Wristband with/.test(t)) PBM.print('pics'); else if(/Wristband/.test(t)) PBM.print('band'); else if(/Call sheet/.test(t)) PBM.print('sheet'); else { sp.parentNode.querySelectorAll('span').forEach(z=>z.classList.toggle('on',z===sp)); } return; }
+  const b=e.target.closest('.btn'); if(b){ closeModal(); if(/Add 2 plays/.test(b.textContent)) PBM.inPractice(); } },true);
+document.body.classList.add('pbm');
 /* ---------- screens ---------- */
 const svgF=k=>{ const f=FORM[k]; const d={objects:f.objs(),lines:[]}; return mini(d,120,78); };
 window.PBM={
