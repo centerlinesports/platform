@@ -54,8 +54,8 @@ export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPOR
    menu lists it only on phones. */
 export const MENU_SUBS={
   ai:['✨','AI tools',()=>[['aiOpen','✨','Describe a drill','Type or say it, AI draws it'],['aiChange','✨','Change this drill','Easier, harder, more players…'],['aiPlanOpen','✨','Plan a practice','A whole plan from a few words']]],
-  dl:['⬇︎','Download & print',()=>[['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
-  share:['🔗','Share a drill',()=>[['shareDrill','🔗','Share drill link','Anyone can open it'],['openLink','📥','Open a drill link…','Paste a link someone sent']]],
+  dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
   help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
@@ -136,7 +136,7 @@ applySecs();
 export function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
-  menu.innerHTML=it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
+  menu.innerHTML=it('sharePlan','🔗','Share plan link')+it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
   const r=$('#btnPlanMenu').getBoundingClientRect(); menu.style.top=(r.bottom+6)+'px'; menu.style.right='auto'; menu.style.left=Math.max(8,Math.min(r.right-240,innerWidth-248))+'px'; menu.style.maxHeight=(innerHeight-r.bottom-14)+'px';
   menu.classList.add('show'); G.menuKind='plan'; }
 (()=>{ const list=$('#drillList'); let drag=null;
@@ -276,6 +276,7 @@ export function openSettings(tab){
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
+  for(const f of G.hooks.settings) f();
 }
 export const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
 export function colorRowH(k,label,cur,teamOpt){
@@ -327,10 +328,28 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.19.11',only:'hockey',items:()=>[
+  {v:'2026.12.19.14',only:'hockey',items:()=>[
     '🌐 Drill exchange: 📚 Library now has a 🌐 Exchange tab with drills other coaches shared. Search, filter by age group and skill, and copy any of them into your plan or library, free.',
     '🌐 Share your own drill with every coach: ☰ → This drill → 🌐 Share to exchange. Add your name and team if you like; your plans, roster and player names are never shared.',
     '⚑ Report a drill that doesn\'t belong, and drill links from others are now checked more carefully before they are drawn.']},
+  {v:'2026.12.19.13',items:()=>[
+    `📄 Practice as PDF (⋯ → Download & print): the whole practice on one page, every drill with its ${TERM.surface} diagram, times, notes, stations and groups. It's a real PDF file, so on iPhone and iPad it goes straight to the Share sheet.`,
+    'Stations: give each station a coach and a focus, and see the rotation chart (which group is where, with clock times).',
+    `Stations on a Half view now split just that part of the ${TERM.surface}.`,
+    'Run practice: gold group tags show who is at each station, a warning beep 10 seconds before a rotation, and a big Rotate card showing where each group goes.',
+    'Printed plans show each station\'s coach and focus and the rotation chart.']},
+  {v:'2026.12.19.12',items:()=>[
+    'Share a whole practice by link: ⋯ → 🔗 Share → Share plan link (or ⋯ on This plan). Whoever opens it sees every drill in any browser, then ▶︎ Open and play, and can keep it. No account, nothing uploaded; roster names stay on your device.',
+    'Open a shared link… (⋯ → 🔗 Share) takes plan links as well as drill links.',
+    '✨ Plan a practice has age-group presets: tap U8, U10, U12, U14, '+(SPORT.id==='football'?'HS':'U16/HS')+' or Adult and a length, and the plan follows that age\'s rules. The text box is optional once an age is picked.',
+    ...(SPORT.id==='hockey'?['⭐ Starter drill pack: 21 new drills, drawn and animated with coaching notes, tagged by skill and age. 📚 Library → Show → ⭐ Starter pack.',
+      '⭐ Starter practices by age in ＋ New plan: U8, U10, U12, U14, U16/HS and Adult, every drill drawn. No AI key needed.']:[])]},
+  {v:'2026.12.19.11',only:'football',items:()=>[
+    '🏈 Playbook: your plays get their own tab, first in the Plans panel. Plays are grouped by formation, with a call (the wristband number), tags (Run, Pass, 3rd down, Red zone…), search, and a small picture of each play.',
+    '＋ Play starts from a formation (Shotgun Trips, 2x2, I-Form, Singleback, Pistol, Empty, a 4-3 defense, Punt) or one you saved with 💾 Save formation. ✨ AI can draw a play from words or a whiteboard photo.',
+    '⇄ Flip makes Trips Right into Trips Left as a new play. ＋ Add to practice puts plays into a practice as a team period (vs air, vs scout team or live, with reps) that follows the play when you change it.',
+    '🖨 Print wristband cards (with or without pictures), a call sheet grouped by tag, or play sheets.',
+    'The app is now Football Playbook. Practice plans are on the Practice tab, and Settings → Look can hide that tab if you only draw plays.']},
   {v:'2026.12.19.10',only:'football',items:()=>[
     'The first Football Practice Planner: a full 120-yard field with end zones, yard lines, numbers, hash marks and goalposts.',
     'Football positions (QB, RB, FB, WR, TE, OL, C, DL, LB, CB, S, K, P), Offense and Defense teams, and football lines: Route, Backpedal, Ball carrier, Motion, Block (ends in a T), Pass and Kick.',

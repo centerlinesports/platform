@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.19.8';
+const APP_VERSION='2026.12.19.13';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -413,7 +413,7 @@ const DBNAME=SPORT.id+'Planner';
 const STORE=DBNAME+'.v1', SSTORE=DBNAME+'.settings.v1';
 const APP_NAME=SPORT.name+'PracticePlanner'; // the "app" field in exported files and the sync gist
 const SYNC={key:DBNAME+'.sync.v1',file:SPORT.id+'-planner-sync.json',desc:SPORT.name+' Practice Planner sync (encrypted)',app:APP_NAME};
-const TITLE=SPORT.name+' Plans';
+const TITLE=SPORT.title||SPORT.name+' Plans';
 const LINE_KINDS=Object.keys(KIND);
 const isLineTool=t=>LINE_KINDS.includes(t);
 // Lines that move a player (not the puck or ball). A pack can add its own with move:true (football's Block, Motion).
@@ -447,9 +447,9 @@ const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 // Plan and drill shapes: sample plan, new drills, normalising old data.
 
 /* ================= data ================= */
-function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[]},objects:[],lines:[]}; }
+function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[],coaches:[],focus:[]},objects:[],lines:[]}; }
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
-function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
+function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[],coaches:Array.isArray(st.coaches)?st.coaches.map(x=>String(x||'').slice(0,30)):[],focus:Array.isArray(st.focus)?st.focus.map(x=>String(x||'').slice(0,80)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
   d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),...(l.solid?{solid:true}:{}),...(+l.op?{op:Math.min(.9,Math.max(.1,+l.op))}:{}),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
@@ -492,6 +492,10 @@ const BUILTIN_TPL=[
   {id:'b45',name:'45 min U8 stations',drills:[['Warm-up and fun',7,'Tag with a ball, red light green light.'],['Stations (rotate every 8 min)',24,'Three stations: dribbling, passing, shooting.'],['Small-sided game',10,'3v3, no goalkeepers.'],['Wrap-up',4,'Water, high fives.']]},
   {id:'b75',name:'75 min with goalkeepers',drills:[['Warm-up and keeper handling',10,''],['Possession',15,'Rondos into positional play.'],['Build-up from the back',15,'Keeper and back line, play through the thirds.'],['Attacking patterns',15,'Overlaps, crosses and finishing.'],['Set pieces',8,'Corners and free kicks.'],['Scrimmage',12,'']]}];
 const TAG_PRESETS=['Warm-up','Dribbling','Passing','Shooting','Finishing','Possession','Rondos','Pressing','Defending','Transitions','Small-sided games','Goalkeepers','Set pieces','Conditioning','Cool-down','Fun','Full field','Half field','Stations','U8','U10','U12','U14','U16+'];
+
+// No starter drill pack or drawn starter practices for this sport yet (hockey has both).
+const STARTER_PACK=[];
+const STARTER_PLANS=[];
 
 /* ---------- shared/planner/storage.js ---------- */
 // Saving: IndexedDB (one record per plan), localStorage fallback, other-window sync.
@@ -743,12 +747,8 @@ function rinkMarkup(sfx,nets,r=0){
 }
 const H2=R1(FW/2);
 const STN_REGIONS={2:[[0,0,100,FW],[100,0,100,FW]],3:[[0,0,66.67,FW],[66.67,0,66.66,FW],[133.33,0,66.67,FW]],4:[[0,0,100,H2],[100,0,100,H2],[0,H2,100,H2],[100,H2,100,H2]]};
-function stationMarkup(d,r=0){ const st=d.stations; if(!st||!st.n) return ''; const R=STN_REGIONS[st.n]; let s='<g>';
-  const lines=st.n===2?[[100,0,100,FW]]:st.n===3?[[66.67,0,66.67,FW],[133.33,0,133.33,FW]]:[[100,0,100,FW],[0,H2,200,H2]];
-  for(const [x1,y1,x2,y2] of lines) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7c3aed" stroke-width=".9" stroke-dasharray="3 2" opacity=".85"/>`;
-  R.forEach(([x,y,w,h],i)=>{ const t=`${i+1} · ${stnName(d,i)}`, fw=Math.min(w-8,t.length*1.75+3), cx=x+w/2, cy=y+(y===0?9:h-9);
-    s+=`<g transform="translate(${R1(cx)} ${R1(cy)})${r?` rotate(${-r})`:''}"><rect x="${R1(-fw/2)}" y="-2.4" width="${R1(fw)}" height="4.8" rx="2.4" fill="#7c3aed" opacity=".92"/><text font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="2.8" fill="#fff" text-anchor="middle" dy="1">${esc(t.length>34?t.slice(0,33)+'…':t)}</text></g>`; });
-  return s+'</g>'; }
+// The stations (split the field and rotate groups) are drawn by the core; STN_REGIONS is the full-surface split.
+function stationMarkup(d,r=0,grp){ return stnMarkup(d,r,STN_REGIONS,1.2,grp); }
 function getView(v){ return {...(VIEWS[v]||VIEWS.full)}; }
 function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';
@@ -827,6 +827,43 @@ function netIcon(rotDeg,mini){ const g=GOAL[mini?'minigoal':'net']; return `<svg
 
 /* ================= shared drawing ================= */
 const stnName=(d,i)=>(d.stations&&d.stations.names[i])||'Station '+(i+1);
+const stnCoach=(d,i)=>(d.stations&&d.stations.coaches&&d.stations.coaches[i])||'';
+const stnFocus=(d,i)=>(d.stations&&d.stations.focus&&d.stations.focus[i])||'';
+// Where the stations go. On the full surface each pack gives its own split (FULL = the pack's
+// STN_REGIONS, e.g. hockey's three zones at the blue lines). On a half or end view the stations
+// split what is on screen: 2 = top and bottom (or left and right on a wide view), 3 = strips,
+// 4 = quarters. Returns the regions {x,y,w,h} and the dividing lines [x1,y1,x2,y2].
+function stnLayout(d,FULL){ const n=d.stations.n, SH=Math.max(...FULL[2].map(r=>r[1]+r[3])), v=VIEWS[d.view];
+  let R; if(!v||d.view==='full'||v.w>=190) R=FULL[n].map(([x,y,w,h])=>({x,y,w,h}));
+  else { const x=Math.max(0,v.x), w=Math.min(200,v.x+v.w)-x, h=SH;
+    if(n===4) R=[[0,0],[1,0],[0,1],[1,1]].map(([i,j])=>({x:x+i*w/2,y:j*h/2,w:w/2,h:h/2}));
+    else if(n===2&&w<1.3*h) R=[0,1].map(j=>({x,y:j*h/2,w,h:h/2}));
+    else R=[...Array(n)].map((_,i)=>({x:x+i*w/n,y:0,w:w/n,h})); }
+  const L=[], key=new Set(), add=l=>{ const k=l.map(R1).join(); if(!key.has(k)){ key.add(k); L.push(l); } }, X1=Math.max(...R.map(r=>r.x+r.w)), Y1=Math.max(...R.map(r=>r.y+r.h)), X0=Math.min(...R.map(r=>r.x));
+  for(const r of R){ if(r.x+r.w<X1-.5) add([r.x+r.w,r.y,r.x+r.w,r.y+r.h]); if(r.y+r.h<Y1-.5) add([X0,r.y+r.h,X1,r.y+r.h]); }
+  return {R,L}; }
+// Which group is at each station in rotation r (0-based): group g starts at station g and moves
+// up one station each rotation. With more groups than stations, groups share; with fewer, some
+// stations are empty that rotation. Returns, per station, the list of group numbers (1-based).
+function stnGroupsAt(d,r,nGroups){ const n=d.stations.n, gs=nGroups||n, out=[...Array(n)].map(()=>[]); for(let g=0;g<gs;g++) out[(g+r)%n].push(g+1); return out; }
+// The rotation chart: one row per rotation, with its clock time when the plan has a start time.
+function stnChart(p,d){ const st=d.stations, n=st.n; if(!n) return null; const i=p?p.drills.indexOf(d):-1, gs=(p&&p.groups&&p.groups.length)||n;
+  return {gs,rows:[...Array(n)].map((_,r)=>({r,t:p&&p.startTime&&i>=0?clockAt(p.startTime,offsetMin(p,i)+r*st.every):'',min:r*st.every,at:[...Array(gs)].map((_,g)=>(g+r)%n)}))}; }
+// The rotation chart under the stations: one row per rotation (with its clock time when the plan has
+// a start time), one column per group, each cell the station that group is at.
+function stnChartH(p,d,cls='stnc',numOnly){ const c=stnChart(p,d); if(!c) return ''; const st=d.stations;
+  return `<table class="${cls}"><thead><tr><th>${p&&p.startTime?'Time':'Rotation'}</th>${[...Array(c.gs)].map((_,g)=>`<th>Group ${g+1}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r=>`<tr><td class="stt">${r.t||'Rot. '+(r.r+1)}<small>${r.t?'':` · ${r.min}′`}</small></td>${r.at.map(s=>`<td><b>${s+1}</b>${numOnly?'':' '+esc(stnName(d,s))}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+// The stations drawn on the surface: purple dashed dividers and a numbered name tag in each.
+// k scales the tags for bigger fields; grp (Run practice) adds a gold chip saying which group is there now.
+function stnMarkup(d,r,FULL,k=1,grp){ const st=d.stations; if(!st||!st.n||!FULL[st.n]) return ''; const {R,L}=stnLayout(d,FULL); let s='<g class="stn">';
+  for(const [x1,y1,x2,y2] of L) s+=`<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="#7c3aed" stroke-width="${R1(.7*k)}" stroke-dasharray="${R1(2.4*k)} ${R1(1.6*k)}" opacity=".8"/>`;
+  const top=Math.min(...R.map(q=>q.y)), fs=2.3*k, th=4*k;
+  R.forEach((q,i)=>{ const t=`${i+1} · ${stnName(d,i)}`, fw=Math.max(8*k,Math.min(q.w-6*k,t.length*fs*.63+3*k)), up=q.y<=top+.5, cx=q.x+q.w/2, cy=q.y+(up?8*k:q.h-8*k);
+    const tt=t.length*fs*.63+3*k>fw?t.slice(0,Math.max(4,Math.floor((fw-3*k)/(fs*.63))-1))+'…':t;
+    const g=grp&&grp[i]&&grp[i].length?grp[i].map(x=>'Group '+x).join(' + '):'', gw=g.length*fs*.6+4*k, gy=up?th+.6*k:-(th+.6*k);
+    s+=`<g transform="translate(${R1(cx)} ${R1(cy)})${r?` rotate(${-r})`:''}"><rect x="${R1(-fw/2)}" y="${R1(-th/2)}" width="${R1(fw)}" height="${R1(th)}" rx="${R1(th/2)}" fill="#7c3aed" opacity=".9"/><text font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="${R1(fs)}" fill="#fff" text-anchor="middle" dy="${R1(fs*.35)}">${esc(tt)}</text>`+
+      (g?`<g class="stng" transform="translate(0 ${R1(gy)})"><rect x="${R1(-gw/2)}" y="${R1(-th/2)}" width="${R1(gw)}" height="${R1(th)}" rx="${R1(th/2)}" fill="#f59e0b" stroke="#fff" stroke-width="${R1(.3*k)}"/><text font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="${R1(fs)}" fill="#111" text-anchor="middle" dy="${R1(fs*.35)}">${esc(g)}</text></g>`:'')+'</g>'; });
+  return s+'</g>'; }
 // Glow behind the player who has the puck (or ball) while the drill plays.
 function hlMarkup(rr,k){ return `<circle class="hl" r="${R1(rr+1.9*k)}" fill="#facc15" fill-opacity=".45" stroke="#eab308" stroke-width="${R1(.55*k)}"/>`; }
 function drillSVG(d,sfx,px,styleKey,fr){
@@ -1023,7 +1060,9 @@ function applyView(){
   document.querySelectorAll('#camSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===G.cam));
   for(const r of [$('#viewClipR'),$('#viewFitR')]){ r.setAttribute('x',b.x); r.setAttribute('y',b.y); r.setAttribute('width',b.w); r.setAttribute('height',b.h); }
 }
-function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot); if(G.cam!=='flat') fitTilt(); }
+// In Run practice the stations also show which group is at each one right now (G.stnRot, set by run.js).
+const runStnGroups=()=>{ const st=G.drill.stations; return G.run&&st&&st.n?stnGroupsAt(G.drill,Math.min(G.stnRot||0,st.n-1),G.plan.groups&&G.plan.groups.length):null; };
+function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot,runStnGroups()); if(G.cam!=='flat') fitTilt(); }
 function renderLines(){
   const show=G.settings.showSteps&&maxStep()>1, cur=G.A?G.A.si+1:0; let s='';
   const mode=G.A?(G.settings.animLines||'all'):'all';
@@ -1171,15 +1210,15 @@ function renderHeader(){
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(G.drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(G.drill.view)?'left':'right')+' end. Switch ends.');
 }
 function renderPlanList(){
-  $('#planList').innerHTML=[...G.db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`).join('');
+  $('#planList').innerHTML=G.db.plans.filter(p=>!p.book).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`).join('');
 }
 function renderDrillList(){
-  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
+  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${Array.isArray(d.plays)&&d.plays.length?'<span class="pbadge">PLAY</span>':''}${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
   $('#totalMin').textContent=sumMin(G.plan)+' min total'+(G.plan.startTime?' · ends at '+clockAt(G.plan.startTime,sumMin(G.plan)):'')+(canEdit()&&G.plan.drills.length>1?' · drag ⋮⋮ to move':'');
   renderSecSums();
 }
 // Plans panel sections fold up (▾ / ▸); a folded one shows a summary in its header.
-function renderSecSums(){ const n=G.db.plans.length, put=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
+function renderSecSums(){ const n=G.db.plans.filter(p=>!p.book).length, put=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
   put('#sumPlans',n+' plan'+(n===1?'':'s')); put('#sumPlan',G.plan.name||'Untitled'); put('#sumDrill',(G.drill.name||'Drill')+' · '+(+G.drill.minutes||0)+' min'); }
 function renderCaptions(){ const box=$('#capBox'); if(!box) return; const n=G.drill.lines.length?maxStep():0;
   if(!n){ box.innerHTML=''; return; } const caps=G.drill.captions||{};
@@ -1188,12 +1227,19 @@ function renderCaptions(){ const box=$('#capBox'); if(!box) return; const n=G.dr
 function renderStations(){ const box=$('#stnBox'); if(!box) return; const st=G.drill.stations, dis=canEdit()?'':' disabled';
   const k=G.drill.id+':'+st.n+':'+canEdit(); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
   box.innerHTML=`<div class="fld" style="margin-bottom:4px">Stations <span class="note">(split the ${TERM.area} and rotate groups)</span></div><div class="cseg" style="display:inline-flex">${[[0,'None'],[2,'2'],[3,'3'],[4,'4']].map(([v,l])=>`<button class="${st.n===v?'on':''}" data-act="stnN" data-v="${v}"${dis}>${l}</button>`).join('')}</div>`+
-   (st.n?`<label class="fld">Rotate every (minutes)<input id="stnEvery" type="number" min="1" max="60" inputmode="numeric" value="${st.every}"${dis}></label>`+[...Array(st.n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-stn="${i}" maxlength="30" placeholder="Station ${i+1}" value="${esc(st.names[i]||'')}"${dis}></label>`).join(''):''); }
+   (st.n?`<div class="stnev"><label>Rotate every <input id="stnEvery" type="number" min="1" max="60" inputmode="numeric" value="${st.every}"${dis}> min</label><span id="stnTot" class="note"></span></div>`+
+    [...Array(st.n)].map((_,i)=>`<div class="stnr"><span class="stnn">${i+1}</span><div class="stnf"><input data-stn="${i}" maxlength="30" placeholder="Station ${i+1} name" value="${esc(st.names[i]||'')}"${dis} aria-label="Station ${i+1} name"><div class="stn2"><input data-stc="${i}" maxlength="30" placeholder="Coach" value="${esc(stnCoach(G.drill,i))}"${dis} aria-label="Station ${i+1} coach"><input data-stf="${i}" maxlength="80" placeholder="Focus / key point" value="${esc(stnFocus(G.drill,i))}"${dis} aria-label="Station ${i+1} focus"></div></div></div>`).join('')+
+    `<div id="stnChart"></div>`:''); renderStnChart(); }
+function renderStnChart(){ const el=$('#stnChart'), st=G.drill.stations; if(!el||!st.n) return; const tot=$('#stnTot'), m=+G.drill.minutes||0, used=st.every*st.n;
+  if(tot) tot.textContent=`${st.n} rotations × ${st.every} min = ${used} min${m&&m!==used?` (drill is ${m} min)`:''}`;
+  const ng=G.plan.groups&&G.plan.groups.length;
+  el.innerHTML=`<div class="fld" style="margin:8px 0 2px">Rotation chart</div>`+stnChartH(G.plan,G.drill,'stnc',true)+`<p class="note" style="margin:4px 0 0">Each group moves to the next station when the timer goes off. ${ng?`Uses this plan's ${ng} groups from 👥 Groups.`:`Make groups in 👥 Groups to rotate real players.`}</p>`; }
 function renderDrawer(){ renderCaptions(); renderStations();
   renderPlanList(); renderDrillList();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!canEdit(); };
   setV('#pName',G.plan.name); setV('#pDate',G.plan.date||''); setV('#dName',G.drill.name); setV('#dMin',G.drill.minutes); setV('#dNotes',G.drill.notes);
   $('#dNets').checked=G.drill.nets!==false; $('#dNets').disabled=!canEdit(); $('#pStart').value=G.plan.startTime||''; $('#pStart').disabled=!canEdit();
+  for(const f of G.hooks.drawer) f();
 }
 function renderCapView(){ const el=$('#capView'); if(!el) return; const c=G.A&&G.drill.captions&&G.drill.captions[G.A.si+1]; el.hidden=!c; if(c) el.textContent=(G.A.steps.length>1?`Step ${G.A.si+1}: `:'')+c; }
 const setText=(el,t)=>{ if(el&&el.textContent!==t) el.textContent=t; };
@@ -1209,7 +1255,10 @@ function renderAnimBar(){ renderCapView();
 }
 function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`${TERM.Surface}: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
 function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
-function renderAll(){ document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
+// Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
+// drawer after the Plans panel is drawn, settings after Settings opens.
+G.hooks={pre:[],drawer:[],settings:[]};
+function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
 
 /* ---------- shared/planner/edit.js ---------- */
 // Editing: add, move, copy, delete, undo.
@@ -1499,7 +1548,7 @@ function resetEditor(){ G.selection=null; G.drawing=null; G.drag=null; G.zoom=nu
   if(G.histDrill!==G.drill){ const h=G.drill&&histories.get(G.drill.id); G.undoStack=h?h.u:[]; G.redoStack=h?h.r:[]; G.histDrill=G.drill; }
   animReset(true); }
 function openPlan(id){ const p=G.db.plans.find(x=>x.id===id); if(!p) return; if(G.run&&p!==G.plan) runStop(); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); }
-function openDrill(id){ const d=G.plan.drills.find(x=>x.id===id); if(!d) return; G.drill=d; resetEditor(); if(G.run&&G.run.drillId!==d.id){ G.run.drillId=d.id; G.run.start=Date.now(); if(G.run.paused) G.run.paused=G.run.start; G.run.beeped=false; G.run.rot=0; runSave(); } saveNow(); renderAll(); closeDrawer(); }
+function openDrill(id){ const d=G.plan.drills.find(x=>x.id===id); if(!d) return; G.drill=d; resetEditor(); if(G.run&&G.run.drillId!==d.id){ G.run.drillId=d.id; G.run.start=Date.now(); if(G.run.paused) G.run.paused=G.run.start; G.run.beeped=false; G.run.rot=0; G.run.warn=0; runSave(); } G.stnRot=0; saveNow(); renderAll(); closeDrawer(); }
 function isNarrow(){ return innerWidth<1100; }
 function openDrawer(){ $('#drawer').classList.add('open'); $('#scrim').classList.add('show'); }
 function closeDrawer(){ $('#drawer').classList.remove('open'); $('#scrim').classList.remove('show'); }
@@ -1593,19 +1642,23 @@ async function snapshotCanvas(){
 }
 function snapName(ext){ return `${slug(G.plan.name)}-${slug(G.drill.name)}${G.A?'-step'+(G.A.si+1):''}.${ext}`; }
 async function saveImage(){ try{ const c=await snapshotCanvas(); c.toBlob(bl=>shareOrDownload(bl,snapName('png'),'image/png'),'image/png'); }catch(e){ toast('Could not make the image'); } }
+// A PDF with one US Letter page per canvas, each page a full-bleed JPEG. No library: the file is
+// built by hand (catalog, page tree, one page + image + content stream per canvas, xref table).
+function pdfFromCanvases(cvs){
+  const enc=new TextEncoder(), parts=[], offs=[]; let len=0; const add=x=>{ const u=typeof x==='string'?enc.encode(x):x; parts.push(u); len+=u.length; };
+  const obj=(n,body)=>{ offs[n]=len; add(`${n} 0 obj\n${body}\nendobj\n`); }, N=cvs.length, last=2+3*N;
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>'); obj(2,`<</Type/Pages/Kids[${cvs.map((_,k)=>`${3+3*k} 0 R`).join(' ')}]/Count ${N}>>`);
+  cvs.forEach((c,k)=>{ const pg=3+3*k, im=pg+1, ct=pg+2, jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1]), img=new Uint8Array(jpg.length); for(let i=0;i<jpg.length;i++) img[i]=jpg.charCodeAt(i);
+    obj(pg,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</Im${k} ${im} 0 R>>>>/Contents ${ct} 0 R>>`);
+    offs[im]=len; add(`${im} 0 obj\n<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`); add(img); add('\nendstream\nendobj\n');
+    const cs=`q 612 0 0 792 0 0 cm /Im${k} Do Q`; obj(ct,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`); });
+  const xref=len; let x=`xref\n0 ${last+1}\n0000000000 65535 f \n`; for(let i=1;i<=last;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  add(x+`trailer\n<</Size ${last+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'}); }
 async function savePDF(){
-  try{ const c=await snapshotCanvas(); const jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1]); const img=new Uint8Array(jpg.length); for(let i=0;i<jpg.length;i++) img[i]=jpg.charCodeAt(i);
-    const enc=new TextEncoder(), parts=[], offs=[]; let len=0; const add=x=>{ const u=typeof x==='string'?enc.encode(x):x; parts.push(u); len+=u.length; };
-    const obj=(n,body)=>{ offs[n]=len; add(`${n} 0 obj\n${body}\nendobj\n`); };
-    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-    obj(1,'<</Type/Catalog/Pages 2 0 R>>'); obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
-    obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>');
-    offs[4]=len; add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`); add(img); add('\nendstream\nendobj\n');
-    const cs='q 612 0 0 792 0 0 cm /Im0 Do Q'; obj(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
-    const xref=len; let x='xref\n0 6\n0000000000 65535 f \n'; for(let i=1;i<=5;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
-    add(x+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
-    shareOrDownload(new Blob(parts,{type:'application/pdf'}),snapName('pdf'),'application/pdf');
-  }catch(e){ toast('Could not make the PDF'); }
+  try{ const c=await snapshotCanvas(); shareOrDownload(pdfFromCanvases([c]),snapName('pdf'),'application/pdf'); }
+  catch(e){ toast('Could not make the PDF'); }
 }
 
 /* ---------- shared/planner/video.js ---------- */
@@ -1647,30 +1700,109 @@ async function recordVideo(){
   if(ext!=='mp4') toast('Saved as WebM: this browser can’t record MP4');
 }
 function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:iconPts(k)},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,end:'pivot'},{w:.9})}</svg>Pivot</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true,end:'screen'},{w:.9})}</svg>Screen</span>`; }
+// Stations on paper: each station with its coach and focus, then the rotation chart.
+function stnPrintH(d,brief){ const st=d.stations; if(!st||!st.n) return '';
+  const list=[...Array(st.n)].map((_,j)=>`<li><b>${esc(stnName(d,j))}</b>${stnCoach(d,j)?` · ${esc(stnCoach(d,j))}`:''}${stnFocus(d,j)&&!brief?` · <i>${esc(stnFocus(d,j))}</i>`:''}</li>`).join('');
+  return `<div class="pstn"><b>Stations</b> · ${st.n} × ${st.every} min${brief?'':`<ol>${list}</ol>`}${stnChartH(G.plan,d)}</div>`; }
 function printSheet(){
   const ps=G.settings.printStyle==='same'?null:G.settings.printStyle;
   let h=`<div class="shtop"><div><h1>${esc(G.plan.name)}</h1><div class="meta">${esc(fmtDate(G.plan.date))}${G.plan.startTime?` · ${clockAt(G.plan.startTime,0)}–${clockAt(G.plan.startTime,sumMin(G.plan))}`:''} · ${G.plan.drills.length} drills · ${sumMin(G.plan)} min</div></div><div class="legend">${legendH()}</div></div><div class="sheet">`;
   G.plan.drills.forEach((d,i)=>{ const caps=Object.keys(d.captions||{}).sort((a,b)=>a-b).map(k=>`${k}. ${d.captions[k]}`).join(' · ');
-    h+=`<section class="sd"><h3><span>${i+1}. ${esc(d.name)}</span><span>${G.plan.startTime?drillClock(G.plan,i)+' · ':''}${+d.minutes||0}′</span></h3>${drillSVG(d,'s'+i,0,ps)}${d.notes||caps?`<div class="sn">${esc(d.notes||'')}${caps?`<div class="sc">${esc(caps)}</div>`:''}</div>`:''}</section>`; });
+    h+=`<section class="sd"><h3><span>${i+1}. ${esc(d.name)}</span><span>${G.plan.startTime?drillClock(G.plan,i)+' · ':''}${+d.minutes||0}′</span></h3>${drillSVG(d,'s'+i,0,ps)}${stnPrintH(d,true)}${d.notes||caps?`<div class="sn">${esc(d.notes||'')}${caps?`<div class="sc">${esc(caps)}</div>`:''}</div>`:''}</section>`; });
   return h+'</div>'; }
 function printBench(){
   let h=`<div class="bench"><h1>${esc(G.plan.name)}</h1><div class="meta">${esc(fmtDate(G.plan.date))}${G.plan.startTime?` · ${clockAt(G.plan.startTime,0)}–${clockAt(G.plan.startTime,sumMin(G.plan))}`:''} · ${sumMin(G.plan)} min</div><table>`;
   G.plan.drills.forEach((d,i)=>{ const caps=Object.keys(d.captions||{}).sort((a,b)=>a-b).map(k=>esc(d.captions[k])); const pts=caps.length?caps:(d.notes||'').split('\n').filter(x=>x.trim()).slice(0,3).map(esc);
-    h+=`<tr><td class="bt">${G.plan.startTime?drillClock(G.plan,i):i+1+'.'}</td><td><b>${esc(d.name)}</b> <span class="bm">${+d.minutes||0} min</span>${pts.length?`<ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}</td></tr>`; });
+    h+=`<tr><td class="bt">${G.plan.startTime?drillClock(G.plan,i):i+1+'.'}</td><td><b>${esc(d.name)}</b> <span class="bm">${+d.minutes||0} min</span>${pts.length?`<ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}${d.stations&&d.stations.n?stnChartH(G.plan,d):''}</td></tr>`; });
   const gt=groupsText(G.plan); const absent=G.plan.absent.map(rosterName).filter(Boolean);
   if(gt||absent.length) h+=`</table><table><tr><td>${gt?`<b>Groups</b><ul>${gt.split('\n').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${absent.length?`<div class="bm">Absent: ${esc(absent.join(', '))}</div>`:''}</td></tr>`;
   return h+'</table></div>'; }
+/* ---- 📄 Practice as PDF: the whole plan on one Letter page, drawn on a canvas in the app ----
+   Every drill gets a card: number, name, clock time and minutes, the diagram, stations (with coach,
+   focus and the rotation chart), notes and step captions. 1-2 drills fill one column, up to 6 use
+   two and up to 12 use three; a longer plan carries on to more pages. The legend shows only the line
+   types the plan uses, and the last page ends with the groups and who is absent. Made in the app (no
+   print dialog), so on iPhone and iPad it goes straight to the Share sheet. */
+const PFONT='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
+function fitLine(g,t,w){ t=String(t||''); if(g.measureText(t).width<=w) return t; while(t.length>1&&g.measureText(t+'…').width>w) t=t.slice(0,-1); return t+'…'; }
+function rrect(g,x,y,w,h,r){ g.beginPath(); if(g.roundRect) g.roundRect(x,y,w,h,r); else g.rect(x,y,w,h); }
+// The text under a card's diagram, as paragraphs with a style: h = purple heading, s = small gray, n = normal.
+function cardParas(p,d){ const out=[], st=d.stations;
+  if(st&&st.n){ out.push(['h',`Stations · ${st.n} × ${st.every} min`]);
+    for(let j=0;j<st.n;j++) out.push(['n',`${j+1}. ${stnName(d,j)}${stnCoach(d,j)?' · '+stnCoach(d,j):''}${stnFocus(d,j)?': '+stnFocus(d,j):''}`]);
+    const c=stnChart(p,d); c.rows.forEach(r=>out.push(['s',`${r.t||'Rotation '+(r.r+1)}   `+r.at.map((s,g)=>`G${g+1}→${s+1}`).join('  ')])); }
+  if(d.notes&&d.notes.trim()) out.push(['n',d.notes.trim()]);
+  const caps=Object.keys(d.captions||{}).sort((a,b)=>a-b); if(caps.length) out.push(['s',caps.map(k=>`${k}. ${d.captions[k]}`).join('\n')]);
+  return out; }
+async function pdfCard(g,p,d,i,x0,y0,w,h,cols,ps){
+  const pad=18, NAVY='#1e3350';
+  g.lineWidth=2; g.strokeStyle='#cbd5e1'; rrect(g,x0,y0,w,h,14); g.stroke();
+  // heading: number badge, name, then clock time and minutes on the right
+  const hf=cols===3?26:30, cy=y0+pad+20; g.fillStyle=NAVY; g.beginPath(); g.arc(x0+pad+20,cy,20,0,Math.PI*2); g.fill();
+  g.fillStyle='#fff'; g.font=`800 ${i+1>9?20:24}px ${PFONT}`; g.textAlign='center'; g.fillText(String(i+1),x0+pad+20,cy+8); g.textAlign='left';
+  const right=`${p.startTime?drillClock(p,i)+' · ':''}${+d.minutes||0} min`; g.font=`600 ${hf-6}px ${PFONT}`; const rw=g.measureText(right).width;
+  g.fillStyle='#475569'; g.fillText(right,x0+w-pad-rw,cy+9);
+  g.fillStyle='#0f172a'; g.font=`700 ${hf}px ${PFONT}`; g.fillText(fitLine(g,d.name||'Drill',w-2*pad-48-rw-16),x0+pad+50,cy+10);
+  let y=y0+pad+52;
+  // the diagram
+  // the diagram gets what the text leaves (measured at the largest text size), between 40% and 62% of the card
+  const paras0=cardParas(p,d), area=h-(y-y0)-pad; let need=0; { const f=cols===3?22:26; for(const [k,t] of paras0){ g.font=`${k==='h'?700:400} ${k==='s'?f-2:f}px ${PFONT}`; need+=wrapText(g,t,w-2*pad).length*f*1.3; } }
+  const im=await svgImg(drillSVG(d,'pdf'+i,8,ps)), maxW=w-2*pad, maxH=Math.max(80,paras0.length?Math.min(area*.62,Math.max(area*.4,area-need-14)):area);
+  let iw=maxW, ih=iw*im.height/im.width; if(ih>maxH){ ih=maxH; iw=ih*im.width/im.height; }
+  g.drawImage(im,x0+(w-iw)/2,y,iw,ih); g.lineWidth=1; g.strokeStyle='#e2e8f0'; g.strokeRect(x0+(w-iw)/2,y,iw,ih); y+=ih+14;
+  // text: shrink until it fits, then cut the last line with …
+  const paras=cardParas(p,d); if(!paras.length) return; const avail=y0+h-pad-y, tw=w-2*pad;
+  let L=[], fs=cols===3?22:26;
+  for(fs of (cols===3?[22,20,18,16]:[26,24,22,20,18])){ L=[];
+    for(const [k,t] of paras){ g.font=`${k==='h'?700:k==='s'?500:400} ${k==='s'?fs-2:fs}px ${PFONT}`; for(const l of wrapText(g,t,tw)) L.push([k,l]); }
+    if(L.length*fs*1.3<=avail) break; }
+  const max=Math.max(0,Math.floor(avail/(fs*1.3)));
+  L.slice(0,max).forEach(([k,l],n)=>{ g.font=`${k==='h'?700:k==='s'?500:400} ${k==='s'?fs-2:fs}px ${PFONT}`; g.fillStyle=k==='h'?'#6d28d9':k==='s'?'#475569':'#111827';
+    y+=fs*1.3; g.fillText(n===max-1&&L.length>max?fitLine(g,l+' …',tw):l,x0+pad,y-fs*.3); }); }
+async function planPDFCanvases(){
+  const p=G.plan, ds=p.drills, n=ds.length, W=1700, H=2200, M=90, CW=W-2*M, NAVY='#1e3350', ps=G.settings.printStyle==='same'?null:G.settings.printStyle;
+  const cols=n<=2?1:n<=6?2:3, per=cols===1?2:cols===2?6:12, pages=Math.max(1,Math.ceil(n/per)), rows=Math.max(1,Math.ceil(Math.min(per,n)/cols));
+  const logo=await svgImg(logoSVG(false,110));
+  // legend: only the line types this plan uses
+  const used=new Set(), ends=new Set(); ds.forEach(d=>d.lines.forEach(l=>{ used.add(l.kind); if(l.end) ends.add(l.end); else if(l.stop) ends.add('stop'); }));
+  const items=LINE_KINDS.filter(k=>used.has(k)).map(k=>[{kind:k,color:'#111',points:iconPts(k)},KIND[k].label]);
+  if(ends.has('stop')) items.push([{kind:'skate',color:'#111',points:ICONPTS,stop:true},'Stop']);
+  if(ends.has('pivot')) items.push([{kind:'skate',color:'#111',points:ICONPTS,end:'pivot'},'Pivot']);
+  if(ends.has('screen')) items.push([{kind:'skate',color:'#111',points:ICONPTS,stop:true,end:'screen'},'Screen']);
+  const icons=await Promise.all(items.map(([l])=>svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 10" width="96" height="40">${lineMarkup(l,{w:.9})}</svg>`)));
+  const absent=(p.absent||[]).map(rosterName).filter(Boolean), gt=groupsText(p), foot=[...(gt?gt.split('\n'):[]),...(absent.length?['Absent: '+absent.join(', ')]:[])];
+  const out=[];
+  for(let pg=0;pg<pages;pg++){
+    const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,W,H); g.textBaseline='alphabetic';
+    let y=M; const lh=100, lw=logo.width*lh/logo.height; g.drawImage(logo,W-M-lw,y-14,lw,lh);
+    g.fillStyle='#0f172a'; g.font=`700 58px ${PFONT}`; g.fillText(fitLine(g,p.name||'Practice',CW-lw-40),M,y+46);
+    g.fillStyle='#475569'; g.font=`400 30px ${PFONT}`;
+    g.fillText(fitLine(g,[fmtDate(p.date),p.startTime?`${clockAt(p.startTime,0)}–${clockAt(p.startTime,sumMin(p))}`:'',`${n} drill${n===1?'':'s'}`,`${sumMin(p)} min`,pages>1?`Page ${pg+1} of ${pages}`:''].filter(Boolean).join(' · '),CW-lw-40),M,y+92);
+    y+=116; g.fillStyle=NAVY; g.fillRect(M,y,CW,5); y+=20;
+    if(items.length){ let x=M; g.font=`500 24px ${PFONT}`; g.fillStyle='#334155';
+      items.forEach(([,lab],k)=>{ const iw=g.measureText(lab).width+64+30; if(x+iw>W-M){ x=M; y+=36; } g.drawImage(icons[k],x,y,56,23); g.fillText(lab,x+64,y+20); x+=iw; }); y+=50; }
+    let fl=[]; if(pg===pages-1&&foot.length){ g.font=`400 24px ${PFONT}`; fl=foot.flatMap(t=>wrapText(g,t,CW)).slice(0,6); }
+    const footH=(fl.length?fl.length*32+20:0)+44, top=y, gap=24, cw=(CW-(cols-1)*gap)/cols, ch=(H-M-footH-top-(rows-1)*gap)/rows;
+    for(let k=0;k<per&&pg*per+k<n;k++){ const i=pg*per+k; await pdfCard(g,p,ds[i],i,M+(k%cols)*(cw+gap),top+Math.floor(k/cols)*(ch+gap),cw,ch,cols,ps); }
+    let fy=H-M-footH+30; g.font=`400 24px ${PFONT}`; g.fillStyle='#111827'; for(const l of fl){ fy+=32; g.fillText(l,M,fy); }
+    g.font=`400 22px ${PFONT}`; g.fillStyle='#94a3b8'; g.fillText('Made with Center Line Sports · centerlinesports.app',M,H-M+20);
+    out.push(c); }
+  return out; }
+async function savePlanPDF(){ closeModal(); toast('Making the PDF…');
+  try{ const cv=await planPDFCanvases(); await shareOrDownload(pdfFromCanvases(cv),`${slug(G.plan.name)}.pdf`,'application/pdf'); }
+  catch(e){ toast('Could not make the PDF'); } }
 function choosePrint(){
   openModal(`<h3>🖨 Print or save PDF</h3><div class="plist">
    <button class="btn" data-act="printGo" data-v="full"><b>Full plan</b><span>Each drill with a large ${TERM.surface} and all notes</span></button>
    <button class="btn" data-act="printGo" data-v="sheet"><b>One-page sheet</b><span>All drills on one page (about 6 per page), small ${TERM.surface}s</span></button>
-   <button class="btn" data-act="printGo" data-v="bench"><b>Bench card</b><span>Large type: times, drill names and key points, no ${TERM.surface}s</span></button></div>
+   <button class="btn" data-act="printGo" data-v="bench"><b>Bench card</b><span>Large type: times, drill names and key points, no ${TERM.surface}s</span></button>
+   <button class="btn" data-act="planPdf"><b>📄 Practice PDF file</b><span>Every drill on one page with diagrams, stations and groups, ready to share or print</span></button></div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 function doPrint(mode){
   if(mode==='sheet'||mode==='bench'){ $('#printArea').className=mode; $('#printArea').innerHTML=mode==='sheet'?printSheet():printBench(); setTimeout(()=>window.print(),60); return; }
   $('#printArea').className='';
   let h=`<h1>${esc(G.plan.name)}</h1><div class="meta">${esc(fmtDate(G.plan.date))}${G.plan.startTime?` · ${clockAt(G.plan.startTime,0)}–${clockAt(G.plan.startTime,sumMin(G.plan))}`:''} · ${G.plan.drills.length} drills · ${sumMin(G.plan)} min</div><div class="legend">${legendH()}</div>`;
-  G.plan.drills.forEach((d,i)=>{ h+=`<section class="pd"><h2><span>${i+1}. ${esc(d.name)}</span><span>${G.plan.startTime?drillClock(G.plan,i)+' · ':''}${+d.minutes||0} min</span></h2>${drillSVG(d,'p'+i,0,G.settings.printStyle==='same'?null:G.settings.printStyle)}${d.stations&&d.stations.n?`<div class="pn"><b>Stations</b> (rotate every ${d.stations.every} min): ${[...Array(d.stations.n)].map((_,j)=>`${j+1}. ${esc(stnName(d,j))}`).join(' · ')}</div>`:''}${d.notes?`<div class="pn">${esc(d.notes)}</div>`:''}${Object.keys(d.captions||{}).length?`<ol class="pcap">${Object.keys(d.captions).sort((a,b)=>a-b).map(k=>`<li value="${k}">${esc(d.captions[k])}</li>`).join('')}</ol>`:''}</section>`; });
+  G.plan.drills.forEach((d,i)=>{ h+=`<section class="pd"><h2><span>${i+1}. ${esc(d.name)}</span><span>${G.plan.startTime?drillClock(G.plan,i)+' · ':''}${+d.minutes||0} min</span></h2>${drillSVG(d,'p'+i,0,G.settings.printStyle==='same'?null:G.settings.printStyle)}${stnPrintH(d)}${d.notes?`<div class="pn">${esc(d.notes)}</div>`:''}${Object.keys(d.captions||{}).length?`<ol class="pcap">${Object.keys(d.captions).sort((a,b)=>a-b).map(k=>`<li value="${k}">${esc(d.captions[k])}</li>`).join('')}</ol>`:''}</section>`; });
   $('#printArea').innerHTML=h; setTimeout(()=>window.print(),60);
 }
 
@@ -1678,8 +1810,24 @@ function doPrint(mode){
 // Run practice mode.
 
 /* ================= run practice mode ================= */
+// Styles for stations (drawer rows, rotation chart, Run practice banner, print), injected so every sport gets them.
+(()=>{ const st=document.createElement('style'); st.textContent=`
+.stnev{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0 4px}.stnev label{display:flex;align-items:center;gap:6px;font-size:14px}
+.stnev input{width:58px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:15px}
+.stnr{display:flex;gap:6px;align-items:flex-start;margin:6px 0}.stnn{width:22px;height:22px;margin-top:6px;border-radius:50%;background:#7c3aed;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.stnf{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.stn2{display:flex;gap:4px}.stn2 input:first-child{flex:0 0 44%}
+.stnf input{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:15px}
+table.stnc{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}.stnc th{font-weight:700;color:#475569;text-align:left;padding:3px 4px;border-bottom:1px solid #e2e8f0}
+.stnc td{padding:4px;border-bottom:1px solid #f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stnc td b{display:inline-flex;width:17px;height:17px;border-radius:50%;background:#7c3aed;color:#fff;font-size:10.5px;align-items:center;justify-content:center;margin-right:2px}
+.stnc th:first-child{width:5.2em}.stnc .stt{font-weight:700;color:#334155}.stnc .stt small{font-weight:500;color:#64748b}
+#runBar .rrot.soon{color:#111;background:#fbbf24;border-radius:7px;padding:2px 7px}
+#rotBanner{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;max-width:calc(100% - 24px);border:0;border-radius:16px;background:#7c3aed;color:#fff;padding:12px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left;font:inherit;animation:rotIn .3s ease-out}
+#rotBanner[hidden]{display:none}#rotBanner>b{display:block;font-size:26px}#rotBanner>span{font-size:13px;opacity:.85}#rotBanner ul{margin:6px 0 4px;padding:0;list-style:none;font-size:17px;line-height:1.45}#rotBanner i{font-style:normal;background:#f59e0b;color:#111;border-radius:6px;padding:0 6px;font-weight:800}#rotBanner small{opacity:.7;font-size:11px}
+@keyframes rotIn{from{transform:translate(-50%,-20px);opacity:0}}
+@media (max-width:600px){#rotBanner{left:8px;right:8px;top:8px;transform:none;max-width:none;padding:10px 14px;animation:none}#rotBanner>b{font-size:21px}#rotBanner ul{font-size:15px}#rotBanner li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media print{#rotBanner{display:none!important}#printArea{-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea .pstn{margin-top:4pt;font-size:10pt}#printArea .pstn ol{margin:2pt 0 3pt 14pt;padding:0}#printArea table.stnc{font-size:9.5pt;max-width:120mm}#printArea table.stnc td,#printArea table.stnc th{padding:1.5pt 4pt;border-bottom:.5pt solid #ccc}#printArea .sd table.stnc{font-size:7.5pt}#printArea .bench table.stnc{font-size:12pt;width:auto;max-width:none}#printArea .bench table.stnc td{border-top:0;padding:2pt 8pt 2pt 0}}`; document.head.append(st); })();
 const RUNKEY=DBNAME+'.run';
-G.runTick=0, G.wakeLock=null, G.audioCtx=null, G.notesOpen=false;
+G.runTick=0, G.wakeLock=null, G.audioCtx=null, G.notesOpen=false, G.stnRot=0;
 const runIdx=()=>G.plan.drills.indexOf(G.drill);
 function runSave(){ try{ if(G.run) localStorage.setItem(RUNKEY,JSON.stringify(G.run)); else localStorage.removeItem(RUNKEY); }catch(e){} }
 function runElapsed(){ return G.run?Math.max(0,((G.run.paused||Date.now())-G.run.start)/1000):0; }
@@ -1687,8 +1835,9 @@ function fmtSec(t){ t=Math.round(Math.abs(t)); return Math.floor(t/60)+':'+Strin
 async function keepAwake(on){
   try{ if(on){ if('wakeLock' in navigator&&!G.wakeLock&&document.visibilityState==='visible'){ G.wakeLock=await navigator.wakeLock.request('screen'); G.wakeLock.addEventListener('release',()=>{ G.wakeLock=null; }); } }
     else if(G.wakeLock){ const w=G.wakeLock; G.wakeLock=null; await w.release(); } }catch(e){ G.wakeLock=null; } }
-function beep(){ try{ G.audioCtx=G.audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const t=G.audioCtx.currentTime;
-  for(let i=0;i<3;i++){ const o=G.audioCtx.createOscillator(), g=G.audioCtx.createGain(); o.frequency.value=880; g.gain.setValueAtTime(.0001,t+i*.35); g.gain.exponentialRampToValueAtTime(.4,t+i*.35+.02); g.gain.exponentialRampToValueAtTime(.0001,t+i*.35+.25); o.connect(g).connect(G.audioCtx.destination); o.start(t+i*.35); o.stop(t+i*.35+.3); } }catch(e){} }
+// n short tones at f Hz: 3 × 880 for time's up and rotate, 1 × 660 for the 10-second warning.
+function beep(n=3,f=880){ try{ G.audioCtx=G.audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const t=G.audioCtx.currentTime;
+  for(let i=0;i<n;i++){ const o=G.audioCtx.createOscillator(), g=G.audioCtx.createGain(); o.frequency.value=f; g.gain.setValueAtTime(.0001,t+i*.35); g.gain.exponentialRampToValueAtTime(.4,t+i*.35+.02); g.gain.exponentialRampToValueAtTime(.0001,t+i*.35+.25); o.connect(g).connect(G.audioCtx.destination); o.start(t+i*.35); o.stop(t+i*.35+.3); } }catch(e){} }
 function runStart(resume){
   if(!resume){ G.run={planId:G.plan.id,drillId:G.drill.id,start:Date.now(),paused:Date.now(),beeped:false}; }
   if(G.cam!=='flat'){ G.cam='flat'; }
@@ -1696,7 +1845,7 @@ function runStart(resume){
   runSave(); renderAll(); clearInterval(G.runTick); G.runTick=setInterval(renderRunClock,250); keepAwake(true);
   if(!('wakeLock' in navigator)&&!resume) toast('Tip: turn off Auto-Lock so the screen stays on');
 }
-function runStop(){ G.run=null; runSave(); clearInterval(G.runTick); keepAwake(false); G.notesOpen=false; $('#runNotes').hidden=true; renderAll(); }
+function runStop(){ G.run=null; G.stnRot=0; const rb=$('#rotBanner'); if(rb) rb.hidden=true; runSave(); clearInterval(G.runTick); keepAwake(false); G.notesOpen=false; $('#runNotes').hidden=true; renderAll(); }
 function markUsed(d){ const e=d&&d.libId&&G.db.library.find(x=>x.id===d.libId); if(e){ e.lastUsed=Date.now(); e.uses=(e.uses||0)+1; } }
 function runGo(dir){ if(!G.run) return; const i=runIdx()+dir; if(dir>0&&runElapsed()>30) markUsed(G.drill);
   if(i>=G.plan.drills.length){ G.plan.ranAt=Date.now(); touch(); saveNow(); runStop(); toast('Practice finished 🏁'); return; }
@@ -1705,11 +1854,20 @@ function runGo(dir){ if(!G.run) return; const i=runIdx()+dir; if(dir>0&&runElaps
 function runToggle(){ if(!G.run) return; try{ G.audioCtx=G.audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(G.audioCtx.state==='suspended') G.audioCtx.resume(); }catch(e){}
   if(G.run.paused){ G.run.start+=Date.now()-G.run.paused; G.run.paused=null; } else G.run.paused=Date.now(); runSave(); renderRunBar(); }
 function rotInfo(){ const st=G.drill.stations; if(!st||!st.n) return null; const per=st.every*60, el=runElapsed(), r=Math.floor(el/per); return {r,left:per-(el-r*per),n:st.n}; }
-function rotationText(){ const ri=rotInfo(); if(!ri) return ''; const gs=G.plan.groups.length?G.plan.groups.length:ri.n;
-  return `Rotation ${Math.min(ri.r,ri.n-1)+1} of ${ri.n}\n`+[...Array(gs)].map((_,g)=>`Group ${g+1} → ${(g+ri.r)%ri.n+1}. ${stnName(G.drill,(g+ri.r)%ri.n)}`).join('\n'); }
+function rotationText(){ const ri=rotInfo(); if(!ri) return ''; const d=G.drill, r=Math.min(ri.r,ri.n-1), gs=stnGroupsAt(d,r,G.plan.groups.length);
+  return `Rotation ${r+1} of ${ri.n} (every ${d.stations.every} min)\n`+gs.map((g,s)=>`${s+1}. ${stnName(d,s)}${stnCoach(d,s)?' · '+stnCoach(d,s):''}: ${g.length?g.map(x=>'Group '+x).join(' + '):'empty'}${stnFocus(d,s)?'\n   '+stnFocus(d,s):''}`).join('\n'); }
+// The big "Rotate" card over the surface when the rotation timer goes off: where each group goes now.
+function showRotate(r){ const st=$('#stage'); if(!st) return; let el=$('#rotBanner'); if(!el){ el=document.createElement('button'); el.id='rotBanner'; el.type='button'; el.addEventListener('click',()=>{ el.hidden=true; }); st.append(el); }
+  const d=G.drill, gs=stnGroupsAt(d,r,G.plan.groups.length);
+  el.innerHTML=`<b>🔁 Rotate!</b><span>Rotation ${r+1} of ${d.stations.n}</span><ul>${gs.map((g,s)=>g.length?`<li><i>${g.map(x=>'Group '+x).join(' + ')}</i> → <b>${s+1}. ${esc(stnName(d,s))}</b></li>`:'').join('')}</ul><small>Tap to close</small>`;
+  el.hidden=false; clearTimeout(showRotate.t); showRotate.t=setTimeout(()=>{ el.hidden=true; },8000); }
 function renderRunClock(){ const el=$('#runClock'); if(!G.run||!el) return; const left=(+G.drill.minutes||0)*60-runElapsed();
-  const ri=rotInfo(), rl=$('#runRot'); if(rl) rl.textContent=ri?(ri.r<ri.n-1?`Rotate in ${fmtSec(ri.left)}`:'Last rotation'):'';
-  if(ri&&ri.r>0&&ri.r<ri.n&&(G.run.rot||0)<ri.r&&!G.run.paused){ G.run.rot=ri.r; runSave(); beep(); toast('Rotate stations'); if(G.notesOpen) renderRunBar(); }
+  const ri=rotInfo(), rl=$('#runRot');
+  if(ri){ const cur=Math.min(ri.r,ri.n-1), soon=ri.r<ri.n-1&&ri.left<=10;
+    if(rl){ rl.textContent=`${cur+1}/${ri.n} · `+(ri.r<ri.n-1?`Rotate in ${fmtSec(ri.left)}`:'Last rotation'); rl.classList.toggle('soon',soon&&!G.run.paused); }
+    if(cur!==(G.stnRot||0)){ G.stnRot=cur; renderRink(); }
+    if(soon&&!G.run.paused&&(G.run.warn||0)<=ri.r){ G.run.warn=ri.r+1; runSave(); beep(1,660); }
+    if(ri.r>0&&ri.r<ri.n&&(G.run.rot||0)<ri.r&&!G.run.paused){ G.run.rot=ri.r; runSave(); beep(); showRotate(ri.r); if(G.notesOpen) renderRunBar(); } }
   el.textContent=(left<0?'+':'')+fmtSec(left); el.classList.toggle('over',left<0&&!!(+G.drill.minutes)); el.classList.toggle('paused',!!G.run.paused);
   if(left<=0&&+G.drill.minutes&&!G.run.beeped&&!G.run.paused){ G.run.beeped=true; runSave(); beep(); } }
 function renderRunBar(){ const bar=$('#runBar'); if(!bar) return; if(!G.run||!G.plan){ bar.hidden=true; bar.innerHTML=''; return; }
@@ -1792,16 +1950,22 @@ function openNewPlan(){ const mine=G.db.templates||[];
   openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button><button class="btn" data-act="aiPlanOpen"><b>✨ Plan it with AI</b><span>Describe the practice: AI picks the drills and draws them</span></button>
    ${mine.map(t=>`<div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Your template · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+(+d.minutes||0),0)} min</span></button><button class="btn danger" data-act="delTpl" data-id="${t.id}" aria-label="Delete template">🗑</button></div>`).join('')}
    ${BUILTIN_TPL.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Outline · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+d[1],0)} min</span></button>`).join('')}</div>
+   ${STARTER_PLANS.length?`<div class="mlab" style="margin-top:10px">⭐ Starter practices by age <span class="note">(every drill drawn and animated)</span></div><div class="stplans">${STARTER_PLANS.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name.split(' · ')[0])}</b><span>${esc(t.name.split(' · ').slice(1).join(' · '))} · ${t.drills.length} drills</span></button>`).join('')}</div>`:''}
    <p class="note">Save any plan as your own template with <b>Save as template</b> in the Plans panel.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
-function newFromTpl(id){ const t=(G.db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
+function newFromTpl(id){ const t=(G.db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id)||STARTER_PLANS.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
 function saveTemplate(){ const name=prompt('Template name',G.plan.name); if(name===null) return; const t={id:uid(),name:name.trim()||G.plan.name,saved:Date.now(),drills:G.plan.drills.map(d=>{ const c=clone(d); delete c.libId; return c; })}; G.db.templates=[...(G.db.templates||[]),t]; saveNow(); toast('Saved as a template. Use ＋ New plan to start from it.'); }
+(()=>{ const st=document.createElement('style'); st.textContent=`.stplans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.stplans .btn{height:auto;white-space:normal;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;gap:2px}.stplans .btn span{font-size:12px;font-weight:400;color:#475569;white-space:normal}
+@media (max-width:520px){.stplans{grid-template-columns:1fr 1fr}}`; document.head.append(st); })();
 
 /* ---------- shared/planner/library.js ---------- */
 // Drill library.
 
 /* ================= drill library ================= */
 // Suggested tags (TAG_PRESETS) are in the sport pack's samples.js.
-G.libQuery='', G.libTags=[], G.libSort='name';
+G.libQuery='', G.libTags=[], G.libSort='name', G.libShow='all';
+// The sport's starter drill pack (STARTER_PACK in samples.js, built into the app, never saved
+// in the coach's data) lists beside the coach's own drills. Show: All / My drills / Starter pack.
+const libPool=()=>[...(G.libShow==='starter'?[]:(G.db.library||[])),...(G.libShow==='mine'?[]:STARTER_PACK)];
 const libAllTags=()=>[...new Set([...(G.db.library||[]).flatMap(x=>x.tags)])].sort((a,b)=>a.localeCompare(b));
 function libDrillCopy(d){ const c=clone(d); delete c.libId; c.objects.forEach(o=>o.id=o.id||uid()); return c; }
 function openLibSave(){
@@ -1823,23 +1987,27 @@ function libSaveGo(update){
   G.drill.libId=e.id; touch(); saveNow(); closeModal(); toast(update?'Library copy updated':'Saved to the library'); }
 function openLibrary(){
   openModal(`<div class="shead" style="margin-bottom:8px"><h3>📚 Drill library</h3><button class="btn" data-act="closeModal">Close</button></div>
-   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(G.libQuery)}"><select id="libSort" class="csel" aria-label="Sort"><option value="name">A–Z</option><option value="old">Least recently run</option></select></div>
+   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(G.libQuery)}">${STARTER_PACK.length?`<select id="libShow" class="csel" aria-label="Show"><option value="all">All drills</option><option value="mine">My drills</option><option value="starter">⭐ Starter pack</option></select>`:''}<select id="libSort" class="csel" aria-label="Sort"><option value="name">A–Z</option><option value="old">Least recently run</option></select></div>
    <div class="tagrow" id="libTagRow"></div><div id="libList"></div>`);
   modal.querySelector('.mcard').classList.add('wide');
   $('#libQ').addEventListener('input',e=>{ G.libQuery=e.target.value; renderLibList(); });
+  const sh=$('#libShow'); if(sh){ sh.value=G.libShow; sh.addEventListener('change',e=>{ G.libShow=e.target.value; renderLibList(); }); }
   $('#libSort').value=G.libSort; $('#libSort').addEventListener('change',e=>{ G.libSort=e.target.value; renderLibList(); });
   renderLibList(); }
 function renderLibList(){ const box=$('#libList'); if(!box) return;
-  const all=libAllTags(); G.libTags=G.libTags.filter(t=>all.includes(t));
+  const pool=libPool(), all=[...new Set(pool.flatMap(x=>x.tags))].sort((a,b)=>a.localeCompare(b)); G.libTags=G.libTags.filter(t=>all.includes(t));
   $('#libTagRow').innerHTML=all.map(t=>`<button class="tag ${G.libTags.includes(t)?'on':''}" data-act="libFilter" data-v="${esc(t)}">${esc(t)}</button>`).join('');
   const q=G.libQuery.trim().toLowerCase();
-  const items=(G.db.library||[]).filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
-  if(!(G.db.library||[]).length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
-  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${({full:'Full ice',half:'Half ice',zone:'Zone',halfL:'Half ice',zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div></div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button><button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button></div></div>`).join(''):`<p class="note">No drills match.</p>`; }
-function libAdd(id){ const x=G.db.library.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); d.libId=x.id; d.objects.forEach(o=>o.id=uid());
+  const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
+  if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
+  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${({full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
+function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id; d.objects.forEach(o=>o.id=uid());
   // keep line actors pointing at the copied objects
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
   G.plan.drills.splice(runIdx()+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}” to ${G.plan.name}`); }
+(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.libnote{display:block;color:#475569;margin-top:3px}
+@media (max-width:520px){.libtop{flex-wrap:wrap}.libtop input{flex:1 1 100%}.libtop select{flex:1 1 0;min-width:0}
+.libitem{flex-wrap:wrap;align-items:flex-start}.libitem svg{width:110px}.libitem .li{flex:1 1 140px}.libitem .la{flex:1 1 100%;flex-direction:row}.libitem .la .btn{flex:1}}`; document.head.append(st); })();
 
 /* ---------- shared/planner/drillclean.js ---------- */
 // Cleans a packed drill (the short-key form in drill links and the drill exchange) that came
@@ -1883,7 +2051,8 @@ function cleanPacked(p){
 // END drillclean
 
 /* ---------- shared/planner/share.js ---------- */
-// Share a drill by link.
+// Share a drill, or a whole practice plan, by link. The data rides in the link's #hash
+// (deflate + base64url), so no server or account is involved and the link opens in any browser.
 
 /* ================= share a drill by link ================= */
 const LIVE_URL=`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html`;
@@ -1900,23 +2069,41 @@ function unpackDrill(p){ p=cleanPacked(p); if(!p) throw new Error('not a drill')
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
   d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
-async function drillLink(d){
-  const json=new TextEncoder().encode(JSON.stringify(packDrill(d))); let code;
-  try{ if(!window.CompressionStream) throw 0; code='z'+b64u.enc(await pipeBytes(json,new CompressionStream('deflate-raw'))); }catch(e){ code='j'+b64u.enc(json); }
-  const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL;
-  return base+'#drill='+code; }
-async function readDrillCode(text){
-  const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null; const code=m[1];
+// Pack a value into a link code: 'z' + deflate-raw + base64url, or 'j' + plain JSON where
+// the browser has no CompressionStream (Safari before 16.4).
+async function linkCode(obj){
+  const json=new TextEncoder().encode(JSON.stringify(obj));
+  try{ if(!window.CompressionStream) throw 0; return 'z'+b64u.enc(await pipeBytes(json,new CompressionStream('deflate-raw'))); }catch(e){ return 'j'+b64u.enc(json); } }
+async function readLinkCode(code){
   let bytes=b64u.dec(code.slice(1)); if(code[0]==='z') bytes=await pipeBytes(bytes,new DecompressionStream('deflate-raw'));
-  return unpackDrill(JSON.parse(new TextDecoder().decode(bytes))); }
+  return JSON.parse(new TextDecoder().decode(bytes)); }
+const linkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL;
+async function drillLink(d){ return linkBase()+'#drill='+await linkCode(packDrill(d)); }
+async function readDrillCode(text){
+  const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
+  return unpackDrill(await readLinkCode(m[1])); }
+// A plan link: the plan's name and its drills (each packed as in a drill link). It leaves out
+// the date, start time, attendance, groups, roster names and logo: those stay on this device.
+const packPlan=p=>({n:p.name,d:p.drills.map(packDrill)});
+function unpackPlan(q){ const p=newPlan(String(q.n||'Shared practice').slice(0,80)); p.drills=(Array.isArray(q.d)?q.d:[]).slice(0,40).map(unpackDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+async function planLink(p){ return linkBase()+'#plan='+await linkCode(packPlan(p)); }
+async function readPlanCode(text){
+  const m=/plan=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
+  return unpackPlan(await readLinkCode(m[1])); }
+function shareModal(url,title,what){
+  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ navigator.share({title,text:title,url}).catch(e=>{ if(!e||e.name!=='AbortError') shareBox(url,what); }); return; }
+  shareBox(url,what); }
+function shareBox(url,what){
+  openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">${what==='plan'?'Anyone who opens this link sees the whole practice, can play every drill in any browser, and can save a copy to their own plans. No account needed. It holds the drills, minutes and notes only, not your roster names, attendance, logo or other plans.':'Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.'}</p>
+   <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
+   <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them, so send it by text or email if it doesn’t open':''}</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
+  $('#shareUrl').select(); }
 async function shareDrill(){
   let url; try{ url=await drillLink(G.drill); }catch(e){ toast('Could not make a link'); return; }
-  const title=`${SPORT.name} drill: ${G.drill.name}`;
-  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ try{ await navigator.share({title,text:title,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
-  openModal(`<h3>🔗 Share this drill</h3><p class="note" style="margin-top:0">Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.</p>
-   <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
-   <p class="note">${url.length.toLocaleString()} characters</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
-  $('#shareUrl').select(); }
+  shareModal(url,`${SPORT.name} drill: ${G.drill.name}`,'drill'); }
+async function sharePlan(){
+  let url; try{ url=await planLink(G.plan); }catch(e){ toast('Could not make a link'); return; }
+  shareModal(url,`${SPORT.name} practice: ${G.plan.name}`,'plan'); }
 async function showSharedDrill(d){
   G.pendingShared=d;
   openModal(`<h3>Shared drill</h3><div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px">${drillSVG(d,'share',0)}</div>
@@ -1928,14 +2115,40 @@ function sharedInto(where){ const d=G.pendingShared; if(!d) return; G.pendingSha
   if(where==='plan'){ const p=newPlan(d.name); p.drills=[d]; G.db.plans.push(p); G.plan=p; }
   else G.plan.drills.splice(runIdx()+1,0,d);
   G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}”`); }
+// A shared plan opens as a preview first. "Open and play" adds it to this device's plans as
+// a shared copy (p.shared) with a bar to keep or remove it (drawn by aiRenderDraft in ai.js),
+// opens the first drill and plays it.
+G.pendingPlan=null; G.sharedPlanDraft=null; // {id, prevId} while a just-opened shared plan shows its bar
+function showSharedPlan(p){
+  G.pendingPlan=p; const n=p.drills.length, ed=G.editMode;
+  openModal(`<h3>🔗 Shared practice plan</h3><b style="font-size:17px">${esc(p.name)}</b> <span class="note">${n} drill${n>1?'s':''} · ${sumMin(p)} min</span>
+   <div class="shplan">${p.drills.map((d,i)=>`<div class="shrow">${drillSVG(d,'sp'+i,0)}<div><b>${i+1}. ${esc(d.name)}</b><small>${+d.minutes||0} min${d.lines.length?'':' · outline'}</small></div></div>`).join('')}</div>
+   <p class="note" style="margin:6px 0 0">${ed?'Open it to play every drill. It is saved on this device as a copy you can keep, change or remove.':'Editing is locked on this device, so it can’t be added here.'}</p>
+   <div class="row">${ed?`<button class="btn" data-act="closeModal">Not now</button><button class="btn pri" data-act="sharedPlanOpen">▶︎ Open and play</button>`:`<button class="btn pri" data-act="closeModal">Close</button>`}</div>`);
+  modal.querySelector('.mcard').classList.add('wide'); }
+function sharedPlanOpen(){ const p=G.pendingPlan; if(!p||!G.editMode) return; G.pendingPlan=null;
+  p.shared=true; G.db.plans.push(p); G.sharedPlanDraft={id:p.id,prevId:G.plan.id}; G.aiPlanDraft=null; G.aiDraft=null;
+  G.plan=p; G.drill=p.drills[0]; resetEditor(); touch(); saveNow(); closeModal(); renderAll();
+  toast(`Opened “${p.name}”: ${p.drills.length} drills, ${sumMin(p)} min`);
+  setTimeout(()=>{ if(G.drill===p.drills[0]&&G.drill.lines.length&&!G.A) animPlay(); },600); }
+function sharedPlanKeep(){ const p=G.sharedPlanDraft&&G.db.plans.find(x=>x.id===G.sharedPlanDraft.id); if(p){ delete p.shared; touch(); saveNow(); } G.sharedPlanDraft=null; renderAll(); toast('Saved to your plans'); }
+function sharedPlanRemove(){ const a=G.sharedPlanDraft; G.sharedPlanDraft=null; const p=a&&G.db.plans.find(x=>x.id===a.id);
+  if(p){ G.db.plans=G.db.plans.filter(x=>x!==p); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(x=>x.id===a.prevId)||G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); }
+  renderAll(); toast('Shared plan removed'); }
 async function checkHashDrill(){
-  if(!/drill=/.test(location.hash)) return; const h=location.hash; history.replaceState(null,'',location.pathname+location.search);
-  try{ const d=await readDrillCode(h); if(d) showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } }
+  const h=location.hash; if(!/(drill|plan)=/.test(h)) return; history.replaceState(null,'',location.pathname+location.search);
+  try{ const p=/plan=/.test(h)&&await readPlanCode(h); if(p){ showSharedPlan(p); return; } const d=await readDrillCode(h); if(d) showSharedDrill(d); }catch(e){ toast('That link is damaged or incomplete'); } }
 function openPasteLink(){
-  openModal(`<h3>🔗 Open a drill link</h3><p class="note" style="margin-top:0">Paste a drill link someone sent you. Handy on iPhone and iPad, where links open in Safari instead of the Home Screen app.</p>
-   <textarea id="pasteUrl" rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px" placeholder="https://…#drill=…"></textarea>
+  openModal(`<h3>🔗 Open a shared link</h3><p class="note" style="margin-top:0">Paste a drill or plan link someone sent you. Handy on iPhone and iPad, where links open in Safari instead of the Home Screen app.</p>
+   <textarea id="pasteUrl" rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px" placeholder="https://…#plan=… or #drill=…"></textarea>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="pasteGo">Open</button></div>`);
-  setTimeout(()=>$('#pasteUrl').focus(),50); }
+  setTimeout(()=>{ const t=$('#pasteUrl'); if(t) t.focus(); },50); }
+async function pasteLinkGo(){ const t=$('#pasteUrl').value;
+  try{ const p=await readPlanCode(t); if(p){ showSharedPlan(p); return; } const d=await readDrillCode(t); if(!d){ toast('That is not a drill or plan link'); return; } showSharedDrill(d); }catch(e){ toast('That link is damaged or incomplete'); } }
+// The plan preview's thumbnails.
+(()=>{ const st=document.createElement('style'); st.textContent=`.shplan{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0;max-height:min(52vh,460px);overflow:auto}
+.shrow{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.shrow svg{display:block;width:100%;height:auto}.shrow>div{padding:5px 8px 7px}.shrow b{display:block;font-size:14px}.shrow small{color:#64748b}
+@media (max-width:480px){.shplan{grid-template-columns:1fr 1fr;gap:6px}.shrow b{font-size:12.5px}}`; document.head.append(st); })();
 addEventListener('hashchange',()=>{ if(G.db) checkHashDrill(); });
 
 /* ---------- shared/planner/menu.js ---------- */
@@ -1979,8 +2192,8 @@ async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-p
    menu lists it only on phones. */
 const MENU_SUBS={
   ai:['✨','AI tools',()=>[['aiOpen','✨','Describe a drill','Type or say it, AI draws it'],['aiChange','✨','Change this drill','Easier, harder, more players…'],['aiPlanOpen','✨','Plan a practice','A whole plan from a few words']]],
-  dl:['⬇︎','Download & print',()=>[['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
-  share:['🔗','Share a drill',()=>[['shareDrill','🔗','Share drill link','Anyone can open it'],['openLink','📥','Open a drill link…','Paste a link someone sent']]],
+  dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
   help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
@@ -2061,7 +2274,7 @@ applySecs();
 function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
-  menu.innerHTML=it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
+  menu.innerHTML=it('sharePlan','🔗','Share plan link')+it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
   const r=$('#btnPlanMenu').getBoundingClientRect(); menu.style.top=(r.bottom+6)+'px'; menu.style.right='auto'; menu.style.left=Math.max(8,Math.min(r.right-240,innerWidth-248))+'px'; menu.style.maxHeight=(innerHeight-r.bottom-14)+'px';
   menu.classList.add('show'); G.menuKind='plan'; }
 (()=>{ const list=$('#drillList'); let drag=null;
@@ -2201,6 +2414,7 @@ function openSettings(tab){
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
+  for(const f of G.hooks.settings) f();
 }
 const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
 function colorRowH(k,label,cur,teamOpt){
@@ -2252,10 +2466,28 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.19.11',only:'hockey',items:()=>[
+  {v:'2026.12.19.14',only:'hockey',items:()=>[
     '🌐 Drill exchange: 📚 Library now has a 🌐 Exchange tab with drills other coaches shared. Search, filter by age group and skill, and copy any of them into your plan or library, free.',
     '🌐 Share your own drill with every coach: ☰ → This drill → 🌐 Share to exchange. Add your name and team if you like; your plans, roster and player names are never shared.',
     '⚑ Report a drill that doesn\'t belong, and drill links from others are now checked more carefully before they are drawn.']},
+  {v:'2026.12.19.13',items:()=>[
+    `📄 Practice as PDF (⋯ → Download & print): the whole practice on one page, every drill with its ${TERM.surface} diagram, times, notes, stations and groups. It's a real PDF file, so on iPhone and iPad it goes straight to the Share sheet.`,
+    'Stations: give each station a coach and a focus, and see the rotation chart (which group is where, with clock times).',
+    `Stations on a Half view now split just that part of the ${TERM.surface}.`,
+    'Run practice: gold group tags show who is at each station, a warning beep 10 seconds before a rotation, and a big Rotate card showing where each group goes.',
+    'Printed plans show each station\'s coach and focus and the rotation chart.']},
+  {v:'2026.12.19.12',items:()=>[
+    'Share a whole practice by link: ⋯ → 🔗 Share → Share plan link (or ⋯ on This plan). Whoever opens it sees every drill in any browser, then ▶︎ Open and play, and can keep it. No account, nothing uploaded; roster names stay on your device.',
+    'Open a shared link… (⋯ → 🔗 Share) takes plan links as well as drill links.',
+    '✨ Plan a practice has age-group presets: tap U8, U10, U12, U14, '+(SPORT.id==='football'?'HS':'U16/HS')+' or Adult and a length, and the plan follows that age\'s rules. The text box is optional once an age is picked.',
+    ...(SPORT.id==='hockey'?['⭐ Starter drill pack: 21 new drills, drawn and animated with coaching notes, tagged by skill and age. 📚 Library → Show → ⭐ Starter pack.',
+      '⭐ Starter practices by age in ＋ New plan: U8, U10, U12, U14, U16/HS and Adult, every drill drawn. No AI key needed.']:[])]},
+  {v:'2026.12.19.11',only:'football',items:()=>[
+    '🏈 Playbook: your plays get their own tab, first in the Plans panel. Plays are grouped by formation, with a call (the wristband number), tags (Run, Pass, 3rd down, Red zone…), search, and a small picture of each play.',
+    '＋ Play starts from a formation (Shotgun Trips, 2x2, I-Form, Singleback, Pistol, Empty, a 4-3 defense, Punt) or one you saved with 💾 Save formation. ✨ AI can draw a play from words or a whiteboard photo.',
+    '⇄ Flip makes Trips Right into Trips Left as a new play. ＋ Add to practice puts plays into a practice as a team period (vs air, vs scout team or live, with reps) that follows the play when you change it.',
+    '🖨 Print wristband cards (with or without pictures), a call sheet grouped by tag, or play sheets.',
+    'The app is now Football Playbook. Practice plans are on the Practice tab, and Settings → Look can hide that tab if you only draw plays.']},
   {v:'2026.12.19.10',only:'football',items:()=>[
     'The first Football Practice Planner: a full 120-yard field with end zones, yard lines, numbers, hash marks and goalposts.',
     'Football positions (QB, RB, FB, WR, TE, OL, C, DL, LB, CB, S, K, P), Offense and Defense teams, and football lines: Route, Backpedal, Ball carrier, Motion, Block (ends in a T), Pass and Kick.',
@@ -2562,7 +2794,7 @@ const AI_PROVIDERS={
     site:'aistudio.google.com',keyUrl:'https://aistudio.google.com/apikey',billUrl:'https://aistudio.google.com/usage',hint:'AIza…',
     steps:['Go to aistudio.google.com and sign in with a Google account.','Make the key: tap 🔑 Get a key below, choose Create API key, and copy it. That is all you need to start: Gemini has a free tier with daily limits, no card needed.','To go past the free limits (or keep your words out of Google’s product training), choose Set up billing, pick Prepay, and add $5 or more by card. Usage comes out of that balance and stops at $0.','Credits last a year. You can set a spend cap on the Spend page.']}};
 const AI_KEY=DBNAME+'.ai.v1';
-function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||''}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:''}; }
+function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||'',lastAge:s.lastAge||'',lastLen:+s.lastLen||0}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:'',lastAge:'',lastLen:0}; }
 function aiSave(s){ try{ localStorage.setItem(AI_KEY,JSON.stringify(s)); return true; }catch(e){ toast('Could not save the AI settings'); return false; } }
 const aiReady=()=>{ const s=aiLoad(); return !!s.keys[s.provider]; };
 const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].model;
@@ -2836,10 +3068,13 @@ function aiRenderDraft(){
   let bar=$('#aiDraft');
   const dr=canEdit()&&G.aiDraft&&G.drill&&G.drill.id===G.aiDraft.id&&G.plan.drills.includes(G.drill);
   const pl=!dr&&canEdit()&&G.aiPlanDraft&&G.plan&&G.plan.id===G.aiPlanDraft.id&&G.db.plans.includes(G.plan);
-  if(!dr&&!pl){ if(bar) bar.hidden=true; return; }
+  // The same bar offers Keep / Remove for a plan just opened from a shared link (share.js).
+  const sh=!dr&&!pl&&canEdit()&&G.sharedPlanDraft&&G.plan&&G.plan.id===G.sharedPlanDraft.id&&G.db.plans.includes(G.plan);
+  if(!dr&&!pl&&!sh){ if(bar) bar.hidden=true; return; }
   if(!bar){ const n=$('#notice'); bar=document.createElement('div'); bar.id='aiDraft'; (n||document.body).insertAdjacentElement(n?'afterend':'afterbegin',bar); }
   const ch=dr&&G.aiDraft.orig;
-  bar.innerHTML=pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
+  bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
+    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
     :`<span class="msg">✨ <b>${ch?'AI change':'AI draft'}</b><span class="aiwide">: ${ch?'check it, then keep it or put the old drill back':'check it, then keep it or change it'}</span></span><button class="btn" data-act="aiDiscard">${ch?'↶ Put back':'Discard'}</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
   bar.hidden=false;
 }
@@ -2877,33 +3112,69 @@ For each drill give: "name" (short, a name coaches know), "minutes", "view" ("fu
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…"}]}`;
 }
+// Age-group presets for Plan a practice: one tap sets the age and a usual practice length,
+// and the plan call gets that age's rules (how much space, how many stations, how long a
+// drill runs, what to teach). A pack can give its own rules per age in AI_PACK.ages, and
+// its own label in AI_PACK.ageLabels (football's "HS"); these are the defaults.
+const AI_PLAN_AGES=[['U8','8 & under',45],['U10','9–10',60],['U12','11–12',60],['U14','13–14',75],['U16','15–18 · high school',75],['Adult','adults',60]];
+const AI_PLAN_LENS=[30,45,60,75,90];
+const AI_AGE_RULES={
+  U8:`Ages 8 and under. Station-based: split the ${TERM.surface} into 3 or 4 small areas and rotate groups every 6 to 8 minutes, so nobody stands in a line. Games, races and tag over patterns. One simple skill per station (balance, agility, ${TERM.ball} control, short passes, shooting at an open net). Finish with a small-sided game in a small area. No systems, no long explanations, no conditioning skates.`,
+  U10:`Ages 9 and 10. Mostly stations and small areas (half or a third of the ${TERM.surface}), with one or two simple full-area drills. Lots of ${TERM.ball} touches, passing and receiving on the move, shooting in stride, 1-on-1 battles and small-sided games. Simple 2-on-1 reads. Short drills (6 to 10 minutes).`,
+  U12:`Ages 11 and 12. Skill work at game speed plus first team concepts: passing on the move, give and go, 2-on-1 and 3-on-2 rushes, simple breakouts or build-up play, basic positioning. Mix stations with full-area drills and end with a small-area or controlled game.`,
+  U14:`Ages 13 and 14. Game-speed drills with pressure and decisions: rushes, breakouts, regroups, defensive coverage, battles, and simple special situations. Compete in most drills. Teach one team system per practice and finish with a game situation.`,
+  U16:`Ages 15 to 18, high school level. High pace with short, intense drills and quick transitions. Full-area systems (breakouts, forecheck or pressing, defensive zone coverage), special situations, battles and conditioning built into the drills. Little standing around.`,
+  Adult:`Adult players. Keep it fun and efficient: a short warm-up, skill drills that flow, rushes or attacking patterns, and a long game or scrimmage at the end. Plan for mixed skill levels and avoid heavy conditioning.`};
+const aiAgeRule=k=>(AI_PACK.ages&&AI_PACK.ages[k])||AI_AGE_RULES[k]||'';
+const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
 function aiPlanOpen(){
   closeMenu();
   if(!aiReady()){ aiSetupPrompt(); return; }
   const s=aiLoad(), p=AI_PROVIDERS[s.provider];
   const mic=aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak" title="Speak">🎤 Speak</button>`:'';
+  G.aiPlanAge=AI_PLAN_AGES.some(a=>a[0]===s.lastAge)?s.lastAge:''; G.aiPlanLen=AI_PLAN_LENS.includes(s.lastLen)?s.lastLen:0; G.aiPlanLenSet=false;
   openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Plan a practice<span class="sub">${esc(p.short)} plans it and draws every drill as a new plan</span></h3></div>
-  <form id="aiForm"><textarea id="aiText" rows="4" maxlength="1500" placeholder="${esc('For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'))}">${esc(s.lastPlan||'')}</textarea>
-  <p class="note" style="margin:4px 0 0">Say how long, the age group or level, how many players, and what to work on.</p>
+  <form id="aiForm"><div class="mlab">Age group</div><div class="tagrow aiages" id="aiAges" role="group" aria-label="Age group">${AI_PLAN_AGES.map(a=>`<button type="button" class="tag" data-act="aiPlanAge" data-v="${a[0]}" title="${esc(a[1])}">${esc(aiAgeName(a))}</button>`).join('')}</div>
+  <div class="mlab">Length</div><div class="tagrow aiages" id="aiLens" role="group" aria-label="Practice length">${AI_PLAN_LENS.map(n=>`<button type="button" class="tag" data-act="aiPlanLen" data-v="${n}">${n} min</button>`).join('')}</div>
+  <p class="note" id="aiAgeNote" style="margin:2px 0 6px"></p>
+  <textarea id="aiText" rows="3" maxlength="1500" placeholder="">${esc(s.lastPlan||'')}</textarea>
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${mic}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">✨ Plan it</button></div></form>
   <p class="note" style="margin-bottom:0">Your words go straight from this device to ${esc(p.name)} using your key. A plan is several AI calls (one per drill), usually a few cents in all. <a href="#" data-act="aiSettings">AI settings</a></p>`);
   modal.querySelector('.mcard').classList.add('aicard');
+  aiPlanChips();
   const ta=$('#aiText'); setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },60);
   ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); $('#aiForm').requestSubmit(); } });
   $('#aiForm').addEventListener('submit',e=>{ e.preventDefault(); aiPlanGo(ta.value); });
 }
+// Tapping an age picks it (and its usual length, unless a length was tapped); tapping it again clears it.
+function aiPlanPick(kind,v){
+  if(kind==='age'){ G.aiPlanAge=G.aiPlanAge===v?'':v; const a=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge); if(a&&!G.aiPlanLenSet) G.aiPlanLen=a[2]; }
+  else { G.aiPlanLen=G.aiPlanLen===+v?0:+v; G.aiPlanLenSet=!!G.aiPlanLen; }
+  aiPlanChips(); }
+G.aiPlanAge=''; G.aiPlanLen=0; G.aiPlanLenSet=false;
+function aiPlanChips(){
+  document.querySelectorAll('#aiAges .tag').forEach(b=>{ const on=b.dataset.v===G.aiPlanAge; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  document.querySelectorAll('#aiLens .tag').forEach(b=>{ const on=+b.dataset.v===G.aiPlanLen; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  const a=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), note=$('#aiAgeNote'), ta=$('#aiText');
+  if(note) note.innerHTML=a?`<b>${esc(aiAgeName(a))}</b> (${esc(a[1])}): ${esc((aiAgeRule(a[0]).replace(/^Ages? [^.]*\.\s*|^Adult players\.\s*/,'').match(/^[^.]*\./)||[''])[0])}`:'Pick an age group for drills that suit it, or just describe the practice below.';
+  if(ta) ta.placeholder=a?'Anything else (optional): how many players, what to work on, the space you have':'For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'); }
 async function aiPlanGo(text){
-  text=String(text||'').trim(); if(!text){ toast('Describe the practice first'); return; }
+  text=String(text||'').trim(); const age=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), len=G.aiPlanLen;
+  if(!text&&!age&&!len){ toast('Pick an age group or describe the practice first'); return; }
   if(G.aiBusy) return; aiMicStop();
   const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
-  s.lastPlan=text; aiSave(s);
+  s.lastPlan=text; s.lastAge=age?age[0]:''; s.lastLen=len||0; aiSave(s);
+  // The presets go first, in words, so the plan call and each drawing call both see them.
+  const pre=[len?`${len} minutes.`:'',age?`Age group: ${aiAgeName(age)} (${age[1]}).`:''].filter(Boolean).join(' ');
+  text=[pre,text||(age?'Choose a balanced focus that suits this age group.':'')].filter(Boolean).join(' ');
+  const sys=aiPlanSystem()+(age?`\n\nAGE GROUP PRESET (${aiAgeName(age)}, ${age[1]}) — follow it over the general age advice above:\n${aiAgeRule(age[0])}`:'');
   const ctl=new AbortController(); let timer=setTimeout(()=>ctl.abort(),120000); G.aiBusy=ctl;
   const go=$('#aiGo'); if(go) go.disabled=true;
   const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
   aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning your practice…`+stop);
   try{
-    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),aiPlanSystem(),`Plan this practice: ${text}`,ctl.signal));
+    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}`,ctl.signal));
     const list=(Array.isArray(plan.drills)?plan.drills:[]).filter(x=>x&&typeof x==='object').slice(0,10);
     if(!list.length) throw new Error('The AI did not return any drills. Add a little more detail and try again.');
     clearTimeout(timer); timer=setTimeout(()=>ctl.abort(),240000);
@@ -2995,6 +3266,7 @@ async function aiKeyTest(){ const t=aiLoad(), k=t.keys[t.provider]; if(!k) retur
 const AI_ACT={ aiOpen:()=>aiOpen('new'), aiChange:()=>aiOpen('change'), aiKeep, aiDiscard, aiRetry, aiMic,
   aiQuick:b=>aiGenerate(aiQuick(b.dataset.v),'change',null,b.dataset.v==='easier'?'Making it easier':'Making it harder'),
   aiPhoto:()=>{ const f=$('#aiFile'); if(f) f.click(); }, aiPhotoClear, aiPlanOpen, aiPlanKeep, aiPlanDiscard,
+  aiPlanAge:b=>aiPlanPick('age',b.dataset.v), aiPlanLen:b=>aiPlanPick('len',b.dataset.v),
   aiCancel:()=>{ if(G.aiBusy){ G.aiBusy.stopped=true; G.aiBusy.abort(); } },
   aiSettings:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiMicStop(); openSettings('ai'); }, aiKeySave, aiKeyPaste, aiKeyTest:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyTest(); }, aiKeyForget:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyForget(); } };
 
@@ -3020,6 +3292,7 @@ const AI_CSS=`.aicard{max-width:560px}
 .aikeymsg{font-size:14px;padding:8px 10px;border-radius:8px;background:#f1f5f9;color:#334155}.aikeymsg.ok{background:#dcfce7;color:#166534}.aikeymsg.err{background:#fef2f2;color:#991b1b}
 .aiman{margin:8px 0;font-size:14px}.aiman summary{cursor:pointer;color:#475569}
 .aiquick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}.aiquick .btn,.aiquick select{flex:1 1 0;min-width:0;height:44px;font-size:15px;border-radius:10px;box-sizing:border-box}
+.aiages{margin:2px 0 6px}.aiages .tag{min-height:36px;padding:4px 12px;font-size:14px}
 .aiquick select{padding:0 6px;border:1px solid #cbd5e1;background:#fff;color:inherit}
 .aipic{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px;border-radius:10px;background:#f1f5f9}.aipic[hidden]{display:none}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
@@ -3369,17 +3642,17 @@ const ACT={
   menu:()=>{ menu.classList.contains('show')?closeMenu():openMenu(); },
   menuSub:b=>openMenu(b.dataset.v), menuBack:()=>openMenu(), plansToggle:()=>togglePlans(),
   secToggle:b=>toggleSec(b.dataset.v), planMenu:()=>openPlanMenu(),
-  minStep:b=>{ if(!canEdit()) return; G.drill.minutes=Math.min(180,Math.max(0,(+G.drill.minutes||0)+(+b.dataset.v))); $('#dMin').value=G.drill.minutes; touch(); save(); renderDrillList(); renderPlanList(); },
+  minStep:b=>{ if(!canEdit()) return; G.drill.minutes=Math.min(180,Math.max(0,(+G.drill.minutes||0)+(+b.dataset.v))); $('#dMin').value=G.drill.minutes; stnFit(); touch(); save(); renderDrillList(); renderPlanList(); },
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
   dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
-  resetSample:()=>{ const fresh=samplePlan(), old=G.db.plans.find(p=>p.sample)||G.db.plans.find(p=>p.name===fresh.name);
+  resetSample:()=>{ const fresh=samplePlan(), old=G.db.plans.find(p=>p.sample&&!p.book)||G.db.plans.find(p=>p.name===fresh.name&&!p.book);
     if(old){ if(!confirm(`Put “${old.name}” back to the original sample plan? Changes you made to it will be replaced. Your other plans are not touched.`)) return;
       Object.assign(old,{name:fresh.name,date:fresh.date,drills:fresh.drills,sample:true,startTime:'',absent:[],groups:[]}); }
     else G.db.plans.push(fresh);
     const p=old||fresh; G.plan=p; G.drill=p.drills[0]; G.undoStack=[]; G.redoStack=[]; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(old?'Sample plan reset':'Sample plan added'); },
-  delPlan:()=>{ if(!confirm(`Delete the plan "${G.plan.name}" and all its drills? This can't be undone.`)) return; G.db.plans=G.db.plans.filter(p=>p!==G.plan); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
+  delPlan:()=>{ if(!confirm(`Delete the plan "${G.plan.name}" and all its drills? This can't be undone.`)) return; G.db.plans=G.db.plans.filter(p=>p!==G.plan); if(!G.db.plans.some(p=>!p.book)) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(p=>!p.book); G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
   openDrill:b=>openDrill(b.dataset.id),
   addDrill:()=>{ const d=newDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
   dupDrill:()=>{ const d=clone(G.drill); d.id=uid(); d.name+=' (copy)'; G.plan.drills.splice(G.plan.drills.indexOf(G.drill)+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
@@ -3390,7 +3663,7 @@ const ACT={
   // Play-bar shortcut for Settings → Playback → Skating (Running) lines.
   linesTog:()=>{ const hide=G.settings.animLines!=='hide'; if(hide) G.settings.lastAnimLines=G.settings.animLines||'all'; G.settings.animLines=hide?'hide':(G.settings.lastAnimLines||'all'); saveSettings(); renderLines(); renderAnimBar(); if(!G.A) toast(hide?'Lines will be hidden while the drill plays':'Lines will show while the drill plays'); const s=$('#sALines'); if(s) s.value=G.settings.animLines; },
   loop:()=>{ G.loop=!G.loop; renderAnimBar(); },
-  img:saveImage, pdf:savePDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
+  img:saveImage, pdf:savePDF, planPdf:savePlanPDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
   eraseLines:()=>{ if(!G.drill.lines.length&&!G.drill.objects.length) return; if(!confirm(`Erase everything drawn on “${G.drill.name||'this drill'}”? (You can undo.)`)) return; pushUndo(); G.drill.lines=[]; G.drill.objects=[]; G.selection=null; G.drawing=null; animReset(true); commit(); toast('Drawing erased — tap Undo to bring it back'); },
   clearSel:()=>{ G.selection=null; refresh(); },
   exportPlan:()=>exportPlans([G.plan],slug(G.plan.name)+'.json'),
@@ -3404,9 +3677,9 @@ const ACT={
   libFilter:b=>{ const t=b.dataset.v; G.libTags=G.libTags.includes(t)?G.libTags.filter(x=>x!==t):[...G.libTags,t]; renderLibList(); },
   libAdd:b=>libAdd(b.dataset.id),
   libDel:b=>{ const x=G.db.library.find(e=>e.id===b.dataset.id); if(!x||!confirm(`Delete “${x.drill.name}” from the library? Drills already in plans are not affected.`)) return; G.db.library=G.db.library.filter(e=>e!==x); saveNow(); renderLibList(); },
-  shareDrill, openLink:openPasteLink,
+  shareDrill, sharePlan, openLink:openPasteLink, sharedPlanOpen, sharedPlanKeep, sharedPlanRemove,
   copyShare:async()=>{ const t=$('#shareUrl'); try{ await navigator.clipboard.writeText(t.value); toast('Link copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Link copied'); } },
-  pasteGo:async()=>{ try{ const d=await readDrillCode($('#pasteUrl').value); if(!d){ toast('That is not a drill link'); return; } showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } },
+  pasteGo:pasteLinkGo,
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
   assignRoster,
   zoomReset:()=>{ G.zoom=null; applyView(); },
@@ -3421,7 +3694,7 @@ const ACT={
   newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.id), saveTpl:saveTemplate,
   delTpl:b=>{ const t=G.db.templates.find(x=>x.id===b.dataset.id); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; G.db.templates=G.db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },
   history:openHistory, histRestore:b=>histPick(b.dataset.t,false), histCopy:b=>histPick(b.dataset.t,true),
-  stnN:b=>{ pushUndo(); G.drill.stations.n=+b.dataset.v; if(G.drill.stations.n&&G.drill.stations.every*G.drill.stations.n>(+G.drill.minutes||0)) G.drill.minutes=G.drill.stations.every*G.drill.stations.n; touch(); save(); renderRink(); renderDrawer(); renderRunBar(); },
+  stnN:b=>{ pushUndo(); const st=G.drill.stations, m=+G.drill.minutes||0; st.n=+b.dataset.v; if(st.n){ if(m>=st.n) st.every=Math.min(60,Math.floor(m/st.n)); else G.drill.minutes=st.every*st.n; $('#dMin').value=G.drill.minutes; } touch(); save(); renderRink(); renderDrawer(); renderRunBar(); renderDrillList(); renderPlanList(); },
   openSync:()=>openSettings('sync'),
   syncOn:async b=>{ const msg=$('#syMsg'), tok=$('#syTok').value, key=$('#syKey')?$('#syKey').value:''; b.disabled=true; msg.textContent='Connecting to GitHub…';
     try{ await syncSetup(tok,key); toast('Sync is on'); }
@@ -3479,10 +3752,19 @@ $('#pName').addEventListener('input',e=>{ G.plan.name=e.target.value; touch(); s
 $('#pDate').addEventListener('change',e=>{ G.plan.date=e.target.value; touch(); save(); renderPlanList(); });
 $('#pStart').addEventListener('change',e=>{ G.plan.startTime=e.target.value||''; touch(); save(); renderDrillList(); });
 $('#dName').addEventListener('input',e=>{ G.drill.name=e.target.value; touch(); save(); renderDrillList(); renderHeader(); });
-$('#dMin').addEventListener('input',e=>{ G.drill.minutes=Math.max(0,parseInt(e.target.value)||0); touch(); save(); renderDrillList(); renderPlanList(); });
+// With stations on, changing the drill's minutes changes the rotation length to fit (whole minutes).
+function stnFit(){ const st=G.drill.stations, m=+G.drill.minutes||0; if(!st||!st.n||m<st.n) return; st.every=Math.min(60,Math.floor(m/st.n)); const ev=$('#stnEvery'); if(ev&&document.activeElement!==ev) ev.value=st.every; renderStnChart(); }
+$('#dMin').addEventListener('input',e=>{ G.drill.minutes=Math.max(0,parseInt(e.target.value)||0); stnFit(); touch(); save(); renderDrillList(); renderPlanList(); });
 $('#dNets').addEventListener('change',e=>{ pushUndo(); G.drill.nets=e.target.checked; renderRink(); commit(); });
 $('#dNotes').addEventListener('input',e=>{ G.drill.notes=e.target.value; touch(); save(); });
-$('#stnBox').addEventListener('input',e=>{ const st=G.drill.stations; if(e.target.id==='stnEvery'){ st.every=Math.min(60,Math.max(1,parseInt(e.target.value)||5)); } else if(e.target.dataset.stn!=null){ st.names[+e.target.dataset.stn]=e.target.value; renderRink(); } else return; touch(); save(); });
+// Station fields: rotation length (sets the drill's minutes to stations × rotation), names (redraw the
+// tags on the surface), coach and focus (shown in Run practice and on print and the PDF).
+$('#stnBox').addEventListener('input',e=>{ const st=G.drill.stations, t=e.target, ds=t.dataset;
+  if(t.id==='stnEvery'){ const v=parseInt(t.value); if(!(v>=1)) return; st.every=Math.min(60,v); G.drill.minutes=st.every*st.n; $('#dMin').value=G.drill.minutes; renderDrillList(); renderPlanList(); }
+  else if(ds.stn!=null){ st.names[+ds.stn]=t.value; renderRink(); }
+  else if(ds.stc!=null){ (st.coaches=st.coaches||[])[+ds.stc]=t.value; }
+  else if(ds.stf!=null){ (st.focus=st.focus||[])[+ds.stf]=t.value; }
+  else return; renderStnChart(); touch(); save(); });
 $('#capBox').addEventListener('input',e=>{ const k=e.target.dataset.cap; if(!k) return; G.drill.captions=G.drill.captions||{}; const v=e.target.value; if(v.trim()) G.drill.captions[k]=v; else delete G.drill.captions[k]; touch(); save(); });
 // The tool flyout closes on any tap outside it (the tap still goes through, so tapping the
 // rink places the tool you just picked), on Escape, and when the toolbar scrolls its button away.

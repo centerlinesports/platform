@@ -1,6 +1,8 @@
-# Football Practice Planner — How to Use
+# Football Playbook & Practice Planner — How to Use
 
-Draw, save, and animate football practice plans and plays on a full-size field. Works on Mac, iPad, and iPhone.
+Draw your plays by formation, flip them, print wristbands and call sheets, and build practices that rep the plays you'll call. Everything is drawn and animated on a full-size field. Works on Mac, iPad, and iPhone.
+
+New here? Start with [19. Playbook](#19-playbook).
 
 **Open it:** https://centerlinesports.app/football
 
@@ -26,6 +28,7 @@ Draw, save, and animate football practice plans and plays on a full-size field. 
 16. [Keyboard shortcuts (Mac)](#16-keyboard-shortcuts-mac)
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
+19. [Playbook](#19-playbook)
 
 ---
 
@@ -59,7 +62,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **Full / Half / Red zone** | Change how much of the field the drill shows. **L / R** (next to them) switches Half and Red zone between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
-| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share a drill**, **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
+| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Running, Pass & kick, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
@@ -75,7 +78,7 @@ On an iPhone held upright, the field turns to run up and down so it can be drawn
 
 A **plan** is one practice. Each plan holds a list of **drills**. Each drill has its own field drawing, minutes, and notes.
 
-Open the **Plans panel** (☰) to manage them.
+Open the **Plans panel** (☰) to manage them. Practice plans are on its **📋 Practice** tab; your plays are on the **🏈 Playbook** tab (see [19. Playbook](#19-playbook)).
 
 ### Hide the Plans panel
 On a Mac, or an iPad held sideways, the Plans panel sits to the left of the field. To give the field the whole width, tap the **sidebar button** (▯) at the top of the panel, or press **⌘\\** (Ctrl+\\ on Windows). The same button at the top left of the screen, or ⌘\\ again, brings it back. The app remembers your choice on each device.
@@ -93,7 +96,7 @@ The panel has three sections: **Practice plans**, **This plan** and **This drill
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
-- The **⋯** button on **This plan** has the plan actions: **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
+- The **⋯** button on **This plan** has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
 - **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
@@ -116,7 +119,7 @@ The panel has three sections: **Practice plans**, **This plan** and **This drill
 - **Name:** the drill's title.
 - **Minutes:** how long the drill runs. These add up to the plan total.
 - **Goalposts in normal position:** shows or hides the goalposts on the end lines. Turn it off for a practice field without them, or to place your own.
-- **Stations:** None, 2, 3, or 4. The field is split with dashed purple lines (2: halves, 3: thirds, 4: quarters) and each station gets a label. Name each station and set **Rotate every** (minutes). The drill's minutes grow to fit all rotations. In Run practice mode the app counts down to each rotation, beeps, and shows which group goes where.
+- **Stations:** None, 2, 3, or 4. The field is split with dashed purple lines (2: halves, 3: thirds, 4: quarters) and each station gets a numbered label. On a **Half** or **Red zone** view the stations split what is on screen instead (2: top and bottom, 3: strips, 4: quarters), so you can run stations in one end. For each station type a **name**, a **coach** and a **focus** (the key point), all optional. **Rotate every** sets the rotation length, and the drill's minutes become stations × rotation (picking a station count keeps the drill's minutes and works out the rotation length). The **Rotation chart** underneath shows where each group is in each rotation, with clock times when the plan has a start time: group 1 starts at station 1, group 2 at station 2, and every group moves up one station at each rotation. It uses the plan's **👥 Groups** when you have made them (more groups than stations share a station), otherwise one group per station.
 - **Step captions:** one line per animation step, for example "QB hits the slant". Captions show at the bottom of the field while the drill plays, and appear on snapshots, prints, videos, and drill links.
 - **Notes:** setup, coaching points, progressions. Notes are included when you print.
 - **👥 Assign roster names** puts names from your roster on the players in this drill (see [Players, teams, and numbers](#6-players-teams-and-numbers)).
@@ -429,7 +432,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - If the app is closed or the phone restarts, opening it again returns to run mode with the clock where it was (for up to 6 hours).
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
-- **Station drills** show **Rotate in m:ss** next to the clock. At each rotation the app beeps and says **Rotate stations**; 📝 Notes shows which group goes to which station.
+- **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the field show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
 
 ### Attendance and groups
 Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It needs a roster (⚙︎ Settings → Teams).
@@ -513,16 +516,26 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
 
+### Share a whole plan by link
+Send a whole practice to another coach, an assistant, or your players, with no file and no account:
+1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** on **This plan → 🔗 Share plan link**).
+   - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
+   - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
+2. Whoever opens the link sees the practice in any browser (iPhone, iPad, Mac, Android, Windows): the plan name, every drill with a small picture, and the minutes.
+3. **▶︎ Open and play** opens it in the planner and plays the first drill. Tap through the drills (☰ Drills) to play each one. A bar offers **✓ Keep plan** to save it, or **Remove** to take it back off that device.
+
+The link holds the plan's name and its drills (players, lines, steps, captions, stations, minutes and notes). It leaves out the date, start time, attendance, groups, roster names, your logo and your other plans. Nothing is uploaded anywhere: the plan is packed inside the link itself.
+
 ### Share a drill by link
 Send one drill to another coach without a file:
-1. Open the drill and choose **⋯ → 🔗 Share a drill → Share drill link**.
+1. Open the drill and choose **⋯ → 🔗 Share → Share drill link**.
    - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
    - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
 2. When the other coach opens the link, they see a preview of the drill and can **Add** it to their current plan, start a **New plan** with it, or **Add to library**.
 
 The whole drill is inside the link itself, so nothing is uploaded anywhere. The link holds just that drill: no other plans, no logo, and no roster names. A typical drill link is about 600 characters.
 
-**On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Open a drill link…**, and paste it.
+**On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Share → Open a shared link…**, and paste it. This works for plan links too.
 
 ---
 
@@ -530,10 +543,21 @@ The whole drill is inside the link itself, so nothing is uploaded anywhere. The 
 
 ### Snapshot bar (PNG, PDF, Erase)
 The bar just above the animation controls holds:
-- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Football Practice Planner** logo at the top right, the drill's **name** as the title with a navy rule, the field drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
+- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Football Playbook & Practice** logo at the top right, the drill's **name** as the title with a navy rule, the field drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
 - **⌫ Erase drawing**: clears the whole drill: players, objects, and lines. It only appears once something is on the field. It asks before erasing, and **Undo** brings everything back.
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
+
+### 📄 Practice as PDF (one page)
+**⋯ → ⬇︎ Download & print → 📄 Practice as PDF** (also the last button in **Print whole plan**) makes a real PDF file of the whole practice, ready to send to assistant coaches or print for the bench:
+- The plan name, date, start and end time, drill count and total minutes, with the Center Line Sports logo.
+- A key to only the line types this plan uses.
+- A card for every drill: number, name, clock time, minutes, the field diagram (in your **Print style**), stations with coach, focus and the rotation chart, notes, and step captions.
+- The groups and who is absent at the bottom.
+
+It fits on **one US Letter page**: 1-2 drills fill the page, up to 6 drills sit in two columns, and up to 12 in three. Text gets smaller to fit, and very long notes end with "…". A plan with more than 12 drills carries on to a second page.
+
+The app draws the PDF itself, so there is no print dialog: on iPhone and iPad the Share sheet opens (Save to Files, Messages, Mail, AirDrop, or Print); on a Mac it downloads.
 
 ### Print / save as PDF (whole plan)
 **⋯ → ⬇︎ Download & print → Print whole plan** asks which layout you want:
@@ -545,7 +569,7 @@ The full plan prints:
 - Plan name, date, drill count, and total minutes
 - A key to the line symbols
 - The field in your **Print style** (see Settings)
-- Each drill's number, name, clock time, minutes, field drawing, stations, notes, and step captions
+- Each drill's number, name, clock time, minutes, field drawing, stations (with coach, focus and the rotation chart), notes, and step captions
 
 To get a PDF instead of paper:
 - **Mac:** use the **PDF** button in the print dialog.
@@ -558,7 +582,7 @@ To get a PDF instead of paper:
 - On iPhone/iPad the Share sheet opens: choose **Save Video** to put it in Photos, or send it in Messages.
 
 ### Download from the menu
-**⋯ → ⬇︎ Download & print → Drill as PNG / PDF** does the same as the snapshot bar buttons.
+**⋯ → ⬇︎ Download & print → Drill as PNG / PDF** (one drill) does the same as the snapshot bar buttons.
 
 ---
 
@@ -702,7 +726,7 @@ The Change window has three one-tap buttons above the text box:
 Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
 
 ### Plan a whole practice
-**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**. Say how long, the age group or level, how many players, and what to work on, for example:
+**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**. **Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length unless you tap another, a line under the chips says what that age's practice looks like, and the AI follows that age's rules (stations and small games for the youngest, game speed and team play for the oldest). With an age picked, the text box is optional; the app remembers your last choice. Or skip the chips and say how long, the age group or level, how many players, and what to work on, for example:
 
 > *90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.*
 
@@ -757,3 +781,56 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 | *That photo doesn't look like a drill sketch* | Take a straighter, closer photo with the whole drawing in it, or describe the drill in words. |
 | *Could not reach the AI service* | You're offline. Everything else in the app still works offline; only ✨ needs internet. |
 | The drill isn't quite right | Tap **✎ Change…** and say what to fix, or **Keep** it and fix it by hand. AI drafts are a head start, not the final word. |
+
+---
+
+## 19. Playbook
+
+The **Playbook** holds the plays you call in games. It's the first tab at the top of the Plans panel (☰ on iPhone and an iPad held upright). The **Practice** tab next to it holds your practice plans. A new device opens on the Playbook. After that, the app opens where you left off.
+
+The Playbook starts with a few sample plays (Trips Right 92 Slant, Gun Mesh, I Right 26 Power, a 4-3 Cover 3, a punt and more). Change them, delete them, or use them as a start.
+
+### Find a play
+- Plays are grouped by **formation**. Each one shows a small picture, its tags, and its **call** (the short name or wristband number, such as **92**).
+- Type in **Search plays** to find a play by name, call, formation, tag or notes.
+- Tap a tag (**Run**, **Pass**, **3rd down**, **Red zone**…) to show only those plays. Tap **All** to show them all again.
+- Tap a play to open it on the field. A badge in the corner of the field shows its name, call and formation.
+
+### Make a play
+1. Tap **＋ Play**.
+2. Pick a formation: **Shotgun Trips**, **Shotgun 2x2**, **I-Form**, **Singleback**, **Pistol** or **Empty**. **Defense** has a 4-3, and **Special teams** has a punt. **Blank field** starts with nothing.
+3. The 11 players line up. Draw the routes, blocks, motion, handoffs and passes with the usual tools (see [7. Drawing lines](#7-drawing-lines)). Steps set the order, just like a drill.
+
+You can also tap **✨ Describe or 📷 photo of a play**: type the play in words ("Trips right, Z runs a slant, H to the flat") or take a picture of a whiteboard, and AI draws it as a new play (this needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
+
+### This play
+Under the play list, **This play** has:
+- **Name**, **Call** and **Formation**. The formation decides which group the play is in.
+- **Tags**: tap to turn one on or off. **＋ Tag** adds your own (for example "Trick play").
+- **⇄ Flip**: makes a mirror copy as a new play. The field flips top to bottom, and Right and Left swap in the name, so **Trips Right 92 Slant** becomes **Trips Left 92 Slant**.
+- **＋ Add to practice** (below).
+- **💾 Save formation**: saves where the players stand now under a name you choose. It shows in **＋ Play** next time. Tap ✕ on a saved formation there to delete it.
+- Step captions, notes, **Duplicate play**, **Clear play** and **Delete play**, just like a drill.
+
+### Run plays in practice
+Tap **＋ Add to practice** on a play. Choose:
+- the **practice plan** (or a new one);
+- **how you'll run it**: vs air, vs scout team, or live;
+- **minutes** and **reps of each play**;
+- the **plays in this period** (tick as many as you like).
+
+The practice gets one drill for the period, marked **PLAY** in its drill list. Open it on the **Practice** tab. **Plays in this period** lists the plays, so tap one to put it on the field. The period **follows the Playbook**: change a play there and the practice shows the new version. **🏈 Open in Playbook** jumps to the play. **Unlink** keeps the drawing as it is and stops following the play.
+
+### Print
+Tap **🖨 Print** at the top of the Playbook (or ⋯ → Download & print → Print while you're on the Playbook). It prints the plays shown in the list, so pick a tag or search first to print only those:
+- **Wristband cards**: 4.5 × 2.5 inch cards with 16 plays each (number, call and name). Cut on the dashed lines.
+- **Wristband cards with pictures**: 6 plays per card, each with a small diagram.
+- **Call sheet**: one page for the sideline, with the plays grouped by tag (Run, Pass, 3rd down, Red zone…). A play with several tags shows in each group.
+- **Play sheets**: every play with its diagram and notes, about 6 per page.
+
+### Only want the Playbook?
+**⚙︎ Settings → Look → Practice tab → Hide** shows only the Playbook. Your practice plans stay saved. Choose **Show** to bring the tab back.
+
+### Saving, sync and backup
+The Playbook saves, syncs between devices, exports and keeps version history just like a practice plan. If two devices change the Playbook before they sync, the app keeps the plays from both.
+

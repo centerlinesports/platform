@@ -1,7 +1,7 @@
 // SVG markup for the rink, players, gear and lines.
 import { G } from '../../shared/planner/g.js';
 import { FONT, RED } from '../../shared/planner/constants.js';
-import { hlMarkup, stnName } from '../../shared/planner/draw.js';
+import { hlMarkup, stnMarkup } from '../../shared/planner/draw.js';
 import { at, lineGeom } from '../../shared/planner/geometry.js';
 import { VIEWS } from './sport.js';
 import { firstName, innerLabel, playerLabel, rosterOf, teamColor } from '../../shared/planner/state.js';
@@ -88,12 +88,8 @@ export function benchMarkup(kind,r){
   return s;
 }
 export const STN_REGIONS={2:[[0,0,100,85],[100,0,100,85]],3:[[0,0,75,85],[75,0,50,85],[125,0,75,85]],4:[[0,0,100,42.5],[100,0,100,42.5],[0,42.5,100,42.5],[100,42.5,100,42.5]]};
-export function stationMarkup(d,r=0){ const st=d.stations; if(!st||!st.n) return ''; const R=STN_REGIONS[st.n]; let s='<g>';
-  const lines=st.n===2?[[100,0,100,85]]:st.n===3?[[75,0,75,85],[125,0,125,85]]:[[100,0,100,85],[0,42.5,200,42.5]];
-  for(const [x1,y1,x2,y2] of lines) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7c3aed" stroke-width=".7" stroke-dasharray="2.4 1.6" opacity=".8"/>`;
-  R.forEach(([x,y,w,h],i)=>{ const t=`${i+1} · ${stnName(d,i)}`, fw=Math.min(w-8,t.length*1.45+3), cx=x+w/2, cy=y+(y===0?8:h-8);
-    s+=`<g transform="translate(${R1(cx)} ${R1(cy)})${r?` rotate(${-r})`:''}"><rect x="${R1(-fw/2)}" y="-2" width="${R1(fw)}" height="4" rx="2" fill="#7c3aed" opacity=".9"/><text font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="2.3" fill="#fff" text-anchor="middle" dy=".8">${esc(t.length>34?t.slice(0,33)+'…':t)}</text></g>`; });
-  return s+'</g>'; }
+// The stations (split the ice and rotate groups) are drawn by the core; STN_REGIONS is the full-surface split.
+export function stationMarkup(d,r=0,grp){ return stnMarkup(d,r,STN_REGIONS,1,grp); }
 export function getView(v){ const b={...(VIEWS[v]||VIEWS.full)}; if(TH().benches){ b.y=-9.5; b.h=104; } return b; }
 export function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';

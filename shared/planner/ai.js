@@ -40,7 +40,7 @@ export const AI_PROVIDERS={
     site:'aistudio.google.com',keyUrl:'https://aistudio.google.com/apikey',billUrl:'https://aistudio.google.com/usage',hint:'AIza…',
     steps:['Go to aistudio.google.com and sign in with a Google account.','Make the key: tap 🔑 Get a key below, choose Create API key, and copy it. That is all you need to start: Gemini has a free tier with daily limits, no card needed.','To go past the free limits (or keep your words out of Google’s product training), choose Set up billing, pick Prepay, and add $5 or more by card. Usage comes out of that balance and stops at $0.','Credits last a year. You can set a spend cap on the Spend page.']}};
 export const AI_KEY=DBNAME+'.ai.v1';
-export function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||''}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:''}; }
+export function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||'',lastAge:s.lastAge||'',lastLen:+s.lastLen||0}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:'',lastAge:'',lastLen:0}; }
 export function aiSave(s){ try{ localStorage.setItem(AI_KEY,JSON.stringify(s)); return true; }catch(e){ toast('Could not save the AI settings'); return false; } }
 export const aiReady=()=>{ const s=aiLoad(); return !!s.keys[s.provider]; };
 const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].model;
@@ -314,10 +314,13 @@ export function aiRenderDraft(){
   let bar=$('#aiDraft');
   const dr=canEdit()&&G.aiDraft&&G.drill&&G.drill.id===G.aiDraft.id&&G.plan.drills.includes(G.drill);
   const pl=!dr&&canEdit()&&G.aiPlanDraft&&G.plan&&G.plan.id===G.aiPlanDraft.id&&G.db.plans.includes(G.plan);
-  if(!dr&&!pl){ if(bar) bar.hidden=true; return; }
+  // The same bar offers Keep / Remove for a plan just opened from a shared link (share.js).
+  const sh=!dr&&!pl&&canEdit()&&G.sharedPlanDraft&&G.plan&&G.plan.id===G.sharedPlanDraft.id&&G.db.plans.includes(G.plan);
+  if(!dr&&!pl&&!sh){ if(bar) bar.hidden=true; return; }
   if(!bar){ const n=$('#notice'); bar=document.createElement('div'); bar.id='aiDraft'; (n||document.body).insertAdjacentElement(n?'afterend':'afterbegin',bar); }
   const ch=dr&&G.aiDraft.orig;
-  bar.innerHTML=pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
+  bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
+    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
     :`<span class="msg">✨ <b>${ch?'AI change':'AI draft'}</b><span class="aiwide">: ${ch?'check it, then keep it or put the old drill back':'check it, then keep it or change it'}</span></span><button class="btn" data-act="aiDiscard">${ch?'↶ Put back':'Discard'}</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
   bar.hidden=false;
 }
@@ -355,33 +358,69 @@ For each drill give: "name" (short, a name coaches know), "minutes", "view" ("fu
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…"}]}`;
 }
+// Age-group presets for Plan a practice: one tap sets the age and a usual practice length,
+// and the plan call gets that age's rules (how much space, how many stations, how long a
+// drill runs, what to teach). A pack can give its own rules per age in AI_PACK.ages, and
+// its own label in AI_PACK.ageLabels (football's "HS"); these are the defaults.
+export const AI_PLAN_AGES=[['U8','8 & under',45],['U10','9–10',60],['U12','11–12',60],['U14','13–14',75],['U16','15–18 · high school',75],['Adult','adults',60]];
+const AI_PLAN_LENS=[30,45,60,75,90];
+const AI_AGE_RULES={
+  U8:`Ages 8 and under. Station-based: split the ${TERM.surface} into 3 or 4 small areas and rotate groups every 6 to 8 minutes, so nobody stands in a line. Games, races and tag over patterns. One simple skill per station (balance, agility, ${TERM.ball} control, short passes, shooting at an open net). Finish with a small-sided game in a small area. No systems, no long explanations, no conditioning skates.`,
+  U10:`Ages 9 and 10. Mostly stations and small areas (half or a third of the ${TERM.surface}), with one or two simple full-area drills. Lots of ${TERM.ball} touches, passing and receiving on the move, shooting in stride, 1-on-1 battles and small-sided games. Simple 2-on-1 reads. Short drills (6 to 10 minutes).`,
+  U12:`Ages 11 and 12. Skill work at game speed plus first team concepts: passing on the move, give and go, 2-on-1 and 3-on-2 rushes, simple breakouts or build-up play, basic positioning. Mix stations with full-area drills and end with a small-area or controlled game.`,
+  U14:`Ages 13 and 14. Game-speed drills with pressure and decisions: rushes, breakouts, regroups, defensive coverage, battles, and simple special situations. Compete in most drills. Teach one team system per practice and finish with a game situation.`,
+  U16:`Ages 15 to 18, high school level. High pace with short, intense drills and quick transitions. Full-area systems (breakouts, forecheck or pressing, defensive zone coverage), special situations, battles and conditioning built into the drills. Little standing around.`,
+  Adult:`Adult players. Keep it fun and efficient: a short warm-up, skill drills that flow, rushes or attacking patterns, and a long game or scrimmage at the end. Plan for mixed skill levels and avoid heavy conditioning.`};
+export const aiAgeRule=k=>(AI_PACK.ages&&AI_PACK.ages[k])||AI_AGE_RULES[k]||'';
+const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
 export function aiPlanOpen(){
   closeMenu();
   if(!aiReady()){ aiSetupPrompt(); return; }
   const s=aiLoad(), p=AI_PROVIDERS[s.provider];
   const mic=aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak" title="Speak">🎤 Speak</button>`:'';
+  G.aiPlanAge=AI_PLAN_AGES.some(a=>a[0]===s.lastAge)?s.lastAge:''; G.aiPlanLen=AI_PLAN_LENS.includes(s.lastLen)?s.lastLen:0; G.aiPlanLenSet=false;
   openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Plan a practice<span class="sub">${esc(p.short)} plans it and draws every drill as a new plan</span></h3></div>
-  <form id="aiForm"><textarea id="aiText" rows="4" maxlength="1500" placeholder="${esc('For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'))}">${esc(s.lastPlan||'')}</textarea>
-  <p class="note" style="margin:4px 0 0">Say how long, the age group or level, how many players, and what to work on.</p>
+  <form id="aiForm"><div class="mlab">Age group</div><div class="tagrow aiages" id="aiAges" role="group" aria-label="Age group">${AI_PLAN_AGES.map(a=>`<button type="button" class="tag" data-act="aiPlanAge" data-v="${a[0]}" title="${esc(a[1])}">${esc(aiAgeName(a))}</button>`).join('')}</div>
+  <div class="mlab">Length</div><div class="tagrow aiages" id="aiLens" role="group" aria-label="Practice length">${AI_PLAN_LENS.map(n=>`<button type="button" class="tag" data-act="aiPlanLen" data-v="${n}">${n} min</button>`).join('')}</div>
+  <p class="note" id="aiAgeNote" style="margin:2px 0 6px"></p>
+  <textarea id="aiText" rows="3" maxlength="1500" placeholder="">${esc(s.lastPlan||'')}</textarea>
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${mic}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">✨ Plan it</button></div></form>
   <p class="note" style="margin-bottom:0">Your words go straight from this device to ${esc(p.name)} using your key. A plan is several AI calls (one per drill), usually a few cents in all. <a href="#" data-act="aiSettings">AI settings</a></p>`);
   modal.querySelector('.mcard').classList.add('aicard');
+  aiPlanChips();
   const ta=$('#aiText'); setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },60);
   ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); $('#aiForm').requestSubmit(); } });
   $('#aiForm').addEventListener('submit',e=>{ e.preventDefault(); aiPlanGo(ta.value); });
 }
+// Tapping an age picks it (and its usual length, unless a length was tapped); tapping it again clears it.
+export function aiPlanPick(kind,v){
+  if(kind==='age'){ G.aiPlanAge=G.aiPlanAge===v?'':v; const a=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge); if(a&&!G.aiPlanLenSet) G.aiPlanLen=a[2]; }
+  else { G.aiPlanLen=G.aiPlanLen===+v?0:+v; G.aiPlanLenSet=!!G.aiPlanLen; }
+  aiPlanChips(); }
+G.aiPlanAge=''; G.aiPlanLen=0; G.aiPlanLenSet=false;
+function aiPlanChips(){
+  document.querySelectorAll('#aiAges .tag').forEach(b=>{ const on=b.dataset.v===G.aiPlanAge; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  document.querySelectorAll('#aiLens .tag').forEach(b=>{ const on=+b.dataset.v===G.aiPlanLen; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  const a=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), note=$('#aiAgeNote'), ta=$('#aiText');
+  if(note) note.innerHTML=a?`<b>${esc(aiAgeName(a))}</b> (${esc(a[1])}): ${esc((aiAgeRule(a[0]).replace(/^Ages? [^.]*\.\s*|^Adult players\.\s*/,'').match(/^[^.]*\./)||[''])[0])}`:'Pick an age group for drills that suit it, or just describe the practice below.';
+  if(ta) ta.placeholder=a?'Anything else (optional): how many players, what to work on, the space you have':'For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'); }
 export async function aiPlanGo(text){
-  text=String(text||'').trim(); if(!text){ toast('Describe the practice first'); return; }
+  text=String(text||'').trim(); const age=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), len=G.aiPlanLen;
+  if(!text&&!age&&!len){ toast('Pick an age group or describe the practice first'); return; }
   if(G.aiBusy) return; aiMicStop();
   const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
-  s.lastPlan=text; aiSave(s);
+  s.lastPlan=text; s.lastAge=age?age[0]:''; s.lastLen=len||0; aiSave(s);
+  // The presets go first, in words, so the plan call and each drawing call both see them.
+  const pre=[len?`${len} minutes.`:'',age?`Age group: ${aiAgeName(age)} (${age[1]}).`:''].filter(Boolean).join(' ');
+  text=[pre,text||(age?'Choose a balanced focus that suits this age group.':'')].filter(Boolean).join(' ');
+  const sys=aiPlanSystem()+(age?`\n\nAGE GROUP PRESET (${aiAgeName(age)}, ${age[1]}) — follow it over the general age advice above:\n${aiAgeRule(age[0])}`:'');
   const ctl=new AbortController(); let timer=setTimeout(()=>ctl.abort(),120000); G.aiBusy=ctl;
   const go=$('#aiGo'); if(go) go.disabled=true;
   const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
   aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning your practice…`+stop);
   try{
-    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),aiPlanSystem(),`Plan this practice: ${text}`,ctl.signal));
+    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}`,ctl.signal));
     const list=(Array.isArray(plan.drills)?plan.drills:[]).filter(x=>x&&typeof x==='object').slice(0,10);
     if(!list.length) throw new Error('The AI did not return any drills. Add a little more detail and try again.');
     clearTimeout(timer); timer=setTimeout(()=>ctl.abort(),240000);
@@ -473,6 +512,7 @@ export async function aiKeyTest(){ const t=aiLoad(), k=t.keys[t.provider]; if(!k
 export const AI_ACT={ aiOpen:()=>aiOpen('new'), aiChange:()=>aiOpen('change'), aiKeep, aiDiscard, aiRetry, aiMic,
   aiQuick:b=>aiGenerate(aiQuick(b.dataset.v),'change',null,b.dataset.v==='easier'?'Making it easier':'Making it harder'),
   aiPhoto:()=>{ const f=$('#aiFile'); if(f) f.click(); }, aiPhotoClear, aiPlanOpen, aiPlanKeep, aiPlanDiscard,
+  aiPlanAge:b=>aiPlanPick('age',b.dataset.v), aiPlanLen:b=>aiPlanPick('len',b.dataset.v),
   aiCancel:()=>{ if(G.aiBusy){ G.aiBusy.stopped=true; G.aiBusy.abort(); } },
   aiSettings:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiMicStop(); openSettings('ai'); }, aiKeySave, aiKeyPaste, aiKeyTest:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyTest(); }, aiKeyForget:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyForget(); } };
 
@@ -498,6 +538,7 @@ const AI_CSS=`.aicard{max-width:560px}
 .aikeymsg{font-size:14px;padding:8px 10px;border-radius:8px;background:#f1f5f9;color:#334155}.aikeymsg.ok{background:#dcfce7;color:#166534}.aikeymsg.err{background:#fef2f2;color:#991b1b}
 .aiman{margin:8px 0;font-size:14px}.aiman summary{cursor:pointer;color:#475569}
 .aiquick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}.aiquick .btn,.aiquick select{flex:1 1 0;min-width:0;height:44px;font-size:15px;border-radius:10px;box-sizing:border-box}
+.aiages{margin:2px 0 6px}.aiages .tag{min-height:36px;padding:4px 12px;font-size:14px}
 .aiquick select{padding:0 6px;border:1px solid #cbd5e1;background:#fff;color:inherit}
 .aipic{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px;border-radius:10px;background:#f1f5f9}.aipic[hidden]{display:none}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;

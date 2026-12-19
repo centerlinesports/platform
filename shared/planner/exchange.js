@@ -64,7 +64,7 @@ const exBy=x=>x.by?esc(x.by)+(x.team?' · '+esc(x.team):''):x.team?esc(x.team):'
 const exAges=x=>(x.ages||[]).length?x.ages[0]+(x.ages.length>1?'–'+x.ages[x.ages.length-1]:''):'All ages';
 
 /* ---- the library's two tabs ---- */
-const exTabs=on=>`<div class="exTabs" role="tablist"><button role="tab" class="${on==='mine'?'on':''}" data-act="exTab" data-v="mine">📚 My drills</button><button role="tab" class="${on==='ex'?'on':''}" data-act="exTab" data-v="ex">🌐 Exchange</button></div>`;
+const exTabs=on=>`<div class="exTabs" role="tablist"><button role="tab" class="${on==='mine'?'on':''}" data-act="exTab" data-v="mine">📚 Library</button><button role="tab" class="${on==='ex'?'on':''}" data-act="exTab" data-v="ex">🌐 Exchange</button></div>`;
 function exMineTab(){ openLibrary(); const h=modal.querySelector('.shead'); if(h){ h.querySelector('h3').textContent='Drill library'; h.insertAdjacentHTML('afterend',exTabs('mine')); } }
 export function exBrowse(){ EXS.cur=null; EXS.shown=EX_PAGE; const f=EXS.f;
   openModal(`<div class="shead" style="margin-bottom:8px"><h3>Drill library</h3><button class="btn" data-act="closeModal">Close</button></div>${exTabs('ex')}
@@ -235,7 +235,7 @@ function exAdmSet(kind,id){ const a=EXS.adm; if(!a) return;
 
 /* ---- wiring: actions, the library button, ⋯ → Share a drill, ☰ → This drill ---- */
 Object.assign(ACT,{
-  library:()=>{ if(!(G.db.library||[]).length&&G.editMode) exBrowse(); else exMineTab(); },
+  library:()=>exMineTab(),
   exTab:b=>b.dataset.v==='mine'?exMineTab():exBrowse(),
   exOpen:()=>{ closeMenu(); exBrowse(); }, exSend, exSendGo,
   exView:b=>exView(b.dataset.id), exMore:()=>{ EXS.shown+=EX_PAGE; exRenderList(); },

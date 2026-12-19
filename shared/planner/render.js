@@ -1,7 +1,7 @@
 // Rendering the board, toolbar, drill list and side panels.
 import { G } from './g.js';
 import { DBNAME, LINE_KINDS, TITLE, isLeftView, isLineTool, isSkate } from './constants.js';
-import { SVGI, lineIcon } from './draw.js';
+import { SVGI, lineIcon, stnChartH, stnCoach, stnFocus, stnGroupsAt } from './draw.js';
 import { pushUndo } from './edit.js';
 import { TH, getView, ghostMarkup, lineMarkup, objIcon, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
 import { renderRunBar } from './run.js';
@@ -33,7 +33,9 @@ export function applyView(){
   document.querySelectorAll('#camSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===G.cam));
   for(const r of [$('#viewClipR'),$('#viewFitR')]){ r.setAttribute('x',b.x); r.setAttribute('y',b.y); r.setAttribute('width',b.w); r.setAttribute('height',b.h); }
 }
-export function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot); if(G.cam!=='flat') fitTilt(); }
+// In Run practice the stations also show which group is at each one right now (G.stnRot, set by run.js).
+export const runStnGroups=()=>{ const st=G.drill.stations; return G.run&&st&&st.n?stnGroupsAt(G.drill,Math.min(G.stnRot||0,st.n-1),G.plan.groups&&G.plan.groups.length):null; };
+export function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot,runStnGroups()); if(G.cam!=='flat') fitTilt(); }
 export function renderLines(){
   const show=G.settings.showSteps&&maxStep()>1, cur=G.A?G.A.si+1:0; let s='';
   const mode=G.A?(G.settings.animLines||'all'):'all';
@@ -181,15 +183,15 @@ export function renderHeader(){
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(G.drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(G.drill.view)?'left':'right')+' end. Switch ends.');
 }
 export function renderPlanList(){
-  $('#planList').innerHTML=[...G.db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`).join('');
+  $('#planList').innerHTML=G.db.plans.filter(p=>!p.book).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`).join('');
 }
 export function renderDrillList(){
-  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
+  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${Array.isArray(d.plays)&&d.plays.length?'<span class="pbadge">PLAY</span>':''}${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
   $('#totalMin').textContent=sumMin(G.plan)+' min total'+(G.plan.startTime?' · ends at '+clockAt(G.plan.startTime,sumMin(G.plan)):'')+(canEdit()&&G.plan.drills.length>1?' · drag ⋮⋮ to move':'');
   renderSecSums();
 }
 // Plans panel sections fold up (▾ / ▸); a folded one shows a summary in its header.
-export function renderSecSums(){ const n=G.db.plans.length, put=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
+export function renderSecSums(){ const n=G.db.plans.filter(p=>!p.book).length, put=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
   put('#sumPlans',n+' plan'+(n===1?'':'s')); put('#sumPlan',G.plan.name||'Untitled'); put('#sumDrill',(G.drill.name||'Drill')+' · '+(+G.drill.minutes||0)+' min'); }
 export function renderCaptions(){ const box=$('#capBox'); if(!box) return; const n=G.drill.lines.length?maxStep():0;
   if(!n){ box.innerHTML=''; return; } const caps=G.drill.captions||{};
@@ -198,12 +200,19 @@ export function renderCaptions(){ const box=$('#capBox'); if(!box) return; const
 export function renderStations(){ const box=$('#stnBox'); if(!box) return; const st=G.drill.stations, dis=canEdit()?'':' disabled';
   const k=G.drill.id+':'+st.n+':'+canEdit(); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
   box.innerHTML=`<div class="fld" style="margin-bottom:4px">Stations <span class="note">(split the ${TERM.area} and rotate groups)</span></div><div class="cseg" style="display:inline-flex">${[[0,'None'],[2,'2'],[3,'3'],[4,'4']].map(([v,l])=>`<button class="${st.n===v?'on':''}" data-act="stnN" data-v="${v}"${dis}>${l}</button>`).join('')}</div>`+
-   (st.n?`<label class="fld">Rotate every (minutes)<input id="stnEvery" type="number" min="1" max="60" inputmode="numeric" value="${st.every}"${dis}></label>`+[...Array(st.n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-stn="${i}" maxlength="30" placeholder="Station ${i+1}" value="${esc(st.names[i]||'')}"${dis}></label>`).join(''):''); }
+   (st.n?`<div class="stnev"><label>Rotate every <input id="stnEvery" type="number" min="1" max="60" inputmode="numeric" value="${st.every}"${dis}> min</label><span id="stnTot" class="note"></span></div>`+
+    [...Array(st.n)].map((_,i)=>`<div class="stnr"><span class="stnn">${i+1}</span><div class="stnf"><input data-stn="${i}" maxlength="30" placeholder="Station ${i+1} name" value="${esc(st.names[i]||'')}"${dis} aria-label="Station ${i+1} name"><div class="stn2"><input data-stc="${i}" maxlength="30" placeholder="Coach" value="${esc(stnCoach(G.drill,i))}"${dis} aria-label="Station ${i+1} coach"><input data-stf="${i}" maxlength="80" placeholder="Focus / key point" value="${esc(stnFocus(G.drill,i))}"${dis} aria-label="Station ${i+1} focus"></div></div></div>`).join('')+
+    `<div id="stnChart"></div>`:''); renderStnChart(); }
+export function renderStnChart(){ const el=$('#stnChart'), st=G.drill.stations; if(!el||!st.n) return; const tot=$('#stnTot'), m=+G.drill.minutes||0, used=st.every*st.n;
+  if(tot) tot.textContent=`${st.n} rotations × ${st.every} min = ${used} min${m&&m!==used?` (drill is ${m} min)`:''}`;
+  const ng=G.plan.groups&&G.plan.groups.length;
+  el.innerHTML=`<div class="fld" style="margin:8px 0 2px">Rotation chart</div>`+stnChartH(G.plan,G.drill,'stnc',true)+`<p class="note" style="margin:4px 0 0">Each group moves to the next station when the timer goes off. ${ng?`Uses this plan's ${ng} groups from 👥 Groups.`:`Make groups in 👥 Groups to rotate real players.`}</p>`; }
 export function renderDrawer(){ renderCaptions(); renderStations();
   renderPlanList(); renderDrillList();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!canEdit(); };
   setV('#pName',G.plan.name); setV('#pDate',G.plan.date||''); setV('#dName',G.drill.name); setV('#dMin',G.drill.minutes); setV('#dNotes',G.drill.notes);
   $('#dNets').checked=G.drill.nets!==false; $('#dNets').disabled=!canEdit(); $('#pStart').value=G.plan.startTime||''; $('#pStart').disabled=!canEdit();
+  for(const f of G.hooks.drawer) f();
 }
 export function renderCapView(){ const el=$('#capView'); if(!el) return; const c=G.A&&G.drill.captions&&G.drill.captions[G.A.si+1]; el.hidden=!c; if(c) el.textContent=(G.A.steps.length>1?`Step ${G.A.si+1}: `:'')+c; }
 export const setText=(el,t)=>{ if(el&&el.textContent!==t) el.textContent=t; };
@@ -219,4 +228,7 @@ export function renderAnimBar(){ renderCapView();
 }
 export function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`${TERM.Surface}: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
 export function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
-export function renderAll(){ document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
+// Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
+// drawer after the Plans panel is drawn, settings after Settings opens.
+G.hooks={pre:[],drawer:[],settings:[]};
+export function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }

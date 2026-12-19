@@ -311,6 +311,64 @@ for (const dev of DEVICES) {
     await other.close();
   });
 
+  await test(D, 'shares a whole plan by link; it opens and plays in a fresh browser', async () => {
+    const link = await page.evaluate(() => planLink(plan));
+    ok(/#plan=z/.test(link) && link.length < 4000, 'link ' + link.length);
+    const want = await page.evaluate(() => ({ name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.lines.length]) }));
+    const other = await browser.newContext(dev);
+    const p2 = await openApp(other, link);
+    await p2.waitForSelector('[data-act=sharedPlanOpen]');
+    ok(await p2.locator('.shplan .shrow').count() === want.d.length, 'preview lists every drill');
+    await p2.screenshot({ path: path.join(out, `${D}-share-plan-preview.png`) });
+    await p2.click('[data-act=sharedPlanOpen]');
+    await p2.waitForFunction(() => G.A && G.A.playing, null, { timeout: 4000 });
+    const got = await p2.evaluate(() => ({ name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.lines.length]), shared: plan.shared, bar: document.querySelector('#aiDraft').textContent, hash: location.hash, n: db.plans.length }));
+    ok(got.name === want.name && JSON.stringify(got.d) === JSON.stringify(want.d) && got.shared && /Shared plan/.test(got.bar) && !got.hash, JSON.stringify(got));
+    await p2.evaluate(() => animReset());
+    await p2.click('#aiDraft [data-act=sharedPlanKeep]');
+    ok(await p2.evaluate(() => !plan.shared && document.querySelector('#aiDraft').hidden), 'kept');
+    // Remove takes it back off this device
+    await p2.evaluate(l => { location.hash = l.slice(l.indexOf('#')); }, link);
+    await p2.waitForSelector('[data-act=sharedPlanOpen]'); await p2.click('[data-act=sharedPlanOpen]');
+    await p2.evaluate(() => animReset());
+    await p2.click('#aiDraft [data-act=sharedPlanRemove]');
+    ok(await p2.evaluate(n => db.plans.length === n, got.n), 'removed');
+    // The paste box takes plan links too
+    await p2.evaluate(() => openPasteLink()); await p2.fill('#pasteUrl', link); await p2.click('[data-act=pasteGo]');
+    await p2.waitForSelector('[data-act=sharedPlanOpen]');
+    ok(!p2.errors.length, p2.errors.join('; '));
+    await other.close();
+  });
+
+  await test(D, 'starter drill pack: every line moves a player or puck; library and starter practices by age', async () => {
+    const bad = await page.evaluate(() => { const keep = G.drill, out = [];
+      for (const e of STARTER_PACK) { G.drill = clone(e.drill); for (const [i, st] of buildTimeline().entries()) for (const t of st.tracks) if (!t.actor) out.push(`${e.id} step ${i + 1} ${t.l.kind}`); }
+      G.drill = keep; return out; });
+    ok(!bad.length, 'lines with nothing to move: ' + bad.join(', '));
+    const info = await page.evaluate(() => ({ n: STARTER_PACK.length, ids: new Set(STARTER_PACK.map(e => e.id)).size, mins: STARTER_PLANS.map(t => t.drills.reduce((a, d) => a + d.minutes, 0)) }));
+    ok(info.n >= 20 && info.ids === info.n, JSON.stringify(info));
+    const was = await page.evaluate(() => ({ plan: plan.id, drill: drill.id }));
+    ok(JSON.stringify(info.mins) === '[45,60,60,75,75,60]', 'practice lengths ' + info.mins);
+    await page.evaluate(() => openLibrary());
+    await page.selectOption('#libShow', 'starter');
+    ok(await page.locator('.libitem').count() === info.n, 'starter pack listed');
+    await page.click('#libTagRow [data-v=U8]');
+    await page.screenshot({ path: path.join(out, `${D}-starter-library.png`) });
+    const n = await page.evaluate(() => plan.drills.length);
+    await page.click('.libitem [data-act=libAdd]');
+    ok(await page.evaluate(n => plan.drills.length === n + 1 && !drill.libId && drill.lines.length > 0, n), 'added a starter drill');
+    await page.evaluate(() => { const d = drill; plan.drills = plan.drills.filter(x => x !== d); });
+    ok(await page.evaluate(() => db.library.every(x => !x.starter)), 'pack not saved in the library');
+    await page.evaluate(() => { G.libShow = 'all'; G.libTags = []; });
+    const plans = await page.evaluate(() => db.plans.length);
+    await page.evaluate(() => openNewPlan());
+    await page.screenshot({ path: path.join(out, `${D}-new-plan-starters.png`) });
+    await page.click('.stplans [data-id=sU10]');
+    const sp = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, d: plan.drills.length, drawn: plan.drills.every(d => d.lines.length > 0), min: sumMin(plan) }));
+    ok(sp.n === plans + 1 && sp.d === 6 && sp.drawn && sp.min === 60, JSON.stringify(sp));
+    await page.evaluate(w => { const p = plan; db.plans = db.plans.filter(x => x !== p); openPlan(w.plan); openDrill(w.drill); closeDrawer(); }, was);
+  });
+
   await test(D, 'run practice mode counts down and moves through drills', async () => {
     await page.evaluate(() => { plan.startTime = '18:00'; openDrill(plan.drills[0].id); });
     await page.evaluate(() => ACT.runStart());
@@ -384,6 +442,37 @@ for (const dev of DEVICES) {
       await page.evaluate(m => doPrint(m), m);
       ok(await page.evaluate(() => document.querySelector('#printArea').innerHTML.length > 500), m);
     }
+  });
+
+  await test(D, 'stations: coach and focus, rotation chart, view split, Run practice groups', async () => {
+    await page.evaluate(() => { openDrill(plan.drills[0].id); drill.minutes = 24; drill.view = 'full'; plan.groups = []; renderAll(); document.querySelector('#stnBox [data-act=stnN][data-v="3"]').click(); });
+    ok(await page.evaluate(() => drill.stations.n === 3 && drill.stations.every === 8 && drill.minutes === 24), 'picking 3 keeps 24 min and rotates every 8');
+    await page.evaluate(() => { const set = (sel, v) => { const e = document.querySelector(sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+      set('#stnEvery', '6'); set('[data-stn="0"]', 'Shooting'); set('[data-stc="0"]', 'Coach Mike'); set('[data-stf="0"]', 'Quick release'); });
+    const s = await page.evaluate(() => ({ m: drill.minutes, st: drill.stations, rows: document.querySelectorAll('#stnChart tbody tr').length, tot: document.querySelector('#stnTot').textContent }));
+    ok(s.m === 18 && s.st.coaches[0] === 'Coach Mike' && s.st.focus[0] === 'Quick release' && s.rows === 3 && /3 rotations × 6 min = 18 min/.test(s.tot), JSON.stringify(s));
+    // on a half view the stations split what is on screen
+    const half = await page.evaluate(() => { drill.view = 'half'; const L = stnLayout(drill, STN_REGIONS); drill.view = 'full'; return L.R.map(r => r.x); });
+    ok(half.length === 3 && half.every(x => x >= 97), 'half-view stations ' + half);
+    // Run practice: gold group chips, then the Rotate card when the timer goes off
+    await page.evaluate(() => { runStart(); runToggle(); });
+    await page.waitForFunction(() => document.querySelector('#rinkLayer, #stage').innerHTML.includes('Group 1'));
+    await page.evaluate(() => { run.start -= 6 * 60e3 + 500; });
+    await page.waitForFunction(() => { const b = document.querySelector('#rotBanner'); return b && !b.hidden; });
+    ok(await page.evaluate(() => stnRot === 1 && /Group 3/.test(document.querySelector('#rotBanner').textContent) && /2\/3/.test(document.querySelector('#runRot').textContent)), 'rotation 2');
+    await page.screenshot({ path: path.join(out, `${D}-stations-run.png`) });
+    await page.evaluate(() => { runStop(); });
+    ok(await page.evaluate(() => { doPrint('full'); return document.querySelector('#printArea table.stnc') && /Coach Mike/.test(document.querySelector('#printArea').textContent); }), 'stations on the printed plan');
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
+  await test(D, '📄 Practice as PDF: one page, more pages for a long plan', async () => {
+    const r = await page.evaluate(async () => { const one = await planPDFCanvases(); const b = pdfFromCanvases(one); const head = await b.slice(0, 5).text(), txt = await b.text();
+      const save = plan.drills.slice(); while (plan.drills.length < 14) plan.drills.push({ ...JSON.parse(JSON.stringify(save[0])), id: 'pdf' + plan.drills.length });
+      const many = await planPDFCanvases(); plan.drills = save; return { n: one.length, head, count: /\/Count 1\b/.test(txt), many: many.length, w: one[0].width, h: one[0].height }; });
+    ok(r.n === 1 && r.head === '%PDF-' && r.count && r.many === 2 && r.w === 1700 && r.h === 2200, JSON.stringify(r));
+    await page.evaluate(() => { drill.stations.n = 0; renderAll(); });
+    ok(page.errors.length === 0, page.errors.join('; '));
   });
 
   await test(D, 'attendance, groups and templates', async () => {
@@ -484,7 +573,7 @@ for (const dev of DEVICES) {
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');
     const sub = await page.$$eval('#menu [data-act], #menuFly [data-act]', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act));
-    ok(['img', 'pdf', 'video', 'print'].every(a => sub.includes(a)), 'Download & print items: ' + sub);
+    ok(['planPdf', 'img', 'pdf', 'video', 'print'].every(a => sub.includes(a)), 'Download & print items: ' + sub);
     ok(wide ? sub.includes('menuSub') : sub.includes('menuBack'), wide ? 'flies out beside the menu' : 'opens in place with Back');
     await page.keyboard.press('Escape');
     ok(!(await page.evaluate(() => document.querySelector('#menu').classList.contains('show') || !!document.querySelector('#menuFly'))), 'Esc closes it');
@@ -520,7 +609,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['dupPlan', 'saveTpl', 'history', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
@@ -728,6 +817,20 @@ for (const dev of DEVICES) {
     await page.evaluate(() => animReset());
     await page.click('#aiDraft [data-act=aiPlanDiscard]');
     ok(await page.evaluate(([n, id]) => db.plans.length === n && plan.id === id, [nPlans, prevPlan]), 'plan discarded');
+    // Age-group presets: a tap on U10 picks 60 min; the plan call gets hockey's U10 rules, no typing needed
+    await menuPick(page, 'ai', 'aiPlanOpen');
+    await page.fill('#aiText', '');
+    await page.click('#aiAges [data-v=U10]');
+    ok(await page.evaluate(() => document.querySelector('#aiLens [data-v="60"]').classList.contains('on') && /Squirts|9–10/.test(document.querySelector('#aiAgeNote').textContent)), 'U10 picks 60 min');
+    await page.click('#aiLens [data-v="75"]'); await page.click('#aiAges [data-v=U12]');
+    ok(await page.evaluate(() => document.querySelector('#aiLens [data-v="75"]').classList.contains('on')), 'a tapped length stays');
+    await page.screenshot({ path: path.join(out, `${D}-ai-plan-ages.png`) });
+    await page.click('#aiGo');
+    await page.waitForFunction(() => plan.ai && !document.querySelector('#modal').classList.contains('show'));
+    const ap = await page.evaluate(() => { const b = window.__aiSent.filter(x => /You plan/.test(x.system)).pop(); return { sys: b.system, user: JSON.stringify(b.messages[0].content), saved: aiLoad() }; });
+    ok(/AGE GROUP PRESET \(U12/.test(ap.sys) && /Peewees/.test(ap.sys) && /75 minutes\. Age group: U12/.test(ap.user) && ap.saved.lastAge === 'U12' && ap.saved.lastLen === 75, JSON.stringify(ap).slice(0, 300));
+    await page.evaluate(() => animReset());
+    await page.click('#aiDraft [data-act=aiPlanDiscard]');
     await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
   });
 
