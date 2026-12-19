@@ -231,7 +231,8 @@ export function renderAnimBar(){ renderCapView();
   const bl=$('#btnLines'); if(bl){ const on=G.settings.animLines!=='hide'; if(bl.classList.contains('on')!==on){ bl.classList.toggle('on',on); bl.setAttribute('aria-pressed',String(on)); } }
 }
 export function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`${TERM.Surface}: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
-export function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
+// A field style marked live (football's Coach depth grid) depends on where things are, so redraw it.
+export function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 // Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
 // drawer after the Plans panel is drawn, settings after Settings opens.
 G.hooks={pre:[],drawer:[],settings:[]};
