@@ -76,11 +76,14 @@ export const laneH=x=>`<span class="clab">Shade</span>`+segH([['fade','Fade'],['
 // the last tool used in it; tapping it picks that tool and opens a small flyout menu with the
 // rest of the group. A place tool or line kind that no group lists still gets its own button.
 const TLABEL=Object.fromEntries([...PLACE_TOOLS.map(t=>[t.id,t.label]),...LINE_KINDS.map(k=>[k,KIND[k].label]),['select','Select'],['paint','Color'],['xform','Transform']]);
-const GROUPS=TOOL_GROUPS.map(g=>({...g,tools:g.tools.filter(t=>TLABEL[t]&&t!=='select')})).filter(g=>g.tools.length);
-const GROUPED=new Set(GROUPS.flatMap(g=>g.tools));
-const LOOSE=[...PLACE_TOOLS.map(t=>t.id),...LINE_KINDS].filter(t=>!GROUPED.has(t));
-export const toolGroup=id=>GROUPS.find(g=>g.id===id);
-export const groupOf=t=>GROUPS.find(g=>g.tools.includes(t));
+const ALL_GROUPS=TOOL_GROUPS.map(g=>({...g,tools:g.tools.filter(t=>TLABEL[t]&&t!=='select')})).filter(g=>g.tools.length);
+const GROUPED=new Set(ALL_GROUPS.flatMap(g=>g.tools));
+const ALL_LOOSE=[...PLACE_TOOLS.map(t=>t.id),...LINE_KINDS].filter(t=>!GROUPED.has(t));
+// G.toolOff(t) (set by level.js for Rookie and Coach) leaves a tool out of the toolbar.
+const toolOn=t=>!(G.toolOff&&G.toolOff(t));
+const groups=()=>G.toolOff?ALL_GROUPS.map(g=>({...g,tools:g.tools.filter(toolOn)})).filter(g=>g.tools.length):ALL_GROUPS;
+export const toolGroup=id=>groups().find(g=>g.id===id);
+export const groupOf=t=>groups().find(g=>g.tools.includes(t));
 // The last tool used in each group is remembered on this device.
 const LAST_KEY=DBNAME+'.toolLast';
 G.toolLast={}; try{ G.toolLast=JSON.parse(localStorage.getItem(LAST_KEY))||{}; }catch(e){}
@@ -99,7 +102,7 @@ function groupBtn(g){
 }
 export function renderTools(){
   let h=`<button class="tool" data-act="undo" ${G.undoStack.length?'':'disabled'}>${SVGI.undo}<span>Undo</span></button><button class="tool" data-act="redo" ${G.redoStack.length?'':'disabled'}>${SVGI.redo}<span>Redo</span></button><span class="sep"></span>`;
-  h+=toolBtn('select')+'<span class="sep"></span>'+GROUPS.map(groupBtn).join('')+LOOSE.map(toolBtn).join('')+'<span class="sep"></span>'+toolBtn('paint')+toolBtn('xform');
+  h+=toolBtn('select')+'<span class="sep"></span>'+groups().map(groupBtn).join('')+ALL_LOOSE.filter(toolOn).map(toolBtn).join('')+'<span class="sep"></span>'+toolBtn('paint')+toolBtn('xform');
   h+=`<span class="sep"></span><button class="tool" data-act="copy" ${getSel()?'':'disabled'}>${SVGI.copy}<span>Copy</span></button><button class="tool ${G.tool==='paste'?'on':''}" data-act="paste" ${G.clip?'':'disabled'}>${SVGI.paste}<span>Paste</span></button><button class="tool" data-act="del" ${getSel()?'':'disabled'}>${SVGI.trash}<span>Delete</span></button>`;
   toolsEl.innerHTML=h; renderFly();
 }

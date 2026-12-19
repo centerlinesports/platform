@@ -682,6 +682,22 @@ To get a PDF instead of paper:
 
 ## 14. Settings
 
+### Level: 🟢 Rookie, 🔵 Coach, 🟣 Pro
+
+The app can show less, so new coaches aren't swamped. Pick a level and the menus get shorter. **Everything stays free**; this is a display setting, not a paid plan.
+
+| Level | Who it's for | What shows |
+|---|---|---|
+| **🟢 Rookie** | Parent volunteers and first-time coaches | Draw players and lines, ▶︎ play them, plans, 📚 drill library, templates and ready-made practices, ▶︎ Run practice, 🖨 print and PDF, 🔗 share links, 💾 backup |
+| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🌐 drill exchange, the 🏒 Playbook tab, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
+| **🟣 Pro** | Club directors and power users | Everything, including 🧊 3D view and 👁 player's eye, 🎬 animation video, the extra tools (Lane, One-timer, Rebound, Referee, Linesman), every rink style and the print style |
+
+- **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
+- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.
+- **👁 Show everything:** **⋯ → 👁 Show everything** (or the box under the level buttons in Settings) shows every feature for now without changing your level. **⋯ → Back to Rookie** (or Coach) hides the extras again.
+- **Nothing is lost.** A hidden feature keeps its data: a drill with stations still has them, a lane you drew still shows, your roster and sync keep working in the background. Only the buttons go away.
+- The level is kept per device, like the rest of Settings.
+
 **⚙︎ Settings** has six tabs. It reopens on the last tab you used. On iPhone the tabs sit in two rows of three.
 
 | Tab | What's in it |
