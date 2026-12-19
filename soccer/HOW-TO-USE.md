@@ -605,7 +605,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | Level | Who it's for | What shows |
 |---|---|---|
 | **🟢 Rookie** | Parent volunteers and first-time coaches | Draw players and lines, ▶︎ play them, plans, 📚 drill library, templates and ready-made practices, ▶︎ Run practice, 🖨 print and PDF, 🔗 share links, 💾 backup |
-| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, stations, roster and attendance, 🔄 sync, game-style highlights and 🔒 Lock |
+| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, every field style and the print style |
 
 - **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.

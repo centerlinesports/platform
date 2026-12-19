@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.19.15';
+const APP_VERSION='2026.12.19.16';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -2142,6 +2142,47 @@ function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(
 @media (max-width:520px){.libtop{flex-wrap:wrap}.libtop input{flex:1 1 100%}.libtop select{flex:1 1 0;min-width:0}
 .libitem{flex-wrap:wrap;align-items:flex-start}.libitem svg{width:110px}.libitem .li{flex:1 1 140px}.libitem .la{flex:1 1 100%;flex-direction:row}.libitem .la .btn{flex:1}}`; document.head.append(st); })();
 
+/* ---------- shared/planner/drillclean.js ---------- */
+// Cleans a packed drill (the short-key form in drill links and the drill exchange) that came
+// from someone else, before the app draws it. The drawing code puts colors, labels and numbers
+// straight into SVG, so anything that isn't a plain number, a short label or a #hex color is
+// dropped here. Used by share.js (drill links) and exchange.js (the drill exchange), and the
+// same text is copied into workers/drill-exchange/worker.js (a test checks the copy matches),
+// so the exchange list on GitHub only ever holds drills that pass it.
+// BEGIN drillclean
+const DC_HEX=/^#[0-9a-fA-F]{3,8}$/;
+const dcNum=(v,lo,hi,dflt)=>{ const n=+v; return Number.isFinite(n)?Math.min(hi,Math.max(lo,Math.round(n*100)/100)):dflt; };
+const dcStr=(v,max)=>String(v==null?'':v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>"'`\\]/g,'').replace(/&/g,'and').slice(0,max);
+const dcWord=v=>typeof v==='string'&&/^[a-zA-Z][a-zA-Z0-9]{0,15}$/.test(v)?v:null;
+function cleanPacked(p){
+  if(!p||typeof p!=='object'||Array.isArray(p)) return null;
+  const d={n:dcStr(p.n,60).trim()||'Drill',m:dcNum(p.m,0,180,0),t:dcStr(p.t,1500),v:dcWord(p.v)||'full',k:p.k===0?0:1};
+  if(p.cp&&typeof p.cp==='object'){ const cp={}; let c=0; for(const [k,v] of Object.entries(p.cp)){ const s=+k; if(s>=1&&s<=60&&Number.isInteger(s)&&c<40){ const t=dcStr(v,140).trim(); if(t){ cp[s]=t; c++; } } } if(c) d.cp=cp; }
+  if(p.st&&typeof p.st==='object'&&[2,3,4].includes(+p.st.n)) d.st={n:+p.st.n,every:dcNum(p.st.every,1,60,5),names:Array.isArray(p.st.names)?p.st.names.slice(0,4).map(x=>dcStr(x,30)):[]};
+  d.o=(Array.isArray(p.o)?p.o:[]).slice(0,150).map(o=>{
+    if(!o||typeof o!=='object'||!dcWord(o.type)) return null;
+    const q={};
+    for(const [k,v] of Object.entries(o)){
+      if(!/^[a-zA-Z]{1,16}$/.test(k)) continue;
+      if(typeof v==='number'){ if(Number.isFinite(v)) q[k]=Math.round(v*100)/100; }
+      else if(typeof v==='boolean') q[k]=v;
+      else if(typeof v==='string'){ if(/color|fill|stroke/i.test(k)||v[0]==='#'){ if(DC_HEX.test(v)) q[k]=v; } else q[k]=dcStr(v,60); }
+    }
+    q.x=dcNum(o.x,-50,300,0); q.y=dcNum(o.y,-50,300,0); return q; }).filter(Boolean);
+  const nObj=d.o.length;
+  d.l=(Array.isArray(p.l)?p.l:[]).slice(0,250).map(l=>{
+    if(!l||typeof l!=='object'||!dcWord(l.k)||!Array.isArray(l.p)) return null;
+    const pts=l.p.slice(0,80).filter(a=>Array.isArray(a)&&a.length>=2).map(([x,y])=>[dcNum(x,-50,300,0),dcNum(y,-50,300,0)]);
+    if(pts.length<2) return null;
+    const q={k:l.k,c:DC_HEX.test(l.c)?l.c:'#111827',s:Math.round(dcNum(l.s,1,60,1)),p:pts};
+    if(l.x) q.x=1; if(l.e==='pivot'||l.e==='screen') q.e=l.e;
+    if(+l.dl) q.dl=dcNum(l.dl,0,10,0); if(l.sp!=null) q.sp=dcNum(l.sp,.4,2,1); if(l.w!=null) q.w=dcNum(l.w,.2,20,1);
+    if(l.a!=null&&Number.isInteger(+l.a)&&+l.a>=0&&+l.a<nObj) q.a=+l.a;
+    if(l.solid) q.solid=true; if(l.op!=null) q.op=dcNum(l.op,.1,.9,.5);
+    return q; }).filter(Boolean);
+  return d; }
+// END drillclean
+
 /* ---------- shared/planner/share.js ---------- */
 // Share a drill, or a whole practice plan, by link. The data rides in the link's #hash
 // (deflate + base64url), so no server or account is involved and the link opens in any browser.
@@ -2155,10 +2196,11 @@ function packDrill(d){ // short keys keep the link small; ids are rebuilt on ope
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
   return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
-    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; return q; })}; }
-function unpackDrill(p){ const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof p.vu==='string') d.video=p.vu;
+    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
+// Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
+function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
-  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
+  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
 // Pack a value into a link code: 'z' + deflate-raw + base64url, or 'j' + plain JSON where
 // the browser has no CompressionStream (Safari before 16.4).
@@ -2752,9 +2794,13 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.19.15',items:()=>[
+  {v:'2026.12.19.16',items:()=>[
     'Pick how much of the app you see: 🟢 Rookie (draw, play, print, run practice: the short menus), 🔵 Coach (adds ✨ AI, stations, roster, sync and more) or 🟣 Pro (everything'+(SPORT.id==='hockey'?', including 🧊 3D, 🎬 video and every line type':', including 🎬 video and every '+TERM.surface+' look')+'). The app asks once; change it anytime at the top of ⚙︎ Settings or ⋯ → Level.',
     'It only shortens the menus. Everything stays free, and hidden features keep your work. ⋯ → 👁 Show everything brings it all back for a moment, and ⋯ → Back to your level hides it again.']},
+  {v:'2026.12.19.15',only:'hockey',items:()=>[
+    '🌐 Drill exchange: 📚 Library now has a 🌐 Exchange tab with drills other coaches shared. Search, filter by age group and skill, and copy any of them into your plan or library, free.',
+    '🌐 Share your own drill with every coach: ☰ → This drill → 🌐 Share to exchange. Add your name and team if you like; your plans, roster and player names are never shared.',
+    '⚑ Report a drill that doesn\'t belong, and drill links from others are now checked more carefully before they are drawn.']},
   {v:'2026.12.19.14',items:()=>[
     '👥 Team (⋯ menu): your roster as a list, with jersey numbers, names and positions. Add players one at a time or paste a whole list. A Here column counts the practices each player came to.',
     ...(LINE_SETS.length?['Lines: set up 4 forward lines, 3 D pairs and 2 goalies, or tap ✨ Fill empty spots to fill them from the roster by position (players away today are skipped).',
@@ -4126,11 +4172,11 @@ const FEATURES=[
   {id:'ai',min:'coach',say:'✨ AI tools: describe a drill, change it, plan a practice, 📷 photo to drill',
    sel:['[data-act=menuSub][data-v=ai]','[data-act^=ai]','[data-act=pbAI]','.stabs [data-v=ai]']},
   {id:'playbook',min:'coach',say:'Playbook tab',has:()=>G.pbOptional&&!!document.querySelector('.pbtabs'),sel:['body.pbopt .pbtabs']},
-  {id:'stations',min:'coach',say:'Stations and rotations',sel:['#stnBox']},
-  {id:'roster',min:'coach',say:'Roster, names on players, attendance and groups',
+  {id:'stations',min:'coach',say:'Stations and rotations',has:()=>true,sel:['#stnBox']},
+  {id:'roster',min:'coach',say:'👥 Team roster, names on players, attendance and groups',has:()=>true,
    sel:['[data-feat~=roster]','[data-act=assignRoster]','[data-act=team]','[data-act=attend]','[data-act=useLines]','#teamBox','[data-act=teamTab]']},
-  {id:'parents',min:'coach',say:'Parent & player link',sel:['[data-act=parentLink]','[data-act=openLastTeam]']},
-  {id:'exchange',min:'coach',say:'🌐 Drill exchange',sel:['[data-act=exOpen]','[data-act=exSend]','[data-act=exLib]','[data-act=exTab]']},
+  {id:'parents',min:'coach',say:'👪 Parent & player link',has:()=>!!ACT.parentLink,sel:['[data-act=parentLink]','[data-act=openLastTeam]']},
+  {id:'exchange',min:'coach',say:'🌐 Drill exchange',has:()=>!!ACT.exOpen,sel:['[data-act=exOpen]','[data-act=exSend]','[data-act=exLib]','[data-act=exTab]']},
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},

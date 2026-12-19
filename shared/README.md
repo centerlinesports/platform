@@ -72,6 +72,8 @@ list Pro-only toolbar tools in `SPORT.proTools`. Settings markup tags sections w
 feature, add its selectors to `FEATURES` (Coach or Pro) so Rookie stays short. A sport whose Playbook is not its main tab
 (`PLAYBOOK.first:false`) lets Rookie hide the Playbook tabs.
 
+**🌐 Drill exchange (`planner/exchange.js`).** Coaches copy drills others shared and share their own, no account. The list is `/exchange/<sport>.json`; sharing posts to the list's `api`, a Cloudflare Worker (`/workers/drill-exchange/`) that commits to the repo. A pack opts in by importing it after `actions.js` in `main.js` (hockey today), adding `exchange/<sport>.json` and its sport to the Worker's `SPORTS`. `planner/drillclean.js` cleans every drill from a link or the exchange before it is drawn; every pack imports it before `share.js`.
+
 **Player highlights (`planner/highlight.js`).** The look of the player with the puck or ball while a
 drill plays: Settings `hlStyle` = `off`, `glow`, `ring`, `pressure` or `focus` (read it through
 `hlStyle()`, which maps the older `hlPuck` true/false). Glow is drawn by the pack's `objMarkup`
