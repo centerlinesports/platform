@@ -384,6 +384,13 @@ table.sc.scmini .sv{min-width:21px;height:21px;font-size:12px}
 .prow .stepper output small{font-size:11px}
 .pnames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pnames input,.gamerow input[inputmode]{min-width:0;width:100%;-webkit-appearance:none;appearance:none;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;font-size:17px}
+.pnrow{display:flex;align-items:center;gap:8px;min-width:0}
+.pnrow .hin{display:none;flex:none;width:64px;min-width:0;text-align:center;-webkit-appearance:none;appearance:none;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:8px 6px;background:#fff;font-size:17px}
+.pnames.withhcp{grid-template-columns:1fr}
+.pnames.withhcp .hin,.hcpbox .hin{display:block}
+.hcpbox .pnrow span{flex:1;font-weight:650;overflow:hidden;text-overflow:ellipsis}
+.gamescard .strokeholes{margin:0 0 6px}
+.holestrokes{margin:2px 0 8px}
 .gamerow{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-weight:650}
 .gamerow>label:first-child{display:flex;align-items:center;gap:8px;min-width:96px}
 .gamerow input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}

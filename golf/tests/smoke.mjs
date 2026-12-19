@@ -107,6 +107,41 @@ const visible = (page, sel) => page.locator(sel).first().isVisible();
     ok(r.d === 17.4, 'differential ' + r.d);            // (90-70)*113/130 = 17.38
     ok(r.hi.n === 3 && r.hi.value === 11, 'index ' + JSON.stringify(r.hi)); // 3 rounds: lowest differential (85 → 13.0) minus 2
   });
+  await test('Math', 'handicap: capped holes, 9-hole rounds, sample rounds left out', async () => {
+    const x = await page.evaluate(() => {
+      const mk = (id, first, n = 18, more = {}) => ({ id: 'r' + id, courseId: 'c', course: { name: 'T', rating: 70, slope: 130, size: 18 }, date: '2026-01-0' + id, finished: true, updated: 1,
+        holes: Array.from({ length: n }, (_, i) => ({ n: i + 1, par: 4, hcp: i + 1, strokes: i ? 5 : first, putts: 2, done: true })), ...more });
+      const load = (...rs) => { golf.reset(); golf.db.rounds.push(...rs); return rs.map(r => golf.differential(r)); };
+      const out = {};
+      out.noIndex = load(mk(1, 14));                                 // capped at par + 5 = 9 → 94
+      out.nines = load(mk(1, 5, 9), mk(2, 5, 9)); out.ninesN = golf.handicapIndex().n;
+      out.one = load(mk(1, 5, 9));
+      out.full = load(mk(1, 5), mk(2, 10), mk(3, 0), mk(4, 12), mk(5, 5, 9)); out.hi = golf.handicapIndex();
+      golf.db.rounds.push(mk(6, -20, 18, { sample: true })); out.hi2 = golf.handicapIndex();
+      load(mk(1, 5, 18, { sample: true }), mk(2, 5, 18, { sample: true }), mk(3, 5, 18, { sample: true })); out.onlySample = golf.handicapIndex();
+      golf.reset(); return out;
+    });
+    ok(x.noIndex[0] === 20.9, 'par + 5 before an index ' + x.noIndex);
+    ok(x.nines[1] === 17.4 && x.ninesN === 1 && x.one[0] === null, 'two nines make one score ' + JSON.stringify([x.nines, x.one]));
+    ok(x.full[3] === 19.1, 'net double bogey: 12 counts as 7 ' + x.full);         // index 11 → 11 strokes, 1 on hole 1
+    ok(x.full[4] === 16.1, 'nine holes plus the expected nine ' + x.full);        // 8.69 + 0.52 × 12.0 + 1.2
+    ok(x.hi.n === 5 && x.hi.value === 13 && !x.hi.sample && x.hi2.value === 13 && x.hi2.n === 5, 'samples left out ' + JSON.stringify([x.hi, x.hi2]));
+    ok(x.onlySample.sample === true && x.onlySample.value === 15.4, 'samples alone still show ' + JSON.stringify(x.onlySample));
+  });
+  await test('Math', 'handicap strokes in skins, Nassau and the money', async () => {
+    const x = await page.evaluate(() => {
+      const mk = (mine, pat, n = 18, hole = {}) => ({ hcp: mine, players: [{ name: 'Pat', hcp: pat }], games: { skins: true, skinAmt: 1, nassau: true, nassauAmt: 5, strokes: true },
+        holes: Array.from({ length: n }, (_, i) => ({ n: i + 1, par: 4, hcp: i + 1, strokes: 4, putts: 2, done: true, ps: [4], ...hole })) });
+      const r = mk(10, 14), no = mk(10, undefined), noH = mk(10, 14, 18, { hcp: null });
+      return { s: golf.skins(r), n: golf.nassau(r).map(s => s.winner), m: golf.settle(r), nine: golf.gameStrokes(mk(10, 15, 9)).give, plus: golf.gameStrokes(mk(-2, 3)).give,
+        lots: golf.allot(r.holes, 20).slice(0, 3), back: golf.allot(r.holes, -2).slice(-3), no: [golf.gameStrokes(no).why, golf.settle(no)], noH: [golf.gameStrokes(noH).why, golf.settle(noH)] };
+    });
+    ok(x.s.won.join() === '0,4' && x.s.carry === 14, 'Pat wins the 4 hardest holes ' + JSON.stringify(x.s.won));
+    ok(x.n.join() === '1,-1,1' && x.m.join() === '-14,14', 'Nassau and money ' + x.n + ' / ' + x.m);
+    ok(x.nine.join() === '0,3' && x.plus.join() === '0,5', 'half on 9 holes, plus players ' + x.nine + ' / ' + x.plus);
+    ok(x.lots.join() === '2,2,1' && x.back.join() === '0,-1,-1', 'allotment ' + x.lots + ' / ' + x.back);
+    ok(/Pat/.test(x.no[0]) && x.no[1].join() === '0,0' && /hole handicaps/.test(x.noH[0]) && x.noH[1].join() === '0,0', 'gross when something is missing ' + JSON.stringify([x.no, x.noH]));
+  });
   await test('Math', 'strokes gained: parts add up to the total, scaled to 18', async () => {
     const g = await page.evaluate(() => {
       const holes = [4, 4, 3, 5, 4, 4, 3, 4, 5].map((par, i) => ({ par, strokes: par + (i % 3 === 0 ? 1 : 0), putts: 2, fw: par > 3 ? (i % 2 ? 'hit' : 'left') : null, pen: i === 4 ? 1 : 0, done: true }));
@@ -455,6 +490,37 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
     await page.locator('#sheet [data-act=savePlayers]').click();
     const after = await page.evaluate(() => { const r = golf.db.rounds.find(r => r.id === 'sample-7'); return { n: r.players.length, a: r.holes.map(h => h.ps[0]).join(), len: r.holes[0].ps.length }; });
     ok(after.n === 2 && after.len === 2 && after.a === before, 'Jordan removed, Alex kept ' + JSON.stringify(after));
+  });
+
+  await test(D, 'handicap strokes: typed in Players and games, shown on the card and the hole, remembered', async () => {
+    await page.locator('#summary [data-act=editPlayers]').first().click();
+    ok(!(await page.locator('[data-phcp="1"]').isVisible()), 'handicap boxes hidden until asked for');
+    await page.locator('[data-game=strokes]').check();
+    await page.fill('[data-phcp="0"]', '8'); await page.fill('[data-phcp="1"]', '12'); await page.fill('[data-phcp="2"]', '+1');
+    const [nm, hc] = [await page.locator('[data-pname="0"]').boundingBox(), await page.locator('[data-phcp="0"]').boundingBox()];
+    ok(nm.width >= 150 && hc.width >= 44, `boxes fit: name ${nm.width}, handicap ${hc.width}`);
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll');
+    await page.screenshot({ path: path.join(out, `${D}-6c-strokes-form.png`) });
+    await page.locator('#sheet [data-act=savePlayers]').click();
+    const r = await page.evaluate(() => { const r = golf.db.rounds.find(r => r.id === 'sample-7'); return { me: r.hcp, ps: r.players, g: golf.gameStrokes(r).give, net: golf.settle(r) }; });
+    ok(r.me === 8 && r.ps[0].hcp === 12 && r.ps[1].hcp === -1 && r.g.join() === '9,13,0', 'saved ' + JSON.stringify(r));
+    ok(Math.abs(r.net.reduce((a, b) => a + b, 0)) < 0.001, 'money adds to zero ' + r.net);
+    const t = await page.locator('#summary .gamescard').textContent();
+    ok(/Handicap strokes/.test(t) && / net /.test(t) && /net scores/.test(t), t);
+    await page.screenshot({ path: path.join(out, `${D}-6d-strokes-card.png`), fullPage: true });
+    await page.evaluate(() => { const r = golf.db.rounds.find(r => r.id === 'sample-7'); r.finished = false; r.cur = r.holes.findIndex(h => h.hcp === 1); golf.db.active = r.id; });
+    await page.locator('[data-go=play]:visible').first().click();
+    ok(/Strokes here: .*You.* 1, .*Alex.* 1/.test(await page.locator('#play .holestrokes').textContent()), 'strokes on the hole screen');
+    await page.screenshot({ path: path.join(out, `${D}-6e-strokes-hole.png`) });
+    await page.evaluate(() => { const r = golf.db.rounds.find(r => r.id === 'sample-7'); r.finished = true; golf.db.active = null; });
+    // A new round: Alex's handicap comes back with the name.
+    await page.locator('[data-go=rounds]:visible').first().click();
+    await page.locator('[data-act=newRound]:visible').first().click();
+    await page.locator('#sheet details.more summary').click();
+    await page.locator('[data-game=strokes]').check();
+    await page.fill('[data-pname="0"]', 'alex'); await page.locator('[data-pname="1"]').click();
+    ok(await page.inputValue('[data-phcp="1"]') === '12', 'handicap remembered');
+    await page.locator('#sheet [data-act=close]').first().click();
   });
 
   await test(D, 'export then import restores everything', async () => {
