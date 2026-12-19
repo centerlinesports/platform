@@ -343,7 +343,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.18.2';
+const APP_VERSION='2026.12.19';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -374,7 +374,9 @@ Landmarks: center spot (100,${CY}); halfway line x=100; center circle radius 17.
 Goals are drawn automatically in the middle of each goal line at (0,${CY}) (left) and (200,${CY}) (right), 14 units wide. Do NOT add "net" objects unless the coach asks for extra goals; use "minigoal" for small goals. To shoot at the right goal, end the shot at about (199,${CY}); at the left goal, (1,${CY}).
 Penalty areas: x 0 to 31.4 (left) and 168.6 to 200 (right), y 26.4 to 103.2. Goal areas: x 0 to 10.5 and 189.5 to 200, y 47.3 to 82.2. Penalty spots (21,${CY}) and (179,${CY}).
 A goalkeeper stands just in front of the goal: (196,${CY}) right, (4,${CY}) left. Corners: top-left (2,2), bottom-left (2,${Math.round((FW-2)*10)/10}), top-right (198,2), bottom-right (198,${Math.round((FW-2)*10)/10}).
-"Down the field" means toward the far goal. The "puck" object type is the ball and "pucks" is a pile of balls.`};
+"Down the field" means toward the far goal. The "puck" object type is the ball and "pucks" is a pile of balls.`,
+  // Photo of a whiteboard sketch: how coaches usually draw this sport.
+  sketch:`X, O or numbers mark players and GK the goalkeeper; a small triangle or dot is usually a cone, and C is a coach. A solid line is a run without the ball, a wavy (squiggly) line is dribbling, a dashed line is a pass, and a double or thick arrow is a shot. The penalty box, the halfway line and the center circle show which part of the field is drawn.`};
 
 /* ---------- shared/planner/constants.js ---------- */
 // Fixed tables every sport shares: line kinds, views, net directions, storage keys.
@@ -1592,7 +1594,7 @@ async function histPick(t,asCopy){ const h=(await store.get('hist:'+G.plan.id))|
 // The built-in templates (BUILTIN_TPL) are in the sport pack's samples.js.
 function tplToPlan(t){ const p=newPlan(t.name); p.drills=t.drills.map(d=>{ if(Array.isArray(d)){ const n=newDrill(d[0]); n.minutes=d[1]; n.notes=d[2]; return n; } const c=clone(d); c.id=uid(); delete c.libId; return normDrill(c); }); return p; }
 function openNewPlan(){ const mine=G.db.templates||[];
-  openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button>
+  openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button><button class="btn" data-act="aiPlanOpen"><b>✨ Plan it with AI</b><span>Describe the practice: AI picks the drills and draws them</span></button>
    ${mine.map(t=>`<div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Your template · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+(+d.minutes||0),0)} min</span></button><button class="btn danger" data-act="delTpl" data-id="${t.id}" aria-label="Delete template">🗑</button></div>`).join('')}
    ${BUILTIN_TPL.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Outline · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+d[1],0)} min</span></button>`).join('')}</div>
    <p class="note">Save any plan as your own template with <b>Save as template</b> in the Plans panel.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
@@ -1735,7 +1737,7 @@ async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-p
 /* ================= menu, modals, lock ================= */
 function openMenu(){
   const it=(a,l)=>`<button role="menuitem" data-act="${a}">${l}</button>`;
-  let h=it('runStart','▶︎&nbsp; Run practice')+(G.editMode?it('aiOpen','✨&nbsp; Describe a drill (AI)')+it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('video','🎬&nbsp; Download animation video')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(G.editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
+  let h=it('runStart','▶︎&nbsp; Run practice')+(G.editMode?it('aiOpen','✨&nbsp; Describe a drill (AI)')+it('aiChange','✨&nbsp; Change this drill (AI)')+it('aiPlanOpen','✨&nbsp; Plan a practice (AI)')+it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('video','🎬&nbsp; Download animation video')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(G.editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(G.editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(G.settings.pwHash) h+=G.editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
   h+=it('ask','💬&nbsp; Ask a question')+it('help','❓&nbsp; How to use');
@@ -1850,6 +1852,11 @@ function openHelp(){
 /* ================= version and what's new ================= */
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 const CHANGES=[
+  {v:'2026.12.19',items:()=>[
+    `✨ Change this drill: say how to change any drill (“add a defender”, “make it 3-on-2”) and AI changes it on the ${TERM.surface}. Keep it, or put the old drill back. ☰ → This drill → ✨ Change with AI, or the ⋯ menu.`,
+    '✨ One tap in the Change window: − Easier, ＋ Harder, or Fit to age (U8 to adults).',
+    '✨ Plan a practice: describe it (“60 minutes, U12, breakouts”) and AI plans the drills, minutes and coaching points and draws every drill as a new plan. ⋯ → Plan a practice, or ＋ New plan.',
+    `✨ 📷 Photo: in Describe a drill, take or pick a photo of a whiteboard or paper sketch and AI turns it into an animated drill.`]},
   {v:'2026.12.18.2',items:()=>[
     `✨ Describe a drill: type or say a drill in plain words and AI draws the players, lines, passes and steps on the ${TERM.surface}. Keep it, change it, or try again. Optional: it uses your own Claude, ChatGPT or Gemini key (⋯ → Settings → ✨ AI, with 🔑 Get a key and 📋 Paste key).`]},
   {v:'2026.12.18',items:()=>[
@@ -2116,7 +2123,7 @@ const AI_PROVIDERS={
     site:'aistudio.google.com',keyUrl:'https://aistudio.google.com/apikey',billUrl:'https://aistudio.google.com/usage',hint:'AIza…',
     steps:['Go to aistudio.google.com and sign in with a Google account.','Make the key: tap 🔑 Get a key below, choose Create API key, and copy it. That is all you need to start: Gemini has a free tier with daily limits, no card needed.','To go past the free limits (or keep your words out of Google’s product training), choose Set up billing, pick Prepay, and add $5 or more by card. Usage comes out of that balance and stops at $0.','Credits last a year. You can set a spend cap on the Spend page.']}};
 const AI_KEY=DBNAME+'.ai.v1';
-function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||''}; }catch(e){} return {provider:'claude',keys:{},models:{},last:''}; }
+function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||''}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:''}; }
 function aiSave(s){ try{ localStorage.setItem(AI_KEY,JSON.stringify(s)); return true; }catch(e){ toast('Could not save the AI settings'); return false; } }
 const aiReady=()=>{ const s=aiLoad(); return !!s.keys[s.provider]; };
 const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].model;
@@ -2152,7 +2159,19 @@ DRILL fields: "name" (short, like "2-on-0 rush"), "minutes" (typical length, 5-2
 
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","minutes":10,"view":"full","notes":"…","objects":[{"id":"F1","type":"player","role":"F","team":"A","num":1,"x":0,"y":0}],"lines":[{"kind":"${Object.keys(KIND)[0]}","step":1,"by":"F1","points":[[0,0],[10,10]]}],"captions":{"1":"…"}}
-If the coach asks to change an existing drill, you get its JSON: return the whole changed drill in the same shape.`;
+If the coach asks to change an existing drill, you get its JSON: return the whole changed drill in the same shape. Keep each object's "id" (and each line's "color") for anything that stays, so the app can keep roster names on the same players; give new objects new ids.
+
+A PHOTO or SCREENSHOT of a drill diagram (a whiteboard, paper, a tablet drawing, a book page, or another app) may be attached instead of, or as well as, words. Read it as a drill diagram: ${AI_PACK.sketch||'letters, X, O or numbers mark players, a solid line is moving without the '+TERM.ball+', a wavy line is moving with it, a dashed line is a pass, and a double or thick arrow is a shot.'} Work out which part of the ${TERM.surface} is drawn (the whole ${TERM.surface}, half, or one end; it may be drawn rotated or lopsided) and map it onto the coordinates above. Use the coach's words, when given, to settle anything the sketch leaves unclear. For a photo, the "notes" field first says what the drill does in 2 to 4 plain sentences (the setup, who skates where, the passes, and the shot, in order), then a blank line, then 2 to 4 coaching points, all separated by \\n. If the photo is not a drill diagram, return a drill with "name":"Not a drill sketch" and no objects.`;
+}
+// How drills change with age (Easier/Harder/Fit to an age group, and Plan a practice).
+const AI_AGES=[['U8','8 and under'],['U10','9–10'],['U12','11–12'],['U14','13–14'],['U16','15–16'],['U18','17–18'],['Adult','adults']];
+const AI_AGE_GUIDE=`Fitting a drill to an age group: 8 and under (U8) and U10 use small areas (a third or half of the ${TERM.surface}), short lines so nobody waits long, lots of ${TERM.ball} touches, one simple skill per drill, games and races, no complicated patterns. U12 adds simple decisions (2-on-1, give and go) and passing on the move. U14 and older play at game speed with more reads, pressure, and position play. Adults can take full game-like drills and conditioning.`;
+// Quick changes the coach can make with one tap in the Change window.
+function aiQuick(v){
+  if(v==='easier') return `Make this drill easier, for players who are struggling with it: fewer players moving at once, fewer and simpler passes, shorter routes, more space and time, no defenders or a passive one. Keep the same main skill. Update the name if it no longer fits, and rewrite the notes for the easier version.`;
+  if(v==='harder') return `Make this drill harder, for players who have it down: add pressure (a defender or a backchecker, or a second ${TERM.ball}), more passes or a give-and-go, a quicker pace, or a decision to read. Keep the same main skill. Update the name if it no longer fits, and rewrite the notes for the harder version.`;
+  const a=AI_AGES.find(x=>x[0]===v); if(!a) return '';
+  return `Fit this drill to ${a[0]==='Adult'?'adult players':a[0]+' players (ages '+a[1]+')'}. ${AI_AGE_GUIDE} Change the area, the number of players moving, the routes and the passes so it suits that age. Keep the same main skill. Put the age in the name (for example "${a[0]} 2-on-0") and rewrite the notes for that age.`;
 }
 
 /* ================= calling the AI ================= */
@@ -2169,20 +2188,24 @@ async function aiFetch(url,init,signal){
     throw new Error('The AI service returned an error ('+r.status+')'+(m?': '+m:'.')); }
   return body;
 }
+// user is the coach's text, or {text, image:{mime,data}} with a base64 photo (all three
+// companies take images in the same call).
 async function aiCall(prov,key,model,system,user,signal){
+  const text=typeof user==='string'?user:user.text, img=typeof user==='string'?null:user.image;
   if(prov==='claude'){
-    const req={model,max_tokens:16000,system,messages:[{role:'user',content:user}]};
+    const content=img?[{type:'image',source:{type:'base64',media_type:img.mime,data:img.data}},{type:'text',text}]:text;
+    const req={model,max_tokens:16000,system,messages:[{role:'user',content}]};
     if(/^claude-(opus|sonnet|haiku|fable)-5/.test(model)) req.output_config={effort:'low'}; // drawing a drill needs little thinking; keeps it quick and cheap
     const b=await aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(req)},signal);
     if(b.stop_reason==='refusal') throw new Error('The AI declined this request. Try describing the drill another way.');
     return (b.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
   }
   if(prov==='openai'){
-    const b=await aiFetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:user}],response_format:{type:'json_object'}})},signal);
+    const b=await aiFetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:img?[{type:'text',text},{type:'image_url',image_url:{url:`data:${img.mime};base64,${img.data}`}}]:text}],response_format:{type:'json_object'}})},signal);
     const c=b.choices&&b.choices[0]; if(c&&c.message&&c.message.refusal) throw new Error('The AI declined this request. Try describing the drill another way.');
     return (c&&c.message&&c.message.content)||'';
   }
-  const b=await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{responseMimeType:'application/json'}})},signal);
+  const b=await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:img?[{inlineData:{mimeType:img.mime,data:img.data}},{text}]:[{text}]}],generationConfig:{responseMimeType:'application/json'}})},signal);
   const parts=(b.candidates&&b.candidates[0]&&b.candidates[0].content&&b.candidates[0].content.parts)||[];
   if(!parts.length&&b.promptFeedback&&b.promptFeedback.blockReason) throw new Error('The AI declined this request. Try describing the drill another way.');
   return parts.filter(p=>!p.thought&&p.text).map(p=>p.text).join('');
@@ -2195,7 +2218,9 @@ function aiParse(text){
 
 /* ================= AI JSON → drill ================= */
 const aiNum=(v,d=0)=>{ const n=+v; return isFinite(n)?n:d; };
-function aiBuildDrill(j){
+// base: the drill that was changed, if any. Objects the AI kept (same id) keep what the AI
+// never sees, such as roster names, jersey numbers, colors and sizes.
+function aiBuildDrill(j,base){
   if(!j||typeof j!=='object') throw new Error('The AI did not return a drill. Try again.');
   const W=AI_PACK.w, H=AI_PACK.h, cx=x=>Math.min(W,Math.max(0,Math.round(aiNum(x)*10)/10)), cy=y=>Math.min(H,Math.max(0,Math.round(aiNum(y)*10)/10));
   const pt=p=>Array.isArray(p)?{x:cx(p[0]),y:cy(p[1])}:{x:cx(p&&p.x),y:cy(p&&p.y)};
@@ -2203,7 +2228,7 @@ function aiBuildDrill(j){
   d.minutes=Math.min(90,Math.max(1,Math.round(aiNum(j.minutes,10))));
   d.view=VIEWS[j.view]?j.view:'full';
   d.notes=String(j.notes||'').replace(/\\n/g,'\n').slice(0,1200);
-  const ids={}, byNum={};
+  const ids={}, byNum={}, was=base?aiIdsOf(base).byAi:{};
   for(const o of Array.isArray(j.objects)?j.objects:[]){
     if(!o||!OBJ_NAMES[o.type]||o.type==='gear') continue;
     const n={id:uid(),type:o.type,x:cx(o.x),y:cy(o.y)};
@@ -2212,6 +2237,7 @@ function aiBuildDrill(j){
     if(o.type==='text'){ n.text=String(o.text||'').slice(0,60); if(!n.text) continue; }
     if(o.type==='number') n.n=Math.min(9,Math.max(0,Math.round(aiNum(o.n,1))));
     if(o.type==='net'||o.type==='minigoal'){ const r=Math.round(aiNum(o.rot,0)/90)*90; if(r) n.rot=((r%360)+360)%360; }
+    const b=o.id!=null&&was[String(o.id)]; if(b&&b.type===n.type) for(const k of Object.keys(b)) if(!(k in n)&&k!=='id'&&b[k]!==undefined) n[k]=clone(b[k]);
     if(o.id!=null) ids[String(o.id)]=n; d.objects.push(n);
   }
   if(!d.objects.length) throw new Error('The AI returned an empty drill. Add a little more detail and try again.');
@@ -2244,85 +2270,228 @@ function aiBuildDrill(j){
   return normDrill(d);
 }
 // The drill as the AI sees it when asked to change it (ids are positions, coordinates rounded).
+function aiIdsOf(d){ const ids={}, byAi={}, cnt={};
+  for(const o of d.objects){ const k=o.type==='player'?o.team+o.role:o.type; cnt[k]=(cnt[k]||0)+1; let id=o.type==='player'?(o.team==='B'?'B':'')+o.role+(o.num||cnt[k]):o.type+cnt[k]; while(byAi[id]) id+='x'; ids[o.id]=id; byAi[id]=o; }
+  return {ids,byAi}; }
 function aiDrillJSON(d){
-  const ids={}, cnt={}; const r=n=>Math.round(n*10)/10;
-  const objects=d.objects.map(o=>{ const k=o.type==='player'?o.team+o.role:o.type; cnt[k]=(cnt[k]||0)+1; const id=o.type==='player'?(o.team==='B'?'B':'')+o.role+(o.num||cnt[k]):o.type+cnt[k]; ids[o.id]=id;
+  const {ids}=aiIdsOf(d); const r=n=>Math.round(n*10)/10;
+  const objects=d.objects.map(o=>{ const id=ids[o.id];
     const x={id,type:o.type,x:r(o.x),y:r(o.y)}; if(o.type==='player'){ x.role=o.role; x.team=o.team; x.num=o.num; } if(o.text) x.text=o.text; if(o.type==='number') x.n=o.n; return x; });
-  const lines=d.lines.map(l=>{ const x={kind:l.kind,step:l.step,points:l.points.map(p=>[r(p.x),r(p.y)])}; if(l.actor&&ids[l.actor]) x.by=ids[l.actor]; if(l.end||l.stop) x.end=l.end||'stop'; if(l.delay) x.delay=l.delay; return x; });
+  const lines=d.lines.map(l=>{ const x={kind:l.kind,step:l.step,points:l.points.map(p=>[r(p.x),r(p.y)])}; if(l.actor&&ids[l.actor]) x.by=ids[l.actor]; if(l.color&&l.color!==COLORS[0]) x.color=l.color; if(l.end||l.stop) x.end=l.end||'stop'; if(l.delay) x.delay=l.delay; return x; });
   return JSON.stringify({name:d.name,minutes:d.minutes,view:d.view,notes:d.notes,objects,lines,captions:d.captions||{}});
 }
 
-/* ================= the Describe a drill window ================= */
-G.aiBusy=null; G.aiDraft=null; // {id, text, prevId} while a draft is showing
+/* ================= the Describe / Change a drill window ================= */
+// G.aiDraft, while a draft shows on the rink: {id, text, img, prevId, orig, change}.
+//   A new drill (Describe or photo): orig is null, prevId is the drill that was open.
+//   A change to an existing drill: orig is a copy of the drill before any AI change (Put back
+//   restores it) and change {text, from} is the last change, so Try again redoes it from the same start.
+G.aiBusy=null; G.aiDraft=null;
 const AI_EXAMPLES={hockey:'2 on 0: two lines in opposite corners. The first player in each line skates up the boards, they pass the puck back and forth down the rink, and one of them shoots on the goalie.',
   soccer:'2v1 to goal: two attackers start at the halfway line with one defender in front of the box. They pass twice and the second attacker shoots past the keeper.'};
-function aiOpen(change){
+const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish'};
+const aiIsEmpty=d=>!d||(!d.objects.length&&!d.lines.length);
+// The window. mode 'new' draws a new drill (words and/or a photo); 'change' changes the open drill.
+function aiOpen(mode){
   closeMenu();
   if(!aiReady()){ aiSetupPrompt(); return; }
-  const s=aiLoad(), p=AI_PROVIDERS[s.provider], isChange=change===true&&G.aiDraft;
-  const mic=aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak the drill" title="Speak the drill">🎤 Speak</button>`:'';
-  openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>${isChange?'Change this drill':'Describe a drill'}<span class="sub">${esc(p.short)} draws it on the ${TERM.surface} for you</span></h3></div>
-  <form id="aiForm"><textarea id="aiText" rows="5" maxlength="1500" placeholder="${esc(isChange?'For example: make it 3 on 0, and add a defenseman':(AI_EXAMPLES[SPORT.id]||'Describe the drill'))}">${isChange?'':esc(s.last||'')}</textarea>
-  <p class="note" id="aiMicNote" style="margin:4px 0 0">${mic?'Type, tap 🎤 Speak and talk, or use the keyboard’s 🎙 mic.':'Type, or use the keyboard’s 🎙 mic to dictate.'} Say who is where, where they skate, the passes, and the shot.</p>
+  let change=mode==='change';
+  if(change&&aiIsEmpty(G.drill)){ change=false; toast('This drill is empty, so describe a new one'); }
+  const s=aiLoad(), p=AI_PROVIDERS[s.provider]; G.aiImg=null;
+  const mic=aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak" title="Speak">🎤 Speak</button>`:'';
+  const photo=change?'':`<button type="button" class="btn" data-act="aiPhoto" title="Photo or screenshot of a drill: a whiteboard, paper, a book page or another app">📷 Photo</button><input type="file" id="aiFile" accept="image/*" hidden>`;
+  const quick=change?`<div class="aiquick" role="group" aria-label="One-tap changes"><button type="button" class="btn" data-act="aiQuick" data-v="easier">− Easier</button><button type="button" class="btn" data-act="aiQuick" data-v="harder">＋ Harder</button><select id="aiAge" aria-label="Fit to an age group"><option value="">Age group…</option>${AI_AGES.map(([k,l])=>`<option value="${k}">${k==='Adult'?'Adults':k+' ('+l+')'}</option>`).join('')}</select></div><p class="note" style="margin:2px 0 8px">One tap, or say how to change it:</p>`:'';
+  openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>${change?'Change this drill':'Describe a drill'}<span class="sub">${change?esc(p.short)+' changes “'+esc(G.drill.name)+'” on the '+TERM.surface+'. You can put the old one back.':esc(p.short)+' draws it on the '+TERM.surface+' for you'}</span></h3></div>
+  <form id="aiForm">${quick}<div id="aiPic" class="aipic" hidden></div><textarea id="aiText" rows="${change?3:5}" maxlength="1500" placeholder="${esc(change?(AI_CHANGE_EX[SPORT.id]||'Say how to change it'):(AI_EXAMPLES[SPORT.id]||'Describe the drill'))}">${change?'':esc(s.last||'')}</textarea>
+  <p class="note" id="aiMicNote" style="margin:4px 0 0">${change?'Type, or '+(mic?'tap 🎤 Speak.':'use the keyboard’s 🎙 mic.'):(mic?'Type, tap 🎤 Speak and talk, or ':'Type, dictate with the keyboard’s 🎙 mic, or ')+'tap 📷 Photo for a whiteboard sketch or a screenshot of a drill. Say who is where, where they skate, the passes, and the shot.'}</p>
   <div id="aiStatus" class="aistatus" hidden></div>
-  <div class="row">${mic}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">${isChange?'✨ Change it':'✨ Draw it'}</button></div></form>
-  <p class="note" style="margin-bottom:0">Your words go straight from this device to ${esc(p.name)} using your key. <a href="#" data-act="aiSettings">AI settings</a></p>`);
+  <div class="row">${mic}${photo}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">${change?'✨ Change it':'✨ Draw it'}</button></div></form>
+  <p class="note" style="margin-bottom:0">Your words${change?' and this drill':', and a photo if you add one,'} go straight from this device to ${esc(p.name)} using your key. <a href="#" data-act="aiSettings">AI settings</a></p>`);
   modal.querySelector('.mcard').classList.add('aicard');
-  const ta=$('#aiText'); setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },60);
+  const ta=$('#aiText'); if(!change||matchMedia('(pointer:fine)').matches) setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },60);
   ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); $('#aiForm').requestSubmit(); } });
-  $('#aiForm').addEventListener('submit',e=>{ e.preventDefault(); aiGenerate(ta.value,isChange); });
+  $('#aiForm').addEventListener('submit',e=>{ e.preventDefault(); aiGenerate(ta.value,change?'change':'new',G.aiImg); });
+  const age=$('#aiAge'); if(age) age.addEventListener('change',()=>{ if(age.value) aiGenerate(aiQuick(age.value),'change',null,'Fitting it to '+age.options[age.selectedIndex].text); });
+  const f=$('#aiFile'); if(f) f.addEventListener('change',()=>{ const x=f.files&&f.files[0]; f.value=''; if(x) aiPhotoPick(x); });
 }
 function aiSetupPrompt(){
-  openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Describe a drill with AI<span class="sub">An optional extra: everything else works without it</span></h3></div>
-  <p>Type or say a drill in plain words, like <i>“${esc(AI_EXAMPLES[SPORT.id]||'')}”</i>, and AI draws the players, lines, passes and steps for you.</p>
+  openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Drills and practices with AI<span class="sub">An optional extra: everything else works without it</span></h3></div>
+  <p>Type or say a drill in plain words, like <i>“${esc(AI_EXAMPLES[SPORT.id]||'')}”</i>, or snap a photo of a whiteboard sketch, and AI draws the players, lines, passes and steps for you. It can also change a drill (easier, harder, for an age group) and plan a whole practice.</p>
   <p>It uses <b>your own AI key</b> from Claude, ChatGPT (OpenAI) or Gemini. The app is free and has no server: you pay the AI company directly (usually a cent or a few cents a drill), and Gemini has a free tier. It takes about 2 minutes to set up.</p>
   <div class="row"><button class="btn" data-act="closeModal">Not now</button><button class="btn pri" data-act="aiSettings">Set up AI</button></div>`);
   modal.querySelector('.mcard').classList.add('aicard');
 }
 function aiStatus(html,err){ const s=$('#aiStatus'); if(!s) return; s.hidden=!html; s.className='aistatus'+(err?' err':''); s.innerHTML=html||''; }
-async function aiGenerate(text,isChange,retry){
-  text=String(text||'').trim(); if(!text){ toast('Describe the drill first'); return; }
+
+/* ---- photo of a sketch ---- */
+// The photo is shrunk on the device (longest side 1568 px, JPEG) before it is sent: that is the
+// size the models read best, it keeps the request small on a phone connection, and it turns
+// iPhone HEIC photos into JPEG.
+async function aiShrink(file,max=1568){
+  const url=URL.createObjectURL(file);
+  try{
+    const im=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('That photo could not be opened. Try a JPEG or PNG, or take the photo again.')); i.src=url; });
+    const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)), w=Math.max(1,Math.round(im.naturalWidth*k)), h=Math.max(1,Math.round(im.naturalHeight*k));
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h);
+    const du=c.toDataURL('image/jpeg',0.85); return {mime:'image/jpeg',data:du.slice(du.indexOf(',')+1),url:du,w,h};
+  }finally{ URL.revokeObjectURL(url); }
+}
+async function aiPhotoPick(file){
+  try{ G.aiImg=await aiShrink(file); }catch(e){ aiStatus(esc(e.message||String(e)),true); return; }
+  const box=$('#aiPic'); if(!box) return;
+  box.innerHTML=`<img src="${G.aiImg.url}" alt="Your sketch"><div><b>📷 Photo added</b><span>AI draws it and writes what the drill does in the notes. Add anything it doesn’t show (optional).</span></div><button type="button" class="btn sm" data-act="aiPhotoClear" aria-label="Remove the photo">✕</button>`;
+  box.hidden=false; const ta=$('#aiText'); if(ta){ ta.value=''; ta.placeholder='Optional: for example, the X’s are forwards and they shoot on the right net'; } aiStatus('');
+}
+function aiPhotoClear(){ G.aiImg=null; const b=$('#aiPic'); if(b){ b.hidden=true; b.innerHTML=''; } }
+
+/* ---- making the drill ---- */
+// mode: 'new' (a new drill from words and/or a photo), 'change' (change the open drill),
+// 'retry' (Try again on the draft that is showing). label names a one-tap change for the status line.
+async function aiGenerate(text,mode,img,label){
+  text=String(text||'').trim(); if(!text&&!img){ toast(mode==='change'?'Say how to change the drill first':'Describe the drill first'); return; }
   if(G.aiBusy) return; aiMicStop();
   const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
-  if(!isChange){ s.last=text; aiSave(s); }
-  const base=isChange&&G.aiDraft&&G.plan.drills.find(x=>x.id===G.aiDraft.id);
-  const user=base?`Here is the current drill:\n${aiDrillJSON(base)}\n\nChange it like this: ${text}`:`Draw this drill: ${text}`;
+  let from=null;
+  if(mode==='change') from=G.drill;
+  else if(mode==='retry'){ if(!G.aiDraft) return; if(G.aiDraft.change){ from=G.aiDraft.change.from; text=G.aiDraft.change.text; } else { text=G.aiDraft.text; img=G.aiDraft.img; } }
+  if(mode==='new'&&text&&!img){ s.last=text; aiSave(s); }
+  const sketch='Draw the drill in this photo of a coach’s sketch, and write what it does in the notes.';
+  const user=from?`Here is the current drill:\n${aiDrillJSON(from)}\n\nChange it like this: ${text}`:img?{text:text?sketch+' The coach adds: '+text:sketch,image:img}:`Draw this drill: ${text}`;
   const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),120000); G.aiBusy=ctl;
-  const go=$('#aiGo'); if(go) go.disabled=true;
-  aiStatus(`<span class="aispin" aria-hidden="true"></span> Drawing your drill… <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`);
-  if(retry&&!modal.classList.contains('show')) toast('✨ Drawing it again…');
+  modal.querySelectorAll('#aiGo,.aiquick .btn,#aiAge').forEach(b=>b.disabled=true);
+  aiStatus(`<span class="aispin" aria-hidden="true"></span> ${from?esc(label||'Changing your drill'):img?'Reading your sketch':'Drawing your drill'}… <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`);
+  if(mode==='retry'&&!modal.classList.contains('show')) toast(from?'✨ Changing it again…':'✨ Drawing it again…');
   try{
     const out=await aiCall(s.provider,key,aiModel(s),aiSystem(),user,ctl.signal);
-    const d=aiBuildDrill(aiParse(out));
-    aiPlace(d,text,!!base||!!retry);
-    closeModal(); toast(base?'✨ Drill changed':'✨ Here is your drill');
-    setTimeout(()=>{ if(G.drill===d&&d.lines.length&&!G.A) animPlay(); },500);
+    const j=aiParse(out); if(img&&!from&&/not a drill sketch/i.test(String(j.name||''))&&!(j.objects||[]).length) throw new Error('That photo doesn’t look like a drill sketch. Try a clearer photo, or describe the drill in words.');
+    const d=aiBuildDrill(j,from);
+    if(from) aiPutChange(d,text,from,mode==='retry'); else aiPlace(d,text,img,mode==='retry');
+    closeModal(); toast(from?'✨ Drill changed. Keep it, or put the old one back':'✨ Here is your drill');
+    setTimeout(()=>{ if(G.drill&&G.drill.id===d.id&&G.drill.lines.length&&!G.A) animPlay(); },500);
   }catch(e){
     if(e.name==='AbortError'){ aiStatus(G.aiBusy&&G.aiBusy.stopped?'Stopped.':'The AI took too long. Try again.',true); }
     else { if(modal.classList.contains('show')) aiStatus(esc(e.message||String(e)),true); else toast(e.message||String(e)); }
-  }finally{ clearTimeout(timer); G.aiBusy=null; const g=$('#aiGo'); if(g) g.disabled=false; }
+  }finally{ clearTimeout(timer); G.aiBusy=null; modal.querySelectorAll('#aiGo,.aiquick .btn,#aiAge').forEach(b=>b.disabled=false); const a=$('#aiAge'); if(a) a.value=''; }
 }
-// Put the drill in the plan, after the drill that was open, as a draft. A change or a
-// Try again replaces the draft's drawing but keeps it in the same place.
-function aiPlace(d,text,replace){
+// A new drill goes in the plan after the drill that was open, as a draft. Try again replaces
+// the draft's drawing in the same place.
+function aiPlace(d,text,img,replace){
   const cur=replace&&G.aiDraft&&G.plan.drills.find(x=>x.id===G.aiDraft.id);
-  if(cur){ const i=G.plan.drills.indexOf(cur); d.id=cur.id; G.plan.drills[i]=d; G.aiDraft.text=replace&&G.aiDraft.text?G.aiDraft.text:text; }
-  else { const i=G.plan.drills.indexOf(G.drill); G.plan.drills.splice(i+1,0,d); G.aiDraft={id:d.id,text,prevId:G.drill.id}; }
+  if(cur){ const i=G.plan.drills.indexOf(cur); d.id=cur.id; G.plan.drills[i]=d; }
+  else { const i=G.plan.drills.indexOf(G.drill); G.plan.drills.splice(i+1,0,d); G.aiDraft={id:d.id,text,img:img||null,prevId:G.drill.id,orig:null,change:null}; }
   G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); aiRenderDraft();
+}
+// A change rewrites the open drill in place (same drill, same spot in the plan, same library
+// link and stations), so ⌘Z / Undo can step back too. The first change keeps a copy for Put back.
+function aiPutChange(d,text,from,isRetry){
+  const id=isRetry&&G.aiDraft?G.aiDraft.id:from.id, cur=G.plan.drills.find(x=>x.id===id); if(!cur) return;
+  if(!isRetry){ if(!(G.aiDraft&&G.aiDraft.id===id)) G.aiDraft={id,text:'',img:null,prevId:null,orig:clone(cur),change:null}; G.aiDraft.change={text,from:clone(from)}; }
+  if(G.drill!==cur){ G.drill=cur; resetEditor(); }
+  pushUndo();
+  for(const k of ['name','minutes','view','notes','captions','objects','lines']) cur[k]=d[k];
+  if(!(+cur.minutes)) cur.minutes=from.minutes;
+  cur.ai=true; animReset(true); touch(); saveNow(); renderAll(); aiRenderDraft();
 }
 function aiRenderDraft(){
   let bar=$('#aiDraft');
-  const on=canEdit()&&G.aiDraft&&G.drill&&G.drill.id===G.aiDraft.id&&G.plan.drills.includes(G.drill);
-  if(!on){ if(bar) bar.hidden=true; return; }
+  const dr=canEdit()&&G.aiDraft&&G.drill&&G.drill.id===G.aiDraft.id&&G.plan.drills.includes(G.drill);
+  const pl=!dr&&canEdit()&&G.aiPlanDraft&&G.plan&&G.plan.id===G.aiPlanDraft.id&&G.db.plans.includes(G.plan);
+  if(!dr&&!pl){ if(bar) bar.hidden=true; return; }
   if(!bar){ const n=$('#notice'); bar=document.createElement('div'); bar.id='aiDraft'; (n||document.body).insertAdjacentElement(n?'afterend':'afterbegin',bar); }
-  bar.innerHTML=`<span class="msg">✨ <b>AI draft</b><span class="aiwide">: check it, then keep it or change it</span></span><button class="btn" data-act="aiDiscard">Discard</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
+  const ch=dr&&G.aiDraft.orig;
+  bar.innerHTML=pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
+    :`<span class="msg">✨ <b>${ch?'AI change':'AI draft'}</b><span class="aiwide">: ${ch?'check it, then keep it or put the old drill back':'check it, then keep it or change it'}</span></span><button class="btn" data-act="aiDiscard">${ch?'↶ Put back':'Discard'}</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
   bar.hidden=false;
 }
 function aiKeep(){ const d=G.aiDraft&&G.plan.drills.find(x=>x.id===G.aiDraft.id); if(d){ delete d.ai; touch(); saveNow(); } G.aiDraft=null; aiRenderDraft(); toast('Drill kept. Edit it like any other drill.'); }
-function aiDiscard(){ const d=G.aiDraft&&G.plan.drills.find(x=>x.id===G.aiDraft.id); const prev=G.aiDraft&&G.aiDraft.prevId; G.aiDraft=null;
-  if(d){ G.plan.drills=G.plan.drills.filter(x=>x!==d); if(!G.plan.drills.length) G.plan.drills.push(newDrill('Drill 1')); G.drill=G.plan.drills.find(x=>x.id===prev)||G.plan.drills[0]; resetEditor(); touch(); saveNow(); renderAll(); }
+function aiDiscard(){ const a=G.aiDraft, d=a&&G.plan.drills.find(x=>x.id===a.id); G.aiDraft=null;
+  if(d&&a.orig){ if(G.drill!==d){ G.drill=d; resetEditor(); } pushUndo(); for(const k of Object.keys(d)) if(!(k in a.orig)) delete d[k]; Object.assign(d,clone(a.orig)); animReset(true); touch(); saveNow(); renderAll(); aiRenderDraft(); toast('The drill is back the way it was'); return; }
+  if(d){ G.plan.drills=G.plan.drills.filter(x=>x!==d); if(!G.plan.drills.length) G.plan.drills.push(newDrill('Drill 1')); G.drill=G.plan.drills.find(x=>x.id===a.prevId)||G.plan.drills[0]; resetEditor(); touch(); saveNow(); renderAll(); }
   aiRenderDraft(); toast('AI draft discarded'); }
-function aiRetry(){ if(!G.aiDraft) return; aiGenerate(G.aiDraft.text,false,true); }
+function aiRetry(){ if(G.aiDraft) aiGenerate('', 'retry'); }
+
+/* ================= ✨ Plan a practice ================= */
+// Two kinds of call. First one call plans the practice: drill names, minutes, coaching notes
+// and a short "draw" description for each drill. Then each drill is drawn by the same call as
+// Describe a drill (aiSystem + aiBuildDrill), three at a time, so the coach sees progress and
+// one bad drawing doesn't spoil the plan: a drill that can't be drawn keeps its name, minutes
+// and notes, with the setup written out, and the coach can draw it or try ✨ Change on it.
+G.aiPlanDraft=null; // {id, prevId, text} while a new AI plan is showing
+const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.'};
+function aiPlanSystem(){
+  const S=SPORT.name.toLowerCase();
+  return `You plan ${S} practices for a coach's practice-planning app. The coach describes the practice in plain words (length, age group or level, number of players, the skill or system to work on). You return the plan as JSON. The app then draws each drill on the ${TERM.surface} from your "draw" text, so describe each drill precisely.
+
+RULES
+- Start with a warm-up and finish with a cooldown, a fun competitive game, or a small-area game, unless the coach says otherwise.
+- The drills' minutes add up to the practice length. If the coach gives no length, plan 60 minutes. Most drills run 6 to 15 minutes. Plan 4 to 8 drills.
+- Build from simple to game-like. Most drills work on the focus the coach asked for; name the focus in the plan name.
+- ${AI_AGE_GUIDE}
+- Use the number of players and the ${TERM.surface} space the coach gives. If the coach gives none, plan for a typical team.
+
+THE ${TERM.Surface.toUpperCase()}
+${AI_PACK.guide}
+
+For each drill give: "name" (short, a name coaches know), "minutes", "view" ("full", "half" or "zone"; "half"/"zone" show the right end), "notes" (2 to 4 short coaching points, one per line, separated by \\n), and "draw": 2 to 4 sentences that say exactly where each line of players starts (use the landmarks above), where the first players move, the passes, and the shot, in order. The draw text is for drawing one repetition of the drill, so describe the first group only.
+
+Reply with ONLY one JSON object, no other text, in exactly this shape:
+{"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…"}]}`;
+}
+function aiPlanOpen(){
+  closeMenu();
+  if(!aiReady()){ aiSetupPrompt(); return; }
+  const s=aiLoad(), p=AI_PROVIDERS[s.provider];
+  const mic=aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak" title="Speak">🎤 Speak</button>`:'';
+  openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Plan a practice<span class="sub">${esc(p.short)} plans it and draws every drill as a new plan</span></h3></div>
+  <form id="aiForm"><textarea id="aiText" rows="4" maxlength="1500" placeholder="${esc('For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'))}">${esc(s.lastPlan||'')}</textarea>
+  <p class="note" style="margin:4px 0 0">Say how long, the age group or level, how many players, and what to work on.</p>
+  <div id="aiStatus" class="aistatus" hidden></div>
+  <div class="row">${mic}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">✨ Plan it</button></div></form>
+  <p class="note" style="margin-bottom:0">Your words go straight from this device to ${esc(p.name)} using your key. A plan is several AI calls (one per drill), usually a few cents in all. <a href="#" data-act="aiSettings">AI settings</a></p>`);
+  modal.querySelector('.mcard').classList.add('aicard');
+  const ta=$('#aiText'); setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },60);
+  ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); $('#aiForm').requestSubmit(); } });
+  $('#aiForm').addEventListener('submit',e=>{ e.preventDefault(); aiPlanGo(ta.value); });
+}
+async function aiPlanGo(text){
+  text=String(text||'').trim(); if(!text){ toast('Describe the practice first'); return; }
+  if(G.aiBusy) return; aiMicStop();
+  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  s.lastPlan=text; aiSave(s);
+  const ctl=new AbortController(); let timer=setTimeout(()=>ctl.abort(),120000); G.aiBusy=ctl;
+  const go=$('#aiGo'); if(go) go.disabled=true;
+  const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
+  aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning your practice…`+stop);
+  try{
+    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),aiPlanSystem(),`Plan this practice: ${text}`,ctl.signal));
+    const list=(Array.isArray(plan.drills)?plan.drills:[]).filter(x=>x&&typeof x==='object').slice(0,10);
+    if(!list.length) throw new Error('The AI did not return any drills. Add a little more detail and try again.');
+    clearTimeout(timer); timer=setTimeout(()=>ctl.abort(),240000);
+    let done=0; const n=list.length, out=new Array(n), bad=[];
+    const prog=()=>aiStatus(`<span class="aispin" aria-hidden="true"></span> Drawing the drills: ${done} of ${n} done…`+stop);
+    prog();
+    const one=async i=>{ const x=list[i], name=String(x.name||'Drill '+(i+1)).slice(0,60), mins=Math.min(90,Math.max(1,Math.round(aiNum(x.minutes,10)))), notes=String(x.notes||'').replace(/\\n/g,'\n').slice(0,1200), draw=String(x.draw||'').slice(0,1200);
+      let d=null;
+      if(draw) try{ d=aiBuildDrill(aiParse(await aiCall(s.provider,key,aiModel(s),aiSystem(),`Draw this drill: ${draw}\nDrill name: ${name}. It runs ${mins} minutes as part of this practice: ${text}`,ctl.signal))); }catch(e){ if(e.name==='AbortError') throw e; d=null; }
+      if(!d){ d=newDrill(name); d.view=VIEWS[x.view]?x.view:'full'; d.notes=(notes?notes+'\n':'')+(draw?'Setup: '+draw:''); bad.push(name); }
+      else { delete d.ai; if(notes) d.notes=notes; }
+      d.name=name; d.minutes=mins; out[i]=d; done++; prog(); };
+    let next=0; const worker=async()=>{ while(next<n){ const i=next++; await one(i); } };
+    await Promise.all([worker(),worker(),worker()]);
+    const p=newPlan(String(plan.name||'AI practice').slice(0,80)); p.drills=out.map(normDrill); p.ai=true;
+    G.db.plans.push(p); G.aiPlanDraft={id:p.id,prevId:G.plan.id,text}; G.aiDraft=null;
+    G.plan=p; G.drill=p.drills[0]; resetEditor(); touch(); saveNow(); closeModal(); renderAll();
+    toast(bad.length?`✨ Practice planned. ${bad.length} drill${bad.length>1?'s':''} couldn’t be drawn: the setup is in the notes`:`✨ Your practice: ${n} drills, ${sumMin(p)} min`);
+    setTimeout(()=>{ if(G.drill===p.drills[0]&&G.drill.lines.length&&!G.A) animPlay(); },600);
+  }catch(e){
+    if(e.name==='AbortError') aiStatus(G.aiBusy&&G.aiBusy.stopped?'Stopped. Nothing was added.':'The AI took too long. Try again.',true);
+    else aiStatus(esc(e.message||String(e)),true);
+  }finally{ clearTimeout(timer); G.aiBusy=null; const g=$('#aiGo'); if(g) g.disabled=false; }
+}
+function aiPlanKeep(){ const p=G.aiPlanDraft&&G.db.plans.find(x=>x.id===G.aiPlanDraft.id); if(p){ delete p.ai; touch(); saveNow(); } G.aiPlanDraft=null; aiRenderDraft(); toast('Plan kept. Edit it like any other plan.'); }
+function aiPlanDiscard(){ const a=G.aiPlanDraft; G.aiPlanDraft=null; const p=a&&G.db.plans.find(x=>x.id===a.id);
+  if(p){ G.db.plans=G.db.plans.filter(x=>x!==p); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(x=>x.id===a.prevId)||G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); }
+  aiRenderDraft(); toast('AI plan discarded'); }
 
 /* ================= voice ================= */
 // The Web Speech API where the browser has it (Safari on Mac, iPhone and iPad; Chrome; Edge).
@@ -2347,7 +2516,7 @@ function aiMicStop(){ if(G.aiRec){ try{ G.aiRec.stop(); }catch(e){} G.aiRec=null
 function renderAiBox(){
   const box=$('#aiBox'); if(!box) return; const s=aiLoad(), pid=s.provider, p=AI_PROVIDERS[pid], key=s.keys[pid]||'', model=aiModel(s);
   const known=p.models.some(m=>m[0]===model);
-  box.innerHTML=`<p class="note" style="margin-top:0">✨ <b>Describe a drill</b> (⋯ menu, or ✨ in the Plans panel) turns plain words into a drawn, animated drill. It is optional and uses your own AI key: you pay the AI company directly, usually a cent or a few cents a drill.</p>
+  box.innerHTML=`<p class="note" style="margin-top:0">✨ <b>Describe a drill</b> (⋯ menu, or ✨ in the Plans panel) turns plain words or a 📷 photo of a sketch into a drawn, animated drill. ✨ <b>Change this drill</b> (easier, harder, an age group, or anything you say) and ✨ <b>Plan a practice</b> use the same key. It is optional and uses your own AI key: you pay the AI company directly, usually a cent or a few cents a drill.</p>
   <div class="mgrid" style="grid-template-columns:auto 1fr"><span>AI service</span><select id="aiProv">${Object.entries(AI_PROVIDERS).map(([k,v])=>`<option value="${k}"${k===pid?' selected':''}>${esc(v.name)}${s.keys[k]?' ✓':''}</option>`).join('')}</select>
   <span>Model</span><select id="aiModelSel">${p.models.map(([id,l])=>`<option value="${id}"${id===model?' selected':''}>${esc(l)}</option>`).join('')}<option value="__other"${known?'':' selected'}>Other model id…</option></select></div>
   <input id="aiModelIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Model id" value="${esc(known?'':model)}"${known?' hidden':''}>
@@ -2383,7 +2552,9 @@ async function aiKeyTest(){ const t=aiLoad(), k=t.keys[t.provider]; if(!k) retur
   try{ const out=await aiCall(t.provider,k,aiModel(t),'Reply with the JSON {"ok":true} and nothing else.','Test',undefined); aiParse(out); aiKeyMsg('✓ Ready. Your '+AI_PROVIDERS[t.provider].short+' key works. Use ✨ Describe a drill in the ⋯ menu or the Plans panel.','ok'); return true; }
   catch(e){ aiKeyMsg((e.message||String(e)).replace(' Check it in Settings → ✨ AI.',' Copy it again and tap 📋 Paste key.'),'err'); return false; } }
 
-const AI_ACT={ aiOpen:()=>aiOpen(false), aiChange:()=>aiOpen(true), aiKeep, aiDiscard, aiRetry, aiMic,
+const AI_ACT={ aiOpen:()=>aiOpen('new'), aiChange:()=>aiOpen('change'), aiKeep, aiDiscard, aiRetry, aiMic,
+  aiQuick:b=>aiGenerate(aiQuick(b.dataset.v),'change',null,b.dataset.v==='easier'?'Making it easier':'Making it harder'),
+  aiPhoto:()=>{ const f=$('#aiFile'); if(f) f.click(); }, aiPhotoClear, aiPlanOpen, aiPlanKeep, aiPlanDiscard,
   aiCancel:()=>{ if(G.aiBusy){ G.aiBusy.stopped=true; G.aiBusy.abort(); } },
   aiSettings:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiMicStop(); openSettings('ai'); }, aiKeySave, aiKeyPaste, aiKeyTest:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyTest(); }, aiKeyForget:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyForget(); } };
 
@@ -2407,9 +2578,15 @@ const AI_CSS=`.aicard{max-width:560px}
 .aikeyrow{display:flex;gap:8px;margin:10px 0 6px}.aikeyrow .btn{flex:1 1 0;height:46px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:15px;border-radius:10px;box-sizing:border-box}
 @media (max-width:440px){.stabs button{min-width:0;flex:1 1 0;white-space:normal;line-height:1.1;font-size:10.5px;padding:6px 1px;text-align:center}.stabs button span{font-size:15px}}
 .aikeymsg{font-size:14px;padding:8px 10px;border-radius:8px;background:#f1f5f9;color:#334155}.aikeymsg.ok{background:#dcfce7;color:#166534}.aikeymsg.err{background:#fef2f2;color:#991b1b}
-.aiman{margin:8px 0;font-size:14px}.aiman summary{cursor:pointer;color:#475569}`;
+.aiman{margin:8px 0;font-size:14px}.aiman summary{cursor:pointer;color:#475569}
+.aiquick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}.aiquick .btn,.aiquick select{flex:1 1 0;min-width:0;height:44px;font-size:15px;border-radius:10px;box-sizing:border-box}
+.aiquick select{padding:0 6px;border:1px solid #cbd5e1;background:#fff;color:inherit}
+.aipic{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px;border-radius:10px;background:#f1f5f9}.aipic[hidden]{display:none}
+.aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
 (()=>{ const st=document.createElement('style'); st.id='aiCss'; st.textContent=AI_CSS; document.head.appendChild(st);
-  const add=document.querySelector('[data-act="addDrill"]'); if(add&&!document.querySelector('.sech [data-act="aiOpen"]')) add.insertAdjacentHTML('beforebegin',`<button class="sm" data-act="aiOpen" title="Describe a drill and AI draws it" aria-label="Describe a drill with AI">✨ AI</button> `); })();
+  const add=document.querySelector('[data-act="addDrill"]'); if(add&&!document.querySelector('.sech [data-act="aiOpen"]')) add.insertAdjacentHTML('beforebegin',`<button class="sm" data-act="aiOpen" title="Describe a drill and AI draws it" aria-label="Describe a drill with AI">✨ AI</button> `);
+  // ✨ Change with AI in the This drill buttons, first in the row.
+  const lib=document.querySelector('#drawer [data-act="libSave"]'); if(lib&&!document.querySelector('#drawer [data-act="aiChange"]')) lib.parentNode.insertAdjacentHTML('afterbegin',`<button class="sm" data-act="aiChange" title="Change this drill by saying how: easier, harder, an age group, or anything else">✨ Change with AI</button>`); })();
 
 /* ---------- shared/gist-sync.js ---------- */
 // Gist sync engine for the Center Line Sports apps.

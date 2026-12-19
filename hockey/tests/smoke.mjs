@@ -449,6 +449,77 @@ for (const dev of DEVICES) {
     await page.evaluate(() => localStorage.removeItem(AI_KEY));
   });
 
+  await test(D, '✨ Change any drill, Easier / Harder / age, Plan a practice, Photo of a sketch (AI mocked)', async () => {
+    await page.evaluate(() => closeModal());
+    const drillJSON = { name: 'AI change', minutes: 12, view: 'full', notes: 'Point one',
+      objects: [{ id: 'F1', type: 'player', role: 'F', team: 'A', num: 1, x: 20, y: 20 }, { id: 'D1', type: 'player', role: 'D', team: 'A', num: 1, x: 60, y: 60 }],
+      lines: [{ kind: 'skate', step: 1, by: 'F1', points: [[20, 20], [90, 30]] }, { kind: 'pass', step: 2, by: 'F1', to: 'D1', points: [[90, 30], [60, 60]] }], captions: { 1: 'Go' } };
+    const planJSON = { name: 'U12 breakouts', drills: [
+      { name: 'Warm-up', minutes: 10, view: 'full', notes: 'Knees bent\nHeads up', draw: 'Lines in each corner skate the length of the rink.' },
+      { name: 'Breakout 1', minutes: 15, view: 'half', notes: 'D to W', draw: 'D starts behind the net, passes to the winger on the wall.' },
+      { name: 'Broken drill', minutes: 15, view: 'full', notes: 'Talk', draw: 'BREAK' },
+      { name: 'Scrimmage', minutes: 20, view: 'full', notes: 'Have fun', draw: 'Two teams play.' }] };
+    await page.evaluate(([dj, pj]) => { window.__aiSent = []; const real = window.fetch;
+      const reply = o => new Response(JSON.stringify({ type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(o) }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      window.fetch = async (url, init) => { if (!/^https:\/\/api\.anthropic\.com\//.test(String(url))) return real(url, init);
+        const b = JSON.parse(init.body); window.__aiSent.push(b); const u = JSON.stringify(b.messages[0].content);
+        if (/You plan/.test(b.system)) return reply(pj);
+        if (/BREAK/.test(u)) return new Response('{"type":"error","error":{"message":"overloaded"}}', { status: 529 });
+        return reply(dj); };
+      localStorage.setItem(AI_KEY, JSON.stringify({ provider: 'claude', keys: { claude: 'sk-ant-api03-test-0123456789abcdef' } })); }, [drillJSON, planJSON]);
+    const last = () => page.evaluate(() => window.__aiSent[window.__aiSent.length - 1]);
+    // Change an ordinary drill: a player with a roster name keeps it, Put back restores it
+    const orig = await page.evaluate(() => { const d = newDrill('Mine'); d.objects.push({ id: 'p1', type: 'player', role: 'F', team: 'A', num: 1, x: 30, y: 30, pname: 'Sam' });
+      plan.drills.push(d); openDrill(d.id); return { n: plan.drills.length, json: JSON.stringify(d) }; });
+    await page.evaluate(() => ACT.aiChange());
+    ok(await page.locator('#modal h3', { hasText: 'Change this drill' }).count() === 1 && await page.isVisible('.aiquick'), 'change window with one-tap buttons');
+    await page.fill('#aiText', 'add a defenseman'); await page.click('#aiGo');
+    await page.waitForFunction(() => drill.ai && !document.querySelector('#aiDraft').hidden);
+    let r = await last(); ok(/Here is the current drill/.test(r.messages[0].content) && /"id":"F1"/.test(r.messages[0].content) && /add a defenseman/.test(r.messages[0].content), 'sends the drill + instruction');
+    ok(!/Sam/.test(r.messages[0].content), 'no roster names sent');
+    let st = await page.evaluate(() => ({ n: plan.drills.length, name: drill.name, sam: drill.objects.find(o => o.role === 'F').pname, bar: document.querySelector('#aiDraft').textContent }));
+    ok(st.n === orig.n && st.name === 'AI change' && st.sam === 'Sam' && /Put back/.test(st.bar), 'changed in place, roster kept: ' + JSON.stringify(st));
+    await page.evaluate(() => animReset());
+    await page.click('#aiDraft [data-act=aiDiscard]');
+    ok(await page.evaluate(j => JSON.stringify(drill) === j && document.querySelector('#aiDraft').hidden, orig.json), 'Put back restores the drill exactly');
+    // One tap: Easier, then Fit to age U10; Undo steps back too
+    await page.evaluate(() => ACT.aiChange()); await page.click('.aiquick [data-v=easier]');
+    await page.waitForFunction(() => drill.ai);
+    r = await last(); ok(/Make this drill easier/.test(r.messages[0].content), 'easier instruction');
+    await page.evaluate(() => { animReset(); ACT.aiChange(); });
+    await page.selectOption('#aiAge', 'U10');
+    await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('show'));
+    r = await last(); ok(/U10 players \(ages 9–10\)/.test(r.messages[0].content) && /"name":"AI change"/.test(r.messages[0].content), 'age instruction, chained on the change');
+    const u = await page.evaluate(() => { animReset(); const a = [undoStack.length, drill.objects.length, drill.name]; ACT.undo(); return [...a, undoStack.length, drill.objects.length, drill.name]; });
+    ok(u[4] === 3 && u[3] === u[0] - 1, 'undo steps back one change ' + JSON.stringify(u));
+    await page.evaluate(() => { animReset(); ACT.aiKeep(); });
+    ok(await page.evaluate(() => !drill.ai), 'kept');
+    // Photo of a sketch: the image goes in the same call
+    await page.evaluate(() => ACT.aiOpen());
+    await page.setInputFiles('#aiFile', path.join(here, '..', 'icon.png'));
+    await page.waitForSelector('#aiPic:not([hidden]) img');
+    await page.click('#aiGo');
+    await page.waitForFunction(() => drill.ai && !document.querySelector('#modal').classList.contains('show'));
+    r = await last(); const c = r.messages[0].content;
+    ok(Array.isArray(c) && c[0].type === 'image' && c[0].source.media_type === 'image/jpeg' && c[0].source.data.length > 100 && /photo of a coach/.test(c[1].text) && /write what it does in the notes/.test(c[1].text) && /what the drill does/.test(r.system), 'image sent, asks for a written description');
+    await page.evaluate(() => { animReset(); ACT.aiDiscard(); });
+    // Plan a practice: one planning call, then one call per drill; a drill that fails keeps its setup in the notes
+    const nPlans = await page.evaluate(() => db.plans.length), prevPlan = await page.evaluate(() => plan.id);
+    await page.click('#btnMore'); await page.click('#menu [data-act=aiPlanOpen]');
+    await page.fill('#aiText', '60 minutes, U12, breakouts'); await page.click('#aiGo');
+    await page.waitForFunction(() => plan.ai && !document.querySelector('#modal').classList.contains('show'));
+    const pl = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.objects.length, d.notes, !!d.ai]), bar: document.querySelector('#aiDraft').textContent, calls: window.__aiSent.length }));
+    ok(pl.n === nPlans + 1 && pl.name === 'U12 breakouts' && pl.d.length === 4, JSON.stringify(pl));
+    ok(pl.d[0][0] === 'Warm-up' && pl.d[0][1] === 10 && pl.d[0][2] >= 2 && pl.d[0][3] === 'Knees bent\nHeads up' && !pl.d[0][4], 'outline names/minutes/notes kept, drawn');
+    ok(pl.d[2][2] === 0 && /Setup: BREAK/.test(pl.d[2][3]), 'failed drill keeps its setup');
+    ok(/AI practice plan/.test(pl.bar), 'plan bar');
+    await page.screenshot({ path: path.join(out, `${D}-ai-plan.png`) });
+    await page.evaluate(() => animReset());
+    await page.click('#aiDraft [data-act=aiPlanDiscard]');
+    ok(await page.evaluate(([n, id]) => db.plans.length === n && plan.id === id, [nPlans, prevPlan]), 'plan discarded');
+    await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
+  });
+
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });
   await ctx.close();
 }
