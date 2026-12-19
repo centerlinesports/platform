@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-const APP_VERSION='2026.12.19.19';
+const APP_VERSION='2026.12.19.20';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -3233,9 +3233,13 @@ body.pvwatch aside{display:none!important}
 
 /* ================= backup reminder & notices ================= */
 const DAY=864e5;
-function backupDue(){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0; if(now<(G.db.snooze||0)) return false;
+// How often to remind (Settings → Data & sync → Backup): every 7 days unless changed; 0 = never.
+const BACKUP_EVERY=[[7,'Every week'],[14,'Every 2 weeks'],[30,'Every month'],[0,'Never']];
+const backupDays=()=>{ const v=G.settings&&G.settings.backupEvery; return BACKUP_EVERY.some(x=>x[0]===v)?v:7; };
+// Due when plans changed since the last backup and the interval has passed (counted from the first open on a new device).
+function backupDue(force){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0, days=backupDays(); if(!days||(!force&&now<(G.db.snooze||0))) return false;
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
-  return edited&&now-Math.max(last,G.db.created||now)>14*DAY; }
+  return edited&&now-Math.max(last,G.db.created||now)>days*DAY; }
 function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
 G.updateReady=false; G.updateLater=false;
 /* New-version popup: the service worker has already saved the new copy, so
@@ -3258,7 +3262,7 @@ function justUpdated(){ try{ if(!sessionStorage.getItem(UPD_KEY)) return; sessio
 function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.db) return;
   if(store.down){ n.className=''; n.innerHTML=`<span class="msg">⚠️ <b>Your saved plans didn't open this time.</b> Nothing is lost: the browser was slow to open them. Reload to see them. Until then nothing is saved or synced.</span><button class="btn pri" data-act="reloadPage">Reload</button>`; n.hidden=false; return; }
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
-  if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
+  if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Time for your ${backupDays()===7?'weekly ':''}backup. Last one: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so keep a copy in Files or iCloud Drive.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
 async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
@@ -3281,7 +3285,7 @@ function menuPlace(){ const r=$('#btnMore').getBoundingClientRect(); menu.style.
 function openMenu(sub){
   if(menuFly){ menuFly.remove(); menuFly=null; }
   const ed=G.editMode;
-  let h=menuIt('runStart','▶︎','Run practice')+(ed?menuIt('library','📚','Drill library')+menuIt('team','👥',LINE_SETS.length?'Team &amp; lines':'Team roster'):'')+'<hr>'
+  let h=menuIt('runStart','▶︎','Run practice')+(G.benchMenuH?G.benchMenuH():'')+(ed?menuIt('library','📚','Drill library')+menuIt('team','👥',LINE_SETS.length?'Team &amp; lines':'Team roster'):'')+'<hr>'
     +(ed?menuSubIt('ai'):'')+menuSubIt('dl')+menuSubIt('share')+menuSubIt('backup')+'<hr>'
     +(ed?`<span class="mset">${menuIt('settings','⚙︎','Settings')}</span>`:'');
   if(G.settings.pwHash) h+=ed?menuIt('lock','🔒','Lock editing'):menuIt('unlock','🔓','Unlock editing');
@@ -3506,7 +3510,10 @@ async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   const off=navigator.serviceWorker&&navigator.serviceWorker.controller;
   box.innerHTML=`<h4 style="margin-top:0">Backup</h4><p>Last full backup: <b>${G.db.lastBackup?new Date(G.db.lastBackup).toLocaleString():'never'}</b>${G.db.lastBackup?` (${agoText(G.db.lastBackup)})`:''}</p>
   <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="exportAll">⬆︎ Export all plans</button><button class="btn" data-act="importPlans">⬇︎ Import plans</button></div>
-  <p class="note">Export all saves every plan, your drill library and roster in one file. On iPhone or iPad choose <b>Save to Files</b> (iCloud Drive). The app reminds you if you go 14 days without a backup.</p>
+  <p class="note">Export all saves every plan, your drill library and roster in one file. On iPhone or iPad choose <b>Save to Files</b> (iCloud Drive).</p>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Remind me</span><select id="sBkEvery">${BACKUP_EVERY.map(([v,l])=>`<option value="${v}"${backupDays()===v?' selected':''}>${l}</option>`).join('')}</select></div>
+  ${autoBackupCan()?`<label class="chk"><input type="checkbox" id="sBkAuto"${autoBackupOn()?' checked':''}${backupDays()?'':' disabled'}> Download the backup file by itself when it's due</label>`:''}
+  <p class="note" style="margin-top:2px">${autoBackupCan()?'When a backup is due, the app saves the file to your Downloads folder as it opens, and says so. Nothing is sent anywhere.':'iPhone and iPad need a tap to save a file, so here the reminder gives you a one-tap <b>Back up now</b> instead.'} The reminder only comes when you've changed something since the last backup.</p>
   <h4>Storage on this device</h4><ul>
   <li>${store.idb?'Saved in the browser database (IndexedDB), one record per plan.':'Saved in browser local storage (the database is not available here).'}</li>
   <li>${store.persisted?'✅ Protected: the browser has agreed not to clear this data on its own.':'⚠︎ Not protected: the browser may clear it when space is low, or Safari may after 7 days without a visit. On iPhone and iPad, use the Home Screen app to avoid this.'}</li>
@@ -3514,7 +3521,17 @@ async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <li>${off?'✅ Ready to work offline.':'Offline use starts after the app has loaded once from the internet.'}</li></ul>
   <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
-  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>`; }
+  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>`;
+  const ev=box.querySelector('#sBkEvery'), au=box.querySelector('#sBkAuto'); // the box may already be closed (the storage estimate is async)
+  ev.addEventListener('change',()=>{ G.settings.backupEvery=+ev.value; saveSettings(); if(au) au.disabled=!backupDays(); renderNotice(); });
+  if(au) au.addEventListener('change',()=>{ G.settings.autoBackup=au.checked; saveSettings(); }); }
+// Automatic download needs a computer: iPhone and iPad only save a file from a tap (the share sheet).
+const autoBackupCan=()=>!matchMedia('(pointer:coarse)').matches;
+const autoBackupOn=()=>autoBackupCan()&&G.settings.autoBackup!==false;
+// On opening the app: when a backup is due and this device can save files by itself, save one.
+async function autoBackup(){ if(!G.db||store.down||!canEdit()||!autoBackupOn()||!backupDue(true)) return false;
+  const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(!ok) return false;
+  G.db.lastBackup=Date.now(); G.db.lastAuto=G.db.lastBackup; G.db.snooze=0; saveNow(); renderNotice(); toast('💾 Backup saved to your Downloads folder'); return true; }
 function renderPwBox(){
   const box=$('#pwBox'); if(!box) return;
   box.innerHTML=(G.settings.pwHash?`<p class="note">A password is set. The app opens view-only on this device; tap the title 5 times to unlock editing.</p>`:`<p class="note">With a password, the app opens view-only (play, print, export). Tap the title 5 times to unlock editing. It is stored only on this device and stops casual edits; it is not strong security.</p>`)+
@@ -3542,6 +3559,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.20',items:()=>[
+    '🎓 Take the tour: make your first drill in 60 seconds. Place two players, drag one, draw a pass and press Play, with each step lit up for you. Offered once on a new device, and any time from ⋯ → Help → 🎓 Take the tour. It uses a new drill, so nothing of yours changes.',
+    '🏟 Bench mode for the bench or sideline: a huge clock and big buttons you can hit with gloves on, the '+TERM.surface+' beside them when the phone is sideways, and a ☀︎ Sun look (black on white) for bright light. Open it with 🏟 Bench in Run practice or ⋯ → 🏟 Bench mode (🔵 Coach and 🟣 Pro).',
+    '💾 Weekly backups: the reminder now comes every week when plans changed (choose every 2 weeks, monthly or never in ⚙︎ Settings → Data & sync), and on a Mac or PC the backup file saves to Downloads by itself when it is due.']},
   {v:'2026.12.19.19',only:'football',items:()=>[
     '📚 Play pack: 68 ready-made plays, drawn and animated with coaching notes. Runs, passes, screens, RPOs, coverages and blitzes, special teams, and flag 5v5 and 7v7. ＋ Play → 📚 Play pack, then ＋ Add.',
     'Playbooks by age: add a whole Flag, 8U, 10U, 12U, 14U, High school or 7v7 set in one tap. Plays you already have are skipped.',
@@ -4905,6 +4926,250 @@ addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
 new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G.rot!==old){ renderRink(); renderLines(); renderObjects(); renderUI(); } }).observe(stage);
 
+/* ---------- shared/planner/tour.js ---------- */
+// 🎓 Guided first drill: a 60-second tour that has the coach make a real drill.
+// Place two players, drag one, draw a pass between them and press Play. Each step
+// lights up the button or the surface it needs and moves on by itself once the coach
+// has done it (a 300 ms check of the drill), so it teaches by doing, not by reading.
+//
+// It works on a new drill, "My first drill", added to the open plan; at the end the
+// coach keeps it or removes it. Offered once on a new device (after the 🟢🔵🟣 level
+// picker), and any time from ⋯ → Help → 🎓 Take the tour. Every level has it.
+//
+// A pack opts in by importing this module after actions.js (before level.js).
+
+const TOUR_KEY=DBNAME+'.tour'; // 'done' once finished or turned down on this device
+const tourGrp=id=>TOOL_GROUPS.find(g=>g.id===id)||{tools:[],label:id};
+const TOUR_PEOPLE=tourGrp('people'), TOUR_PASS=tourGrp('passing');
+const tourPlayers=()=>G.drill.objects.filter(o=>o.type==='player');
+
+(()=>{ const st=document.createElement('style'); st.id='tourCss'; st.textContent=`
+#tourRing{position:fixed;z-index:60;pointer-events:none;border-radius:14px;border:3px solid #fbbf24;box-shadow:0 0 0 9999px rgba(15,23,42,.38),0 0 0 6px rgba(251,191,36,.35);transition:all .25s ease;animation:tourPulse 1.4s ease-in-out infinite}
+#tourRing.board{box-shadow:0 0 0 6px rgba(251,191,36,.35);border-style:dashed}
+#tourRing[hidden],#tourCard[hidden]{display:none}
+@keyframes tourPulse{50%{border-color:#f59e0b;box-shadow:0 0 0 9999px rgba(15,23,42,.38),0 0 0 11px rgba(251,191,36,.18)}}
+#tourRing.board{animation:none}
+#tourCard{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 16px));background:#0f172a;color:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.4);font-size:15px;line-height:1.4}
+#tourCard.top{top:max(10px,env(safe-area-inset-top))}#tourCard.bottom{bottom:max(12px,env(safe-area-inset-bottom))}#tourCard.mid{top:50%;transform:translate(-50%,-50%)}
+#tourCard h4{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}
+#tourCard p{margin:0 0 10px;color:#e2e8f0}
+#tourCard .tdots{display:flex;gap:5px;margin:0 0 8px}#tourCard .tdots i{width:7px;height:7px;border-radius:50%;background:#334155}#tourCard .tdots i.on{background:#fbbf24}#tourCard .tdots i.done{background:#64748b}
+#tourCard .trow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#tourCard button{font:inherit;font-weight:700;border-radius:10px;min-height:40px;padding:0 14px;border:1px solid #475569;background:transparent;color:#fff;cursor:pointer}
+#tourCard button.pri{background:#fbbf24;border-color:#fbbf24;color:#111827}
+#tourCard button.lnk{border:0;padding:0 6px;color:#94a3b8;font-weight:600;margin-right:auto}
+#tourCard .tdone{color:#86efac;font-weight:800}
+@media print{#tourRing,#tourCard{display:none!important}}`; document.head.append(st); })();
+
+// The steps. find() is the element to light up; done() says the coach has done it.
+const TOUR_STEPS=[
+  {t:`Pick ${TOUR_PEOPLE.label}`,b:()=>`Tap <b>${esc(TOUR_PEOPLE.label)}</b> in the toolbar. It places players${TOUR_PEOPLE.tools.includes('coach')?' and coaches':''}.`,
+   find:()=>$('#tools [data-act="toolGroup"][data-v="people"]')||$('#tools [data-act="tool"][data-v="player"]'),
+   start:()=>{ if(G.tool!=='select') G.tool='select'; }, done:()=>G.tool==='player'||TOUR_PEOPLE.tools.includes(G.tool)},
+  {t:'Place two players',b:()=>`Tap the ${TERM.surface} in two places. Each tap adds a player.`,board:true,
+   start:()=>{ if(!TOUR_PEOPLE.tools.includes(G.tool)||G.tool==='coach'){ G.tool='player'; closeFly(); } }, done:()=>tourPlayers().length>=2},
+  {t:'Drag a player',b:()=>`Put your finger (or the mouse) on a player and drag it somewhere new. Anything on the ${TERM.surface} moves this way.`,board:true,
+   start:s=>{ s.at=tourPlayers().map(o=>o.x+','+o.y).join(' '); }, done:s=>tourPlayers().map(o=>o.x+','+o.y).join(' ')!==s.at},
+  {t:`Pick ${TOUR_PASS.label}`,b:()=>`Tap <b>${esc(TOUR_PASS.label)}</b>. That's where the pass${TOUR_PASS.tools.includes('shot')?' and shot':''} lines are.`,
+   find:()=>$('#tools [data-act="toolGroup"][data-v="passing"]')||$('#tools [data-act="kind"][data-v="pass"]'),
+   done:()=>TOUR_PASS.tools.includes(G.tool)},
+  {t:'Draw the pass',b:()=>`Drag from one player to the other. Lift your finger and the pass is drawn.`,board:true,
+   start:()=>{ closeFly(); if(!TOUR_PASS.tools.includes(G.tool)) G.tool='pass'; }, done:()=>G.drill.lines.some(l=>TOUR_PASS.tools.includes(l.kind))},
+  {t:'Press ▶︎ Play',b:()=>`Watch your drill move. The ${TERM.ball} follows the pass.`,
+   find:()=>$('#btnPlay'), start:()=>{ G.tool='select'; G.drawing=null; renderAll(); }, linger:2600, done:()=>!!(G.A&&(G.A.playing||G.A.done||G.A.si>0))}];
+
+let TT=null; // the running tour: {i, drill, planId, timer, s (step scratch)}
+const tourRunning=()=>!!TT;
+
+function tourEls(){ let r=$('#tourRing'), c=$('#tourCard');
+  if(!r){ r=document.createElement('div'); r.id='tourRing'; r.hidden=true; document.body.append(r); }
+  if(!c){ c=document.createElement('div'); c.id='tourCard'; c.setAttribute('role','dialog'); c.setAttribute('aria-live','polite'); c.hidden=true; document.body.append(c); }
+  return [r,c]; }
+function tourDots(i){ return `<div class="tdots" aria-hidden="true">${TOUR_STEPS.map((_,k)=>`<i class="${k===i?'on':k<i?'done':''}"></i>`).join('')}</div>`; }
+function tourCardShow(html,pos){ const [,c]=tourEls(); c.className=pos; c.innerHTML=html; c.hidden=false; }
+
+// Light up the step's target and put the card on the other half of the screen.
+function tourPlace(){ if(!TT) return; const st=TOUR_STEPS[TT.i]; if(!st) return; const [r,c]=tourEls();
+  const el=st.board?$('#stage'):st.find&&st.find();
+  if(!el||!el.getClientRects().length){ r.hidden=true; c.className='bottom'; return; }
+  if(!st.board&&!TT.scrolled){ TT.scrolled=true; try{ el.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){} }
+  const b=el.getBoundingClientRect(), pad=st.board?-4:5;
+  Object.assign(r.style,{left:(b.left-pad)+'px',top:(b.top-pad)+'px',width:(b.width+pad*2)+'px',height:(b.height+pad*2)+'px'});
+  r.classList.toggle('board',!!st.board); r.hidden=false;
+  // The card covers as little as possible: on the surface steps it sits at the bottom, over the play bar.
+  c.className=st.board?'bottom':(b.top+b.height/2<innerHeight/2?'bottom':'top'); }
+
+function tourShow(){ const st=TOUR_STEPS[TT.i]; TT.s={}; TT.scrolled=false; if(st.start) st.start(TT.s); renderAll();
+  tourCardShow(`${tourDots(TT.i)}<h4>${esc(st.t)}</h4><p>${st.b()}</p><div class="trow"><button class="lnk" data-act="tourEnd">End tour</button><button data-act="tourSkip">Skip</button></div>`,'bottom');
+  tourPlace(); }
+function tourTick(){ if(!TT) return;
+  if(G.drill!==TT.drill||G.run||!canEdit()){ endTour(false); return; } // the coach went elsewhere
+  const st=TOUR_STEPS[TT.i]; if(st&&!TT.s.doneAt&&st.done(TT.s)){ if(!st.linger){ tourNext(); return; } TT.s.doneAt=Date.now(); const [r,c]=tourEls(); r.hidden=true; c.hidden=true; }
+  if(TT.s.doneAt){ if(Date.now()-TT.s.doneAt>=st.linger) tourNext(); return; }
+  tourPlace(); }
+function tourNext(){ if(!TT) return; TT.i++; if(TT.i>=TOUR_STEPS.length){ tourFinish(); return; } tourShow(); }
+
+function tourFinish(){ clearInterval(TT.timer); TT.timer=0; const [r]=tourEls(); r.hidden=true;
+  tourCardShow(`<h4>🎉 That's a drill!</h4><p>You placed players, moved one, drew a pass and played it. Every drill is made this way, then you can add more steps, cones and notes.</p>
+  <p style="font-size:13.5px;color:#cbd5e1">Next: <b>▶︎ Run practice</b> runs a whole plan with a timer, <b>📚 Library</b> keeps drills you reuse, and <b>?</b> answers questions.</p>
+  <div class="trow"><button data-act="tourDrop">Remove this drill</button><button class="pri" data-act="tourKeep">Keep it</button></div>`,'mid');
+  tourFlag(); }
+
+function startTour(){
+  closeMenu(); closeModal(); if(TT) endTour(false);
+  if(!canEdit()||store.down){ toast('Unlock editing to take the tour'); return; }
+  if(G.run&&ACT.runStop) ACT.runStop();
+  if(G.cam&&G.cam!=='flat'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
+  // A fresh drill in the open plan (a play, in a Playbook), so the tour never touches the coach's work.
+  const d=newDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
+  d.objects=[]; d.lines=[];
+  G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow();
+  TT={i:0,drill:d,planId:G.plan.id,s:{},timer:setInterval(tourTick,300)};
+  tourShow(); }
+function endTour(done){ if(!TT) return; clearInterval(TT.timer); TT=null; const [r,c]=tourEls(); r.hidden=true; c.hidden=true; c.innerHTML='';
+  tourFlag(); if(!done) toast('Tour closed. ⋯ → Help → 🎓 Take the tour starts it again'); }
+function tourFlag(){ try{ localStorage.setItem(TOUR_KEY,'done'); }catch(e){} }
+function tourDropDrill(){ const d=TT&&TT.drill; endTour(true); if(!d) return; const p=G.db.plans.find(x=>x.drills.includes(d)); if(!p||p.drills.length<2) return;
+  p.drills.splice(p.drills.indexOf(d),1); if(G.drill===d){ G.drill=p.drills[p.drills.length-1]; resetEditor(); } touch(); saveNow(); renderAll(); toast('Drill removed'); }
+
+ACT.tour=()=>startTour();
+ACT.tourSkip=()=>tourNext();
+ACT.tourEnd=()=>endTour(false);
+ACT.tourKeep=()=>{ endTour(true); toast('Saved in this plan. Rename it in the Plans panel'); };
+ACT.tourDrop=()=>tourDropDrill();
+addEventListener('resize',()=>{ if(TT) tourPlace(); });
+document.addEventListener('scroll',()=>{ if(TT) tourPlace(); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&TT&&!modal.classList.contains('show')) endTour(false); });
+
+// ⋯ → Help → 🎓 Take the tour.
+const helpList=MENU_SUBS.help[2];
+MENU_SUBS.help[2]=()=>[...(G.editMode?[['tour','🎓','Take the tour','Your first drill in 60 seconds']]:[]),...helpList()];
+
+// The offer, once per device: on a device that has never used the app, after the level picker,
+// once nothing else is on screen. Test browsers never see it unless window.__tourOffer is set.
+let tourFresh=false; try{ tourFresh=!localStorage.getItem(TOUR_KEY)&&!localStorage.getItem(SSTORE); }catch(e){}
+const tourRobot=()=>!!navigator.webdriver&&!window.__tourOffer;
+function tourOffer(tries=0){
+  if(tourRobot()||!tourFresh||TT) return; try{ if(localStorage.getItem(TOUR_KEY)) return; }catch(e){ return; }
+  const busy=!G.db||store.down||G.run||!canEdit()||modal.classList.contains('show')||$('#splash')||/^#./.test(location.hash)||!G.settings.level&&!!window.LEVEL;
+  if(busy){ if(tries<60) setTimeout(()=>tourOffer(tries+1),1500); return; }
+  tourCardShow(`<h4>🎓 Make your first drill?</h4><p>A 60-second tour: place players, draw a pass and press Play. It uses a new drill, so nothing of yours changes.</p>
+  <div class="trow"><button data-act="tourNo">Not now</button><button class="pri" data-act="tour">Show me</button></div>`,'mid'); }
+ACT.tourNo=()=>{ tourFlag(); const [,c]=tourEls(); c.hidden=true; toast('Anytime: ⋯ → Help → 🎓 Take the tour'); };
+setTimeout(()=>tourOffer(),3200);
+window.TOUR={startTour,endTour,tourOffer,running:tourRunning,TOUR_STEPS,key:TOUR_KEY};
+
+/* ---------- shared/planner/bench.js ---------- */
+// 🏟 Bench mode: Run practice for a phone on the bench or the sideline.
+// Big buttons a gloved finger can hit, huge timer digits, nothing else on screen, and a
+// ☀︎ Sun look (black on white, extra contrast) for bright light. Landscape puts the
+// controls in a column beside the rink or field; portrait puts them underneath.
+//
+// It is Run practice with a different face: the same timer, drill order, beeps, rotations
+// and wake lock (run.js), so leaving bench mode keeps the practice running.
+// 🔵 Coach and 🟣 Pro (level.js FEATURES). A pack opts in by importing this module after actions.js.
+
+(()=>{ const st=document.createElement('style'); st.id='benchCss'; st.textContent=`
+#benchBar{display:none}
+body.bench header,body.bench #tools,body.bench #ctx,body.bench #notice,body.bench #runBar,body.bench #snapBar,body.bench #animBar,body.bench #drawer,body.bench #scrim,body.bench #updPop,body.bench #zoomBtn{display:none!important}
+body.bench{background:#000}
+body.bench #mainCol{position:fixed;inset:0;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;background:#0b1220;margin:0;width:auto;height:auto}
+body.bench #stage{grid-row:1;min-height:0;background:#0b1220!important}
+body.bench #benchBar{grid-row:2;display:flex;flex-direction:column;gap:8px;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#0b1220;color:#fff;font-family:-apple-system,system-ui,sans-serif}
+@media (orientation:landscape){body.bench #mainCol{grid-template-columns:minmax(0,1fr) clamp(250px,34vw,400px);grid-template-rows:1fr}body.bench #benchBar{grid-column:2;grid-row:1;justify-content:space-between;padding-top:max(10px,env(safe-area-inset-top));overflow:auto}}
+#benchBar .bhead{display:flex;align-items:flex-start;gap:8px}
+#benchBar .bwho{flex:1;min-width:0}
+#benchBar .bwho b{display:block;font-size:clamp(18px,2.6vw,26px);line-height:1.15;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#benchBar .bwho small{display:block;font-size:15px;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#benchBar .bclock{font:800 clamp(64px,13vw,120px)/1 -apple-system,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.02em;border-radius:14px;padding:4px 0}
+#benchBar .bclock.over{background:#dc2626;color:#fff}
+#benchBar .bclock.paused{opacity:.55}
+#benchBar .brot{text-align:center;font-size:20px;font-weight:800;color:#e9d5ff;min-height:0}
+#benchBar .brot.soon{background:#fbbf24;color:#111;border-radius:10px;padding:4px}
+#benchBar .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#benchBar button{font:inherit;font-weight:800;font-size:22px;min-height:72px;border-radius:16px;border:2px solid #475569;background:#1e293b;color:#fff;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+#benchBar button:disabled{opacity:.35}
+#benchBar button.go{grid-column:1/-1;background:#16a34a;border-color:#22c55e;font-size:28px;min-height:84px}
+#benchBar button.go.pause{background:#ca8a04;border-color:#eab308;color:#111}
+#benchBar button.next{background:#2563eb;border-color:#3b82f6}
+#benchBar .bsmall{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#benchBar .bsmall button{min-width:0;padding:0 2px;font-size:17px;min-height:56px;flex-direction:column;gap:0;line-height:1.1}
+#benchBar .bsmall button small{font-size:12px;font-weight:700;opacity:.85}
+#benchBar button.x{min-height:52px;min-width:52px;font-size:22px;flex:0 0 auto;padding:0}
+#benchNotes{position:absolute;inset:8px;overflow:auto;background:#fff;color:#000;border-radius:14px;padding:14px 18px;z-index:7;white-space:pre-wrap;font-size:20px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#benchNotes[hidden]{display:none}
+#benchNotes h3{margin:0 0 8px;font-size:24px}
+/* ☀︎ Sun: black on white with extra contrast, for bright light. */
+body.bench.sun #mainCol,body.bench.sun #stage,body.bench.sun #benchBar{background:#fff!important;color:#000}
+body.bench.sun #board{filter:contrast(1.35) saturate(1.25)}
+body.bench.sun #benchBar .bwho small{color:#111}
+body.bench.sun #benchBar button{background:#fff;color:#000;border:3px solid #000}
+body.bench.sun #benchBar button.go{background:#000;color:#fff;border-color:#000}
+body.bench.sun #benchBar button.go.pause{background:#fde047;color:#000}
+body.bench.sun #benchBar button.next{background:#000;color:#fff}
+body.bench.sun #benchBar .brot{color:#000}
+body.bench.sun #benchBar .bclock.over{background:#000;color:#fde047}
+#benchBar .brot:empty{display:none}
+@media (orientation:landscape) and (max-height:420px){body.bench #benchBar{justify-content:flex-start;gap:6px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}#benchBar .bwho b{font-size:16px;-webkit-line-clamp:1}#benchBar .bwho small{font-size:13px}#benchBar .bclock{font-size:56px!important;padding:0}#benchBar button.x{min-height:44px;min-width:44px}}
+@media (max-width:360px),(max-height:420px){#benchBar button{min-height:60px;font-size:19px}#benchBar button.go{min-height:68px;font-size:23px}#benchBar .bsmall button{min-height:50px;font-size:15px}#benchBar .bclock{font-size:clamp(52px,12vw,96px)}}
+@media print{#benchBar,#benchNotes{display:none!important}}`; document.head.append(st); })();
+
+let benchTick=0;
+const benchOn=()=>document.body.classList.contains('bench');
+function benchBarEl(){ let b=$('#benchBar'); if(!b){ b=document.createElement('div'); b.id='benchBar'; b.setAttribute('role','region'); b.setAttribute('aria-label','Bench mode'); $('#mainCol').append(b); } return b; }
+function benchNotesEl(){ let n=$('#benchNotes'); if(!n){ n=document.createElement('div'); n.id='benchNotes'; n.hidden=true; n.addEventListener('click',()=>{ n.hidden=true; renderBench(); }); $('#stage').append(n); } return n; }
+
+function renderBench(){ if(!benchOn()) return; if(!G.run){ benchExit(); return; }
+  const i=runIdx(), n=G.plan.drills.length, nx=G.plan.drills[i+1], b=benchBarEl(), running=!G.run.paused, playing=!!(G.A&&G.A.playing);
+  const nOpen=!benchNotesEl().hidden;
+  b.innerHTML=`<div class="bhead"><div class="bwho"><b>${i+1}/${n} · ${esc(G.drill.name||'Drill')}</b><small>${nx?'Next: '+esc(nx.name||'Drill'):'Last drill'}</small></div><button class="x" data-act="benchExit" aria-label="Leave bench mode" title="Leave bench mode">✕</button></div>
+  <div class="bclock" id="benchClock" role="timer" aria-live="off"></div><div class="brot" id="benchRot"></div>
+  <div class="bgrid"><button class="go${running?' pause':''}" data-act="benchGo">${running?'⏸ Pause':runElapsed()>0?'▶︎ Resume':'▶︎ Start timer'}</button>
+  <button data-act="benchPrev" ${i<=0?'disabled':''} aria-label="Previous drill">◀︎ Back</button><button class="next" data-act="benchNext">${nx?'Next ▶︎':'Finish 🏁'}</button></div>
+  <div class="bsmall"><button data-act="benchPlay" aria-pressed="${playing}">${playing?'⏸':'▶︎'}<small>${playing?'Stop':'Show drill'}</small></button><button data-act="benchNotes" aria-pressed="${nOpen}">📝<small>Notes</small></button><button data-act="benchSun" aria-pressed="${!!G.settings.benchSun}">${G.settings.benchSun?'🌙':'☀︎'}<small>${G.settings.benchSun?'Dark':'Sun'}</small></button><button data-act="attend" aria-label="Attendance and groups">👥<small>Groups</small></button></div>`;
+  benchClock(); }
+function benchClock(){ const c=$('#benchClock'); if(!c||!G.run) return; const mins=+G.drill.minutes||0, left=mins*60-runElapsed();
+  c.textContent=(left<0?'+':'')+fmtSec(left); c.classList.toggle('over',left<0&&!!mins); c.classList.toggle('paused',!!G.run.paused);
+  const r=$('#benchRot'), ri=rotInfo(); if(r){ if(ri){ const cur=Math.min(ri.r,ri.n-1), soon=ri.r<ri.n-1&&ri.left<=10; r.textContent=`Station ${cur+1}/${ri.n} · `+(ri.r<ri.n-1?`Rotate in ${fmtSec(ri.left)}`:'Last rotation'); r.classList.toggle('soon',soon&&!G.run.paused); } else { r.textContent=''; r.classList.remove('soon'); } }
+  // The play button follows the drill's animation (it stops by itself at the end).
+  const pb=$('#benchBar [data-act="benchPlay"]'), playing=!!(G.A&&G.A.playing); if(pb&&pb.getAttribute('aria-pressed')!==String(playing)) renderBench(); }
+
+function benchEnter(){ closeMenu(); closeModal(); if(!G.run) runStart(false);
+  document.body.classList.add('bench'); document.body.classList.toggle('sun',!!G.settings.benchSun);
+  benchNotesEl().hidden=true; renderAll(); renderBench(); clearInterval(benchTick); benchTick=setInterval(benchClock,250);
+  // Full screen where the browser allows it (Mac, Android, iPad); iPhone Safari keeps its bars.
+  try{ const el=document.documentElement; if(!document.fullscreenElement&&el.requestFullscreen&&!matchMedia('(pointer:coarse) and (max-width:500px)').matches) el.requestFullscreen().catch(()=>{}); }catch(e){} }
+function benchExit(){ if(!benchOn()) return; clearInterval(benchTick); benchTick=0; document.body.classList.remove('bench','sun');
+  const n=$('#benchNotes'); if(n) n.hidden=true;
+  try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  renderAll(); }
+function benchNotesText(){ const d=G.drill, caps=Object.keys(d.captions||{}).sort((a,b)=>a-b).map(k=>`Step ${k}: ${d.captions[k]}`).join('\n');
+  return [d.notes||'No notes for this drill.',caps].filter(Boolean).join('\n\n'); }
+
+ACT.bench=()=>benchEnter();
+ACT.benchExit=()=>benchExit();
+ACT.benchGo=()=>{ runToggle(); renderBench(); };
+ACT.benchPrev=()=>{ runGo(-1); renderBench(); };
+ACT.benchNext=()=>{ runGo(1); if(G.run) renderBench(); };
+ACT.benchPlay=()=>{ if(!G.drill.lines.length) return; animPlay(); renderBench(); };
+ACT.benchSun=()=>{ G.settings.benchSun=!G.settings.benchSun; saveSettings(); document.body.classList.toggle('sun',!!G.settings.benchSun); renderBench(); };
+ACT.benchNotes=()=>{ const n=benchNotesEl(); if(n.hidden){ n.innerHTML=`<h3>📝 ${esc(G.drill.name||'Drill')}</h3>`; n.append(benchNotesText()); n.insertAdjacentHTML('beforeend','<p style="font-size:14px;color:#475569;margin:14px 0 0">Tap to close</p>'); n.hidden=false; } else n.hidden=true; renderBench(); };
+
+// Keep the bench face in step with the rest of the app: a new drill (from the timer's
+// Next, the arrow keys or a rotation) redraws it, and stopping the practice leaves bench mode.
+G.hooks.pre.push(()=>{ if(benchOn()&&!G.run){ clearInterval(benchTick); benchTick=0; document.body.classList.remove('bench','sun'); } });
+G.hooks.drawer.push(()=>{ if(benchOn()) renderBench(); });
+document.addEventListener('keydown',e=>{ if(!benchOn()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); const n=$('#benchNotes'); if(n&&!n.hidden){ n.hidden=true; renderBench(); } else benchExit(); }
+  else if(e.key==='Enter'){ e.preventDefault(); ACT.benchGo(); } },true);
+
+// Where it opens: a 🏟 Bench button in the Run practice bar, and ⋯ → 🏟 Bench mode.
+G.benchMenuH=()=>`<button role="menuitem" data-act="bench"><span class="mic">🏟</span>Bench mode</button>`;
+const benchRunBar=document.getElementById('runBar');
+if(benchRunBar) new MutationObserver(()=>{ if(!G.run||benchRunBar.querySelector('[data-act="bench"]')) return; const nb=benchRunBar.querySelector('[data-act="runNotes"]');
+  if(nb) nb.insertAdjacentHTML('beforebegin','<button class="rb" data-act="bench" title="Bench mode: big buttons for the bench or sideline" aria-label="Bench mode">🏟 Bench</button>'); }).observe(benchRunBar,{childList:true});
+window.BENCH={benchEnter,benchExit,benchOn};
+
 /* ---------- shared/planner/playbook.js ---------- */
 // Playbook: the plays a coach calls in games, kept beside the practice plans (football first).
 // A sport opts in by importing this module (after actions.js) and exporting PLAYBOOK from its
@@ -5308,6 +5573,7 @@ const FEATURES=[
   {id:'stations',min:'coach',say:'Stations and rotations',has:()=>true,sel:['#stnBox']},
   {id:'roster',min:'coach',say:'👥 Team roster, names on players, attendance and groups',has:()=>true,
    sel:['[data-feat~=roster]','[data-act=assignRoster]','[data-act=team]','[data-act=attend]','[data-act=useLines]','#teamBox','[data-act=teamTab]']},
+  {id:'bench',min:'coach',say:'🏟 Bench mode: big buttons and a huge timer for the bench or sideline',has:()=>!!ACT.bench,sel:['[data-act=bench]']},
   {id:'parents',min:'coach',say:'👪 Parent & player link',has:()=>!!ACT.parentLink,sel:['[data-act=parentLink]','[data-act=openLastTeam]']},
   {id:'exchange',min:'coach',say:'🌐 Drill exchange',has:()=>!!ACT.exOpen,sel:['[data-act=exOpen]','[data-act=exSend]','[data-act=exLib]','[data-act=exTab]']},
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
@@ -5422,6 +5688,73 @@ setTimeout(()=>maybeAsk(),2600); // after the splash (2.2 s)
 // Test and console hooks.
 window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,maybeAsk};
 
+/* ---------- shared/planner/stats.js ---------- */
+// 📊 Usage counts with GoatCounter (goatcounter.com): which features coaches actually use.
+// Privacy first: no cookies, nothing stored about the person, no third-party script, and no
+// plan, drill, roster or typed text ever leaves the device. Each count is one image request
+// to GoatCounter with a path such as /hockey/use/run-practice. GoatCounter itself keeps no
+// IP addresses or personal data.
+//
+// What is counted: one page view per app open, the level in use (🟢🔵🟣) once per session,
+// and the first use in a session of each feature in STATS_TRACK below (so a coach pressing Play
+// ten times is one count). Not counted: test browsers, Do Not Track, http/file pages,
+// localhost, and any device where the coach unticked Settings → Data & sync → Usage counts.
+//
+// Off until GOATCOUNTER_CODE is set to the site code (the "MYCODE" in MYCODE.goatcounter.com).
+// A pack opts in by importing this module last, just before boot.js.
+
+const GOATCOUNTER_CODE='';
+
+// Feature buttons (ACT names) and the name each is counted under.
+const STATS_TRACK={runStart:'run-practice',bench:'bench-mode',tour:'tour-start',tourKeep:'tour-finished',tourDrop:'tour-finished',
+  library:'library',libSave:'library-save',newPlanMenu:'new-plan',newFromTpl:'template',history:'version-history',
+  aiOpen:'ai-describe',aiChange:'ai-change',aiPlanOpen:'ai-plan',aiPhoto:'ai-photo',aiQuick:'ai-easier-harder',
+  sharePlan:'share-plan',shareDrill:'share-drill',parentLink:'parent-link',openLink:'open-link',
+  planPdf:'practice-pdf',pdf:'drill-pdf',img:'drill-png',video:'video',print:'print',
+  exportAll:'backup',exportPlan:'export-plan',importPlans:'import',
+  team:'team',attend:'attendance',useLines:'use-lines',mkGroups:'groups',
+  exOpen:'exchange',exAdd:'exchange-copy',exSend:'exchange-share',pbTab:'playbook',pbNew:'new-play',fbRoute:'route-tree',fbBlock:'blocking',
+  settings:'settings',ask:'help-chat',help:'how-to',levelPick:'level-picker',showAll:'show-everything',syncOn:'sync-on',loop:'loop'};
+
+const STATS_KEY=SPORT.id+'Planner.counted'; // sessionStorage: what this session already counted
+function statsOn(){
+  if(!GOATCOUNTER_CODE) return false;
+  if(location.protocol!=='https:'||/^(localhost|127\.|\[::1\])/.test(location.hostname)) return false; // test servers and files
+  if(navigator.webdriver) return false; // automated test browsers
+  if(navigator.doNotTrack==='1'||window.doNotTrack==='1') return false;
+  return !(G.settings&&G.settings.stats===false);
+}
+// count('use/bench-mode', 'Bench mode', true): one hit. Page views use event=false.
+function count(path,title='',event=false){
+  if(!statsOn()) return false;
+  const q=new URLSearchParams({p:`/${SPORT.id}/${path}`.replace(/\/+$/,'')||'/',t:title,rnd:Math.random().toString(36).slice(2,8)});
+  if(event) q.set('e','true'); else { if(document.referrer) q.set('r',document.referrer); q.set('s',`${screen.width},${screen.height},${devicePixelRatio||1}`); }
+  try{ new Image().src=`https://${GOATCOUNTER_CODE}.goatcounter.com/count?${q}`; }catch(e){ return false; }
+  return true;
+}
+// Once per session for each name.
+function countOnce(name,title){ let seen=[]; try{ seen=JSON.parse(sessionStorage.getItem(STATS_KEY)||'[]'); }catch(e){}
+  if(seen.includes(name)) return false; if(!count('use/'+name,title||name,true)) return false;
+  seen.push(name); try{ sessionStorage.setItem(STATS_KEY,JSON.stringify(seen)); }catch(e){} return true; }
+
+// Wrap each tracked button. 3D is the camera button with data-v="3d".
+for(const [act,name] of Object.entries(STATS_TRACK)){ const f=ACT[act]; if(typeof f!=='function') continue;
+  const w=function(...a){ try{ countOnce(name); }catch(e){} return f.apply(this,a); }; w.toString=()=>f.toString(); ACT[act]=w; } // toString: tests read a wrapped action's source
+if(typeof ACT.cam==='function'){ const cam=ACT.cam; ACT.cam=function(b,...a){ try{ if(b&&b.dataset&&b.dataset.v==='3d') countOnce('3d-view'); }catch(e){} return cam.call(this,b,...a); }; ACT.cam.toString=()=>cam.toString(); }
+
+// Settings → Data & sync: the switch, shown only once counting is set up.
+G.hooks.settings.push(()=>{ if(!GOATCOUNTER_CODE) return; const sb=$('#syncBox'); if(!sb||$('#statsSec')) return;
+  sb.insertAdjacentHTML('afterend',`<div id="statsSec"><h4>📊 Usage counts</h4><label class="chk"><input type="checkbox" id="sStats"${G.settings.stats===false?'':' checked'}> Count which features are used</label>
+  <p class="note" style="margin-top:2px">Helps us see which features coaches use, with GoatCounter. Only a feature's name is counted (like “run practice”), never your plans, names or anything you type. No cookies, no tracking across sites, and Do Not Track is respected.</p></div>`);
+  $('#sStats').addEventListener('change',e=>{ G.settings.stats=e.target.checked; saveSettings(); }); });
+
+// The page view and the level, once the app has its settings and plans.
+function statsStart(tries=0){ if(!G.db){ if(tries<40) setTimeout(()=>statsStart(tries+1),500); return; }
+  count('',document.title); // the app opened: /hockey, /soccer, /football
+  const lv=window.LEVEL&&window.LEVEL.level&&window.LEVEL.level(); if(lv) countOnce('level-'+lv,'Level '+lv); }
+setTimeout(()=>statsStart(),1500);
+window.STATS={count,countOnce,statsOn,STATS_TRACK,code:GOATCOUNTER_CODE};
+
 /* ---------- shared/planner/boot.js ---------- */
 // Startup every sport shares: check settings, load plans, draw, then the extras.
 
@@ -5446,7 +5779,7 @@ async function boot(){
   G.plan=G.db.plans.find(p=>p.id===G.db.cur)||G.db.plans[0];
   G.drill=G.plan.drills.find(d=>d.id===G.db.curDrill)||G.plan.drills[0];
   if(store.down){ G.editMode=false; G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); return; } // saved plans didn't open: view only, no sync (storage.js)
-  G.histDrill=G.drill; renderAll(); renderNotice(); justUpdated(); bootExtras(); runResume(); checkHashDrill(); bootSync();
+  G.histDrill=G.drill; renderAll(); renderNotice(); justUpdated(); bootExtras(); runResume(); checkHashDrill(); bootSync(); setTimeout(autoBackup,4000);
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }
 function bootExtras(){

@@ -39,6 +39,7 @@ export const FEATURES=[
   {id:'stations',min:'coach',say:'Stations and rotations',has:()=>true,sel:['#stnBox']},
   {id:'roster',min:'coach',say:'👥 Team roster, names on players, attendance and groups',has:()=>true,
    sel:['[data-feat~=roster]','[data-act=assignRoster]','[data-act=team]','[data-act=attend]','[data-act=useLines]','#teamBox','[data-act=teamTab]']},
+  {id:'bench',min:'coach',say:'🏟 Bench mode: big buttons and a huge timer for the bench or sideline',has:()=>!!ACT.bench,sel:['[data-act=bench]']},
   {id:'parents',min:'coach',say:'👪 Parent & player link',has:()=>!!ACT.parentLink,sel:['[data-act=parentLink]','[data-act=openLastTeam]']},
   {id:'exchange',min:'coach',say:'🌐 Drill exchange',has:()=>!!ACT.exOpen,sel:['[data-act=exOpen]','[data-act=exSend]','[data-act=exLib]','[data-act=exTab]']},
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},

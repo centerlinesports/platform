@@ -74,6 +74,8 @@ feature, add its selectors to `FEATURES` (Coach or Pro) so Rookie stays short. A
 
 **🌐 Drill exchange (`planner/exchange.js`).** Coaches copy drills others shared and share their own, no account. The list is `/exchange/<sport>.json`; sharing posts to the list's `api`, a Cloudflare Worker (`/workers/drill-exchange/`) that commits to the repo. A pack opts in by importing it after `actions.js` in `main.js` (hockey today), adding `exchange/<sport>.json` and its sport to the Worker's `SPORTS`. `planner/drillclean.js` cleans every drill from a link or the exchange before it is drawn; every pack imports it before `share.js`.
 
+**🎓 Tour, 🏟 bench mode, 📊 usage counts (`planner/tour.js`, `planner/bench.js`, `planner/stats.js`).** Opt-in like the others: import `tour.js` and `bench.js` after `actions.js`, and `stats.js` after `level.js` (all three sports do). The tour reads the pack's `TOOL_GROUPS` ids `people` and `passing`, so a new sport needs groups with those ids. Bench mode needs nothing from the pack. Usage counts send one GoatCounter image request per app open and per feature (the `STATS_TRACK` list of `ACT` names) in a visit, and stay off until `GOATCOUNTER_CODE` is set. Automatic backups live in `menu.js` (`backupDays()`, `autoBackup()`).
+
 **Player highlights (`planner/highlight.js`).** The look of the player with the puck or ball while a
 drill plays: Settings `hlStyle` = `off`, `glow`, `ring`, `pressure` or `focus` (read it through
 `hlStyle()`, which maps the older `hlPuck` true/false). Glow is drawn by the pack's `objMarkup`

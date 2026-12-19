@@ -669,7 +669,7 @@ for (const dev of DEVICES) {
     await page.click('#btnMore');
     const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
     const wide = (await page.viewportSize()).width >= 600;
-    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'bench', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
     const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');
@@ -1258,6 +1258,44 @@ for (const dev of DEVICES) {
       appVer = ''; await p.reload(); await p.waitForTimeout(1500); ok(!(await shown()), 'no popup when the current copy comes back');
       appVer = '2999.1.1'; await p.reload(); await p.waitForFunction(() => !document.getElementById('updPop').hidden, null, { timeout: 8000 });
     } finally { appVer = ''; await ctx.close(); }
+  });
+
+  await test(D, '🎓 tour makes a first drill, 🏟 bench mode, 💾 automatic backup', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
+    const p = await openApp(ctx);
+    // Tour: a new drill, each step moves on once it's done, Keep it keeps the drill.
+    const nDrills = await p.evaluate(() => { TOUR.startTour(); return plan.drills.length; });
+    ok(await p.evaluate(() => drill.name.startsWith('My first') && TOUR.running()), 'tour started on a new drill');
+    const bb = async sel => { const b = await p.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    await p.mouse.click(...await bb('#tools [data-act="toolGroup"][data-v="people"]')); await p.waitForTimeout(500);
+    const bd = await p.locator('#board').boundingBox(), at = (fx, fy) => [bd.x + bd.width * fx, bd.y + bd.height * fy];
+    const [x1, y1] = at(.35, .55), [x2, y2] = at(.62, .35);
+    await p.mouse.click(x1, y1); await p.waitForTimeout(150); await p.mouse.click(x2, y2); await p.waitForTimeout(500);
+    await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x1 - 30, y1 + 30, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(500);
+    await p.mouse.click(...await bb('#tools [data-act="toolGroup"][data-v="passing"]')); await p.waitForTimeout(500);
+    await p.mouse.move(x1 - 30, y1 + 30); await p.mouse.down(); await p.mouse.move(x2, y2, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(500);
+    await p.click('#btnPlay'); await p.waitForSelector('#tourCard [data-act="tourKeep"]', { timeout: 6000 });
+    await p.click('#tourCard [data-act="tourKeep"]');
+    ok(await p.evaluate(n => !TOUR.running() && plan.drills.length === n && drill.lines.length === 1 && localStorage.getItem(TOUR.key) === 'done', nDrills), 'tour finished and kept the drill');
+    // Bench mode: Run practice with big buttons; Esc leaves it and the practice keeps running.
+    await p.evaluate(() => { openDrill(plan.drills[0].id); ACT.bench(); });
+    ok(await p.evaluate(() => BENCH.benchOn() && !!run && getComputedStyle(document.querySelector('header')).display === 'none'), 'bench mode on');
+    await p.click('#benchBar [data-act="benchGo"]'); await p.click('#benchBar [data-act="benchNext"]');
+    ok(await p.evaluate(() => !run.paused && /^\d+\//.test(document.querySelector('#benchBar .bwho b').textContent)), 'bench timer and next');
+    await p.click('#benchBar [data-act="benchSun"]'); ok(await p.evaluate(() => document.body.classList.contains('sun')), 'sun look');
+    await p.keyboard.press('Escape');
+    ok(await p.evaluate(() => !BENCH.benchOn() && !!run), 'Esc leaves bench mode, practice still running');
+    await p.evaluate(() => runStop());
+    // Automatic backup: due after the interval when plans changed; it downloads one file.
+    await p.evaluate(() => { db.created = Date.now() - 20 * 864e5; db.lastBackup = Date.now() - 9 * 864e5; plan.updated = Date.now(); });
+    ok(await p.evaluate(() => backupDue()), 'weekly backup due');
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.evaluate(() => autoBackup())]);
+    ok(/-plans-all-.*\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+    ok(await p.evaluate(() => !backupDue() && Date.now() - db.lastBackup < 60000), 'backup recorded');
+    await p.evaluate(() => { settings.backupEvery = 0; db.lastBackup = 1; }); ok(!(await p.evaluate(() => backupDue())), 'Never turns reminders off');
+    ok(await p.evaluate(() => !STATS.statsOn()), 'usage counts off in test browsers');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
   });
 
   await test(D, 'records the animation as a video', async () => {
