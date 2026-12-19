@@ -386,6 +386,8 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 ---
 
+**Stations and the practice PDF (planners).** Station layout lives in the core (`stnLayout`, `stnMarkup` in `shared/planner/draw.js`): each pack only gives its full-surface split (`STN_REGIONS`), and on a half or end view the core splits what is on screen. The rotation rule is simple and printed everywhere the same way: group *g* is at station *(g + rotation) mod stations*. **📄 Practice as PDF** (`planPDFCanvases` in `video.js`) draws the plan onto 1700×2200 canvases (US Letter at 200 dpi) and `pdfFromCanvases` in `files.js` writes the PDF by hand (one JPEG per page, no library), so it works offline and on iPhone without the print dialog.
+
 ## 9. Making changes
 
 1. Work in the clone at `~/Developer/centerlinesports/platform`. Start from `main`: `git switch main && git pull`, then `git switch -c hockey/short-description`.
