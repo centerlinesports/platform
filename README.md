@@ -237,6 +237,8 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
 ├── football/             Football Practice Planner (live)
+├── exchange/             🌐 Drill exchange lists (hockey.json; backups/ from admin publishes). Written by the Worker and the in-app admin, not by hand
+├── workers/drill-exchange/  Cloudflare Worker that adds shared drills to exchange/ (see its README)
 ├── shared/               Code more than one app uses: planner/ (the practice planner core every sport shares), gist-sync.js (sync between devices) and help-chat.js (💬 Ask a question); see shared/README.md
 ├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
@@ -467,5 +469,6 @@ Today, with bring-your-own-key, the cap is the coach's own: the in-app guide tel
 | GitHub Pages hosting and HTTPS | Free |
 | ImprovMX forwarding | Free plan |
 | Web3Forms contact form | Free plan (250 submissions per month) |
+| Drill exchange relay (Cloudflare Worker) | Free plan (100,000 requests a day) |
 | PeerJS matchmaking (Zamboni Race) | Free public service |
 | AI drill tools | Free to us: each coach uses their own AI key (see section 12 for future pricing ideas) |
