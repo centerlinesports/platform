@@ -48,7 +48,7 @@ export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPOR
 /* ================= menu, modals, lock ================= */
 export function openMenu(){
   const it=(a,l)=>`<button role="menuitem" data-act="${a}">${l}</button>`;
-  let h=it('runStart','▶︎&nbsp; Run practice')+(G.editMode?it('aiOpen','✨&nbsp; Describe a drill (AI)')+it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('video','🎬&nbsp; Download animation video')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(G.editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
+  let h=it('runStart','▶︎&nbsp; Run practice')+(G.editMode?it('aiOpen','✨&nbsp; Describe a drill (AI)')+it('aiChange','✨&nbsp; Change this drill (AI)')+it('aiPlanOpen','✨&nbsp; Plan a practice (AI)')+it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('video','🎬&nbsp; Download animation video')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(G.editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(G.editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(G.settings.pwHash) h+=G.editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
   h+=it('ask','💬&nbsp; Ask a question')+it('help','❓&nbsp; How to use');
@@ -163,8 +163,13 @@ export function openHelp(){
 /* ================= version and what's new ================= */
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 export const CHANGES=[
-  {v:'2026.12.19',items:()=>[
+  {v:'2026.12.19.1',items:()=>[
     `🧊 3D view: tap 3D in the camera buttons to watch the drill on a 3D ${TERM.surface} with player figures. Drag to turn, pinch to zoom, and try the TV, End, Goalie and Top cameras.`]},
+  {v:'2026.12.19',items:()=>[
+    `✨ Change this drill: say how to change any drill (“add a defender”, “make it 3-on-2”) and AI changes it on the ${TERM.surface}. Keep it, or put the old drill back. ☰ → This drill → ✨ Change with AI, or the ⋯ menu.`,
+    '✨ One tap in the Change window: − Easier, ＋ Harder, or Fit to age (U8 to adults).',
+    '✨ Plan a practice: describe it (“60 minutes, U12, breakouts”) and AI plans the drills, minutes and coaching points and draws every drill as a new plan. ⋯ → Plan a practice, or ＋ New plan.',
+    `✨ 📷 Photo: in Describe a drill, take or pick a photo of a whiteboard or paper sketch and AI turns it into an animated drill.`]},
   {v:'2026.12.18.2',items:()=>[
     `✨ Describe a drill: type or say a drill in plain words and AI draws the players, lines, passes and steps on the ${TERM.surface}. Keep it, change it, or try again. Optional: it uses your own Claude, ChatGPT or Gemini key (⋯ → Settings → ✨ AI, with 🔑 Get a key and 📋 Paste key).`]},
   {v:'2026.12.18',items:()=>[
