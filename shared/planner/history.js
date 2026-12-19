@@ -4,7 +4,7 @@ import { newDrill, newPlan, normDrill, normPlan } from './data.js';
 import { clearHistory, freshIds, openDrawer, resetEditor, whenTxt } from './files.js';
 import { closeModal, openModal } from './menu.js';
 import { renderAll } from './render.js';
-import { BUILTIN_TPL } from 'sport/samples.js';
+import { BUILTIN_TPL, STARTER_PLANS } from 'sport/samples.js';
 import { modal } from './state.js';
 import { HIST_MAX, forceHist, saveNow, store, touch } from './storage.js';
 import { $, clone, esc, toast, uid } from './util.js';
@@ -30,6 +30,9 @@ export function openNewPlan(){ const mine=G.db.templates||[];
   openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button><button class="btn" data-act="aiPlanOpen"><b>✨ Plan it with AI</b><span>Describe the practice: AI picks the drills and draws them</span></button>
    ${mine.map(t=>`<div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Your template · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+(+d.minutes||0),0)} min</span></button><button class="btn danger" data-act="delTpl" data-id="${t.id}" aria-label="Delete template">🗑</button></div>`).join('')}
    ${BUILTIN_TPL.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Outline · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+d[1],0)} min</span></button>`).join('')}</div>
+   ${STARTER_PLANS.length?`<div class="mlab" style="margin-top:10px">⭐ Starter practices by age <span class="note">(every drill drawn and animated)</span></div><div class="stplans">${STARTER_PLANS.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name.split(' · ')[0])}</b><span>${esc(t.name.split(' · ').slice(1).join(' · '))} · ${t.drills.length} drills</span></button>`).join('')}</div>`:''}
    <p class="note">Save any plan as your own template with <b>Save as template</b> in the Plans panel.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
-export function newFromTpl(id){ const t=(G.db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
+export function newFromTpl(id){ const t=(G.db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id)||STARTER_PLANS.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
 export function saveTemplate(){ const name=prompt('Template name',G.plan.name); if(name===null) return; const t={id:uid(),name:name.trim()||G.plan.name,saved:Date.now(),drills:G.plan.drills.map(d=>{ const c=clone(d); delete c.libId; return c; })}; G.db.templates=[...(G.db.templates||[]),t]; saveNow(); toast('Saved as a template. Use ＋ New plan to start from it.'); }
+(()=>{ const st=document.createElement('style'); st.textContent=`.stplans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.stplans .btn{height:auto;white-space:normal;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;gap:2px}.stplans .btn span{font-size:12px;font-weight:400;color:#475569;white-space:normal}
+@media (max-width:520px){.stplans{grid-template-columns:1fr 1fr}}`; document.head.append(st); })();

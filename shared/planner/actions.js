@@ -15,7 +15,7 @@ import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
 import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderStnChart, renderTools, renderUI, setTool, toolGroup, lastIn, closeFly, renderFly } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
 import { samplePlan } from 'sport/samples.js';
-import { openPasteLink, readDrillCode, shareDrill, sharedInto, showSharedDrill } from './share.js';
+import { openPasteLink, pasteLinkGo, shareDrill, sharePlan, sharedInto, sharedPlanKeep, sharedPlanOpen, sharedPlanRemove } from './share.js';
 import { SPORT } from 'sport/sport.js';
 import { board, canEdit, ctxEl, getSel, menu, modal, stage } from './state.js';
 import { save, saveNow, touch } from './storage.js';
@@ -71,12 +71,12 @@ export const ACT={
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
   dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
-  resetSample:()=>{ const fresh=samplePlan(), old=G.db.plans.find(p=>p.sample)||G.db.plans.find(p=>p.name===fresh.name);
+  resetSample:()=>{ const fresh=samplePlan(), old=G.db.plans.find(p=>p.sample&&!p.book)||G.db.plans.find(p=>p.name===fresh.name&&!p.book);
     if(old){ if(!confirm(`Put “${old.name}” back to the original sample plan? Changes you made to it will be replaced. Your other plans are not touched.`)) return;
       Object.assign(old,{name:fresh.name,date:fresh.date,drills:fresh.drills,sample:true,startTime:'',absent:[],groups:[]}); }
     else G.db.plans.push(fresh);
     const p=old||fresh; G.plan=p; G.drill=p.drills[0]; G.undoStack=[]; G.redoStack=[]; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(old?'Sample plan reset':'Sample plan added'); },
-  delPlan:()=>{ if(!confirm(`Delete the plan "${G.plan.name}" and all its drills? This can't be undone.`)) return; G.db.plans=G.db.plans.filter(p=>p!==G.plan); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
+  delPlan:()=>{ if(!confirm(`Delete the plan "${G.plan.name}" and all its drills? This can't be undone.`)) return; G.db.plans=G.db.plans.filter(p=>p!==G.plan); if(!G.db.plans.some(p=>!p.book)) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(p=>!p.book); G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
   openDrill:b=>openDrill(b.dataset.id),
   addDrill:()=>{ const d=newDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
   dupDrill:()=>{ const d=clone(G.drill); d.id=uid(); d.name+=' (copy)'; G.plan.drills.splice(G.plan.drills.indexOf(G.drill)+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
@@ -101,9 +101,9 @@ export const ACT={
   libFilter:b=>{ const t=b.dataset.v; G.libTags=G.libTags.includes(t)?G.libTags.filter(x=>x!==t):[...G.libTags,t]; renderLibList(); },
   libAdd:b=>libAdd(b.dataset.id),
   libDel:b=>{ const x=G.db.library.find(e=>e.id===b.dataset.id); if(!x||!confirm(`Delete “${x.drill.name}” from the library? Drills already in plans are not affected.`)) return; G.db.library=G.db.library.filter(e=>e!==x); saveNow(); renderLibList(); },
-  shareDrill, openLink:openPasteLink,
+  shareDrill, sharePlan, openLink:openPasteLink, sharedPlanOpen, sharedPlanKeep, sharedPlanRemove,
   copyShare:async()=>{ const t=$('#shareUrl'); try{ await navigator.clipboard.writeText(t.value); toast('Link copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Link copied'); } },
-  pasteGo:async()=>{ try{ const d=await readDrillCode($('#pasteUrl').value); if(!d){ toast('That is not a drill link'); return; } showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } },
+  pasteGo:pasteLinkGo,
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
   assignRoster,
   zoomReset:()=>{ G.zoom=null; applyView(); },

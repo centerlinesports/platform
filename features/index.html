@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features · Center Line Sports</title>
+  <meta name="description" content="Everything the free Center Line Sports apps do: AI drill tools, animated drills and 3D view, practice plans and run-practice timer, golf stats, and sync between your phone, iPad and Mac.">
+  <link rel="canonical" href="https://centerlinesports.app/features/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="Center Line Sports blog" href="/blog/feed.xml">
+  <meta name="theme-color" content="#0b1f3a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Center Line Sports">
+  <meta property="og:url" content="https://centerlinesports.app/features/">
+  <meta property="og:title" content="Features · Center Line Sports">
+  <meta property="og:description" content="AI drill tools, animated drills and 3D, practice plans, golf stats, and sync. Every app is free, with no ads and no account.">
+  <meta property="og:image" content="https://centerlinesports.app/assets/features/ai.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../blog/blog.css?v=4">
+  <style>
+    /* Features page only. Shared header, hero, buttons and footer come from blog.css. */
+    .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+    .jump a { padding: 7px 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; color: white; font-size: .88rem; font-weight: 600; text-decoration: none; }
+    .jump a:hover, .jump a:focus-visible { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.5); }
+    .free-strip { margin: 0 0 40px; padding: 14px 20px; border: 1px solid #f3c4cd; border-radius: 14px; background: #fdecef; color: var(--navy); font-weight: 600; text-align: center; }
+    .free-strip .free, .free { color: var(--red); font-weight: 800; letter-spacing: .04em; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin: -22px 0 40px; color: var(--muted); font-size: .86rem; }
+    .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 40px; align-items: start; margin: 0 0 28px; padding: clamp(24px, 4vw, 40px); border: 1px solid var(--line); border-radius: 24px; background: white; scroll-margin-top: 16px; }
+    .feature.flip .copy { order: 2; }
+    .feature .num { color: var(--red); font-size: .78rem; font-weight: 800; letter-spacing: .14em; }
+    .feature h2 { margin: 8px 0 10px; color: var(--navy); font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.1; letter-spacing: -.03em; }
+    .feature .lead { margin: 0 0 18px; color: var(--muted); font-size: 1.04rem; line-height: 1.6; }
+    .feature ul { margin: 0; padding: 0; list-style: none; }
+    .feature li { padding: 12px 0; border-top: 1px solid var(--line); }
+    .feature li:first-child { border-top: 0; padding-top: 4px; }
+    .feature li strong { display: block; color: var(--navy); font-size: 1rem; }
+    .feature li span.d { display: block; margin-top: 2px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .tag { padding: 2px 9px; border-radius: 999px; font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+    .t-h { background: #e8f3fa; color: #1f6f99; }
+    .t-s { background: #e6f4ea; color: #1e7a3c; }
+    .t-f { background: #f6ede2; color: #8a4b12; }
+    .t-g { background: #e9f2ec; color: #24563a; border: 1px solid #bcd6c5; }
+    .t-new { background: #fdecef; color: var(--red); }
+    .shot { margin: 0; }
+    .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 16px; background: #eef3f8; box-shadow: 0 14px 36px rgba(11,31,58,.1); }
+    .shot figcaption { margin-top: 10px; color: var(--muted); font-size: .86rem; text-align: center; }
+    .note { margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--paper); color: var(--muted); font-size: .88rem; line-height: 1.55; }
+    .note a { color: var(--red); font-weight: 600; }
+    .free-band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 28px; padding: clamp(24px, 4vw, 40px); border-radius: 24px; background: var(--navy); color: white; }
+    .free-band .head { grid-column: 1 / -1; }
+    .free-band .num { color: #ff8094; font-size: .78rem; font-weight: 800; letter-spacing: .14em; }
+    .free-band h2 { margin: 8px 0 0; font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -.03em; }
+    .free-band h2 .free { color: #ff5a73; }
+    .free-band div.item { padding: 18px; border: 1px solid rgba(255,255,255,.14); border-radius: 16px; background: rgba(255,255,255,.04); }
+    .free-band .item strong { display: block; font-size: 1.05rem; }
+    .free-band .item span { display: block; margin-top: 4px; color: #c9d6e4; font-size: .92rem; line-height: 1.5; }
+    .soon-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .soon-item { padding: 20px; border: 1px dashed #cfd9e3; border-radius: 16px; background: rgba(255,255,255,.6); }
+    .soon-item strong { color: var(--navy); }
+    .soon-item span { display: block; margin-top: 4px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    .apps-grid { margin: 0 0 40px; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--line); border-radius: 24px; background: white; scroll-margin-top: 16px; }
+    .apps-grid h2 { margin: 6px 0 4px; color: var(--navy); font-size: clamp(1.4rem, 2.6vw, 1.8rem); letter-spacing: -.03em; }
+    .apps-grid .sub { margin: 0 0 18px; color: var(--muted); font-size: .95rem; }
+    .apps-grid table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .apps-grid th { padding: 10px 8px; border-bottom: 2px solid var(--line); color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-align: center; text-transform: uppercase; }
+    .apps-grid th:first-child, .apps-grid td:first-child { text-align: left; }
+    .apps-grid td { padding: 12px 8px; border-bottom: 1px solid var(--line); color: var(--navy); text-align: center; vertical-align: middle; }
+    .apps-grid tr.soon td { color: var(--muted); background: #fafcfd; }
+    .apps-grid td.sport-name strong { display: block; font-size: 1rem; }
+    .apps-grid td.sport-name a { color: var(--navy); text-decoration: none; }
+    .apps-grid td.sport-name a:hover { text-decoration: underline; }
+    .yes { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #e6f4ea; color: #1e7a3c; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+    .yes.main { background: var(--navy); color: white; }
+    .next { display: inline-block; padding: 3px 10px; border: 1px dashed #cfd9e3; border-radius: 999px; color: var(--muted); font-size: .78rem; font-weight: 700; white-space: nowrap; }
+    .no { color: #b7c3cf; }
+    .chip-live, .chip-soon { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 999px; font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .chip-live { background: #fdecef; color: var(--red); }
+    .chip-soon { background: #e8f3fa; color: #1f6f99; }
+    .apps-grid .key { margin: 14px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.9; }
+    @media (max-width: 640px) {
+      .apps-grid thead { display: none; }
+      .apps-grid table, .apps-grid tbody, .apps-grid tr, .apps-grid td { display: block; width: 100%; }
+      .apps-grid tr { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+      .apps-grid tr.soon { background: #fafcfd; border-style: dashed; }
+      .apps-grid td { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 0; text-align: right; background: none !important; }
+      .apps-grid td::before { content: attr(data-label); color: var(--muted); font-size: .8rem; text-align: left; }
+      .apps-grid td.sport-name { display: block; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); text-align: left; }
+      .apps-grid td.sport-name::before { content: none; }
+      .apps-grid td.sport-name strong { display: inline; margin-right: 8px; }
+    }
+    .section-head { margin: 48px 0 14px; }
+    .cta { margin-top: 40px; }
+    @media (max-width: 860px) {
+      .feature { grid-template-columns: 1fr; gap: 24px; }
+      .feature.flip .copy { order: 0; }
+      .feature .shot { order: -1; }
+      .free-band, .soon-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .site-header { align-items: flex-start; flex-direction: column; gap: 12px; }
+      .site-nav { gap: 6px 12px; }
+      .site-nav a { font-size: .82rem; }
+      .jump a { font-size: .8rem; padding: 6px 11px; }
+      .legend { margin-top: -26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="/">CENTER LINE SPORTS</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/#sports">Sports</a>
+      <a href="/features/" aria-current="page">Features</a>
+      <a href="/#games">Games</a>
+      <a href="/#see-apps">Apps</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about/">About</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+  </header>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Features</div>
+      <h1>Everything the apps do</h1>
+      <p>The biggest things first. Each feature shows which apps have it. All of it is <strong class="free" style="color:#ff5a73">FREE</strong>.</p>
+      <nav class="jump" aria-label="Jump to a section">
+        <a href="#apps">At a glance</a>
+        <a href="#ai">✨ AI coach</a>
+        <a href="#move">▶︎ See it move</a>
+        <a href="#practice">📋 Plan and run practice</a>
+        <a href="#golf">⛳ Golf stats</a>
+        <a href="#everywhere">📱 Works everywhere</a>
+        <a href="#free">Free</a>
+      </nav>
+    </div>
+  </section>
+  <main>
+    <p class="free-strip">Every Center Line Sports app is <strong class="free">FREE</strong>. No ads, no account.</p>
+    <p class="legend"><span>Badges show which apps have it:</span><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span><span class="tag t-g">Golf</span></p>
+
+    <section class="apps-grid" id="apps" aria-labelledby="apps-h">
+      <div class="eyebrow">At a glance</div>
+      <h2 id="apps-h">What each app does</h2>
+      <p class="sub">Each sport puts first what its coaches use most.</p>
+      <table>
+        <thead><tr><th scope="col">Sport</th><th scope="col">Practice plans</th><th scope="col">Playbook</th><th scope="col">Stats</th><th scope="col">Lineups &amp; rotations</th><th scope="col">Best for</th></tr></thead>
+        <tbody>
+          <tr><td class="sport-name"><strong><a href="/hockey/">Hockey</a></strong><span class="chip-live">Live</span></td><td data-label="Practice plans"><span class="yes main">★ Main</span></td><td data-label="Playbook"><span class="next">Soon</span></td><td data-label="Stats"><span class="no" aria-label="No">—</span></td><td data-label="Lineups &amp; rotations"><span class="no" aria-label="No">—</span></td><td data-label="Best for">Practice</td></tr>
+          <tr><td class="sport-name"><strong><a href="/soccer/">Soccer</a></strong><span class="chip-live">Live</span></td><td data-label="Practice plans"><span class="yes main">★ Main</span></td><td data-label="Playbook"><span class="next">Later</span></td><td data-label="Stats"><span class="no" aria-label="No">—</span></td><td data-label="Lineups &amp; rotations"><span class="no" aria-label="No">—</span></td><td data-label="Best for">Practice</td></tr>
+          <tr><td class="sport-name"><strong><a href="/football/">Football</a></strong><span class="chip-live">Live</span></td><td data-label="Practice plans"><span class="yes">✓ Yes</span></td><td data-label="Playbook"><span class="yes main">★ Main</span></td><td data-label="Stats"><span class="no" aria-label="No">—</span></td><td data-label="Lineups &amp; rotations"><span class="no" aria-label="No">—</span></td><td data-label="Best for">Playbook</td></tr>
+          <tr><td class="sport-name"><strong><a href="/golf/">Golf</a></strong><span class="chip-live">Live</span></td><td data-label="Practice plans"><span class="no" aria-label="No">—</span></td><td data-label="Playbook"><span class="no" aria-label="No">—</span></td><td data-label="Stats"><span class="yes main">★ Main</span></td><td data-label="Lineups &amp; rotations"><span class="no" aria-label="No">—</span></td><td data-label="Best for">Your stats</td></tr>
+          <tr class="soon"><td class="sport-name"><strong>Basketball</strong><span class="chip-soon">Coming soon</span></td><td data-label="Practice plans"><span class="next">Planned</span></td><td data-label="Playbook"><span class="next">Planned</span></td><td data-label="Stats"><span class="no" aria-label="No">—</span></td><td data-label="Lineups &amp; rotations"><span class="next">Minutes</span></td><td data-label="Best for">Practice + plays</td></tr>
+          <tr class="soon"><td class="sport-name"><strong>Lacrosse</strong><span class="chip-soon">Coming soon</span></td><td data-label="Practice plans"><span class="next">Planned</span></td><td data-label="Playbook"><span class="next">Planned</span></td><td data-label="Stats"><span class="no" aria-label="No">—</span></td><td data-label="Lineups &amp; rotations"><span class="next">Shifts</span></td><td data-label="Best for">Practice</td></tr>
+          <tr class="soon"><td class="sport-name"><strong>Baseball / Softball</strong><span class="chip-soon">Coming soon</span></td><td data-label="Practice plans"><span class="next">Planned</span></td><td data-label="Playbook"><span class="no" aria-label="No">—</span></td><td data-label="Stats"><span class="no" aria-label="No">—</span></td><td data-label="Lineups &amp; rotations"><span class="next">Batting order</span></td><td data-label="Best for">Lineups + practice</td></tr>
+          <tr class="soon"><td class="sport-name"><strong>Volleyball</strong><span class="chip-soon">Coming soon</span></td><td data-label="Practice plans"><span class="next">Planned</span></td><td data-label="Playbook"><span class="no" aria-label="No">—</span></td><td data-label="Stats"><span class="no" aria-label="No">—</span></td><td data-label="Lineups &amp; rotations"><span class="next">Rotation</span></td><td data-label="Best for">Practice + rotations</td></tr>
+        </tbody>
+      </table>
+      <p class="key"><span class="yes main">★ Main</span> what the app is built around · <span class="yes">✓ Yes</span> in the app now · <span class="next">Soon</span> being built or planned</p>
+    </section>
+
+    <section class="feature" id="ai" aria-labelledby="ai-h">
+      <div class="copy">
+        <div class="num">01 / AI COACH</div>
+        <h2 id="ai-h">Tell it the drill. It draws it.</h2>
+        <p class="lead">Type a sentence or snap a whiteboard, and the planner draws the drill on the rink or field, with every player's path animated. You check it, then keep it or change it.</p>
+        <ul>
+          <li><strong>Describe a drill</strong><span class="d">"2-on-1 down low, D starts at the hash marks." The drill appears, ready to play.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>Photo or screenshot to drill</strong><span class="d">Take a picture of a whiteboard or a drill sheet. It draws the drill and writes what it does in the notes.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>Plan a whole practice</strong><span class="d">Say the age, length and focus. You get a full plan, every drill drawn.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>Change any drill by saying how</strong><span class="d">"Add a second puck," "make it a 3-on-2." Undo or put the old one back any time.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>Easier, harder, or for an age group</strong><span class="d">One tap reworks the drill for your players.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+        </ul>
+        <p class="note">Optional. AI uses your own key from Claude, ChatGPT or Gemini, usually a few cents a drill, paid to them, not us. The key stays on your device. <a href="/hockey/how-to.html#18-describe-a-drill-with-ai-optional">How to set it up</a></p>
+      </div>
+      <figure class="shot"><img src="../assets/features/ai.jpg" alt="Hockey planner showing an AI draft of a 2-on-1 drill drawn from a whiteboard photo, with Keep, Change and Try again buttons" width="1200" height="690" loading="lazy"><figcaption>A whiteboard photo turned into an animated drill.</figcaption></figure>
+    </section>
+
+    <section class="feature flip" id="move" aria-labelledby="move-h">
+      <div class="copy">
+        <div class="num">02 / SEE IT MOVE</div>
+        <h2 id="move-h">Players see the drill before they skate it.</h2>
+        <p class="lead">Drills play step by step, so players learn where to go and when, not just where to stand.</p>
+        <ul>
+          <li><strong>Animated drills</strong><span class="d">Steps, speeds, captions, loop and slow motion. Skate, carry, pass and shot lines all move.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>3D view with a player's eyes</strong><span class="d">Watch from the stands, from behind the net, from the goalie's crease, or ride along at any player's helmet.</span><span class="tags"><span class="tag t-h">Hockey</span></span></li>
+          <li><strong>Who has the puck or ball</strong><span class="d">Glow, ring and passing lane, pressure from the nearest defender, or a spotlight.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>Video to send players</strong><span class="d">Save the animation as a video for the team chat, in flat or 3D.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="../assets/features/3d.jpg" alt="Hockey 3D view of a 2-on-1 rush with skaters, the goalie, pass lanes and a ring around the puck carrier" width="1200" height="680" loading="lazy"><figcaption>The 3D view, with a ring on the puck carrier and the pass lane.</figcaption></figure>
+    </section>
+
+    <section class="feature" id="practice" aria-labelledby="practice-h">
+      <div class="copy">
+        <div class="num">03 / PLAN AND RUN PRACTICE</div>
+        <h2 id="practice-h">From the kitchen table to the bench.</h2>
+        <p class="lead">Build the plan at home, then run it from your phone at the rink or field.</p>
+        <ul>
+          <li><strong>Football Playbook</strong><span class="d">Plays grouped by formation, flip a play in one tap, add it to practice, and print wristbands and call sheets.</span><span class="tags"><span class="tag t-f">Football</span></span></li>
+          <li><strong>Practice plans and a drill library</strong><span class="d">Draw on a full, half or zone view. Save drills you like and reuse them in any plan.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>Run practice mode</strong><span class="d">One drill at a time with a countdown and a beep. The screen stays on.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>Roster, attendance and groups</strong><span class="d">Names and numbers on the players, who's here today, groups and station rotations.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>Print, PDF and share links</strong><span class="d">Print the whole plan, save a drill as PNG or PDF, or send a drill by link (roster names left out).</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+          <li><strong>View-only lock</strong><span class="d">Hand the iPad to an assistant without anyone changing the plan.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span></span></li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="../assets/features/practice.jpg" alt="Football planner with a practice plan of three drills and a slant-flat pass play on the field" width="1200" height="750" loading="lazy"><figcaption>A football practice with its drills, timer and Run practice button.</figcaption></figure>
+    </section>
+
+    <section class="feature flip" id="golf" aria-labelledby="golf-h">
+      <div class="copy">
+        <div class="num">04 / GOLF STATS</div>
+        <h2 id="golf-h">Know where your strokes go.</h2>
+        <p class="lead">Tap through each hole in seconds, then see what to practice.</p>
+        <ul>
+          <li><strong>Score, fairways, greens and putts</strong><span class="d">One step per screen, big buttons, made for a cart.</span><span class="tags"><span class="tag t-g">Golf</span></span></li>
+          <li><strong>Handicap estimate and strokes gained</strong><span class="d">Trends over your last 5, 10 or 20 rounds, and where you lose strokes against scratch or bogey golfers.</span><span class="tags"><span class="tag t-g">Golf</span></span></li>
+          <li><strong>Clubs and GPS shot distances</strong><span class="d">Pick the club, tap at your ball, and learn how far you really hit each one.</span><span class="tags"><span class="tag t-g">Golf</span></span></li>
+          <li><strong>Playing partners, skins and Nassau</strong><span class="d">Keep score for up to four, with carry-overs and optional stakes.</span><span class="tags"><span class="tag t-g">Golf</span></span></li>
+          <li><strong>Course list, goals and share card</strong><span class="d">Find a course near you, set goals, and share a picture of your round.</span><span class="tags"><span class="tag t-g">Golf</span></span></li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="../assets/features/golf.jpg" alt="Golf Stats trends page with scoring average, handicap estimate, fairways and greens hit, and score-to-par charts" width="1200" height="688" loading="lazy"><figcaption>Your trends across rounds.</figcaption></figure>
+    </section>
+
+    <section class="feature" id="everywhere" aria-labelledby="everywhere-h">
+      <div class="copy">
+        <div class="num">05 / WORKS EVERYWHERE</div>
+        <h2 id="everywhere-h">Mac, iPad and iPhone. Even with no signal.</h2>
+        <p class="lead">Nothing to download from a store. Open it in the browser, or put it on your Home Screen.</p>
+        <ul>
+          <li><strong>Phone, tablet and computer</strong><span class="d">The same app fits a small iPhone, an iPad on the bench, and a Mac at home.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span><span class="tag t-g">Golf</span></span></li>
+          <li><strong>Works offline</strong><span class="d">After the first visit, it works at a rink or course with no internet.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span><span class="tag t-g">Golf</span></span></li>
+          <li><strong>Sync between your devices</strong><span class="d">Optional. Plans and rounds stay in step through your own private GitHub Gist.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span><span class="tag t-g">Golf</span></span></li>
+          <li><strong>Backup with export and import</strong><span class="d">Save a file of everything, or move it to another device.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span><span class="tag t-g">Golf</span></span></li>
+          <li><strong>💬 Ask a question</strong><span class="d">Built-in help that answers from the how-to guide, even offline.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span><span class="tag t-g">Golf</span></span></li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="../assets/features/everywhere.jpg" alt="The hockey planner on a Mac and on an iPhone showing the same practice plan" width="1200" height="792" loading="lazy"><figcaption>The same plan on a Mac and an iPhone.</figcaption></figure>
+    </section>
+
+    <section class="free-band" id="free" aria-labelledby="free-h">
+      <div class="head"><div class="num">06 / FREE</div><h2 id="free-h">The full version is <span class="free">FREE</span>.</h2></div>
+      <div class="item"><strong>No ads</strong><span>Nothing pops up between you and your practice.</span></div>
+      <div class="item"><strong>No account</strong><span>Nothing to sign up for. Open the app and start.</span></div>
+      <div class="item"><strong>Your data stays yours</strong><span>Plans and rounds save on your device and aren't sent to us.</span></div>
+    </section>
+
+    <div class="eyebrow section-head">Coming soon</div>
+    <div class="soon-list">
+      <div class="soon-item"><strong>More sports</strong><span>Baseball, basketball, lacrosse and volleyball, with every planner feature above. <a href="/contact/?topic=Coming%20soon" style="color:var(--red);font-weight:600">Tell us which first</a>.</span></div>
+    </div>
+
+    <div class="cta"><div><strong>Try it now</strong><p>Open an app. There's nothing to install or sign up for.</p></div><div class="buttons"><a class="btn" href="/#sports">Pick your sport</a><a class="btn ghost" href="/faq/">Read the FAQ</a></div></div>
+  </main>
+  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/">Home</a> · <a href="/features/">Features</a> · <a href="/blog/">Blog</a> · <a href="/blog/feed.xml">RSS</a> · <a href="/about/">About</a> · <a href="/faq/">FAQ</a> · <a href="/contact/">Contact</a></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

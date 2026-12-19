@@ -64,5 +64,5 @@ export function renderCenterBox(){ const box=$('#centerBox'); if(!box) return; c
 }
 export function logoSVG(dark,h){
   const n=dark?'#FFFFFF':'#4a2c12', F='font-family="-apple-system,\'Helvetica Neue\',Arial,sans-serif"';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" height="${h}" width="${Math.round(h*400/120)}" role="img" aria-label="Football Practice Planner"><g transform="translate(60 60) rotate(-35)">${ballMarkup(0,0,46)}</g><text x="122" y="58" ${F} font-weight="800" font-size="44" fill="${n}">FOOTBALL</text><text x="123" y="92" ${F} font-weight="600" font-size="22" letter-spacing="2" fill="${n}" opacity=".8">PRACTICE PLANNER</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" height="${h}" width="${Math.round(h*400/120)}" role="img" aria-label="Football Playbook"><g transform="translate(60 60) rotate(-35)">${ballMarkup(0,0,46)}</g><text x="122" y="58" ${F} font-weight="800" font-size="44" fill="${n}">FOOTBALL</text><text x="123" y="92" ${F} font-weight="600" font-size="18" letter-spacing="1.5" fill="${n}" opacity=".8">PLAYBOOK &amp; PRACTICE</text></svg>`;
 }

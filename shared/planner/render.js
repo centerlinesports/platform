@@ -183,15 +183,15 @@ export function renderHeader(){
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(G.drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(G.drill.view)?'left':'right')+' end. Switch ends.');
 }
 export function renderPlanList(){
-  $('#planList').innerHTML=[...G.db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`).join('');
+  $('#planList').innerHTML=G.db.plans.filter(p=>!p.book).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`).join('');
 }
 export function renderDrillList(){
-  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
+  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${Array.isArray(d.plays)&&d.plays.length?'<span class="pbadge">PLAY</span>':''}${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
   $('#totalMin').textContent=sumMin(G.plan)+' min total'+(G.plan.startTime?' · ends at '+clockAt(G.plan.startTime,sumMin(G.plan)):'')+(canEdit()&&G.plan.drills.length>1?' · drag ⋮⋮ to move':'');
   renderSecSums();
 }
 // Plans panel sections fold up (▾ / ▸); a folded one shows a summary in its header.
-export function renderSecSums(){ const n=G.db.plans.length, put=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
+export function renderSecSums(){ const n=G.db.plans.filter(p=>!p.book).length, put=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
   put('#sumPlans',n+' plan'+(n===1?'':'s')); put('#sumPlan',G.plan.name||'Untitled'); put('#sumDrill',(G.drill.name||'Drill')+' · '+(+G.drill.minutes||0)+' min'); }
 export function renderCaptions(){ const box=$('#capBox'); if(!box) return; const n=G.drill.lines.length?maxStep():0;
   if(!n){ box.innerHTML=''; return; } const caps=G.drill.captions||{};
@@ -212,6 +212,7 @@ export function renderDrawer(){ renderCaptions(); renderStations();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!canEdit(); };
   setV('#pName',G.plan.name); setV('#pDate',G.plan.date||''); setV('#dName',G.drill.name); setV('#dMin',G.drill.minutes); setV('#dNotes',G.drill.notes);
   $('#dNets').checked=G.drill.nets!==false; $('#dNets').disabled=!canEdit(); $('#pStart').value=G.plan.startTime||''; $('#pStart').disabled=!canEdit();
+  for(const f of G.hooks.drawer) f();
 }
 export function renderCapView(){ const el=$('#capView'); if(!el) return; const c=G.A&&G.drill.captions&&G.drill.captions[G.A.si+1]; el.hidden=!c; if(c) el.textContent=(G.A.steps.length>1?`Step ${G.A.si+1}: `:'')+c; }
 export const setText=(el,t)=>{ if(el&&el.textContent!==t) el.textContent=t; };
@@ -227,4 +228,7 @@ export function renderAnimBar(){ renderCapView();
 }
 export function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`${TERM.Surface}: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
 export function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
-export function renderAll(){ document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
+// Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
+// drawer after the Plans panel is drawn, settings after Settings opens.
+G.hooks={pre:[],drawer:[],settings:[]};
+export function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }

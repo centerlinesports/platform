@@ -1,6 +1,6 @@
 {
-  "name": "Football Practice Planner",
-  "short_name": "Football Plans",
+  "name": "Football Playbook & Practice Planner",
+  "short_name": "Football Playbook",
   "description": "Draw, save, and animate football practice plans and plays on a full-size field.",
   "start_url": "football.html",
   "scope": "./",

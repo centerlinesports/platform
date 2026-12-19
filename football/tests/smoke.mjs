@@ -95,14 +95,19 @@ const BROWSER = process.env.BROWSER || 'chromium';
 const isWebKit = BROWSER === 'webkit';
 const browser = await (isWebKit ? webkit : chromium).launch();
 console.log(`Browser: ${BROWSER}`);
+// A new device opens on the Playbook tab. Most tests below are about practice plans, so they
+// start on the Practice tab as a returning coach would; the Playbook tests open it themselves.
+const newCtx = async o => { const c = await browser.newContext(o); await c.addInitScript(() => { try { localStorage.setItem('footballPlanner.playbook', '1'); } catch (e) {} }); return c; };
+// The playbook is a plan too (book: true); practice-plan checks leave it out.
+
 
 for (const dev of DEVICES) {
   const D = dev.name;
-  const ctx = await browser.newContext({ ...dev, acceptDownloads: true });
+  const ctx = await newCtx({ ...dev, acceptDownloads: true });
   const page = await openApp(ctx);
 
   await test(D, 'opens with the sample plan and no errors', async () => {
-    const s = await page.evaluate(() => ({ n: db.plans.length, idb: !!store.idb, lines: drill.lines.length }));
+    const s = await page.evaluate(() => ({ n: db.plans.filter(p => !p.book).length, idb: !!store.idb, lines: drill.lines.length }));
     ok(s.n === 1 && s.idb && s.lines > 0, JSON.stringify(s));
     await page.screenshot({ path: path.join(out, `${D}-start.png`) });
   });
@@ -239,7 +244,7 @@ for (const dev of DEVICES) {
   await test(D, 'shares a drill by link and opens it elsewhere', async () => {
     const link = await page.evaluate(() => drillLink(plan.drills[1]));
     ok(link.length < 2000, 'link length ' + link.length);
-    const other = await browser.newContext(dev);
+    const other = await newCtx(dev);
     const p2 = await openApp(other, link);
     await p2.waitForSelector('[data-act=sharedAdd]');
     await p2.click('[data-act=sharedAdd]');
@@ -352,9 +357,9 @@ for (const dev of DEVICES) {
   await test(D, 'attendance, groups and templates', async () => {
     await page.evaluate(() => { plan.absent = [settings.roster.A[1].id]; makeGroups(2); closeModal(); });
     ok(await page.evaluate(() => plan.groups.length === 2 && !plan.groups.flat().includes(plan.absent[0])), 'groups');
-    const n = await page.evaluate(() => db.plans.length);
+    const n = await page.evaluate(() => db.plans.filter(p => !p.book).length);
     await page.evaluate(() => newFromTpl('b60'));
-    ok(await page.evaluate(n => db.plans.length === n + 1 && sumMin(plan) === 60, n), 'template');
+    ok(await page.evaluate(n => db.plans.filter(p => !p.book).length === n + 1 && sumMin(plan) === 60, n), 'template');
   });
 
   await test(D, 'plan version history restores', async () => {
@@ -366,7 +371,7 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'Short side and Long side fill the screen in Half view', async () => {
-    await page.evaluate(() => { const p = db.plans.find(p => p.sample) || db.plans.find(p => p.drills.length > 1 && p.drills[1].lines.length); openPlan(p.id); openDrill(plan.drills[1].id); });
+    await page.evaluate(() => { const p = db.plans.find(p => p.sample && !p.book) || db.plans.find(p => p.drills.length > 1 && p.drills[1].lines.length); openPlan(p.id); openDrill(plan.drills[1].id); });
     for (const v of ['short', 'long']) {
       await page.click(`#camSeg [data-v=${v}]`); await page.waitForTimeout(150);
       const f = await page.evaluate(() => { const s = stage.getBoundingClientRect(), r = document.querySelector('#viewFitR').getBoundingClientRect();
@@ -447,7 +452,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['dupPlan', 'saveTpl', 'history', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
@@ -488,10 +493,10 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'Reset the sample plan', async () => {
-    const before = await page.evaluate(() => db.plans.length);
+    const before = await page.evaluate(() => db.plans.filter(p => !p.book).length);
     const had = await page.evaluate(() => { const p = db.plans.find(p => p.sample) || db.plans.find(p => p.name === 'Sample practice'); if (p) { p.drills[0].name = 'Changed'; p.drills.pop(); } return !!p; });
     await page.evaluate(() => ACT.resetSample());
-    const s = await page.evaluate(() => ({ n: db.plans.length, names: plan.drills.map(d => d.name), cur: plan.name }));
+    const s = await page.evaluate(() => ({ n: db.plans.filter(p => !p.book).length, names: plan.drills.map(d => d.name), cur: plan.name }));
     ok(s.n === before + (had ? 0 : 1) && s.cur === 'Sample practice' && s.names.length === 3 && s.names[0] !== 'Changed', JSON.stringify(s));
   });
 
@@ -641,11 +646,11 @@ for (const dev of DEVICES) {
     ok(Array.isArray(c) && c[0].type === 'image' && c[0].source.media_type === 'image/jpeg' && c[0].source.data.length > 100 && /photo of a coach/.test(c[1].text) && /write what it does in the notes/.test(c[1].text) && /what the drill does/.test(r.system), 'image sent, asks for a written description');
     await page.evaluate(() => { animReset(); ACT.aiDiscard(); });
     // Plan a practice: one planning call, then one call per drill; a drill that fails keeps its setup in the notes
-    const nPlans = await page.evaluate(() => db.plans.length), prevPlan = await page.evaluate(() => plan.id);
+    const nPlans = await page.evaluate(() => db.plans.filter(p => !p.book).length), prevPlan = await page.evaluate(() => plan.id);
     await menuPick(page, 'ai', 'aiPlanOpen');
     await page.fill('#aiText', '60 minutes, U12, breakouts'); await page.click('#aiGo');
     await page.waitForFunction(() => plan.ai && !document.querySelector('#modal').classList.contains('show'));
-    const pl = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.objects.length, d.notes, !!d.ai]), bar: document.querySelector('#aiDraft').textContent, calls: window.__aiSent.length }));
+    const pl = await page.evaluate(() => ({ n: db.plans.filter(p => !p.book).length, name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.objects.length, d.notes, !!d.ai]), bar: document.querySelector('#aiDraft').textContent, calls: window.__aiSent.length }));
     ok(pl.n === nPlans + 1 && pl.name === 'U12 breakouts' && pl.d.length === 4, JSON.stringify(pl));
     ok(pl.d[0][0] === 'Warm-up' && pl.d[0][1] === 10 && pl.d[0][2] >= 2 && pl.d[0][3] === 'Knees bent\nHeads up' && !pl.d[0][4], 'outline names/minutes/notes kept, drawn');
     ok(pl.d[2][2] === 0 && /Setup: BREAK/.test(pl.d[2][3]), 'failed drill keeps its setup');
@@ -653,7 +658,7 @@ for (const dev of DEVICES) {
     await page.screenshot({ path: path.join(out, `${D}-ai-plan.png`) });
     await page.evaluate(() => animReset());
     await page.click('#aiDraft [data-act=aiPlanDiscard]');
-    ok(await page.evaluate(([n, id]) => db.plans.length === n && plan.id === id, [nPlans, prevPlan]), 'plan discarded');
+    ok(await page.evaluate(([n, id]) => db.plans.filter(p => !p.book).length === n && plan.id === id, [nPlans, prevPlan]), 'plan discarded');
     await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
   });
 
@@ -666,7 +671,7 @@ for (const dev of DEVICES) {
 {
   const D = 'Mac';
   await test(D, 'opens plans and settings saved the older way (localStorage)', async () => {
-    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
     await ctx.addInitScript(() => {
       if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
       localStorage.setItem('footballPlanner.settings.v1', JSON.stringify({ teams: { A: { name: 'Lions', color: '#ca8a04' }, B: { name: 'Team B', color: '#dc2626' } }, field: 'team', printWhite: true, center: { type: 'shield', initials: 'LFC' } }));
@@ -701,7 +706,7 @@ for (const dev of DEVICES) {
     };
     // No service worker here: in WebKit, Playwright's routes miss requests from a page a service worker controls.
     const opts = { viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' };
-    const ctxA = await browser.newContext(opts), ctxB = await browser.newContext(opts);
+    const ctxA = await newCtx(opts), ctxB = await newCtx(opts);
     await ctxA.route('https://api.github.com/**', fake); await ctxB.route('https://api.github.com/**', fake);
     const a = await openApp(ctxA);
     // Device A turns sync on with a token from the Settings → Sync tab.
@@ -717,7 +722,7 @@ for (const dev of DEVICES) {
     const link = await a.evaluate(() => setupLink());
     const b = await openApp(ctxB, link);
     await b.waitForFunction(() => db.plans.some(p => p.name === 'Sync test'));
-    const bNames = await b.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    const bNames = await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
     ok(bNames === 'Sample practice|Sync test', bNames);
     ok(await b.evaluate(() => !location.hash), 'setup link removed from the address');
     // A change on B reaches A; a deletion on B removes it on A.
@@ -728,20 +733,20 @@ for (const dev of DEVICES) {
     await a.evaluate(() => syncNow());
     ok(await a.evaluate(() => !db.plans.some(p => p.name === 'Renamed on B')), 'deletion synced');
     // Both devices change the same plan before syncing: both versions are kept.
-    await a.evaluate(async () => { const p = db.plans[0]; p.notesA = 1; p.name = 'Edited on A'; p.updated = Date.now(); await saveNow(); });
-    await b.evaluate(async () => { const p = db.plans[0]; p.name = 'Edited on B'; p.updated = Date.now() + 5; await saveNow(); });
+    await a.evaluate(async () => { const p = db.plans.filter(p => !p.book)[0]; p.notesA = 1; p.name = 'Edited on A'; p.updated = Date.now(); await saveNow(); });
+    await b.evaluate(async () => { const p = db.plans.filter(p => !p.book)[0]; p.name = 'Edited on B'; p.updated = Date.now() + 5; await saveNow(); });
     await a.evaluate(() => syncNow()); await b.evaluate(() => syncNow()); await a.evaluate(() => syncNow());
-    const aN = await a.evaluate(() => db.plans.map(p => p.name).sort().join('|')), bN = await b.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    const aN = await a.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|')), bN = await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
     ok(aN === bN && aN.includes('Edited on B') && aN.includes('Edited on A (other device)'), aN + ' / ' + bN);
     ok(!a.errors.length && !b.errors.length, a.errors.concat(b.errors).join('; '));
     // Device C is a Home Screen app that can't open links: it pastes the setup link in Settings → Sync.
-    const ctxC = await browser.newContext(opts); await ctxC.route('https://api.github.com/**', fake);
+    const ctxC = await newCtx(opts); await ctxC.route('https://api.github.com/**', fake);
     const c = await openApp(ctxC);
     await c.evaluate(() => openSettings('sync'));
     await c.fill('#syLink', 'Here you go: ' + link);
     await c.click('[data-act=syncUseLink]');
     await c.waitForFunction(() => syncOn() && syncState().last);
-    const cN = await c.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    const cN = await c.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
     ok(cN === aN, 'pasted link joins: ' + cN);
     // Two devices write at the same moment (gists are last-writer-wins): a deletion lost in the race comes back deleted.
     const victim = await a.evaluate(async () => { const p = newPlan('Delete me'); db.plans.push(p); await saveNow(); await syncNow(); return p.id; });
@@ -770,7 +775,7 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'saved plans that are slow to open are never replaced (library kept, nothing saved)', async () => {
-    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' });
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' });
     let p = await openApp(ctx);
     await p.evaluate(async () => { plan.name = 'Mine'; db.library.push({ id: 'L1', tags: [], saved: Date.now(), drill: newDrill('Lib drill') }); touch(); await saveNow(); });
     // The database stops answering (Safari can, right after a reload or an update)
@@ -786,20 +791,90 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'moves old localStorage plans into IndexedDB', async () => {
-    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
     await ctx.addInitScript(() => {
       if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
       localStorage.setItem('footballPlanner.v1', JSON.stringify({ plans: [{ id: 'old1', name: 'Old plan', date: '2026-01-05', drills: [{ id: 'd1', name: 'Old drill', minutes: 5, objects: [], lines: [] }] }], cur: 'old1', curDrill: 'd1' }));
     });
     const p = await openApp(ctx);
-    ok(await p.evaluate(() => db.plans.length === 1 && plan.name === 'Old plan' && !!store.idb));
+    ok(await p.evaluate(() => db.plans.filter(p => !p.book).length === 1 && plan.name === 'Old plan' && !!store.idb));
     const keys = await p.evaluate(() => store.getAll().then(a => Object.keys(a)));
     ok(keys.includes('plan:old1') && keys.includes('meta'), keys.join(','));
     await ctx.close();
   });
 
+  await test(D, 'Playbook: opens first, formations, flip, tags, add to practice, print, merge', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); // a new device: no Practice-tab flag
+    const p = await openApp(ctx);
+    await p.waitForFunction(() => document.body.classList.contains('book'));
+    let s = await p.evaluate(() => ({ book: plan.book, plays: plan.drills.length, list: document.querySelectorAll('#pbList .pbi').length, tabs: [...document.querySelectorAll('.pbtabs button')].map(b => b.textContent.trim()), title: document.querySelector('#title').textContent, inPlans: [...document.querySelectorAll('#planList .pitem')].some(e => /Playbook/.test(e.textContent)) }));
+    ok(s.book && s.plays >= 8 && s.list === s.plays && /Playbook/.test(s.tabs[0]) && /Practice/.test(s.tabs[1]) && /Playbook/.test(s.title) && !s.inPlans, JSON.stringify(s));
+    // Tag filter and search
+    await p.click('#pbChips [data-v="Run"]');
+    const runs = await p.evaluate(() => [...document.querySelectorAll('#pbList .pbi b')].map(b => b.textContent));
+    ok(runs.length >= 2 && runs.every(n => !/Slant|Mesh|Punt/.test(n)), runs.join(','));
+    await p.click('#pbChips [data-v=""]'); await p.fill('#pbQ', 'mesh');
+    ok(await p.evaluate(() => document.querySelectorAll('#pbList .pbi').length === 1), 'search');
+    await p.fill('#pbQ', '');
+    // New play from a formation
+    await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal .fcard[data-v="b0"]');
+    s = await p.evaluate(() => ({ n: drill.objects.filter(o => o.type === 'player').length, f: drill.formation, name: drill.name, view: drill.view }));
+    ok(s.n === 11 && s.f === 'Shotgun Trips' && /Shotgun Trips \d/.test(s.name) && s.view === 'half', JSON.stringify(s));
+    await p.fill('#pbCall', '77'); await p.click('#pbPlay [data-act=pbTagT][data-v="Red zone"]');
+    ok(await p.evaluate(() => drill.call === '77' && drill.tags.includes('Red zone') && /77/.test(document.querySelector('#drillSel').textContent)), 'call and tag');
+    // Flip: a mirrored copy with Right and Left swapped
+    await p.click('#pbList .pbi >> nth=0');
+    const before = await p.evaluate(() => ({ id: drill.id, name: drill.name, y: drill.objects.map(o => o.y), n: plan.drills.length }));
+    await p.click('#pbPlay [data-act=pbFlip]');
+    const after = await p.evaluate(() => ({ id: drill.id, name: drill.name, y: drill.objects.map(o => o.y), n: plan.drills.length, H: AI_PACK.h }));
+    ok(after.id !== before.id && after.n === before.n + 1 && after.name === before.name.replace('Right', 'Left') && after.y.every((y, i) => Math.abs(y - (after.H - before.y[i])) < .02), JSON.stringify([before.name, after.name]));
+    // Add two plays to a practice, then change a play: the practice copy follows
+    await p.click('#pbList .pbi >> nth=0');
+    const playId = await p.evaluate(() => drill.id);
+    await p.click('#pbPlay [data-act=pbAdd]'); await p.locator('#pbPick input').nth(1).check(); await p.fill('#pbMin', '12'); await p.click('#modal [data-act=pbAddGo]');
+    await p.click('.pbtabs [data-v=prac]');
+    s = await p.evaluate(() => ({ book: !!plan.book, plays: drill.plays, min: drill.minutes, badge: !!document.querySelector('#drillList .ditem.on .pbadge'), lines: drill.lines.length, chips: document.querySelectorAll('#pbPlay .pblink .tag').length }));
+    ok(!s.book && s.plays && s.plays.length === 2 && s.plays[0] === playId && s.min === 12 && s.badge && s.lines > 0 && s.chips === 2, JSON.stringify(s));
+    await p.evaluate(id => { const b = db.plans.find(x => x.book), pl = b.drills.find(d => d.id === id); pl.objects[0].x += 3; renderAll(); }, playId);
+    ok(await p.evaluate(id => { const b = db.plans.find(x => x.book), pl = b.drills.find(d => d.id === id); return drill.objects[0].x === pl.objects[0].x; }, playId), 'practice copy follows the play');
+    await p.click('#pbPlay [data-act=pbShow][data-v="1"]');
+    ok(await p.evaluate(() => drill.playIx === 1 && drill.objects.length > 0), 'second play shows');
+    // Run practice from the Playbook tab switches to the practice
+    await p.click('.pbtabs [data-v=book]');
+    // Print: wristband, pictures, call sheet
+    await p.evaluate(() => { window.print = () => {}; });
+    for (const m of ['band', 'pics', 'sheet']) { await p.evaluate(m => ACT.pbPrintGo({ dataset: { v: m } }), m);
+      ok(await p.evaluate(m => document.querySelector(m === 'sheet' ? '#printArea .cs section' : '#printArea .wb') !== null, m), 'print ' + m); }
+    // Two playbooks (two devices edited before syncing): merged into one, nothing lost
+    const merged = await p.evaluate(() => { const b = db.plans.find(x => x.book), c = JSON.parse(JSON.stringify(b)); c.id = 'other'; c.drills.push({ ...JSON.parse(JSON.stringify(c.drills[0])), id: 'newplay', name: 'From the other device' }); c.updated = Date.now(); db.plans.push(c); renderAll();
+      const books = db.plans.filter(x => x.book); return { n: books.length, has: books[0].drills.some(d => d.id === 'newplay'), dup: books[0].drills.filter(d => d.id === b.drills[0].id).length }; });
+    ok(merged.n === 1 && merged.has && merged.dup === 1, JSON.stringify(merged));
+    // Settings → Look → hide the Practice tab
+    await p.click('.pbtabs [data-v=prac]');
+    await p.evaluate(() => openSettings('rink')); await p.selectOption('#sPrac', 'hide'); await p.click('#modal [data-act=closeModal]');
+    ok(await p.evaluate(() => !!plan.book && getComputedStyle(document.querySelector('.pbtabs')).display === 'none'), 'practice hidden');
+    // It all survives a reload (saved like any plan)
+    await p.reload(); await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
+    ok(await p.evaluate(() => db.plans.filter(x => x.book).length === 1 && plan.book && db.plans.some(x => !x.book && x.drills.some(d => d.plays))), 'reload');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, 'Playbook fits an iPhone with Display Zoom (320 pt)', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+    const p = await openApp(ctx);
+    await p.waitForFunction(() => document.body.classList.contains('book'));
+    await p.click('#btnMenu');
+    const w = await p.evaluate(() => { const b = document.querySelector('#drawerBody'); return { sw: b.scrollWidth, cw: b.clientWidth }; });
+    ok(w.sw <= w.cw + 1, JSON.stringify(w));
+    await p.click('#pbList .pbi >> nth=1');
+    ok(await p.evaluate(() => !document.querySelector('#drawer').classList.contains('open')), 'picking a play closes the panel');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
   await test(D, 'two windows stay in step and never lose edits', async () => {
-    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
     const a = await openApp(ctx), b = await openApp(ctx);
     await a.evaluate(() => { plan.name = 'Renamed in A'; touch(); return saveNow(); });
     await b.waitForFunction(() => plan.name === 'Renamed in A', null, { timeout: 5000 });
@@ -808,13 +883,13 @@ for (const dev of DEVICES) {
     await b.evaluate(() => { store.chan.onmessage = null; });
     await a.evaluate(() => { plan.name = 'A edit'; touch(); return saveNow(); });
     await b.evaluate(() => { plan.name = 'B edit'; touch(); return saveNow(); });
-    const names = await b.evaluate(() => db.plans.map(p => p.name).sort());
+    const names = await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort());
     ok(names.includes('A edit') && names.some(n => n.startsWith('B edit')), names.join(' | '));
     await ctx.close();
   });
 
   await test(D, 'opens offline after the first visit and offers new versions', async () => {
-    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
     const p = await openApp(ctx, BASE);
     await p.evaluate(() => navigator.serviceWorker.ready);
     await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -826,7 +901,7 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'a changed guide alone does not show the Update ready popup', async () => {
-    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
     const p = await openApp(ctx, BASE);
     await p.evaluate(() => navigator.serviceWorker.ready);
     await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -840,7 +915,7 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'Update ready only for a newer version, not when the server briefly serves an older copy', async () => {
-    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
     const p = await openApp(ctx, BASE);
     await p.evaluate(() => navigator.serviceWorker.ready);
     await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -854,7 +929,7 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'records the animation as a video', async () => {
-    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
     const p = await openApp(ctx);
     await p.evaluate(() => openDrill(plan.drills[1].id));
     if (!(await p.evaluate(() => videoMime()))) { results.push('  – Mac: video skipped: this browser cannot record'); await ctx.close(); return; }
