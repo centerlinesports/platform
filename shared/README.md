@@ -4,7 +4,7 @@ Code that more than one Center Line Sports app uses.
 
 ## planner/: the practice planner core
 
-Every practice planner (hockey and soccer today; basketball, lacrosse, football,
+Every practice planner (hockey, soccer and football today; basketball, lacrosse,
 baseball and volleyball next) is this one core plus a small **sport pack**.
 Fix or add something here once and every sport gets it.
 
@@ -29,13 +29,13 @@ and the pack, in the order the pack's `main.js` imports them, into one
 `SNAP_TYPES`, `AI_PACK` (sport.js), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
 `SURFACE_STYLES` (markup.js), `toolCtxH`, `objCtxTopH`, `objCtxEndH`, `placeObj`,
 `PACK_ACT`, `migrateSettings`, `HELP_TOP`, `logoSVG` (ui.js) and `samplePlan`,
-`BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/` or `soccer/src/`
+`BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/`, `soccer/src/` or `football/src/`
 as the starting point for a new sport. `TOOL_GROUPS` lists the toolbar's groups
 (`{id,label,tools:[PLACE_TOOLS ids and KIND keys]}`); each becomes one button with a
 flyout menu that remembers the last tool used (localStorage `<id>Planner.toolLast`). A tool
-no group lists gets its own button, and a group of one is a plain button. `SPORT.id` names the saved data
+no group lists gets its own button, and a group of one is a plain button. `SPORT.since` (optional) hides What's new entries older than the sport's first release. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
-Each `KIND` entry is `{label, speed}`; add `still:true` for a marking that moves
+Each `KIND` entry is `{label, speed}`; add `move:true` for a line that moves a player like `skate`, `back` and `carry` do (football's Block and Motion), `still:true` for a marking that moves
 nothing when animated and keeps only its two ends (hockey's Lane), `wide:true` for
 a width handle and Fade/Solid shading (also the Lane), and `bend:true` for a two-part line whose
 toolbar and legend icon should bend (One-timer, Rebound).
@@ -73,10 +73,10 @@ the ids to fade. `hlReceivers` and `hlPressers` find the pass target and the nea
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 
 ```
-node hockey/build.mjs && node soccer/build.mjs
+node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs
 ```
 
-CI (`hockey-tests.yml`, `soccer-tests.yml`) runs on any change under `shared/`.
+CI (`hockey-tests.yml`, `soccer-tests.yml`, `football-tests.yml`) runs on any change under `shared/`.
 Both builds fail if two modules declare the same top-level name.
 
 ## vendor/three/: three.js for the 3D view
@@ -94,7 +94,7 @@ no account with us. Used by Hockey, Soccer and Golf.
 `planner/sync.js`) and their builds inline it. Golf keeps a byte-for-byte copy,
 `golf/gistsync.js`, which `node golf/build.mjs` writes (its `--check` fails if
 the copy drifts). After a change, run
-`node hockey/build.mjs && node soccer/build.mjs && node golf/build.mjs`.
+`node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node golf/build.mjs`.
 Every top-level name starts with `gs`/`GS` so it can't clash with app code in one script.
 
 **Using it in an app:** describe the collections and how to apply a merge;
@@ -140,5 +140,5 @@ console (`askTop('…')` in the built planners, `golf.askTop('…')` in Golf).
 **Editing:** the planners import it through `planner/ask.js` and their builds inline
 it. Golf keeps a byte-for-byte copy, `golf/helpchat.js`, which `node golf/build.mjs`
 writes and loads with a dynamic `import()` the first time the chat opens. After a
-change, run `node hockey/build.mjs && node soccer/build.mjs && node golf/build.mjs`.
+change, run `node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node golf/build.mjs`.
 Every top-level name starts with `hc`/`HC`.

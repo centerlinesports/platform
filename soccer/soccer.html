@@ -416,7 +416,8 @@ const SYNC={key:DBNAME+'.sync.v1',file:SPORT.id+'-planner-sync.json',desc:SPORT.
 const TITLE=SPORT.name+' Plans';
 const LINE_KINDS=Object.keys(KIND);
 const isLineTool=t=>LINE_KINDS.includes(t);
-const isSkate=k=>k==='skate'||k==='back'||k==='carry';
+// Lines that move a player (not the puck or ball). A pack can add its own with move:true (football's Block, Motion).
+const isSkate=k=>k==='skate'||k==='back'||k==='carry'||!!(KIND[k]&&KIND[k].move);
 const isLeftView=v=>v==='halfL'||v==='zoneL';
 const RED='#c8102e', BLUE='#0033a0';
 const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
@@ -607,7 +608,7 @@ G.settings=loadSettings();
 G.db=null, G.plan=null, G.drill=null;
 G.editMode=!G.settings.pwHash, G.run=null;
 const canEdit=()=>G.editMode&&!G.run;
-G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind=GEAR[0][0], G.playerRole='F', G.team='A', G.lineColor='#111827', G.curStep=1, G.stopEnd='arrow', G.laneLook={solid:false,op:.45};
+G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind=GEAR[0][0], G.playerRole=ROLES[0], G.team='A', G.lineColor='#111827', G.curStep=1, G.stopEnd='arrow', G.laneLook={solid:false,op:.45};
 G.selection=null, G.drawing=null, G.drag=null, G.lastCenterTap=null;
 G.undoStack=[], G.redoStack=[];
 G.rot=0, G.cam='flat', G.zoom=null;
@@ -2209,6 +2210,11 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.10',only:'football',items:()=>[
+    'The first Football Practice Planner: a full 120-yard field with end zones, yard lines, numbers, hash marks and goalposts.',
+    'Football positions (QB, RB, FB, WR, TE, OL, C, DL, LB, CB, S, K, P), Offense and Defense teams, and football lines: Route, Backpedal, Ball carrier, Motion, Block (ends in a T), Pass and Kick.',
+    'Football gear: tackling dummy, agility bag, blocking sled, ladder and hurdle, plus a goalpost for kicking drills.',
+    'Everything the hockey and soccer planners do: plans, library, animation, video, run practice, roster, sync, sharing, ✨ AI drills and 💬 help.']},
   {v:'2026.12.19.9',only:'hockey',items:()=>[
     '🧊 3D: the players now skate instead of walking: a low crouch with bent knees, a push out to the side and back with a glide between pushes, the stick low in front, a lean and crossovers on turns, and C-cuts when skating backward.',
     '🧊 3D: tap 👁 Player, then tap any player, to see the drill through their eyes: the camera rides at their helmet and looks where they skate. Drag to look around; double-tap to look ahead again. TV, End, Goalie or Top takes you back out.',
@@ -2259,8 +2265,9 @@ const verTagH=()=>`<button class="ab ver" data-act="whatsNew" title="Version ${A
 const verCmp=(a,b)=>{ const x=a.split('.').map(Number), y=b.split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d; } return 0; };
 function openWhatsNew(){
   openModal(`<h3>What's new</h3><p class="note" style="margin-top:0">You have version <b>${APP_VERSION}</b>.</p>`+
-    // An entry newer than this app's version is another sport's release (CHANGES is shared).
-    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!c.only||c.only===SPORT.id)).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
+    // An entry newer than this app's version is another sport's release (CHANGES is shared), and one
+    // older than SPORT.since came before this sport existed.
+    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!SPORT.since||verCmp(c.v,SPORT.since)>=0)&&(!c.only||c.only===SPORT.id)).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
     `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }
 
@@ -2449,8 +2456,8 @@ function createHelpChat(cfg){
 // Words coaches use for the same thing as the guide.
 const ASK_SYN=[['puck','ball'],['rink','field','ice','pitch'],['player','skater','kid','athlete'],['zoom','pinch','magnify','enlarge'],
   ['roster','jersey'],['animation','animate','play','playback'],['step','order','sequence'],['speed','slow','fast','faster','slower'],
-  ['text','label','caption','words'],['gear','cone','cones','equipment','tire','pylon'],['net','goal','nets','goals'],['drill','exercise'],
-  ['plan','practice','session'],['screen','pick','hold'],['pivot','turn'],['stop','halt'],['pass','passing'],['lane','lanes','wedge','shaded'],['referee','ref','refs','official','officials','linesman','linesmen','zebra'],['shot','shoot','shooting'],
+  ['text','label','caption','words'],['gear','cone','cones','equipment','tire','pylon'],['net','goal','nets','goals','goalpost','goalposts','uprights'],['drill','exercise'],
+  ['plan','practice','session'],['screen','pick','hold'],['pivot','turn'],['stop','halt'],['pass','passing'],['lane','lanes','wedge','shaded'],['referee','ref','refs','official','officials','linesman','linesmen','zebra'],['shot','shoot','shooting','kick','punt','kicking'],['route','routes','pattern'],['block','blocking','blocker'],['motion','shift'],['snap','handoff','pitch','toss'],
   ['template','templates'],['library','saved'],['line','arrow','path'],['video','movie','mp4','record','recording','film']];
 const askChat=createHelpChat({ guide:GUIDE, app:`the ${SPORT.name} planner`, synonyms:ASK_SYN,
   starters:['What is the End: Screen line type?','How do I animate a drill?','How do I move plans to my iPad?','How do I print a plan?','How do I add player names?'] });
@@ -2674,8 +2681,9 @@ function aiDrillJSON(d){
 //   restores it) and change {text, from} is the last change, so Try again redoes it from the same start.
 G.aiBusy=null; G.aiDraft=null;
 const AI_EXAMPLES={hockey:'2 on 0: two lines in opposite corners. The first player in each line skates up the boards, they pass the puck back and forth down the rink, and one of them shoots on the goalie.',
-  soccer:'2v1 to goal: two attackers start at the halfway line with one defender in front of the box. They pass twice and the second attacker shoots past the keeper.'};
-const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish'};
+  soccer:'2v1 to goal: two attackers start at the halfway line with one defender in front of the box. They pass twice and the second attacker shoots past the keeper.',
+  football:'Slant-flat vs air: shotgun QB, center, two receivers on the left. The outside receiver runs a slant, the slot runs to the flat, and the QB throws to the slant.'};
+const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish',football:'For example: add a linebacker and a corner, or make it a run play'};
 const aiIsEmpty=d=>!d||(!d.objects.length&&!d.lines.length);
 // The window. mode 'new' draws a new drill (words and/or a photo); 'change' changes the open drill.
 function aiOpen(mode){
@@ -2803,7 +2811,7 @@ function aiRetry(){ if(G.aiDraft) aiGenerate('', 'retry'); }
 // one bad drawing doesn't spoil the plan: a drill that can't be drawn keeps its name, minutes
 // and notes, with the setup written out, and the coach can draw it or try ✨ Change on it.
 G.aiPlanDraft=null; // {id, prevId, text} while a new AI plan is showing
-const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.'};
+const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.',football:'90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.'};
 function aiPlanSystem(){
   const S=SPORT.name.toLowerCase();
   return `You plan ${S} practices for a coach's practice-planning app. The coach describes the practice in plain words (length, age group or level, number of players, the skill or system to work on). You return the plan as JSON. The app then draws each drill on the ${TERM.surface} from your "draw" text, so describe each drill precisely.
