@@ -1,6 +1,7 @@
 // Hockey's starting content: the sample plan, built-in plan templates and library tags.
 import { newDrill, newPlan } from '../../shared/planner/data.js';
-import { uid } from '../../shared/planner/util.js';
+import { clone, uid } from '../../shared/planner/util.js';
+import { STARTER_DRILLS } from './drills.js';
 
 /* ================= sample plan ================= */
 export function samplePlan(){
@@ -30,6 +31,18 @@ export const BUILTIN_TPL=[
   {id:'b60',name:'60 min team practice',drills:[['Warm-up skate',8,'Edges, crossovers, stops and starts.'],['Passing and receiving',10,'Tape-to-tape, give-and-go.'],['Skill station',12,'Shooting or puck control.'],['Rush drill',12,'2-on-1 or 3-on-2, both ends.'],['Small-area game',12,'Battles, quick decisions.'],['Scrimmage or cool-down',6,'']]},
   {id:'b45',name:'45 min Mite stations',drills:[['Warm-up and fun skate',7,'Tag, follow the leader.'],['Stations (rotate every 8 min)',24,'Three stations: skating, puck control, shooting.'],['Small-area game',10,'Cross-ice, 3-on-3.'],['Wrap-up',4,'Water, high fives.']]},
   {id:'b75',name:'75 min with goalies',drills:[['Warm-up with goalie shots',10,''],['Skating and edges',10,''],['Breakouts',15,'D to D, wing on the wall.'],['Rushes',15,''],['Special teams',13,'Power play / penalty kill.'],['Game situations',12,'']]}];
+// Starter practices by age: whole plans made of the starter pack's drawn drills (drills.js),
+// listed in ＋ New plan beside the outlines. [drill id, minutes] pairs; minutes add up to the length.
+const pkPlan=(id,age,name,list)=>({id,age,name,drills:list.map(([k,m])=>{ const e=STARTER_DRILLS.find(x=>x.id===k), d=clone(e.drill); d.minutes=m; return d; })});
+export const STARTER_PLANS=[
+  pkPlan('sU8','U8','U8 · 45 min stations',[['pk-sharks',6],['pk-agility',10],['pk-weave',10],['pk-triangle',8],['pk-cross3v3',11]]),
+  pkPlan('sU10','U10','U10 · 60 min skills',[['pk-fig8',8],['pk-partner',10],['pk-cornerslot',10],['pk-giveandgo',10],['pk-corner1on1',10],['pk-cross3v3',12]]),
+  pkPlan('sU12','U12','U12 · 60 min breakouts and rushes',[['pk-2on0',8],['pk-partner',8],['pk-dtod',12],['pk-3on2',12],['pk-corner1on1',8],['pk-cross3v3',12]]),
+  pkPlan('sU14','U14','U14 · 75 min team play',[['pk-backcircle',8],['pk-stopstart',6],['pk-dtod',12],['pk-wheel',10],['pk-3on2',12],['pk-netfront',8],['pk-ppumbrella',10],['pk-keepaway',9]]),
+  pkPlan('sU16','U16','U16 / HS · 75 min game pace',[['pk-stopstart',6],['pk-2on0',8],['pk-wheel',12],['pk-3on2',12],['pk-pointscreen',10],['pk-netfront',8],['pk-ppumbrella',10],['pk-keepaway',9]]),
+  pkPlan('sAdult','Adult','Adult · 60 min drop-in',[['pk-partner',10],['pk-2on0',10],['pk-cornerslot',10],['pk-3on2',12],['pk-pointscreen',8],['pk-goaliepost',10]])];
+// The drill library lists the pack (shared/planner/library.js).
+export const STARTER_PACK=STARTER_DRILLS;
 export const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
 
 /* ================= Playbook (hockey) =================

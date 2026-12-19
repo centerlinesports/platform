@@ -103,3 +103,7 @@ export const PLAYBOOK={view:'half',first:true,practiceLabel:'Practice',formation
   tags:['Run','Pass','RPO','Quick','Play action','Screen','1st & 10','3rd down','Short yardage','Red zone','Goal line','2-minute','Defense','Special teams'],
   // How a play is flipped: Right ↔ Left in its name, and the field mirrored top to bottom.
   flipWords:[['Right','Left'],['Rt','Lt']]};
+
+// No starter drill pack or drawn starter practices for this sport yet (hockey has both).
+export const STARTER_PACK=[];
+export const STARTER_PLANS=[];

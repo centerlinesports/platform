@@ -5,7 +5,8 @@ import { DBNAME, STORE } from './constants.js';
 import { saveSettings } from './data.js';
 import { closeDrawer, exportPlans, openDrawer } from './files.js';
 import { SURFACE_STYLES } from 'sport/markup.js';
-import { parseRoster, rosterText, syncRosterNames } from './people.js';
+import { LINE_SETS, rosterAll } from './people.js';
+import { lastTeamLink } from './parents.js';
 import { applyView, refresh, renderAll, renderDrillList, renderHeader, renderRink } from './render.js';
 import { APP_VERSION, SPORT, TERM } from 'sport/sport.js';
 import { canEdit, menu, modal, teamColor } from './state.js';
@@ -54,8 +55,8 @@ export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPOR
    menu lists it only on phones. */
 export const MENU_SUBS={
   ai:['✨','AI tools',()=>[['aiOpen','✨','Describe a drill','Type or say it, AI draws it'],['aiChange','✨','Change this drill','Easier, harder, more players…'],['aiPlanOpen','✨','Plan a practice','A whole plan from a few words']]],
-  dl:['⬇︎','Download & print',()=>[['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
-  share:['🔗','Share a drill',()=>[['shareDrill','🔗','Share drill link','Anyone can open it'],['openLink','📥','Open a drill link…','Paste a link someone sent']]],
+  dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
   help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
@@ -66,7 +67,7 @@ function menuPlace(){ const r=$('#btnMore').getBoundingClientRect(); menu.style.
 export function openMenu(sub){
   if(menuFly){ menuFly.remove(); menuFly=null; }
   const ed=G.editMode;
-  let h=menuIt('runStart','▶︎','Run practice')+(ed?menuIt('library','📚','Drill library'):'')+'<hr>'
+  let h=menuIt('runStart','▶︎','Run practice')+(ed?menuIt('library','📚','Drill library')+menuIt('team','👥',LINE_SETS.length?'Team &amp; lines':'Team roster'):'')+'<hr>'
     +(ed?menuSubIt('ai'):'')+menuSubIt('dl')+menuSubIt('share')+menuSubIt('backup')+'<hr>'
     +(ed?`<span class="mset">${menuIt('settings','⚙︎','Settings')}</span>`:'');
   if(G.settings.pwHash) h+=ed?menuIt('lock','🔒','Lock editing'):menuIt('unlock','🔓','Unlock editing');
@@ -136,7 +137,7 @@ applySecs();
 export function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
-  menu.innerHTML=it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
+  menu.innerHTML=it('sharePlan','🔗','Share plan link')+it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
   const r=$('#btnPlanMenu').getBoundingClientRect(); menu.style.top=(r.bottom+6)+'px'; menu.style.right='auto'; menu.style.left=Math.max(8,Math.min(r.right-240,innerWidth-248))+'px'; menu.style.maxHeight=(innerHeight-r.bottom-14)+'px';
   menu.classList.add('show'); G.menuKind='plan'; }
 (()=>{ const list=$('#drillList'); let drag=null;
@@ -243,8 +244,8 @@ export function openSettings(tab){
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
   </div>
-  <h4>Roster</h4><p class="note" style="margin-top:0">One player per line, jersey number first, for example <b>17 Jake Smith</b>. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b> in the Plans panel. Names stay on this device; drill links never include them.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="fld" style="flex:1 1 180px">${esc(t.A.name)}<textarea id="rosA" rows="7" style="min-height:120px" placeholder="17 Jake Smith&#10;4 Ava Lee">${esc(rosterText('A'))}</textarea></label><label class="fld" style="flex:1 1 180px">${esc(t.B.name)}<textarea id="rosB" rows="7" style="min-height:120px">${esc(rosterText('B'))}</textarea></label></div>
+  <h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
+  <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn pri" data-act="team" data-v="players">👥 Open Team</button></div>
   <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div>
   <div class="pane" data-tab="rink"><div class="mlab">${TERM.Surface} style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
@@ -269,7 +270,6 @@ export function openSettings(tab){
   if(jump){ const j=$('#'+jump); if(j) setTimeout(()=>j.scrollIntoView({block:'start'}),30); }
   $('#sLab').value=G.settings.labelMode||'role';
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
-  for(const tm of ['A','B']){ const ta=$('#ros'+tm); ta.addEventListener('change',()=>{ G.settings.roster=G.settings.roster||{A:[],B:[]}; G.settings.roster[tm]=parseRoster(tm,ta.value); saveSettings(); syncRosterNames(); refresh(); }); }
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
     G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
@@ -328,11 +328,29 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.19.12',only:'hockey',items:()=>[
+  {v:'2026.12.19.16',only:'hockey',items:()=>[
     '🏒 Playbook: a new tab next to Plans for your set plays: power play, penalty kill, breakouts, faceoff plays, forechecks and 6 on 5. Plays are grouped by formation, with a call (PP1, PK1, B1…), tags, search and a small picture of each play.',
     'It starts with 11 plays to change or copy: 1-3-1 bumper, umbrella and overload power plays, box and diamond penalty kills, standard and reverse breakouts, offensive and defensive zone faceoff wins, a 1-2-2 forecheck and a 6 on 5 with the goalie pulled.',
     '＋ Play starts from a formation (5 on 5, Power play or Penalty kill) or one you saved. ⇄ Flip makes a mirror copy. ＋ Add to practice puts plays in a plan as a period that follows the play when you change it.',
     '🖨 Print wristband cards or a call sheet for the bench, grouped by Power play, Penalty kill, Breakout, Faceoff…']},
+  {v:'2026.12.19.14',items:()=>[
+    '👥 Team (⋯ menu): your roster as a list, with jersey numbers, names and positions. Add players one at a time or paste a whole list. A Here column counts the practices each player came to.',
+    ...(LINE_SETS.length?['Lines: set up 4 forward lines, 3 D pairs and 2 goalies, or tap ✨ Fill empty spots to fill them from the roster by position (players away today are skipped).',
+      '🏒 Use lines (This drill in the Plans panel): pick a line, a D pair and a goalie, and the drill’s players get their real names by position. Change your lines later and the drill follows. Run practice notes list who is on each line.']:[]),
+    'Video link on any drill (YouTube or any https link). It opens from the Plans panel and Run practice, and goes along in drill, plan and parent links.',
+    '👪 Parent & player link (⋯ → Share): a read-only page for families with the practices you tick, each drill’s picture, notes and video link, and ▶︎ Watch it move to play a drill on the '+TERM.surface+'. Send a snapshot link, or with Sync on, one team page link for the whole season that updates itself. Player names stay off unless you turn on first names and numbers.']},
+  {v:'2026.12.19.13',items:()=>[
+    `📄 Practice as PDF (⋯ → Download & print): the whole practice on one page, every drill with its ${TERM.surface} diagram, times, notes, stations and groups. It's a real PDF file, so on iPhone and iPad it goes straight to the Share sheet.`,
+    'Stations: give each station a coach and a focus, and see the rotation chart (which group is where, with clock times).',
+    `Stations on a Half view now split just that part of the ${TERM.surface}.`,
+    'Run practice: gold group tags show who is at each station, a warning beep 10 seconds before a rotation, and a big Rotate card showing where each group goes.',
+    'Printed plans show each station\'s coach and focus and the rotation chart.']},
+  {v:'2026.12.19.12',items:()=>[
+    'Share a whole practice by link: ⋯ → 🔗 Share → Share plan link (or ⋯ on This plan). Whoever opens it sees every drill in any browser, then ▶︎ Open and play, and can keep it. No account, nothing uploaded; roster names stay on your device.',
+    'Open a shared link… (⋯ → 🔗 Share) takes plan links as well as drill links.',
+    '✨ Plan a practice has age-group presets: tap U8, U10, U12, U14, '+(SPORT.id==='football'?'HS':'U16/HS')+' or Adult and a length, and the plan follows that age\'s rules. The text box is optional once an age is picked.',
+    ...(SPORT.id==='hockey'?['⭐ Starter drill pack: 21 new drills, drawn and animated with coaching notes, tagged by skill and age. 📚 Library → Show → ⭐ Starter pack.',
+      '⭐ Starter practices by age in ＋ New plan: U8, U10, U12, U14, U16/HS and Adult, every drill drawn. No AI key needed.']:[])]},
   {v:'2026.12.19.11',only:'football',items:()=>[
     '🏈 Playbook: your plays get their own tab, first in the Plans panel. Plays are grouped by formation, with a call (the wristband number), tags (Run, Pass, 3rd down, Red zone…), search, and a small picture of each play.',
     '＋ Play starts from a formation (Shotgun Trips, 2x2, I-Form, Singleback, Pistol, Empty, a 4-3 defense, Punt) or one you saved with 💾 Save formation. ✨ AI can draw a play from words or a whiteboard photo.',

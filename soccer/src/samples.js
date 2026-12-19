@@ -33,3 +33,7 @@ export const BUILTIN_TPL=[
   {id:'b45',name:'45 min U8 stations',drills:[['Warm-up and fun',7,'Tag with a ball, red light green light.'],['Stations (rotate every 8 min)',24,'Three stations: dribbling, passing, shooting.'],['Small-sided game',10,'3v3, no goalkeepers.'],['Wrap-up',4,'Water, high fives.']]},
   {id:'b75',name:'75 min with goalkeepers',drills:[['Warm-up and keeper handling',10,''],['Possession',15,'Rondos into positional play.'],['Build-up from the back',15,'Keeper and back line, play through the thirds.'],['Attacking patterns',15,'Overlaps, crosses and finishing.'],['Set pieces',8,'Corners and free kicks.'],['Scrimmage',12,'']]}];
 export const TAG_PRESETS=['Warm-up','Dribbling','Passing','Shooting','Finishing','Possession','Rondos','Pressing','Defending','Transitions','Small-sided games','Goalkeepers','Set pieces','Conditioning','Cool-down','Fun','Full field','Half field','Stations','U8','U10','U12','U14','U16+'];
+
+// No starter drill pack or drawn starter practices for this sport yet (hockey has both).
+export const STARTER_PACK=[];
+export const STARTER_PLANS=[];

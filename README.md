@@ -345,6 +345,7 @@ Each app is a static web app. Details are in each folder's own README and docs.
 | Code | One shared planner core (`shared/planner/`, ES modules) plus a small sport pack in each app's `src/`, joined into one `hockey.html` / `soccer.html` / `football.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS), `golf.js` (logic) and `courselist.js` (shared course list); no app build. `build.mjs` only makes `how-to.html` and copies the shared `gistsync.js` and `helpchat.js` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
 | Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to our servers; optional sync goes to the user's own GitHub (below). | localStorage key `clsGolf.v1` (courses and rounds), settings in `clsGolf.settings`. Nothing is sent to our servers; optional sync goes to the user's own GitHub. The shared course list is the static file `golf/courses.json`, edited in the app and published to this repo with a GitHub token. The optional online course search asks OpenGolfAPI, and only on a tap: it sends the typed name or a location rounded to about a mile. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
 | Moving data | Optional sync between devices through an encrypted secret Gist in the user's own GitHub account (`shared/gist-sync.js`); Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Optional sync between devices (same `shared/gist-sync.js` engine as the planners); Export/Import one JSON backup; import merges by id | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
+| Parent & player link | A read-only team page for families (`shared/planner/parents.js`): a snapshot packed into the link, or one season-long link whose data sits encrypted in a second secret gist in the coach's own GitHub (the Sync token), updated after each sync. No server of ours, no accounts; player names only if the coach turns them on | — | — |
 | Offline | `sw.js` service worker keeps a copy; shows an **Update ready** popup (Update now / Not now) when a new `hockey.html` / `soccer.html` / `football.html` is posted | `sw.js` keeps a copy for use on the course with no signal; same **Update ready** popup, only when `golf.js` `VERSION` changes | Needs a connection (phones talk to the big screen live) |
 | Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | `manifest.webmanifest` | `app/manifest.webmanifest` |
 | Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | Playwright smoke tests in `golf/tests/` (also check the golf math) | `node --test` unit tests in `test/`; the workflow also fails if `app/` doesn't match the source |
@@ -385,6 +386,8 @@ Each app is a static web app. Details are in each folder's own README and docs.
 - **Privacy:** the description and drill go to the AI company the coach picked under that company's terms; roster names are never sent. Gemini's free tier may be used by Google to improve its products, which the in-app guide says.
 
 ---
+
+**Stations and the practice PDF (planners).** Station layout lives in the core (`stnLayout`, `stnMarkup` in `shared/planner/draw.js`): each pack only gives its full-surface split (`STN_REGIONS`), and on a half or end view the core splits what is on screen. The rotation rule is simple and printed everywhere the same way: group *g* is at station *(g + rotation) mod stations*. **📄 Practice as PDF** (`planPDFCanvases` in `video.js`) draws the plan onto 1700×2200 canvases (US Letter at 200 dpi) and `pdfFromCanvases` in `files.js` writes the PDF by hand (one JPEG per page, no library), so it works offline and on iPhone without the print dialog.
 
 ## 9. Making changes
 
@@ -459,6 +462,44 @@ Giving the apps away free does not lose money as long as that stays true. Money 
 With caps like these, the worst case per user is known in advance: the allowance times the cost per request stays well under the subscription price.
 
 Today, with bring-your-own-key, the cap is the coach's own: the in-app guide tells coaches to set a spend limit at their AI company and to buy a small prepaid balance.
+
+## 13. Football competitors (December 2026)
+
+A summary of the football comparison chart (December 2026, updated after the Football Playbook shipped in PR 84). Prices are from each maker's site or App Store listing in December 2026 and will change; nothing was installed or signed up for, so features behind a login are as the makers describe them.
+
+**Where Center Line stands.** Football apps mostly draw plays for game day (playbooks, wristbands, call sheets). Practice planners mostly write text or list drills. Center Line is the only one found that does all of this, free, offline and with no account: a playbook with formations, one-tap Flip, wristband cards and call sheets; timed practice plans with plays linked into team periods; a sideline run mode; AI that draws a drill or a whole practice, or reads a whiteboard photo; animation with TV-style camera angles; and field styles with a midfield logo.
+
+![Feature grid: Center Line against 12 football apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/football-feature-matrix.png)
+
+*Feature grid (December 2026). Bright green: yes. Dark green: partly, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column.*
+
+| App | Price (Dec 2026) | Platforms | What it is | AI | Animation | Wristbands | Account |
+|---|---|---|---|---|---|---|---|
+| **Center Line Football Playbook** | Free (coach's own AI key) | Web: Mac, iPad, iPhone | Playbook and practice plans, run mode | Draws drills and practices, photo to drill | Yes, TV camera angles | Yes, plus call sheets | None |
+| Endzone Engine | $109.99/yr Pro, $174.99/yr Elite | iPhone, iPad | Plays plus practice schedules | Text to play, image or PDF import | Yes | No | Yes |
+| RC Football | Free tier (10 AI actions/mo); $49 or $99/yr | Web | Plays, drill library, practice planner | Text to play, photo of a paper play | Not mentioned | Yes (top plan) | To save |
+| Wylie's Play Maker | Free | Web | Plays only | Text to play (Claude) | No | Yes | None |
+| Playwrist | $6.99 to $19.99/mo | Web | Flag football plays only | Text to play, critique, game-day calls | Yes | Yes | Yes |
+| Football Play Card | $36 to $948/yr; teams $192 to $768/yr | Web, iPhone, iPad | Playbook, game plans, practice scripts | Player quizzes only | Yes | Yes | Yes |
+| Pocket Coach Board | $17.99/yr | iPhone, iPad | Plays, practice scripts, drill cards | AI chat, drill generation | Yes | No | Sign in with Apple |
+| Tackle Football Playmaker X | $10.99 to $15.99/mo | iPhone, iPad | Plays only | No | Yes | Yes | Yes |
+| FirstDown PlayBook | Not shown (trial) | Web, phone, tablet | 35,000+ plays, practice scripts, scouting | Play search | No | Yes | Yes |
+| Football Blueprint | $19.99 once | iPhone, iPad, Mac | Drills on video, 94+ plays, practice plans | No | No | No | Not stated |
+| Coach Planner: USA Football | Free | iPhone, iPad | Expert drills, practice plans, team chat | No | No | No | Likely |
+| SnapCount AI | Free (3 plans/mo); $10/mo | Web | Text practice plans and game plans | Writes plans | No field | No | Yes |
+
+**Closest rivals.** Endzone Engine is closest on features (AI plays, photo import, animation, offline, practice schedules) but costs $110 a year with an account. Wylie's Play Maker is closest in spirit (free, browser-only, no account, AI on Claude) but has no animation or practice plans. Football Play Card is the best-known name (USA Football partner) and has the deepest formation set.
+
+**Where Center Line is still behind.**
+- **Library depth:** 8 formation presets plus your own, against Football Play Card's 36 formations with auto-aligned defenses and FirstDown's 35,000+ plays.
+- **Player accounts and quizzes** (Football Play Card); Center Line shares by drill link, video or print.
+- **Flag football** (5v5 to 9v9): Playwrist, RC Football and Wylie's support it; Center Line is 11-player with high school hashes.
+- **Bring-your-own key** is a hurdle next to RC Football's free AI actions (see section 12).
+- **Not in the App Store**, where eight of these are found.
+
+**Ideas from the comparison.** More formations and defensive fronts (Wing-T, Pro, Twins, 3-4, 4-2-5); a flag football field option; a whole-plan share link that plays every drill in a browser.
+
+Also looked at, not charted: TacticalPad (multi-sport 3D whiteboard, no American football; a rival for soccer), PlaySheet (a simple play-picture viewer), GoRout (wrist devices for play calls) and Pro Quick Draw (college and high school standard).
 
 ---
 
