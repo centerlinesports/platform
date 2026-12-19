@@ -395,7 +395,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 
 ### 3D view
 
-Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and simple player figures in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck stands out (see **✨ Highlight** below).
+Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and simple player figures in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They skate like hockey players: crouched with knees bent, pushing each skate out to the side and back, then gliding, with the stick low in front. They lean into turns and cross over, and backward skaters use C-cuts. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck stands out (see **✨ Highlight** below).
 
 **Move the camera**
 

@@ -2314,6 +2314,7 @@ function openHelp(){
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
   {v:'2026.12.19.9',only:'hockey',items:()=>[
+    '🧊 3D: the players now skate instead of walking: a low crouch with bent knees, a push out to the side and back with a glide between pushes, the stick low in front, a lean and crossovers on turns, and C-cuts when skating backward.',
     '🧊 3D: tap 👁 Player, then tap any player, to see the drill through their eyes: the camera rides at their helmet and looks where they skate. Drag to look around; double-tap to look ahead again. TV, End, Goalie or Top takes you back out.',
     '🧊 3D: ✨ picks how the player with the puck stands out on the 3D ice: Glow, Ring (a spinning ring and a pass lane to the teammate the puck is going to), Pressure (the nearest defender’s pressure, yellow to red, and the receiver green when open), Spotlight (the arena dims and lights follow the play) or Off. It is the same setting as the flat view.',
     '🧊 3D: 🎬 Video now records the 3D view when it is open, from the camera you picked (even a player’s eyes), with the drill name, step and captions, as an MP4 on iPhone, iPad and Mac Safari.']},
@@ -3710,9 +3711,13 @@ function v3Figure(o){
   const T=V3.T, g=new T.Group(), off=o.type==='ref'||o.type==='linesman', coach=o.type==='coach'||off, goalie=!coach&&o.role==='G';
   const jersey=off?OFF_JERSEY:coach?(o.color||'#334155'):(o.color||teamColor(o.team)), pants=coach?'#1f2937':'#111827', helmet=coach?'#e2e8f0':'#0f172a', skin='#e8b98f';
   const body=new T.Group(); g.add(body); g.add(v3Shadow(goalie?2:1.5));
-  const legs=[]; for(const z of [-.36,.36]){ const leg=new T.Group(); leg.position.set(0,2.6,z);
-    leg.add(v3Box(goalie?.9:.42,2.4,goalie?.75:.42,goalie?'#f8fafc':pants,0,-1.2,0)); leg.add(v3Box(1.05,.28,.34,'#0b0f17',.15,-2.45,0)); g.add(leg); legs.push(leg); }
-  const up=new T.Group(); up.position.y=2.6; body.add(up);
+  // Legs with knees: hip → thigh → knee → shin → ankle → skate. v3Leg() poses them so the
+  // blade stays flat on the ice whatever the knee and hip do.
+  const HIP=goalie?2.3:coach?2.85:2.45, legs=[]; for(const z of [-.36,.36]){ const hip=new T.Group(); hip.position.set(0,HIP,z); hip.rotation.order='XZY';
+    const knee=new T.Group(); knee.position.y=-1.3; const ankle=new T.Group(); ankle.position.y=-1.3; const wd=goalie?.9:.44, dp=goalie?.8:.44, pc=goalie?'#f8fafc':pants;
+    hip.add(v3Box(wd,1.4,dp,pc,0,-.62,0)); knee.add(v3Box(wd*.9,1.35,dp*.9,goalie?'#f8fafc':'#1f2937',0,-.65,0)); ankle.add(v3Box(1.05,.3,.36,'#0b0f17',.15,-.15,0)); ankle.add(v3Box(1.2,.06,.08,'#cbd5e1',.15,-.3,0));
+    knee.add(ankle); hip.add(knee); g.add(hip); hip.userData={knee,ankle,side:z<0?-1:1,h:HIP-.3}; legs.push(hip); }
+  const up=new T.Group(); up.position.y=HIP; body.add(up);
   const torso=v3Cyl(goalie?1.0:.78,goalie?.86:.64,2.1,jersey); torso.position.y=1.05; up.add(torso);
   const sh=new T.Mesh(new T.SphereGeometry(goalie?1.05:.84,16,10),v3Mat(jersey)); sh.scale.set(.85,.5,1.1); sh.position.y=2.05; up.add(sh);
   const head=new T.Mesh(new T.SphereGeometry(.44,16,12),v3Mat(skin)); head.position.y=2.75; up.add(head);
@@ -3721,19 +3726,43 @@ function v3Figure(o){
   // Arms reach forward to the stick held low on the right.
   up.add(v3Rod([0,1.95,-.85],[.95,1.05,-.45],.17,jersey)); up.add(v3Rod([0,1.95,.85],[1.05,1.15,.4],.17,jersey));
   if(goalie){ up.add(v3Box(.35,.95,.75,'#f8fafc',1.05,1.1,-.55)); up.add(v3Box(.6,.6,.6,'#f8fafc',1.0,1.2,.6)); }
-  const stick=new T.Group(); const sc=coach?'#94a3b8':'#c08a4b';
-  if(goalie){ stick.add(v3Rod([1.05,1.0,-.4],[1.6,-2.3,-.2],.08,sc)); stick.add(v3Box(.2,.3,1.6,sc,1.65,-2.45,.4)); }
-  else { stick.add(v3Rod([1.05,1.1,.4],[2.6,-2.45,1.0],.07,sc)); stick.add(v3Box(.95,.28,.09,'#0b0f17',2.95,-2.45,1.05)); }
-  if(!off) up.add(stick);
+  const stick=new T.Group(); const sc=coach?'#94a3b8':'#c08a4b', lean=goalie?-.15:coach?-.08:-.55;
+  // The stick hangs from the hands (which lean with the upper body) to a blade flat on the ice,
+  // low and out in front, so it is drawn in the unleaned body group.
+  const hand=([x,y,z])=>[x*Math.cos(lean)-y*Math.sin(lean),HIP+x*Math.sin(lean)+y*Math.cos(lean),z];
+  if(goalie){ const h=hand([1.05,1.0,-.4]); stick.add(v3Rod(h,[h[0]+.5,.3,-.2],.08,sc)); stick.add(v3Box(.2,.3,1.6,sc,h[0]+.55,.15,.4)); }
+  else { const h=hand([1.0,1.1,-.02]), bx=coach?2.5:3.1; stick.add(v3Rod(h,[bx,.2,.85],.07,sc)); stick.add(v3Box(.95,.28,.09,"#0b0f17",bx+.35,.14,.9)); }
+  if(!off) body.add(stick);
   // Officials: black-and-white stripes, and the referee's orange armband on each arm.
   if(off){ const sm=v3StripeMat(); up.traverse(m=>{ if(m.material===V3.mats['l'+OFF_JERSEY]) m.material=sm; });
     if(o.type==='ref') for(const [a,b] of [[[0,1.95,-.85],[.95,1.05,-.45]],[[0,1.95,.85],[1.05,1.15,.4]]]){ const L=(f)=>a.map((v,i)=>v+(b[i]-v)*f); up.add(v3Rod(L(.25),L(.45),.21,'#f97316')); } }
   // The label above the head: role and number (F1, D2, G), or the jersey number, like the flat view.
   const S=v3Size(), lab=v3Label(off?(o.type==='ref'?'REF':'LINES'):innerLabel(o),off?'#111827':jersey,1/S); lab.position.y=7.4; g.add(lab); g.scale.setScalar(S);
-  if(goalie){ up.rotation.z=-.15; up.position.y=2.2; for(const l of legs){ l.position.y=2.4; l.scale.y=.92; } }
-  else up.rotation.z=coach?0:-.28; // skaters lean forward
-  return {g,legs,up,lean:up.rotation.z,goalie,coach,lab};
+  up.rotation.z=lean; // skaters bend well forward at the waist
+  const e={g,legs,up,body,lean,goalie,coach,lab,mv:0,roll:0}; v3Stride(e,0,0,false,0); return e;
 }
+// Pose one leg: th = thigh swing (+ forward), side = out to the side (+ away from the body),
+// with the knee bent just enough that the blade sits on the ice, and the blade kept flat.
+function v3Leg(L,th,side){ const u=L.userData, need=u.h/Math.max(.5,Math.cos(side)), c=v3Clamp(need/1.3-Math.cos(th),-1,1), shin=-Math.acos(c);
+  L.rotation.x=-u.side*side; L.rotation.z=th; u.knee.rotation.z=shin-th; u.ankle.rotation.z=-shin; u.ankle.rotation.x=u.side*side*.6; }
+// Skating, not walking: a deep crouch, each leg pushes out to the side and back, then comes back
+// under the body for a glide; the body moves over the gliding leg with no bob. Backward skating
+// uses C-cuts (each foot sweeps out and forward). On turns the skater leans in and the outside leg
+// crosses over. mv eases 0..1 with speed; ph is the stride phase (advances with distance skated).
+function v3Stride(e,ph,mv,back,turn){ const [L,R]=e.legs, roll=e.roll=e.roll+(v3Clamp(turn,-.4,.4)*mv-e.roll)*.2;
+  if(e.goalie){ v3Leg(L,.35,.38); v3Leg(R,.35,.38); return; }
+  const base=e.coach?.12:.62, u=((ph/(2*Math.PI))%1+1)%1;
+  // Each leg pushes for 40% of its half-cycle, then glides back under the body.
+  const push=k=>{ const x=(u-k*.5+1)%1; return x<.4?Math.sin(Math.PI*x/.4):0; }, pl=push(0)*mv, pr=push(1)*mv;
+  if(back){ v3Leg(L,base*.7+pl*.45,.08+pl*.5); v3Leg(R,base*.7+pr*.45,.08+pr*.5); }
+  else {
+    // Crossover: on a turn the outside leg comes over in front of the inside one while it recovers.
+    const xo=Math.abs(roll)>.12?Math.min(1,(Math.abs(roll)-.12)*4):0, outL=roll<0, rec=k=>{ const x=(u-k*.5+1)%1; return x>=.45&&x<.95?Math.sin(Math.PI*(x-.45)/.5):0; };
+    v3Leg(L,base-pl*.7,.06+pl*.45-(outL?xo*rec(0)*.35:0)); v3Leg(R,base-pr*.7,.06+pr*.45-(!outL?xo*rec(1)*.35:0)); }
+  // Weight over the gliding leg (a sideways shift, not up and down), and a lean into turns.
+  const shift=(pr-pl)*.28; e.up.position.z=shift; e.up.rotation.x=-roll*.9+(pr-pl)*.05;
+  for(const l of e.legs) l.position.z=(l.userData.side*.36)+shift*.4;
+  e.up.rotation.z=e.lean+(back?.3*mv:0); e.up.rotation.y=(pl-pr)*.12; }
 const OFF_JERSEY='#fafafb';
 function v3StripeMat(){ if(!V3.stripeMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=64; cv.height=8; const x=cv.getContext('2d'); x.fillStyle='#f8fafc'; x.fillRect(0,0,64,8); x.fillStyle='#111827'; for(let i=0;i<64;i+=16) x.fillRect(i,0,8,8);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(2,1); V3.stripeMat=new T.MeshLambertMaterial({map:t}); } return V3.stripeMat; }
@@ -3804,7 +3833,7 @@ function v3Sync(){
   const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+G.settings.size+G.settings.labelMode+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
   if(sig!==V3.sig){ V3.sig=sig; V3.texDirty=true; v3Rebuild(); }
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
-  const F=G.A?G.frame:null; if(F===V3.lastF&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
+  const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
   const st=G.A&&G.A.steps[G.A.si], kind=new Map(), lift=new Map(), gk=[];
   if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur)));
     if(tr.actor) kind.set(tr.actor,tr.l.kind); else gk.push(tr.l.kind);
@@ -3815,13 +3844,13 @@ function v3Sync(){
     if(o.type==='resurfacer'){ e.g.rotation.y=-((p.rot??o.rot)||0)*Math.PI/180; continue; }
     if(!e.legs) continue;
     const q=V3.prev.get(o.id); let h=V3.head.get(o.id); if(h===undefined) h=V3.face.has(o.id)?V3.face.get(o.id):(o.role==='G'?(o.x>SCENE3D.w/2?Math.PI:0):(o.type==='coach'||o.type==='ref'||o.type==='linesman')?Math.atan2(SCENE3D.h/2-o.y,SCENE3D.w/2-o.x):(o.team==='B'?Math.PI:0));
-    let speed=0;
-    if(q&&F){ const dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); speed=d; if(d>.02){ let a=Math.atan2(dy,dx); if(kind.get(o.id)==='back') a+=Math.PI; h=v3Ang(h,a,.35); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; }
-      e.phase=(e.phase||0)+d*.55; }
+    let speed=0, turn=0; const h0=h;
+    if(q&&F){ const dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); speed=d; if(d>.02){ let a=Math.atan2(dy,dx); if(kind.get(o.id)==='back') a+=Math.PI; h=v3Ang(h,a,.35); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; turn=(v3Ang(h0,a,1)-h0)/Math.max(d,.3)*2.2; }
+      e.phase=(e.phase||0)+Math.min(d,3)*.36; }
     if(!F){ V3.head.delete(o.id); h=V3.face.has(o.id)?V3.face.get(o.id):h; e.phase=0; }
     V3.head.set(o.id,h); V3.prev.set(o.id,{x:p.x,y:p.y}); e.g.rotation.y=-h;
-    // A simple stride while skating: legs swing and the body sways a little.
-    const sw=speed>.02&&!e.goalie?Math.sin(e.phase):0; e.legs[0].rotation.z=sw*.45; e.legs[1].rotation.z=-sw*.45; e.up.rotation.x=sw*.06;
+    // Skating strides while moving; they ease in and out so a stop glides to the ready crouch.
+    if(fresh||!(G.A&&G.A.playing)) e.mvT=speed>.02&&!e.goalie?1:0; /* a repeated frame is not a stop */ e.mv+=((e.mvT||0)-e.mv)*.15; if(e.mv>.01||Math.abs(e.roll)>.01) V3.moving=true; v3Stride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn);
   }
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck); e.g.position.set(v3X(q.x),lift.get('g'+i)||0,v3Z(q.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
