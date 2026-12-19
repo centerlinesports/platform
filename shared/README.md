@@ -42,8 +42,9 @@ Claude, OpenAI or Gemini key (Settings → ✨ AI, kept only in localStorage), a
 the pack, a direct `fetch()` to the AI company, and `aiBuildDrill()`, which turns the model's
 JSON into a checked, normal drill. Each pack exports `AI_PACK` from `sport.js`:
 `{w, h, unit, guide}`, the surface size in drill units and a plain-English description of the
-landmarks (lines, nets/goals, faceoff dots, corners) with their coordinates. A new sport needs
-only that. The design and trade-offs are in section 8 of the site `README.md`.
+landmarks (lines, nets/goals, faceoff dots, corners) with their coordinates, plus an optional
+`sketch` line (how coaches draw that sport, for 📷 Photo). A new sport needs only that. The same
+module also does ✨ Change this drill (with Easier, Harder, Age group), ✨ Plan a practice and 📷 Photo. The design and trade-offs are in section 8 of the site `README.md`.
 
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 

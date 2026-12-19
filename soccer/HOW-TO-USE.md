@@ -614,7 +614,7 @@ Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Ask a question*
 
 ## 18. Describe a drill with AI (optional)
 
-Type or say a drill in plain words and AI draws it for you: the players, where they run, the passes, the shot, the steps and the captions. For example:
+Type or say a drill in plain words, or snap a photo of a sketch, and AI draws it for you: the players, where they run, the passes, the shot, the steps and the captions. For example:
 
 > *2v1 to goal: two attackers start at the halfway line with one defender in front of the box. They pass twice and the second attacker shoots past the keeper.*
 
@@ -623,13 +623,49 @@ The drill opens as a **draft** on the field and plays once so you can watch it. 
 | Button | What it does |
 |---|---|
 | **✓ Keep** | Keeps the drill. From here it's a normal drill: move players, reshape lines, change steps. |
-| **✎ Change…** | Say what to change (*make it 3 on 0*, *add a defender*, *shoot from the other side*) and AI redraws it. |
+| **✎ Change…** | Say what to change, or use the one-tap buttons below (*make it 3 on 0*, *add a defender*, *shoot from the other side*) and AI redraws it. |
 | **↻ Try again** | Asks for a fresh version of the same description. |
 | **Discard** | Removes the draft and goes back to the drill you were on. |
 
 Open it with **⋯ → ✨ Describe a drill (AI)** or **✨ AI** next to **＋ Drill** in the Plans panel. The new drill goes right after the drill you were on.
 
 **Speak instead of typing:** tap **🎤 Speak** and talk; tap **■ Stop** when you're done. On iPhone and iPad you can also tap the 🎙 mic on the keyboard. Say who starts where, where they go, who passes to whom, and who shoots. Tip: on a Mac, ⌘+Return draws it.
+
+### Change any drill by saying how
+Open any drill, then tap **☰ → This drill → ✨ Change with AI** (or **⋯ → ✨ Change this drill (AI)**). Say what to change, for example *add a second defender, or make the shot a first-time finish*, and tap **✨ Change it**. AI changes the drill in place: same spot in the plan, same library link and stations, and players it keeps keep their roster names. A bar then offers:
+
+| Button | What it does |
+|---|---|
+| **✓ Keep** | Keeps the change. |
+| **↶ Put back** | Puts the drill back exactly as it was before AI touched it. |
+| **↻ Try again** | Asks for a fresh version of the same change. |
+| **✎ Change…** | Change it again; each change builds on the last. **Put back** still goes all the way back. |
+
+**Undo** (⌘Z) also steps back one AI change at a time.
+
+### Easier, harder, or for an age group (one tap)
+The Change window has three one-tap buttons above the text box:
+- **− Easier**: fewer players moving at once, simpler passes, shorter routes, more space.
+- **＋ Harder**: adds pressure (a defender), more passes, a quicker pace or a read.
+- **Age group…**: pick U8, U10, U12, U14, U16, U18 or Adults. Small-area drills and lots of ball touches for the youngest; game speed and reads for older players. The age goes in the drill name.
+
+Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
+
+### Plan a whole practice
+**⋯ → ✨ Plan a practice (AI)**, or **＋ New plan → ✨ Plan it with AI**. Say how long, the age group or level, how many players, and what to work on, for example:
+
+> *75 minutes, U10, work on passing and finishing. 12 players, half a field.*
+
+AI plans the practice first (a warm-up, drills that build toward the focus, and a game or cooldown, with minutes that add up and coaching points for each), then draws every drill, three at a time; the window shows *Drawing the drills: 2 of 6 done*. It opens as a **new plan**, so your other plans are untouched. A bar offers **✓ Keep plan**, **Discard plan** (deletes it and goes back to the plan you were on) and **☰ Drills** to look through them. If one drill can't be drawn, it still comes with its name, minutes and coaching points, plus the setup written out in its notes: draw it yourself or try **✨ Change with AI** on it.
+
+A plan is one AI call to plan it plus one per drill, so it costs about as much as five to eight drills.
+
+### From a photo or screenshot of a drill
+In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take a photo of a whiteboard or paper or pick one (including a screenshot from a book, a video or another app); on a Mac, choose an image file. Add a note if the sketch leaves something out (*the O is a defenseman*, *shoot on the right net*), then tap **✨ Draw it**. AI:
+- **draws it** on the field as an animated drill (a draft to Keep, Change, Try again or Discard), and
+- **writes what the drill does** in the drill's notes (☰ → This drill → Notes): the setup, who runs where, the passes and the shot, then a few coaching points.
+
+It reads the usual symbols: X, O or numbers for players, GK for the keeper, a solid line for a run, a wavy line for dribbling, a dashed line for a pass, and a double arrow for a shot. The photo is shrunk on your device before it's sent (it costs about the same as a typed drill) and is not saved anywhere. If the picture isn't a drill diagram, you'll see a message instead of a drill.
 
 ### What it costs, and why you need a key
 The app is free and has no server, so the AI isn't built in. You use **your own key** from one AI company and pay them directly, a little at a time:
@@ -659,7 +695,7 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 
 ### Privacy
 - Your key is saved **only on this device**. It is never put in exports, backups, sync, or drill links. **Remove it** in Settings → ✨ AI.
-- When you describe a drill, your words (and the drill, when you change one) go **straight from this device to the AI company you picked**, using your key. Roster names are never sent. Nothing goes to Center Line Sports.
+- When you use ✨, your words (plus the drill when you change one, and the photo when you add one) go **straight from this device to the AI company you picked**, using your key. Roster names are never sent. Nothing goes to Center Line Sports.
 - Anyone who can open the app on this device can use the key, so keep a spend limit on it.
 
 ### If something goes wrong
@@ -668,5 +704,6 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 | *The AI key was not accepted* | Copy the key again from the company's site and tap **📋 Paste key**. |
 | *The account has no credit yet* | Add $5 of credit on the company's billing page. |
 | *Slow down, or out of credit* | Wait a minute and try again; check the billing page. |
+| *That photo doesn't look like a drill sketch* | Take a straighter, closer photo with the whole drawing in it, or describe the drill in words. |
 | *Could not reach the AI service* | You're offline. Everything else in the app still works offline; only ✨ needs internet. |
 | The drill isn't quite right | Tap **✎ Change…** and say what to fix, or **Keep** it and fix it by hand. AI drafts are a head start, not the final word. |

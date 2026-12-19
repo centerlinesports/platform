@@ -27,7 +27,7 @@ export async function histPick(t,asCopy){ const h=(await store.get('hist:'+G.pla
 // The built-in templates (BUILTIN_TPL) are in the sport pack's samples.js.
 export function tplToPlan(t){ const p=newPlan(t.name); p.drills=t.drills.map(d=>{ if(Array.isArray(d)){ const n=newDrill(d[0]); n.minutes=d[1]; n.notes=d[2]; return n; } const c=clone(d); c.id=uid(); delete c.libId; return normDrill(c); }); return p; }
 export function openNewPlan(){ const mine=G.db.templates||[];
-  openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button>
+  openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button><button class="btn" data-act="aiPlanOpen"><b>✨ Plan it with AI</b><span>Describe the practice: AI picks the drills and draws them</span></button>
    ${mine.map(t=>`<div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Your template · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+(+d.minutes||0),0)} min</span></button><button class="btn danger" data-act="delTpl" data-id="${t.id}" aria-label="Delete template">🗑</button></div>`).join('')}
    ${BUILTIN_TPL.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Outline · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+d[1],0)} min</span></button>`).join('')}</div>
    <p class="note">Save any plan as your own template with <b>Save as template</b> in the Plans panel.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
