@@ -7,6 +7,7 @@ import { TH, getView, ghostMarkup, lineMarkup, objIcon, objMarkup, rinkMarkup, s
 import { renderRunBar } from './run.js';
 import { hlLayers, hlStyle } from './highlight.js';
 import { aiRenderDraft } from './ai.js';
+import { renderTeamBox } from './people.js';
 import { COLORS, KIND, OBJ_NAMES, ORDER, PLACE_TOOLS, ROLES, SPORT, TERM, TOOL_GROUPS, isMover } from 'sport/sport.js';
 import { board, canEdit, ctxEl, fitTilt, getSel, inMulti, linesLayer, maxStep, objLayer, objName, rinkLayer, stage, teamColor, toolsEl, uiLayer, world } from './state.js';
 import { save, touch } from './storage.js';
@@ -199,7 +200,7 @@ export function renderStations(){ const box=$('#stnBox'); if(!box) return; const
   const k=G.drill.id+':'+st.n+':'+canEdit(); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
   box.innerHTML=`<div class="fld" style="margin-bottom:4px">Stations <span class="note">(split the ${TERM.area} and rotate groups)</span></div><div class="cseg" style="display:inline-flex">${[[0,'None'],[2,'2'],[3,'3'],[4,'4']].map(([v,l])=>`<button class="${st.n===v?'on':''}" data-act="stnN" data-v="${v}"${dis}>${l}</button>`).join('')}</div>`+
    (st.n?`<label class="fld">Rotate every (minutes)<input id="stnEvery" type="number" min="1" max="60" inputmode="numeric" value="${st.every}"${dis}></label>`+[...Array(st.n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-stn="${i}" maxlength="30" placeholder="Station ${i+1}" value="${esc(st.names[i]||'')}"${dis}></label>`).join(''):''); }
-export function renderDrawer(){ renderCaptions(); renderStations();
+export function renderDrawer(){ renderCaptions(); renderStations(); renderTeamBox();
   renderPlanList(); renderDrillList();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!canEdit(); };
   setV('#pName',G.plan.name); setV('#pDate',G.plan.date||''); setV('#dName',G.drill.name); setV('#dMin',G.drill.minutes); setV('#dNotes',G.drill.notes);

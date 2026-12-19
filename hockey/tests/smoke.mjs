@@ -51,7 +51,9 @@ const DEVICES = [
 
 let passed = 0, failed = 0;
 const results = [];
+// ONLY=regex runs just the tests whose names match (handy while working on one feature).
 async function test(device, name, fn) {
+  if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
   try { await fn(); passed++; results.push(`  ✓ ${device}: ${name}`); }
   catch (e) { failed++; results.push(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
 }
@@ -401,6 +403,71 @@ for (const dev of DEVICES) {
     ok(!(await page.evaluate(() => JSON.stringify(packDrill(drill)))).includes('Jake'), 'names leaked into share link');
   });
 
+  await test(D, '👥 Team: positions, lines filled from the roster, Use lines names a drill by position', async () => {
+    const r = await page.evaluate(() => {
+      settings.roster.A = parseRoster('A', '9 Sam Cole LW\n17 Jake Smith C\n12 Max Ruiz RW\n4 Ava Lee D\n5 Kai Park D\n30 Lia Wong G\n8 Noor Ali');
+      G.teamSide = 'A'; openTeam('lines'); ACT.linesFill();
+      const L = linesData(), name = id => (rosterById(id) || {}).name || '';
+      const line1 = L.f[0].map(name), pair1 = L.d[0].map(name), g1 = name(L.g[0][0]);
+      // A drill with LW / C / RW / D / D / G players (Team A)
+      const d = newDrill('Lines test'); const mk = (role, x) => ({ id: uid(), type: 'player', team: 'A', role, num: 1, x, y: 40 });
+      d.objects = [mk('LW', 60), mk('C', 70), mk('RW', 80), mk('D', 90), mk('D', 100), mk('G', 185)]; plan.drills.push(d); openDrill(d.id);
+      ACT.useLines(); document.querySelector('[data-ul=f]').value = '1'; document.querySelector('[data-ul=d]').value = '1'; document.querySelector('[data-ul=g]').value = '1'; ACT.useLinesGo();
+      const names = drill.objects.map(o => o.pname || '');
+      // Changing the lines updates the drill
+      openTeam('lines'); const sel = document.querySelector('[data-ln="f.0.1"]'); sel.value = settings.roster.A.find(x => x.name === 'Noor Ali').id; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      const after = drill.objects[1].pname; closeModal();
+      return { pos: settings.roster.A.map(x => x.pos).join(','), line1, pair1, g1, names, after, chip: useLinesText(drill), box: document.querySelector('#teamBox').textContent };
+    });
+    ok(r.pos === 'LW,C,RW,D,D,G,', 'positions ' + r.pos);
+    ok(r.line1.join() === 'Sam Cole,Jake Smith,Max Ruiz' && r.pair1.join() === 'Ava Lee,Kai Park' && r.g1 === 'Lia Wong', JSON.stringify(r));
+    ok(r.names.join() === 'Sam Cole,Jake Smith,Max Ruiz,Ava Lee,Kai Park,Lia Wong', 'drill names ' + r.names);
+    ok(r.after === 'Noor Ali' && r.chip === 'Line 1 · D pair 1 · Goalie 1' && /Line 1/.test(r.box), JSON.stringify(r));
+    ok(!(await page.evaluate(() => JSON.stringify(packDrill(drill)))).match(/Sam|Noor|useLines/), 'names leaked into share link');
+    // The Players tab: one row per player, editing a row renames players on the drill
+    await page.evaluate(() => { G.teamSide = 'A'; openTeam('players'); });
+    ok(await page.locator('.rrow').count() === 7, 'rows');
+    await page.screenshot({ path: path.join(out, `${D}-team-players.png`) });
+    await page.evaluate(() => { const i = document.querySelector('.rrow .rname'); i.value = 'Sammy Cole'; i.dispatchEvent(new Event('change', { bubbles: true })); });
+    ok(await page.evaluate(() => drill.objects[0].pname) === 'Sammy Cole', 'rename follows');
+    await page.evaluate(() => openTeam('lines')); await page.screenshot({ path: path.join(out, `${D}-team-lines.png`) });
+    await page.evaluate(() => closeModal());
+  });
+
+  await test(D, '👪 Parent link: read-only page with drills, video link and Watch; names only when turned on', async () => {
+    const link = await page.evaluate(async () => {
+      drill.video = 'https://youtu.be/abc123'; for (const p of db.plans) delete p.parents; plan.parents = true; plan.date = today();
+      G.settings.parentView = { notes: true, names: false, msg: 'Be dressed by 5:45' };
+      return location.href.split('#')[0] + '#team=' + await linkCode(pvPayload(pvPlans(), pvOpts())); });
+    ok(!/Sammy|Noor|Lia/.test(await page.evaluate(() => JSON.stringify(pvPayload(pvPlans(), pvOpts())))), 'no names by default');
+    const other = await browser.newContext(dev);
+    const p2 = await openApp(other, link);
+    await p2.waitForSelector('#pview .pvd');
+    const v = await p2.evaluate(() => ({ n: document.querySelectorAll('#pview .pvd').length, msg: document.querySelector('.pvmsg').textContent, vid: !!document.querySelector('#pview a[href="https://youtu.be/abc123"]'), hash: location.hash.slice(0, 6), plans: db.plans.length }));
+    ok(v.n >= 2 && /5:45/.test(v.msg) && v.vid && v.hash === '#team=', JSON.stringify(v));
+    await p2.screenshot({ path: path.join(out, `${D}-parent-view.png`) });
+    await p2.click('#pview [data-act=pvWatch]');
+    await p2.waitForFunction(() => G.A && G.A.playing, null, { timeout: 4000 });
+    const w = await p2.evaluate(() => ({ edit: editMode, bar: document.querySelector('#pvBar').textContent, inDb: db.plans.includes(plan) }));
+    ok(!w.edit && /Team page/.test(w.bar) && !w.inDb, JSON.stringify(w));
+    await p2.screenshot({ path: path.join(out, `${D}-parent-watch.png`) });
+    await p2.click('#pvBar [data-act=pvBack]');
+    const back = await p2.evaluate(() => ({ open: document.body.classList.contains('pvopen'), edit: editMode, inDb: db.plans.includes(plan) }));
+    ok(back.open && back.edit && back.inDb, JSON.stringify(back));
+    ok(!p2.errors.length, p2.errors.join('; '));
+    await other.close();
+    // With names on, first names and numbers ride along and show on the players
+    const named = await page.evaluate(() => { G.settings.parentView.names = true; const x = pvUnpack(JSON.parse(JSON.stringify(pvPayload(pvPlans(), pvOpts())))); G.settings.parentView.names = false;
+      return x.plans[0].drills.flatMap(d => d.objects.filter(o => o.pname).map(o => o.pname + '#' + o.jersey)); });
+    ok(named.includes('Sammy#9') && !named.some(n => /Cole/.test(n)), 'first names: ' + named);
+    // The coach's window: tick practices, preview, copy a snapshot link
+    await page.evaluate(() => { G.pvKind = 'snap'; openParentShare(); });
+    await page.screenshot({ path: path.join(out, `${D}-parent-share.png`) });
+    await page.click('[data-act=pvGo]'); await page.waitForSelector('#shareUrl');
+    ok(/#team=z/.test(await page.inputValue('#shareUrl')), 'snapshot link');
+    await page.evaluate(() => { closeModal(); delete drill.video; });
+  });
+
   if (dev.hasTouch && !isWebKit) { // two-finger touch needs Chromium's DevTools protocol
     await test(D, 'pinch zooms without placing anything', async () => {
       await page.evaluate(() => ACT.tool({ dataset: { v: 'cone' } }));
@@ -537,7 +604,7 @@ for (const dev of DEVICES) {
     await page.click('#btnMore');
     const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
     const wide = (await page.viewportSize()).width >= 600;
-    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'menuSub:help']), 'menu rows: ' + rows);
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'menuSub:help']), 'menu rows: ' + rows);
     const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');
@@ -810,6 +877,49 @@ for (const dev of DEVICES) {
 // Things that only need one screen size.
 {
   const D = 'Mac';
+  await test(D, '👪 Team page: encrypted secret gist, families read it without a token, it follows the coach’s changes', async () => {
+    const gists = new Map(); let n = 0;
+    const fake = async route => {
+      const req = route.request(), u = new URL(req.url()), auth = req.headers()['authorization'];
+      const json = (status, body) => route.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Authorization, Content-Type, If-None-Match', 'access-control-allow-methods': 'GET, POST, PATCH, DELETE' } });
+      const m = u.pathname.match(/^\/gists(?:\/(\w+))?$/); if (!m) return json(404, {});
+      // Like GitHub: anyone with a secret gist's id can read it; everything else needs the token.
+      if (!(req.method() === 'GET' && m[1]) && auth !== 'Bearer good-token') return json(401, { message: 'Bad credentials' });
+      if (!m[1] && req.method() === 'GET') return json(200, [...gists].map(([id, g]) => ({ id, files: { [g.name]: {} } })));
+      if (!m[1] && req.method() === 'POST') { const b = JSON.parse(req.postData()), name = Object.keys(b.files)[0], id = 'abc' + (++n); gists.set(id, { name, content: b.files[name].content, public: b.public }); return json(201, { id }); }
+      const g = gists.get(m[1]); if (!g) return json(404, {});
+      if (req.method() === 'DELETE') { gists.delete(m[1]); return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } }); }
+      if (req.method() === 'PATCH') { const b = JSON.parse(req.postData()); for (const [k, f] of Object.entries(b.files)) if (k === g.name) g.content = f.content; }
+      return json(200, { id: m[1], files: { [g.name]: { content: g.content, truncated: false } } });
+    };
+    const opts = { viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' };
+    const ctxA = await browser.newContext(opts), ctxF = await browser.newContext(opts);
+    await ctxA.route('https://api.github.com/**', fake); await ctxF.route('https://api.github.com/**', fake);
+    const a = await openApp(ctxA);
+    await a.evaluate(() => openSettings('sync')); await a.fill('#syTok', 'good-token'); await a.click('[data-act=syncOn]');
+    await a.waitForFunction(() => syncOn() && syncState().last);
+    await a.evaluate(() => { closeModal(); for (const p of db.plans) delete p.parents; plan.parents = true; plan.date = today(); plan.name = 'Tuesday ice'; G.pvKind = 'live'; openParentShare(); });
+    await a.screenshot({ path: path.join(out, `${D}-team-page-share.png`) });
+    await a.click('[data-act=pvGo]'); await a.waitForSelector('#shareUrl', { timeout: 8000 }).catch(async e => { throw new Error('no link: ' + await a.evaluate(() => (document.querySelector('#pvSt') || {}).textContent) + ' ' + a.errors.join(';')); });
+    const link = await a.inputValue('#shareUrl');
+    const page_ = [...gists.values()].find(g => /team-page/.test(g.name));
+    ok(/#teamg=abc\d+\./.test(link) && page_ && page_.public === false && !page_.content.includes('Tuesday'), 'secret, encrypted: ' + link);
+    const f = await openApp(ctxF, link);
+    await f.waitForSelector('#pview .pvp h3', { timeout: 8000 }).catch(async () => { throw new Error('family page: ' + await f.evaluate(() => (document.querySelector('#pview') || {}).textContent + ' | ' + location.hash.slice(0, 30)) + ' ' + f.errors.join(';')); });
+    ok(await f.evaluate(() => document.querySelector('#pview .pvp h3').textContent) === 'Tuesday ice', 'family sees it');
+    // The coach renames the practice and syncs: the page follows, the link stays the same
+    await a.evaluate(async () => { closeModal(); plan.name = 'Tuesday ice (moved to rink 2)'; touch(); await saveNow(); await syncNow(); await new Promise(r => setTimeout(r, 2500)); });
+    await f.reload(); await f.waitForSelector('#pview .pvp h3');
+    ok(/rink 2/.test(await f.evaluate(() => document.querySelector('#pview .pvp h3').textContent)), 'updated');
+    // Turned off: the family's device keeps the last copy and says so
+    await a.evaluate(() => { G.pvKind = 'live'; openParentShare(); }); await a.click('[data-act=pvStop]');
+    await f.reload(); await f.waitForSelector('#pview .pvwarn');
+    ok(/turned this team page off/.test(await f.evaluate(() => document.querySelector('.pvwarn').textContent)), 'off notice');
+    ok(!a.errors.length && !f.errors.filter(e => !/404/.test(e)).length, a.errors.concat(f.errors).join('; '));
+    await ctxA.close(); await ctxF.close();
+  });
+
   await test(D, 'syncs plans between two devices through an encrypted gist', async () => {
     // A stand-in for the GitHub gist API, shared by both "devices". Its CORS headers match GitHub's documented ones.
     const gists = new Map(); let n = 0;

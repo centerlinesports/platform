@@ -3,7 +3,7 @@
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-export const APP_VERSION='2026.12.19.9';
+export const APP_VERSION='2026.12.19.12';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -17,6 +17,14 @@ export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9
   lane:{label:'Lane',speed:30,still:true,wide:true}};
 export const COLORS=['#111827','#dc2626','#2563eb','#16a34a','#ea580c','#9333ea'];
 export const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
+// 👥 Team (shared/planner/people.js): roster positions, and the lines a coach fills from the roster.
+// A slot is [label, drill roles it fits]: Use lines puts the slot's player on a drill player with
+// that role (exact label first). fill: roster positions that go in the set; open: players with no
+// position can fill it too.
+export const TEAM={positions:['F','C','LW','RW','D','G'],lineSets:[
+  {id:'f',label:'Forward lines',one:'Line',count:4,slots:[['LW',['LW','W','F']],['C',['C','F']],['RW',['RW','W','F']]],fill:['F','C','LW','RW','W'],open:true},
+  {id:'d',label:'Defense pairs',one:'D pair',count:3,slots:[['LD',['LD','D']],['RD',['RD','D']]],fill:['D','LD','RD'],open:true},
+  {id:'g',label:'Goalies',one:'Goalie',count:2,slots:[['G',['G']]],fill:['G']}]};
 export const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90},halfL:{x:-2.5,y:-2.5,w:105.5,h:90},zoneL:{x:-2.5,y:-2.5,w:81,h:90}};
 export const OBJ_NAMES={player:'Player',coach:'Coach',ref:'Referee',linesman:'Linesman',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text',number:'Number',tire:'Tire',stick:'Stick',bumper:'Bumper',gear:'Training gear'};
 export const GEAR=[['tire','Tire'],['stick','Stick'],['bumper','Bumper']];

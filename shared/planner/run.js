@@ -4,7 +4,7 @@ import { DBNAME } from './constants.js';
 import { stnName } from './draw.js';
 import { closeDrawer, openDrill, resetEditor } from './files.js';
 import { closeMenu } from './menu.js';
-import { groupsText } from './people.js';
+import { groupsText, linesNotes } from './people.js';
 import { renderAll } from './render.js';
 import { saveNow, touch } from './storage.js';
 import { $, clockAt, drillClock, esc, offsetMin, toast } from './util.js';
@@ -54,7 +54,8 @@ export function renderRunBar(){ const bar=$('#runBar'); if(!bar) return; if(!G.r
   <button class="rb go" data-act="runToggle">${G.run.paused?(runElapsed()>0?'▶︎ Resume':'▶︎ Start'):'⏸ Pause'}</button>
   <button class="rb" data-act="runNotes" aria-pressed="${G.notesOpen}">📝 Notes</button><button class="rb" data-act="attend" aria-label="Attendance and groups">👥</button>
   <button class="rb" data-act="runNext">${nx?'Next ▶︎':'Finish 🏁'}</button>`;
-  const rn=$('#runNotes'); rn.hidden=!G.notesOpen; const caps=Object.keys(G.drill.captions||{}).sort((a,b)=>a-b).map(k=>`Step ${k}: ${G.drill.captions[k]}`).join('\n'), gt=groupsText(G.plan); rn.textContent=[rotationText(),G.drill.notes||'No notes for this drill.',caps,gt].filter(Boolean).join('\n\n');
+  const rn=$('#runNotes'); rn.hidden=!G.notesOpen; const caps=Object.keys(G.drill.captions||{}).sort((a,b)=>a-b).map(k=>`Step ${k}: ${G.drill.captions[k]}`).join('\n'), gt=groupsText(G.plan); rn.textContent=[rotationText(),G.drill.notes||'No notes for this drill.',caps,linesNotes(G.drill),gt].filter(Boolean).join('\n\n');
+  if(G.drill.video&&/^https:\/\//i.test(G.drill.video)){ const a=document.createElement('a'); a.href=G.drill.video; a.target='_blank'; a.rel='noopener'; a.className='rvid'; a.textContent='▶︎ Watch the video'; rn.append('\n\n',a); }
   renderRunClock(); }
 document.addEventListener('visibilitychange',()=>{ if(G.run&&document.visibilityState==='visible') keepAwake(true); });
 export function runResume(){ try{ const r=JSON.parse(localStorage.getItem(RUNKEY)); if(!r) return; const p=G.db.plans.find(x=>x.id===r.planId);

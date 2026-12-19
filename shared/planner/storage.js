@@ -61,7 +61,7 @@ function storeDown(){ store.down=true; const d=normDB(freshDB()); d.plans[0].nam
 export const metaOf=d=>({v:2,cur:d.cur,curDrill:d.curDrill,lastBackup:d.lastBackup||0,snooze:d.snooze||0,created:d.created||Date.now()});
 G.saveT=0, G.writing=Promise.resolve();
 export function save(){ clearTimeout(G.saveT); G.saveT=setTimeout(saveNow,250); }
-export function saveNow(){ clearTimeout(G.saveT); G.saveT=0; if(!G.db) return G.writing; if(G.plan) G.db.cur=G.plan.id; if(G.drill) G.db.curDrill=G.drill.id;
+export function saveNow(){ clearTimeout(G.saveT); G.saveT=0; if(!G.db) return G.writing; if(G.plan&&G.db.plans.includes(G.plan)){ G.db.cur=G.plan.id; if(G.drill) G.db.curDrill=G.drill.id; }
   G.writing=G.writing.then(()=>persist(G.db)).catch(e=>{ console.error(e); toast('Could not save — storage may be full'); }); return G.writing; }
 export function persist(d,first){
   if(store.down) return Promise.resolve(); // the saved plans didn't load: never write over them

@@ -8,6 +8,7 @@ import { normLib, normPlan, normTpl } from './data.js';
 import { clearHistory, freshIds, resetEditor } from './files.js';
 import { createGistSync, gsHash, gsParseSetup } from '../gist-sync.js';
 import { renderNotice } from './menu.js';
+import { pvAuto } from './parents.js';
 import { renderAll } from './render.js';
 import { saveNow, store } from './storage.js';
 import { $, clone, esc, toast } from './util.js';
@@ -28,6 +29,7 @@ export const sync=createGistSync({
   apply:syncApply,
   status:m=>{ G.syncMsg=m; renderNotice(); },
   done:({conflicts,changedLocal,quiet})=>{
+    setTimeout(pvAuto,1500); // 👪 team page (parents.js)
     if(conflicts.length) toast(`${conflicts.length===1?'A plan was':conflicts.length+' plans were'} changed on two devices. Both versions were kept.`);
     else if(!quiet) toast(changedLocal?'Synced: updated from your other devices':'Synced'); },
   toast,
