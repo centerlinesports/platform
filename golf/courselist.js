@@ -3,6 +3,7 @@
    - golf/courses.json holds every course anyone can pick (see README "Shared course list").
    - Players load it, search it and see the courses near them.
    - The admin edits it in the app and publishes it to GitHub with a token.
+   - Courses that aren't in it can be looked up in OpenGolfAPI, a free online database.
    golf.js uses these through window.GolfCourses; the tests call them directly. */
 (function (root) {
   'use strict';
@@ -271,6 +272,118 @@
     }
   }
 
-  root.GolfCourses = { REPO, KEEP_BACKUPS, TEE_NAMES, slug, miles, parseLatLon, parseCard, fillFromCard, blankCourse, resize, clean, check, hasErrors, needsFix,
+  /* ---------- Online course search (OpenGolfAPI) ----------
+     A free public course database (api.opengolfapi.org, no key, 500 lookups a day per
+     connection, open data under the ODbL: the credit line must stay visible). Its details
+     have gaps and mistakes, so oglDraft() returns notes to check and golf.js always opens
+     the course form before anything is saved. */
+  const OGL = { base: 'https://api.opengolfapi.org/api/v1/courses', site: 'https://opengolfapi.org/attribution', credit: '© OpenStreetMap contributors (ODbL) via OpenGolfAPI' };
+  const US = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+  async function oglGet(path, fetchFn) {
+    const f = fetchFn || root.fetch.bind(root), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const res = await f(OGL.base + path, { signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (res.status === 429) throw Object.assign(new Error('limit'), { limit: true });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally { clearTimeout(t); }
+  }
+  // "Meadow Golf Course At Pole Creek Golf Club" → "Pole Creek Golf Club: Meadow"
+  function oglName(s) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    const m = /^(.+?)(?: Golf)? Course At (.+)$/i.exec(s);
+    return m ? `${m[2]}: ${m[1]}` : s;
+  }
+  const oglRow = c => ({ id: String(c.id), name: oglName(c.course_name || c.name), city: c.city || '', state: c.state || '', holes: c.holes || null, par: c.par || null,
+    lat: num(c.lat != null ? c.lat : c.latitude), lon: num(c.lng != null ? c.lng : c.longitude) });
+  // By name ("pole creek" or "pole creek co"), or near a spot. The location is rounded to
+  // 0.01 degrees (under a mile) before it is sent; exact distances are worked out here.
+  async function oglSearch({ q, pos, radius }, fetchFn) {
+    let rows;
+    if (q) {
+      const ask = async (name, st) => (await oglGet('/search?limit=30&q=' + encodeURIComponent(name) + (st ? '&state=' + st : ''), fetchFn)).courses || [];
+      const m = /^(.*\S)[\s,]+([a-z]{2})$/i.exec(q.trim()), st = m && m[2].toUpperCase();
+      rows = m && US.includes(st) ? await ask(m[1].replace(/,$/, ''), st) : [];
+      if (!rows.length) rows = await ask(q.trim());
+    } else {
+      const r2 = v => Math.round(v * 100) / 100;
+      rows = (await oglGet(`/search?limit=60&lat=${r2(pos.lat)}&lng=${r2(pos.lon)}&radius_mi=${radius + 1}`, fetchFn)).courses || [];
+    }
+    rows = rows.filter(c => c && c.id).map(oglRow).map(c => ({ ...c, d: pos ? miles(pos, c) : null }));
+    if (!q) rows = rows.filter(c => c.d != null && c.d <= radius);
+    return rows.sort((a, b) => (a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d) || a.name.localeCompare(b.name));
+  }
+  async function oglDetails(row, fetchFn) {
+    const p = '/' + encodeURIComponent(row.id);
+    const [h, t] = await Promise.all([oglGet(p + '/holes', fetchFn), oglGet(p + '/tees', fetchFn)]);
+    return oglCourse(row, h.holes || [], t.tees || []);
+  }
+  // Their holes and tees in our shape. Yardages are keyed by tee color; "web" is a copy of another tee.
+  function oglCourse(row, holes, tees) {
+    const hs = holes.slice().sort((a, b) => a.number - b.number), whole = v => { const n = num(v); return n > 0 ? Math.round(n) : null; };
+    const good = (hs.length === 9 || hs.length === 18) && hs.every((h, i) => h.number === i + 1);
+    const n = good ? hs.length : row.holes === 9 ? 9 : 18;
+    const yardsFor = keys => Array.from({ length: n }, (_, i) => { const y = good && hs[i].yardages; if (!y) return null; const k = keys.find(x => x && y[x]); return k ? whole(y[k]) : null; });
+    const cap = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
+    let out = tees.filter(t => t && (t.tee_name || t.tee_color)).map(t => {
+      const women = /^f/i.test(t.gender || ''), nm = String(t.tee_name || cap(t.tee_color)).trim();
+      const r = num(t.course_rating), s = num(t.slope);
+      return { name: nm, women, total: whole(t.yardage), yards: yardsFor([nm.toLowerCase(), String(t.tee_color || '').toLowerCase()]),
+        rating: r && (n === 9 ? r >= 25 && r <= 45 : r >= 50 && r <= 85) ? r : null, slope: s >= 55 && s <= 155 ? s : null };
+    });
+    if (!out.length && good) {
+      const keys = [...new Set(hs.flatMap(h => Object.keys(h.yardages || {})))], real = keys.filter(k => k !== 'web');
+      out = (real.length ? real : keys).map(k => ({ name: /^(web|yards)$/.test(k) ? '' : cap(k), women: false, total: null, yards: yardsFor([k]), rating: null, slope: null }));
+    }
+    if (!out.length) out = [{ name: '', women: false, total: null, yards: Array(n).fill(null), rating: null, slope: null }];
+    return { id: row.id, name: row.name, holes: n, listed: hs.length, good,
+      par: good ? hs.map(h => (h.par >= 3 && h.par <= 6 ? h.par : null)) : Array(n).fill(null),
+      hcp: good ? hs.map(h => (h.handicap_index >= 1 && h.handicap_index <= 18 ? h.handicap_index : null)) : Array(n).fill(null), tees: out };
+  }
+  // One set of tees as a course to check in the form, with notes: { k: 'warn' | 'info', m }.
+  function oglDraft(x, tee) {
+    const notes = [], warn = m => notes.push({ k: 'warn', m }), info = m => notes.push({ k: 'info', m });
+    const list = a => a.length === 1 ? 'hole ' + a[0] : 'holes ' + a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const missing = [];
+    if (!x.good) warn(x.listed ? `The database lists ${x.listed} holes for this course, so its hole details were left out. Par below is a standard layout: set each hole from the scorecard.` : 'The database has no hole details for this course. Par below is a standard layout: set each hole from the scorecard.');
+    else {
+      const np = x.par.map((p, i) => p ? 0 : i + 1).filter(Boolean);
+      if (np.length) warn(`Par is missing for ${list(np)}. They are set to par 4 for now.`);
+      const ys = tee.yards, got = ys.filter(Boolean).length, total = sum(ys);
+      if (!got) missing.push('yards');
+      else if (got < x.holes) warn(`Yards are missing for ${list(ys.map((y, i) => y ? 0 : i + 1).filter(Boolean))}.`);
+      else if (tee.total && Math.abs(total - tee.total) > 10) {
+        const t = `The holes add up to ${total.toLocaleString('en-US')} yards, but the listed total is ${tee.total.toLocaleString('en-US')}.`;
+        warn(Math.abs(total - tee.total) > tee.total * 0.03 ? `${t} These may be the wrong holes. Check every hole against the scorecard.` : `${t} Some yardages may be out of date.`);
+      }
+      const odd = ys.map((y, i) => y && x.par[i] && (x.par[i] === 3 ? y > 290 : x.par[i] === 4 ? y < 180 || y > 550 : y < 300) ? i + 1 : 0).filter(Boolean);
+      if (odd.length) warn(`The yards don't fit the par on ${list(odd)}.`);
+      const hs = x.hcp.filter(Boolean);
+      if (!hs.length) missing.push('hole handicaps');
+      else if (hs.length < x.holes || new Set(hs).size < hs.length) warn('Some hole handicaps are missing or used twice.');
+    }
+    if (!tee.rating) missing.push('course rating');
+    if (!tee.slope) missing.push('slope');
+    if (missing.length) info(`Not in the database, so left blank: ${missing.join(', ')}.`);
+    return { notes, course: { id: null, name: x.name, tees: tee.name, rating: tee.rating, slope: tee.slope, og: x.id,
+      holes: x.par.map((p, i) => ({ par: p || (x.good ? 4 : STD_PARS[i]), yards: tee.yards[i] || null, hcp: x.hcp[i] || null })) } };
+  }
+
+  /* ---------- Two nines as one 18 ---------- */
+  // Handicaps: the first nine gets the odd numbers and the second the even ones, each in its own
+  // order. Rating adds up and slope averages (the WHS way), when both nines have them.
+  function joinNines(a, b) {
+    const rank = (c, even) => { const v = c.holes.map(h => h.hcp); if (v.some(x => !x) || new Set(v).size < 9) return null; const s = v.slice().sort((p, q) => p - q); return v.map(x => s.indexOf(x) * 2 + (even ? 2 : 1)); };
+    const ra = rank(a, false), rb = rank(b, true), both = ra && rb;
+    const hole = (h, i, r, off) => ({ n: i + 1 + off, par: h.par, yards: h.yards, hcp: both ? r[i] : null });
+    const pa = a.name.split(': '), pb = b.name.split(': ');
+    const name = a.name === b.name ? a.name + ' (twice)' : pa.length > 1 && pb.length > 1 && pa[0] === pb[0] ? `${a.name} / ${pb.slice(1).join(': ')}` : `${a.name} / ${b.name}`;
+    const nine = c => c.rating && c.rating < 50;
+    return { name, tees: a.tees === b.tees ? a.tees : [a.tees, b.tees].filter(Boolean).join(' / '),
+      rating: nine(a) && nine(b) ? Math.round((a.rating + b.rating) * 10) / 10 : null, slope: a.slope && b.slope ? Math.round((a.slope + b.slope) / 2) : null,
+      holes: a.holes.map((h, i) => hole(h, i, ra, 0)).concat(b.holes.map((h, i) => hole(h, i, rb, 9))) };
+  }
+
+  root.GolfCourses = { OGL, oglName, oglSearch, oglDetails, oglCourse, oglDraft, joinNines, REPO, KEEP_BACKUPS, TEE_NAMES, slug, miles, parseLatLon, parseCard, fillFromCard, blankCourse, resize, clean, check, hasErrors, needsFix,
     toLocal, localKey, validList, applyChanges, diff, same, github, publish, fileText, enc, dec };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -81,6 +81,11 @@ async function openApp(ctx, url = APP) {
   await page.evaluate(() => { const s = document.querySelector('#splash'); if (s) s.remove(); });
   return page;
 }
+// ⋯ menu → a group (›) → an item. The group opens beside the menu on a wide screen, in place on a phone.
+const menuPick = async (page, sub, act) => {
+  await page.click('#btnMore'); await page.click(`#menu [data-act=menuSub][data-v=${sub}]`);
+  await page.click(`#menu [data-act=${act}], #menuFly [data-act=${act}]`);
+};
 const stageCenter = async page => {
   const r = await page.locator('#stage').boundingBox();
   return { x: r.x + r.width / 2, y: r.y + r.height / 2, r };
@@ -106,7 +111,7 @@ for (const dev of DEVICES) {
     // phones reach it from ⋯; wider screens also get the ? in the top bar
     const qVisible = await page.isVisible('#btnAsk');
     ok(qVisible === (dev.viewport.width >= 600), 'top-bar ? shown only on wide screens');
-    await page.click('#btnMore'); await page.click('#menu [data-act=ask]');
+    await menuPick(page, 'help', 'ask');
     await page.fill('#askBody input', 'What is the end screen line type?'); await page.press('#askBody input', 'Enter');
     await page.waitForSelector('#askBody .hclog .msg.bot .ans');
     const a = await page.textContent('#askBody .hclog .msg.bot:last-child .ans');
@@ -385,6 +390,82 @@ for (const dev of DEVICES) {
     await page.click('[data-act=animReset]');
   });
 
+  await test(D, '⋯ menu groups, ⚙︎ Settings in six tabs, Clear drill in the Plans panel', async () => {
+    await page.click('#btnMore');
+    const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
+    const wide = (await page.viewportSize()).width >= 600;
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'menuSub:help']), 'menu rows: ' + rows);
+    const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
+    ok(fits, 'menu fits on screen');
+    await page.click('#menu [data-act=menuSub][data-v=dl]');
+    const sub = await page.$$eval('#menu [data-act], #menuFly [data-act]', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act));
+    ok(['img', 'pdf', 'video', 'print'].every(a => sub.includes(a)), 'Download & print items: ' + sub);
+    ok(wide ? sub.includes('menuSub') : sub.includes('menuBack'), wide ? 'flies out beside the menu' : 'opens in place with Back');
+    await page.keyboard.press('Escape');
+    ok(!(await page.evaluate(() => document.querySelector('#menu').classList.contains('show') || !!document.querySelector('#menuFly'))), 'Esc closes it');
+    ok(await page.isVisible('#btnSettings') === wide, '⚙︎ button only from 600px up');
+    await page.evaluate(() => openSettings('center'));
+    const tabs = await page.$$eval('.stabs button', bs => bs.map(b => b.dataset.v));
+    ok(JSON.stringify(tabs) === JSON.stringify(['teams', 'rink', 'play', 'data', 'ai', 'lock']), 'tabs ' + tabs);
+    ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'rink' && !!document.querySelector('.pane.on #centerTiles')), 'old Center tab opens Look');
+    await page.click('.stabs [data-v=play]'); ok(await page.isVisible('#sALines') && await page.isVisible('#sSteps'), 'Playback tab');
+    await page.evaluate(() => { closeModal(); openSettings('sync'); });
+    ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'data' && !!document.querySelector('.pane.on #syncBox')), 'old Sync tab opens Data & sync');
+    await page.evaluate(() => closeModal());
+    ok(await page.evaluate(() => !!document.querySelector('#drawer [data-act=clearDrill]')), 'Clear drill in This drill');
+    const dt = await page.evaluate(() => { const r = document.querySelector('#pStart').getBoundingClientRect(), d = document.querySelector('#drawerBody').getBoundingClientRect(); return r.width > 0 ? r.right <= d.right + 1 : true; });
+    ok(dt, 'Start time box is not cut off');
+  });
+
+  await test(D, 'Plans panel: sections fold, plan ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋', async () => {
+    if (!(await page.evaluate(() => matchMedia('(min-width:1100px)').matches || document.querySelector('#drawer').classList.contains('open')))) { await page.click('#btnMenu'); await page.waitForTimeout(350); }
+    const names = () => page.evaluate(() => plan.drills.map(d => d.name));
+    const start = await names();
+    ok(start.length >= 2, 'plan has two drills');
+    await page.locator('#drillList').scrollIntoViewIfNeeded();
+    const g = await page.locator('#drillList .grip').first().boundingBox(), last = await page.locator('#drillList .ditem').last().boundingBox();
+    await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down();
+    await page.mouse.move(g.x + 4, last.y + last.height - 2, { steps: 6 }); await page.mouse.up();
+    const moved = await names();
+    ok(moved[moved.length - 1] === start[0], 'dragged the first drill to the end: ' + moved);
+    await page.evaluate(() => { const d = plan.drills.pop(); plan.drills.unshift(d); renderDrillList(); }); // put it back
+    const m0 = await page.evaluate(() => drill.minutes);
+    await page.click('#drawer [data-act=minStep][data-v="1"]');
+    ok(await page.evaluate(() => drill.minutes) === m0 + 1, 'minutes +1');
+    await page.click('#drawer [data-act=minStep][data-v="-1"]');
+    await page.click('#btnPlanMenu');
+    const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
+    ok(JSON.stringify(acts) === JSON.stringify(['dupPlan', 'saveTpl', 'history', 'delPlan']), 'plan menu: ' + acts);
+    await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
+    await page.click('#drawer .csh[data-v=plan]');
+    ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
+    ok(await page.isVisible('#sumPlan'), 'folded section shows a summary');
+    await page.click('#drawer .csh[data-v=plan]');
+    ok(await page.isVisible('#pName'), 'and opens again');
+    if (await page.isVisible('#btnCloseDrawer')) await page.click('#btnCloseDrawer');
+  });
+
+  if (D === 'Mac') await test(D, 'Plans panel hides and shows (button, ⌘\\, remembered, auto-hide)', async () => {
+    const w = () => page.$eval('#drawer', d => d.offsetWidth);
+    ok(await w() > 200 && !(await page.isVisible('#btnShow')), 'shown at first');
+    const before = await page.$eval('#stage', s => s.offsetWidth);
+    await page.click('#btnSide'); await page.waitForTimeout(100);
+    ok(await w() === 0 && await page.isVisible('#btnShow'), 'hidden, show button at the top left');
+    ok(await page.$eval('#stage', s => s.offsetWidth) > before + 200, 'the drawing area grows');
+    await page.reload(); await page.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0); await page.evaluate(() => document.querySelector('#splash')?.remove());
+    ok(await w() === 0, 'still hidden after reload');
+    await page.keyboard.press('Meta+Backslash'); await page.waitForTimeout(100);
+    ok(await w() > 200, '⌘\\ shows it again');
+    await page.evaluate(() => { settings.plansPanel = 'auto'; applyPanel(); });
+    const right = () => page.$eval('#drawer', d => d.getBoundingClientRect().right);
+    await page.waitForTimeout(300); ok(await right() <= 0, 'auto-hide: tucked away');
+    await page.mouse.move(600, 400); await page.mouse.move(3, 400); await page.waitForTimeout(300);
+    ok(await right() > 200, 'slides out at the left edge');
+    await page.mouse.move(700, 400); await page.mouse.move(900, 420); await page.waitForTimeout(700);
+    ok(await right() <= 0, 'tucks away after moving off');
+    await page.evaluate(() => { settings.plansPanel = 'button'; saveSettings(); applyPanel(); });
+  });
+
   await test(D, 'Erase drawing asks first', async () => {
     let asked = '';
     page.removeAllListeners('dialog'); page.on('dialog', d => { asked = d.message(); d.dismiss(); });
@@ -439,7 +520,7 @@ for (const dev of DEVICES) {
       { type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: '```json\n' + JSON.stringify(drillJSON) + '\n```' }] });
     const sentNow = () => page.evaluate(() => window.__aiSent);
     // No key yet: the menu item explains the feature and offers setup
-    await page.click('#btnMore'); await page.click('#menu [data-act=aiOpen]');
+    await menuPick(page, 'ai', 'aiOpen');
     ok(await page.locator('#modal', { hasText: 'your own AI key' }).count() === 1, 'setup explainer');
     await page.click('#modal [data-act=aiSettings]');
     ok(await page.isVisible('#aiBox [data-act=aiKeyPaste]') && await page.getAttribute('#aiBox a.btn', 'href') === 'https://platform.claude.com/settings/keys', 'Get a key + Paste key');
@@ -549,7 +630,7 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { animReset(); ACT.aiDiscard(); });
     // Plan a practice: one planning call, then one call per drill; a drill that fails keeps its setup in the notes
     const nPlans = await page.evaluate(() => db.plans.length), prevPlan = await page.evaluate(() => plan.id);
-    await page.click('#btnMore'); await page.click('#menu [data-act=aiPlanOpen]');
+    await menuPick(page, 'ai', 'aiPlanOpen');
     await page.fill('#aiText', '60 minutes, U12, breakouts'); await page.click('#aiGo');
     await page.waitForFunction(() => plan.ai && !document.querySelector('#modal').classList.contains('show'));
     const pl = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.objects.length, d.notes, !!d.ai]), bar: document.querySelector('#aiDraft').textContent, calls: window.__aiSent.length }));

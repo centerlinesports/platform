@@ -4,11 +4,13 @@
 
    Data model (saved as JSON):
      courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated, src? }]
-              (src: { id, tee } when the course was picked from the shared course list, courses.json)
+              (src: { id, tee } when the course was picked from the shared course list, courses.json;
+               og: the OpenGolfAPI id when it was filled in from the online search)
      rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date,
                  holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps, tee, appr, shots }],
                  players: [{ name }], games: { skins, skinAmt, nassau, nassauAmt },
                  cur, finished, sample, updated }]
+   A round on two nines has courseId "<first nine's id>+<second nine's id>".
    players are the (up to 3) other people in the group; h.ps holds their scores in the same order.
    fw is 'hit' | 'left' | 'right' | 'short' | null (null = not recorded, and always null on par 3s).
    Green in regulation is never stored: it is worked out as strokes - putts <= par - 2. */
@@ -16,7 +18,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.15';
+  const VERSION = '1.16';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -46,6 +48,13 @@
   }
   const course = id => db.courses.find(c => c.id === id);
   const round = id => db.rounds.find(r => r.id === id);
+  // Two nines played as one round: courseId is "first+second". These find the course behind a round or a hole.
+  const courseIdsOf = r => String(r.courseId || '').split('+');
+  const playedOn = (r, id) => courseIdsOf(r).includes(id);
+  function holeCourse(r, h) {
+    const ids = courseIdsOf(r), two = ids.length === 2, c = course(ids[two && h.n > 9 ? 1 : 0]);
+    return { c, i: two ? (h.n - 1) % 9 : h.n - 1, two };
+  }
   const activeRound = () => { const r = round(db.active); return r && !r.finished ? r : null; };
 
   /* ---------- Golf math ---------- */
@@ -1052,14 +1061,14 @@
   function renderCourses() {
     const el = $('#courses');
     el.innerHTML = `<div class="row"><div><div class="eyebrow">Saved on this device</div><h1>Courses</h1></div><span class="spacer"></span><button class="btn" data-act="newCourse">+ Add by hand</button><button class="btn pri" data-act="findCourse">Find a course</button></div>
-      ${db.courses.length ? `<div class="list" style="margin-top:14px">${db.courses.map(c => { const par = c.holes.reduce((a, h) => a + h.par, 0), yd = c.holes.reduce((a, h) => a + (h.yards || 0), 0), n = db.rounds.filter(r => r.courseId === c.id).length; return `<button class="item" data-act="editCourse" data-c="${c.id}">
+      ${db.courses.length ? `<div class="list" style="margin-top:14px">${db.courses.map(c => { const par = c.holes.reduce((a, h) => a + h.par, 0), yd = c.holes.reduce((a, h) => a + (h.yards || 0), 0), n = db.rounds.filter(r => playedOn(r, c.id)).length; return `<button class="item" data-act="editCourse" data-c="${c.id}">
         <span class="big">${par}<small>par</small></span>
-        <span class="t"><b>${esc(c.name)}</b><span>${[c.tees && esc(c.tees) + ' tees', c.holes.length + ' holes', yd && yd + ' yds', c.rating && c.slope && c.rating + ' / ' + c.slope, n + ' round' + (n === 1 ? '' : 's')].filter(Boolean).join(' · ')}</span>${c.src ? '<small class="fromlist">From the course list</small>' : ''}</span></button>`; }).join('')}</div>`
-        : emptyState('No courses yet', 'Find your course in the course list, or add it by hand: name, par for each hole, and (if you like) yardage, handicap, rating and slope.', '<div class="row" style="justify-content:center"><button class="btn" data-act="newCourse">Add by hand</button><button class="btn pri" data-act="findCourse">Find a course</button></div>')}`;
+        <span class="t"><b>${esc(c.name)}</b><span>${[c.tees && esc(c.tees) + ' tees', c.holes.length + ' holes', yd && yd + ' yds', c.rating && c.slope && c.rating + ' / ' + c.slope, n + ' round' + (n === 1 ? '' : 's')].filter(Boolean).join(' · ')}</span>${c.src ? '<small class="fromlist">From the course list</small>' : ''}</span></button>`; }).join('')}</div>${db.courses.some(c => c.og) ? oglCredit() : ''}`
+        : emptyState('No courses yet', 'Find your course by name or near you, or add it by hand: name, par for each hole, and (if you like) yardage, handicap, rating and slope.', '<div class="row" style="justify-content:center"><button class="btn" data-act="newCourse">Add by hand</button><button class="btn pri" data-act="findCourse">Find a course</button></div>')}`;
   }
-  let draft = null, afterCourse = null;
+  let draft = null, afterCourse = null, draftNotes = null;   // draftNotes: what to check on a course filled in from the online search
   function courseEditor(c, then) {
-    afterCourse = then || null;
+    afterCourse = then || null; draftNotes = null;
     draft = c ? JSON.parse(JSON.stringify(c)) : { id: null, name: '', tees: '', rating: null, slope: null, holes: STD_PARS.map((p, i) => ({ par: p, yards: null, hcp: STD_HCP[i] })) };
     sheet(`<h2>${c ? 'Edit course' : 'Add a course'}</h2><div id="courseForm"></div>`);
     drawCourseForm();
@@ -1067,7 +1076,7 @@
   function drawCourseForm() {
     const c = draft, f = $('#courseForm'); if (!f) return;
     const par = c.holes.reduce((a, h) => a + h.par, 0);
-    f.innerHTML = `
+    f.innerHTML = `${draftNotes ? checkNotes() : ''}
       <label class="field"><span>Course name</span><input data-k="name" value="${esc(c.name)}" placeholder="e.g. Pine Valley Muni" autocomplete="off"></label>
       <div class="fields2">
         <label class="field"><span>Tees</span><select data-k="tees">${(allTees().includes(c.tees) || !c.tees ? allTees() : [c.tees, ...allTees()]).map(t => `<option ${t === (c.tees || 'White') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
@@ -1076,7 +1085,7 @@
         <label class="field"><span>Slope</span><input data-k="slope" inputmode="numeric" value="${c.slope ?? ''}" placeholder="125"></label>
       </div>
       <p class="note" style="margin-top:-4px">Rating and slope are on the scorecard. They are only needed for the handicap estimate.</p>
-      <details class="more quick" ${c.id ? '' : 'open'}><summary>Quick fill</summary>
+      <details class="more quick" ${c.id || draftNotes ? '' : 'open'}><summary>Quick fill</summary>
         <span class="label">Common layouts</span>
         <div class="chips" role="group" aria-label="Fill pars from a common layout">${Object.keys(LAYOUTS).map(k => `<button type="button" data-act="layout" data-v="${k}">${k}</button>`).join('')}</div>
         <span class="label">Or paste the scorecard</span>
@@ -1140,12 +1149,12 @@
   function newRound(pick) {
     if (activeRound()) { confirmSheet('You have a round in progress', 'Finish it first, or start a new one and keep the current round as unfinished?', 'Start new round', () => { db.active = null; save(); newRound(); }); return; }
     if (!db.courses.length) {
-      if (shared.courses.length) { findSheet(id => newRound(id)); toast('First, find the course you are playing.'); }
-      else { courseEditor(null, c => newRound(c.id)); toast('First, add the course you are playing.'); }
+      findSheet(id => newRound(id)); toast('First, find the course you are playing.');
       return;
     }
     const last = db.rounds.slice().sort((a, b) => b.updated - a.updated)[0];
-    const pre = pick && course(pick) ? pick : (last && course(last.courseId)) ? last.courseId : db.courses[0].id;
+    const lastIds = last ? courseIdsOf(last) : [];
+    const pre = pick && course(pick) ? pick : course(lastIds[0]) ? lastIds[0] : db.courses[0].id;
     sheet(`<h2>Start a round</h2>
       <label class="field"><span>Course</span><select id="nrCourse">${db.courses.map(c => `<option value="${c.id}" ${c.id === pre ? 'selected' : ''}>${esc(c.name)}${c.tees ? ' · ' + esc(c.tees) : ''}</option>`).join('')}</select></label>
       <div class="fields2">
@@ -1155,11 +1164,21 @@
       <div class="row" style="margin:-2px 0 4px;gap:8px"><button class="btn small" data-act="findFromRound">Find a course</button><button class="btn small" data-act="newCourseFromRound">+ Add by hand</button></div>
       <details class="more" style="margin:8px 0 18px"><summary>Playing with others? Add players, skins and Nassau</summary>${playersForm(null)}</details>
       <div class="row end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="startRound" style="flex:1;max-width:260px">Tee off →</button></div>`);
-    const fill = () => { const c = course($('#nrCourse').value); $('#nrHoles').innerHTML = c.holes.length === 18 ? '<option value="all">18 holes</option><option value="front">Front 9</option><option value="back">Back 9</option>' : '<option value="all">9 holes</option>'; };
+    const fill = () => { const c = course($('#nrCourse').value); $('#nrHoles').innerHTML = c.holes.length === 18 ? '<option value="all">18 holes</option><option value="front">Front 9</option><option value="back">Back 9</option>' : nineOptions(c); };
     $('#nrCourse').addEventListener('change', fill); fill();
+    // Same pairing as last time, when the course wasn't just picked.
+    if (!pick && lastIds.length === 2 && pre === lastIds[0] && course(lastIds[1])) $('#nrHoles').value = 'with:' + lastIds[1];
+  }
+  // A 9-hole course can be played alone or as an 18 with any other nine (nines at the same club and tees first), or twice.
+  function nineOptions(c) {
+    const club = x => x.name.split(': ')[0], near = x => (club(x) === club(c) ? 0 : 2) + (x.tees === c.tees ? 0 : 1);
+    const others = db.courses.filter(x => x.id !== c.id && x.holes.length === 9).sort((a, b) => near(a) - near(b) || a.name.localeCompare(b.name));
+    const label = x => (x.name.includes(': ') && club(x) === club(c) ? x.name.split(': ').slice(1).join(': ') : x.name) + (x.tees && x.tees !== c.tees ? ' · ' + x.tees : '');
+    return `<option value="all">9 holes</option><optgroup label="18 holes: this nine, then">${others.map(x => `<option value="with:${esc(x.id)}">+ ${esc(label(x))}</option>`).join('')}<option value="with:${esc(c.id)}">+ this nine again</option></optgroup>`;
   }
   function startRound(cid, date, which) {
-    const c = course(cid);
+    const second = /^with:/.test(which) ? course(which.slice(5)) : null, first = course(cid);
+    const c = second ? { ...GC.joinNines(first, second), id: first.id + '+' + second.id } : first;
     let hs = c.holes.map((h, i) => ({ n: i + 1, par: h.par, yards: h.yards, hcp: h.hcp }));
     if (which === 'front') hs = hs.slice(0, 9); else if (which === 'back') hs = hs.slice(9);
     const r = { id: uid(), courseId: c.id, course: { name: c.name, tees: c.tees, rating: c.rating, slope: c.slope, size: c.holes.length }, date: date || today(),
@@ -1235,16 +1254,19 @@
   const fmtMi = d => d == null ? '' : d < 10 ? d.toFixed(1) + ' mi' : Math.round(d) + ' mi';
 
   /* Find a course: search, and the courses near you (Settings → Near me distance). */
+  // Courses that aren't in the list can be looked up online, only when the player taps the button.
+  let ogl = { key: '', busy: false, err: '', rows: null }, oglOpen = null, oglBusy = null;
+  const oglData = {};
   let findQ = '', findNear = true, findPos = null, findErr = null, findWait = false, findThen = null, findOpen = null;
   function findSheet(then) {
-    findThen = then || null; findOpen = null;
+    findThen = then || null; findOpen = null; oglOpen = null;
     sheet(`<h2>Find a course</h2>
       <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="fcQ" type="search" placeholder="Search name, city or state" autocomplete="off" enterkeyhint="search" value="${esc(findQ)}" aria-label="Search courses"></label>
       <div class="chips findmode" role="group" aria-label="Which courses"><button data-act="findNear" data-v="1" aria-pressed="${findNear}">Near me · ${radius()} mi</button><button data-act="findNear" data-v="0" aria-pressed="${!findNear}">All courses</button></div>
       <div id="fcList" class="findlist"></div>
       <p class="note listinfo">Course list: <span id="fcInfo">${listLabel()}</span> · <button class="inlink" data-act="reloadCourses">Reload</button></p>
       <div class="row end"><button class="btn" data-act="newCourseFromFind">+ Add by hand</button><button class="btn pri" data-act="close">Done</button></div>`);
-    $('#fcQ').addEventListener('input', e => { findQ = e.target.value; findOpen = null; drawFind(); });
+    $('#fcQ').addEventListener('input', e => { findQ = e.target.value; findOpen = null; oglOpen = null; drawFind(); });
     drawFind();
     if (findNear) locate();
     if (Date.now() - shared.fetched > 36e5) loadList().then(() => { if ($('#fcList')) drawFind(); }, () => {});
@@ -1272,13 +1294,64 @@
     if (!q && findNear) head = findWait ? 'Finding where you are…' : findErr ? findErr : findPos ? `${rows.length} course${rows.length === 1 ? '' : 's'} within ${radius()} miles` : '';
     else if (q) head = `${rows.length} match${rows.length === 1 ? '' : 'es'}`;
     let body;
-    if (!shared.courses.length) body = `<p class="sub">${shared.fetched ? 'The course list has no courses yet.' : 'The course list hasn\'t loaded yet.'} Tap Reload, or add your course by hand.</p>`;
+    if (!shared.courses.length) body = `<p class="sub">${shared.fetched ? 'The course list has no courses yet.' : 'The course list hasn\'t loaded yet.'} ${shared.fetched ? 'Look online below' : 'Tap Reload, look online below'}, or add your course by hand.</p>`;
     else if (!rows.length) body = `<p class="sub">${q ? `No course matches “${esc(q)}”.` : `No courses within ${radius()} miles.`} ${findNear && !q ? 'Search by name, tap All courses, or change the distance in ⋯ → Settings.' : 'Try fewer letters, or add it by hand.'}</p>`;
     else body = `<div class="list">${rows.slice(0, 60).map(({ c, d }) => `<div class="fitem${findOpen === c.id ? ' open' : ''}"><button class="item" data-act="findPick" data-c="${esc(c.id)}" aria-expanded="${findOpen === c.id}">
         <span class="t"><b>${esc(c.name)}</b><span>${esc([c.city, c.state].filter(Boolean).join(', '))}${c.city || c.state ? ' · ' : ''}${c.holes} holes · par ${c.par.reduce((a, b) => a + b, 0)}</span>${teeDots(c.tees)}</span>
         ${mine.has(c.id) ? '<span class="badge in">ADDED</span>' : ''}${d != null ? `<span class="dist">${fmtMi(d)}</span>` : ''}<span class="chev" aria-hidden="true">›</span></button>
         ${findOpen === c.id ? `<div class="teepick" role="group" aria-label="Which tees"><span class="label">Which tees do you play?</span>${c.tees.map(t => { const y = t.yards.reduce((a, b) => a + (b || 0), 0); return `<button data-act="findTee" data-c="${esc(c.id)}" data-t="${esc(t.name)}"><i style="background:${teeColor(t.name)}"></i><b>${esc(t.name)}</b><span>${[y && y.toLocaleString() + ' yds', t.rating && t.slope && t.rating + ' / ' + t.slope].filter(Boolean).join(' · ')}</span></button>`; }).join('')}</div>` : ''}</div>`).join('')}</div>${rows.length > 60 ? `<p class="note">Showing the first 60. Type more of the name to narrow it down.</p>` : ''}`;
-    el.innerHTML = (head ? `<p class="note findhead">${esc(head)}</p>` : '') + body;
+    el.innerHTML = (head && shared.courses.length || findWait || (findErr && !q && findNear) ? `<p class="note findhead">${esc(head)}</p>` : '') + body + oglPanel();
+  }
+  /* Online search (OpenGolfAPI): the button, its results, and "check before you save". */
+  const oglCredit = () => `<p class="note oglcredit"><a href="${GC.OGL.site}" target="_blank" rel="noopener">${GC.OGL.credit}</a></p>`;
+  // What a tap on the button would look up now: the typed name, or the area around you. Null when there is nothing to send.
+  function oglWant() {
+    const q = findQ.trim();
+    if (q) return q.length >= 3 ? { key: 'q:' + fold(q), q, pos: findPos, radius: radius() } : null;
+    return findNear && findPos ? { key: `near:${findPos.t}:${radius()}`, pos: findPos, radius: radius() } : null;
+  }
+  function oglPanel() {
+    const w = oglWant(), q = findQ.trim(), mine = new Set(db.courses.map(c => c.og).filter(Boolean));
+    let h = '<div class="ogl"><span class="label">Search online</span>';
+    if (!w) return h + `<p class="sub">${q ? 'Type at least 3 letters of the name.' : findNear && findWait ? 'Finding where you are…' : 'Type part of the course name above to look it up online.'}</p></div>`;
+    if (ogl.key !== w.key || ogl.err) h += `<button class="btn wide" data-act="oglSearch" ${ogl.busy ? 'disabled' : ''}>${ogl.busy ? 'Looking…' : w.q ? `Search online for “${esc(w.q)}”` : `Look online near me · ${radius()} mi`}</button>
+      ${ogl.err && ogl.key === w.key ? `<p class="warn">${esc(ogl.err)}</p>` : ''}
+      <p class="note">Asks OpenGolfAPI, a free course database. ${w.q ? 'It gets what you typed, not your location.' : 'It gets your rough location (rounded to about a mile).'}</p>`;
+    else {
+      h += `<p class="note findhead">${ogl.rows.length} found online${w.q ? '' : ` within ${radius()} miles`}</p>`;
+      if (!ogl.rows.length) h += `<p class="sub">${w.q ? 'Try fewer words or just the club\'s name.' : 'Search by name, or change the distance in ⋯ → Settings.'}</p>`;
+      h += `<div class="list">${ogl.rows.map(c => { const open = oglOpen === c.id, x = oglData[c.id]; return `<div class="fitem${open ? ' open' : ''}"><button class="item" data-act="oglPick" data-c="${esc(c.id)}" aria-expanded="${open}">
+        <span class="t"><b>${esc(c.name)}</b><span>${esc([[c.city, c.state].filter(Boolean).join(', '), c.holes && c.holes + ' holes', c.par && 'par ' + c.par].filter(Boolean).join(' · '))}</span></span>
+        ${mine.has(c.id) ? '<span class="badge in">ADDED</span>' : ''}${c.d != null ? `<span class="dist">${fmtMi(c.d)}</span>` : ''}<span class="chev" aria-hidden="true">${oglBusy === c.id ? '…' : '›'}</span></button>
+        ${open && x ? `<div class="teepick" role="group" aria-label="Which tees"><span class="label">Which tees do you play?</span>${x.tees.map((t, i) => `<button data-act="oglTee" data-c="${esc(c.id)}" data-i="${i}"><i style="background:${teeColor(t.name)}"></i><b>${esc(t.name || 'Tees')}${t.women ? ' (women)' : ''}</b><span>${[t.total && t.total.toLocaleString() + ' yds', t.rating && t.slope && t.rating + ' / ' + t.slope].filter(Boolean).join(' · ')}</span></button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>${oglCredit()}`;
+    }
+    return h + '</div>';
+  }
+  const oglFail = e => e && e.limit ? 'Today\'s free lookups are used up on this connection. Try again tomorrow, or add the course by hand.' : 'Couldn\'t reach the online course database. Check your connection, or add the course by hand.';
+  function oglRun() {
+    const w = oglWant(); if (!w || ogl.busy) return;
+    ogl = { key: '', busy: true, err: '', rows: null }; oglOpen = null; drawFind();
+    GC.oglSearch(w).then(rows => { ogl = { key: w.key, busy: false, err: '', rows }; }, e => { ogl = { key: w.key, busy: false, err: oglFail(e), rows: null }; }).then(drawFind);
+  }
+  function oglPick(id) {
+    const row = ogl.rows && ogl.rows.find(c => c.id === id); if (!row || oglBusy) return;
+    if (oglOpen === id) { oglOpen = null; drawFind(); return; }
+    const show = () => { const x = oglData[id]; if (x.tees.length === 1) oglReview(id, 0); else { oglOpen = id; drawFind(); } };
+    if (oglData[id]) { show(); return; }
+    oglBusy = id; drawFind();
+    GC.oglDetails(row).then(x => { oglBusy = null; oglData[id] = x; if ($('#fcList')) show(); }, e => { oglBusy = null; drawFind(); toast(oglFail(e)); });
+  }
+  // The normal course form, filled in, with what to check at the top. Nothing is saved until Save course.
+  function oglReview(id, i) {
+    const x = oglData[id], d = GC.oglDraft(x, x.tees[i]), then = findThen; findThen = null;
+    courseEditor(null, then ? c => then(c.id) : null);
+    draft = d.course; draftNotes = d.notes;
+    $('#sheet h2').textContent = 'Check the course';
+    drawCourseForm();
+  }
+  function checkNotes() {
+    return `<div class="checknotes" role="note"><b>Check this against the scorecard before you save.</b> Online details can be wrong.
+      ${draftNotes.length ? `<ul>${draftNotes.map(n => `<li class="${n.k}">${esc(n.m)}</li>`).join('')}</ul>` : ''}${oglCredit()}</div>`;
   }
   function addFromList(id, tee) {
     const sc = shared.courses.find(c => c.id === id); if (!sc) return;
@@ -1300,7 +1373,7 @@
   const isAdmin = () => !!adm.token;
   // A course picked from the shared list follows that list, so par is locked there:
   // players can fix it for this round only, admins jump to the course list editor.
-  const fromList = r => { const c = course(r.courseId); return c && c.src ? c : null; };
+  const fromList = r => { const { c } = holeCourse(r, r.holes[r.cur]); return c && c.src ? c : null; };
   function holeEditBtn(r) {
     if (!fromList(r)) return '<button class="btn small" data-act="editHole">Edit par</button>';
     return `<span class="lockpar" title="Par comes from the shared course list">🔒 From the course list</span>${isAdmin()
@@ -1312,9 +1385,9 @@
     admLeave(); admOpen(c.src.id);
     if (!admEd) { toast('That course isn\'t in the course list any more.'); return; }
     admTee = Math.max(0, admEd.tees.findIndex(t => sameName(t.name, c.src.tee)));
-    const n = r.holes[r.cur].n;
+    const { i } = holeCourse(r, r.holes[r.cur]);
     go('admin');
-    const f = $(`[data-hf="par"][data-i="${n - 1}"]`);
+    const f = $(`[data-hf="par"][data-i="${i}"]`);
     if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); f.select(); }
   }
   let admSel = null, admEd = null, admQ = '', admF = 'all', admTee = 0, admNote = '', admLoading = false, admErr = '';
@@ -1811,7 +1884,7 @@
       case 'editHole': if (r) { const h = r.holes[r.cur];
         sheet(`<h2>Hole ${h.n}${fromList(r) ? ' · this round' : ''}</h2><span class="label">Par</span><div class="parpick" style="gap:10px">${[3, 4, 5].map(p => `<button data-act="setPar" data-v="${p}" aria-pressed="${h.par === p}" style="width:56px;height:56px;font-size:20px">${p}</button>`).join('')}</div>
           <div class="fields2" style="margin-top:14px"><label class="field"><span>Yards</span><input id="ehY" inputmode="numeric" value="${h.yards ?? ''}"></label><label class="field"><span>Handicap</span><input id="ehH" inputmode="numeric" value="${h.hcp ?? ''}"></label></div>
-          <p class="note">${fromList(r) ? '🔒 This course comes from the shared course list. Your fix changes <b>this round only</b>, so the course keeps getting course list updates.' : 'Changes are saved to this round and to the course.'}</p><div class="row end"><button class="btn pri" data-act="saveHole">Done</button></div>`); }
+          <p class="note">${fromList(r) ? '🔒 This course comes from the shared course list. Your fix changes <b>this round only</b>, so the course keeps getting course list updates.' : holeCourse(r, h).two ? 'Par and yards are saved to this round and to the course. Handicap is for this round only.' : 'Changes are saved to this round and to the course.'}</p><div class="row end"><button class="btn pri" data-act="saveHole">Done</button></div>`); }
         break;
       case 'editInList': if (r) editInList(r); break;
       case 'setPar': $$('[data-act="setPar"]').forEach(x => x.setAttribute('aria-pressed', x === b)); break;
@@ -1819,7 +1892,7 @@
         const was = h.par; h.par = p ? +p.dataset.v : h.par; h.yards = y > 0 ? y : null; h.hcp = hc > 0 ? hc : null;
         if (!h.done && h.strokes === was) h.strokes = h.par;
         if (h.par < 4) h.fw = null;
-        const c = course(r.courseId); if (c && !c.src && c.holes[h.n - 1]) { Object.assign(c.holes[h.n - 1], { par: h.par, yards: h.yards, hcp: h.hcp }); c.updated = Date.now(); }
+        const { c, i, two } = holeCourse(r, h); if (c && !c.src && c.holes[i]) { Object.assign(c.holes[i], { par: h.par, yards: h.yards }, two ? {} : { hcp: h.hcp }); c.updated = Date.now(); }
         r.updated = Date.now(); save(); closeSheet(); renderPlay(); }
         break;
       case 'newRound': newRound(); break;
@@ -1828,6 +1901,9 @@
       case 'findFromRound': findSheet(id => newRound(id)); break;
       case 'findCourse': findSheet(); break;
       case 'findNear': findNear = b.dataset.v === '1'; $$('[data-act="findNear"]').forEach(x => x.setAttribute('aria-pressed', x === b)); if (findNear) locate(); drawFind(); break;
+      case 'oglSearch': oglRun(); break;
+      case 'oglPick': oglPick(b.dataset.c); break;
+      case 'oglTee': oglReview(b.dataset.c, +b.dataset.i); break;
       case 'findPick': { const sc = shared.courses.find(c => c.id === b.dataset.c); if (!sc) break;
         if (sc.tees.length <= 1) addFromList(sc.id, sc.tees[0] && sc.tees[0].name); else { findOpen = findOpen === sc.id ? null : sc.id; drawFind(); } break; }
       case 'findTee': addFromList(b.dataset.c, b.dataset.t); break;
@@ -1892,7 +1968,7 @@
         draft.updated = Date.now(); delete draft.src;   // edited by hand: it stops following the course list
         if (draft.id) { const i = db.courses.findIndex(c => c.id === draft.id); db.courses[i] = draft; } else { draft.id = uid(); db.courses.push(draft); }
         save(); closeSheet(); const then = afterCourse; afterCourse = null; if (then) then(draft); else renderCourses(); toast('Course saved.'); break; }
-      case 'delCourse': { const id = draft.id, n = db.rounds.filter(r2 => r2.courseId === id).length;
+      case 'delCourse': { const id = draft.id, n = db.rounds.filter(r2 => playedOn(r2, id)).length;
         confirmSheet('Delete this course?', n ? `Your ${n} round${n === 1 ? '' : 's'} on it stay saved, with their scorecards.` : 'This removes it from your list.', 'Delete course', () => { db.courses = db.courses.filter(c => c.id !== id); save(); closeSheet(); renderCourses(); }); break; }
       case 'confirmYes': { const f = confirmFn; confirmFn = null; closeSheet(); if (f) f(); break; }
       case 'close': closeSheet(); break;
