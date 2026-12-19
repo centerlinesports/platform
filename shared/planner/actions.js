@@ -124,6 +124,7 @@ export const ACT={
   syncToken:()=>{ $('#syExtra').innerHTML=`<label class="fld">New GitHub token<input id="syNewTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><button class="btn pri" data-act="syncTokenSave">Save token</button>`; },
   syncTokenSave:async()=>{ const t=$('#syNewTok').value.trim(); if(!t) return; await syncSetToken(t); },
   backupLater:()=>{ G.db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
+  reloadPage:()=>location.reload(),
   reloadApp:()=>{ try{ sessionStorage.setItem(UPD_KEY,'1'); }catch(e){} saveNow().then(()=>location.reload()); },
   updateLater:()=>{ G.updateLater=true; renderUpdate(); },
   whatsNew:()=>{ closeModal(); openWhatsNew(); },

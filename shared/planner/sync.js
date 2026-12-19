@@ -9,7 +9,7 @@ import { clearHistory, freshIds, resetEditor } from './files.js';
 import { createGistSync, gsHash, gsParseSetup } from '../gist-sync.js';
 import { renderNotice } from './menu.js';
 import { renderAll } from './render.js';
-import { saveNow } from './storage.js';
+import { saveNow, store } from './storage.js';
 import { $, clone, esc, toast } from './util.js';
 
 const syncStrip=p=>{ const q=clone(p); delete q.rev; return q; };
@@ -22,7 +22,8 @@ export const sync=createGistSync({
     {kind:'t',name:'templates',time:x=>+x.saved||0,norm:normTpl}],
   local:()=>({plans:G.db.plans,library:G.db.library,templates:G.db.templates}),
   clean:syncStrip,
-  ready:async()=>{ if(G.drag||G.drawing) return false; await saveNow(); return true; },
+  // Never sync a page whose saved plans didn't load (storage.js store.down).
+  ready:async()=>{ if(store.down||G.drag||G.drawing) return false; await saveNow(); return true; },
   joinDrop:d=>({...d,plans:d.plans.filter(p=>!(p.sample&&p.sample===p.updated))}), // a new device: drop its untouched sample plan
   apply:syncApply,
   status:m=>{ G.syncMsg=m; renderNotice(); },

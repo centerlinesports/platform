@@ -343,7 +343,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.19';
+const APP_VERSION='2026.12.19.1';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -474,11 +474,24 @@ const TAG_PRESETS=['Warm-up','Dribbling','Passing','Shooting','Finishing','Posse
 /* ---- storage: IndexedDB (one record per plan) with a localStorage fallback ---- */
 const TAB_ID=uid();
 const HIST_EVERY=10*60e3, HIST_MAX=30, forceHist=new Set();
-const store={ idb:null, cache:new Map(), revs:new Map(), histT:new Map(), metaJ:'', libJ:'', chan:null, persisted:null,
-  open(){ return new Promise(res=>{ try{ if(!window.indexedDB) return res(false); const r=indexedDB.open(DBNAME,1);
+// IDB_SEEN is set once plans have loaded from IndexedDB on this device. After that, if the
+// database doesn't open (Safari can be slow to answer right after a reload or an update), the
+// app must not start over with the sample plan and save it: that once replaced the drill
+// library with an empty one and, with sync on, could tell other devices the plans were deleted.
+// Instead it opens in "not loaded" mode: nothing is saved or synced, and a notice offers Reload.
+const IDB_SEEN=STORE+'.idb';
+const store={ idb:null, cache:new Map(), revs:new Map(), histT:new Map(), metaJ:'', libJ:'', chan:null, persisted:null, down:false,
+  // Resolves 'ok', 'none' (no IndexedDB here, or it refused) or 'slow' (no answer in time).
+  // A slow open asks again after 5 s and waits up to 20 s in all. An answer that comes after
+  // giving up is closed and ignored, so this page never writes over the plans it didn't load.
+  open(){ return new Promise(res=>{ if(!window.indexedDB) return res('none'); let done=false;
+    const finish=v=>{ if(done) return false; done=true; res(v); return true; };
+    const ask=()=>{ let r; try{ r=indexedDB.open(DBNAME,1); }catch(e){ finish('none'); return; }
       r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains('kv')) r.result.createObjectStore('kv'); };
-      r.onsuccess=()=>{ this.idb=r.result; this.idb.onversionchange=()=>this.idb.close(); res(true); }; r.onerror=()=>res(false); r.onblocked=()=>res(false);
-      setTimeout(()=>res(!!this.idb),4000); }catch(e){ res(false); } }); },
+      r.onsuccess=()=>{ const db=r.result; if(done){ db.close(); return; } this.idb=db; db.onversionchange=()=>db.close(); finish('ok'); };
+      r.onerror=()=>finish('none');
+      r.onblocked=()=>{}; };
+    ask(); setTimeout(()=>{ if(!done) ask(); },5000); setTimeout(()=>finish('slow'),20000); }); },
   os(mode){ return this.idb.transaction('kv',mode).objectStore('kv'); },
   req(r){ return new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
   async getAll(){ const os=this.os('readonly'); const [keys,vals]=await Promise.all([this.req(os.getAllKeys()),this.req(os.getAll())]); const m={}; keys.forEach((k,i)=>m[k]=vals[i]); return m; },
@@ -489,25 +502,32 @@ function lsLoad(){ try{ const d=JSON.parse(localStorage.getItem(STORE)); if(d&&A
 function freshDB(){ const p=samplePlan(); return {plans:[p],cur:p.id,curDrill:p.drills[0].id,library:[],lastBackup:0,snooze:0,created:Date.now()}; }
 function normDB(d){ d.plans=d.plans.map(normPlan); d.library=(Array.isArray(d.library)?d.library:[]).map(normLib).filter(Boolean); d.templates=(Array.isArray(d.templates)?d.templates:[]).map(normTpl).filter(Boolean); d.lastBackup=+d.lastBackup||0; d.snooze=+d.snooze||0; d.created=+d.created||Date.now(); return d; }
 async function loadDB(){
-  if(await store.open()){
+  const seen=(()=>{ try{ return !!localStorage.getItem(IDB_SEEN); }catch(e){ return false; } })();
+  const opened=await store.open();
+  if(opened==='ok'){
     try{ const all=await store.getAll(), plans=Object.keys(all).filter(k=>k.startsWith('plan:')).map(k=>all[k]);
       let d;
       if(all.meta&&plans.length) d={...all.meta,plans,library:all.library||[],templates:all.templates||[]};
       else { d=lsLoad()||freshDB(); d.migratedFromLS=!!lsLoad(); }
       d=normDB(d); if(!all.meta||!plans.length){ store.metaJ=''; await persist(d,true); }
       else { d.plans.forEach(p=>store.remember(p)); store.metaJ=JSON.stringify(metaOf(d)); store.libJ=JSON.stringify({l:d.library,t:d.templates}); }
+      try{ localStorage.setItem(IDB_SEEN,'1'); }catch(e){}
       store.chan=window.BroadcastChannel?new BroadcastChannel(DBNAME):null; if(store.chan) store.chan.onmessage=e=>onOtherTab(e.data);
       return d;
-    }catch(e){ store.idb=null; }
+    }catch(e){ console.error(e); if(store.idb) try{ store.idb.close(); }catch(e2){} store.idb=null; if(seen) return storeDown(); }
   }
+  // Slow, or it worked on this device before: don't start over (see IDB_SEEN above).
+  if(opened==='slow'||seen) return storeDown();
   return normDB(lsLoad()||freshDB());
 }
+function storeDown(){ store.down=true; const d=normDB(freshDB()); d.plans[0].name='Not loaded: tap Reload'; return d; }
 const metaOf=d=>({v:2,cur:d.cur,curDrill:d.curDrill,lastBackup:d.lastBackup||0,snooze:d.snooze||0,created:d.created||Date.now()});
 G.saveT=0, G.writing=Promise.resolve();
 function save(){ clearTimeout(G.saveT); G.saveT=setTimeout(saveNow,250); }
 function saveNow(){ clearTimeout(G.saveT); G.saveT=0; if(!G.db) return G.writing; if(G.plan) G.db.cur=G.plan.id; if(G.drill) G.db.curDrill=G.drill.id;
   G.writing=G.writing.then(()=>persist(G.db)).catch(e=>{ console.error(e); toast('Could not save — storage may be full'); }); return G.writing; }
 function persist(d,first){
+  if(store.down) return Promise.resolve(); // the saved plans didn't load: never write over them
   if(!store.idb){ localStorage.setItem(STORE,JSON.stringify(d)); return Promise.resolve(); }
   const puts=[], live=new Set(d.plans.map(p=>p.id)), dels=[...store.cache.keys()].filter(id=>!live.has(id));
   for(const p of d.plans) if(store.cache.get(p.id)!==JSON.stringify(p)) puts.push(p);
@@ -1729,6 +1749,7 @@ function renderUpdate(){ const u=$('#updPop'); if(!u) return;
 // After "Update now" reloads the page, confirm it worked.
 function justUpdated(){ try{ if(!sessionStorage.getItem(UPD_KEY)) return; sessionStorage.removeItem(UPD_KEY); }catch(e){ return; } setTimeout(()=>toast(`✓ Updated to version ${APP_VERSION}`),2400); }
 function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.db) return;
+  if(store.down){ n.className=''; n.innerHTML=`<span class="msg">⚠️ <b>Your saved plans didn't open this time.</b> Nothing is lost: the browser was slow to open them. Reload to see them. Until then nothing is saved or synced.</span><button class="btn pri" data-act="reloadPage">Reload</button>`; n.hidden=false; return; }
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
   if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
@@ -1852,6 +1873,8 @@ function openHelp(){
 /* ================= version and what's new ================= */
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 const CHANGES=[
+  {v:'2026.12.19.1',items:()=>[
+    'Safer loading: if the browser is slow to open your saved plans, the app now waits and tries again. If they still don\'t open, it says so and offers Reload, instead of showing the sample plan, and it saves and syncs nothing until they load, so your plans and drill library are never written over.']},
   {v:'2026.12.19',items:()=>[
     `✨ Change this drill: say how to change any drill (“add a defender”, “make it 3-on-2”) and AI changes it on the ${TERM.surface}. Keep it, or put the old drill back. ☰ → This drill → ✨ Change with AI, or the ⋯ menu.`,
     '✨ One tap in the Change window: − Easier, ＋ Harder, or Fit to age (U8 to adults).',
@@ -2836,7 +2859,8 @@ const sync=createGistSync({
     {kind:'t',name:'templates',time:x=>+x.saved||0,norm:normTpl}],
   local:()=>({plans:G.db.plans,library:G.db.library,templates:G.db.templates}),
   clean:syncStrip,
-  ready:async()=>{ if(G.drag||G.drawing) return false; await saveNow(); return true; },
+  // Never sync a page whose saved plans didn't load (storage.js store.down).
+  ready:async()=>{ if(store.down||G.drag||G.drawing) return false; await saveNow(); return true; },
   joinDrop:d=>({...d,plans:d.plans.filter(p=>!(p.sample&&p.sample===p.updated))}), // a new device: drop its untouched sample plan
   apply:syncApply,
   status:m=>{ G.syncMsg=m; renderNotice(); },
@@ -2986,6 +3010,7 @@ const ACT={
   syncToken:()=>{ $('#syExtra').innerHTML=`<label class="fld">New GitHub token<input id="syNewTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><button class="btn pri" data-act="syncTokenSave">Save token</button>`; },
   syncTokenSave:async()=>{ const t=$('#syNewTok').value.trim(); if(!t) return; await syncSetToken(t); },
   backupLater:()=>{ G.db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
+  reloadPage:()=>location.reload(),
   reloadApp:()=>{ try{ sessionStorage.setItem(UPD_KEY,'1'); }catch(e){} saveNow().then(()=>location.reload()); },
   updateLater:()=>{ G.updateLater=true; renderUpdate(); },
   whatsNew:()=>{ closeModal(); openWhatsNew(); },
@@ -3077,6 +3102,7 @@ async function boot(){
   G.db=await loadDB();
   G.plan=G.db.plans.find(p=>p.id===G.db.cur)||G.db.plans[0];
   G.drill=G.plan.drills.find(d=>d.id===G.db.curDrill)||G.plan.drills[0];
+  if(store.down){ G.editMode=false; G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); return; } // saved plans didn't open: view only, no sync (storage.js)
   G.histDrill=G.drill; renderAll(); renderNotice(); justUpdated(); bootExtras(); runResume(); checkHashDrill(); bootSync();
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }

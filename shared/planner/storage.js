@@ -11,11 +11,24 @@ import { clone, toast, uid } from './util.js';
 /* ---- storage: IndexedDB (one record per plan) with a localStorage fallback ---- */
 export const TAB_ID=uid();
 export const HIST_EVERY=10*60e3, HIST_MAX=30, forceHist=new Set();
-export const store={ idb:null, cache:new Map(), revs:new Map(), histT:new Map(), metaJ:'', libJ:'', chan:null, persisted:null,
-  open(){ return new Promise(res=>{ try{ if(!window.indexedDB) return res(false); const r=indexedDB.open(DBNAME,1);
+// IDB_SEEN is set once plans have loaded from IndexedDB on this device. After that, if the
+// database doesn't open (Safari can be slow to answer right after a reload or an update), the
+// app must not start over with the sample plan and save it: that once replaced the drill
+// library with an empty one and, with sync on, could tell other devices the plans were deleted.
+// Instead it opens in "not loaded" mode: nothing is saved or synced, and a notice offers Reload.
+export const IDB_SEEN=STORE+'.idb';
+export const store={ idb:null, cache:new Map(), revs:new Map(), histT:new Map(), metaJ:'', libJ:'', chan:null, persisted:null, down:false,
+  // Resolves 'ok', 'none' (no IndexedDB here, or it refused) or 'slow' (no answer in time).
+  // A slow open asks again after 5 s and waits up to 20 s in all. An answer that comes after
+  // giving up is closed and ignored, so this page never writes over the plans it didn't load.
+  open(){ return new Promise(res=>{ if(!window.indexedDB) return res('none'); let done=false;
+    const finish=v=>{ if(done) return false; done=true; res(v); return true; };
+    const ask=()=>{ let r; try{ r=indexedDB.open(DBNAME,1); }catch(e){ finish('none'); return; }
       r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains('kv')) r.result.createObjectStore('kv'); };
-      r.onsuccess=()=>{ this.idb=r.result; this.idb.onversionchange=()=>this.idb.close(); res(true); }; r.onerror=()=>res(false); r.onblocked=()=>res(false);
-      setTimeout(()=>res(!!this.idb),4000); }catch(e){ res(false); } }); },
+      r.onsuccess=()=>{ const db=r.result; if(done){ db.close(); return; } this.idb=db; db.onversionchange=()=>db.close(); finish('ok'); };
+      r.onerror=()=>finish('none');
+      r.onblocked=()=>{}; };
+    ask(); setTimeout(()=>{ if(!done) ask(); },5000); setTimeout(()=>finish('slow'),20000); }); },
   os(mode){ return this.idb.transaction('kv',mode).objectStore('kv'); },
   req(r){ return new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
   async getAll(){ const os=this.os('readonly'); const [keys,vals]=await Promise.all([this.req(os.getAllKeys()),this.req(os.getAll())]); const m={}; keys.forEach((k,i)=>m[k]=vals[i]); return m; },
@@ -26,25 +39,32 @@ export function lsLoad(){ try{ const d=JSON.parse(localStorage.getItem(STORE)); 
 export function freshDB(){ const p=samplePlan(); return {plans:[p],cur:p.id,curDrill:p.drills[0].id,library:[],lastBackup:0,snooze:0,created:Date.now()}; }
 export function normDB(d){ d.plans=d.plans.map(normPlan); d.library=(Array.isArray(d.library)?d.library:[]).map(normLib).filter(Boolean); d.templates=(Array.isArray(d.templates)?d.templates:[]).map(normTpl).filter(Boolean); d.lastBackup=+d.lastBackup||0; d.snooze=+d.snooze||0; d.created=+d.created||Date.now(); return d; }
 export async function loadDB(){
-  if(await store.open()){
+  const seen=(()=>{ try{ return !!localStorage.getItem(IDB_SEEN); }catch(e){ return false; } })();
+  const opened=await store.open();
+  if(opened==='ok'){
     try{ const all=await store.getAll(), plans=Object.keys(all).filter(k=>k.startsWith('plan:')).map(k=>all[k]);
       let d;
       if(all.meta&&plans.length) d={...all.meta,plans,library:all.library||[],templates:all.templates||[]};
       else { d=lsLoad()||freshDB(); d.migratedFromLS=!!lsLoad(); }
       d=normDB(d); if(!all.meta||!plans.length){ store.metaJ=''; await persist(d,true); }
       else { d.plans.forEach(p=>store.remember(p)); store.metaJ=JSON.stringify(metaOf(d)); store.libJ=JSON.stringify({l:d.library,t:d.templates}); }
+      try{ localStorage.setItem(IDB_SEEN,'1'); }catch(e){}
       store.chan=window.BroadcastChannel?new BroadcastChannel(DBNAME):null; if(store.chan) store.chan.onmessage=e=>onOtherTab(e.data);
       return d;
-    }catch(e){ store.idb=null; }
+    }catch(e){ console.error(e); if(store.idb) try{ store.idb.close(); }catch(e2){} store.idb=null; if(seen) return storeDown(); }
   }
+  // Slow, or it worked on this device before: don't start over (see IDB_SEEN above).
+  if(opened==='slow'||seen) return storeDown();
   return normDB(lsLoad()||freshDB());
 }
+function storeDown(){ store.down=true; const d=normDB(freshDB()); d.plans[0].name='Not loaded: tap Reload'; return d; }
 export const metaOf=d=>({v:2,cur:d.cur,curDrill:d.curDrill,lastBackup:d.lastBackup||0,snooze:d.snooze||0,created:d.created||Date.now()});
 G.saveT=0, G.writing=Promise.resolve();
 export function save(){ clearTimeout(G.saveT); G.saveT=setTimeout(saveNow,250); }
 export function saveNow(){ clearTimeout(G.saveT); G.saveT=0; if(!G.db) return G.writing; if(G.plan) G.db.cur=G.plan.id; if(G.drill) G.db.curDrill=G.drill.id;
   G.writing=G.writing.then(()=>persist(G.db)).catch(e=>{ console.error(e); toast('Could not save — storage may be full'); }); return G.writing; }
 export function persist(d,first){
+  if(store.down) return Promise.resolve(); // the saved plans didn't load: never write over them
   if(!store.idb){ localStorage.setItem(STORE,JSON.stringify(d)); return Promise.resolve(); }
   const puts=[], live=new Set(d.plans.map(p=>p.id)), dels=[...store.cache.keys()].filter(id=>!live.has(id));
   for(const p of d.plans) if(store.cache.get(p.id)!==JSON.stringify(p)) puts.push(p);

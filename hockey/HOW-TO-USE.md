@@ -609,6 +609,10 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **Logo looks boxy:** use a PNG with a transparent background instead of a photo or JPG.
 - **Updated version not showing:** the app shows an **Update ready** popup when it finds a new version. If you don't see it, close and reopen the app; it checks each time it opens. A few minutes can pass after a new version is posted before it appears.
 
+**"Your saved plans didn't open this time."** The browser was slow to open the app's storage. Nothing is lost: tap **Reload**. Until they load, the app is view only and saves and syncs nothing, so it can't write over your plans.
+
+**A private window starts empty.** Safari and Chrome private windows throw away everything the app saved (plans, library, settings, your AI key) when the window closes. Use a normal window or the Home Screen / Dock app for plans you want to keep.
+
 ### Ask a question (help chat)
 Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*
 - The answer is the matching part of this guide, with the section it comes from and **Open in guide ↗** to read the rest. When other parts match closely, they show under **Also in the guide**.
