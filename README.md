@@ -107,6 +107,7 @@ The domain is registered at GoDaddy, and its DNS records are managed there (GoDa
 | Enforce HTTPS | On |
 
 - **Publishing:** every push to `main` triggers GitHub's "pages build and deployment" workflow. Changes are usually live in 1–2 minutes.
+- **Backup site:** every push to `main` also updates the copy at https://centerlinesportsapp.github.io/platform/ (repo `centerlinesportsapp/platform`), through [`.github/workflows/copy-to-second-repo.yml`](.github/workflows/copy-to-second-repo.yml). Never edit the copy directly; the next update replaces it.
 - **`CNAME` file:** holds the custom domain. Don't delete it. Clearing and re-saving the custom domain in Settings → Pages removes and re-creates it.
 - **Old address:** the site used to live in the `kurt-crockett/ai` repo at `https://kurt-crockett.github.io/ai/...`.
 - **[`.github/workflows/pages-retry.yml`](.github/workflows/pages-retry.yml):** GitHub's own publish step sometimes stalls and fails. This workflow re-runs a failed publish automatically, up to 2 more times.
