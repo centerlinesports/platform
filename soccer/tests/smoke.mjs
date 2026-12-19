@@ -337,6 +337,14 @@ for (const dev of DEVICES) {
     }
   });
 
+  await test(D, '📄 Practice as PDF and station rotation chart', async () => {
+    const r = await page.evaluate(async () => { openDrill(plan.drills[0].id); drill.minutes = 24; renderAll(); document.querySelector('#stnBox [data-act=stnN][data-v="3"]').click();
+      const rows = document.querySelectorAll('#stnChart tbody tr').length, every = drill.stations.every; const cv = await planPDFCanvases(); const head = await pdfFromCanvases(cv).slice(0, 5).text();
+      drill.stations.n = 0; renderAll(); return { rows, every, n: cv.length, head }; });
+    ok(r.rows === 3 && r.every === 8 && r.n === 1 && r.head === '%PDF-', JSON.stringify(r));
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
   await test(D, 'attendance, groups and templates', async () => {
     await page.evaluate(() => { plan.absent = [settings.roster.A[1].id]; makeGroups(2); closeModal(); });
     ok(await page.evaluate(() => plan.groups.length === 2 && !plan.groups.flat().includes(plan.absent[0])), 'groups');
@@ -399,7 +407,7 @@ for (const dev of DEVICES) {
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');
     const sub = await page.$$eval('#menu [data-act], #menuFly [data-act]', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act));
-    ok(['img', 'pdf', 'video', 'print'].every(a => sub.includes(a)), 'Download & print items: ' + sub);
+    ok(['planPdf', 'img', 'pdf', 'video', 'print'].every(a => sub.includes(a)), 'Download & print items: ' + sub);
     ok(wide ? sub.includes('menuSub') : sub.includes('menuBack'), wide ? 'flies out beside the menu' : 'opens in place with Back');
     await page.keyboard.press('Escape');
     ok(!(await page.evaluate(() => document.querySelector('#menu').classList.contains('show') || !!document.querySelector('#menuFly'))), 'Esc closes it');
