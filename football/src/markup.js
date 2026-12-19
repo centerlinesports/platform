@@ -69,24 +69,29 @@ export function rinkMarkup(sfx,nets,r=0){
     s+=num(yb,0)+num(yt,180);
     if(n<50){ const d=i<5?-1:1, ax=R1(+x+d*Y(2.3)), tri=y=>`<path d="M${ax} ${R1(y-.75)}L${R1(+ax+d*1.3)} ${R1(y)}L${ax} ${R1(+y+.75)}Z" fill="${LC}"/>`; s+=tri(yb)+tri(yt); } }
   s+='</g>';
-  // Coach depth grid: the line of scrimmage at the ball, and yards from it on every 5-yard line.
-  if(F.depth&&!G.themeOverride){ const b=((G.drill&&G.drill.objects)||[]).find(o=>o.type==='puck');
-    if(b){ const lx=R1(b.x); s+=`<line x1="${lx}" y1="0" x2="${lx}" y2="${R1(FW)}" stroke="#2563eb" stroke-width=".55" stroke-dasharray="1.6 .9"/><text x="${lx}" y="${R1(FW+2.6)}" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="2.3" fill="#2563eb" text-anchor="middle">LOS</text>`;
-      const DN=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="2" text-anchor="middle"`;
-      for(let i=0;i<=20;i++){ const x=GL+i*5*YD, d=Math.round(Math.abs(x-b.x)/YD); if(d<3||d>40) continue; const dd=Math.round(d/5)*5, c=x>b.x?'#0f766e':'#b45309';
-        s+=`<g fill="${c}"><rect x="${R1(x-2.6)}" y="${R1(HASH-1.4-2.4)}" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text x="${R1(x)}" y="${R1(HASH-1.4-.4)}" ${DN} fill="${c}">${x>b.x?'+':'−'}${dd}</text></g>`; } } }
   s+=centerMark(sfx,r);
   if(nets) s+=`<g transform="translate(0 ${R1(CY)})">${goalInner()}</g><g transform="translate(${FL} ${R1(CY)}) rotate(180)">${goalInner()}</g>`;
   return s;
 }
 const H2=R1(FW/2);
 export const STN_REGIONS={2:[[0,0,100,FW],[100,0,100,FW]],3:[[0,0,66.67,FW],[66.67,0,66.66,FW],[133.33,0,66.67,FW]],4:[[0,0,100,H2],[100,0,100,H2],[0,H2,100,H2],[100,H2,100,H2]]};
-export function stationMarkup(d,r=0){ const st=d.stations; if(!st||!st.n) return ''; const R=STN_REGIONS[st.n]; let s='<g>';
+// Coach depth grid (Settings → Look): a dashed line of scrimmage at the ball and, on each 5-yard
+// line, how many yards it is from the ball (+ downfield, − behind). Downfield is away from the
+// offense (team A players). Drawn from the drill's own objects, so prints and thumbnails match.
+export function depthMarkup(d,r=0){ if(!TH().depth||!d) return ''; const objs=d.objects||[], b=objs.find(o=>o.type==='puck'); if(!b) return '';
+  const off=objs.filter(o=>o.type==='player'&&o.team==='A'), ox=off.length?off.reduce((t,o)=>t+o.x,0)/off.length:b.x-1, dir=ox<=b.x?1:-1;
+  const lx=R1(b.x), C='#2563eb', DN=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="2" text-anchor="middle" dy=".35em"`, rt=r?` rotate(${-r})`:'';
+  let s=`<g><line x1="${lx}" y1="0" x2="${lx}" y2="${R1(FW)}" stroke="${C}" stroke-width=".55" stroke-dasharray="1.6 .9"/><g transform="translate(${lx} ${R1(FW+2)})${rt}"><text font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="2.3" fill="${C}" text-anchor="middle" dy=".35em">LOS</text></g>`;
+  for(let i=0;i<=20;i++){ const x=GL+i*5*YD, d2=(x-b.x)/YD*dir, n=Math.round(Math.abs(d2)/5)*5; if(Math.abs(d2)<3||n>40) continue;
+    const c=d2>0?'#0f766e':'#b45309', y=R1(HASH-3.2);
+    s+=`<g transform="translate(${R1(x)} ${y})${rt}"><rect x="-2.6" y="-1.4" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text ${DN} fill="${c}">${d2>0?'+':'−'}${n}</text></g>`; }
+  return s+'</g>'; }
+export function stationMarkup(d,r=0){ const dp=depthMarkup(d,r), st=d&&d.stations; if(!st||!st.n) return dp; const R=STN_REGIONS[st.n]; let s='<g>';
   const lines=st.n===2?[[100,0,100,FW]]:st.n===3?[[66.67,0,66.67,FW],[133.33,0,133.33,FW]]:[[100,0,100,FW],[0,H2,200,H2]];
   for(const [x1,y1,x2,y2] of lines) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7c3aed" stroke-width=".9" stroke-dasharray="3 2" opacity=".85"/>`;
   R.forEach(([x,y,w,h],i)=>{ const t=`${i+1} · ${stnName(d,i)}`, fw=Math.min(w-8,t.length*1.75+3), cx=x+w/2, cy=y+(y===0?9:h-9);
     s+=`<g transform="translate(${R1(cx)} ${R1(cy)})${r?` rotate(${-r})`:''}"><rect x="${R1(-fw/2)}" y="-2.4" width="${R1(fw)}" height="4.8" rx="2.4" fill="#7c3aed" opacity=".92"/><text font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="2.8" fill="#fff" text-anchor="middle" dy="1">${esc(t.length>34?t.slice(0,33)+'…':t)}</text></g>`; });
-  return s+'</g>'; }
+  return dp+s+'</g>'; }
 export function getView(v){ return {...(VIEWS[v]||VIEWS.full)}; }
 export function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';

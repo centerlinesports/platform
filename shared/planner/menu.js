@@ -328,6 +328,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.13',only:'football',items:()=>[
+    'Four new field looks in Settings → Look: Scout card (black and white, prints clean on play cards and wristbands), Chalkboard (dark board with chalk lines), Coach depth grid (a line of scrimmage at the ball and + / − yards on every 5-yard line, so route depths read at a glance) and Blueprint (dark navy with bright lines). They work for Print style too.']},
   {v:'2026.12.19.12',items:()=>[
     'Share a whole practice by link: ⋯ → 🔗 Share → Share plan link (or ⋯ on This plan). Whoever opens it sees every drill in any browser, then ▶︎ Open and play, and can keep it. No account, nothing uploaded; roster names stay on your device.',
     'Open a shared link… (⋯ → 🔗 Share) takes plan links as well as drill links.',

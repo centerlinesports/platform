@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-const APP_VERSION='2026.12.19.12';
+const APP_VERSION='2026.12.19.13';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -405,10 +405,12 @@ const FIELDS={stripes:{label:'Striped grass',bg:'#4e9a4e',st:{c:'#5aa85a'},ez:'#
   team:{label:'Stadium (end zones in team colors)',bg:'#3f9a46',st:{c:'#48a650'},ez:'team',ln:'#fff'},
   turf:{label:'Turf',bg:'#2f8f46',st:null,ez:'#2a8040',ln:'#fff'},
   white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ez:null,ln:'#16a34a'},
-  // MOCKUP (not in the app yet): four looks competitors use, for Kurt to pick from.
+  // lo: line opacity; noTicks: no 1-yard sideline ticks; chalk: rough chalk lines; grid: 1-yard
+  // drafting grid; depth: line of scrimmage and yards-from-the-ball tags (markup.js depthMarkup);
+  // dark + ink: black lines and text are drawn in ink instead; live: redraw the field on every edit.
   scout:{label:'Scout card (black and white, prints clean)',bg:'#ffffff',st:null,ez:'#f1f5f9',ln:'#64748b',num:'#334155',noTicks:true},
   chalk:{label:'Chalkboard (dark board, chalk lines)',bg:'#27332e',st:null,ez:'#2f3d37',ln:'#e8ece4',lo:.7,dark:true,ice:'#27332e',ink:'#f8fafc',chalk:true},
-  depth:{label:'Coach depth grid (yards from the ball)',bg:'#f8fafc',st:null,ez:'#eef2f7',ln:'#94a3b8',depth:true},
+  depth:{label:'Coach depth grid (yards from the ball)',bg:'#f8fafc',st:null,ez:'#eef2f7',ln:'#94a3b8',depth:true,live:true},
   blue:{label:'Blueprint (dark navy, bright lines)',bg:'#0b2545',st:null,ez:'#0e2d52',ln:'#7dd3fc',lo:.7,dark:true,ice:'#0b2545',ink:'#f8fafc',grid:true}};
 // ✨ Describe a drill (shared/planner/ai.js): the field facts the AI needs to place players
 // and lines. w × h is the drawing area in the same units the drill uses (1 yard = 1.667 units).
@@ -853,24 +855,29 @@ function rinkMarkup(sfx,nets,r=0){
     s+=num(yb,0)+num(yt,180);
     if(n<50){ const d=i<5?-1:1, ax=R1(+x+d*Y(2.3)), tri=y=>`<path d="M${ax} ${R1(y-.75)}L${R1(+ax+d*1.3)} ${R1(y)}L${ax} ${R1(+y+.75)}Z" fill="${LC}"/>`; s+=tri(yb)+tri(yt); } }
   s+='</g>';
-  // Coach depth grid: the line of scrimmage at the ball, and yards from it on every 5-yard line.
-  if(F.depth&&!G.themeOverride){ const b=((G.drill&&G.drill.objects)||[]).find(o=>o.type==='puck');
-    if(b){ const lx=R1(b.x); s+=`<line x1="${lx}" y1="0" x2="${lx}" y2="${R1(FW)}" stroke="#2563eb" stroke-width=".55" stroke-dasharray="1.6 .9"/><text x="${lx}" y="${R1(FW+2.6)}" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="2.3" fill="#2563eb" text-anchor="middle">LOS</text>`;
-      const DN=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="2" text-anchor="middle"`;
-      for(let i=0;i<=20;i++){ const x=GL+i*5*YD, d=Math.round(Math.abs(x-b.x)/YD); if(d<3||d>40) continue; const dd=Math.round(d/5)*5, c=x>b.x?'#0f766e':'#b45309';
-        s+=`<g fill="${c}"><rect x="${R1(x-2.6)}" y="${R1(HASH-1.4-2.4)}" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text x="${R1(x)}" y="${R1(HASH-1.4-.4)}" ${DN} fill="${c}">${x>b.x?'+':'−'}${dd}</text></g>`; } } }
   s+=centerMark(sfx,r);
   if(nets) s+=`<g transform="translate(0 ${R1(CY)})">${goalInner()}</g><g transform="translate(${FL} ${R1(CY)}) rotate(180)">${goalInner()}</g>`;
   return s;
 }
 const H2=R1(FW/2);
 const STN_REGIONS={2:[[0,0,100,FW],[100,0,100,FW]],3:[[0,0,66.67,FW],[66.67,0,66.66,FW],[133.33,0,66.67,FW]],4:[[0,0,100,H2],[100,0,100,H2],[0,H2,100,H2],[100,H2,100,H2]]};
-function stationMarkup(d,r=0){ const st=d.stations; if(!st||!st.n) return ''; const R=STN_REGIONS[st.n]; let s='<g>';
+// Coach depth grid (Settings → Look): a dashed line of scrimmage at the ball and, on each 5-yard
+// line, how many yards it is from the ball (+ downfield, − behind). Downfield is away from the
+// offense (team A players). Drawn from the drill's own objects, so prints and thumbnails match.
+function depthMarkup(d,r=0){ if(!TH().depth||!d) return ''; const objs=d.objects||[], b=objs.find(o=>o.type==='puck'); if(!b) return '';
+  const off=objs.filter(o=>o.type==='player'&&o.team==='A'), ox=off.length?off.reduce((t,o)=>t+o.x,0)/off.length:b.x-1, dir=ox<=b.x?1:-1;
+  const lx=R1(b.x), C='#2563eb', DN=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="2" text-anchor="middle" dy=".35em"`, rt=r?` rotate(${-r})`:'';
+  let s=`<g><line x1="${lx}" y1="0" x2="${lx}" y2="${R1(FW)}" stroke="${C}" stroke-width=".55" stroke-dasharray="1.6 .9"/><g transform="translate(${lx} ${R1(FW+2)})${rt}"><text font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="2.3" fill="${C}" text-anchor="middle" dy=".35em">LOS</text></g>`;
+  for(let i=0;i<=20;i++){ const x=GL+i*5*YD, d2=(x-b.x)/YD*dir, n=Math.round(Math.abs(d2)/5)*5; if(Math.abs(d2)<3||n>40) continue;
+    const c=d2>0?'#0f766e':'#b45309', y=R1(HASH-3.2);
+    s+=`<g transform="translate(${R1(x)} ${y})${rt}"><rect x="-2.6" y="-1.4" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text ${DN} fill="${c}">${d2>0?'+':'−'}${n}</text></g>`; }
+  return s+'</g>'; }
+function stationMarkup(d,r=0){ const dp=depthMarkup(d,r), st=d&&d.stations; if(!st||!st.n) return dp; const R=STN_REGIONS[st.n]; let s='<g>';
   const lines=st.n===2?[[100,0,100,FW]]:st.n===3?[[66.67,0,66.67,FW],[133.33,0,133.33,FW]]:[[100,0,100,FW],[0,H2,200,H2]];
   for(const [x1,y1,x2,y2] of lines) s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7c3aed" stroke-width=".9" stroke-dasharray="3 2" opacity=".85"/>`;
   R.forEach(([x,y,w,h],i)=>{ const t=`${i+1} · ${stnName(d,i)}`, fw=Math.min(w-8,t.length*1.75+3), cx=x+w/2, cy=y+(y===0?9:h-9);
     s+=`<g transform="translate(${R1(cx)} ${R1(cy)})${r?` rotate(${-r})`:''}"><rect x="${R1(-fw/2)}" y="-2.4" width="${R1(fw)}" height="4.8" rx="2.4" fill="#7c3aed" opacity=".92"/><text font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="2.8" fill="#fff" text-anchor="middle" dy="1">${esc(t.length>34?t.slice(0,33)+'…':t)}</text></g>`; });
-  return s+'</g>'; }
+  return dp+s+'</g>'; }
 function getView(v){ return {...(VIEWS[v]||VIEWS.full)}; }
 function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';
@@ -1338,7 +1345,8 @@ function renderAnimBar(){ renderCapView();
   const bl=$('#btnLines'); if(bl){ const on=G.settings.animLines!=='hide'; if(bl.classList.contains('on')!==on){ bl.classList.toggle('on',on); bl.setAttribute('aria-pressed',String(on)); } }
 }
 function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`${TERM.Surface}: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
-function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
+// A field style marked live (football's Coach depth grid) depends on where things are, so redraw it.
+function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 // Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
 // drawer after the Plans panel is drawn, settings after Settings opens.
 G.hooks={pre:[],drawer:[],settings:[]};
@@ -2399,6 +2407,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.13',only:'football',items:()=>[
+    'Four new field looks in Settings → Look: Scout card (black and white, prints clean on play cards and wristbands), Chalkboard (dark board with chalk lines), Coach depth grid (a line of scrimmage at the ball and + / − yards on every 5-yard line, so route depths read at a glance) and Blueprint (dark navy with bright lines). They work for Print style too.']},
   {v:'2026.12.19.12',items:()=>[
     'Share a whole practice by link: ⋯ → 🔗 Share → Share plan link (or ⋯ on This plan). Whoever opens it sees every drill in any browser, then ▶︎ Open and play, and can keep it. No account, nothing uploaded; roster names stay on your device.',
     'Open a shared link… (⋯ → 🔗 Share) takes plan links as well as drill links.',
