@@ -366,7 +366,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.19.15';
+const APP_VERSION='2026.12.19.16';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -712,6 +712,66 @@ const STARTER_PLANS=[
 // The drill library lists the pack (shared/planner/library.js).
 const STARTER_PACK=STARTER_DRILLS;
 const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
+
+/* ================= Playbook (hockey) =================
+   Set plays coaches draw once and reuse: power play, penalty kill, breakouts,
+   faceoff plays, forechecks and pulled-goalie 6-on-5. The core Playbook engine
+   (shared/planner/playbook.js) reads this. Rink: x 0-200 ft, y 0-85 ft. Plays attack
+   the RIGHT net (goal line x=189) unless they start in the defending (left) end. */
+const PBO=(type,x,y,extra={})=>({id:uid(),type,x,y,...extra});
+const PBP=(role,num,team,x,y)=>PBO('player',x,y,{role,num,team});
+const PBL=(kind,pts,color,step,extra={})=>({id:uid(),kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x,y})),...extra});
+const GOALIE_R=()=>PBP('G',1,'B',185.5,42.5), GOALIE_L=()=>PBP('G',1,'A',14.5,42.5);
+const BOX_PK=()=>[PBP('F',1,'B',152,30),PBP('F',2,'B',152,55),PBP('D',1,'B',175,33),PBP('D',2,'B',175,52),GOALIE_R()];
+const PP131=()=>[PBP('D',1,'A',138,42.5),PBP('LW',2,'A',160,10),PBP('C',3,'A',163,42.5),PBP('RW',4,'A',160,75),PBP('F',5,'A',183,49)];
+const FORMATIONS=[
+  {id:'pp131',side:'special',name:'PP 1-3-1',objs:()=>[...PP131(),PBO('puck',161.5,12),...BOX_PK()]},
+  {id:'ppUmb',side:'special',name:'PP umbrella',objs:()=>[PBP('D',1,'A',137,42.5),PBP('LW',2,'A',148,13),PBP('RW',3,'A',148,72),PBP('C',4,'A',177,27),PBP('F',5,'A',181,53),PBO('puck',139.5,42.5),...BOX_PK()]},
+  {id:'ppOver',side:'special',name:'PP overload',objs:()=>[PBP('D',1,'A',137,18),PBP('LW',2,'A',158,7),PBP('C',3,'A',184,11),PBP('F',4,'A',170,40),PBP('D',5,'A',137,64),PBO('puck',159.5,9),PBP('F',1,'B',150,22),PBP('F',2,'B',152,50),PBP('D',1,'B',176,24),PBP('D',2,'B',177,49),GOALIE_R()]},
+  {id:'pkBox',side:'defense',name:'PK box',objs:()=>[...PP131(),PBO('puck',161.5,12),...BOX_PK()]},
+  {id:'pkDia',side:'defense',name:'PK diamond',objs:()=>[...PP131(),PBO('puck',161.5,12),PBP('F',1,'B',147,42.5),PBP('F',2,'B',162,22),PBP('D',1,'B',162,63),PBP('D',2,'B',178,42.5),GOALIE_R()]},
+  {id:'brk',name:'Breakout',objs:()=>[GOALIE_L(),PBP('D',1,'A',13,10),PBP('D',2,'A',22,62),PBP('LW',3,'A',62,7),PBP('C',4,'A',34,42.5),PBP('RW',5,'A',62,78),PBO('puck',15,11.5),PBP('F',1,'B',36,18),PBP('F',2,'B',58,48)]},
+  {id:'foO',name:'Faceoff, offensive zone',objs:()=>[PBP('C',1,'A',166.5,64.5),PBP('LW',2,'A',168,53),PBP('RW',3,'A',164,76),PBP('D',4,'A',135,62),PBP('D',5,'A',131,28),PBO('puck',169,64.5),PBP('C',1,'B',171.5,64.5),PBP('W',2,'B',172,53),PBP('W',3,'B',175,76),PBP('D',4,'B',178,40),PBP('D',5,'B',162,35),GOALIE_R()]},
+  {id:'foD',name:'Faceoff, defensive zone',objs:()=>[GOALIE_L(),PBP('C',1,'A',33.5,64.5),PBP('LW',2,'A',32,53),PBP('RW',3,'A',36,77),PBP('D',4,'A',25,74),PBP('D',5,'A',22,46),PBO('puck',31,64.5),PBP('C',1,'B',28.5,64.5),PBP('W',2,'B',28,53),PBP('W',3,'B',45,70),PBP('D',4,'B',68,60),PBP('D',5,'B',68,25)]},
+  {id:'foN',name:'Faceoff, center ice',objs:()=>[PBP('C',1,'A',97.5,42.5),PBP('LW',2,'A',95,22),PBP('RW',3,'A',95,63),PBP('D',4,'A',78,30),PBP('D',5,'A',78,55),PBO('puck',100,42.5),PBP('C',1,'B',102.5,42.5),PBP('W',2,'B',105,22),PBP('W',3,'B',105,63),PBP('D',4,'B',122,30),PBP('D',5,'B',122,55)]},
+  {id:'fc122',name:'Forecheck 1-2-2',objs:()=>[PBP('F',1,'A',168,26),PBP('F',2,'A',147,16),PBP('F',3,'A',147,68),PBP('D',4,'A',128,25),PBP('D',5,'A',128,60),PBP('D',1,'B',184,14),PBP('D',2,'B',180,64),PBO('puck',186,16),GOALIE_R()]},
+  {id:'regroup',name:'Neutral zone regroup',objs:()=>[PBP('D',1,'A',62,30),PBP('D',2,'A',62,56),PBP('LW',3,'A',84,10),PBP('C',4,'A',72,42.5),PBP('RW',5,'A',84,75),PBO('puck',64,31.5)]},
+  {id:'sixFive',side:'special',name:'6 on 5, goalie pulled',objs:()=>[...PP131(),PBP('F',6,'A',176,30),PBO('puck',161.5,12),PBP('F',1,'B',150,25),PBP('F',2,'B',150,60),PBP('C',3,'B',165,42.5),PBP('D',4,'B',176,36),PBP('D',5,'B',176,55),GOALIE_R()]}];
+const pbPlay=(name,formation,call,tags,notes,lines,view='half')=>{ const f=FORMATIONS.find(x=>x.id===formation); const d=newDrill(name); d.objects=f.objs(); d.lines=lines; d.view=view; d.minutes=0; d.notes=notes; d.formation=f.name; d.call=call; d.tags=tags; return d; };
+function playbookSamples(){
+  const K='#111827',R='#dc2626',B='#2563eb';
+  return [
+    pbPlay('1-3-1 bumper one-timer','pp131','PP1',['Power play'],'LW walks the half-wall and hits the bumper (C) in the middle.\nC one-times it, F screens the goalie and hunts the rebound.',
+      [PBL('carry',[[160,10],[165,16]],K,1),PBL('pass',[[165,16],[163,42.5]],K,2),PBL('shot',[[163,42.5],[188.5,41]],K,3),PBL('skate',[[183,49],[184,44]],B,3)]),
+    pbPlay('Umbrella point shot','ppUmb','PP2',['Power play'],'Flanks move it up top. D walks the line and shoots low for tips and rebounds.\nC and F net-front: one screens, one takes the rebound.',
+      [PBL('pass',[[148,13],[137,42.5]],K,1),PBL('carry',[[137,42.5],[140,37]],K,2),PBL('shot',[[140,37],[188.5,42]],K,3),PBL('skate',[[177,27],[182,36]],B,3)]),
+    pbPlay('Overload low play','ppOver','PP3',['Power play'],'Half-wall, goal line and slot form a triangle on the strong side.\nGoal-line player feeds the slot for a quick shot.',
+      [PBL('pass',[[158,7],[184,11]],K,1),PBL('pass',[[184,11],[170,40]],K,2),PBL('shot',[[170,40],[188.5,43]],K,3)]),
+    pbPlay('Box: pressure the half-wall','pkBox','PK1',['Penalty kill'],'Strong-side forward pressures the puck on the wall, the box shifts with it.\nWeak-side D takes the net front; sticks in lanes.',
+      [PBL('skate',[[152,30],[158,17]],R,1),PBL('skate',[[175,33],[171,26]],R,1),PBL('skate',[[152,55],[155,42]],R,1),PBL('skate',[[175,52],[180,46]],R,1)]),
+    pbPlay('Diamond: take away the bumper','pkDia','PK2',['Penalty kill'],'Top forward plays the point, bottom D owns the net front.\nSide players squeeze the bumper and the flank.',
+      [PBL('skate',[[147,42.5],[142,42.5]],R,1),PBL('skate',[[162,22],[160,15]],R,1),PBL('skate',[[178,42.5],[181,47]],R,1)]),
+    pbPlay('Standard breakout','brk','B1',['Breakout'],'D1 gets the puck in the corner and moves it to the LW on the wall.\nLW chips to C swinging through the middle; RW stretches the far side.',
+      [PBL('carry',[[13,10],[20,14]],K,1),PBL('pass',[[20,14],[62,7]],K,2),PBL('skate',[[34,42.5],[50,30],[70,22]],B,2),PBL('pass',[[62,7],[70,22]],K,3),PBL('skate',[[62,78],[95,72]],B,3),PBL('carry',[[70,22],[100,26]],K,4)],'full'),
+    pbPlay('Reverse breakout','brk','B2',['Breakout'],'Forechecker takes the strong side, so D1 reverses the puck behind the net to D2.\nD2 moves it up the far wall to the RW.',
+      [PBL('carry',[[13,10],[7,30]],K,1),PBL('pass',[[7,30],[22,62]],K,2),PBL('skate',[[62,78],[55,76]],B,2),PBL('pass',[[22,62],[55,76]],K,3),PBL('carry',[[55,76],[95,72]],K,4)],'full'),
+    pbPlay('O-zone win back, point shot','foO','F1',['Faceoff'],'C wins it straight back to D4.\nD4 shoots through the screen; LW drives the net.',
+      [PBL('pass',[[169,64.5],[135,62]],K,1),PBL('skate',[[168,53],[183,47]],B,1),PBL('shot',[[135,62],[188.5,43]],K,2)]),
+    pbPlay('D-zone win to the D','foD','F2',['Faceoff'],'C wins it back to D4 in the corner; D4 moves it up the wall to RW.\nLW and C cover their points if it is lost.',
+      [PBL('pass',[[31,64.5],[25,74]],K,1),PBL('skate',[[36,77],[60,80]],B,1),PBL('pass',[[25,74],[60,80]],K,2),PBL('carry',[[60,80],[90,74]],K,3)],'full'),
+    pbPlay('1-2-2 forecheck','fc122','FC1',['Forecheck'],'F1 angles the puck carrier to the wall.\nF2 and F3 take away the walls, D hold the blue line.',
+      [PBL('skate',[[168,26],[182,18]],R,1),PBL('skate',[[147,16],[160,12]],B,1),PBL('skate',[[147,68],[158,66]],B,1)]),
+    pbPlay('6 on 5 net-front overload','sixFive','6V5',['6 on 5'],'Goalie pulled. Two at the net front, puck to the bumper or the point.\nShoot through traffic, everyone crashes.',
+      [PBL('pass',[[160,10],[138,42.5]],K,1),PBL('shot',[[138,42.5],[188.5,42]],K,2),PBL('skate',[[176,30],[184,38]],B,2)])];
+}
+// Hockey keeps Plans as the first tab. The New play window groups formations by side.
+const PLAYBOOK={view:'half',first:false,
+  mini:{bg:'#e8f1f8',ink:'#111827'},
+  how:{air:'Walk-through',scout:'vs scout unit'},
+  sides:[['offense','5 on 5'],['special','Power play'],['defense','Penalty kill']],formations:FORMATIONS,samples:playbookSamples,
+  tags:['Power play','Penalty kill','Breakout','Faceoff','Forecheck','Regroup','5 on 4','5 on 3','4 on 5','3 on 5','6 on 5'],
+  flipWords:[['Right','Left'],['right','left'],['LW','RW']],
+  sheetHint:'Power play, Penalty kill, Breakout, Faceoff…'};
 
 /* ---------- shared/planner/storage.js ---------- */
 // Saving: IndexedDB (one record per plan), localStorage fallback, other-window sync.
@@ -3098,6 +3158,11 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.16',only:'hockey',items:()=>[
+    '🏒 Playbook: a new tab next to Plans for your set plays: power play, penalty kill, breakouts, faceoff plays, forechecks and 6 on 5. Plays are grouped by formation, with a call (PP1, PK1, B1…), tags, search and a small picture of each play.',
+    'It starts with 11 plays to change or copy: 1-3-1 bumper, umbrella and overload power plays, box and diamond penalty kills, standard and reverse breakouts, offensive and defensive zone faceoff wins, a 1-2-2 forecheck and a 6 on 5 with the goalie pulled.',
+    '＋ Play starts from a formation (5 on 5, Power play or Penalty kill) or one you saved. ⇄ Flip makes a mirror copy. ＋ Add to practice puts plays in a plan as a period that follows the play when you change it.',
+    '🖨 Print wristband cards or a call sheet for the bench, grouped by Power play, Penalty kill, Breakout, Faceoff…']},
   {v:'2026.12.19.15',only:'hockey',items:()=>[
     '🌐 Drill exchange: 📚 Library now has a 🌐 Exchange tab with drills other coaches shared. Search, filter by age group and skill, and copy any of them into your plan or library, free.',
     '🌐 Share your own drill with every coach: ☰ → This drill → 🌐 Share to exchange. Add your name and team if you like; your plans, roster and player names are never shared.',
@@ -4444,6 +4509,324 @@ document.addEventListener('keydown',e=>{
 addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
 new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G.rot!==old){ renderRink(); renderLines(); renderObjects(); renderUI(); } }).observe(stage);
+
+/* ---------- shared/planner/playbook.js ---------- */
+// Playbook: the plays a coach calls in games, kept beside the practice plans (football first).
+// A sport opts in by importing this module (after actions.js) and exporting PLAYBOOK from its
+// samples.js: {view, formations:[{id,name,side?,objs()}], samples(), tags:[…], flipWords:[[a,b],…],
+// sides (New play groups: [[id,label],…], ids offense|defense|special; football's labels if unset),
+// sheetHint (example tags in the call sheet button),
+// first (true: a new device opens on the Playbook tab), practiceLabel (the other tab's name, 'Plans' if unset)}.
+//
+// How it is stored: the playbook is one plan with book:true, and each play is a drill in it with
+// a few more fields (call, formation, tags). So plays save, sync, export, undo and keep version
+// history exactly like practice plans, with no new storage code. The Plans panel shows it on the
+// Playbook tab and hides it from the Practice tab. Saved formations live on that plan too.
+//
+// A practice "team period" links to plays: drill.plays = [play ids], drill.playIx = the one on
+// the field. The drill holds a copy of that play's drawing so everything else (run practice,
+// print, video, share) works unchanged; the copy is refreshed whenever the play changes
+// (drill.playSig is the play's drawing hash when it was copied).
+
+/* ---------------- the playbook plan ---------------- */
+const isBook=p=>!!(p&&p.book);
+const bookOf=()=>G.db&&G.db.plans.find(isBook);
+const pbPractices=()=>G.db.plans.filter(p=>!p.book);
+const pbUntouched=p=>p.sample&&p.sample===p.updated;
+function pbNewBook(){ const b=newPlan('Playbook'); b.book=true; b.drills=PLAYBOOK.samples(); b.formations=[]; b.sample=b.updated; return b; }
+// Exactly one playbook, and at least one practice plan. Two playbooks happen when two devices
+// both edited theirs before syncing (sync keeps both) or after an import: merge the plays.
+function ensureBook(){
+  if(!G.db) return false; let changed=false; const books=G.db.plans.filter(isBook);
+  if(!books.length){ G.db.plans.push(pbNewBook()); changed=true; }
+  else if(books.length>1){
+    const main=books.find(b=>!pbUntouched(b))||books[0];
+    for(const b of books){ if(b===main) continue;
+      if(!pbUntouched(b)) for(const d of b.drills){ const ex=main.drills.find(x=>x.id===d.id);
+        if(!ex) main.drills.push(d);
+        else if(JSON.stringify(ex)!==JSON.stringify(d)){ const c=clone(d); c.id=uid(); c.name+=' (other device)'; main.drills.push(c); } }
+      for(const f of b.formations||[]) if(!(main.formations||[]).some(x=>x.id===f.id)) (main.formations=main.formations||[]).push(f);
+      G.db.plans=G.db.plans.filter(p=>p!==b);
+      if(G.plan===b){ G.plan=main; G.drill=main.drills.find(x=>x.id===(G.drill&&G.drill.id))||main.drills[0]; resetEditor(); } }
+    main.updated=Date.now(); delete main.sample; changed=true; }
+  if(!pbPractices().length){ G.db.plans.push(newPlan()); changed=true; }
+  const b=bookOf(); if(!Array.isArray(b.formations)){ b.formations=[]; }
+  return changed; }
+
+/* ---------------- tabs ---------------- */
+const PB_SEEN=DBNAME+'.playbook';
+G.pbLastPlay='', G.pbLastPrac='', G.pbPracDrill='', G.pbQ='', G.pbTag='';
+const pbPracHidden=()=>G.settings.practiceTab==='hide';
+function pbGoBook(){ const b=bookOf(); if(!b||G.plan===b) return; G.pbLastPrac=G.plan.id; G.plan=b; G.drill=b.drills.find(d=>d.id===G.pbLastPlay)||b.drills[0]; resetEditor(); saveNow(); }
+function pbGoPractice(){ if(!isBook(G.plan)) return; G.pbLastPlay=G.drill.id; const ps=pbPractices();
+  G.plan=ps.find(p=>p.id===G.pbLastPrac)||[...ps].sort((a,b)=>(b.updated||0)-(a.updated||0))[0]; G.drill=G.plan.drills.find(d=>d.id===G.pbPracDrill)||G.plan.drills[0]; resetEditor(); saveNow(); }
+
+/* ---------------- linked team periods ---------------- */
+const pbSig=p=>{ const s=JSON.stringify([p.objects,p.lines,p.captions,p.view]); let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return String(h>>>0); };
+const linkedPlays=d=>{ const b=bookOf(); return b&&Array.isArray(d.plays)?d.plays.map(id=>b.drills.find(x=>x.id===id)).filter(Boolean):[]; };
+// Copy the play on show into the practice drill if the play changed since it was copied.
+function syncLinked(d){
+  if(!d||!Array.isArray(d.plays)||!d.plays.length) return false; const b=bookOf(); if(!b) return false;
+  const ix=Math.max(0,Math.min(+d.playIx||0,d.plays.length-1)), p=b.drills.find(x=>x.id===d.plays[ix]); if(!p) return false;
+  const sig=pbSig(p); if(d.playSig===sig) return false;
+  const c=clone(p); d.objects=c.objects; d.lines=c.lines; d.captions=c.captions||{}; d.view=c.view; d.nets=c.nets; d.playSig=sig; return true; }
+
+/* ---------------- hooks into the core ---------------- */
+G.hooks.pre.push(()=>{
+  if(!G.db) return;
+  if(ensureBook()) save();
+  // A new device, or the first start after the Playbook arrived, opens on the Playbook tab.
+  let seen=true; try{ seen=!!localStorage.getItem(PB_SEEN); if(!seen) localStorage.setItem(PB_SEEN,'1'); }catch(e){}
+  if(((!seen&&PLAYBOOK.first!==false)||pbPracHidden())&&!G.run&&!isBook(G.plan)) pbGoBook();
+  const book=isBook(G.plan); document.body.classList.toggle('book',book); document.body.classList.toggle('noprac',pbPracHidden());
+  if(book) G.pbLastPlay=G.drill.id; else { G.pbLastPrac=G.plan.id; G.pbPracDrill=G.drill.id; }
+  if(!book&&syncLinked(G.drill)){ G.selection=null; touch(); save(); }
+});
+G.hooks.drawer.push(pbRenderPanel);
+G.hooks.settings.push(()=>{
+  const g=document.querySelector('.pane[data-tab="rink"] .mgrid'); if(!g||$('#sPrac')) return;
+  g.insertAdjacentHTML('beforeend',`<span>${esc(PLAYBOOK.practiceLabel||'Plans')} tab</span><select id="sPrac"><option value="show">Show: Playbook and ${esc(PLAYBOOK.practiceLabel||'Plans')}</option><option value="hide">Hide: Playbook only</option></select>`);
+  const s=$('#sPrac'); s.value=pbPracHidden()?'hide':'show';
+  s.addEventListener('change',()=>{ G.settings.practiceTab=s.value; saveSettings(); if(s.value==='hide') pbGoBook(); renderAll(); }); });
+
+/* ---------------- Plans panel: tabs, play list, this play ---------------- */
+const pbCss=document.createElement('style'); pbCss.textContent=`
+.pbtabs{display:flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:3px;margin:8px 0 2px}
+.pbtabs button{flex:1;border:0;background:none;padding:9px 4px;border-radius:8px;font-weight:700;font-size:14px;color:#475569}
+.pbtabs button.on{background:#fff;color:#1e3a8a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+body.noprac .pbtabs{display:none}
+#pbSec{display:none}
+body.book #pbSec{display:block}
+body.book #drawerBody [data-sec="plans"],body.book #drawerBody [data-sec="plan"],body.book [data-sec="drill"] .mrow,body.book #stnBox,body.book [data-act="libSave"]{display:none!important}
+.pbtop{display:flex;gap:6px;margin:8px 0 6px}
+.pbtop input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:16px}
+.pbchips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.pbchips::-webkit-scrollbar{display:none}
+.pbchips .tag{flex:0 0 auto}
+.pbg{margin-top:8px}
+.pbg h4{display:flex;justify-content:space-between;align-items:center;margin:4px 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#475569}
+.pbg h4 small{font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)}
+.pbi{display:flex;gap:9px;align-items:center;padding:6px 7px;border-radius:10px;border:1px solid transparent;margin:3px 0;cursor:pointer}
+.pbi.on{background:var(--accentBg);border-color:#bfdbfe}
+.pbi svg{flex:0 0 auto;border-radius:6px;border:1px solid #cbd5e1}
+.pbi .t{flex:1;min-width:0}
+.pbi b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbi small{color:var(--muted);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbcall{flex:0 0 auto;font:700 11px ui-monospace,Menlo,monospace;background:#0f172a;color:#fff;border-radius:6px;padding:3px 6px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbempty{color:var(--muted);font-size:13px;margin:10px 2px}
+#pbPlay .tagrow{margin-top:2px}
+#pbPlay .row{justify-content:flex-start}
+.pbadge{font:700 10px system-ui,sans-serif;background:#0f172a;color:#fff;border-radius:5px;padding:2px 5px;margin-right:5px;vertical-align:1px}
+.pblink .tag{display:inline-flex;gap:5px;align-items:center}
+.pblink .tag code{font:700 11px ui-monospace,Menlo,monospace}
+#pbChip{position:absolute;left:10px;top:10px;z-index:6;background:rgba(15,23,42,.86);color:#fff;border-radius:10px;padding:5px 10px;font-size:12.5px;line-height:1.3;pointer-events:none;max-width:60%}
+#pbChip b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pbChip code{font:700 11.5px ui-monospace,Menlo,monospace;background:#facc15;color:#111;border-radius:4px;padding:1px 5px;margin-right:5px}
+body.running #pbChip{display:none}
+@media (max-width:500px){#pbChip{font-size:11px;padding:3px 7px;left:6px;top:6px;max-width:58%}#pbChip b{font-size:12px}#pbChip code{font-size:10.5px}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 10px}
+.fcard{border:1px solid #cbd5e1;border-radius:10px;padding:6px;text-align:center;font-size:12.5px;font-weight:600;background:#fff;color:inherit;position:relative}
+.fcard svg{width:100%;height:auto;border-radius:6px;display:block;margin-bottom:4px}
+.fcard .fx{position:absolute;top:2px;right:2px;border:0;background:#fff;border-radius:50%;width:24px;height:24px;font-size:13px;color:#b91c1c}
+.pbsub{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#475569;font-weight:700;margin:12px 0 4px}
+.pbseg{display:flex;gap:4px;background:#f1f5f9;border-radius:9px;padding:3px;margin:4px 0 10px}
+.pbseg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:7px;font-weight:700;font-size:13px;color:#475569}
+.pbseg button.on{background:#fff;color:#1e3a8a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.pbpick{max-height:min(260px,36vh);overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:2px 6px}
+.pbpick label{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.pbpick label:last-child{border-bottom:0}
+.pbpick .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbsel{display:block;width:100%;margin-top:3px;border:1px solid #cbd5e1;border-radius:9px;padding:8px;font-size:16px;background:#fff}
+.pbnums{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;font-size:14px;margin:4px 0}
+.pbnums input{width:64px;border:1px solid #cbd5e1;border-radius:8px;padding:6px;font-size:16px}
+@media print{
+ #printArea.pb{font:10pt/1.3 -apple-system,Helvetica,Arial,sans-serif}
+ #printArea.pb h1{font-size:15pt;margin:0 0 2pt}
+ #printArea .wbs{display:flex;flex-wrap:wrap;gap:10pt}
+ #printArea .wb{width:4.5in;height:2.5in;border:1pt dashed #555;padding:4pt;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid;display:grid;gap:0;overflow:hidden}
+ #printArea .wb.t{grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr}
+ #printArea .wb.p{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+ #printArea .wb>div{border:.5pt solid #999;padding:2pt 3pt;font-size:7.5pt;line-height:1.1;overflow:hidden}
+ #printArea .wb b{font:700 10pt ui-monospace,Menlo,monospace;color:#b91c1c;display:block}
+ #printArea .wb svg{width:100%;height:auto;display:block}
+ #printArea .cs{columns:2;column-gap:14pt}
+ #printArea .cs section{break-inside:avoid;page-break-inside:avoid;margin:0 0 8pt;border:1pt solid #333}
+ #printArea .cs h3{margin:0;background:#111;color:#fff;padding:2pt 6pt;font-size:10pt;text-transform:uppercase;letter-spacing:.04em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printArea .cs p{margin:0;padding:2pt 6pt;border-top:.5pt solid #bbb;display:flex;justify-content:space-between;gap:8pt}
+ #printArea .cs p i{font:700 9.5pt ui-monospace,Menlo,monospace;font-style:normal;color:#b91c1c}
+}`; document.head.append(pbCss);
+
+const pbBody=$('#drawerBody');
+// Tab order follows PLAYBOOK.first: football puts Playbook first, hockey keeps Plans first.
+const pbTabBook=`<button role="tab" data-act="pbTab" data-v="book">${SPORT.emoji} Playbook</button>`, pbTabPrac=`<button role="tab" data-act="pbTab" data-v="prac">📋 ${esc(PLAYBOOK.practiceLabel||'Plans')}</button>`;
+pbBody.insertAdjacentHTML('afterbegin',`<div class="pbtabs" role="tablist" aria-label="Playbook or practice">${PLAYBOOK.first===false?pbTabPrac+pbTabBook:pbTabBook+pbTabPrac}</div>
+<div class="sec" id="pbSec" data-sec="book"><div class="sech"><span>Playbook</span><span class="edit-only"><button class="sm" data-act="pbPrint">🖨 Print</button> <button class="sm" data-act="pbNew">＋ Play</button></span></div>
+<div class="pbtop"><input id="pbQ" type="search" placeholder="Search plays, calls, tags" aria-label="Search plays" autocomplete="off"></div><div class="pbchips" id="pbChips"></div><div id="pbList"></div></div>`);
+$('[data-sec="drill"] .dcard').insertAdjacentHTML('afterend','<div id="pbPlay"></div>');
+$('#stage').insertAdjacentHTML('beforeend','<div id="pbChip" hidden></div>');
+$('#pbQ').addEventListener('input',e=>{ G.pbQ=e.target.value; pbRenderList(); });
+
+const pbTagsOf=d=>Array.isArray(d.tags)?d.tags:[];
+function pbAllTags(){ const b=bookOf(), have=new Set(b?b.drills.flatMap(pbTagsOf):[]); return [...PLAYBOOK.tags.filter(t=>have.has(t)),...[...have].filter(t=>!PLAYBOOK.tags.includes(t)).sort()]; }
+function pbShown(){ const b=bookOf(); if(!b) return []; const q=G.pbQ.trim().toLowerCase();
+  return b.drills.filter(d=>(!G.pbTag||pbTagsOf(d).includes(G.pbTag))&&(!q||[d.name,d.call,d.formation,d.notes,...pbTagsOf(d)].join(' ').toLowerCase().includes(q))); }
+// A small picture of a play: only the part of the field with players and lines, turned so the
+// long side runs across, in team colors. light:true for print (white background).
+// PLAYBOOK.mini {bg, ink} sets the picture's surface (football: grass with white lines; hockey: ice).
+function playMini(d,w=72,h=48,light=false){
+  const M=PLAYBOOK.mini||{}, bg=light?'#fff':(M.bg||'#3f8a42');
+  const pts=[...d.objects.filter(o=>o.type==='player'||o.type==='puck'),...d.lines.flatMap(l=>l.points)];
+  if(!pts.length) return `<svg width="${w}" height="${h}" viewBox="0 0 3 2" style="background:${bg}"></svg>`;
+  let x0=Math.min(...pts.map(p=>p.x)), x1=Math.max(...pts.map(p=>p.x)), y0=Math.min(...pts.map(p=>p.y)), y1=Math.max(...pts.map(p=>p.y));
+  const pad=4; x0-=pad; x1+=pad; y0-=pad; y1+=pad;
+  const turn=(x1-x0)<(y1-y0); // turn it so the offense goes up the picture
+  const T=turn?(p=>[p.y-y0,x1-p.x]):(p=>[p.x-x0,p.y-y0]), vw=turn?y1-y0:x1-x0, vh=turn?x1-x0:y1-y0;
+  const f=n=>Math.round(n*10)/10, ink=light?'#111':(M.ink||'#fff'), k=Math.max(vw,vh)/70;
+  const lines=d.lines.map(l=>{ const dash=l.kind==='pass'?`${f(3*k)} ${f(2.4*k)}`:l.kind==='back'?`${f(1.2*k)} ${f(2*k)}`:'';
+    const c=l.color==='#111827'||(!light&&!M.ink&&l.color==='#ffffff')?ink:l.color;
+    return `<polyline points="${l.points.map(p=>T(p).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${f((l.kind==='carry'?2.6:1.8)*k)}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
+  const team=t=>(G.settings.teams[t]||G.settings.teams.A).color;
+  const objs=d.objects.filter(o=>o.type==='player').map(o=>{ const [x,y]=T(o); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.3*k)}" fill="${team(o.team)}" stroke="${light?'#111':'#fff'}" stroke-width="${f(.7*k)}"/>`; }).join('');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${f(vw)} ${f(vh)}" preserveAspectRatio="xMidYMid meet" style="background:${bg}" aria-hidden="true">${lines}${objs}</svg>`; }
+
+function pbRenderList(){ const box=$('#pbList'); if(!box||!isBook(G.plan)) return;
+  const tags=pbAllTags(); if(G.pbTag&&!tags.includes(G.pbTag)) G.pbTag='';
+  $('#pbChips').innerHTML=['',...tags].map(t=>`<button class="tag ${G.pbTag===t?'on':''}" data-act="pbFilter" data-v="${esc(t)}">${t?esc(t):'All'}</button>`).join('');
+  const list=pbShown(), groups=new Map();
+  for(const d of list){ const f=(d.formation||'').trim()||'Other'; if(!groups.has(f)) groups.set(f,[]); groups.get(f).push(d); }
+  box.innerHTML=list.length?[...groups].map(([f,ps])=>`<div class="pbg"><h4><span>${esc(f)}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>${ps.map(d=>`<div class="pbi ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="pbOpen" data-id="${d.id}">${playMini(d)}<div class="t"><b>${esc(d.name)}</b><small>${esc(pbTagsOf(d).join(' · ')||'No tags')}</small></div>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</div>`).join('')}</div>`).join('')
+    :`<p class="pbempty">No plays match. Clear the search or pick All.</p>`; }
+
+function pbRenderPanel(){
+  const book=isBook(G.plan), ed=G.editMode&&!G.run;
+  document.querySelectorAll('.pbtabs button').forEach(b=>{ const on=(b.dataset.v==='book')===book; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
+  const lab=document.querySelector('[data-sec="drill"] .csh span:nth-child(2)'); if(lab) lab.textContent=book?'This play':'This drill';
+  for(const [act,dr,pl] of [['dupDrill','Duplicate drill','Duplicate play'],['delDrill','Delete drill','Delete play'],['clearDrill','🧹 Clear drill','🧹 Clear play']]){ const b=document.querySelector(`[data-sec="drill"] [data-act="${act}"]`); if(b) b.textContent=book?pl:dr; }
+  const chip=$('#pbChip');
+  if(book){ $('#title').textContent=SPORT.emoji+' Playbook';
+    $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join('');
+    const sum=$('#sumDrill'); if(sum) sum.textContent=G.drill.name||'Play';
+    pbRenderList(); pbRenderPlayBox(ed);
+    chip.hidden=false; chip.innerHTML=`<b>${esc(G.drill.name||'Play')}</b>${G.drill.call?`<code>${esc(G.drill.call)}</code>`:''}${esc([...new Set([G.drill.formation,pbTagsOf(G.drill)[0]].filter(Boolean))].filter((t,i,a)=>!a.some((u,j)=>j!==i&&u.includes(t))).join(' · '))}`; }
+  else { pbRenderLinkBox(ed); const ps=linkedPlays(G.drill); chip.hidden=!ps.length;
+    if(ps.length){ const ix=Math.min(+G.drill.playIx||0,ps.length-1); chip.innerHTML=`<b>${ps.length>1?`Play ${ix+1} of ${ps.length}: `:''}${esc(ps[ix].name)}</b>${ps.map(p=>p.call?`<code>${esc(p.call)}</code>`:'').join('')}`; } } }
+
+function pbRenderPlayBox(ed){ const box=$('#pbPlay'), d=G.drill, dis=ed?'':' disabled';
+  const k=d.id+':'+ed+':'+pbTagsOf(d).join('|'); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
+  const forms=[...new Set([...PLAYBOOK.formations.map(f=>f.name),...(bookOf().formations||[]).map(f=>f.name),...bookOf().drills.map(x=>x.formation).filter(Boolean)])];
+  const tags=[...new Set([...PLAYBOOK.tags,...pbAllTags()])];
+  box.innerHTML=`<div class="g2"><label class="fld">Call<input id="pbCall" maxlength="12" placeholder="e.g. 92" autocapitalize="characters" value="${esc(d.call||'')}"${dis}></label><label class="fld">Formation<input id="pbForm" list="pbForms" maxlength="40" placeholder="e.g. Shotgun Trips" value="${esc(d.formation||'')}"${dis}></label></div><datalist id="pbForms">${forms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
+   <div class="fld" style="margin-bottom:3px">Tags</div><div class="tagrow">${tags.map(t=>`<button class="tag ${pbTagsOf(d).includes(t)?'on':''}" data-act="pbTagT" data-v="${esc(t)}"${dis}>${esc(t)}</button>`).join('')}${ed?`<button class="tag" data-act="pbTagNew">＋ Tag</button>`:''}</div>
+   <div class="row edit-only"><button class="sm" data-act="pbFlip" title="A mirror copy: Right becomes Left">⇄ Flip</button><button class="sm pri" data-act="pbAdd">＋ Add to practice</button><button class="sm" data-act="pbSaveForm" title="Save where the players stand, to start new plays from">💾 Save formation</button></div>`;
+  const put=(id,f)=>$(id).addEventListener('input',e=>{ d[f]=e.target.value; touch(); save(); pbRenderList(); pbRenderHead(); });
+  put('#pbCall','call'); put('#pbForm','formation'); }
+function pbRenderHead(){ if(!isBook(G.plan)) return; $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join(''); }
+function pbRenderLinkBox(ed){ const box=$('#pbPlay'), d=G.drill, ps=linkedPlays(d); box.dataset.k='';
+  if(!Array.isArray(d.plays)||!d.plays.length){ box.innerHTML=''; return; }
+  const ix=Math.min(+d.playIx||0,Math.max(0,ps.length-1));
+  box.innerHTML=`<div class="pblink"><div class="fld" style="margin-bottom:3px">Plays in this period <span class="note">(from the Playbook)</span></div>
+   ${ps.length?`<div class="tagrow">${ps.map((p,i)=>`<button class="tag ${i===ix?'on':''}" data-act="pbShow" data-v="${i}">${p.call?`<code>${esc(p.call)}</code>`:''}${esc(p.name)}</button>`).join('')}</div>
+   <p class="note" style="margin:6px 0 0">The ${TERM.surface} shows the Playbook version of the play. Change it in the Playbook and this period follows.</p>`:`<p class="note">These plays were deleted from the Playbook. The drawing stays as it was.</p>`}
+   <div class="row" style="justify-content:flex-start">${ps.length?`<button class="sm" data-act="pbOpenPlay">${SPORT.emoji} Open in Playbook</button>`:''}${ed&&ps.length?`<button class="sm" data-act="pbUnlink" title="Keep this drawing and stop following the Playbook">Unlink</button>`:''}</div></div>`; }
+
+/* ---------------- new play, formations, flip ---------------- */
+const pbFreshObjs=objs=>clone(objs).map(o=>({...o,id:uid()}));
+function pbNewPlayFrom(objs,formation,name){ const b=bookOf(); const d=newDrill(name); d.view=PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
+  b.drills.push(d); G.plan=b; G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); if(isNarrow()) closeDrawer(); renderAll(); }
+function pbNextName(f){ const b=bookOf(); let n=1; while(b.drills.some(x=>x.name===`${f} ${n}`)) n++; return `${f} ${n}`; }
+function pbOpenNew(){
+  const custom=bookOf().formations||[], built=PLAYBOOK.formations, side=G.pbSide||'offense';
+  const card=(f,i,own)=>`<button class="fcard" data-act="pbForm" data-v="${own?'c':'b'}${i}">${playMini({objects:own?f.objects:f.objs(),lines:[]},118,76)}${esc(f.name)}${own?`<span class="fx" role="button" data-act="pbFormDel" data-v="${i}" aria-label="Delete formation ${esc(f.name)}">✕</span>`:''}</button>`;
+  const sides=(PLAYBOOK.sides||[['offense','Offense'],['defense','Defense'],['special','Special teams']]).filter(([s])=>s==='offense'||built.some(f=>f.side===s));
+  openModal(`<h3>＋ New play</h3>${sides.length>1?`<div class="pbseg">${sides.map(([s,l])=>`<button class="${side===s?'on':''}" data-act="pbSide" data-v="${s}">${l}</button>`).join('')}</div>`:''}
+   <div class="pbsub">Start from a formation</div><div class="fgrid">${built.map((f,i)=>(f.side||'offense')===side?card(f,i,false):'').join('')}${side==='offense'?custom.map((f,i)=>card(f,i,true)).join(''):''}<button class="fcard" data-act="pbForm" data-v="blank" style="min-height:90px">Blank ${TERM.surface}</button></div>
+   ${side==='offense'&&!custom.length?`<p class="note" style="margin-top:0">Your own formations show here too: line players up, then tap <b>💾 Save formation</b> under This play.</p>`:''}
+   <div class="pbsub">Or let AI draw it</div><div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="pbAI">✨ Describe or 📷 photo of a play</button></div>
+   <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
+function pbFlipPlay(){ const d=G.drill, b=G.plan, H=AI_PACK.h; const c=clone(d); c.id=uid();
+  const map={}; c.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; o.y=Math.round((H-o.y)*100)/100; if(typeof o.rot==='number') o.rot=-o.rot; });
+  c.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; l.points.forEach(p=>p.y=Math.round((H-p.y)*100)/100); });
+  let name=d.name; for(const [a,z] of PLAYBOOK.flipWords||[]){ name=name.replace(new RegExp(`\\b(${a}|${z})\\b`,'g'),m=>m===a?z:a); }
+  c.name=name===d.name?d.name+' (flipped)':name; delete c.libId;
+  b.drills.splice(b.drills.indexOf(d)+1,0,c); G.drill=c; resetEditor(); touch(); saveNow(); renderAll(); toast(`Flipped: “${c.name}” is a new play`); }
+
+/* ---------------- add plays to a practice ---------------- */
+// How a period is run; a pack can rename these (PLAYBOOK.how, e.g. hockey's Walk-through).
+const pbHowL=()=>({air:'vs air',scout:'vs scout team',live:'Live',...(PLAYBOOK.how||{})});
+function pbOpenAdd(){
+  const b=bookOf(), ps=[...pbPractices()].sort((x,y)=>(y.updated||0)-(x.updated||0)), last=ps.find(p=>p.id===G.pbLastPrac)||ps[0];
+  G.pbHow=G.pbHow||'scout';
+  openModal(`<h3>＋ Add to a practice</h3>
+   <label class="fld" style="margin-top:0">Practice plan<select id="pbTo" class="pbsel">${ps.map(p=>`<option value="${p.id}"${p===last?' selected':''}>${esc(p.name||'Practice')}</option>`).join('')}<option value="new">＋ New practice plan</option></select></label>
+   <div class="fld" style="margin-bottom:0">How you'll run it</div><div class="pbseg" id="pbHow">${Object.entries(pbHowL()).map(([v,l])=>`<button class="${G.pbHow===v?'on':''}" data-act="pbHow" data-v="${v}">${l}</button>`).join('')}</div>
+   <div class="pbnums"><label>Minutes <input id="pbMin" type="number" min="1" max="90" inputmode="numeric" value="10"></label><label>Reps of each play <input id="pbReps" type="number" min="1" max="30" inputmode="numeric" value="4"></label></div>
+   <div class="pbsub">Plays in this period</div><div class="pbpick" id="pbPick">${b.drills.map(d=>`<label><input type="checkbox" value="${d.id}"${d===G.drill?' checked':''}>${playMini(d,44,30)}<span class="t">${esc(d.name)}</span>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</label>`).join('')}</div>
+   <p class="note">The practice gets one drill for the period that links to these plays. Change a play in the Playbook and the practice shows the new version.</p>
+   <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="pbAddGo">Add to practice</button></div>`);
+  modal.querySelector('#pbPick input:checked')?.closest('label').scrollIntoView({block:'nearest'}); }
+function pbAddGo0(){
+  const ids=[...document.querySelectorAll('#pbPick input:checked')].map(i=>i.value); if(!ids.length){ toast('Pick at least one play'); return; }
+  const b=bookOf(), plays=ids.map(id=>b.drills.find(d=>d.id===id)).filter(Boolean);
+  let p=G.db.plans.find(x=>x.id===$('#pbTo').value); if(!p){ p=newPlan(); p.drills=[]; G.db.plans.push(p); }
+  const min=Math.max(1,Math.min(90,+$('#pbMin').value||10)), reps=Math.max(1,Math.min(30,+$('#pbReps').value||4)), how=(pbHowL()[G.pbHow]||pbHowL().air).toLowerCase();
+  const d=newDrill('Team: '+(plays.length>2?plays[0].name+` + ${plays.length-1} more`:plays.map(x=>x.name).join(' + ')));
+  d.minutes=min; d.plays=plays.map(x=>x.id); d.playIx=0;
+  d.notes=`Run ${how}, ${reps} rep${reps>1?'s':''} of each play.\n`+plays.map(x=>`${x.call?x.call+' · ':''}${x.name}`).join('\n');
+  syncLinked(d); p.drills.push(d); p.updated=Date.now(); delete p.sample;
+  G.pbLastPrac=p.id; G.pbPracDrill=d.id; saveNow(); closeModal(); renderAll(); toast(`Added to “${p.name}” (${min} min). Open the ${(PLAYBOOK.practiceLabel||'Plans')} tab to see it.`); }
+
+/* ---------------- print: wristband and call sheet ---------------- */
+function pbOpenPrint(){ const n=pbShown().length, f=G.pbTag||G.pbQ.trim();
+  openModal(`<h3>🖨 Print plays</h3><p class="note" style="margin-top:0">Prints the ${n} play${n===1?'':'s'} ${f?'now shown in the Playbook list (search or tag filter on)':'in your Playbook'}.</p><div class="plist">
+   <button class="btn" data-act="pbPrintGo" data-v="band"><b>Wristband cards</b><span>4.5 × 2.5 in cards, 16 calls each: number, call and play name. Cut on the dashed lines.</span></button>
+   <button class="btn" data-act="pbPrintGo" data-v="pics"><b>Wristband cards with pictures</b><span>6 plays per card, each with a small diagram</span></button>
+   <button class="btn" data-act="pbPrintGo" data-v="sheet"><b>Call sheet</b><span>One page for the sideline, plays grouped by tag (${esc(PLAYBOOK.sheetHint||'Run, Pass, 3rd down, Red zone…')})</span></button>
+   <button class="btn" data-act="pbPrintGo" data-v="plays"><b>Play sheets</b><span>Every play with its diagram and notes, about 6 per page</span></button></div>
+   <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
+function pbDoPrint(mode){ const plays=pbShown(), pa=$('#printArea'); closeModal();
+  if(!plays.length){ toast('No plays to print'); return; }
+  if(mode==='plays'){ const keep=G.plan.drills; G.plan.drills=plays; try{ ACT.printGo({dataset:{v:'sheet'}}); } finally{ G.plan.drills=keep; } return; }
+  const title=`<h1>${esc(SPORT.name)} playbook${G.pbTag?' · '+esc(G.pbTag):''}</h1>`;
+  let h='';
+  if(mode==='band'||mode==='pics'){ const per=mode==='band'?16:6; h=title+'<div class="wbs">';
+    for(let i=0;i<plays.length;i+=per){ h+=`<div class="wb ${mode==='band'?'t':'p'}">`+plays.slice(i,i+per).map((d,j)=>`<div><b>${i+j+1}${d.call?' · '+esc(d.call):''}</b>${mode==='pics'?playMini(d,120,64,true):''}${esc(d.name)}</div>`).join('')+'</div>'; }
+    h+='</div>'; }
+  else { const groups=[...pbAllTags(),''].map(t=>[t||'Other',plays.filter(d=>t?pbTagsOf(d).includes(t):!pbTagsOf(d).length)]).filter(([,ps])=>ps.length);
+    h=title+'<div class="cs">'+groups.map(([t,ps])=>`<section><h3>${esc(t)}</h3>${ps.map(d=>`<p><span>${esc(d.name)}</span><i>${esc(d.call||'')}</i></p>`).join('')}</section>`).join('')+'</div>'; }
+  pa.className='pb'; pa.innerHTML=h; setTimeout(()=>window.print(),60); }
+
+/* ---------------- actions ---------------- */
+const pbRunStart0=ACT.runStart, pbPrintPlan0=ACT.print;
+Object.assign(ACT,{
+  pbTab:b=>{ if(b.dataset.v==='book') pbGoBook(); else pbGoPractice(); renderAll(); },
+  pbOpen:b=>{ const d=G.plan.drills.find(x=>x.id===b.dataset.id); if(!d) return; G.drill=d; resetEditor(); saveNow(); if(isNarrow()) closeDrawer(); renderAll(); },
+  pbFilter:b=>{ G.pbTag=b.dataset.v; pbRenderList(); },
+  pbNew:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenNew(); },
+  pbSide:b=>{ G.pbSide=b.dataset.v; pbOpenNew(); },
+  pbForm:(b,e)=>{ if(e&&e.target.closest('[data-act="pbFormDel"]')) return ACT.pbFormDel(e.target.closest('[data-act="pbFormDel"]'));
+    const v=b.dataset.v; if(v==='blank') return pbNewPlayFrom([],'',pbNextName('Play'));
+    const f=v[0]==='c'?(bookOf().formations||[])[+v.slice(1)]:PLAYBOOK.formations[+v.slice(1)]; if(!f) return;
+    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name)); toast('Players are lined up. Draw the routes and blocks.'); },
+  pbFormDel:b=>{ const fs=bookOf().formations||[], f=fs[+b.dataset.v]; if(!f||!confirm(`Delete the formation “${f.name}”? Plays drawn from it stay as they are.`)) return; fs.splice(+b.dataset.v,1); G.plan.updated=Date.now(); saveNow(); pbOpenNew(); },
+  pbSaveForm:()=>{ const objs=G.drill.objects.filter(o=>o.type==='player'||o.type==='puck'); if(!objs.length){ toast('Put players on the field first'); return; }
+    const name=prompt('Formation name',G.drill.formation||''); if(name===null) return; const nm=name.trim()||'My formation', b=bookOf();
+    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs)}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
+  pbAI:()=>{ closeModal(); ACT.aiOpen(); },
+  pbTagT:b=>{ const d=G.drill, t=b.dataset.v; d.tags=pbTagsOf(d).includes(t)?pbTagsOf(d).filter(x=>x!==t):[...pbTagsOf(d),t]; touch(); save(); renderAll(); },
+  pbTagNew:()=>{ const t=(prompt('New tag (for example Trick play)')||'').trim().slice(0,24); if(!t) return; const d=G.drill; if(!pbTagsOf(d).includes(t)) d.tags=[...pbTagsOf(d),t]; touch(); save(); renderAll(); },
+  pbFlip:pbFlipPlay,
+  pbAdd:pbOpenAdd, pbAddGo:pbAddGo0,
+  pbHow:b=>{ G.pbHow=b.dataset.v; document.querySelectorAll('#pbHow button').forEach(x=>x.classList.toggle('on',x===b)); },
+  pbShow:b=>{ G.drill.playIx=+b.dataset.v; G.drill.playSig=''; resetEditor(); touch(); save(); renderAll(); },
+  pbOpenPlay:()=>{ const ps=linkedPlays(G.drill), p=ps[Math.min(+G.drill.playIx||0,ps.length-1)]; if(!p) return; G.pbLastPlay=p.id; pbGoBook(); G.drill=bookOf().drills.find(x=>x.id===p.id)||G.drill; resetEditor(); renderAll(); },
+  pbUnlink:()=>{ if(!confirm('Unlink this drill from the Playbook? The drawing stays, but it will no longer follow changes to the plays.')) return; delete G.drill.plays; delete G.drill.playIx; delete G.drill.playSig; touch(); save(); renderAll(); },
+  pbPrint:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenPrint(); },
+  pbPrintGo:b=>pbDoPrint(b.dataset.v),
+  // Run practice and ⋯ → Print in the Playbook: run the practice, print plays.
+  runStart:(b,e)=>{ if(isBook(G.plan)){ if(pbPracHidden()){ toast(`Show the ${PLAYBOOK.practiceLabel||'Plans'} tab in Settings → Look to run a practice`); return; } pbGoPractice(); renderAll(); } return pbRunStart0(b,e); },
+  print:(b,e)=>isBook(G.plan)?pbOpenPrint():pbPrintPlan0(b,e),
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest&&e.target.closest('.pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
 
 /* ---------- shared/planner/exchange.js ---------- */
 // 🌐 Drill exchange: coaches share drills with every coach and copy drills others shared.

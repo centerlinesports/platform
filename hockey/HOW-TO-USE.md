@@ -26,6 +26,7 @@ Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad
 16. [Keyboard shortcuts (Mac)](#16-keyboard-shortcuts-mac)
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
+19. [Playbook](#19-playbook)
 
 ---
 
@@ -886,3 +887,53 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 | *That photo doesn't look like a drill sketch* | Take a straighter, closer photo with the whole drawing in it, or describe the drill in words. |
 | *Could not reach the AI service* | You're offline. Everything else in the app still works offline; only ✨ needs internet. |
 | The drill isn't quite right | Tap **✎ Change…** and say what to fix, or **Keep** it and fix it by hand. AI drafts are a head start, not the final word. |
+
+## 19. Playbook
+
+The **Playbook** holds your set plays: power play, penalty kill, breakouts, faceoff plays, forechecks and 6 on 5. It's the second tab at the top of the Plans panel (☰ on iPhone and an iPad held upright), next to **📋 Plans**. The app still opens on Plans.
+
+The Playbook starts with 11 sample plays you can change, delete or use as a start:
+- **Power play:** 1-3-1 bumper one-timer (PP1), Umbrella point shot (PP2), Overload low play (PP3)
+- **Penalty kill:** Box, pressure the half-wall (PK1), Diamond, take away the bumper (PK2)
+- **Breakouts:** Standard breakout (B1), Reverse breakout (B2)
+- **Faceoffs:** offensive-zone win back for a point shot (F1), defensive-zone win to the D (F2)
+- **Forecheck** 1-2-2 (FC1) and **6 on 5** net-front overload with the goalie pulled (6V5)
+
+### Find a play
+- Plays are grouped by **formation**. Each one shows a small picture, its tags, and its **call** (a short name such as **PP1**).
+- Type in **Search plays** to find a play by name, call, formation, tag or notes.
+- Tap a tag (**Power play**, **Penalty kill**, **Breakout**, **Faceoff**, **5 on 4**…) to show only those plays. Tap **All** to show them all again.
+- Tap a play to open it on the rink. A badge in the corner shows its name, call and formation.
+
+### Make a play
+1. Tap **＋ Play**.
+2. Pick a group at the top, then a formation:
+   - **5 on 5:** Breakout, Faceoff (offensive zone, defensive zone, center ice), Forecheck 1-2-2, Neutral zone regroup
+   - **Power play:** 1-3-1, Umbrella, Overload, 6 on 5 with the goalie pulled
+   - **Penalty kill:** Box, Diamond
+
+   **Blank rink** starts with nothing. Power play and penalty kill formations put both teams on the ice (5 attackers and 4 killers plus a goalie).
+3. Draw the skating, passes and shots with the usual tools (see [7. Drawing lines](#7-drawing-lines)). Steps set the order, just like a drill.
+
+You can also tap **✨ Describe or 📷 photo of a play**: type it in words ("1-3-1, half-wall to the bumper, one-timer") or take a picture of a whiteboard, and AI draws it as a new play (needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
+
+### This play
+Under the play list, **This play** has:
+- **Name**, **Call** and **Formation**. The formation decides which group the play is in.
+- **Tags**: tap to turn one on or off. **＋ Tag** adds your own.
+- **⇄ Flip**: makes a mirror copy as a new play. The rink flips top to bottom, and Right/Left and LW/RW swap in the name, so a right-side overload becomes a left-side one.
+- **＋ Add to practice** (below).
+- **💾 Save formation**: saves where the players stand now under a name you choose. It shows in **＋ Play** next time (✕ deletes it).
+- Step captions, notes, **Duplicate play**, **Clear play** and **Delete play**, just like a drill.
+
+### Practice your plays
+Tap **＋ Add to practice** on a play, then pick the plan (or a new one), how you'll run it (walk-through, vs scout unit or live), minutes, reps, and the plays in this period. The plan gets one drill for the period, marked **PLAY** in its drill list. It **follows the Playbook**: change a play and the practice shows the new version. **Plays in this period** lets you switch between the plays, **🏒 Open in Playbook** jumps to the play, and **Unlink** keeps the drawing as it is.
+
+### Print
+Tap **🖨 Print** at the top of the Playbook. It prints the plays shown in the list, so pick a tag or search first to print only those:
+- **Wristband cards** (16 calls per card) and **wristband cards with pictures** (6 plays per card). Handy taped inside a clipboard or on the bench door.
+- **Call sheet**: one page for the bench with plays grouped by tag (Power play, Penalty kill, Breakout, Faceoff…).
+- **Play sheets**: every play with its diagram and notes.
+
+### Saving, sync and backup
+The Playbook saves, syncs between devices, exports and keeps version history like a practice plan. If two devices change it before they sync, the app keeps the plays from both. It doesn't count as a plan in the Plans list, and Reset sample plan leaves it alone.
