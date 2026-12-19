@@ -403,7 +403,7 @@ for (const dev of DEVICES) {
     await page.click('#btnMore');
     const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
     const wide = (await page.viewportSize()).width >= 600;
-    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'menuSub:help']), 'menu rows: ' + rows);
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
     const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');

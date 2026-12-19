@@ -64,6 +64,14 @@ three.js file in its `sw.js` list. Hockey has it today. Inside the 3D view: came
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
 
+**🟢 Rookie / 🔵 Coach / 🟣 Pro (`planner/level.js`).** How much of the app shows, per device (`G.settings.level`, plus
+`showAll` for ⋯ → 👁 Show everything). A display setting only: nothing is locked or removed from saved data. `FEATURES` lists each
+feature's lowest level and the CSS selectors of its buttons and sections; `applyLevel()` puts `data-level` on `<body>` and one
+generated style sheet hides them. A pack opts in by importing it after `actions.js` (and after `view3d.js`/`playbook.js`), and can
+list Pro-only toolbar tools in `SPORT.proTools`. Settings markup tags sections with `data-feat="roster|hl|looks"`. When you add a
+feature, add its selectors to `FEATURES` (Coach or Pro) so Rookie stays short. A sport whose Playbook is not its main tab
+(`PLAYBOOK.first:false`) lets Rookie hide the Playbook tabs.
+
 **Player highlights (`planner/highlight.js`).** The look of the player with the puck or ball while a
 drill plays: Settings `hlStyle` = `off`, `glow`, `ring`, `pressure` or `focus` (read it through
 `hlStyle()`, which maps the older `hlPuck` true/false). Glow is drawn by the pack's `objMarkup`

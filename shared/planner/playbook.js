@@ -27,6 +27,8 @@ import { $, clone, esc, toast, uid } from './util.js';
 
 /* ---------------- the playbook plan ---------------- */
 export const isBook=p=>!!(p&&p.book);
+// A sport whose Playbook is not the main tab (hockey) lets 🟢 Rookie hide it (level.js); football's never hides.
+G.pbOptional=PLAYBOOK.first===false;
 export const bookOf=()=>G.db&&G.db.plans.find(isBook);
 const pbPractices=()=>G.db.plans.filter(p=>!p.book);
 const pbUntouched=p=>p.sample&&p.sample===p.updated;

@@ -533,11 +533,44 @@ for (const dev of DEVICES) {
     ok(await page.evaluate(() => cam === 'flat' && document.querySelector('#v3').hidden && getComputedStyle(document.querySelector('#board')).visibility === 'visible'), 'back to Flat');
   });
 
+  await test(D, '🟢 Rookie / 🔵 Coach / 🟣 Pro: first-run picker, hidden features, Show everything, Settings', async () => {
+    const c2 = await browser.newContext(dev);
+    await c2.addInitScript(() => { window.__levelPicker = true; }); // test browsers skip the picker unless asked
+    const p = await openApp(c2);
+    await p.waitForSelector('#modal .lvpick', { timeout: 15000 });
+    ok(await p.locator('#modal .lvcard').count() === 3, 'three level cards');
+    ok((await p.textContent('#modal .lvcard[data-v=pro]')).includes('3D'), 'Pro card lists 3D');
+    await p.click('#modal .lvcard[data-v=rookie]');
+    const lv = () => p.evaluate(() => document.body.dataset.level);
+    ok(await lv() === 'rookie', 'rookie picked: ' + await lv());
+    ok(!(await p.isVisible('#camSeg [data-v="3d"]')), '3D hidden in Rookie');
+    ok(await p.evaluate(() => !toolGroup('passing').tools.includes('lane') && !toolGroup('people').tools.includes('ref')), 'Pro tools left out of the toolbar');
+    await p.click('#btnMore');
+    ok(!(await p.isVisible('#menu [data-act=menuSub][data-v=ai]')), 'AI tools hidden in Rookie');
+    await p.click('#menu [data-act=showAll]');
+    ok(await lv() === 'pro', 'Show everything shows Pro: ' + await lv());
+    ok(await p.isVisible('#camSeg [data-v="3d"]') || dev.viewport.width < 600, '3D back after Show everything');
+    ok(await p.evaluate(() => settings.level === 'rookie' && settings.showAll), 'level kept while showing everything');
+    await p.click('#btnMore'); await p.click('#menu [data-act=showAll]');
+    ok(await lv() === 'rookie', 'Back to Rookie');
+    await p.evaluate(() => openSettings('ai'));
+    ok(await p.isVisible('#modal .lvseg'), 'level row in Settings');
+    ok(!(await p.isVisible('#modal .stabs [data-v=ai]')) && await p.isVisible('#modal .pane.on[data-tab=teams]'), 'hidden AI tab falls back to Teams');
+    ok(!(await p.isVisible('#modal [data-feat~=roster]')), 'roster hidden in Rookie');
+    await p.click('#modal .lvseg [data-v=coach]');
+    ok(await lv() === 'coach' && await p.isVisible('#modal .stabs [data-v=ai]') && await p.isVisible('#modal [data-feat~=roster]'), 'Coach shows AI and roster');
+    ok(!(await p.isVisible('#camSeg [data-v="3d"]')), 'Coach hides 3D');
+    await p.reload(); await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0); await p.waitForTimeout(3200);
+    ok(await lv() === 'coach' && !(await p.isVisible('#modal .lvpick')), 'level kept after reload, no second picker');
+    ok(!p.errors.length, p.errors.join(' | '));
+    await c2.close();
+  });
+
   await test(D, '⋯ menu groups, ⚙︎ Settings in six tabs, Clear drill in the Plans panel', async () => {
     await page.click('#btnMore');
     const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
     const wide = (await page.viewportSize()).width >= 600;
-    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'menuSub:help']), 'menu rows: ' + rows);
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
     const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');

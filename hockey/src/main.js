@@ -34,6 +34,7 @@ import '../../shared/gist-sync.js';
 import '../../shared/planner/sync.js';
 import '../../shared/planner/actions.js';
 import '../../shared/planner/view3d.js';
+import '../../shared/planner/level.js';
 import '../../shared/planner/boot.js';
 import { startPlanner } from '../../shared/planner/boot.js';
 import { $ } from '../../shared/planner/util.js';
