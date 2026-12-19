@@ -381,11 +381,11 @@ const isMover=o=>o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='
 // Things a line snaps to when it starts or ends on them.
 const SNAP_TYPES=['player','coach','ref','linesman','puck','resurfacer'];
 // The place-an-object tools, between Select and the line tools.
-const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'ref',label:'Referee'},{id:'linesman',label:'Linesman'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'gear',label:'Training'},{id:'net',label:'Net'},{id:'resurfacer',label:'Resurfacer'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
+const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'ref',label:'Referee'},{id:'linesman',label:'Linesman'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'gear',label:'Training'},{id:'net',label:'Net'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
 // The toolbar's groups (shared/planner/render.js): each is one button with a flyout menu that
 // remembers the last tool used. Ids are PLACE_TOOLS ids and KIND keys.
 const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach','ref','linesman']},
-  {id:'gear',label:'Gear',tools:['puck','net','cone','resurfacer','gear']},
+  {id:'gear',label:'Gear',tools:['puck','net','cone','gear']},
   {id:'skating',label:'Skating',tools:['skate','back','carry']},
   {id:'passing',label:'Pass & shoot',tools:['pass','bank','shot','onetimer','rebound','lane']},
   {id:'labels',label:'Labels',tools:['text','number']}];
@@ -395,7 +395,8 @@ const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',co
 const SCENE3D={w:200,h:85,corner:28,boards:3.5,glass:5,kick:'#f2c94c',goal:{w:6,h:4,d:3.4,color:'#c8102e'},nets:[{x:11,y:42.5,rot:0},{x:189,y:42.5,rot:180}]};
 // ✨ Describe a drill (shared/planner/ai.js): the rink facts the AI needs to place players
 // and lines. w × h is the drawing area in the same units the drill uses (feet here).
-const AI_PACK={w:200,h:85,unit:'feet',guide:`The rink is an NHL rink seen from above: x runs 0 to 200 feet from the left boards to the right boards, y runs 0 to 85 feet from the top boards to the bottom boards. Corners are rounded (radius 28), so keep players at least 6 feet from the corner curve and 3 feet from the boards.
+// skip: object types the AI never adds (the resurfacer left the toolbar; saved drills still show theirs).
+const AI_PACK={w:200,h:85,unit:'feet',skip:['resurfacer'],guide:`The rink is an NHL rink seen from above: x runs 0 to 200 feet from the left boards to the right boards, y runs 0 to 85 feet from the top boards to the bottom boards. Corners are rounded (radius 28), so keep players at least 6 feet from the corner curve and 3 feet from the boards.
 Landmarks: center ice and the center faceoff dot (100,42.5); red center line x=100; blue lines x=75 (left) and x=125 (right); goal lines x=11 and x=189.
 Nets are drawn automatically on the goal lines at (11,42.5) (left net, opening faces right) and (189,42.5) (right net, opening faces left). Do NOT add "net" objects unless the coach asks for extra or mini nets. To shoot at the right net, end the shot at about (188.5,42.5); at the left net, (11.5,42.5).
 A goalie stands in the crease just in front of the net: (185.5,42.5) for the right net, (14.5,42.5) for the left net.
@@ -2052,7 +2053,7 @@ function openHelp(){
 const CHANGES=[
   {v:'2026.12.19.6',items:()=>[
     'A tidier toolbar: the tools now sit in groups (People, Gear, '+(SPORT.id==='hockey'?'Skating':'Running')+', Pass & shoot, Labels). Tap a group to pick a tool from its menu. The group button keeps the last tool you used, so one tap gets it back, and tapping the '+TERM.surface+' closes the menu and places it.',
-    'The old Gear tool is now called Training and is in the Gear group.']},
+    'The old Gear tool is now called Training and is in the Gear group.'+(SPORT.id==='hockey'?' The Resurfacer is no longer in the toolbar; drills that already have one still show it.':'')]},
   {v:'2026.12.19.5',only:'hockey',items:()=>[
     'Adjust a lane: select it, drag either end to move it, and drag the orange dot at the wide end to make it wider or narrower. In the options bar, pick Fade or Solid, and Light, Medium or Strong shading.']},
   {v:'2026.12.19.4',only:'hockey',items:()=>[
@@ -2348,7 +2349,7 @@ const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].mod
 const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal',onetimer:'a pass that is shot right away: 3 points, passer → shooter → net',rebound:'a shot that bounces off the goalie: 3 points, shooter → net → where the rebound goes',lane:'a shaded shooting or passing lane, not a movement: 2 points, from the player with the '+TERM.ball+' to the net or to a teammate; use red for a shooting lane and blue for a passing lane'};
 function aiSystem(){
   const kinds=Object.entries(KIND).map(([k,v])=>`"${k}" (${v.label}: ${AI_KIND_HELP[k]||v.label})`).join(', ');
-  const types=Object.entries(OBJ_NAMES).filter(([k])=>k!=='gear').map(([k,v])=>`"${k}" (${v})`).join(', ');
+  const types=Object.entries(OBJ_NAMES).filter(([k])=>k!=='gear'&&!(AI_PACK.skip||[]).includes(k)).map(([k,v])=>`"${k}" (${v})`).join(', ');
   const W=AI_PACK.w, H=Math.round(AI_PACK.h*100)/100;
   return `You design ${SPORT.name.toLowerCase()} practice drills for a coach's drill-drawing app. The coach describes a drill in plain words; you return the drill as JSON that the app draws and animates on the ${TERM.surface}.
 
@@ -2444,7 +2445,7 @@ function aiBuildDrill(j,base){
   d.notes=String(j.notes||'').replace(/\\n/g,'\n').slice(0,1200);
   const ids={}, byNum={}, was=base?aiIdsOf(base).byAi:{};
   for(const o of Array.isArray(j.objects)?j.objects:[]){
-    if(!o||!OBJ_NAMES[o.type]||o.type==='gear') continue;
+    if(!o||!OBJ_NAMES[o.type]||o.type==='gear'||(AI_PACK.skip||[]).includes(o.type)) continue;
     const n={id:uid(),type:o.type,x:cx(o.x),y:cy(o.y)};
     if(o.type==='player'){ n.role=ROLES.includes(o.role)?o.role:ROLES[0]; n.team=o.team==='B'?'B':'A'; const k=n.team+n.role; n.num=Math.min(99,Math.max(1,Math.round(aiNum(o.num,0))||((byNum[k]||0)+1))); byNum[k]=Math.max(byNum[k]||0,n.num); }
     if(o.type==='coach') n.num=Math.min(9,Math.max(1,Math.round(aiNum(o.num,1))));

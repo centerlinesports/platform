@@ -167,7 +167,7 @@ export function openHelp(){
 export const CHANGES=[
   {v:'2026.12.19.6',items:()=>[
     'A tidier toolbar: the tools now sit in groups (People, Gear, '+(SPORT.id==='hockey'?'Skating':'Running')+', Pass & shoot, Labels). Tap a group to pick a tool from its menu. The group button keeps the last tool you used, so one tap gets it back, and tapping the '+TERM.surface+' closes the menu and places it.',
-    'The old Gear tool is now called Training and is in the Gear group.']},
+    'The old Gear tool is now called Training and is in the Gear group.'+(SPORT.id==='hockey'?' The Resurfacer is no longer in the toolbar; drills that already have one still show it.':'')]},
   {v:'2026.12.19.5',only:'hockey',items:()=>[
     'Adjust a lane: select it, drag either end to move it, and drag the orange dot at the wide end to make it wider or narrower. In the options bar, pick Fade or Solid, and Light, Medium or Strong shading.']},
   {v:'2026.12.19.4',only:'hockey',items:()=>[

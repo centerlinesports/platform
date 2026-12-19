@@ -10,7 +10,7 @@
 - NHL rink drawn to official measurements, with Full, Half, and Zone views for either end, and pinch to zoom
 - Six rink styles (Classic, Arena ice, Arena + benches, Arena + detailed benches, Whiteboard, Light gray), chosen by picture, plus a separate print style. The bench styles use your team names and colors.
 - Custom center ice: round crest, shield, star badge, or sticks & ribbon with your team name or initials and your own colors (color palette or full color picker), or your own uploaded logo
-- Players (F, C, LW, RW, W, D, LD, RD, G) on two team colors with automatic numbering (F1, F2…), optional roster names and jersey numbers, plus coaches, pucks, puck piles, cones, nets, and an ice resurfacer (three looks) that can drive around the rink during animation, leaving a wet-ice trail
+- Players (F, C, LW, RW, W, D, LD, RD, G) on two team colors with automatic numbering (F1, F2…), optional roster names and jersey numbers, plus coaches, pucks, puck piles, cones, and nets (the ice resurfacer left the toolbar in 2026.12.19.6; drills that already have one still show and animate it)
 - Standard line symbols: skate, backward, with puck, pass, board pass, shot, one-timer, rebound, with stop, pivot, or screen ends, plus shaded shooting and passing lanes (drag the ends and a width handle; fade or solid, three strengths), in six colors; per-line start delay and speed for timed routes
 - A grouped toolbar (People, Gear, Skating, Pass & shoot, Labels): each group is one button with a menu, and it keeps the last tool you used, so one tap gets it back
 - Gear: tires, sticks, and bumpers
