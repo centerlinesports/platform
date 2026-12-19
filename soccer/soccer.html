@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.19.8';
+const APP_VERSION='2026.12.19.11';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -1800,7 +1800,7 @@ function openNewPlan(){ const mine=G.db.templates||[];
    <p class="note">Save any plan as your own template with <b>Save as template</b> in the Plans panel.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 function newFromTpl(id){ const t=(G.db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id)||STARTER_PLANS.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
 function saveTemplate(){ const name=prompt('Template name',G.plan.name); if(name===null) return; const t={id:uid(),name:name.trim()||G.plan.name,saved:Date.now(),drills:G.plan.drills.map(d=>{ const c=clone(d); delete c.libId; return c; })}; G.db.templates=[...(G.db.templates||[]),t]; saveNow(); toast('Saved as a template. Use ＋ New plan to start from it.'); }
-(()=>{ const st=document.createElement('style'); st.textContent=`.stplans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.stplans .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;gap:2px}.stplans .btn span{font-size:12px;font-weight:400;color:#475569;white-space:normal}
+(()=>{ const st=document.createElement('style'); st.textContent=`.stplans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.stplans .btn{height:auto;white-space:normal;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;gap:2px}.stplans .btn span{font-size:12px;font-weight:400;color:#475569;white-space:normal}
 @media (max-width:520px){.stplans{grid-template-columns:1fr 1fr}}`; document.head.append(st); })();
 
 /* ---------- shared/planner/library.js ---------- */
@@ -1851,7 +1851,9 @@ function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(
   // keep line actors pointing at the copied objects
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
   G.plan.drills.splice(runIdx()+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}” to ${G.plan.name}`); }
-(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.libnote{display:block;color:#475569;margin-top:3px}`; document.head.append(st); })();
+(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.libnote{display:block;color:#475569;margin-top:3px}
+@media (max-width:520px){.libtop{flex-wrap:wrap}.libtop input{flex:1 1 100%}.libtop select{flex:1 1 0;min-width:0}
+.libitem{flex-wrap:wrap;align-items:flex-start}.libitem svg{width:110px}.libitem .li{flex:1 1 140px}.libitem .la{flex:1 1 100%;flex-direction:row}.libitem .la .btn{flex:1}}`; document.head.append(st); })();
 
 /* ---------- shared/planner/share.js ---------- */
 // Share a drill, or a whole practice plan, by link. The data rides in the link's #hash
@@ -2267,6 +2269,12 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.11',items:()=>[
+    'Share a whole practice by link: ⋯ → 🔗 Share → Share plan link (or ⋯ on This plan). Whoever opens it sees every drill in any browser, then ▶︎ Open and play, and can keep it. No account, nothing uploaded; roster names stay on your device.',
+    'Open a shared link… (⋯ → 🔗 Share) takes plan links as well as drill links.',
+    '✨ Plan a practice has age-group presets: tap U8, U10, U12, U14, '+(SPORT.id==='football'?'HS':'U16/HS')+' or Adult and a length, and the plan follows that age\'s rules. The text box is optional once an age is picked.',
+    ...(SPORT.id==='hockey'?['⭐ Starter drill pack: 21 new drills, drawn and animated with coaching notes, tagged by skill and age. 📚 Library → Show → ⭐ Starter pack.',
+      '⭐ Starter practices by age in ＋ New plan: U8, U10, U12, U14, U16/HS and Adult, every drill drawn. No AI key needed.']:[])]},
   {v:'2026.12.19.10',only:'football',items:()=>[
     'The first Football Practice Planner: a full 120-yard field with end zones, yard lines, numbers, hash marks and goalposts.',
     'Football positions (QB, RB, FB, WR, TE, OL, C, DL, LB, CB, S, K, P), Offense and Defense teams, and football lines: Route, Backpedal, Ball carrier, Motion, Block (ends in a T), Pass and Kick.',
@@ -2905,7 +2913,7 @@ const AI_AGE_RULES={
   U16:`Ages 15 to 18, high school level. High pace with short, intense drills and quick transitions. Full-area systems (breakouts, forecheck or pressing, defensive zone coverage), special situations, battles and conditioning built into the drills. Little standing around.`,
   Adult:`Adult players. Keep it fun and efficient: a short warm-up, skill drills that flow, rushes or attacking patterns, and a long game or scrimmage at the end. Plan for mixed skill levels and avoid heavy conditioning.`};
 const aiAgeRule=k=>(AI_PACK.ages&&AI_PACK.ages[k])||AI_AGE_RULES[k]||'';
-const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||a[0];
+const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
 function aiPlanOpen(){
   closeMenu();
   if(!aiReady()){ aiSetupPrompt(); return; }

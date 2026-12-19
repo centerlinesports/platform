@@ -59,7 +59,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **Full / Half / Third** | Change how much of the field the drill shows. **L / R** (next to them) switches Half and Third between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
-| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share a drill**, **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
+| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Running, Pass & shoot, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
@@ -93,7 +93,7 @@ The panel has three sections: **Practice plans**, **This plan** and **This drill
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
-- The **⋯** button on **This plan** has the plan actions: **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
+- The **⋯** button on **This plan** has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
 - **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
@@ -507,16 +507,26 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
 
+### Share a whole plan by link
+Send a whole practice to another coach, an assistant, or your players, with no file and no account:
+1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** on **This plan → 🔗 Share plan link**).
+   - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
+   - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
+2. Whoever opens the link sees the practice in any browser (iPhone, iPad, Mac, Android, Windows): the plan name, every drill with a small picture, and the minutes.
+3. **▶︎ Open and play** opens it in the planner and plays the first drill. Tap through the drills (☰ Drills) to play each one. A bar offers **✓ Keep plan** to save it, or **Remove** to take it back off that device.
+
+The link holds the plan's name and its drills (players, lines, steps, captions, stations, minutes and notes). It leaves out the date, start time, attendance, groups, roster names, your logo and your other plans. Nothing is uploaded anywhere: the plan is packed inside the link itself.
+
 ### Share a drill by link
 Send one drill to another coach without a file:
-1. Open the drill and choose **⋯ → 🔗 Share a drill → Share drill link**.
+1. Open the drill and choose **⋯ → 🔗 Share → Share drill link**.
    - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
    - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
 2. When the other coach opens the link, they see a preview of the drill and can **Add** it to their current plan, start a **New plan** with it, or **Add to library**.
 
 The whole drill is inside the link itself, so nothing is uploaded anywhere. The link holds just that drill: no other plans, no logo, and no roster names. A typical drill link is about 600 characters.
 
-**On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Open a drill link…**, and paste it.
+**On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Share → Open a shared link…**, and paste it. This works for plan links too.
 
 ---
 
@@ -696,7 +706,7 @@ The Change window has three one-tap buttons above the text box:
 Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
 
 ### Plan a whole practice
-**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**. Say how long, the age group or level, how many players, and what to work on, for example:
+**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**. **Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **U16/HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length unless you tap another, a line under the chips says what that age's practice looks like, and the AI follows that age's rules (stations and small games for the youngest, game speed and team play for the oldest). With an age picked, the text box is optional; the app remembers your last choice. Or skip the chips and say how long, the age group or level, how many players, and what to work on, for example:
 
 > *75 minutes, U10, work on passing and finishing. 12 players, half a field.*
 

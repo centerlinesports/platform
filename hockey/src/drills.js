@@ -28,7 +28,7 @@ const PACK=[
   ['pk-stopstart','Blue line stop-and-starts',6,'full',['Skating','Conditioning','Warm-up','Full ice','U10','U12','U14','U16+'],
     'Sprint blue line to blue line, hard stop.\nSkate backward to the red line, stop.\nForward back to the start.\nStop facing the same boards every time, then switch.',
     [pkP('F',1,'A',75,18),pkP('F',2,'A',75,34),pkP('D',1,'A',75,51),pkP('D',2,'A',75,67)],
-    [18,34,51,67].flatMap(y=>[pkL('skate',[[75,y],[125,y]],1,pkBlu,{stop:true}),pkL('back',[[125,y],[100,y]],2,pkRed,{stop:true}),pkL('skate',[[100,y],[75,y]],3,pkBlu,{stop:true})])],
+    [18,34,51,67].flatMap(y=>[pkL('skate',[[75,y],[125,y]],1,pkBlu,{stop:true}),pkL('back',[[125,y],[100,y+4]],2,pkRed,{stop:true}),pkL('skate',[[100,y+4],[75,y+4]],3,pkBlu,{stop:true})])],
 
   ['pk-backcircle','Backward crossover circles',8,'zone',['Skating','D-zone','U10','U12','U14','U16+'],
     'Skate backward around the circle with crossovers.\nHead up, chest over the knees, push with the outside leg.\nAt the top, pivot and sprint forward to the blue line.\nSwitch circles to work both directions.',
@@ -164,12 +164,12 @@ const PACK=[
      pkL('skate',[[178,52],[182,46]],3,pkBlu),
      pkL('shot',[[150,67],[188.5,44.5]],4)]],
 
-  ['pk-agility','Agility station: tires, sticks and cones',10,'full',['Skating','Stations','Fun','U8','U10'],
+  ['pk-agility','Agility station: tires, sticks and cones',10,'zone',['Skating','Stations','Fun','U8','U10'],
     'Skate through the tires with quick feet.\nJump over the two sticks, land on both feet.\nSlalom back through the cones on your edges.\nNext player starts when the one ahead reaches the sticks.',
-    [pkP('F',1,'A',80,20),pkP('F',2,'A',74,20),pkO('tire',88,20),pkO('tire',95,20),pkO('tire',102,20),pkO('stick',110,20,{rot:90}),pkO('stick',117,20,{rot:90}),
-     ...[107,97,87].map(x=>pkO('cone',x,40))],
-    [pkL('skate',[[80,20],[88,20],[95,20],[102,20],[110,20],[117,20],[124,24]],1,pkBlu),
-     pkL('skate',[[124,24],[118,36],[112,44],[107,35],[102,44],[97,35],[92,44],[87,35],[82,44],[76,40]],2,pkBlu)]]
+    [pkP('F',1,'A',130,20),pkP('F',2,'A',124,20),pkO('tire',138,20),pkO('tire',145,20),pkO('tire',152,20),pkO('stick',160,20,{rot:90}),pkO('stick',167,20,{rot:90}),
+     ...[157,147,137].map(x=>pkO('cone',x,40))],
+    [pkL('skate',[[130,20],[138,20],[145,20],[152,20],[160,20],[167,20],[174,24]],1,pkBlu),
+     pkL('skate',[[174,24],[168,36],[162,44],[157,35],[152,44],[147,35],[142,44],[137,35],[132,44],[126,40]],2,pkBlu)]]
 ];
 
 /* ================= starter drill pack ================= */

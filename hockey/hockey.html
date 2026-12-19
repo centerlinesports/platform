@@ -366,7 +366,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.19.9';
+const APP_VERSION='2026.12.19.11';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -508,7 +508,7 @@ const PACK=[
   ['pk-stopstart','Blue line stop-and-starts',6,'full',['Skating','Conditioning','Warm-up','Full ice','U10','U12','U14','U16+'],
     'Sprint blue line to blue line, hard stop.\nSkate backward to the red line, stop.\nForward back to the start.\nStop facing the same boards every time, then switch.',
     [pkP('F',1,'A',75,18),pkP('F',2,'A',75,34),pkP('D',1,'A',75,51),pkP('D',2,'A',75,67)],
-    [18,34,51,67].flatMap(y=>[pkL('skate',[[75,y],[125,y]],1,pkBlu,{stop:true}),pkL('back',[[125,y],[100,y]],2,pkRed,{stop:true}),pkL('skate',[[100,y],[75,y]],3,pkBlu,{stop:true})])],
+    [18,34,51,67].flatMap(y=>[pkL('skate',[[75,y],[125,y]],1,pkBlu,{stop:true}),pkL('back',[[125,y],[100,y+4]],2,pkRed,{stop:true}),pkL('skate',[[100,y+4],[75,y+4]],3,pkBlu,{stop:true})])],
 
   ['pk-backcircle','Backward crossover circles',8,'zone',['Skating','D-zone','U10','U12','U14','U16+'],
     'Skate backward around the circle with crossovers.\nHead up, chest over the knees, push with the outside leg.\nAt the top, pivot and sprint forward to the blue line.\nSwitch circles to work both directions.',
@@ -644,12 +644,12 @@ const PACK=[
      pkL('skate',[[178,52],[182,46]],3,pkBlu),
      pkL('shot',[[150,67],[188.5,44.5]],4)]],
 
-  ['pk-agility','Agility station: tires, sticks and cones',10,'full',['Skating','Stations','Fun','U8','U10'],
+  ['pk-agility','Agility station: tires, sticks and cones',10,'zone',['Skating','Stations','Fun','U8','U10'],
     'Skate through the tires with quick feet.\nJump over the two sticks, land on both feet.\nSlalom back through the cones on your edges.\nNext player starts when the one ahead reaches the sticks.',
-    [pkP('F',1,'A',80,20),pkP('F',2,'A',74,20),pkO('tire',88,20),pkO('tire',95,20),pkO('tire',102,20),pkO('stick',110,20,{rot:90}),pkO('stick',117,20,{rot:90}),
-     ...[107,97,87].map(x=>pkO('cone',x,40))],
-    [pkL('skate',[[80,20],[88,20],[95,20],[102,20],[110,20],[117,20],[124,24]],1,pkBlu),
-     pkL('skate',[[124,24],[118,36],[112,44],[107,35],[102,44],[97,35],[92,44],[87,35],[82,44],[76,40]],2,pkBlu)]]
+    [pkP('F',1,'A',130,20),pkP('F',2,'A',124,20),pkO('tire',138,20),pkO('tire',145,20),pkO('tire',152,20),pkO('stick',160,20,{rot:90}),pkO('stick',167,20,{rot:90}),
+     ...[157,147,137].map(x=>pkO('cone',x,40))],
+    [pkL('skate',[[130,20],[138,20],[145,20],[152,20],[160,20],[167,20],[174,24]],1,pkBlu),
+     pkL('skate',[[174,24],[168,36],[162,44],[157,35],[152,44],[147,35],[142,44],[137,35],[132,44],[126,40]],2,pkBlu)]]
 ];
 
 /* ================= starter drill pack ================= */
@@ -2101,7 +2101,7 @@ function openNewPlan(){ const mine=G.db.templates||[];
    <p class="note">Save any plan as your own template with <b>Save as template</b> in the Plans panel.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 function newFromTpl(id){ const t=(G.db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id)||STARTER_PLANS.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
 function saveTemplate(){ const name=prompt('Template name',G.plan.name); if(name===null) return; const t={id:uid(),name:name.trim()||G.plan.name,saved:Date.now(),drills:G.plan.drills.map(d=>{ const c=clone(d); delete c.libId; return c; })}; G.db.templates=[...(G.db.templates||[]),t]; saveNow(); toast('Saved as a template. Use ＋ New plan to start from it.'); }
-(()=>{ const st=document.createElement('style'); st.textContent=`.stplans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.stplans .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;gap:2px}.stplans .btn span{font-size:12px;font-weight:400;color:#475569;white-space:normal}
+(()=>{ const st=document.createElement('style'); st.textContent=`.stplans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.stplans .btn{height:auto;white-space:normal;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;gap:2px}.stplans .btn span{font-size:12px;font-weight:400;color:#475569;white-space:normal}
 @media (max-width:520px){.stplans{grid-template-columns:1fr 1fr}}`; document.head.append(st); })();
 
 /* ---------- shared/planner/library.js ---------- */
@@ -2152,7 +2152,9 @@ function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(
   // keep line actors pointing at the copied objects
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
   G.plan.drills.splice(runIdx()+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}” to ${G.plan.name}`); }
-(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.libnote{display:block;color:#475569;margin-top:3px}`; document.head.append(st); })();
+(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.libnote{display:block;color:#475569;margin-top:3px}
+@media (max-width:520px){.libtop{flex-wrap:wrap}.libtop input{flex:1 1 100%}.libtop select{flex:1 1 0;min-width:0}
+.libitem{flex-wrap:wrap;align-items:flex-start}.libitem svg{width:110px}.libitem .li{flex:1 1 140px}.libitem .la{flex:1 1 100%;flex-direction:row}.libitem .la .btn{flex:1}}`; document.head.append(st); })();
 
 /* ---------- shared/planner/share.js ---------- */
 // Share a drill, or a whole practice plan, by link. The data rides in the link's #hash
@@ -2568,6 +2570,12 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.11',items:()=>[
+    'Share a whole practice by link: ⋯ → 🔗 Share → Share plan link (or ⋯ on This plan). Whoever opens it sees every drill in any browser, then ▶︎ Open and play, and can keep it. No account, nothing uploaded; roster names stay on your device.',
+    'Open a shared link… (⋯ → 🔗 Share) takes plan links as well as drill links.',
+    '✨ Plan a practice has age-group presets: tap U8, U10, U12, U14, '+(SPORT.id==='football'?'HS':'U16/HS')+' or Adult and a length, and the plan follows that age\'s rules. The text box is optional once an age is picked.',
+    ...(SPORT.id==='hockey'?['⭐ Starter drill pack: 21 new drills, drawn and animated with coaching notes, tagged by skill and age. 📚 Library → Show → ⭐ Starter pack.',
+      '⭐ Starter practices by age in ＋ New plan: U8, U10, U12, U14, U16/HS and Adult, every drill drawn. No AI key needed.']:[])]},
   {v:'2026.12.19.10',only:'football',items:()=>[
     'The first Football Practice Planner: a full 120-yard field with end zones, yard lines, numbers, hash marks and goalposts.',
     'Football positions (QB, RB, FB, WR, TE, OL, C, DL, LB, CB, S, K, P), Offense and Defense teams, and football lines: Route, Backpedal, Ball carrier, Motion, Block (ends in a T), Pass and Kick.',
@@ -3206,7 +3214,7 @@ const AI_AGE_RULES={
   U16:`Ages 15 to 18, high school level. High pace with short, intense drills and quick transitions. Full-area systems (breakouts, forecheck or pressing, defensive zone coverage), special situations, battles and conditioning built into the drills. Little standing around.`,
   Adult:`Adult players. Keep it fun and efficient: a short warm-up, skill drills that flow, rushes or attacking patterns, and a long game or scrimmage at the end. Plan for mixed skill levels and avoid heavy conditioning.`};
 const aiAgeRule=k=>(AI_PACK.ages&&AI_PACK.ages[k])||AI_AGE_RULES[k]||'';
-const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||a[0];
+const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
 function aiPlanOpen(){
   closeMenu();
   if(!aiReady()){ aiSetupPrompt(); return; }
