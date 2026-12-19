@@ -1,0 +1,14 @@
+{
+  "name": "Lacrosse Practice Planner & Playbook",
+  "short_name": "Lacrosse Plans",
+  "description": "Draw, save, and animate lacrosse practice plans and plays on a boys' or girls' field.",
+  "start_url": "lacrosse.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-rounded-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

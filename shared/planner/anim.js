@@ -1,6 +1,6 @@
 // Animation timeline and playback.
 import { G } from './g.js';
-import { isSkate } from './constants.js';
+import { isCarry, isSkate } from './constants.js';
 import { at, lineGeom } from './geometry.js';
 import { renderAnimBar, renderLines, renderObjects, renderUI } from './render.js';
 import { KIND, isMover } from 'sport/sport.js';
@@ -23,7 +23,7 @@ export function buildTimeline(){
       const p0=l.points[0]; let actor=null, puck=null;
       if(l.actor&&objById(l.actor)) actor=l.actor; else actor=nearestId(startPos,isSkate(l.kind)?mover:puckF,p0,R,claimed);
       if(actor) claimed.add(actor);
-      if(l.kind==='carry'){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
+      if(isCarry(l.kind)){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
       const ao=actor&&objById(actor), res=ao&&ao.type==='resurfacer';
       const move=Math.max(0.3,S.len/((res?7:KIND[l.kind].speed)*(l.speed||1))), delay=Math.max(0,+l.delay||0), dur=delay+move;
       tracks.push({l,S,actor,puck,dur,move,delay,res,trail:res&&ao.style==='trail'});
@@ -42,7 +42,7 @@ export function computeFrame(){
   for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), d=f*tr.S.len, p=at(tr.S,d), inAir=!isSkate(tr.l.kind)&&f>0&&f<1;
     if(tr.trail&&d>0.2){ const a=tr.S.pts.filter((q,i)=>tr.S.cum[i]<d); a.push({x:p.x,y:p.y}); trails.push(a); }
     if(tr.actor){ pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; if(inAir) flying.add(tr.actor); } else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind),inAir});
-    if(tr.l.kind==='carry'){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
+    if(isCarry(tr.l.kind)){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
   G.frame={pos,ghosts,trails,hl:puckCarriers(pos,ghosts,flying)};
 }
 // Who has the puck (or ball) right now: the player or coach nearest each puck that is not in the air

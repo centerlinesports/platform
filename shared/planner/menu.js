@@ -328,6 +328,13 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.20',only:'lacrosse',items:()=>[
+    '🥍 Welcome to Lacrosse Plans: draw, animate and run lacrosse practices on a 110 × 60 yard field, with goals 15 yards in so you can play behind the cage.',
+    'Settings → Look → Markings: boys\' lines (restraining and wing lines, the center X), girls\' lines (center circle, 8-meter arc and 12-meter fan) or both.',
+    'Lacrosse positions (A, M, D, G, FOGO, LSM, SSDM) and lacrosse lines: Run, Cradle, Dodge (moves the ball with the player), Ground ball, Backpedal, Pick (ends in a T), Pass and Shot.',
+    '⭐ 27 starter drills (ground balls, passing, dodging, shooting, fast breaks, slides, clears, rides, faceoffs and the draw) and six drawn starter practices: U8, U10, U12, U14, high school and girls.',
+    'Playbook tab: 2-3-1, 1-4-1, 2-2-2, 3-3 and 1-3-2 sets, fast breaks, man-up and man-down, clears, rides, faceoffs and the draw, with 21 ready-made plays and playbooks by age in 📚 Play pack.',
+    '👥 Team → Lines: three midfield lines, attack, close defense, specialists (FOGO and LSM) and goalies. Use lines puts their names on the players in a drill.']},
   {v:'2026.12.19.19',only:'football',items:()=>[
     '📚 Play pack: 68 ready-made plays, drawn and animated with coaching notes. Runs, passes, screens, RPOs, coverages and blitzes, special teams, and flag 5v5 and 7v7. ＋ Play → 📚 Play pack, then ＋ Add.',
     'Playbooks by age: add a whole Flag, 8U, 10U, 12U, 14U, High school or 7v7 set in one tap. Plays you already have are skipped.',

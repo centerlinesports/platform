@@ -12,7 +12,7 @@
 // belongs to and snaps line starts to where that player is at that step, so the animation
 // plays correctly even when the model's numbers are a little off.
 import { G } from './g.js';
-import { DBNAME, isSkate } from './constants.js';
+import { DBNAME, isCarry, isSkate } from './constants.js';
 import { newDrill, newPlan, normDrill } from './data.js';
 import { animPlay, animReset } from './anim.js';
 import { pushUndo } from './edit.js';
@@ -181,7 +181,7 @@ export function aiBuildDrill(j,base){
     for(const [id,e] of Object.entries(ends)) pos[id]={...e};
   });
   // A drill with passes or shots needs a puck/ball: add one in front of the first player who has it.
-  if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||l.kind==='carry'); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
+  if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||isCarry(l.kind)); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
   const cap=j.captions&&typeof j.captions==='object'?j.captions:{}; steps.forEach((s,si)=>{ const c=cap[s]??cap[String(s)]; if(c&&String(c).trim()) d.captions[si+1]=String(c).slice(0,140); });
   d.ai=true; // marks a draft (removed by Keep)
   return normDrill(d);
@@ -208,6 +208,10 @@ const AI_EXAMPLES={hockey:'2 on 0: two lines in opposite corners. The first play
   soccer:'2v1 to goal: two attackers start at the halfway line with one defender in front of the box. They pass twice and the second attacker shoots past the keeper.',
   football:'Slant-flat vs air: shotgun QB, center, two receivers on the left. The outside receiver runs a slant, the slot runs to the flat, and the QB throws to the slant.'};
 const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish',football:'For example: add a linebacker and a corner, or make it a run play'};
+// A pack can bring its own examples: AI_PACK.examples {drill, change, plan} (lacrosse does).
+const AI_EXX=AI_PACK.examples||{};
+if(AI_EXX.drill) AI_EXAMPLES[SPORT.id]=AI_EXX.drill;
+if(AI_EXX.change) AI_CHANGE_EX[SPORT.id]=AI_EXX.change;
 const aiIsEmpty=d=>!d||(!d.objects.length&&!d.lines.length);
 // The window. mode 'new' draws a new drill (words and/or a photo); 'change' changes the open drill.
 export function aiOpen(mode){
@@ -339,6 +343,7 @@ export function aiRetry(){ if(G.aiDraft) aiGenerate('', 'retry'); }
 // and notes, with the setup written out, and the coach can draw it or try ✨ Change on it.
 G.aiPlanDraft=null; // {id, prevId, text} while a new AI plan is showing
 const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.',football:'90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.'};
+if(AI_EXX.plan) AI_PLAN_EX[SPORT.id]=AI_EXX.plan;
 export function aiPlanSystem(){
   const S=SPORT.name.toLowerCase();
   return `You plan ${S} practices for a coach's practice-planning app. The coach describes the practice in plain words (length, age group or level, number of players, the skill or system to work on). You return the plan as JSON. The app then draws each drill on the ${TERM.surface} from your "draw" text, so describe each drill precisely.
