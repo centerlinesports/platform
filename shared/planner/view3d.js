@@ -243,7 +243,7 @@ function v3FigureHD(o){
   if(off){} else if(goalie){ chest.add(v3Part(new T.BoxGeometry(.18,1.0,.85),v3Std('#f8fafc',.6),1.15,.6,-.85)); stick.add(v3RodM(new T.Vector3(1.05,.6,.75),new T.Vector3(1.9,-3.05,.4),.07,v3Std('#111827',.4))); stick.add(v3Part(new T.BoxGeometry(.25,.32,1.7),v3Std('#111827',.4),1.95,-3.08,.0)); }
   else { const a=new T.Vector3(.4,1.0,-.25), b=new T.Vector3(2.55,-3.12,.95); stick.add(v3RodM(a,b,.065,v3Std('#111827',.35))); stick.add(v3RodM(a,a.clone().lerp(b,.07),.075,white));
     const bl=v3Part(new T.BoxGeometry(1.05,.26,.07),white,3.05,-3.13,1.02); bl.rotation.y=-.12; stick.add(bl); }
-  const S=1.1*Math.max(.7,+G.settings.size||1), lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=6.4; g.add(lab); g.scale.setScalar(S);
+  const S=1.1*Math.max(.7,+G.settings.size||1), lab=v3Label(off?(o.type==='ref'?'REF':'LINES'):innerLabel(o),off?'#111827':jersey,1/S); lab.position.y=6.4; g.add(lab); g.scale.setScalar(S);
   const lean=coach?.12:goalie?.35:.55;
   // Pose for a phase of the stride (radians) and whether the player is moving.
   const pose=(ph,moving)=>{ const amt=moving&&!goalie?1:0;
