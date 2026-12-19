@@ -1,6 +1,8 @@
-# Football Practice Planner — How to Use
+# Football Playbook & Practice Planner — How to Use
 
-Draw, save, and animate football practice plans and plays on a full-size field. Works on Mac, iPad, and iPhone.
+Draw your plays by formation, flip them, print wristbands and call sheets, and build practices that rep the plays you'll call. Everything is drawn and animated on a full-size field. Works on Mac, iPad, and iPhone.
+
+New here? Start with [19. Playbook](#19-playbook).
 
 **Open it:** https://centerlinesports.app/football
 
@@ -26,6 +28,7 @@ Draw, save, and animate football practice plans and plays on a full-size field. 
 16. [Keyboard shortcuts (Mac)](#16-keyboard-shortcuts-mac)
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
+19. [Playbook](#19-playbook)
 
 ---
 
@@ -75,7 +78,7 @@ On an iPhone held upright, the field turns to run up and down so it can be drawn
 
 A **plan** is one practice. Each plan holds a list of **drills**. Each drill has its own field drawing, minutes, and notes.
 
-Open the **Plans panel** (☰) to manage them.
+Open the **Plans panel** (☰) to manage them. Practice plans are on its **📋 Practice** tab; your plays are on the **🏈 Playbook** tab (see [19. Playbook](#19-playbook)).
 
 ### Hide the Plans panel
 On a Mac, or an iPad held sideways, the Plans panel sits to the left of the field. To give the field the whole width, tap the **sidebar button** (▯) at the top of the panel, or press **⌘\\** (Ctrl+\\ on Windows). The same button at the top left of the screen, or ⌘\\ again, brings it back. The app remembers your choice on each device.
@@ -530,7 +533,7 @@ The whole drill is inside the link itself, so nothing is uploaded anywhere. The 
 
 ### Snapshot bar (PNG, PDF, Erase)
 The bar just above the animation controls holds:
-- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Football Practice Planner** logo at the top right, the drill's **name** as the title with a navy rule, the field drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
+- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Football Playbook & Practice** logo at the top right, the drill's **name** as the title with a navy rule, the field drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
 - **⌫ Erase drawing**: clears the whole drill: players, objects, and lines. It only appears once something is on the field. It asks before erasing, and **Undo** brings everything back.
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
@@ -757,3 +760,56 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 | *That photo doesn't look like a drill sketch* | Take a straighter, closer photo with the whole drawing in it, or describe the drill in words. |
 | *Could not reach the AI service* | You're offline. Everything else in the app still works offline; only ✨ needs internet. |
 | The drill isn't quite right | Tap **✎ Change…** and say what to fix, or **Keep** it and fix it by hand. AI drafts are a head start, not the final word. |
+
+---
+
+## 19. Playbook
+
+The **Playbook** holds the plays you call in games. It's the first tab at the top of the Plans panel (☰ on iPhone and an iPad held upright). The **Practice** tab next to it holds your practice plans. A new device opens on the Playbook. After that, the app opens where you left off.
+
+The Playbook starts with a few sample plays (Trips Right 92 Slant, Gun Mesh, I Right 26 Power, a 4-3 Cover 3, a punt and more). Change them, delete them, or use them as a start.
+
+### Find a play
+- Plays are grouped by **formation**. Each one shows a small picture, its tags, and its **call** (the short name or wristband number, such as **92**).
+- Type in **Search plays** to find a play by name, call, formation, tag or notes.
+- Tap a tag (**Run**, **Pass**, **3rd down**, **Red zone**…) to show only those plays. Tap **All** to show them all again.
+- Tap a play to open it on the field. A badge in the corner of the field shows its name, call and formation.
+
+### Make a play
+1. Tap **＋ Play**.
+2. Pick a formation: **Shotgun Trips**, **Shotgun 2x2**, **I-Form**, **Singleback**, **Pistol** or **Empty**. **Defense** has a 4-3, and **Special teams** has a punt. **Blank field** starts with nothing.
+3. The 11 players line up. Draw the routes, blocks, motion, handoffs and passes with the usual tools (see [7. Drawing lines](#7-drawing-lines)). Steps set the order, just like a drill.
+
+You can also tap **✨ Describe or 📷 photo of a play**: type the play in words ("Trips right, Z runs a slant, H to the flat") or take a picture of a whiteboard, and AI draws it as a new play (this needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
+
+### This play
+Under the play list, **This play** has:
+- **Name**, **Call** and **Formation**. The formation decides which group the play is in.
+- **Tags**: tap to turn one on or off. **＋ Tag** adds your own (for example "Trick play").
+- **⇄ Flip**: makes a mirror copy as a new play. The field flips top to bottom, and Right and Left swap in the name, so **Trips Right 92 Slant** becomes **Trips Left 92 Slant**.
+- **＋ Add to practice** (below).
+- **💾 Save formation**: saves where the players stand now under a name you choose. It shows in **＋ Play** next time. Tap ✕ on a saved formation there to delete it.
+- Step captions, notes, **Duplicate play**, **Clear play** and **Delete play**, just like a drill.
+
+### Run plays in practice
+Tap **＋ Add to practice** on a play. Choose:
+- the **practice plan** (or a new one);
+- **how you'll run it**: vs air, vs scout team, or live;
+- **minutes** and **reps of each play**;
+- the **plays in this period** (tick as many as you like).
+
+The practice gets one drill for the period, marked **PLAY** in its drill list. Open it on the **Practice** tab. **Plays in this period** lists the plays, so tap one to put it on the field. The period **follows the Playbook**: change a play there and the practice shows the new version. **🏈 Open in Playbook** jumps to the play. **Unlink** keeps the drawing as it is and stops following the play.
+
+### Print
+Tap **🖨 Print** at the top of the Playbook (or ⋯ → Download & print → Print while you're on the Playbook). It prints the plays shown in the list, so pick a tag or search first to print only those:
+- **Wristband cards**: 4.5 × 2.5 inch cards with 16 plays each (number, call and name). Cut on the dashed lines.
+- **Wristband cards with pictures**: 6 plays per card, each with a small diagram.
+- **Call sheet**: one page for the sideline, with the plays grouped by tag (Run, Pass, 3rd down, Red zone…). A play with several tags shows in each group.
+- **Play sheets**: every play with its diagram and notes, about 6 per page.
+
+### Only want the Playbook?
+**⚙︎ Settings → Look → Practice tab → Hide** shows only the Playbook. Your practice plans stay saved. Choose **Show** to bring the tab back.
+
+### Saving, sync and backup
+The Playbook saves, syncs between devices, exports and keeps version history just like a practice plan. If two devices change the Playbook before they sync, the app keeps the plays from both.
+

@@ -9,7 +9,7 @@ export const DBNAME=SPORT.id+'Planner';
 export const STORE=DBNAME+'.v1', SSTORE=DBNAME+'.settings.v1';
 export const APP_NAME=SPORT.name+'PracticePlanner'; // the "app" field in exported files and the sync gist
 export const SYNC={key:DBNAME+'.sync.v1',file:SPORT.id+'-planner-sync.json',desc:SPORT.name+' Practice Planner sync (encrypted)',app:APP_NAME};
-export const TITLE=SPORT.name+' Plans';
+export const TITLE=SPORT.title||SPORT.name+' Plans';
 export const LINE_KINDS=Object.keys(KIND);
 export const isLineTool=t=>LINE_KINDS.includes(t);
 // Lines that move a player (not the puck or ball). A pack can add its own with move:true (football's Block, Motion).

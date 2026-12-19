@@ -1,12 +1,14 @@
 # Football
 
-**Football Practice Planner:** a web app for drawing, saving, and animating (American) football practice plans and plays on a full-size field. Works on Mac, iPad, and iPhone.
+**Football Playbook & Practice Planner** (short name **Football Playbook**): a web app for an (American) football playbook and practice plans. Draw plays by formation, flip them in one tap, print wristbands and call sheets, then build practices that rep the plays you'll call. All of it is drawn and animated on a full-size field. Works on Mac, iPad, and iPhone.
 
 - **Open the app:** https://centerlinesports.app/football
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
 
 ## Features
 
+- **🏈 Playbook (first tab):** plays grouped by formation, each with a call (wristband number), tags (Run, Pass, RPO, 3rd down, Red zone…), search and a small picture. **＋ Play** starts from a formation (Shotgun Trips, Shotgun 2x2, I-Form, Singleback, Pistol, Empty, 4-3 defense, Punt) or one you saved with **💾 Save formation**. **⇄ Flip** makes the mirror play (Right ↔ Left) as a new play. **＋ Add to practice** puts plays into a practice as a team period (vs air, vs scout team or live, with reps) that follows the play when it changes. **🖨 Print** wristband cards (with or without pictures), a call sheet grouped by tag, or play sheets. Starts with sample plays
+- **📋 Practice tab:** practice plans, as before. Settings → Look → Practice tab can hide it for coaches who only draw plays
 - Full-size field: 120 × 53⅓ yards (100 yards plus two 10-yard end zones), with yard lines every 5 yards, numbers and direction arrows every 10, one-yard ticks on the sidelines and high school hash marks, the try mark, and goalposts on the end lines. Full, Half, and Red zone views for either end, and pinch to zoom
 - Four field styles (striped grass, stadium with team-colored end zones and team names, turf, whiteboard), chosen by picture, plus a separate print style
 - Custom midfield logo: a round crest with your team name, a shield with your initials (your own colors), or your own uploaded logo
@@ -41,11 +43,11 @@
 - Optional password lock that opens the app in view-only mode
 - **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
 
-Football is the newest planner (December 2026). It was built from the football pack on the shared core, so it has every planner feature from day one.
+Football is the newest planner (December 2026), and the first with a Playbook (`/shared/planner/playbook.js`, opt-in per sport). It was built from the football pack on the shared core, so it has every planner feature from day one.
 
 ## Install on iPhone / iPad
 
-Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Football Plans**. After the first visit it opens without internet.
+Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Football Playbook**. After the first visit it opens without internet.
 
 ## Files
 
@@ -53,7 +55,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 |---|---|
 | `index.html` | Short link: sends `centerlinesports.app/football/` to `football.html` (keeps any `?` or `#drill=` part) |
 | `football.html` | The whole app in one file, built from the shared planner core and `src/` (don't edit it by hand) |
-| `src/` | The football pack: `app.html` (page and styles), `sport.js` (field size, words, lines, positions, gear), `markup.js` (drawing the field, football, gear and line styles), `ui.js` (goalpost, field and midfield logo pickers, logo), `samples.js` (sample plan, templates, tags), `main.js` (module order, startup). The rest of the app is `/shared/planner/` |
+| `src/` | The football pack: `app.html` (page and styles), `sport.js` (field size, words, lines, positions, gear), `markup.js` (drawing the field, football, gear and line styles), `ui.js` (goalpost, field and midfield logo pickers, logo), `samples.js` (sample plan, templates, tags, and `PLAYBOOK`: formations, sample plays, play tags), `main.js` (module order, startup). The rest of the app is `/shared/planner/` |
 | `build.mjs` | Builds `football.html` from `/shared/planner/` and `src/`, and `how-to.html` from `HOW-TO-USE.md` (`node football/build.mjs`) |
 | `howto.mjs` | Small Markdown-to-HTML converter used for `how-to.html` (no dependencies) |
 | `how-to.html` | The full guide as a web page; **⋯ → How to use** opens it in a new tab, and **💬 Ask a question** (the help chat, `shared/planner/ask.js`) searches it to answer questions. Built, don't edit |
@@ -69,6 +71,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 - **Two new line kinds.** The core's movement lines were Skate/Run, Backpedal and Carry. Football adds **Block** and **Motion** with `move:true` in `KIND`, which `isSkate()` in `shared/planner/constants.js` now honors, so they move a player rather than the ball. Block is drawn with a T at the end instead of an arrow. Line kind keys stay the core's (`skate` is Route, `carry` is Ball carrier, `shot` is Kick) so saved data, AI and animation code are unchanged.
 - **Source in modules, shipped as one file.** `build.mjs` (Node, no dependencies) calls `buildPlanner()` in `/shared/planner/build.mjs`, which joins the core and pack modules in the order `main.js` imports them, drops the `import`/`export` lines, and inlines them into `football.html`. The shipped app stays one file, so it works offline, on GitHub Pages, and when opened straight from a folder. Edit `src/` or `/shared/planner/`, then run `node football/build.mjs` (and `node hockey/build.mjs` after a core change) and commit the results. To try the modules without building, serve the repo (for example `python3 -m http.server`) and open `/football/src/app.html`. Its import map sends the core's `sport/...` imports to `src/`. CI fails if `football.html` doesn't match the source.
 - **Field.** SVG, 200 units long for 120 yards (`YD` = 200/120 = 1.667 units per yard), so the field is 200 × 88.9 units. Goal lines at x = 16.67 and 183.33, the 50 at x = 100, hash marks at y = 29.63 and 59.26. Players are drawn a little smaller than in football (radius 2.2 units) so linemen fit side by side (the samples space them 5 units, 3 yards, apart).
+- **Playbook (technical).** `/shared/planner/playbook.js`, opt-in: a sport imports it after `actions.js` and exports `PLAYBOOK` from its `samples.js` (formations, sample plays, tags, flip words, `first`, `practiceLabel`). The playbook is **one plan with `book: true`**, and each play is a drill in it with `call`, `formation` and `tags`. So plays save (one IndexedDB record), sync, export, undo and keep version history like any plan, with no new storage code. The Practice tab's plan list leaves that plan out. `ensureBook()` keeps exactly one: two playbooks (two devices edited before syncing, or an import) are merged by play id, and a play changed on both is kept twice ("(other device)"). A team period is a practice drill with `plays: [play ids]`, `playIx` (the one shown) and a copy of that play's drawing, so run practice, print, video and links work unchanged. The copy is refreshed whenever the play's drawing hash (`playSig`) changes. Saved formations are `formations: [{id, name, objects}]` on the playbook plan. The core calls the playbook through three hook lists, `G.hooks.pre` (start of `renderAll`), `G.hooks.drawer` (after the Plans panel draws) and `G.hooks.settings` (after Settings opens). Settings: `practiceTab: 'show'|'hide'`. localStorage `footballPlanner.playbook` marks that a device has opened on the Playbook once.
 - **Shared state.** Values that change while the app runs live on one object, `G` in `shared/planner/g.js`, because ES module imports are read-only. `window.plan`, `window.drill` and friends point at it for the console and tests.
 - **Storage.** Plans live in IndexedDB (`footballPlanner` database, `kv` store): one record per plan (`plan:<id>`), plus `meta`, `library`, `templates`, and version history (`hist:<id>`). Settings stay in localStorage (`footballPlanner.settings.v1`). Like the other planners, it also reads plans from localStorage (`footballPlanner.v1`) and moves them into IndexedDB.
 - **Several windows** stay in step with a per-plan revision number and a `BroadcastChannel`; if two windows edit the same plan, both versions are kept.
