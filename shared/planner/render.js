@@ -53,10 +53,17 @@ export function renderUI(){
     const marks=G.drawing.points.length>12?[G.drawing.points[0]]:G.drawing.points;
     for(const q of marks) s+=`<circle cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(.8*k)}" fill="#fff" stroke="${G.drawing.color}" stroke-width=".3"/>`; }
   const sel=getSel();
-  if(sel&&sel.kind==='line'&&!G.A) sel.l.points.forEach((q,i)=>{ s+=`<circle data-handle="${sel.l.id}:${i}" cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(1.5*k)}" fill="#fff" stroke="#f59e0b" stroke-width=".45"/>`; });
+  if(sel&&sel.kind==='line'&&!G.A){ const L=sel.l, P=L.points, K=KIND[L.kind]||{}, last=P.length-1;
+    P.forEach((q,i)=>{ if(K.still&&i>0&&i<last) return; s+=`<circle data-handle="${L.id}:${i}" cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(1.5*k)}" fill="#fff" stroke="#f59e0b" stroke-width=".45"/>`; });
+    // A lane's width handle: on the edge of the wide end. Drag it out or in.
+    if(K.wide){ const w=wideEdge(L,k); s+=`<g data-handle="${L.id}:w"><circle cx="${R1(w.x)}" cy="${R1(w.y)}" r="${R1(1.5*k)}" fill="#f59e0b" stroke="#fff" stroke-width=".45"/><path d="M${R1(w.x-w.px*.8*k)} ${R1(w.y-w.py*.8*k)}L${R1(w.x+w.px*.8*k)} ${R1(w.y+w.py*.8*k)}" stroke="#fff" stroke-width="${R1(.35*k)}" stroke-linecap="round"/></g>`; } }
   if(G.drag&&G.drag.type==='marq'&&G.drag.cur){ const a=G.drag.start,b=G.drag.cur; s+=`<rect x="${R1(Math.min(a.x,b.x))}" y="${R1(Math.min(a.y,b.y))}" width="${R1(Math.abs(a.x-b.x))}" height="${R1(Math.abs(a.y-b.y))}" fill="#3b82f6" fill-opacity=".08" stroke="#2563eb" stroke-width=".35" stroke-dasharray="1.4 .9"/>`; }
   uiLayer.innerHTML=s;
 }
+// The far edge of a wide line (a lane): half-width 3 × size × width, as lineMarkup draws it.
+export function wideEdge(l,k=G.settings.size){ const a=l.points[0], e=l.points[l.points.length-1], d=Math.hypot(e.x-a.x,e.y-a.y)||1, px=-(e.y-a.y)/d, py=(e.x-a.x)/d, h=3*k*(l.width||1); return {x:e.x+px*h,y:e.y+py*h,px,py}; }
+export const LANE_OPS=[[.25,'Light'],[.45,'Medium'],[.65,'Strong']];
+export const laneH=x=>`<span class="clab">Shade</span>`+segH([['fade','Fade'],['solid','Solid']],x.solid?'solid':'fade','laneFade')+segH(LANE_OPS.map(([v,t])=>[String(v),t]),String(x.op||.45),'laneOp');
 // The toolbar: Select, then the sport's tool groups (TOOL_GROUPS in sport.js: People, Gear,
 // Skating, Pass & shoot, Labels…), then Color and Transform. A group is one button that shows
 // the last tool used in it; tapping it picks that tool and opens a small flyout menu with the
@@ -145,9 +152,9 @@ export function renderCtx(){
     h+=objCtxEndH(o); // nets, goals and other sport gear (ui.js)
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
-    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].wide?laneH(l):'')+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(G.tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),G.playerRole,'role')+teamH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
-  else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+(KIND[G.tool].still?`<span class="hint">Drag from the player to the net or a teammate</span>`:stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`);
+  else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+(KIND[G.tool].wide?laneH(G.laneLook):'')+(KIND[G.tool].still?`<span class="hint">Drag from the player to the net or a teammate</span>`:stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`);
   else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
   else if(G.tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(G.numDigit),'numDigit')+`<span class="hint">Tap the ${TERM.surface} to place · goes up by 1 each time</span>`;
   else if(G.tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the ${TERM.surface} to paste ${G.clip?esc(G.clip.label):''} · tap again for more · Select when done</span>`;

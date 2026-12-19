@@ -42,6 +42,9 @@ export const ACT={
   stepDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.step=Math.max(1,l.step-1); commit(); } else { G.curStep=Math.max(1,G.curStep-1); if(G.drawing) G.drawing.step=G.curStep; renderCtx(); } },
   endMode:b=>{ const v=b.dataset.v, apply=o=>{ o.stop=v==='stop'||v==='screen'; o.end=v==='pivot'||v==='screen'?v:''; }; const l=selLine(); if(l){ pushUndo(); apply(l); commit(); } else { G.stopEnd=v; if(G.drawing) apply(G.drawing); renderCtx(); renderUI(); } },
   stopToggle:()=>{ const l=selLine(); if(l){ pushUndo(); l.stop=!l.stop; commit(); } else { G.stopEnd=!G.stopEnd; if(G.drawing) G.drawing.stop=G.stopEnd; renderCtx(); renderUI(); } },
+  // A lane's look (KIND wide): Fade or Solid, and how strong the shading is. With no lane selected it sets the next lane.
+  laneFade:b=>{ const v=b.dataset.v==='solid', l=selLine(); G.laneLook.solid=v; if(l){ pushUndo(); if(v) l.solid=true; else delete l.solid; commit(); } else renderCtx(); },
+  laneOp:b=>{ const v=+b.dataset.v, l=selLine(); G.laneLook.op=v; if(l){ pushUndo(); l.op=v; commit(); } else renderCtx(); },
   kind:b=>{ const l=selLine(); if(!l) return; pushUndo(); if(isSkate(b.dataset.v)!==isSkate(l.kind)) l.actor=null; l.kind=b.dataset.v; commit(); },
   dup:dupSel, del:delSel,
   gearKind:b=>{ G.gearKind=b.dataset.v; renderTools(); renderCtx(); },

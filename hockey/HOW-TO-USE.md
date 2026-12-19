@@ -254,7 +254,7 @@ Renaming a player in the roster updates them everywhere. Names are kept on this 
 | **Shot** | Double line with arrow | Shot |
 | **One-timer** | Dashed pass, a gold ★, then a double shot line | A pass shot right away. Draw it passer → shooter → net: drag through the shooter, or tap those 3 points. The ★ goes on the sharpest bend. |
 | **Rebound** | Double shot line, a burst at the net, then a dashed line | A shot that bounces off the goalie. Draw it shooter → net → where the rebound goes. |
-| **Lane** | Shaded wedge that fades toward the target | A **shooting lane** (red) or **passing lane** (blue): where the puck can go, and what a defender should block. Drag from the puck carrier to the net or a teammate. It is a marking, so nothing moves along it when the drill plays. |
+| **Lane** | Shaded wedge that fades toward the target | A **shooting lane** (red) or **passing lane** (blue): where the puck can go, and what a defender should block. Drag from the puck carrier to the net or a teammate. It is a marking, so nothing moves along it when the drill plays. To adjust it, see [Selected line](#selected-line). |
 | **End: Stop** | Two short bars across the end | Stop |
 | **End: Pivot** | Small loop before the arrow | Pivot or tight turn |
 | **End: Screen** | One thick bar across the end | Skate there and hold position (screen). Pick any skating line (usually **Skate**), then tap **▮** under **End** in the options bar. |
@@ -281,6 +281,7 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **Drag the white dots** to reshape the line.
 - **Drag the line itself** to move the whole line.
 - Change its **type** (Skate, Backward, With puck, Pass, Board pass, Shot, One-timer, Rebound, Lane), **color**, **step**, or **End** (a Lane has no End, timing or Moves).
+- **Lane:** drag either white dot to move an end. Drag the **orange dot** on the edge of the wide end to make the lane wider or narrower. Under **Shade**, pick **Fade** (fades toward the target) or **Solid**, and **Light**, **Medium** or **Strong**. The look you pick is used for the next lane you draw, too.
 - **Start +0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed routes, such as a player who leaves after a pass.
 - **Slow / Normal / Fast:** how quickly the player or puck travels along this line.
 - **Moves:** choose who travels along the line during animation. **Auto** (the default) picks the nearest player for skating lines, or the nearest puck for passes and shots. You can pick a specific player or puck instead.

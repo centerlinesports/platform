@@ -36,7 +36,8 @@ flyout menu that remembers the last tool used (localStorage `<id>Planner.toolLas
 no group lists gets its own button, and a group of one is a plain button. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
 Each `KIND` entry is `{label, speed}`; add `still:true` for a marking that moves
-nothing when animated (hockey's Lane), and `bend:true` for a two-part line whose
+nothing when animated and keeps only its two ends (hockey's Lane), `wide:true` for
+a width handle and Fade/Solid shading (also the Lane), and `bend:true` for a two-part line whose
 toolbar and legend icon should bend (One-timer, Rebound).
 
 **Help chat (`planner/ask.js`).** ⋯ → 💬 Ask a question (and **?** in the top

@@ -64,7 +64,7 @@ board.addEventListener('pointerdown',e=>{
       if(G.xMode==='width'&&!isL) toast('Line width works on lines');
       G.drag={type:'xf',isL,id:it.id,start:p,cy:e.clientY,c,a0:Math.atan2(p.y-c.y,p.x-c.x),r0:Math.max(1,dist(p,c)),orig:isL?{pts:it.points.map(q=>({...q})),width:it.width||1}:{x:it.x,y:it.y,rot:it.rot||0,scale:it.scale||1},attached:isL?[]:attachedPts(it),snap:snap(),moved:false}; }
     refresh(); return; }
-  if(tgt&&tgt.dataset.handle&&G.tool==='select'){ const [lid,i]=tgt.dataset.handle.split(':'); G.drag={type:'pt',lid,i:+i,snap:snap(),moved:false,start:p}; return; }
+  if(tgt&&tgt.dataset.handle&&G.tool==='select'){ const [lid,i]=tgt.dataset.handle.split(':'); G.drag={type:'pt',lid,i:i==='w'?'w':+i,snap:snap(),moved:false,start:p}; return; }
   if(G.tool==='select'&&tgt&&((tgt.dataset.oid&&inMulti('objs',tgt.dataset.oid))||(tgt.dataset.lid&&inMulti('lines',tgt.dataset.lid)))){
     const sm=getSel(); G.drag={type:'group',start:p,objs:sm.objs.map(o=>({o,x:o.x,y:o.y})),lines:sm.lines.map(l=>({l,pts:l.points.map(q=>({...q}))})),snap:snap(),moved:false}; return; }
   if(tgt&&tgt.dataset.oid){ const o=objById(tgt.dataset.oid); if(o){
@@ -103,7 +103,10 @@ board.addEventListener('pointermove',e=>{
   if(!G.drag.moved&&Math.hypot(dx,dy)<0.4) return;
   if(!G.drag.moved){ G.drag.moved=true; if(G.drag.snap) pushUndo(G.drag.snap); }
   if(G.drag.type==='obj'){ const o=objById(G.drag.id); if(!o) return; o.x=R1(G.drag.orig.x+dx); o.y=R1(G.drag.orig.y+dy); for(const a of G.drag.attached) a.l.points[a.i]={x:o.x,y:o.y}; if(G.drag.attached.length) renderLines(); renderObjects(); renderUI(); }
-  else if(G.drag.type==='pt'){ const l=lineById(G.drag.lid); if(!l) return; l.points[G.drag.i]={x:R1(p.x),y:R1(p.y)}; renderLines(); renderUI(); }
+  else if(G.drag.type==='pt'){ const l=lineById(G.drag.lid); if(!l) return;
+    if(G.drag.i==='w'){ const a=l.points[0], e=l.points[l.points.length-1], d=Math.hypot(e.x-a.x,e.y-a.y)||1; // width = distance from the lane's center line
+      const h=Math.abs((p.x-e.x)*-(e.y-a.y)/d+(p.y-e.y)*(e.x-a.x)/d); l.width=Math.round(Math.min(4,Math.max(.3,h/(3*G.settings.size)))*20)/20; }
+    else l.points[G.drag.i]={x:R1(p.x),y:R1(p.y)}; renderLines(); renderUI(); }
   else if(G.drag.type==='line'){ const l=lineById(G.drag.id); if(!l) return; l.points=G.drag.orig.map(q=>({x:R1(q.x+dx),y:R1(q.y+dy)})); renderLines(); renderUI(); }
   else if(G.drag.type==='group'){ for(const g of G.drag.objs){ g.o.x=R1(g.x+dx); g.o.y=R1(g.y+dy); } for(const g of G.drag.lines) g.l.points=g.pts.map(q=>({x:R1(q.x+dx),y:R1(q.y+dy)})); renderLines(); renderObjects(); renderUI(); }
   else if(G.drag.type==='xf'){ const it=G.drag.isL?lineById(G.drag.id):objById(G.drag.id); if(!it) return; const c=G.drag.c, O=G.drag.orig;
