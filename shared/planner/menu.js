@@ -327,6 +327,11 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.9',only:'hockey',items:()=>[
+    '🧊 3D: the players now skate instead of walking: a low crouch with bent knees, a push out to the side and back with a glide between pushes, the stick low in front, a lean and crossovers on turns, and C-cuts when skating backward.',
+    '🧊 3D: tap 👁 Player, then tap any player, to see the drill through their eyes: the camera rides at their helmet and looks where they skate. Drag to look around; double-tap to look ahead again. TV, End, Goalie or Top takes you back out.',
+    '🧊 3D: ✨ picks how the player with the puck stands out on the 3D ice: Glow, Ring (a spinning ring and a pass lane to the teammate the puck is going to), Pressure (the nearest defender’s pressure, yellow to red, and the receiver green when open), Spotlight (the arena dims and lights follow the play) or Off. It is the same setting as the flat view.',
+    '🧊 3D: 🎬 Video now records the 3D view when it is open, from the camera you picked (even a player’s eyes), with the drill name, step and captions, as an MP4 on iPhone, iPad and Mac Safari.']},
   {v:'2026.12.19.8',items:()=>[
     'Game-style highlights for the player with the '+TERM.ball+' while a drill plays. Pick one in ⚙︎ Settings → Playback → Highlight: Glow (as before), Ring and pass target, Pressure (how close the nearest opponent is), or Spotlight (everyone else fades back). Videos use the same look.']},
   {v:'2026.12.19.7',items:()=>[

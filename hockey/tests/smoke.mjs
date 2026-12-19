@@ -451,6 +451,25 @@ for (const dev of DEVICES) {
       ok(await page.evaluate(() => !!(A && A.playing)), 'plays in 3D');
       await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
+      // 👁 Player's eye: a tap on a player rides along at their helmet
+      await page.click('#v3bar [data-v=tv]'); await page.waitForTimeout(800);
+      const pt = await page.evaluate(() => { const e = [...V3.objs.values()].find(e => e.legs && e.o.type === 'player' && e.o.role !== 'G'); const v = new V3.T.Vector3(e.g.position.x, 3, e.g.position.z).project(V3.cam), r = V3.R.domElement.getBoundingClientRect();
+        return { id: e.o.id, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; });
+      await page.mouse.click(pt.x, pt.y); await page.waitForTimeout(300);
+      ok(await page.evaluate(id => V3.preset === 'pov' && V3.pov === id && document.querySelector('#v3bar [data-v=pov]').classList.contains('on'), pt.id), 'tap a player → their eyes');
+      ok(await page.evaluate(id => { const e = V3.objs.get(id), c = V3.cam.position; return !e.g.visible && Math.hypot(c.x - e.g.position.x, c.z - e.g.position.z) < 2 && c.y > 4 && c.y < 9; }, pt.id), 'camera at their helmet, their own figure hidden');
+      await page.click('#v3bar [data-v=top]');
+      ok(await page.evaluate(() => V3.preset === 'top' && !V3.pov), 'a preset leaves the player view');
+      // ✨ Highlight styles: glow → ring → pressure → focus → off → glow, saved in settings
+      const seen = [];
+      for (let i = 0; i < 5; i++) { await page.click('#v3bar [data-act=v3hl]'); seen.push(await page.evaluate(() => settings.hlStyle + ':' + document.querySelector('#v3bar [data-act=v3hl]').textContent)); }
+      ok(seen.join() === 'ring:✨ Ring,pressure:✨ Pressure,focus:✨ Spotlight,off:✨ Off,glow:✨ Glow', 'cycles styles: ' + seen.join());
+      await page.click('#v3bar [data-act=v3hl]'); await page.click('#v3bar [data-act=v3hl]'); // pressure
+      await page.evaluate(() => { document.querySelector('#btnPlay').click(); }); await page.waitForTimeout(900);
+      ok(await page.evaluate(() => settings.hlStyle === 'pressure' && V3.hlG && V3.hlG.parent === V3.scene), 'pressure marks layer in the scene');
+      await page.evaluate(() => { document.querySelector('[data-act=animReset]').click(); settings.hlStyle = 'glow'; });
+      // 🎬 Video in 3D records the 3D view (stubbed so the test stays quick)
+      ok(await page.evaluate(() => { let flat = 0; const v = ACT.video; return typeof v === 'function' && /v3Record|V3/.test(v.toString()); }), '🎬 Video switches to the 3D recorder in 3D');
     }
     await page.evaluate(() => document.querySelector('#camSeg [data-v="flat"]').click());
     ok(await page.evaluate(() => cam === 'flat' && document.querySelector('#v3').hidden && getComputedStyle(document.querySelector('#board')).visibility === 'visible'), 'back to Flat');

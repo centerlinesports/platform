@@ -395,7 +395,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 
 ### 3D view
 
-Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and simple player figures in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck gets a yellow ring.
+Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and simple player figures in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They skate like hockey players: crouched with knees bent, pushing each skate out to the side and back, then gliding, with the stick low in front. They lean into turns and cross over, and backward skaters use C-cuts. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck stands out (see **✨ Highlight** below).
 
 **Move the camera**
 
@@ -408,12 +408,24 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 
 **Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down. In **Half** and **Zone** drills the views start on that part of the rink.
 
+**👁 A player's eyes:** tap any player (or the coach, ref or linesman) on the 3D ice, or tap **👁 Player** and then a player. The camera rides along at their helmet with a wide lens and looks the way they skate (the way they face on Backward lines), so you see the drill the way that player will: where the pass comes from, where the defender is, where the net is. The button shows who you are riding with (for example **👁 F1**). Drag to look around (over your shoulder, at the puck); double-click or double-tap to look straight ahead again. Tap another player to switch, or **TV**, **End**, **Goalie** or **Top** to leave.
+
+**✨ Highlight** (the last button) picks how the player with the puck stands out, and tapping it steps through the styles. It is the same choice as the highlight setting in **Settings**, so the flat view follows it too:
+
+- **Glow**: a yellow ring under the player with the puck.
+- **Ring**: a spinning ring in their team color with a marker above the helmet, and a dashed lane on the ice to the teammate the puck is going to next (who gets a dashed ring).
+- **Pressure**: an arc on the carrier's ring points at the nearest defender and goes from yellow to red as they close in, with a bar above the helmet; the teammate the puck is going to gets a green ring when open, orange when covered.
+- **Spotlight**: the arena dims and spotlights follow the player with the puck and the teammate it is going to.
+- **Off**: no highlight.
+
+**🎬 Video in 3D:** with the 3D view open, **🎬 Video** records the 3D view instead of the flat drawing. Pick the camera first (TV, End, Goalie, Top or a player's eyes): the drill plays once from start to end at the speed you picked, with the drill name and **Step x of y** on top and your captions below. It is saved as an MP4 on iPhone, iPad and Mac Safari (and recent Chrome); browsers that can't make MP4 save a WebM. Keep the screen open while it records; **Cancel** stops it.
+
 Good to know:
 
 - The 3D view is for watching. To draw or move things, tap **Flat**.
 - The rink uses your rink style and center ice, and the **〰 Lines** button and **Skating lines** setting work the same as in the flat view.
 - The 3D engine (about 150 KB) is saved with the app, so 3D works offline too. It needs the app opened from the website or the Home Screen, not as a file.
-- **🎬 Video**, PNG, PDF and printing still use the flat view.
+- PNG, PDF and printing still use the flat view. **🎬 Video** uses the 3D view while it is open.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the rink to edit automatically resets the animation.
 
