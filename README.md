@@ -420,6 +420,31 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 ---
 
+## 12. AI costs and future pricing (to revisit)
+
+Notes from a December 2026 discussion, kept here to come back to before any paid plan. The numbers are rough estimates, not current price quotes; check the AI companies' price pages before deciding anything.
+
+**Today the apps cost Center Line Sports nothing to run, however many coaches use them:**
+- **Hosting** is GitHub Pages (free).
+- **AI** is bring-your-own-key (section 8): each coach pays their own AI company directly.
+- **Sync** goes to the coach's own private GitHub Gist, so there is no server or database of ours.
+
+Giving the apps away free does not lose money as long as that stays true. Money is only lost if we pay for AI ourselves and give it away.
+
+**What competitors do.** Planners that include AI typically charge about $76–80 a year and pay for the AI out of that subscription.
+
+**Cost per use.** One AI drill or practice plan is a few thousand tokens, roughly a cent to a few cents depending on the model. A photo costs a bit more. A typical coach making a few plans a week would cost a few dollars a year.
+
+**The risk is heavy use.** A heavy user could run up more AI cost than a $76–80 subscription brings in. The bigger danger is abuse: scripts, shared logins, or someone using it as a free chatbot. That's why apps with included AI almost always cap it.
+
+**If we ever include AI (a paid "Pro" tier), it would need:**
+- A **small server** that holds our AI key (a key can't be hidden in a static web app).
+- **Per-user limits**, such as a monthly number of AI requests and a cap on photo uploads.
+- A **cheap default model**, with bigger models only where they matter.
+- Bring-your-own-key kept as the option for the free tier, so free users still cost nothing.
+
+---
+
 ## Costs
 
 | Item | Cost |
@@ -429,3 +454,4 @@ Each app is a static web app. Details are in each folder's own README and docs.
 | ImprovMX forwarding | Free plan |
 | Web3Forms contact form | Free plan (250 submissions per month) |
 | PeerJS matchmaking (Zamboni Race) | Free public service |
+| AI drill tools | Free to us: each coach uses their own AI key (see section 12 for future pricing ideas) |
