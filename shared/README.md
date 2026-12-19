@@ -59,7 +59,9 @@ frame the core already computes (`G.frame`) and uses the flat drawing as the ice
 A pack opts in with three things: `import '../../shared/planner/view3d.js'` after `actions.js` in
 `main.js`, a `data-v="3d"` button in `#camSeg` in `app.html`, and `SCENE3D` in `sport.js` (surface
 size, corner radius, boards and glass height, goal size and where the goals stand), plus the
-three.js file in its `sw.js` list. Hockey has it today.
+three.js file in its `sw.js` list. Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
+eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
+and records the 3D canvas while 3D is open).
 
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 

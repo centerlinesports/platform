@@ -10,16 +10,21 @@
 // data-v="3d" button to #camSeg in app.html.
 import { G } from './g.js';
 import { ACT } from './actions.js';
-import { buildTimeline } from './anim.js';
+import { animDraw, animInit, animReset, buildTimeline } from './anim.js';
+import { isSkate } from './constants.js';
+import { saveSettings } from './data.js';
 import { at, lineGeom } from './geometry.js';
-import { svgImg } from './files.js';
+import { shareOrDownload, slug, svgImg, wrapText } from './files.js';
+import { closeModal, openModal } from './menu.js';
+import { videoMime } from './video.js';
 import { TH, getView, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
 import { SCENE3D } from 'sport/sport.js';
 import { innerLabel, linesLayer, rinkLayer, stage, teamColor } from './state.js';
-import { $, textOn, toast } from './util.js';
+import { $, clone, esc, textOn, toast } from './util.js';
 
 /* ================= 3D view ================= */
 const V3={on:false,T:null,dirty:true,raf:0,objs:new Map(),ghosts:[],sig:'',texSig:'',texBusy:false,head:new Map(),prev:new Map(),preset:'',goalEnd:0};
+window.V3=V3; // console and test hook (the 3D state; V3.T is three.js once loaded)
 // Where the three.js file is: beside the built app it is ../shared/, beside src/app.html ../../shared/.
 const v3Url=()=>new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/three/three.min.js',location.href).href;
 // Drill units (x right, y down the screen) to 3D (X right, Y up, Z toward the TV camera).
@@ -48,7 +53,7 @@ async function v3Load(){
 }
 async function v3Enter(){
   v3Css(); let wrap=$('#v3');
-  if(!wrap){ wrap=document.createElement('div'); wrap.id='v3'; wrap.innerHTML=`<div id="v3bar" role="group" aria-label="3D camera"><button data-act="v3preset" data-v="tv" title="From the stands, like on TV">📺 TV</button><button data-act="v3preset" data-v="end" title="From behind the net, down the length of the ${'rink'}">End</button><button data-act="v3preset" data-v="goalie" title="What the goalie sees. Tap again for the other net">🥅 Goalie</button><button data-act="v3preset" data-v="top" title="Straight down from above">Top</button></div><div id="v3hint">Drag to turn · pinch or scroll to zoom · two fingers to move</div>`; stage.prepend(wrap); }
+  if(!wrap){ wrap=document.createElement('div'); wrap.id='v3'; wrap.innerHTML=`<div id="v3bar" role="group" aria-label="3D camera"><button data-act="v3preset" data-v="tv" title="From the stands, like on TV">📺 TV</button><button data-act="v3preset" data-v="end" title="From behind the net, down the length of the ${'rink'}">End</button><button data-act="v3preset" data-v="goalie" title="What the goalie sees. Tap again for the other net">🥅 Goalie</button><button data-act="v3preset" data-v="top" title="Straight down from above">Top</button><button data-act="v3preset" data-v="pov" title="See the drill through a player’s eyes: tap a player">👁 Player</button><button data-act="v3hl" title="How the player with the puck is highlighted: Glow, Ring, Pressure or Spotlight">✨ Glow</button></div><div id="v3hint">Drag to turn · pinch to zoom · two fingers to move · tap a player to ride along</div>`; stage.prepend(wrap); }
   wrap.hidden=false; stage.classList.add('v3d'); V3.on=true;
   try{ await v3Load(); }
   catch(e){ v3Fail(location.protocol==='file:'?'The 3D view needs the app opened from the website, not from a file':'Could not load the 3D view. Check the internet connection and try again'); return; }
@@ -67,7 +72,7 @@ function v3Tick(){
   V3.raf=requestAnimationFrame(v3Tick);
   if(document.hidden||!V3.R) return;
   v3Sync(); v3CamStep(); v3Near();
-  if(V3.dirty){ V3.dirty=false; V3.R.render(V3.scene,V3.cam); }
+  if(V3.dirty||V3.rec){ V3.dirty=false; V3.R.render(V3.scene,V3.cam); if(V3.rec) V3.rec(); }
 }
 
 /* ---- renderer, lights, rink, boards and stands: made once ---- */
@@ -80,8 +85,8 @@ function v3Init(){
   R.domElement.addEventListener('webglcontextrestored',()=>{ V3.dirty=true; });
   const scene=new T.Scene(); scene.background=new T.Color('#16243a'); scene.fog=new T.Fog('#16243a',420,900);
   const cam=new T.PerspectiveCamera(40,1,0.8,2000);
-  scene.add(new T.HemisphereLight('#ffffff','#3b4a60',2.2));
-  const sun=new T.DirectionalLight('#ffffff',1.6); sun.position.set(-60,140,90); scene.add(sun);
+  const hemi=new T.HemisphereLight('#ffffff','#3b4a60',2.2); scene.add(hemi);
+  const sun=new T.DirectionalLight('#ffffff',1.6); sun.position.set(-60,140,90); scene.add(sun); V3.hemi=hemi; V3.sun=sun;
   V3.R=R; V3.scene=scene; V3.cam=cam; V3.mats={};
   // The floor around the rink, the ice (its texture is the flat drawing) and the walls.
   const W=SCENE3D.w, H=SCENE3D.h;
@@ -104,7 +109,7 @@ function v3Init(){
   cv.addEventListener('pointerdown',v3Down); cv.addEventListener('pointermove',v3Move); cv.addEventListener('pointerup',v3Up); cv.addEventListener('pointercancel',v3Up);
   cv.addEventListener('wheel',e=>{ e.preventDefault(); V3.tw=null; V3.ctl.r=v3Clamp(V3.ctl.r*Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),6,700); V3.dirty=true; },{passive:false});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
-  cv.addEventListener('dblclick',()=>v3Preset(V3.preset||v3DefaultPreset(),true));
+  cv.addEventListener('dblclick',()=>{ if(V3.preset==='pov'){ V3.povYaw=0; V3.povPitch=0; V3.dirty=true; } else v3Preset(V3.preset||v3DefaultPreset(),true); });
   new ResizeObserver(()=>{ if(V3.on) v3Resize(); }).observe(stage);
   // Redraw the ice when the flat rink or its lines change (another step, rink style, other drill).
   const mo=new MutationObserver(()=>{ V3.texDirty=true; }); mo.observe(rinkLayer,{childList:true}); mo.observe(linesLayer,{childList:true});
@@ -261,9 +266,10 @@ function v3Sync(){
     V3.head.set(o.id,h); V3.prev.set(o.id,{x:p.x,y:p.y}); e.g.rotation.y=-h;
     // A simple stride while skating: legs swing and the body sways a little.
     const sw=speed>.02&&!e.goalie?Math.sin(e.phase):0; e.legs[0].rotation.z=sw*.45; e.legs[1].rotation.z=-sw*.45; e.up.rotation.x=sw*.06;
-    if(e.ring) e.ring.visible=!!(F&&F.hl&&F.hl.has(o.id)); }
+  }
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck); e.g.position.set(v3X(q.x),lift.get('g'+i)||0,v3Z(q.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
+  v3Highlights(F); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
 }
 
 /* ---- camera: presets and drag to orbit, pinch or scroll to zoom, two fingers to move ---- */
@@ -277,31 +283,175 @@ function v3AttackEnd(){ const v=G.drill.view||'full'; if(v==='half'||v==='zone')
 const v3DefaultPreset=()=>{ const r=stage.getBoundingClientRect(); return r.height>r.width*1.05&&(G.drill.view||'full')==='full'?'end':'tv'; };
 function v3Preset(name,smooth){
   const b=v3Bounds(), c=V3.cam, vf=c.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*c.aspect); let to;
+  if(name==='pov'){ if(!V3.pov||!V3.objs.has(V3.pov)){ V3.preset='pov'; v3BarState(); toast('👁 Tap a player to see the drill through their eyes'); } return; }
+  V3.pov=null;
   if(name==='goalie'){ if(V3.preset==='goalie'&&smooth) V3.goalEnd=-V3.goalEnd; else V3.goalEnd=v3AttackEnd();
     const n=(SCENE3D.nets||[]).slice().sort((a,b2)=>(a.x-b2.x)*V3.goalEnd)[1]||{x:SCENE3D.w*.95,y:SCENE3D.h/2}, dir=n.x>SCENE3D.w/2?-1:1, eye={x:v3X(n.x)+dir*3,y:5.2,z:v3Z(n.y)}, look={x:v3X(n.x)+dir*70,y:2.6,z:v3Z(n.y)};
     to=v3FromTo(eye,look); }
   else if(name==='top'){ const r=Math.max((b.w/2)/Math.tan(hf/2),(b.h/2)/Math.tan(vf/2))*1.06; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)},r,phi:.0015,theta:0}; }
   else if(name==='end'){ const end=-v3AttackEnd(), phi=.95, r=Math.max((b.h/2+8)/Math.tan(hf/2),(b.w*.5)/Math.tan(vf/2))*1.0; to={t:{x:v3X(b.cx)-end*b.w*.08,y:0,z:v3Z(b.cy)},r:v3Clamp(r,40,520),phi,theta:end*Math.PI/2}; }
   else { const phi=.98, r=((b.w/2+6)/Math.tan(hf/2))*.97; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)+4},r:v3Clamp(r,40,620),phi,theta:0}; name='tv'; }
-  V3.preset=name; document.querySelectorAll('#v3bar button').forEach(x=>x.classList.toggle('on',x.dataset.v===name));
+  V3.preset=name; v3BarState();
   if(!smooth){ V3.ctl=to; V3.tw=null; } else { const f=V3.ctl; V3.tw={from:{t:{...f.t},r:f.r,phi:f.phi,theta:f.theta},to,t0:performance.now(),dur:650}; }
   V3.dirty=true; }
 function v3FromTo(eye,look){ const dx=eye.x-look.x, dy=eye.y-look.y, dz=eye.z-look.z, r=Math.hypot(dx,dy,dz); return {t:{...look},r,phi:Math.acos(dy/r),theta:Math.atan2(dx,dz)}; }
 function v3CamStep(){
+  const fov=V3.preset==='pov'?72:40; /* a wide helmet-cam lens in a player's eyes */ if(V3.cam.fov!==fov){ V3.cam.fov=fov; V3.cam.updateProjectionMatrix(); v3LabelScale(); V3.dirty=true; }
+  if(V3.preset==='pov'){ if(V3.pov) v3PovCam(); return; }
   if(V3.tw){ const w=V3.tw, k=Math.min(1,(performance.now()-w.t0)/w.dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, L=(a,b)=>a+(b-a)*e;
     V3.ctl={t:{x:L(w.from.t.x,w.to.t.x),y:L(w.from.t.y,w.to.t.y),z:L(w.from.t.z,w.to.t.z)},r:Math.exp(L(Math.log(w.from.r),Math.log(w.to.r))),phi:L(w.from.phi,w.to.phi),theta:v3Ang(w.from.theta,w.to.theta,e)};
     if(k>=1) V3.tw=null; V3.dirty=true; }
   const c=V3.ctl, s=Math.sin(c.phi); V3.cam.position.set(c.t.x+c.r*s*Math.sin(c.theta),c.t.y+c.r*Math.cos(c.phi),c.t.z+c.r*s*Math.cos(c.theta)); V3.cam.lookAt(c.t.x,c.t.y,c.t.z);
 }
 // Hide a figure the camera is inside of (the goalie, in Goalie view), so the view is the goalie's own.
-function v3Near(){ const c=V3.cam.position; for(const e of V3.objs.values()) if(e.legs){ const p=e.g.position, v=!(c.y<12&&Math.hypot(c.x-p.x,c.z-p.z)<6); if(e.g.visible!==v){ e.g.visible=v; V3.dirty=true; } } }
-function v3Down(e){ e.preventDefault(); V3.R.domElement.setPointerCapture&&V3.R.domElement.setPointerCapture(e.pointerId); V3.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,shift:e.shiftKey}); V3.tw=null; V3.pinch=null; $('#v3hint').classList.add('off'); }
+function v3Near(){ const c=V3.cam.position, pov=V3.preset==='pov'&&V3.pov; for(const e of V3.objs.values()) if(e.legs){ const p=e.g.position, v=pov?e.o.id!==pov:!(c.y<12&&Math.hypot(c.x-p.x,c.z-p.z)<6); if(e.g.visible!==v){ e.g.visible=v; V3.dirty=true; } } }
+function v3Down(e){ e.preventDefault(); V3.R.domElement.setPointerCapture&&V3.R.domElement.setPointerCapture(e.pointerId); V3.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,shift:e.shiftKey,x0:e.clientX,y0:e.clientY,t0:performance.now()}); V3.multi=V3.ptr.size>1; V3.tw=null; V3.pinch=null; $('#v3hint').classList.add('off'); }
 function v3Move(e){ const p=V3.ptr.get(e.pointerId); if(!p) return; const dx=e.clientX-p.x, dy=e.clientY-p.y, c=V3.ctl, H=V3.vh||600;
-  if(V3.ptr.size===1){ if(p.b===2||p.shift||e.shiftKey||e.altKey) v3Pan(dx,dy); else { c.theta-=dx*2.2*Math.PI/H*.55; c.phi=v3Clamp(c.phi-dy*Math.PI/H*.9,.0015,1.53); } }
+  if(V3.ptr.size===1&&V3.preset==='pov'){ V3.povYaw+=dx*Math.PI/H; V3.povPitch=v3Clamp(V3.povPitch-dy*Math.PI/H*.7,-.9,.7); }
+  else if(V3.ptr.size===1){ if(p.b===2||p.shift||e.shiftKey||e.altKey) v3Pan(dx,dy); else { c.theta-=dx*2.2*Math.PI/H*.55; c.phi=v3Clamp(c.phi-dy*Math.PI/H*.9,.0015,1.53); } }
   else if(V3.ptr.size===2){ const [a,b]=[...V3.ptr.entries()]; const other=a[0]===e.pointerId?b[1]:a[1];
     const d0=Math.hypot(p.x-other.x,p.y-other.y), d1=Math.hypot(e.clientX-other.x,e.clientY-other.y); if(d0>4&&d1>4) c.r=v3Clamp(c.r*d0/d1,6,700); v3Pan(dx/2,dy/2); }
   p.x=e.clientX; p.y=e.clientY; V3.dirty=true; }
-function v3Up(e){ V3.ptr.delete(e.pointerId); }
+// A quick tap that hardly moved picks a player to ride along with.
+function v3Up(e){ const p=V3.ptr.get(e.pointerId); V3.ptr.delete(e.pointerId);
+  if(p&&e.type==='pointerup'&&!V3.multi&&p.b===0&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&performance.now()-p.t0<450) v3Tap(e.clientX,e.clientY);
+  if(!V3.ptr.size) V3.multi=false; }
 function v3Pan(dx,dy){ const c=V3.ctl, H=V3.vh||600, k=2*c.r*Math.tan(V3.cam.fov*Math.PI/360)/H, ct=Math.cos(c.theta), st=Math.sin(c.theta), fwd=c.phi<.05?1:1/Math.max(.35,Math.cos(Math.PI/2-c.phi));
   // Right on screen is (cos θ, 0, −sin θ); "up" on screen moves the target away from the camera along the ice.
   c.t.x=v3Clamp(c.t.x-dx*k*ct-dy*k*st*fwd,-SCENE3D.w,SCENE3D.w); c.t.z=v3Clamp(c.t.z+dx*k*st-dy*k*ct*fwd,-SCENE3D.h*1.5,SCENE3D.h*1.5); }
+
+/* ---- 👁 Player's eye: tap a player to see the drill from their helmet ---- */
+// The camera rides at the player's eye height and looks the way they face (their direction of
+// travel, reversed on Backward lines). Drag to look around; double-tap to look straight again.
+function v3Tap(x,y){ const r=V3.R.domElement.getBoundingClientRect(), T=V3.T, v=new T.Vector3(); let best=null, bd=38;
+  for(const e of V3.objs.values()){ if(!e.legs||!e.g.visible) continue; for(const h of [2.5,5]){ v.set(e.g.position.x,h*v3Size()/1.25,e.g.position.z).project(V3.cam); if(v.z>1) continue;
+    const d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y); if(d<bd){ bd=d; best=e; } } }
+  if(best) v3Pov(best.o.id); else if(V3.preset==='pov') toast('Tap a player to ride along with them'); }
+function v3Pov(id){ $('#v3hint').classList.add('off'); V3.pov=id; V3.povYaw=0; V3.povPitch=0; V3.povH=undefined; V3.tw=null; V3.preset='pov'; v3BarState(); V3.dirty=true;
+  const e=V3.objs.get(id); toast(`👁 Seeing what ${e?v3Name(e.o):'the player'} sees. Tap TV, End, Goalie or Top to leave`); }
+const v3Name=o=>o.type==='ref'?'the referee':o.type==='linesman'?'the linesman':o.type==='coach'?'the coach':innerLabel(o);
+function v3PovCam(){ const e=V3.objs.get(V3.pov); if(!e){ V3.pov=null; v3Preset('tv',true); return; }
+  const p=e.g.position, h=V3.head.get(V3.pov)??V3.face.get(V3.pov)??0; V3.povH=V3.povH===undefined?h:v3Ang(V3.povH,h,.18);
+  const a=V3.povH+V3.povYaw, eye=5.35*v3Size()/1.25*(e.goalie?.85:1), fx=Math.cos(a), fz=Math.sin(a), pt=-.12+V3.povPitch;
+  V3.cam.position.set(p.x+fx*.6,eye,p.z+fz*.6); V3.cam.lookAt(p.x+fx*40,eye+Math.tan(pt)*40,p.z+fz*40);
+  if(Math.abs(v3Ang(V3.povH,h,1)-V3.povH)>.002) V3.dirty=true; }
+function v3BarState(){ document.querySelectorAll('#v3bar button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===V3.preset));
+  const b=$('#v3bar [data-v="pov"]'); if(b){ const e=V3.preset==='pov'&&V3.objs.get(V3.pov); b.textContent=e?'👁 '+(e.o.type==='ref'?'Ref':e.o.type==='linesman'?'Linesman':innerLabel(e.o)):'👁 Player'; }
+  const h=$('#v3bar [data-act="v3hl"]'); if(h) h.textContent='✨ '+V3_HL_NAMES[v3HlStyle()]; }
+
+/* ---- ✨ Highlights in 3D: the same styles as the flat view (G.settings.hlStyle) ---- */
+// glow: the yellow ring under the puck carrier. ring: a spinning ring and a marker over the
+// carrier, and a dashed pass lane to the teammate the puck is going to. pressure: an arc on the
+// carrier's ring toward the nearest opponent, yellow to red as they close in, and the receiver
+// green when open. spotlight: the arena dims and lights pick out the carrier and receiver.
+// The setting is hlStyle ('off', 'glow', 'ring', 'pressure', 'focus'); before it existed, the
+// hlPuck checkbox was on or off. ✨ steps through the styles and keeps hlPuck in step.
+const V3_HL=['glow','ring','pressure','focus','off'], V3_HL_NAMES={glow:'Glow',ring:'Ring',pressure:'Pressure',focus:'Spotlight',off:'Off'};
+const v3HlStyle=()=>{ const s=G.settings.hlStyle||(G.settings.hlPuck===false?'off':'glow'); return V3_HL.includes(s)?s:'glow'; };
+ACT.v3hl=()=>{ const i=V3_HL.indexOf(v3HlStyle()), s=V3_HL[(i+1)%V3_HL.length]; G.settings.hlStyle=s; G.settings.hlPuck=s!=='off'; saveSettings();
+  if(G.A){ G.A.shownSi=-1; animDraw(); } v3BarState(); V3.lastF=undefined; V3.dirty=true;
+  toast(s==='off'?'Highlight off':'Highlight: '+V3_HL_NAMES[s]+(G.A?'':' (press Play to see it)')); };
+function v3HlEndPos(st){ const p=clone(st.startPos); for(const tr of st.tracks) if(tr.actor){ const q=tr.S.pts[tr.S.pts.length-1]; p[tr.actor]={x:q.x,y:q.y}; } return p; }
+// The teammate a pass is going to: this step's pass (or, while carrying, the next step's).
+function v3HlReceivers(carriers){ const A=G.A, out=new Set(); if(!A) return out; const R=6*Math.max(1,G.settings.size);
+  for(const si of [A.si,A.si+1]){ const st=A.steps[si]; if(!st) continue; const ep=v3HlEndPos(st);
+    for(const tr of st.tracks){ const k=tr.l.kind; if(isSkate(k)||k==='carry'||k==='shot') continue;
+      if(si===A.si){ const f=(A.t-(tr.delay||0))/(tr.move||tr.dur); if(f>=1) continue; }
+      const e=tr.S.pts[tr.S.pts.length-1]; let best=null, bd=R;
+      for(const o of G.drill.objects){ if(o.type!=='player'||carriers.has(o.id)) continue; const q=ep[o.id]||o, d=Math.hypot(q.x-e.x,q.y-e.y); if(d<bd){ bd=d; best=o.id; } }
+      if(best) out.add(best); }
+    if(out.size) break; }
+  return out; }
+function v3HlPressers(pos,carriers){ const out=[]; for(const id of carriers){ const c=G.drill.objects.find(o=>o.id===id); if(!c||c.type!=='player') continue; const p=pos[id]; let best=null, bd=40;
+    for(const o of G.drill.objects){ if(o.type!=='player'||o.team===c.team||o.role==='G') continue; const q=pos[o.id]||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; best=o; } }
+    if(best) out.push({c,d:best,dist:bd}); }
+  return out; }
+const v3HlCol=o=>o.type==='coach'?(o.color||'#334155'):(o.color||teamColor(o.team));
+function v3HlMat(c,op=1){ const k='hl'+c+op; if(!V3.mats[k]) V3.mats[k]=new V3.T.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,side:V3.T.DoubleSide}); return V3.mats[k]; }
+function v3HlGeo(k,make){ V3.hlGeo=V3.hlGeo||new Map(); if(!V3.hlGeo.has(k)) V3.hlGeo.set(k,make()); return V3.hlGeo.get(k); }
+// A flat ring (or arc) on the ice at (x,z): radius r, width w, from angle a0 for len radians.
+function v3HlRing(x,z,r,w,mat,a0=0,len=Math.PI*2,y=.07){ const T=V3.T, q=n=>Math.round(n*20)/20;
+  const m=new T.Mesh(v3HlGeo(['r',q(r),q(w),q(a0),q(len)].join(),()=>new T.RingGeometry(r,r+w,48,1,q(a0),q(len))),mat); m.rotation.x=-Math.PI/2; m.position.set(x,y,z); m.renderOrder=3; V3.hlG.add(m); return m; }
+function v3HlDashes(x,z,r,w,mat,n,spin){ for(let i=0;i<n;i++) v3HlRing(x,z,r,w,mat,spin+i*2*Math.PI/n,Math.PI*2/n*.62); }
+function v3HlLane(a,b,mat,t){ const T=V3.T, dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz), seg=1.6, gap=1.1, off=(t*6)%(seg+gap);
+  for(let s=off;s<L-.5;s+=seg+gap){ const e=Math.min(L,s+seg), m=new T.Mesh(v3HlGeo('lane',()=>new T.PlaneGeometry(1,.55)),mat); m.scale.x=e-s; m.rotation.set(-Math.PI/2,0,-Math.atan2(dz,dx)); m.position.set(a.x+dx*(s+e)/2/L,.08,a.z+dz*(s+e)/2/L); m.renderOrder=3; V3.hlG.add(m); } }
+function v3HlGlow(){ if(!V3.glowMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=128; const x=cv.getContext('2d'), g=x.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,'rgba(255,236,170,.85)'); g.addColorStop(.5,'rgba(255,220,120,.35)'); g.addColorStop(1,'rgba(255,220,120,0)'); x.fillStyle=g; x.fillRect(0,0,128,128);
+    const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; V3.glowMat=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}); } return V3.glowMat; }
+function v3Highlights(F){
+  const T=V3.T; if(!V3.hlG){ V3.hlG=new T.Group(); V3.scene.add(V3.hlG); } V3.hlG.clear();
+  const st=v3HlStyle(), focus=st==='focus'&&F&&F.hl&&F.hl.size;
+  if(st==='off') F=null;
+  for(const e of V3.objs.values()) if(e.ring) e.ring.visible=!!(F&&F.hl&&F.hl.has(e.o.id)&&st==='glow');
+  v3Spot(focus?F:null);
+  if(!F||!F.hl||!F.hl.size||st==='glow') return;
+  const S=v3Size(), rr=2.1*S, t=Math.max(0,G.A?G.A.t:0), pulse=.5+.5*Math.sin(t*6), carriers=F.hl, rec=v3HlReceivers(carriers);
+  const P=id=>{ const e=V3.objs.get(id); return e?e.g.position:null; }, O=id=>V3.objs.get(id)?.o;
+  if(st==='ring'){
+    for(const id of carriers){ const p=P(id), o=O(id); if(!p) continue; const c=v3HlCol(o);
+      v3HlRing(p.x,p.z,rr-.2,1.1*S,v3HlMat('#ffffff',.55)); v3HlDashes(p.x,p.z,rr+.9*S,.7*S,v3HlMat(c,.95),3,t*1.4);
+      v3HlRing(p.x,p.z,rr+2.1*S+pulse*1.2*S,.35*S,v3HlMat(c,.55-.4*pulse));
+      const mk=new T.Mesh(v3HlGeo('mk',()=>new T.ConeGeometry(.75,1.4,20)),v3HlMat(c,.95)); mk.rotation.x=Math.PI; mk.scale.setScalar(S); mk.position.set(p.x,6.9*S+.4*pulse,p.z); V3.hlG.add(mk); }
+    for(const id of rec){ const p=P(id), o=O(id); if(!p) continue; const c=v3HlCol(o);
+      v3HlRing(p.x,p.z,rr,1.2*S,v3HlMat(c,.22)); v3HlDashes(p.x,p.z,rr+.2,.45*S,v3HlMat(c,.9),8,0);
+      for(const cid of carriers){ const q=P(cid); if(q) v3HlLane(q,p,v3HlMat(c,.7),t); } }
+  } else if(st==='pressure'){
+    for(const id of carriers){ const p=P(id), o=O(id); if(!p) continue; v3HlRing(p.x,p.z,0,rr+.6*S,v3HlMat('#ffffff',.55)); v3HlRing(p.x,p.z,rr+.6*S,.5*S,v3HlMat(v3HlCol(o),.95)); }
+    for(const {c,d,dist} of v3HlPressers(F.pos,carriers)){ const p=P(c.id), q=P(d.id); if(!p||!q) continue; const I=Math.max(0,Math.min(1,1-(dist-5)/30)), col=I>.66?'#dc2626':I>.33?'#f97316':'#facc15';
+      const ang=Math.atan2(q.z-p.z,q.x-p.x), sw=.6+I*1.4, R=rr+1.5*S;
+      // RingGeometry angles turn counter-clockwise seen from above after rotation.x=-90°, so mirror z.
+      const a0=-ang-sw/2; v3HlRing(p.x,p.z,R,.9*S,v3HlMat(col,1),a0,sw,.09); v3HlRing(p.x,p.z,R+1.3*S,.35*S,v3HlMat(col,.4+.4*pulse),a0,sw,.09);
+      v3HlRing(p.x,p.z,0,rr+4*S+I*3*S,v3HlMat(col,.1+.12*I),0,Math.PI*2,.05);
+      v3HlLane(q,{x:p.x+Math.cos(ang)*R,z:p.z+Math.sin(ang)*R},v3HlMat(col,.7),0); v3HlRing(q.x,q.z,rr+.2,.5*S,v3HlMat(col,1));
+      const bar=new T.Mesh(v3HlGeo('bar',()=>new T.BoxGeometry(1,.35,.35)),v3HlMat(col,1)); bar.scale.x=Math.max(.4,4.5*I)*S; bar.position.set(p.x,7.2*S,p.z); V3.hlG.add(bar); }
+    for(const id of rec){ const p=P(id), r=O(id); if(!p) continue; let open=true;
+      for(const o of G.drill.objects) if(o.type==='player'&&o.team!==r.team&&o.role!=='G'){ const q=F.pos[o.id]||o; const rp=F.pos[id]||r; if(Math.hypot(q.x-rp.x,q.y-rp.y)<12) open=false; }
+      const col=open?'#22c55e':'#f97316'; v3HlRing(p.x,p.z,0,rr+.8*S+pulse*.5*S,v3HlMat(col,.25)); v3HlRing(p.x,p.z,rr+.8*S+pulse*.5*S,.45*S,v3HlMat(col,.95)); }
+  } else if(st==='focus'){
+    for(const id of carriers){ const p=P(id), o=O(id); if(!p) continue; const g=new T.Mesh(v3HlGeo('glow',()=>new T.PlaneGeometry(1,1)),v3HlGlow()); g.rotation.x=-Math.PI/2; g.scale.setScalar(20*S); g.position.set(p.x,.06,p.z); g.renderOrder=3; V3.hlG.add(g); v3HlRing(p.x,p.z,rr+.4*S,.5*S,v3HlMat(v3HlCol(o),1)); }
+    for(const id of rec){ const p=P(id), o=O(id); if(!p) continue; const g=new T.Mesh(v3HlGeo('glow',()=>new T.PlaneGeometry(1,1)),v3HlGlow()); g.rotation.x=-Math.PI/2; g.scale.setScalar(13*S); g.position.set(p.x,.06,p.z); g.renderOrder=3; V3.hlG.add(g); v3HlDashes(p.x,p.z,rr+.4*S,.4*S,v3HlMat(v3HlCol(o),1),8,0); }
+  }
+}
+// Spotlight: dim the arena and shine lights on the carrier and the receiver.
+function v3Spot(F){ const T=V3.T, on=!!F; if(!V3.spots){ V3.spots=[0,1].map(()=>{ const s=new T.SpotLight('#fff3d6',0,0,.32,.55,0); s.position.set(0,90,0); V3.scene.add(s); V3.scene.add(s.target); return s; }); }
+  V3.hemi.intensity=on?.55:2.2; V3.sun.intensity=on?.25:1.6;
+  const ids=on?[...F.hl,...v3HlReceivers(F.hl)].slice(0,2):[];
+  V3.spots.forEach((s,i)=>{ const e=ids[i]&&V3.objs.get(ids[i]); if(!e){ s.intensity=0; return; } const p=e.g.position; s.intensity=i===0?7:4.5; s.position.set(p.x-10,90,p.z+30); s.target.position.set(p.x,0,p.z); s.target.updateMatrixWorld(); }); }
+
+/* ---- 🎬 3D video: record the 3D view while the drill plays ---- */
+// With the 3D view open, 🎬 Video records it instead of the flat drawing: the drill plays once
+// in real time from the current camera (Follow, Goalie, a player's eyes…), and each rendered frame
+// is drawn onto a canvas with the drill's title bar and captions, and recorded with MediaRecorder.
+const v3PrevVideo=ACT.video;
+ACT.video=(b,e)=>{ if(G.cam==='3d'&&V3.R&&V3.on) v3Record(); else v3PrevVideo(b,e); };
+async function v3Record(){
+  const mime=videoMime(), probe=document.createElement('canvas');
+  if(!mime||!probe.captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return; }
+  if(!G.drill.lines.length){ toast('Draw some lines first'); return; }
+  const d=G.drill, r=stage.getBoundingClientRect(), land=r.width>=r.height, W=land?1280:720, VH=Math.round(W*r.height/r.width/2)*2, TOP=land?84:96, CAPH=Object.keys(d.captions||{}).length?96:0, H=TOP+VH+CAPH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
+  animReset(); animInit(); const steps=G.A.steps, n=steps.length, HOLD0=1, GAP=.4, HOLD1=1.6, speed=G.speedMul||1;
+  // The same clock as the flat video: a second's pause, each step, a short gap, and a pause at the end.
+  const bounds=[]; let T=HOLD0; steps.forEach((st,i)=>{ bounds.push({i,start:T,end:T+st.dur}); T+=st.dur+(i<n-1?GAP:0); }); const total=T+HOLD1;
+  const when=t=>{ if(t<HOLD0) return {si:0,t:0}; for(const x of bounds){ if(t<x.start) return {si:x.i,t:0}; if(t<=x.end) return {si:x.i,t:t-x.start}; } return {si:n-1,t:steps[n-1].dur}; };
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+  const oldPR=V3.R.getPixelRatio(); V3.R.setPixelRatio(Math.min(3,Math.max(oldPR,W/r.width))); v3Resize();
+  V3.rec=()=>{ const si=G.A?G.A.si:0, src=V3.R.domElement;
+    g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,H); g.drawImage(src,0,0,src.width,src.height,0,TOP,W,VH);
+    g.fillStyle='#fff'; g.font=`700 ${land?38:34}px ${FONTV}`; g.textBaseline='middle'; const nm=d.name||'Drill', room=n>1?W*.62:W-56; let s=nm; while(s.length>1&&g.measureText(s).width>room) s=s.slice(0,-2)+'…'; g.fillText(s,28,TOP/2);
+    if(n>1){ const t=`Step ${si+1} of ${n}`; g.font=`600 ${land?30:26}px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(t,W-28-g.measureText(t).width,TOP/2); }
+    if(CAPH){ const c=d.captions[si+1]; if(c){ g.fillStyle='#fff'; g.font=`600 ${land?32:28}px ${FONTV}`; const ls=wrapText(g,c,W-56).slice(0,2); ls.forEach((l,i)=>g.fillText(l,28,TOP+VH+CAPH/2+(i-(ls.length-1)/2)*38)); } } };
+  G.recCancel=false;
+  openModal(`<h3>🎬 Making a 3D video</h3><p>Recording “${esc(d.name)}” in 3D at ${speed}× speed, from the camera you picked. Keep this screen open.</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
+  const stream=cv.captureStream(30), rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}), chunks=[];
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); }; const stopped=new Promise(res=>rec.onstop=res);
+  rec.start(250); const t0=performance.now();
+  // Move the drill along by the wall clock; v3Tick draws the 3D frame and V3.rec copies it into the video.
+  await new Promise(res=>{ const loop=()=>{ if(G.recCancel||!V3.on||!G.A) return res(); const t=Math.min(total,(performance.now()-t0)/1000*speed), p=when(t);
+    G.A.si=p.si; G.A.t=p.t; G.A.playing=false; animDraw(); const bar=$('#recBar'); if(bar) bar.style.width=(t/total*100).toFixed(1)+'%';
+    if(t>=total) return res(); requestAnimationFrame(loop); }; loop(); });
+  await new Promise(res=>setTimeout(res,120)); rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop()); V3.rec=null; V3.R.setPixelRatio(oldPR); v3Resize();
+  if(G.recCancel||!V3.on||!chunks.length){ closeModal(); toast('Video cancelled'); return; }
+  closeModal(); const ext=mime.startsWith('video/mp4')?'mp4':'webm';
+  await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(G.plan.name)}-${slug(d.name)}-3d.${ext}`,mime.split(';')[0]);
+  if(ext!=='mp4') toast('Saved as WebM: this browser can’t record MP4');
+}

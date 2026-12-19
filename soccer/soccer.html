@@ -1947,6 +1947,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.9',only:'hockey',items:()=>[
+    '🧊 3D: tap 👁 Player, then tap any player, to see the drill through their eyes: the camera rides at their helmet and looks where they skate. Drag to look around; double-tap to look ahead again. TV, End, Goalie or Top takes you back out.',
+    '🧊 3D: ✨ picks how the player with the puck stands out on the 3D ice: Glow, Ring (a spinning ring and a pass lane to the teammate the puck is going to), Pressure (the nearest defender’s pressure, yellow to red, and the receiver green when open), Spotlight (the arena dims and lights follow the play) or Off. It is the same setting as the flat view.',
+    '🧊 3D: 🎬 Video now records the 3D view when it is open, from the camera you picked (even a player’s eyes), with the drill name, step and captions, as an MP4 on iPhone, iPad and Mac Safari.']},
   {v:'2026.12.19.6',items:()=>[
     'A tidier toolbar: the tools now sit in groups (People, Gear, '+(SPORT.id==='hockey'?'Skating':'Running')+', Pass & shoot, Labels). Tap a group to pick a tool from its menu. The group button keeps the last tool you used, so one tap gets it back, and tapping the '+TERM.surface+' closes the menu and places it.',
     'The old Gear tool is now called Training and is in the Gear group.'+(SPORT.id==='hockey'?' The Resurfacer is no longer in the toolbar; drills that already have one still show it.':'')]},

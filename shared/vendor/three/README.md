@@ -13,7 +13,7 @@ Nothing in the repo needs Node packages to build. This file was made once, by ha
 ```
 mkdir /tmp/tb && cd /tmp/tb && npm init -y && npm i esbuild@0.25 three@0.187.0
 cat > entry.js <<'EOF'
-export { WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, HemisphereLight, DirectionalLight, AmbientLight, Group, Mesh, MeshLambertMaterial, MeshPhongMaterial, MeshBasicMaterial, PlaneGeometry, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry, RingGeometry, CircleGeometry, Shape, Path, ShapeGeometry, ExtrudeGeometry, CanvasTexture, Sprite, SpriteMaterial, Vector3, SRGBColorSpace, DoubleSide, MathUtils, BufferGeometry, Float32BufferAttribute, REVISION } from 'three';
+export { WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, HemisphereLight, DirectionalLight, AmbientLight, SpotLight, Group, Mesh, MeshLambertMaterial, MeshPhongMaterial, MeshBasicMaterial, PlaneGeometry, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry, RingGeometry, CircleGeometry, Shape, Path, ShapeGeometry, ExtrudeGeometry, CanvasTexture, Sprite, SpriteMaterial, Vector3, SRGBColorSpace, DoubleSide, MathUtils, BufferGeometry, Float32BufferAttribute, REVISION } from 'three';
 EOF
 npx esbuild entry.js --bundle --minify --format=esm --target=es2019 --legal-comments=none --outfile=three.min.js
 ```
