@@ -498,6 +498,40 @@ A summary of the football comparison chart (December 2026, updated after the Foo
 
 Also looked at, not charted: TacticalPad (multi-sport 3D whiteboard, no American football; a rival for soccer), PlaySheet (a simple play-picture viewer), GoRout (wrist devices for play calls) and Pro Quick Draw (college and high school standard).
 
+## 14. Hockey competitors (December 2026)
+
+A summary of the hockey comparison chart (December 2026, updated for the hockey features in PRs 75 to 87: Playbook, plan share links, age-group presets, starter drill pack, station rotations, Practice as PDF, team roster and lines, parent and player link, drill exchange, 3D). Prices are from each maker's site or App Store listing in December 2026 and will change; nothing was installed or signed up for, so features behind a login are as the makers describe them.
+
+**Where Center Line stands.** Six hockey planners now advertise AI or auto-built practices, and their AI picks drills from a library and sets the timing. Center Line is the only one found whose AI draws a new animated drill from a sentence or a whiteboard photo, and it adds a 3D view, a set-play playbook, station rotations and a parent link, free, offline and with no account. Its gaps are a smaller drill library, no game stats, the bring-your-own AI key and no App Store listing.
+
+![Feature grid: Center Line against 7 hockey apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/hockey-feature-matrix.png)
+
+*Feature grid (December 2026). Bright green: yes. Dark green: partly, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column.*
+
+| App | Price (Dec 2026) | Platforms | What it is | AI | Animation | Team and parents | Account |
+|---|---|---|---|---|---|---|---|
+| **Center Line Hockey Planner** | Free (coach's own AI key) | Web: Mac, iPad, iPhone | Practice plans, playbook, stations, run mode, drill exchange | Draws drills and practices (age presets), photo to drill | 2D plus 3D view | Roster and lines, parent and player link | None |
+| HockeyShare | Free tier (no AI); $75.99/yr Premium; $20 to $60 per coach per year for associations | Web | Big drill site, practice plans, ice scheduler | Plan from your own drills, 10 a month (beta) | 2D | Teams, admin dashboard | Yes |
+| Rinkflow | Free (3 AI plans); CA$79.99/yr Pro | iPhone, iPad, Android | AI practice plans | Plan in under 60 s, refine by typing, season memory | Diagrams, no animation mentioned | Association seats and admin | Likely |
+| DrillFlow | Free (5 saved drills); CA$90/yr Coach; CA$490/yr Association | Web (apps coming) | 300+ animated drills, plan auto-builder | "Auto-generate" by age, ice and attendance (not called AI) | 2D | Calendars, attendance, lineups, family team link | Only to save |
+| HockeyPilot | Free; Pro coming | Web on iPad, phone, laptop | Game tracking and recaps, practice planning | AI plans from games, coming | Not mentioned | Roster, staff, parent recaps | Yes |
+| Coach2Coach | $4.99/mo or $59.99/yr | iPhone, iPad, Mac | Practice planner | Plan from its drill library | Not mentioned | Share with assistants and players | Likely |
+| Puck It Coaching | Free tier; $15/mo Coach; $39/mo Team Bundle | Web | Coach and hockey-family app | AI chat, beta plan builder | Not mentioned | Lineups, tournament hub, team chat, Family Mode | Yes |
+| Hockey Coach Vision | Free player app; $129/yr Coach | iPad | 2D/3D drill animator, 550+ drills, drill store | None | 2D and 3D | Roster and lineup, calendar | Yes |
+
+**Closest rivals.** DrillFlow is closest in look and scope (animated drills, auto-built plans, share links, team and family pages) and leads on library size and team life. Rinkflow is the most direct AI rival, with native apps and AI included in the subscription. Hockey Coach Vision is the only other 3D drill app, iPad only and $129 a year, with no AI.
+
+**Where Center Line is still behind.**
+- **Library depth:** a 21-drill starter pack plus the drill exchange, against DrillFlow's 300+ and Coach Vision's 550+.
+- **Game stats into practice:** HockeyPilot plans from tracked games and Rinkflow remembers the season; Center Line plans from what the coach types.
+- **Team calendar and chat:** DrillFlow and Puck It merge schedules and run team chat; Center Line's parent link shows practices only.
+- **Bring-your-own key** is a hurdle next to subscriptions that include the AI (see section 12).
+- **Not in the App Store**, where Rinkflow, Coach2Coach and Coach Vision are found.
+
+**Ideas from the comparison.** A "last game" box in Plan a practice (type what went wrong Saturday, get Tuesday's plan); grow the starter pack and seed the exchange; a short get-a-key guide per AI company.
+
+Also looked at, not charted: DrillDeck (free iPad planner, no AI), SnapHockey and Hockey AI-Analyzer (AI shot analysis, not planners) and USA Hockey Mobile Coach (practice analyzer, no AI).
+
 ---
 
 ## Costs
