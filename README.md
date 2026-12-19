@@ -9,7 +9,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 |---|---|---|
 | Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
-| Football Practice Planner | [`/football/`](https://centerlinesports.app/football/) | Draw plays, save, and animate drills on a football field ([`football/README.md`](football/README.md)) |
+| Football Playbook & Practice Planner | [`/football/`](https://centerlinesports.app/football/) | A playbook (plays by formation, flip, wristbands and call sheets) and practice plans that rep the plays, animated on a football field ([`football/README.md`](football/README.md)) |
 | Golf Stats | [`/golf/`](https://centerlinesports.app/golf/) | Track every hole (score, fairways, greens in regulation, putts), scorecards, trends and a handicap estimate, with a shared course list to pick from ([`golf/README.md`](golf/README.md)) |
 | Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis with buttons or by tilting (linked from the homepage under **Games**) |
 
@@ -187,7 +187,7 @@ flowchart LR
 |---|---|---|
 | Hockey Practice Planner | `Hockey` | `[CLS Hockey] New message from centerlinesports.app` |
 | Soccer Practice Planner | `Soccer` | `[CLS Soccer] New message from centerlinesports.app` |
-| Football Practice Planner | `Football` | `[CLS Football] New message from centerlinesports.app` |
+| Football Playbook & Practice Planner | `Football` | `[CLS Football] New message from centerlinesports.app` |
 | Coming soon: notify me or suggest a sport | `Coming soon` | `[CLS Coming Soon] …`, or `[CLS Coming Soon] Notify me: <Sport>` from a card |
 | Website or something else | `General` | `[CLS General] New message from centerlinesports.app` |
 
@@ -238,7 +238,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
-├── football/             Football Practice Planner (live)
+├── football/             Football Playbook & Practice Planner (live)
 ├── shared/               Code more than one app uses: planner/ (the practice planner core every sport shares), gist-sync.js (sync between devices) and help-chat.js (💬 Ask a question); see shared/README.md
 ├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
