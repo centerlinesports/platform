@@ -17,6 +17,7 @@ export function buildTimeline(){
   for(let s=1;s<=n;s++){
     const startPos=clone(pos), tracks=[], claimed=new Set();
     for(const l of G.drill.lines.filter(l=>l.step===s)){
+      if(KIND[l.kind].still) continue; // a lane (or other marking) moves nothing
       const S=lineGeom(l.points); if(S.len<0.3) continue;
       const p0=l.points[0]; let actor=null, puck=null;
       if(l.actor&&objById(l.actor)) actor=l.actor; else actor=nearestId(startPos,isSkate(l.kind)?mover:puckF,p0,R,claimed);

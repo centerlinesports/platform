@@ -173,7 +173,7 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 
 ## 5. Placing objects
 
-1. Tap an object in the toolbar: **Player, Coach, Puck, Cone, Gear, Net, Resurfacer, Text,** or **Number**. For **Puck**, choose **Single puck** or **Pucks** (a pile) in the options bar.
+1. Tap an object in the toolbar: **Player, Coach, Referee, Linesman, Puck, Cone, Gear, Net, Resurfacer, Text,** or **Number**. For **Puck**, choose **Single puck** or **Pucks** (a pile) in the options bar.
 2. Tap the rink to place it. Keep holding and drag to fine-tune where it lands.
 3. The tool stays selected, so you can keep tapping to place more (for example, a row of cones).
 4. Tap **Select** when you're done placing.
@@ -182,6 +182,8 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 |---|---|---|
 | **Player** | Colored circle with a label (F1, D2, G1…) | Color shows the team. See the next section. |
 | **Coach** | Dark square labeled **CO** | A second coach is CO2, and so on. |
+| **Referee** | Black-and-white striped circle with an orange armband | Like an NHL referee. It can skate along a line like a player. In 🧊 3D it's a striped official labeled REF. |
+| **Linesman** | Striped circle with a white center and **L** | Linesmen wear no armband. It can skate along a line like a player. |
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
 | **Gear** | Tire, stick, or bumper | Pick which in the options bar. Turn or resize it with Transform. |
@@ -234,9 +236,12 @@ Renaming a player in the roster updates them everywhere. Names are kept on this 
 | **Pass** | Dashed line with arrow | Pass |
 | **Board pass** | Dash-dot line with a small ring where it hits the boards | Pass off the boards. Tap a point on the boards between the start and end. |
 | **Shot** | Double line with arrow | Shot |
+| **One-timer** | Dashed pass, a gold ★, then a double shot line | A pass shot right away. Draw it passer → shooter → net: drag through the shooter, or tap those 3 points. The ★ goes on the sharpest bend. |
+| **Rebound** | Double shot line, a burst at the net, then a dashed line | A shot that bounces off the goalie. Draw it shooter → net → where the rebound goes. |
+| **Lane** | Shaded wedge that fades toward the target | A **shooting lane** (red) or **passing lane** (blue): where the puck can go, and what a defender should block. Drag from the puck carrier to the net or a teammate. It is a marking, so nothing moves along it when the drill plays. |
 | **End: Stop** | Two short bars across the end | Stop |
 | **End: Pivot** | Small loop before the arrow | Pivot or tight turn |
-| **End: Screen** | One thick bar across the end | Skate there and hold position (screen) |
+| **End: Screen** | One thick bar across the end | Skate there and hold position (screen). Pick any skating line (usually **Skate**), then tap **▮** under **End** in the options bar. |
 
 ### How to draw
 1. Pick a line tool in the toolbar.
@@ -259,7 +264,7 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 ### Selected line
 - **Drag the white dots** to reshape the line.
 - **Drag the line itself** to move the whole line.
-- Change its **type** (Skate, Backward, With puck, Pass, Board pass, Shot), **color**, **step**, or **End**.
+- Change its **type** (Skate, Backward, With puck, Pass, Board pass, Shot, One-timer, Rebound, Lane), **color**, **step**, or **End** (a Lane has no End, timing or Moves).
 - **Start +0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed routes, such as a player who leaves after a pass.
 - **Slow / Normal / Fast:** how quickly the player or puck travels along this line.
 - **Moves:** choose who travels along the line during animation. **Auto** (the default) picks the nearest player for skating lines, or the nearest puck for passes and shots. You can pick a specific player or puck instead.

@@ -146,8 +146,8 @@ function v3Rod(a,b,r,c){ const T=V3.T, A=new T.Vector3(...a), B=new T.Vector3(..
 function v3Shadow(r){ const T=V3.T, m=new T.Mesh(new T.CircleGeometry(r,20),v3Mat('#000000','b')); m.rotation.x=-Math.PI/2; m.position.y=.04; m.renderOrder=1; return m; }
 // A player, goalie or coach, standing on the ice and facing +X (the way the drill's lines point).
 function v3Figure(o){
-  const T=V3.T, g=new T.Group(), coach=o.type==='coach', goalie=!coach&&o.role==='G';
-  const jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team)), pants=coach?'#1f2937':'#111827', helmet=coach?'#e2e8f0':'#0f172a', skin='#e8b98f';
+  const T=V3.T, g=new T.Group(), off=o.type==='ref'||o.type==='linesman', coach=o.type==='coach'||off, goalie=!coach&&o.role==='G';
+  const jersey=off?OFF_JERSEY:coach?(o.color||'#334155'):(o.color||teamColor(o.team)), pants=coach?'#1f2937':'#111827', helmet=coach?'#e2e8f0':'#0f172a', skin='#e8b98f';
   const body=new T.Group(); g.add(body); g.add(v3Shadow(goalie?2:1.5));
   const legs=[]; for(const z of [-.36,.36]){ const leg=new T.Group(); leg.position.set(0,2.6,z);
     leg.add(v3Box(goalie?.9:.42,2.4,goalie?.75:.42,goalie?'#f8fafc':pants,0,-1.2,0)); leg.add(v3Box(1.05,.28,.34,'#0b0f17',.15,-2.45,0)); g.add(leg); legs.push(leg); }
@@ -163,13 +163,19 @@ function v3Figure(o){
   const stick=new T.Group(); const sc=coach?'#94a3b8':'#c08a4b';
   if(goalie){ stick.add(v3Rod([1.05,1.0,-.4],[1.6,-2.3,-.2],.08,sc)); stick.add(v3Box(.2,.3,1.6,sc,1.65,-2.45,.4)); }
   else { stick.add(v3Rod([1.05,1.1,.4],[2.6,-2.45,1.0],.07,sc)); stick.add(v3Box(.95,.28,.09,'#0b0f17',2.95,-2.45,1.05)); }
-  up.add(stick);
+  if(!off) up.add(stick);
+  // Officials: black-and-white stripes, and the referee's orange armband on each arm.
+  if(off){ const sm=v3StripeMat(); up.traverse(m=>{ if(m.material===V3.mats['l'+OFF_JERSEY]) m.material=sm; });
+    if(o.type==='ref') for(const [a,b] of [[[0,1.95,-.85],[.95,1.05,-.45]],[[0,1.95,.85],[1.05,1.15,.4]]]){ const L=(f)=>a.map((v,i)=>v+(b[i]-v)*f); up.add(v3Rod(L(.25),L(.45),.21,'#f97316')); } }
   // The label above the head: role and number (F1, D2, G), or the jersey number, like the flat view.
-  const S=v3Size(), lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=7.4; g.add(lab); g.scale.setScalar(S);
+  const S=v3Size(), lab=v3Label(off?(o.type==='ref'?'REF':'LINES'):innerLabel(o),off?'#111827':jersey,1/S); lab.position.y=7.4; g.add(lab); g.scale.setScalar(S);
   if(goalie){ up.rotation.z=-.15; up.position.y=2.2; for(const l of legs){ l.position.y=2.4; l.scale.y=.92; } }
   else up.rotation.z=coach?0:-.28; // skaters lean forward
   return {g,legs,up,lean:up.rotation.z,goalie,coach,lab};
 }
+const OFF_JERSEY='#fafafb';
+function v3StripeMat(){ if(!V3.stripeMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=64; cv.height=8; const x=cv.getContext('2d'); x.fillStyle='#f8fafc'; x.fillRect(0,0,64,8); x.fillStyle='#111827'; for(let i=0;i<64;i+=16) x.fillRect(i,0,8,8);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(2,1); V3.stripeMat=new T.MeshLambertMaterial({map:t}); } return V3.stripeMat; }
 const v3Size=()=>1.25*Math.max(.7,+G.settings.size||1);
 function v3Label(text,bg,inv=1){ const T=V3.T, cv=document.createElement('canvas'), x=cv.getContext('2d'), fs=44; x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`;
   const w=Math.max(64,Math.ceil(x.measureText(text).width)+34); cv.width=w; cv.height=64;
@@ -203,7 +209,7 @@ function v3Resurfacer(o){ const T=V3.T, g=new T.Group(), st=o.style||'classic', 
   for(const [x,z] of [[4.8,3.6],[4.8,-3.6],[-3.6,3.6],[-3.6,-3.6]]){ const w=v3Cyl(.95,.95,.6,'#111827',16); w.rotation.x=Math.PI/2; w.position.set(x,.95,z); g.add(w); }
   return {g}; }
 function v3Thing(o){ const T=V3.T;
-  if(o.type==='player'||o.type==='coach') return v3Figure(o);
+  if(o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='linesman') return v3Figure(o);
   if(o.type==='puck') return {g:v3Puck()};
   if(o.type==='pucks'){ const g=new T.Group(); for(const [a,b] of [[0,0],[1.6,.4],[-1.5,.6],[.5,1.7],[-.6,-1.6],[1.2,-1.3],[-1.6,-.9]]){ const p=v3Puck(); p.scale.setScalar(.8); p.position.set(a,0,b); g.add(p); } return {g}; }
   if(o.type==='cone'){ const g=new T.Group(), m=new T.Mesh(new T.ConeGeometry(.75,1.7,18),v3Mat(o.color||'#f97316')); m.position.y=.85; g.add(m); g.add(v3Box(1.6,.12,1.6,o.color||'#f97316',0,.06,0)); return {g}; }
@@ -247,7 +253,7 @@ function v3Sync(){
     const p=(F&&F.pos[o.id])||o; e.g.position.set(v3X(p.x),lift.get(o.id)||0,v3Z(p.y));
     if(o.type==='resurfacer'){ e.g.rotation.y=-((p.rot??o.rot)||0)*Math.PI/180; continue; }
     if(!e.legs) continue;
-    const q=V3.prev.get(o.id); let h=V3.head.get(o.id); if(h===undefined) h=V3.face.has(o.id)?V3.face.get(o.id):(o.role==='G'?(o.x>SCENE3D.w/2?Math.PI:0):o.type==='coach'?Math.atan2(SCENE3D.h/2-o.y,SCENE3D.w/2-o.x):(o.team==='B'?Math.PI:0));
+    const q=V3.prev.get(o.id); let h=V3.head.get(o.id); if(h===undefined) h=V3.face.has(o.id)?V3.face.get(o.id):(o.role==='G'?(o.x>SCENE3D.w/2?Math.PI:0):(o.type==='coach'||o.type==='ref'||o.type==='linesman')?Math.atan2(SCENE3D.h/2-o.y,SCENE3D.w/2-o.x):(o.team==='B'?Math.PI:0));
     let speed=0;
     if(q&&F){ const dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); speed=d; if(d>.02){ let a=Math.atan2(dy,dx); if(kind.get(o.id)==='back') a+=Math.PI; h=v3Ang(h,a,.35); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; }
       e.phase=(e.phase||0)+d*.55; }
