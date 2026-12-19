@@ -1012,7 +1012,8 @@ for (const dev of DEVICES) {
     await p.click('#benchBar [data-act="benchGo"]'); await p.click('#benchBar [data-act="benchNext"]');
     ok(await p.evaluate(() => !run.paused && /^\d+\//.test(document.querySelector('#benchBar .bwho b').textContent)), 'bench timer and next');
     await p.click('#benchBar [data-act="benchSun"]'); ok(await p.evaluate(() => document.body.classList.contains('sun')), 'sun look');
-    await p.keyboard.press('Escape');
+    await p.keyboard.press('Escape'); // in full screen the browser takes Esc and leaves full screen, which leaves bench mode too
+    await p.waitForFunction(() => !BENCH.benchOn(), null, { timeout: 3000 }).catch(() => {});
     ok(await p.evaluate(() => !BENCH.benchOn() && !!run), 'Esc leaves bench mode, practice still running');
     await p.evaluate(() => runStop());
     // Automatic backup: due after the interval when plans changed; it downloads one file.

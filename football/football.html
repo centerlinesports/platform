@@ -5114,7 +5114,7 @@ body.bench.sun #benchBar .bclock.over{background:#000;color:#fde047}
 @media (max-width:360px),(max-height:420px){#benchBar button{min-height:60px;font-size:19px}#benchBar button.go{min-height:68px;font-size:23px}#benchBar .bsmall button{min-height:50px;font-size:15px}#benchBar .bclock{font-size:clamp(52px,12vw,96px)}}
 @media print{#benchBar,#benchNotes{display:none!important}}`; document.head.append(st); })();
 
-let benchTick=0;
+let benchTick=0, benchFs=false; // benchFs: bench mode put the page in full screen
 const benchOn=()=>document.body.classList.contains('bench');
 function benchBarEl(){ let b=$('#benchBar'); if(!b){ b=document.createElement('div'); b.id='benchBar'; b.setAttribute('role','region'); b.setAttribute('aria-label','Bench mode'); $('#mainCol').append(b); } return b; }
 function benchNotesEl(){ let n=$('#benchNotes'); if(!n){ n=document.createElement('div'); n.id='benchNotes'; n.hidden=true; n.addEventListener('click',()=>{ n.hidden=true; renderBench(); }); $('#stage').append(n); } return n; }
@@ -5138,8 +5138,8 @@ function benchEnter(){ closeMenu(); closeModal(); if(!G.run) runStart(false);
   document.body.classList.add('bench'); document.body.classList.toggle('sun',!!G.settings.benchSun);
   benchNotesEl().hidden=true; renderAll(); renderBench(); clearInterval(benchTick); benchTick=setInterval(benchClock,250);
   // Full screen where the browser allows it (Mac, Android, iPad); iPhone Safari keeps its bars.
-  try{ const el=document.documentElement; if(!document.fullscreenElement&&el.requestFullscreen&&!matchMedia('(pointer:coarse) and (max-width:500px)').matches) el.requestFullscreen().catch(()=>{}); }catch(e){} }
-function benchExit(){ if(!benchOn()) return; clearInterval(benchTick); benchTick=0; document.body.classList.remove('bench','sun');
+  try{ const el=document.documentElement; if(!document.fullscreenElement&&el.requestFullscreen&&!matchMedia('(pointer:coarse) and (max-width:500px)').matches) el.requestFullscreen().then(()=>{ benchFs=true; }).catch(()=>{}); }catch(e){} }
+function benchExit(){ if(!benchOn()) return; benchFs=false; clearInterval(benchTick); benchTick=0; document.body.classList.remove('bench','sun');
   const n=$('#benchNotes'); if(n) n.hidden=true;
   try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
   renderAll(); }
@@ -5159,6 +5159,9 @@ ACT.benchNotes=()=>{ const n=benchNotesEl(); if(n.hidden){ n.innerHTML=`<h3>📝
 // Next, the arrow keys or a rotation) redraws it, and stopping the practice leaves bench mode.
 G.hooks.pre.push(()=>{ if(benchOn()&&!G.run){ clearInterval(benchTick); benchTick=0; document.body.classList.remove('bench','sun'); } });
 G.hooks.drawer.push(()=>{ if(benchOn()) renderBench(); });
+// In full screen, Esc goes to the browser (it leaves full screen and the page never sees the key),
+// so leaving the full screen bench mode opened also leaves bench mode.
+document.addEventListener('fullscreenchange',()=>{ if(benchFs&&!document.fullscreenElement){ benchFs=false; benchExit(); } });
 document.addEventListener('keydown',e=>{ if(!benchOn()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')) return;
   if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); const n=$('#benchNotes'); if(n&&!n.hidden){ n.hidden=true; renderBench(); } else benchExit(); }
   else if(e.key==='Enter'){ e.preventDefault(); ACT.benchGo(); } },true);
