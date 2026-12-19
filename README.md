@@ -420,6 +420,45 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 ---
 
+## 12. AI costs and future pricing (to revisit)
+
+Notes from a December 2026 discussion, kept here to come back to before any paid plan. The numbers are rough estimates, not current price quotes; check the AI companies' price pages before deciding anything.
+
+**Today the apps cost Center Line Sports nothing to run, however many coaches use them:**
+- **Hosting** is GitHub Pages (free).
+- **AI** is bring-your-own-key (section 8): each coach pays their own AI company directly.
+- **Sync** goes to the coach's own private GitHub Gist, so there is no server or database of ours.
+
+Giving the apps away free does not lose money as long as that stays true. Money is only lost if we pay for AI ourselves and give it away.
+
+**What competitors do.** Planners that include AI typically charge about $76–80 a year and pay for the AI out of that subscription.
+
+**Cost per use.** One AI drill or practice plan is a few thousand tokens, roughly a cent to a few cents depending on the model. A photo costs a bit more. A typical coach making a few plans a week would cost a few dollars a year.
+
+**The risk is heavy use.** A heavy user could run up more AI cost than a $76–80 subscription brings in. The bigger danger is abuse: scripts, shared logins, or someone using it as a free chatbot. That's why apps with included AI almost always cap it.
+
+**If we ever include AI (a paid "Pro" tier), it would need:**
+- A **small server** that holds our AI key (a key can't be hidden in a static web app).
+- **Per-user limits**, such as a monthly number of AI requests and a cap on photo uploads.
+- A **cheap default model**, with bigger models only where they matter.
+- Bring-your-own-key kept as the option for the free tier, so free users still cost nothing.
+
+**How a usage cap would work (Pro tier with included AI).** Example numbers to tune later, not decisions:
+- **Monthly AI allowance per user**, such as 100 AI requests a month (drill, plan, change, easier/harder). The app shows "42 of 100 left this month"; when it hits zero, AI pauses until the next month, or the coach can switch to their own key.
+- **A smaller, separate photo allowance**, such as 20 photo-to-drill requests a month, because photos cost the most.
+- **A per-request size limit**: cap the answer length and shrink photos on the device first (the apps already shrink to 1568 px).
+- **A daily and per-minute rate limit**, such as 20 requests a day and a few a minute, so a script or a shared login can't burn a month's budget in an hour.
+- **One account per coach**: sign-in required for included AI, with signs of shared logins (many devices or places at once) flagged.
+- **A hard monthly spending limit set at the AI company** on our key, so the total bill can never pass a set amount even if something goes wrong.
+- **A cheap default model**, with a bigger model only for the hard jobs (photo reading, whole practice plans).
+- **The server keeps the count**, not the browser, since a count in the browser can be reset by clearing site data.
+
+With caps like these, the worst case per user is known in advance: the allowance times the cost per request stays well under the subscription price.
+
+Today, with bring-your-own-key, the cap is the coach's own: the in-app guide tells coaches to set a spend limit at their AI company and to buy a small prepaid balance.
+
+---
+
 ## Costs
 
 | Item | Cost |
@@ -429,3 +468,4 @@ Each app is a static web app. Details are in each folder's own README and docs.
 | ImprovMX forwarding | Free plan |
 | Web3Forms contact form | Free plan (250 submissions per month) |
 | PeerJS matchmaking (Zamboni Race) | Free public service |
+| AI drill tools | Free to us: each coach uses their own AI key (see section 12 for future pricing ideas) |
