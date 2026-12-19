@@ -340,6 +340,23 @@ for (const dev of DEVICES) {
     await page.click('[data-act=animReset]');
   });
 
+  await test(D, '🧊 3D view plays the drill on a 3D rink and goes back to Flat', async () => {
+    await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
+    // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
+    await page.waitForFunction(() => (cam === '3d' && document.querySelector('#v3 canvas')) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 15000 });
+    if (await page.evaluate(() => cam === '3d')) {
+      ok(await page.evaluate(() => getComputedStyle(document.querySelector('#board')).visibility === 'hidden'), 'flat board hidden behind the 3D view');
+      await page.click('#v3bar [data-v=goalie]');
+      ok(await page.evaluate(() => document.querySelector('#v3bar [data-v=goalie]').classList.contains('on')), 'Goalie preset on');
+      await page.evaluate(() => document.querySelector('#btnPlay').click()); await page.waitForTimeout(600);
+      ok(await page.evaluate(() => !!(A && A.playing)), 'plays in 3D');
+      await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
+      await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
+    }
+    await page.evaluate(() => document.querySelector('#camSeg [data-v="flat"]').click());
+    ok(await page.evaluate(() => cam === 'flat' && document.querySelector('#v3').hidden && getComputedStyle(document.querySelector('#board')).visibility === 'visible'), 'back to Flat');
+  });
+
   await test(D, 'Erase drawing asks first', async () => {
     let asked = '';
     page.removeAllListeners('dialog'); page.on('dialog', d => { asked = d.message(); d.dismiss(); });
@@ -653,6 +670,7 @@ for (const dev of DEVICES) {
     await ctx.setOffline(true);
     await p.reload();
     await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
+    ok(await p.evaluate(() => caches.match('../shared/vendor/three/three.min.js').then(r => !!r)), 'three.js for the 3D view is saved for offline');
     await ctx.setOffline(false);
     await ctx.close();
   });

@@ -354,9 +354,31 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **0.5× – 2×** | Playback speed |
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Skating lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
-| **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the rink as if you're watching from the side boards at center ice, like a TV broadcast. **Short side** shows it from behind the right-hand net, looking up the ice, so a rush comes toward you. |
+| **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the rink as if you're watching from the side boards at center ice, like a TV broadcast. **Short side** shows it from behind the right-hand net, looking up the ice, so a rush comes toward you. **3D** plays the drill on a 3D rink with player figures that you can turn and zoom (see [3D view](#3d-view) below). |
 
-**Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted rink fills the screen: in **Half** and **Zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the rink stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+**Camera views** are for watching and showing a drill. Press Play in Long side, Short side or 3D to see the animation from that angle. The tilted rink fills the screen: in **Half** and **Zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the rink stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+
+### 3D view
+
+Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and simple player figures in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck gets a yellow ring.
+
+**Move the camera**
+
+| | Mac | iPhone / iPad |
+|---|---|---|
+| Turn around the rink, or look from higher or lower | Drag | Drag with one finger |
+| Zoom | Scroll, or pinch on the trackpad | Pinch |
+| Slide the view | Shift-drag or right-drag | Drag with two fingers |
+| Back to the camera button's view | Double-click, or tap the button again | Tap the camera button again |
+
+**Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down. In **Half** and **Zone** drills the views start on that part of the rink.
+
+Good to know:
+
+- The 3D view is for watching. To draw or move things, tap **Flat**.
+- The rink uses your rink style and center ice, and the **〰 Lines** button and **Skating lines** setting work the same as in the flat view.
+- The 3D engine (about 150 KB) is saved with the app, so 3D works offline too. It needs the app opened from the website or the Home Screen, not as a file.
+- **🎬 Video**, PNG, PDF and printing still use the flat view.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the rink to edit automatically resets the animation.
 

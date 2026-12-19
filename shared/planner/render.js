@@ -15,7 +15,7 @@ import { $, R1, clockAt, drillClock, esc, fmtDate, sumMin } from './util.js';
 /* ================= rendering ================= */
 export function computeRot(){
   const b=getView(G.drill.view);
-  if(G.cam==='long') return 0; if(G.cam==='short') return 90;
+  if(G.cam==='long'||G.cam==='3d') return 0; if(G.cam==='short') return 90;
   if(G.settings.orient==='h') return 0; if(G.settings.orient==='v') return isLeftView(G.drill.view)?90:-90;
   const r=stage.getBoundingClientRect(); if(!r.width||!r.height) return 0;
   const a=Math.min(r.width/b.w,r.height/b.h), v=Math.min(r.width/b.h,r.height/b.w);

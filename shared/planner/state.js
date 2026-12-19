@@ -16,7 +16,7 @@ G.rot=0, G.cam='flat', G.zoom=null;
 export const CAM={long:40,short:50,shortTall:32};
 export function fitTilt(){
   stage.classList.toggle('tilted',G.cam!=='flat'); board.style.transformOrigin='50% 50%';
-  if(G.cam==='flat'){ board.style.transform=''; return; }
+  if(G.cam==='flat'||G.cam==='3d'){ board.style.transform=''; return; } // 3D draws its own (view3d.js)
   const sr=stage.getBoundingClientRect(); if(!sr.width) return;
   const P=Math.round(Math.max(sr.width,sr.height)*1.5), tall=sr.height>sr.width*1.05,
     // On a tall screen (iPhone, iPad upright) the wide Short side view runs out of width long before
