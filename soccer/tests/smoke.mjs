@@ -56,6 +56,19 @@ async function test(device, name, fn) {
   catch (e) { failed++; results.push(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
 }
 function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+// Picks a toolbar tool. Most tools sit in a group's flyout menu (People, Gear, Skating…):
+// open each group until its flyout has the tool, then tap it.
+async function pickTool(page, t) {
+  const direct = page.locator(`#tools [data-act=tool][data-v="${t}"]`);
+  if (await direct.count()) return direct.click();
+  for (const g of await page.$$eval('#tools [data-act=toolGroup]', bs => bs.map(b => b.dataset.v))) {
+    if (!(await page.locator('#toolFly').count()) || (await page.getAttribute(`#tools [data-act=toolGroup][data-v="${g}"]`, 'aria-expanded')) !== 'true')
+      await page.click(`#tools [data-act=toolGroup][data-v="${g}"]`);
+    const it = page.locator(`#toolFly [data-v="${t}"]`);
+    if (await it.count()) return it.click();
+  }
+  throw new Error('no toolbar tool ' + t);
+}
 
 async function openApp(ctx, url = APP) {
   const page = await ctx.newPage();
@@ -109,15 +122,15 @@ for (const dev of DEVICES) {
 
   await test(D, 'places a player and draws a skate line', async () => {
     const before = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
-    await page.click('[data-act=tool][data-v=player]');
+    await pickTool(page, 'player');
     const c = await stageCenter(page);
     await page.mouse.click(c.x + 30, c.y - 40);
-    await page.click('[data-act=tool][data-v=skate]');
+    await pickTool(page, 'skate');
     await page.mouse.move(c.x + 30, c.y - 40);
     await page.mouse.down();
     for (let i = 1; i <= 12; i++) await page.mouse.move(c.x + 30 + i * 6, c.y - 40 + i * 3);
     await page.mouse.up();
-    await page.click('[data-act=tool][data-v=select]');
+    await pickTool(page, 'select');
     const after = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
     ok(after.o === before.o + 1 && after.l === before.l + 1, JSON.stringify({ before, after }));
   });

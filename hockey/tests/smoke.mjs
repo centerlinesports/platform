@@ -56,6 +56,19 @@ async function test(device, name, fn) {
   catch (e) { failed++; results.push(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
 }
 function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+// Picks a toolbar tool. Most tools sit in a group's flyout menu (People, Gear, Skating…):
+// open each group until its flyout has the tool, then tap it.
+async function pickTool(page, t) {
+  const direct = page.locator(`#tools [data-act=tool][data-v="${t}"]`);
+  if (await direct.count()) return direct.click();
+  for (const g of await page.$$eval('#tools [data-act=toolGroup]', bs => bs.map(b => b.dataset.v))) {
+    if (!(await page.locator('#toolFly').count()) || (await page.getAttribute(`#tools [data-act=toolGroup][data-v="${g}"]`, 'aria-expanded')) !== 'true')
+      await page.click(`#tools [data-act=toolGroup][data-v="${g}"]`);
+    const it = page.locator(`#toolFly [data-v="${t}"]`);
+    if (await it.count()) return it.click();
+  }
+  throw new Error('no toolbar tool ' + t);
+}
 
 async function openApp(ctx, url = APP) {
   const page = await ctx.newPage();
@@ -109,30 +122,63 @@ for (const dev of DEVICES) {
 
   await test(D, 'places a player and draws a skate line', async () => {
     const before = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
-    await page.click('[data-act=tool][data-v=player]');
+    await pickTool(page, 'player');
     const c = await stageCenter(page);
     await page.mouse.click(c.x + 30, c.y - 40);
-    await page.click('[data-act=tool][data-v=skate]');
+    await pickTool(page, 'skate');
     await page.mouse.move(c.x + 30, c.y - 40);
     await page.mouse.down();
     for (let i = 1; i <= 12; i++) await page.mouse.move(c.x + 30 + i * 6, c.y - 40 + i * 3);
     await page.mouse.up();
-    await page.click('[data-act=tool][data-v=select]');
+    await pickTool(page, 'select');
     const after = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
     ok(after.o === before.o + 1 && after.l === before.l + 1, JSON.stringify({ before, after }));
+  });
+
+  await test(D, 'toolbar groups open a flyout, remember the last tool, and close on a rink tap', async () => {
+    const groups = await page.$$eval('#tools [data-act=toolGroup]', bs => bs.map(b => b.dataset.v));
+    ok(groups.join() === 'people,gear,skating,passing,labels', groups.join());
+    ok(!(await page.locator('#tools [data-act=tool][data-v=ref]').count()), 'Referee is in the People flyout, not loose');
+    await page.click('#tools [data-act=toolGroup][data-v=people]');
+    const items = await page.$$eval('#toolFly [data-v]', bs => bs.map(b => b.dataset.v));
+    ok(items.join() === 'player,coach,ref,linesman', items.join());
+    const fr = await page.locator('#toolFly').boundingBox(), vw = page.viewportSize().width;
+    ok(fr.x >= 0 && fr.x + fr.width <= vw, `flyout inside the window: ${JSON.stringify(fr)} / ${vw}`);
+    await page.click('#toolFly [data-v=ref]');
+    ok(!(await page.locator('#toolFly').count()), 'picking an item closes the flyout');
+    ok(await page.getAttribute('#tools [data-act=toolGroup][data-v=people]', 'data-tool') === 'ref', 'group shows the last tool');
+    // Tapping the group again re-opens it with Referee still picked; a rink tap closes it AND places a referee.
+    await pickTool(page, 'select');
+    await page.click('#tools [data-act=toolGroup][data-v=people]');
+    ok(await page.locator('#toolFly [data-v=ref].on').count() === 1, 'Referee is picked again');
+    const n = await page.evaluate(() => drill.objects.filter(o => o.type === 'ref').length);
+    const c = await stageCenter(page);
+    await page.mouse.click(c.x - 70, c.y + 60);
+    ok(!(await page.locator('#toolFly').count()), 'rink tap closes the flyout');
+    ok(await page.evaluate(() => drill.objects.filter(o => o.type === 'ref').length) === n + 1, 'rink tap placed a referee');
+    await page.click('#tools [data-act=undo]');
+    // Escape closes it; the last tool survives a reload (saved on this device).
+    await page.click('#tools [data-act=toolGroup][data-v=passing]');
+    await page.click('#toolFly [data-v=onetimer]');
+    await page.click('#tools [data-act=toolGroup][data-v=gear]');
+    await page.keyboard.press('Escape');
+    ok(!(await page.locator('#toolFly').count()), 'Escape closes the flyout');
+    ok(await page.evaluate(() => JSON.parse(localStorage.getItem('hockeyPlanner.toolLast')).passing) === 'onetimer', 'last tool saved');
+    await pickTool(page, 'select');
+    ok(page.errors.length === 0, page.errors.join('; '));
   });
 
   await test(D, 'Referee, Linesman, One-timer, Rebound and Lane draw; a lane moves nothing', async () => {
     const c = await stageCenter(page);
     const before = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
-    for (const [t, dx] of [['ref', -60], ['linesman', -30]]) { await page.click(`[data-act=tool][data-v=${t}]`); await page.mouse.click(c.x + dx, c.y + 40); }
-    const drag = async (kind, pts) => { await page.click(`[data-act=tool][data-v=${kind}]`); await page.mouse.move(c.x + pts[0][0], c.y + pts[0][1]); await page.mouse.down();
+    for (const [t, dx] of [['ref', -60], ['linesman', -30]]) { await pickTool(page, t); await page.mouse.click(c.x + dx, c.y + 40); }
+    const drag = async (kind, pts) => { await pickTool(page, kind); await page.mouse.move(c.x + pts[0][0], c.y + pts[0][1]); await page.mouse.down();
       for (let i = 1; i < pts.length; i++) for (let j = 1; j <= 6; j++) await page.mouse.move(c.x + pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * j / 6, c.y + pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * j / 6);
       await page.mouse.up(); };
     await drag('onetimer', [[-80, 60], [-40, 20], [0, 50]]);
     await drag('rebound', [[10, 60], [60, 30], [40, 70]]);
     await drag('lane', [[-90, -30], [-20, -50]]);
-    await page.click('[data-act=tool][data-v=select]');
+    await pickTool(page, 'select');
     const r = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length, kinds: drill.lines.map(l => l.kind),
       offs: document.querySelectorAll('#objLayer [clip-path], #board [clip-path]').length,
       lane: !!document.querySelector('#linesLayer linearGradient'), star: [...document.querySelectorAll('#linesLayer path')].some(p => p.getAttribute('fill') === '#f59e0b'),

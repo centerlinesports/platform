@@ -15,7 +15,7 @@ import { $, R1, esc } from '../../shared/planner/util.js';
 /* ================= sport pack: soccer controls ================= */
 // Context bar for a sport tool with nothing selected; null means "not one of mine".
 export function toolCtxH(sel){
-  if(G.tool==='gear') return `<span class="clab">Gear</span>`+segH(GEAR.map(([v,t])=>[v,`<svg viewBox="-6.8 -6.8 13.6 13.6" style="width:22px;height:22px">${objMarkup({type:v},0,0,{k:1,noId:1,noTheme:1})}</svg>${t}`]),G.gearKind,'gearKind')+`<span class="hint">Tap the field to place · turn it with Transform</span>`;
+  if(G.tool==='gear') return `<span class="clab">Training gear</span>`+segH(GEAR.map(([v,t])=>[v,`<svg viewBox="-6.8 -6.8 13.6 13.6" style="width:22px;height:22px">${objMarkup({type:v},0,0,{k:1,noId:1,noTheme:1})}</svg>${t}`]),G.gearKind,'gearKind')+`<span class="hint">Tap the field to place · turn it with Transform</span>`;
   if(sel===null&&G.tool==='puck') return `<span class="clab">Ball</span>`+segH([['puck','⚽ Single ball'],['pucks','⁘ Bag of balls']],G.puckKind,'puckKind')+`<span class="hint">Tap the field to place</span>`;
   if(G.tool==='net') return `<span class="clab">Goal</span>`+segH([['auto','<svg viewBox="-6 -4.2 12 8.4" style="width:38px;height:26px"><g transform="translate(-1 0)">'+netInner()+'</g><g transform="translate(1 0) rotate(180)">'+netInner()+'</g></svg>','Auto: faces the middle'],...NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Opening faces '+d[0]])],G.netDir,'netDir')+`<button class="chip ${G.netMini?'on':''}" data-act="netMini" title="Mini goal" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button>`;
   return null; }

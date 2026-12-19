@@ -12,6 +12,7 @@
 - Custom center logo: a round crest with your team name, a shield with your initials (your own colors), or your own uploaded logo
 - Players (F, W, M, D, G) on two team colors with automatic numbering (F1, F2…), optional roster names and jersey numbers, plus coaches, balls, bags of balls, cones, markers, poles, goals, and mini goals
 - Standard coaching-diagram lines: run (dashed), backpedal, dribble, pass (solid), shot, with stop, pivot, or screen ends, in six colors; per-line start delay and speed for timed runs
+- A grouped toolbar (People, Gear, Running, Pass & shoot, Labels): each group is one button with a menu, and it keeps the last tool you used, so one tap gets it back
 - Gear: hurdles, agility ladders, and mannequins
 - Text labels on the field, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
 - Goals facing up, down, left, or right, plus mini goals

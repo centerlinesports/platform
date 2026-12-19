@@ -165,6 +165,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.5',items:()=>[
+    'A tidier toolbar: the tools now sit in groups (People, Gear, '+(SPORT.id==='hockey'?'Skating':'Running')+', Pass & shoot, Labels). Tap a group to pick a tool from its menu. The group button keeps the last tool you used, so one tap gets it back, and tapping the '+TERM.surface+' closes the menu and places it.',
+    'The old Gear tool is now called Training and is in the Gear group.']},
   {v:'2026.12.19.4',only:'hockey',items:()=>[
     'New line types: One-timer (pass ★ shot), Rebound (shot that bounces off the goalie) and Lane, a shaded shooting or passing lane to show where the puck can go and what a defender should block.',
     'Referee (striped, orange armband) and Linesman (striped, L) in the toolbar. They can skate along lines and show in 🧊 3D.']},

@@ -17,7 +17,7 @@ G.resStyle='classic';
 // Context bar for a sport tool with nothing selected; null means "not one of mine".
 export function toolCtxH(sel){
   if(G.tool==='resurfacer') return `<span class="clab">Resurfacer</span>`+segH(RES_STYLES,G.resStyle,'resStyle')+`<span class="hint">Tap to place · draw a Skate line from it to drive it</span>`;
-  if(G.tool==='gear') return `<span class="clab">Gear</span>`+segH(GEAR.map(([v,t])=>[v,`<svg viewBox="-3.4 -3.4 6.8 6.8" style="width:22px;height:22px">${objMarkup({type:v},0,0,{k:1,noId:1,noTheme:1})}</svg>${t}`]),G.gearKind,'gearKind')+`<span class="hint">Tap the rink to place · turn it with Transform</span>`;
+  if(G.tool==='gear') return `<span class="clab">Training gear</span>`+segH(GEAR.map(([v,t])=>[v,`<svg viewBox="-3.4 -3.4 6.8 6.8" style="width:22px;height:22px">${objMarkup({type:v},0,0,{k:1,noId:1,noTheme:1})}</svg>${t}`]),G.gearKind,'gearKind')+`<span class="hint">Tap the rink to place · turn it with Transform</span>`;
   if(sel===null&&G.tool==='puck') return `<span class="clab">Puck</span>`+segH([['puck','● Single puck'],['pucks','⁘ Pucks']],G.puckKind,'puckKind')+`<span class="hint">Tap the rink to place</span>`;
   if(G.tool==='net') return `<span class="clab">Net</span>`+segH([['auto','<svg viewBox="-6 -4.2 12 8.4" style="width:38px;height:26px"><g transform="translate(-1 0)">'+netInner()+'</g><g transform="translate(1 0) rotate(180)">'+netInner()+'</g></svg>','Auto: faces center ice'],...NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Opening faces '+d[0]])],G.netDir,'netDir')+`<button class="chip ${G.netMini?'on':''}" data-act="netMini" title="Mini net" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button>`;
   return null; }

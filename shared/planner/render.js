@@ -1,12 +1,12 @@
 // Rendering the board, toolbar, drill list and side panels.
 import { G } from './g.js';
-import { LINE_KINDS, TITLE, isLeftView, isLineTool, isSkate } from './constants.js';
+import { DBNAME, LINE_KINDS, TITLE, isLeftView, isLineTool, isSkate } from './constants.js';
 import { SVGI, lineIcon } from './draw.js';
 import { pushUndo } from './edit.js';
 import { TH, getView, ghostMarkup, lineMarkup, objIcon, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
 import { renderRunBar } from './run.js';
 import { aiRenderDraft } from './ai.js';
-import { COLORS, KIND, OBJ_NAMES, ORDER, PLACE_TOOLS, ROLES, SPORT, TERM, isMover } from 'sport/sport.js';
+import { COLORS, KIND, OBJ_NAMES, ORDER, PLACE_TOOLS, ROLES, SPORT, TERM, TOOL_GROUPS, isMover } from 'sport/sport.js';
 import { board, canEdit, ctxEl, fitTilt, getSel, inMulti, linesLayer, maxStep, objLayer, objName, rinkLayer, stage, teamColor, toolsEl, uiLayer, world } from './state.js';
 import { save, touch } from './storage.js';
 import { objCtxEndH, objCtxTopH, toolCtxH } from 'sport/ui.js';
@@ -57,15 +57,55 @@ export function renderUI(){
   if(G.drag&&G.drag.type==='marq'&&G.drag.cur){ const a=G.drag.start,b=G.drag.cur; s+=`<rect x="${R1(Math.min(a.x,b.x))}" y="${R1(Math.min(a.y,b.y))}" width="${R1(Math.abs(a.x-b.x))}" height="${R1(Math.abs(a.y-b.y))}" fill="#3b82f6" fill-opacity=".08" stroke="#2563eb" stroke-width=".35" stroke-dasharray="1.4 .9"/>`; }
   uiLayer.innerHTML=s;
 }
-export const TOOLS=[{id:'select',label:'Select'},{sep:1},...PLACE_TOOLS,{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label})),{sep:1},{id:'paint',label:'Color'},{id:'xform',label:'Transform'}];
+// The toolbar: Select, then the sport's tool groups (TOOL_GROUPS in sport.js: People, Gear,
+// Skating, Pass & shoot, Labels…), then Color and Transform. A group is one button that shows
+// the last tool used in it; tapping it picks that tool and opens a small flyout menu with the
+// rest of the group. A place tool or line kind that no group lists still gets its own button.
+const TLABEL=Object.fromEntries([...PLACE_TOOLS.map(t=>[t.id,t.label]),...LINE_KINDS.map(k=>[k,KIND[k].label]),['select','Select'],['paint','Color'],['xform','Transform']]);
+const GROUPS=TOOL_GROUPS.map(g=>({...g,tools:g.tools.filter(t=>TLABEL[t]&&t!=='select')})).filter(g=>g.tools.length);
+const GROUPED=new Set(GROUPS.flatMap(g=>g.tools));
+const LOOSE=[...PLACE_TOOLS.map(t=>t.id),...LINE_KINDS].filter(t=>!GROUPED.has(t));
+export const toolGroup=id=>GROUPS.find(g=>g.id===id);
+export const groupOf=t=>GROUPS.find(g=>g.tools.includes(t));
+// The last tool used in each group is remembered on this device.
+const LAST_KEY=DBNAME+'.toolLast';
+G.toolLast={}; try{ G.toolLast=JSON.parse(localStorage.getItem(LAST_KEY))||{}; }catch(e){}
+G.fly=null; // id of the group whose flyout is open
+export const lastIn=g=>g.tools.includes(G.toolLast[g.id])?G.toolLast[g.id]:g.tools[0];
+export function setTool(t){
+  G.tool=t; G.drawing=null; if(t!=='select'&&t!=='xform') G.selection=null;
+  const g=groupOf(t); if(g&&G.toolLast[g.id]!==t){ G.toolLast[g.id]=t; try{ localStorage.setItem(LAST_KEY,JSON.stringify(G.toolLast)); }catch(e){} }
+}
+const toolIcon=t=>t==='select'?SVGI.select:SVGI[t]&&t!=='undo'&&t!=='redo'&&t!=='trash'?SVGI[t]:isLineTool(t)?lineIcon(t,'#334155'):objIcon(t);
+const toolBtn=t=>`<button class="tool ${G.tool===t?'on':''}" data-act="tool" data-v="${t}">${toolIcon(t)}<span>${esc(TLABEL[t])}</span></button>`;
+function groupBtn(g){
+  if(g.tools.length===1) return toolBtn(g.tools[0]);
+  const on=g.tools.includes(G.tool), t=on?G.tool:lastIn(g);
+  return `<button class="tool grp ${on?'on':''}" data-act="toolGroup" data-v="${g.id}" data-tool="${t}" aria-haspopup="true" aria-expanded="${G.fly===g.id}" title="${esc(g.label+': '+TLABEL[t])}">${toolIcon(t)}<span>${esc(g.label)}</span></button>`;
+}
 export function renderTools(){
   let h=`<button class="tool" data-act="undo" ${G.undoStack.length?'':'disabled'}>${SVGI.undo}<span>Undo</span></button><button class="tool" data-act="redo" ${G.redoStack.length?'':'disabled'}>${SVGI.redo}<span>Redo</span></button><span class="sep"></span>`;
-  for(const t of TOOLS){ if(t.sep){ h+='<span class="sep"></span>'; continue; }
-    const ic=SVGI[t.id]&&t.id!=='undo'&&t.id!=='redo'&&t.id!=='trash'?SVGI[t.id]:t.id==='select'?SVGI.select:isLineTool(t.id)?lineIcon(t.id,'#334155'):objIcon(t.id);
-    h+=`<button class="tool ${G.tool===t.id?'on':''}" data-act="tool" data-v="${t.id}">${ic}<span>${t.label}</span></button>`; }
+  h+=toolBtn('select')+'<span class="sep"></span>'+GROUPS.map(groupBtn).join('')+LOOSE.map(toolBtn).join('')+'<span class="sep"></span>'+toolBtn('paint')+toolBtn('xform');
   h+=`<span class="sep"></span><button class="tool" data-act="copy" ${getSel()?'':'disabled'}>${SVGI.copy}<span>Copy</span></button><button class="tool ${G.tool==='paste'?'on':''}" data-act="paste" ${G.clip?'':'disabled'}>${SVGI.paste}<span>Paste</span></button><button class="tool" data-act="del" ${getSel()?'':'disabled'}>${SVGI.trash}<span>Delete</span></button>`;
-  toolsEl.innerHTML=h;
+  toolsEl.innerHTML=h; renderFly();
 }
+// The flyout lives on <body>, not in the toolbar, because the toolbar scrolls sideways and
+// would clip it. It sits under its group button, kept inside the window.
+export function renderFly(){
+  let f=$('#toolFly'); const g=G.fly&&canEdit()&&!G.run?toolGroup(G.fly):null;
+  const b=g&&toolsEl.querySelector(`[data-act="toolGroup"][data-v="${g.id}"]`);
+  if(!b){ G.fly=null; if(f) f.remove(); return; }
+  if(!f){ f=document.createElement('div'); f.id='toolFly'; f.className='fly'; f.setAttribute('role','menu'); document.body.appendChild(f); }
+  f.setAttribute('aria-label',g.label);
+  f.innerHTML=`<div class="fh">${esc(g.label)}</div><div class="fr">${g.tools.map(t=>toolBtn(t).replace('<button ','<button role="menuitemradio" aria-checked="'+(G.tool===t)+'" ')).join('')}</div>`;
+  const r=b.getBoundingClientRect(), vw=document.documentElement.clientWidth;
+  f.style.maxWidth=(vw-16)+'px'; const w=f.offsetWidth, x=Math.round(Math.min(Math.max(8,r.left+r.width/2-w/2),vw-8-w));
+  f.style.left=x+'px'; f.style.top=Math.round(r.bottom+8)+'px'; f.style.setProperty('--ax',Math.round(r.left+r.width/2-x-6)+'px');
+}
+// Closing touches only the flyout and aria-expanded, never the toolbar's buttons: it runs on
+// pointerdown, and replacing the button under the finger would swallow that tap's click.
+export function closeFly(){ if(!G.fly) return false; G.fly=null; const f=$('#toolFly'); if(f) f.remove();
+  toolsEl.querySelectorAll('[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false')); return true; }
 export const segH=(items,cur,act)=>`<div class="cseg">${items.map(([v,lab,title])=>`<button class="${v===cur?'on':''}" data-act="${act}" data-v="${v}"${title?` title="${esc(title)}" aria-label="${esc(title)}"`:''} aria-pressed="${v===cur}">${lab}</button>`).join('')}</div>`;
 export const colorsH=cur=>`<div class="swatches">${COLORS.map(c=>`<button class="sw ${c===cur?'on':''}" data-act="color" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`;
 export const stepH=n=>`<div class="stepper"><button data-act="stepDec" aria-label="Earlier step">−</button><span>Step ${n}</span><button data-act="stepInc" aria-label="Later step">+</button></div>`;

@@ -12,6 +12,7 @@
 - Custom center ice: round crest, shield, star badge, or sticks & ribbon with your team name or initials and your own colors (color palette or full color picker), or your own uploaded logo
 - Players (F, C, LW, RW, W, D, LD, RD, G) on two team colors with automatic numbering (F1, F2…), optional roster names and jersey numbers, plus coaches, pucks, puck piles, cones, nets, and an ice resurfacer (three looks) that can drive around the rink during animation, leaving a wet-ice trail
 - Standard line symbols: skate, backward, with puck, pass, board pass, shot, one-timer, rebound, with stop, pivot, or screen ends, plus shaded shooting and passing lanes, in six colors; per-line start delay and speed for timed routes
+- A grouped toolbar (People, Gear, Skating, Pass & shoot, Labels): each group is one button with a menu, and it keeps the last tool you used, so one tap gets it back
 - Gear: tires, sticks, and bumpers
 - Referee (striped, orange armband) and Linesman (striped, L) markers that can skate along lines and show in 3D
 - Text labels on the rink, numbered markers (0–9), a Color tool to repaint any line or object with a tap, and a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item

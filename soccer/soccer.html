@@ -39,6 +39,15 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .tool svg{width:30px;height:22px;display:block}
 .tool.on{background:var(--accentBg);border-color:#93c5fd;color:#1e3a8a;font-weight:600}
 .sep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:6px 4px}
+.tool.grp{position:relative}
+.tool.grp::after{content:'';position:absolute;right:5px;top:5px;width:0;height:0;border-top:6px solid #94a3b8;border-left:6px solid transparent;border-radius:0 2px 0 0}
+.tool.grp.on::after{border-top-color:#3b82f6}
+.fly{position:fixed;z-index:45;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.22);padding:6px}
+.fly::before{content:'';position:absolute;top:-7px;left:var(--ax,30px);width:12px;height:12px;background:#fff;border-left:1px solid #cbd5e1;border-top:1px solid #cbd5e1;transform:rotate(45deg)}
+.fly .fh{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64748b;padding:2px 6px 4px}
+.fly .fr{display:flex;flex-wrap:wrap;gap:2px}
+.fly .tool{min-width:64px;height:54px}
+body.locked .fly,body.running .fly{display:none}
 #ctx{min-height:46px;background:var(--soft);gap:8px}
 .clab{font-weight:700;color:#334155;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;flex:0 0 auto}
 .hint{color:var(--muted);font-size:13px;white-space:nowrap}
@@ -343,7 +352,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.19.3';
+const APP_VERSION='2026.12.19.5';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -355,7 +364,7 @@ const KIND={skate:{label:'Run',speed:14},back:{label:'Backpedal',speed:8},carry:
 const COLORS=['#111827','#ffffff','#dc2626','#2563eb','#facc15','#9333ea'];
 const ROLES=['F','W','M','D','G'];
 const VIEWS={full:{x:-6,y:-6,w:212,h:FW+12},half:{x:94,y:-6,w:112,h:FW+12},zone:{x:128,y:-6,w:78,h:FW+12},halfL:{x:-6,y:-6,w:112,h:FW+12},zoneL:{x:-6,y:-6,w:78,h:FW+12}};
-const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Ball',pucks:'Balls',cone:'Cone',disc:'Marker',pole:'Pole',net:'Goal',minigoal:'Mini goal',text:'Text',number:'Number',hurdle:'Hurdle',ladder:'Ladder',mannequin:'Mannequin',gear:'Gear'};
+const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Ball',pucks:'Balls',cone:'Cone',disc:'Marker',pole:'Pole',net:'Goal',minigoal:'Mini goal',text:'Text',number:'Number',hurdle:'Hurdle',ladder:'Ladder',mannequin:'Mannequin',gear:'Training gear'};
 const GEAR=[['hurdle','Hurdle'],['ladder','Ladder'],['mannequin','Mannequin']];
 const GOAL={net:{h:6.97,d:3.8},minigoal:{h:3,d:2.2}};
 const isGoal=t=>t==='net'||t==='minigoal';
@@ -364,7 +373,14 @@ const isMover=o=>o.type==='player'||o.type==='coach';
 // Things a line snaps to when it starts or ends on them.
 const SNAP_TYPES=['player','coach','puck'];
 // The place-an-object tools, between Select and the line tools.
-const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Ball'},{id:'cone',label:'Cone'},{id:'disc',label:'Marker'},{id:'pole',label:'Pole'},{id:'gear',label:'Gear'},{id:'net',label:'Goal'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
+const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Ball'},{id:'cone',label:'Cone'},{id:'disc',label:'Marker'},{id:'pole',label:'Pole'},{id:'gear',label:'Training'},{id:'net',label:'Goal'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
+// The toolbar's groups (shared/planner/render.js): each is one button with a flyout menu that
+// remembers the last tool used. Ids are PLACE_TOOLS ids and KIND keys.
+const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach']},
+  {id:'gear',label:'Gear',tools:['puck','net','cone','disc','pole','gear']},
+  {id:'running',label:'Running',tools:['skate','back','carry']},
+  {id:'passing',label:'Pass & shoot',tools:['pass','shot']},
+  {id:'labels',label:'Labels',tools:['text','number']}];
 const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all',hlPuck:true};
 const FIELDS={stripes:{label:'Striped grass',bg:'#5aa85a',st:{c:'#64b464',dir:'v',n:14},ln:'#fff'},checker:{label:'Stadium checkerboard',bg:'#3f9a46',st:{c:'#48a650',dir:'chk',n:12},ln:'#fff'},bands:{label:'Horizontal stripes',bg:'#4f9d55',st:{c:'#5aab60',dir:'h',n:8},ln:'#fff'},flat:{label:'Classic coaching board',bg:'#2f8f46',st:null,ln:'#fff'},white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ln:'#16a34a'}};
 // ✨ Describe a drill (shared/planner/ai.js): the field facts the AI needs to place players
@@ -836,7 +852,7 @@ const SVGI={
 /* ================= sport pack: soccer controls ================= */
 // Context bar for a sport tool with nothing selected; null means "not one of mine".
 function toolCtxH(sel){
-  if(G.tool==='gear') return `<span class="clab">Gear</span>`+segH(GEAR.map(([v,t])=>[v,`<svg viewBox="-6.8 -6.8 13.6 13.6" style="width:22px;height:22px">${objMarkup({type:v},0,0,{k:1,noId:1,noTheme:1})}</svg>${t}`]),G.gearKind,'gearKind')+`<span class="hint">Tap the field to place · turn it with Transform</span>`;
+  if(G.tool==='gear') return `<span class="clab">Training gear</span>`+segH(GEAR.map(([v,t])=>[v,`<svg viewBox="-6.8 -6.8 13.6 13.6" style="width:22px;height:22px">${objMarkup({type:v},0,0,{k:1,noId:1,noTheme:1})}</svg>${t}`]),G.gearKind,'gearKind')+`<span class="hint">Tap the field to place · turn it with Transform</span>`;
   if(sel===null&&G.tool==='puck') return `<span class="clab">Ball</span>`+segH([['puck','⚽ Single ball'],['pucks','⁘ Bag of balls']],G.puckKind,'puckKind')+`<span class="hint">Tap the field to place</span>`;
   if(G.tool==='net') return `<span class="clab">Goal</span>`+segH([['auto','<svg viewBox="-6 -4.2 12 8.4" style="width:38px;height:26px"><g transform="translate(-1 0)">'+netInner()+'</g><g transform="translate(1 0) rotate(180)">'+netInner()+'</g></svg>','Auto: faces the middle'],...NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Opening faces '+d[0]])],G.netDir,'netDir')+`<button class="chip ${G.netMini?'on':''}" data-act="netMini" title="Mini goal" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button>`;
   return null; }
@@ -937,15 +953,55 @@ function renderUI(){
   if(G.drag&&G.drag.type==='marq'&&G.drag.cur){ const a=G.drag.start,b=G.drag.cur; s+=`<rect x="${R1(Math.min(a.x,b.x))}" y="${R1(Math.min(a.y,b.y))}" width="${R1(Math.abs(a.x-b.x))}" height="${R1(Math.abs(a.y-b.y))}" fill="#3b82f6" fill-opacity=".08" stroke="#2563eb" stroke-width=".35" stroke-dasharray="1.4 .9"/>`; }
   uiLayer.innerHTML=s;
 }
-const TOOLS=[{id:'select',label:'Select'},{sep:1},...PLACE_TOOLS,{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label})),{sep:1},{id:'paint',label:'Color'},{id:'xform',label:'Transform'}];
+// The toolbar: Select, then the sport's tool groups (TOOL_GROUPS in sport.js: People, Gear,
+// Skating, Pass & shoot, Labels…), then Color and Transform. A group is one button that shows
+// the last tool used in it; tapping it picks that tool and opens a small flyout menu with the
+// rest of the group. A place tool or line kind that no group lists still gets its own button.
+const TLABEL=Object.fromEntries([...PLACE_TOOLS.map(t=>[t.id,t.label]),...LINE_KINDS.map(k=>[k,KIND[k].label]),['select','Select'],['paint','Color'],['xform','Transform']]);
+const GROUPS=TOOL_GROUPS.map(g=>({...g,tools:g.tools.filter(t=>TLABEL[t]&&t!=='select')})).filter(g=>g.tools.length);
+const GROUPED=new Set(GROUPS.flatMap(g=>g.tools));
+const LOOSE=[...PLACE_TOOLS.map(t=>t.id),...LINE_KINDS].filter(t=>!GROUPED.has(t));
+const toolGroup=id=>GROUPS.find(g=>g.id===id);
+const groupOf=t=>GROUPS.find(g=>g.tools.includes(t));
+// The last tool used in each group is remembered on this device.
+const LAST_KEY=DBNAME+'.toolLast';
+G.toolLast={}; try{ G.toolLast=JSON.parse(localStorage.getItem(LAST_KEY))||{}; }catch(e){}
+G.fly=null; // id of the group whose flyout is open
+const lastIn=g=>g.tools.includes(G.toolLast[g.id])?G.toolLast[g.id]:g.tools[0];
+function setTool(t){
+  G.tool=t; G.drawing=null; if(t!=='select'&&t!=='xform') G.selection=null;
+  const g=groupOf(t); if(g&&G.toolLast[g.id]!==t){ G.toolLast[g.id]=t; try{ localStorage.setItem(LAST_KEY,JSON.stringify(G.toolLast)); }catch(e){} }
+}
+const toolIcon=t=>t==='select'?SVGI.select:SVGI[t]&&t!=='undo'&&t!=='redo'&&t!=='trash'?SVGI[t]:isLineTool(t)?lineIcon(t,'#334155'):objIcon(t);
+const toolBtn=t=>`<button class="tool ${G.tool===t?'on':''}" data-act="tool" data-v="${t}">${toolIcon(t)}<span>${esc(TLABEL[t])}</span></button>`;
+function groupBtn(g){
+  if(g.tools.length===1) return toolBtn(g.tools[0]);
+  const on=g.tools.includes(G.tool), t=on?G.tool:lastIn(g);
+  return `<button class="tool grp ${on?'on':''}" data-act="toolGroup" data-v="${g.id}" data-tool="${t}" aria-haspopup="true" aria-expanded="${G.fly===g.id}" title="${esc(g.label+': '+TLABEL[t])}">${toolIcon(t)}<span>${esc(g.label)}</span></button>`;
+}
 function renderTools(){
   let h=`<button class="tool" data-act="undo" ${G.undoStack.length?'':'disabled'}>${SVGI.undo}<span>Undo</span></button><button class="tool" data-act="redo" ${G.redoStack.length?'':'disabled'}>${SVGI.redo}<span>Redo</span></button><span class="sep"></span>`;
-  for(const t of TOOLS){ if(t.sep){ h+='<span class="sep"></span>'; continue; }
-    const ic=SVGI[t.id]&&t.id!=='undo'&&t.id!=='redo'&&t.id!=='trash'?SVGI[t.id]:t.id==='select'?SVGI.select:isLineTool(t.id)?lineIcon(t.id,'#334155'):objIcon(t.id);
-    h+=`<button class="tool ${G.tool===t.id?'on':''}" data-act="tool" data-v="${t.id}">${ic}<span>${t.label}</span></button>`; }
+  h+=toolBtn('select')+'<span class="sep"></span>'+GROUPS.map(groupBtn).join('')+LOOSE.map(toolBtn).join('')+'<span class="sep"></span>'+toolBtn('paint')+toolBtn('xform');
   h+=`<span class="sep"></span><button class="tool" data-act="copy" ${getSel()?'':'disabled'}>${SVGI.copy}<span>Copy</span></button><button class="tool ${G.tool==='paste'?'on':''}" data-act="paste" ${G.clip?'':'disabled'}>${SVGI.paste}<span>Paste</span></button><button class="tool" data-act="del" ${getSel()?'':'disabled'}>${SVGI.trash}<span>Delete</span></button>`;
-  toolsEl.innerHTML=h;
+  toolsEl.innerHTML=h; renderFly();
 }
+// The flyout lives on <body>, not in the toolbar, because the toolbar scrolls sideways and
+// would clip it. It sits under its group button, kept inside the window.
+function renderFly(){
+  let f=$('#toolFly'); const g=G.fly&&canEdit()&&!G.run?toolGroup(G.fly):null;
+  const b=g&&toolsEl.querySelector(`[data-act="toolGroup"][data-v="${g.id}"]`);
+  if(!b){ G.fly=null; if(f) f.remove(); return; }
+  if(!f){ f=document.createElement('div'); f.id='toolFly'; f.className='fly'; f.setAttribute('role','menu'); document.body.appendChild(f); }
+  f.setAttribute('aria-label',g.label);
+  f.innerHTML=`<div class="fh">${esc(g.label)}</div><div class="fr">${g.tools.map(t=>toolBtn(t).replace('<button ','<button role="menuitemradio" aria-checked="'+(G.tool===t)+'" ')).join('')}</div>`;
+  const r=b.getBoundingClientRect(), vw=document.documentElement.clientWidth;
+  f.style.maxWidth=(vw-16)+'px'; const w=f.offsetWidth, x=Math.round(Math.min(Math.max(8,r.left+r.width/2-w/2),vw-8-w));
+  f.style.left=x+'px'; f.style.top=Math.round(r.bottom+8)+'px'; f.style.setProperty('--ax',Math.round(r.left+r.width/2-x-6)+'px');
+}
+// Closing touches only the flyout and aria-expanded, never the toolbar's buttons: it runs on
+// pointerdown, and replacing the button under the finger would swallow that tap's click.
+function closeFly(){ if(!G.fly) return false; G.fly=null; const f=$('#toolFly'); if(f) f.remove();
+  toolsEl.querySelectorAll('[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false')); return true; }
 const segH=(items,cur,act)=>`<div class="cseg">${items.map(([v,lab,title])=>`<button class="${v===cur?'on':''}" data-act="${act}" data-v="${v}"${title?` title="${esc(title)}" aria-label="${esc(title)}"`:''} aria-pressed="${v===cur}">${lab}</button>`).join('')}</div>`;
 const colorsH=cur=>`<div class="swatches">${COLORS.map(c=>`<button class="sw ${c===cur?'on':''}" data-act="color" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`;
 const stepH=n=>`<div class="stepper"><button data-act="stepDec" aria-label="Earlier step">−</button><span>Step ${n}</span><button data-act="stepInc" aria-label="Later step">+</button></div>`;
@@ -1878,6 +1934,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.5',items:()=>[
+    'A tidier toolbar: the tools now sit in groups (People, Gear, '+(SPORT.id==='hockey'?'Skating':'Running')+', Pass & shoot, Labels). Tap a group to pick a tool from its menu. The group button keeps the last tool you used, so one tap gets it back, and tapping the '+TERM.surface+' closes the menu and places it.',
+    'The old Gear tool is now called Training and is in the Gear group.']},
   {v:'2026.12.19.4',only:'hockey',items:()=>[
     'New line types: One-timer (pass ★ shot), Rebound (shot that bounces off the goalie) and Lane, a shaded shooting or passing lane to show where the puck can go and what a defender should block.',
     'Referee (striped, orange armband) and Linesman (striped, L) in the toolbar. They can skate along lines and show in 🧊 3D.']},
@@ -2928,7 +2987,11 @@ function renderSyncBox(){
 const selPlayer=()=>{ const s=getSel(); return s&&s.kind==='obj'&&s.o.type==='player'?s.o:null; };
 const selLine=()=>{ const s=getSel(); return s&&s.kind==='line'?s.l:null; };
 const ACT={
-  tool:b=>{ G.tool=b.dataset.v; G.drawing=null; if(G.tool!=='select'&&G.tool!=='xform') G.selection=null; refresh(); },
+  tool:b=>{ setTool(b.dataset.v); G.fly=null; refresh(); },
+  // A tool group button: picks the group's last tool (or keeps the current one if it's in the group)
+  // and opens the group's flyout; tapping it again closes the flyout.
+  toolGroup:b=>{ const g=toolGroup(b.dataset.v); if(!g) return; if(G.fly===g.id){ closeFly(); return; }
+    if(!g.tools.includes(G.tool)) setTool(lastIn(g)); G.fly=g.id; refresh(); },
   role:b=>{ const o=selPlayer(); if(o){ pushUndo(); o.role=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.playerRole=b.dataset.v; renderTools(); renderCtx(); } },
   team:b=>{ const o=selPlayer(); if(o){ pushUndo(); if(o.team!==b.dataset.v) setRoster(o,''); o.team=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.team=b.dataset.v; renderTools(); renderCtx(); } },
   numInc:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.min(99,(o.num||0)+1); commit(); } },
@@ -3071,7 +3134,14 @@ $('#dNets').addEventListener('change',e=>{ pushUndo(); G.drill.nets=e.target.che
 $('#dNotes').addEventListener('input',e=>{ G.drill.notes=e.target.value; touch(); save(); });
 $('#stnBox').addEventListener('input',e=>{ const st=G.drill.stations; if(e.target.id==='stnEvery'){ st.every=Math.min(60,Math.max(1,parseInt(e.target.value)||5)); } else if(e.target.dataset.stn!=null){ st.names[+e.target.dataset.stn]=e.target.value; renderRink(); } else return; touch(); save(); });
 $('#capBox').addEventListener('input',e=>{ const k=e.target.dataset.cap; if(!k) return; G.drill.captions=G.drill.captions||{}; const v=e.target.value; if(v.trim()) G.drill.captions[k]=v; else delete G.drill.captions[k]; touch(); save(); });
+// The tool flyout closes on any tap outside it (the tap still goes through, so tapping the
+// rink places the tool you just picked), on Escape, and when the toolbar scrolls its button away.
+document.addEventListener('pointerdown',e=>{ if(G.fly&&!(e.target.closest&&e.target.closest('#toolFly,[data-act="toolGroup"]'))) closeFly(); },true);
+$('#tools').addEventListener('scroll',()=>{ if(!G.fly) return; const b=$(`#tools [data-act="toolGroup"][data-v="${G.fly}"]`), r=b&&b.getBoundingClientRect(), t=$('#tools').getBoundingClientRect();
+  if(r&&r.left+r.width/2>t.left&&r.left+r.width/2<t.right) renderFly(); else closeFly(); },{passive:true});
+addEventListener('resize',()=>{ if(G.fly) renderFly(); });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&G.fly&&!modal.classList.contains('show')){ closeFly(); return; }
   if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset.act){ e.preventDefault(); e.target.click(); return; }
   if(e.key==='Escape'&&modal.classList.contains('show')){ closeModal(); return; }
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||modal.classList.contains('show')) return;
