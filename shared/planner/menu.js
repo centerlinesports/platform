@@ -182,8 +182,11 @@ export function openPlanMenu(){
  body.plansAuto #plansEdge{display:block}
 }
 #menu button.mdanger{color:#b91c1c}
-#drawer .sech .csh{display:flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;flex:1;min-width:0;cursor:pointer}
-#drawer .csh .car{display:inline-block;width:12px;font-size:10px;color:#64748b;transition:transform .15s}
+#drawer .sech .csh{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0 8px 0 4px;margin:0 0 0 -4px;min-height:44px;border-radius:9px;font:inherit;font-size:13px;color:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;flex:1;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){#drawer .sech .csh:hover{background:#f1f5f9}}#drawer .sech .csh:active{background:#e2e8f0}
+#drawer .sech .csh:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
+#drawer .csh .car{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 auto;border-radius:6px;background:#e2e8f0;color:#334155;transition:transform .15s}
+#drawer .csh .car svg{width:16px;height:16px}
 #drawer .cs.closed .csh .car{transform:rotate(-90deg)}
 #drawer .cs.closed .csb{display:none}
 #drawer .cs.closed{padding-bottom:6px}
