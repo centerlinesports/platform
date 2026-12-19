@@ -1570,7 +1570,7 @@ const fbOwnLines=(o,s)=>G.drill.lines.filter(l=>l.step===s&&l.kind!=='pass'&&l.k
 function fbRouteIcon(o,code){ const r=fpRoutePts(o,code,fbBallY()); if(!r) return '';
   const pts=r.pts.map(([x,y])=>({x:y-o.y,y:-(x-o.x)})), xs=pts.map(p=>p.x), ys=pts.map(p=>p.y), pad=4;
   const x0=Math.min(...xs,-6)-pad, x1=Math.max(...xs,6)+pad, y0=Math.min(...ys,-10)-pad, y1=Math.max(...ys,4)+pad;
-  return `<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="56" height="56" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><line x1="${x0}" x2="${x1}" y1="-1.5" y2="-1.5" stroke="#94a3b8" stroke-width=".6" stroke-dasharray="1.5 1.5"/>${lineMarkup({kind:r.kind,color:'#111827',end:r.end,points:pts},{w:Math.max(x1-x0,y1-y0)/70})}<circle r="2.4" fill="#1d4ed8"/></svg>`; }
+  return `<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="48" height="48" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><line x1="${x0}" x2="${x1}" y1="-1.5" y2="-1.5" stroke="#94a3b8" stroke-width=".6" stroke-dasharray="1.5 1.5"/>${lineMarkup({kind:r.kind,color:'#111827',end:r.end,points:pts},{w:Math.max(x1-x0,y1-y0)/70})}<circle r="2.4" fill="#1d4ed8"/></svg>`; }
 function fbOpenRoute(){ const s=getSel(); const o=s&&s.o; if(!o) return;
   openModal(`<h3>↗ Route for ${esc(o.role)}${o.num||''}</h3><p class="note" style="margin-top:0">The route tree, numbered 0–9, plus common extras. Routes break toward the sideline or the ball depending on which side of the ball the player lines up. Tap one to draw it in step ${fbStep()}; it replaces this player's route in that step.</p>
    <div class="fbroutes">${FP_ROUTES.map(([c,l])=>`<button class="fbr" data-act="fbRouteGo" data-v="${c}">${fbRouteIcon(o,c)}<span>${/^\d$/.test(c)?`<b>${c}</b> `:''}${esc(l)}</span></button>`).join('')}</div>
@@ -1581,7 +1581,7 @@ function fbOpenBlock(){ G.fbDir=G.fbDir||1;
    <div class="plist">${FP_BLOCKS.map(([k,l,t])=>`<button class="btn" data-act="fbBlockGo" data-v="${k}"><b>${esc(l)}</b><span>${esc(t)}</span></button>`).join('')}</div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 const fbCss=document.createElement('style'); fbCss.textContent=`#ctx .clab{order:-2} #ctx .fblead{order:-1;flex:0 0 auto;font-weight:700}
-.fbroutes{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:6px 0}
+.fbroutes{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:6px 0}
 .fbr{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:6px 4px;font-size:12.5px;color:inherit}
 .fbr b{font:700 13px ui-monospace,Menlo,monospace;color:#b91c1c}`; document.head.append(fbCss);
 function objCtxEndH(o){ return isGoal(o.type)?segH(NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Kicks go '+d[0]]),netDirOf(o),'netDir')+`<button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`:''; }
@@ -4437,8 +4437,8 @@ body.running #pbChip{display:none}
 .pbgrp{font-size:11.5px;color:var(--muted);font-weight:700;margin:2px 0 -2px}
 .pbpackbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:2px 0 10px;background:var(--accentBg);border-color:#bfdbfe}
 .pbpackbtn span,.pbbooks span{font-size:12px;color:var(--muted);font-weight:500}
-.pbbooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:4px 0 6px}
-.pbbooks .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}
+.pbbooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:4px 0 6px}
+.pbbooks .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;white-space:normal;min-width:0}
 .pbprow{display:flex;gap:9px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}
 .pbprow svg{flex:0 0 auto;border-radius:6px;border:1px solid #cbd5e1}
 .pbprow .t{flex:1;min-width:0}

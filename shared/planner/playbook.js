@@ -130,8 +130,8 @@ body.running #pbChip{display:none}
 .pbgrp{font-size:11.5px;color:var(--muted);font-weight:700;margin:2px 0 -2px}
 .pbpackbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:2px 0 10px;background:var(--accentBg);border-color:#bfdbfe}
 .pbpackbtn span,.pbbooks span{font-size:12px;color:var(--muted);font-weight:500}
-.pbbooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:4px 0 6px}
-.pbbooks .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}
+.pbbooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:4px 0 6px}
+.pbbooks .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;white-space:normal;min-width:0}
 .pbprow{display:flex;gap:9px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}
 .pbprow svg{flex:0 0 auto;border-radius:6px;border:1px solid #cbd5e1}
 .pbprow .t{flex:1;min-width:0}
