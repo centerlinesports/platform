@@ -14,7 +14,7 @@ Fix or add something here once and every sport gets it.
 | Animation, video, snapshots, print and PDF | `markup.js`: drawing the rink or field, players, gear, nets or goals, line styles |
 | Plan list, drills, library, templates, version history | `ui.js`: sport-only controls (nets, resurfacer, goals), style and center pickers, logo, first help lines |
 | Storage (IndexedDB), several windows, export/import, drill links | `samples.js`: sample plan, built-in templates, library tags |
-| Run practice, roster, attendance, settings, lock, sync | `app.html` (page, styles, colors), `main.js` (module order, startup), `dev.js` |
+| Run practice, roster, lines, attendance, parent links, settings, lock, sync | `app.html` (page, styles, colors), `main.js` (module order, startup), `dev.js` |
 | Optional: `playbook.js` (Playbook tab, plays, formations, flip, add to practice, wristband and call sheet print) | `samples.js` exports `PLAYBOOK`, and `main.js`/`dev.js` import `playbook.js` after `actions.js` (football does; see football/README.md) |
 
 **How the two meet.** Core modules import the pack as `sport/<file>.js`. In the
@@ -27,7 +27,7 @@ and the pack, in the order the pack's `main.js` imports them, into one
 
 **The pack contract.** A pack must export the names the core imports from
 `sport/...`; for example `SPORT`, `TERM`, `KIND`, `VIEWS`, `PLACE_TOOLS`, `TOOL_GROUPS`,
-`SNAP_TYPES`, `AI_PACK` (sport.js), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
+`SNAP_TYPES`, `AI_PACK`, `TEAM` (sport.js: roster positions and line sets, or `lineSets:null`), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
 `SURFACE_STYLES` (markup.js), `toolCtxH`, `objCtxTopH`, `objCtxEndH`, `placeObj`,
 `PACK_ACT`, `migrateSettings`, `HELP_TOP`, `logoSVG` (ui.js) and `samplePlan`,
 `BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/`, `soccer/src/` or `football/src/`
