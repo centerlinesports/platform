@@ -404,7 +404,12 @@ const DEF_SETTINGS={teams:{A:{name:'Offense',color:'#1d4ed8'},B:{name:'Defense',
 const FIELDS={stripes:{label:'Striped grass',bg:'#4e9a4e',st:{c:'#5aa85a'},ez:'#3f8a42',ln:'#fff'},
   team:{label:'Stadium (end zones in team colors)',bg:'#3f9a46',st:{c:'#48a650'},ez:'team',ln:'#fff'},
   turf:{label:'Turf',bg:'#2f8f46',st:null,ez:'#2a8040',ln:'#fff'},
-  white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ez:null,ln:'#16a34a'}};
+  white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ez:null,ln:'#16a34a'},
+  // MOCKUP (not in the app yet): four looks competitors use, for Kurt to pick from.
+  scout:{label:'Scout card (black and white, prints clean)',bg:'#ffffff',st:null,ez:'#f1f5f9',ln:'#64748b',num:'#334155',noTicks:true},
+  chalk:{label:'Chalkboard (dark board, chalk lines)',bg:'#27332e',st:null,ez:'#2f3d37',ln:'#e8ece4',lo:.7,dark:true,ice:'#27332e',ink:'#f8fafc',chalk:true},
+  depth:{label:'Coach depth grid (yards from the ball)',bg:'#f8fafc',st:null,ez:'#eef2f7',ln:'#94a3b8',depth:true},
+  blue:{label:'Blueprint (dark navy, bright lines)',bg:'#0b2545',st:null,ez:'#0e2d52',ln:'#7dd3fc',lo:.7,dark:true,ice:'#0b2545',ink:'#f8fafc',grid:true}};
 // ✨ Describe a drill (shared/planner/ai.js): the field facts the AI needs to place players
 // and lines. w × h is the drawing area in the same units the drill uses (1 yard = 1.667 units).
 const Y=v=>Math.round(v*100)/100;
@@ -791,7 +796,7 @@ const FIELD_STYLES=Object.fromEntries(Object.entries(FIELDS).map(([k,v])=>[k,{..
 G.themeOverride=null;
 const SURFACE_STYLES=FIELD_STYLES; // the name the shared core uses
 const TH=()=>FIELD_STYLES[G.themeOverride||G.settings.field]||FIELD_STYLES.stripes;
-const inkFix=c=>c;
+const inkFix=c=>{ const T=TH(); return (T.ink&&(c==='#111827'||c==='#111'))?T.ink:c; };
 // A football seen from above, r = half its length; rot turns it (degrees).
 function ballMarkup(x,y,r,rot=0){ const w=r*.6, lw=R1(r*.09);
   return `<g transform="translate(${R1(x)} ${R1(y)})${rot?` rotate(${R1(rot)})`:''}"><ellipse rx="${R1(r)}" ry="${R1(w)}" fill="#8b4513" stroke="#3b1d0a" stroke-width="${R1(r*.1)}"/><path d="M${R1(-r*.72)} ${R1(-w*.55)}Q0 ${R1(-w*.95)} ${R1(r*.72)} ${R1(-w*.55)}M${R1(-r*.72)} ${R1(w*.55)}Q0 ${R1(w*.95)} ${R1(r*.72)} ${R1(w*.55)}" fill="none" stroke="#fff" stroke-width="${lw}" stroke-opacity=".8"/><path d="M${R1(-r*.32)} 0H${R1(r*.32)}" stroke="#fff" stroke-width="${R1(r*.12)}" stroke-linecap="round"/><path d="M${R1(-r*.2)} ${R1(-w*.28)}V${R1(w*.28)}M0 ${R1(-w*.28)}V${R1(w*.28)}M${R1(r*.2)} ${R1(-w*.28)}V${R1(w*.28)}" stroke="#fff" stroke-width="${lw}"/></g>`; }
@@ -820,6 +825,10 @@ function rinkMarkup(sfx,nets,r=0){
     if(F.ez==='team'){ const nm=k=>esc(((G.settings.teams[k]||{}).name||'').toUpperCase().slice(0,14)), fs=k=>R1(Math.min(6,48/Math.max(4,nm(k).length)));
       s+=`<text transform="translate(${R1(GL/2)} ${R1(CY)}) rotate(-90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('A')}" fill="${textOn(teamColor('A'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('A')}</text>`;
       s+=`<text transform="translate(${R1(E+GL/2)} ${R1(CY)}) rotate(90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('B')}" fill="${textOn(teamColor('B'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('B')}</text>`; } }
+  // Blueprint: a faint 1-yard drafting grid under the lines.
+  if(F.grid){ let g=''; for(let yd=0;yd<=120;yd++) g+=`M${R1(yd*YD)} 0V${R1(FW)}`; for(let y=0;y<=FW;y+=YD) g+=`M0 ${R1(y)}H${FL}`; s+=`<path d="${g}" stroke="${LC}" stroke-width=".1" opacity=".22"/>`; }
+  if(F.chalk) s+=`<defs><filter id="chalk${sfx}" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.8 1.2"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>`;
+  s+=`<g${F.lo?` opacity="${F.lo}"`:''}${F.chalk?` filter="url(#chalk${sfx})"`:''}>`;
   s+=`<rect x="0" y="0" width="${FL}" height="${R1(FW)}" fill="none" stroke="${LC}" stroke-width=".7"/>`;
   // yard lines every 5 yards (the goal lines a little wider)
   for(let i=0;i<=20;i++){ const x=R1(GL+i*5*YD); s+=`<line x1="${x}" y1="0" x2="${x}" y2="${R1(FW)}" stroke="${LC}" stroke-width="${i%20?w:.55}"/>`; }
@@ -827,15 +836,23 @@ function rinkMarkup(sfx,nets,r=0){
   let t=''; const hl=Y(.67);
   for(let yd=1;yd<100;yd++){ if(yd%5===0) continue; const x=R1(GL+yd*YD);
     t+=`M${x} .35V${R1(.35+hl)}M${x} ${R1(FW-.35-hl)}V${R1(FW-.35)}M${x} ${R1(HASH-hl/2)}V${R1(HASH+hl/2)}M${x} ${R1(FW-HASH-hl/2)}V${R1(FW-HASH+hl/2)}`; }
-  s+=`<path d="${t}" stroke="${LC}" stroke-width=".25"/>`;
+  if(!F.noTicks) s+=`<path d="${t}" stroke="${LC}" stroke-width=".25"/>`;
+  else { let h=''; for(let yd=1;yd<100;yd++){ if(yd%5===0) continue; const x=R1(GL+yd*YD); h+=`M${x} ${R1(HASH-hl/2)}V${R1(HASH+hl/2)}M${x} ${R1(FW-HASH-hl/2)}V${R1(FW-HASH+hl/2)}`; } s+=`<path d="${h}" stroke="${LC}" stroke-width=".25"/>`; }
   // try (extra point) mark, 3 yards out
   s+=`<path d="M${R1(GL+3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}M${R1(E-3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}" stroke="${LC}" stroke-width=".3"/>`;
   // numbers every 10 yards, 9 yards in from each sideline (bottom ones read from the bottom, top ones from the top)
-  const N=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="${Y(2)}" fill="${LC}" text-anchor="middle" dy=".36em"`;
+  const N=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="${Y(2)}" fill="${F.num||LC}" text-anchor="middle" dy=".36em"`;
   for(let i=1;i<=9;i++){ const x=R1(GL+i*10*YD), n=i<=5?i*10:100-i*10, yb=R1(FW-9*YD), yt=Y(9), sp=Y(.85);
     const num=(y,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><text x="${-sp}" ${N}>${String(n)[0]}</text><text x="${sp}" ${N}>${String(n)[1]}</text></g>`;
     s+=num(yb,0)+num(yt,180);
     if(n<50){ const d=i<5?-1:1, ax=R1(+x+d*Y(2.3)), tri=y=>`<path d="M${ax} ${R1(y-.75)}L${R1(+ax+d*1.3)} ${R1(y)}L${ax} ${R1(+y+.75)}Z" fill="${LC}"/>`; s+=tri(yb)+tri(yt); } }
+  s+='</g>';
+  // Coach depth grid: the line of scrimmage at the ball, and yards from it on every 5-yard line.
+  if(F.depth&&!G.themeOverride){ const b=((G.drill&&G.drill.objects)||[]).find(o=>o.type==='puck');
+    if(b){ const lx=R1(b.x); s+=`<line x1="${lx}" y1="0" x2="${lx}" y2="${R1(FW)}" stroke="#2563eb" stroke-width=".55" stroke-dasharray="1.6 .9"/><text x="${lx}" y="${R1(FW+2.6)}" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="2.3" fill="#2563eb" text-anchor="middle">LOS</text>`;
+      const DN=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="2" text-anchor="middle"`;
+      for(let i=0;i<=20;i++){ const x=GL+i*5*YD, d=Math.round(Math.abs(x-b.x)/YD); if(d<3||d>40) continue; const dd=Math.round(d/5)*5, c=x>b.x?'#0f766e':'#b45309';
+        s+=`<g fill="${c}"><rect x="${R1(x-2.6)}" y="${R1(HASH-1.4-2.4)}" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text x="${R1(x)}" y="${R1(HASH-1.4-.4)}" ${DN} fill="${c}">${x>b.x?'+':'−'}${dd}</text></g>`; } } }
   s+=centerMark(sfx,r);
   if(nets) s+=`<g transform="translate(0 ${R1(CY)})">${goalInner()}</g><g transform="translate(${FL} ${R1(CY)}) rotate(180)">${goalInner()}</g>`;
   return s;

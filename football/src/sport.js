@@ -47,7 +47,12 @@ export const DEF_SETTINGS={teams:{A:{name:'Offense',color:'#1d4ed8'},B:{name:'De
 export const FIELDS={stripes:{label:'Striped grass',bg:'#4e9a4e',st:{c:'#5aa85a'},ez:'#3f8a42',ln:'#fff'},
   team:{label:'Stadium (end zones in team colors)',bg:'#3f9a46',st:{c:'#48a650'},ez:'team',ln:'#fff'},
   turf:{label:'Turf',bg:'#2f8f46',st:null,ez:'#2a8040',ln:'#fff'},
-  white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ez:null,ln:'#16a34a'}};
+  white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ez:null,ln:'#16a34a'},
+  // MOCKUP (not in the app yet): four looks competitors use, for Kurt to pick from.
+  scout:{label:'Scout card (black and white, prints clean)',bg:'#ffffff',st:null,ez:'#f1f5f9',ln:'#64748b',num:'#334155',noTicks:true},
+  chalk:{label:'Chalkboard (dark board, chalk lines)',bg:'#27332e',st:null,ez:'#2f3d37',ln:'#e8ece4',lo:.7,dark:true,ice:'#27332e',ink:'#f8fafc',chalk:true},
+  depth:{label:'Coach depth grid (yards from the ball)',bg:'#f8fafc',st:null,ez:'#eef2f7',ln:'#94a3b8',depth:true},
+  blue:{label:'Blueprint (dark navy, bright lines)',bg:'#0b2545',st:null,ez:'#0e2d52',ln:'#7dd3fc',lo:.7,dark:true,ice:'#0b2545',ink:'#f8fafc',grid:true}};
 // ✨ Describe a drill (shared/planner/ai.js): the field facts the AI needs to place players
 // and lines. w × h is the drawing area in the same units the drill uses (1 yard = 1.667 units).
 const Y=v=>Math.round(v*100)/100;
