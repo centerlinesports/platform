@@ -11,6 +11,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
 | Football Playbook & Practice Planner | [`/football/`](https://centerlinesports.app/football/) | A playbook (plays by formation, flip, wristbands and call sheets) and practice plans that rep the plays, animated on a football field ([`football/README.md`](football/README.md)) |
 | Basketball Practice Planner & Playbook | [`/basketball/`](https://centerlinesports.app/basketball/) | Practice plans and a playbook (sets, inbounds, press breaks, defenses) animated on a basketball court with high school, college or NBA lines ([`basketball/README.md`](basketball/README.md)) |
+| Lacrosse Practice Planner & Playbook | [`/lacrosse/`](https://centerlinesports.app/lacrosse/) | Practice plans and a playbook (sets, man-up and man-down, clears, rides, faceoffs and draws), animated on a lacrosse field with boys' or girls' markings ([`lacrosse/README.md`](lacrosse/README.md)) |
 | Golf Stats | [`/golf/`](https://centerlinesports.app/golf/) | Track every hole (score, fairways, greens in regulation, putts), scorecards, trends and a handicap estimate, with a shared course list to pick from ([`golf/README.md`](golf/README.md)) |
 | Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis with buttons or by tilting (linked from the homepage under **Games**) |
 
@@ -80,7 +81,7 @@ flowchart LR
 | Contact form | Web3Forms (free plan) | Emails contact-form messages to the owner's Gmail (section 4) |
 | Game matchmaking | PeerJS public cloud (free) | Lets Zamboni Race phones find the big screen by room code; the race runs device to device over WebRTC |
 | AI drill builder (optional) | The coach's own Claude, OpenAI or Gemini account | ✨ Describe a drill in the planners calls the AI company straight from the coach's browser with the coach's own key; no Center Line Sports server or cost (section 8) |
-| Automation | GitHub Actions | App tests (hockey, soccer, football, basketball, golf, Zamboni Race); retries a stalled Pages publish |
+| Automation | GitHub Actions | App tests (hockey, soccer, football, basketball, lacrosse, golf, Zamboni Race); retries a stalled Pages publish |
 
 ---
 
@@ -236,20 +237,21 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── favicon.svg, favicon-32.png   Browser tab icon
 │   ├── apple-touch-icon.png          iPhone/iPad Home Screen icon (180×180)
 │   ├── share.png                     Link-preview image (1200×630): "Free practice planners for coaches · Hockey · Soccer"
-│   ├── hockey-/soccer-/football-/basketball-/golf-preview.jpg   "See the apps" screenshots
+│   ├── hockey-/soccer-/football-/basketball-/lacrosse-/golf-preview.jpg   "See the apps" screenshots
 │   └── features/                     Features page screenshots (ai, 3d, practice, golf, everywhere .jpg, 1200px wide)
 ├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
 ├── football/             Football Playbook & Practice Planner (live)
 ├── basketball/           Basketball Practice Planner & Playbook (live)
+├── lacrosse/             Lacrosse Practice Planner & Playbook (live)
 ├── exchange/             🌐 Drill exchange lists (hockey.json; backups/ from admin publishes). Written by the Worker and the in-app admin, not by hand
 ├── workers/drill-exchange/  Cloudflare Worker that adds shared drills to exchange/ (see its README)
 ├── shared/               Code more than one app uses: planner/ (the practice planner core every sport shares), gist-sync.js (sync between devices) and help-chat.js (💬 Ask a question); see shared/README.md
 ├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
 ├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
-└── .github/workflows/    hockey-, soccer-, football-, basketball-, golf-, zamboni-race-tests.yml; pages-retry.yml
+└── .github/workflows/    hockey-, soccer-, football-, basketball-, lacrosse-, golf-, zamboni-race-tests.yml; pages-retry.yml
 ```
 
 Everything in the repo is public and reachable at `centerlinesports.app/<path>`, including the folders that aren't linked from the homepage.
@@ -265,9 +267,9 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 | Header | Wordmark plus a menu: Sports · Features · Games · Apps · Blog · About · FAQ · Contact (Sports, Games, and Apps scroll on the page; the rest open their own pages) |
 | Hero | Logo, "Find your game" eyebrow, "Play at Center Line.", and the intro line, which ends with a red **FREE** "(full version, no ads)" |
 | Free strip | A light-red band under the hero: "Every Center Line Sports app is **FREE**. No ads, no account." (`.free-strip`; the red bold word is `.free`) |
-| Sports | Hockey, Soccer, Football, Basketball and Golf cards in two columns, a navy **See all features →** banner (`.all-features`, links `/features/`), then the coming-soon cards (Baseball, Lacrosse, Volleyball), each with a one-line description of what its planner is planned to do |
+| Sports | Hockey, Soccer, Football, Basketball, Lacrosse and Golf cards in two columns, a navy **See all features →** banner (`.all-features`, links `/features/`), then the coming-soon cards (Baseball, Volleyball), each with a one-line description of what its planner is planned to do |
 | Games | One full-width card, **Zamboni Race** ("03 / Party game", ice-blue "Play now" tag) → `/zamboni-race/` |
-| See the apps | Hockey, Soccer, Football, Basketball and Golf screenshots (two columns); each opens its app. |
+| See the apps | Hockey, Soccer, Football, Basketball, Lacrosse and Golf screenshots (two columns); each opens its app. |
 | Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
 | Footer | © year (filled in automatically), Blog, About, FAQ, and Contact links |
 
@@ -286,7 +288,7 @@ These pages share one look (`blog/blog.css`): the same header menu, a navy hero 
 | Page | Path | Contents |
 |---|---|---|
 | About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, the business card (front PNG from `brand/business-card/`, tilted -3.5° with a shadow), values, contact panel |
-| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (live sports and coming-soon sports; Practice plans, Playbook, Stats, Lineups & rotations, Best for; turns into cards under 640px), then six sections, biggest first: AI coach, See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
+| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (live sports and coming-soon sports; Practice plans, Playbook, Stats, Lineups & rotations, Best for; turns into cards under 640px), then six sections, biggest first: AI coach, See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
 | FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
 | Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
 
@@ -346,13 +348,13 @@ Writing tips: lead with what the reader gets, use short sections with headings, 
 
 Each app is a static web app. Details are in each folder's own README and docs.
 
-| | Hockey / Soccer / Football / Basketball planners | Golf Stats | Zamboni Race |
+| | Hockey / Soccer / Football / Basketball / Lacrosse planners | Golf Stats | Zamboni Race |
 |---|---|---|---|
-| Code | One shared planner core (`shared/planner/`, ES modules) plus a small sport pack in each app's `src/`, joined into one `hockey.html` / `soccer.html` / `football.html` / `basketball.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS), `golf.js` (logic) and `courselist.js` (shared course list); no app build. `build.mjs` only makes `how-to.html` and copies the shared `gistsync.js` and `helpchat.js` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
+| Code | One shared planner core (`shared/planner/`, ES modules) plus a small sport pack in each app's `src/`, joined into one `hockey.html` / `soccer.html` / `football.html` / `basketball.html` / `lacrosse.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS), `golf.js` (logic) and `courselist.js` (shared course list); no app build. `build.mjs` only makes `how-to.html` and copies the shared `gistsync.js` and `helpchat.js` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
 | Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to our servers; optional sync goes to the user's own GitHub (below). | localStorage key `clsGolf.v1` (courses and rounds), settings in `clsGolf.settings`. Nothing is sent to our servers; optional sync goes to the user's own GitHub. The shared course list is the static file `golf/courses.json`, edited in the app and published to this repo with a GitHub token. The optional online course search asks OpenGolfAPI, and only on a tap: it sends the typed name or a location rounded to about a mile. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
 | Moving data | Optional sync between devices through an encrypted secret Gist in the user's own GitHub account (`shared/gist-sync.js`); Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Optional sync between devices (same `shared/gist-sync.js` engine as the planners); Export/Import one JSON backup; import merges by id | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
 | Parent & player link | A read-only team page for families (`shared/planner/parents.js`): a snapshot packed into the link, or one season-long link whose data sits encrypted in a second secret gist in the coach's own GitHub (the Sync token), updated after each sync. No server of ours, no accounts; player names only if the coach turns them on | — | — |
-| Offline | `sw.js` service worker keeps a copy; shows an **Update ready** popup (Update now / Not now) when a new `hockey.html` / `soccer.html` / `football.html` / `basketball.html` is posted | `sw.js` keeps a copy for use on the course with no signal; same **Update ready** popup, only when `golf.js` `VERSION` changes | Needs a connection (phones talk to the big screen live) |
+| Offline | `sw.js` service worker keeps a copy; shows an **Update ready** popup (Update now / Not now) when a new `hockey.html` / `soccer.html` / `football.html` / `basketball.html` / `lacrosse.html` is posted | `sw.js` keeps a copy for use on the course with no signal; same **Update ready** popup, only when `golf.js` `VERSION` changes | Needs a connection (phones talk to the big screen live) |
 | Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | `manifest.webmanifest` | `app/manifest.webmanifest` |
 | Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | Playwright smoke tests in `golf/tests/` (also check the golf math) | `node --test` unit tests in `test/`; the workflow also fails if `app/` doesn't match the source |
 | Version | `APP_VERSION` in each `src/sport.js` (a date, like 2026.12.18), shown in the bottom bar and Settings → Data; tap it for What's new (`CHANGES` in `shared/planner/menu.js`) | `VERSION` in `golf.js`, shown in the ⋯ menu | `src/version.js`, shown in the game with a What's new popup |
@@ -361,7 +363,7 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 ### AI drill builder: bring your own key (design decision, 2026-12-18)
 
-**What it does.** In Hockey, Soccer, Football and Basketball, ✨ Describe a drill turns a typed or spoken description ("2 on 0 from opposite corners, pass down the ice, shoot on the goalie") into a drawn, animated drill: players, lines, passes, shots, steps, captions and notes. It opens as a draft the coach can Keep, Change, Try again or Discard. The code is one shared core module, `shared/planner/ai.js`, so every sport gets it; each sport pack adds only `AI_PACK` in `sport.js` (surface size and landmarks).
+**What it does.** In Hockey, Soccer, Football, Basketball and Lacrosse, ✨ Describe a drill turns a typed or spoken description ("2 on 0 from opposite corners, pass down the ice, shoot on the goalie") into a drawn, animated drill: players, lines, passes, shots, steps, captions and notes. It opens as a draft the coach can Keep, Change, Try again or Discard. The code is one shared core module, `shared/planner/ai.js`, so every sport gets it; each sport pack adds only `AI_PACK` in `sport.js` (surface size and landmarks).
 
 **Why "bring your own key" (chosen over running our own AI server):**
 - **No cost and no server for Center Line Sports.** The site stays static GitHub Pages. Each coach pays the AI company directly, about 1 to 5 cents a drill, from a prepaid balance they control.
@@ -400,11 +402,11 @@ Each app is a static web app. Details are in each folder's own README and docs.
 1. Work in the clone at `~/Developer/centerlinesports/platform`. Start from `main`: `git switch main && git pull`, then `git switch -c hockey/short-description`.
 2. Preview with `python3 -m http.server 8000` and open `http://localhost:8000`.
 3. Commit, push the branch, and merge it with a pull request. Never push to `main` directly. Merging publishes in about 1–2 minutes.
-4. For the planners, edit the sport's `src/` or the shared core in `shared/planner/`, run `node hockey/build.mjs`, `node soccer/build.mjs`, `node football/build.mjs` and `node basketball/build.mjs`, and commit the source and the built HTML. A core change reaches every planner.
+4. For the planners, edit the sport's `src/` or the shared core in `shared/planner/`, run `node hockey/build.mjs`, `node soccer/build.mjs`, `node football/build.mjs`, `node basketball/build.mjs` and `node lacrosse/build.mjs`, and commit the source and the built HTML. A core change reaches every planner.
    For Golf Stats, edit `golf/index.html`, `golf/golf.js` and `golf/courselist.js` directly; after changing `golf/HOW-TO-USE.md` or anything in `shared/`, run `node golf/build.mjs`.
 5. For Zamboni Race, edit `src/` and `public/`, run `npm run build:web app` in `zamboni-race/`, and commit `app/` too. Bump the version and add a What's new entry as its README describes.
 
-**Adding a coming-soon sport as a live app:** add its folder (for example `/baseball/`) with a sport pack copied from `hockey/`, `soccer/`, `football/` or `basketball/` (Basketball, December 2026, is the most recent example to follow) (see `shared/README.md`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
+**Adding a coming-soon sport as a live app:** add its folder (for example `/baseball/`) with a sport pack copied from `hockey/`, `soccer/`, `football/` or `basketball/` (Basketball and Lacrosse, December 2026, are the most recent examples to follow; Lacrosse also shows a sport with two sets of field markings) (see `shared/README.md`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
 
 **Releases:** tag each app separately, for example `hockey-v1.2.0`. Zamboni Race also carries its version in `zamboni-race/src/version.js` and `package.json`.
 

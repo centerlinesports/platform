@@ -4,7 +4,7 @@ Code that more than one Center Line Sports app uses.
 
 ## planner/: the practice planner core
 
-Every practice planner (hockey, soccer, football and basketball today; lacrosse,
+Every practice planner (hockey, soccer, football, basketball and lacrosse today;
 baseball and volleyball next) is this one core plus a small **sport pack**.
 Fix or add something here once and every sport gets it.
 
@@ -15,7 +15,7 @@ Fix or add something here once and every sport gets it.
 | Plan list, drills, library, templates, version history | `ui.js`: sport-only controls (nets, resurfacer, goals), style and center pickers, logo, first help lines |
 | Storage (IndexedDB), several windows, export/import, drill links | `samples.js`: sample plan, built-in templates, library tags |
 | Run practice, roster, lines, attendance, parent links, settings, lock, sync | `app.html` (page, styles, colors), `main.js` (module order, startup), `dev.js` |
-| Optional: `playbook.js` (Playbook tab, plays, formations, flip, add to practice, wristband and call sheet print) | `samples.js` exports `PLAYBOOK`, and `main.js`/`dev.js` import `playbook.js` after `actions.js` (football, hockey and basketball do). `PLAYBOOK.first:false` keeps Plans as the first tab (hockey); optional `sides` relabels the ＋ Play groups and `sheetHint` the call-sheet example tags |
+| Optional: `playbook.js` (Playbook tab, plays, formations, flip, add to practice, wristband and call sheet print) | `samples.js` exports `PLAYBOOK`, and `main.js`/`dev.js` import `playbook.js` after `actions.js` (football, hockey, basketball and lacrosse do). `PLAYBOOK.first:false` keeps Plans as the first tab (hockey); optional `sides` relabels the ＋ Play groups, `packFilters` sets the 📚 Play pack filter chips (football's defaults if unset; lacrosse sets its own) and `sheetHint` the call-sheet example tags |
 
 **How the two meet.** Core modules import the pack as `sport/<file>.js`. In the
 unbuilt source, `<sport>/src/app.html` has an import map (`"sport/": "./"`) that
@@ -36,7 +36,7 @@ as the starting point for a new sport. `TOOL_GROUPS` lists the toolbar's groups
 flyout menu that remembers the last tool used (localStorage `<id>Planner.toolLast`). A tool
 no group lists gets its own button, and a group of one is a plain button. `SPORT.since` (optional) hides What's new entries older than the sport's first release. A field style from `TH()` may set `live:true` when its drawing depends on where things are (football's Coach depth grid); the core then redraws the field on every refresh. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
-Each `KIND` entry is `{label, speed}`; add `move:true` for a line that moves a player like `skate`, `back` and `carry` do (football's Block and Motion), `still:true` for a marking that moves
+Each `KIND` entry is `{label, speed}`; add `move:true` for a line that moves a player like `skate`, `back` and `carry` do (football's Block and Motion, lacrosse's Ground ball and Pick), `ball:true` for a line that moves the player and carries the ball like `carry` (lacrosse's Dodge; `isCarry()` in constants.js), `still:true` for a marking that moves
 nothing when animated and keeps only its two ends (hockey's Lane), `wide:true` for
 a width handle and Fade/Solid shading (also the Lane), and `bend:true` for a two-part line whose
 toolbar and legend icon should bend (One-timer, Rebound). A kind without `move` moves the ball (basketball's Handoff, beside Pass and Shot).
@@ -51,7 +51,7 @@ the pack, a direct `fetch()` to the AI company, and `aiBuildDrill()`, which turn
 JSON into a checked, normal drill. Each pack exports `AI_PACK` from `sport.js`:
 `{w, h, unit, guide}`, the surface size in drill units and a plain-English description of the
 landmarks (lines, nets/goals, faceoff dots, corners) with their coordinates, plus an optional
-`sketch` line (how coaches draw that sport, for 📷 Photo). A new sport needs only that. The same
+`sketch` line (how coaches draw that sport, for 📷 Photo) and optional `examples` (`{drill, change, plan}`: worked JSON examples in this sport's words, used instead of hockey's; lacrosse has them). A new sport needs only that. The same
 module also does ✨ Change this drill (with Easier, Harder, Age group), ✨ Plan a practice and 📷 Photo. The design and trade-offs are in section 8 of the site `README.md`.
 
 **🧊 3D view (`planner/view3d.js`).** Plays the drill on a 3D surface with three.js, which is
@@ -84,10 +84,10 @@ the ids to fade. `hlReceivers` and `hlPressers` find the pass target and the nea
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 
 ```
-node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs
+node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs
 ```
 
-CI (`hockey-tests.yml`, `soccer-tests.yml`, `football-tests.yml`, `basketball-tests.yml`) runs on any change under `shared/`.
+CI (`hockey-tests.yml`, `soccer-tests.yml`, `football-tests.yml`, `basketball-tests.yml`, `lacrosse-tests.yml`) runs on any change under `shared/`.
 Both builds fail if two modules declare the same top-level name.
 
 ## vendor/three/: three.js for the 3D view
@@ -105,7 +105,7 @@ no account with us. Used by Hockey, Soccer and Golf.
 `planner/sync.js`) and their builds inline it. Golf keeps a byte-for-byte copy,
 `golf/gistsync.js`, which `node golf/build.mjs` writes (its `--check` fails if
 the copy drifts). After a change, run
-`node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node golf/build.mjs`.
+`node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node golf/build.mjs`.
 Every top-level name starts with `gs`/`GS` so it can't clash with app code in one script.
 
 **Using it in an app:** describe the collections and how to apply a merge;
@@ -151,5 +151,5 @@ console (`askTop('…')` in the built planners, `golf.askTop('…')` in Golf).
 **Editing:** the planners import it through `planner/ask.js` and their builds inline
 it. Golf keeps a byte-for-byte copy, `golf/helpchat.js`, which `node golf/build.mjs`
 writes and loads with a dynamic `import()` the first time the chat opens. After a
-change, run `node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node golf/build.mjs`.
+change, run `node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node golf/build.mjs`.
 Every top-level name starts with `hc`/`HC`.

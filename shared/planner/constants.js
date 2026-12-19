@@ -13,7 +13,9 @@ export const TITLE=SPORT.title||SPORT.name+' Plans';
 export const LINE_KINDS=Object.keys(KIND);
 export const isLineTool=t=>LINE_KINDS.includes(t);
 // Lines that move a player (not the puck or ball). A pack can add its own with move:true (football's Block, Motion).
-export const isSkate=k=>k==='skate'||k==='back'||k==='carry'||!!(KIND[k]&&KIND[k].move);
+export const isSkate=k=>k==='skate'||k==='back'||k==='carry'||!!(KIND[k]&&(KIND[k].move||KIND[k].ball));
+// Lines that move a player AND the puck or ball with them: carry, plus a pack's ball:true kinds (lacrosse's Dodge).
+export const isCarry=k=>k==='carry'||!!(KIND[k]&&KIND[k].ball);
 export const isLeftView=v=>v==='halfL'||v==='zoneL';
 export const RED='#c8102e', BLUE='#0033a0';
 export const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';

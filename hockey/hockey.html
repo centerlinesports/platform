@@ -446,7 +446,9 @@ const TITLE=SPORT.title||SPORT.name+' Plans';
 const LINE_KINDS=Object.keys(KIND);
 const isLineTool=t=>LINE_KINDS.includes(t);
 // Lines that move a player (not the puck or ball). A pack can add its own with move:true (football's Block, Motion).
-const isSkate=k=>k==='skate'||k==='back'||k==='carry'||!!(KIND[k]&&KIND[k].move);
+const isSkate=k=>k==='skate'||k==='back'||k==='carry'||!!(KIND[k]&&(KIND[k].move||KIND[k].ball));
+// Lines that move a player AND the puck or ball with them: carry, plus a pack's ball:true kinds (lacrosse's Dodge).
+const isCarry=k=>k==='carry'||!!(KIND[k]&&KIND[k].ball);
 const isLeftView=v=>v==='halfL'||v==='zoneL';
 const RED='#c8102e', BLUE='#0033a0';
 const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
@@ -1857,7 +1859,7 @@ function buildTimeline(){
       const p0=l.points[0]; let actor=null, puck=null;
       if(l.actor&&objById(l.actor)) actor=l.actor; else actor=nearestId(startPos,isSkate(l.kind)?mover:puckF,p0,R,claimed);
       if(actor) claimed.add(actor);
-      if(l.kind==='carry'){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
+      if(isCarry(l.kind)){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
       const ao=actor&&objById(actor), res=ao&&ao.type==='resurfacer';
       const move=Math.max(0.3,S.len/((res?7:KIND[l.kind].speed)*(l.speed||1))), delay=Math.max(0,+l.delay||0), dur=delay+move;
       tracks.push({l,S,actor,puck,dur,move,delay,res,trail:res&&ao.style==='trail'});
@@ -1876,7 +1878,7 @@ function computeFrame(){
   for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), d=f*tr.S.len, p=at(tr.S,d), inAir=!isSkate(tr.l.kind)&&f>0&&f<1;
     if(tr.trail&&d>0.2){ const a=tr.S.pts.filter((q,i)=>tr.S.cum[i]<d); a.push({x:p.x,y:p.y}); trails.push(a); }
     if(tr.actor){ pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; if(inAir) flying.add(tr.actor); } else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind),inAir});
-    if(tr.l.kind==='carry'){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
+    if(isCarry(tr.l.kind)){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
   G.frame={pos,ghosts,trails,hl:puckCarriers(pos,ghosts,flying)};
 }
 // Who has the puck (or ball) right now: the player or coach nearest each puck that is not in the air
@@ -2419,7 +2421,7 @@ function linesNotes(d){ const u=d&&d.useLines; if(!u) return ''; return LINE_SET
 .rx{border:0;background:none;color:#94a3b8;font-size:16px;height:36px;border-radius:8px}.rx:hover{background:#fee2e2;color:#b91c1c}
 .lnrow{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.lnrow>b{width:62px;flex:none;font-size:13.5px;padding-top:9px}
 .lnslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px;flex:1;min-width:0}
-.lns{display:flex;align-items:center;gap:5px;min-width:0}.lns span{width:24px;flex:none;font-size:12px;font-weight:700;color:#64748b;text-align:right}
+.lns{display:flex;align-items:center;gap:5px;min-width:0}.lns span{min-width:24px;flex:none;font-size:12px;font-weight:700;color:#64748b;text-align:right}
 .lns select{flex:1;min-width:0;width:100%;font-size:16px;height:36px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
 .tmwarn{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 9px;font-size:13.5px;margin:4px 0 6px}
 .tlrow{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:14px}.tlrow>span{font-weight:600;color:#334155}.tlrow>b{flex:1;font-weight:600}
@@ -3164,6 +3166,13 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.21',only:'lacrosse',items:()=>[
+    '🥍 Welcome to Lacrosse Plans: draw, animate and run lacrosse practices on a 110 × 60 yard field, with goals 15 yards in so you can play behind the cage.',
+    'Settings → Look → Markings: boys\' lines (restraining and wing lines, the center X), girls\' lines (center circle, 8-meter arc and 12-meter fan) or both.',
+    'Lacrosse positions (A, M, D, G, FOGO, LSM, SSDM) and lacrosse lines: Run, Cradle, Dodge (moves the ball with the player), Ground ball, Backpedal, Pick (ends in a T), Pass and Shot.',
+    '⭐ 27 starter drills (ground balls, passing, dodging, shooting, fast breaks, slides, clears, rides, faceoffs and the draw) and six drawn starter practices: U8, U10, U12, U14, high school and girls.',
+    'Playbook tab: 2-3-1, 1-4-1, 2-2-2, 3-3 and 1-3-2 sets, fast breaks, man-up and man-down, clears, rides, faceoffs and the draw, with 21 ready-made plays and playbooks by age in 📚 Play pack.',
+    '👥 Team → Lines: three midfield lines, attack, close defense, two faceoff units (FOGO and LSM) and goalies. Use lines puts their names on the players in a drill.']},
   {v:'2026.12.19.20',only:'basketball',items:()=>[
     'New: the Basketball practice planner and Playbook. A 94 × 50 ft court with Full, Half and Close views, and High school, College or NBA lines (⚙︎ Settings → Look → Court lines).',
     'Basketball positions (PG, SG, SF, PF, C, plus G and F) and basketball lines: Cut, Dribble (zigzag), Slide, Screen (ends in a T), Pass, Handoff and Shot.',
@@ -3661,7 +3670,7 @@ function aiBuildDrill(j,base){
     for(const [id,e] of Object.entries(ends)) pos[id]={...e};
   });
   // A drill with passes or shots needs a puck/ball: add one in front of the first player who has it.
-  if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||l.kind==='carry'); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
+  if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||isCarry(l.kind)); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
   const cap=j.captions&&typeof j.captions==='object'?j.captions:{}; steps.forEach((s,si)=>{ const c=cap[s]??cap[String(s)]; if(c&&String(c).trim()) d.captions[si+1]=String(c).slice(0,140); });
   d.ai=true; // marks a draft (removed by Keep)
   return normDrill(d);
@@ -3689,6 +3698,10 @@ const AI_EXAMPLES={hockey:'2 on 0: two lines in opposite corners. The first play
   football:'Slant-flat vs air: shotgun QB, center, two receivers on the left. The outside receiver runs a slant, the slot runs to the flat, and the QB throws to the slant.',
   basketball:'Pick and roll 2 on 0: the guard at the top of the key, the center at the elbow. The center sets a screen, the guard dribbles off it, the center rolls to the rim and the guard passes to him for a layup.'};
 const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish',football:'For example: add a linebacker and a corner, or make it a run play',basketball:'For example: add two defenders, or make it a dribble handoff'};
+// A pack can bring its own examples: AI_PACK.examples {drill, change, plan} (lacrosse does).
+const AI_EXX=AI_PACK.examples||{};
+if(AI_EXX.drill) AI_EXAMPLES[SPORT.id]=AI_EXX.drill;
+if(AI_EXX.change) AI_CHANGE_EX[SPORT.id]=AI_EXX.change;
 const aiIsEmpty=d=>!d||(!d.objects.length&&!d.lines.length);
 // The window. mode 'new' draws a new drill (words and/or a photo); 'change' changes the open drill.
 function aiOpen(mode){
@@ -3820,6 +3833,7 @@ function aiRetry(){ if(G.aiDraft) aiGenerate('', 'retry'); }
 // and notes, with the setup written out, and the coach can draw it or try ✨ Change on it.
 G.aiPlanDraft=null; // {id, prevId, text} while a new AI plan is showing
 const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.',football:'90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.',basketball:'75 minutes, U12, work on ball screens and help defense. 10 players, two baskets.'};
+if(AI_EXX.plan) AI_PLAN_EX[SPORT.id]=AI_EXX.plan;
 function aiPlanSystem(){
   const S=SPORT.name.toLowerCase();
   return `You plan ${S} practices for a coach's practice-planning app. The coach describes the practice in plain words (length, age group or level, number of players, the skill or system to work on). You return the plan as JSON. The app then draws each drill on the ${TERM.surface} from your "draw" text, so describe each drill precisely.
@@ -4541,7 +4555,7 @@ new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G
 // first (true: a new device opens on the Playbook tab), practiceLabel (the other tab's name, 'Plans' if unset),
 // sides ([[side, label]] for the ＋ Play tabs, ids offense|defense|special|flag; football's labels if unset;
 // formations may carry group (a heading) and view), sheetHint (example tags in the call sheet button),
-// pack ([{id,tags,drill}] ready-made plays, never saved until added) and books ([{id,name,note,plays:[pack ids]}]
+// pack ([{id,tags,drill}] ready-made plays, never saved until added), packFilters (its filter chips; football's if unset) and books ([{id,name,note,plays:[pack ids]}]
 // age-level sets of the pack)}.
 //
 // How it is stored: the playbook is one plan with book:true, and each play is a drill in it with
@@ -4804,7 +4818,7 @@ function pbPackRenderList(){ const box=$('#pbPackList'); if(!box) return; const 
   document.querySelectorAll('#pbPackF .tag').forEach(t=>t.classList.toggle('on',t.dataset.v===G.pbPackF));
   box.innerHTML=list.length?list.map(e=>{ const d=e.drill, has=pbHas(e.id); return `<div class="pbprow">${playMini(d,64,42)}<div class="t"><b>${esc(d.name)}</b><small>${esc([d.formation,...(d.tags||[]).slice(0,3)].filter(Boolean).join(' · '))}</small></div>${has?`<span class="pbok" title="Already in your Playbook">✓ Added</span>`:`<button class="btn sm" data-act="pbPackAdd" data-v="${e.id}" aria-label="Add ${esc(d.name)}">＋ Add</button>`}</div>`; }).join(''):`<p class="pbempty">No plays match.</p>`; }
 function pbOpenPack(){ const books=PLAYBOOK.books||[], pack=PLAYBOOK.pack||[];
-  const filters=['','Run','Pass','Screen','RPO','Play action','Defense','Special teams','Flag'].filter(t=>!t||pack.some(e=>(e.drill.tags||[]).includes(t)));
+  const filters=['',...(PLAYBOOK.packFilters||['Run','Pass','Screen','RPO','Play action','Defense','Special teams','Flag'])].filter(t=>!t||pack.some(e=>(e.drill.tags||[]).includes(t)));
   openModal(`<div class="shead" style="margin-bottom:4px"><h3>📚 Play pack</h3><button class="btn" data-act="closeModal">Done</button></div>
    <p class="note" style="margin-top:0">${pack.length} ready-made plays, drawn and animated with coaching notes. Adding one puts your own copy in the Playbook to change however you like.</p>
    ${books.length?`<div class="pbsub">Playbooks by age</div><div class="pbbooks">${books.map(k=>{ const left=k.plays.filter(id=>!pbHas(id)).length; return `<button class="btn" data-act="pbBook" data-v="${k.id}"${left?'':' disabled'}><b>${esc(k.name)}</b><span>${k.plays.length} plays${left?left<k.plays.length?` · ${left} new`:'':' · all added'}</span></button>`; }).join('')}</div>`:''}

@@ -4,7 +4,7 @@
 // first (true: a new device opens on the Playbook tab), practiceLabel (the other tab's name, 'Plans' if unset),
 // sides ([[side, label]] for the ＋ Play tabs, ids offense|defense|special|flag; football's labels if unset;
 // formations may carry group (a heading) and view), sheetHint (example tags in the call sheet button),
-// pack ([{id,tags,drill}] ready-made plays, never saved until added) and books ([{id,name,note,plays:[pack ids]}]
+// pack ([{id,tags,drill}] ready-made plays, never saved until added), packFilters (its filter chips; football's if unset) and books ([{id,name,note,plays:[pack ids]}]
 // age-level sets of the pack)}.
 //
 // How it is stored: the playbook is one plan with book:true, and each play is a drill in it with
@@ -279,7 +279,7 @@ function pbPackRenderList(){ const box=$('#pbPackList'); if(!box) return; const 
   document.querySelectorAll('#pbPackF .tag').forEach(t=>t.classList.toggle('on',t.dataset.v===G.pbPackF));
   box.innerHTML=list.length?list.map(e=>{ const d=e.drill, has=pbHas(e.id); return `<div class="pbprow">${playMini(d,64,42)}<div class="t"><b>${esc(d.name)}</b><small>${esc([d.formation,...(d.tags||[]).slice(0,3)].filter(Boolean).join(' · '))}</small></div>${has?`<span class="pbok" title="Already in your Playbook">✓ Added</span>`:`<button class="btn sm" data-act="pbPackAdd" data-v="${e.id}" aria-label="Add ${esc(d.name)}">＋ Add</button>`}</div>`; }).join(''):`<p class="pbempty">No plays match.</p>`; }
 function pbOpenPack(){ const books=PLAYBOOK.books||[], pack=PLAYBOOK.pack||[];
-  const filters=['','Run','Pass','Screen','RPO','Play action','Defense','Special teams','Flag'].filter(t=>!t||pack.some(e=>(e.drill.tags||[]).includes(t)));
+  const filters=['',...(PLAYBOOK.packFilters||['Run','Pass','Screen','RPO','Play action','Defense','Special teams','Flag'])].filter(t=>!t||pack.some(e=>(e.drill.tags||[]).includes(t)));
   openModal(`<div class="shead" style="margin-bottom:4px"><h3>📚 Play pack</h3><button class="btn" data-act="closeModal">Done</button></div>
    <p class="note" style="margin-top:0">${pack.length} ready-made plays, drawn and animated with coaching notes. Adding one puts your own copy in the Playbook to change however you like.</p>
    ${books.length?`<div class="pbsub">Playbooks by age</div><div class="pbbooks">${books.map(k=>{ const left=k.plays.filter(id=>!pbHas(id)).length; return `<button class="btn" data-act="pbBook" data-v="${k.id}"${left?'':' disabled'}><b>${esc(k.name)}</b><span>${k.plays.length} plays${left?left<k.plays.length?` · ${left} new`:'':' · all added'}</span></button>`; }).join('')}</div>`:''}
