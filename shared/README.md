@@ -34,7 +34,7 @@ and the pack, in the order the pack's `main.js` imports them, into one
 as the starting point for a new sport. `TOOL_GROUPS` lists the toolbar's groups
 (`{id,label,tools:[PLACE_TOOLS ids and KIND keys]}`); each becomes one button with a
 flyout menu that remembers the last tool used (localStorage `<id>Planner.toolLast`). A tool
-no group lists gets its own button, and a group of one is a plain button. `SPORT.since` (optional) hides What's new entries older than the sport's first release. `SPORT.id` names the saved data
+no group lists gets its own button, and a group of one is a plain button. `SPORT.since` (optional) hides What's new entries older than the sport's first release. A field style from `TH()` may set `live:true` when its drawing depends on where things are (football's Coach depth grid); the core then redraws the field on every refresh. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
 Each `KIND` entry is `{label, speed}`; add `move:true` for a line that moves a player like `skate`, `back` and `carry` do (football's Block and Motion), `still:true` for a marking that moves
 nothing when animated and keeps only its two ends (hockey's Lane), `wide:true` for

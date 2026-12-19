@@ -161,8 +161,12 @@ Choose the look in **⚙︎ Settings → 🏈 Look** tab by tapping a picture. T
 | **Stadium** | Striped grass with the end zones in your two team colors and the team names written in them (Offense on the left, Defense on the right; change the names and colors in ⚙︎ Settings → 👥 Teams) |
 | **Turf** | Plain bright turf with white lines |
 | **Whiteboard** | White with green lines. Uses the least ink when printing. |
+| **Scout card** | White with grey lines and no one-yard sideline ticks, like a printed play card. Clean for wristbands and scout cards. |
+| **Chalkboard** | A dark slate board with slightly rough chalk lines. Black routes and text turn white so they show. |
+| **Coach depth grid** | A light field with a blue dashed **line of scrimmage (LOS)** at the ball, and a tag on every 5-yard line saying how far it is from the ball: green **+5, +10…** downfield and orange **−5, −10…** behind. Downfield is away from the offense (the Offense team's players). The line moves when you move the ball. Plays with no ball show no LOS. |
+| **Blueprint** | Dark navy with bright blue lines and a faint one-yard grid. Black routes and text turn white. |
 
-**Print style** (a dropdown under the pictures) picks the style used for **Print / save PDF**. Leave it on **Same as field style**, or plan in one style and print in another, such as Whiteboard to save ink.
+**Print style** (a dropdown under the pictures) picks the style used for **Print / save PDF**. Leave it on **Same as field style**, or plan in one style and print in another, such as Whiteboard or Scout card to save ink.
 
 ### Center logo
 Put a team mark at midfield with **⚙︎ Settings → 🏈 Look** tab (the **Center logo** part at the bottom). Shortcut: with **Select** chosen, **double-tap (or double-click) the 50-yard line** in the middle of the field to open it straight away.
@@ -625,7 +629,7 @@ Details:
 | **Team A / Team B** | Team names and colors (Offense and Defense to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (WR1), Jersey number, or either one with the first name below the player |
-| **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, or **Whiteboard**. See [Field styles](#field-styles). |
+| **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, **Whiteboard**, **Scout card**, **Chalkboard**, **Coach depth grid**, or **Blueprint**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
