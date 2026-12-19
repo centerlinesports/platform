@@ -21,6 +21,7 @@ fs.mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let guideEdit = ''; // set by a test to act as if the guide changed on the server
+let appVer = ''; // set by a test to serve the app with another APP_VERSION (an older or newer copy)
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
   // /soccer/ is the app; /shared/ holds the planner core the unbuilt modules in src/ load (SOURCE=1).
@@ -33,7 +34,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(f, (err, body) => {
     if (err) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
-    res.end(f.endsWith('how-to.html') ? body + guideEdit : body);
+    res.end(f.endsWith('how-to.html') ? body + guideEdit : appVer && f.endsWith('soccer.html') ? String(body).replace(/APP_VERSION='[\d.]+'/, `APP_VERSION='${appVer}'`) : body);
   });
 });
 await new Promise(r => server.listen(0, r));
@@ -716,6 +717,20 @@ for (const dev of DEVICES) {
       await p.reload(); await p.waitForTimeout(1500);
       ok(await p.evaluate(() => document.getElementById('updPop').hidden), 'popup appeared after reload');
     } finally { guideEdit = ''; await ctx.close(); }
+  });
+
+  await test(D, 'Update ready only for a newer version, not when the server briefly serves an older copy', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx, BASE);
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+    const shown = () => p.evaluate(() => !document.getElementById('updPop').hidden);
+    try {
+      appVer = '2000.1.1'; // an older copy from a lagging server
+      await p.reload(); await p.waitForTimeout(1500); ok(!(await shown()), 'no popup for an older copy');
+      appVer = ''; await p.reload(); await p.waitForTimeout(1500); ok(!(await shown()), 'no popup when the current copy comes back');
+      appVer = '2999.1.1'; await p.reload(); await p.waitForFunction(() => !document.getElementById('updPop').hidden, null, { timeout: 8000 });
+    } finally { appVer = ''; await ctx.close(); }
   });
 
   await test(D, 'records the animation as a video', async () => {

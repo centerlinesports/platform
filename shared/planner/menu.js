@@ -165,6 +165,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.3',items:()=>[
+    'The Update ready popup now shows only when there really is a newer version. Right after a release it could keep coming back, because the web server briefly handed out the old and new copies in turn.']},
   {v:'2026.12.19.2',items:()=>[
     'Safer loading: if the browser is slow to open your saved plans, the app now waits and tries again. If they still don\'t open, it says so and offers Reload, instead of showing the sample plan, and it saves and syncs nothing until they load, so your plans and drill library are never written over.']},
   {v:'2026.12.19.1',only:'hockey',items:()=>[
