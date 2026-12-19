@@ -21,8 +21,9 @@ import { TERM, TOOL_GROUPS } from 'sport/sport.js';
 import { $, esc, toast } from './util.js';
 
 const TOUR_KEY=DBNAME+'.tour'; // 'done' once finished or turned down on this device
-const tourGrp=id=>TOOL_GROUPS.find(g=>g.id===id)||{tools:[],label:id};
-const TOUR_PEOPLE=tourGrp('people'), TOUR_PASS=tourGrp('passing');
+// The toolbar groups that hold the Player tool and the Pass line (ids differ by sport: basketball's is 'ball').
+const tourGrp=t=>TOOL_GROUPS.find(g=>g.tools.includes(t))||{id:'',tools:[t],label:t};
+const TOUR_PEOPLE=tourGrp('player'), TOUR_PASS=tourGrp('pass');
 const tourPlayers=()=>G.drill.objects.filter(o=>o.type==='player');
 
 (()=>{ const st=document.createElement('style'); st.id='tourCss'; st.textContent=`
@@ -46,14 +47,14 @@ const tourPlayers=()=>G.drill.objects.filter(o=>o.type==='player');
 // The steps. find() is the element to light up; done() says the coach has done it.
 const TOUR_STEPS=[
   {t:`Pick ${TOUR_PEOPLE.label}`,b:()=>`Tap <b>${esc(TOUR_PEOPLE.label)}</b> in the toolbar. It places players${TOUR_PEOPLE.tools.includes('coach')?' and coaches':''}.`,
-   find:()=>$('#tools [data-act="toolGroup"][data-v="people"]')||$('#tools [data-act="tool"][data-v="player"]'),
+   find:()=>$(`#tools [data-act="toolGroup"][data-v="${TOUR_PEOPLE.id}"]`)||$('#tools [data-act="tool"][data-v="player"]'),
    start:()=>{ if(G.tool!=='select') G.tool='select'; }, done:()=>G.tool==='player'||TOUR_PEOPLE.tools.includes(G.tool)},
   {t:'Place two players',b:()=>`Tap the ${TERM.surface} in two places. Each tap adds a player.`,board:true,
    start:()=>{ if(!TOUR_PEOPLE.tools.includes(G.tool)||G.tool==='coach'){ G.tool='player'; closeFly(); } }, done:()=>tourPlayers().length>=2},
   {t:'Drag a player',b:()=>`Put your finger (or the mouse) on a player and drag it somewhere new. Anything on the ${TERM.surface} moves this way.`,board:true,
    start:s=>{ s.at=tourPlayers().map(o=>o.x+','+o.y).join(' '); }, done:s=>tourPlayers().map(o=>o.x+','+o.y).join(' ')!==s.at},
   {t:`Pick ${TOUR_PASS.label}`,b:()=>`Tap <b>${esc(TOUR_PASS.label)}</b>. That's where the pass${TOUR_PASS.tools.includes('shot')?' and shot':''} lines are.`,
-   find:()=>$('#tools [data-act="toolGroup"][data-v="passing"]')||$('#tools [data-act="kind"][data-v="pass"]'),
+   find:()=>$(`#tools [data-act="toolGroup"][data-v="${TOUR_PASS.id}"]`)||$('#tools [data-act="kind"][data-v="pass"]'),
    done:()=>TOUR_PASS.tools.includes(G.tool)},
   {t:'Draw the pass',b:()=>`Drag from one player to the other. Lift your finger and the pass is drawn.`,board:true,
    start:()=>{ closeFly(); if(!TOUR_PASS.tools.includes(G.tool)) G.tool='pass'; }, done:()=>G.drill.lines.some(l=>TOUR_PASS.tools.includes(l.kind))},

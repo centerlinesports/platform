@@ -996,12 +996,12 @@ for (const dev of DEVICES) {
     const nDrills = await p.evaluate(() => { TOUR.startTour(); return plan.drills.length; });
     ok(await p.evaluate(() => drill.name.startsWith('My first') && TOUR.running()), 'tour started on a new drill');
     const bb = async sel => { const b = await p.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
-    await p.mouse.click(...await bb('#tools [data-act="toolGroup"][data-v="people"]')); await p.waitForTimeout(500);
+    await p.mouse.click(...await bb(`#tools [data-act="toolGroup"][data-v="${await p.evaluate(() => TOOL_GROUPS.find(g => g.tools.includes('player')).id)}"]`)); await p.waitForTimeout(500);
     const bd = await p.locator('#board').boundingBox(), at = (fx, fy) => [bd.x + bd.width * fx, bd.y + bd.height * fy];
     const [x1, y1] = at(.35, .55), [x2, y2] = at(.62, .35);
     await p.mouse.click(x1, y1); await p.waitForTimeout(150); await p.mouse.click(x2, y2); await p.waitForTimeout(500);
     await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x1 - 30, y1 + 30, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(500);
-    await p.mouse.click(...await bb('#tools [data-act="toolGroup"][data-v="passing"]')); await p.waitForTimeout(500);
+    await p.mouse.click(...await bb(`#tools [data-act="toolGroup"][data-v="${await p.evaluate(() => TOOL_GROUPS.find(g => g.tools.includes('pass')).id)}"]`)); await p.waitForTimeout(500);
     await p.mouse.move(x1 - 30, y1 + 30); await p.mouse.down(); await p.mouse.move(x2, y2, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(500);
     await p.click('#btnPlay'); await p.waitForSelector('#tourCard [data-act="tourKeep"]', { timeout: 6000 });
     await p.click('#tourCard [data-act="tourKeep"]');

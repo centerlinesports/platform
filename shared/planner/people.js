@@ -161,7 +161,7 @@ export function linesNotes(d){ const u=d&&d.useLines; if(!u) return ''; return L
 .rx{border:0;background:none;color:#94a3b8;font-size:16px;height:36px;border-radius:8px}.rx:hover{background:#fee2e2;color:#b91c1c}
 .lnrow{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.lnrow>b{width:62px;flex:none;font-size:13.5px;padding-top:9px}
 .lnslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px;flex:1;min-width:0}
-.lns{display:flex;align-items:center;gap:5px;min-width:0}.lns span{width:24px;flex:none;font-size:12px;font-weight:700;color:#64748b;text-align:right}
+.lns{display:flex;align-items:center;gap:5px;min-width:0}.lns span{min-width:24px;flex:none;font-size:12px;font-weight:700;color:#64748b;text-align:right}
 .lns select{flex:1;min-width:0;width:100%;font-size:16px;height:36px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
 .tmwarn{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 9px;font-size:13.5px;margin:4px 0 6px}
 .tlrow{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:14px}.tlrow>span{font-weight:600;color:#334155}.tlrow>b{flex:1;font-weight:600}

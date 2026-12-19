@@ -8,7 +8,7 @@
                og: the OpenGolfAPI id when it was filled in from the online search)
      rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date,
                  holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps, tee, appr, shots }],
-                 players: [{ name }], games: { skins, skinAmt, nassau, nassauAmt },
+                 players: [{ name, hcp }], hcp, games: { skins, skinAmt, nassau, nassauAmt, strokes },
                  cur, finished, sample, updated }]
    A round on two nines has courseId "<first nine's id>+<second nine's id>".
    players are the (up to 3) other people in the group; h.ps holds their scores in the same order.
@@ -18,7 +18,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.16';
+  const VERSION = '1.17';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -84,25 +84,83 @@
     s.toPar = s.strokes - s.par;
     return s;
   }
-  // Score differential (World Handicap System formula) for a finished 18-hole round on a rated course.
-  function differential(r) {
-    const c = r.course;
-    if (!r.finished || r.holes.length !== 18 || !c.rating || !c.slope) return null;
-    if (r.holes.some(h => !h.done)) return null;
-    const st = stats(r.holes);
-    return Math.round((st.strokes - c.rating) * 113 / c.slope * 10) / 10;
+  // Handicap strokes per hole for n strokes over these holes: one each on the hardest holes first (lowest hole
+  // handicap), then a second time around. A plus player (n < 0) gives strokes back, starting on the easiest hole.
+  // null when a hole has no handicap number, because then nobody knows where the strokes go.
+  function allot(holes, n) {
+    if (!holes.length || holes.some(h => !h.hcp)) return n ? null : holes.map(() => 0);
+    const N = holes.length, full = Math.floor(Math.abs(n) / N), rest = Math.abs(n) % N;
+    const order = holes.map((_, i) => i).sort((a, b) => holes[a].hcp - holes[b].hcp || a - b);
+    if (n < 0) order.reverse();
+    const out = Array(N).fill(0);
+    order.forEach((i, rank) => { const k = full + (rank < rest ? 1 : 0); out[i] = n < 0 && k ? -k : k; });
+    return out;
   }
-  // Handicap index estimate: WHS uses the best 8 of the last 20 differentials, fewer when you have fewer rounds.
-  function handicapIndex() {
-    const diffs = db.rounds.filter(r => r.finished).sort((a, b) => b.date.localeCompare(a.date))
-      .map(differential).filter(d => d != null).slice(0, 20);
-    const n = diffs.length;
-    if (n < 3) return { n, value: null };
+  const round1 = v => Math.round(v * 10 + 1e-9) / 10;
+  // Course rating for the holes played. A course of 18 only has its 18-hole rating, so one nine of it uses half.
+  function ratingFor(r) {
+    const c = r.course;
+    return r.holes.length === 9 && (c.size === 18 || c.rating >= 50) ? c.rating / 2 : c.rating;
+  }
+  // Strokes a handicap index gets on the holes of this round (the World Handicap System course handicap).
+  function courseHandicap(index, r) {
+    const par = r.holes.reduce((a, h) => a + h.par, 0), idx = r.holes.length === 9 ? round1(index / 2) : index;
+    return Math.round(idx * r.course.slope / 113 + (ratingFor(r) - par));
+  }
+  // The score that counts for the handicap: each hole stops at net double bogey (par + 2 + the strokes you get there),
+  // or at par + 5 until there is an index. Without hole handicaps every hole gets the rounded-up share of strokes.
+  function adjustedScore(r, index) {
+    const ch = index == null ? 0 : courseHandicap(index, r);
+    const get = index == null ? null : allot(r.holes, ch) || r.holes.map(() => Math.ceil(ch / r.holes.length));
+    return r.holes.reduce((a, h, i) => a + Math.min(h.strokes, h.par + (get ? 2 + get[i] : 5)), 0);
+  }
+  const rated = r => r.finished && (r.holes.length === 18 || r.holes.length === 9) && r.course.rating > 0 && r.course.slope > 0 && r.holes.every(h => h.done);
+  const rawDiff = (r, index) => (adjustedScore(r, index) - ratingFor(r)) * 113 / r.course.slope;
+  // What a player with this index is expected to add on the nine holes they didn't play. The official table is not
+  // published; this line matches the examples the USGA gives (14.0 → 8.5, 15.0 → 9.0).
+  const expectedNine = index => 0.52 * index + 1.2;
+  // World Handicap System index from a list of differentials, oldest first: the best 8 of the last 20, fewer with fewer rounds.
+  function indexOf(list) {
+    const diffs = list.slice(-20), n = diffs.length;
+    if (n < 3) return null;
     const table = { 3: [1, -2], 4: [1, -1], 5: [1, 0], 6: [2, -1], 7: [2, 0], 8: [2, 0], 9: [3, 0], 10: [3, 0], 11: [3, 0], 12: [4, 0], 13: [4, 0], 14: [4, 0], 15: [5, 0], 16: [5, 0], 17: [6, 0], 18: [6, 0], 19: [7, 0], 20: [8, 0] };
-    const [use, adj] = table[n];
-    const best = diffs.slice().sort((a, b) => a - b).slice(0, use);
-    const v = Math.floor((best.reduce((a, b) => a + b, 0) / use + adj) * 10) / 10;
-    return { n, value: Math.max(-10, Math.min(54, v)) };
+    const [use, adj] = table[n], best = diffs.sort((a, b) => a - b).slice(0, use);
+    return Math.max(-10, Math.min(54, round1(best.reduce((a, b) => a + b, 0) / use + adj)));
+  }
+  // Goes through the rated rounds in the order they were played, because the hole limit depends on the index at the time.
+  // A 9-hole round counts as nine played plus nine expected; before there is an index, two of them make one 18.
+  // Sample rounds only count while there are no finished rounds of your own.
+  function handicapRun() {
+    const sample = !db.rounds.some(r => r.finished && !r.sample);
+    const list = [], diff = new Map();
+    let wait = null;
+    db.rounds.filter(r => !!r.sample === sample && rated(r))
+      .sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)))
+      .forEach(r => {
+        const index = indexOf(list), raw = rawDiff(r, index);
+        let d;
+        if (r.holes.length === 18) d = round1(raw);
+        else if (index != null) d = round1(raw + expectedNine(index));
+        else if (wait) { d = round1(wait.raw + raw); diff.set(wait.id, d); wait = null; }
+        else { wait = { id: r.id, raw }; return; }
+        list.push(d); diff.set(r.id, d);
+        // A nine still waiting for a partner can use the index as soon as there is one.
+        const now = wait && indexOf(list);
+        if (now != null && wait) { const w = round1(wait.raw + expectedNine(now)); list.push(w); diff.set(wait.id, w); wait = null; }
+      });
+    return { list, diff, sample };
+  }
+  // Score differential of one round (null when it isn't finished, isn't rated or is a nine waiting for another).
+  function differential(r) {
+    if (!rated(r)) return null;
+    const run = handicapRun();
+    if (run.diff.has(r.id)) return run.diff.get(r.id);
+    return r.holes.length === 18 ? round1(rawDiff(r, null)) : null;
+  }
+  // Handicap index estimate: { n: scores used, value, sample: true when it comes from the sample rounds }.
+  function handicapIndex() {
+    const { list, sample } = handicapRun();
+    return { n: Math.min(20, list.length), value: indexOf(list), sample: sample && list.length > 0 };
   }
 
   /* ---------- Navigation ---------- */
@@ -430,21 +488,40 @@
   }
 
   /* ---------- Playing partners, skins and Nassau ---------- */
-  // A round can have up to 3 other players: r.players = [{ name }], and each hole keeps their scores in
-  // h.ps (same order). Games live in r.games = { skins, skinAmt, nassau, nassauAmt }. Scores are gross (no strokes given).
+  // A round can have up to 3 other players: r.players = [{ name, hcp }], and each hole keeps their scores in
+  // h.ps (same order). Games live in r.games = { skins, skinAmt, nassau, nassauAmt, strokes }.
+  // With games.strokes on, r.hcp (you) and players[].hcp are strokes over 18 holes and the games use net scores.
   const MAX_OTHERS = 3;
   const myName = () => (settings.name || '').trim() || 'You';
   const others = r => (r.players || []).filter(p => p && p.name);
   const hasGroup = r => others(r).length > 0;
   const groupNames = r => [myName(), ...others(r).map(p => p.name)];
   const scoreOf = (h, p) => p === 0 ? h.strokes : ((h.ps && h.ps[p - 1]) || h.par);
+  // Handicap strokes for the games. The lowest handicap plays at scratch and everyone else gets the difference (half of it
+  // for a 9-hole round), on the hardest holes first. Returns null when strokes are off, { why } when something is missing
+  // (the games then use gross scores), or { give: strokes per player, holes: [player][hole index] }.
+  function gameStrokes(r) {
+    if (!(r.games && r.games.strokes) || !hasGroup(r)) return null;
+    const names = groupNames(r), hcps = [r.hcp, ...others(r).map(p => p.hcp)];
+    const miss = names.filter((_, p) => !Number.isFinite(hcps[p]));
+    if (miss.length) return { why: `No handicap for ${miss.join(', ')} yet. Add it with Players and games` };
+    const low = Math.min(...hcps), give = hcps.map(v => r.holes.length > 9 ? v - low : Math.round((v - low) / 2));
+    const holes = give.map(n => allot(r.holes, n));
+    if (holes.some(x => !x)) return { why: 'This round has no hole handicaps, so the app can\u2019t tell which holes get a stroke. Add them with Edit par on the hole screen' };
+    return { give, holes };
+  }
+  // The score the games use: gross, or net when strokes are on.
+  function gameScore(r) {
+    const gs = gameStrokes(r), at = new Map(r.holes.map((h, i) => [h, i]));
+    return (h, p) => scoreOf(h, p) - (gs && gs.holes ? gs.holes[p][at.get(h)] : 0);
+  }
   // Skins: the lowest score on a hole wins a skin, but only if nobody ties it. A tie carries the skin to the next hole.
   function skins(r) {
-    const N = groupNames(r).length, won = Array(N).fill(0), log = [];
+    const N = groupNames(r).length, won = Array(N).fill(0), log = [], score = gameScore(r);
     let carry = 1;
     r.holes.forEach(h => {
       if (!h.done) return;
-      const sc = Array.from({ length: N }, (_, p) => scoreOf(h, p)), lo = Math.min(...sc), at = sc.map((s, p) => s === lo ? p : -1).filter(p => p >= 0);
+      const sc = Array.from({ length: N }, (_, p) => score(h, p)), lo = Math.min(...sc), at = sc.map((s, p) => s === lo ? p : -1).filter(p => p >= 0);
       if (at.length === 1) { won[at[0]] += carry; log.push({ n: h.n, p: at[0], v: carry }); carry = 1; }
       else { log.push({ n: h.n, p: -1, v: 0 }); carry++; }
     });
@@ -452,10 +529,10 @@
   }
   // Nassau: three bets, front 9, back 9 and the full 18 (one bet for a 9-hole round). Lowest total wins; a tie pushes.
   function nassau(r) {
-    const N = groupNames(r).length;
+    const N = groupNames(r).length, score = gameScore(r);
     const segs = r.holes.length > 9 ? [['Front 9', r.holes.slice(0, 9)], ['Back 9', r.holes.slice(9)], ['Overall', r.holes]] : [['Match', r.holes]];
     return segs.map(([name, hs]) => {
-      const tot = Array.from({ length: N }, (_, p) => hs.filter(h => h.done).reduce((a, h) => a + scoreOf(h, p), 0));
+      const tot = Array.from({ length: N }, (_, p) => hs.filter(h => h.done).reduce((a, h) => a + score(h, p), 0));
       const played = hs.filter(h => h.done).length, over = played === hs.length;
       const lo = Math.min(...tot), at = tot.map((t, p) => t === lo ? p : -1).filter(p => p >= 0);
       return { name, tot, played, size: hs.length, over, winner: played && at.length === 1 ? at[0] : -1 };
@@ -476,9 +553,17 @@
     const done = r.holes.filter(h => h.done);
     const tot = names.map((_, p) => done.reduce((a, h) => a + scoreOf(h, p), 0));
     const par = done.reduce((a, h) => a + h.par, 0);
-    const order = names.map((_, p) => p).sort((a, b) => tot[a] - tot[b]);
+    const gs = gameStrokes(r), on = !!(gs && gs.holes), score = gameScore(r);
+    const net = names.map((_, p) => done.reduce((a, h) => a + score(h, p), 0)), rank = on ? net : tot;
+    const order = names.map((_, p) => p).sort((a, b) => rank[a] - rank[b]);
     let html = `<div class="card gamescard"><div class="eyebrow">Your group</div><h2>Leaderboard</h2>
-      ${order.map((p, i) => `<div class="statline"><span>${i === 0 || tot[p] !== tot[order[i - 1]] ? i + 1 : '='}. ${esc(names[p])}</span><b>${par ? tot[p] + ' <small>· ' + sgn(tot[p] - par) + '</small>' : '–'}</b></div>`).join('')}`;
+      ${order.map((p, i) => `<div class="statline"><span>${i === 0 || rank[p] !== rank[order[i - 1]] ? i + 1 : '='}. ${esc(names[p])}</span><b>${!par ? '–' : on ? net[p] + ' net <small>· ' + tot[p] + ' gross</small>' : tot[p] + ' <small>· ' + sgn(tot[p] - par) + '</small>'}</b></div>`).join('')}`;
+    if (gs && gs.why) html += `<p class="note warnnote">${esc(gs.why)}. Until then the games use gross scores.</p>`;
+    if (on) {
+      const where = p => { const by = {}; gs.holes[p].forEach((k, i) => { if (k) (by[k] = by[k] || []).push(r.holes[i].n); });
+        return Object.keys(by).sort((a, b) => b - a).map(k => (by[k].length === r.holes.length ? 'every hole' : 'holes ' + by[k].join(', ')) + (+k > 1 ? ` (${k} each)` : '')).join('; '); };
+      html += `<h3>Handicap strokes</h3>${names.map((nm, p) => `<div class="statline"><span>${esc(nm)}</span><b>${gs.give[p] || 'none'}</b></div>${gs.give[p] ? `<p class="note strokeholes">${where(p)}</p>` : ''}`).join('')}`;
+    }
     if (g.skins) {
       const s = skins(r);
       html += `<h3>Skins${g.skinAmt ? ` <small class="muted">· ${money(g.skinAmt).replace('+', '')} a skin</small>` : ''}</h3>
@@ -491,45 +576,90 @@
         ${nassau(r).map(s => `<div class="statline"><span>${s.name}</span><b>${!s.played ? '<small>not started</small>' : s.winner < 0 ? (s.over ? 'Push (tie)' : 'All square <small>· thru ' + s.played + '</small>') : esc(names[s.winner]) + (s.over ? ' wins' : ' leads') + ` <small>· ${s.tot[s.winner]}${s.over ? '' : ' thru ' + s.played}</small>`}</b></div>`).join('')}`;
     }
     if ((g.skins && g.skinAmt) || (g.nassau && g.nassauAmt)) {
-      const net = settle(r);
-      html += `<h3>Money</h3>${names.map((nm, p) => `<div class="statline"><span>${esc(nm)}</span><b class="${net[p] > 0 ? 'pos' : net[p] < 0 ? 'neg' : ''}">${money(net[p])}</b></div>`).join('')}
-        <p class="note">The winner of each skin and each finished Nassau bet is paid by every other player. Scores are gross (no handicap strokes).</p>`;
+      const owed = settle(r);
+      html += `<h3>Money</h3>${names.map((nm, p) => `<div class="statline"><span>${esc(nm)}</span><b class="${owed[p] > 0 ? 'pos' : owed[p] < 0 ? 'neg' : ''}">${money(owed[p])}</b></div>`).join('')}
+        <p class="note">The winner of each skin and each finished Nassau bet is paid by every other player. ${on ? 'Skins and Nassau use net scores: gross minus handicap strokes.' : 'Scores are gross (no handicap strokes).'}</p>`;
     }
     return html + '</div>';
   }
   // The form used in Start a round and in Players and games.
   function playersForm(r) {
     const ps = r ? others(r) : [], g = (r && r.games) || {};
+    const hv = v => Number.isFinite(v) ? (v < 0 ? '+' + -v : v) : '';
+    const hin = (i, v, who) => `<input class="hin" data-phcp="${i}" inputmode="tel" maxlength="3" autocomplete="off" placeholder="Hcp" aria-label="${who} handicap" value="${hv(v)}">`;
     const past = [...new Set(db.rounds.flatMap(x => others(x).map(p => p.name)))].slice(0, 40);
     return `<span class="label">Playing with <small style="text-transform:none;letter-spacing:0">(optional, up to 3)</small></span>
       <datalist id="pastPlayers">${past.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-      <div class="pnames">${[0, 1, 2].map(i => `<input data-pname="${i}" list="pastPlayers" maxlength="20" autocomplete="off" placeholder="Player ${i + 2}" aria-label="Player ${i + 2} name" value="${esc(ps[i] ? ps[i].name : '')}">`).join('')}</div>
+      <div class="pnames">${[0, 1, 2].map(i => `<div class="pnrow"><input data-pname="${i}" list="pastPlayers" maxlength="20" autocomplete="off" placeholder="Player ${i + 2}" aria-label="Player ${i + 2} name" value="${esc(ps[i] ? ps[i].name : '')}">${hin(i + 1, ps[i] && ps[i].hcp, 'Player ' + (i + 2))}</div>`).join('')}</div>
       <span class="label">Games</span>
       <div class="gamerow"><label><input type="checkbox" data-game="skins" ${g.skins ? 'checked' : ''}> Skins</label><label class="amt">$ <input data-amt="skinAmt" inputmode="decimal" placeholder="0" value="${g.skinAmt || ''}" aria-label="Dollars per skin"> a skin</label></div>
       <div class="gamerow"><label><input type="checkbox" data-game="nassau" ${g.nassau ? 'checked' : ''}> Nassau</label><label class="amt">$ <input data-amt="nassauAmt" inputmode="decimal" placeholder="0" value="${g.nassauAmt || ''}" aria-label="Dollars per Nassau bet"> a bet</label></div>
+      <div class="gamerow"><label><input type="checkbox" data-game="strokes" ${g.strokes ? 'checked' : ''}> Use handicap strokes</label></div>
+      <div class="hcpbox" ${g.strokes ? '' : 'hidden'}><label class="pnrow"><span>${esc(myName())}</span>${hin(0, r ? r.hcp : null, 'Your')}</label>
+        <p class="note">Type each player's handicap as strokes over 18 holes (+2 for a plus player). The lowest plays at scratch and the others get the difference, on the hardest holes.<span class="hcphint"></span></p></div>
       <p class="note">Games count when you play with at least one other person. Leave $ empty to play for fun.</p>`;
   }
+  // "12" is 12 strokes, "+2" (or "-2") is a plus player. null when empty or not a number.
+  function parseHcp(t) {
+    const m = /^([+\-−]?)\s*(\d{1,2})$/.exec(String(t).trim());
+    return m ? Math.max(-10, Math.min(54, m[1] ? 0 - +m[2] : +m[2])) : null;
+  }
+  // Your strokes over 18 holes on this course, from your own handicap estimate.
+  function myStrokes(c) {
+    const hi = handicapIndex();
+    if (hi.value == null || hi.sample || !c) return null;
+    const nine = c.holes.length === 9, par = c.holes.reduce((a, h) => a + h.par, 0) * (nine ? 2 : 1);
+    if (!(c.rating > 0 && c.slope > 0)) return Math.max(-10, Math.min(54, Math.round(hi.value)));
+    const rating = nine && c.rating < 50 ? c.rating * 2 : c.rating;
+    return Math.max(-10, Math.min(54, Math.round(hi.value * c.slope / 113 + rating - par)));
+  }
+  // Wires the handicap boxes: they show with the checkbox, your own box starts at your estimate for the course,
+  // and a name you've played with before brings back the handicap it had last time.
+  function wirePlayersForm(courseNow) {
+    const box = $('[data-game=strokes]'), mine = $('[data-phcp="0"]'), form = $('.pnames');
+    let auto = mine.value === '';
+    const show = () => {
+      $('.hcpbox').hidden = !box.checked; form.classList.toggle('withhcp', box.checked);
+      const v = box.checked ? myStrokes(courseNow()) : null;
+      if (auto && box.checked) mine.value = v == null ? '' : v < 0 ? '+' + -v : v;
+      $('.hcphint').textContent = v == null ? '' : ` Your handicap estimate gives you ${v < 0 ? '+' + -v : v} here.`;
+    };
+    box.addEventListener('change', show); mine.addEventListener('input', () => { auto = false; });
+    $$('[data-pname]').forEach((el, i) => el.addEventListener('change', () => {
+      const h = $(`[data-phcp="${i + 1}"]`), name = el.value.trim().toLowerCase();
+      if (h.value || !name) return;
+      const seen = db.rounds.slice().sort((a, b) => b.updated - a.updated).flatMap(others).find(p => p.name.toLowerCase() === name && Number.isFinite(p.hcp));
+      if (seen) h.value = seen.hcp < 0 ? '+' + -seen.hcp : seen.hcp;
+    }));
+    show(); return show;
+  }
   function readPlayersForm(r) {
-    const seen = new Set();
-    const names = $$('[data-pname]').map(i => i.value.trim()).filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, MAX_OTHERS);
+    const seen = new Set(), hcpAt = i => { const el = $(`[data-phcp="${i}"]`); return el ? parseHcp(el.value) : null; };
+    const list = $$('[data-pname]').map((el, i) => ({ name: el.value.trim(), hcp: hcpAt(i + 1) })).filter(p => p.name && !seen.has(p.name.toLowerCase()) && seen.add(p.name.toLowerCase())).slice(0, MAX_OTHERS);
+    const names = list.map(p => p.name);
     const old = others(r);
     // Keep each player's scores when their name stays; new names start at par.
     const keep = names.map(n => old.findIndex(p => p.name === n));
     r.holes.forEach(h => { const prev = h.ps || []; h.ps = names.map((_, i) => keep[i] >= 0 && prev[keep[i]] ? prev[keep[i]] : h.par); });
-    r.players = names.map(name => ({ name }));
+    r.players = list.map(p => p.hcp == null ? { name: p.name } : p);
+    r.hcp = hcpAt(0);
     const amt = k => { const el = $(`[data-amt="${k}"]`), v = el ? parseFloat(el.value) : NaN; return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null; };
     const chk = k => { const el = $(`[data-game="${k}"]`); return !!(el && el.checked); };
-    r.games = { skins: chk('skins'), skinAmt: amt('skinAmt'), nassau: chk('nassau'), nassauAmt: amt('nassauAmt') };
+    r.games = { skins: chk('skins'), skinAmt: amt('skinAmt'), nassau: chk('nassau'), nassauAmt: amt('nassauAmt'), strokes: chk('strokes') };
   }
   function playersSheet(r) {
     sheet(`<h2>Players and games</h2><p class="sub">${esc(r.course.name)}, ${fmtDate(r.date)}. You show up as “${esc(myName())}”; change it in ⋯ → Settings.</p>
       ${playersForm(r)}
       <div class="row end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="savePlayers" data-r="${r.id}">Save</button></div>`);
+    wirePlayersForm(() => ({ ...r.course, holes: r.course.size === 18 && r.holes.length === 9 ? [...r.holes, ...r.holes] : r.holes }));
   }
   // Partner score steppers on the hole card.
   function partnerSteppers(r, h) {
     if (!hasGroup(r)) return '';
-    return `<span class="label">Your group</span><div class="pscores">${others(r).map((p, i) => { const v = scoreOf(h, i + 1); return `<div class="prow">
+    const gs = gameStrokes(r), at = r.holes.indexOf(h);
+    const gets = gs && gs.holes ? groupNames(r).map((nm, p) => [nm, gs.holes[p][at]]).filter(x => x[1]) : null;
+    const line = !gets ? '' : `<p class="note holestrokes">${gets.length ? 'Strokes here: ' + gets.map(([nm, k]) => `<b>${esc(nm)}</b> ${k}`).join(', ') : 'No handicap strokes on this hole'}</p>`;
+    return `<span class="label">Your group</span>${line}<div class="pscores">${others(r).map((p, i) => { const v = scoreOf(h, i + 1); return `<div class="prow">
       <span class="pn">${esc(p.name)}</span>
       <div class="stepper sm" role="group" aria-label="${esc(p.name)} score">
         <button data-act="pstroke" data-p="${i}" data-d="-1" aria-label="One less for ${esc(p.name)}">−</button>
@@ -928,7 +1058,7 @@
       ${filters}
       <div class="tiles">
         ${tile('Scoring average', avg18 != null ? avg18.toFixed(1) : sgn1(per18(all.toPar)), avg18 != null ? `${full.length} full 18-hole round${full.length === 1 ? '' : 's'}` : 'to par, per 18 holes', true)}
-        ${tile('Handicap estimate', hi.value != null ? hi.value.toFixed(1) : '–', hi.value != null ? `from ${hi.n} rated rounds` : 'needs 3 rated 18-hole rounds')}
+        ${tile('Handicap estimate', hi.value != null ? hi.value.toFixed(1) : '–', hi.value == null ? 'needs 3 rated rounds (two 9s = one)' : hi.sample ? 'from the sample rounds' : `from ${hi.n} rated rounds`)}
         ${tile('Fairways hit', all.fwN ? pct(all.fwHit, all.fwN) + '%' : '–', `${all.fwHit} of ${all.fwN}`)}
         ${tile('GIR', pct(all.gir, all.n) + '%', `${(per18(all.gir)).toFixed(1)} per 18 holes`)}
         ${tile('Putts per round', per18(all.putts).toFixed(1), 'per 18 holes')}
@@ -1054,7 +1184,7 @@
         <span><b>${s.n ? pct(s.gir, s.n) + '%' : '–'}</b>GIR</span>
         <span><b>${s.scrN ? pct(s.scrY, s.scrN) + '%' : '–'}</b>Up&amp;Dn</span>
         <span><b>${s.n ? s.putts : '–'}</b>Putts</span>
-      </span>${hasGroup(r) ? `<span class="rwith">With ${others(r).map(p => esc(p.name)).join(', ')}${(() => { const g = r.games || {}; const t = [g.skins && 'skins', g.nassau && 'Nassau'].filter(Boolean); return t.length ? ' · ' + t.join(' and ') : ''; })()}</span>` : ''}${goalChips(s)}</button>`;
+      </span>${hasGroup(r) ? `<span class="rwith">With ${others(r).map(p => esc(p.name)).join(', ')}${(() => { const g = r.games || {}; const t = [g.skins && 'skins', g.nassau && 'Nassau'].filter(Boolean); return t.length ? ' · ' + t.join(' and ') + (g.strokes ? ', with strokes' : '') : ''; })()}</span>` : ''}${goalChips(s)}</button>`;
   }
 
   /* ---------- Courses ---------- */
@@ -1165,7 +1295,8 @@
       <details class="more" style="margin:8px 0 18px"><summary>Playing with others? Add players, skins and Nassau</summary>${playersForm(null)}</details>
       <div class="row end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="startRound" style="flex:1;max-width:260px">Tee off →</button></div>`);
     const fill = () => { const c = course($('#nrCourse').value); $('#nrHoles').innerHTML = c.holes.length === 18 ? '<option value="all">18 holes</option><option value="front">Front 9</option><option value="back">Back 9</option>' : nineOptions(c); };
-    $('#nrCourse').addEventListener('change', fill); fill();
+    const redo = wirePlayersForm(() => course($('#nrCourse').value));
+    $('#nrCourse').addEventListener('change', () => { fill(); redo(); }); fill();
     // Same pairing as last time, when the course wasn't just picked.
     if (!pick && lastIds.length === 2 && pre === lastIds[0] && course(lastIds[1])) $('#nrHoles').value = 'with:' + lastIds[1];
   }
@@ -2051,7 +2182,7 @@
   }
 
   // Test and console hooks.
-  window.golf = { get db() { return db; }, get sync() { return sync; }, settings, strokesGained, goalResults, yardsBetween, clubStats, parseScorecard, get shared() { return shared; }, get admin() { return adm; }, loadList, skins, nassau, settle, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); }, askTop: q => getHelpChat().then(c => c.top(q)) };
+  window.golf = { get db() { return db; }, get sync() { return sync; }, settings, strokesGained, goalResults, yardsBetween, clubStats, parseScorecard, get shared() { return shared; }, get admin() { return adm; }, loadList, skins, nassau, settle, gameStrokes, allot, shareCanvas, stats, differential, handicapIndex, girOf, reset() { db = blank(); save(); render(); }, askTop: q => getHelpChat().then(c => c.top(q)) };
 
   // The sync engine is an ES module shared with the other apps; load it once the app is up.
   // (Browsers won't load modules from a file:// page, so there sync just stays unavailable.)
