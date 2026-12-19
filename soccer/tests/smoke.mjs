@@ -653,14 +653,13 @@ for (const dev of DEVICES) {
     let p = await openApp(ctx);
     await p.evaluate(async () => { plan.name = 'Mine'; db.library.push({ id: 'L1', tags: [], saved: Date.now(), drill: newDrill('Lib drill') }); touch(); await saveNow(); });
     // The database stops answering (Safari can, right after a reload or an update)
-    await ctx.addInitScript(() => { const o = indexedDB.open.bind(indexedDB); indexedDB.open = (...a) => { const r = o(...a);
-      return new Proxy(r, { set(t, k, v) { if (k !== 'onsuccess') t[k] = v; return true; }, get(t, k) { const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } }); }; });
+    await ctx.addInitScript(() => { window.__realOpen = indexedDB.open.bind(indexedDB); indexedDB.open = () => ({}); }); // a request that never answers
     await p.close(); p = await ctx.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message));
     await p.goto(APP); await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0, null, { timeout: 30000 });
     ok(await p.evaluate(() => store.down && !editMode && /didn't open/.test(document.querySelector('#notice').textContent)), 'shows the not-loaded notice, view only');
     await p.evaluate(() => saveNow());
     // A normal open still finds everything
-    const raw = await p.evaluate(() => new Promise(res => { const r = indexedDB.open('soccerPlanner'); const db0 = r; r.addEventListener('success', () => { const os = r.result.transaction('kv').objectStore('kv'); const l = os.get('library'), m = os.get('meta'); m.onsuccess = () => res({ lib: (l.result || []).length, cur: m.result.cur }); }); }));
+    const raw = await p.evaluate(() => new Promise(res => { const r = window.__realOpen('soccerPlanner'); const db0 = r; r.onsuccess = () => { const os = r.result.transaction('kv').objectStore('kv'); const l = os.get('library'), m = os.get('meta'); m.onsuccess = () => res({ lib: (l.result || []).length, cur: m.result.cur }); }; }));
     ok(raw.lib === 1, 'library still saved: ' + JSON.stringify(raw));
     await ctx.close();
   });
