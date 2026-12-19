@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.19.7';
+const APP_VERSION='2026.12.19.8';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -389,7 +389,7 @@ const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach']},
   {id:'running',label:'Running',tools:['skate','back','carry']},
   {id:'passing',label:'Pass & shoot',tools:['pass','shot']},
   {id:'labels',label:'Labels',tools:['text','number']}];
-const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all',hlPuck:true};
+const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all'};
 const FIELDS={stripes:{label:'Striped grass',bg:'#5aa85a',st:{c:'#64b464',dir:'v',n:14},ln:'#fff'},checker:{label:'Stadium checkerboard',bg:'#3f9a46',st:{c:'#48a650',dir:'chk',n:12},ln:'#fff'},bands:{label:'Horizontal stripes',bg:'#4f9d55',st:{c:'#5aab60',dir:'h',n:8},ln:'#fff'},flat:{label:'Classic coaching board',bg:'#2f8f46',st:null,ln:'#fff'},white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ln:'#16a34a'}};
 // ✨ Describe a drill (shared/planner/ai.js): the field facts the AI needs to place players
 // and lines. w × h is the drawing area in the same units the drill uses (1 metre = 1.905 units).
@@ -913,6 +913,92 @@ function logoSVG(dark,h){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" height="${h}" width="${Math.round(h*400/120)}" role="img" aria-label="Soccer Practice Planner"><g transform="translate(60 60)">${ballMarkup(0,0,46)}</g><text x="122" y="58" ${F} font-weight="800" font-size="44" fill="${n}">SOCCER</text><text x="123" y="92" ${F} font-weight="600" font-size="22" letter-spacing="2" fill="${n}" opacity=".8">PRACTICE PLANNER</text></svg>`;
 }
 
+/* ---------- shared/planner/highlight.js ---------- */
+// Game-style player highlights while a drill plays (flat and tilted views, and 🎬 Video).
+// Settings → "Highlight the player with the puck" (G.settings.hlStyle):
+//   off      nothing
+//   glow     the yellow glow behind the carrier (drawn by the pack's objMarkup, hl:true)
+//   ring     broadcast ring + marker on the carrier; dashed pass lane + target on the receiver
+//   pressure the nearest opponent's pressure on the carrier (arc, line, meter), receiver open/covered
+//   focus    spotlight and name tag on the carrier and receiver; everyone else and the lines fade
+// Settings saved before this had only hlPuck (true/false), so that still picks glow or off.
+
+const HL_STYLES=[['off','Off'],['glow','Glow'],['ring','Ring and pass target'],['pressure','Pressure'],['focus','Spotlight']];
+const hlStyle=()=>G.settings.hlStyle||(G.settings.hlPuck===false?'off':'glow');
+const hlIsPerson=o=>o.type==='player'||o.type==='coach';
+const hlColor=o=>o.type==='coach'?(o.color||'#334155'):(o.color||teamColor(o.team));
+
+// Where each skater ends the step (for finding who a pass is going to).
+function hlEndPos(st){ const p=clone(st.startPos); for(const tr of st.tracks) if(tr.actor){ const q=tr.S.pts[tr.S.pts.length-1]; p[tr.actor]={x:q.x,y:q.y}; } return p; }
+// The teammate a pass is headed for: a pass in this step (or, while carrying, the next one)
+// whose far end is next to a player.
+function hlReceivers(carriers,A){
+  const  out=new Set(); if(!A) return out; const R=6*Math.max(1,G.settings.size);
+  for(const si of [A.si,A.si+1]){ const st=A.steps[si]; if(!st) continue; const ep=hlEndPos(st);
+    for(const tr of st.tracks){ const k=tr.l.kind; if(isSkate(k)||k==='carry'||k==='shot') continue;
+      if(si===A.si){ const f=(A.t-(tr.delay||0))/(tr.move||tr.dur); if(f>=1) continue; }
+      const e=tr.S.pts[tr.S.pts.length-1]; let best=null, bd=R;
+      for(const o of G.drill.objects){ if(o.type!=='player'||carriers.has(o.id)) continue; const q=ep[o.id]||o, d=Math.hypot(q.x-e.x,q.y-e.y); if(d<bd){ bd=d; best=o.id; } }
+      if(best) out.add(best); }
+    if(out.size) break; }
+  return out;
+}
+// The closest player on the other team (goalies left out) to each carrier.
+function hlPressers(pos,carriers){
+  const out=[]; for(const id of carriers){ const c=G.drill.objects.find(o=>o.id===id); if(!c||c.type!=='player') continue; const p=pos[id]; let best=null, bd=40;
+    for(const o of G.drill.objects){ if(o.type!=='player'||o.team===c.team||o.role==='G') continue; const q=pos[o.id]||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; best=o; } }
+    if(best) out.push({c,d:best,dist:bd}); }
+  return out;
+}
+
+// Everything the chosen style needs for one frame (fr from computeFrame, A the timeline at that
+// moment, rot the board's turn): SVG to go under the players, SVG over them, and who to dim.
+// null for off and glow, or when nobody has the puck.
+function hlLayers(fr,A,rot=0){
+  const st=hlStyle(); if(st==='off'||st==='glow'||!fr||!fr.hl||!fr.hl.size||!A) return null;
+  const k=G.settings.size, rr=3*k, pos=fr.pos, t=Math.max(0,A.t), carriers=fr.hl, rec=hlReceivers(carriers,A);
+  const P=id=>pos[id]||G.drill.objects.find(o=>o.id===id), O=id=>G.drill.objects.find(o=>o.id===id);
+  const up=`rotate(${R1(-(rot||0))})`; // keep markers pointing up the screen when the rink is turned
+  let under='', over='', dim=null;
+  const pulse=(.5+.5*Math.sin(t*6));
+  if(st==='ring'){
+    for(const id of carriers){ const o=O(id), p=P(id), c=hlColor(o), R=rr+2.3*k, spin=R1((t*80)%360);
+      under+=`<g transform="translate(${R1(p.x)} ${R1(p.y)})"><circle r="${R1(R+1.4*k+pulse*1.2*k)}" fill="none" stroke="${c}" stroke-opacity="${R1(.35-.25*pulse)}" stroke-width="${R1(.5*k)}"/><circle r="${R1(R)}" fill="#fff" fill-opacity=".55"/>`+
+        `<g transform="rotate(${spin})"><circle r="${R1(R)}" fill="none" stroke="${c}" stroke-width="${R1(.85*k)}" stroke-dasharray="${R1(R*1.6)} ${R1(R*.494)}"/></g><circle r="${R1(R+.55*k)}" fill="none" stroke="#fff" stroke-width="${R1(.25*k)}"/></g>`;
+      over+=`<g transform="translate(${R1(p.x)} ${R1(p.y)}) ${up}"><path transform="translate(0 ${R1(-rr-3.3*k-pulse*.5*k)})" d="M${R1(-1.5*k)} ${R1(-1.4*k)}H${R1(1.5*k)}L0 ${R1(.6*k)}Z" fill="${c}" stroke="#fff" stroke-width="${R1(.3*k)}" stroke-linejoin="round"/></g>`; }
+    for(const id of rec){ const p=P(id), o=O(id), c=hlColor(o);
+      for(const cid of carriers){ const q=P(cid); under+=`<path d="M${R1(q.x)} ${R1(q.y)}L${R1(p.x)} ${R1(p.y)}" stroke="${c}" stroke-opacity=".75" stroke-width="${R1(.5*k)}" stroke-dasharray="${R1(1.2*k)} ${R1(.9*k)}" stroke-dashoffset="${R1(-t*6)}" stroke-linecap="round"/>`; }
+      under+=`<g transform="translate(${R1(p.x)} ${R1(p.y)})"><circle r="${R1(rr+1.8*k)}" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="${R1(.45*k)}" stroke-dasharray="${R1(1*k)} ${R1(.7*k)}"/></g>`;
+      over+=`<g transform="translate(${R1(p.x)} ${R1(p.y)}) ${up}"><g transform="translate(${R1(rr+1.6*k)} ${R1(-rr-1.2*k)})"><circle r="${R1(1.45*k)}" fill="#fff" stroke="${c}" stroke-width="${R1(.35*k)}"/><circle r="${R1(.6*k)}" fill="${c}"/></g></g>`; }
+  } else if(st==='pressure'){
+    for(const id of carriers){ const o=O(id), p=P(id), c=hlColor(o);
+      under+=`<g transform="translate(${R1(p.x)} ${R1(p.y)})"><circle r="${R1(rr+2*k)}" fill="#fff" fill-opacity=".6" stroke="${c}" stroke-width="${R1(.7*k)}"/></g>`; }
+    for(const {c,d,dist} of hlPressers(pos,carriers)){ const p=P(c.id), q=P(d.id), I=Math.max(0,Math.min(1,1-(dist-5)/35)), col=I>.66?'#dc2626':I>.33?'#f97316':'#facc15';
+      const ang=Math.atan2(q.y-p.y,q.x-p.x), R=rr+3.4*k, sw=.6+I*1.4, a0=ang-sw/2, a1=ang+sw/2;
+      const arc=(r,w,op)=>`<path d="M${R1(p.x+r*Math.cos(a0))} ${R1(p.y+r*Math.sin(a0))}A${R1(r)} ${R1(r)} 0 0 1 ${R1(p.x+r*Math.cos(a1))} ${R1(p.y+r*Math.sin(a1))}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${R1(w)}" stroke-linecap="round"/>`;
+      under+=`<circle cx="${R1(p.x)}" cy="${R1(p.y)}" r="${R1(rr+6*k+I*4*k)}" fill="${col}" fill-opacity="${R1(.08+.14*I)}"/>`;
+      under+=`<path d="M${R1(q.x)} ${R1(q.y)}L${R1(p.x+R*Math.cos(ang))} ${R1(p.y+R*Math.sin(ang))}" stroke="${col}" stroke-opacity=".7" stroke-width="${R1(.45*k)}" stroke-dasharray="${R1(.9*k)} ${R1(.7*k)}"/>`;
+      under+=`<circle cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(rr+1.6*k)}" fill="none" stroke="${col}" stroke-width="${R1(.6*k)}"/>`;
+      over+=arc(R,1.1*k,1)+arc(R+1.3*k,.5*k,R1(.4+.4*pulse));
+      // the meter: how much pressure, as a small bar over the carrier
+      over+=`<g transform="translate(${R1(p.x)} ${R1(p.y)}) ${up}"><g transform="translate(0 ${R1(-rr-3.6*k)})"><rect x="${R1(-3.2*k)}" y="${R1(-.55*k)}" width="${R1(6.4*k)}" height="${R1(1.1*k)}" rx="${R1(.55*k)}" fill="#0f172a" fill-opacity=".55"/><rect x="${R1(-3.2*k)}" y="${R1(-.55*k)}" width="${R1(6.4*k*Math.max(.08,I))}" height="${R1(1.1*k)}" rx="${R1(.55*k)}" fill="${col}"/></g></g>`; }
+    for(const id of rec){ const p=P(id); let open=true; const r=O(id);
+      for(const o of G.drill.objects) if(o.type==='player'&&o.team!==r.team&&o.role!=='G'){ const q=pos[o.id]||o; if(Math.hypot(q.x-p.x,q.y-p.y)<12) open=false; }
+      const col=open?'#22c55e':'#f97316';
+      under+=`<circle cx="${R1(p.x)}" cy="${R1(p.y)}" r="${R1(rr+1.8*k+pulse*.6*k)}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="${R1(.55*k)}"/>`; }
+  } else if(st==='focus'){
+    dim=new Set(G.drill.objects.filter(o=>(hlIsPerson(o)||o.type==='ref'||o.type==='linesman')&&!carriers.has(o.id)&&!rec.has(o.id)).map(o=>o.id));
+    under+=`<defs><radialGradient id="hlSpot"><stop offset="0" stop-color="#facc15" stop-opacity=".55"/><stop offset=".5" stop-color="#facc15" stop-opacity=".25"/><stop offset="1" stop-color="#facc15" stop-opacity="0"/></radialGradient></defs>`;
+    for(const id of carriers){ const o=O(id), p=P(id), c=hlColor(o), lab=o.type==='player'?((o.role||'')+(o.num??'')):'Coach';
+      under+=`<circle cx="${R1(p.x)}" cy="${R1(p.y)}" r="${R1(rr+9*k)}" fill="url(#hlSpot)"/><circle cx="${R1(p.x)}" cy="${R1(p.y)}" r="${R1(rr+1.6*k)}" fill="none" stroke="${c}" stroke-width="${R1(.6*k)}"/>`;
+      const w=(lab.length*1.5+3.6)*k;
+      over+=`<g transform="translate(${R1(p.x)} ${R1(p.y)}) ${up}"><g transform="translate(0 ${R1(-rr-4*k)})"><rect x="${R1(-w/2)}" y="${R1(-1.5*k)}" width="${R1(w)}" height="${R1(3*k)}" rx="${R1(.8*k)}" fill="#0f172a" fill-opacity=".85"/><rect x="${R1(-w/2)}" y="${R1(-1.5*k)}" width="${R1(1*k)}" height="${R1(3*k)}" rx="${R1(.4*k)}" fill="${c}"/><text x="${R1(.4*k)}" y="${R1(.05*k)}" text-anchor="middle" dominant-baseline="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" font-size="${R1(2*k)}" fill="#fff">${lab}</text></g><path d="M${R1(-.8*k)} ${R1(-rr-2.5*k)}H${R1(.8*k)}L0 ${R1(-rr-1.5*k)}Z" fill="#0f172a" fill-opacity=".85"/></g>`; }
+    for(const id of rec){ const p=P(id), c=hlColor(O(id));
+      under+=`<circle cx="${R1(p.x)}" cy="${R1(p.y)}" r="${R1(rr+5*k)}" fill="url(#hlSpot)" opacity=".7"/><circle cx="${R1(p.x)}" cy="${R1(p.y)}" r="${R1(rr+1.6*k)}" fill="none" stroke="${c}" stroke-width="${R1(.45*k)}" stroke-dasharray="${R1(1*k)} ${R1(.7*k)}"/>`; }
+  }
+  return {under:`<g class="hlx" data-hl="${st}">${under}</g>`,over:`<g class="hlx">${over}</g>`,dim};
+}
+
 /* ---------- shared/planner/render.js ---------- */
 // Rendering the board, toolbar, drill list and side panels.
 
@@ -945,7 +1031,10 @@ function renderLines(){
 }
 function renderObjects(){
   const pos=G.frame&&G.frame.pos; let s='';
-  for(const o of [...G.drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; s+=objMarkup(o,p.x,p.y,{rot:G.rot,heading:p.rot,anim:!!G.frame,hl:!!(G.frame&&G.frame.hl&&G.frame.hl.has(o.id)),sel:(G.selection&&G.selection.kind==='obj'&&G.selection.id===o.id)||inMulti('objs',o.id)}); }
+  const HL=G.frame?hlLayers(G.frame,G.A,G.rot):null; // ring, pressure, spotlight (highlight.js)
+  linesLayer.style.opacity=HL&&HL.dim?'.35':'';
+  for(const o of [...G.drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; const m=objMarkup(o,p.x,p.y,{rot:G.rot,heading:p.rot,anim:!!G.frame,hl:!HL&&hlStyle()==='glow'&&!!(G.frame&&G.frame.hl&&G.frame.hl.has(o.id)),sel:(G.selection&&G.selection.kind==='obj'&&G.selection.id===o.id)||inMulti('objs',o.id)}); s+=HL&&HL.dim&&HL.dim.has(o.id)?`<g opacity=".3">${m}</g>`:m; }
+  if(HL) s=HL.under+s+HL.over;
   if(G.frame) for(const g of G.frame.ghosts) s+=ghostMarkup(g);
   if(G.frame&&G.frame.trails.length) s=G.frame.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+s;
   objLayer.innerHTML=s;
@@ -1367,7 +1456,7 @@ function computeFrame(){
 // Who has the puck (or ball) right now: the player or coach nearest each puck that is not in the air
 // (a pass or shot on its way). The puck leaving a player clears the highlight; arriving sets it.
 function puckCarriers(pos,ghosts,flying){
-  const hl=new Set(); if(!G.settings.hlPuck) return hl;
+  const hl=new Set(); if(hlStyle()==='off') return hl;
   const R=5*Math.max(1,G.settings.size), people=G.drill.objects.filter(o=>o.type==='player'||o.type==='coach');
   const pucks=G.drill.objects.filter(o=>o.type==='puck'&&!flying.has(o.id)).map(o=>pos[o.id]).concat(ghosts.filter(g=>g.puck&&!g.inAir));
   for(const q of pucks){ let best=null, bd=R; for(const o of people){ const p=pos[o.id]; const dd=Math.hypot(p.x-q.x,p.y-q.y); if(dd<=bd){ bd=dd; best=o.id; } } if(best) hl.add(best); }
@@ -1535,8 +1624,8 @@ async function recordVideo(){
   const svgWrap=(inner,sfx)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" width="${W}" height="${RH}"><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><g clip-path="url(#vc${sfx})">${inner}</g></svg>`;
   const bgs=[]; for(let i=0;i<n;i++) bgs.push(await svgImg(svgWrap(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/>`+rinkMarkup('vb'+i,d.nets!==false)+stationMarkup(d)+d.lines.filter(l=>lm==='all'||(lm==='current'&&l.step===i+1)).map(l=>lineMarkup(l,{showSteps:show,op:n>1&&l.step!==i+1?.22:1})).join(''),'b'+i)));
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
-  const frameAt=(si,t)=>{ const sA=G.A, sF=G.frame; G.A={steps,si,t}; computeFrame(); const f=G.frame; G.A=sA; G.frame=sF; return f; };
-  const overlay=f=>svgWrap(f.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+objs.map(o=>{ const q=f.pos[o.id]||o; return objMarkup(o,q.x,q.y,{noId:1,heading:q.rot,anim:1,hl:f.hl&&f.hl.has(o.id)}); }).join('')+f.ghosts.map(ghostMarkup).join(''),'o');
+  const frameAt=(si,t)=>{ const sA=G.A, sF=G.frame; G.A={steps,si,t}; computeFrame(); const f=G.frame; f.HL=hlLayers(f,G.A); G.A=sA; G.frame=sF; return f; };
+  const overlay=f=>svgWrap(f.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+(f.HL?f.HL.under:'')+objs.map(o=>{ const q=f.pos[o.id]||o, m=objMarkup(o,q.x,q.y,{noId:1,heading:q.rot,anim:1,hl:hlStyle()==='glow'&&f.hl&&f.hl.has(o.id)}); return f.HL&&f.HL.dim&&f.HL.dim.has(o.id)?`<g opacity=".3">${m}</g>`:m; }).join('')+(f.HL?f.HL.over:'')+f.ghosts.map(ghostMarkup).join(''),'o');
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
   const header=si=>{ g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,TOP); g.fillStyle='#fff'; g.font=`700 38px ${FONTV}`; g.textBaseline='middle';
     const nm=(d.name||'Drill'); g.fillText(nm.length>48?nm.slice(0,47)+'…':nm,28,TOP/2); if(n>1){ const st=`Step ${si+1} of ${n}`; g.font=`600 30px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(st,W-28-g.measureText(st).width,TOP/2); } };
@@ -2050,8 +2139,9 @@ function openSettings(tab){
   <div class="pane" data-tab="play"><p class="note" style="margin-top:0">How drills look while they play, in Run practice and in 🎬 Video.</p>
   <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
   <div class="mgrid" style="grid-template-columns:auto 1fr">
-   <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select></div>
-  <label class="chk"><input type="checkbox" id="sHl"${G.settings.hlPuck!==false?' checked':''}> Highlight the player who has the ${TERM.ball}</label>
+   <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select>
+   <span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div>
+  <p class="note" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
   <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p></div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
@@ -2064,9 +2154,9 @@ function openSettings(tab){
   for(const tm of ['A','B']){ const ta=$('#ros'+tm); ta.addEventListener('change',()=>{ G.settings.roster=G.settings.roster||{A:[],B:[]}; G.settings.roster[tm]=parseRoster(tm,ta.value); saveSettings(); syncRosterNames(); refresh(); }); }
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlPuck=$('#sHl').checked; G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
-  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHl','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
+  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
 }
 const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
@@ -2119,6 +2209,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.8',items:()=>[
+    'Game-style highlights for the player with the '+TERM.ball+' while a drill plays. Pick one in ⚙︎ Settings → Playback → Highlight: Glow (as before), Ring and pass target, Pressure (how close the nearest opponent is), or Spotlight (everyone else fades back). Videos use the same look.']},
   {v:'2026.12.19.7',items:()=>[
     'A tidier top bar: ⚙︎ Settings has its own button (Mac and iPad), and the ⋯ menu is short: Run practice and Drill library, then AI tools, Download & print, Share a drill, Backup & import and Help, each opening with ›. On iPhone the whole menu now fits and scrolls on small screens.',
     `Settings has six tabs: Teams, Look (${TERM.surface} style and ${TERM.center} together), Playback (new: what shows while a drill plays), Data & sync, AI key and Lock. On iPhone they sit in two rows.`,

@@ -262,6 +262,20 @@ for (const dev of DEVICES) {
     ok(await who(1, 99) === 'F2', 'F2 after receiving: ' + await who(1, 99));
     ok(await page.evaluate(() => document.querySelectorAll('#objLayer .hl').length) === 1, 'one glow drawn');
     await page.screenshot({ path: path.join(out, `${D}-puck-highlight.png`) });
+    // The other looks: Ring (with the pass target), Pressure, Spotlight (fades the rest), Off.
+    const look = (st, si, t) => page.evaluate(([st, si, t]) => { settings.hlStyle = st; animInit(); A.si = si; A.t = t; animDraw();
+      const L = document.querySelector('#objLayer .hlx'); return { st: L && L.dataset.hl, glow: document.querySelectorAll('#objLayer .hl').length,
+        parts: L ? L.querySelectorAll('circle,path').length : 0, dim: document.querySelectorAll('#objLayer g[opacity=".3"]').length, hl: frame.hl.size }; }, [st, si, t]);
+    for (const st of ['ring', 'pressure', 'focus']) {
+      const r = await look(st, 0, 0.5);
+      ok(r.st === st && r.glow === 0 && r.parts > 1, `${st} drawn instead of the glow: ` + JSON.stringify(r));
+      if (st === 'focus') ok(r.dim > 0, 'spotlight fades the others');
+      await page.screenshot({ path: path.join(out, `${D}-puck-highlight-${st}.png`) });
+    }
+    ok((await look('ring', 1, 99)).st === 'ring', 'ring follows the puck to F2');
+    const off = await look('off', 0, 0.5);
+    ok(off.hl === 0 && off.glow === 0 && !off.st, 'off draws nothing');
+    ok(await page.evaluate(() => { delete settings.hlStyle; settings.hlPuck = false; const a = hlStyle(); settings.hlPuck = true; const b = hlStyle(); delete settings.hlPuck; settings.hlStyle = 'glow'; return a + ',' + b; }) === 'off,glow', 'old on/off setting still read');
     await page.click('[data-act=animReset]');
     await page.evaluate(() => openDrill(plan.drills[0].id));
   });
