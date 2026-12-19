@@ -55,7 +55,7 @@ export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPOR
 export const MENU_SUBS={
   ai:['✨','AI tools',()=>[['aiOpen','✨','Describe a drill','Type or say it, AI draws it'],['aiChange','✨','Change this drill','Easier, harder, more players…'],['aiPlanOpen','✨','Plan a practice','A whole plan from a few words']]],
   dl:['⬇︎','Download & print',()=>[['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
-  share:['🔗','Share a drill',()=>[['shareDrill','🔗','Share drill link','Anyone can open it'],['openLink','📥','Open a drill link…','Paste a link someone sent']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
   help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
@@ -136,7 +136,7 @@ applySecs();
 export function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
-  menu.innerHTML=it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
+  menu.innerHTML=it('sharePlan','🔗','Share plan link')+it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
   const r=$('#btnPlanMenu').getBoundingClientRect(); menu.style.top=(r.bottom+6)+'px'; menu.style.right='auto'; menu.style.left=Math.max(8,Math.min(r.right-240,innerWidth-248))+'px'; menu.style.maxHeight=(innerHeight-r.bottom-14)+'px';
   menu.classList.add('show'); G.menuKind='plan'; }
 (()=>{ const list=$('#drillList'); let drag=null;

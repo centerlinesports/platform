@@ -55,3 +55,7 @@ export const BUILTIN_TPL=[
   {id:'b60',name:'60 min youth practice',drills:[['Warm-up and agility',10,'Ladder, cones, form running.'],['Fundamentals',15,'Stance, start, form tackling, ball security.'],['Position stations (rotate every 5 min)',15,'Throwing and catching, handoffs, blocking.'],['Team plays',15,'Walk through, then full speed vs air.'],['Wrap-up',5,'Water, talk, high fives.']]},
   {id:'b45',name:'45 min flag football',drills:[['Warm-up and fun',8,'Tag with flags, relay races.'],['Flag pulling',8,'Break down, eyes on the hips, pull.'],['Routes and catching',12,'Slant, out, go; catch with the hands.'],['Plays vs air',7,'Three plays, everyone gets a turn.'],['Scrimmage',10,'']]}];
 export const TAG_PRESETS=['Warm-up','Agility','Conditioning','Tackling','Blocking','Ball security','Routes','Catching','Passing','Quarterbacks','Running backs','Receivers','Offensive line','Defensive line','Linebackers','Defensive backs','Run game','Pass game','7-on-7','Inside run','Team','Special teams','Kicking','Flag','Cool-down','Fun','U8','U10','U12','U14','High school'];
+
+// No starter drill pack or drawn starter practices for this sport yet (hockey has both).
+export const STARTER_PACK=[];
+export const STARTER_PLANS=[];
