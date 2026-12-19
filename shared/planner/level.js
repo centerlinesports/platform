@@ -37,7 +37,7 @@ export const FEATURES=[
   {id:'playbook',min:'coach',say:'Playbook tab',has:()=>G.pbOptional&&!!document.querySelector('.pbtabs'),sel:['body.pbopt .pbtabs']},
   {id:'stations',min:'coach',say:'Stations and rotations',sel:['#stnBox']},
   {id:'roster',min:'coach',say:'Roster, names on players, attendance and groups',
-   sel:['[data-feat~=roster]','[data-act=assignRoster]','[data-act=attend]','[data-act=useLines]','#teamBox','[data-act=teamTab]']},
+   sel:['[data-feat~=roster]','[data-act=assignRoster]','[data-act=team]','[data-act=attend]','[data-act=useLines]','#teamBox','[data-act=teamTab]']},
   {id:'parents',min:'coach',say:'Parent & player link',sel:['[data-act=parentLink]','[data-act=openLastTeam]']},
   {id:'exchange',min:'coach',say:'🌐 Drill exchange',sel:['[data-act=exOpen]','[data-act=exSend]','[data-act=exLib]','[data-act=exTab]']},
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},

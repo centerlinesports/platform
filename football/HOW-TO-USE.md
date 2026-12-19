@@ -238,14 +238,19 @@ To change a player after placing it, choose **Select**, tap the player, then:
 
 Team names and colors can be changed in **⚙︎ Settings**.
 
-### Roster: names and jersey numbers
-1. Go to **⚙︎ Settings → 👥 Teams** and type each team's roster, one player per line with the jersey number first, for example `12 Maya Ortiz`.
-2. Choose **Player labels**: Position (WR1), Jersey number (10), Position + first name below, or Jersey number + first name below.
-3. Put names on players in either of two ways:
+### Roster: names, numbers and positions
+Open **⋯ → 👥 Team roster** (or **⚙︎ Settings → 👥 Teams → Open Team**).
+1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `12 Maya Ortiz WR`.
+2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (WR1), Jersey number (10), Position + first name below, or Jersey number + first name below.
+4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
 
-Renaming a player in the roster updates them everywhere. Names are kept on this device and in your own exports; drill links never include them.
+Renaming a player in the roster updates them everywhere. Names are kept on this device and in your own full exports; drill and plan links never include them, and parent links only when you turn names on.
+
+### Video link
+Under **This drill** in the Plans panel, paste a **Video link** (YouTube or any link that starts with https://). **▶︎ Watch the video** opens it. It also shows in Run practice notes, and it goes along in drill, plan and parent links.
 
 ---
 
@@ -440,6 +445,7 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 - **Split into 2, 3, or 4** makes balanced groups from the players who are here (Team A, in roster order). **🔀 Shuffle** mixes them up. Groups show in run mode (📝 Notes) and on the bench card, and are used for station rotations.
 - **Assign roster names** skips absent players.
 - Attendance is saved with the plan. **Duplicate plan** clears it for the new practice.
+- Marking anyone (or tapping **Everyone here**) counts as taking attendance for that practice; the **Here** column in 👥 Team adds these up.
 
 ---
 
@@ -536,6 +542,19 @@ Send one drill to another coach without a file:
 The whole drill is inside the link itself, so nothing is uploaded anywhere. The link holds just that drill: no other plans, no logo, and no roster names. A typical drill link is about 600 characters.
 
 **On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Share → Open a shared link…**, and paste it. This works for plan links too.
+
+
+### Parent & player link (read-only team page)
+Give families a page with this week's practices. They need no account and no app: the link opens in any browser.
+1. Choose **⋯ → 🔗 Share → 👪 Parent & player link**.
+2. Tick the practices to show. The first time, practices dated in the next 7 days are ticked. A ticked practice drops off the page a week after its date.
+3. Choose what to show: **Drill notes and step captions** (on) and **Players' first names and numbers** (off, so players show as positions like F1 and D2). Add a **Message to families** if you like.
+4. Pick the kind of link:
+   - **Team page (all season):** one link that stays the same. After you change a ticked practice and the app syncs, the page updates itself. It needs **🔄 Sync** turned on, because the page is kept in a secret gist on your own GitHub account, using your Sync token. It is encrypted, and the key is only in the link, so GitHub and anyone without the link see scrambled data. Any of your synced devices keeps it up to date. **Turn off** deletes it; families then see that it was turned off.
+   - **Snapshot (as it is now):** the practices go inside the link itself. Send a new link after you change them.
+5. Tap **👁 Preview** to see what families will see, then **Make team page** / **Copy link**, and send it.
+
+What families see: the team name and your message, then each practice with its date and time, and every drill with its picture, minutes, notes and video link. **▶︎ Watch it move** plays the drill on the field; **‹ Team page** goes back. Nothing they do changes your plans. Their device keeps the last copy, so it still opens at the field without internet, and **⋯ → 🔗 Share → 👪 Team page** opens it again later. Attendance, groups, last names and your other plans are never on the page.
 
 ---
 

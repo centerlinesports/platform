@@ -38,12 +38,12 @@ export async function shareOrDownload(blob,name,mime){
 }
 export const FILE_VERSION=2;
 export function exportPlans(plans,name,all){ const data={app:APP_NAME,version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
-  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); }
+  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); if(G.settings.lines) data.lines=clone(G.settings.lines); }
   return shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name,'application/json'); }
 export function readFileData(data){ // accepts every file format this app has written
   if(Array.isArray(data)) return {version:1,plans:data,library:[],roster:null};
   const plans=data.plans||(data.plan?[data.plan]:(data.drills?[data]:[]));
-  return {version:+data.version||1,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster||null}; }
+  return {version:+data.version||1,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster||null,lines:data.lines&&typeof data.lines==='object'?data.lines:null}; }
 G.chooseRes=null;
 export function choose(title,body,buttons,extra=''){ return new Promise(res=>{ G.chooseRes=res;
   openModal(`<h3>${title}</h3>${body}${extra}<div class="row">${buttons.map(([v,l,pri])=>`<button class="btn ${pri?'pri':''}" data-choose="${v}">${l}</button>`).join('')}</div>`); }); }
@@ -72,7 +72,7 @@ $('#fileIn').addEventListener('change',async e=>{
     if(j<0){ G.db.library.push(x); libN++; } else if(x.saved>G.db.library[j].saved){ G.db.library[j]=x; libN++; } }
   for(const raw of file.templates||[]){ const t=normTpl(clone(raw)); if(t&&!G.db.templates.some(x=>x.id===t.id)){ G.db.templates.push(t); libN++; } }
   let rosterMsg=''; const r=file.roster; if(r&&((r.A||[]).length||(r.B||[]).length)){ const mine=G.settings.roster||{A:[],B:[]};
-    if(!(mine.A||[]).length&&!(mine.B||[]).length){ G.settings.roster={A:r.A||[],B:r.B||[]}; saveSettings(); rosterMsg=', roster added'; } }
+    if(!(mine.A||[]).length&&!(mine.B||[]).length){ G.settings.roster={A:r.A||[],B:r.B||[]}; if(file.lines) G.settings.lines=file.lines; saveSettings(); rosterMsg=', roster added'; } }
   if(first){ G.plan=first; G.drill=first.drills[0]; } else if(!G.db.plans.includes(G.plan)){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; }
   else G.drill=G.plan.drills.find(d=>d.id===G.drill.id)||G.plan.drills[0];
   clearHistory(); resetEditor(); saveNow(); renderAll();
