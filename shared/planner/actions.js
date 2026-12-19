@@ -15,7 +15,7 @@ import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
 import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderTools, renderUI, setTool, toolGroup, lastIn, closeFly, renderFly } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
 import { samplePlan } from 'sport/samples.js';
-import { openPasteLink, readDrillCode, shareDrill, sharedInto, showSharedDrill } from './share.js';
+import { openPasteLink, pasteLinkGo, shareDrill, sharePlan, sharedInto, sharedPlanKeep, sharedPlanOpen, sharedPlanRemove } from './share.js';
 import { SPORT } from 'sport/sport.js';
 import { board, canEdit, ctxEl, getSel, menu, modal, stage } from './state.js';
 import { save, saveNow, touch } from './storage.js';
@@ -101,9 +101,9 @@ export const ACT={
   libFilter:b=>{ const t=b.dataset.v; G.libTags=G.libTags.includes(t)?G.libTags.filter(x=>x!==t):[...G.libTags,t]; renderLibList(); },
   libAdd:b=>libAdd(b.dataset.id),
   libDel:b=>{ const x=G.db.library.find(e=>e.id===b.dataset.id); if(!x||!confirm(`Delete “${x.drill.name}” from the library? Drills already in plans are not affected.`)) return; G.db.library=G.db.library.filter(e=>e!==x); saveNow(); renderLibList(); },
-  shareDrill, openLink:openPasteLink,
+  shareDrill, sharePlan, openLink:openPasteLink, sharedPlanOpen, sharedPlanKeep, sharedPlanRemove,
   copyShare:async()=>{ const t=$('#shareUrl'); try{ await navigator.clipboard.writeText(t.value); toast('Link copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Link copied'); } },
-  pasteGo:async()=>{ try{ const d=await readDrillCode($('#pasteUrl').value); if(!d){ toast('That is not a drill link'); return; } showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } },
+  pasteGo:pasteLinkGo,
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
   assignRoster,
   zoomReset:()=>{ G.zoom=null; applyView(); },

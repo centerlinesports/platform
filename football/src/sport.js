@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-export const APP_VERSION='2026.12.19.11';
+export const APP_VERSION='2026.12.19.12';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -58,4 +58,6 @@ Unless the coach says otherwise, the offense (team A) attacks to the RIGHT. Put 
 A snap is a short "pass" from the center to the QB. A handoff is a short "pass" from the QB to the running back, who then runs with a "carry" line. A pass play: routes ("skate") first, then a "pass" from the QB to where the receiver ends up. A "block" line is a short move that ends in a block. "motion" is a receiver moving before the snap.
 "Down the field" means toward the right end zone. The "puck" object type is the football and "pucks" is a bag of balls.`,
   // Photo of a whiteboard sketch: how coaches usually draw this sport.
-  sketch:`O marks offensive players (often a square or a circle with a line for the center), X or V marks defenders, and letters (QB, RB, WR, TE, C) may label them. A solid line with an arrow is a route or run, a line ending in a short perpendicular bar (a T) is a block, a zigzag line before the snap is motion, a dashed line is a pass, and a thick line is the ball carrier's path. Yard lines and hash marks show which part of the field is drawn.`};
+  sketch:`O marks offensive players (often a square or a circle with a line for the center), X or V marks defenders, and letters (QB, RB, WR, TE, C) may label them. A solid line with an arrow is a route or run, a line ending in a short perpendicular bar (a T) is a block, a zigzag line before the snap is motion, a dashed line is a pass, and a thick line is the ball carrier's path. Yard lines and hash marks show which part of the field is drawn.`,
+  // ✨ Plan a practice age chips: football says HS for the 15 to 18 group.
+  ageLabels:{U16:'HS'}};

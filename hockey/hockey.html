@@ -366,7 +366,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.19.9';
+const APP_VERSION='2026.12.19.12';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -411,7 +411,15 @@ A goalie stands in the crease just in front of the net: (185.5,42.5) for the rig
 End-zone faceoff dots: (31,20.5), (31,64.5), (169,20.5), (169,64.5). Corners for lining players up: top-left (12,12), bottom-left (12,73), top-right (188,12), bottom-right (188,73). Benches are along the top boards near center.
 "Down the rink" or "down the ice" means skating the length of the rink toward the far net.`,
   // Photo of a whiteboard sketch: how coaches usually draw this sport.
-  sketch:`X, O or letters (F, D, LW, RW) mark skaters and G the goalie; a small triangle is usually a cone, and C or CO is a coach; R or REF is the referee. A shaded wedge from a player to the net or to a teammate is a shooting or passing lane. A solid line is skating, a wavy (squiggly) line is skating with the puck, a dashed line is a pass, a zigzag line is skating backward, and a line ending in two short bars or a double arrow into the net is a shot. Faceoff circles, the blue lines and the red line show which part of the rink is drawn.`};
+  sketch:`X, O or letters (F, D, LW, RW) mark skaters and G the goalie; a small triangle is usually a cone, and C or CO is a coach; R or REF is the referee. A shaded wedge from a player to the net or to a teammate is a shooting or passing lane. A solid line is skating, a wavy (squiggly) line is skating with the puck, a dashed line is a pass, a zigzag line is skating backward, and a line ending in two short bars or a double arrow into the net is a shot. Faceoff circles, the blue lines and the red line show which part of the rink is drawn.`,
+  // Age-group presets for ✨ Plan a practice (shared/planner/ai.js AI_PLAN_AGES): hockey's own rules,
+  // in the spirit of USA Hockey's American Development Model (small areas and stations for the young ages).
+  ages:{U8:`Ages 8 and under (Mites). Cross-ice and station-based: split the rink into 3 or 4 stations (each end zone cut in half, or cross-ice thirds), groups rotate every 6 to 8 minutes, nobody waits in a long line. Lots of puck touches, edges and balance, agility through cones, tag and races, shooting at an open net. End with a cross-ice 3-on-3 game with small nets. No full-ice rushes, no systems, no long skating without pucks. Practices are usually 45 to 50 minutes.`,
+    U10:`Ages 9 and 10 (Squirts). Mostly stations and small areas (half ice or cross-ice), with one or two simple full-ice flow drills. Puck control under pressure, passing and receiving on the move, shooting in stride, 1-on-1 battles, simple 2-on-1 reads, small-area games with small nets. Drills of 6 to 10 minutes. No systems beyond basic positions.`,
+    U12:`Ages 11 and 12 (Peewees). Skill at game speed plus first team play: give and go, 2-on-1 and 3-on-2 rushes, simple D-to-D and wall breakouts, regroups, angling. Half stations, half full-ice flow drills, then a small-area game. Body contact skills only as angling and stick position.`,
+    U14:`Ages 13 and 14 (Bantams). Game-speed drills with pressure and reads: breakouts under a forecheck, rushes with a backchecker, net-front and corner battles, D-zone coverage, a first look at power play and penalty kill. Compete in most drills, one team system per practice, finish with a game situation.`,
+    U16:`Ages 15 to 18, high school and midget. High tempo with short, intense drills and quick transitions. Full-ice breakouts, neutral-zone regroups, forecheck and D-zone systems, special teams, net-front battles and one-timers. Conditioning comes through the pace of the drills.`,
+    Adult:`Adult (beer league) players. A short warm-up, flowing passing and shooting drills with goalies, 2-on-1s and 3-on-2s, then a long scrimmage. Mixed skill levels, so keep patterns simple and avoid heavy conditioning.`}};
 
 /* ---------- shared/planner/constants.js ---------- */
 // Fixed tables every sport shares: line kinds, views, net directions, storage keys.
@@ -470,6 +478,187 @@ function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.da
 function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,roster:{A:[],B:[],...(s.roster||{})},teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
 function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(G.settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 
+/* ---------- hockey/src/drills.js ---------- */
+// Hockey's starter drill pack: original drills that ship with the app. They show in the
+// drill library (📚, "Starter pack") and make up the drawn starter practices by age in
+// ＋ New plan (samples.js). They are not saved in the coach's data, so a new app version
+// can improve them; adding one to a plan makes the coach's own copy.
+//
+// The rink is 200 × 85 feet: blue lines x=75 and 125, goal lines x=11 and 189, end-zone
+// dots (31|169, 20.5|64.5), nets on the goal lines at y=42.5. A line's first point must
+// be within 5 ft of the player (or puck) it moves, where that player is at the start of
+// its step; tests/smoke.mjs checks that every line in the pack finds one.
+
+const pkO=(type,x,y,extra={})=>({type,x,y,...extra});
+const pkP=(role,num,team,x,y)=>pkO('player',x,y,{role,num,team});
+const pkG=(team='B',x=185.5)=>pkP('G',1,team,x,42.5);
+const pkL=(kind,pts,step,color='#111827',extra={})=>({kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x,y})),...extra});
+const pkBlu='#2563eb', pkRed='#dc2626', pkGrn='#16a34a', pkOrg='#ea580c';
+// Points around a circle, for figure-8s and crossovers (start angle a0, sweep in degrees).
+const pkArc=(cx,cy,r,a0,sweep,n=8)=>Array.from({length:n+1},(_,i)=>{ const a=(a0+sweep*i/n)*Math.PI/180; return [Math.round((cx+r*Math.cos(a))*10)/10,Math.round((cy+r*Math.sin(a))*10)/10]; });
+
+// [id, name, minutes, view, tags, notes, objects, lines, extra drill fields]
+const PACK=[
+  ['pk-fig8','Figure-8 edges',8,'half',['Warm-up','Skating','Half ice','U8','U10','U12'],
+    'Figure-8 around the two end-zone circles.\nLean on the edges, knees bent, stick on the ice.\nNext player goes when the one ahead reaches the far circle.\nSwitch direction halfway through.',
+    [pkP('F',1,'A',140,42.5),pkP('F',2,'A',134,42.5),pkP('F',3,'A',128,42.5)],
+    [pkL('skate',[[140,42.5],[154,34],[157,17],[169,7],[181,11],[184,23],[178,34],[169,42.5]],1,pkBlu),
+     pkL('skate',[[169,42.5],[160,52],[156,65],[163,77],[176,77],[184,65],[178,51],[164,44],[146,42.5]],2,pkBlu)]],
+
+  ['pk-stopstart','Blue line stop-and-starts',6,'full',['Skating','Conditioning','Warm-up','Full ice','U10','U12','U14','U16+'],
+    'Sprint blue line to blue line, hard stop.\nSkate backward to the red line, stop.\nForward back to the start.\nStop facing the same boards every time, then switch.',
+    [pkP('F',1,'A',75,18),pkP('F',2,'A',75,34),pkP('D',1,'A',75,51),pkP('D',2,'A',75,67)],
+    [18,34,51,67].flatMap(y=>[pkL('skate',[[75,y],[125,y]],1,pkBlu,{stop:true}),pkL('back',[[125,y],[100,y+4]],2,pkRed,{stop:true}),pkL('skate',[[100,y+4],[75,y+4]],3,pkBlu,{stop:true})])],
+
+  ['pk-backcircle','Backward crossover circles',8,'zone',['Skating','D-zone','U10','U12','U14','U16+'],
+    'Skate backward around the circle with crossovers.\nHead up, chest over the knees, push with the outside leg.\nAt the top, pivot and sprint forward to the blue line.\nSwitch circles to work both directions.',
+    [pkP('D',1,'A',169,7),pkP('D',2,'A',169,78)],
+    [pkL('back',pkArc(169,20.5,13.5,-90,-340,10),1,pkRed),
+     pkL('back',pkArc(169,64.5,13.5,90,340,10),1,pkRed),
+     pkL('skate',[[173.6,7.8],[155,6],[130,12]],2,pkBlu),
+     pkL('skate',[[173.6,77.2],[155,79],[130,73]],2,pkBlu)]],
+
+  ['pk-weave','Cone weave and shoot',10,'half',['Puck control','Shooting','Half ice','U8','U10','U12'],
+    'Weave through the cones with the puck, head up.\nKeep the puck in front, not out to the side.\nShoot in stride from the top of the circle.\nTwo lines: top line shoots first, bottom line next.',
+    [pkP('F',1,'A',100,24),pkO('puck',102.5,24.5),pkP('F',2,'A',100,61),pkO('puck',102.5,61.5),pkG(),pkO('pucks',100,42.5),
+     ...[110,120,130,140,150].flatMap(x=>[pkO('cone',x,24),pkO('cone',x,61)])],
+    [pkL('carry',[[100,24],[110,19],[120,29],[130,19],[140,29],[150,19],[162,28]],1,pkBlu),
+     pkL('carry',[[100,61],[110,66],[120,56],[130,66],[140,56],[150,66],[162,57]],1,pkGrn),
+     pkL('shot',[[163,29],[188.5,40.5]],2),
+     pkL('shot',[[163,56],[188.5,44.5]],3)]],
+
+  ['pk-keepaway','Circle keep-away 1-on-1',8,'zone',['Battles','Puck control','Small-area games','U10','U12','U14','U16+'],
+    'One puck carrier, one defender, inside the faceoff circle.\nCarrier protects: body between the puck and the defender.\nDefender: stick on the puck, angle to the boards side.\n30-second shifts, then switch.',
+    [pkP('F',1,'A',163,60),pkO('puck',165,61),pkP('D',1,'B',175,70),pkP('F',2,'A',163,16),pkO('puck',165,17),pkP('D',2,'B',175,26)],
+    [pkL('carry',[[163,60],[157,68],[163,76]],1,pkBlu),pkL('skate',[[175,70],[170,77]],1,pkRed),
+     pkL('carry',[[165,77],[178,73],[181,62],[174,53]],2,pkBlu),pkL('skate',[[170,77],[179,68],[178,58]],2,pkRed)]],
+
+  ['pk-partner','Partner passing up the ice',10,'full',['Passing','Full ice','Warm-up','U10','U12','U14','U16+','Adult'],
+    'Partners skate the length of the ice passing back and forth.\nPass ahead of your partner, to the stick.\nReceive with soft hands, then pass right away.\nLast pass sets up a shot on the goalie.',
+    [pkP('F',1,'A',20,30),pkO('puck',22.5,30.5),pkP('F',2,'A',20,55),pkG()],
+    [pkL('pass',[[22,30],[45,55]],1),pkL('skate',[[20,30],[50,30]],1,pkBlu),pkL('skate',[[20,55],[45,55]],1,pkGrn),
+     pkL('pass',[[45,55],[80,30]],2),pkL('skate',[[50,30],[80,30]],2,pkBlu),pkL('skate',[[45,55],[85,55]],2,pkGrn),
+     pkL('pass',[[80,30],[120,55]],3),pkL('skate',[[80,30],[125,30]],3,pkBlu),pkL('skate',[[85,55],[120,55]],3,pkGrn),
+     pkL('carry',[[120,55],[160,52]],4,pkGrn),pkL('skate',[[125,30],[168,34]],4,pkBlu),
+     pkL('shot',[[162,52],[188.5,44.5]],5)]],
+
+  ['pk-giveandgo','Give-and-go to the net',10,'half',['Passing','Shooting','Half ice','U10','U12','U14'],
+    'Carry in, pass to the coach on the wall, then go hard to the slot.\nCoach returns the pass into the open space.\nShoot quickly, before the goalie sets.\nAlternate sides each rep.',
+    [pkP('F',1,'A',128,70),pkO('puck',130.5,70.5),pkO('coach',150,12,{num:1}),pkG(),pkO('pucks',126,76)],
+    [pkL('carry',[[128,70],[145,66]],1,pkBlu),
+     pkL('pass',[[147,66],[150,14]],2),pkL('skate',[[145,66],[166,49]],2,pkBlu),
+     pkL('pass',[[150,14],[167,48]],3,pkOrg),
+     pkL('shot',[[167,48],[188.5,41]],4)]],
+
+  ['pk-triangle','Triangle passing',8,'full',['Passing','Stations','Warm-up','U8','U10'],
+    'Three players on three cones, one puck.\nPass, then call for it: "Stick on the ice!"\nAfter a full turn, everyone moves to the next cone.\nRace: how many clean passes in 30 seconds?',
+    [pkP('F',1,'A',88,28),pkO('puck',90,29),pkP('F',2,'A',112,28),pkP('F',3,'A',100,50),pkO('cone',88,32),pkO('cone',112,32),pkO('cone',100,54)],
+    [pkL('pass',[[90,29],[110,28]],1),pkL('pass',[[110,28],[100,48]],2),pkL('pass',[[100,48],[90,29]],3),
+     pkL('skate',[[88,28],[110,28]],4,pkBlu),pkL('skate',[[112,28],[100,49]],4,pkBlu),pkL('skate',[[100,50],[89,29]],4,pkBlu)]],
+
+  ['pk-cornerslot','Corner to slot shooting',10,'zone',['Shooting','Goalies','Puck control','U8','U10','U12','U14','U16+'],
+    'Start in the corner with a puck.\nCut to the slot, head up, shoot.\nOther corner goes as soon as the shot is taken.\nGoalie: square up to the shooter, then reset.',
+    [pkP('F',1,'A',182,74),pkO('puck',180,72),pkP('F',2,'A',182,11),pkO('puck',180,13),pkO('pucks',186,70),pkO('pucks',186,15),pkG()],
+    [pkL('carry',[[182,74],[168,66],[160,52]],1,pkBlu),pkL('shot',[[160,51],[188.5,44.5]],2),
+     pkL('carry',[[182,11],[168,19],[160,33]],3,pkGrn),pkL('shot',[[160,34],[188.5,40.5]],4)]],
+
+  ['pk-pointscreen','Point shot, screen and rebound',10,'zone',['Shooting','Power play','Goalies','U14','U16+','Adult'],
+    'D walks the line to open a shooting lane and shoots low.\nForward screens the goalie, stick on the ice.\nPuck kicks out: forward buries the rebound.\nGoalie: find the puck around the screen.',
+    [pkP('D',1,'A',130,20),pkO('puck',132.5,20.5),pkP('F',1,'A',160,62),pkG()],
+    [pkL('carry',[[130,20],[136,32]],1,pkBlu),pkL('skate',[[160,62],[180,48]],1,pkGrn),
+     pkL('rebound',[[138,33],[186,42],[180,49]],2),
+     pkL('shot',[[180,49],[188.5,44]],3)]],
+
+  ['pk-dtod','D-to-D breakout',12,'halfL',['Breakouts','Half ice','U12','U14','U16+'],
+    'Coach rims the puck into the corner.\nRD gets there first; LD goes to the far post.\nD-to-D behind the net, up to the wing on the wall.\nCenter swings low and takes the pass in stride.',
+    [pkP('LD',1,'A',40,30),pkP('RD',2,'A',40,55),pkP('LW',3,'A',55,8),pkP('RW',4,'A',55,77),pkP('C',5,'A',70,42.5),pkO('coach',95,44,{num:1}),pkO('puck',93,45),pkO('pucks',97,49),pkG('B',14.5)],
+    [pkL('pass',[[93,45],[16,70]],1,pkOrg),pkL('skate',[[40,55],[18,68]],1,pkRed),pkL('skate',[[40,30],[14,24]],1,pkRed),pkL('skate',[[55,8],[36,7]],1,pkBlu),pkL('skate',[[70,42.5],[45,52]],1,pkBlu),
+     pkL('bank',[[16,70],[1.5,42.5],[14,24]],2),pkL('skate',[[45,52],[50,30]],2,pkBlu),
+     pkL('pass',[[14,24],[36,8]],3),
+     pkL('pass',[[36,8],[68,26]],4),pkL('skate',[[50,30],[68,26]],4,pkBlu),pkL('skate',[[36,7],[70,8]],4,pkBlu),pkL('skate',[[55,77],[80,72]],4,pkBlu),
+     pkL('carry',[[68,26],[98,30]],5,pkBlu)]],
+
+  ['pk-wheel','Wheel breakout',10,'halfL',['Breakouts','Puck control','Half ice','U12','U14','U16+'],
+    'D picks up the puck in the corner and wheels behind the net.\nLook over the shoulder before you get there.\nWing gets open on the wall; center supports in the middle.\nD passes or skates it out if there is room.',
+    [pkP('D',1,'A',35,42.5),pkP('LW',2,'A',55,9),pkP('C',3,'A',62,42.5),pkO('coach',95,60,{num:1}),pkO('puck',93,61),pkO('pucks',97,65),pkG('B',14.5)],
+    [pkL('pass',[[93,61],[17,72]],1,pkOrg),pkL('skate',[[35,42.5],[16,70]],1,pkRed),
+     pkL('carry',[[16,70],[7,58],[5,42.5],[7,28],[18,15],[36,11]],2,pkRed),pkL('skate',[[55,9],[66,15]],2,pkBlu),pkL('skate',[[62,42.5],[52,30]],2,pkBlu),
+     pkL('pass',[[38,11],[66,15]],3),
+     pkL('carry',[[66,15],[98,20]],4,pkBlu),pkL('skate',[[52,30],[96,36]],4,pkBlu)]],
+
+  ['pk-3on2','3-on-2 rush',12,'half',['Rushes','Half ice','U12','U14','U16+','Adult'],
+    'Three forwards attack two defenders.\nPuck carrier drives wide, drops to the middle.\nMiddle lane gets it in stride; far winger drives the net.\nD: stay inside, take away the pass across.',
+    [pkP('LW',1,'A',105,20),pkO('puck',107.5,20.5),pkP('C',2,'A',105,42.5),pkP('RW',3,'A',105,65),pkP('D',1,'B',150,30),pkP('D',2,'B',150,55),pkG()],
+    [pkL('carry',[[105,20],[130,18]],1,pkBlu),pkL('skate',[[105,42.5],[135,42]],1,pkBlu),pkL('skate',[[105,65],[130,67]],1,pkBlu),
+     pkL('back',[[150,30],[162,33]],1,pkRed),pkL('back',[[150,55],[162,52]],1,pkRed),
+     pkL('pass',[[132,19],[136,42]],2),pkL('skate',[[130,18],[165,22]],2,pkBlu),pkL('skate',[[130,67],[160,66]],2,pkBlu),
+     pkL('back',[[162,33],[170,36]],2,pkRed,{stop:true}),pkL('back',[[162,52],[170,50]],2,pkRed,{stop:true}),
+     pkL('carry',[[136,42],[148,44]],3,pkBlu),pkL('skate',[[160,66],[170,64]],3,pkBlu),
+     pkL('pass',[[150,45],[170,63]],4),pkL('skate',[[165,22],[181,37]],4,pkBlu),
+     pkL('shot',[[170,63],[188.5,44.5]],5)]],
+
+  ['pk-2on0','2-on-0 crisscross',8,'half',['Rushes','Passing','Shooting','Warm-up','Half ice','U10','U12','U14','U16+','Adult'],
+    'Two forwards, one puck, no defenders.\nCarrier cuts across the middle; partner crosses behind.\nLead pass into the space, shot in stride.\nPasser drives the net for the rebound.',
+    [pkP('F',1,'A',100,22),pkO('puck',102.5,22.5),pkP('F',2,'A',100,63),pkG(),pkO('pucks',98,42.5)],
+    [pkL('carry',[[100,22],[130,48]],1,pkBlu),pkL('skate',[[100,63],[128,58],[134,32]],1,pkGrn),
+     pkL('pass',[[132,49],[160,28]],2),pkL('skate',[[134,32],[160,28]],2,pkGrn),pkL('skate',[[130,48],[178,50]],2,pkBlu),
+     pkL('shot',[[160,28],[188.5,40.5]],3)]],
+
+  ['pk-netfront','Net-front battle',8,'zone',['Battles','D-zone','Shooting','U14','U16+'],
+    'Forward fights for the screen; defender boxes out.\nCoach shoots from the point.\nForward: tip or rebound. Defender: tie up the stick, clear the rebound.\nShort shifts, then switch roles.',
+    [pkP('F',1,'A',172,56),pkP('D',1,'B',178,36),pkO('coach',135,30,{num:1}),pkO('puck',137,31),pkO('pucks',132,26),pkG()],
+    [pkL('skate',[[172,56],[180,48]],1,pkBlu),pkL('skate',[[178,36],[182,43]],1,pkRed),
+     pkL('shot',[[137,31],[188.5,42]],2,pkOrg),
+     pkL('skate',[[180,48],[184,45]],3,pkBlu)]],
+
+  ['pk-corner1on1','Corner 1-on-1 to the net',8,'zone',['Battles','D-zone','U10','U12','U14','U16+'],
+    'Coach rims a puck into the corner.\nForward and defender race for it.\nWin it, protect it, and take it to the net.\nDefender: angle the carrier to the boards, stick on the puck.',
+    [pkP('F',1,'A',152,62),pkP('D',1,'B',166,48),pkO('coach',140,80,{num:1}),pkO('puck',142,79),pkO('pucks',137,80),pkG()],
+    [pkL('pass',[[142,79],[183,72]],1,pkOrg),pkL('skate',[[152,62],[181,71]],1,pkBlu),pkL('skate',[[166,48],[177,64]],1,pkRed),
+     pkL('carry',[[183,72],[176,60],[171,52]],2,pkBlu),pkL('skate',[[177,64],[175,55]],2,pkRed),
+     pkL('shot',[[172,51],[188.5,44.5]],3)]],
+
+  ['pk-cross3v3','Cross-ice 3-on-3, small nets',12,'zone',['Small-area games','Fun','Stations','U8','U10','U12'],
+    'Cross-ice game in one end with two small nets.\nNo offside, no icing; puck out of play, coach puts in a new one.\nShifts of 60 to 90 seconds, then change.\nCount passes before a goal for bonus points.',
+    [pkP('F',1,'A',157,42),pkO('puck',159,43),pkP('F',2,'A',172,30),pkP('F',3,'A',145,26),pkP('F',1,'B',150,55),pkP('F',2,'B',172,58),pkP('F',3,'B',162,66),
+     pkO('net',160,8,{rot:90,scale:.8}),pkO('net',160,77,{rot:-90,scale:.8}),...[14,28,42.5,57,71].map(y=>pkO('cone',128,y))],
+    [pkL('carry',[[157,42],[148,58]],1,pkBlu),pkL('skate',[[172,30],[176,56]],1,pkBlu),pkL('skate',[[150,55],[152,60]],1,pkRed),
+     pkL('pass',[[150,59],[175,60]],2),pkL('skate',[[172,58],[168,52]],2,pkRed),
+     pkL('shot',[[175,60],[161,75]],3)],{nets:false}],
+
+  ['pk-goaliepost','Goalie post-to-post shots',8,'zone',['Goalies','Shooting','U10','U12','U14','U16+','Adult'],
+    'Shooters on each side, one puck each.\nGoalie squares to the first shooter, then pushes across.\nSecond shooter waits until the goalie is set.\nShoot low to the pads first; add high shots later.',
+    [pkP('F',1,'A',165,28),pkO('puck',167,29),pkP('F',2,'A',165,57),pkO('puck',167,56),pkG()],
+    [pkL('skate',[[185.5,42.5],[186,39]],1,pkRed),pkL('shot',[[167,29],[188.5,40.5]],2),
+     pkL('skate',[[186,39],[186,46]],3,pkRed),pkL('shot',[[167,56],[188.5,44.5]],4)]],
+
+  ['pk-sharks','Sharks and minnows',8,'full',['Fun','Skating','Warm-up','Full ice','U8','U10'],
+    'Minnows skate from one end to the other.\nThe shark in the middle tags as many as it can.\nTagged minnows become sharks next time.\nWith pucks: minnows carry one, sharks poke it away.',
+    [...[20,32,44,56,68].map((y,i)=>pkP('F',i+1,'A',20,y)),pkP('F',1,'B',100,42.5)],
+    [...[20,32,44,56,68].map((y,i)=>pkL('skate',[[20,y],[100,y+(i%2?8:-8)],[180,y]],1,pkBlu)),pkL('skate',[[100,42.5],[112,47],[128,44]],1,pkRed)],{nets:false}],
+
+  ['pk-ppumbrella','Power play: umbrella pass and shoot',10,'zone',['Power play','Shooting','Passing','U14','U16+','Adult'],
+    'Umbrella setup: D at the top, two flankers on the half-walls, one at the net.\nMove the puck quickly: D to flank, back to D, across to the other flank.\nShoot off the pass; net-front player screens and looks for the rebound.\nAdd three penalty killers when it runs smoothly.',
+    [pkP('D',1,'A',132,42.5),pkO('puck',134.5,43),pkP('F',1,'A',150,16),pkP('F',2,'A',150,69),pkP('F',3,'A',178,52),pkG()],
+    [pkL('pass',[[134.5,43],[150,18]],1),pkL('pass',[[150,18],[134,41]],2),pkL('pass',[[134,41],[150,67]],3),
+     pkL('skate',[[178,52],[182,46]],3,pkBlu),
+     pkL('shot',[[150,67],[188.5,44.5]],4)]],
+
+  ['pk-agility','Agility station: tires, sticks and cones',10,'zone',['Skating','Stations','Fun','U8','U10'],
+    'Skate through the tires with quick feet.\nJump over the two sticks, land on both feet.\nSlalom back through the cones on your edges.\nNext player starts when the one ahead reaches the sticks.',
+    [pkP('F',1,'A',130,20),pkP('F',2,'A',124,20),pkO('tire',138,20),pkO('tire',145,20),pkO('tire',152,20),pkO('stick',160,20,{rot:90}),pkO('stick',167,20,{rot:90}),
+     ...[157,147,137].map(x=>pkO('cone',x,40))],
+    [pkL('skate',[[130,20],[138,20],[145,20],[152,20],[160,20],[167,20],[174,24]],1,pkBlu),
+     pkL('skate',[[174,24],[168,36],[162,44],[157,35],[152,44],[147,35],[142,44],[137,35],[132,44],[126,40]],2,pkBlu)]]
+];
+
+/* ================= starter drill pack ================= */
+// Each entry is shaped like a library entry ({id, tags, drill}) so the library can list
+// it beside the coach's own drills; starter:true marks it as built in.
+const STARTER_DRILLS=PACK.map(([id,name,min,view,tags,notes,objs,lines,extra])=>{
+  const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs,lines},extra||{});
+  return {id,tags,starter:true,drill:normDrill(d)}; });
+
 /* ---------- hockey/src/samples.js ---------- */
 // Hockey's starting content: the sample plan, built-in plan templates and library tags.
 
@@ -501,6 +690,18 @@ const BUILTIN_TPL=[
   {id:'b60',name:'60 min team practice',drills:[['Warm-up skate',8,'Edges, crossovers, stops and starts.'],['Passing and receiving',10,'Tape-to-tape, give-and-go.'],['Skill station',12,'Shooting or puck control.'],['Rush drill',12,'2-on-1 or 3-on-2, both ends.'],['Small-area game',12,'Battles, quick decisions.'],['Scrimmage or cool-down',6,'']]},
   {id:'b45',name:'45 min Mite stations',drills:[['Warm-up and fun skate',7,'Tag, follow the leader.'],['Stations (rotate every 8 min)',24,'Three stations: skating, puck control, shooting.'],['Small-area game',10,'Cross-ice, 3-on-3.'],['Wrap-up',4,'Water, high fives.']]},
   {id:'b75',name:'75 min with goalies',drills:[['Warm-up with goalie shots',10,''],['Skating and edges',10,''],['Breakouts',15,'D to D, wing on the wall.'],['Rushes',15,''],['Special teams',13,'Power play / penalty kill.'],['Game situations',12,'']]}];
+// Starter practices by age: whole plans made of the starter pack's drawn drills (drills.js),
+// listed in ＋ New plan beside the outlines. [drill id, minutes] pairs; minutes add up to the length.
+const pkPlan=(id,age,name,list)=>({id,age,name,drills:list.map(([k,m])=>{ const e=STARTER_DRILLS.find(x=>x.id===k), d=clone(e.drill); d.minutes=m; return d; })});
+const STARTER_PLANS=[
+  pkPlan('sU8','U8','U8 · 45 min stations',[['pk-sharks',6],['pk-agility',10],['pk-weave',10],['pk-triangle',8],['pk-cross3v3',11]]),
+  pkPlan('sU10','U10','U10 · 60 min skills',[['pk-fig8',8],['pk-partner',10],['pk-cornerslot',10],['pk-giveandgo',10],['pk-corner1on1',10],['pk-cross3v3',12]]),
+  pkPlan('sU12','U12','U12 · 60 min breakouts and rushes',[['pk-2on0',8],['pk-partner',8],['pk-dtod',12],['pk-3on2',12],['pk-corner1on1',8],['pk-cross3v3',12]]),
+  pkPlan('sU14','U14','U14 · 75 min team play',[['pk-backcircle',8],['pk-stopstart',6],['pk-dtod',12],['pk-wheel',10],['pk-3on2',12],['pk-netfront',8],['pk-ppumbrella',10],['pk-keepaway',9]]),
+  pkPlan('sU16','U16','U16 / HS · 75 min game pace',[['pk-stopstart',6],['pk-2on0',8],['pk-wheel',12],['pk-3on2',12],['pk-pointscreen',10],['pk-netfront',8],['pk-ppumbrella',10],['pk-keepaway',9]]),
+  pkPlan('sAdult','Adult','Adult · 60 min drop-in',[['pk-partner',10],['pk-2on0',10],['pk-cornerslot',10],['pk-3on2',12],['pk-pointscreen',8],['pk-goaliepost',10]])];
+// The drill library lists the pack (shared/planner/library.js).
+const STARTER_PACK=STARTER_DRILLS;
 const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
 
 /* ---------- shared/planner/storage.js ---------- */
@@ -1900,16 +2101,22 @@ function openNewPlan(){ const mine=G.db.templates||[];
   openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button><button class="btn" data-act="aiPlanOpen"><b>✨ Plan it with AI</b><span>Describe the practice: AI picks the drills and draws them</span></button>
    ${mine.map(t=>`<div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Your template · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+(+d.minutes||0),0)} min</span></button><button class="btn danger" data-act="delTpl" data-id="${t.id}" aria-label="Delete template">🗑</button></div>`).join('')}
    ${BUILTIN_TPL.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Outline · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+d[1],0)} min</span></button>`).join('')}</div>
+   ${STARTER_PLANS.length?`<div class="mlab" style="margin-top:10px">⭐ Starter practices by age <span class="note">(every drill drawn and animated)</span></div><div class="stplans">${STARTER_PLANS.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name.split(' · ')[0])}</b><span>${esc(t.name.split(' · ').slice(1).join(' · '))} · ${t.drills.length} drills</span></button>`).join('')}</div>`:''}
    <p class="note">Save any plan as your own template with <b>Save as template</b> in the Plans panel.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
-function newFromTpl(id){ const t=(G.db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
+function newFromTpl(id){ const t=(G.db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id)||STARTER_PLANS.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
 function saveTemplate(){ const name=prompt('Template name',G.plan.name); if(name===null) return; const t={id:uid(),name:name.trim()||G.plan.name,saved:Date.now(),drills:G.plan.drills.map(d=>{ const c=clone(d); delete c.libId; return c; })}; G.db.templates=[...(G.db.templates||[]),t]; saveNow(); toast('Saved as a template. Use ＋ New plan to start from it.'); }
+(()=>{ const st=document.createElement('style'); st.textContent=`.stplans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}.stplans .btn{height:auto;white-space:normal;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;gap:2px}.stplans .btn span{font-size:12px;font-weight:400;color:#475569;white-space:normal}
+@media (max-width:520px){.stplans{grid-template-columns:1fr 1fr}}`; document.head.append(st); })();
 
 /* ---------- shared/planner/library.js ---------- */
 // Drill library.
 
 /* ================= drill library ================= */
 // Suggested tags (TAG_PRESETS) are in the sport pack's samples.js.
-G.libQuery='', G.libTags=[], G.libSort='name';
+G.libQuery='', G.libTags=[], G.libSort='name', G.libShow='all';
+// The sport's starter drill pack (STARTER_PACK in samples.js, built into the app, never saved
+// in the coach's data) lists beside the coach's own drills. Show: All / My drills / Starter pack.
+const libPool=()=>[...(G.libShow==='starter'?[]:(G.db.library||[])),...(G.libShow==='mine'?[]:STARTER_PACK)];
 const libAllTags=()=>[...new Set([...(G.db.library||[]).flatMap(x=>x.tags)])].sort((a,b)=>a.localeCompare(b));
 function libDrillCopy(d){ const c=clone(d); delete c.libId; c.objects.forEach(o=>o.id=o.id||uid()); return c; }
 function openLibSave(){
@@ -1931,26 +2138,31 @@ function libSaveGo(update){
   G.drill.libId=e.id; touch(); saveNow(); closeModal(); toast(update?'Library copy updated':'Saved to the library'); }
 function openLibrary(){
   openModal(`<div class="shead" style="margin-bottom:8px"><h3>📚 Drill library</h3><button class="btn" data-act="closeModal">Close</button></div>
-   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(G.libQuery)}"><select id="libSort" class="csel" aria-label="Sort"><option value="name">A–Z</option><option value="old">Least recently run</option></select></div>
+   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(G.libQuery)}">${STARTER_PACK.length?`<select id="libShow" class="csel" aria-label="Show"><option value="all">All drills</option><option value="mine">My drills</option><option value="starter">⭐ Starter pack</option></select>`:''}<select id="libSort" class="csel" aria-label="Sort"><option value="name">A–Z</option><option value="old">Least recently run</option></select></div>
    <div class="tagrow" id="libTagRow"></div><div id="libList"></div>`);
   modal.querySelector('.mcard').classList.add('wide');
   $('#libQ').addEventListener('input',e=>{ G.libQuery=e.target.value; renderLibList(); });
+  const sh=$('#libShow'); if(sh){ sh.value=G.libShow; sh.addEventListener('change',e=>{ G.libShow=e.target.value; renderLibList(); }); }
   $('#libSort').value=G.libSort; $('#libSort').addEventListener('change',e=>{ G.libSort=e.target.value; renderLibList(); });
   renderLibList(); }
 function renderLibList(){ const box=$('#libList'); if(!box) return;
-  const all=libAllTags(); G.libTags=G.libTags.filter(t=>all.includes(t));
+  const pool=libPool(), all=[...new Set(pool.flatMap(x=>x.tags))].sort((a,b)=>a.localeCompare(b)); G.libTags=G.libTags.filter(t=>all.includes(t));
   $('#libTagRow').innerHTML=all.map(t=>`<button class="tag ${G.libTags.includes(t)?'on':''}" data-act="libFilter" data-v="${esc(t)}">${esc(t)}</button>`).join('');
   const q=G.libQuery.trim().toLowerCase();
-  const items=(G.db.library||[]).filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
-  if(!(G.db.library||[]).length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
-  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${({full:'Full ice',half:'Half ice',zone:'Zone',halfL:'Half ice',zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div></div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button><button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button></div></div>`).join(''):`<p class="note">No drills match.</p>`; }
-function libAdd(id){ const x=G.db.library.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); d.libId=x.id; d.objects.forEach(o=>o.id=uid());
+  const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
+  if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
+  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${({full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
+function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id; d.objects.forEach(o=>o.id=uid());
   // keep line actors pointing at the copied objects
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
   G.plan.drills.splice(runIdx()+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}” to ${G.plan.name}`); }
+(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.libnote{display:block;color:#475569;margin-top:3px}
+@media (max-width:520px){.libtop{flex-wrap:wrap}.libtop input{flex:1 1 100%}.libtop select{flex:1 1 0;min-width:0}
+.libitem{flex-wrap:wrap;align-items:flex-start}.libitem svg{width:110px}.libitem .li{flex:1 1 140px}.libitem .la{flex:1 1 100%;flex-direction:row}.libitem .la .btn{flex:1}}`; document.head.append(st); })();
 
 /* ---------- shared/planner/share.js ---------- */
-// Share a drill by link.
+// Share a drill, or a whole practice plan, by link. The data rides in the link's #hash
+// (deflate + base64url), so no server or account is involved and the link opens in any browser.
 
 /* ================= share a drill by link ================= */
 const LIVE_URL=`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html`;
@@ -1966,23 +2178,41 @@ function unpackDrill(p){ const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
   d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
-async function drillLink(d){
-  const json=new TextEncoder().encode(JSON.stringify(packDrill(d))); let code;
-  try{ if(!window.CompressionStream) throw 0; code='z'+b64u.enc(await pipeBytes(json,new CompressionStream('deflate-raw'))); }catch(e){ code='j'+b64u.enc(json); }
-  const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL;
-  return base+'#drill='+code; }
-async function readDrillCode(text){
-  const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null; const code=m[1];
+// Pack a value into a link code: 'z' + deflate-raw + base64url, or 'j' + plain JSON where
+// the browser has no CompressionStream (Safari before 16.4).
+async function linkCode(obj){
+  const json=new TextEncoder().encode(JSON.stringify(obj));
+  try{ if(!window.CompressionStream) throw 0; return 'z'+b64u.enc(await pipeBytes(json,new CompressionStream('deflate-raw'))); }catch(e){ return 'j'+b64u.enc(json); } }
+async function readLinkCode(code){
   let bytes=b64u.dec(code.slice(1)); if(code[0]==='z') bytes=await pipeBytes(bytes,new DecompressionStream('deflate-raw'));
-  return unpackDrill(JSON.parse(new TextDecoder().decode(bytes))); }
+  return JSON.parse(new TextDecoder().decode(bytes)); }
+const linkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL;
+async function drillLink(d){ return linkBase()+'#drill='+await linkCode(packDrill(d)); }
+async function readDrillCode(text){
+  const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
+  return unpackDrill(await readLinkCode(m[1])); }
+// A plan link: the plan's name and its drills (each packed as in a drill link). It leaves out
+// the date, start time, attendance, groups, roster names and logo: those stay on this device.
+const packPlan=p=>({n:p.name,d:p.drills.map(packDrill)});
+function unpackPlan(q){ const p=newPlan(String(q.n||'Shared practice').slice(0,80)); p.drills=(Array.isArray(q.d)?q.d:[]).slice(0,40).map(unpackDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+async function planLink(p){ return linkBase()+'#plan='+await linkCode(packPlan(p)); }
+async function readPlanCode(text){
+  const m=/plan=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
+  return unpackPlan(await readLinkCode(m[1])); }
+function shareModal(url,title,what){
+  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ navigator.share({title,text:title,url}).catch(e=>{ if(!e||e.name!=='AbortError') shareBox(url,what); }); return; }
+  shareBox(url,what); }
+function shareBox(url,what){
+  openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">${what==='plan'?'Anyone who opens this link sees the whole practice, can play every drill in any browser, and can save a copy to their own plans. No account needed. It holds the drills, minutes and notes only, not your roster names, attendance, logo or other plans.':'Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.'}</p>
+   <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
+   <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them, so send it by text or email if it doesn’t open':''}</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
+  $('#shareUrl').select(); }
 async function shareDrill(){
   let url; try{ url=await drillLink(G.drill); }catch(e){ toast('Could not make a link'); return; }
-  const title=`${SPORT.name} drill: ${G.drill.name}`;
-  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ try{ await navigator.share({title,text:title,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
-  openModal(`<h3>🔗 Share this drill</h3><p class="note" style="margin-top:0">Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.</p>
-   <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
-   <p class="note">${url.length.toLocaleString()} characters</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
-  $('#shareUrl').select(); }
+  shareModal(url,`${SPORT.name} drill: ${G.drill.name}`,'drill'); }
+async function sharePlan(){
+  let url; try{ url=await planLink(G.plan); }catch(e){ toast('Could not make a link'); return; }
+  shareModal(url,`${SPORT.name} practice: ${G.plan.name}`,'plan'); }
 async function showSharedDrill(d){
   G.pendingShared=d;
   openModal(`<h3>Shared drill</h3><div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px">${drillSVG(d,'share',0)}</div>
@@ -1994,14 +2224,40 @@ function sharedInto(where){ const d=G.pendingShared; if(!d) return; G.pendingSha
   if(where==='plan'){ const p=newPlan(d.name); p.drills=[d]; G.db.plans.push(p); G.plan=p; }
   else G.plan.drills.splice(runIdx()+1,0,d);
   G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}”`); }
+// A shared plan opens as a preview first. "Open and play" adds it to this device's plans as
+// a shared copy (p.shared) with a bar to keep or remove it (drawn by aiRenderDraft in ai.js),
+// opens the first drill and plays it.
+G.pendingPlan=null; G.sharedPlanDraft=null; // {id, prevId} while a just-opened shared plan shows its bar
+function showSharedPlan(p){
+  G.pendingPlan=p; const n=p.drills.length, ed=G.editMode;
+  openModal(`<h3>🔗 Shared practice plan</h3><b style="font-size:17px">${esc(p.name)}</b> <span class="note">${n} drill${n>1?'s':''} · ${sumMin(p)} min</span>
+   <div class="shplan">${p.drills.map((d,i)=>`<div class="shrow">${drillSVG(d,'sp'+i,0)}<div><b>${i+1}. ${esc(d.name)}</b><small>${+d.minutes||0} min${d.lines.length?'':' · outline'}</small></div></div>`).join('')}</div>
+   <p class="note" style="margin:6px 0 0">${ed?'Open it to play every drill. It is saved on this device as a copy you can keep, change or remove.':'Editing is locked on this device, so it can’t be added here.'}</p>
+   <div class="row">${ed?`<button class="btn" data-act="closeModal">Not now</button><button class="btn pri" data-act="sharedPlanOpen">▶︎ Open and play</button>`:`<button class="btn pri" data-act="closeModal">Close</button>`}</div>`);
+  modal.querySelector('.mcard').classList.add('wide'); }
+function sharedPlanOpen(){ const p=G.pendingPlan; if(!p||!G.editMode) return; G.pendingPlan=null;
+  p.shared=true; G.db.plans.push(p); G.sharedPlanDraft={id:p.id,prevId:G.plan.id}; G.aiPlanDraft=null; G.aiDraft=null;
+  G.plan=p; G.drill=p.drills[0]; resetEditor(); touch(); saveNow(); closeModal(); renderAll();
+  toast(`Opened “${p.name}”: ${p.drills.length} drills, ${sumMin(p)} min`);
+  setTimeout(()=>{ if(G.drill===p.drills[0]&&G.drill.lines.length&&!G.A) animPlay(); },600); }
+function sharedPlanKeep(){ const p=G.sharedPlanDraft&&G.db.plans.find(x=>x.id===G.sharedPlanDraft.id); if(p){ delete p.shared; touch(); saveNow(); } G.sharedPlanDraft=null; renderAll(); toast('Saved to your plans'); }
+function sharedPlanRemove(){ const a=G.sharedPlanDraft; G.sharedPlanDraft=null; const p=a&&G.db.plans.find(x=>x.id===a.id);
+  if(p){ G.db.plans=G.db.plans.filter(x=>x!==p); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(x=>x.id===a.prevId)||G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); }
+  renderAll(); toast('Shared plan removed'); }
 async function checkHashDrill(){
-  if(!/drill=/.test(location.hash)) return; const h=location.hash; history.replaceState(null,'',location.pathname+location.search);
-  try{ const d=await readDrillCode(h); if(d) showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } }
+  const h=location.hash; if(!/(drill|plan)=/.test(h)) return; history.replaceState(null,'',location.pathname+location.search);
+  try{ const p=/plan=/.test(h)&&await readPlanCode(h); if(p){ showSharedPlan(p); return; } const d=await readDrillCode(h); if(d) showSharedDrill(d); }catch(e){ toast('That link is damaged or incomplete'); } }
 function openPasteLink(){
-  openModal(`<h3>🔗 Open a drill link</h3><p class="note" style="margin-top:0">Paste a drill link someone sent you. Handy on iPhone and iPad, where links open in Safari instead of the Home Screen app.</p>
-   <textarea id="pasteUrl" rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px" placeholder="https://…#drill=…"></textarea>
+  openModal(`<h3>🔗 Open a shared link</h3><p class="note" style="margin-top:0">Paste a drill or plan link someone sent you. Handy on iPhone and iPad, where links open in Safari instead of the Home Screen app.</p>
+   <textarea id="pasteUrl" rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px" placeholder="https://…#plan=… or #drill=…"></textarea>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="pasteGo">Open</button></div>`);
-  setTimeout(()=>$('#pasteUrl').focus(),50); }
+  setTimeout(()=>{ const t=$('#pasteUrl'); if(t) t.focus(); },50); }
+async function pasteLinkGo(){ const t=$('#pasteUrl').value;
+  try{ const p=await readPlanCode(t); if(p){ showSharedPlan(p); return; } const d=await readDrillCode(t); if(!d){ toast('That is not a drill or plan link'); return; } showSharedDrill(d); }catch(e){ toast('That link is damaged or incomplete'); } }
+// The plan preview's thumbnails.
+(()=>{ const st=document.createElement('style'); st.textContent=`.shplan{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0;max-height:min(52vh,460px);overflow:auto}
+.shrow{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.shrow svg{display:block;width:100%;height:auto}.shrow>div{padding:5px 8px 7px}.shrow b{display:block;font-size:14px}.shrow small{color:#64748b}
+@media (max-width:480px){.shplan{grid-template-columns:1fr 1fr;gap:6px}.shrow b{font-size:12.5px}}`; document.head.append(st); })();
 addEventListener('hashchange',()=>{ if(G.db) checkHashDrill(); });
 
 /* ---------- shared/planner/menu.js ---------- */
@@ -2046,7 +2302,7 @@ async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-p
 const MENU_SUBS={
   ai:['✨','AI tools',()=>[['aiOpen','✨','Describe a drill','Type or say it, AI draws it'],['aiChange','✨','Change this drill','Easier, harder, more players…'],['aiPlanOpen','✨','Plan a practice','A whole plan from a few words']]],
   dl:['⬇︎','Download & print',()=>[['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
-  share:['🔗','Share a drill',()=>[['shareDrill','🔗','Share drill link','Anyone can open it'],['openLink','📥','Open a drill link…','Paste a link someone sent']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
   help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
@@ -2127,7 +2383,7 @@ applySecs();
 function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
-  menu.innerHTML=it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
+  menu.innerHTML=it('sharePlan','🔗','Share plan link')+it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
   const r=$('#btnPlanMenu').getBoundingClientRect(); menu.style.top=(r.bottom+6)+'px'; menu.style.right='auto'; menu.style.left=Math.max(8,Math.min(r.right-240,innerWidth-248))+'px'; menu.style.maxHeight=(innerHeight-r.bottom-14)+'px';
   menu.classList.add('show'); G.menuKind='plan'; }
 (()=>{ const list=$('#drillList'); let drag=null;
@@ -2319,6 +2575,12 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.12',items:()=>[
+    'Share a whole practice by link: ⋯ → 🔗 Share → Share plan link (or ⋯ on This plan). Whoever opens it sees every drill in any browser, then ▶︎ Open and play, and can keep it. No account, nothing uploaded; roster names stay on your device.',
+    'Open a shared link… (⋯ → 🔗 Share) takes plan links as well as drill links.',
+    '✨ Plan a practice has age-group presets: tap U8, U10, U12, U14, '+(SPORT.id==='football'?'HS':'U16/HS')+' or Adult and a length, and the plan follows that age\'s rules. The text box is optional once an age is picked.',
+    ...(SPORT.id==='hockey'?['⭐ Starter drill pack: 21 new drills, drawn and animated with coaching notes, tagged by skill and age. 📚 Library → Show → ⭐ Starter pack.',
+      '⭐ Starter practices by age in ＋ New plan: U8, U10, U12, U14, U16/HS and Adult, every drill drawn. No AI key needed.']:[])]},
   {v:'2026.12.19.11',only:'football',items:()=>[
     '🏈 Playbook: your plays get their own tab, first in the Plans panel. Plays are grouped by formation, with a call (the wristband number), tags (Run, Pass, 3rd down, Red zone…), search, and a small picture of each play.',
     '＋ Play starts from a formation (Shotgun Trips, 2x2, I-Form, Singleback, Pistol, Empty, a 4-3 defense, Punt) or one you saved with 💾 Save formation. ✨ AI can draw a play from words or a whiteboard photo.',
@@ -2631,7 +2893,7 @@ const AI_PROVIDERS={
     site:'aistudio.google.com',keyUrl:'https://aistudio.google.com/apikey',billUrl:'https://aistudio.google.com/usage',hint:'AIza…',
     steps:['Go to aistudio.google.com and sign in with a Google account.','Make the key: tap 🔑 Get a key below, choose Create API key, and copy it. That is all you need to start: Gemini has a free tier with daily limits, no card needed.','To go past the free limits (or keep your words out of Google’s product training), choose Set up billing, pick Prepay, and add $5 or more by card. Usage comes out of that balance and stops at $0.','Credits last a year. You can set a spend cap on the Spend page.']}};
 const AI_KEY=DBNAME+'.ai.v1';
-function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||''}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:''}; }
+function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||'',lastAge:s.lastAge||'',lastLen:+s.lastLen||0}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:'',lastAge:'',lastLen:0}; }
 function aiSave(s){ try{ localStorage.setItem(AI_KEY,JSON.stringify(s)); return true; }catch(e){ toast('Could not save the AI settings'); return false; } }
 const aiReady=()=>{ const s=aiLoad(); return !!s.keys[s.provider]; };
 const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].model;
@@ -2905,10 +3167,13 @@ function aiRenderDraft(){
   let bar=$('#aiDraft');
   const dr=canEdit()&&G.aiDraft&&G.drill&&G.drill.id===G.aiDraft.id&&G.plan.drills.includes(G.drill);
   const pl=!dr&&canEdit()&&G.aiPlanDraft&&G.plan&&G.plan.id===G.aiPlanDraft.id&&G.db.plans.includes(G.plan);
-  if(!dr&&!pl){ if(bar) bar.hidden=true; return; }
+  // The same bar offers Keep / Remove for a plan just opened from a shared link (share.js).
+  const sh=!dr&&!pl&&canEdit()&&G.sharedPlanDraft&&G.plan&&G.plan.id===G.sharedPlanDraft.id&&G.db.plans.includes(G.plan);
+  if(!dr&&!pl&&!sh){ if(bar) bar.hidden=true; return; }
   if(!bar){ const n=$('#notice'); bar=document.createElement('div'); bar.id='aiDraft'; (n||document.body).insertAdjacentElement(n?'afterend':'afterbegin',bar); }
   const ch=dr&&G.aiDraft.orig;
-  bar.innerHTML=pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
+  bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
+    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
     :`<span class="msg">✨ <b>${ch?'AI change':'AI draft'}</b><span class="aiwide">: ${ch?'check it, then keep it or put the old drill back':'check it, then keep it or change it'}</span></span><button class="btn" data-act="aiDiscard">${ch?'↶ Put back':'Discard'}</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
   bar.hidden=false;
 }
@@ -2946,33 +3211,69 @@ For each drill give: "name" (short, a name coaches know), "minutes", "view" ("fu
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…"}]}`;
 }
+// Age-group presets for Plan a practice: one tap sets the age and a usual practice length,
+// and the plan call gets that age's rules (how much space, how many stations, how long a
+// drill runs, what to teach). A pack can give its own rules per age in AI_PACK.ages, and
+// its own label in AI_PACK.ageLabels (football's "HS"); these are the defaults.
+const AI_PLAN_AGES=[['U8','8 & under',45],['U10','9–10',60],['U12','11–12',60],['U14','13–14',75],['U16','15–18 · high school',75],['Adult','adults',60]];
+const AI_PLAN_LENS=[30,45,60,75,90];
+const AI_AGE_RULES={
+  U8:`Ages 8 and under. Station-based: split the ${TERM.surface} into 3 or 4 small areas and rotate groups every 6 to 8 minutes, so nobody stands in a line. Games, races and tag over patterns. One simple skill per station (balance, agility, ${TERM.ball} control, short passes, shooting at an open net). Finish with a small-sided game in a small area. No systems, no long explanations, no conditioning skates.`,
+  U10:`Ages 9 and 10. Mostly stations and small areas (half or a third of the ${TERM.surface}), with one or two simple full-area drills. Lots of ${TERM.ball} touches, passing and receiving on the move, shooting in stride, 1-on-1 battles and small-sided games. Simple 2-on-1 reads. Short drills (6 to 10 minutes).`,
+  U12:`Ages 11 and 12. Skill work at game speed plus first team concepts: passing on the move, give and go, 2-on-1 and 3-on-2 rushes, simple breakouts or build-up play, basic positioning. Mix stations with full-area drills and end with a small-area or controlled game.`,
+  U14:`Ages 13 and 14. Game-speed drills with pressure and decisions: rushes, breakouts, regroups, defensive coverage, battles, and simple special situations. Compete in most drills. Teach one team system per practice and finish with a game situation.`,
+  U16:`Ages 15 to 18, high school level. High pace with short, intense drills and quick transitions. Full-area systems (breakouts, forecheck or pressing, defensive zone coverage), special situations, battles and conditioning built into the drills. Little standing around.`,
+  Adult:`Adult players. Keep it fun and efficient: a short warm-up, skill drills that flow, rushes or attacking patterns, and a long game or scrimmage at the end. Plan for mixed skill levels and avoid heavy conditioning.`};
+const aiAgeRule=k=>(AI_PACK.ages&&AI_PACK.ages[k])||AI_AGE_RULES[k]||'';
+const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
 function aiPlanOpen(){
   closeMenu();
   if(!aiReady()){ aiSetupPrompt(); return; }
   const s=aiLoad(), p=AI_PROVIDERS[s.provider];
   const mic=aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak" title="Speak">🎤 Speak</button>`:'';
+  G.aiPlanAge=AI_PLAN_AGES.some(a=>a[0]===s.lastAge)?s.lastAge:''; G.aiPlanLen=AI_PLAN_LENS.includes(s.lastLen)?s.lastLen:0; G.aiPlanLenSet=false;
   openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Plan a practice<span class="sub">${esc(p.short)} plans it and draws every drill as a new plan</span></h3></div>
-  <form id="aiForm"><textarea id="aiText" rows="4" maxlength="1500" placeholder="${esc('For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'))}">${esc(s.lastPlan||'')}</textarea>
-  <p class="note" style="margin:4px 0 0">Say how long, the age group or level, how many players, and what to work on.</p>
+  <form id="aiForm"><div class="mlab">Age group</div><div class="tagrow aiages" id="aiAges" role="group" aria-label="Age group">${AI_PLAN_AGES.map(a=>`<button type="button" class="tag" data-act="aiPlanAge" data-v="${a[0]}" title="${esc(a[1])}">${esc(aiAgeName(a))}</button>`).join('')}</div>
+  <div class="mlab">Length</div><div class="tagrow aiages" id="aiLens" role="group" aria-label="Practice length">${AI_PLAN_LENS.map(n=>`<button type="button" class="tag" data-act="aiPlanLen" data-v="${n}">${n} min</button>`).join('')}</div>
+  <p class="note" id="aiAgeNote" style="margin:2px 0 6px"></p>
+  <textarea id="aiText" rows="3" maxlength="1500" placeholder="">${esc(s.lastPlan||'')}</textarea>
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${mic}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">✨ Plan it</button></div></form>
   <p class="note" style="margin-bottom:0">Your words go straight from this device to ${esc(p.name)} using your key. A plan is several AI calls (one per drill), usually a few cents in all. <a href="#" data-act="aiSettings">AI settings</a></p>`);
   modal.querySelector('.mcard').classList.add('aicard');
+  aiPlanChips();
   const ta=$('#aiText'); setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },60);
   ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); $('#aiForm').requestSubmit(); } });
   $('#aiForm').addEventListener('submit',e=>{ e.preventDefault(); aiPlanGo(ta.value); });
 }
+// Tapping an age picks it (and its usual length, unless a length was tapped); tapping it again clears it.
+function aiPlanPick(kind,v){
+  if(kind==='age'){ G.aiPlanAge=G.aiPlanAge===v?'':v; const a=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge); if(a&&!G.aiPlanLenSet) G.aiPlanLen=a[2]; }
+  else { G.aiPlanLen=G.aiPlanLen===+v?0:+v; G.aiPlanLenSet=!!G.aiPlanLen; }
+  aiPlanChips(); }
+G.aiPlanAge=''; G.aiPlanLen=0; G.aiPlanLenSet=false;
+function aiPlanChips(){
+  document.querySelectorAll('#aiAges .tag').forEach(b=>{ const on=b.dataset.v===G.aiPlanAge; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  document.querySelectorAll('#aiLens .tag').forEach(b=>{ const on=+b.dataset.v===G.aiPlanLen; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  const a=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), note=$('#aiAgeNote'), ta=$('#aiText');
+  if(note) note.innerHTML=a?`<b>${esc(aiAgeName(a))}</b> (${esc(a[1])}): ${esc((aiAgeRule(a[0]).replace(/^Ages? [^.]*\.\s*|^Adult players\.\s*/,'').match(/^[^.]*\./)||[''])[0])}`:'Pick an age group for drills that suit it, or just describe the practice below.';
+  if(ta) ta.placeholder=a?'Anything else (optional): how many players, what to work on, the space you have':'For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'); }
 async function aiPlanGo(text){
-  text=String(text||'').trim(); if(!text){ toast('Describe the practice first'); return; }
+  text=String(text||'').trim(); const age=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), len=G.aiPlanLen;
+  if(!text&&!age&&!len){ toast('Pick an age group or describe the practice first'); return; }
   if(G.aiBusy) return; aiMicStop();
   const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
-  s.lastPlan=text; aiSave(s);
+  s.lastPlan=text; s.lastAge=age?age[0]:''; s.lastLen=len||0; aiSave(s);
+  // The presets go first, in words, so the plan call and each drawing call both see them.
+  const pre=[len?`${len} minutes.`:'',age?`Age group: ${aiAgeName(age)} (${age[1]}).`:''].filter(Boolean).join(' ');
+  text=[pre,text||(age?'Choose a balanced focus that suits this age group.':'')].filter(Boolean).join(' ');
+  const sys=aiPlanSystem()+(age?`\n\nAGE GROUP PRESET (${aiAgeName(age)}, ${age[1]}) — follow it over the general age advice above:\n${aiAgeRule(age[0])}`:'');
   const ctl=new AbortController(); let timer=setTimeout(()=>ctl.abort(),120000); G.aiBusy=ctl;
   const go=$('#aiGo'); if(go) go.disabled=true;
   const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
   aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning your practice…`+stop);
   try{
-    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),aiPlanSystem(),`Plan this practice: ${text}`,ctl.signal));
+    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}`,ctl.signal));
     const list=(Array.isArray(plan.drills)?plan.drills:[]).filter(x=>x&&typeof x==='object').slice(0,10);
     if(!list.length) throw new Error('The AI did not return any drills. Add a little more detail and try again.');
     clearTimeout(timer); timer=setTimeout(()=>ctl.abort(),240000);
@@ -3064,6 +3365,7 @@ async function aiKeyTest(){ const t=aiLoad(), k=t.keys[t.provider]; if(!k) retur
 const AI_ACT={ aiOpen:()=>aiOpen('new'), aiChange:()=>aiOpen('change'), aiKeep, aiDiscard, aiRetry, aiMic,
   aiQuick:b=>aiGenerate(aiQuick(b.dataset.v),'change',null,b.dataset.v==='easier'?'Making it easier':'Making it harder'),
   aiPhoto:()=>{ const f=$('#aiFile'); if(f) f.click(); }, aiPhotoClear, aiPlanOpen, aiPlanKeep, aiPlanDiscard,
+  aiPlanAge:b=>aiPlanPick('age',b.dataset.v), aiPlanLen:b=>aiPlanPick('len',b.dataset.v),
   aiCancel:()=>{ if(G.aiBusy){ G.aiBusy.stopped=true; G.aiBusy.abort(); } },
   aiSettings:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiMicStop(); openSettings('ai'); }, aiKeySave, aiKeyPaste, aiKeyTest:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyTest(); }, aiKeyForget:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyForget(); } };
 
@@ -3089,6 +3391,7 @@ const AI_CSS=`.aicard{max-width:560px}
 .aikeymsg{font-size:14px;padding:8px 10px;border-radius:8px;background:#f1f5f9;color:#334155}.aikeymsg.ok{background:#dcfce7;color:#166534}.aikeymsg.err{background:#fef2f2;color:#991b1b}
 .aiman{margin:8px 0;font-size:14px}.aiman summary{cursor:pointer;color:#475569}
 .aiquick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}.aiquick .btn,.aiquick select{flex:1 1 0;min-width:0;height:44px;font-size:15px;border-radius:10px;box-sizing:border-box}
+.aiages{margin:2px 0 6px}.aiages .tag{min-height:36px;padding:4px 12px;font-size:14px}
 .aiquick select{padding:0 6px;border:1px solid #cbd5e1;background:#fff;color:inherit}
 .aipic{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px;border-radius:10px;background:#f1f5f9}.aipic[hidden]{display:none}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
@@ -3473,9 +3776,9 @@ const ACT={
   libFilter:b=>{ const t=b.dataset.v; G.libTags=G.libTags.includes(t)?G.libTags.filter(x=>x!==t):[...G.libTags,t]; renderLibList(); },
   libAdd:b=>libAdd(b.dataset.id),
   libDel:b=>{ const x=G.db.library.find(e=>e.id===b.dataset.id); if(!x||!confirm(`Delete “${x.drill.name}” from the library? Drills already in plans are not affected.`)) return; G.db.library=G.db.library.filter(e=>e!==x); saveNow(); renderLibList(); },
-  shareDrill, openLink:openPasteLink,
+  shareDrill, sharePlan, openLink:openPasteLink, sharedPlanOpen, sharedPlanKeep, sharedPlanRemove,
   copyShare:async()=>{ const t=$('#shareUrl'); try{ await navigator.clipboard.writeText(t.value); toast('Link copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Link copied'); } },
-  pasteGo:async()=>{ try{ const d=await readDrillCode($('#pasteUrl').value); if(!d){ toast('That is not a drill link'); return; } showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } },
+  pasteGo:pasteLinkGo,
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
   assignRoster,
   zoomReset:()=>{ G.zoom=null; applyView(); },
@@ -4084,7 +4387,7 @@ function bootExtras(){
 // Startup for the Hockey Practice Planner. Most of the app is the planner core every sport
 // shares (shared/planner/); this folder holds the hockey pack: sport.js (facts and words),
 // markup.js (drawing the rink), ui.js (hockey-only controls) and samples.js (sample plan,
-// templates, tags). The imports below are also the order build.mjs joins the files in.
+// templates, tags), with drills.js the starter drill pack. The imports below are also the order build.mjs joins the files in.
 
 (()=>{ const sp=$('#splash'); $('#splashLogo').innerHTML=logoSVG(false,Math.min(220,innerWidth*0.28)); const hide=()=>{ sp.classList.add('hide'); setTimeout(()=>sp.remove(),500); }; sp.addEventListener('click',hide); setTimeout(hide,2200); })();
 startPlanner();
