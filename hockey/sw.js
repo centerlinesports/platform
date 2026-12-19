@@ -18,6 +18,10 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+// The app's version, from APP_VERSION='2026.12.19.3' in the built page; compared part by part.
+const verOf = t => { const m = /APP_VERSION='([\d.]+)'/.exec(t); return m ? m[1] : ''; };
+const cmpVer = (x, y) => { const a = x.split('.').map(Number), b = y.split('.').map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
 let pendingUpdate = false;
 self.addEventListener('message', e => {
   if (e.data === 'hello' && pendingUpdate && e.source) e.source.postMessage({ type: 'update-ready' });
@@ -33,8 +37,19 @@ async function refresh(req, cached) {
     if (cached && /\.html$|\/$/.test(new URL(req.url).pathname)) {
       const [a, b] = await Promise.all([cached.text(), res.clone().text()]);
       if (a !== b) {
+        const isAppPage = new URL(req.url).pathname.endsWith('/' + APP);
+        // Right after a release, GitHub Pages' servers can for a few minutes answer some
+        // requests with the old copy and some with the new one. Comparing whole files then
+        // flip-flopped: each change of copy looked like an update, so Update ready kept
+        // coming back, sometimes offering the older version. Only a NEWER APP_VERSION counts;
+        // an older copy is ignored and the same version is stored quietly.
+        if (isAppPage) {
+          const va = verOf(a), vb = verOf(b), c = va && vb ? cmpVer(vb, va) : 1;
+          if (c < 0) return res;                                         // an older copy: keep ours
+          if (c === 0) { await cache.put(req, res.clone()); return res; } // same version: no popup
+        }
         await cache.put(req, res.clone());
-        if (!new URL(req.url).pathname.endsWith('/' + APP)) return res; // not the app itself: no popup
+        if (!isAppPage) return res; // not the app itself: no popup
         // A new app version: bring the guide and the rest along now, so they match it.
         await cache.addAll(FILES.filter(f => f !== APP).map(f => new Request(f, { cache: 'reload' }))).catch(() => {});
         pendingUpdate = true;
