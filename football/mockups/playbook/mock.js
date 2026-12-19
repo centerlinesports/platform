@@ -122,7 +122,7 @@ function mini(d,w=72,h=48){
 /* ---------- drawer panel ---------- */
 const body=$('#drawerBody');
 const tabs=document.createElement('div'); tabs.className='pbTabs';
-tabs.innerHTML=`<button data-pb="plans" class="on">📋 Plans</button><button data-pb="book">🏈 Playbook</button>`;
+tabs.innerHTML=`<button data-pb="book" class="on">🏈 Playbook</button><button data-pb="plans">📋 Plans</button>`;
 body.prepend(tabs);
 const panel=document.createElement('div'); panel.id='pbPanel'; tabs.after(panel);
 tabs.addEventListener('click',e=>{ const b=e.target.closest('[data-pb]'); if(!b) return; b.dataset.pb==='book'?PBM.book():PBM.plans(); });
@@ -194,4 +194,6 @@ window.PBM={
       ${kind==='band'?band:kind==='pics'?pics:sheet}
       <div class="row" style="justify-content:flex-end"><button class="btn">Player copies (no names)</button><button class="btn">Cancel</button><button class="btn pri">🖨 Print / PDF</button></div>`); },
 };
+// Football opens on the Playbook (Kurt: the Playbook matters more than Plans).
+(function wait(){ if(G.db&&G.plan&&G.drill&&G.db.plans.length) setTimeout(()=>PBM.book(),50); else setTimeout(wait,50); })();
 })();
