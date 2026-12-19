@@ -98,7 +98,12 @@ In **Start a round**, tap **Playing with others?** and type up to 3 names (names
 - The scorecard gets a row for each player, and a **Your group** card shows the leaderboard, the skins won on each hole, the Nassau, and who owes what.
 - **Skins:** the lowest score on a hole wins a skin, but only if nobody ties it. A tie carries the skin over, so the next hole is worth 2 (shown as ×2), and so on.
 - **Nassau:** three bets, the front 9, the back 9 and the full 18 (one bet on a 9-hole round). Lowest total wins; a tie is a push. Until a nine is finished it shows who leads.
-- **Money:** the winner of each skin and each finished Nassau bet is paid that amount by every other player. Scores are gross (no handicap strokes).
+- **Money:** the winner of each skin and each finished Nassau bet is paid that amount by every other player. Scores are gross unless you turn on handicap strokes.
+- **Handicap strokes:** tick **Use handicap strokes** and type each player's handicap as strokes over 18 holes (type +2 for a plus player). The lowest handicap plays at scratch, and everyone else gets the difference, one stroke each on the hardest holes first (lowest hole handicap). On a 9-hole round each player gets half the difference, rounded.
+  - Skins, the Nassau, the leaderboard and the money then use net scores (gross minus strokes). The scorecard itself keeps showing gross scores.
+  - **Your group** on the hole screen says who gets a stroke there, and the scorecard's **Your group** card lists all the holes.
+  - Your own box starts at what your handicap estimate gives you on this course, if you have one. Change it if your group agreed on something else. A name you've played with before brings back its last handicap.
+  - If a handicap is missing, or the course has no hole handicaps, the card says so and the games use gross scores until you add them.
 - Forgot to add someone? On the scorecard tap **+ Players** (or **Players and games**) to add, rename or remove players and change the games. Removing a player keeps everyone else's scores.
 - Your own name shows as **You** until you set it in **⋯ → Settings**.
 - Only your own score goes into your stats, goals, handicap and strokes gained.
@@ -156,7 +161,7 @@ It's an estimate: true strokes gained needs the distance of every shot, which th
 | Strokes gained: approach | 1 stroke per green in regulation above or below the baseline rate (67% scratch, 22% bogey). |
 | Strokes gained: short game | What's left: total minus the other three, so the parts always add up. |
 | Strokes gained: total | Baseline score (par for scratch, par + 1 a hole for bogey) minus your score. |
-| Handicap estimate | World Handicap System method: each finished 18-hole round on a course with rating and slope gets a differential, (score − rating) × 113 ÷ slope. The estimate averages your best 8 of the last 20 (fewer when you have fewer rounds; it needs at least 3). It uses your gross score, with no net double bogey cap, so it is an estimate, not an official handicap. |
+| Handicap estimate | World Handicap System method: each finished 9- or 18-hole round on a course with rating and slope gets a differential, (score − rating) × 113 ÷ slope. The estimate averages your best 8 of the last 20 (fewer when you have fewer rounds; it needs at least 3), rounded to one decimal. Blow-up holes are capped at net double bogey: par + 2 + the handicap strokes you get on that hole (par + 5 until you have an estimate). A 9-hole round counts as your nine plus the nine you'd be expected to play; until you have an estimate, two 9-hole rounds make one 18. Playing one nine of an 18-hole course uses half its course rating. Sample rounds are left out as soon as you finish a round of your own. The expected nine is an approximation, and the official limits on how fast a handicap can rise or fall are not applied, so it is an estimate, not an official handicap. |
 
 ## 7. Rounds and courses
 

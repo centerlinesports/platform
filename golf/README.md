@@ -37,7 +37,7 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
   courses: [{ id, name, tees, rating, slope, holes: [{ par, yards, hcp }], updated, src? }],
   rounds:  [{ id, courseId, course: { name, tees, rating, slope, size }, date: "YYYY-MM-DD",
               holes: [{ n, par, yards, hcp, strokes, putts, fw, pen, sand, done, ps, tee, appr, shots }],
-              players: [{ name }], games: { skins, skinAmt, nassau, nassauAmt },
+              players: [{ name, hcp }], hcp, games: { skins, skinAmt, nassau, nassauAmt, strokes },
               cur, finished, sample, updated }] }
 ```
 
@@ -92,7 +92,9 @@ Same idea as the old Mahjong card editor. **⋯ → Settings → Keep the shared
 
 ## Playing partners, skins and Nassau
 
-All computed from `players`, `h.ps` and `games`, never stored, so editing a hole re-scores everything. Only holes marked `done` count. Scores are gross.
+All computed from `players`, `h.ps` and `games`, never stored, so editing a hole re-scores everything. Only holes marked `done` count. Scores are gross unless `games.strokes` is on.
+
+- `gameStrokes(r)`: null when off; `{ why }` when a handicap (`r.hcp`, `players[].hcp`, strokes over 18) or a hole handicap is missing, and the games stay gross; otherwise `{ give[], holes[player][hole] }`, off the lowest handicap (half the difference on 9 holes), placed by `allot()`. `gameScore(r)` returns the net or gross score that skins, Nassau and the leaderboard use.
 
 - `skins(r)`: per hole, a unique low score wins `carry` skins (carry starts at 1, +1 on each tie). Returns `{ won[], log[{ n, p, v }], carry }` (player 0 is you).
 - `nassau(r)`: front 9, back 9 and overall for 18 holes, one `Match` for 9. Unique low total wins; a tie pushes; `over` is false until every hole of that segment is done (the card then says who leads).
@@ -146,7 +148,15 @@ Baselines (`SG_BASE`) are rough tour-data-style averages: scratch 60% FW, 67% GI
 
 ## Handicap estimate
 
-World Handicap System formula: differential = (gross score − course rating) × 113 ÷ slope, for finished 18-hole rounds on courses with rating and slope. Index = average of the lowest differentials from the last 20 (WHS table: 3 rounds → lowest 1 − 2.0, 4 → lowest 1 − 1.0, 5 → lowest 1, 6 → lowest 2 − 1.0, … 20 → lowest 8), truncated to one decimal. It does not apply net double bogey or the 9-hole rules, so it is labeled an estimate.
+World Handicap System formula: differential = (adjusted score − course rating) × 113 ÷ slope, for finished rounds with rating and slope. Index = average of the lowest differentials from the last 20 (WHS table: 3 rounds → lowest 1 − 2.0, 4 → lowest 1 − 1.0, 5 → lowest 1, 6 → lowest 2 − 1.0, … 20 → lowest 8), rounded to one decimal.
+
+`handicapRun()` replays the rated rounds in date order, because each round's hole cap depends on the index at that time:
+
+- **Hole cap** (`adjustedScore()`): net double bogey, par + 2 + strokes received (`courseHandicap()` spread by `allot()`); par + 5 while there is no index. Without hole handicaps every hole gets the rounded-up share.
+- **9-hole rounds:** the nine's differential + `expectedNine(index)`, rounded. The USGA doesn't publish its expected-score table; `0.52 × index + 1.2` is a common approximation that matches its published examples. While there is no index, two nines are added together as one score (a lone one waits, and its `differential()` is null). One nine of an 18-hole course uses half the 18-hole rating and the same slope.
+- **Sample rounds** are used only while there is no finished round of your own (`handicapIndex().sample`).
+
+Not applied: the soft and hard caps, exceptional score reductions and playing conditions, so it is labeled an estimate.
 
 ## Charts
 

@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-export const APP_VERSION='2026.12.19.20';
+export const APP_VERSION='2026.12.19.21';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -16,7 +16,7 @@ export const FL=200, YD=200/110, FW=R2(60*YD), CY=R2(FW/2), GL=R2(15*YD);
 // yards) with the draw line, crease radius 8.5 ft, the 8-meter arc and the 12-meter fan.
 export const LAX={restrainB:R2(35*YD),restrainG:R2(45*YD),wing:R2(20*YD),wingHalf:R2(5*YD),creaseB:R2(3*YD),creaseG:R2(8.5/3*YD),
   circleG:R2(10*YD),drawG:R2(10/6*YD),arc8:R2(8.75*YD),fan12:R2(13.12*YD)};
-export const SPORT={id:'lacrosse',name:'Lacrosse',title:'Lacrosse Plans',emoji:'🥍',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:CY,r:15},since:'2026.12.19.20',
+export const SPORT={id:'lacrosse',name:'Lacrosse',title:'Lacrosse Plans',emoji:'🥍',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:CY,r:15},since:'2026.12.19.21',
   // 🟣 Pro only (level.js): line types 🟢 Rookie and 🔵 Coach leave out. Drills that have them still show them.
   proTools:['back','pick']};
 // Words the shared screens use for this sport.
