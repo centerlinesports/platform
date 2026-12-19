@@ -3,7 +3,7 @@
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-export const APP_VERSION='2026.12.19.9';
+export const APP_VERSION='2026.12.19.16';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -17,6 +17,14 @@ export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9
   lane:{label:'Lane',speed:30,still:true,wide:true}};
 export const COLORS=['#111827','#dc2626','#2563eb','#16a34a','#ea580c','#9333ea'];
 export const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
+// 👥 Team (shared/planner/people.js): roster positions, and the lines a coach fills from the roster.
+// A slot is [label, drill roles it fits]: Use lines puts the slot's player on a drill player with
+// that role (exact label first). fill: roster positions that go in the set; open: players with no
+// position can fill it too.
+export const TEAM={positions:['F','C','LW','RW','D','G'],lineSets:[
+  {id:'f',label:'Forward lines',one:'Line',count:4,slots:[['LW',['LW','W','F']],['C',['C','F']],['RW',['RW','W','F']]],fill:['F','C','LW','RW','W'],open:true},
+  {id:'d',label:'Defense pairs',one:'D pair',count:3,slots:[['LD',['LD','D']],['RD',['RD','D']]],fill:['D','LD','RD'],open:true},
+  {id:'g',label:'Goalies',one:'Goalie',count:2,slots:[['G',['G']]],fill:['G']}]};
 export const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90},halfL:{x:-2.5,y:-2.5,w:105.5,h:90},zoneL:{x:-2.5,y:-2.5,w:81,h:90}};
 export const OBJ_NAMES={player:'Player',coach:'Coach',ref:'Referee',linesman:'Linesman',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text',number:'Number',tire:'Tire',stick:'Stick',bumper:'Bumper',gear:'Training gear'};
 export const GEAR=[['tire','Tire'],['stick','Stick'],['bumper','Bumper']];
@@ -48,4 +56,12 @@ A goalie stands in the crease just in front of the net: (185.5,42.5) for the rig
 End-zone faceoff dots: (31,20.5), (31,64.5), (169,20.5), (169,64.5). Corners for lining players up: top-left (12,12), bottom-left (12,73), top-right (188,12), bottom-right (188,73). Benches are along the top boards near center.
 "Down the rink" or "down the ice" means skating the length of the rink toward the far net.`,
   // Photo of a whiteboard sketch: how coaches usually draw this sport.
-  sketch:`X, O or letters (F, D, LW, RW) mark skaters and G the goalie; a small triangle is usually a cone, and C or CO is a coach; R or REF is the referee. A shaded wedge from a player to the net or to a teammate is a shooting or passing lane. A solid line is skating, a wavy (squiggly) line is skating with the puck, a dashed line is a pass, a zigzag line is skating backward, and a line ending in two short bars or a double arrow into the net is a shot. Faceoff circles, the blue lines and the red line show which part of the rink is drawn.`};
+  sketch:`X, O or letters (F, D, LW, RW) mark skaters and G the goalie; a small triangle is usually a cone, and C or CO is a coach; R or REF is the referee. A shaded wedge from a player to the net or to a teammate is a shooting or passing lane. A solid line is skating, a wavy (squiggly) line is skating with the puck, a dashed line is a pass, a zigzag line is skating backward, and a line ending in two short bars or a double arrow into the net is a shot. Faceoff circles, the blue lines and the red line show which part of the rink is drawn.`,
+  // Age-group presets for ✨ Plan a practice (shared/planner/ai.js AI_PLAN_AGES): hockey's own rules,
+  // in the spirit of USA Hockey's American Development Model (small areas and stations for the young ages).
+  ages:{U8:`Ages 8 and under (Mites). Cross-ice and station-based: split the rink into 3 or 4 stations (each end zone cut in half, or cross-ice thirds), groups rotate every 6 to 8 minutes, nobody waits in a long line. Lots of puck touches, edges and balance, agility through cones, tag and races, shooting at an open net. End with a cross-ice 3-on-3 game with small nets. No full-ice rushes, no systems, no long skating without pucks. Practices are usually 45 to 50 minutes.`,
+    U10:`Ages 9 and 10 (Squirts). Mostly stations and small areas (half ice or cross-ice), with one or two simple full-ice flow drills. Puck control under pressure, passing and receiving on the move, shooting in stride, 1-on-1 battles, simple 2-on-1 reads, small-area games with small nets. Drills of 6 to 10 minutes. No systems beyond basic positions.`,
+    U12:`Ages 11 and 12 (Peewees). Skill at game speed plus first team play: give and go, 2-on-1 and 3-on-2 rushes, simple D-to-D and wall breakouts, regroups, angling. Half stations, half full-ice flow drills, then a small-area game. Body contact skills only as angling and stick position.`,
+    U14:`Ages 13 and 14 (Bantams). Game-speed drills with pressure and reads: breakouts under a forecheck, rushes with a backchecker, net-front and corner battles, D-zone coverage, a first look at power play and penalty kill. Compete in most drills, one team system per practice, finish with a game situation.`,
+    U16:`Ages 15 to 18, high school and midget. High tempo with short, intense drills and quick transitions. Full-ice breakouts, neutral-zone regroups, forecheck and D-zone systems, special teams, net-front battles and one-timers. Conditioning comes through the pace of the drills.`,
+    Adult:`Adult (beer league) players. A short warm-up, flowing passing and shooting drills with goalies, 2-on-1s and 3-on-2s, then a long scrimmage. Mixed skill levels, so keep patterns simple and avoid heavy conditioning.`}};

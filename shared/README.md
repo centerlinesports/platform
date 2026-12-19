@@ -14,8 +14,8 @@ Fix or add something here once and every sport gets it.
 | Animation, video, snapshots, print and PDF | `markup.js`: drawing the rink or field, players, gear, nets or goals, line styles |
 | Plan list, drills, library, templates, version history | `ui.js`: sport-only controls (nets, resurfacer, goals), style and center pickers, logo, first help lines |
 | Storage (IndexedDB), several windows, export/import, drill links | `samples.js`: sample plan, built-in templates, library tags |
-| Run practice, roster, attendance, settings, lock, sync | `app.html` (page, styles, colors), `main.js` (module order, startup), `dev.js` |
-| Optional: `playbook.js` (Playbook tab, plays, formations, flip, add to practice, wristband and call sheet print) | `samples.js` exports `PLAYBOOK`, and `main.js`/`dev.js` import `playbook.js` after `actions.js` (football does; see football/README.md) |
+| Run practice, roster, lines, attendance, parent links, settings, lock, sync | `app.html` (page, styles, colors), `main.js` (module order, startup), `dev.js` |
+| Optional: `playbook.js` (Playbook tab, plays, formations, flip, add to practice, wristband and call sheet print) | `samples.js` exports `PLAYBOOK`, and `main.js`/`dev.js` import `playbook.js` after `actions.js` (football and hockey do). `PLAYBOOK.first:false` keeps Plans as the first tab (hockey); optional `sides` relabels the ＋ Play groups and `sheetHint` the call-sheet example tags |
 
 **How the two meet.** Core modules import the pack as `sport/<file>.js`. In the
 unbuilt source, `<sport>/src/app.html` has an import map (`"sport/": "./"`) that
@@ -27,7 +27,7 @@ and the pack, in the order the pack's `main.js` imports them, into one
 
 **The pack contract.** A pack must export the names the core imports from
 `sport/...`; for example `SPORT`, `TERM`, `KIND`, `VIEWS`, `PLACE_TOOLS`, `TOOL_GROUPS`,
-`SNAP_TYPES`, `AI_PACK` (sport.js), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
+`SNAP_TYPES`, `AI_PACK`, `TEAM` (sport.js: roster positions and line sets, or `lineSets:null`), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
 `SURFACE_STYLES` (markup.js), `toolCtxH`, `objCtxTopH`, `objCtxEndH`, `placeObj`,
 `PACK_ACT`, `migrateSettings`, `HELP_TOP`, `logoSVG` (ui.js) and `samplePlan`,
 `BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/`, `soccer/src/` or `football/src/`
@@ -63,6 +63,8 @@ size, corner radius, boards and glass height, goal size and where the goals stan
 three.js file in its `sw.js` list. Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
+
+**🌐 Drill exchange (`planner/exchange.js`).** Coaches copy drills others shared and share their own, no account. The list is `/exchange/<sport>.json`; sharing posts to the list's `api`, a Cloudflare Worker (`/workers/drill-exchange/`) that commits to the repo. A pack opts in by importing it after `actions.js` in `main.js` (hockey today), adding `exchange/<sport>.json` and its sport to the Worker's `SPORTS`. `planner/drillclean.js` cleans every drill from a link or the exchange before it is drawn; every pack imports it before `share.js`.
 
 **Player highlights (`planner/highlight.js`).** The look of the player with the puck or ball while a
 drill plays: Settings `hlStyle` = `off`, `glow`, `ring`, `pressure` or `focus` (read it through

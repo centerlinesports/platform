@@ -11,18 +11,19 @@ import { libAdd, libSaveGo, openLibSave, openLibrary, renderLibList } from './li
 import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow, menuIsOpen, openGuide, openMenu, openSettings, openWhatsNew, renderNotice, renderPwBox, renderUpdate, setTab, toggleSec, openPlanMenu, togglePlans } from './menu.js';
 import { openAsk } from './ask.js';
 import { AI_ACT } from './ai.js';
-import { assignRoster, makeGroups, openAttend, setRoster } from './people.js';
-import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderTools, renderUI, setTool, toolGroup, lastIn, closeFly, renderFly } from './render.js';
+import { assignRoster, fillLines, linesData, makeGroups, openAttend, openTeam, openUseLines, rosAdd, rosDel, rosPasteGo, setRoster, teamSaved, useLinesGo, LINE_SETS } from './people.js';
+import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderStnChart, renderTools, renderUI, setTool, toolGroup, lastIn, closeFly, renderFly } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
+import { openLastTeam, openParentShare, pvBack, pvClose, pvGo, pvPreview, pvShare, pvStop, pvSyncSetup, pvWatch } from './parents.js';
 import { samplePlan } from 'sport/samples.js';
-import { openPasteLink, readDrillCode, shareDrill, sharedInto, showSharedDrill } from './share.js';
+import { openPasteLink, pasteLinkGo, shareDrill, sharePlan, sharedInto, sharedPlanKeep, sharedPlanOpen, sharedPlanRemove } from './share.js';
 import { SPORT } from 'sport/sport.js';
 import { board, canEdit, ctxEl, getSel, menu, modal, stage } from './state.js';
 import { save, saveNow, touch } from './storage.js';
 import { setupLink, syncNow, syncOff, syncSetToken, syncSetup, syncState, syncUseLink } from './sync.js';
 import { PACK_ACT, centerTilesH, renderCenterBox, rinkTilesH } from 'sport/ui.js';
 import { $, clone, esc, toast, uid } from './util.js';
-import { choosePrint, doPrint, recordVideo } from './video.js';
+import { choosePrint, doPrint, recordVideo, savePlanPDF } from './video.js';
 
 /* ================= actions ================= */
 export const selPlayer=()=>{ const s=getSel(); return s&&s.kind==='obj'&&s.o.type==='player'?s.o:null; };
@@ -66,7 +67,7 @@ export const ACT={
   menu:()=>{ menu.classList.contains('show')?closeMenu():openMenu(); },
   menuSub:b=>openMenu(b.dataset.v), menuBack:()=>openMenu(), plansToggle:()=>togglePlans(),
   secToggle:b=>toggleSec(b.dataset.v), planMenu:()=>openPlanMenu(),
-  minStep:b=>{ if(!canEdit()) return; G.drill.minutes=Math.min(180,Math.max(0,(+G.drill.minutes||0)+(+b.dataset.v))); $('#dMin').value=G.drill.minutes; touch(); save(); renderDrillList(); renderPlanList(); },
+  minStep:b=>{ if(!canEdit()) return; G.drill.minutes=Math.min(180,Math.max(0,(+G.drill.minutes||0)+(+b.dataset.v))); $('#dMin').value=G.drill.minutes; stnFit(); touch(); save(); renderDrillList(); renderPlanList(); },
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
@@ -87,7 +88,7 @@ export const ACT={
   // Play-bar shortcut for Settings → Playback → Skating (Running) lines.
   linesTog:()=>{ const hide=G.settings.animLines!=='hide'; if(hide) G.settings.lastAnimLines=G.settings.animLines||'all'; G.settings.animLines=hide?'hide':(G.settings.lastAnimLines||'all'); saveSettings(); renderLines(); renderAnimBar(); if(!G.A) toast(hide?'Lines will be hidden while the drill plays':'Lines will show while the drill plays'); const s=$('#sALines'); if(s) s.value=G.settings.animLines; },
   loop:()=>{ G.loop=!G.loop; renderAnimBar(); },
-  img:saveImage, pdf:savePDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
+  img:saveImage, pdf:savePDF, planPdf:savePlanPDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
   eraseLines:()=>{ if(!G.drill.lines.length&&!G.drill.objects.length) return; if(!confirm(`Erase everything drawn on “${G.drill.name||'this drill'}”? (You can undo.)`)) return; pushUndo(); G.drill.lines=[]; G.drill.objects=[]; G.selection=null; G.drawing=null; animReset(true); commit(); toast('Drawing erased — tap Undo to bring it back'); },
   clearSel:()=>{ G.selection=null; refresh(); },
   exportPlan:()=>exportPlans([G.plan],slug(G.plan.name)+'.json'),
@@ -101,9 +102,9 @@ export const ACT={
   libFilter:b=>{ const t=b.dataset.v; G.libTags=G.libTags.includes(t)?G.libTags.filter(x=>x!==t):[...G.libTags,t]; renderLibList(); },
   libAdd:b=>libAdd(b.dataset.id),
   libDel:b=>{ const x=G.db.library.find(e=>e.id===b.dataset.id); if(!x||!confirm(`Delete “${x.drill.name}” from the library? Drills already in plans are not affected.`)) return; G.db.library=G.db.library.filter(e=>e!==x); saveNow(); renderLibList(); },
-  shareDrill, openLink:openPasteLink,
+  shareDrill, sharePlan, openLink:openPasteLink, sharedPlanOpen, sharedPlanKeep, sharedPlanRemove,
   copyShare:async()=>{ const t=$('#shareUrl'); try{ await navigator.clipboard.writeText(t.value); toast('Link copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Link copied'); } },
-  pasteGo:async()=>{ try{ const d=await readDrillCode($('#pasteUrl').value); if(!d){ toast('That is not a drill link'); return; } showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } },
+  pasteGo:pasteLinkGo,
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
   assignRoster,
   zoomReset:()=>{ G.zoom=null; applyView(); },
@@ -112,13 +113,20 @@ export const ACT={
   delayDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.delay=Math.max(0,Math.round(((+l.delay||0)-.5)*10)/10); commit(); } },
   lspeed:b=>{ const l=selLine(); if(l){ pushUndo(); l.speed=+b.dataset.v; commit(); } },
   attend:openAttend,
-  attToggle:b=>{ const id=b.dataset.id; G.plan.absent=G.plan.absent.includes(id)?G.plan.absent.filter(x=>x!==id):[...G.plan.absent,id]; touch(); save(); openAttend(); },
-  attAll:()=>{ G.plan.absent=[]; touch(); save(); openAttend(); },
+  // p.att marks a practice where attendance was taken (👥 Team's Here column counts those).
+  attToggle:b=>{ const id=b.dataset.id; G.plan.absent=G.plan.absent.includes(id)?G.plan.absent.filter(x=>x!==id):[...G.plan.absent,id]; G.plan.att=true; touch(); save(); openAttend(); },
+  attAll:()=>{ G.plan.absent=[]; G.plan.att=true; touch(); save(); openAttend(); },
+  team:b=>openTeam(b&&b.dataset&&b.dataset.v||undefined), teamTab:b=>openTeam(b.dataset.v), teamSide:b=>{ G.teamSide=b.dataset.v; G.teamPaste=false; openTeam(); },
+  rosAdd, rosDel:b=>rosDel(b.dataset.id), rosPaste:()=>{ G.teamPaste=!G.teamPaste; openTeam(); }, rosPasteGo,
+  linesFill:()=>{ const n=fillLines(); teamSaved(); openTeam(); toast(n?`Filled ${n} spot${n>1?'s':''}`:'No one left to fill empty spots (absent players are skipped)'); },
+  linesClear:()=>{ if(!confirm('Clear every line, pair and goalie?')) return; const L=linesData(); for(const s of LINE_SETS) L[s.id]=[]; teamSaved(); openTeam(); },
+  useLines:openUseLines, useLinesGo,
+  parentLink:openParentShare, pvKind:b=>{ G.pvKind=b.dataset.v; openParentShare(); }, pvGo, pvPreview, pvStop, pvShare, pvSyncSetup, pvWatch, pvBack, pvClose, openLastTeam,
   mkGroups:b=>makeGroups(+b.dataset.v,!!b.dataset.shuffle), clrGroups:()=>{ G.plan.groups=[]; touch(); save(); openAttend(); },
   newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.id), saveTpl:saveTemplate,
   delTpl:b=>{ const t=G.db.templates.find(x=>x.id===b.dataset.id); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; G.db.templates=G.db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },
   history:openHistory, histRestore:b=>histPick(b.dataset.t,false), histCopy:b=>histPick(b.dataset.t,true),
-  stnN:b=>{ pushUndo(); G.drill.stations.n=+b.dataset.v; if(G.drill.stations.n&&G.drill.stations.every*G.drill.stations.n>(+G.drill.minutes||0)) G.drill.minutes=G.drill.stations.every*G.drill.stations.n; touch(); save(); renderRink(); renderDrawer(); renderRunBar(); },
+  stnN:b=>{ pushUndo(); const st=G.drill.stations, m=+G.drill.minutes||0; st.n=+b.dataset.v; if(st.n){ if(m>=st.n) st.every=Math.min(60,Math.floor(m/st.n)); else G.drill.minutes=st.every*st.n; $('#dMin').value=G.drill.minutes; } touch(); save(); renderRink(); renderDrawer(); renderRunBar(); renderDrillList(); renderPlanList(); },
   openSync:()=>openSettings('sync'),
   syncOn:async b=>{ const msg=$('#syMsg'), tok=$('#syTok').value, key=$('#syKey')?$('#syKey').value:''; b.disabled=true; msg.textContent='Connecting to GitHub…';
     try{ await syncSetup(tok,key); toast('Sync is on'); }
@@ -176,10 +184,19 @@ $('#pName').addEventListener('input',e=>{ G.plan.name=e.target.value; touch(); s
 $('#pDate').addEventListener('change',e=>{ G.plan.date=e.target.value; touch(); save(); renderPlanList(); });
 $('#pStart').addEventListener('change',e=>{ G.plan.startTime=e.target.value||''; touch(); save(); renderDrillList(); });
 $('#dName').addEventListener('input',e=>{ G.drill.name=e.target.value; touch(); save(); renderDrillList(); renderHeader(); });
-$('#dMin').addEventListener('input',e=>{ G.drill.minutes=Math.max(0,parseInt(e.target.value)||0); touch(); save(); renderDrillList(); renderPlanList(); });
+// With stations on, changing the drill's minutes changes the rotation length to fit (whole minutes).
+function stnFit(){ const st=G.drill.stations, m=+G.drill.minutes||0; if(!st||!st.n||m<st.n) return; st.every=Math.min(60,Math.floor(m/st.n)); const ev=$('#stnEvery'); if(ev&&document.activeElement!==ev) ev.value=st.every; renderStnChart(); }
+$('#dMin').addEventListener('input',e=>{ G.drill.minutes=Math.max(0,parseInt(e.target.value)||0); stnFit(); touch(); save(); renderDrillList(); renderPlanList(); });
 $('#dNets').addEventListener('change',e=>{ pushUndo(); G.drill.nets=e.target.checked; renderRink(); commit(); });
 $('#dNotes').addEventListener('input',e=>{ G.drill.notes=e.target.value; touch(); save(); });
-$('#stnBox').addEventListener('input',e=>{ const st=G.drill.stations; if(e.target.id==='stnEvery'){ st.every=Math.min(60,Math.max(1,parseInt(e.target.value)||5)); } else if(e.target.dataset.stn!=null){ st.names[+e.target.dataset.stn]=e.target.value; renderRink(); } else return; touch(); save(); });
+// Station fields: rotation length (sets the drill's minutes to stations × rotation), names (redraw the
+// tags on the surface), coach and focus (shown in Run practice and on print and the PDF).
+$('#stnBox').addEventListener('input',e=>{ const st=G.drill.stations, t=e.target, ds=t.dataset;
+  if(t.id==='stnEvery'){ const v=parseInt(t.value); if(!(v>=1)) return; st.every=Math.min(60,v); G.drill.minutes=st.every*st.n; $('#dMin').value=G.drill.minutes; renderDrillList(); renderPlanList(); }
+  else if(ds.stn!=null){ st.names[+ds.stn]=t.value; renderRink(); }
+  else if(ds.stc!=null){ (st.coaches=st.coaches||[])[+ds.stc]=t.value; }
+  else if(ds.stf!=null){ (st.focus=st.focus||[])[+ds.stf]=t.value; }
+  else return; renderStnChart(); touch(); save(); });
 $('#capBox').addEventListener('input',e=>{ const k=e.target.dataset.cap; if(!k) return; G.drill.captions=G.drill.captions||{}; const v=e.target.value; if(v.trim()) G.drill.captions[k]=v; else delete G.drill.captions[k]; touch(); save(); });
 // The tool flyout closes on any tap outside it (the tap still goes through, so tapping the
 // rink places the tool you just picked), on Escape, and when the toolbar scrolls its button away.

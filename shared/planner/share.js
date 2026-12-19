@@ -1,14 +1,19 @@
-// Share a drill by link.
+// Share a drill, or a whole practice plan, by link. The data rides in the link's #hash
+// (deflate + base64url), so no server or account is involved and the link opens in any browser.
 import { G } from './g.js';
+import { checkTeamHash } from './parents.js';
 import { newDrill, newPlan, normDrill } from './data.js';
+import { cleanPacked } from './drillclean.js';
 import { drillSVG } from './draw.js';
 import { resetEditor } from './files.js';
 import { closeModal, openModal } from './menu.js';
+import { modal } from './state.js';
 import { renderAll } from './render.js';
 import { runIdx } from './run.js';
 import { SPORT } from 'sport/sport.js';
 import { saveNow, touch } from './storage.js';
-import { $, R1, clone, esc, toast, uid } from './util.js';
+import { $, R1, clone, esc, sumMin, toast, uid } from './util.js';
+import { animPlay } from './anim.js';
 
 /* ================= share a drill by link ================= */
 export const LIVE_URL=`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html`;
@@ -17,30 +22,49 @@ export const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=St
 export async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 export function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
-  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,st:d.stations&&d.stations.n?d.stations:undefined,
+  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
-    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; return q; })}; }
-export function unpackDrill(p){ const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0};
+    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
+// Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
+export function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
-  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
+  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
-export async function drillLink(d){
-  const json=new TextEncoder().encode(JSON.stringify(packDrill(d))); let code;
-  try{ if(!window.CompressionStream) throw 0; code='z'+b64u.enc(await pipeBytes(json,new CompressionStream('deflate-raw'))); }catch(e){ code='j'+b64u.enc(json); }
-  const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL;
-  return base+'#drill='+code; }
-export async function readDrillCode(text){
-  const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null; const code=m[1];
+// Pack a value into a link code: 'z' + deflate-raw + base64url, or 'j' + plain JSON where
+// the browser has no CompressionStream (Safari before 16.4).
+export async function linkCode(obj){
+  const json=new TextEncoder().encode(JSON.stringify(obj));
+  try{ if(!window.CompressionStream) throw 0; return 'z'+b64u.enc(await pipeBytes(json,new CompressionStream('deflate-raw'))); }catch(e){ return 'j'+b64u.enc(json); } }
+export async function readLinkCode(code){
   let bytes=b64u.dec(code.slice(1)); if(code[0]==='z') bytes=await pipeBytes(bytes,new DecompressionStream('deflate-raw'));
-  return unpackDrill(JSON.parse(new TextDecoder().decode(bytes))); }
+  return JSON.parse(new TextDecoder().decode(bytes)); }
+const linkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL;
+export async function drillLink(d){ return linkBase()+'#drill='+await linkCode(packDrill(d)); }
+export async function readDrillCode(text){
+  const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
+  return unpackDrill(await readLinkCode(m[1])); }
+// A plan link: the plan's name and its drills (each packed as in a drill link). It leaves out
+// the date, start time, attendance, groups, roster names and logo: those stay on this device.
+export const packPlan=p=>({n:p.name,d:p.drills.map(packDrill)});
+export function unpackPlan(q){ const p=newPlan(String(q.n||'Shared practice').slice(0,80)); p.drills=(Array.isArray(q.d)?q.d:[]).slice(0,40).map(unpackDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+export async function planLink(p){ return linkBase()+'#plan='+await linkCode(packPlan(p)); }
+export async function readPlanCode(text){
+  const m=/plan=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
+  return unpackPlan(await readLinkCode(m[1])); }
+function shareModal(url,title,what){
+  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ navigator.share({title,text:title,url}).catch(e=>{ if(!e||e.name!=='AbortError') shareBox(url,what); }); return; }
+  shareBox(url,what); }
+function shareBox(url,what){
+  openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">${what==='plan'?'Anyone who opens this link sees the whole practice, can play every drill in any browser, and can save a copy to their own plans. No account needed. It holds the drills, minutes and notes only, not your roster names, attendance, logo or other plans.':'Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.'}</p>
+   <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
+   <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them, so send it by text or email if it doesn’t open':''}</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
+  $('#shareUrl').select(); }
 export async function shareDrill(){
   let url; try{ url=await drillLink(G.drill); }catch(e){ toast('Could not make a link'); return; }
-  const title=`${SPORT.name} drill: ${G.drill.name}`;
-  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ try{ await navigator.share({title,text:title,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
-  openModal(`<h3>🔗 Share this drill</h3><p class="note" style="margin-top:0">Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.</p>
-   <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
-   <p class="note">${url.length.toLocaleString()} characters</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
-  $('#shareUrl').select(); }
+  shareModal(url,`${SPORT.name} drill: ${G.drill.name}`,'drill'); }
+export async function sharePlan(){
+  let url; try{ url=await planLink(G.plan); }catch(e){ toast('Could not make a link'); return; }
+  shareModal(url,`${SPORT.name} practice: ${G.plan.name}`,'plan'); }
 export async function showSharedDrill(d){
   G.pendingShared=d;
   openModal(`<h3>Shared drill</h3><div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px">${drillSVG(d,'share',0)}</div>
@@ -52,12 +76,39 @@ export function sharedInto(where){ const d=G.pendingShared; if(!d) return; G.pen
   if(where==='plan'){ const p=newPlan(d.name); p.drills=[d]; G.db.plans.push(p); G.plan=p; }
   else G.plan.drills.splice(runIdx()+1,0,d);
   G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}”`); }
+// A shared plan opens as a preview first. "Open and play" adds it to this device's plans as
+// a shared copy (p.shared) with a bar to keep or remove it (drawn by aiRenderDraft in ai.js),
+// opens the first drill and plays it.
+G.pendingPlan=null; G.sharedPlanDraft=null; // {id, prevId} while a just-opened shared plan shows its bar
+export function showSharedPlan(p){
+  G.pendingPlan=p; const n=p.drills.length, ed=G.editMode;
+  openModal(`<h3>🔗 Shared practice plan</h3><b style="font-size:17px">${esc(p.name)}</b> <span class="note">${n} drill${n>1?'s':''} · ${sumMin(p)} min</span>
+   <div class="shplan">${p.drills.map((d,i)=>`<div class="shrow">${drillSVG(d,'sp'+i,0)}<div><b>${i+1}. ${esc(d.name)}</b><small>${+d.minutes||0} min${d.lines.length?'':' · outline'}</small></div></div>`).join('')}</div>
+   <p class="note" style="margin:6px 0 0">${ed?'Open it to play every drill. It is saved on this device as a copy you can keep, change or remove.':'Editing is locked on this device, so it can’t be added here.'}</p>
+   <div class="row">${ed?`<button class="btn" data-act="closeModal">Not now</button><button class="btn pri" data-act="sharedPlanOpen">▶︎ Open and play</button>`:`<button class="btn pri" data-act="closeModal">Close</button>`}</div>`);
+  modal.querySelector('.mcard').classList.add('wide'); }
+export function sharedPlanOpen(){ const p=G.pendingPlan; if(!p||!G.editMode) return; G.pendingPlan=null;
+  p.shared=true; G.db.plans.push(p); G.sharedPlanDraft={id:p.id,prevId:G.plan.id}; G.aiPlanDraft=null; G.aiDraft=null;
+  G.plan=p; G.drill=p.drills[0]; resetEditor(); touch(); saveNow(); closeModal(); renderAll();
+  toast(`Opened “${p.name}”: ${p.drills.length} drills, ${sumMin(p)} min`);
+  setTimeout(()=>{ if(G.drill===p.drills[0]&&G.drill.lines.length&&!G.A) animPlay(); },600); }
+export function sharedPlanKeep(){ const p=G.sharedPlanDraft&&G.db.plans.find(x=>x.id===G.sharedPlanDraft.id); if(p){ delete p.shared; touch(); saveNow(); } G.sharedPlanDraft=null; renderAll(); toast('Saved to your plans'); }
+export function sharedPlanRemove(){ const a=G.sharedPlanDraft; G.sharedPlanDraft=null; const p=a&&G.db.plans.find(x=>x.id===a.id);
+  if(p){ G.db.plans=G.db.plans.filter(x=>x!==p); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(x=>x.id===a.prevId)||G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); }
+  renderAll(); toast('Shared plan removed'); }
 export async function checkHashDrill(){
-  if(!/drill=/.test(location.hash)) return; const h=location.hash; history.replaceState(null,'',location.pathname+location.search);
-  try{ const d=await readDrillCode(h); if(d) showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } }
+  const h=location.hash; if(/#teamg?=/.test(h)){ checkTeamHash(h); return; } // 👪 team page: keep the link so families can bookmark it (parents.js)
+  if(!/(drill|plan)=/.test(h)) return; history.replaceState(null,'',location.pathname+location.search);
+  try{ const p=/plan=/.test(h)&&await readPlanCode(h); if(p){ showSharedPlan(p); return; } const d=await readDrillCode(h); if(d) showSharedDrill(d); }catch(e){ toast('That link is damaged or incomplete'); } }
 export function openPasteLink(){
-  openModal(`<h3>🔗 Open a drill link</h3><p class="note" style="margin-top:0">Paste a drill link someone sent you. Handy on iPhone and iPad, where links open in Safari instead of the Home Screen app.</p>
-   <textarea id="pasteUrl" rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px" placeholder="https://…#drill=…"></textarea>
+  openModal(`<h3>🔗 Open a shared link</h3><p class="note" style="margin-top:0">Paste a drill or plan link someone sent you. Handy on iPhone and iPad, where links open in Safari instead of the Home Screen app.</p>
+   <textarea id="pasteUrl" rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px" placeholder="https://…#plan=… or #drill=…"></textarea>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="pasteGo">Open</button></div>`);
-  setTimeout(()=>$('#pasteUrl').focus(),50); }
+  setTimeout(()=>{ const t=$('#pasteUrl'); if(t) t.focus(); },50); }
+export async function pasteLinkGo(){ const t=$('#pasteUrl').value;
+  try{ const p=await readPlanCode(t); if(p){ showSharedPlan(p); return; } const d=await readDrillCode(t); if(!d){ toast('That is not a drill or plan link'); return; } showSharedDrill(d); }catch(e){ toast('That link is damaged or incomplete'); } }
+// The plan preview's thumbnails.
+(()=>{ const st=document.createElement('style'); st.textContent=`.shplan{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0;max-height:min(52vh,460px);overflow:auto}
+.shrow{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.shrow svg{display:block;width:100%;height:auto}.shrow>div{padding:5px 8px 7px}.shrow b{display:block;font-size:14px}.shrow small{color:#64748b}
+@media (max-width:480px){.shplan{grid-template-columns:1fr 1fr;gap:6px}.shrow b{font-size:12.5px}}`; document.head.append(st); })();
 addEventListener('hashchange',()=>{ if(G.db) checkHashDrill(); });

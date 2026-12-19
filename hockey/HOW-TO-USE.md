@@ -26,6 +26,7 @@ Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad
 16. [Keyboard shortcuts (Mac)](#16-keyboard-shortcuts-mac)
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
+19. [Playbook](#19-playbook)
 
 ---
 
@@ -62,7 +63,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **Full / Half / Zone** | Change how much of the rink the drill shows. **L / R** (next to them) switches Half and Zone between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
-| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share a drill**, **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
+| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Skating, Pass & shoot, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
@@ -91,12 +92,13 @@ On iPhone and an iPad held upright, the panel always slides in from **☰**.
 The panel has three sections: **Practice plans**, **This plan** and **This drill**. Tap a section's name (▾) to fold it up and again to open it. A folded section shows a short summary, such as the plan's name or "2-on-1 rush · 12 min". The app remembers which sections you folded, on each device.
 
 ### Plans
-- **＋ New plan** starts a blank plan, one of your own templates, or a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies).
+- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies), or a **⭐ starter practice by age** (see below).
+- **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (45 min stations), **U10** (60 min skills), **U12** (60 min breakouts and rushes), **U14** (75 min team play), **U16 / HS** (75 min game pace) and **Adult** (60 min drop-in). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top, and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
-- The **⋯** button on **This plan** has the plan actions: **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
+- The **⋯** button on **This plan** has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
 - **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
@@ -119,7 +121,7 @@ The panel has three sections: **Practice plans**, **This plan** and **This drill
 - **Name:** the drill's title.
 - **Minutes:** how long the drill runs. These add up to the plan total.
 - **Nets in normal position:** shows or hides the two standard nets on the goal lines. Turn it off if you're moving the nets and placing your own.
-- **Stations:** None, 2, 3, or 4. The rink is split with dashed purple lines (2: halves, 3: the three zones, 4: quarters) and each station gets a label. Name each station and set **Rotate every** (minutes). The drill's minutes grow to fit all rotations. In Run practice mode the app counts down to each rotation, beeps, and shows which group goes where.
+- **Stations:** None, 2, 3, or 4. The rink is split with dashed purple lines (2: halves, 3: the three zones, 4: quarters) and each station gets a numbered label. On a **Half** or **Zone** view the stations split what is on screen instead (2: top and bottom, 3: strips, 4: quarters), so you can run stations in one end. For each station type a **name**, a **coach** and a **focus** (the key point), all optional. **Rotate every** sets the rotation length, and the drill's minutes become stations × rotation (picking a station count keeps the drill's minutes and works out the rotation length). The **Rotation chart** underneath shows where each group is in each rotation, with clock times when the plan has a start time: group 1 starts at station 1, group 2 at station 2, and every group moves up one station at each rotation. It uses the plan's **👥 Groups** when you have made them (more groups than stations share a station), otherwise one group per station.
 - **Step captions:** one line per animation step, for example "F1 hits F2 backdoor". Captions show at the bottom of the rink while the drill plays, and appear on snapshots, prints, videos, and drill links.
 - **Notes:** setup, coaching points, progressions. Notes are included when you print.
 - **👥 Assign roster names** puts names from your roster on the players in this drill (see [Players, teams, and numbers](#6-players-teams-and-numbers)).
@@ -242,14 +244,28 @@ To change a player after placing it, choose **Select**, tap the player, then:
 
 Team names and colors can be changed in **⚙︎ Settings**.
 
-### Roster: names and jersey numbers
-1. Go to **⚙︎ Settings → 👥 Teams** and type each team's roster, one player per line with the jersey number first, for example `17 Jake Smith`.
-2. Choose **Player labels**: Position (F1), Jersey number (17), Position + first name below, or Jersey number + first name below.
-3. Put names on players in either of two ways:
+### Roster: names, numbers and positions
+Open **⋯ → 👥 Team & lines** (or **⚙︎ Settings → 👥 Teams → Open Team**).
+1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `17 Jake Smith C`.
+2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Position + first name below, or Jersey number + first name below.
+4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
+   - Use your lines (below).
 
-Renaming a player in the roster updates them everywhere. Names are kept on this device and in your own exports; drill links never include them.
+Renaming a player in the roster updates them everywhere. Names are kept on this device and in your own full exports; drill and plan links never include them, and parent links only when you turn names on.
+
+### Lines (forward lines, D pairs, goalies)
+In **👥 Team → Lines**, set up 4 forward lines (LW, C, RW), 3 D pairs (LD, RD) and 2 goalies for your team (Team A):
+- Pick a player for each spot, or tap **✨ Fill empty spots** to fill them from the roster by position. Fill skips players marked away for the open practice and never puts a player in two spots.
+- A yellow note lists anyone in your lines who is marked away for the open practice.
+- **Clear all** empties every line.
+
+**Put a line on a drill:** in the Plans panel under **This drill**, tap **🏒 Use lines**, pick a forward line, a D pair and a goalie, and tap **Use**. Each player in the drill gets a name by the position on it: LW, C and RW from the forward line (players marked F or W take any forward spot), LD and RD (or D) from the D pair, and G from the goalie. The drill remembers which lines it uses, so when you change your lines, its names change too. Run practice **📝 Notes** list who is on each line.
+
+### Video link
+Under **This drill** in the Plans panel, paste a **Video link** (YouTube or any link that starts with https://). **▶︎ Watch the video** opens it. It also shows in Run practice notes, and it goes along in drill, plan and parent links.
 
 ---
 
@@ -469,7 +485,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - If the app is closed or the phone restarts, opening it again returns to run mode with the clock where it was (for up to 6 hours).
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
-- **Station drills** show **Rotate in m:ss** next to the clock. At each rotation the app beeps and says **Rotate stations**; 📝 Notes shows which group goes to which station.
+- **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the rink show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
 
 ### Attendance and groups
 Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It needs a roster (⚙︎ Settings → Teams).
@@ -477,12 +493,18 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 - **Split into 2, 3, or 4** makes balanced groups from the players who are here (Team A, in roster order). **🔀 Shuffle** mixes them up. Groups show in run mode (📝 Notes) and on the bench card, and are used for station rotations.
 - **Assign roster names** skips absent players.
 - Attendance is saved with the plan. **Duplicate plan** clears it for the new practice.
+- Marking anyone (or tapping **Everyone here**) counts as taking attendance for that practice; the **Here** column in 👥 Team adds these up.
 
 ---
 
 ## 11. Drill library
 
-The library keeps drills you use again and again, separate from any plan.
+The library keeps drills you use again and again, separate from any plan. It also comes with a **⭐ starter pack** of drills.
+
+### The starter pack
+The app comes with 21 ready-made hockey drills, all drawn and animated, with coaching points in the notes: warm-ups and skating (figure-8 edges, stop-and-starts, backward crossovers, an agility station, sharks and minnows), puck control and passing (cone weave, triangle passing, partner passing, give-and-go), shooting and goalies (corner to slot, point shot with a screen, post-to-post), breakouts (D-to-D, wheel), rushes (2-on-0, 3-on-2), battles (circle keep-away, corner 1-on-1, net-front), small-area games (cross-ice 3-on-3 with small nets) and a power play umbrella. Each is tagged by skill and age (U8, U10, U12, U14, U16+, Adult).
+
+In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap an age tag such as **U8** to see the drills that suit it. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
 ### Save a drill
 1. Open the drill, then in the Plans panel tap **📚 Save to library**.
@@ -492,13 +514,35 @@ The library keeps drills you use again and again, separate from any plan.
 If the drill came from the library, you can **Update library copy** or **Save as new**.
 
 ### Use a saved drill
-1. Tap **📚 Library** (next to **＋ Drill** in the Plans panel, or in **⋯**).
+1. Tap **📚 Library** (next to **＋ Drill** in the Plans panel, or in **⋯**), then the **📚 Library** tab.
 2. Search by words, or tap tags to narrow the list. Each drill shows a small picture.
 3. Tap **＋ Add to plan**. The drill is copied into the current plan just after the drill you're on, and opens.
 
 Each drill shows when it was last run and how many times (counted when you move past it in Run practice mode). Sort by **Least recently run** to find drills you haven't used in a while.
 
 Changing a drill in a plan doesn't change the library copy, and the other way around. **Delete** removes a drill from the library only.
+
+### 🌐 Drill exchange: drills other coaches shared
+The **🌐 Exchange** tab in the library holds drills that coaches everywhere have shared, free. No account is needed.
+
+**Copy a drill**
+1. Tap **📚 Library → 🌐 Exchange** (or **⋯ → Share a drill → 🌐 Drill exchange**).
+2. Search, or pick an **age group** and a **skill**. **⭐ Coach picks** shows the ones we recommend.
+3. Tap a drill to see it bigger, with its notes and who shared it.
+4. Tap **＋ Add to** your plan, **📚 Add to my library**, or **New plan**. You get your own copy to change as you like; its notes say where it came from.
+
+The exchange needs the internet the first time. After that the last copy you saw opens offline too. **↻ Reload the list** at the bottom fetches the newest drills.
+
+**Share one of yours**
+1. Open the drill, then in the Plans panel (☰ → This drill) tap **🌐 Share to exchange** (or **⋯ → Share a drill → 📤 Share to the exchange**).
+2. Check the name and the notes (what it teaches and how to run it), and tap the age groups and skills it fits.
+3. Add your name and team if you'd like them shown (both optional).
+4. Tick the box to confirm it's your own drill and OK to list for free, then tap **Share**.
+
+It goes live right away; other devices see it within a minute or two. Only the drill itself is shared: never your plans, roster or player names. Please leave out web links, email addresses and players' names (links and emails are refused). Each device can share a few drills an hour.
+
+**Report a problem**
+On any exchange drill, tap **⚑ Report a problem with this drill** and pick a reason. A drill that several coaches report is hidden until Center Line Sports looks at it.
 
 The library and your plan templates are included in **Export all plans**, so they move to other devices with your backup.
 
@@ -553,16 +597,39 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
 
+### Share a whole plan by link
+Send a whole practice to another coach, an assistant, or your players, with no file and no account:
+1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** on **This plan → 🔗 Share plan link**).
+   - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
+   - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
+2. Whoever opens the link sees the practice in any browser (iPhone, iPad, Mac, Android, Windows): the plan name, every drill with a small picture, and the minutes.
+3. **▶︎ Open and play** opens it in the planner and plays the first drill. Tap through the drills (☰ Drills) to play each one. A bar offers **✓ Keep plan** to save it, or **Remove** to take it back off that device.
+
+The link holds the plan's name and its drills (players, lines, steps, captions, stations, minutes and notes). It leaves out the date, start time, attendance, groups, roster names, your logo and your other plans. Like drill links, nothing is uploaded anywhere: the plan is packed inside the link itself. A six-drill practice is usually 2,000 to 5,000 characters; texts and email carry that fine.
+
 ### Share a drill by link
 Send one drill to another coach without a file:
-1. Open the drill and choose **⋯ → 🔗 Share a drill → Share drill link**.
+1. Open the drill and choose **⋯ → 🔗 Share → Share drill link**.
    - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
    - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
 2. When the other coach opens the link, they see a preview of the drill and can **Add** it to their current plan, start a **New plan** with it, or **Add to library**.
 
 The whole drill is inside the link itself, so nothing is uploaded anywhere. The link holds just that drill: no other plans, no logo, and no roster names. A typical drill link is about 600 characters.
 
-**On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Open a drill link…**, and paste it.
+**On iPhone/iPad with the Home Screen app:** links open in Safari, not in the Home Screen app, so the drill would land in Safari's copy. Instead, copy the link, open the Home Screen app, choose **⋯ → 🔗 Share → Open a shared link…**, and paste it. This works for plan links too.
+
+
+### Parent & player link (read-only team page)
+Give families a page with this week's practices. They need no account and no app: the link opens in any browser.
+1. Choose **⋯ → 🔗 Share → 👪 Parent & player link**.
+2. Tick the practices to show. The first time, practices dated in the next 7 days are ticked. A ticked practice drops off the page a week after its date.
+3. Choose what to show: **Drill notes and step captions** (on) and **Players' first names and numbers** (off, so players show as positions like F1 and D2). Add a **Message to families** if you like.
+4. Pick the kind of link:
+   - **Team page (all season):** one link that stays the same. After you change a ticked practice and the app syncs, the page updates itself. It needs **🔄 Sync** turned on, because the page is kept in a secret gist on your own GitHub account, using your Sync token. It is encrypted, and the key is only in the link, so GitHub and anyone without the link see scrambled data. Any of your synced devices keeps it up to date. **Turn off** deletes it; families then see that it was turned off.
+   - **Snapshot (as it is now):** the practices go inside the link itself. Send a new link after you change them.
+5. Tap **👁 Preview** to see what families will see, then **Make team page** / **Copy link**, and send it.
+
+What families see: the team name and your message, then each practice with its date and time, and every drill with its picture, minutes, notes and video link. **▶︎ Watch it move** plays the drill on the rink; **‹ Team page** goes back. Nothing they do changes your plans. Their device keeps the last copy, so it still opens at the rink without internet, and **⋯ → 🔗 Share → 👪 Team page** opens it again later. Attendance, groups, last names and your other plans are never on the page.
 
 ---
 
@@ -575,6 +642,17 @@ The bar just above the animation controls holds:
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
 
+### 📄 Practice as PDF (one page)
+**⋯ → ⬇︎ Download & print → 📄 Practice as PDF** (also the last button in **Print whole plan**) makes a real PDF file of the whole practice, ready to send to assistant coaches or print for the bench:
+- The plan name, date, start and end time, drill count and total minutes, with the Center Line Sports logo.
+- A key to only the line types this plan uses.
+- A card for every drill: number, name, clock time, minutes, the rink diagram (in your **Print style**), stations with coach, focus and the rotation chart, notes, and step captions.
+- The groups and who is absent at the bottom.
+
+It fits on **one US Letter page**: 1-2 drills fill the page, up to 6 drills sit in two columns, and up to 12 in three. Text gets smaller to fit, and very long notes end with "…". A plan with more than 12 drills carries on to a second page.
+
+The app draws the PDF itself, so there is no print dialog: on iPhone and iPad the Share sheet opens (Save to Files, Messages, Mail, AirDrop, or Print); on a Mac it downloads.
+
 ### Print / save as PDF (whole plan)
 **⋯ → ⬇︎ Download & print → Print whole plan** asks which layout you want:
 - **Full plan:** each drill with a large rink and all notes (below).
@@ -585,7 +663,7 @@ The full plan prints:
 - Plan name, date, drill count, and total minutes
 - A key to the line symbols
 - The rink in your **Print style** (see Settings)
-- Each drill's number, name, clock time, minutes, rink drawing, stations, notes, and step captions
+- Each drill's number, name, clock time, minutes, rink drawing, stations (with coach, focus and the rotation chart), notes, and step captions
 
 To get a PDF instead of paper:
 - **Mac:** use the **PDF** button in the print dialog.
@@ -598,7 +676,7 @@ To get a PDF instead of paper:
 - On iPhone/iPad the Share sheet opens: choose **Save Video** to put it in Photos, or send it in Messages.
 
 ### Download from the menu
-**⋯ → ⬇︎ Download & print → Drill as PNG / PDF** does the same as the snapshot bar buttons.
+**⋯ → ⬇︎ Download & print → Drill as PNG / PDF** (one drill) does the same as the snapshot bar buttons.
 
 ---
 
@@ -742,9 +820,21 @@ The Change window has three one-tap buttons above the text box:
 Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
 
 ### Plan a whole practice
-**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**. Say how long, the age group or level, how many players, and what to work on, for example:
+**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**.
+
+**Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **U16/HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length for you (45 min for U8, 60 for U10 to U12, 75 for U14 and U16) unless you tap a different one. A line under the chips says what that age's practice looks like, and the AI follows hockey's rules for it, in the spirit of USA Hockey's American Development Model:
+- **U8 (Mites):** cross-ice stations, groups rotate every 6 to 8 minutes, games and races, a cross-ice 3-on-3 to finish. No full-ice rushes or systems.
+- **U10 (Squirts):** mostly stations and small areas, passing on the move, shooting in stride, 1-on-1s and small-area games.
+- **U12 (Peewees):** skill at game speed plus first team play: give-and-go, 2-on-1 and 3-on-2 rushes, simple breakouts and regroups.
+- **U14 (Bantams):** game-speed drills with pressure: breakouts under a forecheck, battles, D-zone coverage, a first look at special teams.
+- **U16/HS:** high tempo, full-ice systems, special teams, net-front battles.
+- **Adult:** a short warm-up, flowing drills with goalies, then a long scrimmage.
+
+With an age picked, the text box is optional. Add anything else, for example *14 skaters and 2 goalies, work on breakouts*. Without an age, describe the practice in words as before:
 
 > *60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.*
+
+The app remembers your last age and length. No AI key? **＋ New plan → ⭐ Starter practices by age** gives you a drawn practice for each age, free.
 
 AI plans the practice first (a warm-up, drills that build toward the focus, and a game or cooldown, with minutes that add up and coaching points for each), then draws every drill, three at a time; the window shows *Drawing the drills: 2 of 6 done*. It opens as a **new plan**, so your other plans are untouched. A bar offers **✓ Keep plan**, **Discard plan** (deletes it and goes back to the plan you were on) and **☰ Drills** to look through them. If one drill can't be drawn, it still comes with its name, minutes and coaching points, plus the setup written out in its notes: draw it yourself or try **✨ Change with AI** on it.
 
@@ -797,3 +887,53 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 | *That photo doesn't look like a drill sketch* | Take a straighter, closer photo with the whole drawing in it, or describe the drill in words. |
 | *Could not reach the AI service* | You're offline. Everything else in the app still works offline; only ✨ needs internet. |
 | The drill isn't quite right | Tap **✎ Change…** and say what to fix, or **Keep** it and fix it by hand. AI drafts are a head start, not the final word. |
+
+## 19. Playbook
+
+The **Playbook** holds your set plays: power play, penalty kill, breakouts, faceoff plays, forechecks and 6 on 5. It's the second tab at the top of the Plans panel (☰ on iPhone and an iPad held upright), next to **📋 Plans**. The app still opens on Plans.
+
+The Playbook starts with 11 sample plays you can change, delete or use as a start:
+- **Power play:** 1-3-1 bumper one-timer (PP1), Umbrella point shot (PP2), Overload low play (PP3)
+- **Penalty kill:** Box, pressure the half-wall (PK1), Diamond, take away the bumper (PK2)
+- **Breakouts:** Standard breakout (B1), Reverse breakout (B2)
+- **Faceoffs:** offensive-zone win back for a point shot (F1), defensive-zone win to the D (F2)
+- **Forecheck** 1-2-2 (FC1) and **6 on 5** net-front overload with the goalie pulled (6V5)
+
+### Find a play
+- Plays are grouped by **formation**. Each one shows a small picture, its tags, and its **call** (a short name such as **PP1**).
+- Type in **Search plays** to find a play by name, call, formation, tag or notes.
+- Tap a tag (**Power play**, **Penalty kill**, **Breakout**, **Faceoff**, **5 on 4**…) to show only those plays. Tap **All** to show them all again.
+- Tap a play to open it on the rink. A badge in the corner shows its name, call and formation.
+
+### Make a play
+1. Tap **＋ Play**.
+2. Pick a group at the top, then a formation:
+   - **5 on 5:** Breakout, Faceoff (offensive zone, defensive zone, center ice), Forecheck 1-2-2, Neutral zone regroup
+   - **Power play:** 1-3-1, Umbrella, Overload, 6 on 5 with the goalie pulled
+   - **Penalty kill:** Box, Diamond
+
+   **Blank rink** starts with nothing. Power play and penalty kill formations put both teams on the ice (5 attackers and 4 killers plus a goalie).
+3. Draw the skating, passes and shots with the usual tools (see [7. Drawing lines](#7-drawing-lines)). Steps set the order, just like a drill.
+
+You can also tap **✨ Describe or 📷 photo of a play**: type it in words ("1-3-1, half-wall to the bumper, one-timer") or take a picture of a whiteboard, and AI draws it as a new play (needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
+
+### This play
+Under the play list, **This play** has:
+- **Name**, **Call** and **Formation**. The formation decides which group the play is in.
+- **Tags**: tap to turn one on or off. **＋ Tag** adds your own.
+- **⇄ Flip**: makes a mirror copy as a new play. The rink flips top to bottom, and Right/Left and LW/RW swap in the name, so a right-side overload becomes a left-side one.
+- **＋ Add to practice** (below).
+- **💾 Save formation**: saves where the players stand now under a name you choose. It shows in **＋ Play** next time (✕ deletes it).
+- Step captions, notes, **Duplicate play**, **Clear play** and **Delete play**, just like a drill.
+
+### Practice your plays
+Tap **＋ Add to practice** on a play, then pick the plan (or a new one), how you'll run it (walk-through, vs scout unit or live), minutes, reps, and the plays in this period. The plan gets one drill for the period, marked **PLAY** in its drill list. It **follows the Playbook**: change a play and the practice shows the new version. **Plays in this period** lets you switch between the plays, **🏒 Open in Playbook** jumps to the play, and **Unlink** keeps the drawing as it is.
+
+### Print
+Tap **🖨 Print** at the top of the Playbook. It prints the plays shown in the list, so pick a tag or search first to print only those:
+- **Wristband cards** (16 calls per card) and **wristband cards with pictures** (6 plays per card). Handy taped inside a clipboard or on the bench door.
+- **Call sheet**: one page for the bench with plays grouped by tag (Power play, Penalty kill, Breakout, Faceoff…).
+- **Play sheets**: every play with its diagram and notes.
+
+### Saving, sync and backup
+The Playbook saves, syncs between devices, exports and keeps version history like a practice plan. If two devices change it before they sync, the app keeps the plays from both. It doesn't count as a plan in the Plans list, and Reset sample plan leaves it alone.
