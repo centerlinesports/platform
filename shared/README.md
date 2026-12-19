@@ -45,6 +45,14 @@ JSON into a checked, normal drill. Each pack exports `AI_PACK` from `sport.js`:
 landmarks (lines, nets/goals, faceoff dots, corners) with their coordinates. A new sport needs
 only that. The design and trade-offs are in section 8 of the site `README.md`.
 
+**🧊 3D view (`planner/view3d.js`).** Plays the drill on a 3D surface with three.js, which is
+loaded on demand from `vendor/three/three.min.js` (see the README there). It reads the animation
+frame the core already computes (`G.frame`) and uses the flat drawing as the ice or grass texture.
+A pack opts in with three things: `import '../../shared/planner/view3d.js'` after `actions.js` in
+`main.js`, a `data-v="3d"` button in `#camSeg` in `app.html`, and `SCENE3D` in `sport.js` (surface
+size, corner radius, boards and glass height, goal size and where the goals stand), plus the
+three.js file in its `sw.js` list. Hockey has it today.
+
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 
 ```
@@ -53,6 +61,11 @@ node hockey/build.mjs && node soccer/build.mjs
 
 CI (`hockey-tests.yml`, `soccer-tests.yml`) runs on any change under `shared/`.
 Both builds fail if two modules declare the same top-level name.
+
+## vendor/three/: three.js for the 3D view
+
+A minified subset of three.js r187 (MIT), loaded only when a coach taps 3D. How it was built and
+how to add a class: `vendor/three/README.md`.
 
 ## gist-sync.js: sync between devices
 

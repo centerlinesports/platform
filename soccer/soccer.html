@@ -568,7 +568,7 @@ G.rot=0, G.cam='flat', G.zoom=null;
 const CAM={long:40,short:50,shortTall:32};
 function fitTilt(){
   stage.classList.toggle('tilted',G.cam!=='flat'); board.style.transformOrigin='50% 50%';
-  if(G.cam==='flat'){ board.style.transform=''; return; }
+  if(G.cam==='flat'||G.cam==='3d'){ board.style.transform=''; return; } // 3D draws its own (view3d.js)
   const sr=stage.getBoundingClientRect(); if(!sr.width) return;
   const P=Math.round(Math.max(sr.width,sr.height)*1.5), tall=sr.height>sr.width*1.05,
     // On a tall screen (iPhone, iPad upright) the wide Short side view runs out of width long before
@@ -870,7 +870,7 @@ function logoSVG(dark,h){
 /* ================= rendering ================= */
 function computeRot(){
   const b=getView(G.drill.view);
-  if(G.cam==='long') return 0; if(G.cam==='short') return 90;
+  if(G.cam==='long'||G.cam==='3d') return 0; if(G.cam==='short') return 90;
   if(G.settings.orient==='h') return 0; if(G.settings.orient==='v') return isLeftView(G.drill.view)?90:-90;
   const r=stage.getBoundingClientRect(); if(!r.width||!r.height) return 0;
   const a=Math.min(r.width/b.w,r.height/b.h), v=Math.min(r.width/b.h,r.height/b.w);
@@ -1850,6 +1850,8 @@ function openHelp(){
 /* ================= version and what's new ================= */
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 const CHANGES=[
+  {v:'2026.12.19',items:()=>[
+    `🧊 3D view: tap 3D in the camera buttons to watch the drill on a 3D ${TERM.surface} with player figures. Drag to turn, pinch to zoom, and try the TV, End, Goalie and Top cameras.`]},
   {v:'2026.12.18.2',items:()=>[
     `✨ Describe a drill: type or say a drill in plain words and AI draws the players, lines, passes and steps on the ${TERM.surface}. Keep it, change it, or try again. Optional: it uses your own Claude, ChatGPT or Gemini key (⋯ → Settings → ✨ AI, with 🔑 Get a key and 📋 Paste key).`]},
   {v:'2026.12.18',items:()=>[
@@ -1865,9 +1867,11 @@ const CHANGES=[
     'A bigger Short side view, ↺ Reset the sample plan (Settings → Data), and the full guide opens in a new tab.']}];
 // The small gray version in the bottom bar (hidden on narrow phones; Settings → Data shows it too).
 const verTagH=()=>`<button class="ab ver" data-act="whatsNew" title="Version ${APP_VERSION}: what's new" aria-label="Version ${APP_VERSION}, what's new">v${APP_VERSION}</button>`;
+const verCmp=(a,b)=>{ const x=a.split('.').map(Number), y=b.split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d; } return 0; };
 function openWhatsNew(){
   openModal(`<h3>What's new</h3><p class="note" style="margin-top:0">You have version <b>${APP_VERSION}</b>.</p>`+
-    CHANGES.map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
+    // An entry newer than this app's version is another sport's release (CHANGES is shared).
+    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
     `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }
 

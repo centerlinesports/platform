@@ -163,6 +163,8 @@ export function openHelp(){
 /* ================= version and what's new ================= */
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 export const CHANGES=[
+  {v:'2026.12.19',items:()=>[
+    `🧊 3D view: tap 3D in the camera buttons to watch the drill on a 3D ${TERM.surface} with player figures. Drag to turn, pinch to zoom, and try the TV, End, Goalie and Top cameras.`]},
   {v:'2026.12.18.2',items:()=>[
     `✨ Describe a drill: type or say a drill in plain words and AI draws the players, lines, passes and steps on the ${TERM.surface}. Keep it, change it, or try again. Optional: it uses your own Claude, ChatGPT or Gemini key (⋯ → Settings → ✨ AI, with 🔑 Get a key and 📋 Paste key).`]},
   {v:'2026.12.18',items:()=>[
@@ -178,8 +180,10 @@ export const CHANGES=[
     'A bigger Short side view, ↺ Reset the sample plan (Settings → Data), and the full guide opens in a new tab.']}];
 // The small gray version in the bottom bar (hidden on narrow phones; Settings → Data shows it too).
 export const verTagH=()=>`<button class="ab ver" data-act="whatsNew" title="Version ${APP_VERSION}: what's new" aria-label="Version ${APP_VERSION}, what's new">v${APP_VERSION}</button>`;
+export const verCmp=(a,b)=>{ const x=a.split('.').map(Number), y=b.split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d; } return 0; };
 export function openWhatsNew(){
   openModal(`<h3>What's new</h3><p class="note" style="margin-top:0">You have version <b>${APP_VERSION}</b>.</p>`+
-    CHANGES.map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
+    // An entry newer than this app's version is another sport's release (CHANGES is shared).
+    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
     `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }
