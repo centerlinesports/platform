@@ -24,6 +24,17 @@ There are no servers, databases, or accounts. Everything is static files served 
 
 ---
 
+## Where everything lives
+
+GitHub is the source of truth. The Mac folders are copies, so pull before you start work.
+
+| GitHub (source of truth) | Mac folder | Notes |
+|---|---|---|
+| [apexfoundryworks/platform](https://github.com/apexfoundryworks/platform) | `~/Developer/apexfoundryworks/platform` | Main site, https://apexfoundryworks.com |
+| [apexfoundryworksapp/platform](https://github.com/apexfoundryworksapp/platform) | none | Apex backup, https://apexfoundryworksapp.github.io/platform/, copied automatically. Don't edit it |
+| [centerlinesports/platform](https://github.com/centerlinesports/platform) | `~/Developer/centerlinesports/platform` | Main site, https://centerlinesports.app |
+| [centerlinesportsapp/platform](https://github.com/centerlinesportsapp/platform) | none | Centerline backup, https://centerlinesportsapp.github.io/platform/, copied automatically. Don't edit it |
+
 ## 1. System overview
 
 ```mermaid
