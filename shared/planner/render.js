@@ -180,9 +180,13 @@ export function renderPlanList(){
   $('#planList').innerHTML=[...G.db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`).join('');
 }
 export function renderDrillList(){
-  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span><span class="edit-only darr"><button data-act="drillUp" data-id="${d.id}" aria-label="Move up">▲</button><button data-act="drillDown" data-id="${d.id}" aria-label="Move down">▼</button></span></div>`).join('');
-  $('#totalMin').textContent='· '+sumMin(G.plan)+' min total'+(G.plan.startTime?' · ends '+clockAt(G.plan.startTime,sumMin(G.plan)):'');
+  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
+  $('#totalMin').textContent=sumMin(G.plan)+' min total'+(G.plan.startTime?' · ends at '+clockAt(G.plan.startTime,sumMin(G.plan)):'')+(canEdit()&&G.plan.drills.length>1?' · drag ⋮⋮ to move':'');
+  renderSecSums();
 }
+// Plans panel sections fold up (▾ / ▸); a folded one shows a summary in its header.
+export function renderSecSums(){ const n=G.db.plans.length, put=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
+  put('#sumPlans',n+' plan'+(n===1?'':'s')); put('#sumPlan',G.plan.name||'Untitled'); put('#sumDrill',(G.drill.name||'Drill')+' · '+(+G.drill.minutes||0)+' min'); }
 export function renderCaptions(){ const box=$('#capBox'); if(!box) return; const n=G.drill.lines.length?maxStep():0;
   if(!n){ box.innerHTML=''; return; } const caps=G.drill.captions||{};
   if(box.dataset.k===G.drill.id+':'+n+':'+canEdit()&&box.contains(document.activeElement)) return; box.dataset.k=G.drill.id+':'+n+':'+canEdit();

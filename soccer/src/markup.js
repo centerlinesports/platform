@@ -13,7 +13,7 @@ export function goalInner(t){ const g=GOAL[t]||GOAL.net, h=g.h, d=g.d; let m='';
   for(let y=-h+2;y<h;y+=2) m+=`M0 ${R1(y)}H${-d}`;
   return `<path d="M0 ${-h}H${-d}V${h}H0" fill="#fff" fill-opacity=".45" stroke="#64748b" stroke-width=".3"/><path d="${m}" stroke="#94a3b8" stroke-width=".1"/><line x1="0" y1="${-h}" x2="0" y2="${h}" stroke="#334155" stroke-width="1.05"/><line x1="0" y1="${-h}" x2="0" y2="${h}" stroke="#fff" stroke-width=".65"/><circle cy="${-h}" r=".55" fill="#fff" stroke="#334155" stroke-width=".18"/><circle cy="${h}" r=".55" fill="#fff" stroke="#334155" stroke-width=".18"/>`; }
 export function netInner(){ return goalInner('net'); }
-// Field styles (Settings → Field). Each has a name for menus and an outside colour (bg).
+// Field styles (Settings → Look). Each has a name for menus and an outside colour (bg).
 export const FIELD_STYLES=Object.fromEntries(Object.entries(FIELDS).map(([k,v])=>[k,{...v,name:v.label,arena:true}]));
 G.themeOverride=null;
 export const SURFACE_STYLES=FIELD_STYLES; // the name the shared core uses

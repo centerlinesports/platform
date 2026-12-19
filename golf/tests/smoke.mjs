@@ -221,6 +221,8 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
 
   await test(D, 'first round asks for a course, then tees off', async () => {
     await tap(page, '[data-act=newRound]');
+    await page.waitForSelector('#sheet #fcList');                  // Find a course opens first
+    await tap(page, '#sheet [data-act=newCourseFromFind]');
     await page.fill('[data-k=name]', 'Maple Ridge');
     ok(JSON.stringify(await page.locator('[data-k=tees] option').allTextContents()) === JSON.stringify(['Black', 'Blue', 'Gold', 'Copper', 'White', 'Red', 'Silver', 'Bronze', 'Green']), 'tees list');
     await page.selectOption('[data-k=tees]', 'Blue');
@@ -802,6 +804,110 @@ for (const D of ['iPhone 320', 'Mac']) {
     ok(!errs.length, errs.join('; '));
   });
   await actx.close();
+}
+
+// Online course search (OpenGolfAPI) and two nines as one round. A stand-in answers for the database,
+// with the kinds of mistakes the real one has: another nine's holes, 21 holes, missing ratings.
+{
+  const nine = (par, hcp, blue, white) => par.map((p, i) => ({ number: i + 1, par: p, handicap_index: hcp[i], yardages: { blue: blue[i], web: blue[i], ...(white ? { white: white[i] } : {}) } }));
+  const PAR = [4, 5, 4, 3, 4, 3, 5, 4, 4], HCP = [17, 9, 7, 15, 5, 13, 3, 1, 11], BLUE = [350, 510, 350, 180, 385, 190, 550, 430, 410], WHITE = [320, 470, 300, 160, 330, 160, 515, 400, 360];
+  const tee = (name, total, rating, slope, gender = 'Male') => ({ tee_key: name.toLowerCase(), tee_name: name, tee_color: name.toLowerCase(), gender, course_rating: rating, slope, yardage: total });
+  const DB = {
+    creek: { c: { id: 'creek', course_name: 'Creek Golf Course At Elk Run Golf Club', city: 'Elk Run', state: 'CO', holes: 9, par: 36, lat: 39.76, lng: -105.02 }, holes: nine(PAR, HCP, BLUE, WHITE), tees: [tee('Blue', 3355, 35.5, 131), tee('White', 3015, 34.1, 125), tee('White', 3015, 37.9, 139, 'Female')] },
+    mesa: { c: { id: 'mesa', course_name: 'Mesa Golf Course At Elk Run Golf Club', city: 'Elk Run', state: 'CO', holes: 9, par: 36, lat: 39.76, lng: -105.02 }, holes: nine(PAR, HCP, BLUE), tees: [tee('Blue', 3564, null, 129)] }, // holes belong to another nine
+    odd: { c: { id: 'odd', course_name: 'Twenty One Links', city: 'Farville', state: 'CO', holes: 18, par: 71, lat: 39.9, lng: -105.0 }, holes: Array.from({ length: 21 }, (_, i) => ({ number: i + 1, par: 4, yardages: null })), tees: [tee('Gold', 6200, 70.1, 120)] },
+    far: { c: { id: 'far', course_name: 'Beyond The Radius', city: 'Elsewhere', state: 'CO', holes: 18, par: 72, lat: 40.4, lng: -105.0 }, holes: [], tees: [] },
+  };
+  for (const [D, vp] of [['iPhone 320', { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }], ['Mac', { viewport: { width: 1440, height: 900 } }]]) {
+    if (ONLY && !D.startsWith(ONLY)) continue;
+    const ctx = await browser.newContext({ ...vp, serviceWorkers: 'block', geolocation: { latitude: 39.75432, longitude: -105.01234 }, permissions: ['geolocation'] });
+    const asked = []; let mode = 'ok';
+    await ctx.route('https://api.opengolfapi.org/**', r => {
+      const u = new URL(r.request().url()), json = (status, b) => r.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
+      asked.push(u.pathname + u.search);
+      if (mode === 'limit') return json(429, {});
+      if (mode === 'down') return r.abort();
+      if (u.pathname.endsWith('/search')) { const q = (u.searchParams.get('q') || '').toLowerCase(); return json(200, { courses: Object.values(DB).map(x => x.c).filter(c => !q || c.course_name.toLowerCase().includes(q)) }); }
+      const [, id, what] = /courses\/([^/]+)\/(holes|tees)$/.exec(u.pathname); return json(200, { [what]: DB[id][what] });
+    });
+    const page = await openApp(ctx); current = page; page.setDefaultTimeout(8000);
+    const open = async () => { await page.evaluate(() => { const s = document.querySelector('#sheet'); if (s) s.remove(); }); await page.click('[data-go=courses] >> visible=true'); await page.click('#courses [data-act=findCourse]'); await page.fill('#fcQ', ''); await page.waitForSelector('#fcList .ogl .btn, #fcList .ogl .item'); };
+    const names = () => page.locator('.ogl .item b').allTextContents();
+
+    await test(D, 'online search near me: only after a tap, rough location, nearest first', async () => {
+      await open();
+      ok(!asked.length, 'nothing sent before the tap: ' + asked);
+      ok(/rough location/.test(await page.locator('.ogl').textContent()), 'says what is sent');
+      await page.click('[data-act=oglSearch]'); await page.waitForSelector('.ogl .item');
+      ok(/lat=39\.75&lng=-105\.01&/.test(asked[0]) && asked.length === 1, 'rounded location ' + asked[0]);
+      ok((await names()).join('|') === 'Elk Run Golf Club: Creek|Elk Run Golf Club: Mesa', 'in range only: ' + (await names()).join('|'));
+      ok(/OpenStreetMap/.test(await page.locator('.ogl .oglcredit').textContent()), 'credit line');
+      await page.screenshot({ path: path.join(out, `${D}-online-near-me.png`) });
+    });
+    await test(D, 'online course opens the form to check, and saves only on Save', async () => {
+      await page.click('.ogl [data-c=creek]'); await page.waitForSelector('[data-act=oglTee]');
+      ok(await page.locator('[data-act=oglTee]').count() === 3 && /White \(women\)/.test(await page.locator('.ogl .teepick').textContent()), 'tees for men and women');
+      await page.screenshot({ path: path.join(out, `${D}-online-tees.png`) });
+      await page.locator('[data-act=oglTee]').nth(1).click();
+      ok(/Check this against the scorecard/.test(await page.locator('.checknotes').textContent()), 'check first');
+      ok(await page.locator('.checknotes li').count() === 0, 'nothing wrong with this one');
+      ok(await page.evaluate(() => golf.db.courses.length) === 0, 'not saved yet');
+      ok(await page.inputValue('[data-k=name]') === 'Elk Run Golf Club: Creek' && await page.inputValue('[data-k=tees]') === 'White' && await page.inputValue('[data-k=rating]') === '34.1' && await page.inputValue('[data-h="1"][data-f=yards]') === '470' && await page.inputValue('[data-h="7"][data-f=hcp]') === '1', 'filled in');
+      await page.click('[data-act=saveCourse]');
+      const c = await page.evaluate(() => golf.db.courses[0]);
+      ok(c.og === 'creek' && !c.src && c.holes.length === 9 && c.holes[3].par === 3, JSON.stringify(c).slice(0, 160));
+      ok(/OpenStreetMap/.test(await page.locator('#courses').textContent()), 'credit on Courses');
+    });
+    await test(D, 'online search by name warns when the holes don\'t add up, and leaves gaps blank', async () => {
+      await open(); await page.fill('#fcQ', 'mesa');
+      ok(/not your location/.test(await page.locator('.ogl').textContent()), 'only the words are sent');
+      await page.click('[data-act=oglSearch]'); await page.waitForSelector('.ogl .item');
+      ok(!/lat=/.test(asked[asked.length - 1]), 'no location in a name search');
+      await page.click('.ogl [data-c=mesa]'); await page.waitForSelector('.checknotes');    // one tee: straight to the form
+      const t = await page.locator('.checknotes').textContent();
+      ok(/add up to 3,355 yards, but the listed total is 3,564/.test(t) && /wrong holes/.test(t) && /left blank: course rating/.test(t), t);
+      await page.screenshot({ path: path.join(out, `${D}-online-check.png`) });
+      await page.click('[data-act=cpar][data-i="0"][data-v="5"]');
+      ok(await page.locator('.checknotes').count() === 1, 'notes stay while editing');
+      await page.click('[data-act=saveCourse]');
+      await open(); await page.fill('#fcQ', 'twenty'); await page.click('[data-act=oglSearch]'); await page.waitForSelector('.ogl .item');
+      await page.click('.ogl [data-c=odd]'); await page.waitForSelector('.checknotes');
+      ok(/lists 21 holes/.test(await page.locator('.checknotes').textContent()) && await page.locator('.holes-edit tbody tr').count() === 18, '21 holes are not used');
+    });
+    await test(D, 'online search: limit reached, offline and no match say so', async () => {
+      await open(); await page.fill('#fcQ', 'zzz'); await page.click('[data-act=oglSearch]');
+      await page.waitForFunction(() => /0 found online/.test(document.querySelector('.ogl').textContent));
+      mode = 'limit'; await page.fill('#fcQ', 'creek'); await page.click('[data-act=oglSearch]');
+      await page.waitForFunction(() => /lookups are used up/.test(document.querySelector('.ogl').textContent));
+      mode = 'down'; await page.click('[data-act=oglSearch]');
+      await page.waitForFunction(() => /Couldn't reach/.test(document.querySelector('.ogl').textContent));
+      mode = 'ok';
+    });
+    await test(D, 'two nines play as one 18, and fixing a hole saves to the right nine', async () => {
+      await page.evaluate(() => document.querySelector('#sheet').remove());
+      const ids = await page.evaluate(() => golf.db.courses.map(c => c.id));
+      await page.click('[data-go=play] >> visible=true'); await page.click('[data-act=newRound]');
+      await page.selectOption('#nrCourse', ids[0]);
+      ok((await page.locator('#nrHoles option').allTextContents()).join('|') === '9 holes|+ Mesa · Blue|+ this nine again', 'choices ' + (await page.locator('#nrHoles option').allTextContents()).join('|'));
+      await page.selectOption('#nrHoles', 'with:' + ids[1]);
+      await page.screenshot({ path: path.join(out, `${D}-two-nines.png`) });
+      await page.click('[data-act=startRound]');
+      const r = await page.evaluate(() => golf.db.rounds[0]);
+      ok(r.courseId === ids.join('+') && r.holes.length === 18 && r.holes[17].n === 18 && r.course.name === 'Elk Run Golf Club: Creek / Mesa' && r.course.tees === 'White / Blue', JSON.stringify(r.course));
+      ok([...r.holes.map(h => h.hcp)].sort((a, b) => a - b).every((v, i) => v === i + 1) && r.holes[7].hcp === 1 && r.holes[16].hcp === 2, 'handicaps 1 to 18 once each ' + r.holes.map(h => h.hcp));
+      ok(r.course.rating === null && r.course.slope === 127, 'no rating when one nine has none');
+      await page.click('.holedots [data-i="10"]'); await page.click('.holecard [data-act=editHole]');
+      await page.fill('#ehY', '499'); await page.click('[data-act=saveHole]');
+      const cs = await page.evaluate(() => golf.db.courses);
+      ok(cs[1].holes[1].yards === 499 && cs[1].holes[1].hcp === 9 && cs[0].holes[1].yards === 470, 'hole 11 is hole 2 of the second nine');
+      const j = await page.evaluate(() => GolfCourses.joinNines({ name: 'A', tees: 'Blue', rating: 35.5, slope: 131, holes: Array(9).fill({ par: 4 }) }, { name: 'A', tees: 'Blue', rating: 36.1, slope: 128, holes: Array(9).fill({ par: 4 }) }));
+      ok(j.rating === 71.6 && j.slope === 130 && j.name === 'A (twice)' && j.holes[0].hcp === null, 'rating adds, slope averages ' + JSON.stringify([j.rating, j.slope, j.name]));
+      for (const v of ['play', 'summary', 'stats', 'courses']) { await page.click(`[data-go=${v}] >> visible=true`); ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), v + ' no sideways scrolling'); }
+      ok((await page.locator('#courses .item').allTextContents()).every(t => /1 round/.test(t)), 'both nines count the round');
+      const errs = page.errors.filter(e => !/Failed to load resource/.test(e)); ok(!errs.length, errs.join('; '));   // 429 and offline are on purpose
+    });
+    await ctx.close();
+  }
 }
 
 // Update ready: only a new app version shows it, never the guide that 💬 Ask a question reads.
