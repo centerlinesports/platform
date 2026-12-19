@@ -30,6 +30,7 @@ async function boot(){
   G.db=await loadDB();
   G.plan=G.db.plans.find(p=>p.id===G.db.cur)||G.db.plans[0];
   G.drill=G.plan.drills.find(d=>d.id===G.db.curDrill)||G.plan.drills[0];
+  if(store.down){ G.editMode=false; G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); return; } // saved plans didn't open: view only, no sync (storage.js)
   G.histDrill=G.drill; renderAll(); renderNotice(); justUpdated(); bootExtras(); runResume(); checkHashDrill(); bootSync();
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }

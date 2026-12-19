@@ -40,6 +40,7 @@ export function renderUpdate(){ const u=$('#updPop'); if(!u) return;
 // After "Update now" reloads the page, confirm it worked.
 export function justUpdated(){ try{ if(!sessionStorage.getItem(UPD_KEY)) return; sessionStorage.removeItem(UPD_KEY); }catch(e){ return; } setTimeout(()=>toast(`✓ Updated to version ${APP_VERSION}`),2400); }
 export function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.db) return;
+  if(store.down){ n.className=''; n.innerHTML=`<span class="msg">⚠️ <b>Your saved plans didn't open this time.</b> Nothing is lost: the browser was slow to open them. Reload to see them. Until then nothing is saved or synced.</span><button class="btn pri" data-act="reloadPage">Reload</button>`; n.hidden=false; return; }
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
   if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
@@ -162,8 +163,11 @@ export function openHelp(){
 }
 /* ================= version and what's new ================= */
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
+// only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.19.1',items:()=>[
+  {v:'2026.12.19.2',items:()=>[
+    'Safer loading: if the browser is slow to open your saved plans, the app now waits and tries again. If they still don\'t open, it says so and offers Reload, instead of showing the sample plan, and it saves and syncs nothing until they load, so your plans and drill library are never written over.']},
+  {v:'2026.12.19.1',only:'hockey',items:()=>[
     `🧊 3D view: tap 3D in the camera buttons to watch the drill on a 3D ${TERM.surface} with player figures. Drag to turn, pinch to zoom, and try the TV, End, Goalie and Top cameras.`]},
   {v:'2026.12.19',items:()=>[
     `✨ Change this drill: say how to change any drill (“add a defender”, “make it 3-on-2”) and AI changes it on the ${TERM.surface}. Keep it, or put the old drill back. ☰ → This drill → ✨ Change with AI, or the ⋯ menu.`,
@@ -189,6 +193,6 @@ export const verCmp=(a,b)=>{ const x=a.split('.').map(Number), y=b.split('.').ma
 export function openWhatsNew(){
   openModal(`<h3>What's new</h3><p class="note" style="margin-top:0">You have version <b>${APP_VERSION}</b>.</p>`+
     // An entry newer than this app's version is another sport's release (CHANGES is shared).
-    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
+    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!c.only||c.only===SPORT.id)).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
     `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }
