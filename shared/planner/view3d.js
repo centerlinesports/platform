@@ -39,7 +39,7 @@ function v3Css(){ if($('#v3css')) return; const s=document.createElement('style'
 
 /* ---- turning the 3D view on and off (the 3D button in the camera group, #camSeg) ---- */
 const v3PrevCam=ACT.cam;
-ACT.cam=b=>{ const was=G.cam; v3PrevCam(b); if(G.cam==='3d'&&was!=='3d') v3Enter(); };
+ACT.cam=b=>{ const was=G.cam; v3PrevCam(b); if(G.cam==='3d'&&was!=='3d') v3Enter(); else if(G.cam!=='3d'&&was==='3d') v3Exit(); }; // the loop also exits when Run practice sets G.cam
 ACT.v3preset=b=>v3Preset(b.dataset.v,true);
 async function v3Load(){
   if(V3.T) return V3.T;
