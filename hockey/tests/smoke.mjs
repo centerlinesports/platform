@@ -102,7 +102,7 @@ for (const dev of DEVICES) {
   const page = await openApp(ctx);
 
   await test(D, 'opens with the sample plan and no errors', async () => {
-    const s = await page.evaluate(() => ({ n: db.plans.length, idb: !!store.idb, lines: drill.lines.length }));
+    const s = await page.evaluate(() => ({ n: db.plans.filter(p => !p.book).length, idb: !!store.idb, lines: drill.lines.length }));
     ok(s.n === 1 && s.idb && s.lines > 0, JSON.stringify(s));
     await page.screenshot({ path: path.join(out, `${D}-start.png`) });
   });
@@ -389,9 +389,9 @@ for (const dev of DEVICES) {
   await test(D, 'attendance, groups and templates', async () => {
     await page.evaluate(() => { plan.absent = [settings.roster.A[1].id]; makeGroups(2); closeModal(); });
     ok(await page.evaluate(() => plan.groups.length === 2 && !plan.groups.flat().includes(plan.absent[0])), 'groups');
-    const n = await page.evaluate(() => db.plans.length);
+    const n = await page.evaluate(() => db.plans.filter(p => !p.book).length);
     await page.evaluate(() => newFromTpl('b60'));
-    ok(await page.evaluate(n => db.plans.length === n + 1 && sumMin(plan) === 60, n), 'template');
+    ok(await page.evaluate(n => db.plans.filter(p => !p.book).length === n + 1 && sumMin(plan) === 60, n), 'template');
   });
 
   await test(D, 'plan version history restores', async () => {
@@ -403,7 +403,7 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'Short side and Long side fill the screen in Half view', async () => {
-    await page.evaluate(() => { const p = db.plans.find(p => p.sample) || db.plans.find(p => p.drills.length > 1 && p.drills[1].lines.length); openPlan(p.id); openDrill(plan.drills[1].id); });
+    await page.evaluate(() => { const p = db.plans.find(p => p.sample && !p.book) || db.plans.find(p => p.drills.length > 1 && p.drills[1].lines.length); openPlan(p.id); openDrill(plan.drills[1].id); });
     for (const v of ['short', 'long']) {
       await page.click(`#camSeg [data-v=${v}]`); await page.waitForTimeout(150);
       const f = await page.evaluate(() => { const s = stage.getBoundingClientRect(), r = document.querySelector('#viewFitR').getBoundingClientRect();
@@ -561,10 +561,10 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'Reset the sample plan', async () => {
-    const before = await page.evaluate(() => db.plans.length);
-    const had = await page.evaluate(() => { const p = db.plans.find(p => p.sample) || db.plans.find(p => p.name === 'Sample practice'); if (p) { p.drills[0].name = 'Changed'; p.drills.pop(); } return !!p; });
+    const before = await page.evaluate(() => db.plans.filter(p => !p.book).length);
+    const had = await page.evaluate(() => { const p = db.plans.find(p => p.sample && !p.book) || db.plans.find(p => p.name === 'Sample practice'); if (p) { p.drills[0].name = 'Changed'; p.drills.pop(); } return !!p; });
     await page.evaluate(() => ACT.resetSample());
-    const s = await page.evaluate(() => ({ n: db.plans.length, names: plan.drills.map(d => d.name), cur: plan.name }));
+    const s = await page.evaluate(() => ({ n: db.plans.filter(p => !p.book).length, names: plan.drills.map(d => d.name), cur: plan.name }));
     ok(s.n === before + (had ? 0 : 1) && s.cur === 'Sample practice' && s.names.length === 2 && s.names[0] !== 'Changed', JSON.stringify(s));
   });
 
@@ -715,11 +715,11 @@ for (const dev of DEVICES) {
     ok(Array.isArray(c) && c[0].type === 'image' && c[0].source.media_type === 'image/jpeg' && c[0].source.data.length > 100 && /photo of a coach/.test(c[1].text) && /write what it does in the notes/.test(c[1].text) && /what the drill does/.test(r.system), 'image sent, asks for a written description');
     await page.evaluate(() => { animReset(); ACT.aiDiscard(); });
     // Plan a practice: one planning call, then one call per drill; a drill that fails keeps its setup in the notes
-    const nPlans = await page.evaluate(() => db.plans.length), prevPlan = await page.evaluate(() => plan.id);
+    const nPlans = await page.evaluate(() => db.plans.filter(p => !p.book).length), prevPlan = await page.evaluate(() => plan.id);
     await menuPick(page, 'ai', 'aiPlanOpen');
     await page.fill('#aiText', '60 minutes, U12, breakouts'); await page.click('#aiGo');
     await page.waitForFunction(() => plan.ai && !document.querySelector('#modal').classList.contains('show'));
-    const pl = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.objects.length, d.notes, !!d.ai]), bar: document.querySelector('#aiDraft').textContent, calls: window.__aiSent.length }));
+    const pl = await page.evaluate(() => ({ n: db.plans.filter(p => !p.book).length, name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.objects.length, d.notes, !!d.ai]), bar: document.querySelector('#aiDraft').textContent, calls: window.__aiSent.length }));
     ok(pl.n === nPlans + 1 && pl.name === 'U12 breakouts' && pl.d.length === 4, JSON.stringify(pl));
     ok(pl.d[0][0] === 'Warm-up' && pl.d[0][1] === 10 && pl.d[0][2] >= 2 && pl.d[0][3] === 'Knees bent\nHeads up' && !pl.d[0][4], 'outline names/minutes/notes kept, drawn');
     ok(pl.d[2][2] === 0 && /Setup: BREAK/.test(pl.d[2][3]), 'failed drill keeps its setup');
@@ -727,7 +727,7 @@ for (const dev of DEVICES) {
     await page.screenshot({ path: path.join(out, `${D}-ai-plan.png`) });
     await page.evaluate(() => animReset());
     await page.click('#aiDraft [data-act=aiPlanDiscard]');
-    ok(await page.evaluate(([n, id]) => db.plans.length === n && plan.id === id, [nPlans, prevPlan]), 'plan discarded');
+    ok(await page.evaluate(([n, id]) => db.plans.filter(p => !p.book).length === n && plan.id === id, [nPlans, prevPlan]), 'plan discarded');
     await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
   });
 
@@ -776,7 +776,7 @@ for (const dev of DEVICES) {
     const link = await a.evaluate(() => setupLink());
     const b = await openApp(ctxB, link);
     await b.waitForFunction(() => db.plans.some(p => p.name === 'Sync test'));
-    const bNames = await b.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    const bNames = await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
     ok(bNames === 'Sample practice|Sync test', bNames);
     ok(await b.evaluate(() => !location.hash), 'setup link removed from the address');
     // A change on B reaches A; a deletion on B removes it on A.
@@ -787,10 +787,10 @@ for (const dev of DEVICES) {
     await a.evaluate(() => syncNow());
     ok(await a.evaluate(() => !db.plans.some(p => p.name === 'Renamed on B')), 'deletion synced');
     // Both devices change the same plan before syncing: both versions are kept.
-    await a.evaluate(async () => { const p = db.plans[0]; p.notesA = 1; p.name = 'Edited on A'; p.updated = Date.now(); await saveNow(); });
-    await b.evaluate(async () => { const p = db.plans[0]; p.name = 'Edited on B'; p.updated = Date.now() + 5; await saveNow(); });
+    await a.evaluate(async () => { const p = db.plans.filter(p => !p.book)[0]; p.notesA = 1; p.name = 'Edited on A'; p.updated = Date.now(); await saveNow(); });
+    await b.evaluate(async () => { const p = db.plans.filter(p => !p.book)[0]; p.name = 'Edited on B'; p.updated = Date.now() + 5; await saveNow(); });
     await a.evaluate(() => syncNow()); await b.evaluate(() => syncNow()); await a.evaluate(() => syncNow());
-    const aN = await a.evaluate(() => db.plans.map(p => p.name).sort().join('|')), bN = await b.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    const aN = await a.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|')), bN = await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
     ok(aN === bN && aN.includes('Edited on B') && aN.includes('Edited on A (other device)'), aN + ' / ' + bN);
     ok(!a.errors.length && !b.errors.length, a.errors.concat(b.errors).join('; '));
     // Device C is a Home Screen app that can't open links: it pastes the setup link in Settings → Sync.
@@ -800,7 +800,7 @@ for (const dev of DEVICES) {
     await c.fill('#syLink', 'Here you go: ' + link);
     await c.click('[data-act=syncUseLink]');
     await c.waitForFunction(() => syncOn() && syncState().last);
-    const cN = await c.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    const cN = await c.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
     ok(cN === aN, 'pasted link joins: ' + cN);
     // Two devices write at the same moment (gists are last-writer-wins): a deletion lost in the race comes back deleted.
     const victim = await a.evaluate(async () => { const p = newPlan('Delete me'); db.plans.push(p); await saveNow(); await syncNow(); return p.id; });
@@ -851,9 +851,56 @@ for (const dev of DEVICES) {
       localStorage.setItem('hockeyPlanner.v1', JSON.stringify({ plans: [{ id: 'old1', name: 'Old plan', date: '2026-01-05', drills: [{ id: 'd1', name: 'Old drill', minutes: 5, objects: [], lines: [] }] }], cur: 'old1', curDrill: 'd1' }));
     });
     const p = await openApp(ctx);
-    ok(await p.evaluate(() => db.plans.length === 1 && plan.name === 'Old plan' && !!store.idb));
+    ok(await p.evaluate(() => db.plans.filter(p => !p.book).length === 1 && plan.name === 'Old plan' && !!store.idb));
     const keys = await p.evaluate(() => store.getAll().then(a => Object.keys(a)));
     ok(keys.includes('plan:old1') && keys.includes('meta'), keys.join(','));
+    await ctx.close();
+  });
+
+  await test(D, 'Playbook: Plans stays first, power play / penalty kill formations, flip, add to practice, print', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); // a new device
+    const p = await openApp(ctx);
+    // Hockey opens on Plans (PLAYBOOK.first is false); the Playbook is the second tab
+    let s = await p.evaluate(() => ({ book: !!plan.book, tabs: [...document.querySelectorAll('.pbtabs button')].map(b => b.textContent.trim()), books: db.plans.filter(x => x.book).length }));
+    ok(!s.book && s.books === 1 && /Plans/.test(s.tabs[0]) && /Playbook/.test(s.tabs[1]), JSON.stringify(s));
+    await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
+    s = await p.evaluate(() => ({ plays: plan.drills.length, list: document.querySelectorAll('#pbList .pbi').length, calls: plan.drills.map(d => d.call), inPlans: [...document.querySelectorAll('#planList .pitem')].some(e => /Playbook/.test(e.textContent)) }));
+    ok(s.plays === 11 && s.list === 11 && s.calls.includes('PP1') && s.calls.includes('PK1') && !s.inPlans, JSON.stringify(s));
+    // Tag filter
+    await p.click('#pbChips [data-v="Penalty kill"]');
+    const pk = await p.evaluate(() => [...document.querySelectorAll('#pbList .pbi b')].map(b => b.textContent));
+    ok(pk.length === 2 && pk.every(n => /Box|Diamond/.test(n)), pk.join(','));
+    await p.click('#pbChips [data-v=""]');
+    // New play: sides are 5 on 5 / Power play / Penalty kill
+    await p.click('#pbSec [data-act=pbNew]');
+    const sides = await p.evaluate(() => [...document.querySelectorAll('#modal .pbseg button')].map(b => b.textContent));
+    ok(sides.join('|') === '5 on 5|Power play|Penalty kill', sides.join('|'));
+    await p.click('#modal .pbseg [data-v=special]');
+    await p.click('#modal .fcard >> nth=0');
+    s = await p.evaluate(() => ({ a: drill.objects.filter(o => o.type === 'player' && o.team === 'A').length, b: drill.objects.filter(o => o.type === 'player' && o.team === 'B').length, f: drill.formation, view: drill.view }));
+    ok(s.a === 5 && s.b === 5 && s.f === 'PP 1-3-1' && s.view === 'half', JSON.stringify(s));
+    // Flip mirrors top to bottom and swaps Right/Left in the name
+    await p.evaluate(() => { drill.name = 'Right side overload'; });
+    const before = await p.evaluate(() => ({ y: drill.objects.map(o => o.y), n: plan.drills.length }));
+    await p.click('#pbPlay [data-act=pbFlip]');
+    const after = await p.evaluate(() => ({ name: drill.name, y: drill.objects.map(o => o.y), n: plan.drills.length }));
+    ok(after.n === before.n + 1 && after.name === 'Left side overload' && after.y.every((y, i) => Math.abs(y - (85 - before.y[i])) < .02), JSON.stringify(after.name));
+    // Add a play to a practice: a linked period in Plans
+    await p.click('#pbList .pbi >> nth=0');
+    const playId = await p.evaluate(() => drill.id);
+    await p.click('#pbPlay [data-act=pbAdd]'); await p.click('#modal [data-act=pbAddGo]');
+    await p.click('.pbtabs [data-v=prac]');
+    s = await p.evaluate(() => ({ book: !!plan.book, plays: drill.plays, badge: !!document.querySelector('#drillList .ditem.on .pbadge') }));
+    ok(!s.book && s.plays && s.plays[0] === playId && s.badge, JSON.stringify(s));
+    // Print
+    await p.click('.pbtabs [data-v=book]');
+    await p.evaluate(() => { window.print = () => {}; });
+    for (const m of ['band', 'pics', 'sheet']) { await p.evaluate(m => ACT.pbPrintGo({ dataset: { v: m } }), m);
+      ok(await p.evaluate(m => document.querySelector(m === 'sheet' ? '#printArea .cs section' : '#printArea .wb') !== null, m), 'print ' + m); }
+    // Saved like any plan: the new and flipped plays survive a reload
+    await p.reload(); await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
+    ok(await p.evaluate(() => db.plans.filter(x => x.book).length === 1 && db.plans.find(x => x.book).drills.length === 13), 'reload');
+    ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });
 
@@ -867,7 +914,7 @@ for (const dev of DEVICES) {
     await b.evaluate(() => { store.chan.onmessage = null; });
     await a.evaluate(() => { plan.name = 'A edit'; touch(); return saveNow(); });
     await b.evaluate(() => { plan.name = 'B edit'; touch(); return saveNow(); });
-    const names = await b.evaluate(() => db.plans.map(p => p.name).sort());
+    const names = await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort());
     ok(names.includes('A edit') && names.some(n => n.startsWith('B edit')), names.join(' | '));
     await ctx.close();
   });

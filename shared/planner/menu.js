@@ -328,6 +328,11 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.12',only:'hockey',items:()=>[
+    '🏒 Playbook: a new tab next to Plans for your set plays: power play, penalty kill, breakouts, faceoff plays, forechecks and 6 on 5. Plays are grouped by formation, with a call (PP1, PK1, B1…), tags, search and a small picture of each play.',
+    'It starts with 11 plays to change or copy: 1-3-1 bumper, umbrella and overload power plays, box and diamond penalty kills, standard and reverse breakouts, offensive and defensive zone faceoff wins, a 1-2-2 forecheck and a 6 on 5 with the goalie pulled.',
+    '＋ Play starts from a formation (5 on 5, Power play or Penalty kill) or one you saved. ⇄ Flip makes a mirror copy. ＋ Add to practice puts plays in a plan as a period that follows the play when you change it.',
+    '🖨 Print wristband cards or a call sheet for the bench, grouped by Power play, Penalty kill, Breakout, Faceoff…']},
   {v:'2026.12.19.11',only:'football',items:()=>[
     '🏈 Playbook: your plays get their own tab, first in the Plans panel. Plays are grouped by formation, with a call (the wristband number), tags (Run, Pass, 3rd down, Red zone…), search, and a small picture of each play.',
     '＋ Play starts from a formation (Shotgun Trips, 2x2, I-Form, Singleback, Pistol, Empty, a 4-3 defense, Punt) or one you saved with 💾 Save formation. ✨ AI can draw a play from words or a whiteboard photo.',
