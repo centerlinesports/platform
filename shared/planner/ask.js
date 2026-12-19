@@ -7,9 +7,9 @@ import { SPORT } from 'sport/sport.js';
 import { createHelpChat } from '../help-chat.js';
 
 // Words coaches use for the same thing as the guide.
-const ASK_SYN=[['puck','ball'],['rink','field','ice','pitch'],['player','skater','kid','athlete'],['zoom','pinch','magnify','enlarge'],
+const ASK_SYN=[['puck','ball'],['rink','field','ice','pitch','court','floor'],['player','skater','kid','athlete'],['zoom','pinch','magnify','enlarge'],
   ['roster','jersey'],['animation','animate','play','playback'],['step','order','sequence'],['speed','slow','fast','faster','slower'],
-  ['text','label','caption','words'],['gear','cone','cones','equipment','tire','pylon'],['net','goal','nets','goals','goalpost','goalposts','uprights'],['drill','exercise'],
+  ['text','label','caption','words'],['gear','cone','cones','equipment','tire','pylon'],['net','goal','nets','goals','goalpost','goalposts','uprights','hoop','hoops','basket','baskets','rim'],['drill','exercise'],
   ['plan','practice','session'],['screen','pick','hold'],['pivot','turn'],['stop','halt'],['pass','passing'],['lane','lanes','wedge','shaded'],['referee','ref','refs','official','officials','linesman','linesmen','zebra'],['shot','shoot','shooting','kick','punt','kicking'],['route','routes','pattern'],['block','blocking','blocker'],['motion','shift'],['snap','handoff','pitch','toss'],
   ['template','templates'],['library','saved'],['line','arrow','path'],['video','movie','mp4','record','recording','film']];
 export const askChat=createHelpChat({ guide:GUIDE, app:`the ${SPORT.name} planner`, synonyms:ASK_SYN,

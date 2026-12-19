@@ -2795,6 +2795,12 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.20',only:'basketball',items:()=>[
+    'New: the Basketball practice planner and Playbook. A 94 × 50 ft court with Full, Half and Close views, and High school, College or NBA lines (⚙︎ Settings → Look → Court lines).',
+    'Basketball positions (PG, SG, SF, PF, C, plus G and F) and basketball lines: Cut, Dribble (zigzag), Slide, Screen (ends in a T), Pass, Handoff and Shot.',
+    'Gear: cones, spot markers, chairs, a rebounder, contact pads, ladders, hurdles, a ball rack and side hoops. Six court looks: Hardwood, Arena, Whiteboard, Clipboard, Chalkboard and Blueprint.',
+    '🏀 Playbook tab: sets (5-Out, 4-Out 1-In, Horns, 1-4 High, 3-Out 2-In, 1-3-1, Box), inbounds (BLOB box and stack, SLOB), a press break and defenses (man-to-man, 2-3 and 1-3-1 zones, 2-2-1 and 1-2-1-1 presses). Flip a play, add it to a practice, print wristbands and call sheets.',
+    '📚 Play pack: 17 ready-made plays with coaching notes, plus Youth, U12 and High school playbooks in one tap. ⭐ 21 starter drills and five starter practices by age (U8 to high school).']},
   {v:'2026.12.19.19',only:'football',items:()=>[
     '📚 Play pack: 68 ready-made plays, drawn and animated with coaching notes. Runs, passes, screens, RPOs, coverages and blitzes, special teams, and flag 5v5 and 7v7. ＋ Play → 📚 Play pack, then ＋ Add.',
     'Playbooks by age: add a whole Flag, 8U, 10U, 12U, 14U, High school or 7v7 set in one tap. Plays you already have are skipped.',
@@ -3083,9 +3089,9 @@ function createHelpChat(cfg){
 // ⋯ → Ask a question, a ? in the top bar on wide screens, and the ? key (actions.js).
 
 // Words coaches use for the same thing as the guide.
-const ASK_SYN=[['puck','ball'],['rink','field','ice','pitch'],['player','skater','kid','athlete'],['zoom','pinch','magnify','enlarge'],
+const ASK_SYN=[['puck','ball'],['rink','field','ice','pitch','court','floor'],['player','skater','kid','athlete'],['zoom','pinch','magnify','enlarge'],
   ['roster','jersey'],['animation','animate','play','playback'],['step','order','sequence'],['speed','slow','fast','faster','slower'],
-  ['text','label','caption','words'],['gear','cone','cones','equipment','tire','pylon'],['net','goal','nets','goals','goalpost','goalposts','uprights'],['drill','exercise'],
+  ['text','label','caption','words'],['gear','cone','cones','equipment','tire','pylon'],['net','goal','nets','goals','goalpost','goalposts','uprights','hoop','hoops','basket','baskets','rim'],['drill','exercise'],
   ['plan','practice','session'],['screen','pick','hold'],['pivot','turn'],['stop','halt'],['pass','passing'],['lane','lanes','wedge','shaded'],['referee','ref','refs','official','officials','linesman','linesmen','zebra'],['shot','shoot','shooting','kick','punt','kicking'],['route','routes','pattern'],['block','blocking','blocker'],['motion','shift'],['snap','handoff','pitch','toss'],
   ['template','templates'],['library','saved'],['line','arrow','path'],['video','movie','mp4','record','recording','film']];
 const askChat=createHelpChat({ guide:GUIDE, app:`the ${SPORT.name} planner`, synonyms:ASK_SYN,
@@ -3311,8 +3317,9 @@ function aiDrillJSON(d){
 G.aiBusy=null; G.aiDraft=null;
 const AI_EXAMPLES={hockey:'2 on 0: two lines in opposite corners. The first player in each line skates up the boards, they pass the puck back and forth down the rink, and one of them shoots on the goalie.',
   soccer:'2v1 to goal: two attackers start at the halfway line with one defender in front of the box. They pass twice and the second attacker shoots past the keeper.',
-  football:'Slant-flat vs air: shotgun QB, center, two receivers on the left. The outside receiver runs a slant, the slot runs to the flat, and the QB throws to the slant.'};
-const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish',football:'For example: add a linebacker and a corner, or make it a run play'};
+  football:'Slant-flat vs air: shotgun QB, center, two receivers on the left. The outside receiver runs a slant, the slot runs to the flat, and the QB throws to the slant.',
+  basketball:'Pick and roll 2 on 0: the guard at the top of the key, the center at the elbow. The center sets a screen, the guard dribbles off it, the center rolls to the rim and the guard passes to him for a layup.'};
+const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish',football:'For example: add a linebacker and a corner, or make it a run play',basketball:'For example: add two defenders, or make it a dribble handoff'};
 const aiIsEmpty=d=>!d||(!d.objects.length&&!d.lines.length);
 // The window. mode 'new' draws a new drill (words and/or a photo); 'change' changes the open drill.
 function aiOpen(mode){
@@ -3443,7 +3450,7 @@ function aiRetry(){ if(G.aiDraft) aiGenerate('', 'retry'); }
 // one bad drawing doesn't spoil the plan: a drill that can't be drawn keeps its name, minutes
 // and notes, with the setup written out, and the coach can draw it or try ✨ Change on it.
 G.aiPlanDraft=null; // {id, prevId, text} while a new AI plan is showing
-const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.',football:'90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.'};
+const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.',football:'90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.',basketball:'75 minutes, U12, work on ball screens and help defense. 10 players, two baskets.'};
 function aiPlanSystem(){
   const S=SPORT.name.toLowerCase();
   return `You plan ${S} practices for a coach's practice-planning app. The coach describes the practice in plain words (length, age group or level, number of players, the skill or system to work on). You return the plan as JSON. The app then draws each drill on the ${TERM.surface} from your "draw" text, so describe each drill precisely.
