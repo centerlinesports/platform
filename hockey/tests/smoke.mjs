@@ -444,6 +444,37 @@ for (const dev of DEVICES) {
     }
   });
 
+  await test(D, 'stations: coach and focus, rotation chart, view split, Run practice groups', async () => {
+    await page.evaluate(() => { openDrill(plan.drills[0].id); drill.minutes = 24; drill.view = 'full'; plan.groups = []; renderAll(); document.querySelector('#stnBox [data-act=stnN][data-v="3"]').click(); });
+    ok(await page.evaluate(() => drill.stations.n === 3 && drill.stations.every === 8 && drill.minutes === 24), 'picking 3 keeps 24 min and rotates every 8');
+    await page.evaluate(() => { const set = (sel, v) => { const e = document.querySelector(sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+      set('#stnEvery', '6'); set('[data-stn="0"]', 'Shooting'); set('[data-stc="0"]', 'Coach Mike'); set('[data-stf="0"]', 'Quick release'); });
+    const s = await page.evaluate(() => ({ m: drill.minutes, st: drill.stations, rows: document.querySelectorAll('#stnChart tbody tr').length, tot: document.querySelector('#stnTot').textContent }));
+    ok(s.m === 18 && s.st.coaches[0] === 'Coach Mike' && s.st.focus[0] === 'Quick release' && s.rows === 3 && /3 rotations × 6 min = 18 min/.test(s.tot), JSON.stringify(s));
+    // on a half view the stations split what is on screen
+    const half = await page.evaluate(() => { drill.view = 'half'; const L = stnLayout(drill, STN_REGIONS); drill.view = 'full'; return L.R.map(r => r.x); });
+    ok(half.length === 3 && half.every(x => x >= 97), 'half-view stations ' + half);
+    // Run practice: gold group chips, then the Rotate card when the timer goes off
+    await page.evaluate(() => { runStart(); runToggle(); });
+    await page.waitForFunction(() => document.querySelector('#rinkLayer, #stage').innerHTML.includes('Group 1'));
+    await page.evaluate(() => { run.start -= 6 * 60e3 + 500; });
+    await page.waitForFunction(() => { const b = document.querySelector('#rotBanner'); return b && !b.hidden; });
+    ok(await page.evaluate(() => stnRot === 1 && /Group 3/.test(document.querySelector('#rotBanner').textContent) && /2\/3/.test(document.querySelector('#runRot').textContent)), 'rotation 2');
+    await page.screenshot({ path: path.join(out, `${D}-stations-run.png`) });
+    await page.evaluate(() => { runStop(); });
+    ok(await page.evaluate(() => { doPrint('full'); return document.querySelector('#printArea table.stnc') && /Coach Mike/.test(document.querySelector('#printArea').textContent); }), 'stations on the printed plan');
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
+  await test(D, '📄 Practice as PDF: one page, more pages for a long plan', async () => {
+    const r = await page.evaluate(async () => { const one = await planPDFCanvases(); const b = pdfFromCanvases(one); const head = await b.slice(0, 5).text(), txt = await b.text();
+      const save = plan.drills.slice(); while (plan.drills.length < 14) plan.drills.push({ ...JSON.parse(JSON.stringify(save[0])), id: 'pdf' + plan.drills.length });
+      const many = await planPDFCanvases(); plan.drills = save; return { n: one.length, head, count: /\/Count 1\b/.test(txt), many: many.length, w: one[0].width, h: one[0].height }; });
+    ok(r.n === 1 && r.head === '%PDF-' && r.count && r.many === 2 && r.w === 1700 && r.h === 2200, JSON.stringify(r));
+    await page.evaluate(() => { drill.stations.n = 0; renderAll(); });
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
   await test(D, 'attendance, groups and templates', async () => {
     await page.evaluate(() => { plan.absent = [settings.roster.A[1].id]; makeGroups(2); closeModal(); });
     ok(await page.evaluate(() => plan.groups.length === 2 && !plan.groups.flat().includes(plan.absent[0])), 'groups');
@@ -575,7 +606,7 @@ for (const dev of DEVICES) {
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');
     const sub = await page.$$eval('#menu [data-act], #menuFly [data-act]', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act));
-    ok(['img', 'pdf', 'video', 'print'].every(a => sub.includes(a)), 'Download & print items: ' + sub);
+    ok(['planPdf', 'img', 'pdf', 'video', 'print'].every(a => sub.includes(a)), 'Download & print items: ' + sub);
     ok(wide ? sub.includes('menuSub') : sub.includes('menuBack'), wide ? 'flies out beside the menu' : 'opens in place with Back');
     await page.keyboard.press('Escape');
     ok(!(await page.evaluate(() => document.querySelector('#menu').classList.contains('show') || !!document.querySelector('#menuFly'))), 'Esc closes it');

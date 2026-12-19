@@ -119,7 +119,7 @@ The panel has three sections: **Practice plans**, **This plan** and **This drill
 - **Name:** the drill's title.
 - **Minutes:** how long the drill runs. These add up to the plan total.
 - **Goalposts in normal position:** shows or hides the goalposts on the end lines. Turn it off for a practice field without them, or to place your own.
-- **Stations:** None, 2, 3, or 4. The field is split with dashed purple lines (2: halves, 3: thirds, 4: quarters) and each station gets a label. Name each station and set **Rotate every** (minutes). The drill's minutes grow to fit all rotations. In Run practice mode the app counts down to each rotation, beeps, and shows which group goes where.
+- **Stations:** None, 2, 3, or 4. The field is split with dashed purple lines (2: halves, 3: thirds, 4: quarters) and each station gets a numbered label. On a **Half** or **Red zone** view the stations split what is on screen instead (2: top and bottom, 3: strips, 4: quarters), so you can run stations in one end. For each station type a **name**, a **coach** and a **focus** (the key point), all optional. **Rotate every** sets the rotation length, and the drill's minutes become stations × rotation (picking a station count keeps the drill's minutes and works out the rotation length). The **Rotation chart** underneath shows where each group is in each rotation, with clock times when the plan has a start time: group 1 starts at station 1, group 2 at station 2, and every group moves up one station at each rotation. It uses the plan's **👥 Groups** when you have made them (more groups than stations share a station), otherwise one group per station.
 - **Step captions:** one line per animation step, for example "QB hits the slant". Captions show at the bottom of the field while the drill plays, and appear on snapshots, prints, videos, and drill links.
 - **Notes:** setup, coaching points, progressions. Notes are included when you print.
 - **👥 Assign roster names** puts names from your roster on the players in this drill (see [Players, teams, and numbers](#6-players-teams-and-numbers)).
@@ -432,7 +432,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - If the app is closed or the phone restarts, opening it again returns to run mode with the clock where it was (for up to 6 hours).
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
-- **Station drills** show **Rotate in m:ss** next to the clock. At each rotation the app beeps and says **Rotate stations**; 📝 Notes shows which group goes to which station.
+- **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the field show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
 
 ### Attendance and groups
 Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It needs a roster (⚙︎ Settings → Teams).
@@ -548,6 +548,17 @@ The bar just above the animation controls holds:
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
 
+### 📄 Practice as PDF (one page)
+**⋯ → ⬇︎ Download & print → 📄 Practice as PDF** (also the last button in **Print whole plan**) makes a real PDF file of the whole practice, ready to send to assistant coaches or print for the bench:
+- The plan name, date, start and end time, drill count and total minutes, with the Center Line Sports logo.
+- A key to only the line types this plan uses.
+- A card for every drill: number, name, clock time, minutes, the field diagram (in your **Print style**), stations with coach, focus and the rotation chart, notes, and step captions.
+- The groups and who is absent at the bottom.
+
+It fits on **one US Letter page**: 1-2 drills fill the page, up to 6 drills sit in two columns, and up to 12 in three. Text gets smaller to fit, and very long notes end with "…". A plan with more than 12 drills carries on to a second page.
+
+The app draws the PDF itself, so there is no print dialog: on iPhone and iPad the Share sheet opens (Save to Files, Messages, Mail, AirDrop, or Print); on a Mac it downloads.
+
 ### Print / save as PDF (whole plan)
 **⋯ → ⬇︎ Download & print → Print whole plan** asks which layout you want:
 - **Full plan:** each drill with a large field and all notes (below).
@@ -558,7 +569,7 @@ The full plan prints:
 - Plan name, date, drill count, and total minutes
 - A key to the line symbols
 - The field in your **Print style** (see Settings)
-- Each drill's number, name, clock time, minutes, field drawing, stations, notes, and step captions
+- Each drill's number, name, clock time, minutes, field drawing, stations (with coach, focus and the rotation chart), notes, and step captions
 
 To get a PDF instead of paper:
 - **Mac:** use the **PDF** button in the print dialog.
@@ -571,7 +582,7 @@ To get a PDF instead of paper:
 - On iPhone/iPad the Share sheet opens: choose **Save Video** to put it in Photos, or send it in Messages.
 
 ### Download from the menu
-**⋯ → ⬇︎ Download & print → Drill as PNG / PDF** does the same as the snapshot bar buttons.
+**⋯ → ⬇︎ Download & print → Drill as PNG / PDF** (one drill) does the same as the snapshot bar buttons.
 
 ---
 

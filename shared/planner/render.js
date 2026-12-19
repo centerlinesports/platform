@@ -1,7 +1,7 @@
 // Rendering the board, toolbar, drill list and side panels.
 import { G } from './g.js';
 import { DBNAME, LINE_KINDS, TITLE, isLeftView, isLineTool, isSkate } from './constants.js';
-import { SVGI, lineIcon } from './draw.js';
+import { SVGI, lineIcon, stnChartH, stnCoach, stnFocus, stnGroupsAt } from './draw.js';
 import { pushUndo } from './edit.js';
 import { TH, getView, ghostMarkup, lineMarkup, objIcon, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
 import { renderRunBar } from './run.js';
@@ -33,7 +33,9 @@ export function applyView(){
   document.querySelectorAll('#camSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===G.cam));
   for(const r of [$('#viewClipR'),$('#viewFitR')]){ r.setAttribute('x',b.x); r.setAttribute('y',b.y); r.setAttribute('width',b.w); r.setAttribute('height',b.h); }
 }
-export function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot); if(G.cam!=='flat') fitTilt(); }
+// In Run practice the stations also show which group is at each one right now (G.stnRot, set by run.js).
+export const runStnGroups=()=>{ const st=G.drill.stations; return G.run&&st&&st.n?stnGroupsAt(G.drill,Math.min(G.stnRot||0,st.n-1),G.plan.groups&&G.plan.groups.length):null; };
+export function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',G.drill.nets!==false,G.rot)+stationMarkup(G.drill,G.rot,runStnGroups()); if(G.cam!=='flat') fitTilt(); }
 export function renderLines(){
   const show=G.settings.showSteps&&maxStep()>1, cur=G.A?G.A.si+1:0; let s='';
   const mode=G.A?(G.settings.animLines||'all'):'all';
@@ -201,7 +203,13 @@ export function renderCaptions(){ const box=$('#capBox'); if(!box) return; const
 export function renderStations(){ const box=$('#stnBox'); if(!box) return; const st=G.drill.stations, dis=canEdit()?'':' disabled';
   const k=G.drill.id+':'+st.n+':'+canEdit(); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
   box.innerHTML=`<div class="fld" style="margin-bottom:4px">Stations <span class="note">(split the ${TERM.area} and rotate groups)</span></div><div class="cseg" style="display:inline-flex">${[[0,'None'],[2,'2'],[3,'3'],[4,'4']].map(([v,l])=>`<button class="${st.n===v?'on':''}" data-act="stnN" data-v="${v}"${dis}>${l}</button>`).join('')}</div>`+
-   (st.n?`<label class="fld">Rotate every (minutes)<input id="stnEvery" type="number" min="1" max="60" inputmode="numeric" value="${st.every}"${dis}></label>`+[...Array(st.n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-stn="${i}" maxlength="30" placeholder="Station ${i+1}" value="${esc(st.names[i]||'')}"${dis}></label>`).join(''):''); }
+   (st.n?`<div class="stnev"><label>Rotate every <input id="stnEvery" type="number" min="1" max="60" inputmode="numeric" value="${st.every}"${dis}> min</label><span id="stnTot" class="note"></span></div>`+
+    [...Array(st.n)].map((_,i)=>`<div class="stnr"><span class="stnn">${i+1}</span><div class="stnf"><input data-stn="${i}" maxlength="30" placeholder="Station ${i+1} name" value="${esc(st.names[i]||'')}"${dis} aria-label="Station ${i+1} name"><div class="stn2"><input data-stc="${i}" maxlength="30" placeholder="Coach" value="${esc(stnCoach(G.drill,i))}"${dis} aria-label="Station ${i+1} coach"><input data-stf="${i}" maxlength="80" placeholder="Focus / key point" value="${esc(stnFocus(G.drill,i))}"${dis} aria-label="Station ${i+1} focus"></div></div></div>`).join('')+
+    `<div id="stnChart"></div>`:''); renderStnChart(); }
+export function renderStnChart(){ const el=$('#stnChart'), st=G.drill.stations; if(!el||!st.n) return; const tot=$('#stnTot'), m=+G.drill.minutes||0, used=st.every*st.n;
+  if(tot) tot.textContent=`${st.n} rotations × ${st.every} min = ${used} min${m&&m!==used?` (drill is ${m} min)`:''}`;
+  const ng=G.plan.groups&&G.plan.groups.length;
+  el.innerHTML=`<div class="fld" style="margin:8px 0 2px">Rotation chart</div>`+stnChartH(G.plan,G.drill,'stnc',true)+`<p class="note" style="margin:4px 0 0">Each group moves to the next station when the timer goes off. ${ng?`Uses this plan's ${ng} groups from 👥 Groups.`:`Make groups in 👥 Groups to rotate real players.`}</p>`; }
 export function renderDrawer(){ renderCaptions(); renderStations();
   renderPlanList(); renderDrillList();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!canEdit(); };

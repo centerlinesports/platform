@@ -22,10 +22,11 @@
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the goal)
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time
 - **Run practice** mode for the sideline: drill countdown with an alarm, next drill, notes, attendance and groups, station rotation timer, and the screen kept awake
-- **Stations:** split the field into 2–4 labeled stations with rotations
+- **Stations:** split the field (or just the half or end on screen) into 2–4 labeled stations, each with an optional coach and focus, plus a rotation chart (groups × rotations, with clock times). Run practice shows gold group tags at each station, warns 10 seconds before a rotation and shows a big Rotate card
 - **Step captions** shown during playback and on snapshots, prints, and video
 - **Plan templates** (built-in outlines and your own) and **version history** for each plan
-- Three print layouts: full plan, one-page practice sheet, and large-type bench card
+- **📄 Practice as PDF:** the whole plan on one Letter page (diagrams, times, stations and rotations, notes, groups, absent), made in the app as a real PDF file, so iPhone and iPad go straight to the Share sheet
+- Three print layouts: full plan, one-page practice sheet, and large-type bench card (each shows station rotations)
 - **Drill library** with tags, search, and run history, to reuse drills in any plan
 - **Share a whole plan by link** (⋯ → 🔗 Share → Share plan link): the practice opens in any browser with a preview of every drill, then ▶︎ Open and play, with Keep / Remove. No file, account or server: the plan rides in the link
 - **Share a drill by link** (no file needed), and open links other coaches send
