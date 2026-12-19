@@ -96,6 +96,10 @@
     .sport .app { align-self: flex-start; margin: 6px 0 14px; padding: 4px 11px; border-radius: 999px; background: #fdecef; color: var(--red); font-style: normal; font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
     .sport span:last-child { color: var(--muted); font-size: .92rem; }
     .group-head { margin: 52px 0 0; }
+    .all-features { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin-top: 18px; padding: 18px 22px; border-radius: 16px; background: var(--navy); color: #c9d6e4; text-decoration: none; transition: transform .16s ease, box-shadow .16s ease; }
+    .all-features:hover, .all-features:focus-visible { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(11,31,58,.18); }
+    .all-features strong { display: block; color: white; font-size: 1.1rem; }
+    .all-features .pill { padding: 10px 18px; border-radius: 999px; background: var(--red); color: white; font-weight: 700; white-space: nowrap; }
     .free-strip { margin: 18px 0 0; padding: 14px 20px; border: 1px solid #f3c4cd; border-radius: 14px; background: #fdecef; color: var(--navy); font-weight: 600; text-align: center; }
     .free-strip .free { color: var(--red); font-weight: 800; letter-spacing: .04em; }
     .sports.two { grid-template-columns: repeat(2, 1fr); }
@@ -153,6 +157,7 @@
     <a class="wordmark" href="https://centerlinesports.app/">CENTER LINE SPORTS</a>
     <nav class="site-nav" aria-label="Page sections">
       <a href="#sports">Sports</a>
+      <a href="/features/">Features</a>
       <a href="#games">Games</a>
       <a href="#see-apps">Apps</a>
       <a href="/blog/">Blog</a>
@@ -190,6 +195,7 @@
         <span class="number">04 / ON THE COURSE</span><strong>Golf</strong><em class="app">Stats Tracker</em><span>Track fairways, greens, putts and score on every hole.</span>
       </a>
     </nav>
+    <a class="all-features" href="/features/"><span><strong>✨ AI drills, 3D view, run-practice timer, golf stats and more</strong>Every feature, the biggest first, with the sports that have it.</span><span class="pill">See all features →</span></a>
     <section class="soon" aria-label="Sports coming soon">
       <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Baseball" data-sport="Baseball" aria-label="Baseball, coming soon. Plan infield, batting, and base-running drills on the diamond. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="2" fill="none"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="6" fill="none" stroke-dasharray="1.5 4"/></svg><strong>Baseball</strong><span class="desc">Plan infield, batting, and base-running drills on the diamond.</span><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
       <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Basketball" data-sport="Basketball" aria-label="Basketball, coming soon. Draw sets and animate drills on the court. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><g stroke="#4fa8d8" stroke-width="2.5" fill="none"><path d="M32 9 V55 M9 32 H55"/><path d="M15 16 Q27 32 15 48 M49 16 Q37 32 49 48"/></g><circle cx="32" cy="32" r="2.5" fill="#c8102e"/></svg><strong>Basketball</strong><span class="desc">Draw sets and animate drills on the court.</span><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
@@ -215,7 +221,7 @@
       <a class="help-card dark" href="/contact/"><span class="eyebrow">Get in touch</span><strong>Send us a message</strong><span>Ask a question, report a problem, or suggest the next sport.</span><em>Contact us →</em></a>
     </section>
   </main>
-  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="/faq/" style="color:inherit">FAQ</a> · <a href="/contact/" style="color:inherit">Contact</a></footer>
+  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/features/" style="color:inherit">Features</a> · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="/faq/" style="color:inherit">FAQ</a> · <a href="/contact/" style="color:inherit">Contact</a></footer>
   <script>
     (function () {
       document.getElementById("year").textContent = new Date().getFullYear();
