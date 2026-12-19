@@ -1260,6 +1260,27 @@ for (const dev of DEVICES) {
     } finally { appVer = ''; await ctx.close(); }
   });
 
+  await test(D, '🔊 Drill sounds: off at first, then whistle, puck and save at the right moments', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(async () => { const log = []; for (const k of Object.keys(SOUNDS)) { const f = SOUNDS[k]; SOUNDS[k] = t => { log.push(k); return f(t); }; }
+      const off = !G.settings.sound && !document.querySelector('#btnSound').classList.contains('on');
+      openDrill(plan.drills[1].id); animReset(); animPlay(); await new Promise(r => setTimeout(r, 300)); const quiet = log.length; animReset();
+      document.querySelector('#btnSound').click(); const on = G.settings.sound; await new Promise(r => setTimeout(r, 150)); log.length = 0;
+      G.speedMul = 4; animPlay(); const t0 = performance.now();
+      await new Promise(r => { const c = () => (G.A && G.A.done) || performance.now() - t0 > 15000 ? r() : setTimeout(c, 50); c(); });
+      return { off, quiet, on, log }; });
+    ok(r.off && r.quiet === 0, 'sounds start off'); ok(r.on, '🔊 turns sounds on');
+    const L = r.log;
+    ok(L[0] === 'whistle' && L[L.length - 1] === 'whistle2', 'whistle to start and end: ' + L.join(' '));
+    for (const s of ['pass', 'receive', 'slap', 'tick']) ok(L.includes(s), s + ' missing: ' + L.join(' '));
+    ok(L.includes('save') || L.includes('stickSave'), 'the goalie saves the shot: ' + L.join(' '));
+    ok(L.indexOf('pass') < L.indexOf('slap'), 'pass before the shot');
+    await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sSnd'), 'Settings → Playback has Sounds');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
   await test(D, 'records the animation as a video', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
     const p = await openApp(ctx);

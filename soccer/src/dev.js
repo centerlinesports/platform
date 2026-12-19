@@ -29,6 +29,7 @@ import * as ai_ from '../../shared/planner/ai.js';
 import * as gistsync_ from '../../shared/gist-sync.js';
 import * as sync_ from '../../shared/planner/sync.js';
 import * as actions_ from '../../shared/planner/actions.js';
+import * as sound_ from '../../shared/planner/sound.js';
 import * as level_ from '../../shared/planner/level.js';
 import * as boot_ from '../../shared/planner/boot.js';
-for (const m of [sport_, constants_, util_, data_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, level_, boot_]) Object.assign(window, m);
+for (const m of [sport_, constants_, util_, data_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, sound_, level_, boot_]) Object.assign(window, m);

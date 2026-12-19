@@ -235,5 +235,7 @@ export function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='playe
 export function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 // Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
 // drawer after the Plans panel is drawn, settings after Settings opens.
-G.hooks={pre:[],drawer:[],settings:[]};
+// frame runs after each animation frame is drawn (sound.js listens); lead() gives seconds of
+// lead-in before a drill starts moving (the whistle), and videoAudio() an audio track for 🎬 Video.
+G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null};
 export function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
