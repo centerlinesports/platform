@@ -15,7 +15,7 @@ Fix or add something here once and every sport gets it.
 | Plan list, drills, library, templates, version history | `ui.js`: sport-only controls (nets, resurfacer, goals), style and center pickers, logo, first help lines |
 | Storage (IndexedDB), several windows, export/import, drill links | `samples.js`: sample plan, built-in templates, library tags |
 | Run practice, roster, lines, attendance, parent links, settings, lock, sync | `app.html` (page, styles, colors), `main.js` (module order, startup), `dev.js` |
-| Optional: `playbook.js` (Playbook tab, plays, formations, flip, add to practice, wristband and call sheet print) | `samples.js` exports `PLAYBOOK`, and `main.js`/`dev.js` import `playbook.js` after `actions.js` (football does; see football/README.md) |
+| Optional: `playbook.js` (Playbook tab, plays, formations, flip, add to practice, wristband and call sheet print) | `samples.js` exports `PLAYBOOK`, and `main.js`/`dev.js` import `playbook.js` after `actions.js` (football and hockey do). `PLAYBOOK.first:false` keeps Plans as the first tab (hockey); optional `sides` relabels the ＋ Play groups and `sheetHint` the call-sheet example tags |
 
 **How the two meet.** Core modules import the pack as `sport/<file>.js`. In the
 unbuilt source, `<sport>/src/app.html` has an import map (`"sport/": "./"`) that
@@ -34,7 +34,7 @@ and the pack, in the order the pack's `main.js` imports them, into one
 as the starting point for a new sport. `TOOL_GROUPS` lists the toolbar's groups
 (`{id,label,tools:[PLACE_TOOLS ids and KIND keys]}`); each becomes one button with a
 flyout menu that remembers the last tool used (localStorage `<id>Planner.toolLast`). A tool
-no group lists gets its own button, and a group of one is a plain button. `SPORT.since` (optional) hides What's new entries older than the sport's first release. `SPORT.id` names the saved data
+no group lists gets its own button, and a group of one is a plain button. `SPORT.since` (optional) hides What's new entries older than the sport's first release. A field style from `TH()` may set `live:true` when its drawing depends on where things are (football's Coach depth grid); the core then redraws the field on every refresh. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
 Each `KIND` entry is `{label, speed}`; add `move:true` for a line that moves a player like `skate`, `back` and `carry` do (football's Block and Motion), `still:true` for a marking that moves
 nothing when animated and keeps only its two ends (hockey's Lane), `wide:true` for
@@ -63,6 +63,16 @@ size, corner radius, boards and glass height, goal size and where the goals stan
 three.js file in its `sw.js` list. Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
+
+**🟢 Rookie / 🔵 Coach / 🟣 Pro (`planner/level.js`).** How much of the app shows, per device (`G.settings.level`, plus
+`showAll` for ⋯ → 👁 Show everything). A display setting only: nothing is locked or removed from saved data. `FEATURES` lists each
+feature's lowest level and the CSS selectors of its buttons and sections; `applyLevel()` puts `data-level` on `<body>` and one
+generated style sheet hides them. A pack opts in by importing it after `actions.js` (and after `view3d.js`/`playbook.js`), and can
+list Pro-only toolbar tools in `SPORT.proTools`. Settings markup tags sections with `data-feat="roster|hl|looks"`. When you add a
+feature, add its selectors to `FEATURES` (Coach or Pro) so Rookie stays short. A sport whose Playbook is not its main tab
+(`PLAYBOOK.first:false`) lets Rookie hide the Playbook tabs.
+
+**🌐 Drill exchange (`planner/exchange.js`).** Coaches copy drills others shared and share their own, no account. The list is `/exchange/<sport>.json`; sharing posts to the list's `api`, a Cloudflare Worker (`/workers/drill-exchange/`) that commits to the repo. A pack opts in by importing it after `actions.js` in `main.js` (hockey today), adding `exchange/<sport>.json` and its sport to the Worker's `SPORTS`. `planner/drillclean.js` cleans every drill from a link or the exchange before it is drawn; every pack imports it before `share.js`.
 
 **Player highlights (`planner/highlight.js`).** The look of the player with the puck or ball while a
 drill plays: Settings `hlStyle` = `off`, `glow`, `ring`, `pressure` or `focus` (read it through

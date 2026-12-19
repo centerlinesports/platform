@@ -311,7 +311,7 @@ for (const dev of DEVICES) {
     await page.screenshot({ path: path.join(out, `${D}-left-half.png`) });
   });
 
-  await test(D, 'goalposts, markers, football gear and field styles', async () => {
+  await test(D, 'goalposts, markers, football gear and field styles (depth grid follows the ball)', async () => {
     const r = await page.evaluate(() => {
       ACT.view({ dataset: { v: 'full' } }); const n0 = drill.objects.length;
       const place = (t, x, y) => { const o = makeObj(t, { x, y }); drill.objects.push(o); return o; };
@@ -321,10 +321,17 @@ for (const dev of DEVICES) {
       const types = drill.objects.slice(n0).map(o => o.type).join(',');
       const shown = ['net', 'disc', 'pole', 'dummy', 'bag', 'sled', 'ladder', 'hurdle'].every(t => drill.objects.some(o => o.type === t && document.querySelector(`#objLayer [data-oid="${o.id}"]`)));
       const styles = Object.keys(FIELD_STYLES).map(k => { ACT.rinkStyle({ dataset: { v: k } }); return settings.field === k && !!document.querySelector('#rinkLayer rect'); });
+      // Coach depth grid: the line of scrimmage sits on the ball and follows it when the ball moves.
+      ACT.rinkStyle({ dataset: { v: 'depth' } });
+      let ball = drill.objects.find(o => o.type === 'puck'); if (!ball) ball = place('puck', 120, 40);
+      const losX = () => { const t = [...document.querySelectorAll('#rinkLayer text')].find(e => e.textContent === 'LOS'); return t && +t.parentNode.getAttribute('transform').match(/translate\(([\d.]+)/)[1]; };
+      const los1 = losX(); ball.x += 10; refresh(); const los2 = losX(), ball2 = ball.x; ball.x -= 10; refresh();
+      const tags = [...document.querySelectorAll('#rinkLayer text')].filter(e => /^[+−]\d+$/.test(e.textContent)).length;
+      ACT.rinkStyle({ dataset: { v: 'chalk' } }); const ink = drill.lines.length ? [...document.querySelectorAll('#linesLayer path')].some(p => p.getAttribute('stroke') === '#f8fafc') : true;
       ACT.rinkStyle({ dataset: { v: 'stripes' } });
-      return { types, shown, styles, rot: [g.rot, m.rot] };
+      return { types, shown, styles, rot: [g.rot, m.rot], depth: Math.abs(los2 - ball2) < .2 && Math.abs(los1 - (ball2 - 10)) < .2 && tags >= 6, ink };
     });
-    ok(r.types === 'net,net,disc,pole,dummy,bag,sled,ladder,hurdle' && r.shown && r.styles.every(Boolean) && r.rot[0] === 180 && r.rot[1] === 0, JSON.stringify(r));
+    ok(r.types === 'net,net,disc,pole,dummy,bag,sled,ladder,hurdle' && r.shown && r.styles.every(Boolean) && r.styles.length === 8 && r.rot[0] === 180 && r.rot[1] === 0 && r.depth && r.ink, JSON.stringify(r));
     await page.screenshot({ path: path.join(out, `${D}-equipment.png`) });
   });
 
@@ -411,7 +418,7 @@ for (const dev of DEVICES) {
     await page.click('#btnMore');
     const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
     const wide = (await page.viewportSize()).width >= 600;
-    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'menuSub:help']), 'menu rows: ' + rows);
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
     const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');

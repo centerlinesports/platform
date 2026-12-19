@@ -162,8 +162,12 @@ Choose the look in **⚙︎ Settings → 🏈 Look** tab by tapping a picture. T
 | **Stadium** | Striped grass with the end zones in your two team colors and the team names written in them (Offense on the left, Defense on the right; change the names and colors in ⚙︎ Settings → 👥 Teams) |
 | **Turf** | Plain bright turf with white lines |
 | **Whiteboard** | White with green lines. Uses the least ink when printing. |
+| **Scout card** | White with grey lines and no one-yard sideline ticks, like a printed play card. Clean for wristbands and scout cards. |
+| **Chalkboard** | A dark slate board with slightly rough chalk lines. Black routes and text turn white so they show. |
+| **Coach depth grid** | A light field with a blue dashed **line of scrimmage (LOS)** at the ball, and a tag on every 5-yard line saying how far it is from the ball: green **+5, +10…** downfield and orange **−5, −10…** behind. Downfield is away from the offense (the Offense team's players). The line moves when you move the ball. Plays with no ball show no LOS. |
+| **Blueprint** | Dark navy with bright blue lines and a faint one-yard grid. Black routes and text turn white. |
 
-**Print style** (a dropdown under the pictures) picks the style used for **Print / save PDF**. Leave it on **Same as field style**, or plan in one style and print in another, such as Whiteboard to save ink.
+**Print style** (a dropdown under the pictures) picks the style used for **Print / save PDF**. Leave it on **Same as field style**, or plan in one style and print in another, such as Whiteboard or Scout card to save ink.
 
 ### Center logo
 Put a team mark at midfield with **⚙︎ Settings → 🏈 Look** tab (the **Center logo** part at the bottom). Shortcut: with **Select** chosen, **double-tap (or double-click) the 50-yard line** in the middle of the field to open it straight away.
@@ -623,6 +627,24 @@ To get a PDF instead of paper:
 
 ## 14. Settings
 
+### Level: 🟢 Rookie, 🔵 Coach, 🟣 Pro
+
+The app can show less, so new coaches aren't swamped. Pick a level and the menus get shorter. **Everything stays free**; this is a display setting, not a paid plan.
+
+| Level | Who it's for | What shows |
+|---|---|---|
+| **🟢 Rookie** | Parent volunteers and first-time coaches | Draw players and lines, ▶︎ play them, plans, 📚 drill library, 📚 Play pack and playbooks by age, ⭐ starter drills, templates and ready-made practices, ▶︎ Run practice, 🖨 print and PDF, 🔗 share links, 💾 backup |
+| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, ↗ Route tree and 🧱 Blocking calls, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
+| **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, every field style and the print style |
+
+- **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
+- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.
+- **👁 Show everything:** **⋯ → 👁 Show everything** (or the box under the level buttons in Settings) shows every feature for now without changing your level. **⋯ → Back to Rookie** (or Coach) hides the extras again.
+- **Nothing is lost.** A hidden feature keeps its data: a drill with stations still has them, a lane you drew still shows, your roster and sync keep working in the background. Only the buttons go away.
+- The level is kept per device, like the rest of Settings.
+
+The 🏈 Playbook shows at every level: it is the heart of this app.
+
 **⚙︎ Settings** has six tabs. It reopens on the last tab you used. On iPhone the tabs sit in two rows of three.
 
 | Tab | What's in it |
@@ -641,7 +663,7 @@ Details:
 | **Team A / Team B** | Team names and colors (Offense and Defense to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (WR1), Jersey number, or either one with the first name below the player |
-| **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, or **Whiteboard**. See [Field styles](#field-styles). |
+| **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, **Whiteboard**, **Scout card**, **Chalkboard**, **Coach depth grid**, or **Blueprint**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
@@ -857,6 +879,8 @@ Search the pack or tap a filter (Run, Pass, Screen, RPO, Play action, Defense, S
 **Playbooks by age** add a whole set in one tap: **Flag (5v5, ages 5–8)**, **8U tackle**, **10U**, **12U**, **14U / middle school**, **High school** (every 11-player play in the pack) and **7v7 passing / flag**. Plays you already have are skipped, so you can start with 10U and add 12U later.
 
 ### Routes from the route tree
+*↗ Route and 🧱 Blocking show at the 🔵 Coach and 🟣 Pro levels. The 📚 Play pack, playbooks by age and the ⭐ starter drill pack show at every level.*
+
 Tap a receiver, tight end or back, then **↗ Route** at the start of the bar above the field. Pick a route and it's drawn for that player:
 - The route tree **0–9**: 0 Hitch, 1 Flat, 2 Slant, 3 Comeback, 4 Curl, 5 Out, 6 Dig, 7 Corner, 8 Post, 9 Go.
 - Extras: Quick out, Drag, Stick (sit), Seam, Fade, Wheel, Swing, Bubble, Stalk block and Pass protect.

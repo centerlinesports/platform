@@ -366,10 +366,12 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.19.14';
+const APP_VERSION='2026.12.19.18';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
-const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
+const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
+  // 🟣 Pro only (level.js): toolbar tools 🟢 Rookie and 🔵 Coach leave out. Drills that have them still show them.
+  proTools:['lane','onetimer','rebound','ref','linesman']};
 // Words the shared screens use for this sport.
 const TERM={surface:'rink',Surface:'Rink',area:'ice',ball:'puck',Ball:'Puck',center:'center ice',Center:'Center ice',centerTip:'double-tap center ice on the rink',moveLines:'Skating lines'};
 const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
@@ -712,6 +714,66 @@ const STARTER_PLANS=[
 // The drill library lists the pack (shared/planner/library.js).
 const STARTER_PACK=STARTER_DRILLS;
 const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
+
+/* ================= Playbook (hockey) =================
+   Set plays coaches draw once and reuse: power play, penalty kill, breakouts,
+   faceoff plays, forechecks and pulled-goalie 6-on-5. The core Playbook engine
+   (shared/planner/playbook.js) reads this. Rink: x 0-200 ft, y 0-85 ft. Plays attack
+   the RIGHT net (goal line x=189) unless they start in the defending (left) end. */
+const PBO=(type,x,y,extra={})=>({id:uid(),type,x,y,...extra});
+const PBP=(role,num,team,x,y)=>PBO('player',x,y,{role,num,team});
+const PBL=(kind,pts,color,step,extra={})=>({id:uid(),kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x,y})),...extra});
+const GOALIE_R=()=>PBP('G',1,'B',185.5,42.5), GOALIE_L=()=>PBP('G',1,'A',14.5,42.5);
+const BOX_PK=()=>[PBP('F',1,'B',152,30),PBP('F',2,'B',152,55),PBP('D',1,'B',175,33),PBP('D',2,'B',175,52),GOALIE_R()];
+const PP131=()=>[PBP('D',1,'A',138,42.5),PBP('LW',2,'A',160,10),PBP('C',3,'A',163,42.5),PBP('RW',4,'A',160,75),PBP('F',5,'A',183,49)];
+const FORMATIONS=[
+  {id:'pp131',side:'special',name:'PP 1-3-1',objs:()=>[...PP131(),PBO('puck',161.5,12),...BOX_PK()]},
+  {id:'ppUmb',side:'special',name:'PP umbrella',objs:()=>[PBP('D',1,'A',137,42.5),PBP('LW',2,'A',148,13),PBP('RW',3,'A',148,72),PBP('C',4,'A',177,27),PBP('F',5,'A',181,53),PBO('puck',139.5,42.5),...BOX_PK()]},
+  {id:'ppOver',side:'special',name:'PP overload',objs:()=>[PBP('D',1,'A',137,18),PBP('LW',2,'A',158,7),PBP('C',3,'A',184,11),PBP('F',4,'A',170,40),PBP('D',5,'A',137,64),PBO('puck',159.5,9),PBP('F',1,'B',150,22),PBP('F',2,'B',152,50),PBP('D',1,'B',176,24),PBP('D',2,'B',177,49),GOALIE_R()]},
+  {id:'pkBox',side:'defense',name:'PK box',objs:()=>[...PP131(),PBO('puck',161.5,12),...BOX_PK()]},
+  {id:'pkDia',side:'defense',name:'PK diamond',objs:()=>[...PP131(),PBO('puck',161.5,12),PBP('F',1,'B',147,42.5),PBP('F',2,'B',162,22),PBP('D',1,'B',162,63),PBP('D',2,'B',178,42.5),GOALIE_R()]},
+  {id:'brk',name:'Breakout',objs:()=>[GOALIE_L(),PBP('D',1,'A',13,10),PBP('D',2,'A',22,62),PBP('LW',3,'A',62,7),PBP('C',4,'A',34,42.5),PBP('RW',5,'A',62,78),PBO('puck',15,11.5),PBP('F',1,'B',36,18),PBP('F',2,'B',58,48)]},
+  {id:'foO',name:'Faceoff, offensive zone',objs:()=>[PBP('C',1,'A',166.5,64.5),PBP('LW',2,'A',168,53),PBP('RW',3,'A',164,76),PBP('D',4,'A',135,62),PBP('D',5,'A',131,28),PBO('puck',169,64.5),PBP('C',1,'B',171.5,64.5),PBP('W',2,'B',172,53),PBP('W',3,'B',175,76),PBP('D',4,'B',178,40),PBP('D',5,'B',162,35),GOALIE_R()]},
+  {id:'foD',name:'Faceoff, defensive zone',objs:()=>[GOALIE_L(),PBP('C',1,'A',33.5,64.5),PBP('LW',2,'A',32,53),PBP('RW',3,'A',36,77),PBP('D',4,'A',25,74),PBP('D',5,'A',22,46),PBO('puck',31,64.5),PBP('C',1,'B',28.5,64.5),PBP('W',2,'B',28,53),PBP('W',3,'B',45,70),PBP('D',4,'B',68,60),PBP('D',5,'B',68,25)]},
+  {id:'foN',name:'Faceoff, center ice',objs:()=>[PBP('C',1,'A',97.5,42.5),PBP('LW',2,'A',95,22),PBP('RW',3,'A',95,63),PBP('D',4,'A',78,30),PBP('D',5,'A',78,55),PBO('puck',100,42.5),PBP('C',1,'B',102.5,42.5),PBP('W',2,'B',105,22),PBP('W',3,'B',105,63),PBP('D',4,'B',122,30),PBP('D',5,'B',122,55)]},
+  {id:'fc122',name:'Forecheck 1-2-2',objs:()=>[PBP('F',1,'A',168,26),PBP('F',2,'A',147,16),PBP('F',3,'A',147,68),PBP('D',4,'A',128,25),PBP('D',5,'A',128,60),PBP('D',1,'B',184,14),PBP('D',2,'B',180,64),PBO('puck',186,16),GOALIE_R()]},
+  {id:'regroup',name:'Neutral zone regroup',objs:()=>[PBP('D',1,'A',62,30),PBP('D',2,'A',62,56),PBP('LW',3,'A',84,10),PBP('C',4,'A',72,42.5),PBP('RW',5,'A',84,75),PBO('puck',64,31.5)]},
+  {id:'sixFive',side:'special',name:'6 on 5, goalie pulled',objs:()=>[...PP131(),PBP('F',6,'A',176,30),PBO('puck',161.5,12),PBP('F',1,'B',150,25),PBP('F',2,'B',150,60),PBP('C',3,'B',165,42.5),PBP('D',4,'B',176,36),PBP('D',5,'B',176,55),GOALIE_R()]}];
+const pbPlay=(name,formation,call,tags,notes,lines,view='half')=>{ const f=FORMATIONS.find(x=>x.id===formation); const d=newDrill(name); d.objects=f.objs(); d.lines=lines; d.view=view; d.minutes=0; d.notes=notes; d.formation=f.name; d.call=call; d.tags=tags; return d; };
+function playbookSamples(){
+  const K='#111827',R='#dc2626',B='#2563eb';
+  return [
+    pbPlay('1-3-1 bumper one-timer','pp131','PP1',['Power play'],'LW walks the half-wall and hits the bumper (C) in the middle.\nC one-times it, F screens the goalie and hunts the rebound.',
+      [PBL('carry',[[160,10],[165,16]],K,1),PBL('pass',[[165,16],[163,42.5]],K,2),PBL('shot',[[163,42.5],[188.5,41]],K,3),PBL('skate',[[183,49],[184,44]],B,3)]),
+    pbPlay('Umbrella point shot','ppUmb','PP2',['Power play'],'Flanks move it up top. D walks the line and shoots low for tips and rebounds.\nC and F net-front: one screens, one takes the rebound.',
+      [PBL('pass',[[148,13],[137,42.5]],K,1),PBL('carry',[[137,42.5],[140,37]],K,2),PBL('shot',[[140,37],[188.5,42]],K,3),PBL('skate',[[177,27],[182,36]],B,3)]),
+    pbPlay('Overload low play','ppOver','PP3',['Power play'],'Half-wall, goal line and slot form a triangle on the strong side.\nGoal-line player feeds the slot for a quick shot.',
+      [PBL('pass',[[158,7],[184,11]],K,1),PBL('pass',[[184,11],[170,40]],K,2),PBL('shot',[[170,40],[188.5,43]],K,3)]),
+    pbPlay('Box: pressure the half-wall','pkBox','PK1',['Penalty kill'],'Strong-side forward pressures the puck on the wall, the box shifts with it.\nWeak-side D takes the net front; sticks in lanes.',
+      [PBL('skate',[[152,30],[158,17]],R,1),PBL('skate',[[175,33],[171,26]],R,1),PBL('skate',[[152,55],[155,42]],R,1),PBL('skate',[[175,52],[180,46]],R,1)]),
+    pbPlay('Diamond: take away the bumper','pkDia','PK2',['Penalty kill'],'Top forward plays the point, bottom D owns the net front.\nSide players squeeze the bumper and the flank.',
+      [PBL('skate',[[147,42.5],[142,42.5]],R,1),PBL('skate',[[162,22],[160,15]],R,1),PBL('skate',[[178,42.5],[181,47]],R,1)]),
+    pbPlay('Standard breakout','brk','B1',['Breakout'],'D1 gets the puck in the corner and moves it to the LW on the wall.\nLW chips to C swinging through the middle; RW stretches the far side.',
+      [PBL('carry',[[13,10],[20,14]],K,1),PBL('pass',[[20,14],[62,7]],K,2),PBL('skate',[[34,42.5],[50,30],[70,22]],B,2),PBL('pass',[[62,7],[70,22]],K,3),PBL('skate',[[62,78],[95,72]],B,3),PBL('carry',[[70,22],[100,26]],K,4)],'full'),
+    pbPlay('Reverse breakout','brk','B2',['Breakout'],'Forechecker takes the strong side, so D1 reverses the puck behind the net to D2.\nD2 moves it up the far wall to the RW.',
+      [PBL('carry',[[13,10],[7,30]],K,1),PBL('pass',[[7,30],[22,62]],K,2),PBL('skate',[[62,78],[55,76]],B,2),PBL('pass',[[22,62],[55,76]],K,3),PBL('carry',[[55,76],[95,72]],K,4)],'full'),
+    pbPlay('O-zone win back, point shot','foO','F1',['Faceoff'],'C wins it straight back to D4.\nD4 shoots through the screen; LW drives the net.',
+      [PBL('pass',[[169,64.5],[135,62]],K,1),PBL('skate',[[168,53],[183,47]],B,1),PBL('shot',[[135,62],[188.5,43]],K,2)]),
+    pbPlay('D-zone win to the D','foD','F2',['Faceoff'],'C wins it back to D4 in the corner; D4 moves it up the wall to RW.\nLW and C cover their points if it is lost.',
+      [PBL('pass',[[31,64.5],[25,74]],K,1),PBL('skate',[[36,77],[60,80]],B,1),PBL('pass',[[25,74],[60,80]],K,2),PBL('carry',[[60,80],[90,74]],K,3)],'full'),
+    pbPlay('1-2-2 forecheck','fc122','FC1',['Forecheck'],'F1 angles the puck carrier to the wall.\nF2 and F3 take away the walls, D hold the blue line.',
+      [PBL('skate',[[168,26],[182,18]],R,1),PBL('skate',[[147,16],[160,12]],B,1),PBL('skate',[[147,68],[158,66]],B,1)]),
+    pbPlay('6 on 5 net-front overload','sixFive','6V5',['6 on 5'],'Goalie pulled. Two at the net front, puck to the bumper or the point.\nShoot through traffic, everyone crashes.',
+      [PBL('pass',[[160,10],[138,42.5]],K,1),PBL('shot',[[138,42.5],[188.5,42]],K,2),PBL('skate',[[176,30],[184,38]],B,2)])];
+}
+// Hockey keeps Plans as the first tab. The New play window groups formations by side.
+const PLAYBOOK={view:'half',first:false,
+  mini:{bg:'#e8f1f8',ink:'#111827'},
+  how:{air:'Walk-through',scout:'vs scout unit'},
+  sides:[['offense','5 on 5'],['special','Power play'],['defense','Penalty kill']],formations:FORMATIONS,samples:playbookSamples,
+  tags:['Power play','Penalty kill','Breakout','Faceoff','Forecheck','Regroup','5 on 4','5 on 3','4 on 5','3 on 5','6 on 5'],
+  flipWords:[['Right','Left'],['right','left'],['LW','RW']],
+  sheetHint:'Power play, Penalty kill, Breakout, Faceoff…'};
 
 /* ---------- shared/planner/storage.js ---------- */
 // Saving: IndexedDB (one record per plan), localStorage fallback, other-window sync.
@@ -1412,11 +1474,14 @@ const laneH=x=>`<span class="clab">Shade</span>`+segH([['fade','Fade'],['solid',
 // the last tool used in it; tapping it picks that tool and opens a small flyout menu with the
 // rest of the group. A place tool or line kind that no group lists still gets its own button.
 const TLABEL=Object.fromEntries([...PLACE_TOOLS.map(t=>[t.id,t.label]),...LINE_KINDS.map(k=>[k,KIND[k].label]),['select','Select'],['paint','Color'],['xform','Transform']]);
-const GROUPS=TOOL_GROUPS.map(g=>({...g,tools:g.tools.filter(t=>TLABEL[t]&&t!=='select')})).filter(g=>g.tools.length);
-const GROUPED=new Set(GROUPS.flatMap(g=>g.tools));
-const LOOSE=[...PLACE_TOOLS.map(t=>t.id),...LINE_KINDS].filter(t=>!GROUPED.has(t));
-const toolGroup=id=>GROUPS.find(g=>g.id===id);
-const groupOf=t=>GROUPS.find(g=>g.tools.includes(t));
+const ALL_GROUPS=TOOL_GROUPS.map(g=>({...g,tools:g.tools.filter(t=>TLABEL[t]&&t!=='select')})).filter(g=>g.tools.length);
+const GROUPED=new Set(ALL_GROUPS.flatMap(g=>g.tools));
+const ALL_LOOSE=[...PLACE_TOOLS.map(t=>t.id),...LINE_KINDS].filter(t=>!GROUPED.has(t));
+// G.toolOff(t) (set by level.js for Rookie and Coach) leaves a tool out of the toolbar.
+const toolOn=t=>!(G.toolOff&&G.toolOff(t));
+const groups=()=>G.toolOff?ALL_GROUPS.map(g=>({...g,tools:g.tools.filter(toolOn)})).filter(g=>g.tools.length):ALL_GROUPS;
+const toolGroup=id=>groups().find(g=>g.id===id);
+const groupOf=t=>groups().find(g=>g.tools.includes(t));
 // The last tool used in each group is remembered on this device.
 const LAST_KEY=DBNAME+'.toolLast';
 G.toolLast={}; try{ G.toolLast=JSON.parse(localStorage.getItem(LAST_KEY))||{}; }catch(e){}
@@ -1435,7 +1500,7 @@ function groupBtn(g){
 }
 function renderTools(){
   let h=`<button class="tool" data-act="undo" ${G.undoStack.length?'':'disabled'}>${SVGI.undo}<span>Undo</span></button><button class="tool" data-act="redo" ${G.redoStack.length?'':'disabled'}>${SVGI.redo}<span>Redo</span></button><span class="sep"></span>`;
-  h+=toolBtn('select')+'<span class="sep"></span>'+GROUPS.map(groupBtn).join('')+LOOSE.map(toolBtn).join('')+'<span class="sep"></span>'+toolBtn('paint')+toolBtn('xform');
+  h+=toolBtn('select')+'<span class="sep"></span>'+groups().map(groupBtn).join('')+ALL_LOOSE.filter(toolOn).map(toolBtn).join('')+'<span class="sep"></span>'+toolBtn('paint')+toolBtn('xform');
   h+=`<span class="sep"></span><button class="tool" data-act="copy" ${getSel()?'':'disabled'}>${SVGI.copy}<span>Copy</span></button><button class="tool ${G.tool==='paste'?'on':''}" data-act="paste" ${G.clip?'':'disabled'}>${SVGI.paste}<span>Paste</span></button><button class="tool" data-act="del" ${getSel()?'':'disabled'}>${SVGI.trash}<span>Delete</span></button>`;
   toolsEl.innerHTML=h; renderFly();
 }
@@ -1564,7 +1629,8 @@ function renderAnimBar(){ renderCapView();
   const bl=$('#btnLines'); if(bl){ const on=G.settings.animLines!=='hide'; if(bl.classList.contains('on')!==on){ bl.classList.toggle('on',on); bl.setAttribute('aria-pressed',String(on)); } }
 }
 function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`${TERM.Surface}: ${G.drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${G.drill.lines.length} line${G.drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
-function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
+// A field style marked live (football's Coach depth grid) depends on where things are, so redraw it.
+function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 // Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
 // drawer after the Plans panel is drawn, settings after Settings opens.
 G.hooks={pre:[],drawer:[],settings:[]};
@@ -2446,6 +2512,47 @@ function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(
 @media (max-width:520px){.libtop{flex-wrap:wrap}.libtop input{flex:1 1 100%}.libtop select{flex:1 1 0;min-width:0}
 .libitem{flex-wrap:wrap;align-items:flex-start}.libitem svg{width:110px}.libitem .li{flex:1 1 140px}.libitem .la{flex:1 1 100%;flex-direction:row}.libitem .la .btn{flex:1}}`; document.head.append(st); })();
 
+/* ---------- shared/planner/drillclean.js ---------- */
+// Cleans a packed drill (the short-key form in drill links and the drill exchange) that came
+// from someone else, before the app draws it. The drawing code puts colors, labels and numbers
+// straight into SVG, so anything that isn't a plain number, a short label or a #hex color is
+// dropped here. Used by share.js (drill links) and exchange.js (the drill exchange), and the
+// same text is copied into workers/drill-exchange/worker.js (a test checks the copy matches),
+// so the exchange list on GitHub only ever holds drills that pass it.
+// BEGIN drillclean
+const DC_HEX=/^#[0-9a-fA-F]{3,8}$/;
+const dcNum=(v,lo,hi,dflt)=>{ const n=+v; return Number.isFinite(n)?Math.min(hi,Math.max(lo,Math.round(n*100)/100)):dflt; };
+const dcStr=(v,max)=>String(v==null?'':v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>"'`\\]/g,'').replace(/&/g,'and').slice(0,max);
+const dcWord=v=>typeof v==='string'&&/^[a-zA-Z][a-zA-Z0-9]{0,15}$/.test(v)?v:null;
+function cleanPacked(p){
+  if(!p||typeof p!=='object'||Array.isArray(p)) return null;
+  const d={n:dcStr(p.n,60).trim()||'Drill',m:dcNum(p.m,0,180,0),t:dcStr(p.t,1500),v:dcWord(p.v)||'full',k:p.k===0?0:1};
+  if(p.cp&&typeof p.cp==='object'){ const cp={}; let c=0; for(const [k,v] of Object.entries(p.cp)){ const s=+k; if(s>=1&&s<=60&&Number.isInteger(s)&&c<40){ const t=dcStr(v,140).trim(); if(t){ cp[s]=t; c++; } } } if(c) d.cp=cp; }
+  if(p.st&&typeof p.st==='object'&&[2,3,4].includes(+p.st.n)) d.st={n:+p.st.n,every:dcNum(p.st.every,1,60,5),names:Array.isArray(p.st.names)?p.st.names.slice(0,4).map(x=>dcStr(x,30)):[]};
+  d.o=(Array.isArray(p.o)?p.o:[]).slice(0,150).map(o=>{
+    if(!o||typeof o!=='object'||!dcWord(o.type)) return null;
+    const q={};
+    for(const [k,v] of Object.entries(o)){
+      if(!/^[a-zA-Z]{1,16}$/.test(k)) continue;
+      if(typeof v==='number'){ if(Number.isFinite(v)) q[k]=Math.round(v*100)/100; }
+      else if(typeof v==='boolean') q[k]=v;
+      else if(typeof v==='string'){ if(/color|fill|stroke/i.test(k)||v[0]==='#'){ if(DC_HEX.test(v)) q[k]=v; } else q[k]=dcStr(v,60); }
+    }
+    q.x=dcNum(o.x,-50,300,0); q.y=dcNum(o.y,-50,300,0); return q; }).filter(Boolean);
+  const nObj=d.o.length;
+  d.l=(Array.isArray(p.l)?p.l:[]).slice(0,250).map(l=>{
+    if(!l||typeof l!=='object'||!dcWord(l.k)||!Array.isArray(l.p)) return null;
+    const pts=l.p.slice(0,80).filter(a=>Array.isArray(a)&&a.length>=2).map(([x,y])=>[dcNum(x,-50,300,0),dcNum(y,-50,300,0)]);
+    if(pts.length<2) return null;
+    const q={k:l.k,c:DC_HEX.test(l.c)?l.c:'#111827',s:Math.round(dcNum(l.s,1,60,1)),p:pts};
+    if(l.x) q.x=1; if(l.e==='pivot'||l.e==='screen') q.e=l.e;
+    if(+l.dl) q.dl=dcNum(l.dl,0,10,0); if(l.sp!=null) q.sp=dcNum(l.sp,.4,2,1); if(l.w!=null) q.w=dcNum(l.w,.2,20,1);
+    if(l.a!=null&&Number.isInteger(+l.a)&&+l.a>=0&&+l.a<nObj) q.a=+l.a;
+    if(l.solid) q.solid=true; if(l.op!=null) q.op=dcNum(l.op,.1,.9,.5);
+    return q; }).filter(Boolean);
+  return d; }
+// END drillclean
+
 /* ---------- shared/planner/share.js ---------- */
 // Share a drill, or a whole practice plan, by link. The data rides in the link's #hash
 // (deflate + base64url), so no server or account is involved and the link opens in any browser.
@@ -2459,10 +2566,11 @@ function packDrill(d){ // short keys keep the link small; ids are rebuilt on ope
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
   return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
-    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; return q; })}; }
-function unpackDrill(p){ const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof p.vu==='string') d.video=p.vu;
+    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
+// Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
+function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
-  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
+  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
 // Pack a value into a link code: 'z' + deflate-raw + base64url, or 'j' + plain JSON where
 // the browser has no CompressionStream (Safari before 16.4).
@@ -2799,7 +2907,7 @@ function openMenu(sub){
     +(ed?menuSubIt('ai'):'')+menuSubIt('dl')+menuSubIt('share')+menuSubIt('backup')+'<hr>'
     +(ed?`<span class="mset">${menuIt('settings','⚙︎','Settings')}</span>`:'');
   if(G.settings.pwHash) h+=ed?menuIt('lock','🔒','Lock editing'):menuIt('unlock','🔓','Unlock editing');
-  h+=menuSubIt('help');
+  h+=(G.levelMenuH?G.levelMenuH():'')+menuSubIt('help'); // 🟢🔵🟣 level and Show everything (level.js)
   // A submenu on a narrow screen (or with no room to its left) takes the menu's place.
   const inPlace=sub&&(innerWidth<600||$('#btnMore').getBoundingClientRect().right-250<270);
   if(inPlace){ const [ic,l]=MENU_SUBS[sub]; menu.innerHTML=`<div class="mhead"><button class="mback" data-act="menuBack">‹ Back</button><b>${ic} ${l}</b></div>${menuSubList(sub)}`; }
@@ -2972,12 +3080,12 @@ function openSettings(tab){
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
   </div>
-  <h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
+  <div data-feat="roster"><h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn pri" data-act="team" data-v="players">👥 Open Team</button></div>
-  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div></div>
   <div class="pane" data-tab="rink"><div class="mlab">${TERM.Surface} style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
-   <span>Print style</span><select id="sPStyle"><option value="same">Same as ${TERM.surface} style</option>${Object.entries(SURFACE_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
+   <div data-feat="looks" style="display:contents"><span>Print style</span><select id="sPStyle"><option value="same">Same as ${TERM.surface} style</option>${Object.entries(SURFACE_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div>
    <span>${TERM.Surface} direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
    <span>Plans panel</span><select id="sPanel"><option value="button">Button: show or hide it yourself</option><option value="auto">Auto-hide: slides out from the left edge</option></select>
   </div>
@@ -2987,8 +3095,8 @@ function openSettings(tab){
   <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
   <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select>
-   <span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div>
-  <p class="note" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
+   <div data-feat="hl" style="display:contents"><span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div></div>
+  <p class="note" data-feat="hl" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
   <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p></div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
@@ -3056,12 +3164,26 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.19.15',only:'football',items:()=>[
+  {v:'2026.12.19.19',only:'football',items:()=>[
     '📚 Play pack: 68 ready-made plays, drawn and animated with coaching notes. Runs, passes, screens, RPOs, coverages and blitzes, special teams, and flag 5v5 and 7v7. ＋ Play → 📚 Play pack, then ＋ Add.',
     'Playbooks by age: add a whole Flag, 8U, 10U, 12U, 14U, High school or 7v7 set in one tap. Plays you already have are skipped.',
     '60 formations in ＋ Play: 31 offense (Shotgun, Pistol, I, Singleback, Empty, Wing-T, Flexbone, Double Wing, Wishbone…), 13 defensive fronts (4-3, 3-4, 4-2-5, 3-3-5, 5-3, 6-2…), 5 special teams and a new Flag tab.',
-    '↗ Route: tap a receiver for the route tree (0 Hitch to 9 Go, plus drag, stick, seam, fade, wheel, swing, bubble…). 🧱 Blocking: tap a lineman and a call (pass pro, zone, power, counter, trap, buck sweep, screen) is drawn for the whole line.',
+    '↗ Route: tap a receiver for the route tree (0 Hitch to 9 Go, plus drag, stick, seam, fade, wheel, swing, bubble…). 🧱 Blocking: tap a lineman and a call (pass pro, zone, power, counter, trap, buck sweep, screen) is drawn for the whole line (🔵 Coach and 🟣 Pro levels; the play pack and starter drills show at every level).',
     '⭐ Starter drill pack: 34 position drills (QB, WR, RB, OL, DL, LB, DB, tackling, special teams, flag) in 📚 Library → Show → ⭐ Starter pack, and six drawn starter practices by age in ＋ New plan.']},
+  {v:'2026.12.19.18',items:()=>[
+    'Pick how much of the app you see: 🟢 Rookie (draw, play, print, run practice: the short menus), 🔵 Coach (adds ✨ AI, stations, roster, sync and more) or 🟣 Pro (everything'+(SPORT.id==='hockey'?', including 🧊 3D, 🎬 video and every line type':', including 🎬 video and every '+TERM.surface+' look')+'). The app asks once; change it anytime at the top of ⚙︎ Settings or ⋯ → Level.',
+    'It only shortens the menus. Everything stays free, and hidden features keep your work. ⋯ → 👁 Show everything brings it all back for a moment, and ⋯ → Back to your level hides it again.']},
+  {v:'2026.12.19.17',only:'football',items:()=>[
+    'Four new field looks in Settings → Look: Scout card (black and white, prints clean on play cards and wristbands), Chalkboard (dark board with chalk lines), Coach depth grid (a line of scrimmage at the ball and + / − yards on every 5-yard line, so route depths read at a glance) and Blueprint (dark navy with bright lines). They work for Print style too.']},
+  {v:'2026.12.19.16',only:'hockey',items:()=>[
+    '🏒 Playbook: a new tab next to Plans for your set plays: power play, penalty kill, breakouts, faceoff plays, forechecks and 6 on 5. Plays are grouped by formation, with a call (PP1, PK1, B1…), tags, search and a small picture of each play.',
+    'It starts with 11 plays to change or copy: 1-3-1 bumper, umbrella and overload power plays, box and diamond penalty kills, standard and reverse breakouts, offensive and defensive zone faceoff wins, a 1-2-2 forecheck and a 6 on 5 with the goalie pulled.',
+    '＋ Play starts from a formation (5 on 5, Power play or Penalty kill) or one you saved. ⇄ Flip makes a mirror copy. ＋ Add to practice puts plays in a plan as a period that follows the play when you change it.',
+    '🖨 Print wristband cards or a call sheet for the bench, grouped by Power play, Penalty kill, Breakout, Faceoff…']},
+  {v:'2026.12.19.15',only:'hockey',items:()=>[
+    '🌐 Drill exchange: 📚 Library now has a 🌐 Exchange tab with drills other coaches shared. Search, filter by age group and skill, and copy any of them into your plan or library, free.',
+    '🌐 Share your own drill with every coach: ☰ → This drill → 🌐 Share to exchange. Add your name and team if you like; your plans, roster and player names are never shared.',
+    '⚑ Report a drill that doesn\'t belong, and drill links from others are now checked more carefully before they are drawn.']},
   {v:'2026.12.19.14',items:()=>[
     '👥 Team (⋯ menu): your roster as a list, with jersey numbers, names and positions. Add players one at a time or paste a whole list. A Here column counts the practices each player came to.',
     ...(LINE_SETS.length?['Lines: set up 4 forward lines, 3 D pairs and 2 goalies, or tap ✨ Fill empty spots to fill them from the roster by position (players away today are skipped).',
@@ -4405,6 +4527,657 @@ addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
 new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G.rot!==old){ renderRink(); renderLines(); renderObjects(); renderUI(); } }).observe(stage);
 
+/* ---------- shared/planner/playbook.js ---------- */
+// Playbook: the plays a coach calls in games, kept beside the practice plans (football first).
+// A sport opts in by importing this module (after actions.js) and exporting PLAYBOOK from its
+// samples.js: {view, formations:[{id,name,side?,objs()}], samples(), tags:[…], flipWords:[[a,b],…],
+// first (true: a new device opens on the Playbook tab), practiceLabel (the other tab's name, 'Plans' if unset),
+// sides ([[side, label]] for the ＋ Play tabs, ids offense|defense|special|flag; football's labels if unset;
+// formations may carry group (a heading) and view), sheetHint (example tags in the call sheet button),
+// pack ([{id,tags,drill}] ready-made plays, never saved until added) and books ([{id,name,note,plays:[pack ids]}]
+// age-level sets of the pack)}.
+//
+// How it is stored: the playbook is one plan with book:true, and each play is a drill in it with
+// a few more fields (call, formation, tags). So plays save, sync, export, undo and keep version
+// history exactly like practice plans, with no new storage code. The Plans panel shows it on the
+// Playbook tab and hides it from the Practice tab. Saved formations live on that plan too.
+//
+// A practice "team period" links to plays: drill.plays = [play ids], drill.playIx = the one on
+// the field. The drill holds a copy of that play's drawing so everything else (run practice,
+// print, video, share) works unchanged; the copy is refreshed whenever the play changes
+// (drill.playSig is the play's drawing hash when it was copied).
+
+/* ---------------- the playbook plan ---------------- */
+const isBook=p=>!!(p&&p.book);
+// A sport whose Playbook is not the main tab (hockey) lets 🟢 Rookie hide it (level.js); football's never hides.
+G.pbOptional=PLAYBOOK.first===false;
+const bookOf=()=>G.db&&G.db.plans.find(isBook);
+const pbPractices=()=>G.db.plans.filter(p=>!p.book);
+const pbUntouched=p=>p.sample&&p.sample===p.updated;
+function pbNewBook(){ const b=newPlan('Playbook'); b.book=true; b.drills=PLAYBOOK.samples(); b.formations=[]; b.sample=b.updated; return b; }
+// Exactly one playbook, and at least one practice plan. Two playbooks happen when two devices
+// both edited theirs before syncing (sync keeps both) or after an import: merge the plays.
+function ensureBook(){
+  if(!G.db) return false; let changed=false; const books=G.db.plans.filter(isBook);
+  if(!books.length){ G.db.plans.push(pbNewBook()); changed=true; }
+  else if(books.length>1){
+    const main=books.find(b=>!pbUntouched(b))||books[0];
+    for(const b of books){ if(b===main) continue;
+      if(!pbUntouched(b)) for(const d of b.drills){ const ex=main.drills.find(x=>x.id===d.id);
+        if(!ex) main.drills.push(d);
+        else if(JSON.stringify(ex)!==JSON.stringify(d)){ const c=clone(d); c.id=uid(); c.name+=' (other device)'; main.drills.push(c); } }
+      for(const f of b.formations||[]) if(!(main.formations||[]).some(x=>x.id===f.id)) (main.formations=main.formations||[]).push(f);
+      G.db.plans=G.db.plans.filter(p=>p!==b);
+      if(G.plan===b){ G.plan=main; G.drill=main.drills.find(x=>x.id===(G.drill&&G.drill.id))||main.drills[0]; resetEditor(); } }
+    main.updated=Date.now(); delete main.sample; changed=true; }
+  if(!pbPractices().length){ G.db.plans.push(newPlan()); changed=true; }
+  const b=bookOf(); if(!Array.isArray(b.formations)){ b.formations=[]; }
+  return changed; }
+
+/* ---------------- tabs ---------------- */
+const PB_SEEN=DBNAME+'.playbook';
+G.pbLastPlay='', G.pbLastPrac='', G.pbPracDrill='', G.pbQ='', G.pbTag='';
+const pbPracHidden=()=>G.settings.practiceTab==='hide';
+function pbGoBook(){ const b=bookOf(); if(!b||G.plan===b) return; G.pbLastPrac=G.plan.id; G.plan=b; G.drill=b.drills.find(d=>d.id===G.pbLastPlay)||b.drills[0]; resetEditor(); saveNow(); }
+function pbGoPractice(){ if(!isBook(G.plan)) return; G.pbLastPlay=G.drill.id; const ps=pbPractices();
+  G.plan=ps.find(p=>p.id===G.pbLastPrac)||[...ps].sort((a,b)=>(b.updated||0)-(a.updated||0))[0]; G.drill=G.plan.drills.find(d=>d.id===G.pbPracDrill)||G.plan.drills[0]; resetEditor(); saveNow(); }
+
+/* ---------------- linked team periods ---------------- */
+const pbSig=p=>{ const s=JSON.stringify([p.objects,p.lines,p.captions,p.view]); let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return String(h>>>0); };
+const linkedPlays=d=>{ const b=bookOf(); return b&&Array.isArray(d.plays)?d.plays.map(id=>b.drills.find(x=>x.id===id)).filter(Boolean):[]; };
+// Copy the play on show into the practice drill if the play changed since it was copied.
+function syncLinked(d){
+  if(!d||!Array.isArray(d.plays)||!d.plays.length) return false; const b=bookOf(); if(!b) return false;
+  const ix=Math.max(0,Math.min(+d.playIx||0,d.plays.length-1)), p=b.drills.find(x=>x.id===d.plays[ix]); if(!p) return false;
+  const sig=pbSig(p); if(d.playSig===sig) return false;
+  const c=clone(p); d.objects=c.objects; d.lines=c.lines; d.captions=c.captions||{}; d.view=c.view; d.nets=c.nets; d.playSig=sig; return true; }
+
+/* ---------------- hooks into the core ---------------- */
+G.hooks.pre.push(()=>{
+  if(!G.db) return;
+  if(ensureBook()) save();
+  // A new device, or the first start after the Playbook arrived, opens on the Playbook tab.
+  let seen=true; try{ seen=!!localStorage.getItem(PB_SEEN); if(!seen) localStorage.setItem(PB_SEEN,'1'); }catch(e){}
+  if(((!seen&&PLAYBOOK.first!==false)||pbPracHidden())&&!G.run&&!isBook(G.plan)) pbGoBook();
+  const book=isBook(G.plan); document.body.classList.toggle('book',book); document.body.classList.toggle('noprac',pbPracHidden());
+  if(book) G.pbLastPlay=G.drill.id; else { G.pbLastPrac=G.plan.id; G.pbPracDrill=G.drill.id; }
+  if(!book&&syncLinked(G.drill)){ G.selection=null; touch(); save(); }
+});
+G.hooks.drawer.push(pbRenderPanel);
+G.hooks.settings.push(()=>{
+  const g=document.querySelector('.pane[data-tab="rink"] .mgrid'); if(!g||$('#sPrac')) return;
+  g.insertAdjacentHTML('beforeend',`<span>${esc(PLAYBOOK.practiceLabel||'Plans')} tab</span><select id="sPrac"><option value="show">Show: Playbook and ${esc(PLAYBOOK.practiceLabel||'Plans')}</option><option value="hide">Hide: Playbook only</option></select>`);
+  const s=$('#sPrac'); s.value=pbPracHidden()?'hide':'show';
+  s.addEventListener('change',()=>{ G.settings.practiceTab=s.value; saveSettings(); if(s.value==='hide') pbGoBook(); renderAll(); }); });
+
+/* ---------------- Plans panel: tabs, play list, this play ---------------- */
+const pbCss=document.createElement('style'); pbCss.textContent=`
+.pbtabs{display:flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:3px;margin:8px 0 2px}
+.pbtabs button{flex:1;border:0;background:none;padding:9px 4px;border-radius:8px;font-weight:700;font-size:14px;color:#475569}
+.pbtabs button.on{background:#fff;color:#1e3a8a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+body.noprac .pbtabs{display:none}
+#pbSec{display:none}
+body.book #pbSec{display:block}
+body.book #drawerBody [data-sec="plans"],body.book #drawerBody [data-sec="plan"],body.book [data-sec="drill"] .mrow,body.book #stnBox,body.book [data-act="libSave"]{display:none!important}
+.pbtop{display:flex;gap:6px;margin:8px 0 6px}
+.pbtop input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:16px}
+.pbchips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.pbchips::-webkit-scrollbar{display:none}
+.pbchips .tag{flex:0 0 auto}
+.pbg{margin-top:8px}
+.pbg h4{display:flex;justify-content:space-between;align-items:center;margin:4px 0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#475569}
+.pbg h4 small{font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)}
+.pbi{display:flex;gap:9px;align-items:center;padding:6px 7px;border-radius:10px;border:1px solid transparent;margin:3px 0;cursor:pointer}
+.pbi.on{background:var(--accentBg);border-color:#bfdbfe}
+.pbi svg{flex:0 0 auto;border-radius:6px;border:1px solid #cbd5e1}
+.pbi .t{flex:1;min-width:0}
+.pbi b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbi small{color:var(--muted);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbcall{flex:0 0 auto;font:700 11px ui-monospace,Menlo,monospace;background:#0f172a;color:#fff;border-radius:6px;padding:3px 6px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbempty{color:var(--muted);font-size:13px;margin:10px 2px}
+#pbPlay .tagrow{margin-top:2px}
+#pbPlay .row{justify-content:flex-start}
+.pbadge{font:700 10px system-ui,sans-serif;background:#0f172a;color:#fff;border-radius:5px;padding:2px 5px;margin-right:5px;vertical-align:1px}
+.pblink .tag{display:inline-flex;gap:5px;align-items:center}
+.pblink .tag code{font:700 11px ui-monospace,Menlo,monospace}
+#pbChip{position:absolute;left:10px;top:10px;z-index:6;background:rgba(15,23,42,.86);color:#fff;border-radius:10px;padding:5px 10px;font-size:12.5px;line-height:1.3;pointer-events:none;max-width:60%}
+#pbChip b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pbChip code{font:700 11.5px ui-monospace,Menlo,monospace;background:#facc15;color:#111;border-radius:4px;padding:1px 5px;margin-right:5px}
+body.running #pbChip{display:none}
+@media (max-width:500px){#pbChip{font-size:11px;padding:3px 7px;left:6px;top:6px;max-width:58%}#pbChip b{font-size:12px}#pbChip code{font-size:10.5px}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 10px}
+.fcard{border:1px solid #cbd5e1;border-radius:10px;padding:6px;text-align:center;font-size:12.5px;font-weight:600;background:#fff;color:inherit;position:relative}
+.fcard svg{width:100%;height:auto;border-radius:6px;display:block;margin-bottom:4px}
+.fcard .fx{position:absolute;top:2px;right:2px;border:0;background:#fff;border-radius:50%;width:24px;height:24px;font-size:13px;color:#b91c1c}
+.pbgrp{font-size:11.5px;color:var(--muted);font-weight:700;margin:2px 0 -2px}
+.pbpackbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:2px 0 10px;background:var(--accentBg);border-color:#bfdbfe}
+.pbpackbtn span,.pbbooks span{font-size:12px;color:var(--muted);font-weight:500}
+.pbbooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:4px 0 6px}
+.pbbooks .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;white-space:normal;min-width:0}
+.pbprow{display:flex;gap:9px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}
+.pbprow svg{flex:0 0 auto;border-radius:6px;border:1px solid #cbd5e1}
+.pbprow .t{flex:1;min-width:0}
+.pbprow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbprow small{color:var(--muted);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbok{flex:0 0 auto;font-size:12px;color:#15803d;font-weight:700}
+.pbsub{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#475569;font-weight:700;margin:12px 0 4px}
+.pbseg{display:flex;gap:4px;background:#f1f5f9;border-radius:9px;padding:3px;margin:4px 0 10px}
+.pbseg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:7px;font-weight:700;font-size:13px;color:#475569}
+.pbseg button.on{background:#fff;color:#1e3a8a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.pbpick{max-height:min(260px,36vh);overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:2px 6px}
+.pbpick label{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.pbpick label:last-child{border-bottom:0}
+.pbpick .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbsel{display:block;width:100%;margin-top:3px;border:1px solid #cbd5e1;border-radius:9px;padding:8px;font-size:16px;background:#fff}
+.pbnums{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;font-size:14px;margin:4px 0}
+.pbnums input{width:64px;border:1px solid #cbd5e1;border-radius:8px;padding:6px;font-size:16px}
+@media print{
+ #printArea.pb{font:10pt/1.3 -apple-system,Helvetica,Arial,sans-serif}
+ #printArea.pb h1{font-size:15pt;margin:0 0 2pt}
+ #printArea .wbs{display:flex;flex-wrap:wrap;gap:10pt}
+ #printArea .wb{width:4.5in;height:2.5in;border:1pt dashed #555;padding:4pt;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid;display:grid;gap:0;overflow:hidden}
+ #printArea .wb.t{grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr}
+ #printArea .wb.p{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+ #printArea .wb>div{border:.5pt solid #999;padding:2pt 3pt;font-size:7.5pt;line-height:1.1;overflow:hidden}
+ #printArea .wb b{font:700 10pt ui-monospace,Menlo,monospace;color:#b91c1c;display:block}
+ #printArea .wb svg{width:100%;height:auto;display:block}
+ #printArea .cs{columns:2;column-gap:14pt}
+ #printArea .cs section{break-inside:avoid;page-break-inside:avoid;margin:0 0 8pt;border:1pt solid #333}
+ #printArea .cs h3{margin:0;background:#111;color:#fff;padding:2pt 6pt;font-size:10pt;text-transform:uppercase;letter-spacing:.04em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printArea .cs p{margin:0;padding:2pt 6pt;border-top:.5pt solid #bbb;display:flex;justify-content:space-between;gap:8pt}
+ #printArea .cs p i{font:700 9.5pt ui-monospace,Menlo,monospace;font-style:normal;color:#b91c1c}
+}`; document.head.append(pbCss);
+
+const pbBody=$('#drawerBody');
+// Tab order follows PLAYBOOK.first: football puts Playbook first, hockey keeps Plans first.
+const pbTabBook=`<button role="tab" data-act="pbTab" data-v="book">${SPORT.emoji} Playbook</button>`, pbTabPrac=`<button role="tab" data-act="pbTab" data-v="prac">📋 ${esc(PLAYBOOK.practiceLabel||'Plans')}</button>`;
+pbBody.insertAdjacentHTML('afterbegin',`<div class="pbtabs" role="tablist" aria-label="Playbook or practice">${PLAYBOOK.first===false?pbTabPrac+pbTabBook:pbTabBook+pbTabPrac}</div>
+<div class="sec" id="pbSec" data-sec="book"><div class="sech"><span>Playbook</span><span class="edit-only"><button class="sm" data-act="pbPrint">🖨 Print</button> <button class="sm" data-act="pbNew">＋ Play</button></span></div>
+<div class="pbtop"><input id="pbQ" type="search" placeholder="Search plays, calls, tags" aria-label="Search plays" autocomplete="off"></div><div class="pbchips" id="pbChips"></div><div id="pbList"></div></div>`);
+$('[data-sec="drill"] .dcard').insertAdjacentHTML('afterend','<div id="pbPlay"></div>');
+$('#stage').insertAdjacentHTML('beforeend','<div id="pbChip" hidden></div>');
+$('#pbQ').addEventListener('input',e=>{ G.pbQ=e.target.value; pbRenderList(); });
+
+const pbTagsOf=d=>Array.isArray(d.tags)?d.tags:[];
+function pbAllTags(){ const b=bookOf(), have=new Set(b?b.drills.flatMap(pbTagsOf):[]); return [...PLAYBOOK.tags.filter(t=>have.has(t)),...[...have].filter(t=>!PLAYBOOK.tags.includes(t)).sort()]; }
+function pbShown(){ const b=bookOf(); if(!b) return []; const q=G.pbQ.trim().toLowerCase();
+  return b.drills.filter(d=>(!G.pbTag||pbTagsOf(d).includes(G.pbTag))&&(!q||[d.name,d.call,d.formation,d.notes,...pbTagsOf(d)].join(' ').toLowerCase().includes(q))); }
+// A small picture of a play: only the part of the field with players and lines, turned so the
+// long side runs across, in team colors. light:true for print (white background).
+// PLAYBOOK.mini {bg, ink} sets the picture's surface (football: grass with white lines; hockey: ice).
+function playMini(d,w=72,h=48,light=false){
+  const M=PLAYBOOK.mini||{}, bg=light?'#fff':(M.bg||'#3f8a42');
+  const pts=[...d.objects.filter(o=>o.type==='player'||o.type==='puck'),...d.lines.flatMap(l=>l.points)];
+  if(!pts.length) return `<svg width="${w}" height="${h}" viewBox="0 0 3 2" style="background:${bg}"></svg>`;
+  let x0=Math.min(...pts.map(p=>p.x)), x1=Math.max(...pts.map(p=>p.x)), y0=Math.min(...pts.map(p=>p.y)), y1=Math.max(...pts.map(p=>p.y));
+  const pad=4; x0-=pad; x1+=pad; y0-=pad; y1+=pad;
+  const turn=(x1-x0)<(y1-y0); // turn it so the offense goes up the picture
+  const T=turn?(p=>[p.y-y0,x1-p.x]):(p=>[p.x-x0,p.y-y0]), vw=turn?y1-y0:x1-x0, vh=turn?x1-x0:y1-y0;
+  const f=n=>Math.round(n*10)/10, ink=light?'#111':(M.ink||'#fff'), k=Math.max(vw,vh)/70;
+  const lines=d.lines.map(l=>{ const dash=l.kind==='pass'?`${f(3*k)} ${f(2.4*k)}`:l.kind==='back'?`${f(1.2*k)} ${f(2*k)}`:'';
+    const c=l.color==='#111827'||(!light&&!M.ink&&l.color==='#ffffff')?ink:l.color;
+    return `<polyline points="${l.points.map(p=>T(p).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${f((l.kind==='carry'?2.6:1.8)*k)}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
+  const team=t=>(G.settings.teams[t]||G.settings.teams.A).color;
+  const objs=d.objects.filter(o=>o.type==='player').map(o=>{ const [x,y]=T(o); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.3*k)}" fill="${team(o.team)}" stroke="${light?'#111':'#fff'}" stroke-width="${f(.7*k)}"/>`; }).join('');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${f(vw)} ${f(vh)}" preserveAspectRatio="xMidYMid meet" style="background:${bg}" aria-hidden="true">${lines}${objs}</svg>`; }
+
+function pbRenderList(){ const box=$('#pbList'); if(!box||!isBook(G.plan)) return;
+  const tags=pbAllTags(); if(G.pbTag&&!tags.includes(G.pbTag)) G.pbTag='';
+  $('#pbChips').innerHTML=['',...tags].map(t=>`<button class="tag ${G.pbTag===t?'on':''}" data-act="pbFilter" data-v="${esc(t)}">${t?esc(t):'All'}</button>`).join('');
+  const list=pbShown(), groups=new Map();
+  for(const d of list){ const f=(d.formation||'').trim()||'Other'; if(!groups.has(f)) groups.set(f,[]); groups.get(f).push(d); }
+  box.innerHTML=list.length?[...groups].map(([f,ps])=>`<div class="pbg"><h4><span>${esc(f)}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>${ps.map(d=>`<div class="pbi ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="pbOpen" data-id="${d.id}">${playMini(d)}<div class="t"><b>${esc(d.name)}</b><small>${esc(pbTagsOf(d).join(' · ')||'No tags')}</small></div>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</div>`).join('')}</div>`).join('')
+    :`<p class="pbempty">No plays match. Clear the search or pick All.</p>`;
+  if((PLAYBOOK.pack||[]).length&&!G.pbQ&&!G.pbTag) box.insertAdjacentHTML('beforeend',`<button class="btn pbpackbtn" data-act="pbPack" style="margin-top:10px"><b>📚 Play pack</b><span>${PLAYBOOK.pack.length} ready-made plays and playbooks by age</span></button>`); }
+
+function pbRenderPanel(){
+  const book=isBook(G.plan), ed=G.editMode&&!G.run;
+  document.querySelectorAll('.pbtabs button').forEach(b=>{ const on=(b.dataset.v==='book')===book; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
+  const lab=document.querySelector('[data-sec="drill"] .csh span:nth-child(2)'); if(lab) lab.textContent=book?'This play':'This drill';
+  for(const [act,dr,pl] of [['dupDrill','Duplicate drill','Duplicate play'],['delDrill','Delete drill','Delete play'],['clearDrill','🧹 Clear drill','🧹 Clear play']]){ const b=document.querySelector(`[data-sec="drill"] [data-act="${act}"]`); if(b) b.textContent=book?pl:dr; }
+  const chip=$('#pbChip');
+  if(book){ $('#title').textContent=SPORT.emoji+' Playbook';
+    $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join('');
+    const sum=$('#sumDrill'); if(sum) sum.textContent=G.drill.name||'Play';
+    pbRenderList(); pbRenderPlayBox(ed);
+    chip.hidden=false; chip.innerHTML=`<b>${esc(G.drill.name||'Play')}</b>${G.drill.call?`<code>${esc(G.drill.call)}</code>`:''}${esc([...new Set([G.drill.formation,pbTagsOf(G.drill)[0]].filter(Boolean))].filter((t,i,a)=>!a.some((u,j)=>j!==i&&u.includes(t))).join(' · '))}`; }
+  else { pbRenderLinkBox(ed); const ps=linkedPlays(G.drill); chip.hidden=!ps.length;
+    if(ps.length){ const ix=Math.min(+G.drill.playIx||0,ps.length-1); chip.innerHTML=`<b>${ps.length>1?`Play ${ix+1} of ${ps.length}: `:''}${esc(ps[ix].name)}</b>${ps.map(p=>p.call?`<code>${esc(p.call)}</code>`:'').join('')}`; } } }
+
+function pbRenderPlayBox(ed){ const box=$('#pbPlay'), d=G.drill, dis=ed?'':' disabled';
+  const k=d.id+':'+ed+':'+pbTagsOf(d).join('|'); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
+  const forms=[...new Set([...PLAYBOOK.formations.map(f=>f.name),...(bookOf().formations||[]).map(f=>f.name),...bookOf().drills.map(x=>x.formation).filter(Boolean)])];
+  const tags=[...new Set([...PLAYBOOK.tags,...pbAllTags()])];
+  box.innerHTML=`<div class="g2"><label class="fld">Call<input id="pbCall" maxlength="12" placeholder="e.g. 92" autocapitalize="characters" value="${esc(d.call||'')}"${dis}></label><label class="fld">Formation<input id="pbForm" list="pbForms" maxlength="40" placeholder="e.g. Shotgun Trips" value="${esc(d.formation||'')}"${dis}></label></div><datalist id="pbForms">${forms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
+   <div class="fld" style="margin-bottom:3px">Tags</div><div class="tagrow">${tags.map(t=>`<button class="tag ${pbTagsOf(d).includes(t)?'on':''}" data-act="pbTagT" data-v="${esc(t)}"${dis}>${esc(t)}</button>`).join('')}${ed?`<button class="tag" data-act="pbTagNew">＋ Tag</button>`:''}</div>
+   <div class="row edit-only"><button class="sm" data-act="pbFlip" title="A mirror copy: Right becomes Left">⇄ Flip</button><button class="sm pri" data-act="pbAdd">＋ Add to practice</button><button class="sm" data-act="pbSaveForm" title="Save where the players stand, to start new plays from">💾 Save formation</button></div>${PLAYBOOK.hint&&ed?`<p class="note" style="margin:4px 0 0">${esc(PLAYBOOK.hint)}</p>`:''}`;
+  const put=(id,f)=>$(id).addEventListener('input',e=>{ d[f]=e.target.value; touch(); save(); pbRenderList(); pbRenderHead(); });
+  put('#pbCall','call'); put('#pbForm','formation'); }
+function pbRenderHead(){ if(!isBook(G.plan)) return; $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join(''); }
+function pbRenderLinkBox(ed){ const box=$('#pbPlay'), d=G.drill, ps=linkedPlays(d); box.dataset.k='';
+  if(!Array.isArray(d.plays)||!d.plays.length){ box.innerHTML=''; return; }
+  const ix=Math.min(+d.playIx||0,Math.max(0,ps.length-1));
+  box.innerHTML=`<div class="pblink"><div class="fld" style="margin-bottom:3px">Plays in this period <span class="note">(from the Playbook)</span></div>
+   ${ps.length?`<div class="tagrow">${ps.map((p,i)=>`<button class="tag ${i===ix?'on':''}" data-act="pbShow" data-v="${i}">${p.call?`<code>${esc(p.call)}</code>`:''}${esc(p.name)}</button>`).join('')}</div>
+   <p class="note" style="margin:6px 0 0">The ${TERM.surface} shows the Playbook version of the play. Change it in the Playbook and this period follows.</p>`:`<p class="note">These plays were deleted from the Playbook. The drawing stays as it was.</p>`}
+   <div class="row" style="justify-content:flex-start">${ps.length?`<button class="sm" data-act="pbOpenPlay">${SPORT.emoji} Open in Playbook</button>`:''}${ed&&ps.length?`<button class="sm" data-act="pbUnlink" title="Keep this drawing and stop following the Playbook">Unlink</button>`:''}</div></div>`; }
+
+/* ---------------- new play, formations, flip ---------------- */
+const pbFreshObjs=objs=>clone(objs).map(o=>({...o,id:uid()}));
+function pbNewPlayFrom(objs,formation,name,view){ const b=bookOf(); const d=newDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
+  b.drills.push(d); G.plan=b; G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); if(isNarrow()) closeDrawer(); renderAll(); }
+function pbNextName(f){ const b=bookOf(); let n=1; while(b.drills.some(x=>x.name===`${f} ${n}`)) n++; return `${f} ${n}`; }
+function pbOpenNew(){
+  const custom=bookOf().formations||[], built=PLAYBOOK.formations, side=G.pbSide||'offense', pack=PLAYBOOK.pack||[];
+  const card=(f,i,own)=>`<button class="fcard" data-act="pbForm" data-v="${own?'c':'b'}${i}">${playMini({objects:own?f.objects:f.objs(),lines:[]},118,76)}${esc(f.name)}${own?`<span class="fx" role="button" data-act="pbFormDel" data-v="${i}" aria-label="Delete formation ${esc(f.name)}">✕</span>`:''}</button>`;
+  const sides=(PLAYBOOK.sides||[['offense','Offense'],['defense','Defense'],['special','Special teams']]).filter(([s])=>s==='offense'||built.some(f=>f.side===s));
+  // Formations of this side under their group headings, in the order the pack lists them.
+  const mine=built.map((f,i)=>[f,i]).filter(([f])=>(f.side||'offense')===side), groups=[...new Set(mine.map(([f])=>f.group||''))];
+  const grid=groups.map(g=>`${groups.length>1&&g?`<div class="pbgrp">${esc(g)}</div>`:''}<div class="fgrid">${mine.filter(([f])=>(f.group||'')===g).map(([f,i])=>card(f,i,false)).join('')}</div>`).join('');
+  openModal(`<h3>＋ New play</h3>${pack.length?`<button class="btn pbpackbtn" data-act="pbPack"><b>📚 Play pack</b><span>${pack.length} ready-made plays${(PLAYBOOK.books||[]).length?', and playbooks by age':''}. Add one or a whole set.</span></button>`:''}
+   ${sides.length>1?`<div class="pbseg">${sides.map(([s,l])=>`<button class="${side===s?'on':''}" data-act="pbSide" data-v="${s}">${l}</button>`).join('')}</div>`:''}
+   <div class="pbsub">Start from a formation</div>${grid}<div class="fgrid">${side==='offense'?custom.map((f,i)=>card(f,i,true)).join(''):''}<button class="fcard" data-act="pbForm" data-v="blank" style="min-height:90px">Blank ${TERM.surface}</button></div>
+   ${side==='offense'&&!custom.length?`<p class="note" style="margin-top:0">Your own formations show here too: line players up, then tap <b>💾 Save formation</b> under This play.</p>`:''}
+   <div class="pbsub">Or let AI draw it</div><div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="pbAI">✨ Describe or 📷 photo of a play</button></div>
+   <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
+
+/* ---------------- play pack and age-level playbooks ---------------- */
+// Pack plays are copied into the Playbook with fresh ids; d.packId remembers which one it was,
+// so the pack can show ✓ for plays already added.
+G.pbPackQ='', G.pbPackF='';
+const pbHas=id=>bookOf().drills.some(d=>d.packId===id);
+function pbPackCopy(e){ const d=clone(e.drill), map={}; d.id=uid(); d.packId=e.id; d.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; });
+  d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); return d; }
+function pbPackAdd(ids){ const b=bookOf(), pack=PLAYBOOK.pack||[]; let first=null, n=0;
+  for(const id of ids){ const e=pack.find(x=>x.id===id); if(!e||pbHas(id)) continue; const d=pbPackCopy(e); b.drills.push(d); first=first||d; n++; }
+  if(first){ G.plan=b; G.drill=first; resetEditor(); touch(); saveNow(); renderAll(); } return n; }
+function pbPackShown(){ const q=G.pbPackQ.trim().toLowerCase(), f=G.pbPackF;
+  return (PLAYBOOK.pack||[]).filter(e=>(!f||(e.drill.tags||[]).includes(f))&&(!q||[e.drill.name,e.drill.call,e.drill.formation,e.drill.notes,...(e.drill.tags||[])].join(' ').toLowerCase().includes(q))); }
+function pbPackRenderList(){ const box=$('#pbPackList'); if(!box) return; const list=pbPackShown();
+  document.querySelectorAll('#pbPackF .tag').forEach(t=>t.classList.toggle('on',t.dataset.v===G.pbPackF));
+  box.innerHTML=list.length?list.map(e=>{ const d=e.drill, has=pbHas(e.id); return `<div class="pbprow">${playMini(d,64,42)}<div class="t"><b>${esc(d.name)}</b><small>${esc([d.formation,...(d.tags||[]).slice(0,3)].filter(Boolean).join(' · '))}</small></div>${has?`<span class="pbok" title="Already in your Playbook">✓ Added</span>`:`<button class="btn sm" data-act="pbPackAdd" data-v="${e.id}" aria-label="Add ${esc(d.name)}">＋ Add</button>`}</div>`; }).join(''):`<p class="pbempty">No plays match.</p>`; }
+function pbOpenPack(){ const books=PLAYBOOK.books||[], pack=PLAYBOOK.pack||[];
+  const filters=['','Run','Pass','Screen','RPO','Play action','Defense','Special teams','Flag'].filter(t=>!t||pack.some(e=>(e.drill.tags||[]).includes(t)));
+  openModal(`<div class="shead" style="margin-bottom:4px"><h3>📚 Play pack</h3><button class="btn" data-act="closeModal">Done</button></div>
+   <p class="note" style="margin-top:0">${pack.length} ready-made plays, drawn and animated with coaching notes. Adding one puts your own copy in the Playbook to change however you like.</p>
+   ${books.length?`<div class="pbsub">Playbooks by age</div><div class="pbbooks">${books.map(k=>{ const left=k.plays.filter(id=>!pbHas(id)).length; return `<button class="btn" data-act="pbBook" data-v="${k.id}"${left?'':' disabled'}><b>${esc(k.name)}</b><span>${k.plays.length} plays${left?left<k.plays.length?` · ${left} new`:'':' · all added'}</span></button>`; }).join('')}</div>`:''}
+   <div class="pbsub">All plays</div><div class="pbtop"><input id="pbPackQ" type="search" placeholder="Search the pack" aria-label="Search the play pack" autocomplete="off" value="${esc(G.pbPackQ)}"></div>
+   <div class="pbchips" id="pbPackF">${filters.map(t=>`<button class="tag ${G.pbPackF===t?'on':''}" data-act="pbPackF" data-v="${esc(t)}">${t?esc(t):'All'}</button>`).join('')}</div>
+   <div id="pbPackList"></div>`);
+  modal.querySelector('.mcard').classList.add('wide');
+  $('#pbPackQ').addEventListener('input',e=>{ G.pbPackQ=e.target.value; pbPackRenderList(); });
+  pbPackRenderList(); }
+function pbFlipPlay(){ const d=G.drill, b=G.plan, H=AI_PACK.h; const c=clone(d); c.id=uid();
+  const map={}; c.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; o.y=Math.round((H-o.y)*100)/100; if(typeof o.rot==='number') o.rot=-o.rot; });
+  c.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; l.points.forEach(p=>p.y=Math.round((H-p.y)*100)/100); });
+  let name=d.name; for(const [a,z] of PLAYBOOK.flipWords||[]){ name=name.replace(new RegExp(`\\b(${a}|${z})\\b`,'g'),m=>m===a?z:a); }
+  c.name=name===d.name?d.name+' (flipped)':name; delete c.libId;
+  b.drills.splice(b.drills.indexOf(d)+1,0,c); G.drill=c; resetEditor(); touch(); saveNow(); renderAll(); toast(`Flipped: “${c.name}” is a new play`); }
+
+/* ---------------- add plays to a practice ---------------- */
+// How a period is run; a pack can rename these (PLAYBOOK.how, e.g. hockey's Walk-through).
+const pbHowL=()=>({air:'vs air',scout:'vs scout team',live:'Live',...(PLAYBOOK.how||{})});
+function pbOpenAdd(){
+  const b=bookOf(), ps=[...pbPractices()].sort((x,y)=>(y.updated||0)-(x.updated||0)), last=ps.find(p=>p.id===G.pbLastPrac)||ps[0];
+  G.pbHow=G.pbHow||'scout';
+  openModal(`<h3>＋ Add to a practice</h3>
+   <label class="fld" style="margin-top:0">Practice plan<select id="pbTo" class="pbsel">${ps.map(p=>`<option value="${p.id}"${p===last?' selected':''}>${esc(p.name||'Practice')}</option>`).join('')}<option value="new">＋ New practice plan</option></select></label>
+   <div class="fld" style="margin-bottom:0">How you'll run it</div><div class="pbseg" id="pbHow">${Object.entries(pbHowL()).map(([v,l])=>`<button class="${G.pbHow===v?'on':''}" data-act="pbHow" data-v="${v}">${l}</button>`).join('')}</div>
+   <div class="pbnums"><label>Minutes <input id="pbMin" type="number" min="1" max="90" inputmode="numeric" value="10"></label><label>Reps of each play <input id="pbReps" type="number" min="1" max="30" inputmode="numeric" value="4"></label></div>
+   <div class="pbsub">Plays in this period</div><div class="pbpick" id="pbPick">${b.drills.map(d=>`<label><input type="checkbox" value="${d.id}"${d===G.drill?' checked':''}>${playMini(d,44,30)}<span class="t">${esc(d.name)}</span>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</label>`).join('')}</div>
+   <p class="note">The practice gets one drill for the period that links to these plays. Change a play in the Playbook and the practice shows the new version.</p>
+   <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="pbAddGo">Add to practice</button></div>`);
+  modal.querySelector('#pbPick input:checked')?.closest('label').scrollIntoView({block:'nearest'}); }
+function pbAddGo0(){
+  const ids=[...document.querySelectorAll('#pbPick input:checked')].map(i=>i.value); if(!ids.length){ toast('Pick at least one play'); return; }
+  const b=bookOf(), plays=ids.map(id=>b.drills.find(d=>d.id===id)).filter(Boolean);
+  let p=G.db.plans.find(x=>x.id===$('#pbTo').value); if(!p){ p=newPlan(); p.drills=[]; G.db.plans.push(p); }
+  const min=Math.max(1,Math.min(90,+$('#pbMin').value||10)), reps=Math.max(1,Math.min(30,+$('#pbReps').value||4)), how=(pbHowL()[G.pbHow]||pbHowL().air).toLowerCase();
+  const d=newDrill('Team: '+(plays.length>2?plays[0].name+` + ${plays.length-1} more`:plays.map(x=>x.name).join(' + ')));
+  d.minutes=min; d.plays=plays.map(x=>x.id); d.playIx=0;
+  d.notes=`Run ${how}, ${reps} rep${reps>1?'s':''} of each play.\n`+plays.map(x=>`${x.call?x.call+' · ':''}${x.name}`).join('\n');
+  syncLinked(d); p.drills.push(d); p.updated=Date.now(); delete p.sample;
+  G.pbLastPrac=p.id; G.pbPracDrill=d.id; saveNow(); closeModal(); renderAll(); toast(`Added to “${p.name}” (${min} min). Open the ${(PLAYBOOK.practiceLabel||'Plans')} tab to see it.`); }
+
+/* ---------------- print: wristband and call sheet ---------------- */
+function pbOpenPrint(){ const n=pbShown().length, f=G.pbTag||G.pbQ.trim();
+  openModal(`<h3>🖨 Print plays</h3><p class="note" style="margin-top:0">Prints the ${n} play${n===1?'':'s'} ${f?'now shown in the Playbook list (search or tag filter on)':'in your Playbook'}.</p><div class="plist">
+   <button class="btn" data-act="pbPrintGo" data-v="band"><b>Wristband cards</b><span>4.5 × 2.5 in cards, 16 calls each: number, call and play name. Cut on the dashed lines.</span></button>
+   <button class="btn" data-act="pbPrintGo" data-v="pics"><b>Wristband cards with pictures</b><span>6 plays per card, each with a small diagram</span></button>
+   <button class="btn" data-act="pbPrintGo" data-v="sheet"><b>Call sheet</b><span>One page for the sideline, plays grouped by tag (${esc(PLAYBOOK.sheetHint||'Run, Pass, 3rd down, Red zone…')})</span></button>
+   <button class="btn" data-act="pbPrintGo" data-v="plays"><b>Play sheets</b><span>Every play with its diagram and notes, about 6 per page</span></button></div>
+   <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
+function pbDoPrint(mode){ const plays=pbShown(), pa=$('#printArea'); closeModal();
+  if(!plays.length){ toast('No plays to print'); return; }
+  if(mode==='plays'){ const keep=G.plan.drills; G.plan.drills=plays; try{ ACT.printGo({dataset:{v:'sheet'}}); } finally{ G.plan.drills=keep; } return; }
+  const title=`<h1>${esc(SPORT.name)} playbook${G.pbTag?' · '+esc(G.pbTag):''}</h1>`;
+  let h='';
+  if(mode==='band'||mode==='pics'){ const per=mode==='band'?16:6; h=title+'<div class="wbs">';
+    for(let i=0;i<plays.length;i+=per){ h+=`<div class="wb ${mode==='band'?'t':'p'}">`+plays.slice(i,i+per).map((d,j)=>`<div><b>${i+j+1}${d.call?' · '+esc(d.call):''}</b>${mode==='pics'?playMini(d,120,64,true):''}${esc(d.name)}</div>`).join('')+'</div>'; }
+    h+='</div>'; }
+  else { const groups=[...pbAllTags(),''].map(t=>[t||'Other',plays.filter(d=>t?pbTagsOf(d).includes(t):!pbTagsOf(d).length)]).filter(([,ps])=>ps.length);
+    h=title+'<div class="cs">'+groups.map(([t,ps])=>`<section><h3>${esc(t)}</h3>${ps.map(d=>`<p><span>${esc(d.name)}</span><i>${esc(d.call||'')}</i></p>`).join('')}</section>`).join('')+'</div>'; }
+  pa.className='pb'; pa.innerHTML=h; setTimeout(()=>window.print(),60); }
+
+/* ---------------- actions ---------------- */
+const pbRunStart0=ACT.runStart, pbPrintPlan0=ACT.print;
+Object.assign(ACT,{
+  pbTab:b=>{ if(b.dataset.v==='book') pbGoBook(); else pbGoPractice(); renderAll(); },
+  pbOpen:b=>{ const d=G.plan.drills.find(x=>x.id===b.dataset.id); if(!d) return; G.drill=d; resetEditor(); saveNow(); if(isNarrow()) closeDrawer(); renderAll(); },
+  pbFilter:b=>{ G.pbTag=b.dataset.v; pbRenderList(); },
+  pbNew:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenNew(); },
+  pbSide:b=>{ G.pbSide=b.dataset.v; pbOpenNew(); },
+  pbForm:(b,e)=>{ if(e&&e.target.closest('[data-act="pbFormDel"]')) return ACT.pbFormDel(e.target.closest('[data-act="pbFormDel"]'));
+    const v=b.dataset.v; if(v==='blank') return pbNewPlayFrom([],'',pbNextName('Play'));
+    const f=v[0]==='c'?(bookOf().formations||[])[+v.slice(1)]:PLAYBOOK.formations[+v.slice(1)]; if(!f) return;
+    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name),f.view); toast('Players are lined up. Draw the routes and blocks.'); },
+  pbFormDel:b=>{ const fs=bookOf().formations||[], f=fs[+b.dataset.v]; if(!f||!confirm(`Delete the formation “${f.name}”? Plays drawn from it stay as they are.`)) return; fs.splice(+b.dataset.v,1); G.plan.updated=Date.now(); saveNow(); pbOpenNew(); },
+  pbSaveForm:()=>{ const objs=G.drill.objects.filter(o=>o.type==='player'||o.type==='puck'); if(!objs.length){ toast('Put players on the field first'); return; }
+    const name=prompt('Formation name',G.drill.formation||''); if(name===null) return; const nm=name.trim()||'My formation', b=bookOf();
+    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs)}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
+  pbAI:()=>{ closeModal(); ACT.aiOpen(); },
+  pbPack:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenPack(); },
+  pbPackF:b=>{ G.pbPackF=b.dataset.v; pbPackRenderList(); },
+  pbPackAdd:b=>{ const e=(PLAYBOOK.pack||[]).find(x=>x.id===b.dataset.v); if(pbPackAdd([b.dataset.v])) toast(`Added “${e.drill.name}” to your Playbook`); pbPackRenderList(); },
+  pbBook:b=>{ const k=(PLAYBOOK.books||[]).find(x=>x.id===b.dataset.v); if(!k) return; const left=k.plays.filter(id=>!pbHas(id)).length; if(!left) return;
+    if(!confirm(`Add the ${k.name} playbook? ${left} play${left>1?'s':''} go into your Playbook.\n\n${k.note||''}`)) return;
+    const n=pbPackAdd(k.plays); closeModal(); toast(`Added ${n} play${n===1?'':'s'}: ${k.name}`); },
+  pbTagT:b=>{ const d=G.drill, t=b.dataset.v; d.tags=pbTagsOf(d).includes(t)?pbTagsOf(d).filter(x=>x!==t):[...pbTagsOf(d),t]; touch(); save(); renderAll(); },
+  pbTagNew:()=>{ const t=(prompt('New tag (for example Trick play)')||'').trim().slice(0,24); if(!t) return; const d=G.drill; if(!pbTagsOf(d).includes(t)) d.tags=[...pbTagsOf(d),t]; touch(); save(); renderAll(); },
+  pbFlip:pbFlipPlay,
+  pbAdd:pbOpenAdd, pbAddGo:pbAddGo0,
+  pbHow:b=>{ G.pbHow=b.dataset.v; document.querySelectorAll('#pbHow button').forEach(x=>x.classList.toggle('on',x===b)); },
+  pbShow:b=>{ G.drill.playIx=+b.dataset.v; G.drill.playSig=''; resetEditor(); touch(); save(); renderAll(); },
+  pbOpenPlay:()=>{ const ps=linkedPlays(G.drill), p=ps[Math.min(+G.drill.playIx||0,ps.length-1)]; if(!p) return; G.pbLastPlay=p.id; pbGoBook(); G.drill=bookOf().drills.find(x=>x.id===p.id)||G.drill; resetEditor(); renderAll(); },
+  pbUnlink:()=>{ if(!confirm('Unlink this drill from the Playbook? The drawing stays, but it will no longer follow changes to the plays.')) return; delete G.drill.plays; delete G.drill.playIx; delete G.drill.playSig; touch(); save(); renderAll(); },
+  pbPrint:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenPrint(); },
+  pbPrintGo:b=>pbDoPrint(b.dataset.v),
+  // Run practice and ⋯ → Print in the Playbook: run the practice, print plays.
+  runStart:(b,e)=>{ if(isBook(G.plan)){ if(pbPracHidden()){ toast(`Show the ${PLAYBOOK.practiceLabel||'Plans'} tab in Settings → Look to run a practice`); return; } pbGoPractice(); renderAll(); } return pbRunStart0(b,e); },
+  print:(b,e)=>isBook(G.plan)?pbOpenPrint():pbPrintPlan0(b,e),
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest&&e.target.closest('.pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
+
+/* ---------- shared/planner/exchange.js ---------- */
+// 🌐 Drill exchange: coaches share drills with every coach and copy drills others shared.
+//
+// The list is a plain file on the site, exchange/<sport>.json. Apps read it like any page.
+// A coach's app can't write to the site, so ＋ Share sends the drill to a small relay (a
+// Cloudflare Worker, workers/drill-exchange/), which cleans it and adds it to the file on GitHub.
+// Its address is the list's own "api" field, so it can change without an app release.
+// Shared drills go live right away (no approval); ⚑ Report counts reports and 3 hide a drill.
+// Kurt (the admin, with a GitHub token on his device) can unlist, keep or ⭐ pick drills and
+// publish the list straight to GitHub, with a backup first, like the golf course list.
+// A pack opts in by importing this file in main.js after actions.js.
+
+/* ================= drill exchange ================= */
+const EX_LIVE='https://centerlinesports.app';
+const EX_REPO={owner:'centerlinesports',repo:'platform',branch:'main'};
+const EX_PATH=`exchange/${SPORT.id}.json`, EX_BACKUPS='exchange/backups', EX_KEEP=20;
+const EX_KEY='cls.exchange.'+SPORT.id;         // cached list, my shares, my reports (this sport)
+const EX_ME='cls.exchange.me';                  // the name and team a coach shares under
+const EX_ADMIN='cls.exchange.admin';            // the admin's GitHub token (this device only)
+const EX_AGES=['U8','U10','U12','U14','U16+','Adult'];
+const EX_PAGE=24;
+const exSkills=()=>TAG_PRESETS.filter(t=>!/^U\d|^Adult|^Full |^Half |ice$|field$/i.test(t));
+const EX_AREA={full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'};
+// Where the list is: beside the built app it is ../exchange/, beside src/app.html ../../exchange/;
+// opened from a file on the computer, the live site's copy.
+const exUrl=()=>/^https?:$/.test(location.protocol)?new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+EX_PATH,location.href).href:EX_LIVE+'/'+EX_PATH;
+const exGet=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } };
+const exPut=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+const exValid=l=>l&&typeof l==='object'&&Array.isArray(l.drills);
+const EXS={list:exGet(EX_KEY+'.list',null),fetched:0,busy:null,f:{q:'',age:'',tag:'',sort:'new'},shown:EX_PAGE,cur:null,svg:new Map(),drills:new Map(),adm:null};
+window.EXS=EXS; // console and test hook
+const exMine=()=>exGet(EX_KEY+'.mine',[]), exReported=()=>exGet(EX_KEY+'.reported',[]);
+
+function exLoad(force){
+  if(EXS.busy) return EXS.busy;
+  if(!force&&EXS.fetched&&Date.now()-EXS.fetched<5*60e3) return Promise.resolve(EXS.list);
+  EXS.busy=fetch(exUrl()+'?t='+Date.now(),{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(l=>{ if(!exValid(l)) throw new Error('bad list'); EXS.list=l; EXS.fetched=Date.now(); exPut(EX_KEY+'.list',l); return l; })
+    .finally(()=>{ EXS.busy=null; });
+  return EXS.busy; }
+// The drills a coach sees: the list, plus their own shares the site hasn't published yet
+// (GitHub Pages takes a minute or two), without hidden ones.
+function exVisible(){
+  const ds=(EXS.list&&EXS.list.drills)||[], ids=new Set(ds.map(x=>x.id));
+  const pend=exGet(EX_KEY+'.pending',[]).filter(p=>!ids.has(p.id)&&Date.now()-p.at<864e5);
+  return [...pend,...ds].filter(x=>x&&x.id&&x.d&&!x.hidden); }
+function exDrill(x){ if(!EXS.drills.has(x.id)){ let d=null; try{ d=unpackDrill(x.d); }catch(e){} EXS.drills.set(x.id,d); } return EXS.drills.get(x.id); }
+function exSvg(x){ if(!EXS.svg.has(x.id)){ const d=exDrill(x); EXS.svg.set(x.id,d?drillSVG(d,'ex'+x.id.replace(/\W/g,''),0):''); } return EXS.svg.get(x.id); }
+const exBy=x=>x.by?esc(x.by)+(x.team?' · '+esc(x.team):''):x.team?esc(x.team):'A coach';
+const exAges=x=>(x.ages||[]).length?x.ages[0]+(x.ages.length>1?'–'+x.ages[x.ages.length-1]:''):'All ages';
+
+/* ---- the library's two tabs ---- */
+const exTabs=on=>`<div class="exTabs" role="tablist"><button role="tab" class="${on==='mine'?'on':''}" data-act="exTab" data-v="mine">📚 Library</button><button role="tab" class="${on==='ex'?'on':''}" data-act="exTab" data-v="ex">🌐 Exchange</button></div>`;
+function exMineTab(){ openLibrary(); const h=modal.querySelector('.shead'); if(h){ h.querySelector('h3').textContent='Drill library'; h.insertAdjacentHTML('afterend',exTabs('mine')); } }
+function exBrowse(){ EXS.cur=null; EXS.shown=EX_PAGE; const f=EXS.f;
+  openModal(`<div class="shead" style="margin-bottom:8px"><h3>Drill library</h3><button class="btn" data-act="closeModal">Close</button></div>${exTabs('ex')}
+   <p class="exIntro">Drills shared by coaches. Copy any of them into your plans, free. ${G.editMode?`<button class="exLink" data-act="exSend">＋ Share one of yours</button>`:''}</p>
+   <div class="libtop"><input id="exQ" type="search" placeholder="Search drills, skills, coaches" value="${esc(f.q)}"></div>
+   <div class="exFil"><select id="exAge" aria-label="Age group"><option value="">All ages</option>${EX_AGES.map(a=>`<option${f.age===a?' selected':''}>${a}</option>`).join('')}</select>
+    <select id="exTag" aria-label="Skill"><option value="">All skills</option>${exSkills().map(a=>`<option${f.tag===a?' selected':''}>${esc(a)}</option>`).join('')}</select>
+    <select id="exSort" aria-label="Sort"><option value="new">Newest</option><option value="pick"${f.sort==='pick'?' selected':''}>⭐ Coach picks</option><option value="az"${f.sort==='az'?' selected':''}>A–Z</option></select></div>
+   <p class="note exCount" id="exCount" role="status"></p><div id="exList"></div>
+   <p class="exFoot"><button class="exLink" data-act="exReload">↻ Reload the list</button> · <button class="exLink" data-act="exAdmin">🔑 Admin</button></p>`);
+  modal.querySelector('.mcard').classList.add('wide');
+  const re=()=>{ EXS.shown=EX_PAGE; exRenderList(); };
+  $('#exQ').addEventListener('input',e=>{ f.q=e.target.value; re(); });
+  $('#exAge').addEventListener('change',e=>{ f.age=e.target.value; re(); });
+  $('#exTag').addEventListener('change',e=>{ f.tag=e.target.value; re(); });
+  $('#exSort').addEventListener('change',e=>{ f.sort=e.target.value; re(); });
+  exRenderList();
+  exLoad(false).then(()=>{ if($('#exList')) exRenderList(); },()=>{ if($('#exList')) exRenderList(true); }); }
+function exRenderList(failed){ const box=$('#exList'); if(!box) return; const f=EXS.f, q=f.q.trim().toLowerCase(), mine=new Set(exMine());
+  const all=exVisible();
+  let xs=all.filter(x=>(!f.age||(x.ages||[]).includes(f.age))&&(!f.tag||(x.tags||[]).includes(f.tag))&&(!q||[x.d.n,x.d.t,(x.tags||[]).join(' '),x.by,x.team].join(' ').toLowerCase().includes(q)));
+  if(f.sort==='pick') xs=xs.filter(x=>x.pick); else if(f.sort==='az') xs=[...xs].sort((a,b)=>String(a.d.n).localeCompare(String(b.d.n)));
+  const c=$('#exCount');
+  if(!EXS.list&&!all.length){ c.textContent=''; box.innerHTML=`<p class="note">${failed?'The exchange could not load. Check the internet connection and tap ↻ Reload.':'Loading the exchange…'}</p>`; return; }
+  c.textContent=`${all.length} drill${all.length===1?'':'s'}${EXS.list&&EXS.list.updated?' · updated '+fmtDate(EXS.list.updated.slice(0,10)):''}${failed?' · offline copy':''}`;
+  if(!all.length){ box.innerHTML=`<div class="exEmpty"><b>No drills yet.</b><br>Be the first: open a drill you like, then ☰ → This drill → 🌐 Share to exchange.</div>`; return; }
+  if(!xs.length){ box.innerHTML=`<p class="note">No drills match. Try another age or skill.</p>`; return; }
+  box.innerHTML=`<div class="exGrid">${xs.slice(0,EXS.shown).map(x=>`<button class="exCard" data-act="exView" data-id="${esc(x.id)}">${exSvg(x)}<span class="ci"><b>${esc(x.d.n)}${x.pick?'<span class="exPick">⭐ Pick</span>':''}${mine.has(x.id)?'<span class="exPick exYours">Yours</span>':''}</b><small>${+x.d.m||0} min · ${EX_AREA[x.d.v]||''} · ${exAges(x)}</small><small>${exBy(x)}</small><span class="tagrow">${(x.tags||[]).map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</span></span></button>`).join('')}</div>`
+   +(xs.length>EXS.shown?`<div class="row" style="justify-content:center"><button class="btn" data-act="exMore">Show more (${xs.length-EXS.shown})</button></div>`:''); }
+
+/* ---- one drill ---- */
+function exView(id){ const x=exVisible().find(e=>e.id===id); const d=x&&exDrill(x); if(!d){ toast('That drill could not be opened'); return; } EXS.cur=x;
+  const reported=exReported().includes(x.id), mine=exMine().includes(x.id);
+  openModal(`<div class="shead" style="margin-bottom:8px"><button class="btn" data-act="exTab" data-v="ex">‹ Exchange</button><button class="btn" data-act="closeModal">Close</button></div>
+   <div class="exBig">${drillSVG(d,'exbig',0)}</div>
+   <b style="font-size:17px">${esc(d.name)}</b>${x.pick?'<span class="exPick">⭐ Coach pick</span>':''}
+   <div class="exMeta">${+d.minutes||0} min · ${EX_AREA[d.view]||''} · ${(x.ages||[]).join(', ')||'All ages'}<br>Shared by ${exBy(x)}${x.added?' · '+fmtDate(x.added):''}</div>
+   <div class="tagrow" style="margin:0">${(x.tags||[]).map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>
+   ${d.notes?`<p class="exNotes">${esc(d.notes)}</p>`:'<p></p>'}
+   ${G.editMode?`<div class="exActs"><button class="btn pri" data-act="exAdd">＋ Add to “${esc(G.plan.name)}”</button><button class="btn" data-act="exLib">📚 Add to my library</button><button class="btn" data-act="exNewPlan">New plan</button></div>`:''}
+   ${mine?'<p class="note">You shared this drill.</p>':reported?'<p class="note">Thanks, you reported this drill.</p>':`<button class="exLink" data-act="exReport">⚑ Report a problem with this drill</button>`}`);
+  modal.querySelector('.mcard').classList.add('wide'); }
+// A copy that is the coach's own: new ids, and a line in the notes saying where it came from.
+function exCopy(){ const x=EXS.cur, d=x&&exDrill(x); if(!d) return null; const c=clone(d); c.id=uid();
+  const map={}; c.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; }); c.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
+  const from=`From the Center Line drill exchange${x.by?', shared by '+x.by:''}.`; c.notes=c.notes?c.notes+'\n\n'+from:from; return c; }
+function exInto(where){ const c=exCopy(); if(!c) return; const x=EXS.cur;
+  if(where==='lib'){ G.db.library.push({id:uid(),tags:[...new Set([...(x.tags||[]),...(x.ages||[])])],saved:Date.now(),drill:c}); saveNow(); closeModal(); toast('Added to your drill library'); return; }
+  if(where==='plan'){ const p=newPlan(c.name); p.drills=[c]; G.db.plans.push(p); G.plan=p; }
+  else G.plan.drills.splice(runIdx()+1,0,c);
+  G.drill=c; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${c.name}” to ${G.plan.name}`); }
+
+/* ---- report ---- */
+const EX_WHY=['Doesn\'t work as drawn','Wrong age group','Copied from someone else','Not appropriate','Spam'];
+function exReport(){ const x=EXS.cur; if(!x) return;
+  openModal(`<h3>⚑ Report this drill</h3><p class="note" style="margin-top:0">“${esc(x.d.n)}”. What's wrong with it? Drills that several coaches report are hidden until we look.</p>
+   <div class="tagrow" id="exWhy">${EX_WHY.map((t,i)=>`<button class="tag${i?'':' on'}" data-act="exWhy">${esc(t)}</button>`).join('')}</div>
+   <p class="note" id="exRMsg" role="status"></p>
+   <div class="row"><button class="btn" data-act="exView" data-id="${esc(x.id)}">Cancel</button><button class="btn pri" data-act="exReportGo">Send report</button></div>`); }
+async function exReportGo(b){ const x=EXS.cur, api=EXS.list&&EXS.list.api, why=($('#exWhy .tag.on')||{}).textContent||'';
+  if(!x) return; if(!api){ $('#exRMsg').textContent='Reports are not switched on yet.'; return; }
+  b.disabled=true; $('#exRMsg').textContent='Sending…';
+  try{ const r=await fetch(api.replace(/\/+$/,'')+'/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sport:SPORT.id,id:x.id,why})}); const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok) throw new Error(j.say||'');
+    exPut(EX_KEY+'.reported',[...exReported(),x.id].slice(-200)); closeModal(); toast('Thanks. We\'ll take a look.'); }
+  catch(e){ b.disabled=false; $('#exRMsg').textContent=e.message||'Could not send the report. Check the internet connection.'; } }
+
+/* ---- share a drill to the exchange ---- */
+function exSend(){ closeMenu(); const d=G.drill;
+  if(!d||(!d.objects.length&&!d.lines.length)){ toast('Draw the drill first, then share it'); return; }
+  const me=exGet(EX_ME,{}), sk=exSkills(), libE=d.libId&&G.db.library.find(x=>x.id===d.libId), had=new Set(libE?libE.tags:[]);
+  openModal(`<div class="exForm"><h3>🌐 Share to the drill exchange</h3>
+   <p class="note" style="margin-top:0">Every coach will be able to see and copy this drill, free. Your plans, roster and player names are not shared.</p>
+   <div class="exPrev">${drillSVG(d,'exsend',0)}<div><b>${esc(d.name)}</b><br><small class="note">${+d.minutes||0} min · ${EX_AREA[d.view]||''}</small></div></div>
+   <label class="fld">Drill name<input id="exN" value="${esc(d.name)}" maxlength="60"></label>
+   <label class="fld">What it teaches and how to run it<textarea id="exT" rows="3" maxlength="1500">${esc(d.notes||'')}</textarea></label>
+   <div class="mlab">Age groups</div><div class="tagrow" id="exAgesT">${EX_AGES.map(a=>`<button class="tag${had.has(a)?' on':''}" data-act="tagToggle" data-v="${a}">${a}</button>`).join('')}</div>
+   <div class="mlab">Skills</div><div class="tagrow" id="exTagsT">${sk.map(a=>`<button class="tag${had.has(a)?' on':''}" data-act="tagToggle" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+   <label class="fld">Your name, as coaches will see it <span class="note">(optional)</span><input id="exBy" maxlength="40" placeholder="Coach Kim S." value="${esc(me.by||'')}"></label>
+   <label class="fld">Team or club <span class="note">(optional)</span><input id="exTeam" maxlength="40" placeholder="Northside 12U" value="${esc(me.team||'')}"></label>
+   <input id="exHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+   <label class="exCheck"><input type="checkbox" id="exOwn"><span>This is my own drill (or a common drill I drew myself), and it's OK to list it for free with the name above.</span></label>
+   <div class="exBox">It goes live in the exchange right away. Please no web links, email addresses or players' names.</div>
+   <p class="note" id="exSMsg" role="status"></p>
+   <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="exSendGo">Share</button></div></div>`); }
+async function exSendGo(b){ const msg=$('#exSMsg'), say=t=>{ msg.textContent=t; };
+  if(!$('#exOwn').checked){ say('Please tick the box to confirm the drill is yours to share.'); return; }
+  const name=$('#exN').value.trim(), notes=$('#exT').value.trim();
+  if(!name){ say('Give the drill a name.'); return; }
+  if(/(https?:|www\.|@[a-z0-9-]+\.)/i.test(name+' '+notes+' '+$('#exBy').value+' '+$('#exTeam').value)){ say('Please take out web links and email addresses.'); return; }
+  b.disabled=true; say('Checking the exchange…');
+  let list=EXS.list; try{ list=await exLoad(true); }catch(e){}
+  const api=list&&list.api;
+  if(!api){ b.disabled=false; say('Sharing is not switched on yet. Please try again soon.'); return; }
+  const d=clone(G.drill); d.name=name; d.notes=notes;
+  const me={by:$('#exBy').value.trim(),team:$('#exTeam').value.trim()}; exPut(EX_ME,me);
+  const body={sport:SPORT.id,d:packDrill(d),ages:[...document.querySelectorAll('#exAgesT .tag.on')].map(x=>x.dataset.v),tags:[...document.querySelectorAll('#exTagsT .tag.on')].map(x=>x.dataset.v),...me,own:true,hp:$('#exHp').value};
+  say('Sharing…');
+  try{ const r=await fetch(api.replace(/\/+$/,'')+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok) throw new Error(j.say||'');
+    exPut(EX_KEY+'.mine',[...new Set([...exMine(),j.id])].slice(-500));
+    if(!j.dup){ const pend=exGet(EX_KEY+'.pending',[]); pend.unshift({id:j.id,at:Date.now(),added:new Date().toISOString().slice(0,10),ages:body.ages,tags:body.tags,by:me.by,team:me.team,d:body.d}); exPut(EX_KEY+'.pending',pend.slice(0,20)); }
+    openModal(`<h3>✅ Shared</h3><p>${j.dup?`“${esc(name)}” was already in the exchange.`:`Thanks! “${esc(name)}” is in the exchange now${me.by?', with your name':''}.`}</p>
+     <ul class="exSteps"><li>Every coach can find it in 📚 Library → 🌐 Exchange (it can take a minute or two to show up on other devices).</li><li>Your own copy stays in your plan as it is.</li></ul>
+     <div class="row"><button class="btn" data-act="exTab" data-v="ex">See the exchange</button><button class="btn pri" data-act="closeModal">Done</button></div>`); }
+  catch(e){ b.disabled=false; say(e.message||'Could not share just now. Check the internet connection and try again.'); } }
+
+/* ---- admin: unlist, keep, ⭐ pick, publish (a GitHub token on this device) ---- */
+function exGh(token){ const base=`https://api.github.com/repos/${EX_REPO.owner}/${EX_REPO.repo}`;
+  const call=async(path,method='GET',body)=>{ const r=await fetch(base+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+    const j=r.status===204?{}:await r.json().catch(()=>({})); if(!r.ok){ const e=new Error('GitHub '+r.status); e.status=r.status; throw e; } return j; };
+  const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+  const enc=s=>{ const u=new TextEncoder().encode(s); let t=''; for(let i=0;i<u.length;i+=0x8000) t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(t); };
+  return { async read(path=EX_PATH){ const m=await call(`/contents/${path}?ref=${EX_REPO.branch}`); const text=m.content?dec(m.content):dec((await call(`/git/blobs/${m.sha}`)).content); return {sha:m.sha,text}; },
+    write:(path,text,sha,message)=>call(`/contents/${path}`,'PUT',{message,branch:EX_REPO.branch,content:enc(text),...(sha?{sha}:{})}),
+    list:path=>call(`/contents/${path}?ref=${EX_REPO.branch}`).catch(e=>{ if(e.status===404) return []; throw e; }),
+    del:(path,sha,message)=>call(`/contents/${path}`,'DELETE',{message,sha,branch:EX_REPO.branch}) }; }
+const exTokMsg=e=>e.status===401?'GitHub turned down the token. It may have expired: make a new one.':e.status===403?'The token can\'t write to centerlinesports/platform. It needs Contents: Read and write on that repository.':e.status===404?'GitHub can\'t see centerlinesports/platform with this token.':'Could not reach GitHub. Check the internet connection.';
+function exAdmin(){ const tok=exGet(EX_ADMIN,'');
+  if(!tok){ openModal(`<h3>🔑 Exchange admin</h3><p class="note" style="margin-top:0">Only for whoever looks after the drill exchange. On GitHub, make a fine-grained token with access to <b>centerlinesports/platform</b> and <b>Contents: Read and write</b>, then paste it here. It stays on this device only.</p>
+    <label class="fld">GitHub token<input id="exTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><p class="note" id="exTokMsg" role="status"></p>
+    <div class="row"><button class="btn" data-act="exTab" data-v="ex">Back</button><button class="btn pri" data-act="exAdmTok">Check and save</button></div>`); return; }
+  if(!EXS.adm) EXS.adm={unlist:[],keep:[],pick:{},api:null};
+  const a=EXS.adm, all=((EXS.list&&EXS.list.drills)||[]).filter(x=>x&&x.id&&x.d);
+  const row=(x,acts)=>`<div class="exAdm">${exSvg(x)}<div class="li"><b>${esc(x.d.n)}${(a.pick[x.id]??x.pick)?'<span class="exBadge pick">⭐ PICK</span>':''}${x.hidden?'<span class="exBadge rep">HIDDEN</span>':x.reports?`<span class="exBadge rep">${x.reports} REPORT${x.reports>1?'S':''}</span>`:''}${a.unlist.includes(x.id)?'<span class="exBadge rep">UNLIST</span>':''}</b><small>${exBy(x)}${x.added?' · '+fmtDate(x.added):''}${x.why&&x.why.length?' · “'+esc(x.why[x.why.length-1])+'”':''}</small></div><div class="la">${acts}</div></div>`;
+  const btnPick=x=>`<button class="btn" data-act="exAdmPick" data-id="${esc(x.id)}">${(a.pick[x.id]??x.pick)?'Unpick':'⭐ Pick'}</button>`;
+  const btnUn=x=>a.unlist.includes(x.id)?`<button class="btn" data-act="exAdmUndo" data-id="${esc(x.id)}">Undo</button>`:`<button class="btn danger" data-act="exAdmUnlist" data-id="${esc(x.id)}">Unlist</button>`;
+  const flagged=all.filter(x=>x.hidden||x.reports), rest=all.filter(x=>!x.hidden&&!x.reports), n=a.unlist.length+a.keep.length+Object.keys(a.pick).length+(a.api!=null?1:0);
+  openModal(`<div class="shead" style="margin-bottom:8px"><h3>🔑 Exchange admin</h3><button class="btn" data-act="closeModal">Close</button></div>
+   <div class="exSec">Reported (${flagged.length})</div>${flagged.length?flagged.map(x=>row(x,(a.keep.includes(x.id)?'<button class="btn" disabled>Kept</button>':`<button class="btn" data-act="exAdmKeep" data-id="${esc(x.id)}">Keep</button>`)+btnUn(x))).join(''):'<p class="note">No reports.</p>'}
+   <div class="exSec">Listed (${rest.length})</div>${rest.length?rest.map(x=>row(x,btnPick(x)+btnUn(x))).join(''):'<p class="note">No drills yet.</p>'}
+   <div class="exSec">Relay</div><label class="fld">Worker address (where apps send shared drills)<input id="exApi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://drill-exchange.….workers.dev" value="${esc(a.api??(EXS.list&&EXS.list.api)??'')}"></label>
+   <p class="note" id="exPubMsg" role="status"></p>
+   <div class="exPub"><div class="row"><button class="btn danger" data-act="exAdmForget">Forget token</button><button class="btn pri" data-act="exPublish"${n?'':' disabled'}>Publish ${n||''} change${n===1?'':'s'}</button></div></div>`);
+  modal.querySelector('.mcard').classList.add('wide');
+  $('#exApi').addEventListener('change',e=>{ const v=e.target.value.trim(); a.api=v===((EXS.list&&EXS.list.api)||'')?null:v; exAdmin(); }); }
+async function exAdmTok(b){ const t=$('#exTok').value.trim(), m=$('#exTokMsg'); if(!t){ m.textContent='Paste the token first.'; return; }
+  b.disabled=true; m.textContent='Checking…';
+  try{ await exGh(t).read(); exPut(EX_ADMIN,t); await exLoad(true).catch(()=>{}); exAdmin(); toast('This device can now look after the exchange'); }
+  catch(e){ b.disabled=false; m.textContent=exTokMsg(e); } }
+// Read the newest list from GitHub, back it up, apply this device's changes, write it.
+async function exPublish(b){ const a=EXS.adm, gh=exGh(exGet(EX_ADMIN,'')), m=$('#exPubMsg'), say=t=>{ if(m) m.textContent=t; };
+  b.disabled=true;
+  try{
+    for(let i=0;i<3;i++){
+      say('Reading the list…'); const cur=await gh.read(); const list=JSON.parse(cur.text);
+      if(!exValid(list)) throw new Error('The list on GitHub is damaged; nothing was changed.');
+      const stamp=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+      say('Saving a backup…'); await gh.write(`${EX_BACKUPS}/${SPORT.id}-${stamp}${i?'-'+i:''}.json`,cur.text,null,`Drill exchange (${SPORT.id}): backup before publish`);
+      list.drills=list.drills.filter(x=>!a.unlist.includes(x.id));
+      for(const x of list.drills){ if(a.keep.includes(x.id)){ x.kept=true; delete x.hidden; x.reports=0; delete x.why; } if(a.pick[x.id]!=null){ if(a.pick[x.id]) x.pick=true; else delete x.pick; } }
+      if(a.api!=null) list.api=a.api;
+      list.updated=new Date().toISOString();
+      say('Publishing…');
+      try{ await gh.write(EX_PATH,JSON.stringify(list,null,1)+'\n',cur.sha,`Drill exchange (${SPORT.id}): admin changes`); }
+      catch(e){ if(e.status===409||e.status===422) continue; throw e; }
+      try{ const old=(await gh.list(EX_BACKUPS)).filter(x=>x.name.startsWith(SPORT.id+'-')).sort((p,q)=>q.name.localeCompare(p.name)).slice(EX_KEEP); for(const f of old) await gh.del(f.path,f.sha,'Drill exchange: remove old backup'); }catch(e){ /* old backups stay */ }
+      EXS.list=list; EXS.fetched=Date.now(); exPut(EX_KEY+'.list',list); EXS.adm=null; EXS.svg.clear(); EXS.drills.clear();
+      exAdmin(); toast('Published. Coaches get it the next time they open the exchange.'); return; }
+    throw new Error('The list kept changing while publishing. Try again.'); }
+  catch(e){ b.disabled=false; say(e.status?exTokMsg(e):e.message||'Could not publish.'); } }
+function exAdmSet(kind,id){ const a=EXS.adm; if(!a) return;
+  if(kind==='unlist'){ if(!a.unlist.includes(id)) a.unlist.push(id); a.keep=a.keep.filter(x=>x!==id); }
+  else if(kind==='undo') a.unlist=a.unlist.filter(x=>x!==id);
+  else if(kind==='keep'){ if(!a.keep.includes(id)) a.keep.push(id); a.unlist=a.unlist.filter(x=>x!==id); }
+  else if(kind==='pick'){ const x=EXS.list.drills.find(e=>e.id===id); const now=a.pick[id]??!!(x&&x.pick); a.pick[id]=!now; if(x&&!!x.pick===a.pick[id]) delete a.pick[id]; }
+  const sc=$('.mcard')?$('.mcard').scrollTop:0; exAdmin(); const mc=$('.mcard'); if(mc) mc.scrollTop=sc; }
+
+/* ---- wiring: actions, the library button, ⋯ → Share a drill, ☰ → This drill ---- */
+Object.assign(ACT,{
+  library:()=>exMineTab(),
+  exTab:b=>b.dataset.v==='mine'?exMineTab():exBrowse(),
+  exOpen:()=>{ closeMenu(); exBrowse(); }, exSend, exSendGo,
+  exView:b=>exView(b.dataset.id), exMore:()=>{ EXS.shown+=EX_PAGE; exRenderList(); },
+  exReload:()=>{ $('#exCount').textContent='Loading…'; exLoad(true).then(()=>exRenderList(),()=>exRenderList(true)); },
+  exAdd:()=>exInto('cur'), exLib:()=>exInto('lib'), exNewPlan:()=>exInto('plan'),
+  exReport, exReportGo, exWhy:b=>b.parentNode.querySelectorAll('.tag').forEach(t=>t.classList.toggle('on',t===b)),
+  exAdmin:()=>{ exLoad(true).catch(()=>{}).then(exAdmin); }, exAdmTok, exPublish,
+  exAdmForget:()=>{ if(!confirm('Forget the exchange admin token on this device?')) return; try{ localStorage.removeItem(EX_ADMIN); }catch(e){} EXS.adm=null; exBrowse(); },
+  exAdmUnlist:b=>exAdmSet('unlist',b.dataset.id), exAdmUndo:b=>exAdmSet('undo',b.dataset.id), exAdmKeep:b=>exAdmSet('keep',b.dataset.id), exAdmPick:b=>exAdmSet('pick',b.dataset.id)});
+{ const share=MENU_SUBS.share[2]; MENU_SUBS.share[2]=()=>[['exOpen','🌐','Drill exchange','Drills other coaches shared'],...(G.editMode?[['exSend','📤','Share to the exchange','Let every coach copy this drill']]:[]),...share()]; }
+(function exBtn(){ const lib=document.querySelector('#drawer [data-act="libSave"]'); if(lib&&!document.querySelector('#drawer [data-act="exSend"]')) lib.insertAdjacentHTML('afterend',`<button class="sm" data-act="exSend">🌐 Share to exchange</button>`); })();
+{ const css=document.createElement('style'); css.textContent=`
+.exTabs{display:flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:3px;margin:0 0 10px}
+.exTabs button{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;font-weight:700;font-size:14px;color:#475569}
+.exTabs button.on{background:#fff;color:#1e3a8a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.exIntro{font-size:13px;color:var(--muted);margin:-2px 0 8px}
+.exFil{display:flex;gap:6px;margin:0 0 6px;flex-wrap:wrap}
+.exFil select{border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px;font-weight:600;color:#334155;flex:1 1 90px;min-width:0}
+.exCount{margin:2px 0 8px}
+.exGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.exCard{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;text-align:left;padding:0;display:flex;flex-direction:column;cursor:pointer;font:inherit;color:inherit}
+.exCard svg{width:100%;height:auto;display:block;background:#fff;border-bottom:1px solid var(--line)}
+.exCard .ci{padding:8px 10px 10px}
+.exCard b{display:block;font-size:15px;line-height:1.25}
+.exCard small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.exCard .tagrow{margin:6px 0 0}
+.exPick{display:inline-block;background:#fef3c7;color:#92400e;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:4px;vertical-align:1px}
+.exYours{background:#dbeafe;color:#1e3a8a}
+@media (max-width:520px){.exGrid{grid-template-columns:1fr 1fr;gap:8px}.exCard b{font-size:13.5px}.exCard .tagrow{display:none}.exCard .ci{padding:6px 8px 8px}}
+.exEmpty{border:1px dashed #cbd5e1;border-radius:12px;padding:18px;text-align:center;color:#475569;font-size:14px}
+.exBig{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 8px;background:#fff}
+.exBig svg{width:100%;height:auto;max-height:50vh;display:block;margin:0 auto}
+.exMeta{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.exNotes{white-space:pre-wrap;margin:6px 0 10px;font-size:14px}
+.exActs{display:flex;flex-wrap:wrap;gap:6px}.exActs .btn{flex:1 1 auto}
+.exLink{background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline;padding:6px 0;font-weight:600}
+.exIntro .exLink{color:var(--accent);padding:0;font-size:13px}
+.exFoot{text-align:center;margin:10px 0 0;color:var(--muted);font-size:12.5px}
+.exForm .fld textarea{min-height:70px}
+.exPrev{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;margin:4px 0 8px}
+.exPrev svg{width:110px;height:auto;flex:0 0 auto}
+.exCheck{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0;color:#334155}
+.exCheck input{margin-top:2px;width:18px;height:18px;flex:0 0 auto}
+.exBox{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:8px 10px;font-size:13px;color:#0c4a6e;margin:8px 0}
+.exSteps{margin:6px 0 4px;padding-left:20px;font-size:13.5px}.exSteps li{margin:4px 0}
+.exAdm{border:1px solid var(--line);border-radius:10px;margin:6px 0;display:flex;gap:8px;align-items:center;padding:6px 8px}
+.exAdm svg{width:84px;height:auto;flex:0 0 auto}
+.exAdm .li{flex:1;min-width:0}.exAdm .li b{display:block;font-size:14px}.exAdm .li small{color:var(--muted);font-size:12px}
+.exAdm .la{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}.exAdm .la .btn{height:30px;padding:0 8px;font-size:12.5px}
+@media (max-width:520px){.exAdm svg{width:58px}.exAdm{gap:6px;padding:6px}.exAdm .la .btn{padding:0 7px}}
+.exSec{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin:12px 0 2px}
+.exBadge{display:inline-block;border-radius:8px;padding:0 6px;font-size:10.5px;font-weight:800;margin-left:4px;vertical-align:1px}
+.exBadge.rep{background:#fee2e2;color:#991b1b}.exBadge.pick{background:#fef3c7;color:#92400e}
+.exPub{position:sticky;bottom:-14px;background:#fff;padding:8px 0 4px;border-top:1px solid var(--line);margin-top:8px}
+`; document.head.appendChild(css); }
+
 /* ---------- shared/planner/view3d.js ---------- */
 // 🧊 3D view: the drill on a 3D rink (or field), with simple player figures, played by the same
 // step timeline as the flat animation (anim.js fills G.frame; this file only draws it).
@@ -4863,6 +5636,152 @@ async function v3Record(){
   await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(G.plan.name)}-${slug(d.name)}-3d.${ext}`,mime.split(';')[0]);
   if(ext!=='mp4') toast('Saved as WebM: this browser can’t record MP4');
 }
+
+/* ---------- shared/planner/level.js ---------- */
+// 🟢 Rookie, 🔵 Coach, 🟣 Pro: how much of the app shows.
+// A display setting only. Nothing is paid for or locked, a hidden feature keeps its data
+// (a drill with stations still has them, a lane still draws), and ⋯ → Show everything or
+// Settings brings it all back. G.settings.level is per device, like the rest of Settings.
+//
+// How it hides things: <body data-level="rookie|coach|pro"> plus one generated style sheet
+// (FEATURES below, each with the CSS selectors of the buttons and sections that open it),
+// and G.toolOff(t) for toolbar tools (render.js). Selectors for a feature a sport doesn't
+// have simply match nothing, so every pack can share one map.
+//
+// A pack opts in by importing this module after actions.js (and after view3d.js / playbook.js).
+
+const LEVELS=[
+  {id:'rookie',dot:'🟢',name:'Rookie',who:'Parent volunteers and first-time coaches'},
+  {id:'coach',dot:'🔵',name:'Coach',who:'Most team coaches'},
+  {id:'pro',dot:'🟣',name:'Pro',who:'Club directors and power users'}];
+const RANK={rookie:0,coach:1,pro:2};
+const lvOf=id=>LEVELS.find(l=>l.id===id)||LEVELS[1];
+
+// Each feature: the lowest level that shows it, its line in the picker (only listed when the
+// app has it: has() or one of its selectors is on the page), and what to hide below that level.
+const has3D=()=>!!document.querySelector('#camSeg [data-v="3d"]');
+const PRO_TOOLS=SPORT.proTools||[]; // sport.js: line types and people only Pro shows (hockey: Lane, One-timer…)
+const FEATURES=[
+  {id:'ai',min:'coach',say:'✨ AI tools: describe a drill, change it, plan a practice, 📷 photo to drill',
+   sel:['[data-act=menuSub][data-v=ai]','[data-act^=ai]','[data-act=pbAI]','.stabs [data-v=ai]']},
+  {id:'playbook',min:'coach',say:'Playbook tab',has:()=>G.pbOptional&&!!document.querySelector('.pbtabs'),sel:['body.pbopt .pbtabs']},
+  {id:'routes',min:'coach',say:'↗ Route tree and 🧱 blocking calls for the whole line',has:()=>!!ACT.fbRoute,sel:['[data-act=fbRoute]','[data-act=fbBlock]']},
+  {id:'stations',min:'coach',say:'Stations and rotations',has:()=>true,sel:['#stnBox']},
+  {id:'roster',min:'coach',say:'👥 Team roster, names on players, attendance and groups',has:()=>true,
+   sel:['[data-feat~=roster]','[data-act=assignRoster]','[data-act=team]','[data-act=attend]','[data-act=useLines]','#teamBox','[data-act=teamTab]']},
+  {id:'parents',min:'coach',say:'👪 Parent & player link',has:()=>!!ACT.parentLink,sel:['[data-act=parentLink]','[data-act=openLastTeam]']},
+  {id:'exchange',min:'coach',say:'🌐 Drill exchange',has:()=>!!ACT.exOpen,sel:['[data-act=exOpen]','[data-act=exSend]','[data-act=exLib]','[data-act=exTab]']},
+  {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
+  {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
+  {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
+  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]']},
+  {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},
+  {id:'tools',min:'pro',say:'Extra tools: '+PRO_TOOLS.map(t=>(KIND[t]&&KIND[t].label)||OBJ_NAMES[t]||t).join(', '),has:()=>PRO_TOOLS.length>0,
+   sel:PRO_TOOLS.map(t=>`[data-act=kind][data-v="${t}"]:not(.on)`)},
+  {id:'looks',min:'pro',say:`Every ${TERM.surface} look and the print style`,has:()=>true,
+   sel:['#rinkTiles>.rtile:nth-child(n+4):not(.on)','[data-feat~=looks]']}];
+// What every level has, for the picker.
+const BASICS=()=>[`Draw players and lines on the ${TERM.surface}, then ▶︎ play them`,'Plans, 📚 drill library, templates and ready-made practices','▶︎ Run practice timer, 🖨 print and PDF, 🔗 share links, 💾 backup'];
+
+/* ---------------- the current level ---------------- */
+// A device that used the app before levels existed keeps everything (Pro) if its owner closes the
+// first-run picker without choosing; a new device gets Coach. Automated test browsers start in Pro
+// and never see the picker, so the smoke tests reach every feature.
+let hadSettings=false; try{ hadSettings=!!localStorage.getItem(SSTORE); }catch(e){}
+const robot=()=>!!navigator.webdriver&&!window.__levelPicker;
+const level=()=>RANK[G.settings.level]!=null?G.settings.level:(hadSettings||robot()?'pro':'coach');
+const showingAll=()=>!!G.settings.showAll&&level()!=='pro';
+const effLevel=()=>showingAll()?'pro':level();
+const shows=id=>{ const f=FEATURES.find(x=>x.id===id); return !f||RANK[effLevel()]>=RANK[f.min]; };
+
+const lvCss=document.createElement('style'); lvCss.id='levelCss';
+lvCss.textContent=['rookie','coach'].map(lv=>{ const sel=FEATURES.filter(f=>RANK[f.min]>RANK[lv]).flatMap(f=>f.sel);
+  return sel.length?`body[data-level=${lv}] :is(${sel.join(',')}){display:none!important}`:''; }).join('\n')+`
+.lvseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 6px}
+.lvseg button{border:1.5px solid var(--line,#e2e8f0);background:#fff;border-radius:10px;padding:7px 4px;font:inherit;font-size:14px;font-weight:700;color:inherit;display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px}
+.lvseg button.on{border-color:#2563eb;background:#eff6ff;color:#1e3a8a}
+.lvrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:#475569}
+.lvrow .chk{margin:0}.lvrow a{color:#2563eb;font-weight:600}
+.lvpick .lvcards{display:grid;gap:8px;margin:10px 0 6px}
+.lvcard{display:block;width:100%;text-align:left;border:2px solid var(--line,#e2e8f0);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.lvcard:hover{border-color:#93c5fd}.lvcard.on{border-color:#2563eb;background:#eff6ff}
+.lvcard .lvh{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800}
+.lvcard .lvh small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#dbeafe;color:#1e40af;border-radius:6px;padding:2px 6px}
+.lvcard .lvwho{font-size:13px;color:#64748b;margin:1px 0 4px}
+.lvcard ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.4}
+.lvcard li.plus{list-style:'＋ ';}
+.lvpick .note{font-size:12.5px}
+@media (max-width:400px){.lvcard{padding:8px 10px}.lvcard ul{font-size:13px}}`;
+document.head.append(lvCss);
+
+// Put the level on <body>; step off anything that just went out of sight.
+function applyLevel(){
+  const lv=effLevel(); document.body.dataset.level=lv; document.body.classList.toggle('pbopt',!!G.pbOptional);
+  G.toolOff=RANK[lv]<2&&PRO_TOOLS.length?(t=>PRO_TOOLS.includes(t)):null;
+  if(G.toolOff&&G.toolOff(G.tool)) G.tool='select';
+  if(!shows('3d')&&G.cam==='3d'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
+  if(!shows('playbook')&&G.pbOptional&&G.plan&&G.plan.book&&ACT.pbTab) setTimeout(()=>ACT.pbTab({dataset:{v:'prac'}}),0);
+}
+function setLevel(id,{quiet}={}){
+  if(!RANK.hasOwnProperty(id)) return; G.settings.level=id; G.settings.showAll=false; saveSettings();
+  applyLevel(); renderAll(); syncSettingsRow();
+  if(!quiet){ const l=lvOf(id); toast(`${l.dot} ${l.name}: ${id==='pro'?'everything shows':'change it anytime in ⚙︎ Settings'}`); }
+}
+function setShowAll(on){ G.settings.showAll=!!on; saveSettings(); applyLevel(); renderAll(); syncSettingsRow();
+  toast(on?'👁 Showing everything':`${lvOf(level()).dot} Back to ${lvOf(level()).name}`); }
+
+/* ---------------- the picker (first open, and "What's in each level") ---------------- */
+function cardH(l,cur){
+  const mine=FEATURES.filter(f=>f.min===l.id&&(f.has?f.has():f.sel.some(s=>{ try{ return document.querySelector(s.replace(/:not\(\.on\)$/,'')); }catch(e){ return false; } })));
+  const items=l.id==='rookie'?BASICS().map(t=>`<li>${esc(t)}</li>`).join(''):`<li>Everything in ${l.id==='coach'?'🟢 Rookie':'🔵 Coach'}, plus:</li>`+mine.map(f=>`<li class="plus">${esc(f.say)}</li>`).join('');
+  return `<button class="lvcard${cur===l.id?' on':''}" data-act="levelSet" data-v="${l.id}" aria-pressed="${cur===l.id}"><span class="lvh"><span aria-hidden="true">${l.dot}</span>${l.name}${l.id==='coach'?'<small>Most coaches</small>':''}</span><div class="lvwho">${esc(l.who)}</div><ul>${items}</ul></button>`;
+}
+function openLevelPicker(first){
+  closeMenu(); const cur=first?'':level();
+  openModal(`<div class="lvpick"><h3 style="margin-bottom:2px">${first?'How much do you want to see?':'Rookie, Coach or Pro'}</h3>
+  <p class="note" style="margin:0">Pick the level that fits you. Everything stays free; this only makes the menus shorter.</p>
+  <div class="lvcards">${LEVELS.map(l=>cardH(l,cur)).join('')}</div>
+  <p class="note">Change it anytime in ⚙︎ Settings, or tap ⋯ → 👁 Show everything for a moment. Hidden features keep your work: nothing is deleted.</p>
+  ${first?'':'<div class="row"><button class="btn pri" data-act="closeModal">Done</button></div>'}</div>`);
+}
+ACT.levelSet=b=>{ closeModal(); setLevel(b.dataset.v); };
+ACT.levelPick=()=>openLevelPicker(false);
+ACT.showAll=()=>{ closeMenu(); setShowAll(!showingAll()); };
+
+// The first time the app opens with levels, once nothing else is on screen (no splash, no
+// shared link, not running a practice, not locked). Closing it without a choice keeps the default.
+function maybeAsk(tries=0){
+  if(RANK.hasOwnProperty(G.settings.level)||robot()) return;
+  const busy=!G.db||store.down||G.run||!canEdit()||modal.classList.contains('show')||$('#splash')||/^#./.test(location.hash);
+  if(busy){ if(tries<40) setTimeout(()=>maybeAsk(tries+1),1500); return; }
+  openLevelPicker(true);
+  // Closing it any other way (Esc, tapping outside) settles on the default so it doesn't ask again.
+  const mo=new MutationObserver(()=>{ if(modal.classList.contains('show')) return; mo.disconnect();
+    if(!RANK.hasOwnProperty(G.settings.level)){ G.settings.level=level(); saveSettings(); applyLevel(); renderAll(); } });
+  mo.observe(modal,{attributes:true,attributeFilter:['class']});
+}
+
+/* ---------------- ⋯ menu rows and the Settings row ---------------- */
+G.levelMenuH=()=>{ if(!G.editMode) return ''; const l=lvOf(level()), all=showingAll();
+  const it=(a,ic,t,s)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span><span class="msl">${t}${s?`<small>${s}</small>`:''}</span></button>`;
+  return it('levelPick',l.dot,`Level: ${l.name}`,all?'Showing everything for now':'Rookie, Coach or Pro')
+    +(l.id==='pro'?'':all?it('showAll',l.dot,`Back to ${l.name}`,'Hide the extras again'):it('showAll','👁','Show everything','Every feature, until you switch back'))+'<hr>'; };
+function settingsRowH(){ const cur=level();
+  return `<div class="lvset"><div class="lvseg" role="group" aria-label="Level">${LEVELS.map(l=>`<button data-act="levelSeg" data-v="${l.id}" class="${cur===l.id?'on':''}" aria-pressed="${cur===l.id}"><span aria-hidden="true">${l.dot}</span>${l.name}</button>`).join('')}</div>
+  <div class="lvrow">${cur==='pro'?'<span>🟣 Pro shows everything.</span>':`<label class="chk"><input type="checkbox" id="lvAll"${showingAll()?' checked':''}> 👁 Show everything for now</label>`}<a href="#" data-act="levelPick">What's in each?</a></div></div>`; }
+function syncSettingsRow(){ const box=document.querySelector('#modal .lvset'); if(box) box.outerHTML=settingsRowH(); wireRow(); }
+function wireRow(){ const c=$('#lvAll'); if(c) c.addEventListener('change',()=>setShowAll(c.checked)); }
+ACT.levelSeg=b=>setLevel(b.dataset.v);
+G.hooks.settings.push(()=>{ const t=document.querySelector('#modal .stabs'); if(!t||document.querySelector('#modal .lvset')) return; t.insertAdjacentHTML('beforebegin',settingsRowH()); wireRow(); });
+// Settings tabs that the level hides: open the first one that shows instead.
+G.hooks.settings.push(()=>{ const on=document.querySelector('#modal .stabs button.on'); if(on&&getComputedStyle(on).display==='none') document.querySelector('#modal .stabs button')?.click(); });
+
+/* ---------------- start ---------------- */
+G.hooks.pre.unshift(applyLevel);
+applyLevel();
+setTimeout(()=>maybeAsk(),2600); // after the splash (2.2 s)
+// Test and console hooks.
+window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,maybeAsk};
 
 /* ---------- shared/planner/boot.js ---------- */
 // Startup every sport shares: check settings, load plans, draw, then the extras.

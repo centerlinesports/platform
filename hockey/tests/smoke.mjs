@@ -104,7 +104,7 @@ for (const dev of DEVICES) {
   const page = await openApp(ctx);
 
   await test(D, 'opens with the sample plan and no errors', async () => {
-    const s = await page.evaluate(() => ({ n: db.plans.length, idb: !!store.idb, lines: drill.lines.length }));
+    const s = await page.evaluate(() => ({ n: db.plans.filter(p => !p.book).length, idb: !!store.idb, lines: drill.lines.length }));
     ok(s.n === 1 && s.idb && s.lines > 0, JSON.stringify(s));
     await page.screenshot({ path: path.join(out, `${D}-start.png`) });
   });
@@ -545,9 +545,9 @@ for (const dev of DEVICES) {
   await test(D, 'attendance, groups and templates', async () => {
     await page.evaluate(() => { plan.absent = [settings.roster.A[1].id]; makeGroups(2); closeModal(); });
     ok(await page.evaluate(() => plan.groups.length === 2 && !plan.groups.flat().includes(plan.absent[0])), 'groups');
-    const n = await page.evaluate(() => db.plans.length);
+    const n = await page.evaluate(() => db.plans.filter(p => !p.book).length);
     await page.evaluate(() => newFromTpl('b60'));
-    ok(await page.evaluate(n => db.plans.length === n + 1 && sumMin(plan) === 60, n), 'template');
+    ok(await page.evaluate(n => db.plans.filter(p => !p.book).length === n + 1 && sumMin(plan) === 60, n), 'template');
   });
 
   await test(D, 'plan version history restores', async () => {
@@ -559,7 +559,7 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'Short side and Long side fill the screen in Half view', async () => {
-    await page.evaluate(() => { const p = db.plans.find(p => p.sample) || db.plans.find(p => p.drills.length > 1 && p.drills[1].lines.length); openPlan(p.id); openDrill(plan.drills[1].id); });
+    await page.evaluate(() => { const p = db.plans.find(p => p.sample && !p.book) || db.plans.find(p => p.drills.length > 1 && p.drills[1].lines.length); openPlan(p.id); openDrill(plan.drills[1].id); });
     for (const v of ['short', 'long']) {
       await page.click(`#camSeg [data-v=${v}]`); await page.waitForTimeout(150);
       const f = await page.evaluate(() => { const s = stage.getBoundingClientRect(), r = document.querySelector('#viewFitR').getBoundingClientRect();
@@ -631,11 +631,45 @@ for (const dev of DEVICES) {
     ok(await page.evaluate(() => cam === 'flat' && document.querySelector('#v3').hidden && getComputedStyle(document.querySelector('#board')).visibility === 'visible'), 'back to Flat');
   });
 
+  await test(D, '🟢 Rookie / 🔵 Coach / 🟣 Pro: first-run picker, hidden features, Show everything, Settings', async () => {
+    const c2 = await browser.newContext(dev);
+    await c2.addInitScript(() => { window.__levelPicker = true; }); // test browsers skip the picker unless asked
+    const p = await openApp(c2);
+    await p.waitForSelector('#modal .lvpick', { timeout: 15000 });
+    ok(await p.locator('#modal .lvcard').count() === 3, 'three level cards');
+    ok((await p.textContent('#modal .lvcard[data-v=pro]')).includes('3D'), 'Pro card lists 3D');
+    await p.click('#modal .lvcard[data-v=rookie]');
+    const lv = () => p.evaluate(() => document.body.dataset.level);
+    ok(await lv() === 'rookie', 'rookie picked: ' + await lv());
+    ok(!(await p.isVisible('#camSeg [data-v="3d"]')), '3D hidden in Rookie');
+    ok(await p.evaluate(() => { const t = document.querySelector('.pbtabs'); return !t || getComputedStyle(t).display === 'none'; }), 'Playbook tabs hidden in Rookie');
+    ok(await p.evaluate(() => !toolGroup('passing').tools.includes('lane') && !toolGroup('people').tools.includes('ref')), 'Pro tools left out of the toolbar');
+    await p.click('#btnMore');
+    ok(!(await p.isVisible('#menu [data-act=menuSub][data-v=ai]')), 'AI tools hidden in Rookie');
+    await p.click('#menu [data-act=showAll]');
+    ok(await lv() === 'pro', 'Show everything shows Pro: ' + await lv());
+    ok(await p.isVisible('#camSeg [data-v="3d"]') || dev.viewport.width < 600, '3D back after Show everything');
+    ok(await p.evaluate(() => settings.level === 'rookie' && settings.showAll), 'level kept while showing everything');
+    await p.click('#btnMore'); await p.click('#menu [data-act=showAll]');
+    ok(await lv() === 'rookie', 'Back to Rookie');
+    await p.evaluate(() => openSettings('ai'));
+    ok(await p.isVisible('#modal .lvseg'), 'level row in Settings');
+    ok(!(await p.isVisible('#modal .stabs [data-v=ai]')) && await p.isVisible('#modal .pane.on[data-tab=teams]'), 'hidden AI tab falls back to Teams');
+    ok(!(await p.isVisible('#modal [data-feat~=roster]')), 'roster hidden in Rookie');
+    await p.click('#modal .lvseg [data-v=coach]');
+    ok(await lv() === 'coach' && await p.isVisible('#modal .stabs [data-v=ai]') && await p.isVisible('#modal [data-feat~=roster]'), 'Coach shows AI and roster');
+    ok(!(await p.isVisible('#camSeg [data-v="3d"]')), 'Coach hides 3D');
+    await p.reload(); await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0); await p.waitForTimeout(3200);
+    ok(await lv() === 'coach' && !(await p.isVisible('#modal .lvpick')), 'level kept after reload, no second picker');
+    ok(!p.errors.length, p.errors.join(' | '));
+    await c2.close();
+  });
+
   await test(D, '⋯ menu groups, ⚙︎ Settings in six tabs, Clear drill in the Plans panel', async () => {
     await page.click('#btnMore');
     const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
     const wide = (await page.viewportSize()).width >= 600;
-    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'menuSub:help']), 'menu rows: ' + rows);
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
     const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');
@@ -717,10 +751,10 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'Reset the sample plan', async () => {
-    const before = await page.evaluate(() => db.plans.length);
-    const had = await page.evaluate(() => { const p = db.plans.find(p => p.sample) || db.plans.find(p => p.name === 'Sample practice'); if (p) { p.drills[0].name = 'Changed'; p.drills.pop(); } return !!p; });
+    const before = await page.evaluate(() => db.plans.filter(p => !p.book).length);
+    const had = await page.evaluate(() => { const p = db.plans.find(p => p.sample && !p.book) || db.plans.find(p => p.name === 'Sample practice'); if (p) { p.drills[0].name = 'Changed'; p.drills.pop(); } return !!p; });
     await page.evaluate(() => ACT.resetSample());
-    const s = await page.evaluate(() => ({ n: db.plans.length, names: plan.drills.map(d => d.name), cur: plan.name }));
+    const s = await page.evaluate(() => ({ n: db.plans.filter(p => !p.book).length, names: plan.drills.map(d => d.name), cur: plan.name }));
     ok(s.n === before + (had ? 0 : 1) && s.cur === 'Sample practice' && s.names.length === 2 && s.names[0] !== 'Changed', JSON.stringify(s));
   });
 
@@ -871,11 +905,11 @@ for (const dev of DEVICES) {
     ok(Array.isArray(c) && c[0].type === 'image' && c[0].source.media_type === 'image/jpeg' && c[0].source.data.length > 100 && /photo of a coach/.test(c[1].text) && /write what it does in the notes/.test(c[1].text) && /what the drill does/.test(r.system), 'image sent, asks for a written description');
     await page.evaluate(() => { animReset(); ACT.aiDiscard(); });
     // Plan a practice: one planning call, then one call per drill; a drill that fails keeps its setup in the notes
-    const nPlans = await page.evaluate(() => db.plans.length), prevPlan = await page.evaluate(() => plan.id);
+    const nPlans = await page.evaluate(() => db.plans.filter(p => !p.book).length), prevPlan = await page.evaluate(() => plan.id);
     await menuPick(page, 'ai', 'aiPlanOpen');
     await page.fill('#aiText', '60 minutes, U12, breakouts'); await page.click('#aiGo');
     await page.waitForFunction(() => plan.ai && !document.querySelector('#modal').classList.contains('show'));
-    const pl = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.objects.length, d.notes, !!d.ai]), bar: document.querySelector('#aiDraft').textContent, calls: window.__aiSent.length }));
+    const pl = await page.evaluate(() => ({ n: db.plans.filter(p => !p.book).length, name: plan.name, d: plan.drills.map(d => [d.name, d.minutes, d.objects.length, d.notes, !!d.ai]), bar: document.querySelector('#aiDraft').textContent, calls: window.__aiSent.length }));
     ok(pl.n === nPlans + 1 && pl.name === 'U12 breakouts' && pl.d.length === 4, JSON.stringify(pl));
     ok(pl.d[0][0] === 'Warm-up' && pl.d[0][1] === 10 && pl.d[0][2] >= 2 && pl.d[0][3] === 'Knees bent\nHeads up' && !pl.d[0][4], 'outline names/minutes/notes kept, drawn');
     ok(pl.d[2][2] === 0 && /Setup: BREAK/.test(pl.d[2][3]), 'failed drill keeps its setup');
@@ -883,7 +917,7 @@ for (const dev of DEVICES) {
     await page.screenshot({ path: path.join(out, `${D}-ai-plan.png`) });
     await page.evaluate(() => animReset());
     await page.click('#aiDraft [data-act=aiPlanDiscard]');
-    ok(await page.evaluate(([n, id]) => db.plans.length === n && plan.id === id, [nPlans, prevPlan]), 'plan discarded');
+    ok(await page.evaluate(([n, id]) => db.plans.filter(p => !p.book).length === n && plan.id === id, [nPlans, prevPlan]), 'plan discarded');
     // Age-group presets: a tap on U10 picks 60 min; the plan call gets hockey's U10 rules, no typing needed
     await menuPick(page, 'ai', 'aiPlanOpen');
     await page.fill('#aiText', '');
@@ -899,6 +933,59 @@ for (const dev of DEVICES) {
     await page.evaluate(() => animReset());
     await page.click('#aiDraft [data-act=aiPlanDiscard]');
     await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
+  });
+
+  await test(D, '🌐 Drill exchange: browse, copy, share, report, admin publish (network mocked)', async () => {
+    await page.evaluate(() => closeModal());
+    // The list, the relay Worker and GitHub are stubbed in the page (fetch), so nothing leaves the test.
+    await page.evaluate(list => { const real = window.__exReal || window.fetch; window.__exReal = real; window.__ex = { list, submits: [], reports: [], puts: [] };
+      const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
+      window.fetch = async (url, init = {}) => { const u = String(url), X = window.__ex;
+        if (/exchange\/hockey\.json/.test(u) && !/api\.github/.test(u)) return J(X.list);
+        if (u.startsWith('https://drill-exchange.test/submit')) { X.submits.push(JSON.parse(init.body)); return J({ ok: true, id: 'new123' }); }
+        if (u.startsWith('https://drill-exchange.test/report')) { X.reports.push(JSON.parse(init.body)); return J({ ok: true }); }
+        if (u.startsWith('https://api.github.com/')) { if ((init.method || 'GET') === 'PUT') { X.puts.push({ u, b: JSON.parse(init.body) }); return J({ content: { sha: 'n' } }); }
+          if (/contents\/exchange\/backups/.test(u)) return J([]);
+          return J({ sha: 'abc', content: btoa(unescape(encodeURIComponent(JSON.stringify(X.list)))) }); }
+        return real(url, init); };
+      EXS.fetched = 0; EXS.list = null; EXS.svg.clear(); EXS.drills.clear(); localStorage.removeItem('cls.exchange.hockey.pending'); localStorage.removeItem('cls.exchange.hockey.mine'); }, {"v":1,"sport":"hockey","api":"https://drill-exchange.test","updated":"2026-12-18T12:00:00.000Z","drills":[{"id":"ex1000","added":"2026-12-18","ages":["U12","U14","U16+"],"tags":["Breakouts","D-zone"],"by":"Coach Ray M.","team":"River City 14U AA","pick":true,"d":{"n":"D-to-D breakout","m":12,"t":"Coach rims the puck. D1 gets it behind the net, D2 calls \"over\".\nD-to-D, then up the wall to the wing. Center swings low for support.\nRun both sides.","v":"zone","k":1,"o":[{"type":"coach","x":128,"y":42.5,"num":1},{"type":"pucks","x":126,"y":36},{"type":"player","x":172,"y":30,"role":"D","num":1,"team":"A"},{"type":"player","x":172,"y":56,"role":"D","num":2,"team":"A"},{"type":"player","x":158,"y":8,"role":"LW","num":1,"team":"A"},{"type":"player","x":158,"y":42.5,"role":"C","num":1,"team":"A"},{"type":"player","x":158,"y":77,"role":"RW","num":1,"team":"A"},{"type":"player","x":185.5,"y":42.5,"role":"G","num":1,"team":"A"}],"l":[{"k":"bank","c":"#111827","s":1,"p":[[130,42.5],[150,6],[192,26]]},{"k":"skate","c":"#dc2626","s":1,"p":[[172,30],[194,34]]},{"k":"carry","c":"#111827","s":2,"p":[[194,34],[195,50]]},{"k":"skate","c":"#2563eb","s":2,"p":[[172,56],[180,64]]},{"k":"pass","c":"#111827","s":3,"p":[[195,50],[180,64]]},{"k":"skate","c":"#16a34a","s":3,"p":[[158,77],[158,80]]},{"k":"pass","c":"#111827","s":4,"p":[[180,64],[158,80]]},{"k":"carry","c":"#111827","s":5,"p":[[158,80],[126,78]]},{"k":"skate","c":"#2563eb","s":4,"p":[[158,42.5],[146,58],[126,62]]}]}},{"id":"ex1001","added":"2026-12-17","ages":["U8","U10","U12"],"tags":["Skating","Warm-up"],"by":"Coach Jen K.","team":"Northside Mites","pick":true,"d":{"n":"Figure-8 edge work","m":8,"t":"Skate a figure 8 around the two cones.\nInside edge going in, outside edge coming out. Knees bent, stick on the ice.\nGo in waves of 3, then switch direction.","v":"full","k":1,"o":[{"type":"player","x":62,"y":42.5,"role":"F","num":1,"team":"A"},{"type":"player","x":55,"y":30,"role":"F","num":2,"team":"A"},{"type":"player","x":55,"y":55,"role":"F","num":3,"team":"A"},{"type":"cone","x":85,"y":42.5},{"type":"cone","x":115,"y":42.5}],"l":[{"k":"skate","c":"#2563eb","s":1,"p":[[62,42.5],[85,27],[100,42.5],[115,58],[132,42.5],[115,27],[100,42.5],[85,58],[64,44]]}]}},{"id":"ex1002","added":"2026-12-16","ages":["U12","U14","U16+"],"tags":["Shooting","Goalies"],"by":"Coach Sam T.","team":"","d":{"n":"Net-front tips and screens","m":8,"t":"D shoots low from the point, wide of the goalie.\nF stands on the edge of the crease, stick on the ice, and tips it.\n5 shots, then switch.","v":"zone","k":1,"o":[{"type":"player","x":132,"y":22,"role":"D","num":1,"team":"A"},{"type":"pucks","x":129,"y":27},{"type":"player","x":170,"y":52,"role":"F","num":1,"team":"A"},{"type":"player","x":185.5,"y":42.5,"role":"G","num":1,"team":"B"},{"type":"player","x":132,"y":64,"role":"D","num":2,"team":"A"},{"type":"coach","x":140,"y":80,"num":1}],"l":[{"k":"skate","c":"#2563eb","s":1,"p":[[170,52],[178,44]]},{"k":"shot","c":"#111827","s":2,"p":[[134,23],[177,41]]},{"k":"shot","c":"#dc2626","s":3,"p":[[177,41],[188.5,44.5]]}]}},{"id":"ex1003","added":"2026-12-15","ages":["U10","U12","U14"],"tags":["Small-area games","Battles"],"by":"Coach Pat O.","team":"Lakeside Squirts","pick":true,"d":{"n":"Cross-ice 3-on-3","m":12,"t":"Cross-ice game in one zone, small nets on the boards.\nUse the boards and the back of the net. 45-second shifts.\nCoach adds a new puck when one leaves.","v":"half","k":1,"o":[{"type":"player","x":130,"y":25,"role":"F","num":1,"team":"A"},{"type":"player","x":148,"y":40,"role":"F","num":2,"team":"A"},{"type":"player","x":140,"y":62,"role":"F","num":3,"team":"A"},{"type":"player","x":160,"y":18,"role":"F","num":1,"team":"B"},{"type":"player","x":172,"y":55,"role":"F","num":2,"team":"B"},{"type":"player","x":150,"y":52,"role":"F","num":3,"team":"B"},{"type":"puck","x":151,"y":42},{"type":"coach","x":104,"y":80,"num":1}],"l":[{"k":"carry","c":"#111827","s":1,"p":[[148,40],[160,46]]},{"k":"pass","c":"#111827","s":2,"p":[[160,46],[140,62]]},{"k":"skate","c":"#dc2626","s":2,"p":[[150,52],[143,59]]},{"k":"skate","c":"#2563eb","s":1,"p":[[130,25],[146,30]]}]}},{"id":"ex1004","added":"2026-12-14","ages":["U10","U12","U14"],"tags":["Passing","Rushes"],"by":"","team":"","d":{"n":"3-lane passing weave","m":10,"t":"Three lanes. Middle carries, passes wide and goes behind.\nEvery player touches the puck twice before the blue line.\nFinish with a shot on the far net.","v":"full","k":1,"o":[{"type":"player","x":30,"y":15,"role":"F","num":1,"team":"A"},{"type":"player","x":30,"y":42.5,"role":"F","num":2,"team":"A"},{"type":"player","x":30,"y":70,"role":"F","num":3,"team":"A"},{"type":"puck","x":33,"y":42.5},{"type":"player","x":185.5,"y":42.5,"role":"G","num":1,"team":"B"}],"l":[{"k":"carry","c":"#111827","s":1,"p":[[30,42.5],[55,42.5]]},{"k":"skate","c":"#2563eb","s":1,"p":[[30,15],[70,18],[100,40],[130,62]]},{"k":"skate","c":"#16a34a","s":1,"p":[[30,70],[70,67],[100,45],[132,24]]},{"k":"pass","c":"#111827","s":2,"p":[[55,42.5],[70,18]]},{"k":"pass","c":"#111827","s":3,"p":[[100,40],[132,24]]},{"k":"carry","c":"#111827","s":4,"p":[[132,24],[160,34]]},{"k":"shot","c":"#111827","s":5,"p":[[160,34],[188.5,42]]}]}},{"id":"ex1005","added":"2026-12-12","ages":["U12","U14","U16+"],"tags":["Battles","Puck control"],"by":"Coach Ray M.","team":"River City 14U AA","d":{"n":"Corner 1-on-1 battle","m":10,"t":"Coach dumps the puck into the corner. Both race for it.\nWin it, protect it, and take it to the net. 20-second shifts.","v":"zone","k":1,"o":[{"type":"coach","x":140,"y":42.5,"num":1},{"type":"pucks","x":138,"y":36},{"type":"player","x":150,"y":70,"role":"F","num":1,"team":"A"},{"type":"player","x":150,"y":55,"role":"D","num":1,"team":"B"},{"type":"player","x":185.5,"y":42.5,"role":"G","num":1,"team":"B"}],"l":[{"k":"shot","c":"#111827","s":1,"p":[[142,44],[192,78]]},{"k":"skate","c":"#2563eb","s":2,"p":[[150,70],[189,77]]},{"k":"skate","c":"#dc2626","s":2,"p":[[150,55],[184,70]]},{"k":"carry","c":"#111827","s":3,"p":[[189,77],[178,60],[176,47]]},{"k":"shot","c":"#111827","s":4,"p":[[176,47],[188.5,42.5]]}]}},{"id":"ex1006","added":"2026-12-10","ages":["U14","U16+"],"tags":["Power play"],"by":"Coach Lee W.","team":"Valley HS","d":{"n":"Power play umbrella","m":15,"t":"5-on-4 in the zone. Point walks the line, half walls stay wide.\nLook for the one-timer from the weak side. Net-front screens.\n2 minutes, then switch units.","v":"zone","k":1,"o":[{"type":"player","x":128,"y":42.5,"role":"D","num":1,"team":"A"},{"type":"player","x":152,"y":10,"role":"F","num":1,"team":"A"},{"type":"player","x":152,"y":75,"role":"F","num":2,"team":"A"},{"type":"player","x":178,"y":42.5,"role":"F","num":3,"team":"A"},{"type":"player","x":160,"y":42.5,"role":"F","num":4,"team":"A"},{"type":"player","x":150,"y":30,"role":"F","num":1,"team":"B"},{"type":"player","x":150,"y":55,"role":"F","num":2,"team":"B"},{"type":"player","x":170,"y":32,"role":"D","num":1,"team":"B"},{"type":"player","x":170,"y":53,"role":"D","num":2,"team":"B"},{"type":"player","x":185.5,"y":42.5,"role":"G","num":1,"team":"B"},{"type":"puck","x":153,"y":12}],"l":[{"k":"pass","c":"#111827","s":1,"p":[[153,12],[128,42.5]]},{"k":"pass","c":"#111827","s":2,"p":[[128,42.5],[152,73]]},{"k":"shot","c":"#dc2626","s":3,"p":[[152,73],[188.5,44]]}]}},{"id":"ex1007","added":"2026-12-08","ages":["U8","U10"],"tags":["Fun","Skating"],"by":"Coach Jen K.","team":"Northside Mites","d":{"n":"Sharks and minnows","m":6,"t":"Minnows skate from one end to the other. Sharks try to tag them.\nTagged minnows become sharks. Last minnow wins.\nAdd pucks for older groups.","v":"full","k":1,"o":[{"type":"player","x":18,"y":12,"role":"F","num":1,"team":"A"},{"type":"player","x":18,"y":30,"role":"F","num":2,"team":"A"},{"type":"player","x":18,"y":48,"role":"F","num":3,"team":"A"},{"type":"player","x":18,"y":66,"role":"F","num":4,"team":"A"},{"type":"player","x":100,"y":30,"role":"F","num":1,"team":"B"},{"type":"player","x":100,"y":56,"role":"F","num":2,"team":"B"}],"l":[{"k":"skate","c":"#2563eb","s":1,"p":[[18,12],[80,16],[182,14]]},{"k":"skate","c":"#2563eb","s":1,"p":[[18,30],[90,24],[182,32]]},{"k":"skate","c":"#2563eb","s":1,"p":[[18,48],[85,58],[182,50]]},{"k":"skate","c":"#2563eb","s":1,"p":[[18,66],[95,72],[182,68]]},{"k":"skate","c":"#dc2626","s":1,"p":[[100,30],[115,22]]},{"k":"skate","c":"#dc2626","s":1,"p":[[100,56],[110,66]]}]},"reports":1,"why":["Wrong age group"]},{"id":"ex1008","added":"2026-12-01","ages":["U10","U12","U14"],"tags":["Rushes","Shooting"],"by":"Center Line Sports","team":"","pick":true,"d":{"n":"2-on-1 rush","m":12,"t":"F1 carries wide, F2 drives the middle lane.\nD1 skates backward and takes away the pass.\nF1 passes across, F2 shoots far side.","v":"half","k":1,"o":[{"type":"player","x":128,"y":24,"role":"F","num":1,"team":"A"},{"type":"player","x":128,"y":62,"role":"F","num":2,"team":"A"},{"type":"player","x":150,"y":42.5,"role":"D","num":1,"team":"B"},{"type":"player","x":185.5,"y":42.5,"role":"G","num":1,"team":"B"},{"type":"puck","x":130.5,"y":25},{"type":"pucks","x":104,"y":42.5},{"type":"cone","x":112,"y":12},{"type":"cone","x":112,"y":73},{"type":"coach","x":106,"y":79,"num":1}],"l":[{"k":"carry","c":"#111827","s":1,"p":[[128,24],[145,20],[162,27]]},{"k":"skate","c":"#2563eb","s":1,"p":[[128,62],[148,67],[166,60]]},{"k":"back","c":"#dc2626","s":1,"p":[[150,42.5],[171,44]],"x":1},{"k":"pass","c":"#111827","s":2,"p":[[162,27],[166,60]]},{"k":"skate","c":"#111827","s":2,"p":[[162,27],[172,32],[180,36]]},{"k":"shot","c":"#111827","s":3,"p":[[166,60],[188.5,44.5]]}]}}]});
+    const libWas = await page.evaluate(() => db.library.length);
+    await page.evaluate(() => ACT.exOpen());
+    await page.waitForSelector('#modal .exCard');
+    ok(await page.locator('#modal .exCard').count() === 9, 'nine drills listed');
+    await page.selectOption('#exAge', 'U8'); ok(await page.locator('#modal .exCard').count() === 2, 'age filter'); await page.selectOption('#exAge', '');
+    await page.fill('#exQ', 'breakout'); ok(await page.locator('#modal .exCard').count() === 1, 'search'); await page.fill('#exQ', '');
+    await page.screenshot({ path: path.join(out, `${D}-exchange.png`) });
+    // open one and copy it into the plan and the library
+    const n0 = await page.evaluate(() => plan.drills.length);
+    await page.locator('#modal .exCard').first().click(); await page.waitForSelector('#modal .exBig');
+    await page.click('#modal [data-act=exAdd]');
+    ok(await page.evaluate(n => plan.drills.length === n + 1 && /drill exchange, shared by Coach Ray M\./.test(drill.notes) && drill.objects.length > 5, n0), 'copied into the plan');
+    await page.evaluate(() => ACT.exOpen()); await page.waitForSelector('#modal .exCard'); await page.locator('#modal .exCard').nth(1).click(); await page.click('#modal [data-act=exLib]');
+    ok(await page.evaluate(n => db.library.length === n + 1 && db.library[db.library.length - 1].tags.includes('Skating'), libWas), 'copied into the library');
+    // share this drill
+    await page.evaluate(() => ACT.exSend()); await page.waitForSelector('#exOwn');
+    await page.click('#exAgesT [data-v=U12]'); await page.fill('#exBy', 'Coach Test');
+    await page.click('#modal [data-act=exSendGo]'); ok(/tick the box/.test(await page.textContent('#exSMsg')), 'asks to confirm');
+    await page.check('#exOwn'); await page.click('#modal [data-act=exSendGo]'); await page.waitForFunction(() => window.__ex.submits.length === 1 && /Shared/.test(document.querySelector('#modal h3').textContent));
+    const sub = await page.evaluate(() => window.__ex.submits);
+    ok(sub.length === 1 && sub[0].sport === 'hockey' && sub[0].ages[0] === 'U12' && sub[0].by === 'Coach Test' && sub[0].own === true && sub[0].d.o.length > 0, 'submitted');
+    ok(!JSON.stringify(sub[0].d).includes('"pname"'), 'no roster names sent');
+    await page.click('#modal >> text=See the exchange'); await page.waitForSelector('#modal .exYours');
+    ok(await page.locator('#modal .exCard').count() === 10, 'own share shows right away');
+    // report one
+    await page.locator('#modal .exCard').nth(3).click(); await page.click('#modal [data-act=exReport]'); await page.click('#modal [data-act=exReportGo]');
+    await page.waitForFunction(() => window.__ex.reports.length === 1); ok(await page.evaluate(() => window.__ex.reports[0].sport === 'hockey'), 'report sent');
+    // admin: unlist one, publish with a backup first
+    await page.evaluate(() => { localStorage.setItem('cls.exchange.admin', JSON.stringify('github_pat_test')); ACT.exAdmin(); }); await page.waitForSelector('#modal .exAdm');
+    await page.locator('#modal [data-act=exAdmUnlist]').first().click(); await page.click('#modal [data-act=exPublish]');
+    await page.waitForFunction(() => window.__ex.puts.length >= 2);
+    const puts = await page.evaluate(() => window.__ex.puts.map(p => ({ u: p.u, sha: p.b.sha, n: /backups/.test(p.u) ? 0 : JSON.parse(decodeURIComponent(escape(atob(p.b.content)))).drills.length })));
+    ok(/backups\/hockey-/.test(puts[0].u) && /contents\/exchange\/hockey\.json$/.test(puts[1].u) && puts[1].sha === 'abc' && puts[1].n === 8, 'backup, then the list without the unlisted drill');
+    // a drill with unsafe values is cleaned before it is drawn
+    const bad = await page.evaluate(() => { const d = unpackDrill({ n: 'x', o: [{ type: 'player', x: 1, y: 1, color: '"/><img src=x onerror=alert(1)>' }], l: [{ k: 'skate', c: 'red" x="', s: 1, p: [[1, 1], [2, 2]] }] }); return d.objects[0].color === undefined && d.lines[0].color === '#111827'; });
+    ok(bad, 'unsafe colors dropped');
+    await page.evaluate(() => { localStorage.removeItem('cls.exchange.admin'); window.fetch = window.__exReal; closeModal(); });
   });
 
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });
@@ -989,7 +1076,7 @@ for (const dev of DEVICES) {
     const link = await a.evaluate(() => setupLink());
     const b = await openApp(ctxB, link);
     await b.waitForFunction(() => db.plans.some(p => p.name === 'Sync test'));
-    const bNames = await b.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    const bNames = await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
     ok(bNames === 'Sample practice|Sync test', bNames);
     ok(await b.evaluate(() => !location.hash), 'setup link removed from the address');
     // A change on B reaches A; a deletion on B removes it on A.
@@ -1000,10 +1087,10 @@ for (const dev of DEVICES) {
     await a.evaluate(() => syncNow());
     ok(await a.evaluate(() => !db.plans.some(p => p.name === 'Renamed on B')), 'deletion synced');
     // Both devices change the same plan before syncing: both versions are kept.
-    await a.evaluate(async () => { const p = db.plans[0]; p.notesA = 1; p.name = 'Edited on A'; p.updated = Date.now(); await saveNow(); });
-    await b.evaluate(async () => { const p = db.plans[0]; p.name = 'Edited on B'; p.updated = Date.now() + 5; await saveNow(); });
+    await a.evaluate(async () => { const p = db.plans.filter(p => !p.book)[0]; p.notesA = 1; p.name = 'Edited on A'; p.updated = Date.now(); await saveNow(); });
+    await b.evaluate(async () => { const p = db.plans.filter(p => !p.book)[0]; p.name = 'Edited on B'; p.updated = Date.now() + 5; await saveNow(); });
     await a.evaluate(() => syncNow()); await b.evaluate(() => syncNow()); await a.evaluate(() => syncNow());
-    const aN = await a.evaluate(() => db.plans.map(p => p.name).sort().join('|')), bN = await b.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    const aN = await a.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|')), bN = await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
     ok(aN === bN && aN.includes('Edited on B') && aN.includes('Edited on A (other device)'), aN + ' / ' + bN);
     ok(!a.errors.length && !b.errors.length, a.errors.concat(b.errors).join('; '));
     // Device C is a Home Screen app that can't open links: it pastes the setup link in Settings → Sync.
@@ -1013,7 +1100,7 @@ for (const dev of DEVICES) {
     await c.fill('#syLink', 'Here you go: ' + link);
     await c.click('[data-act=syncUseLink]');
     await c.waitForFunction(() => syncOn() && syncState().last);
-    const cN = await c.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    const cN = await c.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
     ok(cN === aN, 'pasted link joins: ' + cN);
     // Two devices write at the same moment (gists are last-writer-wins): a deletion lost in the race comes back deleted.
     const victim = await a.evaluate(async () => { const p = newPlan('Delete me'); db.plans.push(p); await saveNow(); await syncNow(); return p.id; });
@@ -1064,9 +1151,56 @@ for (const dev of DEVICES) {
       localStorage.setItem('hockeyPlanner.v1', JSON.stringify({ plans: [{ id: 'old1', name: 'Old plan', date: '2026-01-05', drills: [{ id: 'd1', name: 'Old drill', minutes: 5, objects: [], lines: [] }] }], cur: 'old1', curDrill: 'd1' }));
     });
     const p = await openApp(ctx);
-    ok(await p.evaluate(() => db.plans.length === 1 && plan.name === 'Old plan' && !!store.idb));
+    ok(await p.evaluate(() => db.plans.filter(p => !p.book).length === 1 && plan.name === 'Old plan' && !!store.idb));
     const keys = await p.evaluate(() => store.getAll().then(a => Object.keys(a)));
     ok(keys.includes('plan:old1') && keys.includes('meta'), keys.join(','));
+    await ctx.close();
+  });
+
+  await test(D, 'Playbook: Plans stays first, power play / penalty kill formations, flip, add to practice, print', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); // a new device
+    const p = await openApp(ctx);
+    // Hockey opens on Plans (PLAYBOOK.first is false); the Playbook is the second tab
+    let s = await p.evaluate(() => ({ book: !!plan.book, tabs: [...document.querySelectorAll('.pbtabs button')].map(b => b.textContent.trim()), books: db.plans.filter(x => x.book).length }));
+    ok(!s.book && s.books === 1 && /Plans/.test(s.tabs[0]) && /Playbook/.test(s.tabs[1]), JSON.stringify(s));
+    await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
+    s = await p.evaluate(() => ({ plays: plan.drills.length, list: document.querySelectorAll('#pbList .pbi').length, calls: plan.drills.map(d => d.call), inPlans: [...document.querySelectorAll('#planList .pitem')].some(e => /Playbook/.test(e.textContent)) }));
+    ok(s.plays === 11 && s.list === 11 && s.calls.includes('PP1') && s.calls.includes('PK1') && !s.inPlans, JSON.stringify(s));
+    // Tag filter
+    await p.click('#pbChips [data-v="Penalty kill"]');
+    const pk = await p.evaluate(() => [...document.querySelectorAll('#pbList .pbi b')].map(b => b.textContent));
+    ok(pk.length === 2 && pk.every(n => /Box|Diamond/.test(n)), pk.join(','));
+    await p.click('#pbChips [data-v=""]');
+    // New play: sides are 5 on 5 / Power play / Penalty kill
+    await p.click('#pbSec [data-act=pbNew]');
+    const sides = await p.evaluate(() => [...document.querySelectorAll('#modal .pbseg button')].map(b => b.textContent));
+    ok(sides.join('|') === '5 on 5|Power play|Penalty kill', sides.join('|'));
+    await p.click('#modal .pbseg [data-v=special]');
+    await p.click('#modal .fcard >> nth=0');
+    s = await p.evaluate(() => ({ a: drill.objects.filter(o => o.type === 'player' && o.team === 'A').length, b: drill.objects.filter(o => o.type === 'player' && o.team === 'B').length, f: drill.formation, view: drill.view }));
+    ok(s.a === 5 && s.b === 5 && s.f === 'PP 1-3-1' && s.view === 'half', JSON.stringify(s));
+    // Flip mirrors top to bottom and swaps Right/Left in the name
+    await p.evaluate(() => { drill.name = 'Right side overload'; });
+    const before = await p.evaluate(() => ({ y: drill.objects.map(o => o.y), n: plan.drills.length }));
+    await p.click('#pbPlay [data-act=pbFlip]');
+    const after = await p.evaluate(() => ({ name: drill.name, y: drill.objects.map(o => o.y), n: plan.drills.length }));
+    ok(after.n === before.n + 1 && after.name === 'Left side overload' && after.y.every((y, i) => Math.abs(y - (85 - before.y[i])) < .02), JSON.stringify(after.name));
+    // Add a play to a practice: a linked period in Plans
+    await p.click('#pbList .pbi >> nth=0');
+    const playId = await p.evaluate(() => drill.id);
+    await p.click('#pbPlay [data-act=pbAdd]'); await p.click('#modal [data-act=pbAddGo]');
+    await p.click('.pbtabs [data-v=prac]');
+    s = await p.evaluate(() => ({ book: !!plan.book, plays: drill.plays, badge: !!document.querySelector('#drillList .ditem.on .pbadge') }));
+    ok(!s.book && s.plays && s.plays[0] === playId && s.badge, JSON.stringify(s));
+    // Print
+    await p.click('.pbtabs [data-v=book]');
+    await p.evaluate(() => { window.print = () => {}; });
+    for (const m of ['band', 'pics', 'sheet']) { await p.evaluate(m => ACT.pbPrintGo({ dataset: { v: m } }), m);
+      ok(await p.evaluate(m => document.querySelector(m === 'sheet' ? '#printArea .cs section' : '#printArea .wb') !== null, m), 'print ' + m); }
+    // Saved like any plan: the new and flipped plays survive a reload
+    await p.reload(); await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
+    ok(await p.evaluate(() => db.plans.filter(x => x.book).length === 1 && db.plans.find(x => x.book).drills.length === 13), 'reload');
+    ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });
 
@@ -1080,7 +1214,7 @@ for (const dev of DEVICES) {
     await b.evaluate(() => { store.chan.onmessage = null; });
     await a.evaluate(() => { plan.name = 'A edit'; touch(); return saveNow(); });
     await b.evaluate(() => { plan.name = 'B edit'; touch(); return saveNow(); });
-    const names = await b.evaluate(() => db.plans.map(p => p.name).sort());
+    const names = await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort());
     ok(names.includes('A edit') && names.some(n => n.startsWith('B edit')), names.join(' | '));
     await ctx.close();
   });

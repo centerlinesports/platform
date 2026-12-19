@@ -2,7 +2,8 @@
 // A sport opts in by importing this module (after actions.js) and exporting PLAYBOOK from its
 // samples.js: {view, formations:[{id,name,side?,objs()}], samples(), tags:[…], flipWords:[[a,b],…],
 // first (true: a new device opens on the Playbook tab), practiceLabel (the other tab's name, 'Plans' if unset),
-// sides ([[side, label]] for the ＋ Play tabs; formations may carry group (a heading) and view),
+// sides ([[side, label]] for the ＋ Play tabs, ids offense|defense|special|flag; football's labels if unset;
+// formations may carry group (a heading) and view), sheetHint (example tags in the call sheet button),
 // pack ([{id,tags,drill}] ready-made plays, never saved until added) and books ([{id,name,note,plays:[pack ids]}]
 // age-level sets of the pack)}.
 //
@@ -30,6 +31,8 @@ import { $, clone, esc, toast, uid } from './util.js';
 
 /* ---------------- the playbook plan ---------------- */
 export const isBook=p=>!!(p&&p.book);
+// A sport whose Playbook is not the main tab (hockey) lets 🟢 Rookie hide it (level.js); football's never hides.
+G.pbOptional=PLAYBOOK.first===false;
 export const bookOf=()=>G.db&&G.db.plans.find(isBook);
 const pbPractices=()=>G.db.plans.filter(p=>!p.book);
 const pbUntouched=p=>p.sample&&p.sample===p.updated;
@@ -123,6 +126,7 @@ body.book #drawerBody [data-sec="plans"],body.book #drawerBody [data-sec="plan"]
 #pbChip b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pbChip code{font:700 11.5px ui-monospace,Menlo,monospace;background:#facc15;color:#111;border-radius:4px;padding:1px 5px;margin-right:5px}
 body.running #pbChip{display:none}
+@media (max-width:500px){#pbChip{font-size:11px;padding:3px 7px;left:6px;top:6px;max-width:58%}#pbChip b{font-size:12px}#pbChip code{font-size:10.5px}}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 10px}
 .fcard{border:1px solid #cbd5e1;border-radius:10px;padding:6px;text-align:center;font-size:12.5px;font-weight:600;background:#fff;color:inherit;position:relative}
 .fcard svg{width:100%;height:auto;border-radius:6px;display:block;margin-bottom:4px}
@@ -167,7 +171,9 @@ body.running #pbChip{display:none}
 }`; document.head.append(pbCss);
 
 const pbBody=$('#drawerBody');
-pbBody.insertAdjacentHTML('afterbegin',`<div class="pbtabs" role="tablist" aria-label="Playbook or practice"><button role="tab" data-act="pbTab" data-v="book">${SPORT.emoji} Playbook</button><button role="tab" data-act="pbTab" data-v="prac">📋 ${esc(PLAYBOOK.practiceLabel||'Plans')}</button></div>
+// Tab order follows PLAYBOOK.first: football puts Playbook first, hockey keeps Plans first.
+const pbTabBook=`<button role="tab" data-act="pbTab" data-v="book">${SPORT.emoji} Playbook</button>`, pbTabPrac=`<button role="tab" data-act="pbTab" data-v="prac">📋 ${esc(PLAYBOOK.practiceLabel||'Plans')}</button>`;
+pbBody.insertAdjacentHTML('afterbegin',`<div class="pbtabs" role="tablist" aria-label="Playbook or practice">${PLAYBOOK.first===false?pbTabPrac+pbTabBook:pbTabBook+pbTabPrac}</div>
 <div class="sec" id="pbSec" data-sec="book"><div class="sech"><span>Playbook</span><span class="edit-only"><button class="sm" data-act="pbPrint">🖨 Print</button> <button class="sm" data-act="pbNew">＋ Play</button></span></div>
 <div class="pbtop"><input id="pbQ" type="search" placeholder="Search plays, calls, tags" aria-label="Search plays" autocomplete="off"></div><div class="pbchips" id="pbChips"></div><div id="pbList"></div></div>`);
 $('[data-sec="drill"] .dcard').insertAdjacentHTML('afterend','<div id="pbPlay"></div>');
@@ -180,20 +186,22 @@ function pbShown(){ const b=bookOf(); if(!b) return []; const q=G.pbQ.trim().toL
   return b.drills.filter(d=>(!G.pbTag||pbTagsOf(d).includes(G.pbTag))&&(!q||[d.name,d.call,d.formation,d.notes,...pbTagsOf(d)].join(' ').toLowerCase().includes(q))); }
 // A small picture of a play: only the part of the field with players and lines, turned so the
 // long side runs across, in team colors. light:true for print (white background).
+// PLAYBOOK.mini {bg, ink} sets the picture's surface (football: grass with white lines; hockey: ice).
 export function playMini(d,w=72,h=48,light=false){
+  const M=PLAYBOOK.mini||{}, bg=light?'#fff':(M.bg||'#3f8a42');
   const pts=[...d.objects.filter(o=>o.type==='player'||o.type==='puck'),...d.lines.flatMap(l=>l.points)];
-  if(!pts.length) return `<svg width="${w}" height="${h}" viewBox="0 0 3 2" style="background:${light?'#fff':'#3f8a42'}"></svg>`;
+  if(!pts.length) return `<svg width="${w}" height="${h}" viewBox="0 0 3 2" style="background:${bg}"></svg>`;
   let x0=Math.min(...pts.map(p=>p.x)), x1=Math.max(...pts.map(p=>p.x)), y0=Math.min(...pts.map(p=>p.y)), y1=Math.max(...pts.map(p=>p.y));
   const pad=4; x0-=pad; x1+=pad; y0-=pad; y1+=pad;
   const turn=(x1-x0)<(y1-y0); // turn it so the offense goes up the picture
   const T=turn?(p=>[p.y-y0,x1-p.x]):(p=>[p.x-x0,p.y-y0]), vw=turn?y1-y0:x1-x0, vh=turn?x1-x0:y1-y0;
-  const f=n=>Math.round(n*10)/10, ink=light?'#111':'#fff', k=Math.max(vw,vh)/70;
+  const f=n=>Math.round(n*10)/10, ink=light?'#111':(M.ink||'#fff'), k=Math.max(vw,vh)/70;
   const lines=d.lines.map(l=>{ const dash=l.kind==='pass'?`${f(3*k)} ${f(2.4*k)}`:l.kind==='back'?`${f(1.2*k)} ${f(2*k)}`:'';
-    const c=l.color==='#111827'||(!light&&l.color==='#ffffff')?ink:l.color;
+    const c=l.color==='#111827'||(!light&&!M.ink&&l.color==='#ffffff')?ink:l.color;
     return `<polyline points="${l.points.map(p=>T(p).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${f((l.kind==='carry'?2.6:1.8)*k)}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
   const team=t=>(G.settings.teams[t]||G.settings.teams.A).color;
   const objs=d.objects.filter(o=>o.type==='player').map(o=>{ const [x,y]=T(o); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.3*k)}" fill="${team(o.team)}" stroke="${light?'#111':'#fff'}" stroke-width="${f(.7*k)}"/>`; }).join('');
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${f(vw)} ${f(vh)}" preserveAspectRatio="xMidYMid meet" style="background:${light?'#fff':'#3f8a42'}" aria-hidden="true">${lines}${objs}</svg>`; }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${f(vw)} ${f(vh)}" preserveAspectRatio="xMidYMid meet" style="background:${bg}" aria-hidden="true">${lines}${objs}</svg>`; }
 
 function pbRenderList(){ const box=$('#pbList'); if(!box||!isBook(G.plan)) return;
   const tags=pbAllTags(); if(G.pbTag&&!tags.includes(G.pbTag)) G.pbTag='';
@@ -214,7 +222,7 @@ function pbRenderPanel(){
     $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join('');
     const sum=$('#sumDrill'); if(sum) sum.textContent=G.drill.name||'Play';
     pbRenderList(); pbRenderPlayBox(ed);
-    chip.hidden=false; chip.innerHTML=`<b>${esc(G.drill.name||'Play')}</b>${G.drill.call?`<code>${esc(G.drill.call)}</code>`:''}${esc([G.drill.formation,pbTagsOf(G.drill)[0]].filter(Boolean).join(' · '))}`; }
+    chip.hidden=false; chip.innerHTML=`<b>${esc(G.drill.name||'Play')}</b>${G.drill.call?`<code>${esc(G.drill.call)}</code>`:''}${esc([...new Set([G.drill.formation,pbTagsOf(G.drill)[0]].filter(Boolean))].filter((t,i,a)=>!a.some((u,j)=>j!==i&&u.includes(t))).join(' · '))}`; }
   else { pbRenderLinkBox(ed); const ps=linkedPlays(G.drill); chip.hidden=!ps.length;
     if(ps.length){ const ix=Math.min(+G.drill.playIx||0,ps.length-1); chip.innerHTML=`<b>${ps.length>1?`Play ${ix+1} of ${ps.length}: `:''}${esc(ps[ix].name)}</b>${ps.map(p=>p.call?`<code>${esc(p.call)}</code>`:'').join('')}`; } } }
 
@@ -289,12 +297,14 @@ function pbFlipPlay(){ const d=G.drill, b=G.plan, H=AI_PACK.h; const c=clone(d);
   b.drills.splice(b.drills.indexOf(d)+1,0,c); G.drill=c; resetEditor(); touch(); saveNow(); renderAll(); toast(`Flipped: “${c.name}” is a new play`); }
 
 /* ---------------- add plays to a practice ---------------- */
+// How a period is run; a pack can rename these (PLAYBOOK.how, e.g. hockey's Walk-through).
+const pbHowL=()=>({air:'vs air',scout:'vs scout team',live:'Live',...(PLAYBOOK.how||{})});
 function pbOpenAdd(){
   const b=bookOf(), ps=[...pbPractices()].sort((x,y)=>(y.updated||0)-(x.updated||0)), last=ps.find(p=>p.id===G.pbLastPrac)||ps[0];
   G.pbHow=G.pbHow||'scout';
   openModal(`<h3>＋ Add to a practice</h3>
    <label class="fld" style="margin-top:0">Practice plan<select id="pbTo" class="pbsel">${ps.map(p=>`<option value="${p.id}"${p===last?' selected':''}>${esc(p.name||'Practice')}</option>`).join('')}<option value="new">＋ New practice plan</option></select></label>
-   <div class="fld" style="margin-bottom:0">How you'll run it</div><div class="pbseg" id="pbHow">${[['air','vs air'],['scout','vs scout team'],['live','Live']].map(([v,l])=>`<button class="${G.pbHow===v?'on':''}" data-act="pbHow" data-v="${v}">${l}</button>`).join('')}</div>
+   <div class="fld" style="margin-bottom:0">How you'll run it</div><div class="pbseg" id="pbHow">${Object.entries(pbHowL()).map(([v,l])=>`<button class="${G.pbHow===v?'on':''}" data-act="pbHow" data-v="${v}">${l}</button>`).join('')}</div>
    <div class="pbnums"><label>Minutes <input id="pbMin" type="number" min="1" max="90" inputmode="numeric" value="10"></label><label>Reps of each play <input id="pbReps" type="number" min="1" max="30" inputmode="numeric" value="4"></label></div>
    <div class="pbsub">Plays in this period</div><div class="pbpick" id="pbPick">${b.drills.map(d=>`<label><input type="checkbox" value="${d.id}"${d===G.drill?' checked':''}>${playMini(d,44,30)}<span class="t">${esc(d.name)}</span>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</label>`).join('')}</div>
    <p class="note">The practice gets one drill for the period that links to these plays. Change a play in the Playbook and the practice shows the new version.</p>
@@ -304,7 +314,7 @@ function pbAddGo0(){
   const ids=[...document.querySelectorAll('#pbPick input:checked')].map(i=>i.value); if(!ids.length){ toast('Pick at least one play'); return; }
   const b=bookOf(), plays=ids.map(id=>b.drills.find(d=>d.id===id)).filter(Boolean);
   let p=G.db.plans.find(x=>x.id===$('#pbTo').value); if(!p){ p=newPlan(); p.drills=[]; G.db.plans.push(p); }
-  const min=Math.max(1,Math.min(90,+$('#pbMin').value||10)), reps=Math.max(1,Math.min(30,+$('#pbReps').value||4)), how={air:'vs air',scout:'vs scout team',live:'live'}[G.pbHow]||'vs air';
+  const min=Math.max(1,Math.min(90,+$('#pbMin').value||10)), reps=Math.max(1,Math.min(30,+$('#pbReps').value||4)), how=(pbHowL()[G.pbHow]||pbHowL().air).toLowerCase();
   const d=newDrill('Team: '+(plays.length>2?plays[0].name+` + ${plays.length-1} more`:plays.map(x=>x.name).join(' + ')));
   d.minutes=min; d.plays=plays.map(x=>x.id); d.playIx=0;
   d.notes=`Run ${how}, ${reps} rep${reps>1?'s':''} of each play.\n`+plays.map(x=>`${x.call?x.call+' · ':''}${x.name}`).join('\n');
@@ -316,7 +326,7 @@ function pbOpenPrint(){ const n=pbShown().length, f=G.pbTag||G.pbQ.trim();
   openModal(`<h3>🖨 Print plays</h3><p class="note" style="margin-top:0">Prints the ${n} play${n===1?'':'s'} ${f?'now shown in the Playbook list (search or tag filter on)':'in your Playbook'}.</p><div class="plist">
    <button class="btn" data-act="pbPrintGo" data-v="band"><b>Wristband cards</b><span>4.5 × 2.5 in cards, 16 calls each: number, call and play name. Cut on the dashed lines.</span></button>
    <button class="btn" data-act="pbPrintGo" data-v="pics"><b>Wristband cards with pictures</b><span>6 plays per card, each with a small diagram</span></button>
-   <button class="btn" data-act="pbPrintGo" data-v="sheet"><b>Call sheet</b><span>One page for the sideline, plays grouped by tag (Run, Pass, 3rd down, Red zone…)</span></button>
+   <button class="btn" data-act="pbPrintGo" data-v="sheet"><b>Call sheet</b><span>One page for the sideline, plays grouped by tag (${esc(PLAYBOOK.sheetHint||'Run, Pass, 3rd down, Red zone…')})</span></button>
    <button class="btn" data-act="pbPrintGo" data-v="plays"><b>Play sheets</b><span>Every play with its diagram and notes, about 6 per page</span></button></div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 function pbDoPrint(mode){ const plays=pbShown(), pa=$('#printArea'); closeModal();

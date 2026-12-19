@@ -7,6 +7,7 @@
 
 ## Features
 
+- **🟢 Rookie, 🔵 Coach, 🟣 Pro levels:** pick how much of the app shows (asked once on first open; ⚙︎ Settings or ⋯ → Level to change; ⋯ → 👁 Show everything for a moment). A display setting only: everything stays free, hidden features keep their data
 - Full-size 105 × 68 m field with standard markings, Full, Half, and Third views for either end, and pinch to zoom
 - Five field styles (striped grass, checkerboard, horizontal stripes, flat coaching board, whiteboard), chosen by picture, plus a separate print style (for example, print on Whiteboard to save ink)
 - Custom center logo: a round crest with your team name, a shield with your initials (your own colors), or your own uploaded logo
@@ -71,6 +72,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 
 ## How it works (technical)
 
+- **Levels (technical).** `/shared/planner/level.js`, imported after `actions.js`. `G.settings.level` is `rookie`, `coach` or `pro` (per device), `G.settings.showAll` is the 👁 Show everything override. `applyLevel()` (first in `G.hooks.pre`) sets `<body data-level>`, and one generated style sheet hides each feature's selectors below its level (`FEATURES` in level.js; selectors of features a sport lacks match nothing). Toolbar tools go through `G.toolOff(t)` in `render.js`; `SPORT.proTools` lists a pack's Pro-only tools. Nothing is removed from saved data. Test browsers (`navigator.webdriver`) start in Pro and skip the first-run picker unless `window.__levelPicker` is set.
 - **Shared core plus a soccer pack.** Hockey and soccer run the same code: the planner core in `/shared/planner/` (editor, animation, storage, run mode, library, links, video, printing, settings, sync). `src/` holds only what is soccer: field geometry and views, words and line names (`sport.js`), field styles, goals, balls, markers, poles, gear and the center logo (`markup.js`), the soccer-only controls (`ui.js`), and the sample plan, templates and tags (`samples.js`). A fix in the core reaches both apps; see `/shared/README.md` for the pack contract.
 - **Source in modules, shipped as one file.** `build.mjs` (Node, no dependencies) calls `buildPlanner()` in `/shared/planner/build.mjs`, which joins the core and pack modules in the order `main.js` imports them, drops the `import`/`export` lines, and inlines them into `soccer.html`. The shipped app stays one file, so it works offline, on GitHub Pages, and when opened straight from a folder. Edit `src/` or `/shared/planner/`, then run `node soccer/build.mjs` (and `node hockey/build.mjs` after a core change) and commit the results. To try the modules without building, serve the repo (for example `python3 -m http.server`) and open `/soccer/src/app.html`. Its import map sends the core's `sport/...` imports to `src/`. CI fails if `soccer.html` doesn't match the source.
 - **Field.** SVG, 200 units long for 105 m (`MU` = 200/105 units per metre), so the field is 200 × 129.5 units.
