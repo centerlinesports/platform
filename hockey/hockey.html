@@ -366,7 +366,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.19.14';
+const APP_VERSION='2026.12.19.15';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15}};
@@ -380,6 +380,14 @@ const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry
   lane:{label:'Lane',speed:30,still:true,wide:true}};
 const COLORS=['#111827','#dc2626','#2563eb','#16a34a','#ea580c','#9333ea'];
 const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
+// 👥 Team (shared/planner/people.js): roster positions, and the lines a coach fills from the roster.
+// A slot is [label, drill roles it fits]: Use lines puts the slot's player on a drill player with
+// that role (exact label first). fill: roster positions that go in the set; open: players with no
+// position can fill it too.
+const TEAM={positions:['F','C','LW','RW','D','G'],lineSets:[
+  {id:'f',label:'Forward lines',one:'Line',count:4,slots:[['LW',['LW','W','F']],['C',['C','F']],['RW',['RW','W','F']]],fill:['F','C','LW','RW','W'],open:true},
+  {id:'d',label:'Defense pairs',one:'D pair',count:3,slots:[['LD',['LD','D']],['RD',['RD','D']]],fill:['D','LD','RD'],open:true},
+  {id:'g',label:'Goalies',one:'Goalie',count:2,slots:[['G',['G']]],fill:['G']}]};
 const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90},halfL:{x:-2.5,y:-2.5,w:105.5,h:90},zoneL:{x:-2.5,y:-2.5,w:81,h:90}};
 const OBJ_NAMES={player:'Player',coach:'Coach',ref:'Referee',linesman:'Linesman',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text',number:'Number',tire:'Tire',stick:'Stick',bumper:'Bumper',gear:'Training gear'};
 const GEAR=[['tire','Tire'],['stick','Stick'],['bumper','Bumper']];
@@ -469,6 +477,7 @@ const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[],coaches:[],focus:[]},objects:[],lines:[]}; }
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[],coaches:Array.isArray(st.coaches)?st.coaches.map(x=>String(x||'').slice(0,30)):[],focus:Array.isArray(st.focus)?st.focus.map(x=>String(x||'').slice(0,80)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
+  if(d.video!=null&&!(typeof d.video==='string'&&/^https:\/\/\S+$/i.test(d.video))) delete d.video; if(d.useLines!=null){ const u={}; if(d.useLines&&typeof d.useLines==='object') for(const [k,v] of Object.entries(d.useLines)) if(+v>=1&&+v<=9) u[k]=+v; if(Object.keys(u).length) d.useLines=u; else delete d.useLines; }
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
   d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),...(l.solid?{solid:true}:{}),...(+l.op?{op:Math.min(.9,Math.max(.1,+l.op))}:{}),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
@@ -760,7 +769,7 @@ function storeDown(){ store.down=true; const d=normDB(freshDB()); d.plans[0].nam
 const metaOf=d=>({v:2,cur:d.cur,curDrill:d.curDrill,lastBackup:d.lastBackup||0,snooze:d.snooze||0,created:d.created||Date.now()});
 G.saveT=0, G.writing=Promise.resolve();
 function save(){ clearTimeout(G.saveT); G.saveT=setTimeout(saveNow,250); }
-function saveNow(){ clearTimeout(G.saveT); G.saveT=0; if(!G.db) return G.writing; if(G.plan) G.db.cur=G.plan.id; if(G.drill) G.db.curDrill=G.drill.id;
+function saveNow(){ clearTimeout(G.saveT); G.saveT=0; if(!G.db) return G.writing; if(G.plan&&G.db.plans.includes(G.plan)){ G.db.cur=G.plan.id; if(G.drill) G.db.curDrill=G.drill.id; }
   G.writing=G.writing.then(()=>persist(G.db)).catch(e=>{ console.error(e); toast('Could not save — storage may be full'); }); return G.writing; }
 function persist(d,first){
   if(store.down) return Promise.resolve(); // the saved plans didn't load: never write over them
@@ -1535,7 +1544,7 @@ function renderStnChart(){ const el=$('#stnChart'), st=G.drill.stations; if(!el|
   if(tot) tot.textContent=`${st.n} rotations × ${st.every} min = ${used} min${m&&m!==used?` (drill is ${m} min)`:''}`;
   const ng=G.plan.groups&&G.plan.groups.length;
   el.innerHTML=`<div class="fld" style="margin:8px 0 2px">Rotation chart</div>`+stnChartH(G.plan,G.drill,'stnc',true)+`<p class="note" style="margin:4px 0 0">Each group moves to the next station when the timer goes off. ${ng?`Uses this plan's ${ng} groups from 👥 Groups.`:`Make groups in 👥 Groups to rotate real players.`}</p>`; }
-function renderDrawer(){ renderCaptions(); renderStations();
+function renderDrawer(){ renderCaptions(); renderStations(); renderTeamBox();
   renderPlanList(); renderDrillList();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!canEdit(); };
   setV('#pName',G.plan.name); setV('#pDate',G.plan.date||''); setV('#dName',G.drill.name); setV('#dMin',G.drill.minutes); setV('#dNotes',G.drill.notes);
@@ -1866,12 +1875,12 @@ async function shareOrDownload(blob,name,mime){
 }
 const FILE_VERSION=2;
 function exportPlans(plans,name,all){ const data={app:APP_NAME,version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
-  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); }
+  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); if(G.settings.lines) data.lines=clone(G.settings.lines); }
   return shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name,'application/json'); }
 function readFileData(data){ // accepts every file format this app has written
   if(Array.isArray(data)) return {version:1,plans:data,library:[],roster:null};
   const plans=data.plans||(data.plan?[data.plan]:(data.drills?[data]:[]));
-  return {version:+data.version||1,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster||null}; }
+  return {version:+data.version||1,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster||null,lines:data.lines&&typeof data.lines==='object'?data.lines:null}; }
 G.chooseRes=null;
 function choose(title,body,buttons,extra=''){ return new Promise(res=>{ G.chooseRes=res;
   openModal(`<h3>${title}</h3>${body}${extra}<div class="row">${buttons.map(([v,l,pri])=>`<button class="btn ${pri?'pri':''}" data-choose="${v}">${l}</button>`).join('')}</div>`); }); }
@@ -1900,7 +1909,7 @@ $('#fileIn').addEventListener('change',async e=>{
     if(j<0){ G.db.library.push(x); libN++; } else if(x.saved>G.db.library[j].saved){ G.db.library[j]=x; libN++; } }
   for(const raw of file.templates||[]){ const t=normTpl(clone(raw)); if(t&&!G.db.templates.some(x=>x.id===t.id)){ G.db.templates.push(t); libN++; } }
   let rosterMsg=''; const r=file.roster; if(r&&((r.A||[]).length||(r.B||[]).length)){ const mine=G.settings.roster||{A:[],B:[]};
-    if(!(mine.A||[]).length&&!(mine.B||[]).length){ G.settings.roster={A:r.A||[],B:r.B||[]}; saveSettings(); rosterMsg=', roster added'; } }
+    if(!(mine.A||[]).length&&!(mine.B||[]).length){ G.settings.roster={A:r.A||[],B:r.B||[]}; if(file.lines) G.settings.lines=file.lines; saveSettings(); rosterMsg=', roster added'; } }
   if(first){ G.plan=first; G.drill=first.drills[0]; } else if(!G.db.plans.includes(G.plan)){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; }
   else G.drill=G.plan.drills.find(d=>d.id===G.drill.id)||G.plan.drills[0];
   clearHistory(); resetEditor(); saveNow(); renderAll();
@@ -2181,7 +2190,8 @@ function renderRunBar(){ const bar=$('#runBar'); if(!bar) return; if(!G.run||!G.
   <button class="rb go" data-act="runToggle">${G.run.paused?(runElapsed()>0?'▶︎ Resume':'▶︎ Start'):'⏸ Pause'}</button>
   <button class="rb" data-act="runNotes" aria-pressed="${G.notesOpen}">📝 Notes</button><button class="rb" data-act="attend" aria-label="Attendance and groups">👥</button>
   <button class="rb" data-act="runNext">${nx?'Next ▶︎':'Finish 🏁'}</button>`;
-  const rn=$('#runNotes'); rn.hidden=!G.notesOpen; const caps=Object.keys(G.drill.captions||{}).sort((a,b)=>a-b).map(k=>`Step ${k}: ${G.drill.captions[k]}`).join('\n'), gt=groupsText(G.plan); rn.textContent=[rotationText(),G.drill.notes||'No notes for this drill.',caps,gt].filter(Boolean).join('\n\n');
+  const rn=$('#runNotes'); rn.hidden=!G.notesOpen; const caps=Object.keys(G.drill.captions||{}).sort((a,b)=>a-b).map(k=>`Step ${k}: ${G.drill.captions[k]}`).join('\n'), gt=groupsText(G.plan); rn.textContent=[rotationText(),G.drill.notes||'No notes for this drill.',caps,linesNotes(G.drill),gt].filter(Boolean).join('\n\n');
+  if(G.drill.video&&/^https:\/\//i.test(G.drill.video)){ const a=document.createElement('a'); a.href=G.drill.video; a.target='_blank'; a.rel='noopener'; a.className='rvid'; a.textContent='▶︎ Watch the video'; rn.append('\n\n',a); }
   renderRunClock(); }
 document.addEventListener('visibilitychange',()=>{ if(G.run&&document.visibilityState==='visible') keepAwake(true); });
 function runResume(){ try{ const r=JSON.parse(localStorage.getItem(RUNKEY)); if(!r) return; const p=G.db.plans.find(x=>x.id===r.planId);
@@ -2193,11 +2203,15 @@ function runResume(){ try{ const r=JSON.parse(localStorage.getItem(RUNKEY)); if(
 
 /* ================= roster ================= */
 function setRoster(o,rid){ const r=rid&&((G.settings.roster||{})[o.team]||[]).find(x=>x.id===rid); if(r){ o.rid=r.id; o.pname=r.name; o.jersey=r.num; } else { delete o.rid; delete o.pname; delete o.jersey; } }
-function rosterText(t){ return ((G.settings.roster||{})[t]||[]).map(r=>(r.num?r.num+' ':'')+r.name).join('\n'); }
+function rosterText(t){ return ((G.settings.roster||{})[t]||[]).map(r=>(r.num?r.num+' ':'')+r.name+(r.pos?' '+r.pos:'')).join('\n'); }
 function parseRoster(t,text){ const old=(G.settings.roster||{})[t]||[], used=new Set(), out=[];
-  for(const line of String(text||'').split('\n')){ const m=/^\s*#?(\d{1,3})?\s*[-–.:]?\s*(.*?)\s*$/.exec(line); if(!m) continue; const num=m[1]||'', name=(m[2]||'').slice(0,40); if(!name&&!num) continue;
+  for(const line of String(text||'').split('\n')){ const m=/^\s*#?(\d{1,3})?\s*[-–.:]?\s*(.*?)\s*$/.exec(line); if(!m) continue; const num=m[1]||''; let name=(m[2]||''), pos='';
+    // A position at the end ("17 Jake Smith C" or "… (C)") if it is one of the sport's positions.
+    const pm=/^(.+?)\s+\(?([A-Za-z]{1,3})\)?$/.exec(name), hit=pm&&(TEAM.positions||ROLES).find(x=>x.toLowerCase()===pm[2].toLowerCase());
+    if(hit&&(/\(/.test(name)||/\s/.test(pm[1].trim())||pm[2]===pm[2].toUpperCase())){ name=pm[1].trim(); pos=hit; }
+    name=name.slice(0,40); if(!name&&!num) continue;
     let r=old.find(x=>!used.has(x.id)&&name&&x.name.toLowerCase()===name.toLowerCase())||old.find(x=>!used.has(x.id)&&num&&x.num===num&&!name);
-    r=r?{...r,num,name}:{id:uid(),num,name}; used.add(r.id); out.push(r); }
+    r=r?{...r,num,name,pos:pos||r.pos||''}:{id:uid(),num,name,pos}; used.add(r.id); out.push(r); }
   return out; }
 function syncRosterNames(){ // keep the copy of each name on players in sync with the roster
   for(const p of G.db.plans){ let ch=false; for(const d of p.drills) for(const o of d.objects){ if(o.type!=='player'||!o.rid) continue; const r=((G.settings.roster||{})[o.team]||[]).find(x=>x.id===o.rid);
@@ -2226,6 +2240,128 @@ function openAttend(){ const all=rosterAll();
 function makeGroups(n,shuffle){ const here=rosterAll().filter(r=>r.team==='A'&&isPresent(r.id)).map(r=>r.id); const list=here.length?here:rosterAll().filter(r=>isPresent(r.id)).map(r=>r.id);
   if(shuffle) for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
   const g=[...Array(n)].map(()=>[]); list.forEach((id,i)=>g[i%n].push(id)); G.plan.groups=g; touch(); save(); openAttend(); }
+
+/* ================= 👥 Team: players, positions, lines, attendance record ================= */
+/* The roster lives in settings (per device, like before) as {A:[{id,num,name,pos}],B:[…]}.
+   Lines are the sport pack's TEAM.lineSets (hockey: forward lines, D pairs, goalies), saved as
+   settings.lines = {f:[[rid,rid,rid],…], d:[…], g:[…]} for Team A. A drill that uses lines keeps
+   d.useLines = {f:1, d:2, g:1} (1-based, 0 = none) and its players get names by position, again
+   whenever the lines or roster change. Names never go into drill links (share.js strips them). */
+const LINE_SETS=TEAM.lineSets||[];
+const POSITIONS=TEAM.positions||ROLES;
+G.teamTab='players'; G.teamSide='A'; G.teamPaste=false;
+const rosOf=t=>((G.settings.roster||{})[t]||[]);
+const rosterById=id=>rosterAll().find(r=>r.id===id)||null;
+const shortName=r=>r?(r.num?'#'+r.num+' ':'')+r.name:'';
+function teamSaved(){ saveSettings(); syncRosterNames(); applyLinesAll(); refresh(); renderTeamBox(); }
+/* Lines */
+function linesData(){ const L=G.settings.lines=G.settings.lines&&typeof G.settings.lines==='object'?G.settings.lines:{};
+  for(const s of LINE_SETS){ const a=Array.isArray(L[s.id])?L[s.id]:(L[s.id]=[]); for(let i=0;i<s.count;i++){ const g=Array.isArray(a[i])?a[i]:(a[i]=[]); for(let j=0;j<s.slots.length;j++) if(typeof g[j]!=='string') g[j]=''; g.length=s.slots.length; } a.length=s.count; }
+  return L; }
+const lineName=(s,i)=>s.count>1?`${s.one} ${i+1}`:s.one;
+function lineText(s,i,names){ const g=linesData()[s.id][i]; return s.slots.map((sl,j)=>{ const r=rosterById(g[j]); return r?(names===false?sl[0]:`${sl[0]} ${shortName(r)}`):''; }).filter(Boolean).join(', '); }
+// Fill empty spots from Team A's roster: players here today first by exact position, then by
+// any position the set takes, then (forward lines and D pairs) players with no position.
+function fillLines(){ const L=linesData(), used=new Set(LINE_SETS.flatMap(s=>L[s.id].flat()).filter(Boolean));
+  const pool=rosOf('A').filter(r=>!used.has(r.id)&&(!G.plan||isPresent(r.id))); let n=0;
+  const take=(s,test)=>{ for(let i=0;i<s.count;i++) for(let j=0;j<s.slots.length;j++){ if(L[s.id][i][j]) continue; const k=pool.findIndex(r=>test(r,s.slots[j])); if(k<0) continue; L[s.id][i][j]=pool.splice(k,1)[0].id; n++; } };
+  for(const s of LINE_SETS) take(s,(r,sl)=>r.pos===sl[0]);
+  for(const s of LINE_SETS) take(s,r=>(s.fill||[]).includes(r.pos));
+  for(const s of LINE_SETS) if(s.open) take(s,r=>!r.pos);
+  return n; }
+// Put the chosen lines' names on a drill's Team A players, matched by the role on each player.
+function applyLines(d){ const u=d&&d.useLines; if(!u||!LINE_SETS.length) return false; const L=linesData(); let ch=false; const taken=new Set();
+  const ps=d.objects.filter(o=>o.type==='player'&&o.team==='A');
+  for(const s of LINE_SETS){ const n=+u[s.id]||0; if(!n||!L[s.id][n-1]) continue; const g=L[s.id][n-1], got=[];
+    for(const pass of [0,1]) s.slots.forEach((sl,j)=>{ if(got[j]) return; const o=ps.find(p=>!taken.has(p.id)&&(pass?sl[1].includes(p.role||'F'):(p.role||'F')===sl[0])); if(o){ taken.add(o.id); got[j]=o; } });
+    got.forEach((o,j)=>{ if(!o) return; const before=o.rid||''; setRoster(o,g[j]||''); if((o.rid||'')!==before) ch=true; }); }
+  return ch; }
+function applyLinesAll(){ if(!LINE_SETS.length||!G.db) return; let ch=false; for(const p of G.db.plans) for(const d of p.drills) if(d.useLines&&applyLines(d)) ch=true; if(ch){ touch(); save(); } }
+function useLinesText(d){ const u=d&&d.useLines; if(!u) return ''; return LINE_SETS.filter(s=>+u[s.id]).map(s=>lineName(s,+u[s.id]-1)).join(' · '); }
+/* Attendance record: practices dated today or earlier where attendance was taken (p.att). */
+function attRecord(){ const out={}, now=today(); for(const p of (G.db?G.db.plans:[])){ if(!p.att||(p.date||'')>now) continue;
+  for(const r of rosterAll()){ const a=out[r.id]||(out[r.id]=[0,0]); a[1]++; if(!p.absent.includes(r.id)) a[0]++; } } return out; }
+/* The 👥 Team window */
+function openTeam(tab){ if(typeof tab==='string') G.teamTab=tab; if(G.teamTab==='lines'&&!LINE_SETS.length) G.teamTab='players';
+  const t=G.settings.teams, side=G.teamSide, rs=rosOf(side), rec=attRecord();
+  const tabs=[['players','Players'],...(LINE_SETS.length?[['lines','Lines']]:[])];
+  let h=`<div class="shead" style="margin-bottom:6px"><h3>👥 Team</h3><button class="btn" data-act="closeModal">Done</button></div>
+   ${tabs.length>1?`<div class="tmseg" role="tablist">${tabs.map(([id,l])=>`<button role="tab" aria-selected="${G.teamTab===id}" class="${G.teamTab===id?'on':''}" data-act="teamTab" data-v="${id}">${l}</button>`).join('')}</div>`:''}<div class="teamc">`;
+  if(G.teamTab==='players'){
+    h+=`<div class="tmseg sm">${['A','B'].map(k=>`<button class="${side===k?'on':''}" data-act="teamSide" data-v="${k}"><i style="background:${esc(t[k].color)}"></i>${esc(t[k].name)} <small>${rosOf(k).length}</small></button>`).join('')}</div>
+    <p class="note" style="margin-top:4px">Names stay on this device. Drill links never include them, and parent links only if you turn names on.</p>
+    ${rs.length?`<div class="rhead"><span>#</span><span>Name</span><span>Pos</span><span title="Practices here, of practices where you took attendance">Here</span><span></span></div>`:''}
+    <div class="rlist">${rs.map(r=>{ const a=rec[r.id]; return `<div class="rrow" data-id="${r.id}"><input class="rnum" data-f="num" value="${esc(r.num)}" inputmode="numeric" maxlength="3" aria-label="Jersey number"><input class="rname" data-f="name" value="${esc(r.name)}" maxlength="40" aria-label="Name"><select data-f="pos" aria-label="Position"><option value="">–</option>${POSITIONS.map(p=>`<option${r.pos===p?' selected':''}>${p}</option>`).join('')}</select><span class="ratt">${a?a[0]+'/'+a[1]:'–'}</span><button class="rx" data-act="rosDel" data-id="${r.id}" aria-label="Remove ${esc(r.name)}">✕</button></div>`; }).join('')||`<p class="note">No players yet. Add them one at a time, or paste a list.</p>`}</div>
+    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="rosAdd">＋ Add player</button><button class="btn" data-act="rosPaste" aria-pressed="${G.teamPaste}">📋 Paste a list</button></div>
+    ${G.teamPaste?`<label class="fld">One player per line: number, name, then position if you like.<textarea id="rosPasteTa" rows="7" placeholder="17 Jake Smith C&#10;4 Ava Lee D&#10;30 Sam Cole G">${esc(rosterText(side))}</textarea></label><div class="row"><button class="btn pri" data-act="rosPasteGo">Use this list</button></div>`:''}
+    ${G.plan?`<p class="note">Who's here today is in <a href="#" data-act="attend">👥 Attendance &amp; groups</a> for “${esc(G.plan.name)}”. The Here column counts practices where you took attendance.</p>`:''}`;
+  } else {
+    const L=linesData(), opts=(cur,s,sl)=>{ const list=rosOf('A').slice().sort((a,b)=>((b.pos===sl[0])*2+(s.fill||[]).includes(b.pos))-((a.pos===sl[0])*2+(s.fill||[]).includes(a.pos)));
+      return `<option value="">–</option>`+list.map(r=>`<option value="${r.id}"${r.id===cur?' selected':''}>${esc(shortName(r))}${r.pos&&r.pos!==sl[0]?' ('+esc(r.pos)+')':''}${G.plan&&!isPresent(r.id)?' · away':''}</option>`).join(''); };
+    const away=G.plan?LINE_SETS.flatMap(s=>L[s.id].flatMap((g,i)=>g.filter(id=>id&&!isPresent(id)).map(id=>`${esc(shortName(rosterById(id)))} (${lineName(s,i)})`))):[];
+    h+=rosOf('A').length?'':`<p class="note">Add ${esc(t.A.name)}'s players on the Players tab first.</p>`;
+    h+=away.length?`<p class="tmwarn">⚠︎ Away for “${esc(G.plan.name)}”: ${away.join(', ')}</p>`:'';
+    h+=LINE_SETS.map(s=>`<h4>${s.label}</h4>`+L[s.id].map((g,i)=>`<div class="lnrow"><b>${lineName(s,i)}</b><div class="lnslots">${s.slots.map((sl,j)=>`<label class="lns"><span>${sl[0]}</span><select data-ln="${s.id}.${i}.${j}" aria-label="${lineName(s,i)} ${sl[0]}">${opts(g[j],s,sl)}</select></label>`).join('')}</div></div>`).join('')).join('');
+    h+=`<div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="linesFill">✨ Fill empty spots</button><button class="btn" data-act="linesClear">Clear all</button></div>
+    <p class="note">Fill uses players here today, by position. Then in a drill, <b>🏒 Use lines</b> puts these names on its players: LW, C and RW from the forward line, LD and RD (or D) from the D pair, G from the goalie. Players marked F or W take any forward spot.</p>`;
+  }
+  openModal(h+'</div>');
+  modal.querySelector('.mcard').classList.add('teamcard');
+  modal.querySelector('.teamc').addEventListener('change',teamChange); }
+function teamChange(e){ const el=e.target;
+  if(el.dataset.ln){ const [s,i,j]=el.dataset.ln.split('.'); const L=linesData(), v=el.value;
+    if(v) for(const st of LINE_SETS) for(const g of L[st.id]) for(let k=0;k<g.length;k++) if(g[k]===v) g[k]=''; // a player sits in one spot
+    L[s][+i][+j]=v; teamSaved(); openTeam(); return; }
+  const f=el.dataset.f, row=el.closest('.rrow'); if(!f||!row) return; const r=rosOf(G.teamSide).find(x=>x.id===row.dataset.id); if(!r) return;
+  r[f]=f==='num'?el.value.replace(/\D/g,'').slice(0,3):f==='name'?el.value.trim().slice(0,40):el.value; if(f==='num') el.value=r.num;
+  teamSaved(); }
+function rosAdd(){ G.settings.roster=G.settings.roster||{A:[],B:[]}; const list=G.settings.roster[G.teamSide]=rosOf(G.teamSide); const r={id:uid(),num:'',name:'',pos:''}; list.push(r); saveSettings(); openTeam();
+  const inp=modal.querySelector(`.rrow[data-id="${r.id}"] .rname`); if(inp){ inp.focus(); inp.scrollIntoView({block:'nearest'}); } }
+function rosDel(id){ const r=rosOf(G.teamSide).find(x=>x.id===id); if(!r) return; if(r.name&&!confirm(`Remove ${r.name} from the roster? Drills that show this name go back to a plain label.`)) return;
+  G.settings.roster[G.teamSide]=rosOf(G.teamSide).filter(x=>x!==r); const L=linesData(); for(const s of LINE_SETS) for(const g of L[s.id]) for(let k=0;k<g.length;k++) if(g[k]===id) g[k]='';
+  teamSaved(); openTeam(); }
+function rosPasteGo(){ const ta=$('#rosPasteTa'); if(!ta) return; G.settings.roster=G.settings.roster||{A:[],B:[]}; G.settings.roster[G.teamSide]=parseRoster(G.teamSide,ta.value); G.teamPaste=false; teamSaved(); openTeam(); toast(`${rosOf(G.teamSide).length} players`); }
+/* 🏒 Use lines on this drill */
+function openUseLines(){ if(!LINE_SETS.length) return; const L=linesData(), u=G.drill.useLines||{};
+  const any=LINE_SETS.some(s=>L[s.id].some(g=>g.some(Boolean)));
+  if(!any){ openModal(`<h3>🏒 Use lines</h3><p>Set up your lines first: players, then forward lines, D pairs and goalies.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="team" data-v="lines">Set up lines</button></div>`); return; }
+  openModal(`<h3>🏒 Use lines on “${esc(G.drill.name)}”</h3><p class="note" style="margin-top:0">Players in this drill get names by position (${esc(G.settings.teams.A.name)} only). When you change your lines, this drill follows.</p>
+   ${LINE_SETS.map(s=>`<label class="fld">${s.label}<select class="ulsel" data-ul="${s.id}"><option value="0">None</option>${L[s.id].map((g,i)=>g.some(Boolean)?`<option value="${i+1}"${+u[s.id]===i+1?' selected':''}>${lineName(s,i)}: ${esc(lineText(s,i))}</option>`:'').join('')}</select></label>`).join('')}
+   <div class="row"><button class="btn" data-act="team" data-v="lines">Edit lines</button><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="useLinesGo">Use</button></div>`); }
+function useLinesGo(){ const u={}; modal.querySelectorAll('[data-ul]').forEach(s=>{ if(+s.value) u[s.dataset.ul]=+s.value; });
+  pushUndo(); if(Object.keys(u).length){ G.drill.useLines=u; applyLines(G.drill); } else delete G.drill.useLines; commit(); closeModal(); renderTeamBox();
+  toast(Object.keys(u).length?'Lines on this drill: '+useLinesText(G.drill):'This drill no longer follows your lines'); }
+/* This drill: lines row (hockey) and a video link, under Notes */
+function renderTeamBox(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; let box=$('#teamBox');
+  if(!box){ notes.closest('label').insertAdjacentHTML('afterend','<div id="teamBox"></div>'); box=$('#teamBox');
+    box.addEventListener('change',e=>{ if(e.target.id!=='dVideo') return; const v=e.target.value.trim(); if(v&&!/^https:\/\/\S+$/i.test(v)){ toast('Use a link that starts with https://'); e.target.value=G.drill.video||''; return; } if(v) G.drill.video=v.slice(0,400); else delete G.drill.video; touch(); save(); renderTeamBox(); }); }
+  if(box.contains(document.activeElement)&&box.dataset.k===G.drill.id) return; box.dataset.k=G.drill.id; const ed=canEdit(), ut=useLinesText(G.drill);
+  box.innerHTML=(LINE_SETS.length?`<div class="tlrow"><span>🏒 Lines</span><b>${ut?esc(ut):'<span class="note">not used</span>'}</b>${ed?`<button class="sm" data-act="useLines">${ut?'Change':'Use lines'}</button>`:''}</div>`:'')
+   +`<label class="fld">Video link <span class="note">(YouTube or any https link: shows in Run practice and parent links)</span><input id="dVideo" type="url" inputmode="url" maxlength="400" placeholder="https://youtu.be/…" value="${esc(G.drill.video||'')}"${ed?'':' disabled'}></label>`
+   +(G.drill.video&&/^https:\/\//i.test(G.drill.video)?`<a class="tvid" href="${esc(G.drill.video)}" target="_blank" rel="noopener">▶︎ Watch the video</a>`:''); }
+// Lines on this drill, with names, for Run practice notes.
+function linesNotes(d){ const u=d&&d.useLines; if(!u) return ''; return LINE_SETS.filter(s=>+u[s.id]).map(s=>`${lineName(s,+u[s.id]-1)}: ${lineText(s,+u[s.id]-1)||'—'}`).join('\n'); }
+(()=>{ const st=document.createElement('style'); st.id='teamCss'; st.textContent=`
+.tmseg{display:flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:3px;margin:0 0 8px}
+.tmseg button{flex:1;border:0;background:none;border-radius:8px;min-height:36px;font-weight:600;color:#334155;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.tmseg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tmseg.sm button{min-height:32px;font-size:13px}.tmseg i{width:10px;height:10px;border-radius:50%;display:inline-block}.tmseg small{color:#64748b;font-weight:500}
+.rhead,.rrow{display:grid;grid-template-columns:46px minmax(0,1fr) 58px 38px 30px;gap:5px;align-items:center}
+.rhead{font-size:11.5px;font-weight:600;color:#64748b;margin:6px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+.rrow{margin:4px 0}.rrow input,.rrow select{min-width:0;width:100%;font-size:16px;height:36px;border:1px solid #cbd5e1;border-radius:8px;padding:0 6px;background:#fff}
+.rrow .rnum{text-align:center}.rrow select{padding:0 2px}.ratt{font-size:12.5px;color:#475569;text-align:center}
+.rx{border:0;background:none;color:#94a3b8;font-size:16px;height:36px;border-radius:8px}.rx:hover{background:#fee2e2;color:#b91c1c}
+.lnrow{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.lnrow>b{width:62px;flex:none;font-size:13.5px;padding-top:9px}
+.lnslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px;flex:1;min-width:0}
+.lns{display:flex;align-items:center;gap:5px;min-width:0}.lns span{width:24px;flex:none;font-size:12px;font-weight:700;color:#64748b;text-align:right}
+.lns select{flex:1;min-width:0;width:100%;font-size:16px;height:36px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+.tmwarn{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 9px;font-size:13.5px;margin:4px 0 6px}
+.tlrow{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:14px}.tlrow>span{font-weight:600;color:#334155}.tlrow>b{flex:1;font-weight:600}
+.tvid{display:inline-block;margin:4px 0 2px;font-weight:600}
+.mcard.teamcard{max-width:560px}
+.ulsel{display:block;width:100%;font-size:16px;height:40px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;margin-top:3px}
+@media (max-width:380px){.rhead,.rrow{grid-template-columns:38px minmax(0,1fr) 50px 30px 22px;gap:4px}.rrow input,.rrow select{padding:0 4px}.lnrow{flex-direction:column;gap:3px}.lnrow>b{width:auto;padding-top:0}.lnslots{width:100%}}
+`; document.head.appendChild(st); })();
 
 /* ---------- shared/planner/history.js ---------- */
 // Plan version history and templates.
@@ -2362,11 +2498,11 @@ const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fr
 async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
-  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,st:d.stations&&d.stations.n?d.stations:undefined,
+  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
     l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
 // Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
-function unpackDrill(p){ p=cleanPacked(p); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0};
+function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
   d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
@@ -2437,7 +2573,8 @@ function sharedPlanRemove(){ const a=G.sharedPlanDraft; G.sharedPlanDraft=null; 
   if(p){ G.db.plans=G.db.plans.filter(x=>x!==p); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(x=>x.id===a.prevId)||G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); }
   renderAll(); toast('Shared plan removed'); }
 async function checkHashDrill(){
-  const h=location.hash; if(!/(drill|plan)=/.test(h)) return; history.replaceState(null,'',location.pathname+location.search);
+  const h=location.hash; if(/#teamg?=/.test(h)){ checkTeamHash(h); return; } // 👪 team page: keep the link so families can bookmark it (parents.js)
+  if(!/(drill|plan)=/.test(h)) return; history.replaceState(null,'',location.pathname+location.search);
   try{ const p=/plan=/.test(h)&&await readPlanCode(h); if(p){ showSharedPlan(p); return; } const d=await readDrillCode(h); if(d) showSharedDrill(d); }catch(e){ toast('That link is damaged or incomplete'); } }
 function openPasteLink(){
   openModal(`<h3>🔗 Open a shared link</h3><p class="note" style="margin-top:0">Paste a drill or plan link someone sent you. Handy on iPhone and iPad, where links open in Safari instead of the Home Screen app.</p>
@@ -2451,6 +2588,201 @@ async function pasteLinkGo(){ const t=$('#pasteUrl').value;
 .shrow{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.shrow svg{display:block;width:100%;height:auto}.shrow>div{padding:5px 8px 7px}.shrow b{display:block;font-size:14px}.shrow small{color:#64748b}
 @media (max-width:480px){.shplan{grid-template-columns:1fr 1fr;gap:6px}.shrow b{font-size:12.5px}}`; document.head.append(st); })();
 addEventListener('hashchange',()=>{ if(G.db) checkHashDrill(); });
+
+/* ---------- shared/planner/parents.js ---------- */
+// 👪 Parent & player link: a read-only team page that families open in any browser.
+// It shows the practices the coach ticks, with each drill's diagram, notes, captions and
+// video link, and plays any drill on the rink. No account and no server of ours:
+//  - Snapshot link: #team=<code>, the practices packed into the link itself (share.js linkCode).
+//  - Team page link: #teamg=<gist id>.<key>, one link for the season. The coach's app keeps an
+//    encrypted file in a secret gist on the coach's own GitHub (the 🔄 Sync token) and updates it
+//    after each sync. The key is in the link only (made from the sync key, so every one of the
+//    coach's devices updates the same page); GitHub only ever holds scrambled data.
+// Player names go in only if the coach turns them on, and then first names and numbers only.
+
+/* ================= what goes on the page ================= */
+const PV_FILE=SPORT.id+'-team-page.json', PV_API='https://api.github.com';
+const PV_SEEN=DBNAME+'.teamView'; // a family's device: the last team link opened, and the page (for the rink, offline)
+const dayOf=s=>{ const d=new Date((s||'')+'T12:00'); return isNaN(d)?null:d; };
+const addDays=(s,n)=>{ const d=dayOf(s)||new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const pvOpts=()=>({notes:true,names:false,msg:'',...(G.settings.parentView||{})});
+// Ticked practices (p.parents, saved with the plan so it syncs) from a week ago on, by date.
+const pvPlans=()=>G.db.plans.filter(p=>p.parents&&(p.date||'')>=addDays(today(),-7)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.startTime||'').localeCompare(b.startTime||'')).slice(0,12);
+function pvDrill(d,o){ const q=packDrill(d); if(!o.notes){ delete q.t; delete q.cp; }
+  if(d.video&&/^https:\/\//i.test(d.video)) q.vu=d.video;
+  if(o.names){ const nm={}; d.objects.forEach((ob,i)=>{ const r=rosterOf(ob); if(r&&(r.name||r.num)) nm[i]=[firstName(r.name),String(r.num||'')]; }); if(Object.keys(nm).length) q.nm=nm; }
+  return q; }
+function pvPayload(plans,o){ const t=G.settings.teams.A;
+  return {v:1,s:SPORT.id,tn:t.name,tc:t.color,msg:String(o.msg||'').slice(0,400),nm:o.names?1:0,nt:o.notes?1:0,at:Date.now(),
+    p:plans.map(p=>({n:p.name,dt:p.date||'',tm:p.startTime||'',d:p.drills.map(d=>pvDrill(d,o))}))}; }
+const pvHash=x=>gsHash({...x,at:0});
+function pvUnpack(x){ if(!x||!Array.isArray(x.p)) throw new Error('format');
+  return {team:String(x.tn||'Team').slice(0,40),color:/^#[0-9a-f]{6}$/i.test(x.tc||'')?x.tc:'#1d4ed8',msg:String(x.msg||'').slice(0,400),at:+x.at||0,names:!!x.nm,sport:x.s||SPORT.id,
+    plans:x.p.slice(0,12).map(q=>({name:String(q.n||'Practice').slice(0,80),date:/^\d{4}-\d\d-\d\d$/.test(q.dt||'')?q.dt:'',time:/^\d{1,2}:\d\d$/.test(q.tm||'')?q.tm:'',
+      drills:(Array.isArray(q.d)?q.d:[]).slice(0,40).map(z=>{ const d=unpackDrill(z); if(typeof z.vu==='string'&&/^https:\/\/\S+$/i.test(z.vu)) d.video=z.vu.slice(0,400); else delete d.video;
+        if(z.nm&&typeof z.nm==='object') for(const [i,v] of Object.entries(z.nm)){ const o=d.objects[+i]; if(o&&o.type==='player'&&Array.isArray(v)){ o.pname=String(v[0]||'').slice(0,12); o.jersey=String(v[1]||'').slice(0,3); } }
+        return d; })}))}; }
+
+/* ================= the coach's side: 👪 Parent & player link ================= */
+const pvSync=()=>{ try{ return JSON.parse(localStorage.getItem(SYNC.key)||'null'); }catch(e){ return null; } };
+const pvToken=()=>{ const s=pvSync(); return s&&s.token&&s.k?s:null; };
+async function pvKey(){ const s=pvToken(); if(!s) return ''; const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('team-page:'+SPORT.id+':'+s.k)); return gsB64.enc(new Uint8Array(h)); }
+async function pvGh(path,opt={}){ const s=pvToken(); if(!s) throw Object.assign(new Error('Turn on Sync first'),{code:'nosync'});
+  const r=await fetch(PV_API+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+s.token,...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===404) throw Object.assign(new Error('missing'),{code:'missing'}); if(r.status===401||r.status===403) throw Object.assign(new Error('GitHub turned down the Sync token'),{code:'auth'});
+  if(!r.ok) throw new Error('GitHub error '+r.status); return r; }
+async function pvFind(){ const c=G.settings.teamPage; if(c&&c.gist) return c.gist;
+  for(let page=1;page<=5;page++){ const list=await (await pvGh(`/gists?per_page=100&page=${page}`)).json(); const g=list.find(x=>x.files&&x.files[PV_FILE]); if(g) return g.id; if(list.length<100) break; }
+  return ''; }
+async function pvReadGist(id,key,auth){ const r=auth?await pvGh('/gists/'+id):await fetch(PV_API+'/gists/'+id,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+  if(!auth&&r.status===404) throw Object.assign(new Error('missing'),{code:'missing'}); if(!r.ok) throw Object.assign(new Error('GitHub error '+r.status),{code:r.status===403||r.status===429?'rate':'http'});
+  const g=await r.json(), f=g.files&&g.files[PV_FILE]; if(!f) throw Object.assign(new Error('missing'),{code:'missing'});
+  const text=f.truncated&&f.raw_url?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content; return gsUnseal(text,key); }
+const pvLiveLink=(id,key)=>`${/^https?:$/.test(location.protocol)?location.origin+location.pathname:`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html`}#teamg=${id}.${key}`;
+// Publish (create or update) the team page. Options come from this device, or from the page itself
+// when another of the coach's devices made it (keepOpts), so a quiet update never changes them.
+async function pvPublish(keepOpts){ const key=await pvKey(); if(!key) throw Object.assign(new Error('Turn on Sync first'),{code:'nosync'});
+  let id=await pvFind(), old=null; if(id){ try{ old=await pvReadGist(id,key,true); }catch(e){ if(e.code==='missing'){ id=''; delete G.settings.teamPage; } else if(e.code!=='key'&&e.code!=='format') throw e; } }
+  const o=keepOpts&&old?{notes:!!old.nt,names:!!old.nm,msg:old.msg||''}:pvOpts(); const data=pvPayload(pvPlans(),o);
+  if(old&&pvHash(old)===pvHash(data)) { G.settings.teamPage={gist:id,at:+old.at||0}; return {id,key,changed:false}; }
+  const content=await gsSeal(data,key,'team-page');
+  if(id) await pvGh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[PV_FILE]:{content}}})});
+  else { if(keepOpts) return {id:'',key,changed:false}; id=(await (await pvGh('/gists',{method:'POST',body:JSON.stringify({description:`${SPORT.name} team page for families (encrypted)`,public:false,files:{[PV_FILE]:{content}}})})).json()).id; }
+  G.settings.teamPage={gist:id,at:data.at}; saveSet(); return {id,key,changed:true}; }
+const saveSet=()=>saveSettings();
+// After a sync: quietly bring an existing team page up to date (never makes a new one).
+G.pvBusy=false;
+// Another of the coach's devices may have made the page: look for it once per visit.
+G.pvLooked=false;
+async function pvAuto(){ if(G.pvBusy||!pvToken()||G.pvView||(!(G.settings.teamPage&&G.settings.teamPage.gist)&&G.pvLooked)) return; G.pvBusy=true; G.pvLooked=true;
+  try{ await pvPublish(true); }catch(e){ if(e.code==='missing'){ delete G.settings.teamPage; saveSet(); } } finally{ G.pvBusy=false; } }
+async function pvStop(){ const c=G.settings.teamPage; if(!c||!c.gist) return; if(!confirm('Turn off the team page? Families who open the link will see that it was turned off. You can make a new one any time (with a new link).')) return;
+  try{ await pvGh('/gists/'+c.gist,{method:'DELETE'}); }catch(e){ if(e.code!=='missing'){ toast('Could not turn it off: '+e.message); return; } }
+  delete G.settings.teamPage; saveSet(); toast('Team page turned off'); openParentShare(); }
+
+const fmtDay=s=>{ const d=dayOf(s); return d?d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'No date'; };
+const fmtTime=t=>{ if(!t) return ''; const [h,m]=t.split(':').map(Number); const d=new Date(2000,0,1,h,m); return d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); };
+G.pvKind=null; // first open: Team page if Sync is on, else Snapshot
+function openParentShare(){ const o=pvOpts(), soon=addDays(today(),7), from=addDays(today(),-7), live=G.settings.teamPage&&G.settings.teamPage.gist;
+  // First time: tick practices in the next 7 days (or the open plan).
+  if(!G.db.plans.some(p=>p.parents)){ const up=G.db.plans.filter(p=>(p.date||'')>=today()&&(p.date||'')<=soon); for(const p of up.length?up:[G.plan]){ p.parents=true; p.updated=Date.now(); } save(); }
+  const list=G.db.plans.filter(p=>p.parents||(p.date||'')>=from).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,24);
+  const syncOk=!!pvToken(); if(!G.pvKind) G.pvKind=syncOk?'live':'snap'; const kind=G.pvKind;
+  openModal(`<div class="shead" style="margin-bottom:4px"><h3>👪 Parent &amp; player link</h3></div>
+   <p class="note" style="margin-top:0">A read-only page for families: the practices you tick, with each drill's picture, ${o.notes?'notes, ':''}video links, and drills that play on the ${TERM.surface}. No account or app needed.</p>
+   <div class="mlab">Practices to show</div><div class="pvpick">${list.map(p=>`<label class="chk"><input type="checkbox" data-pp="${p.id}"${p.parents?' checked':''}> <span><b>${esc(fmtDay(p.date))}</b>${p.startTime?' '+esc(fmtTime(p.startTime)):''} · ${esc(p.name)} <small>${p.drills.length} drill${p.drills.length===1?'':'s'}</small></span></label>`).join('')||'<p class="note">No practices dated in the last week or later.</p>'}</div>
+   <p class="note" style="margin-top:2px">Ticked practices drop off the team page a week after their date.</p>
+   <div class="mlab">Show</div>
+   <label class="chk"><input type="checkbox" id="pvNotes"${o.notes?' checked':''}> <span>Drill notes and step captions</span></label>
+   <label class="chk"><input type="checkbox" id="pvNames"${o.names?' checked':''}> <span>Players' first names and numbers <span class="note">(off: positions only, like F1, D2)</span></span></label>
+   <label class="fld">Message to families <span class="note">(optional)</span><textarea id="pvMsg" rows="2" maxlength="400" placeholder="Be dressed by 5:45. Bring a white and a dark jersey.">${esc(o.msg)}</textarea></label>
+   <div class="mlab">Kind of link</div>
+   <div class="tmseg sm"><button class="${kind==='live'?'on':''}" data-act="pvKind" data-v="live">Team page (all season)</button><button class="${kind==='snap'?'on':''}" data-act="pvKind" data-v="snap">Snapshot (as it is now)</button></div>
+   ${kind==='live'?(syncOk?`<p class="note" style="margin-top:2px">One link for the whole season. It updates itself when you sync after changing a ticked practice. It is kept encrypted in a secret gist on your GitHub (the Sync token), so only people with the link can read it.</p>${live?`<p class="pvlive">● Team page is on${G.settings.teamPage.at?` · updated ${esc(new Date(G.settings.teamPage.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}`:''} <button class="sm" data-act="pvStop">Turn off</button></p>`:''}`
+     :`<p class="note" style="margin-top:2px">A team page needs <b>🔄 Sync</b> turned on (it uses the same GitHub token). Or send a snapshot link instead.</p><div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn" data-act="pvSyncSetup">Set up Sync</button></div>`)
+     :`<p class="note" style="margin-top:2px">The practices go inside the link itself. Send a new link after you change them.</p>`}
+   <p class="note" id="pvSt" aria-live="polite"></p>
+   <div class="row"><button class="btn" data-act="closeModal">Close</button>${kind==='live'&&!syncOk?'':`<button class="btn" data-act="pvPreview">👁 Preview</button><button class="btn pri" data-act="pvGo">${kind==='live'?(live?'Update &amp; copy link':'Make team page'):'Copy link'}</button>`}</div>`);
+  modal.querySelector('.mcard').classList.add('teamcard');
+  modal.querySelector('.mcard').addEventListener('change',e=>{ const el=e.target;
+    if(el.dataset.pp){ const p=G.db.plans.find(x=>x.id===el.dataset.pp); if(p){ if(el.checked) p.parents=true; else delete p.parents; p.updated=Date.now(); save(); } return; }
+    if(el.id==='pvNotes'||el.id==='pvNames'||el.id==='pvMsg'){ G.settings.parentView={notes:$('#pvNotes').checked,names:$('#pvNames').checked,msg:$('#pvMsg').value.trim().slice(0,400)}; saveSet(); } }); }
+function readForm(){ if($('#pvMsg')) G.settings.parentView={notes:$('#pvNotes').checked,names:$('#pvNames').checked,msg:$('#pvMsg').value.trim().slice(0,400)}; saveSet(); }
+async function pvGo(b){ readForm(); const st=$('#pvSt'), plans=pvPlans();
+  if(!plans.length){ toast('Tick at least one practice dated in the last week or later'); return; }
+  let url;
+  try{ if(b) b.disabled=true; if(G.pvKind==='live'){ st.textContent='Saving the team page to GitHub…'; const r=await pvPublish(false); url=pvLiveLink(r.id,r.key); }
+    else url=location.origin+location.pathname.replace(/\/src\/app\.html$/,`/${SPORT.id}.html`)+'#team='+await linkCode(pvPayload(plans,pvOpts()));
+    if(!/^https?:$/.test(location.protocol)) url=url.replace(/^.*#/,`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html#`);
+  }catch(e){ if(b) b.disabled=false; st.textContent=e.code==='auth'?'GitHub turned down the Sync token. Add a new one in Settings → Data & sync.':'Could not make the link: '+(e.message||e); return; }
+  touch(); save();
+  const title=`${G.settings.teams.A.name}: practice plan`;
+  try{ await navigator.clipboard.writeText(url); toast('Link copied'); }catch(e){}
+  openModal(`<h3>👪 ${G.pvKind==='live'?'Team page ready':'Snapshot link ready'}</h3><p class="note" style="margin-top:0">${G.pvKind==='live'?'Send this link to families once. It stays the same all season; they can bookmark it.':'Families see the ticked practices as they are now.'}</p>
+   <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
+   <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them.':''}</p>
+   <div class="row"><button class="btn" data-act="parentLink">‹ Back</button>${navigator.share?'<button class="btn" data-act="pvShare">Share…</button>':''}<button class="btn pri" data-act="copyShare">Copy link</button></div>`);
+  G.pvShareData={title,url}; $('#shareUrl').select(); }
+function pvShare(){ const d=G.pvShareData; if(d&&navigator.share) navigator.share({title:d.title,text:d.title,url:d.url}).catch(()=>{}); }
+async function pvPreview(){ readForm(); const plans=pvPlans(); if(!plans.length){ toast('Tick at least one practice first'); return; } closeModal(); openTeamView(pvUnpack(JSON.parse(JSON.stringify(pvPayload(plans,pvOpts())))),{preview:true}); }
+const pvSyncSetup=()=>openSettings('sync');
+
+/* ================= the family's side: the team page ================= */
+G.pvView=null;
+async function checkTeamHash(h){ const live=/#teamg=([0-9a-f]{1,64})\.([A-Za-z0-9_-]{20,64})/i.exec(h), snap=/#team=([zj][A-Za-z0-9_-]+)/.exec(h); if(!live&&!snap) return false;
+  let cache=null; try{ cache=JSON.parse(localStorage.getItem(PV_SEEN)||'null'); }catch(e){}
+  const link=location.href.split('#')[0]+(live?`#teamg=${live[1]}.${live[2]}`:`#team=${snap[1]}`);
+  if(live){ openTeamView(null,{loading:true});
+    try{ const x=await pvReadGist(live[1],live[2],false); const v=pvUnpack(x); remember(link,x); openTeamView(v,{link}); }
+    catch(e){ if(cache&&cache.link===link&&cache.data){ openTeamView(pvUnpack(cache.data),{link,stale:e.code==='missing'?'off':'offline'}); }
+      else openTeamView(null,{error:e.code==='missing'?'This team page was turned off by the coach.':e.code==='key'?'This link is incomplete. Ask the coach to send it again.':e.code==='rate'?'GitHub is busy (too many visits from this network). Try again in a few minutes.':'Could not load the team page. Check the internet connection and try again.'}); }
+    return true; }
+  try{ const x=await readLinkCode(snap[1]); const v=pvUnpack(x); remember(link,x); openTeamView(v,{link}); }catch(e){ openTeamView(null,{error:'That link is damaged or incomplete. Ask the coach to send it again.'}); }
+  return true; }
+function remember(link,data){ try{ localStorage.setItem(PV_SEEN,JSON.stringify({link,data,seen:Date.now()})); }catch(e){} }
+function lastTeamLink(){ try{ const c=JSON.parse(localStorage.getItem(PV_SEEN)||'null'); return c&&c.link||''; }catch(e){ return ''; } }
+function openLastTeam(){ const l=lastTeamLink(); if(!l) return; checkTeamHash(l.slice(l.indexOf('#'))); }
+function pvEl(){ let el=$('#pview'); if(!el){ document.body.insertAdjacentHTML('beforeend','<div id="pview" role="dialog" aria-modal="true" aria-label="Team page"></div>'); el=$('#pview'); } return el; }
+function openTeamView(v,o={}){ const el=pvEl(); G.pvView={v,o}; document.body.classList.add('pvopen');
+  if(o.loading){ el.innerHTML=`<div class="pvwrap"><p class="pvload">Loading the team page…</p></div>`; return; }
+  if(!v){ el.innerHTML=`<div class="pvwrap"><div class="pvhead"><div><b>${SPORT.emoji} Team page</b></div><button class="btn" data-act="pvClose">Close</button></div><p class="pverr">${esc(o.error||'Nothing to show')}</p></div>`; return; }
+  const now=today(), up=v.plans.filter(p=>!p.date||p.date>=now), past=v.plans.filter(p=>p.date&&p.date<now).reverse();
+  const saveLab=G.settings.labelMode; if(v.names) G.settings.labelMode='jerseyName';
+  const pH=(p,pi)=>`<section class="pvp"><div class="pvph"><div><h2>${esc(fmtDay(p.date))}${p.time?' · '+esc(fmtTime(p.time)):''}</h2><h3>${esc(p.name)}</h3></div><span class="pvsum">${p.drills.length} drill${p.drills.length===1?'':'s'} · ${p.drills.reduce((a,d)=>a+(+d.minutes||0),0)} min</span></div>
+    ${p.drills.map((d,di)=>{ const caps=Object.keys(d.captions||{}).sort((a,b)=>a-b);
+      return `<article class="pvd"><div class="pvsvg">${drillSVG(d,'pv'+pi+'_'+di,0)}</div><div class="pvtx"><div class="pvdt"><b>${di+1}. ${esc(d.name)}</b><span>${+d.minutes||0} min</span></div>
+      ${d.notes?`<p>${esc(d.notes)}</p>`:''}${caps.length?`<ol class="pvcap">${caps.map(k=>`<li value="${k}">${esc(d.captions[k])}</li>`).join('')}</ol>`:''}
+      <div class="pvbtns">${d.lines.length?`<button class="btn pri" data-act="pvWatch" data-p="${pi}" data-d="${di}">▶︎ Watch it move</button>`:''}${d.video?`<a class="btn" href="${esc(d.video)}" target="_blank" rel="noopener">🎬 Video</a>`:''}</div></div></article>`; }).join('')}</section>`;
+  const all=[...up,...past];
+  el.innerHTML=`<div class="pvwrap"><div class="pvhead" style="--tc:${v.color}"><div><b><i></i>${esc(v.team)}</b><small>${o.preview?'Preview: what families will see':`Practice plan from the coach${v.at?' · updated '+esc(new Date(v.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})):''}`}</small></div><button class="btn" data-act="pvClose">${o.preview?'‹ Back':'Close'}</button></div>
+   ${o.stale?`<p class="pvwarn">${o.stale==='off'?'The coach turned this team page off. This is the last copy you saw.':'Offline: showing the last copy you saw.'}</p>`:''}
+   ${v.msg?`<div class="pvmsg">📣 ${esc(v.msg)}</div>`:''}
+   ${up.map(p=>pH(p,all.indexOf(p))).join('')||'<p class="note pvnone">No upcoming practices yet.</p>'}
+   ${past.length?`<details class="pvpast"><summary>Earlier practices (${past.length})</summary>${past.map(p=>pH(p,all.indexOf(p))).join('')}</details>`:''}
+   <p class="pvfoot">Made with the free <a href="https://centerlinesports.app/" target="_blank" rel="noopener">Center Line Sports</a> ${esc(SPORT.name.toLowerCase())} practice planner. Read only: nothing here changes the coach's plans.</p></div>`;
+  G.settings.labelMode=saveLab; G.pvAll=all; el.scrollTop=o.keepScroll||0; }
+// Play one drill on the rink, view only, then come back to the page.
+function pvWatch(b){ const pv=G.pvView; if(!pv||!pv.v) return; const p=G.pvAll[+b.dataset.p], d=p&&p.drills[+b.dataset.d]; if(!d) return;
+  const el=$('#pview'); G.pvBack={plan:G.plan,drill:G.drill,edit:G.editMode,scroll:el.scrollTop,lab:G.settings.labelMode};
+  G.plan={id:'pv',name:p.name,date:p.date,startTime:'',absent:[],groups:[],drills:p.drills,updated:0}; G.drill=d; G.editMode=false; if(pv.v.names) G.settings.labelMode='jerseyName';
+  document.body.classList.remove('pvopen'); document.body.classList.add('pvwatch'); resetEditor(); renderAll();
+  let bar=$('#pvBar'); if(!bar){ document.body.insertAdjacentHTML('beforeend','<div id="pvBar"></div>'); bar=$('#pvBar'); }
+  bar.innerHTML=`<button class="btn" data-act="pvBack">‹ Team page</button><b>${esc(d.name)}</b>`; bar.hidden=false;
+  setTimeout(()=>{ try{ animReset(); animPlay(); }catch(e){} },120); }
+function pvBack(){ const s=G.pvBack; if(!s) return; G.pvBack=null; try{ animReset(); }catch(e){}
+  G.plan=s.plan; G.drill=s.drill; G.editMode=s.edit; G.settings.labelMode=s.lab; document.body.classList.remove('pvwatch'); const bar=$('#pvBar'); if(bar) bar.hidden=true;
+  resetEditor(); renderAll(); document.body.classList.add('pvopen'); $('#pview').scrollTop=s.scroll; }
+function pvClose(){ const pv=G.pvView; G.pvView=null; document.body.classList.remove('pvopen'); const el=$('#pview'); if(el) el.innerHTML='';
+  if(pv&&pv.o&&pv.o.preview){ openParentShare(); return; }
+  if(/#team/.test(location.hash)) history.replaceState(null,'',location.pathname+location.search); }
+
+(()=>{ const st=document.createElement('style'); st.id='pvCss'; st.textContent=`
+#pview{position:fixed;inset:0;z-index:66;background:#f1f5f9;overflow:auto;display:none;-webkit-overflow-scrolling:touch}
+body.pvopen #pview{display:block}
+.pvwrap{max-width:860px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
+.pvhead{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;margin:4px 0 12px;border-top:5px solid var(--tc,#1d4ed8)}
+.pvhead b{font-size:19px;display:flex;align-items:center;gap:8px}.pvhead i{width:12px;height:12px;border-radius:50%;background:var(--tc,#1d4ed8);border:2px solid #fff;display:inline-block;flex:none}
+.pvhead small{display:block;color:#cbd5e1;font-size:12.5px;margin-top:2px}.pvhead .btn{flex:none}
+.pvmsg{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin:0 0 12px;white-space:pre-wrap;font-size:15px}
+.pvwarn,.pverr{background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:8px 11px;margin:0 0 12px}.pverr{font-size:16px}.pvload{text-align:center;color:#475569;margin-top:30vh;font-size:16px}
+.pvp{background:#fff;border-radius:14px;padding:12px;margin:0 0 14px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.pvph{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:4px}
+.pvp h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#475569}.pvp h3{margin:2px 0 0;font-size:18px}.pvsum{font-size:13px;color:#475569;flex:none}
+.pvd{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}.pvd:last-child{border-bottom:0}
+.pvsvg svg{width:100%;height:auto;display:block;border-radius:8px;border:1px solid #e2e8f0}
+.pvdt{display:flex;justify-content:space-between;gap:8px;font-size:15.5px}.pvdt span{color:#475569;font-size:13.5px;flex:none}
+.pvtx p{margin:5px 0;white-space:pre-wrap;font-size:14.5px;color:#1e293b}.pvcap{margin:4px 0;padding-left:22px;font-size:13.5px;color:#334155}
+.pvbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pvbtns .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:36px}
+.pvpast summary{font-weight:600;margin:4px 2px 10px;cursor:pointer}.pvfoot{font-size:12.5px;color:#64748b;text-align:center;margin:16px 8px}.pvnone{text-align:center}
+@media (max-width:640px){.pvd{grid-template-columns:1fr;gap:6px}}
+#pvBar{position:fixed;z-index:64;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;background:#0f172a;color:#fff;border-radius:12px;padding:6px 12px 6px 6px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100vw - 16px)}
+#pvBar .btn,.pvhead .btn{color:#0f172a;background:#fff}
+#pvBar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.pvwatch header,body.pvwatch #tools,body.pvwatch #ctx,body.pvwatch #notice,body.pvwatch #aiBar{visibility:hidden}
+body.pvwatch aside{display:none!important}
+.pvpick{max-height:220px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:2px 8px}.pvpick .chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.pvpick small{color:#64748b}
+.pvlive{color:#15803d;font-weight:600;display:flex;align-items:center;gap:8px;margin:4px 0}
+`; document.head.appendChild(st); })();
 
 /* ---------- shared/planner/menu.js ---------- */
 // Backup reminder, notices, menus, modals, lock.
@@ -2494,7 +2826,7 @@ async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-p
 const MENU_SUBS={
   ai:['✨','AI tools',()=>[['aiOpen','✨','Describe a drill','Type or say it, AI draws it'],['aiChange','✨','Change this drill','Easier, harder, more players…'],['aiPlanOpen','✨','Plan a practice','A whole plan from a few words']]],
   dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
-  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
   help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
@@ -2505,7 +2837,7 @@ function menuPlace(){ const r=$('#btnMore').getBoundingClientRect(); menu.style.
 function openMenu(sub){
   if(menuFly){ menuFly.remove(); menuFly=null; }
   const ed=G.editMode;
-  let h=menuIt('runStart','▶︎','Run practice')+(ed?menuIt('library','📚','Drill library'):'')+'<hr>'
+  let h=menuIt('runStart','▶︎','Run practice')+(ed?menuIt('library','📚','Drill library')+menuIt('team','👥',LINE_SETS.length?'Team &amp; lines':'Team roster'):'')+'<hr>'
     +(ed?menuSubIt('ai'):'')+menuSubIt('dl')+menuSubIt('share')+menuSubIt('backup')+'<hr>'
     +(ed?`<span class="mset">${menuIt('settings','⚙︎','Settings')}</span>`:'');
   if(G.settings.pwHash) h+=ed?menuIt('lock','🔒','Lock editing'):menuIt('unlock','🔓','Unlock editing');
@@ -2682,8 +3014,8 @@ function openSettings(tab){
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
   </div>
-  <h4>Roster</h4><p class="note" style="margin-top:0">One player per line, jersey number first, for example <b>17 Jake Smith</b>. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b> in the Plans panel. Names stay on this device; drill links never include them.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="fld" style="flex:1 1 180px">${esc(t.A.name)}<textarea id="rosA" rows="7" style="min-height:120px" placeholder="17 Jake Smith&#10;4 Ava Lee">${esc(rosterText('A'))}</textarea></label><label class="fld" style="flex:1 1 180px">${esc(t.B.name)}<textarea id="rosB" rows="7" style="min-height:120px">${esc(rosterText('B'))}</textarea></label></div>
+  <h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
+  <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn pri" data-act="team" data-v="players">👥 Open Team</button></div>
   <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div>
   <div class="pane" data-tab="rink"><div class="mlab">${TERM.Surface} style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
@@ -2708,7 +3040,6 @@ function openSettings(tab){
   if(jump){ const j=$('#'+jump); if(j) setTimeout(()=>j.scrollIntoView({block:'start'}),30); }
   $('#sLab').value=G.settings.labelMode||'role';
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
-  for(const tm of ['A','B']){ const ta=$('#ros'+tm); ta.addEventListener('change',()=>{ G.settings.roster=G.settings.roster||{A:[],B:[]}; G.settings.roster[tm]=parseRoster(tm,ta.value); saveSettings(); syncRosterNames(); refresh(); }); }
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
     G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
@@ -2767,10 +3098,16 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.19.14',only:'hockey',items:()=>[
+  {v:'2026.12.19.15',only:'hockey',items:()=>[
     '🌐 Drill exchange: 📚 Library now has a 🌐 Exchange tab with drills other coaches shared. Search, filter by age group and skill, and copy any of them into your plan or library, free.',
     '🌐 Share your own drill with every coach: ☰ → This drill → 🌐 Share to exchange. Add your name and team if you like; your plans, roster and player names are never shared.',
     '⚑ Report a drill that doesn\'t belong, and drill links from others are now checked more carefully before they are drawn.']},
+  {v:'2026.12.19.14',items:()=>[
+    '👥 Team (⋯ menu): your roster as a list, with jersey numbers, names and positions. Add players one at a time or paste a whole list. A Here column counts the practices each player came to.',
+    ...(LINE_SETS.length?['Lines: set up 4 forward lines, 3 D pairs and 2 goalies, or tap ✨ Fill empty spots to fill them from the roster by position (players away today are skipped).',
+      '🏒 Use lines (This drill in the Plans panel): pick a line, a D pair and a goalie, and the drill’s players get their real names by position. Change your lines later and the drill follows. Run practice notes list who is on each line.']:[]),
+    'Video link on any drill (YouTube or any https link). It opens from the Plans panel and Run practice, and goes along in drill, plan and parent links.',
+    '👪 Parent & player link (⋯ → Share): a read-only page for families with the practices you tick, each drill’s picture, notes and video link, and ▶︎ Watch it move to play a drill on the '+TERM.surface+'. Send a snapshot link, or with Sync on, one team page link for the whole season that updates itself. Player names stay off unless you turn on first names and numbers.']},
   {v:'2026.12.19.13',items:()=>[
     `📄 Practice as PDF (⋯ → Download & print): the whole practice on one page, every drill with its ${TERM.surface} diagram, times, notes, stations and groups. It's a real PDF file, so on iPhone and iPad it goes straight to the Share sheet.`,
     'Stations: give each station a coach and a focus, and see the rotation chart (which group is where, with clock times).',
@@ -3856,6 +4193,7 @@ const sync=createGistSync({
   apply:syncApply,
   status:m=>{ G.syncMsg=m; renderNotice(); },
   done:({conflicts,changedLocal,quiet})=>{
+    setTimeout(pvAuto,1500); // 👪 team page (parents.js)
     if(conflicts.length) toast(`${conflicts.length===1?'A plan was':conflicts.length+' plans were'} changed on two devices. Both versions were kept.`);
     else if(!quiet) toast(changedLocal?'Synced: updated from your other devices':'Synced'); },
   toast,
@@ -3989,8 +4327,15 @@ const ACT={
   delayDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.delay=Math.max(0,Math.round(((+l.delay||0)-.5)*10)/10); commit(); } },
   lspeed:b=>{ const l=selLine(); if(l){ pushUndo(); l.speed=+b.dataset.v; commit(); } },
   attend:openAttend,
-  attToggle:b=>{ const id=b.dataset.id; G.plan.absent=G.plan.absent.includes(id)?G.plan.absent.filter(x=>x!==id):[...G.plan.absent,id]; touch(); save(); openAttend(); },
-  attAll:()=>{ G.plan.absent=[]; touch(); save(); openAttend(); },
+  // p.att marks a practice where attendance was taken (👥 Team's Here column counts those).
+  attToggle:b=>{ const id=b.dataset.id; G.plan.absent=G.plan.absent.includes(id)?G.plan.absent.filter(x=>x!==id):[...G.plan.absent,id]; G.plan.att=true; touch(); save(); openAttend(); },
+  attAll:()=>{ G.plan.absent=[]; G.plan.att=true; touch(); save(); openAttend(); },
+  team:b=>openTeam(b&&b.dataset&&b.dataset.v||undefined), teamTab:b=>openTeam(b.dataset.v), teamSide:b=>{ G.teamSide=b.dataset.v; G.teamPaste=false; openTeam(); },
+  rosAdd, rosDel:b=>rosDel(b.dataset.id), rosPaste:()=>{ G.teamPaste=!G.teamPaste; openTeam(); }, rosPasteGo,
+  linesFill:()=>{ const n=fillLines(); teamSaved(); openTeam(); toast(n?`Filled ${n} spot${n>1?'s':''}`:'No one left to fill empty spots (absent players are skipped)'); },
+  linesClear:()=>{ if(!confirm('Clear every line, pair and goalie?')) return; const L=linesData(); for(const s of LINE_SETS) L[s.id]=[]; teamSaved(); openTeam(); },
+  useLines:openUseLines, useLinesGo,
+  parentLink:openParentShare, pvKind:b=>{ G.pvKind=b.dataset.v; openParentShare(); }, pvGo, pvPreview, pvStop, pvShare, pvSyncSetup, pvWatch, pvBack, pvClose, openLastTeam,
   mkGroups:b=>makeGroups(+b.dataset.v,!!b.dataset.shuffle), clrGroups:()=>{ G.plan.groups=[]; touch(); save(); openAttend(); },
   newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.id), saveTpl:saveTemplate,
   delTpl:b=>{ const t=G.db.templates.find(x=>x.id===b.dataset.id); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; G.db.templates=G.db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },

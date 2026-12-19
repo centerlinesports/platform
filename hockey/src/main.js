@@ -27,6 +27,7 @@ import '../../shared/planner/history.js';
 import '../../shared/planner/library.js';
 import '../../shared/planner/drillclean.js';
 import '../../shared/planner/share.js';
+import '../../shared/planner/parents.js';
 import '../../shared/planner/menu.js';
 import '../../shared/help-chat.js';
 import '../../shared/planner/ask.js';

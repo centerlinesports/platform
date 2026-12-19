@@ -1,6 +1,7 @@
 // Share a drill, or a whole practice plan, by link. The data rides in the link's #hash
 // (deflate + base64url), so no server or account is involved and the link opens in any browser.
 import { G } from './g.js';
+import { checkTeamHash } from './parents.js';
 import { newDrill, newPlan, normDrill } from './data.js';
 import { cleanPacked } from './drillclean.js';
 import { drillSVG } from './draw.js';
@@ -21,11 +22,11 @@ export const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=St
 export async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 export function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
-  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,st:d.stations&&d.stations.n?d.stations:undefined,
+  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
     l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
 // Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
-export function unpackDrill(p){ p=cleanPacked(p); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0};
+export function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
   d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
@@ -96,7 +97,8 @@ export function sharedPlanRemove(){ const a=G.sharedPlanDraft; G.sharedPlanDraft
   if(p){ G.db.plans=G.db.plans.filter(x=>x!==p); if(!G.db.plans.length) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(x=>x.id===a.prevId)||G.db.plans[0]; G.drill=G.plan.drills[0]; resetEditor(); saveNow(); }
   renderAll(); toast('Shared plan removed'); }
 export async function checkHashDrill(){
-  const h=location.hash; if(!/(drill|plan)=/.test(h)) return; history.replaceState(null,'',location.pathname+location.search);
+  const h=location.hash; if(/#teamg?=/.test(h)){ checkTeamHash(h); return; } // 👪 team page: keep the link so families can bookmark it (parents.js)
+  if(!/(drill|plan)=/.test(h)) return; history.replaceState(null,'',location.pathname+location.search);
   try{ const p=/plan=/.test(h)&&await readPlanCode(h); if(p){ showSharedPlan(p); return; } const d=await readDrillCode(h); if(d) showSharedDrill(d); }catch(e){ toast('That link is damaged or incomplete'); } }
 export function openPasteLink(){
   openModal(`<h3>🔗 Open a shared link</h3><p class="note" style="margin-top:0">Paste a drill or plan link someone sent you. Handy on iPhone and iPad, where links open in Safari instead of the Home Screen app.</p>
