@@ -345,6 +345,11 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.2',items:()=>[
+    '📅 Plan a season with AI (⋯ → ✨ AI tools → 📅 Plan a season, or ＋ New plan): pick the age group, 6 to 20 practices, how long each one is, your practice days and the skills to cover. AI spreads the skills across the whole season, building each one up from the basics to game speed, and no drill is used twice.',
+    'Each practice is a normal plan with its date filled in, grouped under the season in the Plans panel. The 📅 bar above the '+TERM.surface+' steps ‹ › through the practices; ☰ Season shows them all.',
+    'Practice 1 is drawn right away. Tap ✨ Draw on a later practice when you get to it, so you only pay your AI company for the practices you use. Drills from your library and the ⭐ starter pack are used as they are, at no cost.',
+    '✨ Re-plan the rest: after a few practices, plan the ones still ahead again. AI sees what you have run (and your practice reviews), so the rest of the season adjusts and drills you marked 👎 stay out.']},
   {v:'2026.12.19.23',only:'baseball',items:()=>[
     '⚾ Welcome to Baseball Plans: draw, animate and run baseball practices on a real diamond, with Full field, Infield and Plate views.',
     'Settings → Look → Field size: Little League (60 ft), 13U 50/70, high school (90 ft) or softball. The infield is drawn the same size on every field, so every drill fits; the mound, infield grass and fences change.',
