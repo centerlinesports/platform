@@ -4,8 +4,8 @@ Code that more than one Center Line Sports app uses.
 
 ## planner/: the practice planner core
 
-Every practice planner (hockey, soccer, football, basketball, lacrosse and baseball
-today; volleyball next) is this one core plus a small **sport pack**.
+Every practice planner (hockey, soccer, football, basketball, lacrosse, volleyball and
+baseball) is this one core plus a small **sport pack**.
 Fix or add something here once and every sport gets it.
 
 | Core (`shared/planner/`) | Sport pack (`<sport>/src/`) |
@@ -30,7 +30,7 @@ and the pack, in the order the pack's `main.js` imports them, into one
 `SNAP_TYPES`, `AI_PACK`, `TEAM` (sport.js: roster positions and line sets, or `lineSets:null`), `rinkMarkup`, `objMarkup`, `lineMarkup`, `TH`,
 `SURFACE_STYLES` (markup.js), `toolCtxH`, `objCtxTopH`, `objCtxEndH`, `placeObj`,
 `PACK_ACT`, `migrateSettings`, `HELP_TOP`, `logoSVG` (ui.js) and `samplePlan`,
-`BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/`, `soccer/src/`, `football/src/`, `basketball/src/`, `lacrosse/src/` or `baseball/src/`
+`BUILTIN_TPL`, `TAG_PRESETS` (samples.js). Copy `hockey/src/`, `soccer/src/`, `football/src/`, `basketball/src/`, `lacrosse/src/`, `volleyball/src/` or `baseball/src/`
 as the starting point for a new sport. `TOOL_GROUPS` lists the toolbar's groups
 (`{id,label,tools:[PLACE_TOOLS ids and KIND keys]}`); each becomes one button with a
 flyout menu that remembers the last tool used (localStorage `<id>Planner.toolLast`). A tool
@@ -86,10 +86,10 @@ the ids to fade. `hlReceivers` and `hlPressers` find the pass target and the nea
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 
 ```
-node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node baseball/build.mjs
+node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node volleyball/build.mjs && node baseball/build.mjs
 ```
 
-CI (`hockey-tests.yml`, `soccer-tests.yml`, `football-tests.yml`, `basketball-tests.yml`, `lacrosse-tests.yml`, `baseball-tests.yml`) runs on any change under `shared/`.
+CI (`hockey-tests.yml`, `soccer-tests.yml`, `football-tests.yml`, `basketball-tests.yml`, `lacrosse-tests.yml`, `volleyball-tests.yml`, `baseball-tests.yml`) runs on any change under `shared/`.
 Both builds fail if two modules declare the same top-level name.
 
 ## vendor/three/: three.js for the 3D view
@@ -107,7 +107,7 @@ no account with us. Used by Hockey, Soccer and Golf.
 `planner/sync.js`) and their builds inline it. Golf keeps a byte-for-byte copy,
 `golf/gistsync.js`, which `node golf/build.mjs` writes (its `--check` fails if
 the copy drifts). After a change, run
-`node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node baseball/build.mjs && node golf/build.mjs`.
+`node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node volleyball/build.mjs && node baseball/build.mjs && node golf/build.mjs`.
 Every top-level name starts with `gs`/`GS` so it can't clash with app code in one script.
 
 **Using it in an app:** describe the collections and how to apply a merge;
@@ -153,5 +153,5 @@ console (`askTop('…')` in the built planners, `golf.askTop('…')` in Golf).
 **Editing:** the planners import it through `planner/ask.js` and their builds inline
 it. Golf keeps a byte-for-byte copy, `golf/helpchat.js`, which `node golf/build.mjs`
 writes and loads with a dynamic `import()` the first time the chat opens. After a
-change, run `node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node baseball/build.mjs && node golf/build.mjs`.
+change, run `node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node volleyball/build.mjs && node baseball/build.mjs && node golf/build.mjs`.
 Every top-level name starts with `hc`/`HC`.
