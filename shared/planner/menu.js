@@ -345,6 +345,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.3',only:'football',items:()=>[
+    'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
+    'Every play keeps its own size: This drill → Field switches it between Full, 8-man and Flag, and the players and lines move to fit (the ball stays the same distance from the goal line). Undo puts them back.',
+    'Flag formations and the flag plays in 📚 Play pack (the Flag and 7v7 playbooks) are now drawn on a real flag field. New blank plays start on the size you pick in Settings; plays you already drew stay full size.']},
   {v:'2026.12.20.2',items:()=>[
     '📅 Plan a season with AI (⋯ → ✨ AI tools → 📅 Plan a season, or ＋ New plan): pick the age group, 6 to 20 practices, how long each one is, your practice days and the skills to cover. AI spreads the skills across the whole season, building each one up from the basics to game speed, and no drill is used twice.',
     'Each practice is a normal plan with its date filled in, grouped under the season in the Plans panel. The 📅 bar above the '+TERM.surface+' steps ‹ › through the practices; ☰ Season shows them all.',
