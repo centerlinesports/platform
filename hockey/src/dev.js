@@ -2,6 +2,7 @@
 // so the console and smoke tests can call them, as they can in the one-file build.
 import * as g_ from '../../shared/planner/g.js';
 import * as sport_ from './sport.js';
+import * as rink_ from './rink.js';
 import * as constants_ from '../../shared/planner/constants.js';
 import * as util_ from '../../shared/planner/util.js';
 import * as data_ from '../../shared/planner/data.js';
@@ -38,4 +39,4 @@ import * as playbook_ from '../../shared/planner/playbook.js';
 import * as level_ from '../../shared/planner/level.js';
 import * as stats_ from '../../shared/planner/stats.js';
 import * as boot_ from '../../shared/planner/boot.js';
-for (const m of [g_, sport_, constants_, util_, data_, drills_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, season_, tour_, bench_, playbook_, level_, stats_, boot_]) Object.assign(window, m);
+for (const m of [g_, sport_, rink_, constants_, util_, data_, drills_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, season_, tour_, bench_, playbook_, level_, stats_, boot_]) Object.assign(window, m);

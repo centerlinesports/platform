@@ -246,7 +246,8 @@ function pbRenderLinkBox(ed){ const box=$('#pbPlay'), d=G.drill, ps=linkedPlays(
 
 /* ---------------- new play, formations, flip ---------------- */
 const pbFreshObjs=objs=>clone(objs).map(o=>({...o,id:uid()}));
-function pbNewPlayFrom(objs,formation,name,view){ const b=bookOf(); const d=newDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
+// surf: the surface size a saved formation was drawn on (data.js surfFit), so it fits the size picked now.
+function pbNewPlayFrom(objs,formation,name,view,surf){ const b=bookOf(); const d=newDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); if(surf) d.surf=surf; d.formation=formation||''; d.tags=[]; d.call='';
   b.drills.push(d); G.plan=b; G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); if(isNarrow()) closeDrawer(); renderAll(); }
 function pbNextName(f){ const b=bookOf(); let n=1; while(b.drills.some(x=>x.name===`${f} ${n}`)) n++; return `${f} ${n}`; }
 function pbOpenNew(){
@@ -352,11 +353,11 @@ Object.assign(ACT,{
   pbForm:(b,e)=>{ if(e&&e.target.closest('[data-act="pbFormDel"]')) return ACT.pbFormDel(e.target.closest('[data-act="pbFormDel"]'));
     const v=b.dataset.v; if(v==='blank') return pbNewPlayFrom([],'',pbNextName('Play'));
     const f=v[0]==='c'?(bookOf().formations||[])[+v.slice(1)]:PLAYBOOK.formations[+v.slice(1)]; if(!f) return;
-    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name),f.view); toast('Players are lined up. Draw the routes and blocks.'); },
+    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name),f.view,v[0]==='c'?f.surf:''); toast('Players are lined up. Draw the routes and blocks.'); },
   pbFormDel:b=>{ const fs=bookOf().formations||[], f=fs[+b.dataset.v]; if(!f||!confirm(`Delete the formation “${f.name}”? Plays drawn from it stay as they are.`)) return; fs.splice(+b.dataset.v,1); G.plan.updated=Date.now(); saveNow(); pbOpenNew(); },
   pbSaveForm:()=>{ const objs=G.drill.objects.filter(o=>o.type==='player'||o.type==='puck'); if(!objs.length){ toast('Put players on the field first'); return; }
     const name=prompt('Formation name',G.drill.formation||''); if(name===null) return; const nm=name.trim()||'My formation', b=bookOf();
-    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs)}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
+    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs),...(G.drill.surf?{surf:G.drill.surf}:{})}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
   pbAI:()=>{ closeModal(); ACT.aiOpen(); },
   pbPack:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenPack(); },
   pbPackF:b=>{ G.pbPackF=b.dataset.v; pbPackRenderList(); },

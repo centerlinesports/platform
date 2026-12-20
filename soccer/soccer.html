@@ -451,6 +451,15 @@ const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 // Plan and drill shapes: sample plan, new drills, normalising old data.
 
 /* ================= data ================= */
+// Surface sizes. A pack whose surface can change size (hockey: Settings → Look → Rink size, NHL
+// or International) sets G.surf={key(), fit(d), base(d)}; d.surf then names the size a drill's
+// x/y are drawn for (missing = the pack's standard size). surfFit moves a drill onto the size
+// picked now (the core calls it before drawing a drill), surfTag marks a drill just made in the
+// size picked now (AI drills), and surfBase gives a copy in the standard size for drills that
+// leave the app (links, the exchange, parent pages). Packs without G.surf skip all three.
+const surfFit=d=>{ if(G.surf&&d) G.surf.fit(d); return d; };
+const surfTag=d=>{ if(G.surf&&d){ const k=G.surf.key(); if(k) d.surf=k; else delete d.surf; } return d; };
+const surfBase=d=>G.surf&&d?G.surf.base(d):d;
 function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[],coaches:[],focus:[]},objects:[],lines:[]}; }
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[],coaches:Array.isArray(st.coaches)?st.coaches.map(x=>String(x||'').slice(0,30)):[],focus:Array.isArray(st.focus)?st.focus.map(x=>String(x||'').slice(0,80)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
@@ -872,6 +881,7 @@ function stnMarkup(d,r,FULL,k=1,grp){ const st=d.stations; if(!st||!st.n||!FULL[
 // Glow behind the player who has the puck (or ball) while the drill plays.
 function hlMarkup(rr,k){ return `<circle class="hl" r="${R1(rr+1.9*k)}" fill="#facc15" fill-opacity=".45" stroke="#eab308" stroke-width="${R1(.55*k)}"/>`; }
 function drillSVG(d,sfx,px,styleKey,fr){
+  surfFit(d); // onto the surface size picked now (data.js)
   const saveD=G.drill, saveT=G.themeOverride; G.drill=d; if(styleKey) G.themeOverride=styleKey; const b=getView(d.view);
   const show=G.settings.showSteps&&maxStep()>1;
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
@@ -1276,7 +1286,7 @@ function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCap
 // Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
 // drawer after the Plans panel is drawn, settings after Settings opens.
 G.hooks={pre:[],drawer:[],settings:[]};
-function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
+function renderAll(){ for(const f of G.hooks.pre) f(); surfFit(G.drill); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
 
 /* ---------- shared/planner/edit.js ---------- */
 // Editing: add, move, copy, delete, undo.
@@ -2205,6 +2215,7 @@ const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fr
   dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
 async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
+  d=surfBase(d); // always in the sport's standard surface size (data.js), so any device can fit it
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
   return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
@@ -3354,7 +3365,7 @@ function aiBuildDrill(j,base){
   if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||isCarry(l.kind)); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
   const cap=j.captions&&typeof j.captions==='object'?j.captions:{}; steps.forEach((s,si)=>{ const c=cap[s]??cap[String(s)]; if(c&&String(c).trim()) d.captions[si+1]=String(c).slice(0,140); });
   d.ai=true; // marks a draft (removed by Keep)
-  return normDrill(d);
+  return surfTag(normDrill(d)); // drawn on the rink size picked now (data.js surfTag)
 }
 // The drill as the AI sees it when asked to change it (ids are positions, coordinates rounded).
 function aiIdsOf(d){ const ids={}, byAi={}, cnt={};

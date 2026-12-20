@@ -519,7 +519,7 @@ for (const dev of DEVICES) {
     const s = await page.evaluate(() => ({ m: drill.minutes, st: drill.stations, rows: document.querySelectorAll('#stnChart tbody tr').length, tot: document.querySelector('#stnTot').textContent }));
     ok(s.m === 18 && s.st.coaches[0] === 'Coach Mike' && s.st.focus[0] === 'Quick release' && s.rows === 3 && /3 rotations × 6 min = 18 min/.test(s.tot), JSON.stringify(s));
     // on a half view the stations split what is on screen
-    const half = await page.evaluate(() => { drill.view = 'half'; const L = stnLayout(drill, STN_REGIONS); drill.view = 'full'; return L.R.map(r => r.x); });
+    const half = await page.evaluate(() => { drill.view = 'half'; const L = stnLayout(drill, stnRegions()); drill.view = 'full'; return L.R.map(r => r.x); });
     ok(half.length === 3 && half.every(x => x >= 97), 'half-view stations ' + half);
     // Run practice: gold group chips, then the Rotate card when the timer goes off
     await page.evaluate(() => { runStart(); runToggle(); });
@@ -1048,6 +1048,32 @@ for (const dev of DEVICES) {
     const bad = await page.evaluate(() => { const d = unpackDrill({ n: 'x', o: [{ type: 'player', x: 1, y: 1, color: '"/><img src=x onerror=alert(1)>' }], l: [{ k: 'skate', c: 'red" x="', s: 1, p: [[1, 1], [2, 2]] }] }); return d.objects[0].color === undefined && d.lines[0].color === '#111827'; });
     ok(bad, 'unsafe colors dropped');
     await page.evaluate(() => { localStorage.removeItem('cls.exchange.admin'); window.fetch = window.__exReal; closeModal(); });
+  });
+
+  await test(D, 'Rink size: International rink, drills stretch to fit and come back, links stay NHL', async () => {
+    await page.evaluate(() => { closeModal(); openSettings('rink'); });
+    ok(await page.isVisible('#modal .hkrk [data-act=hkRink][data-v=intl]'), 'Rink size row in Look');
+    const before = await page.evaluate(() => { const d = newDrill('Rink test'); d.objects.push({ id: 'rk1', type: 'player', team: 'A', role: 'C', x: 31, y: 20.5 }, { id: 'rk2', type: 'puck', x: 189, y: 42.5 });
+      d.lines.push({ id: 'rkl', kind: 'shot', color: '#111827', step: 1, points: [{ x: 31, y: 20.5 }, { x: 188.5, y: 42.5 }] }); plan.drills.push(d); openDrill(d.id); return clone(d); });
+    await page.click('#modal [data-act=hkRink][data-v=intl]');
+    const s = await page.evaluate(() => ({ surf: drill.surf, p: drill.objects.find(o => o.id === 'rk1'), net: drill.objects.find(o => o.id === 'rk2'), vb: document.querySelector('#board').getAttribute('viewBox'), h: AI_PACK.h, rows: document.querySelectorAll('#rinkLayer circle[r="15"]').length, link: packDrill(drill), guide: /IIHF/.test(aiSystem()) }));
+    ok(s.surf === 'intl' && s.h === 100 && s.guide, 'drill and AI on the International rink ' + JSON.stringify([s.surf, s.h]));
+    ok(Math.abs(s.p.x - 33.33) < .02 && Math.abs(s.p.y - 26.67) < .02, 'player stays on the faceoff dot ' + JSON.stringify(s.p));
+    ok(Math.abs(s.net.x - 186.67) < .02 && Math.abs(s.net.y - 50) < .02, 'puck stays on the goal line ' + JSON.stringify(s.net));
+    ok(/ 105$| 105 /.test(' ' + s.vb + ' ') || s.vb.split(' ').includes('105'), 'board is 100 + margins tall: ' + s.vb);
+    ok(s.rows === 5, 'five faceoff circles');
+    ok(s.link.o[0].x === 31 && s.link.o[0].y === 20.5, 'share links carry NHL units');
+    ok(await page.evaluate(() => /height="100"/.test(drillSVG(drill, 'rkt', 0))), 'thumbnail draws the wide rink');
+    await page.screenshot({ path: path.join(out, `${D}-rink-intl-settings.png`) });
+    await page.evaluate(() => closeModal());
+    await page.screenshot({ path: path.join(out, `${D}-rink-intl.png`) });
+    await page.evaluate(() => openSettings('rink'));
+    await page.click('#modal [data-act=hkRink][data-v=nhl]');
+    const back = await page.evaluate(() => { closeModal(); const d = drill; const r = { surf: d.surf, o: d.objects.map(o => [o.x, o.y]), l: d.lines[0].points.map(p => [p.x, p.y]), h: AI_PACK.h };
+      plan.drills = plan.drills.filter(x => x !== d); openDrill(plan.drills[0].id); return r; });
+    ok(back.surf === undefined && back.h === 85, 'back on NHL');
+    ok(JSON.stringify(back.o) === JSON.stringify(before.objects.map(o => [o.x, o.y])) && JSON.stringify(back.l) === JSON.stringify(before.lines[0].points.map(p => [p.x, p.y])), 'NHL → International → NHL gives the same drill ' + JSON.stringify(back));
+    ok(page.errors.length === 0, page.errors.join('; '));
   });
 
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });

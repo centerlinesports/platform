@@ -2,7 +2,7 @@
 // (deflate + base64url), so no server or account is involved and the link opens in any browser.
 import { G } from './g.js';
 import { checkTeamHash } from './parents.js';
-import { newDrill, newPlan, normDrill } from './data.js';
+import { newDrill, newPlan, normDrill, surfBase } from './data.js';
 import { cleanPacked } from './drillclean.js';
 import { drillSVG } from './draw.js';
 import { resetEditor } from './files.js';
@@ -21,6 +21,7 @@ export const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=St
   dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
 export async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 export function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
+  d=surfBase(d); // always in the sport's standard surface size (data.js), so any device can fit it
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
   return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
