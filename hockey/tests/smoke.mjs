@@ -385,6 +385,27 @@ for (const dev of DEVICES) {
     ok(await page.evaluate(() => run === null && !document.body.classList.contains('running')));
   });
 
+  await test(D, '📝 practice review after Finish, and the next practice from it', async () => {
+    const was = await page.evaluate(() => ({ plan: plan.id, drill: drill.id, n: db.plans.length }));
+    await page.evaluate(() => { openDrill(plan.drills[plan.drills.length - 1].id); ACT.runStart(); });
+    await page.click('[data-act=runNext]');
+    await page.waitForSelector('#modal.show .revcard');
+    const ids = await page.evaluate(() => plan.drills.map(d => d.id));
+    await page.click('[data-act=revOverall][data-v=great]');
+    await page.click(`[data-act=revDrill][data-id="${ids[0]}"][data-v=up]`);
+    await page.click(`[data-act=revDrill][data-id="${ids[0]}"][data-v=easy]`);
+    if (ids[1]) await page.click(`[data-act=revDrill][data-id="${ids[1]}"][data-v=down]`);
+    await page.fill('#revNext', 'Backchecking');
+    await page.screenshot({ path: path.join(out, `${D}-review.png`) });
+    await page.click('[data-act=revSave]');
+    const r = await page.evaluate(() => ({ rv: plan.review, txt: G.review.text(plan), min: sumMin(plan), names: plan.drills.map(d => d.name) }));
+    ok(r.rv && r.rv.overall === 'great' && r.rv.drills[ids[0]].r === 'up' && r.rv.drills[ids[0]].lvl === 'easy' && /Backchecking/.test(r.txt), JSON.stringify(r.rv));
+    await page.click('#modal [data-act=revNext]');
+    const nx = await page.evaluate(() => ({ n: db.plans.length, min: sumMin(plan), rev: !!plan.review, name: plan.name, first: plan.drills[0].notes }));
+    ok(nx.n === was.n + 1 && !nx.rev && /\(next\)$/.test(nx.name) && nx.min === r.min && nx.first.startsWith('⬆︎'), JSON.stringify(nx));
+    await page.evaluate(w => { closeModal(); const p = plan; db.plans = db.plans.filter(x => x !== p); const o = db.plans.find(x => x.id === w.plan); delete o.review; o.ranAt = 0; openPlan(w.plan); openDrill(w.drill); }, was);
+  });
+
   await test(D, 'saves a drill to the library and adds it to the plan', async () => {
     await page.evaluate(() => openLibSave());
     await page.click('#lsTags [data-v=Rushes]');
@@ -710,7 +731,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');

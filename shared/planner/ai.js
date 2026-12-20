@@ -388,7 +388,7 @@ export function aiPlanOpen(){
   openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Plan a practice<span class="sub">${esc(p.short)} plans it and draws every drill as a new plan</span></h3></div>
   <form id="aiForm"><div class="mlab">Age group</div><div class="tagrow aiages" id="aiAges" role="group" aria-label="Age group">${AI_PLAN_AGES.map(a=>`<button type="button" class="tag" data-act="aiPlanAge" data-v="${a[0]}" title="${esc(a[1])}">${esc(aiAgeName(a))}</button>`).join('')}</div>
   <div class="mlab">Length</div><div class="tagrow aiages" id="aiLens" role="group" aria-label="Practice length">${AI_PLAN_LENS.map(n=>`<button type="button" class="tag" data-act="aiPlanLen" data-v="${n}">${n} min</button>`).join('')}</div>
-  <p class="note" id="aiAgeNote" style="margin:2px 0 6px"></p>
+  <p class="note" id="aiAgeNote" style="margin:2px 0 6px"></p>${G.reviewChipH?G.reviewChipH():''}
   <textarea id="aiText" rows="3" maxlength="1500" placeholder="">${esc(s.lastPlan||'')}</textarea>
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${mic}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">✨ Plan it</button></div></form>
@@ -413,10 +413,11 @@ function aiPlanChips(){
   if(ta) ta.placeholder=a?'Anything else (optional): how many players, what to work on, the space you have':'For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'); }
 export async function aiPlanGo(text){
   text=String(text||'').trim(); const age=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), len=G.aiPlanLen;
-  if(!text&&!age&&!len){ toast('Pick an age group or describe the practice first'); return; }
+  if(!text&&!age&&!len&&!(G.reviewPrompt&&G.reviewPrompt())){ toast('Pick an age group or describe the practice first'); return; }
   if(G.aiBusy) return; aiMicStop();
   const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
   s.lastPlan=text; s.lastAge=age?age[0]:''; s.lastLen=len||0; aiSave(s);
+  const rv=G.reviewPrompt?G.reviewPrompt():''; // 📝 "Use my reviews" (review.js)
   // The presets go first, in words, so the plan call and each drawing call both see them.
   const pre=[len?`${len} minutes.`:'',age?`Age group: ${aiAgeName(age)} (${age[1]}).`:''].filter(Boolean).join(' ');
   text=[pre,text||(age?'Choose a balanced focus that suits this age group.':'')].filter(Boolean).join(' ');
@@ -426,7 +427,7 @@ export async function aiPlanGo(text){
   const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
   aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning your practice…`+stop);
   try{
-    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}`,ctl.signal));
+    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}${rv}`,ctl.signal));
     const list=(Array.isArray(plan.drills)?plan.drills:[]).filter(x=>x&&typeof x==='object').slice(0,10);
     if(!list.length) throw new Error('The AI did not return any drills. Add a little more detail and try again.');
     clearTimeout(timer); timer=setTimeout(()=>ctl.abort(),240000);
