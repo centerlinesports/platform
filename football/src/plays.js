@@ -7,7 +7,7 @@
 // 1 yard = YD units (5/3). Pack plays are built once when the app starts and are never saved
 // in the coach's data, so a new app version can improve them; adding one makes a copy.
 import { newDrill, normDrill } from '../../shared/planner/data.js';
-import { CY, FW, YD } from './sport.js';
+import { CY, FW, YD, fieldGeom } from './sport.js';
 import { uid } from '../../shared/planner/util.js';
 
 const fpR=v=>Math.round(v*100)/100, fpC=fpR(CY), fpW=FW, fpBX=133.5;
@@ -101,6 +101,15 @@ export const FP_FORMS=[
   fpF('f7empty','7v7 Empty','Flag 7v7','flag',fpNone,[['C',1,131.5,C],['QB',1,126,C],['WR',1,132,10],['WR',2,130,22],['RB',1,130,C+10],['WR',3,130,W-22],['WR',4,132,W-10]],{ball:1}),
   fpF('f7d','7v7 Defense (Cover 2)','Flag 7v7','flag',()=>[...fpMk([['C',1,131.5,C],['QB',1,126,C],['RB',1,126,C+5],['WR',1,132,12],['WR',2,130,24],['WR',3,130,W-24],['WR',4,132,W-12]]),fpBall()],[['DL',1,145.2,C,'B'],['CB',1,139,12,'B'],['CB',2,139,W-12,'B'],['LB',1,142,C-8,'B'],['LB',2,142,C+8,'B'],['S',1,154,C-15,'B'],['S',2,154,C+15,'B']])];
 for(const f of FP_FORMS) if(f.ball){ const o=f.objs; f.objs=()=>[...o(),fpBall()]; delete f.ball; }
+// Moving a play from one field size to another (from, to: 'full', 'eight', 'flag'): the ball keeps
+// its distance to the goal line it attacks (the right one) and everyone keeps their place across
+// the field, squeezed or stretched to the new width. Depth stays in real yards.
+export function fpMap(from,to){ const a=fieldGeom(from), b=fieldGeom(to), ky=b.h/a.h, dx=b.gr-a.gr;
+  const f=p=>({x:fpR(p.x+dx),y:fpR(CY+(p.y-CY)*ky)}); f.ky=ky; f.dx=dx; return f; }
+// Flag formations are written for the full field above and drawn on the flag field (FIELD_SIZES.flag):
+// the ball ends up 30 yards from the goal line, the receivers inside the narrow sidelines.
+// New plays from them start on the flag field, on the Full field view (the whole flag field).
+for(const f of FP_FORMS) if(f.side==='flag'){ const o=f.objs, m=fpMap('full','flag'); f.objs=()=>o().map(q=>({...q,...m(q)})); f.view='full'; f.drill={fieldSize:'flag'}; }
 const fpForm=id=>FP_FORMS.find(f=>f.id===id);
 
 /* ================= route tree ================= */
@@ -128,10 +137,11 @@ export const FP_ROUTES=[
   ['bubble','Bubble',[[-1,1.5],[-.5,4],[.5,6]]],
   ['block','Stalk block',[[3,0]],{kind:'block'}],
   ['pro','Pass protect',[[.8,-2]],{kind:'block'}]];
-// The points (field units) of a route for a player at p, with the ball at y=by.
-export function fpRoutePts(p,code,by,side){
+// The points (field units) of a route for a player at p, with the ball at y=by. yb: the
+// [top, bottom] a route stays inside (2 units in from the sidelines of the field it's on).
+export function fpRoutePts(p,code,by,side,yb=[2,fpW-2]){
   const r=FP_ROUTES.find(x=>x[0]===code); if(!r) return null;
-  const o=side||(Math.abs(p.y-by)<1?1:Math.sign(p.y-by)), clampY=y=>Math.max(2,Math.min(fpW-2,y));
+  const o=side||(Math.abs(p.y-by)<1?1:Math.sign(p.y-by)), clampY=y=>Math.max(yb[0],Math.min(yb[1],y));
   return {kind:(r[3]&&r[3].kind)||'skate',end:(r[3]&&r[3].end)||'',pts:[[p.x,p.y],...r[2].map(([f,s])=>[p.x+f*YD,clampY(p.y+s*o*YD)])]}; }
 
 /* ================= line blocking presets ================= */
@@ -184,7 +194,10 @@ function fpBuild(id,name,form,call,tags,spec,notes){
   const f=fpForm(form); if(!f) throw new Error('no formation '+form);
   const d=newDrill(name); d.view=spec.view||f.view||'half'; d.minutes=0; d.objects=f.objs(); d.lines=[];
   d.formation=f.name; d.tags=tags; d.call=call||''; d.notes=notes||'';
-  const ball=d.objects.find(o=>o.type==='puck'), bx=ball?ball.x:fpBX, by=ball?ball.y:fpC, B=([dx,dy])=>[bx+dx,by+dy];
+  // A flag play is on the flag field: spots across the field ([dx,dy] below) squeeze to its width
+  // like the formation did; routes keep their real yards inside its sidelines.
+  if(f.drill) Object.assign(d,f.drill); const fg=fieldGeom(d.fieldSize||'full'), ky=fg.h/fieldGeom('full').h, yb=[fg.y0+2,fg.y1-2];
+  const ball=d.objects.find(o=>o.type==='puck'), bx=ball?ball.x:fpBX, by=ball?ball.y:fpC, B=([dx,dy])=>[bx+dx,by+dy*ky];
   const pos={}, key=o=>o.role+o.num+(o.team==='B'&&d.objects.some(q=>q!==o&&q.team!=='B'&&q.role===o.role&&q.num===o.num)?'d':'');
   for(const o of d.objects) if(o.type==='player') pos[key(o)]=[o.x,o.y];
   const objOf=k=>d.objects.find(o=>o.type==='player'&&key(o)===k);
@@ -200,7 +213,7 @@ function fpBuild(id,name,form,call,tags,spec,notes){
   // routes
   let ci=0; const routeEnd={};
   for(const [k,code] of Object.entries(spec.r||{})){ const p=pos[k]; if(!p) throw new Error(`${id}: no player ${k}`);
-    const rt=fpRoutePts({x:p[0],y:p[1]},code,by); if(!rt) throw new Error(`${id}: no route ${code}`);
+    const rt=fpRoutePts({x:p[0],y:p[1]},code,by,undefined,yb); if(!rt) throw new Error(`${id}: no route ${code}`);
     const col=rt.kind==='block'?'#111827':(k===spec.t?FP_PAL[0]:FP_PAL[1+(ci++%5)]);
     add(rt.kind,k,rt.pts.slice(1),sAct,col,rt.end?{end:rt.end}:{}); routeEnd[k]=pos[k]; }
   if(spec.lead) add('block',spec.lead.k,spec.lead.p.map(B),sAct,'#9333ea');
@@ -221,7 +234,7 @@ function fpBuild(id,name,form,call,tags,spec,notes){
   // the throw and the run after the catch
   if(spec.t&&routeEnd[spec.t]){ const e=routeEnd[spec.t]; d.lines.push(fpLn('pass',[pos.QB1,e],sBall)); const ln=d.lines.filter(l=>l.step===sAct&&l.kind==='skate').find(l=>{ const q=l.points[l.points.length-1]; return Math.abs(q.x-e[0])<.01&&Math.abs(q.y-e[1])<.01; });
     const q=ln&&ln.points[ln.points.length-2]||{x:e[0]-1,y:e[1]}, vy=Math.sign(e[1]-q.y)*(Math.abs(e[1]-q.y)>Math.abs(e[0]-q.x)?.6:.25);
-    add('carry',spec.t,[[e[0]+9,Math.max(3,Math.min(fpW-3,e[1]+vy*9))]],sBall+1,'#dc2626'); }
+    add('carry',spec.t,[[e[0]+9,Math.max(fg.y0+3,Math.min(fg.y1-3,e[1]+vy*9))]],sBall+1,'#dc2626'); }
   for(const l of spec.ln||[]) d.lines.push(l(B,sAct));
   return {id,tags,starter:true,drill:normDrill(Object.assign(d,{formation:f.name,tags,call:call||''}))}; }
 
