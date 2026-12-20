@@ -1,5 +1,5 @@
 // Smoke tests for the Hockey Practice Planner.
-// Runs the real app in Chromium at iPhone, iPad and Mac sizes and checks the
+// Runs the real app in Chromium at iPhone, iPad and Mac sizes (or Android, with ANDROID=1) and checks the
 // main flows: drawing, animation, saving, export/import, sharing, run mode,
 // library, roster, zoom, multiple windows, offline and video.
 //
@@ -7,7 +7,7 @@
 //   npm test                      (or: node smoke.mjs)
 //
 // Screenshots go to hockey/tests/out/.
-import { chromium, webkit } from 'playwright';
+import { chromium, webkit, devices } from 'playwright';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,8 +43,17 @@ const BASE = `http://localhost:${server.address().port}/hockey/`;
 const SOURCE = !!process.env.SOURCE;
 const APP = BASE + (SOURCE ? 'src/app.html' : 'hockey.html');
 
-const DEVICES = [
-  { name: 'iPhone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },
+// ANDROID=1 runs the same checks as Chrome on Android instead: two phones (a common
+// 360-wide one and a 412-wide Pixel) and a tablet, with each device's real user agent,
+// touch and pixel density (Playwright's device list).
+const ANDROID = !!process.env.ANDROID;
+const MANIFEST = BASE + 'manifest.webmanifest';
+const DEVICES = ANDROID ? [
+  { name: 'Android phone', ...devices['Galaxy S24'], phone: true },
+  { name: 'Pixel', ...devices['Pixel 7'], phone: true },
+  { name: 'Android tablet', ...devices['Galaxy Tab S9'] },
+] : [
+  { name: 'iPhone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, phone: true },
   { name: 'iPad', viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },
   { name: 'Mac', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 ];
@@ -807,6 +816,39 @@ for (const dev of DEVICES) {
     await tab.close();
   });
 
+  await test(D, '◀ Back (Android back button) closes the window or menu on top, not the app', async () => {
+    const url = page.url(), guarded = () => page.waitForFunction(() => !!(history.state && history.state.clsBack));
+    const shown = s => page.evaluate(s => document.querySelector(s).classList.contains('show'), s);
+    await page.evaluate(() => closeModal());
+    await page.evaluate(() => ACT.whatsNew()); await guarded();
+    await page.evaluate(() => history.back());
+    await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('show'));
+    ok(page.url() === url, 'still in the app');
+    // The ⋯ menu with a window over it: Back closes the window first, then the menu.
+    await page.click('#btnMore'); await guarded();
+    await page.evaluate(() => ACT.whatsNew());
+    await page.evaluate(() => history.back());
+    await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('show'));
+    if (await shown('#menu')) {
+      await guarded(); await page.evaluate(() => history.back());
+      await page.waitForFunction(() => !document.querySelector('#menu').classList.contains('show'));
+    }
+    // Closed another way (✕, Escape): the extra history entry comes off, so Back leaves the app as before.
+    await page.evaluate(() => ACT.whatsNew()); await guarded();
+    await page.evaluate(() => closeModal());
+    await page.waitForFunction(() => !(history.state && history.state.clsBack));
+    ok(page.url() === url && !(await shown('#modal')) && !(await shown('#menu')), 'all closed, same page');
+  });
+
+  if (dev === DEVICES[0]) await test(D, 'can be installed on Android: manifest has 192 and 512 icons, a maskable icon, start page and id', async () => {
+    const m = await page.evaluate(async u => { const r = await fetch(u); const j = await r.json();
+      const img = async s => { const i = new Image(); i.src = new URL(s, u); await i.decode(); return i.naturalWidth + 'x' + i.naturalHeight; };
+      return { ...j, real: await Promise.all(j.icons.map(i => img(i.src))) }; }, MANIFEST);
+    const has = (sz, p) => m.icons.some((i, k) => i.sizes === sz && m.real[k] === sz && (i.purpose || 'any').split(' ').includes(p));
+    ok(has('192x192', 'any') && has('512x512', 'any') && has('512x512', 'maskable'), JSON.stringify(m.icons) + m.real);
+    ok(m.start_url && m.id && m.display === 'standalone' && (m.short_name || m.name), JSON.stringify(m));
+  });
+
   await test(D, 'version shows in the bottom bar where it fits and opens What\'s new', async () => {
     await page.evaluate(() => closeModal());
     const v = await page.evaluate(() => { const e = document.querySelector('#animBar .ab.ver'), bar = document.querySelector('#animBar');
@@ -814,7 +856,7 @@ for (const dev of DEVICES) {
     ok(v.has && v.text === 'v' + v.ver, JSON.stringify(v));
     if (D === 'Mac') ok(v.shown, 'shown on Mac');
     if (v.shown) ok(!v.overflow, 'never pushes the bar into scrolling');
-    if (D === 'iPhone') ok(!v.shown, 'hidden on iPhone');
+    if (dev.phone) ok(!v.shown, 'hidden on phones');
     await page.evaluate(() => ACT.whatsNew());
     ok(await page.locator('#modal h3', { hasText: "What's new" }).count() === 1 && (await page.locator('#modal').innerText()).includes(v.ver), 'What\'s new opens');
     await page.evaluate(() => closeModal());
