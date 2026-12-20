@@ -5,6 +5,18 @@
 - **Open the app:** https://centerlinesports.app/lacrosse
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
 
+---
+
+## Contents
+
+- [Features](#features)
+- [Install on iPhone / iPad](#install-on-iphone--ipad)
+- [Files](#files)
+- [How it works (technical)](#how-it-works-technical)
+- [Tests](#tests)
+
+---
+
 ## Features
 
 - **🎓 Guided first drill:** a 60-second tour, offered once on a new device and any time from ⋯ → Help → 🎓 Take the tour. It has the coach place two players, drag one, draw a pass and press Play, on a new "My first drill" they keep or remove.

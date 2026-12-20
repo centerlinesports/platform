@@ -2,6 +2,17 @@
 
 Code that more than one Center Line Sports app uses.
 
+---
+
+## Contents
+
+- [planner/: the practice planner core](#planner-the-practice-planner-core)
+- [vendor/three/: three.js for the 3D view](#vendorthree-threejs-for-the-3d-view)
+- [gist-sync.js: sync between devices](#gist-syncjs-sync-between-devices)
+- [help-chat.js: 💬 Ask a question](#help-chatjs--ask-a-question)
+
+---
+
 ## planner/: the practice planner core
 
 Every practice planner (hockey, soccer, football, basketball, lacrosse, volleyball and
