@@ -514,6 +514,9 @@ for (const dev of DEVICES) {
     const v = await page.evaluate(() => ({ view: drill.view, vb: board.getAttribute('viewBox') }));
     ok(v.view === 'halfL', JSON.stringify(v));
     await page.screenshot({ path: path.join(out, `${D}-left-half.png`) });
+    // The end button flips back to the right end, and Half/Zone keep the end you are on.
+    const back = await page.evaluate(() => { ACT.flipEnd(); const a = drill.view; ACT.flipEnd(); ACT.view({ dataset: { v: 'zone' } }); const b = drill.view; ACT.flipEnd(); const c = drill.view; ACT.flipEnd(); ACT.view({ dataset: { v: 'half' } }); return [a, b, c].join(','); });
+    ok(back === 'half,zoneL,zone', back);
   });
 
   await test(D, 'captions, line timing and stations', async () => {
