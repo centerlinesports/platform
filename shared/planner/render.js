@@ -1,5 +1,6 @@
 // Rendering the board, toolbar, drill list and side panels.
 import { G } from './g.js';
+import { surfFit } from './data.js';
 import { DBNAME, LINE_KINDS, TITLE, isLeftView, isLineTool, isSkate } from './constants.js';
 import { SVGI, lineIcon, stnChartH, stnCoach, stnFocus, stnGroupsAt } from './draw.js';
 import { pushUndo } from './edit.js';
@@ -248,4 +249,4 @@ export function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); re
 // lead-in before a drill starts moving (the whistle), and videoAudio() an audio track for 🎬 Video.
 // lineCtx: functions that add controls to a selected line's bar (sound.js: the line's sound, 🟣 Pro).
 G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null,lineCtx:[]};
-export function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
+export function renderAll(){ for(const f of G.hooks.pre) f(); surfFit(G.drill); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }

@@ -431,6 +431,75 @@ End-zone faceoff dots: (31,20.5), (31,64.5), (169,20.5), (169,64.5). Corners for
     U16:`Ages 15 to 18, high school and midget. High tempo with short, intense drills and quick transitions. Full-ice breakouts, neutral-zone regroups, forecheck and D-zone systems, special teams, net-front battles and one-timers. Conditioning comes through the pace of the drills.`,
     Adult:`Adult (beer league) players. A short warm-up, flowing passing and shooting drills with goalies, 2-on-1s and 3-on-2s, then a long scrimmage. Mixed skill levels, so keep patterns simple and avoid heavy conditioning.`}};
 
+/* ---------- hockey/src/rink.js ---------- */
+// Rink size (Settings → Look → Rink size): NHL (200 × 85 ft, the standard) or International
+// (the IIHF's 60 × 30 m). It is a setting on each device, like the rink style.
+//
+// Drawing units: NHL rinks are drawn in feet, 200 × 85. The International rink is drawn
+// 200 × 100 in units of 30 cm (60 m long = 200 units, 30 m wide = 100 units), so x still runs
+// 0 to 200 and one unit is about a foot.
+//
+// Drills stretch to the rink picked. A drill's x/y are for the rink named in d.surf (missing =
+// NHL). Before the core draws a drill it calls surfFit (shared/planner/data.js), which moves the
+// drill onto the rink picked now: x and y are mapped piece by piece so the landmarks line up
+// (boards, goal lines, faceoff dots, blue lines, center line, center ice), so a player on a
+// faceoff dot stays on it and a shot at the net still ends at the net. NHL → International →
+// NHL gives back the same drill. Drills leave the app (links, the exchange, parent pages) in NHL
+// units (surfBase), so the other person's app fits them to their own rink.
+
+const RK_M=1/0.3; // International units per metre
+// Where things are on each rink, in its own drawing units.
+//  H width (top to bottom boards), cy center ice; corner radius; goal/blue: the left goal line and
+//  blue line (the right ones mirror at 200-x); dotX/dotDY: end-zone faceoff dots (x of the left
+//  ones, distance above and below center); nX/nDY: neutral-zone dots; hashDX: half the gap
+//  between the hash marks on an end-zone circle; trapG/trapB: half the goalie trapezoid along the
+//  goal line and along the end boards; crease: 'nhl' (flat sides and a top arc) or a half circle
+//  of this radius.
+const RINKS={
+  nhl:{label:'NHL',long:'NHL · 200 × 85 ft',H:85,cy:42.5,corner:28,goal:11,blue:75,dotX:31,dotDY:22,nX:80,nDY:22,hashDX:2.875,trapG:11,trapB:14,crease:'nhl'},
+  // IIHF rule book: 60 × 30 m, corners 8.5 m, goal lines 4 m from the end boards, blue lines
+  // 22.86 m from the end boards, end-zone dots 6 m out from the goal line and 7 m either side of
+  // center (14 m apart), neutral-zone dots 1.5 m from the blue line, circles 4.5 m, hash marks
+  // 1.70 m apart, a 1.83 m half-circle crease, trapezoid 6.8 m on the goal line and 8.6 m on the boards.
+  intl:{label:'International',long:'International (IIHF) · 60 × 30 m',H:30*RK_M,cy:15*RK_M,corner:8.5*RK_M,goal:4*RK_M,blue:22.86*RK_M,dotX:10*RK_M,dotDY:7*RK_M,nX:22.86*RK_M+.5+1.5*RK_M,nDY:7*RK_M,hashDX:.85*RK_M,trapG:3.4*RK_M,trapB:4.3*RK_M,crease:1.83*RK_M}
+};
+const rinkKey=()=>RINKS[G.settings&&G.settings.rink]?G.settings.rink:'nhl';
+const RG=()=>RINKS[rinkKey()];
+
+// The pieces x and y are mapped by: landmarks on each rink, in order.
+const rkKnotsX=r=>[0,r.goal,r.dotX,r.blue,r.nX,100,200-r.nX,200-r.blue,200-r.dotX,200-r.goal,200];
+const rkKnotsY=r=>[0,r.cy-r.dotDY,r.cy,r.cy+r.dotDY,r.H];
+function rkPw(v,a,b){ // v on knots a → the same place on knots b (straight on past the ends)
+  let i=1; while(i<a.length-1&&v>a[i]) i++;
+  const t=(v-a[i-1])/(a[i]-a[i-1]); return Math.round((b[i-1]+t*(b[i]-b[i-1]))*100)/100; }
+function rkMove(d,from,to){ if(from===to) return;
+  const ax=rkKnotsX(RINKS[from]), bx=rkKnotsX(RINKS[to]), ay=rkKnotsY(RINKS[from]), by=rkKnotsY(RINKS[to]);
+  const mv=p=>{ p.x=rkPw(+p.x||0,ax,bx); p.y=rkPw(+p.y||0,ay,by); };
+  for(const o of d.objects||[]) mv(o);
+  for(const l of d.lines||[]) for(const p of l.points||[]) mv(p); }
+const rkSurfOf=d=>RINKS[d.surf]?d.surf:'nhl';
+G.surf={
+  key:()=>rinkKey()==='nhl'?'':rinkKey(),
+  fit(d){ const to=rinkKey(), from=rkSurfOf(d); if(from===to) return; rkMove(d,from,to); if(to==='nhl') delete d.surf; else d.surf=to; },
+  base(d){ if(rkSurfOf(d)==='nhl') return d; const c=JSON.parse(JSON.stringify(d)); rkMove(c,rkSurfOf(d),'nhl'); delete c.surf; return c; }
+};
+
+// The rink-shaped facts other files read (sport.js objects), set for the rink picked.
+const RK_NHL_GUIDE=AI_PACK.guide, RK_NHL_UNIT=AI_PACK.unit;
+const rkR1=v=>Math.round(v*10)/10;
+function rkIntlGuide(r){ const g=rkR1(r.goal), G2=rkR1(200-r.goal), b=rkR1(r.blue), B2=rkR1(200-r.blue), c=rkR1(r.cy), up=rkR1(r.cy-r.dotDY), dn=rkR1(r.cy+r.dotDY), dx=rkR1(r.dotX), DX=rkR1(200-r.dotX);
+  return `The rink is an International (IIHF) rink, 60 × 30 meters, seen from above: x runs 0 to 200 from the left boards to the right boards, y runs 0 to ${rkR1(r.H)} from the top boards to the bottom boards (1 unit = 30 cm, about a foot). It is wider than an NHL rink. Corners are rounded (radius ${rkR1(r.corner)}), so keep players at least 6 units from the corner curve and 3 units from the boards.
+Landmarks: center ice and the center faceoff dot (100,${c}); red center line x=100; blue lines x=${b} (left) and x=${B2} (right); goal lines x=${g} and x=${G2}.
+Nets are drawn automatically on the goal lines at (${g},${c}) (left net, opening faces right) and (${G2},${c}) (right net, opening faces left). Do NOT add "net" objects unless the coach asks for extra or mini nets. To shoot at the right net, end the shot at about (${rkR1(200-r.goal-.5)},${c}); at the left net, (${rkR1(r.goal+.5)},${c}).
+A goalie stands in the crease just in front of the net: (${rkR1(200-r.goal-3.5)},${c}) for the right net, (${rkR1(r.goal+3.5)},${c}) for the left net.
+End-zone faceoff dots: (${dx},${up}), (${dx},${dn}), (${DX},${up}), (${DX},${dn}). Corners for lining players up: top-left (14,12), bottom-left (14,${rkR1(r.H-12)}), top-right (186,12), bottom-right (186,${rkR1(r.H-12)}). Benches are along the top boards near center.
+"Down the rink" or "down the ice" means skating the length of the rink toward the far net.`; }
+function applyRink(){ const r=RG(), H=r.H;
+  for(const v of Object.values(VIEWS)){ v.y=-2.5; v.h=H+5; }
+  SCENE3D.h=H; SCENE3D.corner=r.corner; SCENE3D.nets[0].x=r.goal; SCENE3D.nets[1].x=200-r.goal; for(const n of SCENE3D.nets) n.y=r.cy;
+  SPORT.centerSpot.y=r.cy;
+  AI_PACK.h=H; AI_PACK.unit=rinkKey()==='nhl'?RK_NHL_UNIT:'units (1 unit = 30 cm, about a foot)'; AI_PACK.guide=rinkKey()==='nhl'?RK_NHL_GUIDE:rkIntlGuide(r); }
+
 /* ---------- shared/planner/constants.js ---------- */
 // Fixed tables every sport shares: line kinds, views, net directions, storage keys.
 // Sport facts (line names and speeds, roles, gear, rink or field size) come from the
@@ -478,6 +547,15 @@ const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 // Plan and drill shapes: sample plan, new drills, normalising old data.
 
 /* ================= data ================= */
+// Surface sizes. A pack whose surface can change size (hockey: Settings → Look → Rink size, NHL
+// or International) sets G.surf={key(), fit(d), base(d)}; d.surf then names the size a drill's
+// x/y are drawn for (missing = the pack's standard size). surfFit moves a drill onto the size
+// picked now (the core calls it before drawing a drill), surfTag marks a drill just made in the
+// size picked now (AI drills), and surfBase gives a copy in the standard size for drills that
+// leave the app (links, the exchange, parent pages). Packs without G.surf skip all three.
+const surfFit=d=>{ if(G.surf&&d) G.surf.fit(d); return d; };
+const surfTag=d=>{ if(G.surf&&d){ const k=G.surf.key(); if(k) d.surf=k; else delete d.surf; } return d; };
+const surfBase=d=>G.surf&&d?G.surf.base(d):d;
 function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[],coaches:[],focus:[]},objects:[],lines:[]}; }
 // A new empty drill or play the coach starts from scratch (＋ Drill, a blank ＋ Play, the tour):
 // the sport pack may set it up through G.initBlank (football: the field size in Settings).
@@ -1023,34 +1101,40 @@ function centerInner(type,sfx){
 function centerMark(sfx,r){
   const c=G.settings.center||{}; if(!c.type||c.type==='none') return '';
   const g=centerInner(c.type,sfx); if(!g) return '';
-  return `<g transform="translate(100 42.5)${r?` rotate(${-r})`:''}" opacity="${TH().thick?.35:.92}">${g}</g>`;
+  return `<g transform="translate(100 ${R1(RG().cy)})${r?` rotate(${-r})`:''}" opacity="${TH().thick?.35:.92}">${g}</g>`;
 }
+// The rink for Settings → Look → Rink size (rink.js RG(): NHL or International): every line is
+// placed from that rink's numbers, so both rinks share one drawing.
 function rinkMarkup(sfx,nets,r=0){
   const T=TH(), th=T.th, R=T.red, B=T.blue, L=(x1,y1,x2,y2,c=R)=>`<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${c}" stroke-width="${th}"/>`;
-  let s=`<defs><clipPath id="rc${sfx}"><rect x="0" y="0" width="200" height="85" rx="28" ry="28"/></clipPath><radialGradient id="ig${sfx}" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef6fb"/><stop offset="1" stop-color="#dbe9f3"/></radialGradient><filter id="cf${sfx}"><feTurbulence baseFrequency="2" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale=".35"/></filter></defs>`;
-  if(T.frame) s+=`<rect x="-3" y="-3" width="206" height="91" rx="2" fill="#f8fafc" stroke="#a1a1aa" stroke-width="1.4"/>`;
-  if(T.arena&&T.benches){ s+=`<rect x="-4" y="-4" width="208" height="93" rx="31" fill="#ffffff"/>`; }
-  else if(T.arena){ s+=`<rect x="-4" y="-4" width="208" height="93" rx="31" fill="#ffffff"/><rect x="66" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="112" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="90" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/><rect x="102" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/>`; }
-  s+=`<rect x="0" y="0" width="200" height="85" rx="28" ry="28" fill="${T.ice==='grad'?`url(#ig${sfx})`:T.ice}"/><g clip-path="url(#rc${sfx})"${T.chalk?` filter="url(#cf${sfx})"`:''}>`;
-  s+=L(11,31.5,0,28.5)+L(11,53.5,0,56.5)+L(189,31.5,200,28.5)+L(189,53.5,200,56.5);
-  s+=L(11,0,11,85)+L(189,0,189,85);
-  s+=`<rect x="74.5" y="0" width="1" height="85" fill="${T.thick||B}"/><rect x="124.5" y="0" width="1" height="85" fill="${T.thick||B}"/><rect x="99.5" y="0" width="1" height="85" fill="${T.thick||R}"/>`;
-  if(T.arena) for(let y=1;y<85;y+=3) s+=`<rect x="99.75" y="${y}" width=".5" height="1.4" fill="#fff" opacity=".85"/>`;
-  s+=`<circle cx="100" cy="42.5" r="15" fill="none" stroke="${B}" stroke-width="${th}"/><circle cx="100" cy="42.5" r=".6" fill="${B}"/>`;
+  const K=RG(), H=K.H, cy=K.cy, C=K.corner, gl=K.goal, gr=200-K.goal, f=R1;
+  let s=`<defs><clipPath id="rc${sfx}"><rect x="0" y="0" width="200" height="${f(H)}" rx="${f(C)}" ry="${f(C)}"/></clipPath><radialGradient id="ig${sfx}" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef6fb"/><stop offset="1" stop-color="#dbe9f3"/></radialGradient><filter id="cf${sfx}"><feTurbulence baseFrequency="2" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale=".35"/></filter></defs>`;
+  if(T.frame) s+=`<rect x="-3" y="-3" width="206" height="${f(H+6)}" rx="2" fill="#f8fafc" stroke="#a1a1aa" stroke-width="1.4"/>`;
+  if(T.arena&&T.benches){ s+=`<rect x="-4" y="-4" width="208" height="${f(H+8)}" rx="${f(C+3)}" fill="#ffffff"/>`; }
+  else if(T.arena){ s+=`<rect x="-4" y="-4" width="208" height="${f(H+8)}" rx="${f(C+3)}" fill="#ffffff"/><rect x="66" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="112" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="90" y="${f(H+.4)}" width="8" height="2.2" rx=".4" fill="#7f1d1d"/><rect x="102" y="${f(H+.4)}" width="8" height="2.2" rx=".4" fill="#7f1d1d"/>`; }
+  s+=`<rect x="0" y="0" width="200" height="${f(H)}" rx="${f(C)}" ry="${f(C)}" fill="${T.ice==='grad'?`url(#ig${sfx})`:T.ice}"/><g clip-path="url(#rc${sfx})"${T.chalk?` filter="url(#cf${sfx})"`:''}>`;
+  // Goalie trapezoids behind the nets, then the goal lines.
+  s+=L(gl,cy-K.trapG,0,cy-K.trapB)+L(gl,cy+K.trapG,0,cy+K.trapB)+L(gr,cy-K.trapG,200,cy-K.trapB)+L(gr,cy+K.trapG,200,cy+K.trapB);
+  s+=L(gl,0,gl,H)+L(gr,0,gr,H);
+  s+=`<rect x="${f(K.blue-.5)}" y="0" width="1" height="${f(H)}" fill="${T.thick||B}"/><rect x="${f(200-K.blue-.5)}" y="0" width="1" height="${f(H)}" fill="${T.thick||B}"/><rect x="99.5" y="0" width="1" height="${f(H)}" fill="${T.thick||R}"/>`;
+  if(T.arena) for(let y=1;y<H;y+=3) s+=`<rect x="99.75" y="${y}" width=".5" height="1.4" fill="#fff" opacity=".85"/>`;
+  s+=`<circle cx="100" cy="${f(cy)}" r="15" fill="none" stroke="${B}" stroke-width="${th}"/><circle cx="100" cy="${f(cy)}" r=".6" fill="${B}"/>`;
   s+=centerMark(sfx,r);
-  const e=Math.sqrt(225-2.875*2.875);
-  for(const cx of [31,169]) for(const cy of [20.5,64.5]){
-    s+=`<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${R}" stroke-width="${th}"/><circle cx="${cx}" cy="${cy}" r="1" fill="${R}"/>`;
-    for(const sx of [-1,1]){ const x=cx+sx*2.875; s+=L(x,cy-e,x,cy-e-2)+L(x,cy+e,x,cy+e+2); }
-    for(const sx of [-1,1]) for(const sy of [-1,1]){ const x=cx+sx*2, y=cy+sy*0.75; s+=L(x,y,cx+sx*6,y)+L(x,y,x,cy+sy*3.75); }
+  const hx=K.hashDX, e=Math.sqrt(225-hx*hx);
+  for(const cx of [K.dotX,200-K.dotX]) for(const cy2 of [cy-K.dotDY,cy+K.dotDY]){
+    s+=`<circle cx="${f(cx)}" cy="${f(cy2)}" r="15" fill="none" stroke="${R}" stroke-width="${th}"/><circle cx="${f(cx)}" cy="${f(cy2)}" r="1" fill="${R}"/>`;
+    for(const sx of [-1,1]){ const x=cx+sx*hx; s+=L(x,cy2-e,x,cy2-e-2)+L(x,cy2+e,x,cy2+e+2); }
+    for(const sx of [-1,1]) for(const sy of [-1,1]){ const x=cx+sx*2, y=cy2+sy*0.75; s+=L(x,y,cx+sx*6,y)+L(x,y,x,cy2+sy*3.75); }
   }
-  for(const cx of [70,130]) for(const cy of [20.5,64.5]) s+=`<circle cx="${cx}" cy="${cy}" r="1" fill="${R}"/>`;
-  s+=`<path d="M11 38.5L15.5 38.5A6 6 0 0 1 15.5 46.5L11 46.5Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`;
-  s+=`<path d="M189 38.5L184.5 38.5A6 6 0 0 0 184.5 46.5L189 46.5Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`;
-  s+=`<path d="M90 85A10 10 0 0 1 110 85" fill="none" stroke="${R}" stroke-width="${th}"/></g>`;
-  if(nets) s+=`<g transform="translate(11 42.5)">${netInner()}</g><g transform="translate(189 42.5) rotate(180)">${netInner()}</g>`;
-  if(T.kick) s+=`<rect x=".8" y=".8" width="198.4" height="83.4" rx="27.2" fill="none" stroke="${T.kick}" stroke-width=".9"/>`;
-  s+=`<rect x="0" y="0" width="200" height="85" rx="28" ry="28" fill="none" stroke="${T.board}" stroke-width="${T.bw}"/>`;
+  for(const cx of [K.nX,200-K.nX]) for(const cy2 of [cy-K.nDY,cy+K.nDY]) s+=`<circle cx="${f(cx)}" cy="${f(cy2)}" r="1" fill="${R}"/>`;
+  // Goal creases: the NHL's flat-sided crease with a top arc, or the IIHF half circle.
+  if(K.crease==='nhl'){ s+=`<path d="M${f(gl)} ${f(cy-4)}L${f(gl+4.5)} ${f(cy-4)}A6 6 0 0 1 ${f(gl+4.5)} ${f(cy+4)}L${f(gl)} ${f(cy+4)}Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`;
+    s+=`<path d="M${f(gr)} ${f(cy-4)}L${f(gr-4.5)} ${f(cy-4)}A6 6 0 0 0 ${f(gr-4.5)} ${f(cy+4)}L${f(gr)} ${f(cy+4)}Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`; }
+  else { const q=K.crease; s+=`<path d="M${f(gl)} ${f(cy-q)}A${f(q)} ${f(q)} 0 0 1 ${f(gl)} ${f(cy+q)}Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/><path d="M${f(gr)} ${f(cy-q)}A${f(q)} ${f(q)} 0 0 0 ${f(gr)} ${f(cy+q)}Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`; }
+  s+=`<path d="M90 ${f(H)}A10 10 0 0 1 110 ${f(H)}" fill="none" stroke="${R}" stroke-width="${th}"/></g>`;
+  if(nets) s+=`<g transform="translate(${f(gl)} ${f(cy)})">${netInner()}</g><g transform="translate(${f(gr)} ${f(cy)}) rotate(180)">${netInner()}</g>`;
+  if(T.kick) s+=`<rect x=".8" y=".8" width="198.4" height="${f(H-1.6)}" rx="${f(C-.8)}" fill="none" stroke="${T.kick}" stroke-width=".9"/>`;
+  s+=`<rect x="0" y="0" width="200" height="${f(H)}" rx="${f(C)}" ry="${f(C)}" fill="none" stroke="${T.board}" stroke-width="${T.bw}"/>`;
   if(T.benches) s+=benchMarkup(T.benches,r);
   return s;
 }
@@ -1065,17 +1149,19 @@ function benchMarkup(kind,r){
       for(let i=0;i<9;i++) s+=`<circle cx="${R1(x+2+i*2.5)}" cy="-6.3" r=".8" fill="#fff" stroke="${c}" stroke-width=".3"/>`;
       s+=txt(x+12,-2.7,nm,fit(nm,22,1.8),'#334155');
       for(const dx of [1.5,20.5]) s+=`<rect x="${x+dx}" y="-1.3" width="2" height="1.4" fill="#fbfdff"/><path d="M${x+dx} -1.2l-1.2 -1.4" stroke="#475569" stroke-width=".3"/>`; } }
+  s+=`<g transform="translate(0 ${R1(RG().H-85)})">`;
   for(const x of [83,107]){
     if(kind==='simple') s+=`<rect x="${x}" y="86.2" width="10" height="6.3" rx="1" fill="#991b1b"/>`+txt(x+5,90.2,'PENALTY',1.8,'#fff');
     else s+=`<rect x="${x}" y="86" width="10" height="6.8" rx=".8" fill="#e5e7eb" stroke="#475569" stroke-width=".35"/><rect x="${x+.6}" y="90.2" width="8.8" height="1.9" rx=".4" fill="#991b1b"/>`+txt(x+5,89,'PENALTY',1.4,'#991b1b')+`<rect x="${x+4}" y="84.9" width="2" height="1.4" fill="#fbfdff"/>`; }
   if(kind==='simple') s+=`<rect x="94.5" y="86.2" width="11" height="6.3" rx="1" fill="#334155"/>`+txt(100,89.9,'OFFICIALS',1.5,'#fff');
   else s+=`<rect x="94.5" y="86" width="11" height="6.8" rx=".8" fill="#cbd5e1" stroke="#475569" stroke-width=".35"/><rect x="95.3" y="86.8" width="9.4" height="1.4" fill="#334155"/>`+txt(100,90.8,'SCORER · TIMER',1.2,'#334155');
-  return s;
+  return s+'</g>';
 }
-const STN_REGIONS={2:[[0,0,100,85],[100,0,100,85]],3:[[0,0,75,85],[75,0,50,85],[125,0,75,85]],4:[[0,0,100,42.5],[100,0,100,42.5],[0,42.5,100,42.5],[100,42.5,100,42.5]]};
-// The stations (split the ice and rotate groups) are drawn by the core; STN_REGIONS is the full-surface split.
-function stationMarkup(d,r=0,grp){ return stnMarkup(d,r,STN_REGIONS,1,grp); }
-function getView(v){ const b={...(VIEWS[v]||VIEWS.full)}; if(TH().benches){ b.y=-9.5; b.h=104; } return b; }
+// The station splits for the rink picked (they follow its blue lines and width).
+function stnRegions(){ const {H,cy,blue}=RG(), b=R1(blue); return {2:[[0,0,100,H],[100,0,100,H]],3:[[0,0,b,H],[b,0,200-2*b,H],[200-b,0,b,H]],4:[[0,0,100,cy],[100,0,100,cy],[0,cy,100,cy],[100,cy,100,cy]]}; }
+// The stations (split the ice and rotate groups) are drawn by the core; stnRegions() is the full-surface split.
+function stationMarkup(d,r=0,grp){ return stnMarkup(d,r,stnRegions(),1,grp); }
+function getView(v){ const b={...(VIEWS[v]||VIEWS.full)}; if(TH().benches){ b.y=-9.5; b.h=RG().H+19; } return b; }
 function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';
   const S=lineGeom(l.points); if(S.len<0.3) return '';
@@ -1250,6 +1336,7 @@ function stnMarkup(d,r,FULL,k=1,grp){ const st=d.stations; if(!st||!st.n||!FULL[
 // Glow behind the player who has the puck (or ball) while the drill plays.
 function hlMarkup(rr,k){ return `<circle class="hl" r="${R1(rr+1.9*k)}" fill="#facc15" fill-opacity=".45" stroke="#eab308" stroke-width="${R1(.55*k)}"/>`; }
 function drillSVG(d,sfx,px,styleKey,fr){
+  surfFit(d); // onto the surface size picked now (data.js)
   const saveD=G.drill, saveT=G.themeOverride; G.drill=d; if(styleKey) G.themeOverride=styleKey; const b=getView(d.view);
   const show=G.settings.showSteps&&maxStep()>1;
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
@@ -1305,18 +1392,29 @@ const PACK_ACT={
   resStyle:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='resurfacer'){ pushUndo(); s.o.style=b.dataset.v; commit(); } else { G.resStyle=b.dataset.v; renderTools(); renderCtx(); } },
   rotL:()=>{ const s=getSel(); if(s&&s.o&&(s.o.type==='net'||s.o.type==='resurfacer')){ pushUndo(); s.o.rot=((s.o.rot||0)-45+360)%360; commit(); } },
   rotR:()=>{ const s=getSel(); if(s&&s.o&&(s.o.type==='net'||s.o.type==='resurfacer')){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
+  // Settings → Look → Rink size: NHL or International (per device). The open drill stretches
+  // to the new rink now; every other drill does when it is next drawn (rink.js).
+  hkRink:b=>{ if(!RINKS[b.dataset.v]||b.dataset.v===rinkKey()) return; animReset(true); G.settings.rink=b.dataset.v; saveSettings(); applyRink(); surfFit(G.drill); G.zoom=null; renderAll();
+    const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); toast(RINKS[b.dataset.v].long+' rink'); },
 };
 // Settings changes from older versions of this app, before the core checks the values.
-function migrateSettings(){}
+function migrateSettings(){ if(!RINKS[G.settings.rink]) G.settings.rink='nhl'; applyRink(); }
 // Help → How to use: the lines about placing things, players and lines.
 const HELP_TOP=`<li><b>Place:</b> pick Player, Coach, Puck, Pucks, Cone or Net, then tap the rink. Drag anything to move it.</li>
   <li><b>Players:</b> choose F, W, C, D or G and the team before placing. Numbers (F1, F2…) are added for you; change them with − / +.</li>
   <li><b>Lines:</b> pick Skate, Backward, With puck, Pass or Shot. Drag to draw a curve, or tap points and press Finish (or tap the last point again). Starting on a player links the line to that player.</li>
   <li><b>Edit a line:</b> Select, tap the line, then drag its dots, or change its type, color, step or stop.</li>
   <li><b>Animate:</b> give lines step numbers. Everything in step 1 moves together, then step 2, and so on. A pass or shot moves the puck that sits at the start of the line. Press Play, or Step ▸ for one step at a time.</li>`;
-function rinkTilesH(){ const cur=G.settings.rinkStyle||'classic'; let h='';
-  for(const [k,v] of Object.entries(RINK_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="${v.benches?'-4 -10 208 106':'-4 -4 208 93'}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(' (print-friendly)',''))}</button>`; }
-  G.themeOverride=null; return h; }
+// Settings → Look: the rink styles, then the rink size as a full-width row. The row comes last so
+// 🟢 Rookie's "first three tiles" rule (level.js) still counts tiles only.
+function rinkTilesH(){ const cur=G.settings.rinkStyle||'classic', rk=rinkKey(), H=RINKS[rk].H; let h='';
+  for(const [k,v] of Object.entries(RINK_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="${v.benches?`-4 -10 208 ${Math.round(H+21)}`:`-4 -4 208 ${Math.round(H+8)}`}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(' (print-friendly)',''))}</button>`; }
+  G.themeOverride=null;
+  h+=`<div class="hkrk"><span>Rink size</span><div class="pbseg">${Object.entries(RINKS).map(([k,r])=>`<button class="${k===rk?'on':''}" data-act="hkRink" data-v="${k}" aria-pressed="${k===rk}">${esc(r.long)}</button>`).join('')}</div><small>International ice is 13 ft wider. Drills stretch to fit the rink you pick, so every drill works on both.</small></div>`;
+  return h; }
+const hkCss=document.createElement('style'); hkCss.textContent=`.hkrk{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:14px;font-weight:600}
+.hkrk .pbseg{display:flex;gap:4px;flex-wrap:wrap}.hkrk .pbseg button{border:1.5px solid var(--line,#e2e8f0);background:#fff;border-radius:9px;padding:6px 10px;font:inherit;font-size:13.5px;color:inherit;min-height:36px}
+.hkrk .pbseg button.on{border-color:#2563eb;background:#eff6ff;color:#1e3a8a}.hkrk small{flex-basis:100%;font-weight:400;font-size:12.5px;opacity:.75}`; document.head.append(hkCss);
 function centerTilesH(){ const cur=G.settings.center.type||'none';
   const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['star','Star badge'],['sticks','Sticks & ribbon'],['image','My image']];
   return items.map(([k,l])=>{ let g=k==='none'?'':centerInner(k,'tile'+k); if(k==='image'&&!g) g='<text y="3" font-size="10" text-anchor="middle" fill="#94a3b8" font-family="Helvetica">＋</text>';
@@ -1661,7 +1759,7 @@ function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCap
 // lead-in before a drill starts moving (the whistle), and videoAudio() an audio track for 🎬 Video.
 // lineCtx: functions that add controls to a selected line's bar (sound.js: the line's sound, 🟣 Pro).
 G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null,lineCtx:[]};
-function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
+function renderAll(){ for(const f of G.hooks.pre) f(); surfFit(G.drill); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
 
 /* ---------- shared/planner/edit.js ---------- */
 // Editing: add, move, copy, delete, undo.
@@ -2599,6 +2697,7 @@ async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(ne
 // The sport pack's own drill keys (football: fieldSize), only the ones that are set.
 const packExtra=d=>{ const x=Object.fromEntries(Object.entries(drillExtra(d)).filter(([,v])=>v!=null)); return Object.keys(x).length?x:undefined; };
 function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
+  d=surfBase(d); // always in the sport's standard surface size (data.js), so any device can fit it
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
   return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
@@ -3235,6 +3334,10 @@ const CHANGES=[
     'Tap ⇄ Flip to run a play down the other wing, add plays to a practice as a team period, and print wristbands, play pictures or a call sheet.',
     '⭐ 32 starter drills in the drill library (dribbling, passing, rondos, possession, finishing, crossing, 1 v 1 defending, 2 v 1, 3 v 2, pressing, transition, small-sided games, goalkeepers, corners and free kicks), every one drawn and animated.',
     '＋ New plan → ⭐ Starter practices by age: U8, U10, U12, U14, high school and a goalkeeper session, every drill drawn.']},
+  {v:'2026.12.20.5',only:'hockey',items:()=>[
+    '🌍 International rink: ⚙︎ Settings → Look → Rink size picks NHL (200 × 85 ft) or International (IIHF, 60 × 30 m), the wider ice used in Europe and international play, with its own goal lines, blue lines, faceoff dots, corners and crease.',
+    'Your drills stretch to fit the rink you pick: players stay on their faceoff dots and shots still end at the net, and switching back gives the same drill. 3D, prints, video and ✨ AI use the rink you pick.',
+    'Fix: the four neutral-zone faceoff dots on the NHL rink now sit inside the neutral zone, 5 ft from the blue lines, where they belong.']},
   {v:'2026.12.20.5',only:'football',items:()=>[
 
     'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
@@ -3781,7 +3884,7 @@ function aiBuildDrill(j,base){
   if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||isCarry(l.kind)); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
   const cap=j.captions&&typeof j.captions==='object'?j.captions:{}; steps.forEach((s,si)=>{ const c=cap[s]??cap[String(s)]; if(c&&String(c).trim()) d.captions[si+1]=String(c).slice(0,140); });
   d.ai=true; // marks a draft (removed by Keep)
-  return normDrill(d);
+  return surfTag(normDrill(d)); // drawn on the rink size picked now (data.js surfTag)
 }
 // The drill as the AI sees it when asked to change it (ids are positions, coordinates rounded).
 function aiIdsOf(d){ const ids={}, byAi={}, cnt={};
@@ -5658,8 +5761,9 @@ function pbRenderLinkBox(ed){ const box=$('#pbPlay'), d=G.drill, ps=linkedPlays(
 
 /* ---------------- new play, formations, flip ---------------- */
 const pbFreshObjs=objs=>clone(objs).map(o=>({...o,id:uid()}));
-// extra: the formation's drill keys (football: its field size); none for a blank play.
-function pbNewPlayFrom(objs,formation,name,view,extra){ const b=bookOf(); const d=extra?setDrillExtra(newDrill(name),extra):blankDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
+// extra: the formation's drill keys (football: its field size; hockey: surf, the rink a saved formation
+// was drawn on, see data.js surfFit); none for a blank play.
+function pbNewPlayFrom(objs,formation,name,view,extra){ const b=bookOf(); const d=extra?setDrillExtra(newDrill(name),extra):blankDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); if(extra&&extra.surf) d.surf=extra.surf; d.formation=formation||''; d.tags=[]; d.call='';
   b.drills.push(d); G.plan=b; G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); if(isNarrow()) closeDrawer(); renderAll(); }
 function pbNextName(f){ const b=bookOf(); let n=1; while(b.drills.some(x=>x.name===`${f} ${n}`)) n++; return `${f} ${n}`; }
 function pbOpenNew(){
@@ -5769,7 +5873,7 @@ Object.assign(ACT,{
   pbFormDel:b=>{ const fs=bookOf().formations||[], f=fs[+b.dataset.v]; if(!f||!confirm(`Delete the formation “${f.name}”? Plays drawn from it stay as they are.`)) return; fs.splice(+b.dataset.v,1); G.plan.updated=Date.now(); saveNow(); pbOpenNew(); },
   pbSaveForm:()=>{ const objs=G.drill.objects.filter(o=>o.type==='player'||o.type==='puck'); if(!objs.length){ toast('Put players on the field first'); return; }
     const name=prompt('Formation name',G.drill.formation||''); if(name===null) return; const nm=name.trim()||'My formation', b=bookOf();
-    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs),...Object.fromEntries(Object.entries(drillExtra(G.drill)).filter(([,v])=>v!=null))}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
+    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs),...Object.fromEntries(Object.entries(drillExtra(G.drill)).filter(([,v])=>v!=null)),...(G.drill.surf?{surf:G.drill.surf}:{})}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
   pbAI:()=>{ closeModal(); ACT.aiOpen(); },
   pbPack:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenPack(); },
   pbPackF:b=>{ G.pbPackF=b.dataset.v; pbPackRenderList(); },
@@ -6136,6 +6240,7 @@ function v3Tick(){
   if(G.cam!=='3d'){ v3Exit(); return; } // Flat, Long side, Short side or Run practice took over
   V3.raf=requestAnimationFrame(v3Tick);
   if(document.hidden||!V3.R) return;
+  if(v3Shape()!==V3.shape){ v3Walls(); V3.texSig=''; v3Preset(V3.preset&&V3.preset!=='pov'?V3.preset:v3DefaultPreset(),false); } // the rink changed size
   v3Sync(); v3CamStep(); v3Near();
   if(V3.dirty||V3.rec){ V3.dirty=false; V3.R.render(V3.scene,V3.cam); if(V3.rec) V3.rec(); }
 }
@@ -6154,13 +6259,27 @@ function v3Init(){
   const sun=new T.DirectionalLight('#ffffff',1.6); sun.position.set(-60,140,90); scene.add(sun); V3.hemi=hemi; V3.sun=sun;
   V3.R=R; V3.scene=scene; V3.cam=cam; V3.mats={};
   // The floor around the rink, the ice (its texture is the flat drawing) and the walls.
-  const W=SCENE3D.w, H=SCENE3D.h;
   const floor=new T.Mesh(new T.PlaneGeometry(2400,2400),new T.MeshLambertMaterial({color:'#2a3547'})); floor.rotation.x=-Math.PI/2; floor.position.y=-.05; scene.add(floor);
   V3.texCv=document.createElement('canvas'); V3.tex=new T.CanvasTexture(V3.texCv); V3.tex.colorSpace=T.SRGBColorSpace; V3.tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
   V3.ice=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshPhongMaterial({map:V3.tex,shininess:70,specular:'#2a3340'})); V3.ice.rotation.x=-Math.PI/2; scene.add(V3.ice);
-  const C=SCENE3D.corner||0;
+  v3Walls();
+  const cv=R.domElement; V3.ptr=new Map();
+  cv.addEventListener('pointerdown',v3Down); cv.addEventListener('pointermove',v3Move); cv.addEventListener('pointerup',v3Up); cv.addEventListener('pointercancel',v3Up);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); V3.tw=null; V3.ctl.r=v3Clamp(V3.ctl.r*Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),6,700); V3.dirty=true; },{passive:false});
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('dblclick',()=>{ if(V3.preset==='pov'){ V3.povYaw=0; V3.povPitch=0; V3.dirty=true; } else v3Preset(V3.preset||v3DefaultPreset(),true); });
+  new ResizeObserver(()=>{ if(V3.on) v3Resize(); }).observe(stage);
+  // Redraw the ice when the flat rink or its lines change (another step, rink style, other drill).
+  const mo=new MutationObserver(()=>{ V3.texDirty=true; }); mo.observe(rinkLayer,{childList:true}); mo.observe(linesLayer,{childList:true});
+}
+// The walls around the ice (boards, kickplate, glass, seats) and the arena for SCENE3D's shape. Built again when
+// the shape changes (hockey's Settings → Look → Rink size: NHL or International), see v3Tick.
+const v3Shape=()=>[SCENE3D.w,SCENE3D.h,SCENE3D.corner||0].join('x');
+function v3Walls(){ const T=V3.T, scene=V3.scene, W=SCENE3D.w, H=SCENE3D.h, C=SCENE3D.corner||0;
+  if(V3.walls){ scene.remove(V3.walls); V3.walls.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); }
+  const walls=new T.Group(); V3.walls=walls; V3.shape=v3Shape(); scene.add(walls);
   if(SCENE3D.boards){ const ring=(o,i,y0,y1,mat)=>{ const s=v3RR(-o,-o,W+o,H+o,C?C+o:0), hole=v3RR(-i,-i,W+i,H+i,C?C+i:0,true); s.holes.push(hole);
-      const g=new T.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false,curveSegments:24}); const m=new T.Mesh(g,mat); m.rotation.x=-Math.PI/2; m.position.y=y0; scene.add(m); return m; };
+      const g=new T.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false,curveSegments:24}); const m=new T.Mesh(g,mat); m.rotation.x=-Math.PI/2; m.position.y=y0; walls.add(m); return m; };
     const B=SCENE3D.boards;
     ring(.6,0,0,B,new T.MeshLambertMaterial({color:'#f8fafc'}));
     ring(-.03,-.08,0,.85,new T.MeshLambertMaterial({color:SCENE3D.kick||'#f2c94c'}));
@@ -6170,15 +6289,10 @@ function v3Init(){
     const seat=['#334a6b','#2d4261','#283a56','#22324b'];
     for(let k=0;k<4;k++) ring(14+k*9,6+k*9,0,2+k*4.2,new T.MeshLambertMaterial({color:seat[k]}));
   }
+  // The arena (rig3d.js v3Arena: mirror, lights, ads, glass posts, crowd) is sized to the rink too.
+  if(V3.fx){ scene.remove(V3.fx); V3.fx.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); V3.fx=null; }
+  if(V3.mirror){ scene.remove(V3.mirror); if(V3.mirror.dispose) V3.mirror.dispose(); V3.mirror=null; }
   v3Arena();
-  const cv=R.domElement; V3.ptr=new Map();
-  cv.addEventListener('pointerdown',v3Down); cv.addEventListener('pointermove',v3Move); cv.addEventListener('pointerup',v3Up); cv.addEventListener('pointercancel',v3Up);
-  cv.addEventListener('wheel',e=>{ e.preventDefault(); V3.tw=null; V3.ctl.r=v3Clamp(V3.ctl.r*Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),6,700); V3.dirty=true; },{passive:false});
-  cv.addEventListener('contextmenu',e=>e.preventDefault());
-  cv.addEventListener('dblclick',()=>{ if(V3.preset==='pov'){ V3.povYaw=0; V3.povPitch=0; V3.dirty=true; } else v3Preset(V3.preset||v3DefaultPreset(),true); });
-  new ResizeObserver(()=>{ if(V3.on) v3Resize(); }).observe(stage);
-  // Redraw the ice when the flat rink or its lines change (another step, rink style, other drill).
-  const mo=new MutationObserver(()=>{ V3.texDirty=true; }); mo.observe(rinkLayer,{childList:true}); mo.observe(linesLayer,{childList:true});
 }
 // A rounded rectangle in drill units as a three.js Shape (or Path for a hole), already in the
 // shape-plane coordinates that, after rotation.x=-90°, land on X and Z.
@@ -7412,7 +7526,7 @@ function bootExtras(){
 /* ---------- hockey/src/main.js ---------- */
 // Startup for the Hockey Practice Planner. Most of the app is the planner core every sport
 // shares (shared/planner/); this folder holds the hockey pack: sport.js (facts and words),
-// markup.js (drawing the rink), ui.js (hockey-only controls) and samples.js (sample plan,
+// rink.js (NHL or International rink size), markup.js (drawing the rink), ui.js (hockey-only controls) and samples.js (sample plan,
 // templates, tags), with drills.js the starter drill pack. The imports below are also the order build.mjs joins the files in.
 
 (()=>{ const sp=$('#splash'); $('#splashLogo').innerHTML=logoSVG(false,Math.min(220,innerWidth*0.28)); const hide=()=>{ sp.classList.add('hide'); setTimeout(()=>sp.remove(),500); }; sp.addEventListener('click',hide); setTimeout(hide,2200); })();

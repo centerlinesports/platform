@@ -2,7 +2,7 @@
 // (deflate + base64url), so no server or account is involved and the link opens in any browser.
 import { G } from './g.js';
 import { checkTeamHash } from './parents.js';
-import { drillExtra, newDrill, newPlan, normDrill, setDrillExtra } from './data.js';
+import { drillExtra, newDrill, newPlan, normDrill, setDrillExtra, surfBase } from './data.js';
 import { cleanPacked } from './drillclean.js';
 import { drillSVG } from './draw.js';
 import { resetEditor } from './files.js';
@@ -23,6 +23,7 @@ export async function pipeBytes(u8,stream){ return new Uint8Array(await new Resp
 // The sport pack's own drill keys (football: fieldSize), only the ones that are set.
 const packExtra=d=>{ const x=Object.fromEntries(Object.entries(drillExtra(d)).filter(([,v])=>v!=null)); return Object.keys(x).length?x:undefined; };
 export function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
+  d=surfBase(d); // always in the sport's standard surface size (data.js), so any device can fit it
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
   return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
