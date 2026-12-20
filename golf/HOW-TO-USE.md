@@ -24,6 +24,7 @@ Golf Stats keeps score and tracks the stats that matter on every hole: fairways,
 ## 1. Put it on your Home Screen
 
 - **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**. It opens full screen like an app and works with no signal on the course after the first visit.
+- **Android phone or tablet (Chrome):** tap **⋮** (top right) → **Add to Home screen** (newer Chrome may call it **Install app** or **Install and create shortcut**), then **Install**. It shows up on the Home screen and in your app list as **Golf Stats**. Samsung Internet works too: **☰ → Add page to → Home screen**. The **Back** button (or back swipe) closes the ⋯ menu or an open window before it leaves the app.
 - **Mac (Safari):** **File → Add to Dock**. In Chrome, use the install icon in the address bar.
 
 **Updates:** when a new version of Golf Stats is posted, an **Update ready** popup shows the version you have now. Tap **Update now** to switch (a short message then confirms **Updated to version …**), or **Not now** to keep playing; it updates by itself the next time you open the app. Your rounds and courses are never touched.

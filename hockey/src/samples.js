@@ -77,7 +77,7 @@ function pbFaceoff(){ const K='#111827',R='#dc2626',B='#2563eb',O='#64748b';
     [PBL('drop',[[100,33.5],[100,42.5]],K,1),
      PBL('pass',[[100,42.5],[79,31]],K,2),PBL('skate',[[95,22],[116,16]],B,2),PBL('skate',[[95,63],[118,70]],B,2),PBL('skate',[[102.5,42.5],[90,37]],R,2),PBL('skate',[[100,33.5],[106,22]],O,2),
      PBL('pass',[[78,30],[118,70]],K,3),PBL('carry',[[118,70],[160,58]],K,4),PBL('shot',[[160,58],[188.5,42]],K,5)],'full');
-  d.objects=d.objects.filter(o=>o.type!=='puck').concat([PBO('ref',100,33.5),PBO('puck',100,33.5),GOALIE_R()]); d.newIn='2026.12.20.8'; return d; }
+  d.objects=d.objects.filter(o=>o.type!=='puck').concat([PBO('ref',100,33.5),PBO('puck',100,33.5),GOALIE_R()]); d.newIn='2026.12.20.10'; return d; }
 function playbookSamples(){
   const K='#111827',R='#dc2626',B='#2563eb';
   return [

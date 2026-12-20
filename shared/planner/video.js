@@ -36,12 +36,13 @@ export async function recordVideo(){
   await draw(0);
   G.recCancel=false;
   openModal(`<h3>🎬 Making a video</h3><p>Recording “${esc(d.name)}” at ${speed}× speed. Keep this screen open.</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
-  const stream=cv.captureStream(30), rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6}), chunks=[];
+  const stream=cv.captureStream(30), snd=G.hooks.videoAudio&&G.hooks.videoAudio(steps,bounds,HOLD0,total,speed); if(snd) stream.addTrack(snd.track); // 🔊 sound.js
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6}), chunks=[];
   rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
   const stopped=new Promise(r=>rec.onstop=r);
   rec.start(250); const t0=performance.now();
   await new Promise(res=>{ const loop=async()=>{ if(G.recCancel) return res(); const t=(performance.now()-t0)/1000*speed; await draw(Math.min(t,total)); const bar=$('#recBar'); if(bar) bar.style.width=Math.min(100,t/total*100).toFixed(1)+'%'; if(t>=total) return res(); requestAnimationFrame(loop); }; loop(); });
-  rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop());
+  rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop()); if(snd) snd.stop();
   if(G.recCancel){ toast('Video cancelled'); return; }
   closeModal(); const ext=mime.startsWith('video/mp4')?'mp4':'webm';
   await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(G.plan.name)}-${slug(d.name)}.${ext}`,mime.split(';')[0]);

@@ -1,6 +1,6 @@
 # Football
 
-**Football Playbook & Practice Planner** (short name **Football Playbook**): a web app for an (American) football playbook and practice plans. Draw plays by formation, flip them in one tap, print wristbands and call sheets, then build practices that rep the plays you'll call. All of it is drawn and animated on a full-size field. Works on Mac, iPad, and iPhone.
+**Football Playbook & Practice Planner** (short name **Football Playbook**): a web app for an (American) football playbook and practice plans. Draw plays by formation, flip them in one tap, print wristbands and call sheets, then build practices that rep the plays you'll call. All of it is drawn and animated on a full-size field. Works on Mac, iPad, iPhone, and Android phones and tablets.
 
 - **Open the app:** https://centerlinesports.app/football
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
@@ -10,7 +10,7 @@
 ## Contents
 
 - [Features](#features)
-- [Install on iPhone / iPad](#install-on-iphone--ipad)
+- [Install on iPhone, iPad or Android](#install-on-iphone-ipad-or-android)
 - [Files](#files)
 - [How it works (technical)](#how-it-works-technical)
 - [Tests](#tests)
@@ -19,6 +19,7 @@
 
 ## Features
 
+- **🔊 Drill sounds:** off until you tap 🔇 Sound on the play bar. “Set… hut!”, throw and catch, pads on blocks, kicks and the whistle; volume and a sound board in Settings → Playback; 🟣 Pro can pick each line's sound. In 🎬 videos too.
 - **🎓 Guided first drill:** a 60-second tour, offered once on a new device and any time from ⋯ → Help → 🎓 Take the tour. It has the coach place two players, drag one, draw a pass and press Play, on a new "My first drill" they keep or remove.
 - **🏟 Bench mode:** Run practice for the bench or sideline: big glove-size buttons, a huge clock, landscape layout, and a ☀︎ Sun look (black on white, high contrast) for bright light (🔵 Coach and 🟣 Pro).
 - **📝 Practice review:** after Finish 🏁, tap 😀/🙂/😕 for the practice and 👍/👎, Too easy/Too hard per drill, plus notes. **📄 Next practice from this one** keeps what worked, swaps 👎 drills for library drills and flags drills to make easier or harder (no AI); **✨ Plan next practice** sends a summary of recent reviews to ✨ Plan a practice. 👍/👎 counts show in the Drill library (sort by Best rated).
@@ -72,9 +73,11 @@
 
 Football (December 2026) was the first planner with a Playbook (`/shared/planner/playbook.js`, opt-in per sport). It was built from the football pack on the shared core, so it has every planner feature from day one.
 
-## Install on iPhone / iPad
+## Install on iPhone, iPad or Android
 
 Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Football Playbook**. After the first visit it opens without internet.
+
+On Android, open the app link in Chrome and tap **⋮ → Add to Home screen** (newer Chrome says **Install app**), then **Install**. It appears as **Football Playbook** on the Home screen and in the app list, and also opens without internet after the first visit. The Back button closes the open window or menu before it leaves the app.
 
 ## Files
 
@@ -90,10 +93,12 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
 | `tests/` | Playwright smoke tests (see below) |
 | `HOW-TO-USE.md` | User guide (edit this; `how-to.html` is built from it) |
-| `apple-touch-icon.png`, `icon-rounded-512.png` | App icons |
+| `apple-touch-icon.png`, `icon-rounded-512.png` | App icons (iPhone/iPad, and 512 × 512 with rounded corners) |
+| `icon-192.png`, `icon-maskable-512.png` | Android icons: 192 × 192 (Chrome needs it to offer Install), and a full-bleed 512 × 512 that Android crops to its own icon shape |
 
 ## How it works (technical)
 
+- **🔊 Drill sounds (technical).** `/shared/planner/sound.js`, imported after `actions.js` (before `level.js`). Every sound is synthesized with the Web Audio API (oscillators and filtered noise): no audio files, offline, a few KB. `anim.js` calls `G.hooks.frame` after each frame; the module compares step and time with the last frame and plays every event it just passed (line start, end, bend point, repeating touches, skating strides). `SOUND_PACKS[SPORT.id]` maps each line kind to sounds; names starting with `@` are picked from the drill (`sndPick`: pass length, a player across the pass, shot distance, goalie or post where the shot ends, boards). `G.hooks.lead` holds step 1 back for the whistle. `G.hooks.videoAudio` schedules the same events on the 🎬 video clock and adds a `MediaStreamDestination` track (2D and 3D). Per-line picks (🟣 Pro, `level.js` feature `soundline`) are `line.snd = {0, 1}` (`'-'` = none), rendered through `G.hooks.lineCtx`, carried in share links as `sn`. iOS: the AudioContext is resumed on the first tap, and `navigator.audioSession.type='playback'` lets sounds play with the ring switch on silent. Settings: `sound`, `soundVol`, `soundMute`, `soundWhistle`.
 - **Tour, bench mode, usage counts (technical).** `/shared/planner/tour.js` (steps lit by a fixed `#tourRing`, each finished by a 300 ms check of `G.drill`/`G.tool`/`G.A`; offered once when localStorage `<id>Planner.tour` and the settings key are both empty; `window.TOUR`), `/shared/planner/bench.js` (`body.bench` CSS turns `#mainCol` into a stage + `#benchBar` grid; reuses run.js's timer; `settings.benchSun`; `window.BENCH`) and `/shared/planner/stats.js` (GoatCounter image hits `/<sport>` per open and `/<sport>/use/<feature>` once per session per feature, by wrapping the `ACT` entries in `STATS_TRACK`; off while `GOATCOUNTER_CODE` is empty, and for http/localhost, webdriver, Do Not Track and `settings.stats===false`). All three are imported from `main.js` after `actions.js` (stats after `level.js`).
 - **Levels (technical).** `/shared/planner/level.js`, imported after `actions.js`. `G.settings.level` is `rookie`, `coach` or `pro` (per device), `G.settings.showAll` is the 👁 Show everything override. `applyLevel()` (first in `G.hooks.pre`) sets `<body data-level>`, and one generated style sheet hides each feature's selectors below its level (`FEATURES` in level.js; selectors of features a sport lacks match nothing). Toolbar tools go through `G.toolOff(t)` in `render.js`; `SPORT.proTools` lists a pack's Pro-only tools. Nothing is removed from saved data. Test browsers (`navigator.webdriver`) start in Pro and skip the first-run picker unless `window.__levelPicker` is set.
 - **Shared core plus a football pack.** Hockey, football and football run the same code: the planner core in `/shared/planner/` (editor, animation, storage, run mode, library, links, video, printing, settings, sync). `src/` holds only what is football: field geometry and views, words, positions and line names (`sport.js`), field styles, goalposts, the football, gear and line drawing (`markup.js`), the football-only controls (`ui.js`), and the sample plan, templates and tags (`samples.js`). A fix in the core reaches every app; see `/shared/README.md` for the pack contract.
@@ -116,7 +121,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 
 ## Tests
 
-Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, goalposts, markers, football gear, field styles, opening plans saved in localStorage, pinch zoom, two windows at once, sync between two devices, offline, and video. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
+Smoke tests drive the real app at iPhone, iPad, and Mac sizes (and, with `ANDROID=1`, as Chrome on two Android phones and an Android tablet; CI runs both): drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, goalposts, markers, football gear, field styles, opening plans saved in localStorage, pinch zoom, two windows at once, sync between two devices, offline, and video. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
 
 ```
 cd football/tests

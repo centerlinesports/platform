@@ -1,6 +1,6 @@
 # Hockey
 
-**Hockey Practice Planner:** a web app for drawing, saving, and animating hockey practice plans on an NHL rink. Works on Mac, iPad, and iPhone.
+**Hockey Practice Planner:** a web app for drawing, saving, and animating hockey practice plans on an NHL rink. Works on Mac, iPad, iPhone, and Android phones and tablets.
 
 - **Open the app:** https://centerlinesports.app/hockey
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
@@ -10,7 +10,7 @@
 ## Contents
 
 - [Features](#features)
-- [Install on iPhone / iPad](#install-on-iphone--ipad)
+- [Install on iPhone, iPad or Android](#install-on-iphone-ipad-or-android)
 - [Files](#files)
 - [How it works (technical)](#how-it-works-technical)
 - [Tests](#tests)
@@ -19,6 +19,7 @@
 
 ## Features
 
+- **🔊 Drill sounds:** off until you tap 🔇 Sound on the play bar. Whistles, tape-to-tape, hard and saucer passes, strides, crossovers and stops, wrist, snap and slap shots by distance, goalie stick, pad, glove and blocker saves, posts, the goal horn and rebounds off the boards, each picked from the drill. Settings → Playback has the volume and a sound board; 🟣 Pro can pick each line's sound. In 🎬 videos too.
 - **🎓 Guided first drill:** a 60-second tour, offered once on a new device and any time from ⋯ → Help → 🎓 Take the tour. It has the coach place two players, drag one, draw a pass and press Play, on a new "My first drill" they keep or remove.
 - **🏟 Bench mode:** Run practice for the bench or sideline: big glove-size buttons, a huge clock, landscape layout, and a ☀︎ Sun look (black on white, high contrast) for bright light (🔵 Coach and 🟣 Pro).
 - **📝 Practice review:** after Finish 🏁, tap 😀/🙂/😕 for the practice and 👍/👎, Too easy/Too hard per drill, plus notes. **📄 Next practice from this one** keeps what worked, swaps 👎 drills for library drills and flags drills to make easier or harder (no AI); **✨ Plan next practice** sends a summary of recent reviews to ✨ Plan a practice. 👍/👎 counts show in the Drill library (sort by Best rated).
@@ -74,9 +75,11 @@
 - Optional password lock that opens the app in view-only mode
 - **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
 
-## Install on iPhone / iPad
+## Install on iPhone, iPad or Android
 
 Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Hockey Plans** with a rink-whiteboard icon. After the first visit it opens without internet, which helps at rinks with poor signal.
+
+On Android, open the app link in Chrome and tap **⋮ → Add to Home screen** (newer Chrome says **Install app**), then **Install**. It appears as **Hockey Plans** on the Home screen and in the app list, and also opens without internet after the first visit. The Back button closes the open window or menu before it leaves the app.
 
 If you added it before the new icon, delete the old icon and add it again to see the new one. Your plans are kept.
 
@@ -96,9 +99,11 @@ If you added it before the new icon, delete the old icon and add it again to see
 | `HOW-TO-USE.md` | User guide: features, animation, rink styles, center ice, printing, and more (edit this; `how-to.html` is built from it) |
 | `apple-touch-icon.png` | Home Screen icon (180 × 180) |
 | `icon.png` | App icon with rounded corners (512 × 512) |
+| `icon-192.png`, `icon-maskable-512.png` | Android icons: 192 × 192 (Chrome needs it to offer Install), and a full-bleed 512 × 512 that Android crops to its own icon shape |
 
 ## How it works (technical)
 
+- **🔊 Drill sounds (technical).** `/shared/planner/sound.js`, imported after `actions.js` (before `level.js`). Every sound is synthesized with the Web Audio API (oscillators and filtered noise): no audio files, offline, a few KB. `anim.js` calls `G.hooks.frame` after each frame; the module compares step and time with the last frame and plays every event it just passed (line start, end, bend point, repeating touches, skating strides). `SOUND_PACKS[SPORT.id]` maps each line kind to sounds; names starting with `@` are picked from the drill (`sndPick`: pass length, a player across the pass, shot distance, goalie or post where the shot ends, boards). `G.hooks.lead` holds step 1 back for the whistle. `G.hooks.videoAudio` schedules the same events on the 🎬 video clock and adds a `MediaStreamDestination` track (2D and 3D). Per-line picks (🟣 Pro, `level.js` feature `soundline`) are `line.snd = {0, 1}` (`'-'` = none), rendered through `G.hooks.lineCtx`, carried in share links as `sn`. iOS: the AudioContext is resumed on the first tap, and `navigator.audioSession.type='playback'` lets sounds play with the ring switch on silent. Settings: `sound`, `soundVol`, `soundMute`, `soundWhistle`.
 - **Tour, bench mode, usage counts (technical).** `/shared/planner/tour.js` (steps lit by a fixed `#tourRing`, each finished by a 300 ms check of `G.drill`/`G.tool`/`G.A`; offered once when localStorage `<id>Planner.tour` and the settings key are both empty; `window.TOUR`), `/shared/planner/bench.js` (`body.bench` CSS turns `#mainCol` into a stage + `#benchBar` grid; reuses run.js's timer; `settings.benchSun`; `window.BENCH`) and `/shared/planner/stats.js` (GoatCounter image hits `/<sport>` per open and `/<sport>/use/<feature>` once per session per feature, by wrapping the `ACT` entries in `STATS_TRACK`; off while `GOATCOUNTER_CODE` is empty, and for http/localhost, webdriver, Do Not Track and `settings.stats===false`). All three are imported from `main.js` after `actions.js` (stats after `level.js`).
 - **Levels (technical).** `/shared/planner/level.js`, imported after `actions.js`. `G.settings.level` is `rookie`, `coach` or `pro` (per device), `G.settings.showAll` is the 👁 Show everything override. `applyLevel()` (first in `G.hooks.pre`) sets `<body data-level>`, and one generated style sheet hides each feature's selectors below its level (`FEATURES` in level.js; selectors of features a sport lacks match nothing). Toolbar tools go through `G.toolOff(t)` in `render.js`; `SPORT.proTools` lists a pack's Pro-only tools. Nothing is removed from saved data. Test browsers (`navigator.webdriver`) start in Pro and skip the first-run picker unless `window.__levelPicker` is set.
 - **Source in modules, shipped as one file.** The code is ES modules: the planner core every sport shares in `/shared/planner/`, and the hockey pack in `src/`. `build.mjs` (Node, no dependencies) calls `buildPlanner()` in `/shared/planner/build.mjs`, which joins them in the order `main.js` imports them, drops the `import`/`export` lines and inlines them into `hockey.html`. The shipped app stays one file, so it works offline, on GitHub Pages, and when opened straight from a folder. The rink is SVG in a 200 × 85 ft coordinate space.
@@ -130,7 +135,7 @@ If you added it before the new icon, delete the old icon and add it again to see
 
 ## Tests
 
-Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, the 3D view, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, pinch zoom, two windows at once, sync between two devices, offline, and video. GitHub Actions runs them in Chromium and WebKit (Safari's engine) on every pull request, against both the built `hockey.html` and the modules in `src/`. Set `BROWSER=webkit` to run WebKit locally, `SOURCE=1` to test the modules instead of the built file, and `WEBGL=1` to give headless Chromium software WebGL so the 🧊 3D checks (looks, arena, shot wind-up) run too (slower; CI leaves it off).
+Smoke tests drive the real app at iPhone, iPad, and Mac sizes (and, with `ANDROID=1`, as Chrome on two Android phones and an Android tablet; CI runs both): drawing, animation, the 3D view, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, pinch zoom, two windows at once, sync between two devices, offline, and video. GitHub Actions runs them in Chromium and WebKit (Safari's engine) on every pull request, against both the built `hockey.html` and the modules in `src/`. Set `BROWSER=webkit` to run WebKit locally, `SOURCE=1` to test the modules instead of the built file, and `WEBGL=1` to give headless Chromium software WebGL so the 🧊 3D checks (looks, arena, shot wind-up) run too (slower; CI leaves it off).
 
 ```
 cd hockey/tests
