@@ -10,6 +10,7 @@ Code that more than one Center Line Sports app uses.
 - [vendor/three/: three.js for the 3D view](#vendorthree-threejs-for-the-3d-view)
 - [gist-sync.js: sync between devices](#gist-syncjs-sync-between-devices)
 - [help-chat.js: 💬 Ask a question](#help-chatjs--ask-a-question)
+- [install-guide.js: 📲 Add to Home Screen](#install-guidejs--add-to-home-screen)
 
 ---
 
@@ -197,3 +198,40 @@ it. Golf keeps a byte-for-byte copy, `golf/helpchat.js`, which `node golf/build.
 writes and loads with a dynamic `import()` the first time the chat opens. After a
 change, run `node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node volleyball/build.mjs && node baseball/build.mjs && node golf/build.mjs`.
 Every top-level name starts with `hc`/`HC`.
+
+## install-guide.js: 📲 Add to Home Screen
+
+The **📲 Add to Home Screen** button in every planner and on the homepage. A web page can't add
+itself to an iPhone or iPad Home Screen (Safari has no install API and no `beforeinstallprompt`),
+so there it opens a picture guide with the taps for that device, and a bouncing arrow at the edge
+of the screen pointing at the browser button to tap. Chrome and Edge (Android, Mac, PC) fire
+`beforeinstallprompt`; the module keeps the event and the button calls `prompt()`, a one-tap install.
+
+| Device | Steps shown | Arrow |
+|---|---|---|
+| iPhone, Safari 26+ | ⋯ → Share → Add to Home Screen (View More) → leave Open as Web App on → Add | bottom right |
+| iPhone, Safari 18 and earlier | Share (bottom toolbar) → Add to Home Screen → Add | bottom middle |
+| iPad | Share (top right; ⋯ first on iPadOS 26 if hidden) → Add to Home Screen → Add | top right |
+| iPhone/iPad Chrome, Firefox, Edge | that browser's Share → Add to Home Screen | top or bottom right |
+| In-app browser (Facebook, Instagram, Google app…) | Open in Safari/Chrome first, with a Copy link button | none |
+| Android Chrome without a prompt, Samsung Internet | ⋮ → Add to Home screen / Install app; ☰ → Add page to → Home screen | top / bottom right |
+| Mac Safari / Chrome / Edge | File → Add to Dock / Install icon in the address bar | none / top right |
+
+**iOS version:** it depends on the iOS version, not the iPhone model. From iOS 26, Safari's user
+agent freezes the OS number at `18_6`, but its `Version/26.0` token is real, so `ahPlatform()` reads
+`Version/NN` for Safari and `OS NN_` for other iOS browsers (which report the real OS). iPad Safari
+says "Macintosh", so a Mac user agent with `maxTouchPoints > 1` counts as an iPad.
+
+**Exports:** `ahPlatform(ua)`, `ahSteps(platform, name)`, `ahInstalled()` (`navigator.standalone` or
+`display-mode: standalone`), `ahCanPrompt()`, `ahAdd(opts)` (prompt or guide), `ahGuide(opts)`,
+`ahChooser(apps)` (the homepage's sport list), `ahFromLink()` (an app opened with `#add-home`; it
+takes the hash off so the Home Screen icon opens the plain app), `ahOnChange(f)`, `ahClose()`.
+Every top-level name starts with `ah` so the planner build can join it with the other modules.
+
+**In the planners** `planner/install.js` (imported after `actions.js`) adds a blue notice bar on
+phones and tablets while the app runs in the browser (`G.addHomeNoticeH`, the least urgent notice
+in `renderNotice`; **Not now** hides it for 30 days, localStorage `<db>.addHomeLater`), the
+**⋯ → 💬 Help → 📲 Add to Home Screen** item while not installed, and opens the guide 2.5 s after
+load when the app was opened from the homepage chooser. On iOS the guide adds a note that a Home
+Screen app keeps its own plans apart from Safari's (WebKit bug 181849), so export first.
+Test browsers (`navigator.webdriver`) get no notice unless `window.__addHome` is set.

@@ -76,7 +76,7 @@ Baseball is the newest planner (December 2026). It was built as a sport pack on 
 
 ## Install on iPhone, iPad or Android
 
-Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Baseball Plans**. After the first visit it opens without internet.
+Tap **📲 Add to Home Screen** in the blue bar (or **⋯ → 💬 Help**): Android installs in one tap, and iPhone and iPad get the exact taps for their iOS version (`shared/install-guide.js`). By hand: open the app link in Safari, tap **Share → Add to Home Screen** (on iOS 26 and later: **⋯ → Share → Add to Home Screen**). It appears as **Baseball Plans**. After the first visit it opens without internet.
 
 On Android, open the app link in Chrome and tap **⋮ → Add to Home screen** (newer Chrome says **Install app**), then **Install**. It appears as **Baseball Plans** on the Home screen and in the app list, and also opens without internet after the first visit. The Back button closes the open window or menu before it leaves the app.
 

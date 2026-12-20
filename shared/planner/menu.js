@@ -49,6 +49,8 @@ export function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.
   if(store.down){ n.className=''; n.innerHTML=`<span class="msg">⚠️ <b>Your saved plans didn't open this time.</b> Nothing is lost: the browser was slow to open them. Reload to see them. Until then nothing is saved or synced.</span><button class="btn pri" data-act="reloadPage">Reload</button>`; n.hidden=false; return; }
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
   if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Time for your ${backupDays()===7?'weekly ':''}backup. Last one: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so keep a copy in Files or iCloud Drive.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
+  const ah=G.addHomeNoticeH?G.addHomeNoticeH():''; // 📲 Add to Home Screen (install.js), the least urgent
+  if(ah){ n.className='addHome'; n.innerHTML=ah; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
 export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
@@ -367,6 +369,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.17',items:()=>[
+    '📲 Add to Home Screen. On iPhone, iPad and Android a blue bar under the top bar offers to put the app on your Home Screen (or ⋯ → 💬 Help → 📲 Add to Home Screen any time). On Android it installs in one tap. On iPhone and iPad, where Apple only allows it from Safari\'s own menu, it shows the exact taps for your iOS version, with an arrow pointing at the button: ⋯ → Share → Add to Home Screen on iOS 26, or Share → Add to Home Screen on earlier versions and on iPad.',
+    'It hides itself once the app runs from the Home Screen, and Not now hides the bar for 30 days.']},
   {v:'2026.12.20.14',items:()=>[
     '💬 Ask a question can now answer with ✨ AI, at every level. Switch on ✨ AI answers under the chat and ask in your own words, like “how do I make the players run at the same time?”. The AI knows the whole How to use guide and what you are looking at (your level, the screen, iPhone or Mac), answers in a few plain sentences with the exact buttons, and links the parts of the guide it used.',
     'It uses the AI you set up for the ✨ tools: your own key (Claude, ChatGPT or Gemini), or your Claude app by copy and paste, which now works at 🟢 Rookie and 🔵 Coach too for questions. With a Claude key the guide is cached: the first question costs about 12¢ on Opus (6¢ on Sonnet, under 1¢ on Haiku), the next ones within 5 minutes under 1¢. With the switch off, answers come from the guide on your device, as before.']},
