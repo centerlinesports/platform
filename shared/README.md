@@ -11,6 +11,7 @@ Code that more than one Center Line Sports app uses.
 - [gist-sync.js: sync between devices](#gist-syncjs-sync-between-devices)
 - [help-chat.js: 💬 Ask a question](#help-chatjs--ask-a-question)
 - [install-guide.js: 📲 Add to Home Screen](#install-guidejs--add-to-home-screen)
+- [apps-home.js: ⌂ Apps button](#apps-homejs--apps-button)
 
 ---
 
@@ -237,3 +238,14 @@ in `renderNotice`; **Not now** hides it for 30 days, localStorage `<db>.addHomeL
 load when the app was opened from the homepage chooser. On iOS the guide adds a note that a Home
 Screen app keeps its own plans apart from Safari's (WebKit bug 181849), so export first.
 Test browsers (`navigator.webdriver`) get no notice unless `window.__addHome` is set.
+
+## apps-home.js: ⌂ Apps button
+
+A way back to the Center Line app folder (`/apps/`, see the main README section 6). When a coach adds centerlinesports.app to the Home Screen, it opens as that folder, and every app opened from it runs inside the same Home Screen app, which has no Safari back button.
+
+- `appsHomeOn()`: true in Home Screen mode (`navigator.standalone`, or `display-mode: standalone` / `fullscreen`) when `localStorage` `cls.view` is `"apps"` (set by every visit to `/apps/`; **Full website** sets `"site"`). `window.__appsHome = true` forces it in tests.
+- `appsHomeButton(cls)`: an `<a href="/apps/" class="apps-home …">` with a four-square icon and the word Apps, or `null`.
+- **Planners:** `planner/appshome.js` puts it first in the top bar as an `.hb` button, icon only under 600px wide. Each sport's `main.js` imports `../../shared/apps-home.js` then `planner/appshome.js`.
+- **Golf:** `golf/appshome.js` (copy made by `golf/build.mjs`, in `APP_FILES`), a round `.iconbtn` before the brand.
+- **Zamboni Race:** `zamboni-race/public/appshome.js` (copy; `test/appshome.test.js` checks it), a pill at the top left of the start screen.
+- A planner added to the Home Screen on its own keeps its own storage on iOS, never sees `cls.view`, and shows no button.

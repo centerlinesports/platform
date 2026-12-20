@@ -44,6 +44,8 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 3. Type your name, tap **Join**, then pick your Zamboni number (1 to 8).
 4. On the big screen, set the laps and tap **Start race**.
 
+If you put **centerlinesports.app** itself on your Home Screen, it opens as a folder of every Center Line app. Open Zamboni Race from there and an **Apps** button at the top left of the start screen takes you back to the folder.
+
 ## The big screen
 
 - **Rink:** 🏟️ Arena, 🌲 Outdoor pond, 🌙 Night game or 🏒 Pro rink with team benches and penalty boxes (looks only). **⚡ Power-ups and hazards** on or off.

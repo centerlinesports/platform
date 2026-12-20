@@ -6,9 +6,9 @@
    the guide that 💬 Ask a question reads, are updated quietly: a change there is
    not a new app version, and announcing it showed the popup on the current
    version. Same rule as the hockey and soccer planners. */
-const CACHE = 'golf-stats-v25';
-const APP_FILES = ['./', 'index.html', 'golf.js', 'courselist.js', 'installguide.js'];
-const FILES = ['./', 'index.html', 'how-to.html', 'golf.js', 'courselist.js', 'gistsync.js', 'helpchat.js', 'installguide.js', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
+const CACHE = 'golf-stats-v26';
+const APP_FILES = ['./', 'index.html', 'golf.js', 'courselist.js', 'installguide.js', 'appshome.js'];
+const FILES = ['./', 'index.html', 'how-to.html', 'golf.js', 'courselist.js', 'gistsync.js', 'helpchat.js', 'installguide.js', 'appshome.js', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

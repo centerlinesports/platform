@@ -38,6 +38,8 @@ import '../../shared/planner/sync.js';
 import '../../shared/planner/actions.js';
 import '../../shared/install-guide.js';
 import '../../shared/planner/install.js';
+import '../../shared/apps-home.js';
+import '../../shared/planner/appshome.js';
 import '../../shared/planner/season.js';
 import '../../shared/planner/tour.js';
 import '../../shared/planner/bench.js';

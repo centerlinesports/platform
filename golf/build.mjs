@@ -2,7 +2,7 @@
 // This only turns HOW-TO-USE.md into how-to.html (the guide opened from ⋯ → How to use),
 // using the same converter as the hockey and soccer apps, and copies the shared sync
 // engine (shared/gist-sync.js) to golf/gistsync.js and the help chat (shared/help-chat.js)
-// to golf/helpchat.js.
+// to golf/helpchat.js, plus install-guide.js and apps-home.js (⌂ Apps button).
 //   node golf/build.mjs           rebuild how-to.html
 //   node golf/build.mjs --check   fail if how-to.html, gistsync.js or helpchat.js is out of date (CI runs this)
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -19,6 +19,8 @@ const engine = readFileSync(join(here, '..', 'shared', 'gist-sync.js'), 'utf8'),
 const chat = readFileSync(join(here, '..', 'shared', 'help-chat.js'), 'utf8'), chatFile = join(here, 'helpchat.js');
 // golf/installguide.js is a copy of the 📲 Add to Home Screen guide all the apps share: edit shared/install-guide.js, then run this.
 const ins = readFileSync(join(here, '..', 'shared', 'install-guide.js'), 'utf8'), insFile = join(here, 'installguide.js');
+// golf/appshome.js is a copy of the ⌂ Apps button all the apps share: edit shared/apps-home.js, then run this.
+const home = readFileSync(join(here, '..', 'shared', 'apps-home.js'), 'utf8'), homeFile = join(here, 'appshome.js');
 const cur = f => { try { return readFileSync(f, 'utf8'); } catch { return ''; } };
 if (process.argv.includes('--check')) {
   let bad = false;
@@ -26,12 +28,14 @@ if (process.argv.includes('--check')) {
   if (cur(engineFile) !== engine) { console.error('golf/gistsync.js differs from shared/gist-sync.js. Edit shared/gist-sync.js, then run: node golf/build.mjs'); bad = true; }
   if (cur(chatFile) !== chat) { console.error('golf/helpchat.js differs from shared/help-chat.js. Edit shared/help-chat.js, then run: node golf/build.mjs'); bad = true; }
   if (cur(insFile) !== ins) { console.error('golf/installguide.js differs from shared/install-guide.js. Edit shared/install-guide.js, then run: node golf/build.mjs'); bad = true; }
+  if (cur(homeFile) !== home) { console.error('golf/appshome.js differs from shared/apps-home.js. Edit shared/apps-home.js, then run: node golf/build.mjs'); bad = true; }
   if (bad) process.exit(1);
-  console.log('how-to.html, gistsync.js, helpchat.js and installguide.js are up to date');
+  console.log('how-to.html, gistsync.js, helpchat.js, installguide.js and appshome.js are up to date');
 } else {
   writeFileSync(file, guide);
   writeFileSync(engineFile, engine);
   writeFileSync(chatFile, chat);
   writeFileSync(insFile, ins);
-  console.log('wrote how-to.html, gistsync.js, helpchat.js and installguide.js');
+  writeFileSync(homeFile, home);
+  console.log('wrote how-to.html, gistsync.js, helpchat.js, installguide.js and appshome.js');
 }

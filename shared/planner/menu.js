@@ -371,6 +371,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.19',items:()=>[
+    '⌂ Apps button. If you put centerlinesports.app itself on your Home Screen, it opens as a folder of every Center Line app. Open an app from there and a ⌂ Apps button at the top left takes you back to the folder (a Home Screen app has no Safari back button). It shows only when you came from the folder.']},
   {v:'2026.12.20.18',items:()=>[
     '💬 Drills from the Claude app, easier to find: ⋯ → Help (and ✨ AI tools) → Drills from the Claude app. It shows how to add the free Centerline skill to Claude and has a ⬇︎ Download button. Then ask Claude for a drill or a whole practice and tap the ▶ link it gives you. The drill opens here, ready to play. No key and no copy and paste.']},
   {v:'2026.12.20.17',items:()=>[

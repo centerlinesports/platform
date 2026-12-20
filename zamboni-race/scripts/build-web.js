@@ -21,6 +21,8 @@ const FILES = {
   'whatsnew.js': 'public/whatsnew.js',
   'access.js': 'public/access.js',
   'pwa.js': 'public/pwa.js',
+  // ⌂ Apps button back to the Center Line app folder: a copy of shared/apps-home.js (test/appshome.test.js checks).
+  'appshome.js': 'public/appshome.js',
   'sw.js': 'public/sw.js',
   'play.webmanifest': 'public/play.webmanifest',
   'sound.js': 'public/sound.js',

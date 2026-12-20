@@ -331,6 +331,7 @@ An iOS-style app folder for coaches who put the homepage itself on their Home Sc
 - **Blue dot:** each app in the `APPS` list has an `updated` date. The dot shows until the coach opens that app once after the date moves. First visit marks everything as seen, so a new coach sees no dots. **Bump `updated` when an app ships something worth noticing.**
 - **Storage:** `localStorage` `cls.apps.v1` = `{ order, seen, started }`; `cls.view` = `"apps"` or `"site"`.
 - **Full website** opens `/?site` and remembers the choice; the homepage footer's **App view** link switches back.
+- **⌂ Apps button (way back):** a Home Screen app has no Safari back button, so every app opened from the folder shows an **Apps** button (four squares) that returns to `/apps/`: at the left of the top bar in the planners (`shared/planner/appshome.js`) and Golf (`golf/appshome.js`), and as a pill at the top left of Zamboni Race's start screen. One shared file decides when it shows, `shared/apps-home.js`: Home Screen mode and `cls.view` = `apps`. Golf and Zamboni keep copies (`golf/build.mjs` and Zamboni's tests check them).
 - **Saved plans:** iOS gives each Home Screen icon its own storage, so planners opened from this folder keep their plans apart from Safari and from a planner added on its own. Export and import moves plans between them.
 - **Layout:** 3 columns everywhere (5 on a phone held sideways), icons sized with `clamp()` for 320-wide Display Zoom up to iPad; safe-area padding for the notch and home bar.
 

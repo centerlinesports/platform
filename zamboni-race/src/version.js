@@ -1,9 +1,17 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.11.0';
+export const VERSION = '1.12.0';
 
 export const CHANGES = [
+  {
+    version: '1.12.0',
+    date: '2026-12-20',
+    title: 'Back to all the apps',
+    items: [
+      'Put centerlinesports.app on your Home Screen and it opens as a folder of every Center Line app. Open Zamboni Race from there and an Apps button (four squares) at the top left of the start screen takes you back to the folder.',
+    ],
+  },
   {
     version: '1.11.0',
     date: '2026-12-17',

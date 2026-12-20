@@ -257,6 +257,7 @@ Yes, with the web version. Open the site on the iPad and add it to the Home Scre
 - `public/host.js` and `public/zamboni.js` draw the arena with three.js. The Zambonis clean the scuffed ice as they drive.
 - `public/play.js` is the phone controller, and `public/tilt.js` is the tilt math it uses.
 - `public/pwa.js`, `public/sw.js` and `public/access.js` are the installable app, the offline copy and the Display options.
+- `public/appshome.js` is a copy of `shared/apps-home.js` (`test/appshome.test.js` checks they match; the web build copies it to `app/`): the ⌂ Apps pill at the top left of the start screen, shown only when the game was opened from the Center Line app folder on the Home Screen (`/apps/`). Edit the shared file, not the copy.
 - `public/stats.js` is the optional GoatCounter counter, and `public/poster.html` is the printable QR poster.
 - `src/version.js` and `public/whatsnew.js` are the version number, the What's new popup and the Help overlay. `public/help.html` is the in-game guide.
 
