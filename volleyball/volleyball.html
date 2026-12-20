@@ -360,7 +360,7 @@ const G = {};
 // The court drawing is in markup.js and the volleyball-only controls are in ui.js.
 
 /* ================= sport pack: volleyball ================= */
-const APP_VERSION='2026.12.20.12';
+const APP_VERSION='2026.12.20.13';
 // id names the saved data (IndexedDB 'volleyballPlanner', localStorage 'volleyballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // The drawing is 24 × 13 meters, 200 units long (the length every planner uses), so M units per
@@ -3378,6 +3378,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.20.13',items:()=>[
+    '🟣 Pro: AI with your Claude app, no key. Have the Claude app or claude.ai? Pick ⚙︎ Settings → ✨ AI key → Claude app. Each ✨ tool then copies its request: paste it into Claude, copy Claude’s answer, come back and tap 📋 Paste answer, and the drill or plan is drawn. Free with your Claude subscription.',
+    'A practice plan is one request (Claude draws every drill in the same answer), and a season is one request plus one for every 6 drills you draw. For 📷 photo to drill, attach the same photo in Claude.']},
   {v:'2026.12.20.12',items:()=>[
     'A shorter player menu too. Select a player and the bar shows Position ▾, Team ▾, # − +, 🎨 Color ▾ and ⋯ More (the roster Name, Copy, Duplicate, Delete)'+(SPORT.id==='football'?'. ↗ Route and 🧱 Blocking stay in the bar on a Mac or iPad and move into ⋯ More on an iPhone':'')+'. Goals, cones, text and numbers get the same short bar, and it fits on an iPhone with Display Zoom.',
     'Fix: tapping Team A or Team B on a selected player opened the 👥 Team window. It now switches the player\'s team.']},
@@ -3810,11 +3813,21 @@ const AI_PROVIDERS={
   gemini:{name:'Gemini (Google)',short:'Gemini',model:'gemini-3.6-flash',
     models:[['gemini-3.6-flash','Gemini 3.6 Flash'],['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite (cheapest)']],
     site:'aistudio.google.com',keyUrl:'https://aistudio.google.com/apikey',billUrl:'https://aistudio.google.com/usage',hint:'AIza…',
-    steps:['Go to aistudio.google.com and sign in with a Google account.','Make the key: tap 🔑 Get a key below, choose Create API key, and copy it. That is all you need to start: Gemini has a free tier with daily limits, no card needed.','To go past the free limits (or keep your words out of Google’s product training), choose Set up billing, pick Prepay, and add $5 or more by card. Usage comes out of that balance and stops at $0.','Credits last a year. You can set a spend cap on the Spend page.']}};
+    steps:['Go to aistudio.google.com and sign in with a Google account.','Make the key: tap 🔑 Get a key below, choose Create API key, and copy it. That is all you need to start: Gemini has a free tier with daily limits, no card needed.','To go past the free limits (or keep your words out of Google’s product training), choose Set up billing, pick Prepay, and add $5 or more by card. Usage comes out of that balance and stops at $0.','Credits last a year. You can set a spend cap on the Spend page.']},
+  // 🟣 Pro: no key. The coach copies each request into their own Claude app and pastes the answer back (see "Claude app, no key" below).
+  app:{name:'Claude app: copy and paste, no key (🟣 Pro)',short:'Claude',model:'',models:[],app:true,site:'claude.ai',keyUrl:'https://claude.ai/new',billUrl:'https://claude.ai/new',hint:'',steps:[]}};
 const AI_KEY=DBNAME+'.ai.v1';
 function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||'',lastAge:s.lastAge||'',lastLen:+s.lastLen||0}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:'',lastAge:'',lastLen:0}; }
 function aiSave(s){ try{ localStorage.setItem(AI_KEY,JSON.stringify(s)); return true; }catch(e){ toast('Could not save the AI settings'); return false; } }
-const aiReady=()=>{ const s=aiLoad(); return !!s.keys[s.provider]; };
+// The Claude app mode is a 🟣 Pro feature (level.js 'aiapp'); below Pro it counts as no key.
+const aiAppOK=()=>!window.LEVEL||window.LEVEL.shows('aiapp');
+// The key for the chosen service, 'app' for the Claude app mode, or '' when there is none.
+const aiKey=s=>s.provider==='app'?(aiAppOK()?'app':''):(s.keys[s.provider]||'');
+const aiReady=()=>!!aiKey(aiLoad());
+// The give-up timer for a call. None in the Claude app mode: the coach takes as long as they need.
+const aiTimer=(ctl,ms)=>aiLoad().provider==='app'?0:setTimeout(()=>ctl.abort(),ms);
+// The privacy line under each AI window.
+const aiVia=(p,what='Your words')=>p.app?`${what} go nowhere by themselves: you copy them into your Claude app, and paste its answer back. No key, nothing sent by this app.`:`${what} go straight from this device to ${esc(p.name)} using your key.`;
 const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].model;
 
 /* ================= the prompt ================= */
@@ -3880,6 +3893,7 @@ async function aiFetch(url,init,signal){
 // user is the coach's text, or {text, image:{mime,data}} with a base64 photo (all three
 // companies take images in the same call).
 async function aiCall(prov,key,model,system,user,signal){
+  if(prov==='app') return aiRelay(system,user,signal);
   const text=typeof user==='string'?user:user.text, img=typeof user==='string'?null:user.image;
   if(prov==='claude'){
     const content=img?[{type:'image',source:{type:'base64',media_type:img.mime,data:img.data}},{type:'text',text}]:text;
@@ -3989,7 +4003,7 @@ const aiIsEmpty=d=>!d||(!d.objects.length&&!d.lines.length);
 // The window. mode 'new' draws a new drill (words and/or a photo); 'change' changes the open drill.
 function aiOpen(mode){
   closeMenu();
-  if(!aiReady()){ aiSetupPrompt(); return; }
+  if(!aiReady()){ aiSetupPrompt(()=>aiOpen(mode)); return; }
   let change=mode==='change';
   if(change&&aiIsEmpty(G.drill)){ change=false; toast('This drill is empty, so describe a new one'); }
   const s=aiLoad(), p=AI_PROVIDERS[s.provider]; G.aiImg=null;
@@ -4001,7 +4015,7 @@ function aiOpen(mode){
   <p class="note" id="aiMicNote" style="margin:4px 0 0">${change?'Type, or '+(mic?'tap 🎤 Speak.':'use the keyboard’s 🎙 mic.'):(mic?'Type, tap 🎤 Speak and talk, or ':'Type, dictate with the keyboard’s 🎙 mic, or ')+'tap 📷 Photo for a whiteboard sketch or a screenshot of a drill. Say who is where, where they skate, the passes, and the shot.'}</p>
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${mic}${photo}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">${change?'✨ Change it':'✨ Draw it'}</button></div></form>
-  <p class="note" style="margin-bottom:0">Your words${change?' and this drill':', and a photo if you add one,'} go straight from this device to ${esc(p.name)} using your key. <a href="#" data-act="aiSettings">AI settings</a></p>`);
+  <p class="note" style="margin-bottom:0">${aiVia(p,'Your words'+(change?' and this drill':', and a photo if you add one,'))} <a href="#" data-act="aiSettings">AI settings</a></p>`);
   modal.querySelector('.mcard').classList.add('aicard');
   const ta=$('#aiText'); if(!change||matchMedia('(pointer:fine)').matches) setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },60);
   ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); $('#aiForm').requestSubmit(); } });
@@ -4009,13 +4023,18 @@ function aiOpen(mode){
   const age=$('#aiAge'); if(age) age.addEventListener('change',()=>{ if(age.value) aiGenerate(aiQuick(age.value),'change',null,'Fitting it to '+age.options[age.selectedIndex].text); });
   const f=$('#aiFile'); if(f) f.addEventListener('change',()=>{ const x=f.files&&f.files[0]; f.value=''; if(x) aiPhotoPick(x); });
 }
-function aiSetupPrompt(){
+G.aiResume=null; // what to reopen after 🟣 Use my Claude app in the setup window
+function aiSetupPrompt(then){
+  G.aiResume=typeof then==='function'?then:null;
   openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Drills and practices with AI<span class="sub">An optional extra: everything else works without it</span></h3></div>
   <p>Type or say a drill in plain words, like <i>“${esc(AI_EXAMPLES[SPORT.id]||'')}”</i>, or snap a photo of a whiteboard sketch, and AI draws the players, lines, passes and steps for you. It can also change a drill (easier, harder, for an age group) and plan a whole practice.</p>
   <p>It uses <b>your own AI key</b> from Claude, ChatGPT (OpenAI) or Gemini. The app is free and has no server: you pay the AI company directly (usually a cent or a few cents a drill), and Gemini has a free tier. It takes about 2 minutes to set up.</p>
-  <div class="row"><button class="btn" data-act="closeModal">Not now</button><button class="btn pri" data-act="aiSettings">Set up AI</button></div>`);
+  ${aiAppOK()?`<p>🟣 <b>Pro:</b> or use <b>your Claude app</b> with no key. The app copies each request, you paste it into Claude (on this device or another), then paste Claude’s answer back. It is free with your Claude subscription, just a few more taps.</p>`:''}
+  <div class="row"><button class="btn" data-act="closeModal">Not now</button>${aiAppOK()?'<button class="btn" data-act="aiUseApp">🟣 Use my Claude app</button>':''}<button class="btn pri" data-act="aiSettings">Set up a key</button></div>`);
   modal.querySelector('.mcard').classList.add('aicard');
 }
+function aiUseApp(){ const t=aiLoad(); t.provider='app'; if(!aiSave(t)) return; const then=G.aiResume; G.aiResume=null; closeModal(); renderAiBox();
+  toast('🟣 AI now uses your Claude app. Change it in Settings → ✨ AI'); if(then) setTimeout(then,0); }
 function aiStatus(html,err){ const s=$('#aiStatus'); if(!s) return; s.hidden=!html; s.className='aistatus'+(err?' err':''); s.innerHTML=html||''; }
 
 /* ---- photo of a sketch ---- */
@@ -4045,16 +4064,16 @@ function aiPhotoClear(){ G.aiImg=null; const b=$('#aiPic'); if(b){ b.hidden=true
 async function aiGenerate(text,mode,img,label){
   text=String(text||'').trim(); if(!text&&!img){ toast(mode==='change'?'Say how to change the drill first':'Describe the drill first'); return; }
   if(G.aiBusy) return; aiMicStop();
-  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  const s=aiLoad(), key=aiKey(s); if(!key){ aiSetupPrompt(); return; }
   let from=null;
   if(mode==='change') from=G.drill;
   else if(mode==='retry'){ if(!G.aiDraft) return; if(G.aiDraft.change){ from=G.aiDraft.change.from; text=G.aiDraft.change.text; } else { text=G.aiDraft.text; img=G.aiDraft.img; } }
   if(mode==='new'&&text&&!img){ s.last=text; aiSave(s); }
   const sketch='Draw the drill in this photo of a coach’s sketch, and write what it does in the notes.';
   const user=from?`Here is the current drill:\n${aiDrillJSON(from)}\n\nChange it like this: ${text}`:img?{text:text?sketch+' The coach adds: '+text:sketch,image:img}:`Draw this drill: ${text}`;
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),120000); G.aiBusy=ctl;
+  const ctl=new AbortController(), timer=aiTimer(ctl,120000); G.aiBusy=ctl;
   modal.querySelectorAll('#aiGo,.aiquick .btn,#aiAge').forEach(b=>b.disabled=true);
-  aiStatus(`<span class="aispin" aria-hidden="true"></span> ${from?esc(label||'Changing your drill'):img?'Reading your sketch':'Drawing your drill'}… <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`);
+  aiStatus(`<span class="aispin" aria-hidden="true"></span> ${key==='app'?'Waiting for the Claude app’s answer':from?esc(label||'Changing your drill'):img?'Reading your sketch':'Drawing your drill'}… <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`);
   if(mode==='retry'&&!modal.classList.contains('show')) toast(from?'✨ Changing it again…':'✨ Drawing it again…');
   try{
     const out=await aiCall(s.provider,key,aiModel(s),aiSystem(),user,ctl.signal);
@@ -4153,7 +4172,7 @@ const aiAgeRule=k=>(AI_PACK.ages&&AI_PACK.ages[k])||AI_AGE_RULES[k]||'';
 const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
 function aiPlanOpen(){
   closeMenu();
-  if(!aiReady()){ aiSetupPrompt(); return; }
+  if(!aiReady()){ aiSetupPrompt(aiPlanOpen); return; }
   const s=aiLoad(), p=AI_PROVIDERS[s.provider];
   const mic=aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak" title="Speak">🎤 Speak</button>`:'';
   G.aiPlanAge=AI_PLAN_AGES.some(a=>a[0]===s.lastAge)?s.lastAge:''; G.aiPlanLen=AI_PLAN_LENS.includes(s.lastLen)?s.lastLen:0; G.aiPlanLenSet=false;
@@ -4164,7 +4183,7 @@ function aiPlanOpen(){
   <textarea id="aiText" rows="3" maxlength="1500" placeholder="">${esc(s.lastPlan||'')}</textarea>
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${mic}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">✨ Plan it</button></div></form>
-  <p class="note" style="margin-bottom:0">Your words go straight from this device to ${esc(p.name)} using your key. A plan is several AI calls (one per drill), usually a few cents in all. <a href="#" data-act="aiSettings">AI settings</a></p>`);
+  <p class="note" style="margin-bottom:0">${aiVia(p)} ${p.app?'Claude plans the practice and draws every drill in one answer.':'A plan is several AI calls (one per drill), usually a few cents in all.'} <a href="#" data-act="aiSettings">AI settings</a></p>`);
   modal.querySelector('.mcard').classList.add('aicard');
   aiPlanChips();
   const ta=$('#aiText'); setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },60);
@@ -4187,28 +4206,29 @@ async function aiPlanGo(text){
   text=String(text||'').trim(); const age=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), len=G.aiPlanLen;
   if(!text&&!age&&!len&&!(G.reviewPrompt&&G.reviewPrompt())){ toast('Pick an age group or describe the practice first'); return; }
   if(G.aiBusy) return; aiMicStop();
-  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  const s=aiLoad(), key=aiKey(s), app=key==='app'; if(!key){ aiSetupPrompt(); return; }
   s.lastPlan=text; s.lastAge=age?age[0]:''; s.lastLen=len||0; aiSave(s);
   const rv=G.reviewPrompt?G.reviewPrompt():''; // 📝 "Use my reviews" (review.js)
   // The presets go first, in words, so the plan call and each drawing call both see them.
   const pre=[len?`${len} minutes.`:'',age?`Age group: ${aiAgeName(age)} (${age[1]}).`:''].filter(Boolean).join(' ');
   text=[pre,text||(age?'Choose a balanced focus that suits this age group.':'')].filter(Boolean).join(' ');
-  const sys=aiPlanSystem()+(age?`\n\nAGE GROUP PRESET (${aiAgeName(age)}, ${age[1]}) — follow it over the general age advice above:\n${aiAgeRule(age[0])}`:'');
-  const ctl=new AbortController(); let timer=setTimeout(()=>ctl.abort(),120000); G.aiBusy=ctl;
+  const sys=(app?aiAppPlanHead():'')+aiPlanSystem()+(age?`\n\nAGE GROUP PRESET (${aiAgeName(age)}, ${age[1]}) — follow it over the general age advice above:\n${aiAgeRule(age[0])}`:'')+(app?aiAppPlanTail():'');
+  const ctl=new AbortController(); let timer=aiTimer(ctl,120000); G.aiBusy=ctl;
   const go=$('#aiGo'); if(go) go.disabled=true;
   const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
-  aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning your practice…`+stop);
+  aiStatus(`<span class="aispin" aria-hidden="true"></span> ${app?'Waiting for the Claude app’s answer':'Planning your practice'}…`+stop);
   try{
     const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}${rv}`,ctl.signal));
     const list=(Array.isArray(plan.drills)?plan.drills:[]).filter(x=>x&&typeof x==='object').slice(0,10);
     if(!list.length) throw new Error('The AI did not return any drills. Add a little more detail and try again.');
-    clearTimeout(timer); timer=setTimeout(()=>ctl.abort(),240000);
+    clearTimeout(timer); timer=aiTimer(ctl,240000);
     let done=0; const n=list.length, out=new Array(n), bad=[];
     const prog=()=>aiStatus(`<span class="aispin" aria-hidden="true"></span> Drawing the drills: ${done} of ${n} done…`+stop);
     prog();
     const one=async i=>{ const x=list[i], name=String(x.name||'Drill '+(i+1)).slice(0,60), mins=Math.min(90,Math.max(1,Math.round(aiNum(x.minutes,10)))), notes=String(x.notes||'').replace(/\\n/g,'\n').slice(0,1200), draw=String(x.draw||'').slice(0,1200);
       let d=null;
-      if(draw) try{ d=aiBuildDrill(aiParse(await aiCall(s.provider,key,aiModel(s),aiSystem(),`Draw this drill: ${draw}\nDrill name: ${name}. It runs ${mins} minutes as part of this practice: ${text}`,ctl.signal))); }catch(e){ if(e.name==='AbortError') throw e; d=null; }
+      if(app){ try{ if(x.drill&&typeof x.drill==='object'){ d=aiBuildDrill(x.drill); if(!d.objects.length) d=null; } }catch(e){ d=null; } } // drawn in the same answer
+      else if(draw) try{ d=aiBuildDrill(aiParse(await aiCall(s.provider,key,aiModel(s),aiSystem(),`Draw this drill: ${draw}\nDrill name: ${name}. It runs ${mins} minutes as part of this practice: ${text}`,ctl.signal))); }catch(e){ if(e.name==='AbortError') throw e; d=null; }
       if(!d){ d=newDrill(name); d.view=VIEWS[x.view]?x.view:'full'; d.notes=(notes?notes+'\n':'')+(draw?'Setup: '+draw:''); bad.push(name); }
       else { delete d.ai; if(notes) d.notes=notes; }
       d.name=name; d.minutes=mins; out[i]=d; done++; prog(); };
@@ -4252,8 +4272,13 @@ function aiMicStop(){ if(G.aiRec){ try{ G.aiRec.stop(); }catch(e){} G.aiRec=null
 function renderAiBox(){
   const box=$('#aiBox'); if(!box) return; const s=aiLoad(), pid=s.provider, p=AI_PROVIDERS[pid], key=s.keys[pid]||'', model=aiModel(s);
   const known=p.models.some(m=>m[0]===model);
+  // The Claude app choice is listed at 🟣 Pro (and while it is the one chosen, so it can be changed).
+  const provs=Object.entries(AI_PROVIDERS).filter(([k])=>k!=='app'||aiAppOK()||k===pid);
+  const provSel=`<select id="aiProv">${provs.map(([k,v])=>`<option value="${k}"${k===pid?' selected':''}>${esc(v.name)}${s.keys[k]?' ✓':''}</option>`).join('')}</select>`;
+  if(p.app){ box.innerHTML=aiAppBox(provSel);
+    $('#aiProv').addEventListener('change',e=>{ const t=aiLoad(); t.provider=e.target.value; aiSave(t); renderAiBox(); }); return; }
   box.innerHTML=`<p class="note" style="margin-top:0">✨ <b>Describe a drill</b> (⋯ menu, or ✨ in the Plans panel) turns plain words or a 📷 photo of a sketch into a drawn, animated drill. ✨ <b>Change this drill</b> (easier, harder, an age group, or anything you say) and ✨ <b>Plan a practice</b> use the same key. It is optional and uses your own AI key: you pay the AI company directly, usually a cent or a few cents a drill.</p>
-  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>AI service</span><select id="aiProv">${Object.entries(AI_PROVIDERS).map(([k,v])=>`<option value="${k}"${k===pid?' selected':''}>${esc(v.name)}${s.keys[k]?' ✓':''}</option>`).join('')}</select>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>AI service</span>${provSel}
   <span>Model</span><select id="aiModelSel">${p.models.map(([id,l])=>`<option value="${id}"${id===model?' selected':''}>${esc(l)}</option>`).join('')}<option value="__other"${known?'':' selected'}>Other model id…</option></select></div>
   <input id="aiModelIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Model id" value="${esc(known?'':model)}"${known?' hidden':''}>
   <div class="aikeyrow"><a class="btn" href="${p.keyUrl}" target="_blank" rel="noopener" style="text-decoration:none">🔑 Get a key</a><button class="btn pri" data-act="aiKeyPaste">📋 Paste key</button></div>
@@ -4288,12 +4313,97 @@ async function aiKeyTest(){ const t=aiLoad(), k=t.keys[t.provider]; if(!k) retur
   try{ const out=await aiCall(t.provider,k,aiModel(t),'Reply with the JSON {"ok":true} and nothing else.','Test',undefined); aiParse(out); aiKeyMsg('✓ Ready. Your '+AI_PROVIDERS[t.provider].short+' key works. Use ✨ Describe a drill in the ⋯ menu or the Plans panel.','ok'); return true; }
   catch(e){ aiKeyMsg((e.message||String(e)).replace(' Check it in Settings → ✨ AI key.',' Copy it again and tap 📋 Paste key.'),'err'); return false; } }
 
+/* ================= 🟣 Claude app, no key ================= */
+// Pro only (level.js 'aiapp'). For coaches with a Claude subscription (the Claude app on
+// iPhone, iPad or Mac, or claude.ai) but no API key. A subscription can't be called from a web
+// page, so the coach carries the request across by hand: aiCall('app',…) builds the same prompt
+// the API would get (the system prompt and the coach's request in one message), shows the
+// sheet below, and resolves with whatever the coach pastes back. Everything after that is the
+// same as an API reply (aiParse, aiBuildDrill), so every AI tool works unchanged.
+// Tools that make many API calls ask for everything in one answer instead: Plan a practice asks
+// for each drill drawn inside the plan (aiAppPlanHead/Tail), and drawing a season's drills asks
+// for up to 6 drills per answer (aiAppMany, season.js).
+function aiAppPrompt(system,user){
+  const text=typeof user==='string'?user:user.text, img=typeof user!=='string'&&user.image;
+  return `${system}\n\n=== THE COACH'S REQUEST ===\n${img?'(The photo of the drill sketch is attached to this message.)\n':''}${text}\n\nReply with only the JSON object in one code block, with no other text.`; }
+const aiAppPlanHead=()=>`HOW TO DRAW A DRILL (you will draw every drill of the practice in your answer)\n${aiSystem()}\n\n=== YOUR TASK: PLAN A WHOLE PRACTICE AND DRAW EVERY DRILL ===\n`;
+const aiAppPlanTail=()=>`\n\nDRAW EVERY DRILL IN THIS SAME ANSWER: give each drill one more field, "drill", the drawn drill as one JSON object in the drill shape described above (name, minutes, view, notes, objects, lines, captions). The whole reply is still ONE JSON object: {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…","drill":{"name":"…","objects":[…],"lines":[…],"captions":{…}}}]}`;
+// Several drills in one answer: asks are the per-drill requests the API path would send one by one.
+// Returns one drill JSON (or null) per ask, in order.
+async function aiAppMany(asks,signal){
+  const sys=aiSystem()+`\n\n=== SEVERAL DRILLS IN ONE ANSWER ===\nThis time draw ${asks.length} drills. Reply with ONLY one JSON object: {"drills":[…]} holding one drill object per request below, in the same order, each in the drill shape above.`;
+  const out=aiParse(await aiCall('app','app','',sys,asks.map((a,i)=>`DRILL ${i+1} of ${asks.length}:\n${a}`).join('\n\n'),signal));
+  const list=Array.isArray(out.drills)?out.drills:Array.isArray(out)?out:[];
+  return asks.map((a,i)=>list[i]&&typeof list[i]==='object'?list[i]:null); }
+
+let aiRel=null; // the open sheet: {end(err)}
+const aiAbortErr=()=>{ try{ return new DOMException('Stopped','AbortError'); }catch(e){ const x=new Error('Stopped'); x.name='AbortError'; return x; } };
+function aiRelay(system,user,signal){
+  return new Promise((ok,no)=>{
+    if(aiRel) aiRel.end(aiAbortErr());
+    const prompt=aiAppPrompt(system,user), img=typeof user!=='string'&&user.image;
+    const el=document.createElement('div'); el.id='aiRelay'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','arH');
+    el.innerHTML=`<div class="arcard">
+  <div class="aihead"><span aria-hidden="true">🟣</span><h3 id="arH">Ask your Claude app<span class="sub">No key: it uses your own Claude subscription</span></h3></div>
+  <ol class="arsteps">
+  <li><b>Copy the request</b>, then open Claude and start a new chat.<div class="arrow"><button type="button" class="btn pri" data-r="copy">📋 Copy request</button><a class="btn" data-r="open" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a></div></li>
+  ${img?`<li><b>Add your photo too.</b> Paste the request in Claude, then attach the same photo (＋ or 📎).<div class="arrow"><button type="button" class="btn" data-r="copyimg">📋 Copy photo</button><a class="btn" href="${img.url}" download="drill-sketch.jpg">⬇ Save photo</a></div></li>`:''}
+  <li><b>Paste and send it.</b> Claude answers with a block of code.</li>
+  <li><b>Copy Claude’s answer</b> (its copy button), come back here and paste it.<div class="arrow"><button type="button" class="btn pri" data-r="paste">📋 Paste answer</button></div>
+  <textarea id="arIn" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or paste Claude’s answer here"></textarea></li></ol>
+  <div id="arMsg" class="aistatus" hidden></div>
+  <details class="aiman"><summary>Show the request (${Math.round(prompt.length/100)/10}k characters)</summary><textarea id="arOut" rows="6" readonly></textarea></details>
+  <div class="row"><button type="button" class="btn" data-r="cancel">Cancel</button><span style="flex:1"></span><button type="button" class="btn pri" data-r="use">✓ Use answer</button></div></div>`;
+    document.body.appendChild(el);
+    const $r=q=>el.querySelector(q), inp=$r('#arIn'), out=$r('#arOut'); out.value=prompt;
+    const msg=(t,kind)=>{ const m=$r('#arMsg'); m.hidden=!t; m.className='aistatus'+(kind==='err'?' err':kind==='ok'?' arok':''); m.textContent=t||''; };
+    const end=err=>{ if(!aiRel||aiRel.el!==el) return; aiRel=null; signal&&signal.removeEventListener('abort',onAbort); removeEventListener('keydown',onEsc,true); el.remove(); if(err) no(err); };
+    // Escape cancels the sheet, never the window under it, wherever the focus is.
+    const onEsc=e=>{ if(e.key!=='Escape') return; e.preventDefault(); e.stopImmediatePropagation(); if(G.aiBusy) G.aiBusy.stopped=true; end(aiAbortErr()); };
+    addEventListener('keydown',onEsc,true);
+    const onAbort=()=>end(aiAbortErr());
+    if(signal){ if(signal.aborted){ el.remove(); no(aiAbortErr()); return; } signal.addEventListener('abort',onAbort); }
+    aiRel={el,end};
+    // Checks the pasted answer; quiet: only while typing or pasting, so a half-pasted answer shows no error.
+    const use=quiet=>{ const t=inp.value.trim(); if(!t){ if(!quiet) msg('Paste Claude’s answer first.','err'); return; }
+      try{ aiParse(t); }catch(e){ if(!quiet) msg('That isn’t Claude’s whole answer. In Claude, tap the copy button under the code block (or select all of it), then paste again.','err'); return; }
+      end(null); ok(t); };
+    const copyText=async()=>{ try{ await navigator.clipboard.writeText(prompt); return true; }catch(e){}
+      try{ const d=$r('.aiman'); d.open=true; out.focus(); out.select(); if(document.execCommand('copy')) return true; }catch(e){} return false; };
+    el.addEventListener('click',async e=>{ const b=e.target.closest('[data-r]'); if(!b) return; const r=b.dataset.r;
+      if(r==='copy'){ const done=await copyText(); b.textContent=done?'✓ Copied':'📋 Copy request';
+        msg(done?'Copied. Now open Claude, paste it in a new chat and send.':'This browser didn’t allow copying. Open “Show the request” below, select all of it and copy.',done?'ok':'err'); if(!done){ const d=$r('.aiman'); d.open=true; } }
+      else if(r==='open'){ if(b.dataset.copied!=='1'){ b.dataset.copied='1'; copyText(); } } // opening Claude copies too, in case Copy was skipped
+      else if(r==='copyimg'){ try{ const png=fetch(img.url).then(x=>x.blob()).then(bl=>createImageBitmap(bl)).then(bm=>{ const c=document.createElement('canvas'); c.width=bm.width; c.height=bm.height; c.getContext('2d').drawImage(bm,0,0); return new Promise(k=>c.toBlob(k,'image/png')); });
+          await navigator.clipboard.write([new ClipboardItem({'image/png':png})]); msg('Photo copied. Paste it into the same Claude message.','ok'); }
+        catch(err){ msg('This browser can’t copy a photo. Tap ⬇ Save photo, then attach it in Claude.','err'); } }
+      else if(r==='paste'){ let t=''; try{ t=await navigator.clipboard.readText(); }catch(err){}
+        if(t){ inp.value=t; msg(''); use(false); } else { inp.focus(); msg('This browser didn’t share the clipboard. Touch and hold the box above, tap Paste, then ✓ Use answer.','err'); } }
+      else if(r==='use') use(false);
+      else if(r==='cancel'){ if(G.aiBusy) G.aiBusy.stopped=true; end(aiAbortErr()); } });
+    inp.addEventListener('paste',()=>setTimeout(()=>use(true),0));
+    inp.addEventListener('input',()=>{ msg(''); });
+    // Other keys stay in the sheet, so the app's shortcuts don't fire.
+    el.addEventListener('keydown',e=>e.stopPropagation());
+    const c=$r('[data-r=copy]'); c.focus(); setTimeout(()=>{ if(aiRel&&aiRel.el===el&&!el.contains(document.activeElement)) c.focus(); },80);
+  });
+}
+// Settings → ✨ AI when the Claude app is chosen.
+function aiAppBox(provSel){
+  const ok=aiAppOK();
+  return `<p class="note" style="margin-top:0">🟣 <b>Pro: AI with your Claude app, no key.</b> ✨ Describe a drill, 📷 photo to drill, ✨ Change (easier, harder, an age group), ✨ Plan a practice and 📅 Plan a season all work. Each time, the app copies a request; you paste it into Claude, then paste Claude’s answer back, and the app draws it. Free with your Claude subscription (Free, Pro or Max), just a few more taps than a key.</p>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>AI service</span>${provSel}</div>
+  ${ok?'':'<div class="aikeymsg err">This needs the 🟣 Pro level. Switch to Pro at the top of Settings, or pick a service with a key.</div>'}
+  <h4>How it goes</h4><ol class="aisteps"><li>Tap ✨ and describe the drill as usual, then tap ✨ Draw it.</li><li>Tap 📋 Copy request, then Open Claude (the Claude app on iPhone and iPad, or claude.ai). Start a new chat, paste and send.</li><li>When Claude answers with a block of code, tap its copy button, come back and tap 📋 Paste answer. The drill appears, ready to play.</li></ol>
+  <p class="note">A practice plan is one request: Claude plans it and draws every drill in one answer. A season is one request to plan it, then one for every few drills you draw. For a 📷 photo, attach the same photo in Claude.</p>
+  <h4>Privacy</h4><ul class="note" style="margin-top:0"><li>This app sends nothing anywhere: you carry the request to Claude yourself, and it goes into your Claude chat history like any chat.</li><li>No roster names are in the request. Nothing goes to Center Line Sports.</li></ul>`; }
+
 const AI_ACT={ aiOpen:()=>aiOpen('new'), aiChange:()=>aiOpen('change'), aiKeep, aiDiscard, aiRetry, aiMic,
   aiQuick:b=>aiGenerate(aiQuick(b.dataset.v),'change',null,b.dataset.v==='easier'?'Making it easier':'Making it harder'),
   aiPhoto:()=>{ const f=$('#aiFile'); if(f) f.click(); }, aiPhotoClear, aiPlanOpen, aiPlanKeep, aiPlanDiscard,
   aiPlanAge:b=>aiPlanPick('age',b.dataset.v), aiPlanLen:b=>aiPlanPick('len',b.dataset.v),
   aiCancel:()=>{ if(G.aiBusy){ G.aiBusy.stopped=true; G.aiBusy.abort(); } },
-  aiSettings:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiMicStop(); openSettings('ai'); }, aiKeySave, aiKeyPaste, aiKeyTest:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyTest(); }, aiKeyForget:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyForget(); } };
+  aiUseApp, aiSettings:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiMicStop(); openSettings('ai'); }, aiKeySave, aiKeyPaste, aiKeyTest:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyTest(); }, aiKeyForget:(b,e)=>{ if(e&&e.preventDefault) e.preventDefault(); aiKeyForget(); } };
 
 // Styles, and a ✨ button beside ＋ Drill in the Plans panel.
 const AI_CSS=`.aicard{max-width:560px}
@@ -4320,6 +4430,13 @@ const AI_CSS=`.aicard{max-width:560px}
 .aiages{margin:2px 0 6px}.aiages .tag{min-height:36px;padding:4px 12px;font-size:14px}
 .aiquick select{padding:0 6px;border:1px solid #cbd5e1;background:#fff;color:inherit}
 .aipic{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px;border-radius:10px;background:#f1f5f9}.aipic[hidden]{display:none}
+#aiRelay{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#aiRelay .arcard{background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:14px 16px;width:100%;max-width:520px;max-height:100%;overflow:auto;box-sizing:border-box}
+.arsteps{margin:4px 0 8px;padding-left:22px;font-size:15px;line-height:1.35}.arsteps li{margin:0 0 10px}
+.arrow{display:flex;gap:8px;margin-top:6px}.arrow .btn{flex:1 1 0;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;box-sizing:border-box;padding:0 8px;font-size:15px}
+#arIn,#arOut{width:100%;box-sizing:border-box;margin-top:6px;font-size:16px;font-family:ui-monospace,Menlo,monospace}#arOut{font-size:12px}
+.aistatus.arok{background:#dcfce7;color:#166534}
+@media (max-width:360px){#aiRelay .arcard{padding:12px}.arrow .btn{font-size:14px;padding:0 4px}}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
 (()=>{ const st=document.createElement('style'); st.id='aiCss'; st.textContent=AI_CSS; document.head.appendChild(st);
   const add=document.querySelector('[data-act="addDrill"]'); if(add&&!document.querySelector('.sech [data-act="aiOpen"]')) add.insertAdjacentHTML('beforebegin',`<button class="sm" data-act="aiOpen" title="Describe a drill and AI draws it" aria-label="Describe a drill with AI">✨ AI</button> `);
@@ -4946,7 +5063,7 @@ G.aiSeason={age:'',len:0,n:12,days:['2','4'],start:'',skills:[],useRev:true};
 function aiSeasonOpen(){
   closeMenu();
   if(!canEdit()){ toast('Unlock editing to plan a season'); return; }
-  if(!aiReady()){ aiSetupPrompt(); return; }
+  if(!aiReady()){ aiSetupPrompt(aiSeasonOpen); return; }
   const s=aiLoad(), last=s[ssSEASON_KEY]||{}, P=AI_PROVIDERS[s.provider];
   const S=G.aiSeason={age:AI_PLAN_AGES.some(a=>a[0]===last.age)?last.age:(AI_PLAN_AGES.some(a=>a[0]===s.lastAge)?s.lastAge:''),
     len:AI_PLAN_LENS.includes(last.len)?last.len:(AI_PLAN_LENS.includes(s.lastLen)?s.lastLen:60), n:ssCOUNTS.includes(last.n)?last.n:12,
@@ -4966,7 +5083,7 @@ function aiSeasonOpen(){
   ${revs.length?`<label class="sschk"><input type="checkbox" id="ssRev"${S.useRev?' checked':''}> Use my practice reviews (${revs.length} recent), so drills that didn't work stay out</label>`:''}
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak" title="Speak">🎤 Speak</button>`:''}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">📅 Plan the season</button></div></form>
-  <p class="note" style="margin-bottom:0">Your words go straight from this device to ${esc(P.name)} using your key. One call plans the season (a minute or two). Practice 1 is drawn right away; tap ✨ Draw on each later practice when you get to it, so you only pay for what you use: about a cent or a few cents a drill. <a href="#" data-act="aiSettings">AI settings</a></p>`);
+  <p class="note" style="margin-bottom:0">${aiVia(P)} ${P.app?'One request plans the season. Practice 1 is drawn next (one more request for every 6 drills); tap ✨ Draw on each later practice when you get to it.':'One call plans the season (a minute or two). Practice 1 is drawn right away; tap ✨ Draw on each later practice when you get to it, so you only pay for what you use: about a cent or a few cents a drill.'} <a href="#" data-act="aiSettings">AI settings</a></p>`);
   modal.querySelector('.mcard').classList.add('aicard');
   $('#ssStart').addEventListener('change',e=>{ G.aiSeason.start=e.target.value||today(); ssChips(); });
   const rv=$('#ssRev'); if(rv) rv.addEventListener('change',()=>{ G.aiSeason.useRev=rv.checked; });
@@ -5028,10 +5145,10 @@ function seasonSys(age){ return aiSeasonSystem()+(age?`\n\nAGE GROUP PRESET (${a
 async function aiSeasonGo(text){
   text=String(text||'').trim(); const S=G.aiSeason;
   if(G.aiBusy) return;
-  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  const s=aiLoad(), key=aiKey(s); if(!key){ aiSetupPrompt(); return; }
   s[ssSEASON_KEY]={age:S.age,len:S.len,n:S.n,days:S.days,skills:S.skills,useRev:S.useRev,text}; aiSave(s);
   const age=AI_PLAN_AGES.find(x=>x[0]===S.age), revs=S.useRev&&$('#ssRev')?ssRecentReviews(3):[];
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),300000); G.aiBusy=ctl;
+  const ctl=new AbortController(), timer=aiTimer(ctl,300000); G.aiBusy=ctl;
   const go=$('#aiGo'); if(go) go.disabled=true;
   aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning ${S.n} practices… this takes a minute or two. <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`);
   try{
@@ -5057,7 +5174,7 @@ async function aiSeasonGo(text){
 G.seasonDraw=null; // {done, n, ctl} while drawing
 async function aiSeasonDraw(ids){
   if(G.aiBusy||G.seasonDraw) return;
-  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  const s=aiLoad(), key=aiKey(s); if(!key){ aiSetupPrompt(); return; }
   // A drill the season already has drawn under the same name (a repeat the AI slipped in) is
   // copied from it, at no cost.
   const drawn=new Map(); for(const p of G.db.plans) if(p.season) for(const d of p.drills) if(!d.todo&&d.objects.length) drawn.set(p.season.id+'|'+ssNameKey(d.name),d);
@@ -5067,15 +5184,21 @@ async function aiSeasonDraw(ids){
     else jobs.push([p,d]); } }
   if(copied&&!jobs.length){ touch(); saveNow(); renderAll(); toast('Every drill here is drawn'); return; }
   if(!jobs.length){ toast('Every drill here is drawn'); return; }
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),Math.max(240000,jobs.length*40000)); G.aiBusy=ctl;
+  const ctl=new AbortController(), timer=aiTimer(ctl,Math.max(240000,jobs.length*40000)); G.aiBusy=ctl;
   const D=G.seasonDraw={done:0,n:jobs.length,bad:0,ctl}; seasonBar();
-  const one=async([p,d])=>{ const ss=p.season||{}, age=AI_PLAN_AGES.find(x=>x[0]===ss.age);
-    try{ const nd=aiBuildDrill(aiParse(await aiCall(s.provider,key,aiModel(s),aiSystem(),`Draw this drill: ${d.todo.what||d.name}\nDrill name: ${d.name}. It runs ${d.minutes} minutes in practice ${ss.i||1} of a ${ss.n||1}-practice season${age?` for ${aiAgeName(age)} (${age[1]})`:''}. That practice works on: ${ss.focus||p.name}.`,ctl.signal)));
+  const ask=([p,d])=>{ const ss=p.season||{}, age=AI_PLAN_AGES.find(x=>x[0]===ss.age);
+    return `Draw this drill: ${d.todo.what||d.name}\nDrill name: ${d.name}. It runs ${d.minutes} minutes in practice ${ss.i||1} of a ${ss.n||1}-practice season${age?` for ${aiAgeName(age)} (${age[1]})`:''}. That practice works on: ${ss.focus||p.name}.`; };
+  // j: a drill's JSON from the Claude app (many in one answer), or nothing to call the API.
+  const one=async([p,d],j)=>{
+    try{ const nd=aiBuildDrill(j!==undefined?j:aiParse(await aiCall(s.provider,key,aiModel(s),aiSystem(),ask([p,d]),ctl.signal)));
       if(nd&&G.db.plans.includes(p)&&p.drills.includes(d)){ delete nd.ai; const keep={id:d.id,name:d.name,minutes:d.minutes}; for(const k of Object.keys(d)) delete d[k]; Object.assign(d,nd,keep); normDrill(d); p.updated=Date.now(); }
     }catch(e){ if(e.name==='AbortError') throw e; D.bad++; }
     D.done++; seasonBar(); if(p===G.plan&&d===G.drill){ resetEditor(); renderAll(); } };
   let next=0; const worker=async()=>{ while(next<jobs.length){ const j=jobs[next++]; await one(j); } };
-  try{ await Promise.all([worker(),worker(),worker()]);
+  // 🟣 Claude app: up to 6 drills per answer, one answer after another.
+  const appRun=async()=>{ for(let i=0;i<jobs.length;i+=6){ const part=jobs.slice(i,i+6), js=await aiAppMany(part.map(ask),ctl.signal);
+    for(let k=0;k<part.length;k++) await one(part[k],js[k]); } };
+  try{ await (key==='app'?appRun():Promise.all([worker(),worker(),worker()]));
     touch(); saveNow(); toast(D.bad?`✨ Drawn. ${D.bad} drill${D.bad>1?'s':''} couldn’t be drawn: tap ✨ Draw to try again, or draw ${D.bad>1?'them':'it'} by hand`:`✨ ${D.n} drill${D.n>1?'s':''} drawn`);
     setTimeout(()=>{ if(G.drill&&G.drill.lines.length&&!G.A&&!G.run) animPlay(); },500);
   }catch(e){ touch(); saveNow(); toast(e.name==='AbortError'?(ctl.stopped?'Stopped. Drills drawn so far are kept.':'The AI took too long. Drills drawn so far are kept.'):(e.message||String(e))); }
@@ -5123,12 +5246,12 @@ async function aiSeasonReplan(id){
   const k=ssLastDone(all), rest=all.filter((p,i)=>i>k&&!p.ranAt);
   if(!rest.length){ toast('Every practice in this season has been run'); return; }
   if(!confirm(`Plan the ${rest.length} practice${rest.length>1?'s':''} still ahead again (${rest[0].season.i} to ${rest[rest.length-1].season.i})? Their drills are replaced; the practices you ran stay as they are. Their dates stay too.`)) return;
-  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  const s=aiLoad(), key=aiKey(s); if(!key){ aiSetupPrompt(); return; }
   const ss=all[0].season, before=all.slice(0,k+1), age=AI_PLAN_AGES.find(x=>x[0]===ss.age), last=s[ssSEASON_KEY]||{};
   const done=before.length?`This season has ${all.length} practices. Practices 1 to ${before.length} are done: `+before.map(p=>`${p.season.i}. ${p.name.replace(/^\d+\.\s*/,'')} (${p.season.focus})`).join('; ')+`. Plan only the next ${rest.length} (practices ${rest[0].season.i} to ${rest[rest.length-1].season.i}), carrying on from where the season is. The season so far: ${ss.arc}`:'';
   const used=[...new Set(before.flatMap(p=>p.drills.map(d=>d.name)))];
   const revs=before.map(ssReviewOf).filter(Boolean);
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),300000); G.aiBusy=ctl;
+  const ctl=new AbortController(), timer=aiTimer(ctl,300000); G.aiBusy=ctl;
   aiStatus(''); const st=document.querySelector('.ssbtns'); if(st) st.insertAdjacentHTML('beforebegin',`<div id="aiStatus" class="aistatus"><span class="aispin" aria-hidden="true"></span> Re-planning ${rest.length} practices… <button type="button" class="btn sm" data-act="aiCancel">Stop</button></div>`);
   try{
     const ask=seasonAsk({n:rest.length,len:ss.len,age:ss.age,skills:last.skills||[],text:last.text||'',done,used,revs,bad:ssBadNames()});
@@ -6342,6 +6465,7 @@ const FEATURES=[
   {id:'soundline',min:'pro',say:'🔊 Pick a line’s sound by hand',has:()=>!!document.querySelector('#btnSound'),sel:['[data-feat~=soundline]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
   {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]','[data-feat~=v3]']},
+  {id:'aiapp',min:'pro',say:'🟣 AI with your Claude app: copy and paste, no key needed',has:()=>true,sel:['[data-feat~=aiapp]']},
   {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},
   {id:'tools',min:'pro',say:'Extra tools: '+PRO_TOOLS.map(t=>(KIND[t]&&KIND[t].label)||OBJ_NAMES[t]||t).join(', '),has:()=>PRO_TOOLS.length>0,
    sel:PRO_TOOLS.map(t=>`[data-act=kind][data-v="${t}"]:not(.on)`)},
