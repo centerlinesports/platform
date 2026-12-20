@@ -229,6 +229,7 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctxPop .swatches{flex-wrap:wrap}#ctxPop .sw{width:36px;height:36px}
 #ctxPop .cpr{display:flex;align-items:center;gap:10px;margin:0 0 10px}#ctxPop .cpr>b{width:52px;flex:0 0 auto;font-size:13px;color:#475569}
 #ctxPop .cpv{display:flex;gap:6px;flex-wrap:wrap;min-width:0}#ctxPop .csel{max-width:220px;font-size:16px}
+#ctxPop .cpext{flex-wrap:wrap}#ctxPop .cpext>*{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}#ctxPop .cpext select{max-width:100%;min-width:0;font-size:16px}
 #ctxPop .cpacts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:10px}
 @media (max-width:400px){#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
 document.head.append(cpCss);

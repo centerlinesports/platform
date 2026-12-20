@@ -366,7 +366,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.20.9';
+const APP_VERSION='2026.12.20.10';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -1739,6 +1739,7 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctxPop .swatches{flex-wrap:wrap}#ctxPop .sw{width:36px;height:36px}
 #ctxPop .cpr{display:flex;align-items:center;gap:10px;margin:0 0 10px}#ctxPop .cpr>b{width:52px;flex:0 0 auto;font-size:13px;color:#475569}
 #ctxPop .cpv{display:flex;gap:6px;flex-wrap:wrap;min-width:0}#ctxPop .csel{max-width:220px;font-size:16px}
+#ctxPop .cpext{flex-wrap:wrap}#ctxPop .cpext>*{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}#ctxPop .cpext select{max-width:100%;min-width:0;font-size:16px}
 #ctxPop .cpacts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:10px}
 @media (max-width:400px){#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
 document.head.append(cpCss);
@@ -3243,7 +3244,24 @@ function openPlanMenu(){
 #drawer .step button{border:0;background:#fff;width:34px;height:34px;font-size:18px;color:#334155}
 #drawer .step input{width:54px;border:0;text-align:center;font-weight:700;font-size:15px;padding:6px 0;background:#fff;color:var(--ink);-moz-appearance:textfield}
 #drawer .step input::-webkit-inner-spin-button,#drawer .step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-@media print{#menuFly,#plansEdge{display:none!important}}`; document.head.append(st); })();
+@media print{#menuFly,#plansEdge{display:none!important}}
+/* Sideways rows (tool bar, snapshot bar, play bar, Playbook tag chips) hide their scroll bar,
+   so on a Mac with a mouse nothing said more was off to the right. With a mouse or trackpad
+   (hover + fine pointer) show a thin gray line under them instead. Safari, Chrome and Edge
+   honor ::-webkit-scrollbar and keep it showing even with macOS overlay scroll bars; Firefox
+   gets scrollbar-width:thin. Touch screens (iPhone, iPad, Android) keep the clean look and
+   swipe as before. overflow-x:scroll keeps the 7px strip there even when a row fits (no thumb
+   is drawn then), so the line never adds or removes height: toggling it fed ResizeObservers
+   (stage, animBar version tag) and WebKit reported ResizeObserver loops. The body prefix
+   outranks the scrollbar-width:none rules in app.html and playbook.js, whichever loads last. */
+@media (hover:hover) and (pointer:fine){
+body :is(.bar,#snapBar,#animBar,.pbchips){scrollbar-width:auto;overflow-x:scroll}
+body :is(.bar,#snapBar,#animBar,.pbchips)::-webkit-scrollbar{display:block;height:7px;background:transparent}
+body :is(.bar,#snapBar,#animBar,.pbchips)::-webkit-scrollbar-thumb{background:#a3b1c2;border-radius:7px;border:1px solid transparent;background-clip:padding-box}
+body :is(.bar,#snapBar,#animBar,.pbchips)::-webkit-scrollbar-thumb:hover{background-color:#64748b}
+body :is(.bar,#snapBar,#animBar,.pbchips)::-webkit-scrollbar-track{background:transparent}
+@supports not selector(::-webkit-scrollbar){body :is(.bar,#snapBar,#animBar,.pbchips){scrollbar-width:thin;scrollbar-color:#a3b1c2 transparent}}
+}`; document.head.append(st); })();
 function openModal(html){ modal.innerHTML=`<div class="mcard" role="dialog" aria-modal="true">${html}</div>`; modal.classList.add('show'); }
 function closeModal(){ modal.classList.remove('show'); modal.innerHTML=''; if(typeof G.chooseRes==='function'){ const r=G.chooseRes; G.chooseRes=null; r(null); } }
 modal.addEventListener('click',e=>{ if(e.target===modal) closeModal(); });
@@ -3377,8 +3395,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.20.9',items:()=>[
+  {v:'2026.12.20.10',items:()=>[
     'A shorter line menu that fits every screen, even an iPhone with Display Zoom. Select a line and the bar shows one button each for the line type ▾, color ▾, Step, End ▾ and ⋯ More. Tap one to pick from a small menu. ⋯ More holds Moves (who follows the line), Start delay, Speed'+(SPORT.id==='hockey'?', lane Shade':'')+', Copy, Duplicate and Delete'+(['hockey','soccer','football'].includes(SPORT.id)?', and in 🟣 Pro the line\'s 🔊 Sound':'')+'.']},
+  {v:'2026.12.20.9',items:()=>[
+    'Rows that scroll sideways now show it: on a Mac (or an iPad with a trackpad), the toolbar, the snapshot and play bars and the Playbook tag chips get a thin gray scroll line when they have more than fits. Drag it, swipe with two fingers, or hold Shift and turn the mouse wheel. iPhone and iPad touch work as before.']},
   {v:'2026.12.20.8',items:()=>SPORT.id==='hockey'||SPORT.id==='soccer'||SPORT.id==='football'?[
     '🔊 Drill sounds: tap 🔇 Sound on the play bar (next to Step ▸) and drills play with sound. Off at first on every device; ⚙︎ Settings → Playback → 🔊 Sounds has the volume, which groups of sounds play, and a list of every sound to hear one at a time or all together.',
     SPORT.id==='hockey'?'Hockey: a whistle to start (short ref tweet or coach’s pea whistle) and a long blast to end; tape-to-tape, hard and saucer passes, board passes; strides, crossovers on turns, stops and glides; wrist, snap or slap shot by distance, one-timers; goalie stick, pad, glove and blocker saves, posts, the goal horn, and rebounds that bang off the boards.'
