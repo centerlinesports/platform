@@ -532,7 +532,7 @@ for (const dev of DEVICES) {
   await test(D, '✨ Describe a drill: key setup, AI draft, Keep / Change / Discard (AI mocked)', async () => {
     await page.evaluate(() => closeModal());
     const drillJSON = { name: '2-on-0 from the corners', minutes: 10, view: 'full', notes: 'Pass tape to tape.\\nShoot far side.',
-      objects: [{ id: 'F1', type: 'player', role: 'SG', team: 'A', num: 1, x: 14, y: 14 }, { id: 'F2', type: 'player', role: 'SG', team: 'A', num: 2, x: 14, y: 71 },
+      objects: [{ id: 'F1', type: 'player', role: 'OH', team: 'A', num: 1, x: 14, y: 14 }, { id: 'F2', type: 'player', role: 'OH', team: 'A', num: 2, x: 14, y: 71 },
         { id: 'G1', type: 'player', role: 'S', team: 'B', num: 1, x: 185.5, y: 42.5 }, { id: 'zz', type: 'spaceship', x: 5, y: 5 }, { id: 'c1', type: 'cone', x: 999, y: -40 }],
       lines: [{ kind: 'approach', step: 1, by: 'F1', points: [[20, 20], [75, 13]] }, { kind: 'skate', step: 1, by: 'F2', points: [[14, 71], [75, 71]] },
         { kind: 'pass', step: 2, by: 'F1', to: 'F2', points: [[70, 10], [100, 100]] }, { kind: 'skate', step: 2, by: 'F2', points: [[75, 71], [110, 62]] },
@@ -567,7 +567,7 @@ for (const dev of DEVICES) {
     ok(d.name === '2-on-0 from the corners' && d.n === before.n + 1 && d.idx === before.i + 1, JSON.stringify(d));
     ok(!/spaceship/.test(d.types) && /puck/.test(d.types) && d.L.length === 5, 'unknown types dropped, puck added: ' + d.types);
     ok(d.cone.x <= 200 && d.cone.y >= 0, 'clamped to the surface');
-    ok(d.L[0].a === 'SG1' && d.L[0].p0.x === 14 && d.L[0].p0.y === 14, 'approach starts at F1: ' + JSON.stringify(d.L[0]));
+    ok(d.L[0].a === 'OH1' && d.L[0].p0.x === 14 && d.L[0].p0.y === 14, 'approach starts at F1: ' + JSON.stringify(d.L[0]));
     const pass = d.L.find(l => l.k === 'pass');
     ok(pass.p0.x === 75 && pass.p0.y === 13 && pass.p1.x === 110 && pass.p1.y === 62, 'pass from F1 to where F2 ends: ' + JSON.stringify(pass));
     ok(d.cap === 'Pass across', 'captions');
@@ -603,8 +603,8 @@ for (const dev of DEVICES) {
   await test(D, '✨ Change any drill, Easier / Harder / age, Plan a practice, Photo of a sketch (AI mocked)', async () => {
     await page.evaluate(() => closeModal());
     const drillJSON = { name: 'AI change', minutes: 12, view: 'full', notes: 'Point one',
-      objects: [{ id: 'SG1', type: 'player', role: 'SG', team: 'A', num: 1, x: 20, y: 20 }, { id: 'PF1', type: 'player', role: 'PF', team: 'A', num: 1, x: 60, y: 60 }],
-      lines: [{ kind: 'skate', step: 1, by: 'SG1', points: [[20, 20], [90, 30]] }, { kind: 'pass', step: 2, by: 'SG1', to: 'PF1', points: [[90, 30], [60, 60]] }], captions: { 1: 'Go' } };
+      objects: [{ id: 'OH1', type: 'player', role: 'OH', team: 'A', num: 1, x: 20, y: 20 }, { id: 'PF1', type: 'player', role: 'PF', team: 'A', num: 1, x: 60, y: 60 }],
+      lines: [{ kind: 'skate', step: 1, by: 'OH1', points: [[20, 20], [90, 30]] }, { kind: 'pass', step: 2, by: 'OH1', to: 'PF1', points: [[90, 30], [60, 60]] }], captions: { 1: 'Go' } };
     const planJSON = { name: 'U12 breakouts', drills: [
       { name: 'Warm-up', minutes: 10, view: 'full', notes: 'Knees bent\nHeads up', draw: 'Lines in each corner skate the length of the rink.' },
       { name: 'Breakout 1', minutes: 15, view: 'half', notes: 'D to W', draw: 'D starts behind the net, passes to the winger on the wall.' },
@@ -620,15 +620,15 @@ for (const dev of DEVICES) {
       localStorage.setItem(AI_KEY, JSON.stringify({ provider: 'claude', keys: { claude: 'sk-ant-api03-test-0123456789abcdef' } })); }, [drillJSON, planJSON]);
     const last = () => page.evaluate(() => window.__aiSent[window.__aiSent.length - 1]);
     // Change an ordinary drill: a player with a roster name keeps it, Put back restores it
-    const orig = await page.evaluate(() => { const d = newDrill('Mine'); d.objects.push({ id: 'p1', type: 'player', role: 'SG', team: 'A', num: 1, x: 30, y: 30, pname: 'Sam' });
+    const orig = await page.evaluate(() => { const d = newDrill('Mine'); d.objects.push({ id: 'p1', type: 'player', role: 'OH', team: 'A', num: 1, x: 30, y: 30, pname: 'Sam' });
       plan.drills.push(d); openDrill(d.id); return { n: plan.drills.length, json: JSON.stringify(d) }; });
     await page.evaluate(() => ACT.aiChange());
     ok(await page.locator('#modal h3', { hasText: 'Change this drill' }).count() === 1 && await page.isVisible('.aiquick'), 'change window with one-tap buttons');
     await page.fill('#aiText', 'add a defenseman'); await page.click('#aiGo');
     await page.waitForFunction(() => drill.ai && !document.querySelector('#aiDraft').hidden);
-    let r = await last(); ok(/Here is the current drill/.test(r.messages[0].content) && /"id":"SG1"/.test(r.messages[0].content) && /add a defenseman/.test(r.messages[0].content), 'sends the drill + instruction');
+    let r = await last(); ok(/Here is the current drill/.test(r.messages[0].content) && /"id":"OH1"/.test(r.messages[0].content) && /add a defenseman/.test(r.messages[0].content), 'sends the drill + instruction');
     ok(!/Sam/.test(r.messages[0].content), 'no roster names sent');
-    let st = await page.evaluate(() => ({ n: plan.drills.length, name: drill.name, sam: drill.objects.find(o => o.role === 'SG').pname, bar: document.querySelector('#aiDraft').textContent }));
+    let st = await page.evaluate(() => ({ n: plan.drills.length, name: drill.name, sam: drill.objects.find(o => o.role === 'OH').pname, bar: document.querySelector('#aiDraft').textContent }));
     ok(st.n === orig.n && st.name === 'AI change' && st.sam === 'Sam' && /Put back/.test(st.bar), 'changed in place, roster kept: ' + JSON.stringify(st));
     await page.evaluate(() => animReset());
     await page.click('#aiDraft [data-act=aiDiscard]');
