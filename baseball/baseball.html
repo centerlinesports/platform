@@ -2075,7 +2075,8 @@ function buildTimeline(){
       if(actor) claimed.add(actor);
       if(isCarry(l.kind)){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
       const ao=actor&&objById(actor), res=ao&&ao.type==='resurfacer';
-      const move=Math.max(0.3,S.len/((res?7:KIND[l.kind].speed)*(l.speed||1))), delay=Math.max(0,+l.delay||0), dur=delay+move;
+      // A kind with a fixed time (hockey's 🏒 Faceoff: whistle, lean in, drop) takes that long whatever its length.
+      const K=KIND[l.kind], move=K.dur?K.dur/(l.speed||1):Math.max(0.3,S.len/((res?7:K.speed)*(l.speed||1))), delay=Math.max(0,+l.delay||0), dur=delay+move;
       tracks.push({l,S,actor,puck,dur,move,delay,res,trail:res&&ao.style==='trail'});
       const e=S.pts[S.pts.length-1];
       if(actor){ pos[actor]={x:e.x,y:e.y}; if(res){ const q=at(S,Math.max(0,S.len-1)); pos[actor].rot=Math.atan2(e.y-q.y,e.x-q.x)*180/Math.PI; } }
@@ -2085,11 +2086,15 @@ function buildTimeline(){
   }
   return steps;
 }
+// 🏒 Faceoff (KIND hold): the puck waits in the official's hand for the first part of the line,
+// then drops onto the dot quickly. f is the share of the line's time gone; this is the share of
+// its length the puck has moved.
+const dropF=(tr,f)=>{ const K=KIND[tr.l.kind]; return K&&K.hold?(f<K.hold?0:Math.min(1,(f-K.hold)/(K.fall||.12))):f; };
 function computeFrame(){
   const st=G.A.steps[G.A.si], pos=clone(st.startPos), ghosts=[], trails=[], t=Math.max(0,G.A.t);
   for(let j=0;j<G.A.si;j++) for(const tr of G.A.steps[j].tracks) if(tr.trail) trails.push(tr.S.pts);
   const flying=new Set();
-  for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), d=f*tr.S.len, p=at(tr.S,d), inAir=!isSkate(tr.l.kind)&&f>0&&f<1;
+  for(const tr of st.tracks){ const f=dropF(tr,Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur)))), d=f*tr.S.len, p=at(tr.S,d), inAir=!isSkate(tr.l.kind)&&f>0&&f<1;
     if(tr.trail&&d>0.2){ const a=tr.S.pts.filter((q,i)=>tr.S.cum[i]<d); a.push({x:p.x,y:p.y}); trails.push(a); }
     if(tr.actor){ pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; if(inAir) flying.add(tr.actor); } else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind),inAir});
     if(isCarry(tr.l.kind)){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
@@ -3429,6 +3434,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.20.10',only:'hockey',items:()=>[
+    '🏒 New Faceoff tool (People, Pro): draw a line from the referee or linesman holding the puck to the dot, and the puck drops onto the dot when the drill plays.',
+    'In 🧊 3D the official leans in and lets go, the puck bounces once, both centers crouch with their sticks down and swipe for it, and the camera drops to a low close-up of the dot, then eases back out.',
+    'New Playbook play F3 "Center ice: win back to D" shows it. It is added to playbooks you already have.']},
   {v:'2026.12.20.9',items:()=>[
     'Rows that scroll sideways now show it: on a Mac (or an iPad with a trackpad), the toolbar, the snapshot and play bars and the Playbook tag chips get a thin gray scroll line when they have more than fits. Drag it, swipe with two fingers, or hold Shift and turn the mouse wheel. iPhone and iPad touch work as before.']},
   {v:'2026.12.20.8',items:()=>SPORT.id==='hockey'||SPORT.id==='soccer'||SPORT.id==='football'?[
@@ -3862,7 +3871,7 @@ const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].mod
 /* ================= the prompt ================= */
 // Everything sport-specific comes from the pack: AI_PACK (surface and landmarks), KIND (line
 // kinds), OBJ_NAMES (what can be placed), ROLES, VIEWS and TERM (rink/field, puck/ball).
-const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal',onetimer:'a pass that is shot right away: 3 points, passer → shooter → net',rebound:'a shot that bounces off the goalie: 3 points, shooter → net → where the rebound goes',lane:'a shaded shooting or passing lane, not a movement: 2 points, from the player with the '+TERM.ball+' to the net or to a teammate; use red for a shooting lane and blue for a passing lane'};
+const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal',onetimer:'a pass that is shot right away: 3 points, passer → shooter → net',rebound:'a shot that bounces off the goalie: 3 points, shooter → net → where the rebound goes',lane:'a shaded shooting or passing lane, not a movement: 2 points, from the player with the '+TERM.ball+' to the net or to a teammate; use red for a shooting lane and blue for a passing lane',drop:'a faceoff puck drop: 2 points, from a referee or linesman holding the '+TERM.ball+' (put a '+TERM.ball+' on the official) to the faceoff dot between the two centers; it goes in step 1 and the draw comes in step 2'};
 function aiSystem(){
   const kinds=Object.entries(KIND).map(([k,v])=>`"${k}" (${v.label}: ${AI_KIND_HELP[k]||v.label})`).join(', ');
   const types=Object.entries(OBJ_NAMES).filter(([k])=>k!=='gear'&&!(AI_PACK.skip||[]).includes(k)).map(([k,v])=>`"${k}" (${v})`).join(', ');
@@ -5707,7 +5716,13 @@ G.pbOptional=PLAYBOOK.first===false;
 const bookOf=()=>G.db&&G.db.plans.find(isBook);
 const pbPractices=()=>G.db.plans.filter(p=>!p.book);
 const pbUntouched=p=>p.sample&&p.sample===p.updated;
-function pbNewBook(){ const b=newPlan('Playbook'); b.book=true; b.drills=PLAYBOOK.samples(); b.formations=[]; b.sample=b.updated; return b; }
+function pbNewBook(){ const b=newPlan('Playbook'); b.book=true; b.drills=PLAYBOOK.samples(); b.formations=[]; b.sample=b.updated; b.added=b.drills.filter(d=>d.newIn).map(d=>d.name); b.drills.forEach(d=>delete d.newIn); return b; }
+// A sample play that came in a later version (newIn) is added once to a playbook that was made
+// before it, unless the playbook already has a play by that name. b.added remembers it, so a play
+// the coach deletes does not come back.
+function pbAddNew(b){ let n=0; const seen=new Set(b.added||[]);
+  for(const d of PLAYBOOK.samples()) if(d.newIn&&!seen.has(d.name)){ seen.add(d.name); if(!b.drills.some(x=>x.name===d.name)){ delete d.newIn; b.drills.push(d); n++; } }
+  if(seen.size!==(b.added||[]).length){ b.added=[...seen]; if(n&&!pbUntouched(b)) b.updated=Date.now(); else if(n) b.sample=b.updated; return true; } return false; }
 // Exactly one playbook, and at least one practice plan. Two playbooks happen when two devices
 // both edited theirs before syncing (sync keeps both) or after an import: merge the plays.
 function ensureBook(){
@@ -5725,6 +5740,7 @@ function ensureBook(){
     main.updated=Date.now(); delete main.sample; changed=true; }
   if(!pbPractices().length){ G.db.plans.push(newPlan()); changed=true; }
   const b=bookOf(); if(!Array.isArray(b.formations)){ b.formations=[]; }
+  if(pbAddNew(b)) changed=true;
   return changed; }
 
 /* ---------------- tabs ---------------- */

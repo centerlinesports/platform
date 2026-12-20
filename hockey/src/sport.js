@@ -3,12 +3,12 @@
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-export const APP_VERSION='2026.12.20.9';
+export const APP_VERSION='2026.12.20.10';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
   // 🟣 Pro only (level.js): toolbar tools 🟢 Rookie and 🔵 Coach leave out. Drills that have them still show them.
-  proTools:['lane','onetimer','rebound','ref','linesman']};
+  proTools:['lane','onetimer','rebound','ref','linesman','drop']};
 // Words the shared screens use for this sport.
 export const TERM={surface:'rink',Surface:'Rink',area:'ice',ball:'puck',Ball:'Puck',center:'center ice',Center:'Center ice',centerTip:'double-tap center ice on the rink',moveLines:'Skating lines'};
 export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
@@ -16,7 +16,12 @@ export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9
   onetimer:{label:'One-timer',speed:55,bend:true},rebound:{label:'Rebound',speed:50,bend:true},
   // A lane is a shaded wedge (shooting or passing lane), not a movement: still means nothing moves along it
   // and it keeps only its two ends; wide gives it a width handle and the Fade/Solid and strength options.
-  lane:{label:'Lane',speed:30,still:true,wide:true}};
+  lane:{label:'Lane',speed:30,still:true,wide:true},
+  // 🏒 Faceoff: drawn from the referee (or linesman) holding the puck to the dot. It always takes dur
+  // seconds: the puck waits in the official's hand for the first hold of it (the whistle and the
+  // lean in), then drops in fall of it. The 3D view adds the official's lean, the centers' crouch and
+  // draw, and a low camera on the dot (view3d.js v3Faceoff).
+  drop:{label:'Faceoff',speed:30,dur:2.6,hold:.62,fall:.1}};
 export const COLORS=['#111827','#dc2626','#2563eb','#16a34a','#ea580c','#9333ea'];
 export const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
 // 👥 Team (shared/planner/people.js): roster positions, and the lines a coach fills from the roster.
@@ -39,7 +44,7 @@ export const SNAP_TYPES=['player','coach','ref','linesman','puck','resurfacer'];
 export const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'ref',label:'Referee'},{id:'linesman',label:'Linesman'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'gear',label:'Training'},{id:'net',label:'Net'},{id:'text',label:'Text'},{id:'number',label:'Number'}];
 // The toolbar's groups (shared/planner/render.js): each is one button with a flyout menu that
 // remembers the last tool used. Ids are PLACE_TOOLS ids and KIND keys.
-export const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach','ref','linesman']},
+export const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach','ref','linesman','drop']},
   {id:'gear',label:'Gear',tools:['puck','net','cone','gear']},
   {id:'skating',label:'Skating',tools:['skate','back','carry']},
   {id:'passing',label:'Pass & shoot',tools:['pass','bank','shot','onetimer','rebound','lane']},

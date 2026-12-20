@@ -65,11 +65,19 @@ const FORMATIONS=[
   {id:'brk',name:'Breakout',objs:()=>[GOALIE_L(),PBP('D',1,'A',13,10),PBP('D',2,'A',22,62),PBP('LW',3,'A',62,7),PBP('C',4,'A',34,42.5),PBP('RW',5,'A',62,78),PBO('puck',15,11.5),PBP('F',1,'B',36,18),PBP('F',2,'B',58,48)]},
   {id:'foO',name:'Faceoff, offensive zone',objs:()=>[PBP('C',1,'A',166.5,64.5),PBP('LW',2,'A',168,53),PBP('RW',3,'A',164,76),PBP('D',4,'A',135,62),PBP('D',5,'A',131,28),PBO('puck',169,64.5),PBP('C',1,'B',171.5,64.5),PBP('W',2,'B',172,53),PBP('W',3,'B',175,76),PBP('D',4,'B',178,40),PBP('D',5,'B',162,35),GOALIE_R()]},
   {id:'foD',name:'Faceoff, defensive zone',objs:()=>[GOALIE_L(),PBP('C',1,'A',33.5,64.5),PBP('LW',2,'A',32,53),PBP('RW',3,'A',36,77),PBP('D',4,'A',25,74),PBP('D',5,'A',22,46),PBO('puck',31,64.5),PBP('C',1,'B',28.5,64.5),PBP('W',2,'B',28,53),PBP('W',3,'B',45,70),PBP('D',4,'B',68,60),PBP('D',5,'B',68,25)]},
-  {id:'foN',name:'Faceoff, center ice',objs:()=>[PBP('C',1,'A',97.5,42.5),PBP('LW',2,'A',95,22),PBP('RW',3,'A',95,63),PBP('D',4,'A',78,30),PBP('D',5,'A',78,55),PBO('puck',100,42.5),PBP('C',1,'B',102.5,42.5),PBP('W',2,'B',105,22),PBP('W',3,'B',105,63),PBP('D',4,'B',122,30),PBP('D',5,'B',122,55)]},
+  {id:'foN',name:'Faceoff, center ice',objs:()=>[PBP('C',1,'A',97.7,42.5),PBP('LW',2,'A',95,22),PBP('RW',3,'A',95,63),PBP('D',4,'A',78,30),PBP('D',5,'A',78,55),PBO('puck',100,42.5),PBP('C',1,'B',102.5,42.5),PBP('W',2,'B',105,22),PBP('W',3,'B',105,63),PBP('D',4,'B',122,30),PBP('D',5,'B',122,55)]},
   {id:'fc122',name:'Forecheck 1-2-2',objs:()=>[PBP('F',1,'A',168,26),PBP('F',2,'A',147,16),PBP('F',3,'A',147,68),PBP('D',4,'A',128,25),PBP('D',5,'A',128,60),PBP('D',1,'B',184,14),PBP('D',2,'B',180,64),PBO('puck',186,16),GOALIE_R()]},
   {id:'regroup',name:'Neutral zone regroup',objs:()=>[PBP('D',1,'A',62,30),PBP('D',2,'A',62,56),PBP('LW',3,'A',84,10),PBP('C',4,'A',72,42.5),PBP('RW',5,'A',84,75),PBO('puck',64,31.5)]},
   {id:'sixFive',side:'special',name:'6 on 5, goalie pulled',objs:()=>[...PP131(),PBP('F',6,'A',176,30),PBO('puck',161.5,12),PBP('F',1,'B',150,25),PBP('F',2,'B',150,60),PBP('C',3,'B',165,42.5),PBP('D',4,'B',176,36),PBP('D',5,'B',176,55),GOALIE_R()]}];
 const pbPlay=(name,formation,call,tags,notes,lines,view='half')=>{ const f=FORMATIONS.find(x=>x.id===formation); const d=newDrill(name); d.objects=f.objs(); d.lines=lines; d.view=view; d.minutes=0; d.notes=notes; d.formation=f.name; d.call=call; d.tags=tags; return d; };
+// 🏒 A center-ice faceoff with the referee: step 1 is the puck drop (the Faceoff line from the ref
+// holding the puck to the dot), then C wins it back to D4 and the D stretch it up to RW.
+function pbFaceoff(){ const K='#111827',R='#dc2626',B='#2563eb',O='#64748b';
+  const d=pbPlay('Center ice: win back to D','foN','F3',['Faceoff'],'Ref drops the puck. C wins it straight back to D4.\nD4 hits RW with a stretch pass up the far wall; RW drives wide and shoots.\nWingers jump up ice on the drop; the ref backs out of the way.',
+    [PBL('drop',[[100,33.5],[100,42.5]],K,1),
+     PBL('pass',[[100,42.5],[79,31]],K,2),PBL('skate',[[95,22],[116,16]],B,2),PBL('skate',[[95,63],[118,70]],B,2),PBL('skate',[[102.5,42.5],[90,37]],R,2),PBL('skate',[[100,33.5],[106,22]],O,2),
+     PBL('pass',[[78,30],[118,70]],K,3),PBL('carry',[[118,70],[160,58]],K,4),PBL('shot',[[160,58],[188.5,42]],K,5)],'full');
+  d.objects=d.objects.filter(o=>o.type!=='puck').concat([PBO('ref',100,33.5),PBO('puck',100,33.5),GOALIE_R()]); d.newIn='2026.12.20.10'; return d; }
 function playbookSamples(){
   const K='#111827',R='#dc2626',B='#2563eb';
   return [
@@ -91,6 +99,7 @@ function playbookSamples(){
       [PBL('pass',[[169,64.5],[135,62]],K,1),PBL('skate',[[168,53],[183,47]],B,1),PBL('shot',[[135,62],[188.5,43]],K,2)]),
     pbPlay('D-zone win to the D','foD','F2',['Faceoff'],'C wins it back to D4 in the corner; D4 moves it up the wall to RW.\nLW and C cover their points if it is lost.',
       [PBL('pass',[[31,64.5],[25,74]],K,1),PBL('skate',[[36,77],[60,80]],B,1),PBL('pass',[[25,74],[60,80]],K,2),PBL('carry',[[60,80],[90,74]],K,3)],'full'),
+    pbFaceoff(),
     pbPlay('1-2-2 forecheck','fc122','FC1',['Forecheck'],'F1 angles the puck carrier to the wall.\nF2 and F3 take away the walls, D hold the blue line.',
       [PBL('skate',[[168,26],[182,18]],R,1),PBL('skate',[[147,16],[160,12]],B,1),PBL('skate',[[147,68],[158,66]],B,1)]),
     pbPlay('6 on 5 net-front overload','sixFive','6V5',['6 on 5'],'Goalie pulled. Two at the net front, puck to the bumper or the point.\nShoot through traffic, everyone crashes.',

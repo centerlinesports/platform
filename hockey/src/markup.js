@@ -145,6 +145,18 @@ export function lineMarkup(l,o={}){
       b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
     if(o.hit) b+=`<path d="${P(S.pts)}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="4.5"/>`;
     return `<g${o.hit?` data-lid="${l.id}"`:''}${o.op!==undefined&&o.op<1?` opacity="${o.op}"`:''}>${b}</g>`; }
+  // 🏒 Faceoff: a dotted line from the official holding the puck to the dot, and a target with a
+  // puck on the dot where it drops.
+  if(l.kind==='drop'){ const r=Math.max(1.6,w*3.4), q0=S.pts[0], pd=Math.max(0,S.len-r);
+    if(o.sel) b+=`<path d="${P(S.pts)}" fill="none" stroke="#fbbf24" stroke-opacity=".55" stroke-width="${R1(w+2.2)}" stroke-linecap="round"/><circle cx="${R1(end.x)}" cy="${R1(end.y)}" r="${R1(r+1)}" fill="none" stroke="#fbbf24" stroke-opacity=".55" stroke-width="${R1(w+1.4)}"/>`;
+    if(pd>.3){ const a=[]; for(let d=0;d<=pd;d+=.25) a.push(at(S,d)); b+=`<path d="${P(a)}" ${st(w*.9)} stroke-dasharray="0 ${R1(w*2.4)}"/>`; }
+    b+=`<circle cx="${R1(end.x)}" cy="${R1(end.y)}" r="${R1(r)}" fill="none" ${st(w*.7).replace('fill="none" ','')}/>`;
+    for(let i=0;i<4;i++){ const an=i*Math.PI/2+Math.PI/4, c1=Math.cos(an), s1=Math.sin(an); b+=`<path d="M${R1(end.x+c1*r*.55)} ${R1(end.y+s1*r*.55)}L${R1(end.x+c1*r*1.35)} ${R1(end.y+s1*r*1.35)}" ${st(w*.7)}/>`; }
+    b+=`<circle cx="${R1(end.x)}" cy="${R1(end.y)}" r="${R1(r*.38)}" fill="${c}"/>`;
+    if(o.showSteps){ const bx=q0.x+(end.x-q0.x)*.5-(end.y-q0.y)/(S.len||1)*2.6*k, by=q0.y+(end.y-q0.y)*.5+(end.x-q0.x)/(S.len||1)*2.6*k, cr=o.rot?` transform="rotate(${-o.rot})"`:'';
+      b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
+    if(o.hit) b+=`<path d="${P(S.pts)}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="4.5"/><circle cx="${R1(end.x)}" cy="${R1(end.y)}" r="${R1(r+1)}" fill="#000" fill-opacity="0"/>`;
+    return `<g${o.hit?` data-lid="${l.id}"`:''}${o.op!==undefined&&o.op<1?` opacity="${o.op}"`:''}>${b}</g>`; }
   if(o.sel) b+=`<path d="${P(S.pts)}" fill="none" stroke="#fbbf24" stroke-opacity=".55" stroke-width="${R1(w+2.2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   if(l.kind==='pass') b+=`<path d="${P(off(()=>0,0.5))}" ${st(w,'butt')} stroke-dasharray="${R1(w*3.2)} ${R1(w*2.6)}"/>`;
   else if(l.kind==='bank') b+=`<path d="${P(off(()=>0,0.5))}" ${st(w,'butt')} stroke-dasharray="${R1(w*5)} ${R1(w*1.6)} ${R1(w*1.1)} ${R1(w*1.6)}"/>`+l.points.slice(1,-1).map(q=>`<circle cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(w*1.3)}" fill="none" stroke="${c}" stroke-width="${R1(w*.6)}"/>`).join('');

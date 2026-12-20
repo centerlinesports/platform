@@ -48,7 +48,7 @@ function v3Kit(o){ const off=o.type==='ref'||o.type==='linesman', coach=o.type==
   const h=hash(o.id||o.num||'x');
   return {off,coach,goalie,ref:o.type==='ref',jersey,dark,trim,num,skin:SKINS[h%SKINS.length],hair:HAIR[(h>>3)%HAIR.length],
     pants:off?'#0b0f17':coach?'#1f2937':'#121826', sock:off?'#0b0f17':coach?'#1f2937':jersey, helmet:off?'#111827':coach?HAIR[(h>>3)%HAIR.length]:goalie?'#f8fafc':(dark?jersey:'#0f172a'),
-    glove:off?'#111827':coach?'#334155':dark?jersey:'#111827'}; }
+    glove:off?SKINS[h%SKINS.length]:coach?'#334155':dark?jersey:'#111827'}; } // officials go bare-handed, so the puck shows in the referee's hand
 // The jersey as a texture: body (u 0-.875, v 0-.6, v=0 at the collar, u=.4375 the middle of the
 // back), sleeves (v .62-.86) and a white corner for every other part. Number on the back,
 // stripes at the hem and elbows; officials get black and white stripes (and the referee orange
@@ -150,7 +150,7 @@ const V=()=>new V3.T.Vector3();
 let _tmp, _q1, _q2, _qi, _m, _down;
 // Two-bone reach: turn shoulder and elbow so the hand lands on p (in the chest's space). The elbow
 // bends out to the side and a little back, like a skater's.
-function v3Reach(a,p){ const T=V3.T; if(!_tmp){ _tmp=V(); _q1=new T.Quaternion(); _q2=new T.Quaternion(); _qi=new T.Quaternion(); _down=new T.Vector3(0,-1,0); }
+export function v3Reach(a,p){ const T=V3.T; if(!_tmp){ _tmp=V(); _q1=new T.Quaternion(); _q2=new T.Quaternion(); _qi=new T.Quaternion(); _down=new T.Vector3(0,-1,0); }
   const S=a.sh.position, d=p.clone().sub(S), L1=.85, L2=.8, dist=v3Clamp(d.length(),.35,L1+L2-.02); d.normalize();
   const pole=new T.Vector3(-.35,-.3,a.s).normalize(); pole.addScaledVector(d,-pole.dot(d)).normalize();
   const ca=v3Clamp((L1*L1+dist*dist-L2*L2)/(2*L1*dist),-1,1), sa=Math.sqrt(1-ca*ca);
@@ -158,7 +158,7 @@ function v3Reach(a,p){ const T=V3.T; if(!_tmp){ _tmp=V(); _q1=new T.Quaternion()
   _q1.setFromUnitVectors(_down,elb.clone().normalize()); a.sh.quaternion.copy(_q1);
   _q2.setFromUnitVectors(_down,hand.sub(elb).normalize()); _qi.copy(_q1).invert(); a.el.quaternion.copy(_qi.multiply(_q2)); a.hand.quaternion.set(0,0,0,1); }
 // Point the stick: heel of the blade at B, shaft toward the top hand target, blade along f.
-function v3AimStick(st,B,top,f){ const T=V3.T; if(!_m) _m=new T.Matrix4(); const y=top.clone().sub(B).normalize(), x=f.clone().addScaledVector(y,-f.dot(y)).normalize(), z=x.clone().cross(y);
+export function v3AimStick(st,B,top,f){ const T=V3.T; if(!_m) _m=new T.Matrix4(); const y=top.clone().sub(B).normalize(), x=f.clone().addScaledVector(y,-f.dot(y)).normalize(), z=x.clone().cross(y);
   _m.makeBasis(x,y,z); st.quaternion.setFromRotationMatrix(_m); st.position.copy(B); st.updateMatrix(); }
 const lerp3=(a,b,t)=>a.clone().lerp(b,v3Clamp(t,0,1)), ease=t=>{ t=v3Clamp(t,0,1); return t*t*(3-2*t); };
 const P3=(x,y,z)=>new V3.T.Vector3(x,y,z);
