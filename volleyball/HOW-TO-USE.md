@@ -715,7 +715,7 @@ Details:
 | **Court style** | Tap a picture: **Hardwood**, **Arena**, **Whiteboard**, **Clipboard**, **Chalkboard**, or **Blueprint**. See [Court styles](#court-styles). |
 | **Court lines** | **Indoor** (18 × 9 m with attack lines) or **Beach** (16 × 8 m). See [Court lines](#court-lines-indoor-or-beach). |
 | **Print style** | Dropdown: the court style used when printing or saving a PDF. **Same as court style**, or pick one, for example plan on Hardwood but print on Whiteboard to save ink. |
-| **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |
+| **Court logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Court logo](#court-logo). |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
 | **Court direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |

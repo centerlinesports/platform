@@ -13,7 +13,7 @@ New here? Open the **Sample practice**, press **▶︎ Play**, then try a **⭐ 
 1. [Install on iPhone / iPad](#1-install-on-iphone--ipad)
 2. [Screen layout](#2-screen-layout)
 3. [Plans and drills](#3-plans-and-drills)
-4. [Field views, styles, and center logo](#4-field-views-styles-and-center-logo)
+4. [Field views, styles, and field logo](#4-field-views-styles-and-field-logo)
 5. [Placing objects](#5-placing-objects)
 6. [Players, teams, and numbers](#6-players-teams-and-numbers)
 7. [Drawing lines](#7-drawing-lines)
@@ -690,7 +690,7 @@ Details:
 | **Player labels** | Position (WR1), Jersey number, or either one with the first name below the player |
 | **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, **Whiteboard**, **Scout card**, **Chalkboard**, **Coach depth grid**, or **Blueprint**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
-| **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |
+| **Field logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Field logo](#field-logo). |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
 | **Field direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |

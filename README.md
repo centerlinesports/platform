@@ -31,6 +31,37 @@ There are no servers, databases, or accounts. Everything is static files served 
 
 ---
 
+## Contents
+
+- [Where everything lives](#where-everything-lives)
+- [1. System overview](#1-system-overview)
+- [2. Domain and DNS (GoDaddy)](#2-domain-and-dns-godaddy)
+  - [Required records](#required-records)
+  - [Rules](#rules)
+- [3. Web hosting (GitHub Pages)](#3-web-hosting-github-pages)
+  - [HTTPS and the .app domain](#https-and-the-app-domain)
+- [4. Email (ImprovMX)](#4-email-improvmx)
+  - [Contact form (Web3Forms)](#contact-form-web3forms)
+- [5. Repository layout](#5-repository-layout)
+- [6. Homepage design (index.html)](#6-homepage-design-indexhtml)
+- [7. Blog, About, FAQ, and Contact pages](#7-blog-about-faq-and-contact-pages)
+  - [Blog (/blog/)](#blog-blog)
+  - [Design](#design)
+  - [Blog name (under consideration)](#blog-name-under-consideration)
+  - [Adding a post](#adding-a-post)
+- [8. App architecture (summary)](#8-app-architecture-summary)
+  - [AI drill builder: bring your own key (design decision, 2026-12-18)](#ai-drill-builder-bring-your-own-key-design-decision-2026-12-18)
+- [9. Making changes](#9-making-changes)
+- [10. Troubleshooting](#10-troubleshooting)
+- [11. Planned / optional](#11-planned--optional)
+- [12. AI costs and future pricing (to revisit)](#12-ai-costs-and-future-pricing-to-revisit)
+- [13. Center Line vs competitors, all sports (December 2026)](#13-center-line-vs-competitors-all-sports-december-2026)
+- [14. Football competitors (December 2026)](#14-football-competitors-december-2026)
+- [15. Hockey competitors (December 2026)](#15-hockey-competitors-december-2026)
+- [Costs](#costs)
+
+---
+
 ## Where everything lives
 
 GitHub is the source of truth. The Mac folders are copies, so pull before you start work.
