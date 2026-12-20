@@ -231,7 +231,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── contact/index.html    Contact page with the Web3Forms form
 ├── blog/                 Blog (centerlinesports.app/blog/), see section 7
 │   ├── index.html        Blog home: "From the bench" with a card per post
-│   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; change N on every page whenever the file changes so browsers fetch the new copy. All pages currently link ?v=4)
+│   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; change N on every page whenever the file changes so browsers fetch the new copy. All pages currently link ?v=5)
 │   ├── feed.xml          RSS feed
 │   └── <slug>/index.html One folder per post (welcome, practice-planners, soccer-practice-planner, golf-stats)
 ├── CNAME                 Custom domain for GitHub Pages
@@ -309,6 +309,9 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 | The Hockey Practice Planner is live | [`/blog/practice-planners/`](https://centerlinesports.app/blog/practice-planners/) |
 | Inside the Soccer Practice Planner | [`/blog/soccer-practice-planner/`](https://centerlinesports.app/blog/soccer-practice-planner/) |
 | Golf Stats: know where your strokes go | [`/blog/golf-stats/`](https://centerlinesports.app/blog/golf-stats/) |
+| The Football Playbook is live | [`/blog/football-playbook/`](https://centerlinesports.app/blog/football-playbook/) |
+| Basketball, lacrosse, volleyball, and baseball are live | [`/blog/four-new-sports/`](https://centerlinesports.app/blog/four-new-sports/) |
+| New in every planner: levels, a tour, bench mode, and a page for parents | [`/blog/new-in-every-planner/`](https://centerlinesports.app/blog/new-in-every-planner/) |
 | RSS feed | [`/blog/feed.xml`](https://centerlinesports.app/blog/feed.xml) |
 
 ### Design
