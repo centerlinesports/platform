@@ -56,7 +56,7 @@
 - Optional password lock that opens the app in view-only mode
 - **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
 
-Football is the newest planner (December 2026), and the first with a Playbook (`/shared/planner/playbook.js`, opt-in per sport). It was built from the football pack on the shared core, so it has every planner feature from day one.
+Football (December 2026) was the first planner with a Playbook (`/shared/planner/playbook.js`, opt-in per sport). It was built from the football pack on the shared core, so it has every planner feature from day one.
 
 ## Install on iPhone / iPad
 
