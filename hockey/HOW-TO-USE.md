@@ -8,7 +8,7 @@ Draw, save, and animate hockey practice plans on an NHL or International (IIHF) 
 
 ## Contents
 
-1. [Install on iPhone / iPad](#1-install-on-iphone--ipad)
+1. [Install on iPhone, iPad or Android](#1-install-on-iphone-ipad-or-android)
 2. [Screen layout](#2-screen-layout)
 3. [Plans and drills](#3-plans-and-drills)
 4. [Rink views, styles, and center ice](#4-rink-views-styles-and-center-ice)
@@ -30,14 +30,24 @@ Draw, save, and animate hockey practice plans on an NHL or International (IIHF) 
 
 ---
 
-## 1. Install on iPhone / iPad
+## 1. Install on iPhone, iPad or Android
 
 When the app opens, a short **Center Line Sports** intro screen shows for about two seconds. Tap it to skip.
 
 
+**iPhone or iPad**
+
 1. Open the link above in **Safari**.
 2. Tap **Share** (square with an up arrow) → **Add to Home Screen**.
 3. The app appears as **Hockey Plans**, with a rink-whiteboard icon, and opens full screen like a regular app.
+
+**Android phone or tablet**
+
+1. Open the link above in **Chrome**.
+2. Tap **⋮** (top right) → **Add to Home screen**. Newer Chrome may call it **Install app** or **Install and create shortcut**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
+3. The app appears on the Home screen and in your app list as **Hockey Plans**, and opens full screen like a regular app. Samsung Internet works too: **☰ → Add page to → Home screen**.
+
+The Android **Back** button (or back swipe) closes the open window, menu or plans list first, so it doesn't drop you out of the app by accident.
 
 The short link **https://centerlinesports.app/hockey** and the longer `.../hockey/hockey.html` both open the same app.
 
@@ -425,9 +435,28 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **0.5× – 2×** | Playback speed |
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Skating lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
+| **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the rink as if you're watching from the side boards at center ice, like a TV broadcast. **Short side** shows it from behind the right-hand net, looking up the ice, so a rush comes toward you. **3D** plays the drill on a 3D rink with player figures that you can turn and zoom (see [3D view](#3d-view) below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side, Short side or 3D to see the animation from that angle. The tilted rink fills the screen: in **Half** and **Zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the rink stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+
+### 🔊 Drill sounds
+
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device, so nothing surprises you at the rink or in a meeting. Tap it again to mute.
+
+| Moment | What you hear |
+|---|---|
+| Start and end | A short ref tweet (or the coach's pea whistle, Settings → Playback → Start whistle) before the players move, a long blast when the drill ends, two quick tweets when ⟲ Loop starts it again |
+| Pass | Tape-to-tape. A pass longer than 60 ft is a hard pass, and a pass with a player across its path is a saucer (lift, then a flat landing). A board pass thumps the boards. |
+| Skating | Strides on the straight, quicker crossovers through turns, backward C-cuts, and the puck carrier stickhandling. A line with a stop end sprays snow; a long line without one ends in a glide. |
+| Shot | By distance: under 25 ft a wrist shot, 25 to 45 ft a snap shot, longer a slap shot (wind-up, crack, stick flex). One-timers crack with no wind-up. |
+| At the net | A shot that ends at a post pings it, then off the boards. A goalie where the shot ends makes a save: stick, pad, glove, or blocker out to the boards (each shot always gets the same one). No goalie: the net ripples and the horn sounds. A **Rebound** line hits the goalie at its bend, and bangs the boards if it ends there. |
+
+**⚙ Settings → Playback → 🔊 Sounds:** turn sounds on or off, set the volume, switch groups off (whistles, puck, goalie and net, skates), and see the list of every sound with **▶︎** to hear one, or **▶︎ Hear them all**.
+
+**🟣 Pro: pick a line's sound.** Tap a line, then **🔊 Sound**: **Start** (or **Strides** on a skating line) and **End**. Each is **Auto** (picked from the drill, as above), **None**, or any sound. Picking one plays it. The choice stays with the drill and in its share link.
+
+**On iPhone and iPad** sounds play even with the ring switch on silent, and may pause music that is playing. If you hear nothing, turn the volume up. **🎬 Video** records the sounds too.
 
 ### 3D view
 

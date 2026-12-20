@@ -14,7 +14,12 @@ jobs:
       matrix:
         browser: [chromium, webkit]
         source: ['', '1']
-    name: smoke (${{ matrix.browser }}${{ matrix.source && ', src modules' || '' }})
+        android: ['']
+        include:
+          - browser: chromium
+            source: ''
+            android: '1'
+    name: smoke (${{ matrix.browser }}${{ matrix.source && ', src modules' || '' }}${{ matrix.android && ', Android phones + tablet' || '' }})
     defaults:
       run:
         working-directory: soccer/tests
@@ -31,9 +36,10 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
           SOURCE: ${{ matrix.source }}
+          ANDROID: ${{ matrix.android }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots-${{ matrix.browser }}${{ matrix.source && '-src' || '' }}
+          name: screenshots-${{ matrix.browser }}${{ matrix.source && '-src' || '' }}${{ matrix.android && '-android' || '' }}
           path: soccer/tests/out/
           if-no-files-found: ignore

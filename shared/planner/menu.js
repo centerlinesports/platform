@@ -367,8 +367,19 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.20.7',items:()=>[
+  {v:'2026.12.20.9',items:()=>[
     'Rows that scroll sideways now show it: on a Mac (or an iPad with a trackpad), the toolbar, the snapshot and play bars and the Playbook tag chips get a thin gray scroll line when they have more than fits. Drag it, swipe with two fingers, or hold Shift and turn the mouse wheel. iPhone and iPad touch work as before.']},
+  {v:'2026.12.20.8',items:()=>SPORT.id==='hockey'||SPORT.id==='soccer'||SPORT.id==='football'?[
+    '🔊 Drill sounds: tap 🔇 Sound on the play bar (next to Step ▸) and drills play with sound. Off at first on every device; ⚙︎ Settings → Playback → 🔊 Sounds has the volume, which groups of sounds play, and a list of every sound to hear one at a time or all together.',
+    SPORT.id==='hockey'?'Hockey: a whistle to start (short ref tweet or coach’s pea whistle) and a long blast to end; tape-to-tape, hard and saucer passes, board passes; strides, crossovers on turns, stops and glides; wrist, snap or slap shot by distance, one-timers; goalie stick, pad, glove and blocker saves, posts, the goal horn, and rebounds that bang off the boards.'
+      :SPORT.id==='soccer'?'Soccer: the whistle, passes and traps, dribble touches, shots, the keeper’s glove save, the post and the net.'
+      :'Football: “Set… hut!” in your device’s voice, the throw and the catch, pads popping on blocks, kicks, and the whistle when the play ends.',
+    'Each line picks its own sound from the drill, and in 🟣 Pro you can pick it yourself: tap a line, then 🔊 Sound → Start and End (Auto, None or any sound). It stays with the drill and its share link.',
+    '🎬 Videos include the sounds.']:[]},
+  {v:'2026.12.20.7',items:()=>[
+    '🤖 Works on Android: tested in Chrome on Android phones and tablets, alongside iPhone, iPad and Mac. Put it on the Home screen from Chrome’s ⋮ menu: Add to Home screen (newer Chrome says Install app), then Install.',
+    '◀ The Back button (Android’s back button or swipe) now closes the open window, menu or plans list instead of leaving the app.',
+    '🖼 A sharper app icon on Android Home Screens.']},
   {v:'2026.12.20.6',only:'soccer',items:()=>[
     '📒 New Playbook tab, beside your practice plans: formations for 11 v 11 (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), 9 v 9 (3-2-3, 3-3-2, 4-3-1) and 7 v 7 (2-3-1, 3-2-1, 2-1-2-1), plus pressing shapes, corners, free kicks, throw-ins, penalties, goal kicks, the 7 v 7 build-out line and kickoffs.',
     '25 ready-made plays in 📚 Play pack: overlaps, third-man runs, switches, through balls, cutbacks, the counter-attack, high press, mid and low block, counter-press, near, far and short corners, defending corners, free kicks, throw-ins, penalties and building out. Playbooks by age: 7 v 7, 9 v 9, 11 v 11 and high school.',
@@ -380,6 +391,7 @@ export const CHANGES=[
     'Your drills stretch to fit the rink you pick: players stay on their faceoff dots and shots still end at the net, and switching back gives the same drill. 3D, prints, video and ✨ AI use the rink you pick.',
     'Fix: the four neutral-zone faceoff dots on the NHL rink now sit inside the neutral zone, 5 ft from the blue lines, where they belong.']},
   {v:'2026.12.20.5',only:'football',items:()=>[
+
     'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
     'Every play keeps its own size: This drill → Field switches it between Full, 8-man and Flag, and the players and lines move to fit (the ball stays the same distance from the goal line). Undo puts them back.',
     'Flag formations and the flag plays in 📚 Play pack (the Flag and 7v7 playbooks) are now drawn on a real flag field. New blank plays start on the size you pick in Settings; plays you already drew stay full size.']},
@@ -531,6 +543,6 @@ export function openWhatsNew(){
   openModal(`<h3>What's new</h3><p class="note" style="margin-top:0">You have version <b>${APP_VERSION}</b>.</p>`+
     // An entry newer than this app's version is another sport's release (CHANGES is shared), and one
     // older than SPORT.since came before this sport existed.
-    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!SPORT.since||verCmp(c.v,SPORT.since)>=0)&&(!c.only||c.only===SPORT.id)).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
+    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!SPORT.since||verCmp(c.v,SPORT.since)>=0)&&(!c.only||c.only===SPORT.id)&&c.items().length).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
     `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }
