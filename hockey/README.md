@@ -75,7 +75,7 @@
 - Snapshot bar: download the drill as a PNG or PDF page with the Center Line Sports logo (at any animation step), or erase the drawing
 - Center Line Sports intro screen
 - Optional password lock that opens the app in view-only mode
-- **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
+- **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). Optional **✨ AI answers** switch, at every level: the coach's AI key or 🟣 Claude app (copy and paste) answers in plain words from the whole guide plus the current level and screen, with links to the guide sections it used (`shared/help-chat.js` cfg.ai, `shared/planner/ask.js` askAI). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
 
 ## Install on iPhone, iPad or Android
 

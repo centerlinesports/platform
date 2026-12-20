@@ -55,6 +55,12 @@ toolbar and legend icon should bend (One-timer, Rebound). A kind without `move` 
 **Help chat (`planner/ask.js`).** ⋯ → 💬 Ask a question (and **?** in the top
 bar on screens 600px and wider, or the **?** key) opens the shared help chat,
 `help-chat.js` (below), in a modal, with planner words added to its synonyms.
+It also passes `askAI` as `cfg.ai`, which turns on the **✨ AI answers** switch at every
+level: the call goes through `ai.js` `aiCall` with `aiHelpKey` (the coach's key, or the
+🟣 Claude app relay, which for questions is allowed below Pro too), and `askContext()`
+adds the level (and which features it hides), the screen, the open plan and drill, and the
+device. The switch is kept in localStorage (`<db>.askai.v1`); it starts on when a key is
+saved. With no AI set up, the chat offers 🟣 Use my Claude app or 📋 Paste an AI key inline.
 
 **✨ Describe a drill (`planner/ai.js`).** The optional AI drill builder: the coach's own
 Claude, OpenAI or Gemini key (Settings → ✨ AI, kept only in localStorage), a prompt built from
@@ -170,6 +176,17 @@ app's own) adds other words at 0.45 weight. Scoring is BM25 (k1 1.2, b 0.75), pl
 bonus when a word is in the section heading or a table row's first cell, a bonus for
 question words in the same order, and a weight for how many question words a piece
 holds. Up to two more answers show when they score within 55% of the best.
+
+**✨ AI answers (optional, `cfg.ai`):** the app passes `{ready, call, setup, act, context,
+via, store, defaultOn}` (see the comment at the top of the file). With the switch on, the
+system text is `hcAiRules(app)` plus `hcGuideText(doc)`, the whole guide as compact text
+with `{#id}` after each heading, identical for every question so a Claude key's prompt
+cache keeps it (`aiCall` marks a system text over 8,000 characters with `cache_control`).
+The user text is `cfg.ai.context()`, the last 3 questions and answers, and the question.
+The model replies `{"answer","see":[ids]}`; `hcMd` renders a safe Markdown subset (escape
+first, then bold, italic, code, lists), and the "In the guide" links are the `see` ids plus
+the BM25 hits for the same question. A failed or stopped call shows the BM25 answer.
+Without `cfg.ai` (Golf today) nothing changes and no network call is ever made.
 
 **Using it in an app:** `const chat = createHelpChat({ guide, app, starters, synonyms })`,
 then `chat.mount(el)` inside a flex-column element, and `chat.top(q)` for tests or the

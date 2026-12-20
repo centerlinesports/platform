@@ -128,13 +128,13 @@ for (const dev of DEVICES) {
     const qVisible = await page.isVisible('#btnAsk');
     ok(qVisible === (dev.viewport.width >= 600), 'top-bar ? shown only on wide screens');
     await menuPick(page, 'help', 'ask');
-    await page.fill('#askBody input', 'What is the end screen line type?'); await page.press('#askBody input', 'Enter');
+    await page.fill('#askBody form input', 'What is the end screen line type?'); await page.press('#askBody form input', 'Enter');
     await page.waitForSelector('#askBody .hclog .msg.bot .ans');
     const a = await page.textContent('#askBody .hclog .msg.bot:last-child .ans');
     ok(/End: Screen/.test(a) && /Line types/.test(a) && /hold position/.test(a), a);
     const href = await page.getAttribute('#askBody .hclog .msg.bot:last-child .ans a', 'href');
     ok(/how-to\.html#line-types$/.test(href), href);
-    await page.fill('#askBody input', 'banana smoothie recipe'); await page.press('#askBody input', 'Enter');
+    await page.fill('#askBody form input', 'banana smoothie recipe'); await page.press('#askBody form input', 'Enter');
     await page.waitForFunction(() => /couldn't find/.test(document.querySelector('#askBody .hclog .msg.bot:last-child').textContent));
     await page.screenshot({ path: path.join(out, `${D}-ask.png`) });
     await page.click('#modal [data-act=closeModal]');

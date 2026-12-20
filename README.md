@@ -551,7 +551,7 @@ A one-page view of what Center Line Sports has next to the best-known coaching a
 | Plan and drill share links, Practice as PDF, print | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | 🟢 Rookie / 🔵 Coach / 🟣 Pro levels, 🎓 guided tour | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Sync (private Gist), weekly and automatic backups, export/import | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| 💬 Ask a question (offline help chat) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| 💬 Ask a question (offline help chat, optional ✨ AI answers) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Works offline, no account, Mac, iPad, iPhone and Android | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 
 **The apps in the grid.**

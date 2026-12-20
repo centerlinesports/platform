@@ -68,7 +68,7 @@
 - **Plans panel sections** fold up (remembered per device), plan actions in a ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋
 - **Hide the Plans panel** on wide screens with the sidebar button or ⌘\\ for a bigger field, or set it to auto-hide and slide out from the left edge
 - Optional password lock that opens the app in view-only mode
-- **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
+- **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). Optional **✨ AI answers** switch, at every level: the coach's AI key or 🟣 Claude app (copy and paste) answers in plain words from the whole guide plus the current level and screen, with links to the guide sections it used (`shared/help-chat.js` cfg.ai, `shared/planner/ask.js` askAI). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
 
 
 Baseball is the newest planner (December 2026). It was built as a sport pack on the shared core (copied from lacrosse), so it has every planner feature from day one. There is no 3D view yet, and the 🌐 drill exchange is not turned on yet: `exchange/baseball.json`, the Worker's `SPORTS` entry and `SPORT.viewNames` are ready, but `main.js` does not import `/shared/planner/exchange.js`.

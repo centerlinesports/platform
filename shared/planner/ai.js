@@ -49,6 +49,8 @@ export const aiAppOK=()=>!window.LEVEL||window.LEVEL.shows('aiapp');
 // The key for the chosen service, 'app' for the Claude app mode, or '' when there is none.
 export const aiKey=s=>s.provider==='app'?(aiAppOK()?'app':''):(s.keys[s.provider]||'');
 export const aiReady=()=>!!aiKey(aiLoad());
+// 💬 Ask a question's ✨ AI answers work at every level, the Claude app mode included.
+export const aiHelpKey=s=>s.provider==='app'?'app':(s.keys[s.provider]||'');
 // The give-up timer for a call. None in the Claude app mode: the coach takes as long as they need.
 export const aiTimer=(ctl,ms)=>aiLoad().provider==='app'?0:setTimeout(()=>ctl.abort(),ms);
 // The privacy line under each AI window.
@@ -122,7 +124,9 @@ export async function aiCall(prov,key,model,system,user,signal){
   const text=typeof user==='string'?user:user.text, img=typeof user==='string'?null:user.image;
   if(prov==='claude'){
     const content=img?[{type:'image',source:{type:'base64',media_type:img.mime,data:img.data}},{type:'text',text}]:text;
-    const req={model,max_tokens:16000,system,messages:[{role:'user',content}]};
+    // A long system text (💬 AI answers send the whole How to use guide) is marked for
+    // prompt caching: the next questions within 5 minutes read it at a tenth of the price.
+    const req={model,max_tokens:16000,system:system.length>8000?[{type:'text',text:system,cache_control:{type:'ephemeral'}}]:system,messages:[{role:'user',content}]};
     if(/^claude-(opus|sonnet|haiku|fable)-5/.test(model)) req.output_config={effort:'low'}; // drawing a drill needs little thinking; keeps it quick and cheap
     const b=await aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(req)},signal);
     if(b.stop_reason==='refusal') throw new Error('The AI declined this request. Try describing the drill another way.');

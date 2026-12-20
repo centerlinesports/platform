@@ -125,16 +125,39 @@ for (const dev of DEVICES) {
     const qVisible = await page.isVisible('#btnAsk');
     ok(qVisible === (dev.viewport.width >= 600), 'top-bar ? shown only on wide screens');
     await menuPick(page, 'help', 'ask');
-    await page.fill('#askBody input', 'What is the end screen line type?'); await page.press('#askBody input', 'Enter');
+    await page.fill('#askBody form input', 'What is the end screen line type?'); await page.press('#askBody form input', 'Enter');
     await page.waitForSelector('#askBody .hclog .msg.bot .ans');
     const a = await page.textContent('#askBody .hclog .msg.bot:last-child .ans');
     ok(/End: Screen/.test(a) && /Line types/.test(a) && /hold position/.test(a), a);
     const href = await page.getAttribute('#askBody .hclog .msg.bot:last-child .ans a', 'href');
     ok(/how-to\.html#line-types$/.test(href), href);
-    await page.fill('#askBody input', 'banana smoothie recipe'); await page.press('#askBody input', 'Enter');
+    await page.fill('#askBody form input', 'banana smoothie recipe'); await page.press('#askBody form input', 'Enter');
     await page.waitForFunction(() => /couldn't find/.test(document.querySelector('#askBody .hclog .msg.bot:last-child').textContent));
     await page.screenshot({ path: path.join(out, `${D}-ask.png`) });
     await page.click('#modal [data-act=closeModal]');
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
+  await test(D, '💬 ✨ AI answers at 🟢 Rookie: the Claude app relay, guide + level sent, answer with guide links', async () => {
+    const before = await page.evaluate(() => ({ lv: window.LEVEL.level(), ai: localStorage.getItem(Object.keys(localStorage).find(k => /\.ai\.v1$/.test(k)) || '') }));
+    await page.evaluate(() => window.LEVEL.setLevel('rookie', { quiet: true }));
+    await menuPick(page, 'help', 'ask');
+    await page.check('#hcAi'); await page.waitForSelector('#askBody [data-hcact=app]');
+    await page.click('#askBody [data-hcact=app]');
+    await page.fill('#askBody form input', "why can't I see the 3D button?"); await page.press('#askBody form input', 'Enter');
+    await page.waitForSelector('#aiRelay');
+    const prompt = await page.inputValue('#arOut');
+    ok(prompt.length > 40000 && /Level: 🟢 Rookie/.test(prompt) && /\{#9-animation\}/.test(prompt) && /QUESTION: why can't I see the 3D button\?/.test(prompt), 'prompt has the guide, the level and the question');
+    await page.fill('#arIn', '```json\n' + JSON.stringify({ answer: 'The **🧊 3D view** is on **🟣 Pro**. Open **⚙︎ Settings → Level**.', see: ['14-settings', 'not-a-section'] }) + '\n```');
+    await page.click('#aiRelay [data-r=use]');
+    await page.waitForSelector('#askBody .msg.bot.ai .see');
+    const links = await page.$$eval('#askBody .msg.bot.ai:last-child .see a', a => a.map(x => x.getAttribute('href')));
+    ok(links[0] === 'how-to.html#14-settings' && !links.some(h => /not-a-section/.test(h)), links.join(' '));
+    ok(/<b>🧊 3D view<\/b>/.test(await page.innerHTML('#askBody .msg.bot.ai:last-child')), 'bold rendered');
+    await page.screenshot({ path: path.join(out, `${D}-ask-ai.png`) });
+    await page.uncheck('#hcAi');
+    await page.click('#modal [data-act=closeModal]');
+    await page.evaluate(b => { window.LEVEL.setLevel(b.lv, { quiet: true }); const k = Object.keys(localStorage).find(k => /\.ai\.v1$/.test(k)); if (k) { if (b.ai) localStorage.setItem(k, b.ai); else localStorage.removeItem(k); } }, before);
     ok(page.errors.length === 0, page.errors.join('; '));
   });
 
