@@ -54,6 +54,8 @@ landmarks (lines, nets/goals, faceoff dots, corners) with their coordinates, plu
 `sketch` line (how coaches draw that sport, for 📷 Photo) and optional `examples` (`{drill, change, plan}`: worked JSON examples in this sport's words, used instead of hockey's; lacrosse and baseball have them) and optional `views` (how the full, half and zone views are described to the AI; baseball's half view is the infield). A new sport needs only that. The same
 module also does ✨ Change this drill (with Easier, Harder, Age group), ✨ Plan a practice and 📷 Photo. The design and trade-offs are in section 8 of the site `README.md`.
 
+**📅 Plan a season (`planner/season.js`).** AI plans 6 to 20 practices at once (no drill repeats), as normal plans tagged `p.season`, drawn on demand (`d.todo` holds an undrawn drill's setup), with ✨ Re-plan the rest using practice reviews (`G.review` or `plan.review`). Every pack imports it right after `actions.js`. Its actions start with `ai`, so 🟢 Rookie hides it with the other AI tools.
+
 **🧊 3D view (`planner/view3d.js`).** Plays the drill on a 3D surface with three.js, which is
 loaded on demand from `vendor/three/three.min.js` (see the README there). It reads the animation
 frame the core already computes (`G.frame`) and uses the flat drawing as the ice or grass texture.

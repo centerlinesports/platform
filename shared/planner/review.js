@@ -42,7 +42,7 @@ export function revSummary(p){ const r=p&&p.review; if(!r||!r.at) return '';
   const pick=f=>p.drills.filter(d=>{ const x=r.drills[d.id]; return x&&f(x); }).map(d=>d.name||'Drill');
   const ov=ovOf(r.overall), list=(t,a)=>a.length?` ${t}: ${a.join(', ')}.`:'';
   return `Practice "${p.name}" on ${p.date||new Date(r.at).toISOString().slice(0,10)} (${sumMin(p)} min${ov?', overall '+ov[2].toLowerCase():''}). Drills in order: ${p.drills.map(d=>`${d.name||'Drill'} (${+d.minutes||0} min)`).join('; ')}.`
-    +list('Worked well',pick(x=>x.r==='up'))+list('Did not work (do not repeat)',pick(x=>x.r==='down'))+list('Too easy (make harder)',pick(x=>x.lvl==='easy'))+list('Too hard (make easier)',pick(x=>x.lvl==='hard'))
+    +list('Worked well',pick(x=>x.r==='up'))+list('Did not work',pick(x=>x.r==='down'))+(pick(x=>x.r==='down').length?' Do not repeat those.':'')+list('Too easy (make harder)',pick(x=>x.lvl==='easy'))+list('Too hard (make easier)',pick(x=>x.lvl==='hard'))
     +(r.note?` Coach's note: ${r.note}`:'')+(r.next?` Work on next time: ${r.next}`:''); }
 G.review={text:revSummary,plans:reviewedPlans,bad:badDrillNames}; G.reviewText=revSummary;
 

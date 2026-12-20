@@ -32,7 +32,7 @@ const lvOf=id=>LEVELS.find(l=>l.id===id)||LEVELS[1];
 const has3D=()=>!!document.querySelector('#camSeg [data-v="3d"]');
 const PRO_TOOLS=SPORT.proTools||[]; // sport.js: line types and people only Pro shows (hockey: Lane, One-timer…)
 export const FEATURES=[
-  {id:'ai',min:'coach',say:'✨ AI tools: describe a drill, change it, plan a practice, 📷 photo to drill',
+  {id:'ai',min:'coach',say:'✨ AI tools: describe a drill, change it, plan a practice or a 📅 season, 📷 photo to drill',
    sel:['[data-act=menuSub][data-v=ai]','[data-act^=ai]','[data-act=pbAI]','.stabs [data-v=ai]']},
   {id:'playbook',min:'coach',say:'Playbook tab',has:()=>G.pbOptional&&!!document.querySelector('.pbtabs'),sel:['body.pbopt .pbtabs']},
   {id:'routes',min:'coach',say:'↗ Route tree and 🧱 blocking calls for the whole line',has:()=>!!ACT.fbRoute,sel:['[data-act=fbRoute]','[data-act=fbBlock]']},
