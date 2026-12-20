@@ -1,4 +1,5 @@
 /* Center Line Sports · Golf Stats
+   © 2026 Center Line Sports. All rights reserved. Proprietary; see LICENSE.
    One plain script, no build step and no libraries. Data lives in this
    browser's localStorage under one key; Export/Import moves it between devices.
 
@@ -2019,6 +2020,7 @@
         ${mrow('export', 'a', 'up', 'Export backup', db.lastBackup ? 'Last backup ' + new Date(db.lastBackup).toLocaleDateString() : 'Never backed up')}
         ${mrow('import', 'a', 'down', 'Import backup', 'Merges with what is here')}</div>
       <div class="mgrp">${db.rounds.some(x => x.sample) ? mrow('unsample', 'm', 'flag', 'Remove sample rounds') : mrow('sample', 'm', 'flag', 'Load sample rounds', 'To try out the stats')}</div>
+      <p class="msub" style="text-align:center;margin:10px 0 0">© 2026 Center Line Sports. All rights reserved.</p>
       <div class="mfoot"><span>${syncOn() ? 'Rounds sync between your devices through your own GitHub account.' : 'Rounds are saved on this device only. Export to back up, or turn on Sync.'}</span><button class="btn pri" data-act="close">Done</button></div></div>`);
   }
 
