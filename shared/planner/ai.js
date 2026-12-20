@@ -43,7 +43,7 @@ export const AI_KEY=DBNAME+'.ai.v1';
 export function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||'',lastAge:s.lastAge||'',lastLen:+s.lastLen||0}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:'',lastAge:'',lastLen:0}; }
 export function aiSave(s){ try{ localStorage.setItem(AI_KEY,JSON.stringify(s)); return true; }catch(e){ toast('Could not save the AI settings'); return false; } }
 export const aiReady=()=>{ const s=aiLoad(); return !!s.keys[s.provider]; };
-const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].model;
+export const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].model;
 
 /* ================= the prompt ================= */
 // Everything sport-specific comes from the pack: AI_PACK (surface and landmarks), KIND (line
@@ -82,7 +82,7 @@ A PHOTO or SCREENSHOT of a drill diagram (a whiteboard, paper, a tablet drawing,
 }
 // How drills change with age (Easier/Harder/Fit to an age group, and Plan a practice).
 export const AI_AGES=[['U8','8 and under'],['U10','9–10'],['U12','11–12'],['U14','13–14'],['U16','15–16'],['U18','17–18'],['Adult','adults']];
-const AI_AGE_GUIDE=`Fitting a drill to an age group: 8 and under (U8) and U10 use small areas (a third or half of the ${TERM.surface}), short lines so nobody waits long, lots of ${TERM.ball} touches, one simple skill per drill, games and races, no complicated patterns. U12 adds simple decisions (2-on-1, give and go) and passing on the move. U14 and older play at game speed with more reads, pressure, and position play. Adults can take full game-like drills and conditioning.`;
+export const AI_AGE_GUIDE=`Fitting a drill to an age group: 8 and under (U8) and U10 use small areas (a third or half of the ${TERM.surface}), short lines so nobody waits long, lots of ${TERM.ball} touches, one simple skill per drill, games and races, no complicated patterns. U12 adds simple decisions (2-on-1, give and go) and passing on the move. U14 and older play at game speed with more reads, pressure, and position play. Adults can take full game-like drills and conditioning.`;
 // Quick changes the coach can make with one tap in the Change window.
 function aiQuick(v){
   if(v==='easier') return `Make this drill easier, for players who are struggling with it: fewer players moving at once, fewer and simpler passes, shorter routes, more space and time, no defenders or a passive one. Keep the same main skill. Update the name if it no longer fits, and rewrite the notes for the easier version.`;
@@ -134,7 +134,7 @@ export function aiParse(text){
 }
 
 /* ================= AI JSON → drill ================= */
-const aiNum=(v,d=0)=>{ const n=+v; return isFinite(n)?n:d; };
+export const aiNum=(v,d=0)=>{ const n=+v; return isFinite(n)?n:d; };
 // base: the drill that was changed, if any. Objects the AI kept (same id) keep what the AI
 // never sees, such as roster names, jersey numbers, colors and sizes.
 export function aiBuildDrill(j,base){
@@ -237,14 +237,14 @@ export function aiOpen(mode){
   const age=$('#aiAge'); if(age) age.addEventListener('change',()=>{ if(age.value) aiGenerate(aiQuick(age.value),'change',null,'Fitting it to '+age.options[age.selectedIndex].text); });
   const f=$('#aiFile'); if(f) f.addEventListener('change',()=>{ const x=f.files&&f.files[0]; f.value=''; if(x) aiPhotoPick(x); });
 }
-function aiSetupPrompt(){
+export function aiSetupPrompt(){
   openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Drills and practices with AI<span class="sub">An optional extra: everything else works without it</span></h3></div>
   <p>Type or say a drill in plain words, like <i>“${esc(AI_EXAMPLES[SPORT.id]||'')}”</i>, or snap a photo of a whiteboard sketch, and AI draws the players, lines, passes and steps for you. It can also change a drill (easier, harder, for an age group) and plan a whole practice.</p>
   <p>It uses <b>your own AI key</b> from Claude, ChatGPT (OpenAI) or Gemini. The app is free and has no server: you pay the AI company directly (usually a cent or a few cents a drill), and Gemini has a free tier. It takes about 2 minutes to set up.</p>
   <div class="row"><button class="btn" data-act="closeModal">Not now</button><button class="btn pri" data-act="aiSettings">Set up AI</button></div>`);
   modal.querySelector('.mcard').classList.add('aicard');
 }
-function aiStatus(html,err){ const s=$('#aiStatus'); if(!s) return; s.hidden=!html; s.className='aistatus'+(err?' err':''); s.innerHTML=html||''; }
+export function aiStatus(html,err){ const s=$('#aiStatus'); if(!s) return; s.hidden=!html; s.className='aistatus'+(err?' err':''); s.innerHTML=html||''; }
 
 /* ---- photo of a sketch ---- */
 // The photo is shrunk on the device (longest side 1568 px, JPEG) before it is sent: that is the
@@ -369,7 +369,7 @@ Reply with ONLY one JSON object, no other text, in exactly this shape:
 // drill runs, what to teach). A pack can give its own rules per age in AI_PACK.ages, and
 // its own label in AI_PACK.ageLabels (football's "HS"); these are the defaults.
 export const AI_PLAN_AGES=[['U8','8 & under',45],['U10','9–10',60],['U12','11–12',60],['U14','13–14',75],['U16','15–18 · high school',75],['Adult','adults',60]];
-const AI_PLAN_LENS=[30,45,60,75,90];
+export const AI_PLAN_LENS=[30,45,60,75,90];
 const AI_AGE_RULES={
   U8:`Ages 8 and under. Station-based: split the ${TERM.surface} into 3 or 4 small areas and rotate groups every 6 to 8 minutes, so nobody stands in a line. Games, races and tag over patterns. One simple skill per station (balance, agility, ${TERM.ball} control, short passes, shooting at an open net). Finish with a small-sided game in a small area. No systems, no long explanations, no conditioning skates.`,
   U10:`Ages 9 and 10. Mostly stations and small areas (half or a third of the ${TERM.surface}), with one or two simple full-area drills. Lots of ${TERM.ball} touches, passing and receiving on the move, shooting in stride, 1-on-1 battles and small-sided games. Simple 2-on-1 reads. Short drills (6 to 10 minutes).`,
@@ -378,7 +378,7 @@ const AI_AGE_RULES={
   U16:`Ages 15 to 18, high school level. High pace with short, intense drills and quick transitions. Full-area systems (breakouts, forecheck or pressing, defensive zone coverage), special situations, battles and conditioning built into the drills. Little standing around.`,
   Adult:`Adult players. Keep it fun and efficient: a short warm-up, skill drills that flow, rushes or attacking patterns, and a long game or scrimmage at the end. Plan for mixed skill levels and avoid heavy conditioning.`};
 export const aiAgeRule=k=>(AI_PACK.ages&&AI_PACK.ages[k])||AI_AGE_RULES[k]||'';
-const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
+export const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
 export function aiPlanOpen(){
   closeMenu();
   if(!aiReady()){ aiSetupPrompt(); return; }
