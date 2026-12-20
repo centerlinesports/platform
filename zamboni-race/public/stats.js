@@ -8,6 +8,7 @@ export const GOATCOUNTER_CODE = 'centerlinesports';
 function enabled() {
   if (!GOATCOUNTER_CODE) return false;
   if (!/^https:$/.test(location.protocol)) return false; // not on a Mac test server or a file
+  if (!/(^|\.)centerlinesports\.app$/.test(location.hostname)) return false; // the live site only, not previews
   if (navigator.doNotTrack === '1' || globalThis.doNotTrack === '1') return false;
   if (globalThis.navigator?.webdriver) return false; // automated test browsers
   try { if (globalThis.localStorage?.getItem('centerlineStats') === 'off') return false; } catch { return false; }

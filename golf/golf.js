@@ -416,7 +416,7 @@
   const STAT_ACTS = { newRound: 'round-start', finish: 'round-finish', findCourse: 'find-course', findNear: 'near-me', oglSearch: 'online-search', newCourse: 'new-course', share: 'share-card', print: 'print', markBall: 'gps-mark', bag: 'bag', editPlayers: 'playing-partners', settings: 'settings', syncOn: 'sync-on', sample: 'sample-rounds', ask: 'help-chat', howto: 'how-to', goAdmin: 'admin' };
   const statsOn = () => {
     try { if (localStorage.getItem('centerlineStats') === 'off') return false; } catch (e) {}
-    return !!STAT_CODE && location.protocol === 'https:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)
+    return !!STAT_CODE && location.protocol === 'https:' && /(^|\.)centerlinesports\.app$/.test(location.hostname)
       && !navigator.webdriver && navigator.doNotTrack !== '1' && window.doNotTrack !== '1' && settings.stats !== false;
   };
   const statCount = (path, title, event) => { if (!statsOn()) return false;

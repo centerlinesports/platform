@@ -78,7 +78,7 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 
 ## Usage counts
 
-`golf.js` sends GoatCounter image requests to `centerlinesports.goatcounter.com` (`STAT_CODE`): `/golf` when the app opens and `/golf/use/<name>` the first time in a visit that an action in `STAT_ACTS` is used (sessionStorage `clsGolf.counted`). Off for http/localhost, `navigator.webdriver`, Do Not Track, `settings.stats === false` (⋯ → Settings) and localStorage `centerlineStats` = `off` (the site-wide Privacy page switch). `window.golfStats` exposes it for tests.
+`golf.js` sends GoatCounter image requests to `centerlinesports.goatcounter.com` (`STAT_CODE`): `/golf` when the app opens and `/golf/use/<name>` the first time in a visit that an action in `STAT_ACTS` is used (sessionStorage `clsGolf.counted`). Only on https://centerlinesports.app; off for `navigator.webdriver`, Do Not Track, `settings.stats === false` (⋯ → Settings) and localStorage `centerlineStats` = `off` (the site-wide Privacy page switch). `window.golfStats` exposes it for tests.
 
 ## Shared course list
 

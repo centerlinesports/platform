@@ -8,7 +8,7 @@
 (function () {
   var CODE = 'centerlinesports';
   try {
-    if (location.protocol !== 'https:' || /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;
+    if (location.protocol !== 'https:' || !/(^|\.)centerlinesports\.app$/.test(location.hostname)) return; // the live site only: not previews or test servers
     if (navigator.webdriver || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
     if (localStorage.getItem('centerlineStats') === 'off') return;
     var q = new URLSearchParams({ p: location.pathname.replace(/index\.html$/, ''), t: document.title, rnd: Math.random().toString(36).slice(2, 8) });

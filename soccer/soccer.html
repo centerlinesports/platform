@@ -7401,7 +7401,7 @@ const STATS_TRACK={runStart:'run-practice',revSave:'practice-review',revNext:'ne
 const STATS_KEY=SPORT.id+'Planner.counted'; // sessionStorage: what this session already counted
 function statsOn(){
   if(!GOATCOUNTER_CODE) return false;
-  if(location.protocol!=='https:'||/^(localhost|127\.|\[::1\])/.test(location.hostname)) return false; // test servers and files
+  if(location.protocol!=='https:'||!/(^|\.)centerlinesports\.app$/.test(location.hostname)) return false; // the live site only: not previews, test servers or files
   if(navigator.webdriver) return false; // automated test browsers
   if(navigator.doNotTrack==='1'||window.doNotTrack==='1') return false;
   try{ if(localStorage.getItem('centerlineStats')==='off') return false; }catch(e){}
