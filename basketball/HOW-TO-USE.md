@@ -255,7 +255,7 @@ To move anything, drag it. This works with Select or any object tool. Lines that
 
 ## 6. Players, teams, and numbers
 
-When the **Player** tool is chosen, the options bar shows:
+When the **Player** tool is chosen, the options bar shows **Position ▾** and **Team ▾** (tap either one to pick):
 
 - **Position:** **PG** (point guard, the 1), **SG** (shooting guard, the 2), **SF** (small forward, the 3), **PF** (power forward, the 4), **C** (center, the 5), plus **G** (guard) and **F** (forward) for coaches who don't use the five positions
 - **Team:** **Offense** or **Defense** (these are the two teams, Team A and Team B; rename them for scrimmages), each with its own color
@@ -335,6 +335,7 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
+- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
 - Player: role, team, number
 - Hoop: **⟲ / ⟳ Rotate** (45° steps)
 - All objects: **Duplicate**, **Delete**
