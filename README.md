@@ -326,7 +326,7 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 An iOS-style app folder for coaches who put the homepage itself on their Home Screen: a frosted "Center | Line Sports" folder, 3 across, with all nine apps (the seven planners, Golf and Zamboni Race) over a blurred rink. One self-contained file, inline CSS and script, relative paths (so branch previews work), no dependencies.
 
 - **Icons** are each app's own `apple-touch-icon.png` (Zamboni uses `zamboni-race/app/icons/icon-180.png`). The glass is `backdrop-filter: blur()`; light and dark mode follow the device.
-- **Tap:** the icon springs, then grows to fill the screen, then the app opens. Back restores the folder (`pageshow` clears the zoom layer).
+- **Tap:** the icon springs, then a panel in the icon's own background color (a pixel read near its top-left corner via canvas) grows from the icon to fill the screen while the icon stays its real size in the middle and fades, like iOS; then the app opens. The icon is never scaled up, so it stays sharp. Back restores the folder (`pageshow` clears the zoom layer).
 - **First visit:** a one-time glass popup explains "Hold an app to move it"; **Continue** closes it for good (`cls.apps.v1` `tipSeen`).
 - **Hold half a second:** icons wiggle; drag one to a new spot (pointer events with pointer capture). **Done** or a tap on the background ends it. The order saves on that device.
 - **Blue dot:** each app in the `APPS` list has an `updated` date. The dot shows until the coach opens that app once after the date moves. First visit marks everything as seen, so a new coach sees no dots. **Bump `updated` when an app ships something worth noticing.**
