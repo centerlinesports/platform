@@ -267,7 +267,7 @@ To move anything, drag it. This works with Select or any object tool. Lines that
 
 ## 6. Players, teams, and numbers
 
-When the **Player** tool is chosen, the options bar shows:
+When the **Player** tool is chosen, the options bar shows **Position ▾** and **Team ▾** (tap either one to pick):
 
 - **Position:** **QB** (quarterback), **RB** (running back), **FB** (fullback), **WR** (wide receiver), **TE** (tight end), **OL** (offensive lineman), **C** (center), **DL** (defensive lineman), **LB** (linebacker), **CB** (cornerback), **S** (safety), **K** (kicker), **P** (punter)
 - **Team:** **Offense** or **Defense** (these are the two teams, Team A and Team B; rename them for scrimmages), each with its own color
@@ -347,6 +347,7 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
+- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, **Copy**, **Duplicate** and **Delete**. Football's **↗ Route** and **🧱 Blocking** sit in the bar on a Mac or iPad, and in **⋯ More** on a narrow iPhone. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
 - Player: role, team, number
 - Goalpost: **⟲ / ⟳ Rotate** (45° steps)
 - All objects: **Duplicate**, **Delete**
