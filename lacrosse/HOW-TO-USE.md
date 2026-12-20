@@ -254,7 +254,7 @@ To move anything, drag it. This works with Select or any object tool. Lines that
 
 ## 6. Players, teams, and numbers
 
-When the **Player** tool is chosen, the options bar shows:
+When the **Player** tool is chosen, the options bar shows **Position ▾** and **Team ▾** (tap either one to pick):
 
 - **Position:** **A** (attack), **M** (midfield), **D** (close defense, long pole), **G** (goalie), **FOGO** (faceoff specialist), **LSM** (long-stick midfielder), **SSDM** (short-stick defensive middie)
 - **Team:** **Offense** or **Defense** (these are the two teams, Team A and Team B; rename them for scrimmages), each with its own color
@@ -337,6 +337,7 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
+- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
 - Player: role, team, number
 - Goal: **⟲ / ⟳ Rotate** (45° steps), and **Pug** for a small goal
 - All objects: **Duplicate**, **Delete**
@@ -693,7 +694,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 |---|---|---|
 | **🟢 Rookie** | Parent volunteers and first-time coaches | Draw players and lines, ▶︎ play them, plans, 📚 drill library, ⭐ starter drills, templates and ready-made practices, ▶︎ Run practice, 🖨 print and PDF, 🔗 share links, 💾 backup |
 | **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, the 🥍 Playbook tab with its 📚 Play pack, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
-| **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, the Backpedal and Pick lines, every field style and the print style |
+| **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, the Backpedal and Pick lines, every field style and the print style, and 🟣 AI with your Claude app (no key) |
 
 - **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
 - **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.
@@ -711,7 +712,7 @@ Practice comes first in lacrosse, so 🟢 Rookie hides the Playbook tab; 🔵 Co
 | **🥍 Look** | Field style pictures, **Markings** (boys, girls or both), item size, print style, field direction, **Plans panel** (Button or Auto-hide), and the **Center logo** logo, team name or initials, colors, your own image |
 | **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
 | **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices**: turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
-| **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). |
+| **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). 🟣 Pro: or **Claude app: copy and paste, no key**. |
 | **🔒 Lock** | Password lock |
 
 Details:
@@ -879,6 +880,22 @@ In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take
 - **writes what the drill does** in the drill's notes (☰ → This drill → Notes): the setup, who runs where, the passes and handoffs, then a few coaching points.
 
 It reads the usual symbols: O or letters (A, M, D) for offense, X for defense, G for the goalie, a solid line for a run or cut, a wavy line for cradling, a T for a pick, a dashed line for a pass and a double arrow into the goal for a shot. Goals, creases and the restraining line tell it which part of the field is drawn.
+
+### 🟣 No key? Use your Claude app (Pro)
+If you have the **Claude app** (iPhone, iPad or Mac) or use **claude.ai**, you can use every AI tool with **no key and no extra cost**: your Claude subscription (Free, Pro or Max) does the work. The app can't reach your Claude account by itself, so you carry each request across with copy and paste. It's on the **🟣 Pro** level.
+
+**Turn it on:** **⚙︎ Settings → ✨ AI key → AI service → Claude app: copy and paste, no key**. Or tap any ✨ tool with no key set up and choose **🟣 Use my Claude app**.
+
+**Each time:**
+1. Use ✨ as usual (describe a drill, change one, plan a practice or a season) and tap the ✨ button. A **🟣 Ask your Claude app** window opens.
+2. Tap **📋 Copy request**, then **Open Claude ↗** (it opens the Claude app on iPhone and iPad, or claude.ai). Start a new chat, paste and send.
+3. Claude answers with a block of code. Tap its **copy** button, come back, and tap **📋 Paste answer**. The drill (or plan) appears, ready to play, Keep, Change or Discard, just as with a key.
+
+Good to know:
+- **✨ Plan a practice** is one request: Claude plans it and draws every drill in the same answer. **📅 Plan a season** is one request to plan it, then one for every 6 drills you draw.
+- **📷 Photo to drill:** paste the request, then attach the same photo in Claude (＋ or 📎). The window has **📋 Copy photo** and **⬇ Save photo** to help.
+- If Paste answer can't read the clipboard, touch and hold the box under it, tap **Paste**, then **✓ Use answer**. **Show the request** shows the full text if Copy doesn't work.
+- Nothing is sent by this app. The request and Claude's answer stay in your Claude chat history like any chat.
 
 ### What it costs, and why you need a key
 The app is free and has no server, so the AI isn't built in. You use **your own key** from one AI company and pay them directly, a little at a time:

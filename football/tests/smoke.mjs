@@ -953,17 +953,19 @@ for (const dev of DEVICES) {
     s = await p.evaluate(() => ({ n: plan.drills.length, k: PLAYBOOK.books.find(b => b.id === '10u').plays.length, ids: new Set(plan.drills.map(d => d.id)).size }));
     ok(s.n === n0 + 1 + s.k && s.ids === s.n, JSON.stringify(s));
     // Route tree: select a receiver, give him a post; again replaces it
+    // (↗ Route and 🧱 Blocking sit in the player bar, or in its ⋯ More on a narrow phone)
+    const fbBtn = async act => { if (await p.isVisible(`#ctx [data-act=${act}]`)) return p.click(`#ctx [data-act=${act}]`); await p.click('#ctx [data-act=ctxPop][data-v=more]'); await p.click(`#ctxPop [data-act=${act}]`); };
     await p.evaluate(() => { const o = drill.objects.find(x => x.type === 'player' && x.role === 'WR'); G.selection = { kind: 'obj', id: o.id }; G.tool = 'select'; renderAll(); });
-    await p.click('#ctx [data-act=fbRoute]'); await p.click('#modal [data-act=fbRouteGo][data-v="8"]');
+    await fbBtn('fbRoute'); await p.click('#modal [data-act=fbRouteGo][data-v="8"]');
     await p.evaluate(() => { const o = drill.objects.find(x => x.type === 'player' && x.role === 'WR'); G.selection = { kind: 'obj', id: o.id }; renderAll(); });
     const c0 = await p.evaluate(() => drill.lines.length);
-    await p.click('#ctx [data-act=fbRoute]'); await p.click('#modal [data-act=fbRouteGo][data-v="2"]');
+    await fbBtn('fbRoute'); await p.click('#modal [data-act=fbRouteGo][data-v="2"]');
     s = await p.evaluate(() => { const o = drill.objects.find(x => x.type === 'player' && x.role === 'WR'), mine = drill.lines.filter(l => Math.hypot(l.points[0].x - o.x, l.points[0].y - o.y) < 2.5 && l.kind === 'skate'); return { n: drill.lines.length, mine: mine.length, fwd: mine[0] && mine[0].points.at(-1).x > o.x }; });
     ok(s.n === c0 && s.mine === 1 && s.fwd, JSON.stringify(s));
     // Blocking: power right on a play from the I formation draws a block for every lineman
     await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal [data-act=pbSide][data-v=offense]'); await p.click('#modal .fcard >> text="I-Form"');
     await p.evaluate(() => { const o = drill.objects.find(x => x.role === 'C'); G.selection = { kind: 'obj', id: o.id }; renderAll(); });
-    await p.click('#ctx [data-act=fbBlock]'); await p.click('#modal [data-act=fbBlockGo][data-v=power]');
+    await fbBtn('fbBlock'); await p.click('#modal [data-act=fbBlockGo][data-v=power]');
     s = await p.evaluate(() => ({ blocks: drill.lines.filter(l => l.kind === 'block').length, pull: drill.lines.some(l => l.kind === 'block' && l.points.length > 2) }));
     ok(s.blocks === 6 && s.pull, JSON.stringify(s));
     await p.evaluate(() => undo()); ok(await p.evaluate(() => !drill.lines.some(l => l.kind === 'block')), 'undo blocking');
