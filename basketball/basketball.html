@@ -1519,7 +1519,11 @@ function renderFly(){
   if(!f){ f=document.createElement('div'); f.id='toolFly'; f.className='fly'; f.setAttribute('role','menu'); document.body.appendChild(f); }
   f.setAttribute('aria-label',g.label);
   f.innerHTML=`<div class="fh">${esc(g.label)}</div><div class="fr">${g.tools.map(t=>toolBtn(t).replace('<button ','<button role="menuitemradio" aria-checked="'+(G.tool===t)+'" ')).join('')}</div>`;
-  const r=b.getBoundingClientRect(), vw=document.documentElement.clientWidth;
+  const r=b.getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=document.documentElement.clientHeight;
+  // Phone landscape (landscape.js) stands the toolbar up as a rail on the left: open beside it.
+  const side=getComputedStyle(toolsEl).display==='grid'; f.classList.toggle('side',side);
+  if(side){ f.style.maxWidth=(vw-r.right-16)+'px'; const h=f.offsetHeight, y=Math.round(Math.min(Math.max(8,r.top+r.height/2-h/2),vh-8-h));
+    f.style.left=Math.round(r.right+8)+'px'; f.style.top=y+'px'; f.style.setProperty('--ay',Math.round(r.top+r.height/2-y-6)+'px'); return; }
   f.style.maxWidth=(vw-16)+'px'; const w=f.offsetWidth, x=Math.round(Math.min(Math.max(8,r.left+r.width/2-w/2),vw-8-w));
   f.style.left=x+'px'; f.style.top=Math.round(r.bottom+8)+'px'; f.style.setProperty('--ax',Math.round(r.left+r.width/2-x-6)+'px');
 }
@@ -5043,7 +5047,8 @@ $('#capBox').addEventListener('input',e=>{ const k=e.target.dataset.cap; if(!k) 
 // rink places the tool you just picked), on Escape, and when the toolbar scrolls its button away.
 document.addEventListener('pointerdown',e=>{ if(G.fly&&!(e.target.closest&&e.target.closest('#toolFly,[data-act="toolGroup"]'))) closeFly(); },true);
 $('#tools').addEventListener('scroll',()=>{ if(!G.fly) return; const b=$(`#tools [data-act="toolGroup"][data-v="${G.fly}"]`), r=b&&b.getBoundingClientRect(), t=$('#tools').getBoundingClientRect();
-  if(r&&r.left+r.width/2>t.left&&r.left+r.width/2<t.right) renderFly(); else closeFly(); },{passive:true});
+  const cx=r&&r.left+r.width/2, cy=r&&r.top+r.height/2; // across for the top toolbar, down for the landscape rail
+  if(r&&cx>t.left&&cx<t.right&&cy>t.top&&cy<t.bottom) renderFly(); else closeFly(); },{passive:true});
 addEventListener('resize',()=>{ if(G.fly) renderFly(); });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&G.fly&&!modal.classList.contains('show')){ closeFly(); return; }
@@ -5678,6 +5683,70 @@ const benchRunBar=document.getElementById('runBar');
 if(benchRunBar) new MutationObserver(()=>{ if(!G.run||benchRunBar.querySelector('[data-act="bench"]')) return; const nb=benchRunBar.querySelector('[data-act="runNotes"]');
   if(nb) nb.insertAdjacentHTML('beforebegin','<button class="rb" data-act="bench" title="Bench mode: big buttons for the bench or sideline" aria-label="Bench mode">🏟 Bench</button>'); }).observe(benchRunBar,{childList:true});
 window.BENCH={benchEnter,benchExit,benchOn};
+
+/* ---------- shared/planner/landscape.js ---------- */
+// Phone landscape layout ("rink first"). A phone turned sideways is only 320-430pt tall
+// (320 with iPhone Display Zoom, less again under Safari's address bar). The normal
+// stacked bars (top bar, toolbar, hint line, snapshot row, play bar) add up to about
+// 260pt, which left the rink 10-80pt tall. On a short landscape screen this:
+//   - turns the toolbar into a two-across rail down the left side, beside the rink,
+//   - slims the top bar and the play bar (camera buttons show their pictures only),
+//   - shows the selected-item bar over the top of the rink, and only when something is
+//     selected (the "Tap an item..." hint is hidden),
+//   - hides the Snapshot row (PNG, PDF and Video are in ⋯ → Download & print), and
+//   - adds a ⤢ button on the rink that hides the top bar and the rail for the most rink.
+// Every planner gets it. It is CSS only, apart from the ⤢ button and the toolbar flyout,
+// which opens beside the rail instead of under it (render.js renderFly).
+
+const LAND_MQ = '(orientation:landscape) and (max-height:500px)';
+
+(()=>{ const st=document.createElement('style'); st.id='landCss'; st.textContent=`
+#lsFocus{display:none}
+.fly.side::before{top:var(--ay,20px);left:-7px;border-top:0;border-bottom:1px solid #cbd5e1}
+@media ${LAND_MQ}{
+ body:not(.bench) #mainCol{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(5,auto) minmax(0,1fr) auto}
+ body:not(.bench) #mainCol>*{grid-column:1/-1;min-width:0}
+ body:not(.bench) header{grid-row:1;padding-top:calc(3px + env(safe-area-inset-top));padding-bottom:3px;gap:5px}
+ body:not(.bench) #notice{grid-row:2}
+ body:not(.bench) #aiDraft{grid-row:3}
+ body:not(.bench) #seasonBar{grid-row:4}
+ body:not(.bench) #runBar{grid-row:5;padding-top:3px;padding-bottom:3px}
+ body:not(.bench) #tools{grid-row:6;grid-column:1}
+ body:not(.bench) #stage{grid-row:6;grid-column:2;margin-right:env(safe-area-inset-right)}
+ body:not(.bench) #ctx{grid-row:6;grid-column:2;align-self:start;z-index:6;min-height:0;margin:4px 6px 0;padding:3px 6px;border:1px solid var(--line);border-radius:10px;background:rgba(248,250,252,.94);box-shadow:0 2px 10px rgba(15,23,42,.15)}
+ body:not(.bench) #ctx:has(>.hint:only-child),body:not(.bench) #ctx:empty{display:none}
+ body:not(.bench) #snapBar{display:none}
+ body:not(.bench) #animBar{grid-row:7;padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom));gap:5px}
+ header .hb{height:30px;width:34px;font-size:16px}
+ #drillSel{height:30px;font-size:14px}
+ #viewSeg button{height:26px}
+ #tools{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow-x:hidden;overflow-y:auto;gap:2px;width:calc(112px + env(safe-area-inset-left));padding:4px 3px 4px calc(3px + env(safe-area-inset-left));border-bottom:0;border-right:1px solid var(--line)}
+ #tools .tool{min-width:0;height:42px;font-size:9.5px;padding:1px 2px}
+ #tools .tool svg{width:26px;height:19px}
+ #tools .tool span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #tools .sep{grid-column:1/-1;height:1px;margin:2px 6px}
+ #animBar .ab{height:32px}
+ #animBar .camseg button{height:32px;min-width:44px;font-size:0;gap:0}
+ #animBar .camseg button svg{width:32px;height:19px}
+ #animBar #speedSel{height:32px}
+ #lsFocus{display:block;position:absolute;left:6px;bottom:6px;z-index:5;width:36px;height:36px;border:1px solid #cbd5e1;border-radius:10px;background:rgba(255,255,255,.92);font-size:18px;line-height:1;color:#334155;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+ body.lsFocus header,body.lsFocus #tools,body.lsFocus #ctx{display:none!important}
+ body.lsFocus #stage{margin-left:env(safe-area-inset-left)}
+ body.bench #lsFocus{display:none}
+}
+@media print{#lsFocus{display:none!important}}`; document.head.append(st); })();
+
+// ⤢ on the rink: hide the top bar and the tool rail (landscape phones only; the button is
+// hidden elsewhere, and the class does nothing outside the media query).
+(()=>{ const stage=$('#stage'); if(!stage) return;
+  stage.insertAdjacentHTML('beforeend','<button id="lsFocus" type="button" aria-pressed="false" aria-label="Show more rink" title="Show more rink">⤢</button>');
+  const b=$('#lsFocus');
+  const set=on=>{ document.body.classList.toggle('lsFocus',on); b.setAttribute('aria-pressed',on); b.textContent=on?'⤡':'⤢';
+    b.title=b.ariaLabel=on?'Show the tools':'Show more rink'; };
+  b.addEventListener('click',()=>set(!document.body.classList.contains('lsFocus')));
+  // Turning back to portrait brings the bars back, so the app never looks broken there.
+  matchMedia(LAND_MQ).addEventListener('change',e=>{ if(!e.matches) set(false); });
+})();
 
 /* ---------- shared/planner/back.js ---------- */
 // ◀ Back button: Android's back button (or swipe), and a browser's Back, close what is open

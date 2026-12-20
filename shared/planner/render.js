@@ -116,7 +116,11 @@ export function renderFly(){
   if(!f){ f=document.createElement('div'); f.id='toolFly'; f.className='fly'; f.setAttribute('role','menu'); document.body.appendChild(f); }
   f.setAttribute('aria-label',g.label);
   f.innerHTML=`<div class="fh">${esc(g.label)}</div><div class="fr">${g.tools.map(t=>toolBtn(t).replace('<button ','<button role="menuitemradio" aria-checked="'+(G.tool===t)+'" ')).join('')}</div>`;
-  const r=b.getBoundingClientRect(), vw=document.documentElement.clientWidth;
+  const r=b.getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=document.documentElement.clientHeight;
+  // Phone landscape (landscape.js) stands the toolbar up as a rail on the left: open beside it.
+  const side=getComputedStyle(toolsEl).display==='grid'; f.classList.toggle('side',side);
+  if(side){ f.style.maxWidth=(vw-r.right-16)+'px'; const h=f.offsetHeight, y=Math.round(Math.min(Math.max(8,r.top+r.height/2-h/2),vh-8-h));
+    f.style.left=Math.round(r.right+8)+'px'; f.style.top=y+'px'; f.style.setProperty('--ay',Math.round(r.top+r.height/2-y-6)+'px'); return; }
   f.style.maxWidth=(vw-16)+'px'; const w=f.offsetWidth, x=Math.round(Math.min(Math.max(8,r.left+r.width/2-w/2),vw-8-w));
   f.style.left=x+'px'; f.style.top=Math.round(r.bottom+8)+'px'; f.style.setProperty('--ax',Math.round(r.left+r.width/2-x-6)+'px');
 }
