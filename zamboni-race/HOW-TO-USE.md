@@ -167,7 +167,7 @@ Every game mode, power-ups and Clean the ice work on every track.
 
 ## Privacy and stats
 
-- Optional GoatCounter counts (page and track only, nothing stored on the device, nothing personal, Do Not Track respected). Off until a site code is set in `public/stats.js`.
+- GoatCounter counts (page and track only, nothing stored on the device, nothing personal, Do Not Track respected). Turn them off for the whole site on the [Privacy page](https://centerlinesports.app/privacy/#counts).
 
 ## Install as an app
 

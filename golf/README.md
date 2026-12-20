@@ -76,6 +76,10 @@ Stored in `localStorage` under one key, `clsGolf.v1` (small: about 2 KB per roun
 - `players` are the other people in the group (up to 3, optional; older rounds simply have none). `h.ps` holds their scores in the same order; a missing value counts as par. Removing a player in **Players and games** drops their column and keeps the others' scores (matched by name).
 - **Settings** (⋯ → Settings) live in a separate key, `clsGolf.settings`: `{ name, radius, art: 1-5, card: 'classic' | 'list' | 'picture', goals: { <key>: { on, t } }, sgBase: 'scratch' | 'bogey', bag: [clubs] }`. `card` is the scorecard style (`scorecard(r)` in `golf.js` draws all three; default classic). While a round is open (`!r.finished`) every style shows scores only; fairway, GIR and putts appear once the round is finished. `art` is the start-screen picture from the `ART` list in `golf.js` (default 5 = Scorecard). `goals` holds the targets for the `GOALS` list (score, putts, fw, gir, updn, three, pen; only putts < 32 is on by default). Goal results are computed, never stored: each round's stats are scaled to 18 holes and checked with `goalResults()`; rounds under 9 holes are skipped. They are per device and not part of Export/Import, so restoring a backup never changes someone's picture.
 
+## Usage counts
+
+`golf.js` sends GoatCounter image requests to `centerlinesports.goatcounter.com` (`STAT_CODE`): `/golf` when the app opens and `/golf/use/<name>` the first time in a visit that an action in `STAT_ACTS` is used (sessionStorage `clsGolf.counted`). Only on https://centerlinesports.app; off for `navigator.webdriver`, Do Not Track, `settings.stats === false` (⋯ → Settings) and localStorage `centerlineStats` = `off` (the site-wide Privacy page switch). `window.golfStats` exposes it for tests.
+
 ## Shared course list
 
 `golf/courses.json` lists courses anyone can pick (**Courses → Find a course**, or from **Start a round**), so players don't type scorecards:

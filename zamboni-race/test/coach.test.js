@@ -29,8 +29,10 @@ test('a closed room keeps new drivers out but lets its own drivers back in', () 
   assert.equal(host.room.players.size, 2);
 });
 
-test('stats are off until a GoatCounter code is set, and send nothing personal', async () => {
+test('stats use the site GoatCounter code, send nothing personal, and honor the site-wide off switch', async () => {
   const src = await readFile(new URL('../public/stats.js', import.meta.url), 'utf8');
-  assert.match(src, /export const GOATCOUNTER_CODE = '';/);
-  assert.doesNotMatch(src, /cookie|localStorage|navigator\.userAgent/);
+  assert.match(src, /export const GOATCOUNTER_CODE = 'centerlinesports';/);
+  assert.doesNotMatch(src, /cookie|setItem|navigator\.userAgent/);
+  assert.match(src, /getItem\('centerlineStats'\) === 'off'/);
+  assert.match(src, /doNotTrack/);
 });

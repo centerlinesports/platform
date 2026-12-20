@@ -9,7 +9,8 @@
 // ten times is one count). Not counted: test browsers, Do Not Track, http/file pages,
 // localhost, and any device where the coach unticked Settings → Data & sync → Usage counts.
 //
-// Off until GOATCOUNTER_CODE is set to the site code (the "MYCODE" in MYCODE.goatcounter.com).
+// GOATCOUNTER_CODE is the site code (the "MYCODE" in MYCODE.goatcounter.com); '' turns counting off.
+// localStorage centerlineStats = 'off' (the switch on the site's Privacy page) turns it off for every app on the device.
 // A pack opts in by importing this module last, just before boot.js.
 import { G } from './g.js';
 import { saveSettings } from './data.js';
@@ -17,7 +18,7 @@ import { ACT } from './actions.js';
 import { SPORT } from 'sport/sport.js';
 import { $ } from './util.js';
 
-export const GOATCOUNTER_CODE='';
+export const GOATCOUNTER_CODE='centerlinesports'; // centerlinesports.goatcounter.com
 
 // Feature buttons (ACT names) and the name each is counted under.
 const STATS_TRACK={runStart:'run-practice',revSave:'practice-review',revNext:'next-practice',bench:'bench-mode',tour:'tour-start',tourKeep:'tour-finished',tourDrop:'tour-finished',
@@ -33,9 +34,10 @@ const STATS_TRACK={runStart:'run-practice',revSave:'practice-review',revNext:'ne
 const STATS_KEY=SPORT.id+'Planner.counted'; // sessionStorage: what this session already counted
 export function statsOn(){
   if(!GOATCOUNTER_CODE) return false;
-  if(location.protocol!=='https:'||/^(localhost|127\.|\[::1\])/.test(location.hostname)) return false; // test servers and files
+  if(location.protocol!=='https:'||!/(^|\.)centerlinesports\.app$/.test(location.hostname)) return false; // the live site only: not previews, test servers or files
   if(navigator.webdriver) return false; // automated test browsers
   if(navigator.doNotTrack==='1'||window.doNotTrack==='1') return false;
+  try{ if(localStorage.getItem('centerlineStats')==='off') return false; }catch(e){}
   return !(G.settings&&G.settings.stats===false);
 }
 // count('use/bench-mode', 'Bench mode', true): one hit. Page views use event=false.
@@ -59,7 +61,7 @@ if(typeof ACT.cam==='function'){ const cam=ACT.cam; ACT.cam=function(b,...a){ tr
 // Settings → Data & sync: the switch, shown only once counting is set up.
 G.hooks.settings.push(()=>{ if(!GOATCOUNTER_CODE) return; const sb=$('#syncBox'); if(!sb||$('#statsSec')) return;
   sb.insertAdjacentHTML('afterend',`<div id="statsSec"><h4>📊 Usage counts</h4><label class="chk"><input type="checkbox" id="sStats"${G.settings.stats===false?'':' checked'}> Count which features are used</label>
-  <p class="note" style="margin-top:2px">Helps us see which features coaches use, with GoatCounter. Only a feature's name is counted (like “run practice”), never your plans, names or anything you type. No cookies, no tracking across sites, and Do Not Track is respected.</p></div>`);
+  <p class="note" style="margin-top:2px">Helps us see which features coaches use, with GoatCounter. Only a feature's name is counted (like “run practice”), never your plans, names or anything you type. No cookies, no tracking across sites, and Do Not Track is respected. To turn counts off for every app on this device, use the <a href="/privacy/#counts" target="_blank" rel="noopener">Privacy page</a>.</p></div>`);
   $('#sStats').addEventListener('change',e=>{ G.settings.stats=e.target.checked; saveSettings(); }); });
 
 // The page view and the level, once the app has its settings and plans.

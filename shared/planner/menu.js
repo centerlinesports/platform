@@ -372,6 +372,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.22',items:()=>[
+    '📊 Usage counts are on: the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (like “run practice”), so we can see which features coaches use. Never your plans, names or anything you type; no cookies; Do Not Track is respected. Turn it off in ⚙︎ Settings → Data & sync, or for the whole site on the Privacy page.']},
   {v:'2026.12.20.21',items:()=>[
     'Old plans always open. Plans and backup files from any earlier version import with nothing left out, and a drawing that uses something the app no longer has shows as a plain line or a label instead of disappearing.',
     '🔊 Fixed: a sound you picked for a line by hand (🟣 Pro) is now kept after you close and reopen the app.']},

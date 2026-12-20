@@ -19,6 +19,7 @@
   <meta property="og:image" content="https://centerlinesports.app/assets/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/blog/blog.css?v=5">
+  <script defer src="/assets/stats.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -60,8 +61,27 @@
         <li><strong>Contact form</strong>: your name, email and message are emailed to me through Web3Forms so I can reply. I use them only to answer you.</li>
       </ul>
 
-      <h2>Usage counts</h2>
-      <p>The site is hosted on GitHub Pages, which, like any web host, sees your IP address and browser when pages load. If I turn on usage counts (GoatCounter), they count page views and which features are used, with no cookies, nothing personal, and nothing stored on your device, they're skipped if your browser asks not to be tracked, and you can turn them off in Settings.</p>
+      <h2 id="counts">Usage counts</h2>
+      <p>The site is hosted on GitHub Pages, which, like any web host, sees your IP address and browser when pages load.</p>
+      <p>To learn which pages people read and which features coaches actually use, the site and apps send simple counts to <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, a privacy-friendly, open-source counter:</p>
+      <ul>
+        <li><strong>Site pages</strong> count a page view: the page's address and title, the site you came from, and your screen size.</li>
+        <li><strong>The apps</strong> count when they open, and the first time in a visit that a feature is used, by its name only (such as "run practice", "bench mode" or "start round"). Zamboni Race counts which track is raced.</li>
+        <li><strong>Never sent:</strong> your plans, drills, rounds, rosters, names, notes or anything you type.</li>
+        <li><strong>No cookies</strong> and nothing about you is stored on your device. GoatCounter doesn't keep IP addresses or build a profile of you, and nothing follows you to other sites.</li>
+        <li>Nothing is counted if your browser is set to <strong>Do Not Track</strong>.</li>
+      </ul>
+      <p>You can turn counts off in each app's Settings (planners: ⚙︎ Settings → 💾 Data &amp; sync; Golf Stats: ⋯ → Settings), or for every page and app on this device here:</p>
+      <p><label style="display:inline-flex;gap:10px;align-items:center;font-weight:600;min-height:44px"><input type="checkbox" id="countsOff" style="width:22px;height:22px"> Don't count my visits on this device</label> <span id="countsMsg" role="status" style="color:#5a6478"></span></p>
+      <script>
+        (function () {
+          var c = document.getElementById('countsOff'), m = document.getElementById('countsMsg');
+          try { c.checked = localStorage.getItem('centerlineStats') === 'off'; } catch (e) { c.disabled = true; }
+          c.addEventListener('change', function () {
+            try { if (c.checked) localStorage.setItem('centerlineStats', 'off'); else localStorage.removeItem('centerlineStats'); m.textContent = c.checked ? 'Done: nothing is counted on this device.' : 'Counts are on again.'; } catch (e) {}
+          });
+        })();
+      </script>
 
       <h2>Children and players</h2>
       <p>The apps are made for coaches, parents and other adults. I don't knowingly collect any information from children. Player names and rosters that coaches enter stay on the coach's device and are never sent to me. Please don't share players' personal details in the drill exchange or in links. If you think a child's information reached me, <a href="/contact/">tell me</a> and I'll delete it.</p>
