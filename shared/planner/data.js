@@ -5,6 +5,15 @@ import { DEF_SETTINGS, KIND, OBJ_NAMES, SPORT, VIEWS } from 'sport/sport.js';
 import { clone, toast, today, uid } from './util.js';
 
 /* ================= data ================= */
+// Surface sizes. A pack whose surface can change size (hockey: Settings → Look → Rink size, NHL
+// or International) sets G.surf={key(), fit(d), base(d)}; d.surf then names the size a drill's
+// x/y are drawn for (missing = the pack's standard size). surfFit moves a drill onto the size
+// picked now (the core calls it before drawing a drill), surfTag marks a drill just made in the
+// size picked now (AI drills), and surfBase gives a copy in the standard size for drills that
+// leave the app (links, the exchange, parent pages). Packs without G.surf skip all three.
+export const surfFit=d=>{ if(G.surf&&d) G.surf.fit(d); return d; };
+export const surfTag=d=>{ if(G.surf&&d){ const k=G.surf.key(); if(k) d.surf=k; else delete d.surf; } return d; };
+export const surfBase=d=>G.surf&&d?G.surf.base(d):d;
 export function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[],coaches:[],focus:[]},objects:[],lines:[]}; }
 // A new empty drill or play the coach starts from scratch (＋ Drill, a blank ＋ Play, the tour):
 // the sport pack may set it up through G.initBlank (football: the field size in Settings).
