@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Center Line Sports</title>
+  <meta name="description" content="All the Center Line Sports apps in one place.">
+  <link rel="canonical" href="https://centerlinesports.app/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Center Line">
+  <meta name="theme-color" content="#0b1f3a">
+  <style>
+    /* App view: an iOS-style folder of every Center Line app. Opens instead of the
+       marketing homepage when the site was added to the Home Screen (see index.html). */
+    :root {
+      color-scheme: dark;
+      --navy: #0b1f3a;
+      --red: #c8102e;
+      --blue: #4fa8d8;
+      --glass: rgba(255, 255, 255, .16);
+      --glass-edge: rgba(255, 255, 255, .38);
+      --shade: radial-gradient(120% 70% at 50% 45%, rgba(11, 31, 58, .35), rgba(6, 16, 32, .85));
+      --wall: blur(22px) saturate(2.2) brightness(.6);
+      --icon: clamp(56px, 17vw, 84px);
+      --cols: 3;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --glass: rgba(20, 60, 100, .22);
+        --glass-edge: rgba(255, 255, 255, .6);
+        --shade: linear-gradient(180deg, rgba(24, 78, 130, .55), rgba(79, 168, 216, .25) 50%, rgba(11, 31, 58, .6));
+        --wall: blur(22px) saturate(2.4) brightness(.85);
+      }
+    }
+    .stack { margin: 0 auto; }
+    @media (min-width: 600px) { :root { --icon: clamp(96px, 13vw, 124px); } }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", sans-serif;
+      background: var(--navy);
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    /* Wallpaper: the hockey rink picture, blown up and blurred like an iOS folder backdrop. */
+    .wall, .shade { position: fixed; inset: 0; }
+    .wall {
+      background: url("/assets/hockey-preview.jpg") center / cover no-repeat, var(--navy);
+      transform: scale(1.3);
+      filter: var(--wall);
+    }
+    .shade { background: var(--shade); }
+    main {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
+    }
+    .stack { width: min(100%, calc(var(--cols) * (var(--icon) + 30px) + 44px)); }
+    h1 {
+      margin: 0 0 18px 10px;
+      font-size: clamp(24px, 7.4vw, 46px);
+      white-space: nowrap;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      line-height: 1.05;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, .25);
+    }
+    h1 .bar { color: var(--red); font-weight: 900; padding: 0 .08em; }
+    .folder {
+      position: relative;
+      padding: clamp(18px, 6vw, 30px) clamp(10px, 4vw, 22px) clamp(14px, 5vw, 24px);
+      border-radius: clamp(34px, 11vw, 48px);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(30px) saturate(1.6);
+      backdrop-filter: blur(30px) saturate(1.6);
+      box-shadow: inset 0 0 0 1.2px var(--glass-edge), inset 0 1px 0 rgba(255, 255, 255, .5), 0 20px 50px rgba(0, 0, 0, .25);
+      animation: open .42s cubic-bezier(.2, 1.3, .4, 1) both;
+    }
+    @keyframes open { from { opacity: 0; transform: scale(.82); } }
+    .grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(var(--cols), 1fr);
+      gap: clamp(14px, 4.5vw, 24px) 4px;
+    }
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      color: #fff;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+    .icon {
+      position: relative;
+      width: var(--icon);
+      height: var(--icon);
+      border-radius: 23%;
+      background: #fff center / cover no-repeat;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .28), inset 0 0 0 .5px rgba(0, 0, 0, .15);
+      transition: transform .32s cubic-bezier(.3, 1.6, .5, 1), filter .2s;
+    }
+    .app:active .icon, .app.pressed .icon { transform: scale(.88); filter: brightness(.85); transition-duration: .12s; }
+    .label {
+      max-width: calc(var(--icon) + 26px);
+      font-size: clamp(12px, 3.7vw, 15px);
+      font-weight: 600;
+      letter-spacing: .01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, .55), 0 0 1px rgba(0, 0, 0, .4);
+    }
+    /* Blue dot like iOS "recently updated": shows until you open that app once. */
+    .app.fresh .label::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin: 0 4px 1px 0;
+      border-radius: 50%;
+      background: #3d9bff;
+      vertical-align: middle;
+    }
+    /* Edit mode (press and hold): icons wiggle and can be dragged into a new order. */
+    .editing .icon { animation: wig .28s ease-in-out infinite alternate; }
+    .editing .grid li:nth-child(even) .icon { animation-delay: -.14s; }
+    @keyframes wig { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+    .grid li.drag { z-index: 5; }
+    .grid li.drag .app { pointer-events: none; }
+    .grid li.drag .icon { animation: none; transform: scale(1.12); filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .35)); }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 6px 0;
+      font-size: 14px;
+    }
+    .foot a, .foot button {
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, .18);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
+      cursor: pointer;
+    }
+    .foot .hint { opacity: .8; font-weight: 500; text-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+    #done { display: none; }
+    .editing #done { display: inline-block; }
+    .editing .hint { display: none; }
+    /* Tap animation: the icon grows to fill the screen, like an app launching. */
+    .launch {
+      position: fixed;
+      z-index: 20;
+      border-radius: 23%;
+      background: #fff center / cover no-repeat;
+      transition: all .34s cubic-bezier(.4, 0, .2, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .folder, .editing .icon { animation: none; }
+      .launch { transition: none; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      :root { --cols: 5; --icon: 54px; }
+      h1 { font-size: 26px; margin-bottom: 10px; }
+      .grid { gap: 12px 4px; }
+      .folder { padding: 16px 14px 12px; }
+      .foot { margin-top: 10px; }
+    }
+    @media (min-width: 600px) and (min-height: 600px) {
+      .label { font-size: 17px; }
+      h1 { font-size: 52px; }
+      .foot { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wall" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+  <main>
+    <div class="stack" id="stack">
+      <h1>Center <span class="bar">|</span> Line Sports</h1>
+      <nav class="folder" aria-label="Apps">
+        <ul class="grid" id="grid"></ul>
+      </nav>
+      <div class="foot">
+        <a href="/?site" id="site">Full website</a>
+        <span class="hint">Hold an app to move it</span>
+        <button type="button" id="done">Done</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      // `updated` drives the blue dot: bump it when an app ships something worth noticing.
+      var APPS = [
+        { id: "hockey", name: "Hockey", href: "/hockey/hockey.html", icon: "/hockey/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "soccer", name: "Soccer", href: "/soccer/soccer.html", icon: "/soccer/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "football", name: "Football", href: "/football/football.html", icon: "/football/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "basketball", name: "Basketball", href: "/basketball/basketball.html", icon: "/basketball/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "lacrosse", name: "Lacrosse", href: "/lacrosse/lacrosse.html", icon: "/lacrosse/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "baseball", name: "Baseball", href: "/baseball/baseball.html", icon: "/baseball/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "volleyball", name: "Volleyball", href: "/volleyball/volleyball.html", icon: "/volleyball/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "golf", name: "Golf", href: "/golf/", icon: "/golf/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "zamboni", name: "Zamboni", full: "Zamboni Race", href: "/zamboni-race/app/", icon: "/zamboni-race/app/icons/icon-180.png", updated: "2026-12-16" }
+      ];
+      var KEY = "cls.apps.v1";
+      var store = {};
+      try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+      store.seen = store.seen || {};
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+      // Coming here means "use the app view" from now on (the homepage reads cls.view).
+      try { localStorage.setItem("cls.view", "apps"); } catch (e) {}
+
+      // First visit: nothing is "new" yet. After that, a dot shows when an app's `updated` date moves past what you last opened.
+      if (!store.started) {
+        store.started = true;
+        APPS.forEach(function (a) { store.seen[a.id] = a.updated; });
+        save();
+      }
+      var byId = {};
+      APPS.forEach(function (a) { byId[a.id] = a; });
+      var order = (store.order || []).filter(function (id) { return byId[id]; });
+      APPS.forEach(function (a) { if (order.indexOf(a.id) < 0) order.push(a.id); });
+
+      var grid = document.getElementById("grid");
+      var stack = document.getElementById("stack");
+      function render() {
+        grid.innerHTML = "";
+        order.forEach(function (id) {
+          var a = byId[id];
+          var li = document.createElement("li");
+          li.dataset.id = id;
+          var link = document.createElement("a");
+          link.className = "app" + (store.seen[id] && store.seen[id] >= a.updated ? "" : " fresh");
+          link.href = a.href;
+          link.draggable = false;
+          var icon = document.createElement("span");
+          icon.className = "icon";
+          icon.style.backgroundImage = "url(" + a.icon + ")";
+          var label = document.createElement("span");
+          label.className = "label";
+          label.textContent = a.name;
+          link.setAttribute("aria-label", (a.full || a.name) + (link.classList.contains("fresh") ? ", updated" : ""));
+          link.append(icon, label);
+          li.append(link);
+          grid.append(li);
+        });
+      }
+      render();
+
+      // Tap: spring the icon, grow it to the screen, then open the app.
+      grid.addEventListener("click", function (e) {
+        var link = e.target.closest(".app");
+        if (!link) return;
+        e.preventDefault();
+        if (stack.classList.contains("editing") || suppressClick) return;
+        var id = link.parentNode.dataset.id;
+        store.seen[id] = byId[id].updated;
+        save();
+        var r = link.querySelector(".icon").getBoundingClientRect();
+        var fx = document.createElement("div");
+        fx.className = "launch";
+        fx.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;background-image:url(" + byId[id].icon + ")";
+        document.body.append(fx);
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            fx.style.cssText += ";left:0;top:0;width:100vw;height:100vh;border-radius:0;opacity:.96";
+          });
+        });
+        setTimeout(function () { location.href = link.href; }, 300);
+      });
+      // Coming back with the Back gesture restores this page from cache: drop the launch layer.
+      addEventListener("pageshow", function () {
+        document.querySelectorAll(".launch").forEach(function (n) { n.remove(); });
+      });
+
+      // Press and hold (0.5 s) enters edit mode; then drag icons to reorder. Order saves on this device.
+      var holdTimer = 0, suppressClick = false, drag = null;
+      function startEdit() {
+        stack.classList.add("editing");
+        if (navigator.vibrate) navigator.vibrate(10);
+      }
+      function endEdit() {
+        stack.classList.remove("editing");
+        store.order = order.slice();
+        save();
+      }
+      document.getElementById("done").addEventListener("click", endEdit);
+      grid.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      grid.addEventListener("pointerdown", function (e) {
+        var li = e.target.closest("li");
+        if (!li) return;
+        suppressClick = false;
+        var sx = e.clientX, sy = e.clientY;
+        if (stack.classList.contains("editing")) return beginDrag(li, e);
+        holdTimer = setTimeout(function () {
+          suppressClick = true;
+          startEdit();
+          beginDrag(li, { clientX: sx, clientY: sy, pointerId: e.pointerId });
+        }, 500);
+        function cancel(ev) {
+          if (ev.type === "pointermove" && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+          clearTimeout(holdTimer);
+          grid.removeEventListener("pointermove", cancel);
+        }
+        grid.addEventListener("pointermove", cancel);
+        addEventListener("pointerup", cancel, { once: true });
+      });
+      function beginDrag(li, e) {
+        drag = { li: li, x: e.clientX, y: e.clientY };
+        li.classList.add("drag");
+        try { grid.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      grid.addEventListener("pointermove", function (e) {
+        if (!drag) return;
+        e.preventDefault();
+        drag.li.style.transform = "translate(" + (e.clientX - drag.x) + "px," + (e.clientY - drag.y) + "px)";
+        // Which slot is under the finger? Move the dragged app there.
+        var over = null;
+        grid.querySelectorAll("li").forEach(function (li) {
+          if (li === drag.li) return;
+          var r = li.getBoundingClientRect();
+          if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) over = li;
+        });
+        if (over) {
+          var before = drag.li.getBoundingClientRect();
+          var from = order.indexOf(drag.li.dataset.id), to = order.indexOf(over.dataset.id);
+          order.splice(from, 1);
+          order.splice(to, 0, drag.li.dataset.id);
+          grid.insertBefore(drag.li, from < to ? over.nextSibling : over);
+          var after = drag.li.getBoundingClientRect();
+          drag.x += after.left - before.left;
+          drag.y += after.top - before.top;
+          drag.li.style.transform = "translate(" + (e.clientX - drag.x) + "px," + (e.clientY - drag.y) + "px)";
+        }
+      });
+      function drop() {
+        clearTimeout(holdTimer);
+        if (!drag) return;
+        drag.li.classList.remove("drag");
+        drag.li.style.transform = "";
+        drag = null;
+        store.order = order.slice();
+        save();
+      }
+      grid.addEventListener("pointerup", drop);
+      grid.addEventListener("pointercancel", drop);
+      // Tap the background to leave edit mode, like iOS.
+      document.addEventListener("click", function (e) {
+        if (stack.classList.contains("editing") && !e.target.closest(".grid, .foot")) endEdit();
+      });
+      document.getElementById("site").addEventListener("click", function () {
+        try { localStorage.setItem("cls.view", "site"); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
