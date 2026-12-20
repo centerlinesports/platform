@@ -249,7 +249,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── lacrosse/             Lacrosse Practice Planner & Playbook (live)
 ├── volleyball/           Volleyball Practice Planner & Playbook (live)
 ├── baseball/             Baseball Practice Planner & Playbook (live; baseball and softball)
-├── exchange/             🌐 Drill exchange lists (hockey.json; backups/ from admin publishes). Written by the Worker and the in-app admin, not by hand
+├── exchange/             🌐 Drill exchange lists, one per sport (hockey, basketball and volleyball use theirs; lacrosse.json and baseball.json are ready for when those apps turn it on; backups/ from admin publishes). Written by the Worker and the in-app admin, not by hand
 ├── workers/drill-exchange/  Cloudflare Worker that adds shared drills to exchange/ (see its README)
 ├── shared/               Code more than one app uses: planner/ (the practice planner core every sport shares), gist-sync.js (sync between devices) and help-chat.js (💬 Ask a question); see shared/README.md
 ├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
@@ -292,7 +292,7 @@ These pages share one look (`blog/blog.css`): the same header menu, a navy hero 
 | Page | Path | Contents |
 |---|---|---|
 | About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, the business card (front PNG from `brand/business-card/`, tilted -3.5° with a shadow), values, contact panel |
-| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (live sports and coming-soon sports; Practice plans, Playbook, Stats, Lineups & rotations, Best for; turns into cards under 640px), then six sections, biggest first: AI coach, See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Volleyball/Baseball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
+| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (every live app; Practice plans, Playbook, Stats, Lineups & rotations, Best for; turns into cards under 640px), then six sections, biggest first: AI coach, See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Volleyball/Baseball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
 | FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
 | Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
 
@@ -410,7 +410,7 @@ Each app is a static web app. Details are in each folder's own README and docs.
    For Golf Stats, edit `golf/index.html`, `golf/golf.js` and `golf/courselist.js` directly; after changing `golf/HOW-TO-USE.md` or anything in `shared/`, run `node golf/build.mjs`.
 5. For Zamboni Race, edit `src/` and `public/`, run `npm run build:web app` in `zamboni-race/`, and commit `app/` too. Bump the version and add a What's new entry as its README describes.
 
-**Adding a coming-soon sport as a live app:** add its folder (for example `/softball/` or `/field-hockey/`) with a sport pack copied from one of the planners (Basketball, Lacrosse, Volleyball and Baseball, December 2026, are the most recent examples to follow; Lacrosse and Volleyball show a sport with two sets of court or field markings, Baseball one with several field sizes) (see `shared/README.md`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
+**Adding a coming-soon sport as a live app:** add its folder (for example `/field-hockey/` or `/rugby/`; softball is already inside Baseball) with a sport pack copied from one of the planners (Basketball, Lacrosse, Volleyball and Baseball, December 2026, are the most recent examples to follow; Lacrosse and Volleyball show a sport with two sets of court or field markings, Baseball one with several field sizes) (see `shared/README.md`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
 
 **Releases:** tag each app separately, for example `hockey-v1.2.0`. Zamboni Race also carries its version in `zamboni-race/src/version.js` and `package.json`.
 
@@ -433,7 +433,8 @@ Each app is a static web app. Details are in each folder's own README and docs.
 ## 11. Planned / optional
 
 - **GoatCounter** (privacy-friendly visit counts, free for non-commercial sites): the planners' counter is built (`shared/planner/stats.js`: one count per app open and per feature used in a visit, no cookies, nothing personal). It's off until `GOATCOUNTER_CODE` there is set to the site code; the homepage can add GoatCounter's one-line script to `index.html` with the same code.
-- **Pages for the coming-soon sports**, as they're built, each with a launch post on the blog.
+- **Launch posts on the blog** for the newer planners (football, basketball, lacrosse, volleyball, baseball); the blog so far has hockey, soccer and golf posts.
+- **🌐 Drill exchange for the other planners:** lacrosse and baseball need only the `exchange.js` import (their list files and Worker entry exist); soccer and football also need a list file and a Worker `SPORTS` entry (the Worker already lists them).
 - **A "Latest from the blog" strip** on the homepage showing the newest 2–3 posts.
 
 ---

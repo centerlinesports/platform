@@ -55,7 +55,7 @@
 - **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
 
 
-Baseball is the newest planner (December 2026). It was built as a sport pack on the shared core (copied from lacrosse), so it has every planner feature from day one. There is no 3D view yet.
+Baseball is the newest planner (December 2026). It was built as a sport pack on the shared core (copied from lacrosse), so it has every planner feature from day one. There is no 3D view yet, and the 🌐 drill exchange is not turned on yet: `exchange/baseball.json`, the Worker's `SPORTS` entry and `SPORT.viewNames` are ready, but `main.js` does not import `/shared/planner/exchange.js`.
 
 ## Install on iPhone / iPad
 

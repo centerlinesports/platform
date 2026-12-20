@@ -22,10 +22,12 @@ Free: Cloudflare's free Workers plan allows 100,000 requests a day.
    name `GITHUB_TOKEN`, value the token → Deploy.
 4. Open the Worker's address (`https://drill-exchange.<your-subdomain>.workers.dev`). It should
    show `{"ok":true,"service":"drill-exchange","ready":true}`.
-5. Put that address in the `"api"` field of `exchange/hockey.json` (or send it to Claude). The apps
-   read it from there, so no app release is needed to change it.
+5. Put that address in the `"api"` field of every `exchange/<sport>.json` (hockey, basketball,
+   lacrosse, volleyball and baseball today; or send it to Claude). The apps read it from there, so
+   no app release is needed to change it.
 
-**Updating the Worker:** paste the new `worker.js` in Edit code → Deploy. The secret stays.
+**Updating the Worker:** paste the new `worker.js` in Edit code → Deploy. The secret stays. Do this whenever a sport is added to `SPORTS` in `worker.js` (the live Worker
+refuses shares for a sport it doesn't know yet).
 
 ## What it accepts
 
