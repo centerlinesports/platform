@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { crc32 } from 'node:zlib';
 
 const here = dirname(fileURLToPath(import.meta.url)), repo = resolve(here, '..', '..');
 const require = createRequire(import.meta.url);
@@ -155,4 +156,26 @@ ${py.trim()}
 `;
 mkdirSync(join(here, 'centerline-drill-links'), { recursive: true });
 writeFileSync(join(here, 'centerline-drill-links', 'SKILL.md'), md);
+writeFileSync(join(here, 'centerline-drill-links.zip'), zip([['centerline-drill-links/SKILL.md', Buffer.from(md)]]));
 console.log(`SKILL.md ${md.length.toLocaleString()} chars, make_link.py ${py.length.toLocaleString()} chars`);
+
+// A plain (stored, uncompressed) zip with a fixed date, so a rebuild with no changes gives the
+// same bytes. The Claude app takes a skill as a zip of its folder (folder name = skill name).
+function zip(files) {
+  const parts = [], central = []; let off = 0;
+  for (const [name, data] of files) {
+    const n = Buffer.from(name), crc = crc32(data), h = Buffer.alloc(30);
+    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(0, 8);
+    h.writeUInt16LE(0, 10); h.writeUInt16LE(0x5994, 12); h.writeUInt32LE(crc, 14); h.writeUInt32LE(data.length, 18);
+    h.writeUInt32LE(data.length, 22); h.writeUInt16LE(n.length, 26); h.writeUInt16LE(0, 28);
+    const c = Buffer.alloc(46);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0800, 8); c.writeUInt16LE(0, 10);
+    c.writeUInt16LE(0, 12); c.writeUInt16LE(0x5994, 14); c.writeUInt32LE(crc, 16); c.writeUInt32LE(data.length, 20); c.writeUInt32LE(data.length, 24);
+    c.writeUInt16LE(n.length, 28); c.writeUInt32LE(0, 30); c.writeUInt32LE(0, 34); c.writeUInt32LE(0, 38); c.writeUInt32LE(off, 42);
+    parts.push(h, n, data); central.push(c, n); off += 30 + n.length + data.length;
+  }
+  const cd = Buffer.concat(central), e = Buffer.alloc(22);
+  e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10);
+  e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+  return Buffer.concat([...parts, cd, e]);
+}
