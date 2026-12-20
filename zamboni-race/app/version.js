@@ -1,9 +1,17 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.12.0';
+export const VERSION = '1.13.0';
 
 export const CHANGES = [
+  {
+    version: '1.13.0',
+    date: '2026-12-20',
+    title: 'Back to the main page',
+    items: [
+      'If your Center Line Home Screen icon shows the main page (you tapped Full website in the app folder), the start screen now has a Home button at the top left that takes you back to it.',
+    ],
+  },
   {
     version: '1.12.0',
     date: '2026-12-20',

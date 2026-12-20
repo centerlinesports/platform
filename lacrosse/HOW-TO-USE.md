@@ -47,7 +47,7 @@ New here? Open the **Sample practice**, press **▶︎ Play**, then try a **⭐ 
 
 Plans already made in Safari? The Home Screen app keeps its own copy of your plans, separate from Safari's. Export them in Safari first (**⋯ → 💾 Backup & import → Export all plans**), then open the new icon and choose **Import plans**.
 
-**All the apps in one icon:** you can also add the homepage, **centerlinesports.app**, the same way. Opened from the Home Screen it shows a folder of every Center Line app, like an iPhone app folder. Open this app from there and a **⌂ Apps** button (four squares) sits at the left of the top bar; tap it to go back to the folder. It shows only when you came from the folder. Plans made this way are kept apart from Safari and from an app you added on its own, so export and import to move them.
+**All the apps in one icon:** you can also add the homepage, **centerlinesports.app**, the same way. Opened from the Home Screen it shows a folder of every Center Line app, like an iPhone app folder. Open this app from there and a **⌂ Apps** button (four squares) sits at the left of the top bar; tap it to go back to the folder. If you chose **Full website** in the folder, the icon opens the main page instead, and the button becomes **⌂ Home** (a house), back to the main page. It shows only when you came from the Home Screen icon. Plans made this way are kept apart from Safari and from an app you added on its own, so export and import to move them.
 
 **Android phone or tablet**
 

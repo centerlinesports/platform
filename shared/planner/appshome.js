@@ -1,5 +1,5 @@
-// ⌂ Apps button at the left of the top bar, back to the app folder (/apps/), shown only when
-// this planner was opened from that folder on the Home Screen. See shared/apps-home.js.
+// ⌂ Apps / ⌂ Home button at the left of the top bar: back to the app folder (/apps/) or the main
+// page, whichever this planner was opened from on the Home Screen. See shared/apps-home.js.
 import { appsHomeButton } from '../apps-home.js';
 
 const appsHomeBtn = appsHomeButton('hb');

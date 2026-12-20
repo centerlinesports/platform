@@ -18,7 +18,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.20';
+  const VERSION = '1.21';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -195,8 +195,8 @@
   }, () => {});
 
   /* ---------- ⌂ Apps (appshome.js, a copy of shared/apps-home.js) ---------- */
-  // Opened from the Center Line app folder on the Home Screen (/apps/)? Put a button at the
-  // left of the top bar to get back there; a Home Screen app has no Safari back button.
+  // Opened from the Center Line Home Screen icon (the app folder /apps/ or the main page)? Put an
+  // Apps or Home button at the left of the top bar to get back; a Home Screen app has no Safari back button.
   import('./appshome.js').then(m => {
     const b = m.appsHomeButton('iconbtn'), top = document.querySelector('header.top');
     if (b && top) top.insertBefore(b, top.firstChild);
