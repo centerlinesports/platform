@@ -473,7 +473,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 1. Open the plan, then tap **▶︎ Run practice** in the Plans panel or in **⋯**.
 2. Tap **▶︎ Start**. The clock counts down from the drill's minutes.
 3. When time is up, the app beeps three times and the clock turns red and counts the extra time (+0:35).
-4. Tap **Next ▶︎** for the next drill. Its clock starts right away. On the last drill, the button says **Finish 🏁**.
+4. Tap **Next ▶︎** for the next drill. Its clock starts right away. On the last drill, the button says **Finish 🏁**, and the app asks how practice went (see 📝 Practice review below).
 
 | Control | What it does |
 |---|---|
@@ -491,6 +491,22 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the rink show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
+
+### 📝 Practice review: what worked, and a better next practice
+When you tap **Finish 🏁** on the last drill, the app asks **How did practice go?** It takes about 20 seconds, and every part is optional.
+
+1. Tap **😀 Great**, **🙂 OK** or **😕 Rough** for the whole practice.
+2. On each drill, tap **👍** (it worked) or **👎** (it didn't), and **Too easy** or **Too hard** if it was. Tap again to clear.
+3. Add **What happened** and **Work on next time** if you like, then **Save review**. **Skip** closes it without saving.
+
+Then pick how to make the next practice:
+- **📄 Next practice from this one** (no AI): a copy of the plan, dated today, that keeps the 👍 drills, swaps each 👎 drill for the best match from your 📚 Drill library or the starter drills (same view, shared tags, best rated, closest length), and adds a coaching line to drills that were too easy (⬆︎ make it harder) or too hard (⬇︎ make it easier). If no drill fits, the 👎 drill is dropped and its minutes go to the 👍 drills, so the practice keeps its length. With an AI key, **✨ Harder** / **✨ Easier** beside a flagged drill redraws it with AI.
+- **✨ Plan next practice with AI** (needs your AI key): opens ✨ Plan a practice with **📝 Use my review** ticked. The AI gets a short summary of your last reviews (up to 3, from the last 60 days) and repeats what worked, skips what didn't, and spends time on your "next time" notes. Untick the box to plan without them.
+
+- Review any practice later, or change a review, from the plan's **⋯ → 📝 Review practice**, or the **📝** line under the drill list once the practice has been run.
+- Don't want to be asked every time? Untick **Ask me after every practice** in the review.
+- 👍 and 👎 also count on drills that came from your library: **📚 Drill library** shows them (👍2 👎1) and can sort by **👍 Best rated**.
+- Reviews are saved with the plan, so they are in backups and sync to your other devices. They are never in share links or parent links.
 
 ### 🏟 Bench mode
 For a phone on the bench or the sideline: one screen with the rink, a huge clock and big buttons you can hit with gloves on. It is Run practice with a bigger face (🔵 Coach and 🟣 Pro levels).
