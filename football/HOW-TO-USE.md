@@ -926,6 +926,8 @@ Good to know:
 ### 💬 Make drills right in the Claude app (no planner open, no key)
 You can also start in the **Claude app** (or claude.ai) and finish in the planner. Ask Claude for a drill or a whole practice in your own words, or send it a photo of a whiteboard, and it answers with a **▶ link**. Tap the link and the drill (or the whole practice) opens here, drawn on the field and ready to play, just like a shared link. No API key, no copy and paste, and nothing to set up in this app. It uses your own Claude plan.
 
+**Find it in the app:** ⋯ → 💬 Help → **💬 Drills from the Claude app** (also under ✨ AI tools) shows these steps with a **⬇︎ Download the skill** button.
+
 **Set it up once (on a computer, at claude.ai):**
 1. Download the skill: [centerline-drill-links.zip](https://centerlinesports.app/tools/claude-skill/centerline-drill-links.zip). Don't unzip it.
 2. In Claude, turn on **Settings → Capabilities → Code execution and file creation** (newer layouts call it **Create and edit files**). Claude needs it to build the link.

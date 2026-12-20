@@ -6,7 +6,7 @@ import { drillExtra, newDrill, newPlan, normDrill, setDrillExtra, surfBase } fro
 import { cleanPacked } from './drillclean.js';
 import { drillSVG } from './draw.js';
 import { resetEditor } from './files.js';
-import { closeModal, openModal } from './menu.js';
+import { GUIDE, closeMenu, closeModal, openModal } from './menu.js';
 import { modal } from './state.js';
 import { renderAll } from './render.js';
 import { runIdx } from './run.js';
@@ -110,8 +110,24 @@ export function openPasteLink(){
   setTimeout(()=>{ const t=$('#pasteUrl'); if(t) t.focus(); },50); }
 export async function pasteLinkGo(){ const t=$('#pasteUrl').value;
   try{ const p=await readPlanCode(t); if(p){ showSharedPlan(p); return; } const d=await readDrillCode(t); if(!d){ toast('That is not a drill or plan link'); return; } showSharedDrill(d); }catch(e){ toast('That link is damaged or incomplete'); } }
+// 💬 Drills from the Claude app: a free Claude skill (tools/claude-skill/) makes a drill or a
+// practice in the Claude app and answers with a #drill= / #plan= link that opens here. This
+// window only explains it and links the download; nothing in the app talks to Claude.
+export const SKILL_ZIP='https://centerlinesports.app/tools/claude-skill/centerline-drill-links.zip';
+export const SKILL_GUIDE='#-make-drills-right-in-the-claude-app-no-planner-open-no-key';
+export function openClaudeLinks(){ closeMenu();
+  openModal(`<h3>💬 Drills from the Claude app</h3><p class="note" style="margin-top:0">Ask Claude (the app or claude.ai) for a drill or a whole practice in your own words, or send it a photo of a whiteboard. It answers with a <b>▶ link</b>: tap it and the drill opens here, drawn and ready to play. No key and no copy and paste. It uses your own Claude plan.</p>
+   <div class="mlab">Set it up once, on a computer at claude.ai</div>
+   <ol class="clsteps"><li><b>Download the skill</b> (button below). Don’t unzip it.</li><li>In Claude, turn on <b>Settings → Capabilities → Code execution</b>.</li><li>Click <b>Plugins → Add → Upload plugin</b> (or <b>Customize → Skills → Upload a skill</b>) and pick the zip.</li></ol>
+   <div class="mlab">Then, in any Claude chat</div>
+   <p class="clask">“Make me a U12 2-on-1 ${esc(SPORT.name.toLowerCase())} drill”</p>
+   <p class="note">On iPhone or iPad with this app on the Home Screen, links open in Safari. Copy the link, then here tap ⋯ → 🔗 Share → 📥 Open a shared link…</p>
+   <div class="row clrow"><a class="btn" href="${GUIDE}${SKILL_GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full steps</a><button class="btn" data-act="closeModal">Close</button><a class="btn pri" href="${SKILL_ZIP}" download style="text-decoration:none">⬇︎ Download the skill</a></div>`); }
 // The plan preview's thumbnails.
 (()=>{ const st=document.createElement('style'); st.textContent=`.shplan{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0;max-height:min(52vh,460px);overflow:auto}
 .shrow{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.shrow svg{display:block;width:100%;height:auto}.shrow>div{padding:5px 8px 7px}.shrow b{display:block;font-size:14px}.shrow small{color:#64748b}
-@media (max-width:480px){.shplan{grid-template-columns:1fr 1fr;gap:6px}.shrow b{font-size:12.5px}}`; document.head.append(st); })();
+@media (max-width:480px){.shplan{grid-template-columns:1fr 1fr;gap:6px}.shrow b{font-size:12.5px}}
+.clsteps{margin:4px 0 10px;padding-left:22px}.clsteps li{margin:3px 0}.clask{margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:#f1f5f9;font-style:italic}
+.clrow a.btn{display:inline-flex;align-items:center;justify-content:center;color:#0f172a}.clrow a.btn.pri{color:#fff}
+@media (max-width:480px){.clrow .btn{flex:1 1 auto}.clrow .btn.pri{order:-1;flex-basis:100%}}`; document.head.append(st); })();
 addEventListener('hashchange',()=>{ if(G.db) checkHashDrill(); });
