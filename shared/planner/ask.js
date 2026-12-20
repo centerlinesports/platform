@@ -6,7 +6,6 @@ import { G } from './g.js';
 import { DBNAME } from './constants.js';
 import { modal } from './state.js';
 import { AI_PROVIDERS, aiCall, aiHelpKey, aiKeyKind, aiLoad, aiModel, aiSave, aiUseKey } from './ai.js';
-import { FEATURES, LEVELS, effLevel, level } from './level.js';
 import { APP_VERSION, SPORT, TERM } from 'sport/sport.js';
 import { createHelpChat } from '../help-chat.js';
 
@@ -32,11 +31,13 @@ const askDevice=()=>{ const w=innerWidth, touch=matchMedia('(pointer:coarse)').m
   return 'Mac or computer'; };
 // A few lines on what the coach is looking at, so answers fit their level and screen.
 export function askContext(){
-  const lv=effLevel(), L=LEVELS.find(x=>x.id===level())||LEVELS[1], rank={rookie:0,coach:1,pro:2};
-  const hidden=FEATURES.filter(f=>f.id!=='aiapp'&&rank[f.min]>rank[lv]&&(!f.has||(()=>{ try{ return f.has(); }catch(e){ return true; } })())).map(f=>`${f.say} (${f.min==='pro'?'🟣 Pro':'🔵 Coach'})`);
+  // window.LEVEL, not an import: level.js imports actions.js, which imports this file.
+  const LV=window.LEVEL||{level:()=>'pro',effLevel:()=>'pro',FEATURES:[]}, rank={rookie:0,coach:1,pro:2};
+  const lv=LV.effLevel(), cur=LV.level(), L={rookie:'🟢 Rookie',coach:'🔵 Coach',pro:'🟣 Pro'}[cur]||cur;
+  const hidden=LV.FEATURES.filter(f=>f.id!=='aiapp'&&rank[f.min]>rank[lv]&&(!f.has||(()=>{ try{ return f.has(); }catch(e){ return true; } })())).map(f=>`${f.say} (${f.min==='pro'?'🟣 Pro':'🔵 Coach'})`);
   const s=aiLoad(), book=!!(G.plan&&G.plan.book);
   return [`App: ${SPORT.name} planner, version ${APP_VERSION}, on ${askDevice()} (screen ${innerWidth} wide).`,
-    `Level: ${L.dot} ${L.name}${lv!==level()?' with 👁 Show everything on':''}.`+(hidden.length?` Hidden at this level: ${hidden.join('; ')}.`:' Everything shows.'),
+    `Level: ${L}${lv!==cur?' with 👁 Show everything on':''}.`+(hidden.length?` Hidden at this level: ${hidden.join('; ')}.`:' Everything shows.'),
     `Screen: ${book?'the Playbook tab':'a practice plan'}${G.plan?` "${G.plan.name||''}"`:''}${G.drill?`, ${book?'play':'drill'} "${G.drill.name||''}" open`:''}${G.cam==='3d'?', 🧊 3D view on':''}.`,
     `AI for the ✨ tools: ${s.provider==='app'?'the Claude app (copy and paste)':s.keys[s.provider]?AI_PROVIDERS[s.provider].short+' key saved':'not set up'}.`].join('\n'); }
 const askAI={ store:ASK_AI_STORE,
