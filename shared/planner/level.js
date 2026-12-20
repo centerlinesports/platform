@@ -48,6 +48,7 @@ export const FEATURES=[
   {id:'soundline',min:'pro',say:'🔊 Pick a line’s sound by hand',has:()=>!!document.querySelector('#btnSound'),sel:['[data-feat~=soundline]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
   {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]','[data-feat~=v3]']},
+  {id:'aiapp',min:'pro',say:'🟣 AI with your Claude app: copy and paste, no key needed',has:()=>true,sel:['[data-feat~=aiapp]']},
   {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},
   {id:'tools',min:'pro',say:'Extra tools: '+PRO_TOOLS.map(t=>(KIND[t]&&KIND[t].label)||OBJ_NAMES[t]||t).join(', '),has:()=>PRO_TOOLS.length>0,
    sel:PRO_TOOLS.map(t=>`[data-act=kind][data-v="${t}"]:not(.on)`)},

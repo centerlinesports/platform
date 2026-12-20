@@ -30,7 +30,7 @@
 import { G } from './g.js';
 import { newDrill, newPlan, normDrill } from './data.js';
 import { ACT } from './actions.js';
-import { AI_AGE_GUIDE, AI_PLAN_AGES, AI_PLAN_LENS, AI_PROVIDERS, aiAgeName, aiAgeRule, aiBuildDrill, aiCall, aiLoad, aiMicOK, aiModel, aiNum, aiParse, aiReady, aiSave, aiSetupPrompt, aiStatus, aiSystem } from './ai.js';
+import { AI_AGE_GUIDE, AI_PLAN_AGES, AI_PLAN_LENS, AI_PROVIDERS, aiAgeName, aiAgeRule, aiBuildDrill, aiCall, aiLoad, aiMicOK, aiModel, aiNum, aiParse, aiReady, aiSave, aiSetupPrompt, aiStatus, aiSystem, aiKey, aiTimer, aiVia, aiAppMany } from './ai.js';
 import { animPlay } from './anim.js';
 import { resetEditor } from './files.js';
 import { closeMenu, closeModal, MENU_SUBS, openModal } from './menu.js';
@@ -121,7 +121,7 @@ G.aiSeason={age:'',len:0,n:12,days:['2','4'],start:'',skills:[],useRev:true};
 export function aiSeasonOpen(){
   closeMenu();
   if(!canEdit()){ toast('Unlock editing to plan a season'); return; }
-  if(!aiReady()){ aiSetupPrompt(); return; }
+  if(!aiReady()){ aiSetupPrompt(aiSeasonOpen); return; }
   const s=aiLoad(), last=s[ssSEASON_KEY]||{}, P=AI_PROVIDERS[s.provider];
   const S=G.aiSeason={age:AI_PLAN_AGES.some(a=>a[0]===last.age)?last.age:(AI_PLAN_AGES.some(a=>a[0]===s.lastAge)?s.lastAge:''),
     len:AI_PLAN_LENS.includes(last.len)?last.len:(AI_PLAN_LENS.includes(s.lastLen)?s.lastLen:60), n:ssCOUNTS.includes(last.n)?last.n:12,
@@ -141,7 +141,7 @@ export function aiSeasonOpen(){
   ${revs.length?`<label class="sschk"><input type="checkbox" id="ssRev"${S.useRev?' checked':''}> Use my practice reviews (${revs.length} recent), so drills that didn't work stay out</label>`:''}
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak" title="Speak">🎤 Speak</button>`:''}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">📅 Plan the season</button></div></form>
-  <p class="note" style="margin-bottom:0">Your words go straight from this device to ${esc(P.name)} using your key. One call plans the season (a minute or two). Practice 1 is drawn right away; tap ✨ Draw on each later practice when you get to it, so you only pay for what you use: about a cent or a few cents a drill. <a href="#" data-act="aiSettings">AI settings</a></p>`);
+  <p class="note" style="margin-bottom:0">${aiVia(P)} ${P.app?'One request plans the season. Practice 1 is drawn next (one more request for every 6 drills); tap ✨ Draw on each later practice when you get to it.':'One call plans the season (a minute or two). Practice 1 is drawn right away; tap ✨ Draw on each later practice when you get to it, so you only pay for what you use: about a cent or a few cents a drill.'} <a href="#" data-act="aiSettings">AI settings</a></p>`);
   modal.querySelector('.mcard').classList.add('aicard');
   $('#ssStart').addEventListener('change',e=>{ G.aiSeason.start=e.target.value||today(); ssChips(); });
   const rv=$('#ssRev'); if(rv) rv.addEventListener('change',()=>{ G.aiSeason.useRev=rv.checked; });
@@ -203,10 +203,10 @@ function seasonSys(age){ return aiSeasonSystem()+(age?`\n\nAGE GROUP PRESET (${a
 export async function aiSeasonGo(text){
   text=String(text||'').trim(); const S=G.aiSeason;
   if(G.aiBusy) return;
-  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  const s=aiLoad(), key=aiKey(s); if(!key){ aiSetupPrompt(); return; }
   s[ssSEASON_KEY]={age:S.age,len:S.len,n:S.n,days:S.days,skills:S.skills,useRev:S.useRev,text}; aiSave(s);
   const age=AI_PLAN_AGES.find(x=>x[0]===S.age), revs=S.useRev&&$('#ssRev')?ssRecentReviews(3):[];
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),300000); G.aiBusy=ctl;
+  const ctl=new AbortController(), timer=aiTimer(ctl,300000); G.aiBusy=ctl;
   const go=$('#aiGo'); if(go) go.disabled=true;
   aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning ${S.n} practices… this takes a minute or two. <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`);
   try{
@@ -232,7 +232,7 @@ export async function aiSeasonGo(text){
 G.seasonDraw=null; // {done, n, ctl} while drawing
 export async function aiSeasonDraw(ids){
   if(G.aiBusy||G.seasonDraw) return;
-  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  const s=aiLoad(), key=aiKey(s); if(!key){ aiSetupPrompt(); return; }
   // A drill the season already has drawn under the same name (a repeat the AI slipped in) is
   // copied from it, at no cost.
   const drawn=new Map(); for(const p of G.db.plans) if(p.season) for(const d of p.drills) if(!d.todo&&d.objects.length) drawn.set(p.season.id+'|'+ssNameKey(d.name),d);
@@ -242,15 +242,21 @@ export async function aiSeasonDraw(ids){
     else jobs.push([p,d]); } }
   if(copied&&!jobs.length){ touch(); saveNow(); renderAll(); toast('Every drill here is drawn'); return; }
   if(!jobs.length){ toast('Every drill here is drawn'); return; }
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),Math.max(240000,jobs.length*40000)); G.aiBusy=ctl;
+  const ctl=new AbortController(), timer=aiTimer(ctl,Math.max(240000,jobs.length*40000)); G.aiBusy=ctl;
   const D=G.seasonDraw={done:0,n:jobs.length,bad:0,ctl}; seasonBar();
-  const one=async([p,d])=>{ const ss=p.season||{}, age=AI_PLAN_AGES.find(x=>x[0]===ss.age);
-    try{ const nd=aiBuildDrill(aiParse(await aiCall(s.provider,key,aiModel(s),aiSystem(),`Draw this drill: ${d.todo.what||d.name}\nDrill name: ${d.name}. It runs ${d.minutes} minutes in practice ${ss.i||1} of a ${ss.n||1}-practice season${age?` for ${aiAgeName(age)} (${age[1]})`:''}. That practice works on: ${ss.focus||p.name}.`,ctl.signal)));
+  const ask=([p,d])=>{ const ss=p.season||{}, age=AI_PLAN_AGES.find(x=>x[0]===ss.age);
+    return `Draw this drill: ${d.todo.what||d.name}\nDrill name: ${d.name}. It runs ${d.minutes} minutes in practice ${ss.i||1} of a ${ss.n||1}-practice season${age?` for ${aiAgeName(age)} (${age[1]})`:''}. That practice works on: ${ss.focus||p.name}.`; };
+  // j: a drill's JSON from the Claude app (many in one answer), or nothing to call the API.
+  const one=async([p,d],j)=>{
+    try{ const nd=aiBuildDrill(j!==undefined?j:aiParse(await aiCall(s.provider,key,aiModel(s),aiSystem(),ask([p,d]),ctl.signal)));
       if(nd&&G.db.plans.includes(p)&&p.drills.includes(d)){ delete nd.ai; const keep={id:d.id,name:d.name,minutes:d.minutes}; for(const k of Object.keys(d)) delete d[k]; Object.assign(d,nd,keep); normDrill(d); p.updated=Date.now(); }
     }catch(e){ if(e.name==='AbortError') throw e; D.bad++; }
     D.done++; seasonBar(); if(p===G.plan&&d===G.drill){ resetEditor(); renderAll(); } };
   let next=0; const worker=async()=>{ while(next<jobs.length){ const j=jobs[next++]; await one(j); } };
-  try{ await Promise.all([worker(),worker(),worker()]);
+  // 🟣 Claude app: up to 6 drills per answer, one answer after another.
+  const appRun=async()=>{ for(let i=0;i<jobs.length;i+=6){ const part=jobs.slice(i,i+6), js=await aiAppMany(part.map(ask),ctl.signal);
+    for(let k=0;k<part.length;k++) await one(part[k],js[k]); } };
+  try{ await (key==='app'?appRun():Promise.all([worker(),worker(),worker()]));
     touch(); saveNow(); toast(D.bad?`✨ Drawn. ${D.bad} drill${D.bad>1?'s':''} couldn’t be drawn: tap ✨ Draw to try again, or draw ${D.bad>1?'them':'it'} by hand`:`✨ ${D.n} drill${D.n>1?'s':''} drawn`);
     setTimeout(()=>{ if(G.drill&&G.drill.lines.length&&!G.A&&!G.run) animPlay(); },500);
   }catch(e){ touch(); saveNow(); toast(e.name==='AbortError'?(ctl.stopped?'Stopped. Drills drawn so far are kept.':'The AI took too long. Drills drawn so far are kept.'):(e.message||String(e))); }
@@ -298,12 +304,12 @@ export async function aiSeasonReplan(id){
   const k=ssLastDone(all), rest=all.filter((p,i)=>i>k&&!p.ranAt);
   if(!rest.length){ toast('Every practice in this season has been run'); return; }
   if(!confirm(`Plan the ${rest.length} practice${rest.length>1?'s':''} still ahead again (${rest[0].season.i} to ${rest[rest.length-1].season.i})? Their drills are replaced; the practices you ran stay as they are. Their dates stay too.`)) return;
-  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  const s=aiLoad(), key=aiKey(s); if(!key){ aiSetupPrompt(); return; }
   const ss=all[0].season, before=all.slice(0,k+1), age=AI_PLAN_AGES.find(x=>x[0]===ss.age), last=s[ssSEASON_KEY]||{};
   const done=before.length?`This season has ${all.length} practices. Practices 1 to ${before.length} are done: `+before.map(p=>`${p.season.i}. ${p.name.replace(/^\d+\.\s*/,'')} (${p.season.focus})`).join('; ')+`. Plan only the next ${rest.length} (practices ${rest[0].season.i} to ${rest[rest.length-1].season.i}), carrying on from where the season is. The season so far: ${ss.arc}`:'';
   const used=[...new Set(before.flatMap(p=>p.drills.map(d=>d.name)))];
   const revs=before.map(ssReviewOf).filter(Boolean);
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),300000); G.aiBusy=ctl;
+  const ctl=new AbortController(), timer=aiTimer(ctl,300000); G.aiBusy=ctl;
   aiStatus(''); const st=document.querySelector('.ssbtns'); if(st) st.insertAdjacentHTML('beforebegin',`<div id="aiStatus" class="aistatus"><span class="aispin" aria-hidden="true"></span> Re-planning ${rest.length} practices… <button type="button" class="btn sm" data-act="aiCancel">Stop</button></div>`);
   try{
     const ask=seasonAsk({n:rest.length,len:ss.len,age:ss.age,skills:last.skills||[],text:last.text||'',done,used,revs,bad:ssBadNames()});
