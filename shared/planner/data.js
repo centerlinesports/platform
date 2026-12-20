@@ -1,7 +1,7 @@
 // Plan and drill shapes: sample plan, new drills, normalising old data.
 import { G } from './g.js';
 import { SSTORE } from './constants.js';
-import { DEF_SETTINGS, KIND, OBJ_NAMES, VIEWS } from 'sport/sport.js';
+import { DEF_SETTINGS, KIND, OBJ_NAMES, SPORT, VIEWS } from 'sport/sport.js';
 import { clone, toast, today, uid } from './util.js';
 
 /* ================= data ================= */
@@ -15,6 +15,15 @@ export const surfFit=d=>{ if(G.surf&&d) G.surf.fit(d); return d; };
 export const surfTag=d=>{ if(G.surf&&d){ const k=G.surf.key(); if(k) d.surf=k; else delete d.surf; } return d; };
 export const surfBase=d=>G.surf&&d?G.surf.base(d):d;
 export function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[],coaches:[],focus:[]},objects:[],lines:[]}; }
+// A new empty drill or play the coach starts from scratch (＋ Drill, a blank ＋ Play, the tour):
+// the sport pack may set it up through G.initBlank (football: the field size in Settings).
+export function blankDrill(name){ const d=newDrill(name); if(G.initBlank) G.initBlank(d); return d; }
+// SPORT.drillKeys: extra drill keys a sport pack keeps on its drills (football: fieldSize), each
+// with the values it may have. drillExtra reads them (null when unset, so undo can clear them);
+// setDrillExtra writes them back, dropping unknown values.
+export const DRILL_KEYS=SPORT.drillKeys||{};
+export function drillExtra(d){ const o={}; for(const k in DRILL_KEYS) o[k]=d&&d[k]!=null?d[k]:null; return o; }
+export function setDrillExtra(d,x){ for(const k in DRILL_KEYS){ const v=x?x[k]:null; if(v!=null&&DRILL_KEYS[k].includes(v)) d[k]=v; else delete d[k]; } return d; }
 export function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 export function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[],coaches:Array.isArray(st.coaches)?st.coaches.map(x=>String(x||'').slice(0,30)):[],focus:Array.isArray(st.focus)?st.focus.map(x=>String(x||'').slice(0,80)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   if(d.video!=null&&!(typeof d.video==='string'&&/^https:\/\/\S+$/i.test(d.video))) delete d.video; if(d.useLines!=null){ const u={}; if(d.useLines&&typeof d.useLines==='object') for(const [k,v] of Object.entries(d.useLines)) if(+v>=1&&+v<=9) u[k]=+v; if(Object.keys(u).length) d.useLines=u; else delete d.useLines; }

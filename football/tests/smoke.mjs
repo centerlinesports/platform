@@ -934,6 +934,57 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 
+  await test(D, 'Field sizes: hash marks, 8-man and flag fields, flag plays, links, undo', async () => {
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
+    await ctx.addInitScript(() => { try { localStorage.removeItem('footballPlanner.playbook'); } catch (e) {} });
+    const p = await openApp(ctx);
+    await p.waitForFunction(() => document.body.classList.contains('book'));
+    // Every flag pack play is on the flag field, inside its sidelines and goal lines; the others are full size.
+    let s = await p.evaluate(() => { const g = fieldGeom('flag'), bad = [];
+      for (const e of PLAYBOOK.pack) { const flag = (e.drill.tags || []).includes('Flag');
+        if (flag !== (e.drill.fieldSize === 'flag')) bad.push(e.id + ' size');
+        if (flag) for (const q of [...e.drill.objects, ...e.drill.lines.flatMap(l => l.points)]) if (q.y < g.y0 || q.y > g.y1 || q.x < g.gl - 1 || q.x > g.gr) { bad.push(e.id + ' outside'); break; } }
+      return { bad, n: PLAYBOOK.pack.filter(e => e.drill.fieldSize === 'flag').length }; });
+    ok(!s.bad.length && s.n >= 10, JSON.stringify(s));
+    // Real sizes: flag 70 × 30 yards, 8-man 80 between the goal lines × 40, all at 1 yard = YD units.
+    s = await p.evaluate(() => { const f = fieldGeom('flag'), e = fieldGeom('eight'), h = k => fieldGeom('full', k).hash / YD;
+      return { fw: f.w / YD, fh: f.h / YD, ew: (e.gr - e.gl) / YD, eh: e.h / YD, hs: h('hs'), col: h('college'), nfl: h('nfl') }; });
+    ok(Math.abs(s.fw - 70) < .05 && Math.abs(s.fh - 30) < .05 && Math.abs(s.ew - 80) < .05 && Math.abs(s.eh - 40) < .05 && Math.abs(s.hs - 17.78) < .01 && Math.abs(s.col - 20) < .01 && Math.abs(s.nfl - 23.58) < .01, JSON.stringify(s));
+    // ＋ Play from a flag formation starts on the flag field, Full view; the field has NO RUN zones and no goalposts.
+    await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal [data-act=pbSide][data-v=flag]'); await p.click('#modal .fcard >> text="5v5 Spread"');
+    s = await p.evaluate(() => ({ size: drill.fieldSize, view: drill.view, noRun: (document.querySelector('#rinkLayer') || document.body).innerHTML.includes('NO RUN'), vb: getView('full').w }));
+    ok(s.size === 'flag' && s.view === 'full' && s.noRun && s.vb < 140, JSON.stringify(s));
+    // A share link keeps the size; a link without one opens full size.
+    s = await p.evaluate(() => { const pk = packDrill(drill), back = unpackDrill(JSON.parse(JSON.stringify(pk))), old = { ...pk }; delete old.x; return { x: pk.x && pk.x.fieldSize, back: back.fieldSize, old: unpackDrill(old).fieldSize || 'full', bad: unpackDrill({ ...pk, x: { fieldSize: 'moon' } }).fieldSize || 'full' }; });
+    ok(s.x === 'flag' && s.back === 'flag' && s.old === 'full' && s.bad === 'full', JSON.stringify(s));
+    // Settings → Look → Field size: NFL moves the hash marks of a full-field play; a drawn play keeps its size.
+    await p.evaluate(() => { pbPackAdd(['pp-smash']); renderAll(); });
+    const hashY = () => p.evaluate(() => { const g = geom(); return g.hash; });
+    const h0 = await hashY();
+    await p.click('[data-act=settings]'); await p.click('#modal [data-act=setTab][data-v=rink], #modal [data-tab=rink]').catch(() => {});
+    await p.evaluate(() => document.querySelector('#modal [data-act=fbFieldSize][data-v=nfl]').click());
+    s = await p.evaluate(() => ({ set: G.settings.fieldSize, size: drill.fieldSize || 'full', on: document.querySelector('#modal [data-act=fbFieldSize].on').dataset.v }));
+    ok(s.set === 'nfl' && s.size === 'full' && s.on === 'nfl' && (await hashY()) > h0, JSON.stringify(s));
+    // Flag in Settings: a drawn play stays full; a new blank play starts on the flag field.
+    await p.evaluate(() => document.querySelector('#modal [data-act=fbFieldSize][data-v=flag]').click());
+    ok(await p.evaluate(() => !drill.fieldSize), 'drawn play kept its size');
+    await p.evaluate(() => closeModal());
+    await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal [data-act=pbForm][data-v=blank]');
+    ok(await p.evaluate(() => drill.fieldSize === 'flag'), 'blank play on the flag field');
+    // This drill → Field: 8-man moves the players to fit, undo puts them back.
+    await p.evaluate(() => { pbPackAdd(['pp-verts']); renderAll(); });
+    const before = await p.evaluate(() => JSON.stringify(drill.objects.map(o => [o.x, o.y])));
+    await p.evaluate(() => document.querySelector('#fbSize [data-v=eight]').click());
+    // The ball stays the same yards from the goal line it attacks.
+    s = await p.evaluate(() => { const g = geom(); return { size: drill.fieldSize, inside: drill.objects.every(o => o.y > g.y0 && o.y < g.y1), gap: g.gr - drill.objects.find(o => o.type === 'puck').x, full: fieldGeom('full').gr - 133.5 }; });
+    ok(s.size === 'eight' && s.inside && Math.abs(s.gap - s.full) < .1, JSON.stringify(s));
+    await p.evaluate(() => undo());
+    s = await p.evaluate(() => ({ size: drill.fieldSize || 'full', same: JSON.stringify(drill.objects.map(o => [o.x, o.y])) }));
+    ok(s.size === 'full' && s.same === before, 'undo field size');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
   await test(D, 'two windows stay in step and never lose edits', async () => {
     const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
     const a = await openApp(ctx), b = await openApp(ctx);

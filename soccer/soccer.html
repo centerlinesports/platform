@@ -461,6 +461,15 @@ const surfFit=d=>{ if(G.surf&&d) G.surf.fit(d); return d; };
 const surfTag=d=>{ if(G.surf&&d){ const k=G.surf.key(); if(k) d.surf=k; else delete d.surf; } return d; };
 const surfBase=d=>G.surf&&d?G.surf.base(d):d;
 function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[],coaches:[],focus:[]},objects:[],lines:[]}; }
+// A new empty drill or play the coach starts from scratch (＋ Drill, a blank ＋ Play, the tour):
+// the sport pack may set it up through G.initBlank (football: the field size in Settings).
+function blankDrill(name){ const d=newDrill(name); if(G.initBlank) G.initBlank(d); return d; }
+// SPORT.drillKeys: extra drill keys a sport pack keeps on its drills (football: fieldSize), each
+// with the values it may have. drillExtra reads them (null when unset, so undo can clear them);
+// setDrillExtra writes them back, dropping unknown values.
+const DRILL_KEYS=SPORT.drillKeys||{};
+function drillExtra(d){ const o={}; for(const k in DRILL_KEYS) o[k]=d&&d[k]!=null?d[k]:null; return o; }
+function setDrillExtra(d,x){ for(const k in DRILL_KEYS){ const v=x?x[k]:null; if(v!=null&&DRILL_KEYS[k].includes(v)) d[k]=v; else delete d[k]; } return d; }
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[],coaches:Array.isArray(st.coaches)?st.coaches.map(x=>String(x||'').slice(0,30)):[],focus:Array.isArray(st.focus)?st.focus.map(x=>String(x||'').slice(0,80)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   if(d.video!=null&&!(typeof d.video==='string'&&/^https:\/\/\S+$/i.test(d.video))) delete d.video; if(d.useLines!=null){ const u={}; if(d.useLines&&typeof d.useLines==='object') for(const [k,v] of Object.entries(d.useLines)) if(+v>=1&&+v<=9) u[k]=+v; if(Object.keys(u).length) d.useLines=u; else delete d.useLines; }
@@ -1296,9 +1305,9 @@ function renderAll(){ for(const f of G.hooks.pre) f(); surfFit(G.drill); documen
 // Editing: add, move, copy, delete, undo.
 
 /* ================= editing ================= */
-function snap(){ return JSON.stringify({objects:G.drill.objects,lines:G.drill.lines,view:G.drill.view,nets:G.drill.nets,stations:G.drill.stations}); }
+function snap(){ return JSON.stringify({objects:G.drill.objects,lines:G.drill.lines,view:G.drill.view,nets:G.drill.nets,stations:G.drill.stations,...drillExtra(G.drill)}); }
 function pushUndo(s){ G.undoStack.push(s||snap()); if(G.undoStack.length>150) G.undoStack.shift(); G.redoStack=[]; }
-function restore(s){ Object.assign(G.drill,JSON.parse(s)); G.selection=null; G.drawing=null; animReset(true); touch(); save(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
+function restore(s){ const v=JSON.parse(s); Object.assign(G.drill,v); setDrillExtra(G.drill,v); G.selection=null; G.drawing=null; animReset(true); touch(); save(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
 function undo(){ if(!G.undoStack.length) return; G.redoStack.push(snap()); restore(G.undoStack.pop()); }
 function redo(){ if(!G.redoStack.length) return; G.undoStack.push(snap()); restore(G.redoStack.pop()); }
 function commit(){ touch(); save(); refresh(); }
@@ -2195,6 +2204,8 @@ function cleanPacked(p){
       else if(typeof v==='string'){ if(/color|fill|stroke/i.test(k)||v[0]==='#'){ if(DC_HEX.test(v)) q[k]=v; } else q[k]=dcStr(v,60); }
     }
     q.x=dcNum(o.x,-50,300,0); q.y=dcNum(o.y,-50,300,0); return q; }).filter(Boolean);
+  // x: the sport's own drill keys (football: fieldSize), short words only; the app checks the values.
+  if(p.x&&typeof p.x==='object'&&!Array.isArray(p.x)){ const x={}; let c=0; for(const [k,v] of Object.entries(p.x)) if(c<8&&/^[a-zA-Z]{1,16}$/.test(k)&&dcWord(v)){ x[k]=v; c++; } if(c) d.x=x; }
   const nObj=d.o.length;
   d.l=(Array.isArray(p.l)?p.l:[]).slice(0,250).map(l=>{
     if(!l||typeof l!=='object'||!dcWord(l.k)||!Array.isArray(l.p)) return null;
@@ -2218,14 +2229,16 @@ const LIVE_URL=`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html`;
 const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
   dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
 async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+// The sport pack's own drill keys (football: fieldSize), only the ones that are set.
+const packExtra=d=>{ const x=Object.fromEntries(Object.entries(drillExtra(d)).filter(([,v])=>v!=null)); return Object.keys(x).length?x:undefined; };
 function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
   d=surfBase(d); // always in the sport's standard surface size (data.js), so any device can fit it
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
-  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
+  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
     l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
 // Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
-function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
+function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; setDrillExtra(d,p.x); if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
   d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
@@ -2847,6 +2860,10 @@ const CHANGES=[
     '🌍 International rink: ⚙︎ Settings → Look → Rink size picks NHL (200 × 85 ft) or International (IIHF, 60 × 30 m), the wider ice used in Europe and international play, with its own goal lines, blue lines, faceoff dots, corners and crease.',
     'Your drills stretch to fit the rink you pick: players stay on their faceoff dots and shots still end at the net, and switching back gives the same drill. 3D, prints, video and ✨ AI use the rink you pick.',
     'Fix: the four neutral-zone faceoff dots on the NHL rink now sit inside the neutral zone, 5 ft from the blue lines, where they belong.']},
+  {v:'2026.12.20.5',only:'football',items:()=>[
+    'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
+    'Every play keeps its own size: This drill → Field switches it between Full, 8-man and Flag, and the players and lines move to fit (the ball stays the same distance from the goal line). Undo puts them back.',
+    'Flag formations and the flag plays in 📚 Play pack (the Flag and 7v7 playbooks) are now drawn on a real flag field. New blank plays start on the size you pick in Settings; plays you already drew stay full size.']},
   {v:'2026.12.20.4',only:'hockey',items:()=>[
     '🧍 Realistic 3D players: Lifelike players with a real rigged body, numbered jerseys, breezers, socks, gloves, helmets with visors, skates and taped sticks. Tap 🧍 in the 3D view for Lifelike, Detailed or Simple.',
     '🏒 More life in 3D: players hold the stick with both hands, stickhandle when they have the puck, wind up and follow through on shots, sweep passes, swing the free arm when skating hard, and the goalie turns to face the puck.',
@@ -4112,7 +4129,7 @@ const ACT={
     const p=old||fresh; G.plan=p; G.drill=p.drills[0]; G.undoStack=[]; G.redoStack=[]; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(old?'Sample plan reset':'Sample plan added'); },
   delPlan:()=>{ if(!confirm(`Delete the plan "${G.plan.name}" and all its drills? This can't be undone.`)) return; G.db.plans=G.db.plans.filter(p=>p!==G.plan); if(!G.db.plans.some(p=>!p.book)) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(p=>!p.book); G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
   openDrill:b=>openDrill(b.dataset.id),
-  addDrill:()=>{ const d=newDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
+  addDrill:()=>{ const d=blankDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
   dupDrill:()=>{ const d=clone(G.drill); d.id=uid(); d.name+=' (copy)'; G.plan.drills.splice(G.plan.drills.indexOf(G.drill)+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
   delDrill:()=>{ if(G.plan.drills.length<2){ toast('A plan needs at least one drill'); return; } if(!confirm(`Delete the drill "${G.drill.name}"? This can't be undone.`)) return; const i=G.plan.drills.indexOf(G.drill); G.plan.drills.splice(i,1); G.drill=G.plan.drills[Math.max(0,i-1)]; resetEditor(); touch(); saveNow(); renderAll(); },
   drillUp:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>0){ [G.plan.drills[i-1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i-1]]; touch(); save(); renderDrillList(); renderHeader(); } },
@@ -4713,7 +4730,7 @@ function startTour(){
   if(G.run&&ACT.runStop) ACT.runStop();
   if(G.cam&&G.cam!=='flat'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
   // A fresh drill in the open plan (a play, in a Playbook), so the tour never touches the coach's work.
-  const d=newDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
+  const d=blankDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
   d.objects=[]; d.lines=[];
   G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow();
   TT={i:0,drill:d,planId:G.plan.id,s:{},timer:setInterval(tourTick,300)};

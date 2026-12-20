@@ -4,6 +4,7 @@ import { animReset } from './anim.js';
 import { lineGeom, rdp } from './geometry.js';
 import { setRoster } from './people.js';
 import { applyView, refresh, renderCtx, renderDrawer, renderHeader, renderRink, renderTools } from './render.js';
+import { drillExtra, setDrillExtra } from './data.js';
 import { KIND, SNAP_TYPES, TERM } from 'sport/sport.js';
 import { getSel, objName } from './state.js';
 import { save, touch } from './storage.js';
@@ -11,9 +12,9 @@ import { placeObj } from 'sport/ui.js';
 import { R1, clone, dist, toast, uid } from './util.js';
 
 /* ================= editing ================= */
-export function snap(){ return JSON.stringify({objects:G.drill.objects,lines:G.drill.lines,view:G.drill.view,nets:G.drill.nets,stations:G.drill.stations}); }
+export function snap(){ return JSON.stringify({objects:G.drill.objects,lines:G.drill.lines,view:G.drill.view,nets:G.drill.nets,stations:G.drill.stations,...drillExtra(G.drill)}); }
 export function pushUndo(s){ G.undoStack.push(s||snap()); if(G.undoStack.length>150) G.undoStack.shift(); G.redoStack=[]; }
-export function restore(s){ Object.assign(G.drill,JSON.parse(s)); G.selection=null; G.drawing=null; animReset(true); touch(); save(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
+export function restore(s){ const v=JSON.parse(s); Object.assign(G.drill,v); setDrillExtra(G.drill,v); G.selection=null; G.drawing=null; animReset(true); touch(); save(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
 export function undo(){ if(!G.undoStack.length) return; G.redoStack.push(snap()); restore(G.undoStack.pop()); }
 export function redo(){ if(!G.redoStack.length) return; G.undoStack.push(snap()); restore(G.redoStack.pop()); }
 export function commit(){ touch(); save(); refresh(); }
