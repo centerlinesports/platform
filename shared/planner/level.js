@@ -45,6 +45,7 @@ export const FEATURES=[
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
   {id:'sound',min:'coach',say:'🔊 Drill sounds: whistle, passes, shots, saves',has:()=>!!document.querySelector('#btnSound'),sel:['#btnSound','[data-feat~=sound]']},
+  {id:'soundline',min:'pro',say:'🔊 Pick a line’s sound by hand',has:()=>!!document.querySelector('#btnSound'),sel:['[data-feat~=soundline]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
   {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]']},
   {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},

@@ -1389,6 +1389,16 @@ for (const dev of DEVICES) {
     ok(/(stickSave|pad|glove)/.test(E[2]) && /boardBang/.test(E[2]), 'rebound off the goalie to the boards: ' + E[2]);
     ok(/passHard/.test(E[3]) && /slap/.test(E[4]) && /post/.test(E[4]), 'hard pass, slap shot at the post: ' + E[3] + ' / ' + E[4]);
     ok(/goal/.test(r.noGoalie.join(' ')), 'no goalie: a goal and the horn: ' + r.noGoalie.join(' '));
+    // 🟣 Pro: pick a line's own sound. The test browser starts in Pro.
+    const own = await p.evaluate(() => { openDrill(plan.drills[1].id); const l = G.drill.lines.find(x => x.kind === 'shot'); G.selection = { kind: 'line', id: l.id }; renderCtx();
+      const sels = [...document.querySelectorAll('#ctx select[data-act=lnSnd], select[data-act=lnSnd]')]; const s0 = sels.find(x => x.dataset.v === '0');
+      s0.value = 'oneTimer'; s0.dispatchEvent(new Event('change', { bubbles: true })); const s1b = document.querySelector('select[data-act=lnSnd][data-v="1"]'); s1b.value = '-'; s1b.dispatchEvent(new Event('change', { bubbles: true }));
+      const l2 = G.drill.lines.find(x => x.id === l.id); G.A = null; animInit(); const names = G.A.steps.flatMap((st, i) => stepEvents(G.A.steps, i).map(e => e.name)); G.A = null;
+      const vis = !!document.querySelector('select[data-act=lnSnd]').offsetParent; G.settings.level = 'coach'; applyLevel(); renderCtx(); const coachHidden = [...document.querySelectorAll('select[data-act=lnSnd]')].every(x => !x.offsetParent);
+      G.settings.level = 'pro'; applyLevel(); G.selection = null; renderCtx(); return { snd: l2.snd, names, vis, coachHidden }; });
+    ok(own.snd && own.snd[0] === 'oneTimer' && own.snd[1] === '-', 'the pick is saved on the line: ' + JSON.stringify(own.snd));
+    ok(own.names.includes('oneTimer') && !own.names.includes('snap') && !/stickSave|pad|glove|blockerKick/.test(own.names.join(' ')), 'the line plays the pick, and None is silent: ' + own.names.join(' '));
+    ok(own.vis && own.coachHidden, 'line sound shows in Pro, hidden in Coach');
     await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sSnd'), 'Settings → Playback has Sounds');
     ok(await p.locator('.sndboard li').count() >= 22, 'the sound board lists every hockey sound');
     await p.click('[data-act=soundOne][data-v="14"]'); ok(await p.evaluate(() => document.querySelectorAll('.sndboard li.on').length === 1), '▶︎ plays one sound');

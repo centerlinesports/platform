@@ -33,6 +33,7 @@ export function cleanPacked(p){
     if(l.x) q.x=1; if(l.e==='pivot'||l.e==='screen') q.e=l.e;
     if(+l.dl) q.dl=dcNum(l.dl,0,10,0); if(l.sp!=null) q.sp=dcNum(l.sp,.4,2,1); if(l.w!=null) q.w=dcNum(l.w,.2,20,1);
     if(l.a!=null&&Number.isInteger(+l.a)&&+l.a>=0&&+l.a<nObj) q.a=+l.a;
+    if(l.sn&&typeof l.sn==='object'){ const sn={}; for(const k of ['0','1']) if(l.sn[k]==='-'||dcWord(l.sn[k])) sn[k]=l.sn[k]; if(Object.keys(sn).length) q.sn=sn; } // 🔊 the line's own sound (sound.js)
     if(l.solid) q.solid=true; if(l.op!=null) q.op=dcNum(l.op,.1,.9,.5);
     return q; }).filter(Boolean);
   return d; }

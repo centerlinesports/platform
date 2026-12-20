@@ -18,6 +18,8 @@
 import { G } from './g.js';
 import { saveSettings } from './data.js';
 import { ACT } from './actions.js';
+import { commit, pushUndo } from './edit.js';
+import { getSel } from './state.js';
 import { AI_PACK, SPORT } from 'sport/sport.js';
 import { $, esc, toast } from './util.js';
 
@@ -214,7 +216,8 @@ function sndStrides(tr,out,kind){ const d0=tr.delay||0, mv=tr.move||tr.dur, S=tr
   const hd=i=>{ const a=S.pts[Math.max(0,i-3)], b=S.pts[Math.min(n-1,i+3)]; return Math.atan2(b.y-a.y,b.x-a.x); };
   let x=0.12;
   while(x<mv-0.15){ const i=Math.min(n-1,Math.round((x/mv)*(n-1))), j=Math.min(n-1,i+15); let dh=Math.abs(hd(j)-hd(i)); if(dh>Math.PI) dh=2*Math.PI-dh;
-    const turn=kind!=='back'&&dh>0.3; out.push({t:d0+x,name:kind==='back'?'back':turn?'crossover':'stride'}); x+=kind==='back'?0.5:turn?0.27:0.42; } }
+    // kind 1: pick by the turn; a sound name ('back' for backward skating, or the coach's 🟣 Pro pick) is used for every stride.
+    const nm=typeof kind==='string'?kind:dh>0.3?'crossover':'stride'; out.push({t:d0+x,name:nm}); x+=nm==='back'?0.5:nm==='crossover'?0.27:nm==='stride'?0.42:0.45; } }
 // The role of the player a line starts at, for SND_PACK.from.
 function sndFromRole(st,tr){ const f=SND_PACK.from; if(!f) return null; const p0=tr.l.points[0];
   for(const o of G.drill.objects){ if(o.type!=='player'||!f[o.role]) continue; const q=st.startPos[o.id]||o; if(Math.hypot(q.x-p0.x,q.y-p0.y)<3) return f[o.role][tr.l.kind]||null; } return null; }
@@ -223,7 +226,9 @@ export function stepEvents(steps,si){
   const st=steps[si]; if(st._snd) return st._snd; const out=[];
   let endP=steps[si+1]&&steps[si+1].startPos; if(!endP){ endP={...st.startPos}; for(const tr of st.tracks) if(tr.actor){ const e=tr.S.pts[tr.S.pts.length-1]; endP[tr.actor]={x:e.x,y:e.y}; } }
   const add=(t,n)=>{ if(n) out.push({t:t-(SND_PRE[n]||0),name:n}); };
-  for(const tr of st.tracks){ const m=sndFromRole(st,tr)||SND_PACK.lines[tr.l.kind]; if(!m) continue; const d0=tr.delay||0, mv=tr.move||tr.dur;
+  for(const tr of st.tracks){ let m=sndFromRole(st,tr)||SND_PACK.lines[tr.l.kind]; if(!m) continue; const d0=tr.delay||0, mv=tr.move||tr.dur;
+    // 🟣 Pro: the coach picked this line's sound by hand (l.snd[0] start or strides, l.snd[1] end; '-' is no sound).
+    const own=tr.l.snd||{}; if(own[0]!=null||own[1]!=null){ m={...m}; for(const k of [0,1]) if(own[k]!=null){ if(k===0&&m.stride&&!m[0]) m.stride=own[0]==='-'?0:own[0]; else m[k]=own[k]==='-'?null:own[k]; } }
     if(m.mid&&tr.l.points.length>2){ const b=tr.l.points[1]; let bi=0, bd=1e9; tr.S.pts.forEach((q,i)=>{ const dd=Math.hypot(q.x-b.x,q.y-b.y); if(dd<bd){ bd=dd; bi=i; } });
       add(d0+mv*(tr.S.cum[bi]/(tr.S.len||1)),sndPick(m.mid,tr,st,endP)); }
     if(m[0]) add(d0,sndPick(m[0],tr,st,endP));
@@ -275,7 +280,8 @@ const sndCss=document.createElement('style'); sndCss.textContent=`
 .sndboard{list-style:none;margin:6px 0;padding:0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}
 .sndboard li{display:flex;align-items:center;gap:8px;padding:2px 8px 2px 4px;border-top:1px solid #eef2f7;font-size:14px}.sndboard li:first-child{border-top:0}
 .sndboard li.on{background:#e0f2fe}.sndboard button{border:0;background:none;min-width:40px;height:40px;font-size:16px;border-radius:8px}
-.sndboard b{color:#64748b;font-weight:600;min-width:22px;text-align:right}`;
+.sndboard b{color:#64748b;font-weight:600;min-width:22px;text-align:right}
+.sndln{display:flex;align-items:center;gap:4px;flex:0 0 auto}.sndln select{height:34px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:13px;max-width:170px}`;
 document.head.appendChild(sndCss);
 function sndRenderBtn(){ const b=$('#btnSound'); if(!b) return; const on=soundOn(); b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
   b.innerHTML=`${on?'🔊':'🔇'}<span class="lb">Sound</span>`; b.title=on?'Sounds on: tap to mute':'Sounds off: tap to hear the drill'; }
@@ -321,3 +327,24 @@ G.hooks.settings.push(()=>{
   const wh=$('#sSndWh'); if(wh){ wh.value=G.settings.soundWhistle==='pea'?'pea':'tweet'; wh.addEventListener('change',()=>{ G.settings.soundWhistle=wh.value; saveSettings(); sndPlayDemo(wh.value==='pea'?3:0); }); }
   p.querySelectorAll('[data-scat]').forEach(x=>x.addEventListener('change',()=>{ const m={...(G.settings.soundMute||{})}; if(x.checked) delete m[x.dataset.scat]; else m[x.dataset.scat]=true; G.settings.soundMute=m; saveSettings(); }));
 });
+
+/* ---------------- 🟣 Pro: a line's own sound ---------------- */
+// The selected line's bar gets two pickers: the sound when it starts (or its strides) and when it
+// ends. Auto is the pick above; a choice is saved on the line as l.snd = {0: name, 1: name}.
+const SND_NAME={receive:'Puck received',saucerLand:'Saucer lands',tick:'Stickhandling',boardBang:'Board bang',back:'Backward C-cuts',stride:'Strides',crossover:'Crossovers',
+  boards:'Off the boards',pass:'Tape-to-tape pass',passHard:'Hard pass',saucer:'Saucer pass',stop:'Hockey stop',glide:'Glide',wrist:'Wrist shot',snap:'Snap shot',slap:'Slap shot',oneTimer:'One-timer',
+  goal:'Goal + horn',stickSave:'Goalie stick',pad:'Pad save',glove:'Glove save',blockerKick:'Blocker to the boards',post:'Post',...SND_LABEL};
+function sndChoices(){ const used=new Set(); for(const [,seq] of sndDemo()) for(const [n] of seq) used.add(n);
+  for(const m of Object.values(SND_PACK.lines)) for(const [k,v] of Object.entries(m)){ const n=k==='every'?v[1]:v; if(typeof n==='string'&&n[0]!=='@') used.add(n); }
+  if(Object.values(SND_PACK.lines).some(m=>m.stride)) ['stride','crossover','back'].forEach(n=>used.add(n));
+  return [...used].filter(n=>SOUNDS[n]&&!['whistle','voice'].includes(SND_CAT[n])); }
+G.hooks.lineCtx.push(l=>{ const m=SND_PACK.lines[l.kind]; if(!m) return ''; const own=l.snd||{};
+  const has0=!!(m[0]||m.stride), has1=!!(m[1]||m.mid);
+  const sel=(k,lab)=>`<select data-act="lnSnd" data-v="${k}" aria-label="${lab} sound" title="${lab} sound (🟣 Pro). Auto picks it from the drill.">`+
+    `<option value="">${lab}: Auto</option><option value="-"${own[k]==='-'?' selected':''}>${lab}: None</option>`+
+    sndChoices().map(n=>`<option value="${n}"${own[k]===n?' selected':''}>${esc(SND_NAME[n]||n)}</option>`).join('')+`</select>`;
+  return `<span data-feat="soundline" class="sndln"><b>🔊 Sound</b>${has0?sel(0,m.stride&&!m[0]?'Strides':'Start'):''}${has1?sel(1,'End'):''}</span>`; });
+document.addEventListener('change',e=>{ const t=e.target; if(!t.matches||!t.matches('select[data-act=lnSnd]')) return; const sel=getSel(), l=sel&&sel.kind==='line'?sel.l:null; if(!l) return;
+  pushUndo(); const own={...(l.snd||{})}; if(t.value) own[t.dataset.v]=t.value; else delete own[t.dataset.v]; if(Object.keys(own).length) l.snd=own; else delete l.snd;
+  if(t.value&&t.value!=='-'){ const was=G.settings.sound, mute=G.settings.soundMute; G.settings.sound=true; G.settings.soundMute={}; sndUnlock(); sndPlay(t.value,0.001); G.settings.sound=was; G.settings.soundMute=mute; }
+  commit(); });
