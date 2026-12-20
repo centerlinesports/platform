@@ -5,12 +5,12 @@ import { G } from '../../shared/planner/g.js';
 import { NET_DIRS, netDirOf } from '../../shared/planner/constants.js';
 import { saveSettings } from '../../shared/planner/data.js';
 import { commit, pushUndo } from '../../shared/planner/edit.js';
-import { FIELD_STYLES, ballMarkup, centerInner, lineMarkup, netIcon, netInner, objMarkup, rinkMarkup } from './markup.js';
+import { FIELD_STYLES, ballMarkup, centerInner, defaultSize, fieldKey, geom, lineMarkup, netIcon, netInner, objMarkup, rinkMarkup } from './markup.js';
 import { closeModal, colorRowH, openModal } from '../../shared/planner/menu.js';
-import { FP_BLOCKS, FP_ROUTES, fpBlockPlan, fpLinemen, fpLn, fpRoutePts } from './plays.js';
-import { renderCtx, renderRink, renderTools, segH } from '../../shared/planner/render.js';
-import { FW, GEAR, isGoal } from './sport.js';
-import { getSel } from '../../shared/planner/state.js';
+import { FP_BLOCKS, FP_ROUTES, fpBlockPlan, fpLinemen, fpLn, fpMap, fpRoutePts } from './plays.js';
+import { applyView, refresh, renderCtx, renderHeader, renderRink, renderTools, segH } from '../../shared/planner/render.js';
+import { FIELD_CHOICES, FIELD_SIZES, FW, GEAR, isGoal, sizeOfChoice } from './sport.js';
+import { canEdit, getSel } from '../../shared/planner/state.js';
 import { $, R1, esc, toast, uid } from '../../shared/planner/util.js';
 
 /* ================= sport pack: football controls ================= */
@@ -29,10 +29,12 @@ export function objCtxTopH(o){ if(o.type!=='player'||o.team==='B') return '';
 // The step routes and blocks go in: after the snap (a pass in step 1) or step 1.
 const fbStep=()=>G.drill.lines.some(l=>l.step===1&&l.kind==='pass')?2:1;
 const fbBallY=()=>{ const b=G.drill.objects.find(x=>x.type==='puck'); return b?b.y:FW/2; };
+// Routes stay 2 units inside the sidelines of the field the play is on.
+const fbRtY=()=>{ const g=geom(); return [g.y0+2,g.y1-2]; };
 // Lines that start on this player in step s (the ones a new route or block replaces).
 const fbOwnLines=(o,s)=>G.drill.lines.filter(l=>l.step===s&&l.kind!=='pass'&&l.kind!=='shot'&&Math.hypot(l.points[0].x-o.x,l.points[0].y-o.y)<2.5);
 // A small picture of a route, turned so the player runs up the screen.
-function fbRouteIcon(o,code){ const r=fpRoutePts(o,code,fbBallY()); if(!r) return '';
+function fbRouteIcon(o,code){ const r=fpRoutePts(o,code,fbBallY(),undefined,fbRtY()); if(!r) return '';
   const pts=r.pts.map(([x,y])=>({x:y-o.y,y:-(x-o.x)})), xs=pts.map(p=>p.x), ys=pts.map(p=>p.y), pad=4;
   const x0=Math.min(...xs,-6)-pad, x1=Math.max(...xs,6)+pad, y0=Math.min(...ys,-10)-pad, y1=Math.max(...ys,4)+pad;
   return `<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="48" height="48" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><line x1="${x0}" x2="${x1}" y1="-1.5" y2="-1.5" stroke="#94a3b8" stroke-width=".6" stroke-dasharray="1.5 1.5"/>${lineMarkup({kind:r.kind,color:'#111827',end:r.end,points:pts},{w:Math.max(x1-x0,y1-y0)/70})}<circle r="2.4" fill="#1d4ed8"/></svg>`; }
@@ -46,6 +48,10 @@ function fbOpenBlock(){ G.fbDir=G.fbDir||1;
    <div class="plist">${FP_BLOCKS.map(([k,l,t])=>`<button class="btn" data-act="fbBlockGo" data-v="${k}"><b>${esc(l)}</b><span>${esc(t)}</span></button>`).join('')}</div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 const fbCss=document.createElement('style'); fbCss.textContent=`#ctx .clab{order:-2} #ctx .fblead{order:-1;flex:0 0 auto;font-weight:700}
+.fbmk,#fbSize{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:14px;font-weight:600}
+#fbSize{margin:8px 0 2px}.fbmk .pbseg,#fbSize .pbseg{display:flex;gap:4px;flex-wrap:wrap}
+.fbmk .pbseg button,#fbSize .pbseg button{white-space:nowrap;border:1.5px solid var(--line,#e2e8f0);background:#fff;border-radius:9px;padding:6px 10px;font:inherit;font-size:13.5px;color:inherit;min-height:36px}
+.fbmk .pbseg button.on,#fbSize .pbseg button.on{border-color:#2563eb;background:#eff6ff;color:#1e3a8a}.fbmk small{flex-basis:100%;font-weight:400;font-size:12.5px;opacity:.75}
 .fbroutes{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:6px 0}
 .fbr{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:6px 4px;font-size:12.5px;color:inherit}
 .fbr b{font:700 13px ui-monospace,Menlo,monospace;color:#b91c1c}`; document.head.append(fbCss);
@@ -57,7 +63,7 @@ export function placeObj(o,p){
 // Buttons the core's ACT table does not know.
 export const PACK_ACT={
   fbRoute:fbOpenRoute, fbBlock:fbOpenBlock,
-  fbRouteGo:b=>{ const s=getSel(), o=s&&s.o; if(!o) return closeModal(); const r=fpRoutePts(o,b.dataset.v,fbBallY()); if(!r) return; const st=fbStep();
+  fbRouteGo:b=>{ const s=getSel(), o=s&&s.o; if(!o) return closeModal(); const r=fpRoutePts(o,b.dataset.v,fbBallY(),undefined,fbRtY()); if(!r) return; const st=fbStep();
     pushUndo(); const old=new Set(fbOwnLines(o,st).map(l=>l.id)); G.drill.lines=G.drill.lines.filter(l=>!old.has(l.id));
     const l=fpLn(r.kind,r.pts,st,r.kind==='block'?'#111827':G.lineColor,r.end?{end:r.end}:{}); l.id=uid(); G.drill.lines.push(l); closeModal(); commit();
     toast(`${FP_ROUTES.find(x=>x[0]===b.dataset.v)[1]} for ${o.role}${o.num||''} (step ${st})`); },
@@ -69,11 +75,34 @@ export const PACK_ACT={
   netDir:b=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=NET_DIRS.find(d=>d[0]===b.dataset.v)[2]; commit(); } else { G.netDir=b.dataset.v; renderCtx(); } },
   rotL:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)-45+360)%360; commit(); } },
   rotR:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
+  // Settings → Look → Field size (per device): the hash marks on full fields and the size new
+  // blank plays start on. An empty play on show changes with it; a drawn one keeps its own size.
+  fbFieldSize:b=>{ const c=b.dataset.v; if(!FIELD_CHOICES.some(([k])=>k===c)) return; G.settings.fieldSize=c; saveSettings();
+    const k=sizeOfChoice(c), d=G.drill, empty=d&&!d.objects.length&&!d.lines.length;
+    if(empty&&canEdit()&&fieldKey(d)!==k){ if(k==='full') delete d.fieldSize; else d.fieldSize=k; if(k==='flag') d.view='full'; commit(); }
+    G.zoom=null; applyView(); renderHeader(); renderRink(); refresh(); const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); fbRenderSize();
+    const lab=FIELD_CHOICES.find(([x])=>x===c)[1];
+    toast(k==='full'?`${lab} hash marks on full fields`+(fieldKey(d)!=='full'?'. This play is on a smaller field: change it under This drill → Field.':''):`New plays start on the ${FIELD_SIZES[k].short.toLowerCase()} field`+(empty||fieldKey(d)===k?'':'. This play keeps its size: change it under This drill → Field.')); },
+  // This drill → Field: the size of the play on show. Players and lines move with it (fpMap).
+  fbDrillSize:b=>{ const k=b.dataset.v, d=G.drill; if(!FIELD_SIZES[k]||!canEdit()) return; const from=fieldKey(d); if(from===k) return;
+    pushUndo(); const m=fpMap(from,k); for(const o of d.objects) Object.assign(o,m(o)); for(const l of d.lines) l.points=l.points.map(m);
+    if(k==='full') delete d.fieldSize; else d.fieldSize=k;
+    // A whole flag field fits where a full field's half did, so a flag play shows all of it.
+    if(k==='flag') d.view='full'; G.zoom=null; applyView(); renderHeader(); renderRink(); commit(); fbRenderSize();
+    toast(`${FIELD_SIZES[k].label}: players and lines moved to fit`); },
 };
+// This drill → Field (the box under the goalposts tick box in app.html).
+function fbRenderSize(){ const box=$('#fbSize'); if(!box) return; const k=fieldKey(G.drill), dis=canEdit()?'':' disabled';
+  box.innerHTML=`<span>Field</span><div class="pbseg">${Object.entries(FIELD_SIZES).map(([v,S])=>`<button class="${v===k?'on':''}" data-act="fbDrillSize" data-v="${v}" aria-pressed="${v===k}"${dis}>${S.short}</button>`).join('')}</div>`; }
+// A blank new play starts on the field size in Settings.
+G.initBlank=d=>{ const k=defaultSize(); if(k!=='full') d.fieldSize=k; };
 // Settings changes from older versions of this app, before the core checks the values.
 export function migrateSettings(){
   if(G.settings.printWhite){ G.settings.printStyle='white'; } delete G.settings.printWhite;
   if(!['none','crest','shield','image'].includes(G.settings.center.type)) G.settings.center.type='none';
+  if(!FIELD_CHOICES.some(([k])=>k===G.settings.fieldSize)) G.settings.fieldSize='hs';
+  // Runs once at startup, after every module has loaded, so the core's hook lists exist now.
+  if(!G.fbHooked&&G.hooks){ G.fbHooked=true; G.hooks.drawer.push(fbRenderSize); }
 }
 // Help → How to use: the lines about placing things, players and lines.
 export const HELP_TOP=`<li><b>Place:</b> pick Player, Coach, Ball, Cone, Marker, Pole, Training gear (dummy, bag, sled, ladder, hurdle) or Goalpost, then tap the field. Drag anything to move it.</li>
@@ -81,9 +110,13 @@ export const HELP_TOP=`<li><b>Place:</b> pick Player, Coach, Ball, Cone, Marker,
   <li><b>Lines:</b> pick Route, Backpedal, Ball carrier, Motion, Block, Pass or Kick. Drag to draw a curve, or tap points and press Finish (or tap the last point again). Starting on a player links the line to that player.</li>
   <li><b>Edit a line:</b> Select, tap the line, then drag its dots, or change its type, color, step, end, delay or speed.</li>
   <li><b>Animate:</b> give lines step numbers. Everything in step 1 moves together, then step 2, and so on. A pass or kick moves the ball that sits at the start of the line (a snap or handoff is a short pass). Press Play, or Step ▸ for one step at a time.</li>`;
-export function rinkTilesH(){ const cur=G.settings.field||'stripes'; let h='';
+// Settings → Look: the field styles (drawn on a full field), then the field size as a full-width
+// row. The row comes last so 🟢 Rookie's "first three tiles" rule (level.js) still counts tiles only.
+export function rinkTilesH(){ const cur=G.settings.field||'stripes', fs=G.settings.fieldSize||'hs'; let h=''; G.fieldOverride='full';
   for(const [k,v] of Object.entries(FIELD_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="-6 -6 212 ${R1(FW+12)}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(/ \(.*\)$/,''))}</button>`; }
-  G.themeOverride=null; return h; }
+  G.themeOverride=null; G.fieldOverride=null;
+  h+=`<div class="fbmk"><span>Field size</span><div class="pbseg">${FIELD_CHOICES.map(([k,l])=>`<button class="${k===fs?'on':''}" data-act="fbFieldSize" data-v="${k}" aria-pressed="${k===fs}">${l}</button>`).join('')}</div><small>High school, College and NFL set the hash marks on full fields. 8-man is 80 × 40 yards, Flag 70 × 30 with no-run zones. New blank plays start on this field; each play keeps its own size (This drill → Field). Flag plays from the play pack are always on the flag field.</small></div>`;
+  return h; }
 export function centerTilesH(){ const cur=G.settings.center.type||'none';
   const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['image','My image']];
   return items.map(([k,l])=>{ let g=k==='none'?'':centerInner(k,'tile'+k); if(k==='image'&&!g) g='<text y="3" font-size="10" text-anchor="middle" fill="#94a3b8" font-family="Helvetica">＋</text>';

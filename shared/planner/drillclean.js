@@ -24,6 +24,8 @@ export function cleanPacked(p){
       else if(typeof v==='string'){ if(/color|fill|stroke/i.test(k)||v[0]==='#'){ if(DC_HEX.test(v)) q[k]=v; } else q[k]=dcStr(v,60); }
     }
     q.x=dcNum(o.x,-50,300,0); q.y=dcNum(o.y,-50,300,0); return q; }).filter(Boolean);
+  // x: the sport's own drill keys (football: fieldSize), short words only; the app checks the values.
+  if(p.x&&typeof p.x==='object'&&!Array.isArray(p.x)){ const x={}; let c=0; for(const [k,v] of Object.entries(p.x)) if(c<8&&/^[a-zA-Z]{1,16}$/.test(k)&&dcWord(v)){ x[k]=v; c++; } if(c) d.x=x; }
   const nObj=d.o.length;
   d.l=(Array.isArray(p.l)?p.l:[]).slice(0,250).map(l=>{
     if(!l||typeof l!=='object'||!dcWord(l.k)||!Array.isArray(l.p)) return null;

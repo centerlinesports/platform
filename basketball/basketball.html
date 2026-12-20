@@ -360,7 +360,7 @@ const G = {};
 // The court drawing is in markup.js and the basketball-only controls are in ui.js.
 
 /* ================= sport pack: basketball ================= */
-const APP_VERSION='2026.12.20.4';
+const APP_VERSION='2026.12.20.6';
 // id names the saved data (IndexedDB 'basketballPlanner', localStorage 'basketballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Court: 94 × 50 feet drawn 200 units long (the length every planner uses), so FT units per foot.
@@ -478,6 +478,15 @@ const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 
 /* ================= data ================= */
 function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[],coaches:[],focus:[]},objects:[],lines:[]}; }
+// A new empty drill or play the coach starts from scratch (＋ Drill, a blank ＋ Play, the tour):
+// the sport pack may set it up through G.initBlank (football: the field size in Settings).
+function blankDrill(name){ const d=newDrill(name); if(G.initBlank) G.initBlank(d); return d; }
+// SPORT.drillKeys: extra drill keys a sport pack keeps on its drills (football: fieldSize), each
+// with the values it may have. drillExtra reads them (null when unset, so undo can clear them);
+// setDrillExtra writes them back, dropping unknown values.
+const DRILL_KEYS=SPORT.drillKeys||{};
+function drillExtra(d){ const o={}; for(const k in DRILL_KEYS) o[k]=d&&d[k]!=null?d[k]:null; return o; }
+function setDrillExtra(d,x){ for(const k in DRILL_KEYS){ const v=x?x[k]:null; if(v!=null&&DRILL_KEYS[k].includes(v)) d[k]=v; else delete d[k]; } return d; }
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[],coaches:Array.isArray(st.coaches)?st.coaches.map(x=>String(x||'').slice(0,30)):[],focus:Array.isArray(st.focus)?st.focus.map(x=>String(x||'').slice(0,80)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   if(d.video!=null&&!(typeof d.video==='string'&&/^https:\/\/\S+$/i.test(d.video))) delete d.video; if(d.useLines!=null){ const u={}; if(d.useLines&&typeof d.useLines==='object') for(const [k,v] of Object.entries(d.useLines)) if(+v>=1&&+v<=9) u[k]=+v; if(Object.keys(u).length) d.useLines=u; else delete d.useLines; }
@@ -1692,9 +1701,9 @@ function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.t
 // Editing: add, move, copy, delete, undo.
 
 /* ================= editing ================= */
-function snap(){ return JSON.stringify({objects:G.drill.objects,lines:G.drill.lines,view:G.drill.view,nets:G.drill.nets,stations:G.drill.stations}); }
+function snap(){ return JSON.stringify({objects:G.drill.objects,lines:G.drill.lines,view:G.drill.view,nets:G.drill.nets,stations:G.drill.stations,...drillExtra(G.drill)}); }
 function pushUndo(s){ G.undoStack.push(s||snap()); if(G.undoStack.length>150) G.undoStack.shift(); G.redoStack=[]; }
-function restore(s){ Object.assign(G.drill,JSON.parse(s)); G.selection=null; G.drawing=null; animReset(true); touch(); save(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
+function restore(s){ const v=JSON.parse(s); Object.assign(G.drill,v); setDrillExtra(G.drill,v); G.selection=null; G.drawing=null; animReset(true); touch(); save(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
 function undo(){ if(!G.undoStack.length) return; G.redoStack.push(snap()); restore(G.undoStack.pop()); }
 function redo(){ if(!G.redoStack.length) return; G.undoStack.push(snap()); restore(G.redoStack.pop()); }
 function commit(){ touch(); save(); refresh(); }
@@ -2591,6 +2600,8 @@ function cleanPacked(p){
       else if(typeof v==='string'){ if(/color|fill|stroke/i.test(k)||v[0]==='#'){ if(DC_HEX.test(v)) q[k]=v; } else q[k]=dcStr(v,60); }
     }
     q.x=dcNum(o.x,-50,300,0); q.y=dcNum(o.y,-50,300,0); return q; }).filter(Boolean);
+  // x: the sport's own drill keys (football: fieldSize), short words only; the app checks the values.
+  if(p.x&&typeof p.x==='object'&&!Array.isArray(p.x)){ const x={}; let c=0; for(const [k,v] of Object.entries(p.x)) if(c<8&&/^[a-zA-Z]{1,16}$/.test(k)&&dcWord(v)){ x[k]=v; c++; } if(c) d.x=x; }
   const nObj=d.o.length;
   d.l=(Array.isArray(p.l)?p.l:[]).slice(0,250).map(l=>{
     if(!l||typeof l!=='object'||!dcWord(l.k)||!Array.isArray(l.p)) return null;
@@ -2614,13 +2625,15 @@ const LIVE_URL=`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html`;
 const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
   dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
 async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+// The sport pack's own drill keys (football: fieldSize), only the ones that are set.
+const packExtra=d=>{ const x=Object.fromEntries(Object.entries(drillExtra(d)).filter(([,v])=>v!=null)); return Object.keys(x).length?x:undefined; };
 function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
-  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
+  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
     l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
 // Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
-function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
+function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; setDrillExtra(d,p.x); if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
   d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
@@ -3153,7 +3166,11 @@ function openSettings(tab){
    <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select>
    <div data-feat="hl" style="display:contents"><span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div></div>
   <p class="note" data-feat="hl" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
-  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p></div>
+  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>
+  ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+   <span>Players</span><select id="sLook3d"><option value="lifelike">Lifelike (rigged 3D body)</option><option value="detailed">Detailed (helmets, numbered jerseys)</option><option value="simple">Simple (fastest)</option></select>
+   <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select></div>
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Plain arena or Simple players.</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -3164,8 +3181,9 @@ function openSettings(tab){
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
+  if($('#sLook3d')){ $('#sLook3d').value=['lifelike','detailed','simple'].includes(G.settings.look3d)?G.settings.look3d:'lifelike'; $('#sFx3d').value=G.settings.fx3d===false?'off':'on'; for(const id of ['#sLook3d','#sFx3d']) $(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
   for(const f of G.hooks.settings) f();
@@ -3233,8 +3251,17 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.20.4',items:()=>[
+  {v:'2026.12.20.6',items:()=>[
     'A shorter line menu that fits every screen, even an iPhone with Display Zoom. Select a line and the bar shows one button each for the line type ▾, color ▾, Step, End ▾ and ⋯ More. Tap one to pick from a small menu. ⋯ More holds Moves (who follows the line), Start delay, Speed'+(SPORT.id==='hockey'?', lane Shade':'')+', Copy, Duplicate and Delete.']},
+  {v:'2026.12.20.5',only:'football',items:()=>[
+    'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
+    'Every play keeps its own size: This drill → Field switches it between Full, 8-man and Flag, and the players and lines move to fit (the ball stays the same distance from the goal line). Undo puts them back.',
+    'Flag formations and the flag plays in 📚 Play pack (the Flag and 7v7 playbooks) are now drawn on a real flag field. New blank plays start on the size you pick in Settings; plays you already drew stay full size.']},
+  {v:'2026.12.20.4',only:'hockey',items:()=>[
+    '🧍 Realistic 3D players: Lifelike players with a real rigged body, numbered jerseys, breezers, socks, gloves, helmets with visors, skates and taped sticks. Tap 🧍 in the 3D view for Lifelike, Detailed or Simple.',
+    '🏒 More life in 3D: players hold the stick with both hands, stickhandle when they have the puck, wind up and follow through on shots, sweep passes, swing the free arm when skating hard, and the goalie turns to face the puck.',
+    '🏟 A real arena: soft shadows, ice that reflects the players and lights, light banks and a scoreboard overhead, ads on the boards, glass posts and a crowd. Settings → Playback → 3D view turns the arena effects off for older phones.',
+  ]},
   {v:'2026.12.20.3',items:()=>[
     '📝 Practice review: when you tap Finish 🏁 in Run practice, the app asks how it went. Tap 😀 Great, 🙂 OK or 😕 Rough, 👍 or 👎 and Too easy / Too hard on each drill, and add a note and what to work on next time. Review any plan later from its ⋯ menu.',
     '📄 Next practice from this one: a copy that keeps the 👍 drills, swaps each 👎 drill for one from your library, and adds a note on the drills to make easier or harder. No AI needed.',
@@ -4495,7 +4522,7 @@ const ACT={
     const p=old||fresh; G.plan=p; G.drill=p.drills[0]; G.undoStack=[]; G.redoStack=[]; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(old?'Sample plan reset':'Sample plan added'); },
   delPlan:()=>{ if(!confirm(`Delete the plan "${G.plan.name}" and all its drills? This can't be undone.`)) return; G.db.plans=G.db.plans.filter(p=>p!==G.plan); if(!G.db.plans.some(p=>!p.book)) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(p=>!p.book); G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
   openDrill:b=>openDrill(b.dataset.id),
-  addDrill:()=>{ const d=newDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
+  addDrill:()=>{ const d=blankDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
   dupDrill:()=>{ const d=clone(G.drill); d.id=uid(); d.name+=' (copy)'; G.plan.drills.splice(G.plan.drills.indexOf(G.drill)+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
   delDrill:()=>{ if(G.plan.drills.length<2){ toast('A plan needs at least one drill'); return; } if(!confirm(`Delete the drill "${G.drill.name}"? This can't be undone.`)) return; const i=G.plan.drills.indexOf(G.drill); G.plan.drills.splice(i,1); G.drill=G.plan.drills[Math.max(0,i-1)]; resetEditor(); touch(); saveNow(); renderAll(); },
   drillUp:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>0){ [G.plan.drills[i-1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i-1]]; touch(); save(); renderDrillList(); renderHeader(); } },
@@ -5098,7 +5125,7 @@ function startTour(){
   if(G.run&&ACT.runStop) ACT.runStop();
   if(G.cam&&G.cam!=='flat'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
   // A fresh drill in the open plan (a play, in a Playbook), so the tour never touches the coach's work.
-  const d=newDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
+  const d=blankDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
   d.objects=[]; d.lines=[];
   G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow();
   TT={i:0,drill:d,planId:G.plan.id,s:{},timer:setInterval(tourTick,300)};
@@ -5469,14 +5496,14 @@ function pbGoPractice(){ if(!isBook(G.plan)) return; G.pbLastPlay=G.drill.id; co
   G.plan=ps.find(p=>p.id===G.pbLastPrac)||[...ps].sort((a,b)=>(b.updated||0)-(a.updated||0))[0]; G.drill=G.plan.drills.find(d=>d.id===G.pbPracDrill)||G.plan.drills[0]; resetEditor(); saveNow(); }
 
 /* ---------------- linked team periods ---------------- */
-const pbSig=p=>{ const s=JSON.stringify([p.objects,p.lines,p.captions,p.view]); let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return String(h>>>0); };
+const pbSig=p=>{ const s=JSON.stringify([p.objects,p.lines,p.captions,p.view,...(Object.keys(DRILL_KEYS).length?[drillExtra(p)]:[])]); let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return String(h>>>0); };
 const linkedPlays=d=>{ const b=bookOf(); return b&&Array.isArray(d.plays)?d.plays.map(id=>b.drills.find(x=>x.id===id)).filter(Boolean):[]; };
 // Copy the play on show into the practice drill if the play changed since it was copied.
 function syncLinked(d){
   if(!d||!Array.isArray(d.plays)||!d.plays.length) return false; const b=bookOf(); if(!b) return false;
   const ix=Math.max(0,Math.min(+d.playIx||0,d.plays.length-1)), p=b.drills.find(x=>x.id===d.plays[ix]); if(!p) return false;
   const sig=pbSig(p); if(d.playSig===sig) return false;
-  const c=clone(p); d.objects=c.objects; d.lines=c.lines; d.captions=c.captions||{}; d.view=c.view; d.nets=c.nets; d.playSig=sig; return true; }
+  const c=clone(p); d.objects=c.objects; d.lines=c.lines; d.captions=c.captions||{}; d.view=c.view; d.nets=c.nets; setDrillExtra(d,c); d.playSig=sig; return true; }
 
 /* ---------------- hooks into the core ---------------- */
 G.hooks.pre.push(()=>{
@@ -5650,7 +5677,8 @@ function pbRenderLinkBox(ed){ const box=$('#pbPlay'), d=G.drill, ps=linkedPlays(
 
 /* ---------------- new play, formations, flip ---------------- */
 const pbFreshObjs=objs=>clone(objs).map(o=>({...o,id:uid()}));
-function pbNewPlayFrom(objs,formation,name,view){ const b=bookOf(); const d=newDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
+// extra: the formation's drill keys (football: its field size); none for a blank play.
+function pbNewPlayFrom(objs,formation,name,view,extra){ const b=bookOf(); const d=extra?setDrillExtra(newDrill(name),extra):blankDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
   b.drills.push(d); G.plan=b; G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); if(isNarrow()) closeDrawer(); renderAll(); }
 function pbNextName(f){ const b=bookOf(); let n=1; while(b.drills.some(x=>x.name===`${f} ${n}`)) n++; return `${f} ${n}`; }
 function pbOpenNew(){
@@ -5756,11 +5784,11 @@ Object.assign(ACT,{
   pbForm:(b,e)=>{ if(e&&e.target.closest('[data-act="pbFormDel"]')) return ACT.pbFormDel(e.target.closest('[data-act="pbFormDel"]'));
     const v=b.dataset.v; if(v==='blank') return pbNewPlayFrom([],'',pbNextName('Play'));
     const f=v[0]==='c'?(bookOf().formations||[])[+v.slice(1)]:PLAYBOOK.formations[+v.slice(1)]; if(!f) return;
-    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name),f.view); toast('Players are lined up. Draw the routes and blocks.'); },
+    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name),f.view,v[0]==='c'?f:(f.drill||{})); toast('Players are lined up. Draw the routes and blocks.'); },
   pbFormDel:b=>{ const fs=bookOf().formations||[], f=fs[+b.dataset.v]; if(!f||!confirm(`Delete the formation “${f.name}”? Plays drawn from it stay as they are.`)) return; fs.splice(+b.dataset.v,1); G.plan.updated=Date.now(); saveNow(); pbOpenNew(); },
   pbSaveForm:()=>{ const objs=G.drill.objects.filter(o=>o.type==='player'||o.type==='puck'); if(!objs.length){ toast('Put players on the field first'); return; }
     const name=prompt('Formation name',G.drill.formation||''); if(name===null) return; const nm=name.trim()||'My formation', b=bookOf();
-    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs)}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
+    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs),...Object.fromEntries(Object.entries(drillExtra(G.drill)).filter(([,v])=>v!=null))}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
   pbAI:()=>{ closeModal(); ACT.aiOpen(); },
   pbPack:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenPack(); },
   pbPackF:b=>{ G.pbPackF=b.dataset.v; pbPackRenderList(); },
@@ -6102,7 +6130,7 @@ const FEATURES=[
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
-  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]']},
+  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]','[data-feat~=v3]']},
   {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},
   {id:'tools',min:'pro',say:'Extra tools: '+PRO_TOOLS.map(t=>(KIND[t]&&KIND[t].label)||OBJ_NAMES[t]||t).join(', '),has:()=>PRO_TOOLS.length>0,
    sel:PRO_TOOLS.map(t=>`[data-act=kind][data-v="${t}"]:not(.on)`)},

@@ -285,6 +285,7 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
      <div class="mrow"><span class="lbl" id="dMinL">Minutes</span><span class="step"><button class="edit-only" data-act="minStep" data-v="-1" aria-label="One minute less">−</button><input id="dMin" type="number" min="0" max="180" inputmode="numeric" aria-labelledby="dMinL"><button class="edit-only" data-act="minStep" data-v="1" aria-label="One minute more">＋</button></span></div>
      <div id="stnBox"></div>
      <label class="chk"><input id="dNets" type="checkbox"> Goalposts in normal position</label>
+     <div id="fbSize"></div>
     </div>
     <div id="capBox"></div>
     <label class="fld">Notes<textarea id="dNotes" rows="6" placeholder="Setup, coaching points, progressions…"></textarea></label>
@@ -360,7 +361,7 @@ const G = {};
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-const APP_VERSION='2026.12.20.4';
+const APP_VERSION='2026.12.20.6';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -369,7 +370,33 @@ const APP_VERSION='2026.12.20.4';
 const FL=200, YD=200/120, FW=Math.round(160/3*YD*100)/100, CY=FW/2, GL=Math.round(10*YD*100)/100;
 // High school hash marks: 53 ft 4 in (17.78 yards) in from each sideline, so they split the width in thirds.
 const HASH=Math.round(160/9*YD*100)/100;
-const SPORT={id:'football',name:'Football',title:'Football Playbook',emoji:'🏈',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:CY,r:15},since:'2026.12.19.10'};
+// Field sizes. Every play and drill has its own (d.fieldSize: none = full, 'eight' or 'flag');
+// Settings → Look → Field size picks the hash marks on full fields and the size new blank plays
+// start on. len: yards between the goal lines, wid: yards wide, ez: end zone depth, hash: hash
+// marks in from each sideline in yards (null: none; full fields use HASHES). Smaller fields are
+// drawn centered on the full field's middle (x=100, y=CY) at the same 1 yard = YD units, so a
+// player is the same size on every field and the 50-yard line logo stays in the middle.
+// Real sizes: NFHS 8-player (80 × 40, 15-yard side zones); NFL FLAG 5v5 (30 × 70 with two
+// 10-yard end zones, no-run zones 5 yards before each goal line and each side of midfield).
+const FIELD_SIZES={full:{label:'Full field (100 yd)',short:'Full',len:100,wid:160/3,ez:10},
+  eight:{label:'8-man / youth (80 × 40 yd)',short:'8-man',len:80,wid:40,ez:10,hash:15},
+  flag:{label:'Flag (70 × 30 yd)',short:'Flag',len:50,wid:30,ez:10,hash:null,noRun:true,noPosts:true}};
+// Hash marks on a full field, in yards from each sideline: high school 53 ft 4 in, college 60 ft
+// (40 ft apart), NFL 70 ft 9 in (18 ft 6 in apart, the width of the goalposts).
+const HASHES={hs:{label:'High school',hash:160/9},college:{label:'College',hash:20},nfl:{label:'NFL',hash:70.75/3}};
+// Settings → Look → Field size: the five choices, in order.
+const FIELD_CHOICES=[['hs','High school'],['college','College'],['nfl','NFL'],['eight','8-man / youth'],['flag','Flag']];
+const sizeOfChoice=c=>c==='eight'||c==='flag'?c:'full';
+// Where everything is on a field of size k ('full', 'eight', 'flag') with hash marks hk.
+// x0..x1 and y0..y1: the end lines and sidelines; gl, gr: the goal lines; hash: units in from
+// each sideline (null: no hash marks).
+function fieldGeom(k,hk){ const S=FIELD_SIZES[k]||FIELD_SIZES.full, L=(S.len+2*S.ez)*YD, W=S.wid*YD, r=v=>Math.round(v*100)/100;
+  const x0=r(FL/2-L/2), y0=r(CY-W/2), h=S.hash!==undefined?S.hash:(HASHES[hk]||HASHES.hs).hash;
+  return {k:FIELD_SIZES[k]?k:'full',S,x0,x1:r(x0+L),y0,y1:r(y0+W),w:r(L),h:r(W),gl:r(x0+S.ez*YD),gr:r(x0+L-S.ez*YD),mid:FL/2,len:S.len,hash:h==null?null:r(h*YD)}; }
+const SPORT={id:'football',name:'Football',title:'Football Playbook',emoji:'🏈',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:CY,r:15},since:'2026.12.19.10',
+  // Extra drill keys that travel with a drill (undo, links, the exchange, linked team periods,
+  // saved formations), each with the values it may have. fieldSize: see FIELD_SIZES.
+  drillKeys:{fieldSize:['eight','flag']}};
 // Words the shared screens use for this sport.
 const TERM={surface:'field',Surface:'Field',area:'field',ball:'ball',Ball:'Ball',center:'midfield logo',Center:'Midfield logo',centerTip:'double-tap the 50-yard line on the field',moveLines:'Running lines'};
 // skate/back/carry are the core's movement kinds; move:true makes Block and Motion move a player too.
@@ -401,7 +428,7 @@ const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach']},
   {id:'running',label:'Running',tools:['skate','back','carry','motion','block']},
   {id:'passing',label:'Pass & kick',tools:['pass','shot']},
   {id:'labels',label:'Labels',tools:['text','number']}];
-const DEF_SETTINGS={teams:{A:{name:'Offense',color:'#1d4ed8'},B:{name:'Defense',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all'};
+const DEF_SETTINGS={teams:{A:{name:'Offense',color:'#1d4ed8'},B:{name:'Defense',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,field:'stripes',fieldSize:'hs',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all'};
 // Field styles (Settings → Look). st: mowing stripes every 5 yards; ez: end zone fill (team = team colors).
 const FIELDS={stripes:{label:'Striped grass',bg:'#4e9a4e',st:{c:'#5aa85a'},ez:'#3f8a42',ln:'#fff'},
   team:{label:'Stadium (end zones in team colors)',bg:'#3f9a46',st:{c:'#48a650'},ez:'team',ln:'#fff'},
@@ -476,6 +503,15 @@ const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 
 /* ================= data ================= */
 function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},stations:{n:0,every:5,names:[],coaches:[],focus:[]},objects:[],lines:[]}; }
+// A new empty drill or play the coach starts from scratch (＋ Drill, a blank ＋ Play, the tour):
+// the sport pack may set it up through G.initBlank (football: the field size in Settings).
+function blankDrill(name){ const d=newDrill(name); if(G.initBlank) G.initBlank(d); return d; }
+// SPORT.drillKeys: extra drill keys a sport pack keeps on its drills (football: fieldSize), each
+// with the values it may have. drillExtra reads them (null when unset, so undo can clear them);
+// setDrillExtra writes them back, dropping unknown values.
+const DRILL_KEYS=SPORT.drillKeys||{};
+function drillExtra(d){ const o={}; for(const k in DRILL_KEYS) o[k]=d&&d[k]!=null?d[k]:null; return o; }
+function setDrillExtra(d,x){ for(const k in DRILL_KEYS){ const v=x?x[k]:null; if(v!=null&&DRILL_KEYS[k].includes(v)) d[k]=v; else delete d[k]; } return d; }
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[],coaches:Array.isArray(st.coaches)?st.coaches.map(x=>String(x||'').slice(0,30)):[],focus:Array.isArray(st.focus)?st.focus.map(x=>String(x||'').slice(0,80)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   if(d.video!=null&&!(typeof d.video==='string'&&/^https:\/\/\S+$/i.test(d.video))) delete d.video; if(d.useLines!=null){ const u={}; if(d.useLines&&typeof d.useLines==='object') for(const [k,v] of Object.entries(d.useLines)) if(+v>=1&&+v<=9) u[k]=+v; if(Object.keys(u).length) d.useLines=u; else delete d.useLines; }
@@ -593,6 +629,15 @@ const FP_FORMS=[
   fpF('f7empty','7v7 Empty','Flag 7v7','flag',fpNone,[['C',1,131.5,C],['QB',1,126,C],['WR',1,132,10],['WR',2,130,22],['RB',1,130,C+10],['WR',3,130,W-22],['WR',4,132,W-10]],{ball:1}),
   fpF('f7d','7v7 Defense (Cover 2)','Flag 7v7','flag',()=>[...fpMk([['C',1,131.5,C],['QB',1,126,C],['RB',1,126,C+5],['WR',1,132,12],['WR',2,130,24],['WR',3,130,W-24],['WR',4,132,W-12]]),fpBall()],[['DL',1,145.2,C,'B'],['CB',1,139,12,'B'],['CB',2,139,W-12,'B'],['LB',1,142,C-8,'B'],['LB',2,142,C+8,'B'],['S',1,154,C-15,'B'],['S',2,154,C+15,'B']])];
 for(const f of FP_FORMS) if(f.ball){ const o=f.objs; f.objs=()=>[...o(),fpBall()]; delete f.ball; }
+// Moving a play from one field size to another (from, to: 'full', 'eight', 'flag'): the ball keeps
+// its distance to the goal line it attacks (the right one) and everyone keeps their place across
+// the field, squeezed or stretched to the new width. Depth stays in real yards.
+function fpMap(from,to){ const a=fieldGeom(from), b=fieldGeom(to), ky=b.h/a.h, dx=b.gr-a.gr;
+  const f=p=>({x:fpR(p.x+dx),y:fpR(CY+(p.y-CY)*ky)}); f.ky=ky; f.dx=dx; return f; }
+// Flag formations are written for the full field above and drawn on the flag field (FIELD_SIZES.flag):
+// the ball ends up 30 yards from the goal line, the receivers inside the narrow sidelines.
+// New plays from them start on the flag field, on the Full field view (the whole flag field).
+for(const f of FP_FORMS) if(f.side==='flag'){ const o=f.objs, m=fpMap('full','flag'); f.objs=()=>o().map(q=>({...q,...m(q)})); f.view='full'; f.drill={fieldSize:'flag'}; }
 const fpForm=id=>FP_FORMS.find(f=>f.id===id);
 
 /* ================= route tree ================= */
@@ -620,10 +665,11 @@ const FP_ROUTES=[
   ['bubble','Bubble',[[-1,1.5],[-.5,4],[.5,6]]],
   ['block','Stalk block',[[3,0]],{kind:'block'}],
   ['pro','Pass protect',[[.8,-2]],{kind:'block'}]];
-// The points (field units) of a route for a player at p, with the ball at y=by.
-function fpRoutePts(p,code,by,side){
+// The points (field units) of a route for a player at p, with the ball at y=by. yb: the
+// [top, bottom] a route stays inside (2 units in from the sidelines of the field it's on).
+function fpRoutePts(p,code,by,side,yb=[2,fpW-2]){
   const r=FP_ROUTES.find(x=>x[0]===code); if(!r) return null;
-  const o=side||(Math.abs(p.y-by)<1?1:Math.sign(p.y-by)), clampY=y=>Math.max(2,Math.min(fpW-2,y));
+  const o=side||(Math.abs(p.y-by)<1?1:Math.sign(p.y-by)), clampY=y=>Math.max(yb[0],Math.min(yb[1],y));
   return {kind:(r[3]&&r[3].kind)||'skate',end:(r[3]&&r[3].end)||'',pts:[[p.x,p.y],...r[2].map(([f,s])=>[p.x+f*YD,clampY(p.y+s*o*YD)])]}; }
 
 /* ================= line blocking presets ================= */
@@ -676,7 +722,10 @@ function fpBuild(id,name,form,call,tags,spec,notes){
   const f=fpForm(form); if(!f) throw new Error('no formation '+form);
   const d=newDrill(name); d.view=spec.view||f.view||'half'; d.minutes=0; d.objects=f.objs(); d.lines=[];
   d.formation=f.name; d.tags=tags; d.call=call||''; d.notes=notes||'';
-  const ball=d.objects.find(o=>o.type==='puck'), bx=ball?ball.x:fpBX, by=ball?ball.y:fpC, B=([dx,dy])=>[bx+dx,by+dy];
+  // A flag play is on the flag field: spots across the field ([dx,dy] below) squeeze to its width
+  // like the formation did; routes keep their real yards inside its sidelines.
+  if(f.drill) Object.assign(d,f.drill); const fg=fieldGeom(d.fieldSize||'full'), ky=fg.h/fieldGeom('full').h, yb=[fg.y0+2,fg.y1-2];
+  const ball=d.objects.find(o=>o.type==='puck'), bx=ball?ball.x:fpBX, by=ball?ball.y:fpC, B=([dx,dy])=>[bx+dx,by+dy*ky];
   const pos={}, key=o=>o.role+o.num+(o.team==='B'&&d.objects.some(q=>q!==o&&q.team!=='B'&&q.role===o.role&&q.num===o.num)?'d':'');
   for(const o of d.objects) if(o.type==='player') pos[key(o)]=[o.x,o.y];
   const objOf=k=>d.objects.find(o=>o.type==='player'&&key(o)===k);
@@ -692,7 +741,7 @@ function fpBuild(id,name,form,call,tags,spec,notes){
   // routes
   let ci=0; const routeEnd={};
   for(const [k,code] of Object.entries(spec.r||{})){ const p=pos[k]; if(!p) throw new Error(`${id}: no player ${k}`);
-    const rt=fpRoutePts({x:p[0],y:p[1]},code,by); if(!rt) throw new Error(`${id}: no route ${code}`);
+    const rt=fpRoutePts({x:p[0],y:p[1]},code,by,undefined,yb); if(!rt) throw new Error(`${id}: no route ${code}`);
     const col=rt.kind==='block'?'#111827':(k===spec.t?FP_PAL[0]:FP_PAL[1+(ci++%5)]);
     add(rt.kind,k,rt.pts.slice(1),sAct,col,rt.end?{end:rt.end}:{}); routeEnd[k]=pos[k]; }
   if(spec.lead) add('block',spec.lead.k,spec.lead.p.map(B),sAct,'#9333ea');
@@ -713,7 +762,7 @@ function fpBuild(id,name,form,call,tags,spec,notes){
   // the throw and the run after the catch
   if(spec.t&&routeEnd[spec.t]){ const e=routeEnd[spec.t]; d.lines.push(fpLn('pass',[pos.QB1,e],sBall)); const ln=d.lines.filter(l=>l.step===sAct&&l.kind==='skate').find(l=>{ const q=l.points[l.points.length-1]; return Math.abs(q.x-e[0])<.01&&Math.abs(q.y-e[1])<.01; });
     const q=ln&&ln.points[ln.points.length-2]||{x:e[0]-1,y:e[1]}, vy=Math.sign(e[1]-q.y)*(Math.abs(e[1]-q.y)>Math.abs(e[0]-q.x)?.6:.25);
-    add('carry',spec.t,[[e[0]+9,Math.max(3,Math.min(fpW-3,e[1]+vy*9))]],sBall+1,'#dc2626'); }
+    add('carry',spec.t,[[e[0]+9,Math.max(fg.y0+3,Math.min(fg.y1-3,e[1]+vy*9))]],sBall+1,'#dc2626'); }
   for(const l of spec.ln||[]) d.lines.push(l(B,sAct));
   return {id,tags,starter:true,drill:normDrill(Object.assign(d,{formation:f.name,tags,call:call||''}))}; }
 
@@ -1408,60 +1457,92 @@ function centerMark(sfx,r){
   const g=centerInner(c.type,sfx); if(!g) return '';
   return `<g transform="translate(100 ${R1(CY)})${r?` rotate(${-r})`:''} scale(1.35)" opacity=".92">${g}</g>`;
 }
+// The field size being drawn: the drill's own (d.fieldSize; none = full). G.fieldOverride draws
+// another (the Settings tiles). Hash marks on a full field come from Settings → Look → Field size.
+G.fieldOverride=null;
+const fieldKey=(d=G.drill)=>{ const k=G.fieldOverride||(d&&d.fieldSize); return FIELD_SIZES[k]?k:'full'; };
+const hashKey=()=>{ const c=G.settings&&G.settings.fieldSize; return c==='college'||c==='nfl'?c:'hs'; };
+const geom=(d)=>fieldGeom(fieldKey(d),hashKey());
+// The size a new blank play starts on (Settings → Look → Field size).
+const defaultSize=()=>sizeOfChoice(G.settings&&G.settings.fieldSize);
 // The field: 5-yard mowing stripes, end zones, yard lines every 5 yards, numbers every 10,
-// hash marks every yard (high school width), the try mark, and goalposts on the end lines.
+// hash marks every yard, the try mark, and goalposts on the end lines. The size comes from
+// geom(): a full field, an 8-man field or a flag field (no hash marks or goalposts, and the
+// no-run zones before each goal line and on each side of midfield).
 function rinkMarkup(sfx,nets,r=0){
-  const F=TH(), LC=F.ln, Y=v=>R1(v*YD), w=.3, ln=`fill="none" stroke="${LC}" stroke-width="${w}"`, E=FL-GL;
+  const F=TH(), LC=F.ln, g=geom(), Y=v=>R1(v*YD), w=.3, X0=g.x0, X1=g.x1, Y0=g.y0, Y1=g.y1, H=g.h, GLx=g.gl, E=g.gr, n5=g.len/5, flag=!!g.S.noRun;
   let s=`<rect x="-10" y="-10" width="${FL+20}" height="${R1(FW+20)}" fill="${F.bg}"/>`;
-  if(F.st) for(let i=0;i<20;i+=2) s+=`<rect x="${R1(GL+i*5*YD)}" y="0" width="${Y(5)}" height="${R1(FW)}" fill="${F.st.c}"/>`;
-  if(F.ez){ const tc=k=>F.ez==='team'?teamColor(k):F.ez, ez=(x,k)=>`<rect x="${x}" y="0" width="${R1(GL)}" height="${R1(FW)}" fill="${tc(k)}"${F.ez==='team'?' fill-opacity=".85"':''}/>`;
-    s+=ez(0,'A')+ez(R1(E),'B');
-    if(F.ez==='team'){ const nm=k=>esc(((G.settings.teams[k]||{}).name||'').toUpperCase().slice(0,14)), fs=k=>R1(Math.min(6,48/Math.max(4,nm(k).length)));
-      s+=`<text transform="translate(${R1(GL/2)} ${R1(CY)}) rotate(-90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('A')}" fill="${textOn(teamColor('A'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('A')}</text>`;
-      s+=`<text transform="translate(${R1(E+GL/2)} ${R1(CY)}) rotate(90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('B')}" fill="${textOn(teamColor('B'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('B')}</text>`; } }
+  if(F.st) for(let i=0;i<n5;i+=2) s+=`<rect x="${R1(GLx+i*5*YD)}" y="${Y0}" width="${Y(Math.min(5,g.len-i*5))}" height="${R1(H)}" fill="${F.st.c}"/>`;
+  if(F.ez){ const ezw=R1(GLx-X0), tc=k=>F.ez==='team'?teamColor(k):F.ez, ez=(x,k)=>`<rect x="${x}" y="${Y0}" width="${ezw}" height="${R1(H)}" fill="${tc(k)}"${F.ez==='team'?' fill-opacity=".85"':''}/>`;
+    s+=ez(X0,'A')+ez(R1(E),'B');
+    if(F.ez==='team'){ const nm=k=>esc(((G.settings.teams[k]||{}).name||'').toUpperCase().slice(0,14)), fs=k=>R1(Math.min(6,48*H/FW/Math.max(4,nm(k).length)));
+      s+=`<text transform="translate(${R1(X0+ezw/2)} ${R1(CY)}) rotate(-90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('A')}" fill="${textOn(teamColor('A'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('A')}</text>`;
+      s+=`<text transform="translate(${R1(E+ezw/2)} ${R1(CY)}) rotate(90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('B')}" fill="${textOn(teamColor('B'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('B')}</text>`; } }
   // Blueprint: a faint 1-yard drafting grid under the lines.
-  if(F.grid){ let g=''; for(let yd=0;yd<=120;yd++) g+=`M${R1(yd*YD)} 0V${R1(FW)}`; for(let y=0;y<=FW;y+=YD) g+=`M0 ${R1(y)}H${FL}`; s+=`<path d="${g}" stroke="${LC}" stroke-width=".1" opacity=".22"/>`; }
+  if(F.grid){ let gr=''; for(let yd=0;yd<=g.len+20;yd++) gr+=`M${R1(X0+yd*YD)} ${Y0}V${Y1}`; for(let y=0;y<=H+.01;y+=YD) gr+=`M${X0} ${R1(Y0+y)}H${X1}`; s+=`<path d="${gr}" stroke="${LC}" stroke-width=".1" opacity=".22"/>`; }
   if(F.chalk) s+=`<defs><filter id="chalk${sfx}" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.8 1.2"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>`;
   s+=`<g${F.lo?` opacity="${F.lo}"`:''}${F.chalk?` filter="url(#chalk${sfx})"`:''}>`;
-  s+=`<rect x="0" y="0" width="${FL}" height="${R1(FW)}" fill="none" stroke="${LC}" stroke-width=".7"/>`;
-  // yard lines every 5 yards (the goal lines a little wider)
-  for(let i=0;i<=20;i++){ const x=R1(GL+i*5*YD); s+=`<line x1="${x}" y1="0" x2="${x}" y2="${R1(FW)}" stroke="${LC}" stroke-width="${i%20?w:.55}"/>`; }
-  // one-yard ticks: along both sidelines and on both hash lines
-  let t=''; const hl=Y(.67);
-  for(let yd=1;yd<100;yd++){ if(yd%5===0) continue; const x=R1(GL+yd*YD);
-    t+=`M${x} .35V${R1(.35+hl)}M${x} ${R1(FW-.35-hl)}V${R1(FW-.35)}M${x} ${R1(HASH-hl/2)}V${R1(HASH+hl/2)}M${x} ${R1(FW-HASH-hl/2)}V${R1(FW-HASH+hl/2)}`; }
-  if(!F.noTicks) s+=`<path d="${t}" stroke="${LC}" stroke-width=".25"/>`;
-  else { let h=''; for(let yd=1;yd<100;yd++){ if(yd%5===0) continue; const x=R1(GL+yd*YD); h+=`M${x} ${R1(HASH-hl/2)}V${R1(HASH+hl/2)}M${x} ${R1(FW-HASH-hl/2)}V${R1(FW-HASH+hl/2)}`; } s+=`<path d="${h}" stroke="${LC}" stroke-width=".25"/>`; }
-  // try (extra point) mark, 3 yards out
-  s+=`<path d="M${R1(GL+3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}M${R1(E-3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}" stroke="${LC}" stroke-width=".3"/>`;
-  // numbers every 10 yards, 9 yards in from each sideline (bottom ones read from the bottom, top ones from the top)
-  const N=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="${Y(2)}" fill="${F.num||LC}" text-anchor="middle" dy=".36em"`;
-  for(let i=1;i<=9;i++){ const x=R1(GL+i*10*YD), n=i<=5?i*10:100-i*10, yb=R1(FW-9*YD), yt=Y(9), sp=Y(.85);
+  // Flag: the no-run zones (5 yards before each goal line and on each side of midfield), shaded
+  // and marked NO RUN, with the midfield line to gain drawn wider.
+  if(flag){ const z=Y(5), band=(x,wd)=>`<rect x="${R1(x)}" y="${Y0}" width="${R1(wd)}" height="${R1(H)}" fill="${LC}" fill-opacity=".13"/>`;
+    s+=band(GLx,z)+band(E-z,z)+band(g.mid-z,2*z);
+    const nr=x=>`<text transform="translate(${R1(x)} ${R1(CY)}) rotate(-90)" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${Y(1.5)}" fill="${LC}" text-anchor="middle" dy=".35em" letter-spacing=".3" opacity=".75">NO RUN</text>`;
+    s+=nr(GLx+z/2)+nr(E-z/2)+nr(g.mid-z/2)+nr(g.mid+z/2); }
+  s+=`<rect x="${X0}" y="${Y0}" width="${R1(g.w)}" height="${R1(H)}" fill="none" stroke="${LC}" stroke-width=".7"/>`;
+  // yard lines every 5 yards (the goal lines, and a flag field's midfield, a little wider)
+  for(let i=0;i<=n5;i++){ const x=R1(GLx+i*5*YD); s+=`<line x1="${x}" y1="${Y0}" x2="${x}" y2="${Y1}" stroke="${LC}" stroke-width="${i%n5&&!(flag&&i*5*2===g.len)?w:.55}"${flag&&i%n5&&i*5*2!==g.len?' stroke-dasharray="1.2 .8"':''}/>`; }
+  // one-yard ticks: along both sidelines and on both hash lines (a flag field has neither)
+  const hl=Y(.67), hs=g.hash;
+  if(!flag){ let t=''; for(let yd=1;yd<g.len;yd++){ if(yd%5===0) continue; const x=R1(GLx+yd*YD);
+      if(!F.noTicks) t+=`M${x} ${R1(Y0+.35)}V${R1(Y0+.35+hl)}M${x} ${R1(Y1-.35-hl)}V${R1(Y1-.35)}`;
+      if(hs!=null) t+=`M${x} ${R1(Y0+hs-hl/2)}V${R1(Y0+hs+hl/2)}M${x} ${R1(Y1-hs-hl/2)}V${R1(Y1-hs+hl/2)}`; }
+    if(t) s+=`<path d="${t}" stroke="${LC}" stroke-width=".25"/>`;
+    // try (extra point) mark, 3 yards out
+    s+=`<path d="M${R1(GLx+3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}M${R1(E-3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}" stroke="${LC}" stroke-width=".3"/>`; }
+  // numbers every 10 yards, 9 yards in from each sideline (4 on a flag field); bottom ones read
+  // from the bottom, top ones from the top; arrows point to the nearer goal line
+  const nIn=flag?4:g.S.wid<50?7:9, fsz=flag?1.5:2, N=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="${Y(fsz)}" fill="${F.num||LC}" text-anchor="middle" dy=".36em"`;
+  for(let i=1;i*10<g.len;i++){ const yd=i*10, x=R1(GLx+yd*YD), n=Math.min(yd,g.len-yd), yb=R1(Y1-nIn*YD), yt=R1(Y0+nIn*YD), sp=Y(.85*fsz/2);
     const num=(y,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><text x="${-sp}" ${N}>${String(n)[0]}</text><text x="${sp}" ${N}>${String(n)[1]}</text></g>`;
     s+=num(yb,0)+num(yt,180);
-    if(n<50){ const d=i<5?-1:1, ax=R1(+x+d*Y(2.3)), tri=y=>`<path d="M${ax} ${R1(y-.75)}L${R1(+ax+d*1.3)} ${R1(y)}L${ax} ${R1(+y+.75)}Z" fill="${LC}"/>`; s+=tri(yb)+tri(yt); } }
+    if(n*2<g.len){ const d=yd*2<g.len?-1:1, ax=R1(+x+d*Y(2.3*fsz/2)), tri=y=>`<path d="M${ax} ${R1(y-.75)}L${R1(+ax+d*1.3)} ${R1(y)}L${ax} ${R1(+y+.75)}Z" fill="${LC}"/>`; s+=tri(yb)+tri(yt); } }
   s+='</g>';
   s+=centerMark(sfx,r);
-  if(nets) s+=`<g transform="translate(0 ${R1(CY)})">${goalInner()}</g><g transform="translate(${FL} ${R1(CY)}) rotate(180)">${goalInner()}</g>`;
+  if(nets&&!g.S.noPosts) s+=`<g transform="translate(${X0} ${R1(CY)})">${goalInner()}</g><g transform="translate(${X1} ${R1(CY)}) rotate(180)">${goalInner()}</g>`;
   return s;
 }
-const H2=R1(FW/2);
-const STN_REGIONS={2:[[0,0,100,FW],[100,0,100,FW]],3:[[0,0,66.67,FW],[66.67,0,66.66,FW],[133.33,0,66.67,FW]],4:[[0,0,100,H2],[100,0,100,H2],[0,H2,100,H2],[100,H2,100,H2]]};
+// Stations split the field (the pack's STN_REGIONS shape, fitted to this field size).
+const stnRegions=g=>{ const {x0,y0,w,h}=g, H2=h/2;
+  return {2:[[x0,y0,w/2,h],[x0+w/2,y0,w/2,h]],3:[0,1,2].map(i=>[x0+i*w/3,y0,w/3,h]),4:[[x0,y0,w/2,H2],[x0+w/2,y0,w/2,H2],[x0,y0+H2,w/2,H2],[x0+w/2,y0+H2,w/2,H2]]}; };
+const STN_REGIONS=stnRegions(fieldGeom('full'));
 // Coach depth grid (Settings → Look): a dashed line of scrimmage at the ball and, on each 5-yard
 // line, how many yards it is from the ball (+ downfield, − behind). Downfield is away from the
 // offense (team A players). Drawn from the drill's own objects, so prints and thumbnails match.
 function depthMarkup(d,r=0){ if(!TH().depth||!d) return ''; const objs=d.objects||[], b=objs.find(o=>o.type==='puck'); if(!b) return '';
-  const off=objs.filter(o=>o.type==='player'&&o.team==='A'), ox=off.length?off.reduce((t,o)=>t+o.x,0)/off.length:b.x-1, dir=ox<=b.x?1:-1;
+  const g=geom(d), off=objs.filter(o=>o.type==='player'&&o.team==='A'), ox=off.length?off.reduce((t,o)=>t+o.x,0)/off.length:b.x-1, dir=ox<=b.x?1:-1;
   const lx=R1(b.x), C='#2563eb', DN=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="2" text-anchor="middle" dy=".35em"`, rt=r?` rotate(${-r})`:'';
-  let s=`<g><line x1="${lx}" y1="0" x2="${lx}" y2="${R1(FW)}" stroke="${C}" stroke-width=".55" stroke-dasharray="1.6 .9"/><g transform="translate(${lx} ${R1(FW+2)})${rt}"><text font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="2.3" fill="${C}" text-anchor="middle" dy=".35em">LOS</text></g>`;
-  for(let i=0;i<=20;i++){ const x=GL+i*5*YD, d2=(x-b.x)/YD*dir, n=Math.round(Math.abs(d2)/5)*5; if(Math.abs(d2)<3||n>40) continue;
-    const c=d2>0?'#0f766e':'#b45309', y=R1(HASH-3.2);
-    s+=`<g transform="translate(${R1(x)} ${y})${rt}"><rect x="-2.6" y="-1.4" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text ${DN} fill="${c}">${d2>0?'+':'−'}${n}</text></g>`; }
+  let s=`<g><line x1="${lx}" y1="${g.y0}" x2="${lx}" y2="${g.y1}" stroke="${C}" stroke-width=".55" stroke-dasharray="1.6 .9"/><g transform="translate(${lx} ${R1(g.y1+2)})${rt}"><text font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="2.3" fill="${C}" text-anchor="middle" dy=".35em">LOS</text></g>`;
+  const ty=R1(g.y0+(g.hash!=null?g.hash:g.h/3)-3.2);
+  for(let i=0;i<=g.len/5;i++){ const x=g.gl+i*5*YD, d2=(x-b.x)/YD*dir, n=Math.round(Math.abs(d2)/5)*5; if(Math.abs(d2)<3||n>40) continue;
+    const c=d2>0?'#0f766e':'#b45309';
+    s+=`<g transform="translate(${R1(x)} ${ty})${rt}"><rect x="-2.6" y="-1.4" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text ${DN} fill="${c}">${d2>0?'+':'−'}${n}</text></g>`; }
   return s+'</g>'; }
-// The stations (split the field and rotate groups) are drawn by the core; STN_REGIONS is the full-surface split.
+// The stations (split the field and rotate groups) are drawn by the core. On a smaller field,
+// or a half or end view of one, the split is fitted to the part of that field on screen.
 // The Coach depth grid rides along so every drawing of a drill (prints, thumbnails, video, 3D) gets it.
-function stationMarkup(d,r=0,grp){ return depthMarkup(d,r)+stnMarkup(d,r,STN_REGIONS,1.2,grp); }
-function getView(v){ return {...(VIEWS[v]||VIEWS.full)}; }
+function stationMarkup(d,r=0,grp){ const g=geom(d); let R=STN_REGIONS, dd=d;
+  if(d&&d.stations&&d.stations.n&&g.k!=='full'){ const v=getView(d.view), x0=Math.max(g.x0,v.x+6*(d.view!=='full')), x1=Math.min(g.x1,v.x+v.w-6*(d.view!=='full'));
+    R=stnRegions({...g,x0:d.view==='full'?g.x0:x0,w:d.view==='full'?g.w:x1-x0}); dd={...d,view:'full'}; }
+  return depthMarkup(d,r)+stnMarkup(dd,r,R,1.2,grp); }
+// The views, fitted to the field size: the whole field, the right half (from midfield) and the
+// right end (the last ~38 yards); the L views are the same on the left. On a full field these are
+// exactly the VIEWS in sport.js.
+function getView(v){ const g=geom(), m=6, y=g.y0-m, h=g.h+2*m;
+  if(v==='half') return {x:g.mid-m,y,w:g.x1-g.mid+2*m,h};
+  if(v==='halfL') return {x:g.x0-m,y,w:g.mid-g.x0+2*m,h};
+  if(v==='zone') return {x:g.x1-64,y,w:70,h};
+  if(v==='zoneL') return {x:g.x0-m,y,w:70,h};
+  return {x:g.x0-m,y,w:g.w+2*m,h}; }
 function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';
   const S=lineGeom(l.points); if(S.len<0.3) return '';
@@ -1631,10 +1712,12 @@ function objCtxTopH(o){ if(o.type!=='player'||o.team==='B') return '';
 // The step routes and blocks go in: after the snap (a pass in step 1) or step 1.
 const fbStep=()=>G.drill.lines.some(l=>l.step===1&&l.kind==='pass')?2:1;
 const fbBallY=()=>{ const b=G.drill.objects.find(x=>x.type==='puck'); return b?b.y:FW/2; };
+// Routes stay 2 units inside the sidelines of the field the play is on.
+const fbRtY=()=>{ const g=geom(); return [g.y0+2,g.y1-2]; };
 // Lines that start on this player in step s (the ones a new route or block replaces).
 const fbOwnLines=(o,s)=>G.drill.lines.filter(l=>l.step===s&&l.kind!=='pass'&&l.kind!=='shot'&&Math.hypot(l.points[0].x-o.x,l.points[0].y-o.y)<2.5);
 // A small picture of a route, turned so the player runs up the screen.
-function fbRouteIcon(o,code){ const r=fpRoutePts(o,code,fbBallY()); if(!r) return '';
+function fbRouteIcon(o,code){ const r=fpRoutePts(o,code,fbBallY(),undefined,fbRtY()); if(!r) return '';
   const pts=r.pts.map(([x,y])=>({x:y-o.y,y:-(x-o.x)})), xs=pts.map(p=>p.x), ys=pts.map(p=>p.y), pad=4;
   const x0=Math.min(...xs,-6)-pad, x1=Math.max(...xs,6)+pad, y0=Math.min(...ys,-10)-pad, y1=Math.max(...ys,4)+pad;
   return `<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="48" height="48" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><line x1="${x0}" x2="${x1}" y1="-1.5" y2="-1.5" stroke="#94a3b8" stroke-width=".6" stroke-dasharray="1.5 1.5"/>${lineMarkup({kind:r.kind,color:'#111827',end:r.end,points:pts},{w:Math.max(x1-x0,y1-y0)/70})}<circle r="2.4" fill="#1d4ed8"/></svg>`; }
@@ -1648,6 +1731,10 @@ function fbOpenBlock(){ G.fbDir=G.fbDir||1;
    <div class="plist">${FP_BLOCKS.map(([k,l,t])=>`<button class="btn" data-act="fbBlockGo" data-v="${k}"><b>${esc(l)}</b><span>${esc(t)}</span></button>`).join('')}</div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 const fbCss=document.createElement('style'); fbCss.textContent=`#ctx .clab{order:-2} #ctx .fblead{order:-1;flex:0 0 auto;font-weight:700}
+.fbmk,#fbSize{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:14px;font-weight:600}
+#fbSize{margin:8px 0 2px}.fbmk .pbseg,#fbSize .pbseg{display:flex;gap:4px;flex-wrap:wrap}
+.fbmk .pbseg button,#fbSize .pbseg button{white-space:nowrap;border:1.5px solid var(--line,#e2e8f0);background:#fff;border-radius:9px;padding:6px 10px;font:inherit;font-size:13.5px;color:inherit;min-height:36px}
+.fbmk .pbseg button.on,#fbSize .pbseg button.on{border-color:#2563eb;background:#eff6ff;color:#1e3a8a}.fbmk small{flex-basis:100%;font-weight:400;font-size:12.5px;opacity:.75}
 .fbroutes{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:6px 0}
 .fbr{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:6px 4px;font-size:12.5px;color:inherit}
 .fbr b{font:700 13px ui-monospace,Menlo,monospace;color:#b91c1c}`; document.head.append(fbCss);
@@ -1659,7 +1746,7 @@ function placeObj(o,p){
 // Buttons the core's ACT table does not know.
 const PACK_ACT={
   fbRoute:fbOpenRoute, fbBlock:fbOpenBlock,
-  fbRouteGo:b=>{ const s=getSel(), o=s&&s.o; if(!o) return closeModal(); const r=fpRoutePts(o,b.dataset.v,fbBallY()); if(!r) return; const st=fbStep();
+  fbRouteGo:b=>{ const s=getSel(), o=s&&s.o; if(!o) return closeModal(); const r=fpRoutePts(o,b.dataset.v,fbBallY(),undefined,fbRtY()); if(!r) return; const st=fbStep();
     pushUndo(); const old=new Set(fbOwnLines(o,st).map(l=>l.id)); G.drill.lines=G.drill.lines.filter(l=>!old.has(l.id));
     const l=fpLn(r.kind,r.pts,st,r.kind==='block'?'#111827':G.lineColor,r.end?{end:r.end}:{}); l.id=uid(); G.drill.lines.push(l); closeModal(); commit();
     toast(`${FP_ROUTES.find(x=>x[0]===b.dataset.v)[1]} for ${o.role}${o.num||''} (step ${st})`); },
@@ -1671,11 +1758,34 @@ const PACK_ACT={
   netDir:b=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=NET_DIRS.find(d=>d[0]===b.dataset.v)[2]; commit(); } else { G.netDir=b.dataset.v; renderCtx(); } },
   rotL:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)-45+360)%360; commit(); } },
   rotR:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
+  // Settings → Look → Field size (per device): the hash marks on full fields and the size new
+  // blank plays start on. An empty play on show changes with it; a drawn one keeps its own size.
+  fbFieldSize:b=>{ const c=b.dataset.v; if(!FIELD_CHOICES.some(([k])=>k===c)) return; G.settings.fieldSize=c; saveSettings();
+    const k=sizeOfChoice(c), d=G.drill, empty=d&&!d.objects.length&&!d.lines.length;
+    if(empty&&canEdit()&&fieldKey(d)!==k){ if(k==='full') delete d.fieldSize; else d.fieldSize=k; if(k==='flag') d.view='full'; commit(); }
+    G.zoom=null; applyView(); renderHeader(); renderRink(); refresh(); const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); fbRenderSize();
+    const lab=FIELD_CHOICES.find(([x])=>x===c)[1];
+    toast(k==='full'?`${lab} hash marks on full fields`+(fieldKey(d)!=='full'?'. This play is on a smaller field: change it under This drill → Field.':''):`New plays start on the ${FIELD_SIZES[k].short.toLowerCase()} field`+(empty||fieldKey(d)===k?'':'. This play keeps its size: change it under This drill → Field.')); },
+  // This drill → Field: the size of the play on show. Players and lines move with it (fpMap).
+  fbDrillSize:b=>{ const k=b.dataset.v, d=G.drill; if(!FIELD_SIZES[k]||!canEdit()) return; const from=fieldKey(d); if(from===k) return;
+    pushUndo(); const m=fpMap(from,k); for(const o of d.objects) Object.assign(o,m(o)); for(const l of d.lines) l.points=l.points.map(m);
+    if(k==='full') delete d.fieldSize; else d.fieldSize=k;
+    // A whole flag field fits where a full field's half did, so a flag play shows all of it.
+    if(k==='flag') d.view='full'; G.zoom=null; applyView(); renderHeader(); renderRink(); commit(); fbRenderSize();
+    toast(`${FIELD_SIZES[k].label}: players and lines moved to fit`); },
 };
+// This drill → Field (the box under the goalposts tick box in app.html).
+function fbRenderSize(){ const box=$('#fbSize'); if(!box) return; const k=fieldKey(G.drill), dis=canEdit()?'':' disabled';
+  box.innerHTML=`<span>Field</span><div class="pbseg">${Object.entries(FIELD_SIZES).map(([v,S])=>`<button class="${v===k?'on':''}" data-act="fbDrillSize" data-v="${v}" aria-pressed="${v===k}"${dis}>${S.short}</button>`).join('')}</div>`; }
+// A blank new play starts on the field size in Settings.
+G.initBlank=d=>{ const k=defaultSize(); if(k!=='full') d.fieldSize=k; };
 // Settings changes from older versions of this app, before the core checks the values.
 function migrateSettings(){
   if(G.settings.printWhite){ G.settings.printStyle='white'; } delete G.settings.printWhite;
   if(!['none','crest','shield','image'].includes(G.settings.center.type)) G.settings.center.type='none';
+  if(!FIELD_CHOICES.some(([k])=>k===G.settings.fieldSize)) G.settings.fieldSize='hs';
+  // Runs once at startup, after every module has loaded, so the core's hook lists exist now.
+  if(!G.fbHooked&&G.hooks){ G.fbHooked=true; G.hooks.drawer.push(fbRenderSize); }
 }
 // Help → How to use: the lines about placing things, players and lines.
 const HELP_TOP=`<li><b>Place:</b> pick Player, Coach, Ball, Cone, Marker, Pole, Training gear (dummy, bag, sled, ladder, hurdle) or Goalpost, then tap the field. Drag anything to move it.</li>
@@ -1683,9 +1793,13 @@ const HELP_TOP=`<li><b>Place:</b> pick Player, Coach, Ball, Cone, Marker, Pole, 
   <li><b>Lines:</b> pick Route, Backpedal, Ball carrier, Motion, Block, Pass or Kick. Drag to draw a curve, or tap points and press Finish (or tap the last point again). Starting on a player links the line to that player.</li>
   <li><b>Edit a line:</b> Select, tap the line, then drag its dots, or change its type, color, step, end, delay or speed.</li>
   <li><b>Animate:</b> give lines step numbers. Everything in step 1 moves together, then step 2, and so on. A pass or kick moves the ball that sits at the start of the line (a snap or handoff is a short pass). Press Play, or Step ▸ for one step at a time.</li>`;
-function rinkTilesH(){ const cur=G.settings.field||'stripes'; let h='';
+// Settings → Look: the field styles (drawn on a full field), then the field size as a full-width
+// row. The row comes last so 🟢 Rookie's "first three tiles" rule (level.js) still counts tiles only.
+function rinkTilesH(){ const cur=G.settings.field||'stripes', fs=G.settings.fieldSize||'hs'; let h=''; G.fieldOverride='full';
   for(const [k,v] of Object.entries(FIELD_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="-6 -6 212 ${R1(FW+12)}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(/ \(.*\)$/,''))}</button>`; }
-  G.themeOverride=null; return h; }
+  G.themeOverride=null; G.fieldOverride=null;
+  h+=`<div class="fbmk"><span>Field size</span><div class="pbseg">${FIELD_CHOICES.map(([k,l])=>`<button class="${k===fs?'on':''}" data-act="fbFieldSize" data-v="${k}" aria-pressed="${k===fs}">${l}</button>`).join('')}</div><small>High school, College and NFL set the hash marks on full fields. 8-man is 80 × 40 yards, Flag 70 × 30 with no-run zones. New blank plays start on this field; each play keeps its own size (This drill → Field). Flag plays from the play pack are always on the flag field.</small></div>`;
+  return h; }
 function centerTilesH(){ const cur=G.settings.center.type||'none';
   const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['image','My image']];
   return items.map(([k,l])=>{ let g=k==='none'?'':centerInner(k,'tile'+k); if(k==='image'&&!g) g='<text y="3" font-size="10" text-anchor="middle" fill="#94a3b8" font-family="Helvetica">＋</text>';
@@ -2089,9 +2203,9 @@ function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.t
 // Editing: add, move, copy, delete, undo.
 
 /* ================= editing ================= */
-function snap(){ return JSON.stringify({objects:G.drill.objects,lines:G.drill.lines,view:G.drill.view,nets:G.drill.nets,stations:G.drill.stations}); }
+function snap(){ return JSON.stringify({objects:G.drill.objects,lines:G.drill.lines,view:G.drill.view,nets:G.drill.nets,stations:G.drill.stations,...drillExtra(G.drill)}); }
 function pushUndo(s){ G.undoStack.push(s||snap()); if(G.undoStack.length>150) G.undoStack.shift(); G.redoStack=[]; }
-function restore(s){ Object.assign(G.drill,JSON.parse(s)); G.selection=null; G.drawing=null; animReset(true); touch(); save(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
+function restore(s){ const v=JSON.parse(s); Object.assign(G.drill,v); setDrillExtra(G.drill,v); G.selection=null; G.drawing=null; animReset(true); touch(); save(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
 function undo(){ if(!G.undoStack.length) return; G.redoStack.push(snap()); restore(G.undoStack.pop()); }
 function redo(){ if(!G.redoStack.length) return; G.undoStack.push(snap()); restore(G.redoStack.pop()); }
 function commit(){ touch(); save(); refresh(); }
@@ -2988,6 +3102,8 @@ function cleanPacked(p){
       else if(typeof v==='string'){ if(/color|fill|stroke/i.test(k)||v[0]==='#'){ if(DC_HEX.test(v)) q[k]=v; } else q[k]=dcStr(v,60); }
     }
     q.x=dcNum(o.x,-50,300,0); q.y=dcNum(o.y,-50,300,0); return q; }).filter(Boolean);
+  // x: the sport's own drill keys (football: fieldSize), short words only; the app checks the values.
+  if(p.x&&typeof p.x==='object'&&!Array.isArray(p.x)){ const x={}; let c=0; for(const [k,v] of Object.entries(p.x)) if(c<8&&/^[a-zA-Z]{1,16}$/.test(k)&&dcWord(v)){ x[k]=v; c++; } if(c) d.x=x; }
   const nObj=d.o.length;
   d.l=(Array.isArray(p.l)?p.l:[]).slice(0,250).map(l=>{
     if(!l||typeof l!=='object'||!dcWord(l.k)||!Array.isArray(l.p)) return null;
@@ -3011,13 +3127,15 @@ const LIVE_URL=`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html`;
 const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
   dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
 async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+// The sport pack's own drill keys (football: fieldSize), only the ones that are set.
+const packExtra=d=>{ const x=Object.fromEntries(Object.entries(drillExtra(d)).filter(([,v])=>v!=null)); return Object.keys(x).length?x:undefined; };
 function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
-  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,
+  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
     l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
 // Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
-function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
+function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; setDrillExtra(d,p.x); if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
   d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
@@ -3550,7 +3668,11 @@ function openSettings(tab){
    <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select>
    <div data-feat="hl" style="display:contents"><span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div></div>
   <p class="note" data-feat="hl" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
-  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p></div>
+  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>
+  ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+   <span>Players</span><select id="sLook3d"><option value="lifelike">Lifelike (rigged 3D body)</option><option value="detailed">Detailed (helmets, numbered jerseys)</option><option value="simple">Simple (fastest)</option></select>
+   <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select></div>
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Plain arena or Simple players.</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -3561,8 +3683,9 @@ function openSettings(tab){
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
+  if($('#sLook3d')){ $('#sLook3d').value=['lifelike','detailed','simple'].includes(G.settings.look3d)?G.settings.look3d:'lifelike'; $('#sFx3d').value=G.settings.fx3d===false?'off':'on'; for(const id of ['#sLook3d','#sFx3d']) $(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
   for(const f of G.hooks.settings) f();
@@ -3630,8 +3753,17 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.20.4',items:()=>[
+  {v:'2026.12.20.6',items:()=>[
     'A shorter line menu that fits every screen, even an iPhone with Display Zoom. Select a line and the bar shows one button each for the line type ▾, color ▾, Step, End ▾ and ⋯ More. Tap one to pick from a small menu. ⋯ More holds Moves (who follows the line), Start delay, Speed'+(SPORT.id==='hockey'?', lane Shade':'')+', Copy, Duplicate and Delete.']},
+  {v:'2026.12.20.5',only:'football',items:()=>[
+    'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
+    'Every play keeps its own size: This drill → Field switches it between Full, 8-man and Flag, and the players and lines move to fit (the ball stays the same distance from the goal line). Undo puts them back.',
+    'Flag formations and the flag plays in 📚 Play pack (the Flag and 7v7 playbooks) are now drawn on a real flag field. New blank plays start on the size you pick in Settings; plays you already drew stay full size.']},
+  {v:'2026.12.20.4',only:'hockey',items:()=>[
+    '🧍 Realistic 3D players: Lifelike players with a real rigged body, numbered jerseys, breezers, socks, gloves, helmets with visors, skates and taped sticks. Tap 🧍 in the 3D view for Lifelike, Detailed or Simple.',
+    '🏒 More life in 3D: players hold the stick with both hands, stickhandle when they have the puck, wind up and follow through on shots, sweep passes, swing the free arm when skating hard, and the goalie turns to face the puck.',
+    '🏟 A real arena: soft shadows, ice that reflects the players and lights, light banks and a scoreboard overhead, ads on the boards, glass posts and a crowd. Settings → Playback → 3D view turns the arena effects off for older phones.',
+  ]},
   {v:'2026.12.20.3',items:()=>[
     '📝 Practice review: when you tap Finish 🏁 in Run practice, the app asks how it went. Tap 😀 Great, 🙂 OK or 😕 Rough, 👍 or 👎 and Too easy / Too hard on each drill, and add a note and what to work on next time. Review any plan later from its ⋯ menu.',
     '📄 Next practice from this one: a copy that keeps the 👍 drills, swaps each 👎 drill for one from your library, and adds a note on the drills to make easier or harder. No AI needed.',
@@ -4892,7 +5024,7 @@ const ACT={
     const p=old||fresh; G.plan=p; G.drill=p.drills[0]; G.undoStack=[]; G.redoStack=[]; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(old?'Sample plan reset':'Sample plan added'); },
   delPlan:()=>{ if(!confirm(`Delete the plan "${G.plan.name}" and all its drills? This can't be undone.`)) return; G.db.plans=G.db.plans.filter(p=>p!==G.plan); if(!G.db.plans.some(p=>!p.book)) G.db.plans.push(newPlan()); G.plan=G.db.plans.find(p=>!p.book); G.drill=G.plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
   openDrill:b=>openDrill(b.dataset.id),
-  addDrill:()=>{ const d=newDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
+  addDrill:()=>{ const d=blankDrill('Drill '+(G.plan.drills.length+1)); d.view=G.drill.view; G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
   dupDrill:()=>{ const d=clone(G.drill); d.id=uid(); d.name+=' (copy)'; G.plan.drills.splice(G.plan.drills.indexOf(G.drill)+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
   delDrill:()=>{ if(G.plan.drills.length<2){ toast('A plan needs at least one drill'); return; } if(!confirm(`Delete the drill "${G.drill.name}"? This can't be undone.`)) return; const i=G.plan.drills.indexOf(G.drill); G.plan.drills.splice(i,1); G.drill=G.plan.drills[Math.max(0,i-1)]; resetEditor(); touch(); saveNow(); renderAll(); },
   drillUp:b=>{ const i=G.plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>0){ [G.plan.drills[i-1],G.plan.drills[i]]=[G.plan.drills[i],G.plan.drills[i-1]]; touch(); save(); renderDrillList(); renderHeader(); } },
@@ -5495,7 +5627,7 @@ function startTour(){
   if(G.run&&ACT.runStop) ACT.runStop();
   if(G.cam&&G.cam!=='flat'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
   // A fresh drill in the open plan (a play, in a Playbook), so the tour never touches the coach's work.
-  const d=newDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
+  const d=blankDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
   d.objects=[]; d.lines=[];
   G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow();
   TT={i:0,drill:d,planId:G.plan.id,s:{},timer:setInterval(tourTick,300)};
@@ -5866,14 +5998,14 @@ function pbGoPractice(){ if(!isBook(G.plan)) return; G.pbLastPlay=G.drill.id; co
   G.plan=ps.find(p=>p.id===G.pbLastPrac)||[...ps].sort((a,b)=>(b.updated||0)-(a.updated||0))[0]; G.drill=G.plan.drills.find(d=>d.id===G.pbPracDrill)||G.plan.drills[0]; resetEditor(); saveNow(); }
 
 /* ---------------- linked team periods ---------------- */
-const pbSig=p=>{ const s=JSON.stringify([p.objects,p.lines,p.captions,p.view]); let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return String(h>>>0); };
+const pbSig=p=>{ const s=JSON.stringify([p.objects,p.lines,p.captions,p.view,...(Object.keys(DRILL_KEYS).length?[drillExtra(p)]:[])]); let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return String(h>>>0); };
 const linkedPlays=d=>{ const b=bookOf(); return b&&Array.isArray(d.plays)?d.plays.map(id=>b.drills.find(x=>x.id===id)).filter(Boolean):[]; };
 // Copy the play on show into the practice drill if the play changed since it was copied.
 function syncLinked(d){
   if(!d||!Array.isArray(d.plays)||!d.plays.length) return false; const b=bookOf(); if(!b) return false;
   const ix=Math.max(0,Math.min(+d.playIx||0,d.plays.length-1)), p=b.drills.find(x=>x.id===d.plays[ix]); if(!p) return false;
   const sig=pbSig(p); if(d.playSig===sig) return false;
-  const c=clone(p); d.objects=c.objects; d.lines=c.lines; d.captions=c.captions||{}; d.view=c.view; d.nets=c.nets; d.playSig=sig; return true; }
+  const c=clone(p); d.objects=c.objects; d.lines=c.lines; d.captions=c.captions||{}; d.view=c.view; d.nets=c.nets; setDrillExtra(d,c); d.playSig=sig; return true; }
 
 /* ---------------- hooks into the core ---------------- */
 G.hooks.pre.push(()=>{
@@ -6047,7 +6179,8 @@ function pbRenderLinkBox(ed){ const box=$('#pbPlay'), d=G.drill, ps=linkedPlays(
 
 /* ---------------- new play, formations, flip ---------------- */
 const pbFreshObjs=objs=>clone(objs).map(o=>({...o,id:uid()}));
-function pbNewPlayFrom(objs,formation,name,view){ const b=bookOf(); const d=newDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
+// extra: the formation's drill keys (football: its field size); none for a blank play.
+function pbNewPlayFrom(objs,formation,name,view,extra){ const b=bookOf(); const d=extra?setDrillExtra(newDrill(name),extra):blankDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
   b.drills.push(d); G.plan=b; G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); if(isNarrow()) closeDrawer(); renderAll(); }
 function pbNextName(f){ const b=bookOf(); let n=1; while(b.drills.some(x=>x.name===`${f} ${n}`)) n++; return `${f} ${n}`; }
 function pbOpenNew(){
@@ -6153,11 +6286,11 @@ Object.assign(ACT,{
   pbForm:(b,e)=>{ if(e&&e.target.closest('[data-act="pbFormDel"]')) return ACT.pbFormDel(e.target.closest('[data-act="pbFormDel"]'));
     const v=b.dataset.v; if(v==='blank') return pbNewPlayFrom([],'',pbNextName('Play'));
     const f=v[0]==='c'?(bookOf().formations||[])[+v.slice(1)]:PLAYBOOK.formations[+v.slice(1)]; if(!f) return;
-    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name),f.view); toast('Players are lined up. Draw the routes and blocks.'); },
+    pbNewPlayFrom(v[0]==='c'?f.objects:f.objs(),f.name,pbNextName(f.name),f.view,v[0]==='c'?f:(f.drill||{})); toast('Players are lined up. Draw the routes and blocks.'); },
   pbFormDel:b=>{ const fs=bookOf().formations||[], f=fs[+b.dataset.v]; if(!f||!confirm(`Delete the formation “${f.name}”? Plays drawn from it stay as they are.`)) return; fs.splice(+b.dataset.v,1); G.plan.updated=Date.now(); saveNow(); pbOpenNew(); },
   pbSaveForm:()=>{ const objs=G.drill.objects.filter(o=>o.type==='player'||o.type==='puck'); if(!objs.length){ toast('Put players on the field first'); return; }
     const name=prompt('Formation name',G.drill.formation||''); if(name===null) return; const nm=name.trim()||'My formation', b=bookOf();
-    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs)}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
+    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs),...Object.fromEntries(Object.entries(drillExtra(G.drill)).filter(([,v])=>v!=null))}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
   pbAI:()=>{ closeModal(); ACT.aiOpen(); },
   pbPack:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenPack(); },
   pbPackF:b=>{ G.pbPackF=b.dataset.v; pbPackRenderList(); },
@@ -6219,7 +6352,7 @@ const FEATURES=[
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
-  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]']},
+  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]','[data-feat~=v3]']},
   {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},
   {id:'tools',min:'pro',say:'Extra tools: '+PRO_TOOLS.map(t=>(KIND[t]&&KIND[t].label)||OBJ_NAMES[t]||t).join(', '),has:()=>PRO_TOOLS.length>0,
    sel:PRO_TOOLS.map(t=>`[data-act=kind][data-v="${t}"]:not(.on)`)},

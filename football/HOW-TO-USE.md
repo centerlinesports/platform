@@ -143,7 +143,7 @@ Use **Full / Half / Red zone** at the top. The choice is saved with each drill. 
 
 | View | Shows |
 |---|---|
-| **Full** | The whole field: 100 yards plus both end zones (120 × 53⅓ yards) |
+| **Full** | The whole field: 100 yards plus both end zones (120 × 53⅓ yards), or the whole 8-man or flag field |
 | **Half** | From the 50-yard line to the end line, at either end |
 | **Red zone** | The last 25 yards and the end zone, at either end |
 
@@ -154,7 +154,27 @@ When you print or save an image, only the chosen area is shown.
 - **Mac:** pinch on the trackpad (or hold Control and scroll). While zoomed in, scroll to move around. The **+** and **−** keys also zoom, and **0** fits the field again.
 - Tap **⤢ Fit** at the top right of the field to see the whole view again. Zoom is only for working on the screen; prints, images, and videos always show the whole view.
 
-The field is drawn to standard measurements: sidelines and end lines, goal lines, end zones, yard lines every 5 yards, numbers every 10 yards with arrows toward the nearer goal line, one-yard ticks along the sidelines and on the hash marks, the try (extra point) mark, and a goalpost on each end line. The hash marks are at **high school** width (53 ft 4 in from each sideline, so they split the field into thirds).
+The field is drawn to standard measurements: sidelines and end lines, goal lines, end zones, yard lines every 5 yards, numbers every 10 yards with arrows toward the nearer goal line, one-yard ticks along the sidelines and on the hash marks, the try (extra point) mark, and a goalpost on each end line. The hash marks are at **high school** width (53 ft 4 in from each sideline, so they split the field into thirds) unless you pick College or NFL below.
+
+### Field sizes
+
+Pick your field in **⚙︎ Settings → 🏈 Look → Field size** (under the field pictures):
+
+| Choice | What you get |
+|---|---|
+| **High school** | Full field, hash marks 53 ft 4 in from each sideline (the field in thirds). The default |
+| **College** | Full field, hash marks 60 ft (20 yards) from each sideline, 40 ft apart |
+| **NFL** | Full field, hash marks 70 ft 9 in from each sideline, 18 ft 6 in apart (the width of the goalposts) |
+| **8-man / youth** | 80 yards between the goal lines and 40 yards wide, with 10-yard end zones and hash marks 15 yards in |
+| **Flag** | 70 × 30 yards (a 50-yard field and two 10-yard end zones). The **NO RUN** zones, 5 yards before each goal line and 5 yards on each side of midfield, are shaded. No goalposts or hash marks |
+
+High school, College and NFL change the hash marks on every full-size play right away. 8-man and Flag set the field that **new blank plays and drills** start on.
+
+**Each play keeps its own size.** To change one play, open it and use **This drill (This play) → Field: Full / 8-man / Flag**. The players and lines move to fit: the ball stays the same distance from the goal line it attacks, and everyone keeps their place across the field, squeezed or stretched to the new width. **Undo** puts it back. Plays you drew before this version stay on the full field.
+
+**Flag plays:** the 11 flag formations in **＋ Play → Flag** and the flag plays in **📚 Play pack** (the Flag 5v5 and 7v7 playbooks) are drawn on the flag field, on the **Full** view so you see the whole field. Routes keep their real depth in yards and stay inside the sidelines.
+
+Share links and the drill exchange carry each play's field size. ✨ AI drills are drawn on a full field.
 
 **Which way is the offense going?** The sample drills and ✨ AI drills attack to the **right**. Nothing in the app depends on it: draw your plays going either way.
 
@@ -686,7 +706,7 @@ The 🏈 Playbook shows at every level: it is the heart of this app.
 | Tab | What's in it |
 |---|---|
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
-| **🏈 Look** | Field style pictures, item size, print style, field direction, **Plans panel** (Button or Auto-hide), and the **Center logo** logo, team name or initials, colors, your own image |
+| **🏈 Look** | Field style pictures, **Field size** (High school, College or NFL hash marks, 8-man, Flag), item size, print style, field direction, **Plans panel** (Button or Auto-hide), and the **Center logo** logo, team name or initials, colors, your own image |
 | **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
 | **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices**: turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). |

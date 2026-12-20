@@ -45,7 +45,7 @@ and the pack, in the order the pack's `main.js` imports them, into one
 as the starting point for a new sport. `TOOL_GROUPS` lists the toolbar's groups
 (`{id,label,tools:[PLACE_TOOLS ids and KIND keys]}`); each becomes one button with a
 flyout menu that remembers the last tool used (localStorage `<id>Planner.toolLast`). A tool
-no group lists gets its own button, and a group of one is a plain button. `SPORT.since` (optional) hides What's new entries older than the sport's first release. `SPORT.viewNames` (optional, `{full, half, zone}`) renames the views in the drill library and the exchange (baseball: Full field, Infield, Plate), and `SPORT.noFlip` hides the Playbook's Flip button for a sport whose plays can't be mirrored (baseball's diamond). A field style from `TH()` may set `live:true` when its drawing depends on where things are (football's Coach depth grid); the core then redraws the field on every refresh. `SPORT.id` names the saved data
+no group lists gets its own button, and a group of one is a plain button. `SPORT.since` (optional) hides What's new entries older than the sport's first release. `SPORT.viewNames` (optional, `{full, half, zone}`) renames the views in the drill library and the exchange (baseball: Full field, Infield, Plate), and `SPORT.noFlip` hides the Playbook's Flip button for a sport whose plays can't be mirrored (baseball's diamond). `SPORT.drillKeys` (optional, `{key: [allowed values]}`) names extra drill properties the core carries with a drill: undo, share links and the exchange (packed as `x`, cleaned by `cleanPacked`), linked team periods and saved formations (football: `fieldSize: ['eight','flag']`). `G.initBlank(d)` (optional, set by the pack) sets up a drill the coach starts from scratch (＋ Drill, a blank ＋ Play, the tour), through `blankDrill()` in `data.js`; a built-in formation may carry `drill: {…}` keys for plays started from it. A field style from `TH()` may set `live:true` when its drawing depends on where things are (football's Coach depth grid); the core then redraws the field on every refresh. `SPORT.id` names the saved data
 (`<id>Planner` in IndexedDB and localStorage), so it never changes once a sport ships.
 Each `KIND` entry is `{label, speed}`; add `move:true` for a line that moves a player like `skate`, `back` and `carry` do (football's Block and Motion, lacrosse's Ground ball and Pick), `ball:true` for a line that moves the player and carries the ball like `carry` (lacrosse's Dodge; `isCarry()` in constants.js), `still:true` for a marking that moves
 nothing when animated and keeps only its two ends (hockey's Lane), `wide:true` for
@@ -73,7 +73,7 @@ frame the core already computes (`G.frame`) and uses the flat drawing as the ice
 A pack opts in with three things: `import '../../shared/planner/view3d.js'` after `actions.js` in
 `main.js`, a `data-v="3d"` button in `#camSeg` in `app.html`, and `SCENE3D` in `sport.js` (surface
 size, corner radius, boards and glass height, goal size and where the goals stand), plus the
-three.js file in its `sw.js` list. Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
+three.js file (and `vendor/models/athlete.glb`) in its `sw.js` list, and imports `rig3d.js` after `view3d.js` (the realistic players, their motion and the arena). Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
 
@@ -111,6 +111,12 @@ Both builds fail if two modules declare the same top-level name.
 
 A minified subset of three.js r187 (MIT), loaded only when a coach taps 3D. How it was built and
 how to add a class: `vendor/three/README.md`.
+
+## vendor/models/: the Lifelike 3D player
+
+`athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
+It is our own model, generated in code by `make-athlete.mjs` (no outside art or license). How to
+rebuild it: `vendor/models/README.md`.
 
 ## gist-sync.js: sync between devices
 

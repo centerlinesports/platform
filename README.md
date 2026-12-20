@@ -325,7 +325,7 @@ These pages share one look (`blog/blog.css`): the same header menu, a navy hero 
 | Page | Path | Contents |
 |---|---|---|
 | About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, the business card (front PNG from `brand/business-card/`, tilted -3.5° with a shadow), values, contact panel |
-| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (every live app; Practice plans, Playbook, Field sizes, Starter drills (drills + drawn practices, counted from each sport's STARTER_PACK and STARTER_PLANS), Lineups & rotations, Best for; no Stats column since only Golf tracks stats, so Golf says so under Best for; turns into cards under 640px), then six sections, biggest first: AI coach, See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Volleyball/Baseball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
+| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (every live app; Practice plans, Playbook, Field sizes, Starter drills (drills + drawn practices, counted from each sport's STARTER_PACK and STARTER_PLANS), Lineups & rotations, Best for, then an "Every practice planner also has" strip for features every planner shares; no Stats column since only Golf tracks stats, so Golf says so under Best for; turns into cards under 640px), then six sections, biggest first: AI coach (incl. 📅 Plan a whole season), Plan and run practice (incl. 📝 Practice review), See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Volleyball/Baseball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
 | FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
 | Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
 
@@ -607,11 +607,11 @@ A summary of the football comparison chart (December 2026, updated after the Foo
 **Where Center Line is still behind.**
 - **Library depth:** 8 formation presets plus your own, against Football Play Card's 36 formations with auto-aligned defenses and FirstDown's 35,000+ plays.
 - **Player accounts and quizzes** (Football Play Card); Center Line shares by drill link, video or print.
-- **Flag football** (5v5 to 9v9): Playwrist, RC Football and Wylie's support it; Center Line is 11-player with high school hashes.
+- **Flag football** (5v5 to 9v9): Playwrist, RC Football and Wylie's support it. Center Line now has a real flag field (70 × 30 yards with no-run zones), 5v5 and 7v7 formations, plays and playbooks, plus 8-man and college/NFL hash marks, but no 6v6, 8v8 or 9v9 formations yet.
 - **Bring-your-own key** is a hurdle next to RC Football's free AI actions (see section 12).
 - **Not in the App Store**, where eight of these are found.
 
-**Ideas from the comparison.** More formations and defensive fronts (Wing-T, Pro, Twins, 3-4, 4-2-5); a flag football field option; a whole-plan share link that plays every drill in a browser.
+**Ideas from the comparison.** More formations and defensive fronts (Wing-T, Pro, Twins, 3-4, 4-2-5); a flag football field option (done December 2026: Settings → Look → Field size); a whole-plan share link that plays every drill in a browser.
 
 Also looked at, not charted: TacticalPad (multi-sport 3D whiteboard, no American football; a rival for soccer), PlaySheet (a simple play-picture viewer), GoRout (wrist devices for play calls) and Pro Quick Draw (college and high school standard).
 
