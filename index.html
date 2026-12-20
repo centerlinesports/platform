@@ -135,6 +135,10 @@
     .help-card.dark .eyebrow { color: var(--blue); }
     .help-card.dark span:not(.eyebrow) { color: #c9d6e4; }
     .help-card.dark em { color: #ff8094; }
+    .add-home { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; margin: 14px 0 0; padding: 14px 18px; border: 1px solid #b9dcf0; border-radius: 14px; background: #e8f3fa; color: var(--navy); }
+    .add-home[hidden] { display: none; }
+    .add-home span { flex: 1 1 220px; font-weight: 600; line-height: 1.45; }
+    .add-home button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--navy); color: white; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
     footer { padding: 24px; text-align: center; color: var(--muted); font-size: .9rem; }
     @media (max-width: 760px) {
       header { align-items: flex-start; flex-direction: column; gap: 12px; }
@@ -176,6 +180,7 @@
       </div>
     </section>
     <p class="free-strip">Every Center Line Sports app is <strong class="free">FREE</strong>. No ads, no account. Works on iPhone, iPad, Android and Mac.</p>
+    <div class="add-home" id="addHome" hidden><span>📲 Put your sport's app on your Home Screen. It opens full screen like any app, even with no signal at the rink or field.</span><button type="button" id="addHomeBtn">📲 Add to Home Screen</button></div>
     <div class="eyebrow group-head" id="sports">Sports</div>
     <nav class="sports two" aria-label="Sports">
       <a class="sport" href="https://centerlinesports.app/hockey/">
@@ -246,6 +251,19 @@
         card.setAttribute("aria-label", card.getAttribute("data-sport") + ", coming soon. " + (desc ? desc.textContent + " " : "") + "Ask to be notified");
       });
     })();
+  </script>
+  <script type="module">
+    // 📲 Add to Home Screen (shared/install-guide.js): on a phone or tablet, in the browser, pick a
+    // sport; that app opens with #add-home and shows the taps for this device (or installs, on Android).
+    import { ahChooser, ahInstalled, ahPlatform } from "/shared/install-guide.js";
+    const apps = [["Hockey", "hockey"], ["Soccer", "soccer"], ["Football", "football"], ["Basketball", "basketball"],
+      ["Lacrosse", "lacrosse"], ["Volleyball", "volleyball"], ["Baseball", "baseball"]]
+      .map(([name, id]) => ({ name, href: `/${id}/${id}.html`, icon: `/${id}/apple-touch-icon.png` }));
+    const box = document.getElementById("addHome");
+    if (box && ahPlatform().mobile && !ahInstalled()) {
+      box.hidden = false;
+      document.getElementById("addHomeBtn").addEventListener("click", () => ahChooser(apps));
+    }
   </script>
 </body>
 </html>
