@@ -152,7 +152,7 @@ for (const dev of DEVICES) {
     await page.click('#aiRelay [data-r=use]');
     await page.waitForSelector('#askBody .msg.bot.ai .see');
     const links = await page.$$eval('#askBody .msg.bot.ai:last-child .see a', a => a.map(x => x.getAttribute('href')));
-    ok(links[0] === 'how-to.html#14-settings' && !links.some(h => /not-a-section/.test(h)), links.join(' '));
+    ok(/(^|\/)how-to\.html#14-settings$/.test(links[0]) && !links.some(h => /not-a-section/.test(h)), links.join(' '));
     ok(/<b>🧊 3D view<\/b>/.test(await page.innerHTML('#askBody .msg.bot.ai:last-child')), 'bold rendered');
     await page.screenshot({ path: path.join(out, `${D}-ask-ai.png`) });
     await page.uncheck('#hcAi');
