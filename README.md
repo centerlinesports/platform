@@ -59,6 +59,7 @@ There are no servers, databases, or accounts. Everything is static files served 
 - [14. Football competitors (December 2026)](#14-football-competitors-december-2026)
 - [15. Hockey competitors (December 2026)](#15-hockey-competitors-december-2026)
 - [License and copyright](#license-and-copyright)
+- [Exit plan](#exit-plan)
 - [Costs](#costs)
 
 ---
@@ -697,6 +698,53 @@ Where the notice appears:
 Terms, Privacy and License pages: see section 7. They're linked from every site footer, and Terms · Privacy sit next to the © line in planner Settings → Data, the Golf ⋯ menu and the Zamboni Race start screen.
 
 To change the year or wording, edit `COPYRIGHT` in `shared/planner/build.mjs` and rebuild the planners, then search the repo for "All rights reserved" for the other spots. Copying can't be stopped technically (anything a browser runs can be saved); the license is what gives legal footing to ask a copy to be taken down (for example with a DMCA notice to its host).
+
+## Exit plan
+
+What to do if Kurt ever stops supporting the site. Coaches' plans live on their own devices (and in their own exports and GitHub Gists), so none of these options deletes anyone's work. The [Terms](https://centerlinesports.app/terms/) promise a notice a few weeks before any shutdown, so give one for options 2 and 3.
+
+### What runs where
+
+| Piece | Where | What stopping it means |
+|---|---|---|
+| Website and every app | GitHub Pages from this repo (`main`) | Site goes offline; Home Screen apps keep opening from their offline cache for a while |
+| Backup copy | `centerlinesportsapp/platform` (Pages), fed by `copy-to-second-repo.yml` | Disable that workflow, then archive or delete the repo |
+| Domain `centerlinesports.app` | GoDaddy (annual renewal, the only real cost) | If it lapses, **anyone can buy it** and serve their own pages at the old links |
+| Email `hello@` | ImprovMX free plan (MX records at GoDaddy) | Mail to `hello@` bounces |
+| Contact form | Web3Forms free plan | Form stops sending |
+| Drill exchange relay | Cloudflare Worker `drill-exchange` (free), with a `GITHUB_TOKEN` secret | Sharing and reporting stop; the shared list in `exchange/*.json` stays readable |
+| Zamboni Race matching | PeerJS public cloud (not ours) | Nothing to do |
+| AI, Gist sync | The coach's own accounts | Nothing to do |
+| Golf course list admin | Kurt's GitHub token in his browser | Revoke the token |
+
+### Option 1: Freeze it (cheapest, recommended)
+
+Stop adding features but leave everything running. Cost stays at the domain renewal.
+
+1. **Say so.** Add a line to the homepage hero and a What's new entry in each app: "No longer updated, still free to use. Export your plans now and then."
+2. **Turn off the drill exchange** (the one part that needs moderating): set `"api": ""` in every `exchange/<sport>.json`. The apps then answer Share and Report with "not switched on yet", while already-shared drills stay browsable and copyable. Then delete the Worker in Cloudflare (Workers & Pages → `drill-exchange` → Settings → Delete) and revoke its `GITHUB_TOKEN` in GitHub → Settings → Developer settings → Fine-grained tokens.
+3. **Lock the domain in:** GoDaddy → the domain → turn on **Auto-renew** with a card that won't expire, or prepay several years.
+4. **Keep GitHub tidy:** leave Pages on; optionally disable the test workflows (Actions → each workflow → Disable). Nothing needs patching to keep static pages working.
+
+### Option 2: Hand it off or sell it
+
+1. Agree the terms in writing, including a **license or copyright assignment** (the LICENSE reserves all rights to Kurt Crockett, doing business as Center Line Sports, so a written grant is what gives the new owner rights).
+2. **GitHub:** add the new owner as an owner of the `centerlinesports` organization (or transfer `platform` to their org: Settings → Danger zone → Transfer). Pages, the custom domain and history move with it. Do the same for `centerlinesportsapp`.
+3. **Domain:** GoDaddy → the domain → Transfer to another GoDaddy account (or unlock it and send the auth code for a transfer out). Keep the DNS records in section 2 unchanged so nothing breaks.
+4. **Services:** hand over or re-create the Cloudflare Worker (new owner's account, new `GITHUB_TOKEN`, then update `"api"` in `exchange/*.json`), ImprovMX and Web3Forms (new key in `contact/index.html`). Revoke Kurt's own tokens afterward.
+5. **Update the owner name** in `LICENSE`, `license/index.html`, the Terms and Privacy pages, the `COPYRIGHT` constant in `shared/planner/build.mjs` (then rebuild the planners), and the About page.
+
+### Option 3: Shut it down
+
+1. **At least 30 days ahead:** post the notice on the homepage and in every app (What's new entry plus a homepage banner): the date, and "Export your plans now; your plans on this device are not deleted."
+2. **On the date:** turn off the drill exchange as in option 1, step 2, and revoke every token (Worker, golf admin, any sync tokens of Kurt's own).
+3. **Leave a final page up for a few months:** replace `index.html` (and `404.html`) with a short goodbye that explains how to open an exported file elsewhere, keep Pages on, and leave the app files in place so Home Screen installs and offline caches keep working as long as browsers keep them.
+4. **Then wind down:** turn off Pages (Settings → Pages → Unpublish), disable `copy-to-second-repo.yml`, archive both repos (Settings → Archive), cancel ImprovMX and Web3Forms, and delete the Worker.
+5. **The domain:** either keep renewing it and point it at the goodbye page (cheap, and stops anyone squatting on the old links), or let it lapse knowing someone else may take it. Keeping it at least a year is safer.
+
+### A one-time "end of life" build (optional)
+
+If a lot of coaches use the apps, a small release can make option 1 or 3 smoother: a banner flag in `shared/planner/` (and Golf, Zamboni Race) that shows the notice and an **Export now** button on launch, the exchange hidden when `"api"` is empty, and the service workers left in place so the apps keep working offline.
 
 ## Costs
 
