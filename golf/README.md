@@ -40,9 +40,9 @@ A free, phone-first golf stat tracker. Pick your course from a shared course lis
 | `gistsync.js` | Copy of the shared sync engine `shared/gist-sync.js` (same one hockey and soccer use). Don't edit it here: edit the shared file, then run `node golf/build.mjs` |
 | `helpchat.js` | Copy of the shared help chat `shared/help-chat.js` (⋯ → Ask a question, or the ? key): answers questions from `how-to.html` on the device. Don't edit it here: edit the shared file, then run `node golf/build.mjs` |
 | `sw.js` | Service worker: caches the app so it opens with no signal on the course, and tells the page when a new version is saved. Only the app files (`index.html`, `golf.js`, `courselist.js`) count as a new version, and the page also checks that the saved `golf.js` has a different `VERSION`; the guide and `helpchat.js` update quietly, so opening 💬 Ask a question never shows the popup. The page shows an **Update ready** popup (`showUpdate()` in `golf.js`): **Update now** reloads and a toast confirms the version; **Not now** waits for the next open |
-| `manifest.webmanifest`, `icon.png`, `apple-touch-icon.png` | Home Screen app install |
+| `manifest.webmanifest`, `icon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-maskable-512.png` | Home Screen app install (the 192 and maskable icons are for Android) |
 | `HOW-TO-USE.md` → `how-to.html` | User guide. Edit the `.md`, then run `node golf/build.mjs` (uses `hockey/howto.mjs`) |
-| `tests/smoke.mjs` | Playwright smoke tests at iPhone, iPad and Mac sizes |
+| `tests/smoke.mjs` | Playwright smoke tests at iPhone, iPad and Mac sizes (`ANDROID=1`: Chrome on two Android phones and an Android tablet) |
 
 Unlike hockey and soccer there is no app build step: `index.html` and `golf.js` are edited directly. `build.mjs` only regenerates `how-to.html` and copies `shared/gist-sync.js` to `gistsync.js` and `shared/help-chat.js` to `helpchat.js`; CI runs `node golf/build.mjs --check`, which fails if any of them is out of date.
 

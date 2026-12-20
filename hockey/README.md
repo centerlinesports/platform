@@ -1,6 +1,6 @@
 # Hockey
 
-**Hockey Practice Planner:** a web app for drawing, saving, and animating hockey practice plans on an NHL rink. Works on Mac, iPad, and iPhone.
+**Hockey Practice Planner:** a web app for drawing, saving, and animating hockey practice plans on an NHL rink. Works on Mac, iPad, iPhone, and Android phones and tablets.
 
 - **Open the app:** https://centerlinesports.app/hockey
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
@@ -10,7 +10,7 @@
 ## Contents
 
 - [Features](#features)
-- [Install on iPhone / iPad](#install-on-iphone--ipad)
+- [Install on iPhone, iPad or Android](#install-on-iphone-ipad-or-android)
 - [Files](#files)
 - [How it works (technical)](#how-it-works-technical)
 - [Tests](#tests)
@@ -72,9 +72,11 @@
 - Optional password lock that opens the app in view-only mode
 - **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
 
-## Install on iPhone / iPad
+## Install on iPhone, iPad or Android
 
 Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Hockey Plans** with a rink-whiteboard icon. After the first visit it opens without internet, which helps at rinks with poor signal.
+
+On Android, open the app link in Chrome and tap **⋮ → Add to Home screen** (newer Chrome says **Install app**), then **Install**. It appears as **Hockey Plans** on the Home screen and in the app list, and also opens without internet after the first visit. The Back button closes the open window or menu before it leaves the app.
 
 If you added it before the new icon, delete the old icon and add it again to see the new one. Your plans are kept.
 
@@ -94,6 +96,7 @@ If you added it before the new icon, delete the old icon and add it again to see
 | `HOW-TO-USE.md` | User guide: features, animation, rink styles, center ice, printing, and more (edit this; `how-to.html` is built from it) |
 | `apple-touch-icon.png` | Home Screen icon (180 × 180) |
 | `icon.png` | App icon with rounded corners (512 × 512) |
+| `icon-192.png`, `icon-maskable-512.png` | Android icons: 192 × 192 (Chrome needs it to offer Install), and a full-bleed 512 × 512 that Android crops to its own icon shape |
 
 ## How it works (technical)
 
@@ -126,7 +129,7 @@ If you added it before the new icon, delete the old icon and add it again to see
 
 ## Tests
 
-Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, the 3D view, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, pinch zoom, two windows at once, sync between two devices, offline, and video. GitHub Actions runs them in Chromium and WebKit (Safari's engine) on every pull request, against both the built `hockey.html` and the modules in `src/`. Set `BROWSER=webkit` to run WebKit locally, `SOURCE=1` to test the modules instead of the built file, and `WEBGL=1` to give headless Chromium software WebGL so the 🧊 3D checks (looks, arena, shot wind-up) run too (slower; CI leaves it off).
+Smoke tests drive the real app at iPhone, iPad, and Mac sizes (and, with `ANDROID=1`, as Chrome on two Android phones and an Android tablet; CI runs both): drawing, animation, the 3D view, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, pinch zoom, two windows at once, sync between two devices, offline, and video. GitHub Actions runs them in Chromium and WebKit (Safari's engine) on every pull request, against both the built `hockey.html` and the modules in `src/`. Set `BROWSER=webkit` to run WebKit locally, `SOURCE=1` to test the modules instead of the built file, and `WEBGL=1` to give headless Chromium software WebGL so the 🧊 3D checks (looks, arena, shot wind-up) run too (slower; CI leaves it off).
 
 ```
 cd hockey/tests

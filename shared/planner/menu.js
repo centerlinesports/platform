@@ -350,6 +350,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.5',items:()=>[
+    '🤖 Works on Android: tested in Chrome on Android phones and tablets, alongside iPhone, iPad and Mac. Put it on the Home screen from Chrome’s ⋮ menu: Add to Home screen (newer Chrome says Install app), then Install.',
+    '◀ The Back button (Android’s back button or swipe) now closes the open window, menu or plans list instead of leaving the app.',
+    '🖼 A sharper app icon on Android Home Screens.']},
   {v:'2026.12.20.4',only:'hockey',items:()=>[
     '🧍 Realistic 3D players: Lifelike players with a real rigged body, numbered jerseys, breezers, socks, gloves, helmets with visors, skates and taped sticks. Tap 🧍 in the 3D view for Lifelike, Detailed or Simple.',
     '🏒 More life in 3D: players hold the stick with both hands, stickhandle when they have the puck, wind up and follow through on shots, sweep passes, swing the free arm when skating hard, and the goalie turns to face the puck.',
