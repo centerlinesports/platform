@@ -13,7 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-    name: smoke (${{ matrix.browser }})
+        android: ['']
+        include:
+          - browser: chromium
+            android: '1'
+    name: smoke (${{ matrix.browser }}${{ matrix.android && ', Android phones + tablet' || '' }})
     defaults:
       run:
         working-directory: golf/tests
@@ -29,9 +33,10 @@ jobs:
       - run: node smoke.mjs
         env:
           BROWSER: ${{ matrix.browser }}
+          ANDROID: ${{ matrix.android }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots-${{ matrix.browser }}
+          name: screenshots-${{ matrix.browser }}${{ matrix.android && '-android' || '' }}
           path: golf/tests/out/
           if-no-files-found: ignore

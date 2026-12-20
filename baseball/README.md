@@ -1,6 +1,6 @@
 # Baseball
 
-**Baseball Practice Planner & Playbook** (short name **Baseball Plans**): a web app for baseball practice plans and a playbook of team defense (double plays, bunt defenses, pickoffs, first and third, cutoffs and relays) and the offense's plays. Everything is drawn and animated on a real diamond sized for Little League, 13U 50/70, high school or softball. Works on Mac, iPad, and iPhone.
+**Baseball Practice Planner & Playbook** (short name **Baseball Plans**): a web app for baseball practice plans and a playbook of team defense (double plays, bunt defenses, pickoffs, first and third, cutoffs and relays) and the offense's plays. Everything is drawn and animated on a real diamond sized for Little League, 13U 50/70, high school or softball. Works on Mac, iPad, iPhone, and Android phones and tablets.
 
 - **Open the app:** https://centerlinesports.app/baseball
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
@@ -10,7 +10,7 @@
 ## Contents
 
 - [Features](#features)
-- [Install on iPhone / iPad](#install-on-iphone--ipad)
+- [Install on iPhone, iPad or Android](#install-on-iphone-ipad-or-android)
 - [Files](#files)
 - [How it works (technical)](#how-it-works-technical)
 - [Tests](#tests)
@@ -71,9 +71,11 @@
 
 Baseball is the newest planner (December 2026). It was built as a sport pack on the shared core (copied from lacrosse), so it has every planner feature from day one. There is no 3D view yet, and the 🌐 drill exchange is not turned on yet: `exchange/baseball.json`, the Worker's `SPORTS` entry and `SPORT.viewNames` are ready, but `main.js` does not import `/shared/planner/exchange.js`.
 
-## Install on iPhone / iPad
+## Install on iPhone, iPad or Android
 
 Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Baseball Plans**. After the first visit it opens without internet.
+
+On Android, open the app link in Chrome and tap **⋮ → Add to Home screen** (newer Chrome says **Install app**), then **Install**. It appears as **Baseball Plans** on the Home screen and in the app list, and also opens without internet after the first visit. The Back button closes the open window or menu before it leaves the app.
 
 ## Files
 
@@ -89,7 +91,8 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
 | `tests/` | Playwright smoke tests (see below) |
 | `HOW-TO-USE.md` | User guide (edit this; `how-to.html` is built from it) |
-| `apple-touch-icon.png`, `icon-rounded-512.png` | App icons |
+| `apple-touch-icon.png`, `icon-rounded-512.png` | App icons (iPhone/iPad, and 512 × 512 with rounded corners) |
+| `icon-192.png`, `icon-maskable-512.png` | Android icons: 192 × 192 (Chrome needs it to offer Install), and a full-bleed 512 × 512 that Android crops to its own icon shape |
 
 ## How it works (technical)
 
@@ -115,7 +118,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 
 ## Tests
 
-Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, markers, baseball gear (tee, base, L-screen, hitting net), field styles, the four field sizes, the Playbook, the play pack and drill pack, opening plans saved in localStorage, pinch zoom, two windows at once, sync between two devices, offline, and video. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
+Smoke tests drive the real app at iPhone, iPad, and Mac sizes (and, with `ANDROID=1`, as Chrome on two Android phones and an Android tablet; CI runs both): drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, markers, baseball gear (tee, base, L-screen, hitting net), field styles, the four field sizes, the Playbook, the play pack and drill pack, opening plans saved in localStorage, pinch zoom, two windows at once, sync between two devices, offline, and video. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
 
 ```
 cd baseball/tests
