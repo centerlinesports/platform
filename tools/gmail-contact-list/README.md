@@ -2,6 +2,19 @@
 
 `cls-contact-list.gs` is a **Google Apps Script** that builds a list of everyone who used the contact form on [centerlinesports.app/contact](https://centerlinesports.app/contact/). It runs inside your own Google account, so the list stays private. **Never commit the resulting list (names or email addresses) to this public repo.**
 
+---
+
+## Contents
+
+- [How it works](#how-it-works)
+- [Setup (one time)](#setup-one-time)
+- [Using it](#using-it)
+- [Settings (top of the script)](#settings-top-of-the-script)
+- [When you email people from the list](#when-you-email-people-from-the-list)
+- [If a column comes out empty](#if-a-column-comes-out-empty)
+
+---
+
 ## How it works
 
 Every form message arrives in Gmail (Web3Forms emails it there directly, not through ImprovMX) with a subject that starts with a tag such as `[CLS Hockey]` or `[CLS Coming Soon] Notify me: Volleyball`. The script searches Gmail for those subjects, reads the Name, Email, Topic, and Message fields from each one, and writes them into the Google Sheet it's attached to.

@@ -2,6 +2,17 @@
 
 Code that more than one Center Line Sports app uses.
 
+---
+
+## Contents
+
+- [planner/: the practice planner core](#planner-the-practice-planner-core)
+- [vendor/three/: three.js for the 3D view](#vendorthree-threejs-for-the-3d-view)
+- [gist-sync.js: sync between devices](#gist-syncjs-sync-between-devices)
+- [help-chat.js: 💬 Ask a question](#help-chatjs--ask-a-question)
+
+---
+
 ## planner/: the practice planner core
 
 Every practice planner (hockey, soccer, football, basketball, lacrosse, volleyball and
@@ -62,7 +73,7 @@ frame the core already computes (`G.frame`) and uses the flat drawing as the ice
 A pack opts in with three things: `import '../../shared/planner/view3d.js'` after `actions.js` in
 `main.js`, a `data-v="3d"` button in `#camSeg` in `app.html`, and `SCENE3D` in `sport.js` (surface
 size, corner radius, boards and glass height, goal size and where the goals stand), plus the
-three.js file in its `sw.js` list. Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
+three.js file (and `vendor/models/athlete.glb`) in its `sw.js` list, and imports `rig3d.js` after `view3d.js` (the realistic players, their motion and the arena). Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
 
@@ -100,6 +111,12 @@ Both builds fail if two modules declare the same top-level name.
 
 A minified subset of three.js r187 (MIT), loaded only when a coach taps 3D. How it was built and
 how to add a class: `vendor/three/README.md`.
+
+## vendor/models/: the Lifelike 3D player
+
+`athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
+It is our own model, generated in code by `make-athlete.mjs` (no outside art or license). How to
+rebuild it: `vendor/models/README.md`.
 
 ## gist-sync.js: sync between devices
 

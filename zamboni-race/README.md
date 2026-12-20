@@ -9,6 +9,41 @@ There are two ways to run it:
 - **On an iPad, no Mac needed (web version).** The big screen's browser runs the race and phones connect straight to it. It's plain web pages, so it can live on GitHub Pages. See [Hosting from an iPad](#hosting-from-an-ipad-web-version).
 - **On your Mac (server version).** A small Node server runs the race. See below.
 
+---
+
+## Contents
+
+- [Running on your Mac](#running-on-your-mac)
+  - [1. Make sure Node is ready](#1-make-sure-node-is-ready)
+  - [2. Go to the game folder first](#2-go-to-the-game-folder-first)
+  - [3. Start the game](#3-start-the-game)
+  - [4. Open the big screen](#4-open-the-big-screen)
+  - [5. Join from phones](#5-join-from-phones)
+  - [6. Stop the game](#6-stop-the-game)
+  - [Get updates](#get-updates)
+- [Hosting from an iPad (web version)](#hosting-from-an-ipad-web-version)
+  - [On the iPad](#on-the-ipad)
+  - [On the phones](#on-the-phones)
+  - [How phones find the iPad](#how-phones-find-the-ipad)
+  - [Try it on a Mac first](#try-it-on-a-mac-first)
+- [Controls](#controls)
+- [Tilt steering](#tilt-steering)
+- [Race car sound, pro rink, start over, movable view, side-view replay (v1.9)](#race-car-sound-pro-rink-start-over-movable-view-side-view-replay-v19)
+- [Coach mode, QR poster and stats (v1.8)](#coach-mode-qr-poster-and-stats-v18)
+- [Replay, photo finish, share cards and teams (v1.7)](#replay-photo-finish-share-cards-and-teams-v17)
+- [Tracks and custom Zambonis (v1.6)](#tracks-and-custom-zambonis-v16)
+- [Game modes and scoring](#game-modes-and-scoring)
+- [Power-ups, themes, sound and haptics](#power-ups-themes-sound-and-haptics)
+- [Solo, CPU skill, kid assist and spectators](#solo-cpu-skill-kid-assist-and-spectators)
+- [Install, offline and accessibility (v1.5)](#install-offline-and-accessibility-v15)
+- [Version, Help and What's new](#version-help-and-whats-new)
+- [Questions and answers](#questions-and-answers)
+- [How it works](#how-it-works)
+- [Test](#test)
+- [Ideas for later](#ideas-for-later)
+
+---
+
 ## Running on your Mac
 
 ### 1. Make sure Node is ready
