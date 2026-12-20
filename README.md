@@ -342,7 +342,7 @@ An iOS-style app folder for coaches who put the homepage itself on their Home Sc
 
 ## 7. Blog, About, FAQ, and Contact pages
 
-These pages share one look (`blog/blog.css`): the same header menu, a navy hero with the red center-line stripe, and the same footer (Home · Blog · RSS · About · FAQ · Contact).
+These pages share one look (`blog/blog.css`): the same header menu, a navy hero with the red center-line stripe, and the same footer (Home · Blog · RSS · About · FAQ · Contact · Terms).
 
 | Page | Path | Contents |
 |---|---|---|
@@ -350,6 +350,7 @@ These pages share one look (`blog/blog.css`): the same header menu, a navy hero 
 | Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (every live app; Practice plans, Playbook, AI (your key: drills, practices, season, photo → drill; same in every planner since they share shared/planner/ai.js and season.js), Field sizes, Starter drills (drills + drawn practices, counted from each sport's STARTER_PACK and STARTER_PLANS), Lineups & rotations, Best for, then an "Every practice planner also has" strip for features every planner shares; no Stats column since only Golf tracks stats, so Golf says so under Best for; turns into cards under 720px), then six sections, biggest first: AI coach (incl. 📅 Plan a whole season), Plan and run practice (incl. 📝 Practice review), See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Volleyball/Baseball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
 | FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
 | Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
+| Terms of Use | [`/terms/`](https://centerlinesports.app/terms/) | Plain-English terms in Kurt's own name (not a company): free and "as is", may change or end at any time, a promise to post a notice in the apps and on the site a few weeks before any shutdown reminding coaches to Export, coaches keep their own backups, outside services, coaching safety, limits on liability. Linked from every site footer (homepage, blog, About, FAQ, Contact, Features), not from the app pages |
 
 ### Blog (`/blog/`)
 
@@ -371,7 +372,7 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 
 - **Blog home:** a navy hero with the red center-line stripe, then a grid of post cards (image, date, title, summary, "Read post →"). Cards fill two or three columns depending on screen width.
 - **Post page:** "← All posts", the date, title, and summary in the hero, then the article (about 760px wide) with screenshots and captions, a navy call-to-action box with buttons to the app, and links to the other posts.
-- **Shared header and footer:** the same menu as the homepage, Sports · Features · Games · Apps · Blog · About · FAQ · Contact (the first three point back to `/#sports`, `/#games`, and `/#see-apps`), with the current page highlighted. The footer has Home, Blog, RSS, About, FAQ, and Contact links.
+- **Shared header and footer:** the same menu as the homepage, Sports · Features · Games · Apps · Blog · About · FAQ · Contact (the first three point back to `/#sports`, `/#games`, and `/#see-apps`), with the current page highlighted. The footer has Home, Blog, RSS, About, FAQ, Contact, and Terms links.
 - **Styles:** everything lives in `blog/blog.css`, with the same brand colors as the homepage.
 - **Each page's `<head>`:** title, description, canonical URL, site icons, a link to the RSS feed, and link-preview tags using the post's image.
 
