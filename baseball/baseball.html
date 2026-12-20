@@ -3398,6 +3398,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.20.8',only:'hockey',items:()=>[
+    '🏒 New Faceoff tool (People, Pro): draw a line from the referee or linesman holding the puck to the dot, and the puck drops onto the dot when the drill plays.',
+    'In 🧊 3D the official leans in and lets go, the puck bounces once, both centers crouch with their sticks down and swipe for it, and the camera drops to a low close-up of the dot, then eases back out.',
+    'New Playbook play F3 "Center ice: win back to D" shows it. It is added to playbooks you already have.']},
   {v:'2026.12.20.6',only:'soccer',items:()=>[
     '📒 New Playbook tab, beside your practice plans: formations for 11 v 11 (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), 9 v 9 (3-2-3, 3-3-2, 4-3-1) and 7 v 7 (2-3-1, 3-2-1, 2-1-2-1), plus pressing shapes, corners, free kicks, throw-ins, penalties, goal kicks, the 7 v 7 build-out line and kickoffs.',
     '25 ready-made plays in 📚 Play pack: overlaps, third-man runs, switches, through balls, cutbacks, the counter-attack, high press, mid and low block, counter-press, near, far and short corners, defending corners, free kicks, throw-ins, penalties and building out. Playbooks by age: 7 v 7, 9 v 9, 11 v 11 and high school.',
@@ -5616,7 +5620,13 @@ G.pbOptional=PLAYBOOK.first===false;
 const bookOf=()=>G.db&&G.db.plans.find(isBook);
 const pbPractices=()=>G.db.plans.filter(p=>!p.book);
 const pbUntouched=p=>p.sample&&p.sample===p.updated;
-function pbNewBook(){ const b=newPlan('Playbook'); b.book=true; b.drills=PLAYBOOK.samples(); b.formations=[]; b.sample=b.updated; return b; }
+function pbNewBook(){ const b=newPlan('Playbook'); b.book=true; b.drills=PLAYBOOK.samples(); b.formations=[]; b.sample=b.updated; b.added=b.drills.filter(d=>d.newIn).map(d=>d.name); b.drills.forEach(d=>delete d.newIn); return b; }
+// A sample play that came in a later version (newIn) is added once to a playbook that was made
+// before it, unless the playbook already has a play by that name. b.added remembers it, so a play
+// the coach deletes does not come back.
+function pbAddNew(b){ let n=0; const seen=new Set(b.added||[]);
+  for(const d of PLAYBOOK.samples()) if(d.newIn&&!seen.has(d.name)){ seen.add(d.name); if(!b.drills.some(x=>x.name===d.name)){ delete d.newIn; b.drills.push(d); n++; } }
+  if(seen.size!==(b.added||[]).length){ b.added=[...seen]; if(n&&!pbUntouched(b)) b.updated=Date.now(); else if(n) b.sample=b.updated; return true; } return false; }
 // Exactly one playbook, and at least one practice plan. Two playbooks happen when two devices
 // both edited theirs before syncing (sync keeps both) or after an import: merge the plays.
 function ensureBook(){
@@ -5634,6 +5644,7 @@ function ensureBook(){
     main.updated=Date.now(); delete main.sample; changed=true; }
   if(!pbPractices().length){ G.db.plans.push(newPlan()); changed=true; }
   const b=bookOf(); if(!Array.isArray(b.formations)){ b.formations=[]; }
+  if(pbAddNew(b)) changed=true;
   return changed; }
 
 /* ---------------- tabs ---------------- */

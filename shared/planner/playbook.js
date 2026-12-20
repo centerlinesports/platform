@@ -36,7 +36,13 @@ G.pbOptional=PLAYBOOK.first===false;
 export const bookOf=()=>G.db&&G.db.plans.find(isBook);
 const pbPractices=()=>G.db.plans.filter(p=>!p.book);
 const pbUntouched=p=>p.sample&&p.sample===p.updated;
-function pbNewBook(){ const b=newPlan('Playbook'); b.book=true; b.drills=PLAYBOOK.samples(); b.formations=[]; b.sample=b.updated; return b; }
+function pbNewBook(){ const b=newPlan('Playbook'); b.book=true; b.drills=PLAYBOOK.samples(); b.formations=[]; b.sample=b.updated; b.added=b.drills.filter(d=>d.newIn).map(d=>d.name); b.drills.forEach(d=>delete d.newIn); return b; }
+// A sample play that came in a later version (newIn) is added once to a playbook that was made
+// before it, unless the playbook already has a play by that name. b.added remembers it, so a play
+// the coach deletes does not come back.
+function pbAddNew(b){ let n=0; const seen=new Set(b.added||[]);
+  for(const d of PLAYBOOK.samples()) if(d.newIn&&!seen.has(d.name)){ seen.add(d.name); if(!b.drills.some(x=>x.name===d.name)){ delete d.newIn; b.drills.push(d); n++; } }
+  if(seen.size!==(b.added||[]).length){ b.added=[...seen]; if(n&&!pbUntouched(b)) b.updated=Date.now(); else if(n) b.sample=b.updated; return true; } return false; }
 // Exactly one playbook, and at least one practice plan. Two playbooks happen when two devices
 // both edited theirs before syncing (sync keeps both) or after an import: merge the plays.
 export function ensureBook(){
@@ -54,6 +60,7 @@ export function ensureBook(){
     main.updated=Date.now(); delete main.sample; changed=true; }
   if(!pbPractices().length){ G.db.plans.push(newPlan()); changed=true; }
   const b=bookOf(); if(!Array.isArray(b.formations)){ b.formations=[]; }
+  if(pbAddNew(b)) changed=true;
   return changed; }
 
 /* ---------------- tabs ---------------- */

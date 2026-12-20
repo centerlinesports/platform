@@ -350,6 +350,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.8',only:'hockey',items:()=>[
+    '🏒 New Faceoff tool (People, Pro): draw a line from the referee or linesman holding the puck to the dot, and the puck drops onto the dot when the drill plays.',
+    'In 🧊 3D the official leans in and lets go, the puck bounces once, both centers crouch with their sticks down and swipe for it, and the camera drops to a low close-up of the dot, then eases back out.',
+    'New Playbook play F3 "Center ice: win back to D" shows it. It is added to playbooks you already have.']},
   {v:'2026.12.20.6',only:'soccer',items:()=>[
     '📒 New Playbook tab, beside your practice plans: formations for 11 v 11 (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), 9 v 9 (3-2-3, 3-3-2, 4-3-1) and 7 v 7 (2-3-1, 3-2-1, 2-1-2-1), plus pressing shapes, corners, free kicks, throw-ins, penalties, goal kicks, the 7 v 7 build-out line and kickoffs.',
     '25 ready-made plays in 📚 Play pack: overlaps, third-man runs, switches, through balls, cutbacks, the counter-attack, high press, mid and low block, counter-press, near, far and short corners, defending corners, free kicks, throw-ins, penalties and building out. Playbooks by age: 7 v 7, 9 v 9, 11 v 11 and high school.',

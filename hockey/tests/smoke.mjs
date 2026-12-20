@@ -1307,6 +1307,25 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 
+  await test(D, '🏒 Faceoff: the puck waits in the ref\'s hand, drops on the dot, and old playbooks get the new play', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    // A playbook made before the faceoff play came out gets it once; deleting it keeps it deleted
+    const add = await p.evaluate(() => { const b = db.plans.find(x => x.book), name = 'Center ice: win back to D';
+      b.drills = b.drills.filter(d => d.name !== name); delete b.added; const c1 = ensureBook(), has1 = b.drills.some(d => d.name === name);
+      b.drills = b.drills.filter(d => d.name !== name); const c2 = ensureBook(), has2 = b.drills.some(d => d.name === name);
+      return { c1, has1, c2, has2, newIn: b.drills.some(d => 'newIn' in d) }; });
+    ok(add.c1 && add.has1 && !add.c2 && !add.has2 && !add.newIn, JSON.stringify(add));
+    // The flat animation: the puck sits with the ref for the hold, then lands on the dot
+    const r = await p.evaluate(() => { const b = db.plans.find(x => x.book), d = PLAYBOOK.samples().find(d => /Center ice: win/.test(d.name)); delete d.newIn; b.drills.push(d); openPlan(b.id); openDrill(d.id);
+      const pk = drill.objects.find(o => o.type === 'puck'), at = t => { A.si = 0; A.t = t; computeFrame(); return { ...frame.pos[pk.id] }; };
+      animInit(); const st = A.steps[0]; return { dur: st.dur, a: at(1), b: at(st.dur) }; });
+    ok(Math.abs(r.dur - 2.6) < .01 && r.a.y === 33.5 && Math.abs(r.b.y - 42.5) < .01, JSON.stringify(r));
+    ok(await p.evaluate(() => KIND.drop && SPORT.proTools.includes('drop')), 'Faceoff is a Pro line tool');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
   await test(D, 'two windows stay in step and never lose edits', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
     const a = await openApp(ctx), b = await openApp(ctx);
