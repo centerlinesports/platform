@@ -4,6 +4,30 @@
 
 A free, phone-first golf stat tracker. Pick your course from a shared course list (Near me and search) or add it by hand. Enter each hole in two quick steps (score and fairway, then putts), and the app works out greens in regulation, scrambling, sand saves and the rest. It has a full scorecard for each round (Classic, Hole by hole or Picture style), trends over time, a handicap estimate, export/import, optional sync between devices and a printable scorecard. Works on iPhone, iPad and Mac, online or offline.
 
+---
+
+## Contents
+
+- [Files](#files)
+- [Layout by screen size](#layout-by-screen-size)
+- [Data](#data)
+- [Shared course list](#shared-course-list)
+  - [Online search (OpenGolfAPI)](#online-search-opengolfapi)
+  - [Two nines as one round](#two-nines-as-one-round)
+  - [Admin editor and publish](#admin-editor-and-publish)
+- [Playing partners, skins and Nassau](#playing-partners-skins-and-nassau)
+- [Sync between devices](#sync-between-devices)
+- [⋯ menu](#-menu)
+- [Course quick fill](#course-quick-fill)
+- [Clubs and GPS distances](#clubs-and-gps-distances)
+- [Share image](#share-image)
+- [Strokes gained (estimate)](#strokes-gained-estimate)
+- [Handicap estimate](#handicap-estimate)
+- [Charts](#charts)
+- [Tests](#tests)
+
+---
+
 ## Files
 
 | File | What it is |

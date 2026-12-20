@@ -366,7 +366,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.20.2';
+const APP_VERSION='2026.12.20.4';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -485,9 +485,13 @@ function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minu
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
   d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),...(l.solid?{solid:true}:{}),...(+l.op?{op:Math.min(.9,Math.max(.1,+l.op))}:{}),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
-function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),lastUsed:+x.lastUsed||0,uses:+x.uses||0,drill:normDrill(x.drill)}; }
+function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),lastUsed:+x.lastUsed||0,uses:+x.uses||0,...(+x.up?{up:+x.up}:{}),...(+x.down?{down:+x.down}:{}),...(+x.rated?{rated:+x.rated}:{}),drill:normDrill(x.drill)}; }
 function normTpl(x){ if(!x||!Array.isArray(x.drills)) return null; return {id:x.id||uid(),name:String(x.name||'Template'),saved:+x.saved||Date.now(),drills:x.drills.map(normDrill)}; }
-function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.ranAt=+p.ranAt||0; p.absent=Array.isArray(p.absent)?p.absent.map(String):[]; p.groups=Array.isArray(p.groups)?p.groups.filter(Array.isArray).map(g=>g.map(String)):[]; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.ranAt=+p.ranAt||0; p.absent=Array.isArray(p.absent)?p.absent.map(String):[]; p.groups=Array.isArray(p.groups)?p.groups.filter(Array.isArray).map(g=>g.map(String)):[]; p.updated=p.updated||Date.now(); if(p.review){ p.review=normReview(p.review); if(!p.review) delete p.review; } p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+// 📝 Practice review (review.js): {at, edited, overall great|ok|rough|'', drills:{[drillId]:{r up|down|'', lvl easy|hard|''}}, note, next}.
+function normReview(r){ if(!r||typeof r!=='object') return null; const dr={};
+  if(r.drills&&typeof r.drills==='object') for(const [k,v] of Object.entries(r.drills)){ if(!v||typeof v!=='object') continue; const x={r:['up','down'].includes(v.r)?v.r:'',lvl:['easy','hard'].includes(v.lvl)?v.lvl:''}; if(x.r||x.lvl) dr[String(k).slice(0,40)]=x; }
+  return {at:+r.at||0,edited:+r.edited||0,overall:['great','ok','rough'].includes(r.overall)?r.overall:'',drills:dr,note:String(r.note||'').slice(0,600),next:String(r.next||'').slice(0,200)}; }
 function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,roster:{A:[],B:[],...(s.roster||{})},teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
 function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(G.settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 
@@ -2235,7 +2239,7 @@ function runStart(resume){
 function runStop(){ G.run=null; G.stnRot=0; const rb=$('#rotBanner'); if(rb) rb.hidden=true; runSave(); clearInterval(G.runTick); keepAwake(false); G.notesOpen=false; $('#runNotes').hidden=true; renderAll(); }
 function markUsed(d){ const e=d&&d.libId&&G.db.library.find(x=>x.id===d.libId); if(e){ e.lastUsed=Date.now(); e.uses=(e.uses||0)+1; } }
 function runGo(dir){ if(!G.run) return; const i=runIdx()+dir; if(dir>0&&runElapsed()>30) markUsed(G.drill);
-  if(i>=G.plan.drills.length){ G.plan.ranAt=Date.now(); touch(); saveNow(); runStop(); toast('Practice finished 🏁'); return; }
+  if(i>=G.plan.drills.length){ G.plan.ranAt=Date.now(); touch(); saveNow(); runStop(); toast('Practice finished 🏁'); if(G.onFinish) G.onFinish(G.plan); return; }
   if(i<0) return;
   openDrill(G.plan.drills[i].id); }
 function runToggle(){ if(!G.run) return; try{ G.audioCtx=G.audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(G.audioCtx.state==='suspended') G.audioCtx.resume(); }catch(e){}
@@ -2501,7 +2505,7 @@ function libSaveGo(update){
   G.drill.libId=e.id; touch(); saveNow(); closeModal(); toast(update?'Library copy updated':'Saved to the library'); }
 function openLibrary(){
   openModal(`<div class="shead" style="margin-bottom:8px"><h3>📚 Drill library</h3><button class="btn" data-act="closeModal">Close</button></div>
-   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(G.libQuery)}">${STARTER_PACK.length?`<select id="libShow" class="csel" aria-label="Show"><option value="all">All drills</option><option value="mine">My drills</option><option value="starter">⭐ Starter pack</option></select>`:''}<select id="libSort" class="csel" aria-label="Sort"><option value="name">A–Z</option><option value="old">Least recently run</option></select></div>
+   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(G.libQuery)}">${STARTER_PACK.length?`<select id="libShow" class="csel" aria-label="Show"><option value="all">All drills</option><option value="mine">My drills</option><option value="starter">⭐ Starter pack</option></select>`:''}<select id="libSort" class="csel" aria-label="Sort"><option value="name">A–Z</option><option value="old">Least recently run</option><option value="rated">👍 Best rated</option></select></div>
    <div class="tagrow" id="libTagRow"></div><div id="libList"></div>`);
   modal.querySelector('.mcard').classList.add('wide');
   $('#libQ').addEventListener('input',e=>{ G.libQuery=e.target.value; renderLibList(); });
@@ -2512,14 +2516,14 @@ function renderLibList(){ const box=$('#libList'); if(!box) return;
   const pool=libPool(), all=[...new Set(pool.flatMap(x=>x.tags))].sort((a,b)=>a.localeCompare(b)); G.libTags=G.libTags.filter(t=>all.includes(t));
   $('#libTagRow').innerHTML=all.map(t=>`<button class="tag ${G.libTags.includes(t)?'on':''}" data-act="libFilter" data-v="${esc(t)}">${esc(t)}</button>`).join('');
   const q=G.libQuery.trim().toLowerCase();
-  const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
+  const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='rated'?(a,b)=>((b.up||0)-(b.down||0))-((a.up||0)-(a.down||0))||a.drill.name.localeCompare(b.drill.name):G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
   if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
-  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${(SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
+  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.up||x.down?`<span class="librate" title="From your practice reviews">${x.up?'👍'+x.up:''}${x.up&&x.down?' ':''}${x.down?'👎'+x.down:''}</span> · `:''}${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${(SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
 function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id; d.objects.forEach(o=>o.id=uid());
   // keep line actors pointing at the copied objects
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
   G.plan.drills.splice(runIdx()+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}” to ${G.plan.name}`); }
-(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.libnote{display:block;color:#475569;margin-top:3px}
+(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.librate{font-weight:600;color:#334155}.libnote{display:block;color:#475569;margin-top:3px}
 @media (max-width:520px){.libtop{flex-wrap:wrap}.libtop input{flex:1 1 100%}.libtop select{flex:1 1 0;min-width:0}
 .libitem{flex-wrap:wrap;align-items:flex-start}.libitem svg{width:110px}.libitem .li{flex:1 1 140px}.libitem .la{flex:1 1 100%;flex-direction:row}.libitem .la .btn{flex:1}}`; document.head.append(st); })();
 
@@ -2988,7 +2992,7 @@ applySecs();
 function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
-  menu.innerHTML=it('sharePlan','🔗','Share plan link')+it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
+  menu.innerHTML=it('sharePlan','🔗','Share plan link')+it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+(G.reviewMenuH?G.reviewMenuH():'')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
   const r=$('#btnPlanMenu').getBoundingClientRect(); menu.style.top=(r.bottom+6)+'px'; menu.style.right='auto'; menu.style.left=Math.max(8,Math.min(r.right-240,innerWidth-248))+'px'; menu.style.maxHeight=(innerHeight-r.bottom-14)+'px';
   menu.classList.add('show'); G.menuKind='plan'; }
 (()=>{ const list=$('#drillList'); let drag=null;
@@ -3112,7 +3116,11 @@ function openSettings(tab){
    <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select>
    <div data-feat="hl" style="display:contents"><span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div></div>
   <p class="note" data-feat="hl" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
-  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p></div>
+  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>
+  ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+   <span>Players</span><select id="sLook3d"><option value="lifelike">Lifelike (rigged 3D body)</option><option value="detailed">Detailed (helmets, numbered jerseys)</option><option value="simple">Simple (fastest)</option></select>
+   <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select></div>
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Plain arena or Simple players.</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -3123,8 +3131,9 @@ function openSettings(tab){
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
+  if($('#sLook3d')){ $('#sLook3d').value=['lifelike','detailed','simple'].includes(G.settings.look3d)?G.settings.look3d:'lifelike'; $('#sFx3d').value=G.settings.fx3d===false?'off':'on'; for(const id of ['#sLook3d','#sFx3d']) $(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
   for(const f of G.hooks.settings) f();
@@ -3192,12 +3201,22 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.20.3',only:'soccer',items:()=>[
+  {v:'2026.12.20.5',only:'soccer',items:()=>[
     '📒 New Playbook tab, beside your practice plans: formations for 11 v 11 (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), 9 v 9 (3-2-3, 3-3-2, 4-3-1) and 7 v 7 (2-3-1, 3-2-1, 2-1-2-1), plus pressing shapes, corners, free kicks, throw-ins, penalties, goal kicks, the 7 v 7 build-out line and kickoffs.',
     '25 ready-made plays in 📚 Play pack: overlaps, third-man runs, switches, through balls, cutbacks, the counter-attack, high press, mid and low block, counter-press, near, far and short corners, defending corners, free kicks, throw-ins, penalties and building out. Playbooks by age: 7 v 7, 9 v 9, 11 v 11 and high school.',
     'Tap ⇄ Flip to run a play down the other wing, add plays to a practice as a team period, and print wristbands, play pictures or a call sheet.',
     '⭐ 32 starter drills in the drill library (dribbling, passing, rondos, possession, finishing, crossing, 1 v 1 defending, 2 v 1, 3 v 2, pressing, transition, small-sided games, goalkeepers, corners and free kicks), every one drawn and animated.',
     '＋ New plan → ⭐ Starter practices by age: U8, U10, U12, U14, high school and a goalkeeper session, every drill drawn.']},
+  {v:'2026.12.20.4',only:'hockey',items:()=>[
+    '🧍 Realistic 3D players: Lifelike players with a real rigged body, numbered jerseys, breezers, socks, gloves, helmets with visors, skates and taped sticks. Tap 🧍 in the 3D view for Lifelike, Detailed or Simple.',
+    '🏒 More life in 3D: players hold the stick with both hands, stickhandle when they have the puck, wind up and follow through on shots, sweep passes, swing the free arm when skating hard, and the goalie turns to face the puck.',
+    '🏟 A real arena: soft shadows, ice that reflects the players and lights, light banks and a scoreboard overhead, ads on the boards, glass posts and a crowd. Settings → Playback → 3D view turns the arena effects off for older phones.',
+  ]},
+  {v:'2026.12.20.3',items:()=>[
+    '📝 Practice review: when you tap Finish 🏁 in Run practice, the app asks how it went. Tap 😀 Great, 🙂 OK or 😕 Rough, 👍 or 👎 and Too easy / Too hard on each drill, and add a note and what to work on next time. Review any plan later from its ⋯ menu.',
+    '📄 Next practice from this one: a copy that keeps the 👍 drills, swaps each 👎 drill for one from your library, and adds a note on the drills to make easier or harder. No AI needed.',
+    '✨ Plan a practice now uses your reviews (switch it off with the 📝 box): it repeats what worked, skips what didn’t, and works on your “next time” notes.',
+    '📚 Drill library shows the 👍 and 👎 each drill got in your reviews, and can sort by 👍 Best rated.']},
   {v:'2026.12.20.2',items:()=>[
     '📅 Plan a season with AI (⋯ → ✨ AI tools → 📅 Plan a season, or ＋ New plan): pick the age group, 6 to 20 practices, how long each one is, your practice days and the skills to cover. AI spreads the skills across the whole season, building each one up from the basics to game speed, and no drill is used twice.',
     'Each practice is a normal plan with its date filled in, grouped under the season in the Plans panel. The 📅 bar above the '+TERM.surface+' steps ‹ › through the practices; ☰ Season shows them all.',
@@ -3933,7 +3952,7 @@ function aiPlanOpen(){
   openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Plan a practice<span class="sub">${esc(p.short)} plans it and draws every drill as a new plan</span></h3></div>
   <form id="aiForm"><div class="mlab">Age group</div><div class="tagrow aiages" id="aiAges" role="group" aria-label="Age group">${AI_PLAN_AGES.map(a=>`<button type="button" class="tag" data-act="aiPlanAge" data-v="${a[0]}" title="${esc(a[1])}">${esc(aiAgeName(a))}</button>`).join('')}</div>
   <div class="mlab">Length</div><div class="tagrow aiages" id="aiLens" role="group" aria-label="Practice length">${AI_PLAN_LENS.map(n=>`<button type="button" class="tag" data-act="aiPlanLen" data-v="${n}">${n} min</button>`).join('')}</div>
-  <p class="note" id="aiAgeNote" style="margin:2px 0 6px"></p>
+  <p class="note" id="aiAgeNote" style="margin:2px 0 6px"></p>${G.reviewChipH?G.reviewChipH():''}
   <textarea id="aiText" rows="3" maxlength="1500" placeholder="">${esc(s.lastPlan||'')}</textarea>
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${mic}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">✨ Plan it</button></div></form>
@@ -3958,10 +3977,11 @@ function aiPlanChips(){
   if(ta) ta.placeholder=a?'Anything else (optional): how many players, what to work on, the space you have':'For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'); }
 async function aiPlanGo(text){
   text=String(text||'').trim(); const age=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), len=G.aiPlanLen;
-  if(!text&&!age&&!len){ toast('Pick an age group or describe the practice first'); return; }
+  if(!text&&!age&&!len&&!(G.reviewPrompt&&G.reviewPrompt())){ toast('Pick an age group or describe the practice first'); return; }
   if(G.aiBusy) return; aiMicStop();
   const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
   s.lastPlan=text; s.lastAge=age?age[0]:''; s.lastLen=len||0; aiSave(s);
+  const rv=G.reviewPrompt?G.reviewPrompt():''; // 📝 "Use my reviews" (review.js)
   // The presets go first, in words, so the plan call and each drawing call both see them.
   const pre=[len?`${len} minutes.`:'',age?`Age group: ${aiAgeName(age)} (${age[1]}).`:''].filter(Boolean).join(' ');
   text=[pre,text||(age?'Choose a balanced focus that suits this age group.':'')].filter(Boolean).join(' ');
@@ -3971,7 +3991,7 @@ async function aiPlanGo(text){
   const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
   aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning your practice…`+stop);
   try{
-    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}`,ctl.signal));
+    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}${rv}`,ctl.signal));
     const list=(Array.isArray(plan.drills)?plan.drills:[]).filter(x=>x&&typeof x==='object').slice(0,10);
     if(!list.length) throw new Error('The AI did not return any drills. Add a little more detail and try again.');
     clearTimeout(timer); timer=setTimeout(()=>ctl.abort(),240000);
@@ -4444,7 +4464,7 @@ const ACT={
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
-  dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
+  dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; delete p.review; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
   resetSample:()=>{ const fresh=samplePlan(), old=G.db.plans.find(p=>p.sample&&!p.book)||G.db.plans.find(p=>p.name===fresh.name&&!p.book);
     if(old){ if(!confirm(`Put “${old.name}” back to the original sample plan? Changes you made to it will be replaced. Your other plans are not touched.`)) return;
       Object.assign(old,{name:fresh.name,date:fresh.date,drills:fresh.drills,sample:true,startTime:'',absent:[],groups:[]}); }
@@ -5205,6 +5225,169 @@ if(benchRunBar) new MutationObserver(()=>{ if(!G.run||benchRunBar.querySelector(
   if(nb) nb.insertAdjacentHTML('beforebegin','<button class="rb" data-act="bench" title="Bench mode: big buttons for the bench or sideline" aria-label="Bench mode">🏟 Bench</button>'); }).observe(benchRunBar,{childList:true});
 window.BENCH={benchEnter,benchExit,benchOn};
 
+/* ---------- shared/planner/review.js ---------- */
+// 📝 Practice review: after Run practice → Finish 🏁 (or any time from the plan's ⋯ menu), the
+// coach taps how practice went, 👍 or 👎 and Too easy / Too hard on each drill, and a note. The
+// next practice then adjusts, two ways:
+//   📄 Next practice from this one (no AI): a copy that keeps the 👍 drills, swaps each 👎 drill
+//      for a library drill (or drops it and gives its minutes to the 👍 ones), and puts an
+//      "easier" / "harder" coaching line on the drills that were too hard / too easy.
+//   ✨ Plan next practice (the coach's own AI key): ✨ Plan a practice gets a "Use my reviews"
+//      switch that sends a short summary of the last reviews (revSummary) with the request.
+// The review lives on the plan (plan.review, normalised in data.js normReview), so it is in
+// backups and sync but never in share links (share.js packs only drills). 👍/👎 counts also go on
+// library drills (entry.up / entry.down) and show in 📚 Drill library.
+// Every sport opts in by importing this module after bench.js. Other modules can call
+// G.review.text(plan) (also G.reviewText), G.review.plans(n) and G.review.bad() (season planner). Never name a G key after a top-level function (boot.js puts G keys on window).
+
+const REV_OVERALL=[['great','😀','Great'],['ok','🙂','OK'],['rough','😕','Rough']];
+const ovOf=k=>REV_OVERALL.find(o=>o[0]===k);
+const EASY_TAG='⬆︎ Too easy last time.', HARD_TAG='⬇︎ Too hard last time.';
+const EASY_TIP=`${EASY_TAG} Make it harder: less space or time, add a defender, fewer touches, or keep score.`;
+const HARD_TIP=`${HARD_TAG} Make it easier: more space, fewer defenders, a slower pace, or walk it through first.`;
+
+/* ---------------- reading reviews ---------------- */
+const keyOf=d=>d.libId||('n:'+String(d.name||'').trim().toLowerCase());
+const revCounts=r=>{ const v=Object.values((r&&r.drills)||{}); return {up:v.filter(x=>x.r==='up').length,down:v.filter(x=>x.r==='down').length,easy:v.filter(x=>x.lvl==='easy').length,hard:v.filter(x=>x.lvl==='hard').length}; };
+const reviewedPlans=(n=3)=>G.db.plans.filter(p=>p.review&&p.review.at&&!p.book).sort((a,b)=>b.review.at-a.review.at).slice(0,n);
+// Drill names whose newest rating is 👎 (season planner: don't bring these back).
+function badDrillNames(){ const last={};
+  for(const p of reviewedPlans(50).reverse()) for(const d of p.drills){ const x=p.review.drills[d.id]; if(x&&x.r) last[String(d.name||'').trim().toLowerCase()]=x.r; }
+  return new Set(Object.entries(last).filter(e=>e[1]==='down').map(e=>e[0])); }
+// A short plain-English summary of one review, for the AI.
+function revSummary(p){ const r=p&&p.review; if(!r||!r.at) return '';
+  const pick=f=>p.drills.filter(d=>{ const x=r.drills[d.id]; return x&&f(x); }).map(d=>d.name||'Drill');
+  const ov=ovOf(r.overall), list=(t,a)=>a.length?` ${t}: ${a.join(', ')}.`:'';
+  return `Practice "${p.name}" on ${p.date||new Date(r.at).toISOString().slice(0,10)} (${sumMin(p)} min${ov?', overall '+ov[2].toLowerCase():''}). Drills in order: ${p.drills.map(d=>`${d.name||'Drill'} (${+d.minutes||0} min)`).join('; ')}.`
+    +list('Worked well',pick(x=>x.r==='up'))+list('Did not work',pick(x=>x.r==='down'))+(pick(x=>x.r==='down').length?' Do not repeat those.':'')+list('Too easy (make harder)',pick(x=>x.lvl==='easy'))+list('Too hard (make easier)',pick(x=>x.lvl==='hard'))
+    +(r.note?` Coach's note: ${r.note}`:'')+(r.next?` Work on next time: ${r.next}`:''); }
+G.review={text:revSummary,plans:reviewedPlans,bad:badDrillNames}; G.reviewText=revSummary;
+
+/* ---------------- the review sheet ---------------- */
+G.revDraft=null;
+function reviewOpen(fromFinish){ closeMenu(); const p=G.plan; if(!p) return;
+  G.revDraft={plan:p.id,fromFinish:!!fromFinish,...clone(normReview(p.review)||{overall:'',drills:{},note:'',next:''})};
+  const r=G.revDraft, ask=G.settings.reviewAsk!==false;
+  openModal(`<div class="revhead"><span aria-hidden="true">📝</span><h3>How did practice go?<span class="sub">${esc(p.name||'Practice')} · ${esc(fmtDate(p.date))}${p.ranAt?'':' · not run yet'}</span></h3></div>
+  <div class="revov" role="group" aria-label="Overall">${REV_OVERALL.map(([k,ic,l])=>`<button type="button" class="revbig" data-act="revOverall" data-v="${k}"><span aria-hidden="true">${ic}</span>${l}</button>`).join('')}</div>
+  <div class="mlab">Each drill <span class="note">(tap what fits, skip the rest)</span></div>
+  <div class="revlist">${p.drills.map((d,i)=>`<div class="revrow" data-id="${esc(d.id)}"><div class="revn"><b>${i+1}. ${esc(d.name||'Drill')}</b><small>${+d.minutes||0} min</small></div>
+    <div class="revbtns"><button type="button" class="revc" data-act="revDrill" data-id="${esc(d.id)}" data-k="r" data-v="up" aria-label="Worked">👍</button><button type="button" class="revc" data-act="revDrill" data-id="${esc(d.id)}" data-k="r" data-v="down" aria-label="Didn't work">👎</button><span class="revsep"></span><button type="button" class="revc t" data-act="revDrill" data-id="${esc(d.id)}" data-k="lvl" data-v="easy">Too easy</button><button type="button" class="revc t" data-act="revDrill" data-id="${esc(d.id)}" data-k="lvl" data-v="hard">Too hard</button></div></div>`).join('')}</div>
+  <label class="mlab" for="revNote">What happened <span class="note">(optional)</span></label><textarea id="revNote" rows="2" maxlength="600" placeholder="For example: lots of standing in lines, passing was sloppy, the game at the end was a hit">${esc(r.note)}</textarea>
+  <label class="mlab" for="revNext">Work on next time <span class="note">(optional)</span></label><input id="revNext" maxlength="200" placeholder="For example: ${esc(TERM.ball)} support, finishing, communication" value="${esc(r.next)}">
+  <label class="revask"><input type="checkbox" id="revAsk"${ask?' checked':''}> Ask me after every practice</label>
+  <div class="row"><button type="button" class="btn" data-act="closeModal">${fromFinish?'Skip':'Cancel'}</button><span style="flex:1"></span><button type="button" class="btn pri" data-act="revSave">Save review</button></div>`);
+  modal.querySelector('.mcard').classList.add('revcard'); revChips(); }
+function revChips(){ const r=G.revDraft; if(!r) return;
+  document.querySelectorAll('#modal [data-act=revOverall]').forEach(b=>{ const on=b.dataset.v===r.overall; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  document.querySelectorAll('#modal [data-act=revDrill]').forEach(b=>{ const x=r.drills[b.dataset.id]||{}, on=x[b.dataset.k]===b.dataset.v; b.classList.toggle('on',on); b.classList.toggle('dn',on&&b.dataset.v==='down'); b.setAttribute('aria-pressed',String(on)); }); }
+// 👍/👎 on library drills: take the old review's counts off, put the new one's on.
+function libCount(p,oldR,newR){ const lib=G.db.library||[];
+  for(const d of p.drills){ const e=d.libId&&lib.find(x=>x.id===d.libId); if(!e) continue; const a=oldR&&oldR.drills[d.id]&&oldR.drills[d.id].r, b=newR.drills[d.id]&&newR.drills[d.id].r; if(a===b) continue;
+    if(a) e[a]=Math.max(0,(e[a]||0)-1); if(b){ e[b]=(e[b]||0)+1; e.rated=Date.now(); } } }
+function reviewSave(){ const r=G.revDraft, p=r&&G.db.plans.find(x=>x.id===r.plan); if(!p){ closeModal(); return; }
+  const ask=$('#revAsk'); if(ask&&(G.settings.reviewAsk!==false)!==ask.checked){ G.settings.reviewAsk=ask.checked; saveSettings(); }
+  const nr=normReview({at:(p.review&&p.review.at)||Date.now(),edited:p.review?Date.now():0,overall:r.overall,drills:r.drills,note:($('#revNote')||{}).value||'',next:($('#revNext')||{}).value||''});
+  const c=revCounts(nr);
+  if(!nr.overall&&!c.up&&!c.down&&!c.easy&&!c.hard&&!nr.note&&!nr.next){ toast('Tap at least one thing first, or Skip'); return; }
+  libCount(p,p.review,nr); p.review=nr; if(p===G.plan) touch(); else p.updated=Date.now(); saveNow(); G.revDraft=null; renderAll();
+  reviewDone(p); }
+// After saving: make the next practice.
+function reviewDone(p){ const c=revCounts(p.review), ed=canEdit();
+  openModal(`<div class="revhead"><span aria-hidden="true">✓</span><h3>Review saved<span class="sub">${[c.up&&c.up+' 👍',c.down&&c.down+' 👎',c.easy&&c.easy+' too easy',c.hard&&c.hard+' too hard'].filter(Boolean).join(' · ')||'Notes saved'}</span></h3></div>
+  ${ed?`<p class="note" style="margin-top:0">Make the next practice from what you learned:</p>
+  <div class="revnext"><button type="button" class="btn revopt" data-act="revNext"><b>📄 Next practice from this one</b><small>Keeps the 👍 drills, swaps the 👎 ones for library drills, and notes which to make easier or harder. No AI needed.</small></button>
+  <button type="button" class="btn revopt" data-act="aiRevPlan"><b>✨ Plan next practice with AI</b><small>A fresh plan that repeats what worked, skips what didn’t, and works on your “next time” notes.</small></button></div>`:''}
+  <div class="row"><span style="flex:1"></span><button type="button" class="btn${ed?'':' pri'}" data-act="closeModal">Done</button></div>`);
+  modal.querySelector('.mcard').classList.add('revcard'); }
+
+/* ---------------- 📄 next practice from this one (no AI) ---------------- */
+const stripTips=s=>String(s||'').split('\n').filter(l=>!l.startsWith(EASY_TAG)&&!l.startsWith(HARD_TAG)).join('\n').trim();
+// A library or starter drill to take a 👎 drill's place: not already in the plan, not rated 👎,
+// same view if possible, sharing tags with the dropped drill if it came from the library,
+// best rated first, then closest in minutes.
+function swapFor(d,used,bad){ const lib=G.db.library||[], src=d.libId&&lib.find(x=>x.id===d.libId), tags=(src&&src.tags)||[];
+  const pool=[...lib,...STARTER_PACK].filter(x=>x&&x.drill&&!used.has(keyOf({libId:x.starter?null:x.id,name:x.drill.name}))&&!used.has('n:'+String(x.drill.name||'').trim().toLowerCase())&&!bad.has(String(x.drill.name||'').trim().toLowerCase())&&!((x.down||0)>(x.up||0)));
+  const score=x=>(x.drill.view===d.view?4:0)+(tags.length?3*x.tags.filter(t=>tags.includes(t)).length:0)+2*((x.up||0)-(x.down||0))-Math.abs((+x.drill.minutes||0)-(+d.minutes||0))/5;
+  pool.sort((a,b)=>score(b)-score(a)); return pool[0]||null; }
+function libCopy(x){ const d=clone(x.drill), map={}; d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id;
+  d.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); return d; }
+function reviewNext(){ const src=G.plan, r=src&&src.review; if(!r||!canEdit()) return;
+  const p=freshIds(clone(src)), ids=src.drills.map(d=>d.id), bad=badDrillNames();
+  delete p.review; delete p.ai; delete p.shared; delete p.season; delete p.book; p.ranAt=0; p.absent=[]; p.groups=[]; p.date=today(); p.updated=Date.now(); p.from=src.id;
+  p.name=String(src.name||'Practice').replace(/ \(next( \d+)?\)$/,'')+' (next)';
+  const used=new Set(src.drills.map(keyOf)), out=[], log=[]; let freed=0;
+  p.drills.forEach((d,i)=>{ const x=r.drills[ids[i]]||{}; d.notes=stripTips(d.notes);
+    if(x.r==='down'){ const s=swapFor(d,used,bad);
+      if(s){ const n=libCopy(s); n.minutes=+d.minutes||n.minutes; used.add(keyOf(n)); out.push(n); log.push({t:'swap',from:d.name,d:n}); }
+      else { freed+=+d.minutes||0; log.push({t:'drop',from:d.name}); }
+      return; }
+    if(x.lvl==='easy'||x.lvl==='hard'){ d.notes=(x.lvl==='easy'?EASY_TIP:HARD_TIP)+(d.notes?'\n'+d.notes:''); log.push({t:x.lvl,d}); }
+    else if(x.r==='up') log.push({t:'keep',d});
+    out.push(d); });
+  // Minutes from a dropped drill go to the 👍 drills (or all of them), so the practice keeps its length.
+  if(freed&&out.length){ const tg=out.filter(d=>log.some(l=>l.d===d&&l.t==='keep')), to=tg.length?tg:out, each=Math.floor(freed/to.length); let rest=freed-each*to.length;
+    to.forEach(d=>{ d.minutes=(+d.minutes||0)+each+(rest-->0?1:0); }); }
+  if(!out.length) out.push(newDrill('Drill 1'));
+  p.drills=out; G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll();
+  G.revLog={plan:p.id,log}; nextSummary(p); }
+function nextSummary(p){ const L=(G.revLog&&G.revLog.log)||[], ai=!!(ACT.aiQuick&&canEdit());
+  const row=(ic,t,d,q)=>`<li><span aria-hidden="true">${ic}</span><span>${t}</span>${q&&ai&&d?`<button type="button" class="btn sm" data-act="revAIfix" data-id="${esc(d.id)}" data-v="${q}">✨ ${q==='harder'?'Harder':'Easier'}</button>`:''}</li>`;
+  openModal(`<div class="revhead"><span aria-hidden="true">📄</span><h3>Next practice is ready<span class="sub">${esc(p.name)} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min</span></h3></div>
+  <ul class="revlog">${L.map(l=>l.t==='swap'?row('🔁',`Swapped <b>${esc(l.from)}</b> for <b>${esc(l.d.name)}</b> from your library`):l.t==='drop'?row('✕',`Dropped <b>${esc(l.from)}</b> (no library drill to swap in); its minutes went to the 👍 drills`):l.t==='easy'?row('⬆︎',`<b>${esc(l.d.name)}</b>: note added to make it harder`,l.d,'harder'):l.t==='hard'?row('⬇︎',`<b>${esc(l.d.name)}</b>: note added to make it easier`,l.d,'easier'):row('👍',`Kept <b>${esc(l.d.name)}</b>`)).join('')||'<li>Same drills as last time.</li>'}</ul>
+  <p class="note">It is a normal plan: change anything you like.${ai?' ✨ Harder / Easier redraws that drill with AI.':''} Your old plan and its review are kept.</p>
+  <div class="row"><span style="flex:1"></span><button type="button" class="btn pri" data-act="closeModal">Done</button></div>`);
+  modal.querySelector('.mcard').classList.add('revcard'); }
+
+/* ---------------- ✨ Plan a practice: "Use my reviews" ---------------- */
+// ai.js calls G.reviewChipH() for the switch and G.reviewPrompt() for the words to send.
+G.revFor=null; // the plan whose review "Plan next practice with AI" came from
+const revRecent=()=>{ const f=G.revFor&&G.db.plans.find(p=>p.id===G.revFor&&p.review); const list=reviewedPlans(3).filter(p=>Date.now()-p.review.at<60*864e5); return f?[f,...list.filter(p=>p!==f)].slice(0,3):list; };
+G.revChip=[];
+G.reviewChipH=()=>{ const l=G.revChip=revRecent(); G.revFor=null; if(!l.length) return ''; const p=l[0], c=revCounts(p.review);
+  return `<label class="revuse"><input type="checkbox" id="aiRevUse" checked><span>📝 Use my review${l.length>1?'s':''} of <b>${esc(p.name)}</b>${l.length>1?` and ${l.length-1} more`:''} <small>${[c.up&&c.up+' 👍',c.down&&c.down+' 👎',p.review.next&&'next: '+esc(p.review.next)].filter(Boolean).join(' · ')}</small></span></label>`; };
+G.reviewPrompt=()=>{ const cb=$('#aiRevUse'), l=G.revChip||[]; if(!cb||!cb.checked||!l.length) return '';
+  return `\n\nWHAT THE COACH LEARNED FROM RECENT PRACTICES (newest first). Use it: keep drills that worked (the same drill or one like it), do not repeat drills that did not work, make too-easy drills harder and too-hard drills easier, and give time to what the coach wants to work on next.\n- `+l.map(revSummary).join('\n- '); };
+
+/* ---------------- Plans panel row and menus ---------------- */
+// Under This plan's total: the review, or a button to add one once the practice was run.
+G.hooks.drawer.push(()=>{ const tm=$('#totalMin'); if(!tm||!G.plan) return; let el=$('#revRow'); if(!el){ el=document.createElement('div'); el.id='revRow'; tm.after(el); }
+  const p=G.plan, r=p.review, c=revCounts(r), ov=r&&ovOf(r.overall);
+  el.hidden=!(r||(p.ranAt&&canEdit()));
+  el.innerHTML=r?`<button class="revsum" data-act="revOpen" title="Edit the review"><span aria-hidden="true">📝</span><span>${ov?ov[1]+' '+ov[2]:'Reviewed'}${c.up?' · '+c.up+' 👍':''}${c.down?' · '+c.down+' 👎':''}${c.easy+c.hard?' · '+(c.easy+c.hard)+' to adjust':''}</span></button>${canEdit()?'<button class="sm" data-act="revNext" title="A copy that keeps what worked and fixes the rest">📄 Next practice</button>':''}`
+    :p.ranAt?'<button class="sm" data-act="revOpen">📝 Review this practice</button>':''; });
+G.reviewMenuH=()=>canEdit()?`<button role="menuitem" data-act="revOpen"><span class="mic">📝</span>${G.plan&&G.plan.review?'Edit practice review':'Review practice'}</button>`:'';
+// Run practice → Finish 🏁 asks how it went (Settings: the "Ask me after every practice" box).
+G.onFinish=()=>{ if(G.settings.reviewAsk===false||!canEdit()) return; setTimeout(()=>{ if(!G.run&&!modal.classList.contains('show')) reviewOpen(true); },700); };
+
+Object.assign(ACT,{
+  revOpen:()=>reviewOpen(false), revSave:reviewSave, revNext:()=>{ if(G.plan&&G.plan.review) reviewNext(); else reviewOpen(false); },
+  revOverall:b=>{ const r=G.revDraft; if(!r) return; r.overall=r.overall===b.dataset.v?'':b.dataset.v; revChips(); },
+  revDrill:b=>{ const r=G.revDraft; if(!r) return; const x=r.drills[b.dataset.id]||(r.drills[b.dataset.id]={r:'',lvl:''}); x[b.dataset.k]=x[b.dataset.k]===b.dataset.v?'':b.dataset.v; revChips(); },
+  aiRevPlan:()=>{ G.revFor=G.plan&&G.plan.review?G.plan.id:null; closeModal(); if(ACT.aiPlanOpen) ACT.aiPlanOpen(); },
+  revAIfix:b=>{ const d=G.plan.drills.find(x=>x.id===b.dataset.id); if(!d||!ACT.aiQuick) return; closeModal(); openDrill(d.id); ACT.aiQuick({dataset:{v:b.dataset.v}}); } });
+
+(()=>{ const st=document.createElement('style'); st.textContent=`.revcard{max-width:560px}
+.revhead{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.revhead>span{font-size:26px;line-height:1}.revhead h3{margin:0}.revhead .sub{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
+.revov{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.revbig{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid #cbd5e1;background:#fff;border-radius:14px;padding:8px 4px;font:inherit;font-weight:700;font-size:15px;color:#334155;min-height:64px;cursor:pointer;touch-action:manipulation}
+.revbig span{font-size:26px;line-height:1.1}.revbig.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,#fff);color:#0f172a}
+.revlist{max-height:min(42vh,380px);overflow:auto;border:1px solid #e2e8f0;border-radius:12px;margin:2px 0 8px}
+.revrow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #f1f5f9}.revrow:last-child{border-bottom:0}
+.revn{flex:1;min-width:0}.revn b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.revn small{color:var(--muted);font-size:12px}
+.revbtns{display:flex;align-items:center;gap:4px;flex:0 0 auto}.revsep{width:4px}
+.revc{min-width:44px;min-height:40px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font:inherit;font-size:19px;padding:0 6px;cursor:pointer;touch-action:manipulation}
+.revc.t{font-size:12.5px;font-weight:600;color:#334155;padding:0 8px}
+.revc.on{background:#dcfce7;border-color:#16a34a}.revc.on.dn{background:#fee2e2;border-color:#dc2626}.revc.t.on{background:#fef3c7;border-color:#d97706;color:#78350f}
+.revcard textarea,.revcard input:not([type=checkbox]){width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:8px;font:inherit;font-size:15px;margin-bottom:6px}
+.revask{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#334155;margin:4px 0 2px}
+.revnext{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}.revopt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;height:auto;white-space:normal}.revopt b{font-size:15px}.revopt small{color:var(--muted);font-weight:400;font-size:12.5px;margin-top:2px}
+.revlog{list-style:none;margin:0 0 8px;padding:0}.revlog li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:14px}.revlog li>span:nth-child(2){flex:1}.revlog li>span:first-child{width:22px;text-align:center}
+#revRow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}#revRow[hidden]{display:none}
+.revsum{display:flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:4px 10px;font:inherit;font-size:13px;color:#334155;cursor:pointer}
+.revuse{display:flex;align-items:flex-start;gap:8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;margin:2px 0 8px;font-size:13.5px;color:#14532d}.revuse input{margin-top:2px}.revuse small{display:block;color:#166534}
+@media (max-width:520px){.revlist{max-height:none;overflow:visible}.revrow{flex-wrap:wrap;padding:7px 8px}.revn{flex:1 1 100%}.revbtns{flex:1 1 100%}.revbtns .revc{flex:1;min-width:0}.revc.t{font-size:12px;padding:0 4px}.revbig{min-height:58px;font-size:14px}}`; document.head.append(st); })();
+
 /* ---------- shared/planner/playbook.js ---------- */
 // Playbook: the plays a coach calls in games, kept beside the practice plans (football first).
 // A sport opts in by importing this module (after actions.js) and exporting PLAYBOOK from its
@@ -5871,6 +6054,7 @@ Object.assign(ACT,{
 /* ================= 3D view ================= */
 const V3={on:false,T:null,dirty:true,raf:0,objs:new Map(),ghosts:[],sig:'',texSig:'',texBusy:false,head:new Map(),prev:new Map(),preset:'',goalEnd:0};
 window.V3=V3; // console and test hook (the 3D state; V3.T is three.js once loaded)
+V3.fxApply=()=>v3FxApply(); // Settings → Playback changes the arena effects
 // Where the three.js file is: beside the built app it is ../shared/, beside src/app.html ../../shared/.
 const v3Url=()=>new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/three/three.min.js',location.href).href;
 // Drill units (x right, y down the screen) to 3D (X right, Y up, Z toward the TV camera).
@@ -5899,12 +6083,13 @@ async function v3Load(){
 }
 async function v3Enter(){
   v3Css(); let wrap=$('#v3');
-  if(!wrap){ wrap=document.createElement('div'); wrap.id='v3'; wrap.innerHTML=`<div id="v3bar" role="group" aria-label="3D camera"><button data-act="v3preset" data-v="tv" title="From the stands, like on TV">📺 TV</button><button data-act="v3preset" data-v="end" title="From behind the net, down the length of the ${'rink'}">End</button><button data-act="v3preset" data-v="goalie" title="What the goalie sees. Tap again for the other net">🥅 Goalie</button><button data-act="v3preset" data-v="top" title="Straight down from above">Top</button><button data-act="v3preset" data-v="pov" title="See the drill through a player’s eyes: tap a player">👁 Player</button><button data-act="v3hl" title="How the player with the puck is highlighted: Glow, Ring, Pressure or Spotlight">✨ Glow</button></div><div id="v3hint">Drag to turn · pinch to zoom · two fingers to move · tap a player to ride along</div>`; stage.prepend(wrap); }
+  if(!wrap){ wrap=document.createElement('div'); wrap.id='v3'; wrap.innerHTML=`<div id="v3bar" role="group" aria-label="3D camera"><button data-act="v3preset" data-v="tv" title="From the stands, like on TV">📺 TV</button><button data-act="v3preset" data-v="end" title="From behind the net, down the length of the ${'rink'}">End</button><button data-act="v3preset" data-v="goalie" title="What the goalie sees. Tap again for the other net">🥅 Goalie</button><button data-act="v3preset" data-v="top" title="Straight down from above">Top</button><button data-act="v3preset" data-v="pov" title="See the drill through a player’s eyes: tap a player">👁 Player</button><button data-act="v3hl" title="How the player with the puck is highlighted: Glow, Ring, Pressure or Spotlight">✨ Glow</button><button data-act="v3look" title="How the players look: Lifelike, Detailed or Simple">🧍 Lifelike</button></div><div id="v3hint">Drag to turn · pinch to zoom · two fingers to move · tap a player to ride along</div>`; stage.prepend(wrap); }
   wrap.hidden=false; stage.classList.add('v3d'); V3.on=true;
   try{ await v3Load(); }
   catch(e){ v3Fail(location.protocol==='file:'?'The 3D view needs the app opened from the website, not from a file':'Could not load the 3D view. Check the internet connection and try again'); return; }
   if(G.cam!=='3d') return v3Exit();
   try{ v3Init(); }catch(e){ v3Fail('This device can’t show 3D (WebGL is off or not supported)'); return; }
+  if(v3Look()==='lifelike') v3LoadModel(); // players show the detailed look until the model arrives
   V3.sig=''; V3.texSig=''; V3.head.clear(); V3.prev.clear(); V3.preset='';
   v3Resize(); v3Sync(); v3Preset(v3DefaultPreset(),false);
   const h=$('#v3hint'); h.classList.remove('off'); clearTimeout(V3.hintT); V3.hintT=setTimeout(()=>h.classList.add('off'),4500);
@@ -5930,7 +6115,7 @@ function v3Init(){
   R.domElement.addEventListener('webglcontextlost',e=>e.preventDefault());
   R.domElement.addEventListener('webglcontextrestored',()=>{ V3.dirty=true; });
   const scene=new T.Scene(); scene.background=new T.Color('#16243a'); scene.fog=new T.Fog('#16243a',420,900);
-  const cam=new T.PerspectiveCamera(40,1,0.8,2000);
+  const cam=new T.PerspectiveCamera(40,1,0.8,2000); cam.layers.enable(1); // layer 1: labels and marks, left out of the ice's reflection
   const hemi=new T.HemisphereLight('#ffffff','#3b4a60',2.2); scene.add(hemi);
   const sun=new T.DirectionalLight('#ffffff',1.6); sun.position.set(-60,140,90); scene.add(sun); V3.hemi=hemi; V3.sun=sun;
   V3.R=R; V3.scene=scene; V3.cam=cam; V3.mats={};
@@ -5951,6 +6136,7 @@ function v3Init(){
     const seat=['#334a6b','#2d4261','#283a56','#22324b'];
     for(let k=0;k<4;k++) ring(14+k*9,6+k*9,0,2+k*4.2,new T.MeshLambertMaterial({color:seat[k]}));
   }
+  v3Arena();
   const cv=R.domElement; V3.ptr=new Map();
   cv.addEventListener('pointerdown',v3Down); cv.addEventListener('pointermove',v3Move); cv.addEventListener('pointerup',v3Up); cv.addEventListener('pointercancel',v3Up);
   cv.addEventListener('wheel',e=>{ e.preventDefault(); V3.tw=null; V3.ctl.r=v3Clamp(V3.ctl.r*Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),6,700); V3.dirty=true; },{passive:false});
@@ -6052,7 +6238,7 @@ function v3Stride(e,ph,mv,back,turn){ const [L,R]=e.legs, roll=e.roll=e.roll+(v3
   const shift=(pr-pl)*.28; e.up.position.z=shift; e.up.rotation.x=-roll*.9+(pr-pl)*.05;
   for(const l of e.legs) l.position.z=(l.userData.side*.36)+shift*.4;
   e.up.rotation.z=e.lean+(back?.3*mv:0); e.up.rotation.y=(pl-pr)*.12; }
-const OFF_JERSEY='#fafafb';
+const OFF_JERSEY='#fafafb', V3_HOLD=.27; // V3_HOLD: the part of a shot's time the puck waits on the blade (3D only)
 function v3StripeMat(){ if(!V3.stripeMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=64; cv.height=8; const x=cv.getContext('2d'); x.fillStyle='#f8fafc'; x.fillRect(0,0,64,8); x.fillStyle='#111827'; for(let i=0;i<64;i+=16) x.fillRect(i,0,8,8);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(2,1); V3.stripeMat=new T.MeshLambertMaterial({map:t}); } return V3.stripeMat; }
 const v3Size=()=>1.25*Math.max(.7,+G.settings.size||1);
@@ -6088,7 +6274,9 @@ function v3Resurfacer(o){ const T=V3.T, g=new T.Group(), st=o.style||'classic', 
   for(const [x,z] of [[4.8,3.6],[4.8,-3.6],[-3.6,3.6],[-3.6,-3.6]]){ const w=v3Cyl(.95,.95,.6,'#111827',16); w.rotation.x=Math.PI/2; w.position.set(x,.95,z); g.add(w); }
   return {g}; }
 function v3Thing(o){ const T=V3.T;
-  if(o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='linesman') return v3Figure(o);
+  if(o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='linesman'){ const look=v3Look();
+    if(look==='lifelike'&&V3.model) return v3FigureLifelike(o); if(look==='lifelike') v3LoadModel();
+    return look==='simple'?v3Figure(o):v3FigureDetailed(o); }
   if(o.type==='puck') return {g:v3Puck()};
   if(o.type==='pucks'){ const g=new T.Group(); for(const [a,b] of [[0,0],[1.6,.4],[-1.5,.6],[.5,1.7],[-.6,-1.6],[1.2,-1.3],[-1.6,-.9]]){ const p=v3Puck(); p.scale.setScalar(.8); p.position.set(a,0,b); g.add(p); } return {g}; }
   if(o.type==='cone'){ const g=new T.Group(), m=new T.Mesh(new T.ConeGeometry(.75,1.7,18),v3Mat(o.color||'#f97316')); m.position.y=.85; g.add(m); g.add(v3Box(1.6,.12,1.6,o.color||'#f97316',0,.06,0)); return {g}; }
@@ -6108,28 +6296,40 @@ function v3Rebuild(){
   // Ring under whoever has the puck, like the glow in the flat view.
   V3.hlMat=V3.hlMat||new T.MeshBasicMaterial({color:'#facc15',transparent:true,opacity:.8,depthWrite:false});
   for(const e of V3.objs.values()) if(e.legs){ const r=new T.Mesh(new T.RingGeometry(1.7,2.3,28),V3.hlMat); r.rotation.x=-Math.PI/2; r.position.y=.06; r.renderOrder=2; r.visible=false; e.g.add(r); e.ring=r; }
+  v3CastAll(grp); // shadows from everything solid; labels, rings and blob shadows stay out of the mirror
   // Which way each player faces before anything moves: along their first line, else toward the far end.
   V3.face=new Map(); try{ for(const st of buildTimeline()) for(const tr of st.tracks) if(tr.actor&&!V3.face.has(tr.actor)){ const p=at(tr.S,Math.min(2,tr.S.len)); let a=Math.atan2(p.ty,p.tx); if(tr.l.kind==='back') a+=Math.PI; V3.face.set(tr.actor,a); } }catch(e){}
   V3.head.clear(); V3.prev.clear(); V3.lastF=undefined; V3.dirty=true;
 }
 function v3Ghost(i,puck){ let e=V3.ghosts[i]; if(e&&e.puck!==puck){ V3.group.remove(e.g); e=null; }
   if(!e){ const T=V3.T, g=puck?v3Puck():new T.Group(); if(!puck){ const m=new T.Mesh(new T.RingGeometry(1.8,2.3,28),new T.MeshBasicMaterial({color:'#e2e8f0',transparent:true,opacity:.75,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=.06; g.add(m); }
-    e={g,puck}; V3.ghosts[i]=e; V3.group.add(g); } e.g.visible=true; return e; }
+    g.traverse(m=>{ if(m.geometry&&m.geometry.type==='RingGeometry') m.layers.set(1); else if(m.isMesh) m.castShadow=true; }); e={g,puck}; V3.ghosts[i]=e; V3.group.add(g); } e.g.visible=true; return e; }
 
 /* ---- each frame: put everything where the flat animation has it ---- */
 const v3Ang=(a,b,k)=>{ let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
 function v3Sync(){
-  const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+G.settings.size+G.settings.labelMode+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
+  const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+G.settings.size+G.settings.labelMode+v3Look()+!!V3.model+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
   if(sig!==V3.sig){ V3.sig=sig; V3.texDirty=true; v3Rebuild(); }
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
-  const st=G.A&&G.A.steps[G.A.si], kind=new Map(), lift=new Map(), gk=[];
-  if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur)));
-    if(tr.actor) kind.set(tr.actor,tr.l.kind); else gk.push(tr.l.kind);
-    if(tr.l.kind==='carry'&&!tr.puck) gk.push('puck');
-    if(tr.l.kind==='shot'&&f>0&&f<1) lift.set(tr.actor||'g'+(gk.length-1),2.4*Math.sin(Math.PI*f*.8)); } }
+  const st=G.A&&G.A.steps[G.A.si], kind=new Map(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
+  V3.acts=acts; // test hook
+  if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), k=tr.l.kind;
+    if(tr.actor) kind.set(tr.actor,k); else gk.push(k);
+    const key=tr.actor||'g'+(gk.length-1);
+    if(k==='carry'&&!tr.puck) gk.push('puck');
+    // 🏒 Shots and passes: the player at the start of the line winds up and follows through. In 3D
+    // a shot's puck waits on the blade for the wind-up, then flies the rest of the line faster.
+    const shot=k==='shot'||k==='rebound', pass=k==='pass'||k==='bank'||k==='onetimer';
+    if((shot||pass)&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0]; let who=null, bd=6*Math.max(1,G.settings.size);
+      for(const o of G.drill.objects) if(o.type==='player'||o.type==='coach'){ const q=F.pos[o.id]||o, d=Math.hypot(q.x-p0.x,q.y-p0.y); if(d<bd){ bd=d; who=o.id; } }
+      if(who) acts.set(who,{kind:shot?'shot':'pass',w:f});
+      if(shot&&who&&f<V3_HOLD){ hold.set(key,{x:p0.x,y:p0.y}); continue; } }
+    const fs=shot?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;
+    if(shot&&fs!==f&&f<1){ const q=at(tr.S,fs*tr.S.len); hold.set(key,{x:q.x,y:q.y}); }
+    if(shot&&fs>0&&fs<1) lift.set(key,2.4*Math.sin(Math.PI*fs*.8)); } }
   for(const e of V3.objs.values()){ const o=e.o; if(!e.legs&&o.type!=='puck'&&o.type!=='pucks'&&o.type!=='cone'&&o.type!=='resurfacer') continue;
-    const p=(F&&F.pos[o.id])||o; e.g.position.set(v3X(p.x),lift.get(o.id)||0,v3Z(p.y));
+    const p=hold.get(o.id)||(F&&F.pos[o.id])||o; e.g.position.set(v3X(p.x),lift.get(o.id)||0,v3Z(p.y));
     if(o.type==='resurfacer'){ e.g.rotation.y=-((p.rot??o.rot)||0)*Math.PI/180; continue; }
     if(!e.legs) continue;
     const q=V3.prev.get(o.id); let h=V3.head.get(o.id); if(h===undefined) h=V3.face.has(o.id)?V3.face.get(o.id):(o.role==='G'?(o.x>SCENE3D.w/2?Math.PI:0):(o.type==='coach'||o.type==='ref'||o.type==='linesman')?Math.atan2(SCENE3D.h/2-o.y,SCENE3D.w/2-o.x):(o.team==='B'?Math.PI:0));
@@ -6139,11 +6339,16 @@ function v3Sync(){
     if(!F){ V3.head.delete(o.id); h=V3.face.has(o.id)?V3.face.get(o.id):h; e.phase=0; }
     V3.head.set(o.id,h); V3.prev.set(o.id,{x:p.x,y:p.y}); e.g.rotation.y=-h;
     // Skating strides while moving; they ease in and out so a stop glides to the ready crouch.
+    // A goalie standing in the net turns to face the puck.
+    if(e.goalie&&F&&!(speed>.02)){ let best=null, bd=1e9; const pk=G.drill.objects.filter(q=>q.type==='puck').map(q=>hold.get(q.id)||F.pos[q.id]||q).concat(F.ghosts.filter(g=>g.puck));
+      for(const q of pk){ const d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd&&d>2){ bd=d; best=q; } }
+      if(best&&bd<90){ const a=Math.atan2(best.y-p.y,best.x-p.x); h=v3Ang(h,a,.12); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; V3.head.set(o.id,h); e.g.rotation.y=-h; } }
     if(fresh||!(G.A&&G.A.playing)) e.mvT=speed>.02&&!e.goalie?1:0; /* a repeated frame is not a stop */ e.mv+=((e.mvT||0)-e.mv)*.15; if(e.mv>.01||Math.abs(e.roll)>.01) V3.moving=true; v3Stride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn);
+    if(e.rig){ const has=!!(F&&F.hl&&F.hl.has(o.id)), act=acts.get(o.id); v3Upper(e,{has,act,t:clock,ph:e.phase||0}); if(has||act) V3.moving=true; }
   }
-  const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck); e.g.position.set(v3X(q.x),lift.get('g'+i)||0,v3Z(q.y)); });
+  const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)||0,v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
-  v3Highlights(F); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
+  v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
 }
 
 /* ---- camera: presets and drag to orbit, pinch or scroll to zoom, two fingers to move ---- */
@@ -6211,7 +6416,8 @@ function v3PovCam(){ const e=V3.objs.get(V3.pov); if(!e){ V3.pov=null; v3Preset(
   if(Math.abs(v3Ang(V3.povH,h,1)-V3.povH)>.002) V3.dirty=true; }
 function v3BarState(){ document.querySelectorAll('#v3bar button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===V3.preset));
   const b=$('#v3bar [data-v="pov"]'); if(b){ const e=V3.preset==='pov'&&V3.objs.get(V3.pov); b.textContent=e?'👁 '+(e.o.type==='ref'?'Ref':e.o.type==='linesman'?'Linesman':innerLabel(e.o)):'👁 Player'; }
-  const h=$('#v3bar [data-act="v3hl"]'); if(h) h.textContent='✨ '+V3_HL_NAMES[v3HlStyle()]; }
+  const h=$('#v3bar [data-act="v3hl"]'); if(h) h.textContent='✨ '+V3_HL_NAMES[v3HlStyle()];
+  const lk=$('#v3bar [data-act="v3look"]'); if(lk) lk.textContent='🧍 '+LOOK3D_NAMES[v3Look()]; }
 
 /* ---- ✨ Highlights in 3D: the same styles as the flat view (G.settings.hlStyle) ---- */
 // glow: the yellow ring under the puck carrier. ring: a spinning ring and a marker over the
@@ -6221,6 +6427,9 @@ function v3BarState(){ document.querySelectorAll('#v3bar button[data-v]').forEac
 // The setting is hlStyle ('off', 'glow', 'ring', 'pressure', 'focus'); before it existed, the
 // hlPuck checkbox was on or off. ✨ steps through the styles and keeps hlPuck in step.
 const V3_HL=['glow','ring','pressure','focus','off'], V3_HL_NAMES={glow:'Glow',ring:'Ring',pressure:'Pressure',focus:'Spotlight',off:'Off'};
+// 🧍 Players' look, Lifelike → Detailed → Simple (settings.look3d; rig3d.js).
+ACT.v3look=()=>{ const i=LOOKS3D.indexOf(v3Look()), l=LOOKS3D[(i+1)%LOOKS3D.length]; G.settings.look3d=l; saveSettings(); V3.sig=''; v3BarState(); V3.dirty=true;
+  toast('Players: '+LOOK3D_NAMES[l]+(l==='lifelike'&&!V3.model&&!V3.modelFailed?' (loading…)':'')); if(l==='lifelike') v3LoadModel(); };
 const v3HlStyle=()=>{ const s=hlStyle(); return V3_HL.includes(s)?s:'glow'; };
 ACT.v3hl=()=>{ const i=V3_HL.indexOf(v3HlStyle()), s=V3_HL[(i+1)%V3_HL.length]; G.settings.hlStyle=s; G.settings.hlPuck=s!=='off'; saveSettings();
   if(G.A){ G.A.shownSi=-1; animDraw(); } v3BarState(); V3.lastF=undefined; V3.dirty=true;
@@ -6315,6 +6524,260 @@ async function v3Record(){
   if(ext!=='mp4') toast('Saved as WebM: this browser can’t record MP4');
 }
 
+/* ---------- shared/planner/rig3d.js ---------- */
+// 🧊 3D players and arena, the realistic side of the 3D view (view3d.js draws the drill itself).
+//
+// Three looks for the people on the ice, picked with 🧍 in the 3D bar (settings.look3d):
+//   simple   - the original block figures (view3d.js v3Figure)
+//   detailed - built from three.js shapes: numbered jersey, breezers, socks, gloves, helmet and
+//              visor, skates with steel, a taped stick (code only, nothing to download)
+//   lifelike - a rigged, skinned body: shared/vendor/models/athlete.glb (about 180 KB, ours, made
+//              by make-athlete.mjs), loaded with the 3D view and kept offline by the service worker.
+//              One draw call per player; the jersey, sleeves and number are a canvas texture.
+// Detailed and lifelike share one rig (hips, knees, ankles, spine, chest, neck, head, shoulders,
+// elbows, hands), so the same motion code poses both: the skating stride (view3d.js v3Stride),
+// and here the arms reaching for the stick (two-bone IK), stick handling with the puck, a slap
+// shot wind-up and follow-through, a pass sweep, a free arm swinging on the stride, officials'
+// arm swing, and a goalie who turns to face the puck.
+//
+// The arena (settings.fx3d, on unless turned off): real shadows from the arena lights, the ice
+// reflecting players and lights, light banks and a scoreboard overhead, ad panels on the boards,
+// glass with stanchions, and a crowd in the seats.
+
+const LOOKS3D=['lifelike','detailed','simple'], LOOK3D_NAMES={lifelike:'Lifelike',detailed:'Detailed',simple:'Simple'};
+const v3Look=()=>{ const l=G.settings.look3d; return LOOKS3D.includes(l)?(l==='lifelike'&&V3.modelFailed?'detailed':l):'lifelike'; };
+const v3Fx=()=>G.settings.fx3d!==false;
+// The model file sits beside three.js in /shared/vendor/.
+const v3ModelUrl=()=>new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/models/athlete.glb',location.href).href;
+// Start loading the model with three.js; the 3D view opens with the detailed look until it arrives.
+function v3LoadModel(){ if(V3.model||V3.modelP||V3.modelFailed) return V3.modelP;
+  const T=V3.T; V3.modelP=new Promise(res=>new T.GLTFLoader().load(v3ModelUrl(),gl=>{ let mesh=null; gl.scene.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; });
+      if(!mesh){ V3.modelFailed=true; return res(null); } V3.model={scene:gl.scene,geo:mesh.geometry,variants:new Map()}; V3.sig=''; res(V3.model); },
+    undefined,()=>{ V3.modelFailed=true; V3.sig=''; res(null); }));
+  return V3.modelP; }
+
+/* ---- shared pieces ---- */
+const PART={jersey:0,pants:1,sock:2,skin:3,helmet:4,visor:5,glove:6,boot:7,blade:8,dark:9,sleeve:10,hair:11};
+const SKINS=['#e8b98f','#d9a47a','#b07a52','#8a5a3a','#f1c9a5'], HAIR=['#3b2a1e','#1f1a17','#6b4a2b','#9a7b4f','#4b4b4b'];
+const hash=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
+function v3Std(c,rough=.6,metal=0){ c=c||'#64748b'; const k='s'+c+rough+metal; if(!V3.mats[k]) V3.mats[k]=new V3.T.MeshStandardMaterial({color:c,roughness:rough,metalness:metal}); return V3.mats[k]; }
+function v3Part(geo,mat,x=0,y=0,z=0){ const m=new V3.T.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; return m; }
+function v3RodM(A,B,r,mat){ const T=V3.T, m=new T.Mesh(new T.CylinderGeometry(r,r,A.distanceTo(B),10),mat); m.castShadow=true; m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize()); return m; }
+// Who wears what: team colors, a number from the roster (or a made-up one), and the kind of person.
+function v3Kit(o){ const off=o.type==='ref'||o.type==='linesman', coach=o.type==='coach', goalie=o.type==='player'&&o.role==='G';
+  const jersey=off?'#f8fafc':coach?(o.color||'#334155'):(o.color||teamColor(o.team)), dark=textOn(jersey)==='#fff', trim=off?'#111827':dark?'#ffffff':'#0f172a';
+  const r=rosterOf&&rosterOf(o), num=off?String(((o.num||1)*11+(o.type==='ref'?4:50))%99):coach?'':String(r&&r.num?r.num:(o.num?((o.role==='D'?2:goalie?30:10)+o.num*7)%99||9:9));
+  const h=hash(o.id||o.num||'x');
+  return {off,coach,goalie,ref:o.type==='ref',jersey,dark,trim,num,skin:SKINS[h%SKINS.length],hair:HAIR[(h>>3)%HAIR.length],
+    pants:off?'#0b0f17':coach?'#1f2937':'#121826', sock:off?'#0b0f17':coach?'#1f2937':jersey, helmet:off?'#111827':coach?HAIR[(h>>3)%HAIR.length]:goalie?'#f8fafc':(dark?jersey:'#0f172a'),
+    glove:off?'#111827':coach?'#334155':dark?jersey:'#111827'}; }
+// The jersey as a texture: body (u 0-.875, v 0-.6, v=0 at the collar, u=.4375 the middle of the
+// back), sleeves (v .62-.86) and a white corner for every other part. Number on the back,
+// stripes at the hem and elbows; officials get black and white stripes (and the referee orange
+// armbands).
+function v3JerseyTex(k){ const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=512; const x=cv.getContext('2d'), W=448;
+  x.fillStyle='#ffffff'; x.fillRect(0,0,512,512); x.fillStyle=k.jersey; x.fillRect(0,0,W,442);
+  if(k.off){ x.fillStyle='#111827'; for(let i=0;i<W;i+=28) x.fillRect(i,0,14,442); }
+  else { x.fillStyle=k.trim; x.fillRect(0,262,W,14); x.fillRect(0,284,W,6); x.fillRect(0,0,W,10); x.fillRect(0,350,W,12); x.fillRect(0,370,W,5); }
+  if(k.ref){ x.fillStyle='#f97316'; x.fillRect(0,336,W,18); }
+  if(k.num){ x.save(); x.translate(224,140); x.scale(.62,1); x.font='900 124px "Arial Black",Impact,Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.lineJoin='round';
+    if(k.off){ x.fillStyle='#f8fafc'; x.fillRect(-110,-70,220,140); x.fillStyle='#111827'; x.fillText(k.num,0,6); }
+    else { x.lineWidth=14; x.strokeStyle=k.dark?'#0f172a':'#ffffff'; x.strokeText(k.num,0,6); x.fillStyle=k.dark?'#ffffff':'#0f172a'; x.fillText(k.num,0,6); }
+    x.restore(); }
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.flipY=false; t.anisotropy=4; return t; }
+
+/* ---- the rig both detailed and lifelike players use ---- */
+// e = { g (heading, scale), root, legs (v3Leg's hips with knee/ankle in userData), up (spine),
+//       chest, neck, head, arms [{sh,el,hand,s}], stick (in root space, so it is not leaned),
+//       kit, HIP, lean } — v3Stride poses the legs and spine, v3Upper the arms and stick.
+function v3RigEntry(g,root,j,kit,lab){ const T=V3.T, goalie=kit.goalie, coach=kit.coach||kit.off, HIP=goalie?2.3:coach?2.85:2.45;
+  const legs=[j.hipL,j.hipR].map((hip,i)=>{ hip.rotation.order='XZY'; hip.position.y=HIP; hip.userData={knee:i?j.kneeR:j.kneeL,ankle:i?j.ankleR:j.ankleL,side:i?1:-1,h:HIP-.3}; return hip; });
+  j.spine.position.y=HIP;
+  const e={g,root,legs,up:j.spine,chest:j.chest,neck:j.neck,head:j.head,arms:[{sh:j.shL,el:j.elL,hand:j.handL,s:-1},{sh:j.shR,el:j.elR,hand:j.handR,s:1}],
+    kit,goalie,coach,off:kit.off,lab,mv:0,roll:0,lean:goalie?-.3:coach?-.08:-.55,HIP,rig:true};
+  if(!kit.off) e.stick=v3StickMesh(goalie,coach), root.add(e.stick);
+  e.ring=null; return e; }
+// A stick: origin at the heel of the blade, shaft up +Y, blade toward +X.
+const STICK_L=4.3;
+function v3StickMesh(goalie,coach){ const T=V3.T, s=new T.Group(), shaft=v3Std(coach?'#64748b':'#111827',.35), tape=v3Std('#f8fafc',.8), L=goalie?3.5:STICK_L;
+  s.add(v3Part(new T.BoxGeometry(.11,L,.07),shaft,0,L/2,0)); s.add(v3Part(new T.BoxGeometry(.13,.45,.09),tape,0,L-.2,0));
+  if(goalie){ s.add(v3Part(new T.BoxGeometry(.26,1.3,.09),shaft,0,.75,0)); s.add(v3Part(new T.BoxGeometry(1.25,.3,.08),tape,.55,.15,0)); }
+  else { const b=v3Part(new T.BoxGeometry(1.0,.26,.06),tape,.5,.13,0); s.add(b); }
+  s.userData.L=L; return s; }
+
+/* ---- 🧍 detailed: three.js shapes on the rig ---- */
+function v3FigureDetailed(o){
+  const T=V3.T, k=v3Kit(o), g=new T.Group(), root=new T.Group(); g.add(root); g.add(v3Shadow(k.goalie?2:1.5));
+  const J=new T.MeshStandardMaterial({map:v3JerseyTex(k),roughness:.7}), jm=v3Std(k.jersey,.7), pantsM=v3Std(k.pants,.7), sockM=v3Std(k.sock,.7), skin=v3Std(k.skin,.8),
+    helm=v3Std(k.helmet,.35), glove=v3Std(k.glove,.6), boot=v3Std('#0b0f17',.4), steel=v3Std('#cbd5e1',.25,.9), white=v3Std('#f8fafc',.6), trimM=v3Std(k.trim,.7);
+  const G3=(p,x=0,y=0,z=0)=>{ const n=new T.Group(); n.position.set(x,y,z); (p||root).add(n); return n; }, j={};
+  // Legs: hip → knee → ankle (thigh and shin 1.3 ft, like the lifelike body).
+  for(const [s,z] of [['L',-.38],['R',.38]]){ const hip=j['hip'+s]=G3(root,0,2.9,z), knee=j['knee'+s]=G3(hip,0,-1.3,0), ank=j['ankle'+s]=G3(knee,0,-1.3,0);
+    hip.add(v3Part(new T.CylinderGeometry(.46,.36,1.15,16),pantsM,0,-.5,0));
+    knee.add(v3Part(new T.CylinderGeometry(.3,.21,1.15,14),k.goalie?white:sockM,0,-.6,0)); if(!k.goalie&&!k.coach&&!k.off) knee.add(v3Part(new T.CylinderGeometry(.27,.26,.12,14),trimM,0,-.32,0));
+    if(k.goalie){ const pad=v3Part(new T.BoxGeometry(.6,1.75,.7),white,.25,-.55,0); knee.add(pad); knee.add(v3Part(new T.BoxGeometry(.62,.12,.72),v3Std(k.jersey,.6),.26,-.2,0)); }
+    ank.add(v3Part(new T.BoxGeometry(.95,.45,.38),boot,.12,.22,0)); ank.add(v3Part(new T.BoxGeometry(1.0,.2,.1),v3Std('#1f2937',.5),.1,-.08,0)); ank.add(v3Part(new T.BoxGeometry(1.1,.08,.04),steel,.1,-.25,0)); }
+  // Breezers, jersey (number on the back), shoulder yoke, neck and head with helmet and visor.
+  const spine=j.spine=G3(root,0,2.9,0), chest=j.chest=G3(spine,0,1.0,0);
+  spine.add(v3Part(new T.CylinderGeometry(.78,.66,.7,20),pantsM,0,.05,0));
+  // The cylinder's seam is at the front (thetaStart 90°), so u 0.5 is the middle of the back, like the lifelike body.
+  const bg=new T.CylinderGeometry(k.goalie?1.1:.97,.8,1.95,28,1,true,Math.PI/2), uv=bg.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*.875,(1-uv.getY(i))*.6);
+  chest.add(v3Part(bg,J,0,-.05,0));
+  const yoke=v3Part(new T.SphereGeometry(k.goalie?1.1:.98,24,10,0,Math.PI*2,0,Math.PI/2),jm,0,.9,0); yoke.scale.set(.62,.32,1); chest.add(yoke);
+  const neck=j.neck=G3(chest,0,1.05,0), head=j.head=G3(neck,0,.3,0); neck.add(v3Part(new T.CylinderGeometry(.18,.19,.4,10),skin,0,.05,0));
+  const face=v3Part(new T.SphereGeometry(.33,18,14),skin,.03,.36,0); face.scale.set(1,1.15,.9); head.add(face);
+  head.add(v3Part(new T.SphereGeometry(.05,8,6),v3Std('#0b0f17',.4),.33,.42,-.11)); head.add(v3Part(new T.SphereGeometry(.05,8,6),v3Std('#0b0f17',.4),.33,.42,.11));
+  const hel=v3Part(new T.SphereGeometry(.4,22,14,0,Math.PI*2,0,Math.PI*.55),helm,-.02,.4,0); hel.scale.set(1,1,.9); head.add(hel);
+  if(!k.coach){ if(k.goalie){ const cage=new T.Mesh(new T.SphereGeometry(.4,12,10,-Math.PI*.45,Math.PI*.9,Math.PI*.3,Math.PI*.45),new T.MeshStandardMaterial({color:'#e5e7eb',wireframe:true})); cage.rotation.y=Math.PI/2; cage.position.set(.02,.34,0); head.add(cage); }
+    else { const vis=new T.Mesh(new T.CylinderGeometry(.42,.42,.18,20,1,true,-Math.PI*.32,Math.PI*.64),new T.MeshStandardMaterial({color:'#0b1220',roughness:.05,metalness:.4,transparent:true,opacity:.35,side:T.DoubleSide})); vis.position.set(-.02,.42,0); vis.rotation.y=Math.PI/2; head.add(vis); } }
+  // Arms: shoulder → elbow → hand, each a group that v3Upper turns.
+  for(const [s,z] of [['L',-.82],['R',.82]]){ const sh=j['sh'+s]=G3(chest,0,.95,z), el=j['el'+s]=G3(sh,0,-.85,0), hand=j['hand'+s]=G3(el,0,-.8,0), sl=jm;
+    sh.add(v3Part(new T.SphereGeometry(.3,12,10),jm,0,0,0)); sh.add(v3Part(new T.CylinderGeometry(.28,.25,.85,12),sl,0,-.42,0));
+    el.add(v3Part(new T.SphereGeometry(.25,10,8),k.off?jm:trimM,0,0,0)); el.add(v3Part(new T.CylinderGeometry(.23,.2,.75,12),jm,0,-.38,0));
+    if(k.ref) sh.add(v3Part(new T.CylinderGeometry(.295,.29,.16,12),v3Std('#f97316',.6),0,-.35,0));
+    if(k.goalie&&s==='L'){ const mitt=v3Part(new T.CylinderGeometry(.42,.42,.18,16),glove,0,-.18,0); mitt.rotation.x=Math.PI/2; hand.add(mitt); }
+    else if(k.goalie){ hand.add(v3Part(new T.BoxGeometry(.18,.9,.65),white,0,-.1,.3)); hand.add(v3Part(new T.BoxGeometry(.3,.32,.3),glove,0,-.1,0)); }
+    else hand.add(v3Part(new T.BoxGeometry(.38,.36,.32),k.coach?skin:glove,.03,-.14,0)); }
+  return v3RigEntry(g,root,j,k,v3RigLabel(g,o,k)); }
+// The label above the head (role and number, like the flat view), drawn on layer 1 so the ice's mirror skips it.
+function v3RigLabel(g,o,k){ const S=v3Size(), lab=v3Label(k.off?(k.ref?'REF':'LINES'):innerLabel(o),k.off?'#111827':k.jersey,1/S); lab.position.y=7.4; lab.layers.set(1); g.add(lab); g.scale.setScalar(S); return lab; }
+
+/* ---- 🧍 lifelike: the skinned model ---- */
+// Each palette (skin, helmet, pants, socks, gloves, coach or not) is a geometry that shares the
+// model's positions, normals and skin weights and adds its own vertex colors.
+function v3ModelGeo(k){ const T=V3.T, M=V3.model, key=[k.skin,k.helmet,k.pants,k.sock,k.glove,k.coach?1:0,k.goalie?1:0].join(); let g=M.variants.get(key); if(g) return g;
+  const src=M.geo, part=src.attributes._part, n=part.count, col=new Float32Array(n*3), c=new T.Color();
+  const pal={[PART.jersey]:'#ffffff',[PART.sleeve]:'#ffffff',[PART.pants]:k.pants,[PART.sock]:k.goalie?'#f8fafc':k.sock,[PART.skin]:k.skin,[PART.helmet]:k.helmet,[PART.visor]:'#1e293b',[PART.glove]:k.glove,[PART.boot]:'#0b0f17',[PART.blade]:'#d4dce6',[PART.dark]:'#111418',[PART.hair]:k.hair};
+  for(let i=0;i<n;i++){ c.set(pal[Math.round(part.getX(i))]||'#ffffff'); c.convertSRGBToLinear(); col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
+  g=new T.BufferGeometry(); for(const a of ['normal','uv','skinIndex','skinWeight']) g.setAttribute(a,src.attributes[a]); g.setIndex(src.index);
+  let pos=src.attributes.position;
+  // Coaches: no visor (folded away inside the head).
+  if(k.coach){ const p=pos.array.slice(); for(let i=0;i<n;i++) if(Math.round(part.getX(i))===PART.visor){ p[i*3]=0; p[i*3+1]=5.6; p[i*3+2]=0; } pos=new T.BufferAttribute(p,3); }
+  g.setAttribute('position',pos); g.setAttribute('color',new T.BufferAttribute(col,3)); g.boundingSphere=src.boundingSphere; M.variants.set(key,g); return g; }
+function v3FigureLifelike(o){
+  const T=V3.T, k=v3Kit(o), g=new T.Group(), sc=T.cloneSkinned(V3.model.scene); let mesh=null; const j={};
+  sc.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; if(m.isBone) j[m.name]=m; });
+  mesh.geometry=v3ModelGeo(k); mesh.material=new T.MeshStandardMaterial({map:v3JerseyTex(k),vertexColors:true,roughness:.62}); mesh.castShadow=true; mesh.frustumCulled=false;
+  g.add(sc); g.add(v3Shadow(k.goalie?2:1.5));
+  // Goalie gear on the bones: leg pads, catching glove, blocker, a bigger chest protector, a cage.
+  if(k.goalie){ const white=v3Std('#f8fafc',.6), tm=v3Std(k.jersey,.6);
+    for(const s of ['L','R']){ const pad=v3Part(new T.BoxGeometry(.62,1.8,.72),white,.27,-.6,0); j['knee'+s].add(pad); j['knee'+s].add(v3Part(new T.BoxGeometry(.64,.14,.74),tm,.28,-.15,0)); }
+    const mitt=v3Part(new T.CylinderGeometry(.44,.44,.2,16),v3Std(k.jersey,.6),0,-.2,0); mitt.rotation.x=Math.PI/2; j.handL.add(mitt);
+    j.handR.add(v3Part(new T.BoxGeometry(.18,.92,.66),white,0,-.12,.32)); j.chest.scale.set(1.12,1.04,1.1);
+    const cage=new T.Mesh(new T.SphereGeometry(.42,12,10,-Math.PI*.45,Math.PI*.9,Math.PI*.3,Math.PI*.45),new T.MeshStandardMaterial({color:'#e5e7eb',wireframe:true})); cage.rotation.y=Math.PI/2; cage.position.set(.04,.34,0); j.head.add(cage); }
+  return v3RigEntry(g,j.root,j,k,v3RigLabel(g,o,k)); }
+
+/* ---- motion of the upper body ---- */
+const V=()=>new V3.T.Vector3();
+let _tmp, _q1, _q2, _qi, _m, _down;
+// Two-bone reach: turn shoulder and elbow so the hand lands on p (in the chest's space). The elbow
+// bends out to the side and a little back, like a skater's.
+function v3Reach(a,p){ const T=V3.T; if(!_tmp){ _tmp=V(); _q1=new T.Quaternion(); _q2=new T.Quaternion(); _qi=new T.Quaternion(); _down=new T.Vector3(0,-1,0); }
+  const S=a.sh.position, d=p.clone().sub(S), L1=.85, L2=.8, dist=v3Clamp(d.length(),.35,L1+L2-.02); d.normalize();
+  const pole=new T.Vector3(-.35,-.3,a.s).normalize(); pole.addScaledVector(d,-pole.dot(d)).normalize();
+  const ca=v3Clamp((L1*L1+dist*dist-L2*L2)/(2*L1*dist),-1,1), sa=Math.sqrt(1-ca*ca);
+  const elb=d.clone().multiplyScalar(ca*L1).addScaledVector(pole,sa*L1), hand=d.clone().multiplyScalar(dist);
+  _q1.setFromUnitVectors(_down,elb.clone().normalize()); a.sh.quaternion.copy(_q1);
+  _q2.setFromUnitVectors(_down,hand.sub(elb).normalize()); _qi.copy(_q1).invert(); a.el.quaternion.copy(_qi.multiply(_q2)); a.hand.quaternion.set(0,0,0,1); }
+// Point the stick: heel of the blade at B, shaft toward the top hand target, blade along f.
+function v3AimStick(st,B,top,f){ const T=V3.T; if(!_m) _m=new T.Matrix4(); const y=top.clone().sub(B).normalize(), x=f.clone().addScaledVector(y,-f.dot(y)).normalize(), z=x.clone().cross(y);
+  _m.makeBasis(x,y,z); st.quaternion.setFromRotationMatrix(_m); st.position.copy(B); st.updateMatrix(); }
+const lerp3=(a,b,t)=>a.clone().lerp(b,v3Clamp(t,0,1)), ease=t=>{ t=v3Clamp(t,0,1); return t*t*(3-2*t); };
+const P3=(x,y,z)=>new V3.T.Vector3(x,y,z);
+// act: {kind:'shot'|'pass', w: 0..1 through the shot or pass}; has: carrying the puck; t: the clock.
+function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.kit, mv=e.mv;
+  // Keep the eyes level whatever the lean.
+  e.neck.rotation.z=-e.up.rotation.z*.55; e.head.rotation.z=-e.up.rotation.z*.35;
+  const [L,R]=e.arms, swing=Math.sin(ph||0)*mv;
+  if(k.off){ // Officials: no stick, arms swing with the stride (or hang at rest).
+    for(const a of e.arms){ const sw=a.s<0?swing:-swing; v3Reach(a,P3(.25+sw*.75,a.sh.position.y-1.5+Math.abs(sw)*.2,a.s*(.95))); } return; }
+  let B, top, f=P3(1,0,-.12), twist=0;
+  if(e.goalie){ B=P3(2.8,.08,.95); top=P3(1.55,2.35,.95); f=P3(-.15,0,-1); }
+  else if(e.coach){ B=P3(2.4,.1,.75); top=P3(1.0,3.9,.05); }
+  else { B=P3(2.95,.1,.8); top=P3(1.35,3.35,-.1);
+    if(has&&!act){ const s=Math.sin(t*7.5); B.z=.8+.42*s; B.x=2.9+.18*Math.cos(t*7.5); f=P3(1,0,-.12-.25*s); }
+    else if(mv>.5&&!act){ B.y=.1; B.x=2.7+.2*swing; } }
+  if(act&&!e.goalie){ const w=act.w;
+    if(act.kind==='shot'){ // wind-up (stick back and high), strike, follow-through, settle
+      const back=P3(-.6,3.1,1.7), backT=P3(1.0,3.7,.35), hit=P3(2.8,.1,.55), fol=P3(3.0,2.6,-.7), folT=P3(1.45,3.3,-.55);
+      if(w<.22){ const s=ease(w/.22); B=lerp3(B,back,s); top=lerp3(top,backT,s); twist=-.5*s; }
+      else if(w<.3){ const s=ease((w-.22)/.08); B=lerp3(back,hit,s); top=lerp3(backT,top,s); twist=-.5+.6*s; }
+      else if(w<.45){ const s=ease((w-.3)/.15); B=lerp3(hit,fol,s); top=lerp3(top,folT,s); twist=.1+.3*s; }
+      else { const s=ease((w-.45)/.4); B=lerp3(fol,B,s); top=lerp3(folT,top,s); twist=.4*(1-s); } }
+    else { const s=ease(w/.3), r=ease((w-.3)/.4); const a0=P3(2.2,.1,1.35), a1=P3(3.4,.35,-.1); B=w<.3?lerp3(a0,a1,s):lerp3(a1,B,r); twist=w<.3?-.25+.45*s:.2*(1-r); } }
+  e.up.rotation.y+=twist;
+  v3AimStick(e.stick,B,top,f);
+  // Hands on the stick: the top hand near the knob, the bottom hand halfway down (skaters let the
+  // bottom hand go and swing it while they skate hard without the puck).
+  const Ls=e.stick.userData.L, y=top.clone().sub(B).normalize(), grip=s=>B.clone().addScaledVector(y,s);
+  e.g.updateMatrixWorld(true);
+  const local=v=>e.chest.worldToLocal(v.clone().applyMatrix4(e.g.matrixWorld));
+  if(e.goalie){ v3Reach(R,local(grip(Ls-.35))); v3Reach(L,P3(.9,L.sh.position.y-.65,-1.25)); L.hand.rotation.y=-.6; return; }
+  v3Reach(L,local(grip(Ls-.22)));
+  const free=!has&&!act&&mv>.55&&!e.coach;
+  if(free){ v3Reach(R,P3(.3+swing*.85,R.sh.position.y-1.45+Math.max(0,swing)*.35,1.05)); }
+  else v3Reach(R,local(grip(Ls*.52)));
+}
+
+/* ---- the arena: shadows, reflections, lights, boards, glass, crowd ---- */
+function v3Arena(){ const T=V3.T, R=V3.R, scene=V3.scene, W=SCENE3D.w, H=SCENE3D.h, C=SCENE3D.corner||0, Bh=SCENE3D.boards||3.5;
+  const fx=new T.Group(); fx.name='arena'; scene.add(fx); V3.fx=fx;
+  // Shadows from the main light (soft edges).
+  R.shadowMap.type=1; /* PCFShadowMap, softened by shadow.radius */ const sun=V3.sun, sc=sun.shadow.camera; sun.position.set(-30,160,55); sc.left=-W/2-12; sc.right=W/2+12; sc.top=H/2+20; sc.bottom=-H/2-20; sc.near=40; sc.far=320;
+  sun.shadow.mapSize.set(innerWidth>900?4096:2048,innerWidth>900?2048:1024); sun.shadow.bias=-.0005; sun.shadow.normalBias=.04; sun.shadow.radius=3; sun.target.position.set(0,0,0); scene.add(sun.target);
+  V3.ice.receiveShadow=true;
+  // The ice reflects: a mirror just under the ice, seen through it (labels and marks stay out of the mirror: layer 1).
+  const rs=Math.min(2,devicePixelRatio||1)*.5, mirror=new T.Reflector(new T.PlaneGeometry(W+12,H+20),{textureWidth:Math.round(innerWidth*rs),textureHeight:Math.round(innerHeight*rs),color:'#7f8a99',clipBias:.003});
+  mirror.rotation.x=-Math.PI/2; mirror.position.y=-.02; V3.mirror=mirror; scene.add(mirror);
+  const rcam=mirror.getReflectionCamera.bind(mirror); mirror.getReflectionCamera=c=>{ const rc=rcam(c); rc.layers.mask=1; return rc; }; // layer 0 only
+  // Light banks over the ice and a scoreboard hanging at center ice.
+  const lampM=new T.MeshBasicMaterial({color:'#fffbe8'}), rig=new T.MeshLambertMaterial({color:'#475569'});
+  for(let i=0;i<7;i++) for(let r=0;r<3;r++){ const x=v3X(W*(i+.5)/7), z=v3Z(H*(r+.5)/3); const lamp=new T.Mesh(new T.BoxGeometry(5,.4,2.2),lampM); lamp.position.set(x,70,z); fx.add(lamp); const frame=new T.Mesh(new T.BoxGeometry(5.6,.6,2.8),rig); frame.position.set(x,70.5,z); fx.add(frame); }
+  for(const z of [v3Z(H*.18),v3Z(H*.5),v3Z(H*.82)]){ const truss=new T.Mesh(new T.BoxGeometry(W+30,.8,.8),rig); truss.position.set(0,71.2,z); fx.add(truss); }
+  const board=new T.Group(); board.position.set(0,48,0); fx.add(board);
+  const scr=v3ScoreTex(), boxM=new T.MeshLambertMaterial({color:'#1e293b'});
+  board.add(new T.Mesh(new T.BoxGeometry(22,12,22),[new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr}),boxM,boxM,new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr})]));
+  board.add(new T.Mesh(new T.BoxGeometry(16,3,16),boxM).translateY(-7.5)); const cable=new T.Mesh(new T.CylinderGeometry(.15,.15,22,6),rig); cable.position.y=17; board.add(cable);
+  // Fill light from above: a cool wash on the ice, warm on the players.
+  const fill=new T.HemisphereLight('#f8fbff','#334155',.35); fx.add(fill);
+  if(SCENE3D.boards){
+    // Ad panels on the inside of the boards' straight runs.
+    const ads=['CENTER | LINE SPORTS','PRACTICE PLANNER','CENTERLINESPORTS.APP','DRAW · PLAY · COACH'], adM=ads.map((t,i)=>new T.MeshLambertMaterial({map:v3AdTex(t,i)}));
+    const panel=(x,z,len,rot,i)=>{ const m=new T.Mesh(new T.PlaneGeometry(len,Bh*.55),adM[i%adM.length]); m.position.set(x,.85+Bh*.3,z); m.rotation.y=rot; fx.add(m); };
+    const runs=Math.max(1,Math.round((W-2*C)/22)), len=(W-2*C)/runs;
+    for(let i=0;i<runs;i++){ const x=v3X(C+len*(i+.5)); panel(x,v3Z(0)+.05,len-1.2,0,i); panel(x,v3Z(H)-.05,len-1.2,Math.PI,i+2); }
+    for(const [x,rot] of [[v3X(0)+.05,Math.PI/2],[v3X(W)-.05,-Math.PI/2]]) panel(x,0,Math.max(4,H-2*C-4),rot,1);
+    // Glass: stanchions and a top rail along the straight runs.
+    if(SCENE3D.glass){ const post=new T.MeshPhongMaterial({color:'#e2e8f0',shininess:60}), G0=Bh+.3, GH=SCENE3D.glass;
+      for(let x=C;x<=W-C+.1;x+=8) for(const y of [-.15,H+.15]){ const m=new T.Mesh(new T.BoxGeometry(.18,GH,.18),post); m.position.set(v3X(x),G0+GH/2,v3Z(y)); fx.add(m); }
+      for(let y=C;y<=H-C+.1;y+=8) for(const x of [-.15,W+.15]){ const m=new T.Mesh(new T.BoxGeometry(.18,GH,.18),post); m.position.set(v3X(x),G0+GH/2,v3Z(y)); fx.add(m); }
+      for(const y of [-.15,H+.15]){ const m=new T.Mesh(new T.BoxGeometry(W-2*C,.14,.22),post); m.position.set(0,G0+GH,v3Z(y)); fx.add(m); } }
+    // A crowd in the seats: a repeating texture of fans in team colors.
+    const crowd=v3Crowd(); for(let k=0;k<6;k++){ const s=v3RR(-(16+k*9),-(16+k*9),W+16+k*9,H+16+k*9,C?C+16+k*9:0), hole=v3RR(-(10+k*9),-(10+k*9),W+10+k*9,H+10+k*9,C?C+10+k*9:0,true); s.holes.push(hole);
+      const g=new T.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false,curveSegments:20}); const m=new T.Mesh(g,crowd); m.rotation.x=-Math.PI/2; m.position.y=2.4+k*4.3; fx.add(m); } }
+  v3FxApply(); }
+// Turn the arena effects on or off (settings.fx3d): shadows, the mirror and the extras.
+function v3FxApply(){ if(!V3.fx) return; const on=v3Fx(); V3.fx.visible=on; V3.mirror.visible=on; V3.sun.castShadow=on; V3.R.shadowMap.enabled=on;
+  V3.ice.material.transparent=on; V3.ice.material.opacity=on?.86:1; V3.ice.material.needsUpdate=true;
+  V3.scene.traverse(m=>{ if(m.material&&!Array.isArray(m.material)) m.material.needsUpdate=true; });
+  V3.scene.background.set(on?'#0d1626':'#16243a'); V3.dirty=true; }
+// Figures, nets and pucks cast shadows; the label sprites and highlight marks stay out of the mirror.
+function v3CastAll(grp){ grp.traverse(m=>{ const flat=m.geometry&&(m.geometry.type==='CircleGeometry'||m.geometry.type==='RingGeometry');
+  if(m.isMesh&&!flat&&!m.material.transparent) m.castShadow=true; if(m.isSprite||flat) m.layers.set(1); }); }
+function v3ScoreTex(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=256; cv.height=144; const x=cv.getContext('2d');
+  x.fillStyle='#0b1220'; x.fillRect(0,0,256,144); x.fillStyle=teamColor('A'); x.fillRect(10,10,110,40); x.fillStyle=teamColor('B'); x.fillRect(136,10,110,40);
+  x.font='900 26px "Arial Black",Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#fff'; x.fillText('HOME',65,31); x.fillText('AWAY',191,31);
+  x.fillStyle='#fbbf24'; x.font='900 52px "Courier New",monospace'; x.fillText('0',65,92); x.fillText('0',191,92); x.fillStyle='#f87171'; x.font='900 30px "Courier New",monospace'; x.fillText('20:00',128,126);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; return t; }
+function v3AdTex(text,i){ const T=V3.T, cv=document.createElement('canvas'); cv.width=512; cv.height=64; const x=cv.getContext('2d'), bg=['#ffffff','#0b1f3a','#ffffff','#c8102e'][i%4];
+  x.fillStyle=bg; x.fillRect(0,0,512,64); x.fillStyle=textOn(bg)==='#fff'?'#ffffff':'#0b1f3a'; x.font='900 34px "Arial Black",Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,256,34);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; return t; }
+function v3Crowd(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=256; const x=cv.getContext('2d'); x.fillStyle='#1b2436'; x.fillRect(0,0,256,256);
+  const cols=[teamColor('A'),teamColor('A'),teamColor('B'),'#f8fafc','#94a3b8','#0f172a','#facc15','#475569',teamColor('A')], skin=['#f1c7a3','#d9a47a','#a8754f','#7a4e30'];
+  let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  for(let r=0;r<11;r++) for(let c=0;c<11;c++){ if(rnd()<.12) continue; const px=c*23.3+rnd()*4, py=r*23.3+rnd()*3; x.fillStyle=cols[Math.floor(rnd()*cols.length)]; x.beginPath(); x.roundRect?x.roundRect(px+2,py+9,17,13,5):x.rect(px+2,py+9,17,13); x.fill(); x.fillStyle=skin[Math.floor(rnd()*4)]; x.beginPath(); x.arc(px+10.5,py+6,4.6,0,7); x.fill(); }
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(1/14,1/14); t.anisotropy=8; return new T.MeshLambertMaterial({map:t}); }
+
 /* ---------- shared/planner/level.js ---------- */
 // 🟢 Rookie, 🔵 Coach, 🟣 Pro: how much of the app shows.
 // A display setting only. Nothing is paid for or locked, a hidden feature keeps its data
@@ -6353,7 +6816,7 @@ const FEATURES=[
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
-  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]']},
+  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]','[data-feat~=v3]']},
   {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},
   {id:'tools',min:'pro',say:'Extra tools: '+PRO_TOOLS.map(t=>(KIND[t]&&KIND[t].label)||OBJ_NAMES[t]||t).join(', '),has:()=>PRO_TOOLS.length>0,
    sel:PRO_TOOLS.map(t=>`[data-act=kind][data-v="${t}"]:not(.on)`)},
@@ -6480,7 +6943,7 @@ window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,
 const GOATCOUNTER_CODE='';
 
 // Feature buttons (ACT names) and the name each is counted under.
-const STATS_TRACK={runStart:'run-practice',bench:'bench-mode',tour:'tour-start',tourKeep:'tour-finished',tourDrop:'tour-finished',
+const STATS_TRACK={runStart:'run-practice',revSave:'practice-review',revNext:'next-practice',bench:'bench-mode',tour:'tour-start',tourKeep:'tour-finished',tourDrop:'tour-finished',
   library:'library',libSave:'library-save',newPlanMenu:'new-plan',newFromTpl:'template',history:'version-history',
   aiOpen:'ai-describe',aiChange:'ai-change',aiPlanOpen:'ai-plan',aiSeasonOpen:'ai-season',aiPhoto:'ai-photo',aiQuick:'ai-easier-harder',
   sharePlan:'share-plan',shareDrill:'share-drill',parentLink:'parent-link',openLink:'open-link',

@@ -13,7 +13,7 @@ New here? Open the **Sample practice**, press **▶︎ Play**, then try a **⭐ 
 1. [Install on iPhone / iPad](#1-install-on-iphone--ipad)
 2. [Screen layout](#2-screen-layout)
 3. [Plans and drills](#3-plans-and-drills)
-4. [Field views, styles, and center logo](#4-field-views-styles-and-center-logo)
+4. [Field views, styles, and field logo](#4-field-views-styles-and-field-logo)
 5. [Placing objects](#5-placing-objects)
 6. [Players, teams, and numbers](#6-players-teams-and-numbers)
 7. [Drawing lines](#7-drawing-lines)
@@ -439,7 +439,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 1. Open the plan, then tap **▶︎ Run practice** in the Plans panel or in **⋯**.
 2. Tap **▶︎ Start**. The clock counts down from the drill's minutes.
 3. When time is up, the app beeps three times and the clock turns red and counts the extra time (+0:35).
-4. Tap **Next ▶︎** for the next drill. Its clock starts right away. On the last drill, the button says **Finish 🏁**.
+4. Tap **Next ▶︎** for the next drill. Its clock starts right away. On the last drill, the button says **Finish 🏁**, and the app asks how practice went (see 📝 Practice review below).
 
 | Control | What it does |
 |---|---|
@@ -457,6 +457,22 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the field show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
+
+### 📝 Practice review: what worked, and a better next practice
+When you tap **Finish 🏁** on the last drill, the app asks **How did practice go?** It takes about 20 seconds, and every part is optional.
+
+1. Tap **😀 Great**, **🙂 OK** or **😕 Rough** for the whole practice.
+2. On each drill, tap **👍** (it worked) or **👎** (it didn't), and **Too easy** or **Too hard** if it was. Tap again to clear.
+3. Add **What happened** and **Work on next time** if you like, then **Save review**. **Skip** closes it without saving.
+
+Then pick how to make the next practice:
+- **📄 Next practice from this one** (no AI): a copy of the plan, dated today, that keeps the 👍 drills, swaps each 👎 drill for the best match from your 📚 Drill library or the starter drills (same view, shared tags, best rated, closest length), and adds a coaching line to drills that were too easy (⬆︎ make it harder) or too hard (⬇︎ make it easier). If no drill fits, the 👎 drill is dropped and its minutes go to the 👍 drills, so the practice keeps its length. With an AI key, **✨ Harder** / **✨ Easier** beside a flagged drill redraws it with AI.
+- **✨ Plan next practice with AI** (needs your AI key): opens ✨ Plan a practice with **📝 Use my review** ticked. The AI gets a short summary of your last reviews (up to 3, from the last 60 days) and repeats what worked, skips what didn't, and spends time on your "next time" notes. Untick the box to plan without them.
+
+- Review any practice later, or change a review, from the plan's **⋯ → 📝 Review practice**, or the **📝** line under the drill list once the practice has been run.
+- Don't want to be asked every time? Untick **Ask me after every practice** in the review.
+- 👍 and 👎 also count on drills that came from your library: **📚 Drill library** shows them (👍2 👎1) and can sort by **👍 Best rated**.
+- Reviews are saved with the plan, so they are in backups and sync to your other devices. They are never in share links or parent links.
 
 ### 🏟 Bench mode
 For a phone on the bench or the sideline: one screen with the field, a huge clock and big buttons you can hit with gloves on. It is Run practice with a bigger face (🔵 Coach and 🟣 Pro levels).
@@ -690,7 +706,7 @@ Details:
 | **Player labels** | Position (WR1), Jersey number, or either one with the first name below the player |
 | **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, **Whiteboard**, **Scout card**, **Chalkboard**, **Coach depth grid**, or **Blueprint**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
-| **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |
+| **Field logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Field logo](#field-logo). |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
 | **Field direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |

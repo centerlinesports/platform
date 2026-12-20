@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-const APP_VERSION='2026.12.20.2';
+const APP_VERSION='2026.12.20.3';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -505,9 +505,13 @@ function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minu
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
   d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),...(l.solid?{solid:true}:{}),...(+l.op?{op:Math.min(.9,Math.max(.1,+l.op))}:{}),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
-function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),lastUsed:+x.lastUsed||0,uses:+x.uses||0,drill:normDrill(x.drill)}; }
+function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),lastUsed:+x.lastUsed||0,uses:+x.uses||0,...(+x.up?{up:+x.up}:{}),...(+x.down?{down:+x.down}:{}),...(+x.rated?{rated:+x.rated}:{}),drill:normDrill(x.drill)}; }
 function normTpl(x){ if(!x||!Array.isArray(x.drills)) return null; return {id:x.id||uid(),name:String(x.name||'Template'),saved:+x.saved||Date.now(),drills:x.drills.map(normDrill)}; }
-function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.ranAt=+p.ranAt||0; p.absent=Array.isArray(p.absent)?p.absent.map(String):[]; p.groups=Array.isArray(p.groups)?p.groups.filter(Array.isArray).map(g=>g.map(String)):[]; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.ranAt=+p.ranAt||0; p.absent=Array.isArray(p.absent)?p.absent.map(String):[]; p.groups=Array.isArray(p.groups)?p.groups.filter(Array.isArray).map(g=>g.map(String)):[]; p.updated=p.updated||Date.now(); if(p.review){ p.review=normReview(p.review); if(!p.review) delete p.review; } p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+// 📝 Practice review (review.js): {at, edited, overall great|ok|rough|'', drills:{[drillId]:{r up|down|'', lvl easy|hard|''}}, note, next}.
+function normReview(r){ if(!r||typeof r!=='object') return null; const dr={};
+  if(r.drills&&typeof r.drills==='object') for(const [k,v] of Object.entries(r.drills)){ if(!v||typeof v!=='object') continue; const x={r:['up','down'].includes(v.r)?v.r:'',lvl:['easy','hard'].includes(v.lvl)?v.lvl:''}; if(x.r||x.lvl) dr[String(k).slice(0,40)]=x; }
+  return {at:+r.at||0,edited:+r.edited||0,overall:['great','ok','rough'].includes(r.overall)?r.overall:'',drills:dr,note:String(r.note||'').slice(0,600),next:String(r.next||'').slice(0,200)}; }
 function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,roster:{A:[],B:[],...(s.roster||{})},teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
 function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(G.settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 
@@ -2344,7 +2348,7 @@ function runStart(resume){
 function runStop(){ G.run=null; G.stnRot=0; const rb=$('#rotBanner'); if(rb) rb.hidden=true; runSave(); clearInterval(G.runTick); keepAwake(false); G.notesOpen=false; $('#runNotes').hidden=true; renderAll(); }
 function markUsed(d){ const e=d&&d.libId&&G.db.library.find(x=>x.id===d.libId); if(e){ e.lastUsed=Date.now(); e.uses=(e.uses||0)+1; } }
 function runGo(dir){ if(!G.run) return; const i=runIdx()+dir; if(dir>0&&runElapsed()>30) markUsed(G.drill);
-  if(i>=G.plan.drills.length){ G.plan.ranAt=Date.now(); touch(); saveNow(); runStop(); toast('Practice finished 🏁'); return; }
+  if(i>=G.plan.drills.length){ G.plan.ranAt=Date.now(); touch(); saveNow(); runStop(); toast('Practice finished 🏁'); if(G.onFinish) G.onFinish(G.plan); return; }
   if(i<0) return;
   openDrill(G.plan.drills[i].id); }
 function runToggle(){ if(!G.run) return; try{ G.audioCtx=G.audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(G.audioCtx.state==='suspended') G.audioCtx.resume(); }catch(e){}
@@ -2610,7 +2614,7 @@ function libSaveGo(update){
   G.drill.libId=e.id; touch(); saveNow(); closeModal(); toast(update?'Library copy updated':'Saved to the library'); }
 function openLibrary(){
   openModal(`<div class="shead" style="margin-bottom:8px"><h3>📚 Drill library</h3><button class="btn" data-act="closeModal">Close</button></div>
-   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(G.libQuery)}">${STARTER_PACK.length?`<select id="libShow" class="csel" aria-label="Show"><option value="all">All drills</option><option value="mine">My drills</option><option value="starter">⭐ Starter pack</option></select>`:''}<select id="libSort" class="csel" aria-label="Sort"><option value="name">A–Z</option><option value="old">Least recently run</option></select></div>
+   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(G.libQuery)}">${STARTER_PACK.length?`<select id="libShow" class="csel" aria-label="Show"><option value="all">All drills</option><option value="mine">My drills</option><option value="starter">⭐ Starter pack</option></select>`:''}<select id="libSort" class="csel" aria-label="Sort"><option value="name">A–Z</option><option value="old">Least recently run</option><option value="rated">👍 Best rated</option></select></div>
    <div class="tagrow" id="libTagRow"></div><div id="libList"></div>`);
   modal.querySelector('.mcard').classList.add('wide');
   $('#libQ').addEventListener('input',e=>{ G.libQuery=e.target.value; renderLibList(); });
@@ -2621,14 +2625,14 @@ function renderLibList(){ const box=$('#libList'); if(!box) return;
   const pool=libPool(), all=[...new Set(pool.flatMap(x=>x.tags))].sort((a,b)=>a.localeCompare(b)); G.libTags=G.libTags.filter(t=>all.includes(t));
   $('#libTagRow').innerHTML=all.map(t=>`<button class="tag ${G.libTags.includes(t)?'on':''}" data-act="libFilter" data-v="${esc(t)}">${esc(t)}</button>`).join('');
   const q=G.libQuery.trim().toLowerCase();
-  const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
+  const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='rated'?(a,b)=>((b.up||0)-(b.down||0))-((a.up||0)-(a.down||0))||a.drill.name.localeCompare(b.drill.name):G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
   if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
-  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${(SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
+  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.up||x.down?`<span class="librate" title="From your practice reviews">${x.up?'👍'+x.up:''}${x.up&&x.down?' ':''}${x.down?'👎'+x.down:''}</span> · `:''}${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${(SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
 function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id; d.objects.forEach(o=>o.id=uid());
   // keep line actors pointing at the copied objects
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
   G.plan.drills.splice(runIdx()+1,0,d); G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}” to ${G.plan.name}`); }
-(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.libnote{display:block;color:#475569;margin-top:3px}
+(()=>{ const st=document.createElement('style'); st.textContent=`.libstar{color:#a16207;font-weight:600}.librate{font-weight:600;color:#334155}.libnote{display:block;color:#475569;margin-top:3px}
 @media (max-width:520px){.libtop{flex-wrap:wrap}.libtop input{flex:1 1 100%}.libtop select{flex:1 1 0;min-width:0}
 .libitem{flex-wrap:wrap;align-items:flex-start}.libitem svg{width:110px}.libitem .li{flex:1 1 140px}.libitem .la{flex:1 1 100%;flex-direction:row}.libitem .la .btn{flex:1}}`; document.head.append(st); })();
 
@@ -3097,7 +3101,7 @@ applySecs();
 function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
-  menu.innerHTML=it('sharePlan','🔗','Share plan link')+it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
+  menu.innerHTML=it('sharePlan','🔗','Share plan link')+it('dupPlan','📄','Duplicate plan')+it('saveTpl','⭐','Save as template')+it('history','🕘','Versions')+(G.reviewMenuH?G.reviewMenuH():'')+'<hr>'+it('delPlan','🗑','Delete plan','mdanger');
   const r=$('#btnPlanMenu').getBoundingClientRect(); menu.style.top=(r.bottom+6)+'px'; menu.style.right='auto'; menu.style.left=Math.max(8,Math.min(r.right-240,innerWidth-248))+'px'; menu.style.maxHeight=(innerHeight-r.bottom-14)+'px';
   menu.classList.add('show'); G.menuKind='plan'; }
 (()=>{ const list=$('#drillList'); let drag=null;
@@ -3221,7 +3225,11 @@ function openSettings(tab){
    <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select>
    <div data-feat="hl" style="display:contents"><span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div></div>
   <p class="note" data-feat="hl" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
-  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p></div>
+  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>
+  ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+   <span>Players</span><select id="sLook3d"><option value="lifelike">Lifelike (rigged 3D body)</option><option value="detailed">Detailed (helmets, numbered jerseys)</option><option value="simple">Simple (fastest)</option></select>
+   <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select></div>
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Plain arena or Simple players.</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -3232,8 +3240,9 @@ function openSettings(tab){
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
+  if($('#sLook3d')){ $('#sLook3d').value=['lifelike','detailed','simple'].includes(G.settings.look3d)?G.settings.look3d:'lifelike'; $('#sFx3d').value=G.settings.fx3d===false?'off':'on'; for(const id of ['#sLook3d','#sFx3d']) $(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
   for(const f of G.hooks.settings) f();
@@ -3301,12 +3310,22 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.20.3',only:'soccer',items:()=>[
+  {v:'2026.12.20.5',only:'soccer',items:()=>[
     '📒 New Playbook tab, beside your practice plans: formations for 11 v 11 (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), 9 v 9 (3-2-3, 3-3-2, 4-3-1) and 7 v 7 (2-3-1, 3-2-1, 2-1-2-1), plus pressing shapes, corners, free kicks, throw-ins, penalties, goal kicks, the 7 v 7 build-out line and kickoffs.',
     '25 ready-made plays in 📚 Play pack: overlaps, third-man runs, switches, through balls, cutbacks, the counter-attack, high press, mid and low block, counter-press, near, far and short corners, defending corners, free kicks, throw-ins, penalties and building out. Playbooks by age: 7 v 7, 9 v 9, 11 v 11 and high school.',
     'Tap ⇄ Flip to run a play down the other wing, add plays to a practice as a team period, and print wristbands, play pictures or a call sheet.',
     '⭐ 32 starter drills in the drill library (dribbling, passing, rondos, possession, finishing, crossing, 1 v 1 defending, 2 v 1, 3 v 2, pressing, transition, small-sided games, goalkeepers, corners and free kicks), every one drawn and animated.',
     '＋ New plan → ⭐ Starter practices by age: U8, U10, U12, U14, high school and a goalkeeper session, every drill drawn.']},
+  {v:'2026.12.20.4',only:'hockey',items:()=>[
+    '🧍 Realistic 3D players: Lifelike players with a real rigged body, numbered jerseys, breezers, socks, gloves, helmets with visors, skates and taped sticks. Tap 🧍 in the 3D view for Lifelike, Detailed or Simple.',
+    '🏒 More life in 3D: players hold the stick with both hands, stickhandle when they have the puck, wind up and follow through on shots, sweep passes, swing the free arm when skating hard, and the goalie turns to face the puck.',
+    '🏟 A real arena: soft shadows, ice that reflects the players and lights, light banks and a scoreboard overhead, ads on the boards, glass posts and a crowd. Settings → Playback → 3D view turns the arena effects off for older phones.',
+  ]},
+  {v:'2026.12.20.3',items:()=>[
+    '📝 Practice review: when you tap Finish 🏁 in Run practice, the app asks how it went. Tap 😀 Great, 🙂 OK or 😕 Rough, 👍 or 👎 and Too easy / Too hard on each drill, and add a note and what to work on next time. Review any plan later from its ⋯ menu.',
+    '📄 Next practice from this one: a copy that keeps the 👍 drills, swaps each 👎 drill for one from your library, and adds a note on the drills to make easier or harder. No AI needed.',
+    '✨ Plan a practice now uses your reviews (switch it off with the 📝 box): it repeats what worked, skips what didn’t, and works on your “next time” notes.',
+    '📚 Drill library shows the 👍 and 👎 each drill got in your reviews, and can sort by 👍 Best rated.']},
   {v:'2026.12.20.2',items:()=>[
     '📅 Plan a season with AI (⋯ → ✨ AI tools → 📅 Plan a season, or ＋ New plan): pick the age group, 6 to 20 practices, how long each one is, your practice days and the skills to cover. AI spreads the skills across the whole season, building each one up from the basics to game speed, and no drill is used twice.',
     'Each practice is a normal plan with its date filled in, grouped under the season in the Plans panel. The 📅 bar above the '+TERM.surface+' steps ‹ › through the practices; ☰ Season shows them all.',
@@ -4042,7 +4061,7 @@ function aiPlanOpen(){
   openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Plan a practice<span class="sub">${esc(p.short)} plans it and draws every drill as a new plan</span></h3></div>
   <form id="aiForm"><div class="mlab">Age group</div><div class="tagrow aiages" id="aiAges" role="group" aria-label="Age group">${AI_PLAN_AGES.map(a=>`<button type="button" class="tag" data-act="aiPlanAge" data-v="${a[0]}" title="${esc(a[1])}">${esc(aiAgeName(a))}</button>`).join('')}</div>
   <div class="mlab">Length</div><div class="tagrow aiages" id="aiLens" role="group" aria-label="Practice length">${AI_PLAN_LENS.map(n=>`<button type="button" class="tag" data-act="aiPlanLen" data-v="${n}">${n} min</button>`).join('')}</div>
-  <p class="note" id="aiAgeNote" style="margin:2px 0 6px"></p>
+  <p class="note" id="aiAgeNote" style="margin:2px 0 6px"></p>${G.reviewChipH?G.reviewChipH():''}
   <textarea id="aiText" rows="3" maxlength="1500" placeholder="">${esc(s.lastPlan||'')}</textarea>
   <div id="aiStatus" class="aistatus" hidden></div>
   <div class="row">${mic}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">✨ Plan it</button></div></form>
@@ -4067,10 +4086,11 @@ function aiPlanChips(){
   if(ta) ta.placeholder=a?'Anything else (optional): how many players, what to work on, the space you have':'For example: '+(AI_PLAN_EX[SPORT.id]||'60 minutes, work on passing'); }
 async function aiPlanGo(text){
   text=String(text||'').trim(); const age=AI_PLAN_AGES.find(x=>x[0]===G.aiPlanAge), len=G.aiPlanLen;
-  if(!text&&!age&&!len){ toast('Pick an age group or describe the practice first'); return; }
+  if(!text&&!age&&!len&&!(G.reviewPrompt&&G.reviewPrompt())){ toast('Pick an age group or describe the practice first'); return; }
   if(G.aiBusy) return; aiMicStop();
   const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
   s.lastPlan=text; s.lastAge=age?age[0]:''; s.lastLen=len||0; aiSave(s);
+  const rv=G.reviewPrompt?G.reviewPrompt():''; // 📝 "Use my reviews" (review.js)
   // The presets go first, in words, so the plan call and each drawing call both see them.
   const pre=[len?`${len} minutes.`:'',age?`Age group: ${aiAgeName(age)} (${age[1]}).`:''].filter(Boolean).join(' ');
   text=[pre,text||(age?'Choose a balanced focus that suits this age group.':'')].filter(Boolean).join(' ');
@@ -4080,7 +4100,7 @@ async function aiPlanGo(text){
   const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
   aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning your practice…`+stop);
   try{
-    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}`,ctl.signal));
+    const plan=aiParse(await aiCall(s.provider,key,aiModel(s),sys,`Plan this practice: ${text}${rv}`,ctl.signal));
     const list=(Array.isArray(plan.drills)?plan.drills:[]).filter(x=>x&&typeof x==='object').slice(0,10);
     if(!list.length) throw new Error('The AI did not return any drills. Add a little more detail and try again.');
     clearTimeout(timer); timer=setTimeout(()=>ctl.abort(),240000);
@@ -4553,7 +4573,7 @@ const ACT={
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
-  dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
+  dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; delete p.review; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
   resetSample:()=>{ const fresh=samplePlan(), old=G.db.plans.find(p=>p.sample&&!p.book)||G.db.plans.find(p=>p.name===fresh.name&&!p.book);
     if(old){ if(!confirm(`Put “${old.name}” back to the original sample plan? Changes you made to it will be replaced. Your other plans are not touched.`)) return;
       Object.assign(old,{name:fresh.name,date:fresh.date,drills:fresh.drills,sample:true,startTime:'',absent:[],groups:[]}); }
@@ -5314,6 +5334,169 @@ if(benchRunBar) new MutationObserver(()=>{ if(!G.run||benchRunBar.querySelector(
   if(nb) nb.insertAdjacentHTML('beforebegin','<button class="rb" data-act="bench" title="Bench mode: big buttons for the bench or sideline" aria-label="Bench mode">🏟 Bench</button>'); }).observe(benchRunBar,{childList:true});
 window.BENCH={benchEnter,benchExit,benchOn};
 
+/* ---------- shared/planner/review.js ---------- */
+// 📝 Practice review: after Run practice → Finish 🏁 (or any time from the plan's ⋯ menu), the
+// coach taps how practice went, 👍 or 👎 and Too easy / Too hard on each drill, and a note. The
+// next practice then adjusts, two ways:
+//   📄 Next practice from this one (no AI): a copy that keeps the 👍 drills, swaps each 👎 drill
+//      for a library drill (or drops it and gives its minutes to the 👍 ones), and puts an
+//      "easier" / "harder" coaching line on the drills that were too hard / too easy.
+//   ✨ Plan next practice (the coach's own AI key): ✨ Plan a practice gets a "Use my reviews"
+//      switch that sends a short summary of the last reviews (revSummary) with the request.
+// The review lives on the plan (plan.review, normalised in data.js normReview), so it is in
+// backups and sync but never in share links (share.js packs only drills). 👍/👎 counts also go on
+// library drills (entry.up / entry.down) and show in 📚 Drill library.
+// Every sport opts in by importing this module after bench.js. Other modules can call
+// G.review.text(plan) (also G.reviewText), G.review.plans(n) and G.review.bad() (season planner). Never name a G key after a top-level function (boot.js puts G keys on window).
+
+const REV_OVERALL=[['great','😀','Great'],['ok','🙂','OK'],['rough','😕','Rough']];
+const ovOf=k=>REV_OVERALL.find(o=>o[0]===k);
+const EASY_TAG='⬆︎ Too easy last time.', HARD_TAG='⬇︎ Too hard last time.';
+const EASY_TIP=`${EASY_TAG} Make it harder: less space or time, add a defender, fewer touches, or keep score.`;
+const HARD_TIP=`${HARD_TAG} Make it easier: more space, fewer defenders, a slower pace, or walk it through first.`;
+
+/* ---------------- reading reviews ---------------- */
+const keyOf=d=>d.libId||('n:'+String(d.name||'').trim().toLowerCase());
+const revCounts=r=>{ const v=Object.values((r&&r.drills)||{}); return {up:v.filter(x=>x.r==='up').length,down:v.filter(x=>x.r==='down').length,easy:v.filter(x=>x.lvl==='easy').length,hard:v.filter(x=>x.lvl==='hard').length}; };
+const reviewedPlans=(n=3)=>G.db.plans.filter(p=>p.review&&p.review.at&&!p.book).sort((a,b)=>b.review.at-a.review.at).slice(0,n);
+// Drill names whose newest rating is 👎 (season planner: don't bring these back).
+function badDrillNames(){ const last={};
+  for(const p of reviewedPlans(50).reverse()) for(const d of p.drills){ const x=p.review.drills[d.id]; if(x&&x.r) last[String(d.name||'').trim().toLowerCase()]=x.r; }
+  return new Set(Object.entries(last).filter(e=>e[1]==='down').map(e=>e[0])); }
+// A short plain-English summary of one review, for the AI.
+function revSummary(p){ const r=p&&p.review; if(!r||!r.at) return '';
+  const pick=f=>p.drills.filter(d=>{ const x=r.drills[d.id]; return x&&f(x); }).map(d=>d.name||'Drill');
+  const ov=ovOf(r.overall), list=(t,a)=>a.length?` ${t}: ${a.join(', ')}.`:'';
+  return `Practice "${p.name}" on ${p.date||new Date(r.at).toISOString().slice(0,10)} (${sumMin(p)} min${ov?', overall '+ov[2].toLowerCase():''}). Drills in order: ${p.drills.map(d=>`${d.name||'Drill'} (${+d.minutes||0} min)`).join('; ')}.`
+    +list('Worked well',pick(x=>x.r==='up'))+list('Did not work',pick(x=>x.r==='down'))+(pick(x=>x.r==='down').length?' Do not repeat those.':'')+list('Too easy (make harder)',pick(x=>x.lvl==='easy'))+list('Too hard (make easier)',pick(x=>x.lvl==='hard'))
+    +(r.note?` Coach's note: ${r.note}`:'')+(r.next?` Work on next time: ${r.next}`:''); }
+G.review={text:revSummary,plans:reviewedPlans,bad:badDrillNames}; G.reviewText=revSummary;
+
+/* ---------------- the review sheet ---------------- */
+G.revDraft=null;
+function reviewOpen(fromFinish){ closeMenu(); const p=G.plan; if(!p) return;
+  G.revDraft={plan:p.id,fromFinish:!!fromFinish,...clone(normReview(p.review)||{overall:'',drills:{},note:'',next:''})};
+  const r=G.revDraft, ask=G.settings.reviewAsk!==false;
+  openModal(`<div class="revhead"><span aria-hidden="true">📝</span><h3>How did practice go?<span class="sub">${esc(p.name||'Practice')} · ${esc(fmtDate(p.date))}${p.ranAt?'':' · not run yet'}</span></h3></div>
+  <div class="revov" role="group" aria-label="Overall">${REV_OVERALL.map(([k,ic,l])=>`<button type="button" class="revbig" data-act="revOverall" data-v="${k}"><span aria-hidden="true">${ic}</span>${l}</button>`).join('')}</div>
+  <div class="mlab">Each drill <span class="note">(tap what fits, skip the rest)</span></div>
+  <div class="revlist">${p.drills.map((d,i)=>`<div class="revrow" data-id="${esc(d.id)}"><div class="revn"><b>${i+1}. ${esc(d.name||'Drill')}</b><small>${+d.minutes||0} min</small></div>
+    <div class="revbtns"><button type="button" class="revc" data-act="revDrill" data-id="${esc(d.id)}" data-k="r" data-v="up" aria-label="Worked">👍</button><button type="button" class="revc" data-act="revDrill" data-id="${esc(d.id)}" data-k="r" data-v="down" aria-label="Didn't work">👎</button><span class="revsep"></span><button type="button" class="revc t" data-act="revDrill" data-id="${esc(d.id)}" data-k="lvl" data-v="easy">Too easy</button><button type="button" class="revc t" data-act="revDrill" data-id="${esc(d.id)}" data-k="lvl" data-v="hard">Too hard</button></div></div>`).join('')}</div>
+  <label class="mlab" for="revNote">What happened <span class="note">(optional)</span></label><textarea id="revNote" rows="2" maxlength="600" placeholder="For example: lots of standing in lines, passing was sloppy, the game at the end was a hit">${esc(r.note)}</textarea>
+  <label class="mlab" for="revNext">Work on next time <span class="note">(optional)</span></label><input id="revNext" maxlength="200" placeholder="For example: ${esc(TERM.ball)} support, finishing, communication" value="${esc(r.next)}">
+  <label class="revask"><input type="checkbox" id="revAsk"${ask?' checked':''}> Ask me after every practice</label>
+  <div class="row"><button type="button" class="btn" data-act="closeModal">${fromFinish?'Skip':'Cancel'}</button><span style="flex:1"></span><button type="button" class="btn pri" data-act="revSave">Save review</button></div>`);
+  modal.querySelector('.mcard').classList.add('revcard'); revChips(); }
+function revChips(){ const r=G.revDraft; if(!r) return;
+  document.querySelectorAll('#modal [data-act=revOverall]').forEach(b=>{ const on=b.dataset.v===r.overall; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  document.querySelectorAll('#modal [data-act=revDrill]').forEach(b=>{ const x=r.drills[b.dataset.id]||{}, on=x[b.dataset.k]===b.dataset.v; b.classList.toggle('on',on); b.classList.toggle('dn',on&&b.dataset.v==='down'); b.setAttribute('aria-pressed',String(on)); }); }
+// 👍/👎 on library drills: take the old review's counts off, put the new one's on.
+function libCount(p,oldR,newR){ const lib=G.db.library||[];
+  for(const d of p.drills){ const e=d.libId&&lib.find(x=>x.id===d.libId); if(!e) continue; const a=oldR&&oldR.drills[d.id]&&oldR.drills[d.id].r, b=newR.drills[d.id]&&newR.drills[d.id].r; if(a===b) continue;
+    if(a) e[a]=Math.max(0,(e[a]||0)-1); if(b){ e[b]=(e[b]||0)+1; e.rated=Date.now(); } } }
+function reviewSave(){ const r=G.revDraft, p=r&&G.db.plans.find(x=>x.id===r.plan); if(!p){ closeModal(); return; }
+  const ask=$('#revAsk'); if(ask&&(G.settings.reviewAsk!==false)!==ask.checked){ G.settings.reviewAsk=ask.checked; saveSettings(); }
+  const nr=normReview({at:(p.review&&p.review.at)||Date.now(),edited:p.review?Date.now():0,overall:r.overall,drills:r.drills,note:($('#revNote')||{}).value||'',next:($('#revNext')||{}).value||''});
+  const c=revCounts(nr);
+  if(!nr.overall&&!c.up&&!c.down&&!c.easy&&!c.hard&&!nr.note&&!nr.next){ toast('Tap at least one thing first, or Skip'); return; }
+  libCount(p,p.review,nr); p.review=nr; if(p===G.plan) touch(); else p.updated=Date.now(); saveNow(); G.revDraft=null; renderAll();
+  reviewDone(p); }
+// After saving: make the next practice.
+function reviewDone(p){ const c=revCounts(p.review), ed=canEdit();
+  openModal(`<div class="revhead"><span aria-hidden="true">✓</span><h3>Review saved<span class="sub">${[c.up&&c.up+' 👍',c.down&&c.down+' 👎',c.easy&&c.easy+' too easy',c.hard&&c.hard+' too hard'].filter(Boolean).join(' · ')||'Notes saved'}</span></h3></div>
+  ${ed?`<p class="note" style="margin-top:0">Make the next practice from what you learned:</p>
+  <div class="revnext"><button type="button" class="btn revopt" data-act="revNext"><b>📄 Next practice from this one</b><small>Keeps the 👍 drills, swaps the 👎 ones for library drills, and notes which to make easier or harder. No AI needed.</small></button>
+  <button type="button" class="btn revopt" data-act="aiRevPlan"><b>✨ Plan next practice with AI</b><small>A fresh plan that repeats what worked, skips what didn’t, and works on your “next time” notes.</small></button></div>`:''}
+  <div class="row"><span style="flex:1"></span><button type="button" class="btn${ed?'':' pri'}" data-act="closeModal">Done</button></div>`);
+  modal.querySelector('.mcard').classList.add('revcard'); }
+
+/* ---------------- 📄 next practice from this one (no AI) ---------------- */
+const stripTips=s=>String(s||'').split('\n').filter(l=>!l.startsWith(EASY_TAG)&&!l.startsWith(HARD_TAG)).join('\n').trim();
+// A library or starter drill to take a 👎 drill's place: not already in the plan, not rated 👎,
+// same view if possible, sharing tags with the dropped drill if it came from the library,
+// best rated first, then closest in minutes.
+function swapFor(d,used,bad){ const lib=G.db.library||[], src=d.libId&&lib.find(x=>x.id===d.libId), tags=(src&&src.tags)||[];
+  const pool=[...lib,...STARTER_PACK].filter(x=>x&&x.drill&&!used.has(keyOf({libId:x.starter?null:x.id,name:x.drill.name}))&&!used.has('n:'+String(x.drill.name||'').trim().toLowerCase())&&!bad.has(String(x.drill.name||'').trim().toLowerCase())&&!((x.down||0)>(x.up||0)));
+  const score=x=>(x.drill.view===d.view?4:0)+(tags.length?3*x.tags.filter(t=>tags.includes(t)).length:0)+2*((x.up||0)-(x.down||0))-Math.abs((+x.drill.minutes||0)-(+d.minutes||0))/5;
+  pool.sort((a,b)=>score(b)-score(a)); return pool[0]||null; }
+function libCopy(x){ const d=clone(x.drill), map={}; d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id;
+  d.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); return d; }
+function reviewNext(){ const src=G.plan, r=src&&src.review; if(!r||!canEdit()) return;
+  const p=freshIds(clone(src)), ids=src.drills.map(d=>d.id), bad=badDrillNames();
+  delete p.review; delete p.ai; delete p.shared; delete p.season; delete p.book; p.ranAt=0; p.absent=[]; p.groups=[]; p.date=today(); p.updated=Date.now(); p.from=src.id;
+  p.name=String(src.name||'Practice').replace(/ \(next( \d+)?\)$/,'')+' (next)';
+  const used=new Set(src.drills.map(keyOf)), out=[], log=[]; let freed=0;
+  p.drills.forEach((d,i)=>{ const x=r.drills[ids[i]]||{}; d.notes=stripTips(d.notes);
+    if(x.r==='down'){ const s=swapFor(d,used,bad);
+      if(s){ const n=libCopy(s); n.minutes=+d.minutes||n.minutes; used.add(keyOf(n)); out.push(n); log.push({t:'swap',from:d.name,d:n}); }
+      else { freed+=+d.minutes||0; log.push({t:'drop',from:d.name}); }
+      return; }
+    if(x.lvl==='easy'||x.lvl==='hard'){ d.notes=(x.lvl==='easy'?EASY_TIP:HARD_TIP)+(d.notes?'\n'+d.notes:''); log.push({t:x.lvl,d}); }
+    else if(x.r==='up') log.push({t:'keep',d});
+    out.push(d); });
+  // Minutes from a dropped drill go to the 👍 drills (or all of them), so the practice keeps its length.
+  if(freed&&out.length){ const tg=out.filter(d=>log.some(l=>l.d===d&&l.t==='keep')), to=tg.length?tg:out, each=Math.floor(freed/to.length); let rest=freed-each*to.length;
+    to.forEach(d=>{ d.minutes=(+d.minutes||0)+each+(rest-->0?1:0); }); }
+  if(!out.length) out.push(newDrill('Drill 1'));
+  p.drills=out; G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll();
+  G.revLog={plan:p.id,log}; nextSummary(p); }
+function nextSummary(p){ const L=(G.revLog&&G.revLog.log)||[], ai=!!(ACT.aiQuick&&canEdit());
+  const row=(ic,t,d,q)=>`<li><span aria-hidden="true">${ic}</span><span>${t}</span>${q&&ai&&d?`<button type="button" class="btn sm" data-act="revAIfix" data-id="${esc(d.id)}" data-v="${q}">✨ ${q==='harder'?'Harder':'Easier'}</button>`:''}</li>`;
+  openModal(`<div class="revhead"><span aria-hidden="true">📄</span><h3>Next practice is ready<span class="sub">${esc(p.name)} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min</span></h3></div>
+  <ul class="revlog">${L.map(l=>l.t==='swap'?row('🔁',`Swapped <b>${esc(l.from)}</b> for <b>${esc(l.d.name)}</b> from your library`):l.t==='drop'?row('✕',`Dropped <b>${esc(l.from)}</b> (no library drill to swap in); its minutes went to the 👍 drills`):l.t==='easy'?row('⬆︎',`<b>${esc(l.d.name)}</b>: note added to make it harder`,l.d,'harder'):l.t==='hard'?row('⬇︎',`<b>${esc(l.d.name)}</b>: note added to make it easier`,l.d,'easier'):row('👍',`Kept <b>${esc(l.d.name)}</b>`)).join('')||'<li>Same drills as last time.</li>'}</ul>
+  <p class="note">It is a normal plan: change anything you like.${ai?' ✨ Harder / Easier redraws that drill with AI.':''} Your old plan and its review are kept.</p>
+  <div class="row"><span style="flex:1"></span><button type="button" class="btn pri" data-act="closeModal">Done</button></div>`);
+  modal.querySelector('.mcard').classList.add('revcard'); }
+
+/* ---------------- ✨ Plan a practice: "Use my reviews" ---------------- */
+// ai.js calls G.reviewChipH() for the switch and G.reviewPrompt() for the words to send.
+G.revFor=null; // the plan whose review "Plan next practice with AI" came from
+const revRecent=()=>{ const f=G.revFor&&G.db.plans.find(p=>p.id===G.revFor&&p.review); const list=reviewedPlans(3).filter(p=>Date.now()-p.review.at<60*864e5); return f?[f,...list.filter(p=>p!==f)].slice(0,3):list; };
+G.revChip=[];
+G.reviewChipH=()=>{ const l=G.revChip=revRecent(); G.revFor=null; if(!l.length) return ''; const p=l[0], c=revCounts(p.review);
+  return `<label class="revuse"><input type="checkbox" id="aiRevUse" checked><span>📝 Use my review${l.length>1?'s':''} of <b>${esc(p.name)}</b>${l.length>1?` and ${l.length-1} more`:''} <small>${[c.up&&c.up+' 👍',c.down&&c.down+' 👎',p.review.next&&'next: '+esc(p.review.next)].filter(Boolean).join(' · ')}</small></span></label>`; };
+G.reviewPrompt=()=>{ const cb=$('#aiRevUse'), l=G.revChip||[]; if(!cb||!cb.checked||!l.length) return '';
+  return `\n\nWHAT THE COACH LEARNED FROM RECENT PRACTICES (newest first). Use it: keep drills that worked (the same drill or one like it), do not repeat drills that did not work, make too-easy drills harder and too-hard drills easier, and give time to what the coach wants to work on next.\n- `+l.map(revSummary).join('\n- '); };
+
+/* ---------------- Plans panel row and menus ---------------- */
+// Under This plan's total: the review, or a button to add one once the practice was run.
+G.hooks.drawer.push(()=>{ const tm=$('#totalMin'); if(!tm||!G.plan) return; let el=$('#revRow'); if(!el){ el=document.createElement('div'); el.id='revRow'; tm.after(el); }
+  const p=G.plan, r=p.review, c=revCounts(r), ov=r&&ovOf(r.overall);
+  el.hidden=!(r||(p.ranAt&&canEdit()));
+  el.innerHTML=r?`<button class="revsum" data-act="revOpen" title="Edit the review"><span aria-hidden="true">📝</span><span>${ov?ov[1]+' '+ov[2]:'Reviewed'}${c.up?' · '+c.up+' 👍':''}${c.down?' · '+c.down+' 👎':''}${c.easy+c.hard?' · '+(c.easy+c.hard)+' to adjust':''}</span></button>${canEdit()?'<button class="sm" data-act="revNext" title="A copy that keeps what worked and fixes the rest">📄 Next practice</button>':''}`
+    :p.ranAt?'<button class="sm" data-act="revOpen">📝 Review this practice</button>':''; });
+G.reviewMenuH=()=>canEdit()?`<button role="menuitem" data-act="revOpen"><span class="mic">📝</span>${G.plan&&G.plan.review?'Edit practice review':'Review practice'}</button>`:'';
+// Run practice → Finish 🏁 asks how it went (Settings: the "Ask me after every practice" box).
+G.onFinish=()=>{ if(G.settings.reviewAsk===false||!canEdit()) return; setTimeout(()=>{ if(!G.run&&!modal.classList.contains('show')) reviewOpen(true); },700); };
+
+Object.assign(ACT,{
+  revOpen:()=>reviewOpen(false), revSave:reviewSave, revNext:()=>{ if(G.plan&&G.plan.review) reviewNext(); else reviewOpen(false); },
+  revOverall:b=>{ const r=G.revDraft; if(!r) return; r.overall=r.overall===b.dataset.v?'':b.dataset.v; revChips(); },
+  revDrill:b=>{ const r=G.revDraft; if(!r) return; const x=r.drills[b.dataset.id]||(r.drills[b.dataset.id]={r:'',lvl:''}); x[b.dataset.k]=x[b.dataset.k]===b.dataset.v?'':b.dataset.v; revChips(); },
+  aiRevPlan:()=>{ G.revFor=G.plan&&G.plan.review?G.plan.id:null; closeModal(); if(ACT.aiPlanOpen) ACT.aiPlanOpen(); },
+  revAIfix:b=>{ const d=G.plan.drills.find(x=>x.id===b.dataset.id); if(!d||!ACT.aiQuick) return; closeModal(); openDrill(d.id); ACT.aiQuick({dataset:{v:b.dataset.v}}); } });
+
+(()=>{ const st=document.createElement('style'); st.textContent=`.revcard{max-width:560px}
+.revhead{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.revhead>span{font-size:26px;line-height:1}.revhead h3{margin:0}.revhead .sub{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
+.revov{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.revbig{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid #cbd5e1;background:#fff;border-radius:14px;padding:8px 4px;font:inherit;font-weight:700;font-size:15px;color:#334155;min-height:64px;cursor:pointer;touch-action:manipulation}
+.revbig span{font-size:26px;line-height:1.1}.revbig.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,#fff);color:#0f172a}
+.revlist{max-height:min(42vh,380px);overflow:auto;border:1px solid #e2e8f0;border-radius:12px;margin:2px 0 8px}
+.revrow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #f1f5f9}.revrow:last-child{border-bottom:0}
+.revn{flex:1;min-width:0}.revn b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.revn small{color:var(--muted);font-size:12px}
+.revbtns{display:flex;align-items:center;gap:4px;flex:0 0 auto}.revsep{width:4px}
+.revc{min-width:44px;min-height:40px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font:inherit;font-size:19px;padding:0 6px;cursor:pointer;touch-action:manipulation}
+.revc.t{font-size:12.5px;font-weight:600;color:#334155;padding:0 8px}
+.revc.on{background:#dcfce7;border-color:#16a34a}.revc.on.dn{background:#fee2e2;border-color:#dc2626}.revc.t.on{background:#fef3c7;border-color:#d97706;color:#78350f}
+.revcard textarea,.revcard input:not([type=checkbox]){width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:8px;font:inherit;font-size:15px;margin-bottom:6px}
+.revask{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#334155;margin:4px 0 2px}
+.revnext{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}.revopt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;height:auto;white-space:normal}.revopt b{font-size:15px}.revopt small{color:var(--muted);font-weight:400;font-size:12.5px;margin-top:2px}
+.revlog{list-style:none;margin:0 0 8px;padding:0}.revlog li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:14px}.revlog li>span:nth-child(2){flex:1}.revlog li>span:first-child{width:22px;text-align:center}
+#revRow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}#revRow[hidden]{display:none}
+.revsum{display:flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:4px 10px;font:inherit;font-size:13px;color:#334155;cursor:pointer}
+.revuse{display:flex;align-items:flex-start;gap:8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;margin:2px 0 8px;font-size:13.5px;color:#14532d}.revuse input{margin-top:2px}.revuse small{display:block;color:#166534}
+@media (max-width:520px){.revlist{max-height:none;overflow:visible}.revrow{flex-wrap:wrap;padding:7px 8px}.revn{flex:1 1 100%}.revbtns{flex:1 1 100%}.revbtns .revc{flex:1;min-width:0}.revc.t{font-size:12px;padding:0 4px}.revbig{min-height:58px;font-size:14px}}`; document.head.append(st); })();
+
 /* ---------- shared/planner/playbook.js ---------- */
 // Playbook: the plays a coach calls in games, kept beside the practice plans (football first).
 // A sport opts in by importing this module (after actions.js) and exporting PLAYBOOK from its
@@ -5723,7 +5906,7 @@ const FEATURES=[
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
-  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]']},
+  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]','[data-feat~=v3]']},
   {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},
   {id:'tools',min:'pro',say:'Extra tools: '+PRO_TOOLS.map(t=>(KIND[t]&&KIND[t].label)||OBJ_NAMES[t]||t).join(', '),has:()=>PRO_TOOLS.length>0,
    sel:PRO_TOOLS.map(t=>`[data-act=kind][data-v="${t}"]:not(.on)`)},
@@ -5850,7 +6033,7 @@ window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,
 const GOATCOUNTER_CODE='';
 
 // Feature buttons (ACT names) and the name each is counted under.
-const STATS_TRACK={runStart:'run-practice',bench:'bench-mode',tour:'tour-start',tourKeep:'tour-finished',tourDrop:'tour-finished',
+const STATS_TRACK={runStart:'run-practice',revSave:'practice-review',revNext:'next-practice',bench:'bench-mode',tour:'tour-start',tourKeep:'tour-finished',tourDrop:'tour-finished',
   library:'library',libSave:'library-save',newPlanMenu:'new-plan',newFromTpl:'template',history:'version-history',
   aiOpen:'ai-describe',aiChange:'ai-change',aiPlanOpen:'ai-plan',aiSeasonOpen:'ai-season',aiPhoto:'ai-photo',aiQuick:'ai-easier-harder',
   sharePlan:'share-plan',shareDrill:'share-drill',parentLink:'parent-link',openLink:'open-link',

@@ -418,6 +418,18 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 
 Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and simple player figures in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They skate like hockey players: crouched with knees bent, pushing each skate out to the side and back, then gliding, with the stick low in front. They lean into turns and cross over, and backward skaters use C-cuts. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck stands out (see **✨ Highlight** below).
 
+**🧍 How the players look:** tap **🧍** in the 3D bar to switch between three looks (it remembers your pick):
+
+| Look | What you see |
+|---|---|
+| **Lifelike** (the default) | A real 3D body with bending joints: jersey with stripes and the player's number on the back (from 👥 Team, or a made-up one), hockey pants, socks, gloves, a helmet with a visor, skates with steel blades, and a taped stick. Goalies get white pads, a catching glove, a blocker and a cage mask; refs wear stripes with orange armbands; coaches have no helmet. It loads a small extra file (about 180 KB) the first time, then works offline. Until it arrives you see the Detailed look. |
+| **Detailed** | The same gear built from simple 3D shapes. Nothing extra to load. |
+| **Simple** | The original block figures. The fastest. |
+
+**Moves in Lifelike and Detailed:** players hold the stick with both hands. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. Skating hard without the puck, they let go with the bottom hand and swing that arm with the stride. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
+
+**🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead, ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Arena: Plain**, or **Players: Simple**.
+
 **Move the camera**
 
 | | Mac | iPhone / iPad |
@@ -445,7 +457,7 @@ Good to know:
 
 - The 3D view is for watching. To draw or move things, tap **Flat**.
 - The rink uses your rink style and center ice, and the **〰 Lines** button and **Skating lines** setting work the same as in the flat view.
-- The 3D engine (about 150 KB) is saved with the app, so 3D works offline too. It needs the app opened from the website or the Home Screen, not as a file.
+- The 3D engine (about 170 KB) and the Lifelike player model (about 180 KB) are saved with the app, so 3D works offline too. It needs the app opened from the website or the Home Screen, not as a file.
 - PNG, PDF and printing still use the flat view. **🎬 Video** uses the 3D view while it is open.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the rink to edit automatically resets the animation.
@@ -473,7 +485,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 1. Open the plan, then tap **▶︎ Run practice** in the Plans panel or in **⋯**.
 2. Tap **▶︎ Start**. The clock counts down from the drill's minutes.
 3. When time is up, the app beeps three times and the clock turns red and counts the extra time (+0:35).
-4. Tap **Next ▶︎** for the next drill. Its clock starts right away. On the last drill, the button says **Finish 🏁**.
+4. Tap **Next ▶︎** for the next drill. Its clock starts right away. On the last drill, the button says **Finish 🏁**, and the app asks how practice went (see 📝 Practice review below).
 
 | Control | What it does |
 |---|---|
@@ -491,6 +503,22 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the rink show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
+
+### 📝 Practice review: what worked, and a better next practice
+When you tap **Finish 🏁** on the last drill, the app asks **How did practice go?** It takes about 20 seconds, and every part is optional.
+
+1. Tap **😀 Great**, **🙂 OK** or **😕 Rough** for the whole practice.
+2. On each drill, tap **👍** (it worked) or **👎** (it didn't), and **Too easy** or **Too hard** if it was. Tap again to clear.
+3. Add **What happened** and **Work on next time** if you like, then **Save review**. **Skip** closes it without saving.
+
+Then pick how to make the next practice:
+- **📄 Next practice from this one** (no AI): a copy of the plan, dated today, that keeps the 👍 drills, swaps each 👎 drill for the best match from your 📚 Drill library or the starter drills (same view, shared tags, best rated, closest length), and adds a coaching line to drills that were too easy (⬆︎ make it harder) or too hard (⬇︎ make it easier). If no drill fits, the 👎 drill is dropped and its minutes go to the 👍 drills, so the practice keeps its length. With an AI key, **✨ Harder** / **✨ Easier** beside a flagged drill redraws it with AI.
+- **✨ Plan next practice with AI** (needs your AI key): opens ✨ Plan a practice with **📝 Use my review** ticked. The AI gets a short summary of your last reviews (up to 3, from the last 60 days) and repeats what worked, skips what didn't, and spends time on your "next time" notes. Untick the box to plan without them.
+
+- Review any practice later, or change a review, from the plan's **⋯ → 📝 Review practice**, or the **📝** line under the drill list once the practice has been run.
+- Don't want to be asked every time? Untick **Ask me after every practice** in the review.
+- 👍 and 👎 also count on drills that came from your library: **📚 Drill library** shows them (👍2 👎1) and can sort by **👍 Best rated**.
+- Reviews are saved with the plan, so they are in backups and sync to your other devices. They are never in share links or parent links.
 
 ### 🏟 Bench mode
 For a phone on the bench or the sideline: one screen with the rink, a huge clock and big buttons you can hit with gloves on. It is Run practice with a bigger face (🔵 Coach and 🟣 Pro levels).

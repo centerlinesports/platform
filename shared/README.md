@@ -2,6 +2,17 @@
 
 Code that more than one Center Line Sports app uses.
 
+---
+
+## Contents
+
+- [planner/: the practice planner core](#planner-the-practice-planner-core)
+- [vendor/three/: three.js for the 3D view](#vendorthree-threejs-for-the-3d-view)
+- [gist-sync.js: sync between devices](#gist-syncjs-sync-between-devices)
+- [help-chat.js: 💬 Ask a question](#help-chatjs--ask-a-question)
+
+---
+
 ## planner/: the practice planner core
 
 Every practice planner (hockey, soccer, football, basketball, lacrosse, volleyball and
@@ -62,7 +73,7 @@ frame the core already computes (`G.frame`) and uses the flat drawing as the ice
 A pack opts in with three things: `import '../../shared/planner/view3d.js'` after `actions.js` in
 `main.js`, a `data-v="3d"` button in `#camSeg` in `app.html`, and `SCENE3D` in `sport.js` (surface
 size, corner radius, boards and glass height, goal size and where the goals stand), plus the
-three.js file in its `sw.js` list. Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
+three.js file (and `vendor/models/athlete.glb`) in its `sw.js` list, and imports `rig3d.js` after `view3d.js` (the realistic players, their motion and the arena). Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
 
@@ -77,6 +88,8 @@ feature, add its selectors to `FEATURES` (Coach or Pro) so Rookie stays short. A
 **🌐 Drill exchange (`planner/exchange.js`).** Coaches copy drills others shared and share their own, no account. The list is `/exchange/<sport>.json`; sharing posts to the list's `api`, a Cloudflare Worker (`/workers/drill-exchange/`) that commits to the repo. A pack opts in by importing it after `actions.js` in `main.js` (hockey, basketball and volleyball today; lacrosse and baseball have their list file and Worker entry but don't import it yet; soccer and football are in the Worker's `SPORTS` but have no list file or import yet), adding `exchange/<sport>.json` and its sport to the Worker's `SPORTS`. `planner/drillclean.js` cleans every drill from a link or the exchange before it is drawn; every pack imports it before `share.js`.
 
 **🎓 Tour, 🏟 bench mode, 📊 usage counts (`planner/tour.js`, `planner/bench.js`, `planner/stats.js`).** Opt-in like the others: import `tour.js` and `bench.js` after `actions.js`, and `stats.js` after `level.js` (every sport does). The tour lights up the `TOOL_GROUPS` group holding the `player` tool and the one holding the `pass` line, so a new sport needs both. Bench mode needs nothing from the pack. Usage counts send one GoatCounter image request per app open and per feature (the `STATS_TRACK` list of `ACT` names) in a visit, and stay off until `GOATCOUNTER_CODE` is set. Automatic backups live in `menu.js` (`backupDays()`, `autoBackup()`).
+
+**📝 Practice review (`planner/review.js`).** After Run practice → Finish 🏁 (run.js calls `G.onFinish`), or from the plan ⋯ menu (`G.reviewMenuH`), the coach rates the practice and each drill. Saved as `plan.review` = `{at, edited, overall: great|ok|rough|'', drills: {[drillId]: {r: up|down|'', lvl: easy|hard|''}}, note, next}` (normalised by `normReview` in data.js; `dupPlan` drops it; share links never carry it). 👍/👎 also count on library entries (`up`, `down`, `rated` in `normLib`). `reviewNext()` makes the next plan without AI; ✨ Plan a practice shows a "Use my review" box (`G.reviewChipH`) and appends `G.reviewPrompt()` to the plan request. Other modules read reviews through `G.review.text(plan)` (also `G.reviewText`), `G.review.plans(n)` and `G.review.bad()` (drill names last rated 👎). A pack opts in by importing it after `bench.js` (every sport does).
 
 **Player highlights (`planner/highlight.js`).** The look of the player with the puck or ball while a
 drill plays: Settings `hlStyle` = `off`, `glow`, `ring`, `pressure` or `focus` (read it through
@@ -98,6 +111,12 @@ Both builds fail if two modules declare the same top-level name.
 
 A minified subset of three.js r187 (MIT), loaded only when a coach taps 3D. How it was built and
 how to add a class: `vendor/three/README.md`.
+
+## vendor/models/: the Lifelike 3D player
+
+`athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
+It is our own model, generated in code by `make-athlete.mjs` (no outside art or license). How to
+rebuild it: `vendor/models/README.md`.
 
 ## gist-sync.js: sync between devices
 

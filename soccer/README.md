@@ -5,13 +5,26 @@
 - **Open the app:** https://centerlinesports.app/soccer
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
 
+---
+
+## Contents
+
+- [Features](#features)
+- [Install on iPhone / iPad](#install-on-iphone--ipad)
+- [Files](#files)
+- [How it works (technical)](#how-it-works-technical)
+- [Tests](#tests)
+
+---
+
 ## Features
 
-- **📋 Plans tab first, ⚽ Playbook second (new in 2026.12.20.3):** practice is what soccer coaches plan most, so the app opens on Plans (like hockey and lacrosse). The Playbook holds plays grouped by formation, each with a call, tags (Attack, Defense, Press, Corner, Free kick, Build-out…), search and a small picture. **＋ Play** starts from one of 27 setups: 11 v 11 (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), 9 v 9 (3-2-3, 3-3-2, 4-3-1), 7 v 7 (2-3-1, 3-2-1, 2-1-2-1), attacking shapes in their half and a 3 v 2 counter, high press, mid block and low block, attacking and defending corners, free kicks (with a wall, and wide), a throw-in, the penalty, the goal kick build-out, the 7 v 7 build-out line and the kickoff, or one you saved. **⇄ Flip** mirrors a play top to bottom (left wing ↔ right wing). **＋ Add to practice** puts plays into a practice as a team period that follows the play when it changes. **🖨 Print** wristband cards, a call sheet or play sheets
+- **📋 Plans tab first, ⚽ Playbook second (new in 2026.12.20.5):** practice is what soccer coaches plan most, so the app opens on Plans (like hockey and lacrosse). The Playbook holds plays grouped by formation, each with a call, tags (Attack, Defense, Press, Corner, Free kick, Build-out…), search and a small picture. **＋ Play** starts from one of 27 setups: 11 v 11 (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), 9 v 9 (3-2-3, 3-3-2, 4-3-1), 7 v 7 (2-3-1, 3-2-1, 2-1-2-1), attacking shapes in their half and a 3 v 2 counter, high press, mid block and low block, attacking and defending corners, free kicks (with a wall, and wide), a throw-in, the penalty, the goal kick build-out, the 7 v 7 build-out line and the kickoff, or one you saved. **⇄ Flip** mirrors a play top to bottom (left wing ↔ right wing). **＋ Add to practice** puts plays into a practice as a team period that follows the play when it changes. **🖨 Print** wristband cards, a call sheet or play sheets
 - **📚 Play pack:** 25 ready-made plays, drawn and animated with coaching notes (overlap, third-man run, switch, through ball, cutback, give-and-go, counter-attack, high press, mid and low block, counter-press, near, far and short corners, defending corners, free kicks, throw-in, penalty, goal kick and build through the 6, kickoff, plus 9 v 9 and 7 v 7 plays), and **playbooks by age** (7 v 7, 9 v 9, 11 v 11, High school) that add a whole set in one tap
 - **⭐ Starter drill pack:** 32 drills (dribbling and fun games, passing patterns, rondos, possession, finishing, crossing and cutbacks, 1 v 1 defending, 2 v 1, 3 v 2, pressing in pairs, transition, small-sided games, goalkeeping, corners, free kicks, speed ladder) in the drill library, and six drawn **starter practices by age** in ＋ New plan (U8, U10, U12, U14, High school, Goalkeepers)
 - **🎓 Guided first drill:** a 60-second tour, offered once on a new device and any time from ⋯ → Help → 🎓 Take the tour. It has the coach place two players, drag one, draw a pass and press Play, on a new "My first drill" they keep or remove.
 - **🏟 Bench mode:** Run practice for the bench or sideline: big glove-size buttons, a huge clock, landscape layout, and a ☀︎ Sun look (black on white, high contrast) for bright light (🔵 Coach and 🟣 Pro).
+- **📝 Practice review:** after Finish 🏁, tap 😀/🙂/😕 for the practice and 👍/👎, Too easy/Too hard per drill, plus notes. **📄 Next practice from this one** keeps what worked, swaps 👎 drills for library drills and flags drills to make easier or harder (no AI); **✨ Plan next practice** sends a summary of recent reviews to ✨ Plan a practice. 👍/👎 counts show in the Drill library (sort by Best rated).
 - **💾 Automatic backups:** a weekly reminder (or every 2 weeks, monthly, never) when plans changed, and on a Mac or PC the backup file downloads by itself when it's due.
 - **🟢 Rookie, 🔵 Coach, 🟣 Pro levels:** pick how much of the app shows (asked once on first open; ⚙︎ Settings or ⋯ → Level to change; ⋯ → 👁 Show everything for a moment). A display setting only: everything stays free, hidden features keep their data
 - Full-size 105 × 68 m field with standard markings, Full, Half, and Third views for either end, and pinch to zoom
