@@ -34,7 +34,7 @@ const EX_ADMIN='cls.exchange.admin';            // the admin's GitHub token (thi
 const EX_AGES=['U8','U10','U12','U14','U16+','Adult'];
 const EX_PAGE=24;
 const exSkills=()=>TAG_PRESETS.filter(t=>!/^U\d|^Adult|^Full |^Half |ice$|field$/i.test(t));
-const EX_AREA={full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'};
+const EX_AREA=SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'};
 // Where the list is: beside the built app it is ../exchange/, beside src/app.html ../../exchange/;
 // opened from a file on the computer, the live site's copy.
 const exUrl=()=>/^https?:$/.test(location.protocol)?new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+EX_PATH,location.href).href:EX_LIVE+'/'+EX_PATH;
