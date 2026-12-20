@@ -1,0 +1,19 @@
+{"name":"U10 wall pass and finish","minutes":10,"view":"half","notes":"Pass firm along the ground to the wall player\nRun past the defender's shoulder after the pass\nFirst touch toward goal, then shoot low\nSwap lines after each turn",
+"objects":[
+ {"id":"F1","type":"player","role":"F","team":"A","num":1,"x":122,"y":64},
+ {"id":"F2","type":"player","role":"F","team":"A","num":2,"x":118,"y":61},
+ {"id":"F3","type":"player","role":"F","team":"A","num":3,"x":118,"y":67},
+ {"id":"M1","type":"player","role":"M","team":"A","num":1,"x":150,"y":40},
+ {"id":"D1","type":"player","role":"D","team":"B","num":1,"x":145,"y":64,"note":"passive"},
+ {"id":"G1","type":"player","role":"G","team":"B","num":1,"x":196,"y":64.76},
+ {"id":"cone1","type":"cone","x":150,"y":36},
+ {"id":"balls","type":"pucks","x":114,"y":64}],
+"lines":[
+ {"kind":"carry","step":1,"by":"F1","points":[[122,64],[136,60]]},
+ {"kind":"pass","step":2,"by":"F1","to":"M1","points":[[136,60],[150,40]]},
+ {"kind":"skate","step":2,"by":"F1","points":[[136,60],[148,58],[162,50]]},
+ {"kind":"pass","step":3,"by":"M1","to":"F1","points":[[150,40],[168,52]]},
+ {"kind":"skate","step":3,"by":"F1","points":[[162,50],[168,52]]},
+ {"kind":"carry","step":4,"by":"F1","points":[[168,52],[176,58]]},
+ {"kind":"shot","step":5,"by":"F1","points":[[176,58],[199,62]]}],
+"captions":{"1":"F1 dribbles at the defender","2":"Pass into M1 and run past the defender","3":"M1 plays it back into F1's path","4":"Touch toward goal","5":"Shoot low"}}
