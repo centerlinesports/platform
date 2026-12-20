@@ -20,6 +20,17 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Center Line Sports logo with the words Free practice planners for coaches">
   <meta name="twitter:card" content="summary_large_image">
+  <script>
+    // App view (/apps/): when this page was opened from a Home Screen icon (standalone), show the
+    // iOS-style app folder instead, unless the coach chose "Full website" there. ?site always shows this page.
+    (function () {
+      var standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+      var view = null;
+      try { view = localStorage.getItem("cls.view"); } catch (e) {}
+      if (/[?&]site\b/.test(location.search)) return;
+      if ((standalone && view !== "site") || location.hash === "#apps") location.replace("/apps/");
+    })();
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -240,7 +251,7 @@
       <a class="help-card dark" href="/contact/"><span class="eyebrow">Get in touch</span><strong>Send us a message</strong><span>Ask a question, report a problem, or suggest the next sport.</span><em>Contact us →</em></a>
     </section>
   </main>
-  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/features/" style="color:inherit">Features</a> · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="/faq/" style="color:inherit">FAQ</a> · <a href="/contact/" style="color:inherit">Contact</a></footer>
+  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/features/" style="color:inherit">Features</a> · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="/faq/" style="color:inherit">FAQ</a> · <a href="/contact/" style="color:inherit">Contact</a> · <a href="/apps/" style="color:inherit">App view</a></footer>
   <script>
     (function () {
       document.getElementById("year").textContent = new Date().getFullYear();
