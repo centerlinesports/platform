@@ -35,11 +35,18 @@ Draw, save, and animate hockey practice plans on an NHL or International (IIHF) 
 When the app opens, a short **Center Line Sports** intro screen shows for about two seconds. Tap it to skip.
 
 
+**📲 The easy way:** open the app in your phone's or tablet's browser and tap **📲 Add to Home Screen** in the blue bar under the top bar (or **⋯ → 💬 Help → 📲 Add to Home Screen**). On Android it installs in one tap. On iPhone and iPad, Apple only allows adding from Safari's own menu, so the button shows the exact taps for your iOS version, with an arrow pointing at the button to tap. The bar goes away once the app runs from the Home Screen; **Not now** hides it for 30 days.
+
 **iPhone or iPad**
 
 1. Open the link above in **Safari**.
-2. Tap **Share** (square with an up arrow) → **Add to Home Screen**.
+2. **iOS 26 and later on iPhone:** tap **⋯** (bottom right, beside the address) → **Share** → **Add to Home Screen** (scroll down or tap **View More** if you don't see it). Leave **Open as Web App** on, then tap **Add**.
+   **iOS 18 and earlier on iPhone:** tap **Share** (square with an up arrow, in the bottom toolbar) → **Add to Home Screen** → **Add**.
+   **iPad:** tap **Share** at the top right (on iPadOS 26, tap **⋯** first if Share isn't showing) → **Add to Home Screen** → **Add**.
+   It depends on the iOS version, not the iPhone model: an iPhone 13 on iOS 26 works the same as an iPhone 17.
 3. The app appears as **Hockey Plans**, with a rink-whiteboard icon, and opens full screen like a regular app.
+
+Plans already made in Safari? The Home Screen app keeps its own copy of your plans, separate from Safari's. Export them in Safari first (**⋯ → 💾 Backup & import → Export all plans**), then open the new icon and choose **Import plans**.
 
 **Android phone or tablet**
 

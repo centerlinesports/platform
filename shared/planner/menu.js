@@ -49,6 +49,8 @@ export function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.
   if(store.down){ n.className=''; n.innerHTML=`<span class="msg">⚠️ <b>Your saved plans didn't open this time.</b> Nothing is lost: the browser was slow to open them. Reload to see them. Until then nothing is saved or synced.</span><button class="btn pri" data-act="reloadPage">Reload</button>`; n.hidden=false; return; }
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
   if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Time for your ${backupDays()===7?'weekly ':''}backup. Last one: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so keep a copy in Files or iCloud Drive.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
+  const ah=G.addHomeNoticeH?G.addHomeNoticeH():''; // 📲 Add to Home Screen (install.js), the least urgent
+  if(ah){ n.className='addHome'; n.innerHTML=ah; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
 export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
@@ -369,8 +371,11 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.20.16',items:()=>[
+  {v:'2026.12.20.18',items:()=>[
     '💬 Drills from the Claude app, easier to find: ⋯ → Help (and ✨ AI tools) → Drills from the Claude app. It shows how to add the free Centerline skill to Claude and has a ⬇︎ Download button. Then ask Claude for a drill or a whole practice and tap the ▶ link it gives you. The drill opens here, ready to play. No key and no copy and paste.']},
+  {v:'2026.12.20.17',items:()=>[
+    '📲 Add to Home Screen. On iPhone, iPad and Android a blue bar under the top bar offers to put the app on your Home Screen (or ⋯ → 💬 Help → 📲 Add to Home Screen any time). On Android it installs in one tap. On iPhone and iPad, where Apple only allows it from Safari\'s own menu, it shows the exact taps for your iOS version, with an arrow pointing at the button: ⋯ → Share → Add to Home Screen on iOS 26, or Share → Add to Home Screen on earlier versions and on iPad.',
+    'It hides itself once the app runs from the Home Screen, and Not now hides the bar for 30 days.']},
   {v:'2026.12.20.15',items:()=>[
     `📱 Turn your phone sideways and the ${TERM.surface} comes first. The toolbar moves to a rail down the left side, the top and play bars get slimmer, and the options bar shows over the ${TERM.surface} only while something is selected. Before, a phone in landscape left only a thin strip to draw on.`,
     `Tap ⤢ (bottom left) to hide the bars for the biggest ${TERM.surface}. PNG, PDF, Video and Erase drawing are in ⋯ → Download & print while the phone is sideways.`]},
