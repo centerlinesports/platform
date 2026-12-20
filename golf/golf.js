@@ -18,7 +18,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.18';
+  const VERSION = '1.19';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -174,6 +174,26 @@
     render();
     window.scrollTo(0, 0);
   }
+  /* ---------- 📲 Add to Home Screen (installguide.js, a copy of shared/install-guide.js) ---------- */
+  // Loaded at once so Chrome's install prompt (beforeinstallprompt) is caught. A bar on the start
+  // screen on phones and tablets in the browser (Not now = 30 days), ⋯ → Add to Home Screen, and
+  // #add-home from the homepage's chooser opens the guide straight away.
+  let ah = null;
+  const ADDHOME_NOTE = 'Rounds already in Safari? The new icon keeps its own copy. Export them here first (⋯ → Export backup), then Import backup in the app.';
+  function addHomeOffer() {
+    if (!ah || ah.ahInstalled()) return false;
+    if (!ah.ahPlatform().mobile && !ah.ahCanPrompt()) return false;
+    if (navigator.webdriver && !window.__addHome) return false;
+    let later = 0; try { later = +localStorage.getItem(KEY + '.addHomeLater') || 0; } catch (e) {}
+    return Date.now() - later > 30 * 864e5;
+  }
+  function addHome() { closeSheet(); if (ah) ah.ahAdd({ name: 'Golf Stats', note: ADDHOME_NOTE }).then(() => render()); }
+  import('./installguide.js').then(m => {
+    ah = m; m.ahOnChange(() => render());
+    if (m.ahFromLink()) setTimeout(() => { if (!m.ahInstalled()) addHome(); }, 600);
+    render();
+  }, () => {});
+
   function render() {
     if (view === 'play') renderPlay();
     else if (view === 'summary') renderSummary();
@@ -291,7 +311,7 @@
   addEventListener('resize', pinTop);
   function startScreen() {
     const fin = db.rounds.filter(r => r.finished).length;
-    return `<div class="grid3">
+    return `${addHomeOffer() ? `<div class="addhome" role="note"><span>📲 <b>Put Golf Stats on your Home Screen.</b> One tap opens it full screen, like an app, even with no signal on the course.</span><button class="btn pri" data-act="addHome">${ah.ahCanPrompt() ? 'Install' : '📲 Add to Home Screen'}</button><button class="btn" data-act="addHomeLater">Not now</button></div>` : ''}<div class="grid3">
       <div class="card">
         <div class="eyebrow">Golf, made simple</div>
         <h1>Track every hole</h1>
@@ -1984,7 +2004,8 @@
         ${mrow('sync', 'b', 'sync', 'Sync between devices', syncSub)}
         ${mrow('reloadCourses', 'b', 'list', 'Reload course list', listLabel())}
         ${mrow('ask', 'b', 'chat', 'Ask a question', 'Answers from the guide')}
-        ${mrow('howto', 'b', 'help', 'How to use')}</div>
+        ${mrow('howto', 'b', 'help', 'How to use')}
+        ${ah && !ah.ahInstalled() ? mrow('addHome', 'b', 'up', 'Add to Home Screen', 'Open it like an app, even offline') : ''}</div>
       ${isAdmin() ? `<div class="mgt">Course list admin</div><div class="mgrp">${mrow('goAdmin', 'a', 'edit', 'Edit the shared course list', (() => { const k = admCounts(); return k.n ? `${k.n} change${k.n === 1 ? '' : 's'} not published` : 'Add courses and publish them'; })())}</div>` : ''}
       <div class="mgt">Backup</div><div class="mgrp">
         ${mrow('export', 'a', 'up', 'Export backup', db.lastBackup ? 'Last backup ' + new Date(db.lastBackup).toLocaleDateString() : 'Never backed up')}
@@ -2158,6 +2179,8 @@
       case 'setArt': settings.art = +b.dataset.v; saveSettings(); $$('[data-act="setArt"]').forEach(x => x.setAttribute('aria-checked', x === b)); if (view === 'play') renderPlay(); break;
       case 'howto': closeSheet(); window.open('how-to.html', '_blank', 'noopener'); break;
       case 'ask': askSheet(); break;
+      case 'addHome': addHome(); break;
+      case 'addHomeLater': try { localStorage.setItem(KEY + '.addHomeLater', String(Date.now())); } catch (e) {} render(); break;
     }
   });
   document.addEventListener('change', e => {

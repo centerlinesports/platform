@@ -17,17 +17,21 @@ const file = join(here, 'how-to.html');
 const engine = readFileSync(join(here, '..', 'shared', 'gist-sync.js'), 'utf8'), engineFile = join(here, 'gistsync.js');
 // golf/helpchat.js is a copy of the help chat all the apps share: edit shared/help-chat.js, then run this.
 const chat = readFileSync(join(here, '..', 'shared', 'help-chat.js'), 'utf8'), chatFile = join(here, 'helpchat.js');
+// golf/installguide.js is a copy of the 📲 Add to Home Screen guide all the apps share: edit shared/install-guide.js, then run this.
+const ins = readFileSync(join(here, '..', 'shared', 'install-guide.js'), 'utf8'), insFile = join(here, 'installguide.js');
 const cur = f => { try { return readFileSync(f, 'utf8'); } catch { return ''; } };
 if (process.argv.includes('--check')) {
   let bad = false;
   if (cur(file) !== guide) { console.error('how-to.html is out of date with HOW-TO-USE.md. Run: node golf/build.mjs'); bad = true; }
   if (cur(engineFile) !== engine) { console.error('golf/gistsync.js differs from shared/gist-sync.js. Edit shared/gist-sync.js, then run: node golf/build.mjs'); bad = true; }
   if (cur(chatFile) !== chat) { console.error('golf/helpchat.js differs from shared/help-chat.js. Edit shared/help-chat.js, then run: node golf/build.mjs'); bad = true; }
+  if (cur(insFile) !== ins) { console.error('golf/installguide.js differs from shared/install-guide.js. Edit shared/install-guide.js, then run: node golf/build.mjs'); bad = true; }
   if (bad) process.exit(1);
-  console.log('how-to.html, gistsync.js and helpchat.js are up to date');
+  console.log('how-to.html, gistsync.js, helpchat.js and installguide.js are up to date');
 } else {
   writeFileSync(file, guide);
   writeFileSync(engineFile, engine);
   writeFileSync(chatFile, chat);
-  console.log('wrote how-to.html, gistsync.js and helpchat.js');
+  writeFileSync(insFile, ins);
+  console.log('wrote how-to.html, gistsync.js, helpchat.js and installguide.js');
 }
