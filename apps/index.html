@@ -6,8 +6,8 @@
   <title>Center Line Sports</title>
   <meta name="description" content="All the Center Line Sports apps in one place.">
   <link rel="canonical" href="https://centerlinesports.app/">
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -53,7 +53,7 @@
     /* Wallpaper: the hockey rink picture, blown up and blurred like an iOS folder backdrop. */
     .wall, .shade { position: fixed; inset: 0; }
     .wall {
-      background: url("/assets/hockey-preview.jpg") center / cover no-repeat, var(--navy);
+      background: url("../assets/hockey-preview.jpg") center / cover no-repeat, var(--navy);
       transform: scale(1.3);
       filter: var(--wall);
     }
@@ -207,7 +207,7 @@
         <ul class="grid" id="grid"></ul>
       </nav>
       <div class="foot">
-        <a href="/?site" id="site">Full website</a>
+        <a href="../?site" id="site">Full website</a>
         <span class="hint">Hold an app to move it</span>
         <button type="button" id="done">Done</button>
       </div>
@@ -217,15 +217,15 @@
     (function () {
       // `updated` drives the blue dot: bump it when an app ships something worth noticing.
       var APPS = [
-        { id: "hockey", name: "Hockey", href: "/hockey/hockey.html", icon: "/hockey/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "soccer", name: "Soccer", href: "/soccer/soccer.html", icon: "/soccer/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "football", name: "Football", href: "/football/football.html", icon: "/football/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "basketball", name: "Basketball", href: "/basketball/basketball.html", icon: "/basketball/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "lacrosse", name: "Lacrosse", href: "/lacrosse/lacrosse.html", icon: "/lacrosse/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "baseball", name: "Baseball", href: "/baseball/baseball.html", icon: "/baseball/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "volleyball", name: "Volleyball", href: "/volleyball/volleyball.html", icon: "/volleyball/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "golf", name: "Golf", href: "/golf/", icon: "/golf/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "zamboni", name: "Zamboni", full: "Zamboni Race", href: "/zamboni-race/app/", icon: "/zamboni-race/app/icons/icon-180.png", updated: "2026-12-16" }
+        { id: "hockey", name: "Hockey", href: "../hockey/hockey.html", icon: "../hockey/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "soccer", name: "Soccer", href: "../soccer/soccer.html", icon: "../soccer/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "football", name: "Football", href: "../football/football.html", icon: "../football/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "basketball", name: "Basketball", href: "../basketball/basketball.html", icon: "../basketball/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "lacrosse", name: "Lacrosse", href: "../lacrosse/lacrosse.html", icon: "../lacrosse/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "baseball", name: "Baseball", href: "../baseball/baseball.html", icon: "../baseball/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "volleyball", name: "Volleyball", href: "../volleyball/volleyball.html", icon: "../volleyball/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "golf", name: "Golf", href: "../golf/", icon: "../golf/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "zamboni", name: "Zamboni", full: "Zamboni Race", href: "../zamboni-race/app/", icon: "../zamboni-race/app/icons/icon-180.png", updated: "2026-12-16" }
       ];
       var KEY = "cls.apps.v1";
       var store = {};
