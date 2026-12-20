@@ -2,6 +2,8 @@
 
 /* ================= helpers ================= */
 export const $=s=>document.querySelector(s);
+// A phone held sideways (landscape.js lays the planner out rink first there).
+export const LAND_MQ='(orientation:landscape) and (max-height:500px)';
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const R1=n=>Math.round(n*100)/100;
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

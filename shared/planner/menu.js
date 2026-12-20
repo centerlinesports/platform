@@ -14,7 +14,7 @@ import { save, saveNow, store, touch } from './storage.js';
 import { renderSyncBox, syncOn } from './sync.js';
 import { renderAiBox } from './ai.js';
 import { HELP_TOP, centerTilesH, logoSVG, renderCenterBox, rinkTilesH } from 'sport/ui.js';
-import { $, esc, toast, today } from './util.js';
+import { $, LAND_MQ, esc, toast, today } from './util.js';
 import { HL_STYLES, hlStyle } from './highlight.js';
 
 /* ================= backup reminder & notices ================= */
@@ -59,7 +59,9 @@ export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPOR
    menu lists it only on phones. */
 export const MENU_SUBS={
   ai:['✨','AI tools',()=>[['aiOpen','✨','Describe a drill','Type or say it, AI draws it'],['aiChange','✨','Change this drill','Easier, harder, more players…'],['aiPlanOpen','✨','Plan a practice','A whole plan from a few words']]],
-  dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
+  dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF'],
+    // A phone held sideways hides the Snapshot row (landscape.js), so its Erase drawing moves here.
+    ...(G.editMode&&matchMedia(LAND_MQ).matches?[['eraseLines','⌫','Erase drawing','Clear this drill (you can undo)']]:[])]],
   share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
   help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide']]]};
@@ -367,6 +369,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.15',items:()=>[
+    `📱 Turn your phone sideways and the ${TERM.surface} comes first. The toolbar moves to a rail down the left side, the top and play bars get slimmer, and the options bar shows over the ${TERM.surface} only while something is selected. Before, a phone in landscape left only a thin strip to draw on.`,
+    `Tap ⤢ (bottom left) to hide the bars for the biggest ${TERM.surface}. PNG, PDF, Video and Erase drawing are in ⋯ → Download & print while the phone is sideways.`]},
   {v:'2026.12.20.14',items:()=>[
     '💬 Ask a question can now answer with ✨ AI, at every level. Switch on ✨ AI answers under the chat and ask in your own words, like “how do I make the players run at the same time?”. The AI knows the whole How to use guide and what you are looking at (your level, the screen, iPhone or Mac), answers in a few plain sentences with the exact buttons, and links the parts of the guide it used.',
     'It uses the AI you set up for the ✨ tools: your own key (Claude, ChatGPT or Gemini), or your Claude app by copy and paste, which now works at 🟢 Rookie and 🔵 Coach too for questions. With a Claude key the guide is cached: the first question costs about 12¢ on Opus (6¢ on Sonnet, under 1¢ on Haiku), the next ones within 5 minutes under 1¢. With the switch off, answers come from the guide on your device, as before.']},
