@@ -226,6 +226,8 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 - Tap the group again, tap anywhere else, or press **Esc** to close the menu without changing tools.
 - Each device remembers its own last tools.
 
+**Rows that scroll sideways** (the toolbar, the snapshot and play bars, and the Playbook's tag chips): when a row has more than fits, a Mac or a trackpad iPad shows a thin gray **scroll line** under it. Drag the line, swipe with two fingers, or hold **Shift** and turn the mouse wheel. On iPhone and iPad touch, swipe the row.
+
 1. Tap a group in the toolbar and pick an object: **People** (Player, Coach), **Gear** (Ball, Goal, Cone, Marker, Pole, Training), or **Labels** (Text, Number). For **Ball**, choose **Single ball** or **Bucket of balls** in the options bar.
 2. Tap the field to place it. Keep holding and drag to fine-tune where it lands.
 3. The tool stays selected, so you can keep tapping to place more (for example, a row of cones).
@@ -248,6 +250,7 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 To move anything, drag it. This works with Select or any object tool. Lines that start or end exactly on a player (or ball) move with it.
 
 ---
+
 
 ## 6. Players, teams, and numbers
 
