@@ -483,7 +483,7 @@ A one-page view of what Center Line Sports has next to the best-known coaching a
 
 **Where Center Line stands.** No other app found covers seven sports in one place with AI that draws a new animated drill from a sentence or a whiteboard photo, a playbook, timed practice plans, run-from-the-bench mode and a parent link, all free, offline and with no account. Rivals are usually one sport, a paid subscription, and either a drawing board (TacticalPad, FastDraw, Rotaboard) or a drill library and planner (Sportplan, USA Lacrosse, Practice Planner Baseball), not both. The gaps are the same everywhere: smaller drill libraries, the bring-your-own AI key, and no App Store listing.
 
-![Feature grid: Center Line against 10 coaching apps across seven sports. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/all-sports-feature-matrix.png)
+<img src="docs/competitors/all-sports-feature-matrix.png" width="800" alt="Feature grid: Center Line against 10 coaching apps across seven sports. Bright green is yes, dark green is partly, near-black is no or not mentioned.">
 
 *Feature grid (December 2026). Bright green: yes. Dark green: partly, only some sports, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column. Its "partly" cells: 3D is hockey only, the drill exchange is hockey, basketball and volleyball, and the drill library is a starter pack per sport.*
 
@@ -537,7 +537,7 @@ A summary of the football comparison chart (December 2026, updated after the Foo
 
 **Where Center Line stands.** Football apps mostly draw plays for game day (playbooks, wristbands, call sheets). Practice planners mostly write text or list drills. Center Line is the only one found that does all of this, free, offline and with no account: a playbook with formations, one-tap Flip, wristband cards and call sheets; timed practice plans with plays linked into team periods; a sideline run mode; AI that draws a drill or a whole practice, or reads a whiteboard photo; animation with TV-style camera angles; and field styles with a midfield logo.
 
-![Feature grid: Center Line against 12 football apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/football-feature-matrix.png)
+<img src="docs/competitors/football-feature-matrix.png" width="800" alt="Feature grid: Center Line against 12 football apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.">
 
 *Feature grid (December 2026). Bright green: yes. Dark green: partly, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column.*
 
@@ -575,7 +575,7 @@ A summary of the hockey comparison chart (December 2026, updated for the hockey 
 
 **Where Center Line stands.** Six hockey planners now advertise AI or auto-built practices, and their AI picks drills from a library and sets the timing. Center Line is the only one found whose AI draws a new animated drill from a sentence or a whiteboard photo, and it adds a 3D view, a set-play playbook, station rotations and a parent link, free, offline and with no account. Its gaps are a smaller drill library, no game stats, the bring-your-own AI key and no App Store listing.
 
-![Feature grid: Center Line against 7 hockey apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/hockey-feature-matrix.png)
+<img src="docs/competitors/hockey-feature-matrix.png" width="612" alt="Feature grid: Center Line against 7 hockey apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.">
 
 *Feature grid (December 2026). Bright green: yes. Dark green: partly, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column.*
 
