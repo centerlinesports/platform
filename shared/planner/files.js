@@ -40,10 +40,20 @@ export const FILE_VERSION=2;
 export function exportPlans(plans,name,all){ const data={app:APP_NAME,version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
   if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); if(G.settings.lines) data.lines=clone(G.settings.lines); }
   return shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name,'application/json'); }
+// File format upgrades, one step per format change: FILE_STEPS[n] turns a format-n file into
+// format n+1. When the file layout changes, bump FILE_VERSION and add the step here; never edit an
+// old step (files of that format are still out there). Plan and drill contents are upgraded by
+// normPlan/normDrill (data.js), which every way in runs through: files, this device, sync, links.
+// shared/planner/tests/old-plans.mjs imports a frozen file of every format and checks them.
+const FILE_STEPS={
+  1:d=>({version:2,plans:Array.isArray(d)?d:(d.plans||(d.plan?[d.plan]:(d.drills?[d]:[]))),library:d.library,templates:d.templates,roster:d.roster,lines:d.lines}), // 1: a bare list of plans, one plan, or {plans}
+};
 export function readFileData(data){ // accepts every file format this app has written
-  if(Array.isArray(data)) return {version:1,plans:data,library:[],roster:null};
-  const plans=data.plans||(data.plan?[data.plan]:(data.drills?[data]:[]));
-  return {version:+data.version||1,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster||null,lines:data.lines&&typeof data.lines==='object'?data.lines:null}; }
+  if(!data||typeof data!=='object') throw new Error('not a plan file');
+  const from=Array.isArray(data)?1:Math.max(1,Math.floor(+data.version)||1); let v=from;
+  while(v<FILE_VERSION){ data=FILE_STEPS[v](data); v++; }
+  const plans=Array.isArray(data.plans)?data.plans.filter(p=>p&&typeof p==='object'):[];
+  return {version:from,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster&&typeof data.roster==='object'?data.roster:null,lines:data.lines&&typeof data.lines==='object'?data.lines:null}; }
 G.chooseRes=null;
 export function choose(title,body,buttons,extra=''){ return new Promise(res=>{ G.chooseRes=res;
   openModal(`<h3>${title}</h3>${body}${extra}<div class="row">${buttons.map(([v,l,pri])=>`<button class="btn ${pri?'pri':''}" data-choose="${v}">${l}</button>`).join('')}</div>`); }); }

@@ -1,0 +1,7 @@
+{
+  "name": "planner-old-plans-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node old-plans.mjs" },
+  "devDependencies": { "playwright": "^1.49.0" }
+}

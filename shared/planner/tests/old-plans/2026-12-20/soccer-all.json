@@ -1,0 +1,4635 @@
+{
+ "app": "SoccerPracticePlanner",
+ "version": 2,
+ "exported": "2026-12-20T21:58:24.770Z",
+ "plans": [
+  {
+   "id": "amjknc0yym",
+   "name": "Sample practice",
+   "date": "2026-12-20",
+   "updated": 1797803904723,
+   "drills": [
+    {
+     "id": "hh9eal0yym",
+     "name": "Warm-up: dribble slalom",
+     "minutes": 10,
+     "notes": "Dribble in and out of the cones using both feet.\nSmall touches, head up between cones. Jog back and repeat.",
+     "view": "half",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "lhk71q0yxf",
+       "type": "player",
+       "x": 112,
+       "y": 35,
+       "role": "M",
+       "num": 1,
+       "team": "A"
+      },
+      {
+       "id": "frrkpm0yxf",
+       "type": "puck",
+       "x": 114.5,
+       "y": 35
+      },
+      {
+       "id": "emhyzn0yxf",
+       "type": "player",
+       "x": 112,
+       "y": 95,
+       "role": "M",
+       "num": 2,
+       "team": "A"
+      },
+      {
+       "id": "r8qdib0yxf",
+       "type": "puck",
+       "x": 114.5,
+       "y": 95
+      },
+      {
+       "id": "fux3dr0yxf",
+       "type": "cone",
+       "x": 128,
+       "y": 35
+      },
+      {
+       "id": "ya4om30yxf",
+       "type": "cone",
+       "x": 128,
+       "y": 95
+      },
+      {
+       "id": "30tv6t0yxf",
+       "type": "cone",
+       "x": 143,
+       "y": 35
+      },
+      {
+       "id": "dyr8k40yxf",
+       "type": "cone",
+       "x": 143,
+       "y": 95
+      },
+      {
+       "id": "ub8bpt0yxf",
+       "type": "cone",
+       "x": 158,
+       "y": 35
+      },
+      {
+       "id": "hxugtq0yxf",
+       "type": "cone",
+       "x": 158,
+       "y": 95
+      },
+      {
+       "id": "hkd8k20yxf",
+       "type": "cone",
+       "x": 173,
+       "y": 35
+      },
+      {
+       "id": "3xk5xg0yxf",
+       "type": "cone",
+       "x": 173,
+       "y": 95
+      }
+     ],
+     "lines": [
+      {
+       "id": "js13e30yxf",
+       "kind": "carry",
+       "color": "#111827",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 112,
+         "y": 35
+        },
+        {
+         "x": 128,
+         "y": 26
+        },
+        {
+         "x": 143,
+         "y": 44
+        },
+        {
+         "x": 158,
+         "y": 26
+        },
+        {
+         "x": 173,
+         "y": 44
+        },
+        {
+         "x": 188,
+         "y": 35
+        }
+       ]
+      },
+      {
+       "id": "hnrzsi0yxf",
+       "kind": "carry",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 112,
+         "y": 95
+        },
+        {
+         "x": 128,
+         "y": 86
+        },
+        {
+         "x": 143,
+         "y": 104
+        },
+        {
+         "x": 158,
+         "y": 86
+        },
+        {
+         "x": 173,
+         "y": 104
+        },
+        {
+         "x": 188,
+         "y": 95
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "u5b7ie0yym",
+     "name": "2v1 to goal",
+     "minutes": 15,
+     "notes": "F1 dribbles wide, F2 makes a run through the middle.\nD1 backpedals and delays.\nF1 passes across, F2 finishes first time.",
+     "view": "half",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "abu5tq0yxf",
+       "type": "player",
+       "x": 130,
+       "y": 40,
+       "role": "F",
+       "num": 1,
+       "team": "A"
+      },
+      {
+       "id": "95ew3y0yxf",
+       "type": "player",
+       "x": 130,
+       "y": 90,
+       "role": "F",
+       "num": 2,
+       "team": "A"
+      },
+      {
+       "id": "grztux0yxf",
+       "type": "player",
+       "x": 160,
+       "y": 64,
+       "role": "D",
+       "num": 1,
+       "team": "B"
+      },
+      {
+       "id": "87ik9u0yxf",
+       "type": "player",
+       "x": 196,
+       "y": 64.76,
+       "role": "G",
+       "num": 1,
+       "team": "B"
+      },
+      {
+       "id": "spyz5g0yxf",
+       "type": "puck",
+       "x": 132.5,
+       "y": 40
+      },
+      {
+       "id": "daja2k0yxf",
+       "type": "pucks",
+       "x": 104,
+       "y": 64.76
+      },
+      {
+       "id": "iuubjv0yxf",
+       "type": "cone",
+       "x": 118,
+       "y": 20
+      },
+      {
+       "id": "9aucu60yxf",
+       "type": "cone",
+       "x": 118,
+       "y": 110
+      },
+      {
+       "id": "w23fh40yxf",
+       "type": "coach",
+       "x": 108,
+       "y": 122,
+       "num": 1
+      }
+     ],
+     "lines": [
+      {
+       "id": "tf2kyx0yxf",
+       "kind": "carry",
+       "color": "#111827",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 130,
+         "y": 40
+        },
+        {
+         "x": 148,
+         "y": 38
+        },
+        {
+         "x": 163,
+         "y": 45
+        }
+       ]
+      },
+      {
+       "id": "fnd1zo0yxf",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 130,
+         "y": 90
+        },
+        {
+         "x": 150,
+         "y": 92
+        },
+        {
+         "x": 168,
+         "y": 84
+        }
+       ]
+      },
+      {
+       "id": "0icl6q0yxf",
+       "kind": "back",
+       "color": "#dc2626",
+       "step": 1,
+       "stop": true,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 160,
+         "y": 64
+        },
+        {
+         "x": 176,
+         "y": 66
+        }
+       ]
+      },
+      {
+       "id": "1csfae0yxf",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 165,
+         "y": 46
+        },
+        {
+         "x": 168,
+         "y": 84
+        }
+       ]
+      },
+      {
+       "id": "c6xn4k0yxf",
+       "kind": "skate",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 163,
+         "y": 45
+        },
+        {
+         "x": 176,
+         "y": 50
+        },
+        {
+         "x": 185,
+         "y": 56
+        }
+       ]
+      },
+      {
+       "id": "6w60310yxf",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 168,
+         "y": 84
+        },
+        {
+         "x": 199,
+         "y": 58
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "j6st5g0yym",
+     "name": "Everything drill",
+     "minutes": 12,
+     "notes": "Every object and line this sport has.\nSecond line of notes.",
+     "view": "half",
+     "nets": true,
+     "captions": {
+      "1": "Step one caption",
+      "2": "Step two caption"
+     },
+     "stations": {
+      "n": 2,
+      "every": 6,
+      "names": [
+       "Shooting",
+       "Passing"
+      ],
+      "coaches": [
+       "Coach A",
+       "Coach B"
+      ],
+      "focus": [
+       "Quick release",
+       "Tape to tape"
+      ]
+     },
+     "objects": [
+      {
+       "id": "4ozx5n0yym",
+       "type": "player",
+       "x": 20,
+       "y": 15,
+       "team": "A",
+       "role": "F",
+       "num": 9,
+       "label": "9"
+      },
+      {
+       "id": "o1m5ib0yym",
+       "type": "coach",
+       "x": 40,
+       "y": 15,
+       "num": 1
+      },
+      {
+       "id": "58ruk10yym",
+       "type": "puck",
+       "x": 60,
+       "y": 15
+      },
+      {
+       "id": "jy167u0yym",
+       "type": "pucks",
+       "x": 80,
+       "y": 15
+      },
+      {
+       "id": "ffw3ng0yym",
+       "type": "cone",
+       "x": 100,
+       "y": 15
+      },
+      {
+       "id": "4in8kg0yym",
+       "type": "disc",
+       "x": 120,
+       "y": 15
+      },
+      {
+       "id": "92fv0e0yym",
+       "type": "pole",
+       "x": 140,
+       "y": 15
+      },
+      {
+       "id": "hy7v5q0yym",
+       "type": "net",
+       "x": 160,
+       "y": 15,
+       "rot": 90
+      },
+      {
+       "id": "16hiwt0yym",
+       "type": "minigoal",
+       "x": 20,
+       "y": 35
+      },
+      {
+       "id": "q7db3v0yym",
+       "type": "text",
+       "x": 40,
+       "y": 35,
+       "text": "Hello",
+       "size": 4,
+       "color": "#1d4ed8"
+      },
+      {
+       "id": "qflp3n0yym",
+       "type": "number",
+       "x": 60,
+       "y": 35,
+       "n": 3
+      },
+      {
+       "id": "sidk130yym",
+       "type": "hurdle",
+       "x": 80,
+       "y": 35
+      },
+      {
+       "id": "jxrpyk0yym",
+       "type": "ladder",
+       "x": 100,
+       "y": 35
+      },
+      {
+       "id": "zwddkq0yym",
+       "type": "mannequin",
+       "x": 120,
+       "y": 35
+      },
+      {
+       "id": "kbmpx60yym",
+       "type": "gear",
+       "x": 140,
+       "y": 35
+      }
+     ],
+     "lines": [
+      {
+       "id": "ymxlap0yym",
+       "kind": "skate",
+       "color": "#111827",
+       "step": 1,
+       "stop": true,
+       "end": "",
+       "actor": "4ozx5n0yym",
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "solid": true,
+       "op": 0.5,
+       "points": [
+        {
+         "x": 20,
+         "y": 60
+        },
+        {
+         "x": 30,
+         "y": 68
+        },
+        {
+         "x": 40,
+         "y": 56
+        }
+       ]
+      },
+      {
+       "id": "0fahx50yym",
+       "kind": "back",
+       "color": "#dc2626",
+       "step": 2,
+       "stop": false,
+       "end": "pivot",
+       "actor": null,
+       "width": 2,
+       "delay": 1,
+       "speed": 0.6,
+       "points": [
+        {
+         "x": 28,
+         "y": 65
+        },
+        {
+         "x": 38,
+         "y": 73
+        },
+        {
+         "x": 48,
+         "y": 61
+        }
+       ],
+       "snd": {
+        "0": "-",
+        "1": "whistle"
+       }
+      },
+      {
+       "id": "y5roe60yym",
+       "kind": "carry",
+       "color": "#2563eb",
+       "step": 3,
+       "stop": true,
+       "end": "screen",
+       "actor": null,
+       "width": 1,
+       "delay": 2,
+       "speed": 1.5,
+       "points": [
+        {
+         "x": 36,
+         "y": 70
+        },
+        {
+         "x": 46,
+         "y": 78
+        },
+        {
+         "x": 56,
+         "y": 66
+        }
+       ]
+      },
+      {
+       "id": "ps2was0yym",
+       "kind": "pass",
+       "color": "#16a34a",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 2,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 44,
+         "y": 75
+        },
+        {
+         "x": 54,
+         "y": 83
+        },
+        {
+         "x": 64,
+         "y": 71
+        }
+       ]
+      },
+      {
+       "id": "snualf0yym",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 2,
+       "stop": true,
+       "end": "pivot",
+       "actor": null,
+       "width": 1,
+       "delay": 1,
+       "speed": 0.6,
+       "points": [
+        {
+         "x": 52,
+         "y": 60
+        },
+        {
+         "x": 62,
+         "y": 68
+        },
+        {
+         "x": 72,
+         "y": 56
+        }
+       ]
+      }
+     ],
+     "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+     "useLines": {
+      "A": 2
+     }
+    }
+   ],
+   "sample": 1797803904723,
+   "startTime": "17:30",
+   "ranAt": 1797717504766,
+   "absent": [
+    "Sam"
+   ],
+   "groups": [
+    [
+     "Alex",
+     "Jo"
+    ],
+    [
+     "Sam",
+     "Lee"
+    ]
+   ],
+   "review": {
+    "at": 1797800304766,
+    "edited": 0,
+    "overall": "great",
+    "drills": {
+     "hh9eal0yym": {
+      "r": "up",
+      "lvl": "hard"
+     }
+    },
+    "note": "Good pace",
+    "next": "More passing"
+   }
+  },
+  {
+   "id": "8gx65t0yym",
+   "name": "Playbook",
+   "date": "2026-12-20",
+   "updated": 1797803904766,
+   "drills": [
+    {
+     "id": "ho2pcy0yym",
+     "name": "Overlap down the wing and cross",
+     "minutes": 0,
+     "notes": "Ball to the winger. The full back runs around the outside (the overlap).\nThe winger dribbles inside to pull the defender with him, then slips the ball into the full back's path.\nCross early: the striker attacks the near post, the far winger the back post, a midfielder the penalty spot.",
+     "view": "half",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "fdhljn0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 1,
+       "team": "A",
+       "x": 142.86,
+       "y": 7.62
+      },
+      {
+       "id": "ykp8750yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "A",
+       "x": 112.38,
+       "y": 45.71
+      },
+      {
+       "id": "0882bz0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "A",
+       "x": 112.38,
+       "y": 83.81
+      },
+      {
+       "id": "4ftyv00yxp",
+       "type": "player",
+       "role": "D",
+       "num": 4,
+       "team": "A",
+       "x": 142.86,
+       "y": 121.9
+      },
+      {
+       "id": "t21v020yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "A",
+       "x": 135.24,
+       "y": 64.76
+      },
+      {
+       "id": "jsrbo10yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "A",
+       "x": 154.29,
+       "y": 41.9
+      },
+      {
+       "id": "0p7jsk0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "A",
+       "x": 154.29,
+       "y": 87.62
+      },
+      {
+       "id": "fftu0f0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 1,
+       "team": "A",
+       "x": 173.33,
+       "y": 15.24
+      },
+      {
+       "id": "tgko1k0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "A",
+       "x": 175.24,
+       "y": 64.76
+      },
+      {
+       "id": "z20ad00yxp",
+       "type": "player",
+       "role": "W",
+       "num": 2,
+       "team": "A",
+       "x": 173.33,
+       "y": 114.28
+      },
+      {
+       "id": "9poeug0yxp",
+       "type": "puck",
+       "x": 133.56,
+       "y": 67
+      },
+      {
+       "id": "jm3pno0yxp",
+       "type": "player",
+       "role": "G",
+       "num": 1,
+       "team": "B",
+       "x": 197.14,
+       "y": 64.76
+      },
+      {
+       "id": "pfnw050yxp",
+       "type": "player",
+       "role": "D",
+       "num": 1,
+       "team": "B",
+       "x": 177.14,
+       "y": 28.57
+      },
+      {
+       "id": "jtmmj50yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "B",
+       "x": 179.05,
+       "y": 52.38
+      },
+      {
+       "id": "m1i8uk0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "B",
+       "x": 179.05,
+       "y": 77.14
+      },
+      {
+       "id": "22u7ib0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 4,
+       "team": "B",
+       "x": 177.14,
+       "y": 100.95
+      },
+      {
+       "id": "nu8pic0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "B",
+       "x": 160,
+       "y": 36.19
+      },
+      {
+       "id": "6aiz3m0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "B",
+       "x": 156.19,
+       "y": 57.14
+      },
+      {
+       "id": "jgovhs0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "B",
+       "x": 156.19,
+       "y": 76.19
+      },
+      {
+       "id": "dg6ftx0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 4,
+       "team": "B",
+       "x": 160,
+       "y": 95.24
+      },
+      {
+       "id": "pd8e8o0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "B",
+       "x": 123.81,
+       "y": 55.24
+      },
+      {
+       "id": "fbwsk20yxp",
+       "type": "player",
+       "role": "F",
+       "num": 2,
+       "team": "B",
+       "x": 123.81,
+       "y": 74.28
+      }
+     ],
+     "lines": [
+      {
+       "id": "3ooa0w0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 135.24,
+         "y": 64.76
+        },
+        {
+         "x": 154.29,
+         "y": 41.9
+        }
+       ]
+      },
+      {
+       "id": "med1900yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 142.86,
+         "y": 7.62
+        },
+        {
+         "x": 158.1,
+         "y": 5.71
+        },
+        {
+         "x": 175.24,
+         "y": 5.71
+        }
+       ]
+      },
+      {
+       "id": "th3y2p0yxp",
+       "kind": "skate",
+       "color": "#dc2626",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 177.14,
+         "y": 28.57
+        },
+        {
+         "x": 175.24,
+         "y": 20.95
+        }
+       ]
+      },
+      {
+       "id": "gs8gf30yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 154.29,
+         "y": 41.9
+        },
+        {
+         "x": 173.33,
+         "y": 15.24
+        }
+       ]
+      },
+      {
+       "id": "jag88i0yxp",
+       "kind": "carry",
+       "color": "#111827",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 173.33,
+         "y": 15.24
+        },
+        {
+         "x": 175.24,
+         "y": 24.76
+        }
+       ]
+      },
+      {
+       "id": "12kxom0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 175.24,
+         "y": 5.71
+        },
+        {
+         "x": 188.57,
+         "y": 7.62
+        }
+       ]
+      },
+      {
+       "id": "xlrn9a0yxp",
+       "kind": "skate",
+       "color": "#dc2626",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 175.24,
+         "y": 20.95
+        },
+        {
+         "x": 177.14,
+         "y": 28.57
+        }
+       ]
+      },
+      {
+       "id": "cgxzxm0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 4,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 175.24,
+         "y": 64.76
+        },
+        {
+         "x": 188.57,
+         "y": 60.95
+        }
+       ]
+      },
+      {
+       "id": "y3l3t50yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 4,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 173.33,
+         "y": 114.28
+        },
+        {
+         "x": 186.67,
+         "y": 81.9
+        }
+       ]
+      },
+      {
+       "id": "3ruyxz0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 4,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 154.29,
+         "y": 87.62
+        },
+        {
+         "x": 177.14,
+         "y": 76.19
+        }
+       ]
+      },
+      {
+       "id": "cighov0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 4,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 175.24,
+         "y": 24.76
+        },
+        {
+         "x": 188.57,
+         "y": 7.62
+        }
+       ]
+      },
+      {
+       "id": "5y9und0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 5,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 188.57,
+         "y": 7.62
+        },
+        {
+         "x": 188.57,
+         "y": 60.95
+        }
+       ]
+      },
+      {
+       "id": "1bk5ya0yxp",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 6,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 188.57,
+         "y": 60.95
+        },
+        {
+         "x": 199.43,
+         "y": 67.81
+        }
+       ]
+      }
+     ],
+     "formation": "4-3-3 in their half",
+     "tags": [
+      "Attack",
+      "Wide",
+      "Cross"
+     ],
+     "call": "Overlap"
+    },
+    {
+     "id": "07ulyo0yym",
+     "name": "Give-and-go at the top of the box",
+     "minutes": 0,
+     "notes": "A wall pass (one-two): dribble at a defender, play it to a teammate and sprint past.\nThe teammate plays it back first time into the space behind the defender.\nShoot early, low and across the keeper.",
+     "view": "half",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "mrk29a0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 1,
+       "team": "A",
+       "x": 142.86,
+       "y": 7.62
+      },
+      {
+       "id": "coeyxx0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "A",
+       "x": 112.38,
+       "y": 45.71
+      },
+      {
+       "id": "a8vbgb0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "A",
+       "x": 112.38,
+       "y": 83.81
+      },
+      {
+       "id": "vovhka0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 4,
+       "team": "A",
+       "x": 142.86,
+       "y": 121.9
+      },
+      {
+       "id": "0pgfhm0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "A",
+       "x": 135.24,
+       "y": 64.76
+      },
+      {
+       "id": "kmn8w10yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "A",
+       "x": 154.29,
+       "y": 41.9
+      },
+      {
+       "id": "74vfly0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "A",
+       "x": 154.29,
+       "y": 87.62
+      },
+      {
+       "id": "rzgnnl0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 1,
+       "team": "A",
+       "x": 173.33,
+       "y": 15.24
+      },
+      {
+       "id": "hhyxyn0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "A",
+       "x": 175.24,
+       "y": 64.76
+      },
+      {
+       "id": "m55t780yxp",
+       "type": "player",
+       "role": "W",
+       "num": 2,
+       "team": "A",
+       "x": 173.33,
+       "y": 114.28
+      },
+      {
+       "id": "9vlcwg0yxp",
+       "type": "puck",
+       "x": 133.56,
+       "y": 67
+      },
+      {
+       "id": "qvxpkh0yxp",
+       "type": "player",
+       "role": "G",
+       "num": 1,
+       "team": "B",
+       "x": 197.14,
+       "y": 64.76
+      },
+      {
+       "id": "dyq9420yxp",
+       "type": "player",
+       "role": "D",
+       "num": 1,
+       "team": "B",
+       "x": 177.14,
+       "y": 28.57
+      },
+      {
+       "id": "3hdh5q0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "B",
+       "x": 179.05,
+       "y": 52.38
+      },
+      {
+       "id": "h431450yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "B",
+       "x": 179.05,
+       "y": 77.14
+      },
+      {
+       "id": "x44faj0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 4,
+       "team": "B",
+       "x": 177.14,
+       "y": 100.95
+      },
+      {
+       "id": "pce72i0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "B",
+       "x": 160,
+       "y": 36.19
+      },
+      {
+       "id": "6krh8z0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "B",
+       "x": 156.19,
+       "y": 57.14
+      },
+      {
+       "id": "4az86g0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "B",
+       "x": 156.19,
+       "y": 76.19
+      },
+      {
+       "id": "lx97wi0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 4,
+       "team": "B",
+       "x": 160,
+       "y": 95.24
+      },
+      {
+       "id": "k3rkix0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "B",
+       "x": 123.81,
+       "y": 55.24
+      },
+      {
+       "id": "2oimjp0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 2,
+       "team": "B",
+       "x": 123.81,
+       "y": 74.28
+      }
+     ],
+     "lines": [
+      {
+       "id": "h58ltp0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 135.24,
+         "y": 64.76
+        },
+        {
+         "x": 154.29,
+         "y": 41.9
+        }
+       ]
+      },
+      {
+       "id": "0gaqwf0yxp",
+       "kind": "carry",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 154.29,
+         "y": 41.9
+        },
+        {
+         "x": 163.81,
+         "y": 45.71
+        }
+       ]
+      },
+      {
+       "id": "kwvdyy0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 175.24,
+         "y": 64.76
+        },
+        {
+         "x": 167.62,
+         "y": 57.14
+        }
+       ]
+      },
+      {
+       "id": "101pfl0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 163.81,
+         "y": 45.71
+        },
+        {
+         "x": 175.24,
+         "y": 47.62
+        },
+        {
+         "x": 180.95,
+         "y": 55.24
+        }
+       ]
+      },
+      {
+       "id": "0aarok0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 163.81,
+         "y": 45.71
+        },
+        {
+         "x": 167.62,
+         "y": 57.14
+        }
+       ]
+      },
+      {
+       "id": "98n52i0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 4,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 167.62,
+         "y": 57.14
+        },
+        {
+         "x": 180.95,
+         "y": 55.24
+        }
+       ]
+      },
+      {
+       "id": "3ey3z50yxp",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 5,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 180.95,
+         "y": 55.24
+        },
+        {
+         "x": 199.43,
+         "y": 67.81
+        }
+       ]
+      }
+     ],
+     "formation": "4-3-3 in their half",
+     "tags": [
+      "Attack",
+      "Combination"
+     ],
+     "call": "1-2"
+    },
+    {
+     "id": "kf2yiu0yym",
+     "name": "Counter-attack 3 v 2",
+     "minutes": 0,
+     "notes": "We win the ball in midfield: go forward right away, before they get back.\nThe ball carrier drives at the middle; the other two run wide and forward.\nCommit a defender, then pass to the free man. Finish within 10 seconds.",
+     "view": "half",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "p6y9fi0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "A",
+       "x": 120,
+       "y": 64.76
+      },
+      {
+       "id": "tk35hz0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 1,
+       "team": "A",
+       "x": 127.62,
+       "y": 30.47
+      },
+      {
+       "id": "ouner50yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "A",
+       "x": 131.43,
+       "y": 83.81
+      },
+      {
+       "id": "c0cctl0yxp",
+       "type": "puck",
+       "x": 121.98,
+       "y": 66.74
+      },
+      {
+       "id": "qh2ylu0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "B",
+       "x": 158.1,
+       "y": 57.14
+      },
+      {
+       "id": "61i3ss0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "B",
+       "x": 161.9,
+       "y": 76.19
+      },
+      {
+       "id": "du0q3d0yxp",
+       "type": "player",
+       "role": "G",
+       "num": 1,
+       "team": "B",
+       "x": 197.14,
+       "y": 64.76
+      },
+      {
+       "id": "mn68760yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "B",
+       "x": 112.38,
+       "y": 72.38
+      },
+      {
+       "id": "w5fcxg0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "B",
+       "x": 104.76,
+       "y": 45.71
+      }
+     ],
+     "lines": [
+      {
+       "id": "kv9ruu0yxp",
+       "kind": "carry",
+       "color": "#111827",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 120,
+         "y": 64.76
+        },
+        {
+         "x": 142.86,
+         "y": 64.76
+        }
+       ]
+      },
+      {
+       "id": "47a3cf0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 127.62,
+         "y": 30.47
+        },
+        {
+         "x": 154.29,
+         "y": 34.28
+        }
+       ]
+      },
+      {
+       "id": "1jcc250yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 131.43,
+         "y": 83.81
+        },
+        {
+         "x": 161.9,
+         "y": 87.62
+        }
+       ]
+      },
+      {
+       "id": "yvm4da0yxp",
+       "kind": "skate",
+       "color": "#dc2626",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 158.1,
+         "y": 57.14
+        },
+        {
+         "x": 165.71,
+         "y": 59.05
+        }
+       ]
+      },
+      {
+       "id": "3vshtn0yxp",
+       "kind": "skate",
+       "color": "#dc2626",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 165.71,
+         "y": 59.05
+        },
+        {
+         "x": 165.71,
+         "y": 45.71
+        }
+       ]
+      },
+      {
+       "id": "60ge3j0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 142.86,
+         "y": 64.76
+        },
+        {
+         "x": 154.29,
+         "y": 34.28
+        }
+       ]
+      },
+      {
+       "id": "m0rupf0yxp",
+       "kind": "carry",
+       "color": "#111827",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 154.29,
+         "y": 34.28
+        },
+        {
+         "x": 173.33,
+         "y": 41.9
+        }
+       ]
+      },
+      {
+       "id": "y0qzg10yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 161.9,
+         "y": 87.62
+        },
+        {
+         "x": 182.86,
+         "y": 72.38
+        }
+       ]
+      },
+      {
+       "id": "9vuhdh0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 142.86,
+         "y": 64.76
+        },
+        {
+         "x": 169.52,
+         "y": 64.76
+        }
+       ]
+      },
+      {
+       "id": "c2e7m00yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 4,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 173.33,
+         "y": 41.9
+        },
+        {
+         "x": 182.86,
+         "y": 72.38
+        }
+       ]
+      },
+      {
+       "id": "6aqwq50yxp",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 5,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 182.86,
+         "y": 72.38
+        },
+        {
+         "x": 199.43,
+         "y": 67.81
+        }
+       ]
+      }
+     ],
+     "formation": "Counter-attack 3 v 2",
+     "tags": [
+      "Attack",
+      "Transition"
+     ],
+     "call": "Counter"
+    },
+    {
+     "id": "zq60k90yym",
+     "name": "High press on their goal kick",
+     "minutes": 0,
+     "notes": "Press as a team, never alone. The first striker curves his run to the center back so he cuts off the pass back inside (cover shadow).\nThe second striker blocks the pass to their 6.\nWhen the ball goes to the full back, that's the trigger: the winger jumps, everyone slides across and steps up.",
+     "view": "full",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "nkphzf0yxp",
+       "type": "player",
+       "role": "G",
+       "num": 1,
+       "team": "B",
+       "x": 196.19,
+       "y": 64.76
+      },
+      {
+       "id": "nq3ha60yxp",
+       "type": "puck",
+       "x": 194.51,
+       "y": 67
+      },
+      {
+       "id": "1uhhw40yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "B",
+       "x": 182.86,
+       "y": 38.09
+      },
+      {
+       "id": "9ncani0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "B",
+       "x": 182.86,
+       "y": 91.43
+      },
+      {
+       "id": "picu220yxp",
+       "type": "player",
+       "role": "D",
+       "num": 1,
+       "team": "B",
+       "x": 161.9,
+       "y": 9.52
+      },
+      {
+       "id": "srg30l0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 4,
+       "team": "B",
+       "x": 161.9,
+       "y": 120
+      },
+      {
+       "id": "xrtwk20yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "B",
+       "x": 154.29,
+       "y": 64.76
+      },
+      {
+       "id": "rgp8yg0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "B",
+       "x": 135.24,
+       "y": 38.09
+      },
+      {
+       "id": "jgty700yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "B",
+       "x": 135.24,
+       "y": 91.43
+      },
+      {
+       "id": "28oq600yxp",
+       "type": "player",
+       "role": "W",
+       "num": 1,
+       "team": "B",
+       "x": 112.38,
+       "y": 15.24
+      },
+      {
+       "id": "oc1i690yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "B",
+       "x": 104.76,
+       "y": 64.76
+      },
+      {
+       "id": "qlc4d10yxp",
+       "type": "player",
+       "role": "W",
+       "num": 2,
+       "team": "B",
+       "x": 112.38,
+       "y": 114.28
+      },
+      {
+       "id": "09fuqz0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "A",
+       "x": 171.43,
+       "y": 51.43
+      },
+      {
+       "id": "b064io0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 2,
+       "team": "A",
+       "x": 171.43,
+       "y": 78.09
+      },
+      {
+       "id": "1tq0s90yxp",
+       "type": "player",
+       "role": "W",
+       "num": 1,
+       "team": "A",
+       "x": 148.57,
+       "y": 22.86
+      },
+      {
+       "id": "mcu8ts0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "A",
+       "x": 142.86,
+       "y": 53.33
+      },
+      {
+       "id": "8uk5mp0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "A",
+       "x": 142.86,
+       "y": 76.19
+      },
+      {
+       "id": "a9sg1g0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 2,
+       "team": "A",
+       "x": 148.57,
+       "y": 106.66
+      },
+      {
+       "id": "or71u10yxp",
+       "type": "player",
+       "role": "D",
+       "num": 1,
+       "team": "A",
+       "x": 116.19,
+       "y": 24.76
+      },
+      {
+       "id": "v4mi5r0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "A",
+       "x": 110.48,
+       "y": 51.43
+      },
+      {
+       "id": "g4usb60yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "A",
+       "x": 110.48,
+       "y": 78.09
+      },
+      {
+       "id": "4i37ln0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 4,
+       "team": "A",
+       "x": 116.19,
+       "y": 104.76
+      },
+      {
+       "id": "dyy4bl0yxp",
+       "type": "player",
+       "role": "G",
+       "num": 1,
+       "team": "A",
+       "x": 5.71,
+       "y": 64.76
+      }
+     ],
+     "lines": [
+      {
+       "id": "m1opgg0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 171.43,
+         "y": 51.43
+        },
+        {
+         "x": 179.05,
+         "y": 41.9
+        }
+       ]
+      },
+      {
+       "id": "gf2og50yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 171.43,
+         "y": 78.09
+        },
+        {
+         "x": 175.24,
+         "y": 64.76
+        }
+       ]
+      },
+      {
+       "id": "czw2790yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 148.57,
+         "y": 22.86
+        },
+        {
+         "x": 158.1,
+         "y": 15.24
+        }
+       ]
+      },
+      {
+       "id": "l49kfl0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 142.86,
+         "y": 53.33
+        },
+        {
+         "x": 152.38,
+         "y": 59.05
+        }
+       ]
+      },
+      {
+       "id": "l71ohv0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 142.86,
+         "y": 76.19
+        },
+        {
+         "x": 148.57,
+         "y": 80
+        }
+       ]
+      },
+      {
+       "id": "s5ki000yxp",
+       "kind": "pass",
+       "color": "#dc2626",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 196.19,
+         "y": 64.76
+        },
+        {
+         "x": 182.86,
+         "y": 38.09
+        }
+       ]
+      },
+      {
+       "id": "us20y40yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 158.1,
+         "y": 15.24
+        },
+        {
+         "x": 163.81,
+         "y": 11.43
+        }
+       ]
+      },
+      {
+       "id": "dvciel0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 179.05,
+         "y": 41.9
+        },
+        {
+         "x": 173.33,
+         "y": 26.66
+        }
+       ]
+      },
+      {
+       "id": "xgbjrl0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 152.38,
+         "y": 59.05
+        },
+        {
+         "x": 156.19,
+         "y": 41.9
+        }
+       ]
+      },
+      {
+       "id": "xz4aao0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 116.19,
+         "y": 24.76
+        },
+        {
+         "x": 131.43,
+         "y": 20.95
+        }
+       ]
+      },
+      {
+       "id": "5beew60yxp",
+       "kind": "pass",
+       "color": "#dc2626",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 182.86,
+         "y": 38.09
+        },
+        {
+         "x": 161.9,
+         "y": 9.52
+        }
+       ]
+      }
+     ],
+     "formation": "High press 4-4-2 vs their goal kick",
+     "tags": [
+      "Defense",
+      "Press"
+     ],
+     "call": "Press"
+    },
+    {
+     "id": "ah34lu0yym",
+     "name": "Corner: near-post flick-on",
+     "minutes": 0,
+     "notes": "An in-swinging corner to the near post, about head height.\nThe near-post runner flicks it on across the goal; the striker and the two center backs crash the back post.\nOne player stays at the edge of the box for the second ball.",
+     "view": "zone",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "jpmg2o0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 1,
+       "team": "A",
+       "x": 201.14,
+       "y": -1.14
+      },
+      {
+       "id": "2sqb7c0yxp",
+       "type": "puck",
+       "x": 198.95,
+       "y": 0.61
+      },
+      {
+       "id": "p74gbg0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 2,
+       "team": "A",
+       "x": 184.76,
+       "y": 41.9
+      },
+      {
+       "id": "xo17eo0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "A",
+       "x": 177.14,
+       "y": 57.14
+      },
+      {
+       "id": "zhygws0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "A",
+       "x": 173.33,
+       "y": 68.57
+      },
+      {
+       "id": "c0h7s40yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "A",
+       "x": 179.05,
+       "y": 80
+      },
+      {
+       "id": "w3ueqc0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "A",
+       "x": 167.62,
+       "y": 47.62
+      },
+      {
+       "id": "54a6u20yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "A",
+       "x": 160,
+       "y": 68.57
+      },
+      {
+       "id": "8vcxen0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "A",
+       "x": 154.29,
+       "y": 34.28
+      },
+      {
+       "id": "atui4p0yxp",
+       "type": "player",
+       "role": "G",
+       "num": 1,
+       "team": "B",
+       "x": 198.1,
+       "y": 65.71
+      },
+      {
+       "id": "0b60ic0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 1,
+       "team": "B",
+       "x": 198.1,
+       "y": 55.24
+      },
+      {
+       "id": "ax2xeo0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 1,
+       "team": "B",
+       "x": 191.43,
+       "y": 59.05
+      },
+      {
+       "id": "8joen10yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "B",
+       "x": 191.43,
+       "y": 69.52
+      },
+      {
+       "id": "acscye0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "B",
+       "x": 191.43,
+       "y": 78.09
+      },
+      {
+       "id": "k1mlod0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "B",
+       "x": 182.86,
+       "y": 60
+      },
+      {
+       "id": "z1xtki0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 4,
+       "team": "B",
+       "x": 179.43,
+       "y": 70.86
+      },
+      {
+       "id": "37d2tb0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "B",
+       "x": 184.76,
+       "y": 82.86
+      },
+      {
+       "id": "2ktf660yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "B",
+       "x": 190.48,
+       "y": 45.71
+      },
+      {
+       "id": "x94n5w0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "B",
+       "x": 150.48,
+       "y": 57.14
+      }
+     ],
+     "lines": [
+      {
+       "id": "cbqa570yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 184.76,
+         "y": 41.9
+        },
+        {
+         "x": 194.29,
+         "y": 52.38
+        }
+       ]
+      },
+      {
+       "id": "uy0j1k0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 177.14,
+         "y": 57.14
+        },
+        {
+         "x": 186.67,
+         "y": 64.76
+        }
+       ]
+      },
+      {
+       "id": "ly04660yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 173.33,
+         "y": 68.57
+        },
+        {
+         "x": 183.81,
+         "y": 61.9
+        }
+       ]
+      },
+      {
+       "id": "yumyoh0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 179.05,
+         "y": 80
+        },
+        {
+         "x": 186.67,
+         "y": 74.28
+        }
+       ]
+      },
+      {
+       "id": "cksng40yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 167.62,
+         "y": 47.62
+        },
+        {
+         "x": 177.14,
+         "y": 55.24
+        }
+       ]
+      },
+      {
+       "id": "3f8ril0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 201.14,
+         "y": -1.14
+        },
+        {
+         "x": 194.29,
+         "y": 52.38
+        }
+       ]
+      },
+      {
+       "id": "ozymj60yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 186.67,
+         "y": 64.76
+        },
+        {
+         "x": 194.29,
+         "y": 68.57
+        }
+       ]
+      },
+      {
+       "id": "rb1uf00yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 194.29,
+         "y": 52.38
+        },
+        {
+         "x": 194.29,
+         "y": 68.57
+        }
+       ]
+      },
+      {
+       "id": "evhbu40yxp",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 4,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 194.29,
+         "y": 68.57
+        },
+        {
+         "x": 199.43,
+         "y": 67.81
+        }
+       ]
+      }
+     ],
+     "formation": "Corner kick (attacking)",
+     "tags": [
+      "Set piece",
+      "Corner"
+     ],
+     "call": "Near"
+    },
+    {
+     "id": "2mc99a0yym",
+     "name": "Direct free kick: over the wall",
+     "minutes": 0,
+     "notes": "The dummy runner runs over the ball first; the real taker strikes it.\nAim over the end of the wall, curling back down into the near corner, or across to the far corner.\nRunners follow in for a rebound.",
+     "view": "zone",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "0bdjbd0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "A",
+       "x": 158.29,
+       "y": 52
+      },
+      {
+       "id": "8m25vo0yxp",
+       "type": "puck",
+       "x": 160.5,
+       "y": 53.72
+      },
+      {
+       "id": "sjubuq0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "A",
+       "x": 156.19,
+       "y": 60.95
+      },
+      {
+       "id": "tz9rc20yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "A",
+       "x": 173.33,
+       "y": 72.38
+      },
+      {
+       "id": "2vk3xj0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "A",
+       "x": 171.43,
+       "y": 82.86
+      },
+      {
+       "id": "tqx2eb0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 2,
+       "team": "A",
+       "x": 169.52,
+       "y": 93.33
+      },
+      {
+       "id": "ghc63m0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 2,
+       "team": "A",
+       "x": 173.33,
+       "y": 38.09
+      },
+      {
+       "id": "ld5t2x0yxp",
+       "type": "player",
+       "role": "G",
+       "num": 1,
+       "team": "B",
+       "x": 198.1,
+       "y": 63.24
+      },
+      {
+       "id": "6tgifx0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "B",
+       "x": 179.24,
+       "y": 49.33
+      },
+      {
+       "id": "g7fshl0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "B",
+       "x": 177.52,
+       "y": 55.24
+      },
+      {
+       "id": "0o2t710yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "B",
+       "x": 176,
+       "y": 60.95
+      },
+      {
+       "id": "aobtkq0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 1,
+       "team": "B",
+       "x": 179.05,
+       "y": 77.14
+      },
+      {
+       "id": "a1mjee0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "B",
+       "x": 178.1,
+       "y": 84.76
+      },
+      {
+       "id": "31p7tb0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "B",
+       "x": 180,
+       "y": 38.09
+      },
+      {
+       "id": "t67klq0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 4,
+       "team": "B",
+       "x": 176.19,
+       "y": 94.28
+      }
+     ],
+     "lines": [
+      {
+       "id": "1e8ki90yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 156.19,
+         "y": 60.95
+        },
+        {
+         "x": 158.48,
+         "y": 56.38
+        },
+        {
+         "x": 161.9,
+         "y": 60.95
+        }
+       ]
+      },
+      {
+       "id": "4uoggm0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 173.33,
+         "y": 72.38
+        },
+        {
+         "x": 186.67,
+         "y": 68.57
+        }
+       ]
+      },
+      {
+       "id": "yl5q6r0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 171.43,
+         "y": 82.86
+        },
+        {
+         "x": 186.67,
+         "y": 77.14
+        }
+       ]
+      },
+      {
+       "id": "hyha9s0yxp",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 158.29,
+         "y": 52
+        },
+        {
+         "x": 199.43,
+         "y": 67.81
+        }
+       ]
+      }
+     ],
+     "formation": "Free kick at goal (wall)",
+     "tags": [
+      "Set piece",
+      "Free kick"
+     ],
+     "call": "FK"
+    },
+    {
+     "id": "vmlj7r0yym",
+     "name": "Goal kick: split center backs, out to the full back",
+     "minutes": 0,
+     "notes": "Our goal is on the left. The center backs split to the edges of the box; the 6 drops between them.\nThe keeper plays to the free center back, who plays out to the full back.\nBreak the first line of pressure with a pass into the midfielder who turns.",
+     "view": "halfL",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "206ds40yxp",
+       "type": "player",
+       "role": "G",
+       "num": 1,
+       "team": "A",
+       "x": 7.62,
+       "y": 59.05
+      },
+      {
+       "id": "rw6d650yxp",
+       "type": "puck",
+       "x": 9.6,
+       "y": 61.03
+      },
+      {
+       "id": "ckfrsa0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 2,
+       "team": "A",
+       "x": 24.76,
+       "y": 32.38
+      },
+      {
+       "id": "4zw03t0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 3,
+       "team": "A",
+       "x": 24.76,
+       "y": 97.14
+      },
+      {
+       "id": "10079g0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 1,
+       "team": "A",
+       "x": 45.71,
+       "y": 7.62
+      },
+      {
+       "id": "npfayn0yxp",
+       "type": "player",
+       "role": "D",
+       "num": 4,
+       "team": "A",
+       "x": 45.71,
+       "y": 121.9
+      },
+      {
+       "id": "rbfwah0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "A",
+       "x": 41.9,
+       "y": 64.76
+      },
+      {
+       "id": "j8lgjt0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "A",
+       "x": 68.57,
+       "y": 41.9
+      },
+      {
+       "id": "1pwbbr0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 3,
+       "team": "A",
+       "x": 68.57,
+       "y": 87.62
+      },
+      {
+       "id": "tkam8f0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 1,
+       "team": "B",
+       "x": 36.19,
+       "y": 53.33
+      },
+      {
+       "id": "0dtmir0yxp",
+       "type": "player",
+       "role": "F",
+       "num": 2,
+       "team": "B",
+       "x": 36.19,
+       "y": 76.19
+      },
+      {
+       "id": "kqqlcq0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 1,
+       "team": "B",
+       "x": 57.14,
+       "y": 22.86
+      },
+      {
+       "id": "w6qlhe0yxp",
+       "type": "player",
+       "role": "W",
+       "num": 2,
+       "team": "B",
+       "x": 57.14,
+       "y": 106.66
+      },
+      {
+       "id": "fy3n7g0yxp",
+       "type": "player",
+       "role": "M",
+       "num": 1,
+       "team": "B",
+       "x": 60.95,
+       "y": 57.14
+      },
+      {
+       "id": "xu4s410yxp",
+       "type": "player",
+       "role": "M",
+       "num": 2,
+       "team": "B",
+       "x": 60.95,
+       "y": 76.19
+      }
+     ],
+     "lines": [
+      {
+       "id": "cw3p1l0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 24.76,
+         "y": 32.38
+        },
+        {
+         "x": 22.86,
+         "y": 28.57
+        }
+       ]
+      },
+      {
+       "id": "z198dr0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 41.9,
+         "y": 64.76
+        },
+        {
+         "x": 38.1,
+         "y": 57.14
+        }
+       ]
+      },
+      {
+       "id": "9vs72l0yxp",
+       "kind": "skate",
+       "color": "#dc2626",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 36.19,
+         "y": 53.33
+        },
+        {
+         "x": 26.67,
+         "y": 41.9
+        }
+       ]
+      },
+      {
+       "id": "nmoxe40yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 45.71,
+         "y": 7.62
+        },
+        {
+         "x": 53.33,
+         "y": 5.71
+        }
+       ]
+      },
+      {
+       "id": "6s3oag0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 7.62,
+         "y": 59.05
+        },
+        {
+         "x": 22.86,
+         "y": 28.57
+        }
+       ]
+      },
+      {
+       "id": "ukr6q20yxp",
+       "kind": "skate",
+       "color": "#dc2626",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 57.14,
+         "y": 22.86
+        },
+        {
+         "x": 49.52,
+         "y": 15.24
+        }
+       ]
+      },
+      {
+       "id": "26ow6y0yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 22.86,
+         "y": 28.57
+        },
+        {
+         "x": 53.33,
+         "y": 5.71
+        }
+       ]
+      },
+      {
+       "id": "v04qlh0yxp",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 4,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 68.57,
+         "y": 41.9
+        },
+        {
+         "x": 62.86,
+         "y": 32.38
+        }
+       ]
+      },
+      {
+       "id": "p4z4620yxp",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 4,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 53.33,
+         "y": 5.71
+        },
+        {
+         "x": 62.86,
+         "y": 32.38
+        }
+       ]
+      },
+      {
+       "id": "equ43f0yxp",
+       "kind": "carry",
+       "color": "#111827",
+       "step": 5,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 62.86,
+         "y": 32.38
+        },
+        {
+         "x": 83.81,
+         "y": 38.09
+        }
+       ]
+      }
+     ],
+     "formation": "Goal kick build-out",
+     "tags": [
+      "Build-out",
+      "Goal kick"
+     ],
+     "call": "Build"
+    },
+    {
+     "id": "cxeby10yym",
+     "name": "Everything play",
+     "minutes": 12,
+     "notes": "Every object and line this sport has.\nSecond line of notes.",
+     "view": "half",
+     "nets": true,
+     "captions": {
+      "1": "Step one caption",
+      "2": "Step two caption"
+     },
+     "stations": {
+      "n": 2,
+      "every": 6,
+      "names": [
+       "Shooting",
+       "Passing"
+      ],
+      "coaches": [
+       "Coach A",
+       "Coach B"
+      ],
+      "focus": [
+       "Quick release",
+       "Tape to tape"
+      ]
+     },
+     "objects": [
+      {
+       "id": "4ozx5n0yym",
+       "type": "player",
+       "x": 20,
+       "y": 15,
+       "team": "A",
+       "role": "F",
+       "num": 9,
+       "label": "9"
+      },
+      {
+       "id": "o1m5ib0yym",
+       "type": "coach",
+       "x": 40,
+       "y": 15,
+       "num": 1
+      },
+      {
+       "id": "58ruk10yym",
+       "type": "puck",
+       "x": 60,
+       "y": 15
+      },
+      {
+       "id": "jy167u0yym",
+       "type": "pucks",
+       "x": 80,
+       "y": 15
+      },
+      {
+       "id": "ffw3ng0yym",
+       "type": "cone",
+       "x": 100,
+       "y": 15
+      },
+      {
+       "id": "4in8kg0yym",
+       "type": "disc",
+       "x": 120,
+       "y": 15
+      },
+      {
+       "id": "92fv0e0yym",
+       "type": "pole",
+       "x": 140,
+       "y": 15
+      },
+      {
+       "id": "hy7v5q0yym",
+       "type": "net",
+       "x": 160,
+       "y": 15,
+       "rot": 90
+      },
+      {
+       "id": "16hiwt0yym",
+       "type": "minigoal",
+       "x": 20,
+       "y": 35
+      },
+      {
+       "id": "q7db3v0yym",
+       "type": "text",
+       "x": 40,
+       "y": 35,
+       "text": "Hello",
+       "size": 4,
+       "color": "#1d4ed8"
+      },
+      {
+       "id": "qflp3n0yym",
+       "type": "number",
+       "x": 60,
+       "y": 35,
+       "n": 3
+      },
+      {
+       "id": "sidk130yym",
+       "type": "hurdle",
+       "x": 80,
+       "y": 35
+      },
+      {
+       "id": "jxrpyk0yym",
+       "type": "ladder",
+       "x": 100,
+       "y": 35
+      },
+      {
+       "id": "zwddkq0yym",
+       "type": "mannequin",
+       "x": 120,
+       "y": 35
+      },
+      {
+       "id": "kbmpx60yym",
+       "type": "gear",
+       "x": 140,
+       "y": 35
+      }
+     ],
+     "lines": [
+      {
+       "id": "ymxlap0yym",
+       "kind": "skate",
+       "color": "#111827",
+       "step": 1,
+       "stop": true,
+       "end": "",
+       "actor": "4ozx5n0yym",
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "solid": true,
+       "op": 0.5,
+       "points": [
+        {
+         "x": 20,
+         "y": 60
+        },
+        {
+         "x": 30,
+         "y": 68
+        },
+        {
+         "x": 40,
+         "y": 56
+        }
+       ]
+      },
+      {
+       "id": "0fahx50yym",
+       "kind": "back",
+       "color": "#dc2626",
+       "step": 2,
+       "stop": false,
+       "end": "pivot",
+       "actor": null,
+       "width": 2,
+       "delay": 1,
+       "speed": 0.6,
+       "points": [
+        {
+         "x": 28,
+         "y": 65
+        },
+        {
+         "x": 38,
+         "y": 73
+        },
+        {
+         "x": 48,
+         "y": 61
+        }
+       ],
+       "snd": {
+        "0": "-",
+        "1": "whistle"
+       }
+      },
+      {
+       "id": "y5roe60yym",
+       "kind": "carry",
+       "color": "#2563eb",
+       "step": 3,
+       "stop": true,
+       "end": "screen",
+       "actor": null,
+       "width": 1,
+       "delay": 2,
+       "speed": 1.5,
+       "points": [
+        {
+         "x": 36,
+         "y": 70
+        },
+        {
+         "x": 46,
+         "y": 78
+        },
+        {
+         "x": 56,
+         "y": 66
+        }
+       ]
+      },
+      {
+       "id": "ps2was0yym",
+       "kind": "pass",
+       "color": "#16a34a",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 2,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 44,
+         "y": 75
+        },
+        {
+         "x": 54,
+         "y": 83
+        },
+        {
+         "x": 64,
+         "y": 71
+        }
+       ]
+      },
+      {
+       "id": "snualf0yym",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 2,
+       "stop": true,
+       "end": "pivot",
+       "actor": null,
+       "width": 1,
+       "delay": 1,
+       "speed": 0.6,
+       "points": [
+        {
+         "x": 52,
+         "y": 60
+        },
+        {
+         "x": 62,
+         "y": 68
+        },
+        {
+         "x": 72,
+         "y": 56
+        }
+       ]
+      }
+     ],
+     "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+     "useLines": {
+      "A": 2
+     }
+    }
+   ],
+   "book": true,
+   "formations": [],
+   "added": []
+  },
+  {
+   "id": "025h060yym",
+   "name": "Season practice 1",
+   "date": "2026-12-20",
+   "updated": 1797803904766,
+   "drills": [
+    {
+     "id": "jtkoqe0yym",
+     "name": "Everything drill",
+     "minutes": 12,
+     "notes": "Every object and line this sport has.\nSecond line of notes.",
+     "view": "half",
+     "nets": true,
+     "captions": {
+      "1": "Step one caption",
+      "2": "Step two caption"
+     },
+     "stations": {
+      "n": 2,
+      "every": 6,
+      "names": [
+       "Shooting",
+       "Passing"
+      ],
+      "coaches": [
+       "Coach A",
+       "Coach B"
+      ],
+      "focus": [
+       "Quick release",
+       "Tape to tape"
+      ]
+     },
+     "objects": [
+      {
+       "id": "4ozx5n0yym",
+       "type": "player",
+       "x": 20,
+       "y": 15,
+       "team": "A",
+       "role": "F",
+       "num": 9,
+       "label": "9"
+      },
+      {
+       "id": "o1m5ib0yym",
+       "type": "coach",
+       "x": 40,
+       "y": 15,
+       "num": 1
+      },
+      {
+       "id": "58ruk10yym",
+       "type": "puck",
+       "x": 60,
+       "y": 15
+      },
+      {
+       "id": "jy167u0yym",
+       "type": "pucks",
+       "x": 80,
+       "y": 15
+      },
+      {
+       "id": "ffw3ng0yym",
+       "type": "cone",
+       "x": 100,
+       "y": 15
+      },
+      {
+       "id": "4in8kg0yym",
+       "type": "disc",
+       "x": 120,
+       "y": 15
+      },
+      {
+       "id": "92fv0e0yym",
+       "type": "pole",
+       "x": 140,
+       "y": 15
+      },
+      {
+       "id": "hy7v5q0yym",
+       "type": "net",
+       "x": 160,
+       "y": 15,
+       "rot": 90
+      },
+      {
+       "id": "16hiwt0yym",
+       "type": "minigoal",
+       "x": 20,
+       "y": 35
+      },
+      {
+       "id": "q7db3v0yym",
+       "type": "text",
+       "x": 40,
+       "y": 35,
+       "text": "Hello",
+       "size": 4,
+       "color": "#1d4ed8"
+      },
+      {
+       "id": "qflp3n0yym",
+       "type": "number",
+       "x": 60,
+       "y": 35,
+       "n": 3
+      },
+      {
+       "id": "sidk130yym",
+       "type": "hurdle",
+       "x": 80,
+       "y": 35
+      },
+      {
+       "id": "jxrpyk0yym",
+       "type": "ladder",
+       "x": 100,
+       "y": 35
+      },
+      {
+       "id": "zwddkq0yym",
+       "type": "mannequin",
+       "x": 120,
+       "y": 35
+      },
+      {
+       "id": "kbmpx60yym",
+       "type": "gear",
+       "x": 140,
+       "y": 35
+      }
+     ],
+     "lines": [
+      {
+       "id": "ymxlap0yym",
+       "kind": "skate",
+       "color": "#111827",
+       "step": 1,
+       "stop": true,
+       "end": "",
+       "actor": "4ozx5n0yym",
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "solid": true,
+       "op": 0.5,
+       "points": [
+        {
+         "x": 20,
+         "y": 60
+        },
+        {
+         "x": 30,
+         "y": 68
+        },
+        {
+         "x": 40,
+         "y": 56
+        }
+       ]
+      },
+      {
+       "id": "0fahx50yym",
+       "kind": "back",
+       "color": "#dc2626",
+       "step": 2,
+       "stop": false,
+       "end": "pivot",
+       "actor": null,
+       "width": 2,
+       "delay": 1,
+       "speed": 0.6,
+       "points": [
+        {
+         "x": 28,
+         "y": 65
+        },
+        {
+         "x": 38,
+         "y": 73
+        },
+        {
+         "x": 48,
+         "y": 61
+        }
+       ],
+       "snd": {
+        "0": "-",
+        "1": "whistle"
+       }
+      },
+      {
+       "id": "y5roe60yym",
+       "kind": "carry",
+       "color": "#2563eb",
+       "step": 3,
+       "stop": true,
+       "end": "screen",
+       "actor": null,
+       "width": 1,
+       "delay": 2,
+       "speed": 1.5,
+       "points": [
+        {
+         "x": 36,
+         "y": 70
+        },
+        {
+         "x": 46,
+         "y": 78
+        },
+        {
+         "x": 56,
+         "y": 66
+        }
+       ]
+      },
+      {
+       "id": "ps2was0yym",
+       "kind": "pass",
+       "color": "#16a34a",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 2,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 44,
+         "y": 75
+        },
+        {
+         "x": 54,
+         "y": 83
+        },
+        {
+         "x": 64,
+         "y": 71
+        }
+       ]
+      },
+      {
+       "id": "snualf0yym",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 2,
+       "stop": true,
+       "end": "pivot",
+       "actor": null,
+       "width": 1,
+       "delay": 1,
+       "speed": 0.6,
+       "points": [
+        {
+         "x": 52,
+         "y": 60
+        },
+        {
+         "x": 62,
+         "y": 68
+        },
+        {
+         "x": 72,
+         "y": 56
+        }
+       ]
+      }
+     ],
+     "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+     "useLines": {
+      "A": 2
+     }
+    }
+   ],
+   "season": {
+    "id": "cmmm350yym",
+    "name": "Fall season",
+    "i": 0,
+    "n": 1,
+    "focus": "Passing",
+    "age": "U12",
+    "len": 60,
+    "arc": "build"
+   }
+  }
+ ],
+ "templates": [
+  {
+   "id": "nltzl50yym",
+   "name": "Two drill template",
+   "saved": 1797803904766,
+   "drills": [
+    {
+     "id": "hh9eal0yym",
+     "name": "Warm-up: dribble slalom",
+     "minutes": 10,
+     "notes": "Dribble in and out of the cones using both feet.\nSmall touches, head up between cones. Jog back and repeat.",
+     "view": "half",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "lhk71q0yxf",
+       "type": "player",
+       "x": 112,
+       "y": 35,
+       "role": "M",
+       "num": 1,
+       "team": "A"
+      },
+      {
+       "id": "frrkpm0yxf",
+       "type": "puck",
+       "x": 114.5,
+       "y": 35
+      },
+      {
+       "id": "emhyzn0yxf",
+       "type": "player",
+       "x": 112,
+       "y": 95,
+       "role": "M",
+       "num": 2,
+       "team": "A"
+      },
+      {
+       "id": "r8qdib0yxf",
+       "type": "puck",
+       "x": 114.5,
+       "y": 95
+      },
+      {
+       "id": "fux3dr0yxf",
+       "type": "cone",
+       "x": 128,
+       "y": 35
+      },
+      {
+       "id": "ya4om30yxf",
+       "type": "cone",
+       "x": 128,
+       "y": 95
+      },
+      {
+       "id": "30tv6t0yxf",
+       "type": "cone",
+       "x": 143,
+       "y": 35
+      },
+      {
+       "id": "dyr8k40yxf",
+       "type": "cone",
+       "x": 143,
+       "y": 95
+      },
+      {
+       "id": "ub8bpt0yxf",
+       "type": "cone",
+       "x": 158,
+       "y": 35
+      },
+      {
+       "id": "hxugtq0yxf",
+       "type": "cone",
+       "x": 158,
+       "y": 95
+      },
+      {
+       "id": "hkd8k20yxf",
+       "type": "cone",
+       "x": 173,
+       "y": 35
+      },
+      {
+       "id": "3xk5xg0yxf",
+       "type": "cone",
+       "x": 173,
+       "y": 95
+      }
+     ],
+     "lines": [
+      {
+       "id": "js13e30yxf",
+       "kind": "carry",
+       "color": "#111827",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 112,
+         "y": 35
+        },
+        {
+         "x": 128,
+         "y": 26
+        },
+        {
+         "x": 143,
+         "y": 44
+        },
+        {
+         "x": 158,
+         "y": 26
+        },
+        {
+         "x": 173,
+         "y": 44
+        },
+        {
+         "x": 188,
+         "y": 35
+        }
+       ]
+      },
+      {
+       "id": "hnrzsi0yxf",
+       "kind": "carry",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 112,
+         "y": 95
+        },
+        {
+         "x": 128,
+         "y": 86
+        },
+        {
+         "x": 143,
+         "y": 104
+        },
+        {
+         "x": 158,
+         "y": 86
+        },
+        {
+         "x": 173,
+         "y": 104
+        },
+        {
+         "x": 188,
+         "y": 95
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "u5b7ie0yym",
+     "name": "2v1 to goal",
+     "minutes": 15,
+     "notes": "F1 dribbles wide, F2 makes a run through the middle.\nD1 backpedals and delays.\nF1 passes across, F2 finishes first time.",
+     "view": "half",
+     "nets": true,
+     "captions": {},
+     "stations": {
+      "n": 0,
+      "every": 5,
+      "names": [],
+      "coaches": [],
+      "focus": []
+     },
+     "objects": [
+      {
+       "id": "abu5tq0yxf",
+       "type": "player",
+       "x": 130,
+       "y": 40,
+       "role": "F",
+       "num": 1,
+       "team": "A"
+      },
+      {
+       "id": "95ew3y0yxf",
+       "type": "player",
+       "x": 130,
+       "y": 90,
+       "role": "F",
+       "num": 2,
+       "team": "A"
+      },
+      {
+       "id": "grztux0yxf",
+       "type": "player",
+       "x": 160,
+       "y": 64,
+       "role": "D",
+       "num": 1,
+       "team": "B"
+      },
+      {
+       "id": "87ik9u0yxf",
+       "type": "player",
+       "x": 196,
+       "y": 64.76,
+       "role": "G",
+       "num": 1,
+       "team": "B"
+      },
+      {
+       "id": "spyz5g0yxf",
+       "type": "puck",
+       "x": 132.5,
+       "y": 40
+      },
+      {
+       "id": "daja2k0yxf",
+       "type": "pucks",
+       "x": 104,
+       "y": 64.76
+      },
+      {
+       "id": "iuubjv0yxf",
+       "type": "cone",
+       "x": 118,
+       "y": 20
+      },
+      {
+       "id": "9aucu60yxf",
+       "type": "cone",
+       "x": 118,
+       "y": 110
+      },
+      {
+       "id": "w23fh40yxf",
+       "type": "coach",
+       "x": 108,
+       "y": 122,
+       "num": 1
+      }
+     ],
+     "lines": [
+      {
+       "id": "tf2kyx0yxf",
+       "kind": "carry",
+       "color": "#111827",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 130,
+         "y": 40
+        },
+        {
+         "x": 148,
+         "y": 38
+        },
+        {
+         "x": 163,
+         "y": 45
+        }
+       ]
+      },
+      {
+       "id": "fnd1zo0yxf",
+       "kind": "skate",
+       "color": "#2563eb",
+       "step": 1,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 130,
+         "y": 90
+        },
+        {
+         "x": 150,
+         "y": 92
+        },
+        {
+         "x": 168,
+         "y": 84
+        }
+       ]
+      },
+      {
+       "id": "0icl6q0yxf",
+       "kind": "back",
+       "color": "#dc2626",
+       "step": 1,
+       "stop": true,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 160,
+         "y": 64
+        },
+        {
+         "x": 176,
+         "y": 66
+        }
+       ]
+      },
+      {
+       "id": "1csfae0yxf",
+       "kind": "pass",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 165,
+         "y": 46
+        },
+        {
+         "x": 168,
+         "y": 84
+        }
+       ]
+      },
+      {
+       "id": "c6xn4k0yxf",
+       "kind": "skate",
+       "color": "#111827",
+       "step": 2,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 163,
+         "y": 45
+        },
+        {
+         "x": 176,
+         "y": 50
+        },
+        {
+         "x": 185,
+         "y": 56
+        }
+       ]
+      },
+      {
+       "id": "6w60310yxf",
+       "kind": "shot",
+       "color": "#111827",
+       "step": 3,
+       "stop": false,
+       "end": "",
+       "actor": null,
+       "width": 1,
+       "delay": 0,
+       "speed": 1,
+       "points": [
+        {
+         "x": 168,
+         "y": 84
+        },
+        {
+         "x": 199,
+         "y": 58
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "library": [
+  {
+   "id": "oo0omx0yym",
+   "tags": [
+    "warmup"
+   ],
+   "saved": 1797803904766,
+   "lastUsed": 0,
+   "uses": 2,
+   "drill": {
+    "id": "hh9eal0yym",
+    "name": "Warm-up: dribble slalom",
+    "minutes": 10,
+    "notes": "Dribble in and out of the cones using both feet.\nSmall touches, head up between cones. Jog back and repeat.",
+    "view": "half",
+    "nets": true,
+    "captions": {},
+    "stations": {
+     "n": 0,
+     "every": 5,
+     "names": [],
+     "coaches": [],
+     "focus": []
+    },
+    "objects": [
+     {
+      "id": "lhk71q0yxf",
+      "type": "player",
+      "x": 112,
+      "y": 35,
+      "role": "M",
+      "num": 1,
+      "team": "A"
+     },
+     {
+      "id": "frrkpm0yxf",
+      "type": "puck",
+      "x": 114.5,
+      "y": 35
+     },
+     {
+      "id": "emhyzn0yxf",
+      "type": "player",
+      "x": 112,
+      "y": 95,
+      "role": "M",
+      "num": 2,
+      "team": "A"
+     },
+     {
+      "id": "r8qdib0yxf",
+      "type": "puck",
+      "x": 114.5,
+      "y": 95
+     },
+     {
+      "id": "fux3dr0yxf",
+      "type": "cone",
+      "x": 128,
+      "y": 35
+     },
+     {
+      "id": "ya4om30yxf",
+      "type": "cone",
+      "x": 128,
+      "y": 95
+     },
+     {
+      "id": "30tv6t0yxf",
+      "type": "cone",
+      "x": 143,
+      "y": 35
+     },
+     {
+      "id": "dyr8k40yxf",
+      "type": "cone",
+      "x": 143,
+      "y": 95
+     },
+     {
+      "id": "ub8bpt0yxf",
+      "type": "cone",
+      "x": 158,
+      "y": 35
+     },
+     {
+      "id": "hxugtq0yxf",
+      "type": "cone",
+      "x": 158,
+      "y": 95
+     },
+     {
+      "id": "hkd8k20yxf",
+      "type": "cone",
+      "x": 173,
+      "y": 35
+     },
+     {
+      "id": "3xk5xg0yxf",
+      "type": "cone",
+      "x": 173,
+      "y": 95
+     }
+    ],
+    "lines": [
+     {
+      "id": "js13e30yxf",
+      "kind": "carry",
+      "color": "#111827",
+      "step": 1,
+      "stop": false,
+      "end": "",
+      "actor": null,
+      "width": 1,
+      "delay": 0,
+      "speed": 1,
+      "points": [
+       {
+        "x": 112,
+        "y": 35
+       },
+       {
+        "x": 128,
+        "y": 26
+       },
+       {
+        "x": 143,
+        "y": 44
+       },
+       {
+        "x": 158,
+        "y": 26
+       },
+       {
+        "x": 173,
+        "y": 44
+       },
+       {
+        "x": 188,
+        "y": 35
+       }
+      ]
+     },
+     {
+      "id": "hnrzsi0yxf",
+      "kind": "carry",
+      "color": "#2563eb",
+      "step": 1,
+      "stop": false,
+      "end": "",
+      "actor": null,
+      "width": 1,
+      "delay": 0,
+      "speed": 1,
+      "points": [
+       {
+        "x": 112,
+        "y": 95
+       },
+       {
+        "x": 128,
+        "y": 86
+       },
+       {
+        "x": 143,
+        "y": 104
+       },
+       {
+        "x": 158,
+        "y": 86
+       },
+       {
+        "x": 173,
+        "y": 104
+       },
+       {
+        "x": 188,
+        "y": 95
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "roster": {
+  "A": [
+   {
+    "name": "Alex",
+    "num": 9
+   },
+   {
+    "name": "Jo",
+    "num": 4
+   }
+  ],
+  "B": []
+ }
+}

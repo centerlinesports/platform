@@ -1,0 +1,8 @@
+{"app":"Practice Planner","version":3,"exported":"2027-06-01T12:00:00.000Z","futureTopLevel":{"x":1},"plans":[
+ {"id":"nwplan1","name":"From a newer app","date":"2027-06-01","updated":1780315200000,"futurePlanKey":"keep me","drills":[
+  {"id":"nwd1","name":"Newer drill","minutes":10,"view":"full","nets":true,"futureDrillKey":[1,2,3],"objects":[
+   {"id":"p1","type":"player","x":40,"y":40,"team":"A","num":5,"futureObjKey":"hat"},
+   {"id":"h1","type":"hologram","x":60,"y":30}],
+   "lines":[
+   {"id":"l1","kind":"skate","color":"#111827","step":1,"actor":"p1","curve":0.4,"futureLineKey":{"a":1},"points":[{"x":40,"y":40},{"x":60,"y":40}]},
+   {"id":"l2","kind":"teleport","color":"#16a34a","step":2,"points":[{"x":60,"y":40},{"x":100,"y":40}]}]}]}]}

@@ -372,6 +372,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.21',items:()=>[
+    'Old plans always open. Plans and backup files from any earlier version import with nothing left out, and a drawing that uses something the app no longer has shows as a plain line or a label instead of disappearing.',
+    '🔊 Fixed: a sound you picked for a line by hand (🟣 Pro) is now kept after you close and reopen the app.']},
   {v:'2026.12.20.20',items:()=>[
     '⌂ Home button. If your Center Line Home Screen icon shows the main page (you tapped Full website in the app folder), opening an app from there now shows a ⌂ Home button at the top left that takes you back to the main page. From the folder it still says Apps.']},
   {v:'2026.12.20.19',items:()=>[
