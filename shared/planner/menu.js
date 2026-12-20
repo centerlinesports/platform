@@ -367,6 +367,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.14',items:()=>[
+    '💬 Ask a question can now answer with ✨ AI, at every level. Switch on ✨ AI answers under the chat and ask in your own words, like “how do I make the players run at the same time?”. The AI knows the whole How to use guide and what you are looking at (your level, the screen, iPhone or Mac), answers in a few plain sentences with the exact buttons, and links the parts of the guide it used.',
+    'It uses the AI you set up for the ✨ tools: your own key (Claude, ChatGPT or Gemini), or your Claude app by copy and paste, which now works at 🟢 Rookie and 🔵 Coach too for questions. With a Claude key the guide is cached: the first question costs about 12¢ on Opus (6¢ on Sonnet, under 1¢ on Haiku), the next ones within 5 minutes under 1¢. With the switch off, answers come from the guide on your device, as before.']},
   {v:'2026.12.20.13',items:()=>[
     '🟣 Pro: AI with your Claude app, no key. Have the Claude app or claude.ai? Pick ⚙︎ Settings → ✨ AI key → Claude app. Each ✨ tool then copies its request: paste it into Claude, copy Claude’s answer, come back and tap 📋 Paste answer, and the drill or plan is drawn. Free with your Claude subscription.',
     'A practice plan is one request (Claude draws every drill in the same answer), and a season is one request plus one for every 6 drills you draw. For 📷 photo to drill, attach the same photo in Claude.']},

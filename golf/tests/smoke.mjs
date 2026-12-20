@@ -245,12 +245,12 @@ for (const dev of DEVICES.filter(d => !ONLY || d.name === ONLY)) {
   await test(D, '💬 Ask a question answers from the guide', async () => {
     await tap(page, '#menuBtn'); await tap(page, '[data-act="ask"]');
     await page.waitForSelector('#askBody .hclog');
-    await page.fill('#askBody input', 'How do skins work?'); await page.press('#askBody input', 'Enter');
+    await page.fill('#askBody form input', 'How do skins work?'); await page.press('#askBody form input', 'Enter');
     await page.waitForSelector('#askBody .msg.bot .ans');
     const a = await page.textContent('#askBody .msg.bot:last-child .ans');
     ok(/Skins/.test(a) && /ties/.test(a) && /skins and Nassau/.test(a), a);
     ok(/how-to\.html#playing-with-others-skins-and-nassau$/.test(await page.getAttribute('#askBody .msg.bot:last-child .ans a', 'href')), 'guide link');
-    await page.fill('#askBody input', 'banana smoothie recipe'); await page.press('#askBody input', 'Enter');
+    await page.fill('#askBody form input', 'banana smoothie recipe'); await page.press('#askBody form input', 'Enter');
     await page.waitForFunction(() => /couldn't find/.test(document.querySelector('#askBody .msg.bot:last-child').textContent));
     await page.screenshot({ path: path.join(out, `${D}-ask.png`) });
     await tap(page, '#sheet [data-act="close"]');
@@ -1019,7 +1019,7 @@ for (const D of ['iPhone 320', 'Mac']) {
     try {
       await p.evaluate(() => document.querySelector('#menuBtn').click());
       await p.locator('[data-act="ask"]').first().click();
-      await p.fill('#askBody input', 'How do skins work?'); await p.press('#askBody input', 'Enter');
+      await p.fill('#askBody form input', 'How do skins work?'); await p.press('#askBody form input', 'Enter');
       await p.waitForSelector('#askBody .msg.bot .ans'); await p.waitForTimeout(1500);
       ok(!(await p.$('#updPop')), 'popup appeared after Ask a question read the changed guide');
       await p.reload(); await p.waitForTimeout(1500);

@@ -814,9 +814,17 @@ The password is stored only on that device. It keeps out casual edits but is not
 ### Ask a question (help chat)
 Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Help → Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*
 - The answer is the matching part of this guide, with the section it comes from and **Open in guide ↗** to read the rest. When other parts match closely, they show under **Also in the guide**.
-- It searches this guide on your device: no internet needed once the app has opened online, no account, and your questions are not sent anywhere.
+- With ✨ AI answers off (the start), it searches this guide on your device: no internet needed once the app has opened online, no account, and your questions are not sent anywhere.
 - It matches words, not meaning, so if an answer misses, try the name of the button or tool (for example *pivot*, *board pass*, *roster*). Questions about things the guide doesn't cover get *I couldn't find that in the guide*.
 - The chat stays while the app is open, so you can close it, try something on the field, and come back.
+
+#### ✨ AI answers (optional, every level)
+Switch on **✨ AI answers** under the chat and ask in your own words, for example *how do I make two players move at the same time?* or *why can't I see the 3D button?*
+- The AI reads this whole guide plus what you're looking at now (your level, the screen, the open plan and drill, and whether you're on an iPhone, iPad or Mac), then answers in a few plain sentences or steps with the exact buttons, like **⚙︎ Settings → Look**. If a feature is hidden at your level, it says which level shows it.
+- Under each answer, **In the guide** links open the sections it used, so you can check it. If the AI can't be reached, you get the guide's own answer instead.
+- It uses the AI you set up for the ✨ tools: your own key (Claude, ChatGPT or Gemini), or **🟣 your Claude app** by copy and paste. For questions, the Claude app works at every level, 🟢 Rookie and 🔵 Coach too. Switch it on with no AI set up and the chat offers **🟣 Use my Claude app** or **📋 Paste an AI key** right there. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional) for getting a key.
+- Cost with a key: each question sends the whole guide (about 25,000 tokens). With a Claude key the guide is cached for 5 minutes, so the first question costs about 12¢ on Claude Opus (about 6¢ on Sonnet, under 1¢ on Haiku; pick the model in ⚙︎ Settings → ✨ AI key) and each next question within 5 minutes under 1¢. ChatGPT and Gemini cache it on their own. With the Claude app it's free with your subscription.
+- Privacy: your question, the guide and the few lines about your screen go to the AI you picked. Roster names, plans and drills are not sent. With the switch off, nothing leaves your device.
 
 ---
 
