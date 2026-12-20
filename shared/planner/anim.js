@@ -25,7 +25,8 @@ export function buildTimeline(){
       if(actor) claimed.add(actor);
       if(isCarry(l.kind)){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
       const ao=actor&&objById(actor), res=ao&&ao.type==='resurfacer';
-      const move=Math.max(0.3,S.len/((res?7:KIND[l.kind].speed)*(l.speed||1))), delay=Math.max(0,+l.delay||0), dur=delay+move;
+      // A kind with a fixed time (hockey's 🏒 Faceoff: whistle, lean in, drop) takes that long whatever its length.
+      const K=KIND[l.kind], move=K.dur?K.dur/(l.speed||1):Math.max(0.3,S.len/((res?7:K.speed)*(l.speed||1))), delay=Math.max(0,+l.delay||0), dur=delay+move;
       tracks.push({l,S,actor,puck,dur,move,delay,res,trail:res&&ao.style==='trail'});
       const e=S.pts[S.pts.length-1];
       if(actor){ pos[actor]={x:e.x,y:e.y}; if(res){ const q=at(S,Math.max(0,S.len-1)); pos[actor].rot=Math.atan2(e.y-q.y,e.x-q.x)*180/Math.PI; } }
@@ -35,11 +36,15 @@ export function buildTimeline(){
   }
   return steps;
 }
+// 🏒 Faceoff (KIND hold): the puck waits in the official's hand for the first part of the line,
+// then drops onto the dot quickly. f is the share of the line's time gone; this is the share of
+// its length the puck has moved.
+export const dropF=(tr,f)=>{ const K=KIND[tr.l.kind]; return K&&K.hold?(f<K.hold?0:Math.min(1,(f-K.hold)/(K.fall||.12))):f; };
 export function computeFrame(){
   const st=G.A.steps[G.A.si], pos=clone(st.startPos), ghosts=[], trails=[], t=Math.max(0,G.A.t);
   for(let j=0;j<G.A.si;j++) for(const tr of G.A.steps[j].tracks) if(tr.trail) trails.push(tr.S.pts);
   const flying=new Set();
-  for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), d=f*tr.S.len, p=at(tr.S,d), inAir=!isSkate(tr.l.kind)&&f>0&&f<1;
+  for(const tr of st.tracks){ const f=dropF(tr,Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur)))), d=f*tr.S.len, p=at(tr.S,d), inAir=!isSkate(tr.l.kind)&&f>0&&f<1;
     if(tr.trail&&d>0.2){ const a=tr.S.pts.filter((q,i)=>tr.S.cum[i]<d); a.push({x:p.x,y:p.y}); trails.push(a); }
     if(tr.actor){ pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; if(inAir) flying.add(tr.actor); } else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind),inAir});
     if(isCarry(tr.l.kind)){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }

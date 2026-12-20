@@ -150,7 +150,7 @@ for (const dev of DEVICES) {
     ok(!(await page.locator('#tools [data-act=tool][data-v=ref]').count()), 'Referee is in the People flyout, not loose');
     await page.click('#tools [data-act=toolGroup][data-v=people]');
     const items = await page.$$eval('#toolFly [data-v]', bs => bs.map(b => b.dataset.v));
-    ok(items.join() === 'player,coach,ref,linesman', items.join());
+    ok(items.join() === 'player,coach,ref,linesman,drop', items.join());
     const fr = await page.locator('#toolFly').boundingBox(), vw = page.viewportSize().width;
     ok(fr.x >= 0 && fr.x + fr.width <= vw, `flyout inside the window: ${JSON.stringify(fr)} / ${vw}`);
     await page.click('#toolFly [data-v=ref]');
@@ -1268,7 +1268,7 @@ for (const dev of DEVICES) {
     ok(!s.book && s.books === 1 && /Plans/.test(s.tabs[0]) && /Playbook/.test(s.tabs[1]), JSON.stringify(s));
     await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
     s = await p.evaluate(() => ({ plays: plan.drills.length, list: document.querySelectorAll('#pbList .pbi').length, calls: plan.drills.map(d => d.call), inPlans: [...document.querySelectorAll('#planList .pitem')].some(e => /Playbook/.test(e.textContent)) }));
-    ok(s.plays === 11 && s.list === 11 && s.calls.includes('PP1') && s.calls.includes('PK1') && !s.inPlans, JSON.stringify(s));
+    ok(s.plays === 12 && s.list === 12 && s.calls.includes('PP1') && s.calls.includes('PK1') && !s.inPlans, JSON.stringify(s));
     // Tag filter
     await p.click('#pbChips [data-v="Penalty kill"]');
     const pk = await p.evaluate(() => [...document.querySelectorAll('#pbList .pbi b')].map(b => b.textContent));
@@ -1302,7 +1302,7 @@ for (const dev of DEVICES) {
       ok(await p.evaluate(m => document.querySelector(m === 'sheet' ? '#printArea .cs section' : '#printArea .wb') !== null, m), 'print ' + m); }
     // Saved like any plan: the new and flipped plays survive a reload
     await p.reload(); await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
-    ok(await p.evaluate(() => db.plans.filter(x => x.book).length === 1 && db.plans.find(x => x.book).drills.length === 13), 'reload');
+    ok(await p.evaluate(() => db.plans.filter(x => x.book).length === 1 && db.plans.find(x => x.book).drills.length === 14), 'reload');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });
