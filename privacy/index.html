@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · Center Line Sports</title>
+  <meta name="description" content="How the free Center Line Sports apps handle your information: your plans stay on your device, no ads, no account, no selling data.">
+  <link rel="canonical" href="https://centerlinesports.app/privacy/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="Center Line Sports blog" href="/blog/feed.xml">
+  <meta name="theme-color" content="#0b1f3a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Center Line Sports">
+  <meta property="og:url" content="https://centerlinesports.app/privacy/">
+  <meta property="og:title" content="Privacy · Center Line Sports">
+  <meta property="og:description" content="How the free Center Line Sports apps handle your information: your plans stay on your device, no ads, no account, no selling data.">
+  <meta property="og:image" content="https://centerlinesports.app/assets/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/blog/blog.css?v=5">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="/">CENTER LINE SPORTS</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/#sports">Sports</a>
+      <a href="/features/">Features</a>
+      <a href="/#games">Games</a>
+      <a href="/#see-apps">Apps</a>
+      <a href="/blog/">Blog</a>
+      <a href="/about/">About</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+  </header>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Privacy</div>
+      <h1>Your plans stay on your device.</h1>
+      <p>What the apps keep, what leaves your device, and who gets it.</p>
+    </div>
+  </section>
+  <main>
+    <article>
+      <p class="date">Last updated <time datetime="2026-12-20">December 20, 2026</time></p>
+      <p>Center Line Sports is run by me, Kurt Crockett, on my own. The short version: <strong>no account, no ads, no tracking for advertising, and I never sell or rent anyone's information.</strong> Almost everything you make stays on your own device.</p>
+
+      <h2>What stays on your device</h2>
+      <p>Practice plans, drills, playbooks, rosters and player names, notes, golf rounds, settings, and any AI key you enter are saved in your browser on your device. They aren't sent to me, and I can't see them. Export makes a backup file that you keep.</p>
+
+      <h2>What leaves your device, and only when you use it</h2>
+      <ul>
+        <li><strong>✨ AI tools</strong> (optional): your request, and a photo if you add one, goes straight from your device to the AI service you picked (Anthropic's Claude, OpenAI's ChatGPT or Google's Gemini) using your own key. With the Claude app option, you copy and paste it yourself. It never passes through me. That service's privacy policy applies.</li>
+        <li><strong>Sync</strong> (optional): your plans or rounds are encrypted on your device and saved to a secret Gist in your own GitHub account, using a token you create. GitHub only ever sees scrambled data.</li>
+        <li><strong>Drill exchange</strong>: when you tap Share, the drill, its name and notes, and the coach and team name you typed are sent through a small Cloudflare service I run and published on the site for every coach to see. Your plans, roster and player names are not sent. Reporting a drill sends the drill and the reason.</li>
+        <li><strong>Share links</strong>: a drill or plan link holds the drill itself in the link. It goes only where you send it.</li>
+        <li><strong>Golf Stats course search</strong>: "Near me" sends your rough location (rounded to about a kilometer) to OpenGolfAPI to find nearby courses. GPS shot distances are worked out on your device.</li>
+        <li><strong>Zamboni Race</strong>: phones connect to the big screen through a free matching service (PeerJS), which sees the connection but not your other data.</li>
+        <li><strong>Contact form</strong>: your name, email and message are emailed to me through Web3Forms so I can reply. I use them only to answer you.</li>
+      </ul>
+
+      <h2>Usage counts</h2>
+      <p>The site is hosted on GitHub Pages, which, like any web host, sees your IP address and browser when pages load. If I turn on usage counts (GoatCounter), they count page views and which features are used, with no cookies, nothing personal, and nothing stored on your device, they're skipped if your browser asks not to be tracked, and you can turn them off in Settings.</p>
+
+      <h2>Children and players</h2>
+      <p>The apps are made for coaches, parents and other adults. I don't knowingly collect any information from children. Player names and rosters that coaches enter stay on the coach's device and are never sent to me. Please don't share players' personal details in the drill exchange or in links. If you think a child's information reached me, <a href="/contact/">tell me</a> and I'll delete it.</p>
+
+      <h2>Removing your information</h2>
+      <p>To remove everything on a device, delete the plans in the app or clear the site's data in your browser. To remove a drill you shared to the exchange, or anything you sent through the contact form, <a href="/contact/">send me a message</a>.</p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, I'll update this page and the date at the top. See also the <a href="/terms/">Terms of Use</a> and the <a href="/license/">License</a>.</p>
+    </article>
+  </main>
+  <footer>© <span id="year">2026</span> Center Line Sports. All rights reserved. · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/blog/feed.xml">RSS</a> · <a href="/about/">About</a> · <a href="/faq/">FAQ</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/privacy/" aria-current="page">Privacy</a> · <a href="/license/">License</a></footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

@@ -342,15 +342,17 @@ An iOS-style app folder for coaches who put the homepage itself on their Home Sc
 
 ## 7. Blog, About, FAQ, and Contact pages
 
-These pages share one look (`blog/blog.css`): the same header menu, a navy hero with the red center-line stripe, and the same footer (Home · Blog · RSS · About · FAQ · Contact · Terms).
+These pages share one look (`blog/blog.css`): the same header menu, a navy hero with the red center-line stripe, and the same footer (Home · Blog · RSS · About · FAQ · Contact · Terms · Privacy · License).
 
 | Page | Path | Contents |
 |---|---|---|
-| About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, the business card (front PNG from `brand/business-card/`, tilted -3.5° with a shadow), values, contact panel |
+| About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software architect/engineer, 10 years coaching hockey), at-a-glance facts, the business card (front PNG from `brand/business-card/`, tilted -3.5° with a shadow), values, contact panel |
 | Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (every live app; Practice plans, Playbook, AI (your key: drills, practices, season, photo → drill; same in every planner since they share shared/planner/ai.js and season.js), Field sizes, Starter drills (drills + drawn practices, counted from each sport's STARTER_PACK and STARTER_PLANS), Lineups & rotations, Best for, then an "Every practice planner also has" strip for features every planner shares; no Stats column since only Golf tracks stats, so Golf says so under Best for; turns into cards under 720px), then six sections, biggest first: AI coach (incl. 📅 Plan a whole season), Plan and run practice (incl. 📝 Practice review), See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Volleyball/Baseball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
-| FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
+| FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Tap-to-open questions (including what happens to plans if an app changes or goes away, and privacy), then "Didn't find your answer?" linking to Contact |
 | Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
 | Terms of Use | [`/terms/`](https://centerlinesports.app/terms/) | Plain-English terms in Kurt's own name (not a company), with an effective date at the top: free and "as is"; what stays on the device and what leaves it (AI to the provider on the coach's own key, sync to their own Gist, shared drills to the exchange, GoatCounter usage counts only if turned on, PeerJS, OpenGolfAPI, Web3Forms); no ads, no account, no selling data; kids' info (rosters stay on the device, don't share kids' details in the exchange); coaches keep their own backups; may change or end, with a promise of a few weeks' notice in the apps and on the site reminding coaches to Export; drill exchange rules; coaching safety; name and logo; limits on liability; indemnification; Colorado law; severability; changes; contact form for questions and takedowns. Linked from every site footer (homepage, blog, About, FAQ, Contact, Features), not from the app pages. Keep the data section in step with the apps when a feature starts sending anything off the device |
+| Privacy | [`/privacy/`](https://centerlinesports.app/privacy/) | What stays on the device (everything coaches make, rosters, AI keys) and what leaves it only when used: AI (straight to the coach's chosen provider), Gist sync (their own GitHub), drill exchange (drill + coach/team name via the Cloudflare Worker, published), share links, Golf "Near me" (rough location to OpenGolfAPI), Zamboni Race (PeerJS matching), contact form (Web3Forms). GitHub Pages logs, GoatCounter if turned on, children/COPPA, removal. **Update it whenever a feature starts sending data anywhere new.** |
+| License | [`/license/`](https://centerlinesports.app/license/) | The `LICENSE` text as a readable page. If `LICENSE` changes, paste the new text into `license/index.html` too (one line per paragraph or list item) |
 
 ### Blog (`/blog/`)
 
@@ -372,7 +374,7 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 
 - **Blog home:** a navy hero with the red center-line stripe, then a grid of post cards (image, date, title, summary, "Read post →"). Cards fill two or three columns depending on screen width.
 - **Post page:** "← All posts", the date, title, and summary in the hero, then the article (about 760px wide) with screenshots and captions, a navy call-to-action box with buttons to the app, and links to the other posts.
-- **Shared header and footer:** the same menu as the homepage, Sports · Features · Games · Apps · Blog · About · FAQ · Contact (the first three point back to `/#sports`, `/#games`, and `/#see-apps`), with the current page highlighted. The footer has Home, Blog, RSS, About, FAQ, Contact, and Terms links.
+- **Shared header and footer:** the same menu as the homepage, Sports · Features · Games · Apps · Blog · About · FAQ · Contact (the first three point back to `/#sports`, `/#games`, and `/#see-apps`), with the current page highlighted. The footer has Home, Blog, RSS, About, FAQ, Contact, Terms, Privacy and License links.
 - **Styles:** everything lives in `blog/blog.css`, with the same brand colors as the homepage.
 - **Each page's `<head>`:** title, description, canonical URL, site icons, a link to the RSS feed, and link-preview tags using the post's image.
 
@@ -691,6 +693,8 @@ Where the notice appears:
 | Golf Stats | Header comment in `golf/golf.js` and `golf/index.html`, and a line at the bottom of the ⋯ menu |
 | Zamboni Race | HTML comment in each page of `zamboni-race/public/` and a line on the start screen under the version |
 | `apps/index.html`, `404.html` | HTML comment at the top |
+
+Terms, Privacy and License pages: see section 7. They're linked from every site footer, and Terms · Privacy sit next to the © line in planner Settings → Data, the Golf ⋯ menu and the Zamboni Race start screen.
 
 To change the year or wording, edit `COPYRIGHT` in `shared/planner/build.mjs` and rebuild the planners, then search the repo for "All rights reserved" for the other spots. Copying can't be stopped technically (anything a browser runs can be saved); the license is what gives legal footing to ask a copy to be taken down (for example with a DMCA notice to its host).
 
