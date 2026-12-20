@@ -37,6 +37,7 @@ import '../../shared/planner/sync.js';
 import '../../shared/planner/actions.js';
 import '../../shared/planner/tour.js';
 import '../../shared/planner/bench.js';
+import '../../shared/planner/review.js';
 import '../../shared/planner/playbook.js';
 import '../../shared/planner/exchange.js';
 import '../../shared/planner/view3d.js';
