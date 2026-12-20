@@ -12,7 +12,7 @@ import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow
 import { openAsk } from './ask.js';
 import { AI_ACT } from './ai.js';
 import { assignRoster, fillLines, linesData, makeGroups, openAttend, openTeam, openUseLines, rosAdd, rosDel, rosPasteGo, setRoster, teamSaved, useLinesGo, LINE_SETS } from './people.js';
-import { applyView, refresh, renderAll, renderAnimBar, renderCtx, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderStnChart, renderTools, renderUI, setTool, toolGroup, lastIn, closeFly, renderFly } from './render.js';
+import { applyView, refresh, renderAll, renderAnimBar, renderCtx, closePop, ctxPopEl, renderDrawer, renderDrillList, renderHeader, renderLines, renderObjects, renderPlanList, renderRink, renderStnChart, renderTools, renderUI, setTool, toolGroup, lastIn, closeFly, renderFly } from './render.js';
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
 import { openLastTeam, openParentShare, pvBack, pvClose, pvGo, pvPreview, pvShare, pvStop, pvSyncSetup, pvWatch } from './parents.js';
 import { samplePlan } from 'sport/samples.js';
@@ -91,6 +91,7 @@ export const ACT={
   img:saveImage, pdf:savePDF, planPdf:savePlanPDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
   eraseLines:()=>{ if(!G.drill.lines.length&&!G.drill.objects.length) return; if(!confirm(`Erase everything drawn on “${G.drill.name||'this drill'}”? (You can undo.)`)) return; pushUndo(); G.drill.lines=[]; G.drill.objects=[]; G.selection=null; G.drawing=null; animReset(true); commit(); toast('Drawing erased — tap Undo to bring it back'); },
   clearSel:()=>{ G.selection=null; refresh(); },
+  ctxPop:b=>{ const v=b.dataset.v; if(G.ctxPop===v) closePop(); else { G.ctxPop=v; renderCtx(); } }, // line menu pickers (render.js)
   exportPlan:()=>exportPlans([G.plan],slug(G.plan.name)+'.json'),
   exportAll:()=>backupNow(),
   runStart:()=>runStart(false), runStop, runToggle, runPrev:()=>runGo(-1), runNext:()=>runGo(1),
@@ -176,8 +177,9 @@ document.addEventListener('click',e=>{
   if(G.tapDone&&G.tapDone.b===b&&Date.now()-G.tapDone.t<1000){ G.tapDone=null; e.preventDefault(); return; }
   const f=ACT[b.dataset.act]; if(f){ e.preventDefault(); f(b,e); }
 });
-ctxEl.addEventListener('change',e=>{ if(e.target.dataset.act==='rid'){ const o=selPlayer(); if(o){ pushUndo(); setRoster(o,e.target.value); commit(); } return; }
-  if(e.target.dataset.act==='actor'){ const l=selLine(); if(l){ pushUndo(); l.actor=e.target.value||null; commit(); } } });
+const ctxChange=e=>{ if(e.target.dataset.act==='rid'){ const o=selPlayer(); if(o){ pushUndo(); setRoster(o,e.target.value); commit(); } return; }
+  if(e.target.dataset.act==='actor'){ const l=selLine(); if(l){ pushUndo(); l.actor=e.target.value||null; commit(); } } };
+ctxEl.addEventListener('change',ctxChange); ctxPopEl.addEventListener('change',ctxChange); // Moves lives in the line menu's ⋯ More
 $('#drillSel').addEventListener('change',e=>openDrill(e.target.value));
 $('#speedSel').addEventListener('change',e=>{ G.speedMul=parseFloat(e.target.value)||1; });
 $('#pName').addEventListener('input',e=>{ G.plan.name=e.target.value; touch(); save(); renderPlanList(); renderHeader(); });
@@ -223,7 +225,7 @@ document.addEventListener('keydown',e=>{
   if(mod&&e.key.toLowerCase()==='y'){ e.preventDefault(); redo(); return; }
   if(mod&&e.key.toLowerCase()==='c'&&getSel()){ e.preventDefault(); copySel(); return; }
   if(mod&&e.key.toLowerCase()==='v'&&G.clip){ e.preventDefault(); pasteAt(null); return; }
-  if(e.key==='Escape'){ if(G.drawing) G.drawing=null; else G.selection=null; refresh(); return; }
+  if(e.key==='Escape'){ if(G.ctxPop){ closePop(); return; } if(G.drawing) G.drawing=null; else G.selection=null; refresh(); return; }
   if(e.key==='Enter'&&G.drawing&&G.drawing.points.length>=2){ e.preventDefault(); finishDrawing(false); return; }
   if((e.key==='Delete'||e.key==='Backspace')&&getSel()){ e.preventDefault(); delSel(); }
 });

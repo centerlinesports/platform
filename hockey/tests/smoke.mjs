@@ -213,6 +213,7 @@ for (const dev of DEVICES) {
     await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down();
     for (let i = 1; i <= 6; i++) await page.mouse.move(hb.x + hb.width / 2 + e.dx / n * i * 4, hb.y + hb.height / 2 + e.dy / n * i * 4);
     await page.mouse.up();
+    await page.click('#ctx [data-act=ctxPop][data-v=more]'); // Shade lives in the line menu's ⋯ More
     await page.click('[data-act=laneFade][data-v=solid]'); await page.click('[data-act=laneOp][data-v="0.65"]');
     const after = await page.evaluate(() => { const l = drill.lines.find(l => l.kind === 'lane'); return { w: l.width || 1, solid: !!l.solid, op: l.op }; });
     ok(after.w > lane.w && after.solid && after.op === 0.65, JSON.stringify({ lane, after }));
@@ -1527,12 +1528,12 @@ for (const dev of DEVICES) {
     ok(/passHard/.test(E[3]) && /slap/.test(E[4]) && /post/.test(E[4]), 'hard pass, slap shot at the post: ' + E[3] + ' / ' + E[4]);
     ok(/goal/.test(r.noGoalie.join(' ')), 'no goalie: a goal and the horn: ' + r.noGoalie.join(' '));
     // 🟣 Pro: pick a line's own sound. The test browser starts in Pro.
-    const own = await p.evaluate(() => { openDrill(plan.drills[1].id); const l = G.drill.lines.find(x => x.kind === 'shot'); G.selection = { kind: 'line', id: l.id }; renderCtx();
-      const sels = [...document.querySelectorAll('#ctx select[data-act=lnSnd], select[data-act=lnSnd]')]; const s0 = sels.find(x => x.dataset.v === '0');
+    const own = await p.evaluate(() => { openDrill(plan.drills[1].id); const l = G.drill.lines.find(x => x.kind === 'shot'); G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); // the Sound picker lives in the line menu's ⋯ More
+      const sels = [...document.querySelectorAll('#ctxPop select[data-act=lnSnd]')]; const s0 = sels.find(x => x.dataset.v === '0');
       s0.value = 'oneTimer'; s0.dispatchEvent(new Event('change', { bubbles: true })); const s1b = document.querySelector('select[data-act=lnSnd][data-v="1"]'); s1b.value = '-'; s1b.dispatchEvent(new Event('change', { bubbles: true }));
       const l2 = G.drill.lines.find(x => x.id === l.id); G.A = null; animInit(); const names = G.A.steps.flatMap((st, i) => stepEvents(G.A.steps, i).map(e => e.name)); G.A = null;
       const vis = !!document.querySelector('select[data-act=lnSnd]').offsetParent; G.settings.level = 'coach'; applyLevel(); renderCtx(); const coachHidden = [...document.querySelectorAll('select[data-act=lnSnd]')].every(x => !x.offsetParent);
-      G.settings.level = 'pro'; applyLevel(); G.selection = null; renderCtx(); return { snd: l2.snd, names, vis, coachHidden }; });
+      G.settings.level = 'pro'; applyLevel(); G.selection = null; G.ctxPop = null; renderCtx(); return { snd: l2.snd, names, vis, coachHidden }; });
     ok(own.snd && own.snd[0] === 'oneTimer' && own.snd[1] === '-', 'the pick is saved on the line: ' + JSON.stringify(own.snd));
     ok(own.names.includes('oneTimer') && !own.names.includes('snap') && !/stickSave|pad|glove|blockerKick/.test(own.names.join(' ')), 'the line plays the pick, and None is silent: ' + own.names.join(' '));
     ok(own.vis && own.coachHidden, 'line sound shows in Pro, hidden in Coach');
