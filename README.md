@@ -7,7 +7,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 
 | App | Path | What it does |
 |---|---|---|
-| Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
+| Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL or International (IIHF) rink |
 | Soccer Practice Planner & Playbook | [`/soccer/`](https://centerlinesports.app/soccer/) | Practice plans and a playbook (11 v 11, 9 v 9 and 7 v 7 formations, pressing, set pieces, build-out) animated on a soccer field, with 32 starter drills ([`soccer/README.md`](soccer/README.md)) |
 | Football Playbook & Practice Planner | [`/football/`](https://centerlinesports.app/football/) | A playbook (plays by formation, flip, wristbands and call sheets) and practice plans that rep the plays, animated on a football field ([`football/README.md`](football/README.md)) |
 | Basketball Practice Planner & Playbook | [`/basketball/`](https://centerlinesports.app/basketball/) | Practice plans and a playbook (sets, inbounds, press breaks, defenses) animated on a basketball court with high school, college or NBA lines ([`basketball/README.md`](basketball/README.md)) |

@@ -1,6 +1,7 @@
 // Drawing every sport shares: a whole drill as one SVG, line icons, toolbar icons, station names.
 // The rink or field itself, and the players and gear on it, are drawn by the sport pack's markup.js.
 import { G } from './g.js';
+import { surfFit } from './data.js';
 import { TH, getView, ghostMarkup, lineMarkup, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
 import { KIND, ORDER, VIEWS } from 'sport/sport.js';
 import { maxStep } from './state.js';
@@ -48,6 +49,7 @@ export function stnMarkup(d,r,FULL,k=1,grp){ const st=d.stations; if(!st||!st.n|
 // Glow behind the player who has the puck (or ball) while the drill plays.
 export function hlMarkup(rr,k){ return `<circle class="hl" r="${R1(rr+1.9*k)}" fill="#facc15" fill-opacity=".45" stroke="#eab308" stroke-width="${R1(.55*k)}"/>`; }
 export function drillSVG(d,sfx,px,styleKey,fr){
+  surfFit(d); // onto the surface size picked now (data.js)
   const saveD=G.drill, saveT=G.themeOverride; G.drill=d; if(styleKey) G.themeOverride=styleKey; const b=getView(d.view);
   const show=G.settings.showSteps&&maxStep()>1;
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
