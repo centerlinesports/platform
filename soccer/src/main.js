@@ -1,11 +1,14 @@
 // Startup for the Soccer Practice Planner. Most of the app is the planner core every sport
 // shares (shared/planner/); this folder holds the soccer pack: sport.js (facts and words),
-// markup.js (drawing the field), ui.js (soccer-only controls) and samples.js (sample plan,
+// markup.js (drawing the field), ui.js (soccer-only controls), plays.js and drills.js (the
+// Playbook's formations and starter plays, the starter drill pack) and samples.js (sample plan,
 // templates, tags). The imports below are also the order build.mjs joins the files in.
 import './sport.js';
 import '../../shared/planner/constants.js';
 import '../../shared/planner/util.js';
 import '../../shared/planner/data.js';
+import './plays.js';
+import './drills.js';
 import './samples.js';
 import '../../shared/planner/storage.js';
 import '../../shared/planner/state.js';
@@ -38,6 +41,7 @@ import '../../shared/planner/season.js';
 import '../../shared/planner/tour.js';
 import '../../shared/planner/bench.js';
 import '../../shared/planner/review.js';
+import '../../shared/planner/playbook.js';
 import '../../shared/planner/level.js';
 import '../../shared/planner/stats.js';
 import '../../shared/planner/boot.js';

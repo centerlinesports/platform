@@ -7,8 +7,8 @@ Center Line Sports is a free, static website that links to a set of web apps for
 
 | App | Path | What it does |
 |---|---|---|
-| Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
-| Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
+| Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL or International (IIHF) rink |
+| Soccer Practice Planner & Playbook | [`/soccer/`](https://centerlinesports.app/soccer/) | Practice plans and a playbook (11 v 11, 9 v 9 and 7 v 7 formations, pressing, set pieces, build-out) animated on a soccer field, with 32 starter drills ([`soccer/README.md`](soccer/README.md)) |
 | Football Playbook & Practice Planner | [`/football/`](https://centerlinesports.app/football/) | A playbook (plays by formation, flip, wristbands and call sheets) and practice plans that rep the plays, animated on a football field ([`football/README.md`](football/README.md)) |
 | Basketball Practice Planner & Playbook | [`/basketball/`](https://centerlinesports.app/basketball/) | Practice plans and a playbook (sets, inbounds, press breaks, defenses) animated on a basketball court with high school, college or NBA lines ([`basketball/README.md`](basketball/README.md)) |
 | Lacrosse Practice Planner & Playbook | [`/lacrosse/`](https://centerlinesports.app/lacrosse/) | Practice plans and a playbook (sets, man-up and man-down, clears, rides, faceoffs and draws), animated on a lacrosse field with boys' or girls' markings ([`lacrosse/README.md`](lacrosse/README.md)) |
@@ -276,7 +276,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   └── features/                     Features page screenshots (ai, 3d, practice, golf, everywhere .jpg, 1200px wide)
 ├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
-├── soccer/               Soccer Practice Planner (live)
+├── soccer/               Soccer Practice Planner & Playbook (live)
 ├── football/             Football Playbook & Practice Planner (live)
 ├── basketball/           Basketball Practice Planner & Playbook (live)
 ├── lacrosse/             Lacrosse Practice Planner & Playbook (live)
@@ -325,7 +325,7 @@ These pages share one look (`blog/blog.css`): the same header menu, a navy hero 
 | Page | Path | Contents |
 |---|---|---|
 | About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, the business card (front PNG from `brand/business-card/`, tilted -3.5° with a shadow), values, contact panel |
-| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (every live app; Practice plans, Playbook, Field sizes, Starter drills (drills + drawn practices, counted from each sport's STARTER_PACK and STARTER_PLANS), Lineups & rotations, Best for, then an "Every practice planner also has" strip for features every planner shares; no Stats column since only Golf tracks stats, so Golf says so under Best for; turns into cards under 640px), then six sections, biggest first: AI coach (incl. 📅 Plan a whole season), Plan and run practice (incl. 📝 Practice review), See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Volleyball/Baseball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
+| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (every live app; Practice plans, Playbook, AI (your key: drills, practices, season, photo → drill; same in every planner since they share shared/planner/ai.js and season.js), Field sizes, Starter drills (drills + drawn practices, counted from each sport's STARTER_PACK and STARTER_PLANS), Lineups & rotations, Best for, then an "Every practice planner also has" strip for features every planner shares; no Stats column since only Golf tracks stats, so Golf says so under Best for; turns into cards under 720px), then six sections, biggest first: AI coach (incl. 📅 Plan a whole season), Plan and run practice (incl. 📝 Practice review), See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Volleyball/Baseball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
 | FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
 | Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
 
@@ -537,7 +537,7 @@ A one-page view of what Center Line Sports has next to the best-known coaching a
 |---|---|---|---|---|---|---|---|
 | Animated drills, captions, video (MP4) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | ✨ AI: describe a drill, plan a practice, photo to drill (coach's own key) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Playbook of set plays (flip, wristbands, call sheet) | Yes | No | Yes (first tab) | Yes | Yes | Yes (5-1 rotations) | Yes |
+| Playbook of set plays (flip, wristbands, call sheet) | Yes | Yes (11 v 11, 9 v 9, 7 v 7) | Yes (first tab) | Yes | Yes | Yes (5-1 rotations) | Yes |
 | 🧊 3D view | Yes | No | No | No | No | No | No |
 | 🌐 Drill exchange | Yes | No | No | Yes | No | Yes | No |
 | Starter drills and practices by age | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
@@ -569,7 +569,6 @@ A one-page view of what Center Line Sports has next to the best-known coaching a
 - **Library depth:** a starter pack per sport plus the drill exchange, against 300 to 500+ drills in DrillFlow, Sportplan and USA Lacrosse.
 - **3D** is hockey only; TacticalPad has 3D for soccer and lacrosse.
 - **Drill exchange** is live for hockey, basketball and volleyball only (lacrosse and baseball lists exist and wait on the Worker redeploy).
-- **Soccer has no playbook** yet; every other planner has one.
 - **Bring-your-own AI key** is a hurdle next to apps with AI included (see section 12).
 - **Not in the App Store**, where nine of the ten rivals are found.
 
