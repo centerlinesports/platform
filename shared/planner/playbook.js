@@ -246,8 +246,9 @@ function pbRenderLinkBox(ed){ const box=$('#pbPlay'), d=G.drill, ps=linkedPlays(
 
 /* ---------------- new play, formations, flip ---------------- */
 const pbFreshObjs=objs=>clone(objs).map(o=>({...o,id:uid()}));
-// extra: the formation's drill keys (football: its field size); none for a blank play.
-function pbNewPlayFrom(objs,formation,name,view,extra){ const b=bookOf(); const d=extra?setDrillExtra(newDrill(name),extra):blankDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); d.formation=formation||''; d.tags=[]; d.call='';
+// extra: the formation's drill keys (football: its field size; hockey: surf, the rink a saved formation
+// was drawn on, see data.js surfFit); none for a blank play.
+function pbNewPlayFrom(objs,formation,name,view,extra){ const b=bookOf(); const d=extra?setDrillExtra(newDrill(name),extra):blankDrill(name); d.view=view||PLAYBOOK.view||'full'; d.minutes=0; d.objects=pbFreshObjs(objs); if(extra&&extra.surf) d.surf=extra.surf; d.formation=formation||''; d.tags=[]; d.call='';
   b.drills.push(d); G.plan=b; G.drill=d; resetEditor(); touch(); saveNow(); closeModal(); if(isNarrow()) closeDrawer(); renderAll(); }
 function pbNextName(f){ const b=bookOf(); let n=1; while(b.drills.some(x=>x.name===`${f} ${n}`)) n++; return `${f} ${n}`; }
 function pbOpenNew(){
@@ -271,7 +272,7 @@ G.pbPackQ='', G.pbPackF='';
 const pbHas=id=>bookOf().drills.some(d=>d.packId===id);
 function pbPackCopy(e){ const d=clone(e.drill), map={}; d.id=uid(); d.packId=e.id; d.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; });
   d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); return d; }
-function pbPackAdd(ids){ const b=bookOf(), pack=PLAYBOOK.pack||[]; let first=null, n=0;
+export function pbPackAdd(ids){ const b=bookOf(), pack=PLAYBOOK.pack||[]; let first=null, n=0;
   for(const id of ids){ const e=pack.find(x=>x.id===id); if(!e||pbHas(id)) continue; const d=pbPackCopy(e); b.drills.push(d); first=first||d; n++; }
   if(first){ G.plan=b; G.drill=first; resetEditor(); touch(); saveNow(); renderAll(); } return n; }
 function pbPackShown(){ const q=G.pbPackQ.trim().toLowerCase(), f=G.pbPackF;
@@ -357,7 +358,7 @@ Object.assign(ACT,{
   pbFormDel:b=>{ const fs=bookOf().formations||[], f=fs[+b.dataset.v]; if(!f||!confirm(`Delete the formation “${f.name}”? Plays drawn from it stay as they are.`)) return; fs.splice(+b.dataset.v,1); G.plan.updated=Date.now(); saveNow(); pbOpenNew(); },
   pbSaveForm:()=>{ const objs=G.drill.objects.filter(o=>o.type==='player'||o.type==='puck'); if(!objs.length){ toast('Put players on the field first'); return; }
     const name=prompt('Formation name',G.drill.formation||''); if(name===null) return; const nm=name.trim()||'My formation', b=bookOf();
-    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs),...Object.fromEntries(Object.entries(drillExtra(G.drill)).filter(([,v])=>v!=null))}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
+    (b.formations=b.formations||[]).push({id:uid(),name:nm,objects:clone(objs),...Object.fromEntries(Object.entries(drillExtra(G.drill)).filter(([,v])=>v!=null)),...(G.drill.surf?{surf:G.drill.surf}:{})}); if(!G.drill.formation) G.drill.formation=nm; touch(); saveNow(); renderAll(); toast(`Saved “${nm}”. Pick it in ＋ Play.`); },
   pbAI:()=>{ closeModal(); ACT.aiOpen(); },
   pbPack:()=>{ if(!isBook(G.plan)){ pbGoBook(); renderAll(); } pbOpenPack(); },
   pbPackF:b=>{ G.pbPackF=b.dataset.v; pbPackRenderList(); },

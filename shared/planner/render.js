@@ -1,5 +1,6 @@
 // Rendering the board, toolbar, drill list and side panels.
 import { G } from './g.js';
+import { surfFit } from './data.js';
 import { DBNAME, LINE_KINDS, TITLE, isLeftView, isLineTool, isSkate } from './constants.js';
 import { SVGI, lineIcon, stnChartH, stnCoach, stnFocus, stnGroupsAt } from './draw.js';
 import { pushUndo } from './edit.js';
@@ -300,5 +301,8 @@ export function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='playe
 export function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 // Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
 // drawer after the Plans panel is drawn, settings after Settings opens.
-G.hooks={pre:[],drawer:[],settings:[],lineCtx:[]}; // lineCtx: f(line) → HTML for the line menu's ⋯ More (drill sounds)
-export function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
+// frame runs after each animation frame is drawn (sound.js listens); lead() gives seconds of
+// lead-in before a drill starts moving (the whistle), and videoAudio() an audio track for 🎬 Video.
+// lineCtx: functions that add rows to a selected line's ⋯ More popover (sound.js: the line's sound, 🟣 Pro).
+G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null,lineCtx:[]};
+export function renderAll(){ for(const f of G.hooks.pre) f(); surfFit(G.drill); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }

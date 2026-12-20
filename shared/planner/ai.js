@@ -13,7 +13,7 @@
 // plays correctly even when the model's numbers are a little off.
 import { G } from './g.js';
 import { DBNAME, isCarry, isSkate } from './constants.js';
-import { newDrill, newPlan, normDrill } from './data.js';
+import { newDrill, newPlan, normDrill, surfTag } from './data.js';
 import { animPlay, animReset } from './anim.js';
 import { pushUndo } from './edit.js';
 import { resetEditor } from './files.js';
@@ -184,7 +184,7 @@ export function aiBuildDrill(j,base){
   if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||isCarry(l.kind)); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
   const cap=j.captions&&typeof j.captions==='object'?j.captions:{}; steps.forEach((s,si)=>{ const c=cap[s]??cap[String(s)]; if(c&&String(c).trim()) d.captions[si+1]=String(c).slice(0,140); });
   d.ai=true; // marks a draft (removed by Keep)
-  return normDrill(d);
+  return surfTag(normDrill(d)); // drawn on the rink size picked now (data.js surfTag)
 }
 // The drill as the AI sees it when asked to change it (ids are positions, coordinates rounded).
 export function aiIdsOf(d){ const ids={}, byAi={}, cnt={};

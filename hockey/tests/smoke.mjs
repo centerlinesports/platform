@@ -1,5 +1,5 @@
 // Smoke tests for the Hockey Practice Planner.
-// Runs the real app in Chromium at iPhone, iPad and Mac sizes and checks the
+// Runs the real app in Chromium at iPhone, iPad and Mac sizes (or Android, with ANDROID=1) and checks the
 // main flows: drawing, animation, saving, export/import, sharing, run mode,
 // library, roster, zoom, multiple windows, offline and video.
 //
@@ -7,7 +7,7 @@
 //   npm test                      (or: node smoke.mjs)
 //
 // Screenshots go to hockey/tests/out/.
-import { chromium, webkit } from 'playwright';
+import { chromium, webkit, devices } from 'playwright';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,8 +43,17 @@ const BASE = `http://localhost:${server.address().port}/hockey/`;
 const SOURCE = !!process.env.SOURCE;
 const APP = BASE + (SOURCE ? 'src/app.html' : 'hockey.html');
 
-const DEVICES = [
-  { name: 'iPhone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },
+// ANDROID=1 runs the same checks as Chrome on Android instead: two phones (a common
+// 360-wide one and a 412-wide Pixel) and a tablet, with each device's real user agent,
+// touch and pixel density (Playwright's device list).
+const ANDROID = !!process.env.ANDROID;
+const MANIFEST = BASE + 'manifest.webmanifest';
+const DEVICES = ANDROID ? [
+  { name: 'Android phone', ...devices['Galaxy S24'], phone: true },
+  { name: 'Pixel', ...devices['Pixel 7'], phone: true },
+  { name: 'Android tablet', ...devices['Galaxy Tab S9'] },
+] : [
+  { name: 'iPhone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, phone: true },
   { name: 'iPad', viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },
   { name: 'Mac', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 ];
@@ -515,6 +524,9 @@ for (const dev of DEVICES) {
     const v = await page.evaluate(() => ({ view: drill.view, vb: board.getAttribute('viewBox') }));
     ok(v.view === 'halfL', JSON.stringify(v));
     await page.screenshot({ path: path.join(out, `${D}-left-half.png`) });
+    // The end button flips back to the right end, and Half/Zone keep the end you are on.
+    const back = await page.evaluate(() => { ACT.flipEnd(); const a = drill.view; ACT.flipEnd(); ACT.view({ dataset: { v: 'zone' } }); const b = drill.view; ACT.flipEnd(); const c = drill.view; ACT.flipEnd(); ACT.view({ dataset: { v: 'half' } }); return [a, b, c].join(','); });
+    ok(back === 'half,zoneL,zone', back);
   });
 
   await test(D, 'captions, line timing and stations', async () => {
@@ -543,7 +555,7 @@ for (const dev of DEVICES) {
     const s = await page.evaluate(() => ({ m: drill.minutes, st: drill.stations, rows: document.querySelectorAll('#stnChart tbody tr').length, tot: document.querySelector('#stnTot').textContent }));
     ok(s.m === 18 && s.st.coaches[0] === 'Coach Mike' && s.st.focus[0] === 'Quick release' && s.rows === 3 && /3 rotations × 6 min = 18 min/.test(s.tot), JSON.stringify(s));
     // on a half view the stations split what is on screen
-    const half = await page.evaluate(() => { drill.view = 'half'; const L = stnLayout(drill, STN_REGIONS); drill.view = 'full'; return L.R.map(r => r.x); });
+    const half = await page.evaluate(() => { drill.view = 'half'; const L = stnLayout(drill, stnRegions()); drill.view = 'full'; return L.R.map(r => r.x); });
     ok(half.length === 3 && half.every(x => x >= 97), 'half-view stations ' + half);
     // Run practice: gold group chips, then the Rotate card when the timer goes off
     await page.evaluate(() => { runStart(); runToggle(); });
@@ -668,6 +680,12 @@ for (const dev of DEVICES) {
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       // 🎬 Video in 3D records the 3D view (stubbed so the test stays quick)
       ok(await page.evaluate(() => { let flat = 0; const v = ACT.video; return typeof v === 'function' && /v3Record|V3/.test(v.toString()); }), '🎬 Video switches to the 3D recorder in 3D');
+      // Rink size: the 3D walls follow the International rink and come back for NHL
+      await page.evaluate(() => PACK_ACT.hkRink({ dataset: { v: 'intl' } })); await page.waitForTimeout(500);
+      ok(await page.evaluate(() => SCENE3D.h === 100 && V3.shape === [200, 100, SCENE3D.corner].join('x') && V3.walls.parent === V3.scene && V3.scene.children.filter(c => c === V3.walls).length === 1 && V3.scene.children.filter(c => c.name === 'arena').length === 1 && V3.fx.parent === V3.scene), '3D walls and arena rebuilt for the International rink');
+      await page.screenshot({ path: path.join(out, `${D}-3d-intl.png`) });
+      await page.evaluate(() => PACK_ACT.hkRink({ dataset: { v: 'nhl' } })); await page.waitForTimeout(300);
+      ok(await page.evaluate(() => SCENE3D.h === 85 && V3.shape === '200x85x28'), '3D walls back to NHL');
     }
     await page.evaluate(() => document.querySelector('#camSeg [data-v="flat"]').click());
     ok(await page.evaluate(() => cam === 'flat' && document.querySelector('#v3').hidden && getComputedStyle(document.querySelector('#board')).visibility === 'visible'), 'back to Flat');
@@ -808,6 +826,39 @@ for (const dev of DEVICES) {
     await tab.close();
   });
 
+  await test(D, '◀ Back (Android back button) closes the window or menu on top, not the app', async () => {
+    const url = page.url(), guarded = () => page.waitForFunction(() => !!(history.state && history.state.clsBack));
+    const shown = s => page.evaluate(s => document.querySelector(s).classList.contains('show'), s);
+    await page.evaluate(() => closeModal());
+    await page.evaluate(() => ACT.whatsNew()); await guarded();
+    await page.evaluate(() => history.back());
+    await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('show'));
+    ok(page.url() === url, 'still in the app');
+    // The ⋯ menu with a window over it: Back closes the window first, then the menu.
+    await page.click('#btnMore'); await guarded();
+    await page.evaluate(() => ACT.whatsNew());
+    await page.evaluate(() => history.back());
+    await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('show'));
+    if (await shown('#menu')) {
+      await guarded(); await page.evaluate(() => history.back());
+      await page.waitForFunction(() => !document.querySelector('#menu').classList.contains('show'));
+    }
+    // Closed another way (✕, Escape): the extra history entry comes off, so Back leaves the app as before.
+    await page.evaluate(() => ACT.whatsNew()); await guarded();
+    await page.evaluate(() => closeModal());
+    await page.waitForFunction(() => !(history.state && history.state.clsBack));
+    ok(page.url() === url && !(await shown('#modal')) && !(await shown('#menu')), 'all closed, same page');
+  });
+
+  if (dev === DEVICES[0]) await test(D, 'can be installed on Android: manifest has 192 and 512 icons, a maskable icon, start page and id', async () => {
+    const m = await page.evaluate(async u => { const r = await fetch(u); const j = await r.json();
+      const img = async s => { const i = new Image(); i.src = new URL(s, u); await i.decode(); return i.naturalWidth + 'x' + i.naturalHeight; };
+      return { ...j, real: await Promise.all(j.icons.map(i => img(i.src))) }; }, MANIFEST);
+    const has = (sz, p) => m.icons.some((i, k) => i.sizes === sz && m.real[k] === sz && (i.purpose || 'any').split(' ').includes(p));
+    ok(has('192x192', 'any') && has('512x512', 'any') && has('512x512', 'maskable'), JSON.stringify(m.icons) + m.real);
+    ok(m.start_url && m.id && m.display === 'standalone' && (m.short_name || m.name), JSON.stringify(m));
+  });
+
   await test(D, 'version shows in the bottom bar where it fits and opens What\'s new', async () => {
     await page.evaluate(() => closeModal());
     const v = await page.evaluate(() => { const e = document.querySelector('#animBar .ab.ver'), bar = document.querySelector('#animBar');
@@ -815,7 +866,7 @@ for (const dev of DEVICES) {
     ok(v.has && v.text === 'v' + v.ver, JSON.stringify(v));
     if (D === 'Mac') ok(v.shown, 'shown on Mac');
     if (v.shown) ok(!v.overflow, 'never pushes the bar into scrolling');
-    if (D === 'iPhone') ok(!v.shown, 'hidden on iPhone');
+    if (dev.phone) ok(!v.shown, 'hidden on phones');
     await page.evaluate(() => ACT.whatsNew());
     ok(await page.locator('#modal h3', { hasText: "What's new" }).count() === 1 && (await page.locator('#modal').innerText()).includes(v.ver), 'What\'s new opens');
     await page.evaluate(() => closeModal());
@@ -1090,6 +1141,32 @@ for (const dev of DEVICES) {
     const bad = await page.evaluate(() => { const d = unpackDrill({ n: 'x', o: [{ type: 'player', x: 1, y: 1, color: '"/><img src=x onerror=alert(1)>' }], l: [{ k: 'skate', c: 'red" x="', s: 1, p: [[1, 1], [2, 2]] }] }); return d.objects[0].color === undefined && d.lines[0].color === '#111827'; });
     ok(bad, 'unsafe colors dropped');
     await page.evaluate(() => { localStorage.removeItem('cls.exchange.admin'); window.fetch = window.__exReal; closeModal(); });
+  });
+
+  await test(D, 'Rink size: International rink, drills stretch to fit and come back, links stay NHL', async () => {
+    await page.evaluate(() => { closeModal(); openSettings('rink'); });
+    ok(await page.isVisible('#modal .hkrk [data-act=hkRink][data-v=intl]'), 'Rink size row in Look');
+    const before = await page.evaluate(() => { const d = newDrill('Rink test'); d.objects.push({ id: 'rk1', type: 'player', team: 'A', role: 'C', x: 31, y: 20.5 }, { id: 'rk2', type: 'puck', x: 189, y: 42.5 });
+      d.lines.push({ id: 'rkl', kind: 'shot', color: '#111827', step: 1, points: [{ x: 31, y: 20.5 }, { x: 188.5, y: 42.5 }] }); plan.drills.push(d); openDrill(d.id); return clone(d); });
+    await page.click('#modal [data-act=hkRink][data-v=intl]');
+    const s = await page.evaluate(() => ({ surf: drill.surf, p: drill.objects.find(o => o.id === 'rk1'), net: drill.objects.find(o => o.id === 'rk2'), vb: document.querySelector('#board').getAttribute('viewBox'), h: AI_PACK.h, rows: document.querySelectorAll('#rinkLayer circle[r="15"]').length, link: packDrill(drill), guide: /IIHF/.test(aiSystem()) }));
+    ok(s.surf === 'intl' && s.h === 100 && s.guide, 'drill and AI on the International rink ' + JSON.stringify([s.surf, s.h]));
+    ok(Math.abs(s.p.x - 33.33) < .02 && Math.abs(s.p.y - 26.67) < .02, 'player stays on the faceoff dot ' + JSON.stringify(s.p));
+    ok(Math.abs(s.net.x - 186.67) < .02 && Math.abs(s.net.y - 50) < .02, 'puck stays on the goal line ' + JSON.stringify(s.net));
+    ok(/ 105$| 105 /.test(' ' + s.vb + ' ') || s.vb.split(' ').includes('105'), 'board is 100 + margins tall: ' + s.vb);
+    ok(s.rows === 5, 'five faceoff circles');
+    ok(s.link.o[0].x === 31 && s.link.o[0].y === 20.5, 'share links carry NHL units');
+    ok(await page.evaluate(() => /height="100"/.test(drillSVG(drill, 'rkt', 0))), 'thumbnail draws the wide rink');
+    await page.screenshot({ path: path.join(out, `${D}-rink-intl-settings.png`) });
+    await page.evaluate(() => closeModal());
+    await page.screenshot({ path: path.join(out, `${D}-rink-intl.png`) });
+    await page.evaluate(() => openSettings('rink'));
+    await page.click('#modal [data-act=hkRink][data-v=nhl]');
+    const back = await page.evaluate(() => { closeModal(); const d = drill; const r = { surf: d.surf, o: d.objects.map(o => [o.x, o.y]), l: d.lines[0].points.map(p => [p.x, p.y]), h: AI_PACK.h };
+      plan.drills = plan.drills.filter(x => x !== d); openDrill(plan.drills[0].id); return r; });
+    ok(back.surf === undefined && back.h === 85, 'back on NHL');
+    ok(JSON.stringify(back.o) === JSON.stringify(before.objects.map(o => [o.x, o.y])) && JSON.stringify(back.l) === JSON.stringify(before.lines[0].points.map(p => [p.x, p.y])), 'NHL → International → NHL gives the same drill ' + JSON.stringify(back));
+    ok(page.errors.length === 0, page.errors.join('; '));
   });
 
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });
@@ -1399,6 +1476,51 @@ for (const dev of DEVICES) {
     ok(await p.evaluate(() => !backupDue() && Date.now() - db.lastBackup < 60000), 'backup recorded');
     await p.evaluate(() => { settings.backupEvery = 0; db.lastBackup = 1; }); ok(!(await p.evaluate(() => backupDue())), 'Never turns reminders off');
     ok(await p.evaluate(() => !STATS.statsOn()), 'usage counts off in test browsers');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '🔊 Drill sounds: off at first, then whistles, passes, skates, shots and saves picked from the drill', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(async () => { const log = []; for (const k of Object.keys(SOUNDS)) { const f = SOUNDS[k]; SOUNDS[k] = t => { log.push(k); return f(t); }; }
+      const off = !G.settings.sound && !document.querySelector('#btnSound').classList.contains('on');
+      openDrill(plan.drills[1].id); animReset(); animPlay(); await new Promise(r => setTimeout(r, 300)); const quiet = log.length; animReset();
+      document.querySelector('#btnSound').click(); const on = G.settings.sound; await new Promise(r => setTimeout(r, 150)); log.length = 0;
+      G.speedMul = 4; animPlay(); const t0 = performance.now();
+      await new Promise(r => { const c = () => (G.A && G.A.done) || performance.now() - t0 > 15000 ? r() : setTimeout(c, 50); c(); });
+      // A made-up drill for the picks: a pass over a defender is a saucer, a long pass is hard, a shot from
+      // the point is a slap, a goalie makes a save, a rebound to the boards bangs them, a shot at the post pings.
+      const o = (type, x, y, ex = {}) => ({ id: uid(), type, x, y, ...ex }), L = (kind, pts, step, ex = {}) => ({ id: uid(), kind, color: '#111', step, stop: false, actor: null, points: pts.map(([x, y]) => ({ x, y })), ...ex });
+      const d = { id: uid(), name: 'Sound picks', minutes: 5, objects: [o('player', 40, 40, { role: 'F', team: 'A' }), o('player', 95, 41, { role: 'D', team: 'B' }), o('player', 150, 40, { role: 'F', team: 'A' }), o('player', 185.5, 42.5, { role: 'G', team: 'B' }), o('puck', 41, 41), o('player', 60, 70, { role: 'D', team: 'A' })],
+        lines: [L('pass', [[41, 41], [149, 40]], 1), L('skate', [[60, 70], [100, 70], [120, 60]], 1, { stop: true }), L('shot', [[150, 40], [186, 42.5]], 2), L('rebound', [[126, 20], [185, 42], [175, 82]], 3), L('pass', [[30, 10], [120, 12]], 4), L('shot', [[120, 12], [189, 45.5]], 5)], captions: {} };
+      const ev = []; G.drill = d; G.A = null; animInit(); G.A.steps.forEach((st, i) => ev.push(stepEvents(G.A.steps, i).map(e => e.name)));
+      G.drill.objects[3].x = 100; G.A = null; animInit(); const noGoalie = stepEvents(G.A.steps, 1).map(e => e.name); G.A = null;
+      return { off, quiet, on, log, ev, noGoalie }; });
+    ok(r.off && r.quiet === 0, 'sounds start off'); ok(r.on, '🔊 turns sounds on');
+    const L = r.log;
+    ok(L[0] === 'refTweet' && L[L.length - 1] === 'longBlast', 'short tweet to start, long blast to end: ' + L.join(' '));
+    for (const s of ['pass', 'receive', 'tick', 'stride']) ok(L.includes(s), s + ' missing: ' + L.join(' '));
+    ok(L.indexOf('pass') < L.indexOf('snap'), 'pass before the shot: ' + L.join(' '));
+    const E = r.ev.map(a => a.join(' '));
+    ok(/saucer.*saucerLand/.test(E[0]) && /stop/.test(E[0]), 'saucer over the defender, skater stops: ' + E[0]);
+    ok(/snap/.test(E[1]) && /(stickSave|pad|glove|blockerKick)/.test(E[1]), 'snap shot and a save: ' + E[1]);
+    ok(/(stickSave|pad|glove)/.test(E[2]) && /boardBang/.test(E[2]), 'rebound off the goalie to the boards: ' + E[2]);
+    ok(/passHard/.test(E[3]) && /slap/.test(E[4]) && /post/.test(E[4]), 'hard pass, slap shot at the post: ' + E[3] + ' / ' + E[4]);
+    ok(/goal/.test(r.noGoalie.join(' ')), 'no goalie: a goal and the horn: ' + r.noGoalie.join(' '));
+    // 🟣 Pro: pick a line's own sound. The test browser starts in Pro.
+    const own = await p.evaluate(() => { openDrill(plan.drills[1].id); const l = G.drill.lines.find(x => x.kind === 'shot'); G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); // the Sound picker lives in the line menu's ⋯ More
+      const sels = [...document.querySelectorAll('#ctxPop select[data-act=lnSnd]')]; const s0 = sels.find(x => x.dataset.v === '0');
+      s0.value = 'oneTimer'; s0.dispatchEvent(new Event('change', { bubbles: true })); const s1b = document.querySelector('select[data-act=lnSnd][data-v="1"]'); s1b.value = '-'; s1b.dispatchEvent(new Event('change', { bubbles: true }));
+      const l2 = G.drill.lines.find(x => x.id === l.id); G.A = null; animInit(); const names = G.A.steps.flatMap((st, i) => stepEvents(G.A.steps, i).map(e => e.name)); G.A = null;
+      const vis = !!document.querySelector('select[data-act=lnSnd]').offsetParent; G.settings.level = 'coach'; applyLevel(); renderCtx(); const coachHidden = [...document.querySelectorAll('select[data-act=lnSnd]')].every(x => !x.offsetParent);
+      G.settings.level = 'pro'; applyLevel(); G.selection = null; G.ctxPop = null; renderCtx(); return { snd: l2.snd, names, vis, coachHidden }; });
+    ok(own.snd && own.snd[0] === 'oneTimer' && own.snd[1] === '-', 'the pick is saved on the line: ' + JSON.stringify(own.snd));
+    ok(own.names.includes('oneTimer') && !own.names.includes('snap') && !/stickSave|pad|glove|blockerKick/.test(own.names.join(' ')), 'the line plays the pick, and None is silent: ' + own.names.join(' '));
+    ok(own.vis && own.coachHidden, 'line sound shows in Pro, hidden in Coach');
+    await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sSnd'), 'Settings → Playback has Sounds');
+    ok(await p.locator('.sndboard li').count() >= 22, 'the sound board lists every hockey sound');
+    await p.click('[data-act=soundOne][data-v="14"]'); ok(await p.evaluate(() => document.querySelectorAll('.sndboard li.on').length === 1), '▶︎ plays one sound');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

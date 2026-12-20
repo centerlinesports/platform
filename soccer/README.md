@@ -1,6 +1,6 @@
 # Soccer
 
-**Soccer Practice Planner:** a web app for drawing, saving, and animating soccer practice plans on a full-size field. Works on Mac, iPad, and iPhone.
+**Soccer Practice Planner & Playbook** (short name **Soccer Plans**): a web app for drawing, saving, and animating soccer practice plans on a full-size field, plus a playbook of formations (11 v 11, 9 v 9, 7 v 7), pressing shapes, set pieces and build-out patterns. Works on Mac, iPad, iPhone, and Android phones and tablets.
 
 - **Open the app:** https://centerlinesports.app/soccer
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
@@ -10,7 +10,7 @@
 ## Contents
 
 - [Features](#features)
-- [Install on iPhone / iPad](#install-on-iphone--ipad)
+- [Install on iPhone, iPad or Android](#install-on-iphone-ipad-or-android)
 - [Files](#files)
 - [How it works (technical)](#how-it-works-technical)
 - [Tests](#tests)
@@ -19,6 +19,10 @@
 
 ## Features
 
+- **🔊 Drill sounds:** off until you tap 🔇 Sound on the play bar. Whistle, kicks, traps, dribble touches, keeper saves, post and net, picked from the drill; volume and a sound board in Settings → Playback; 🟣 Pro can pick each line's sound. In 🎬 videos too.
+- **📋 Plans tab first, ⚽ Playbook second (new in 2026.12.20.6):** practice is what soccer coaches plan most, so the app opens on Plans (like hockey and lacrosse). The Playbook holds plays grouped by formation, each with a call, tags (Attack, Defense, Press, Corner, Free kick, Build-out…), search and a small picture. **＋ Play** starts from one of 27 setups: 11 v 11 (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), 9 v 9 (3-2-3, 3-3-2, 4-3-1), 7 v 7 (2-3-1, 3-2-1, 2-1-2-1), attacking shapes in their half and a 3 v 2 counter, high press, mid block and low block, attacking and defending corners, free kicks (with a wall, and wide), a throw-in, the penalty, the goal kick build-out, the 7 v 7 build-out line and the kickoff, or one you saved. **⇄ Flip** mirrors a play top to bottom (left wing ↔ right wing). **＋ Add to practice** puts plays into a practice as a team period that follows the play when it changes. **🖨 Print** wristband cards, a call sheet or play sheets
+- **📚 Play pack:** 25 ready-made plays, drawn and animated with coaching notes (overlap, third-man run, switch, through ball, cutback, give-and-go, counter-attack, high press, mid and low block, counter-press, near, far and short corners, defending corners, free kicks, throw-in, penalty, goal kick and build through the 6, kickoff, plus 9 v 9 and 7 v 7 plays), and **playbooks by age** (7 v 7, 9 v 9, 11 v 11, High school) that add a whole set in one tap
+- **⭐ Starter drill pack:** 32 drills (dribbling and fun games, passing patterns, rondos, possession, finishing, crossing and cutbacks, 1 v 1 defending, 2 v 1, 3 v 2, pressing in pairs, transition, small-sided games, goalkeeping, corners, free kicks, speed ladder) in the drill library, and six drawn **starter practices by age** in ＋ New plan (U8, U10, U12, U14, High school, Goalkeepers)
 - **🎓 Guided first drill:** a 60-second tour, offered once on a new device and any time from ⋯ → Help → 🎓 Take the tour. It has the coach place two players, drag one, draw a pass and press Play, on a new "My first drill" they keep or remove.
 - **🏟 Bench mode:** Run practice for the bench or sideline: big glove-size buttons, a huge clock, landscape layout, and a ☀︎ Sun look (black on white, high contrast) for bright light (🔵 Coach and 🟣 Pro).
 - **📝 Practice review:** after Finish 🏁, tap 😀/🙂/😕 for the practice and 👍/👎, Too easy/Too hard per drill, plus notes. **📄 Next practice from this one** keeps what worked, swaps 👎 drills for library drills and flags drills to make easier or harder (no AI); **✨ Plan next practice** sends a summary of recent reviews to ✨ Plan a practice. 👍/👎 counts show in the Drill library (sort by Best rated).
@@ -68,9 +72,11 @@
 
 Plans, settings, and passwords from the earlier version of the app carry over: on first start, plans move from browser storage into the new database.
 
-## Install on iPhone / iPad
+## Install on iPhone, iPad or Android
 
 Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Soccer Plans**. After the first visit it opens without internet.
+
+On Android, open the app link in Chrome and tap **⋮ → Add to Home screen** (newer Chrome says **Install app**), then **Install**. It appears as **Soccer Plans** on the Home screen and in the app list, and also opens without internet after the first visit. The Back button closes the open window or menu before it leaves the app.
 
 ## Files
 
@@ -78,7 +84,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 |---|---|
 | `index.html` | Short link: sends `centerlinesports.app/soccer/` to `soccer.html` (keeps any `?` or `#drill=` part) |
 | `soccer.html` | The whole app in one file, built from the shared planner core and `src/` (don't edit it by hand) |
-| `src/` | The soccer pack: `app.html` (page and styles), `sport.js` (field size, words, lines, roles, gear), `markup.js` (drawing the field), `ui.js` (goals, field and center logo pickers, logo), `samples.js` (sample plan, templates, tags), `main.js` (module order, startup). The rest of the app is `/shared/planner/` |
+| `src/` | The soccer pack: `app.html` (page and styles), `sport.js` (field size, words, lines, roles, gear), `markup.js` (drawing the field), `ui.js` (goals, field and center logo pickers, logo), `plays.js` (Playbook formations, the play pack and playbooks by age, and the drawing language the drills use), `drills.js` (the starter drill pack), `samples.js` (sample plan, templates, tags, `PLAYBOOK`, starter practices), `main.js` (module order, startup). The rest of the app is `/shared/planner/` |
 | `build.mjs` | Builds `soccer.html` from `/shared/planner/` and `src/`, and `how-to.html` from `HOW-TO-USE.md` (`node soccer/build.mjs`) |
 | `howto.mjs` | Small Markdown-to-HTML converter used for `how-to.html` (no dependencies) |
 | `how-to.html` | The full guide as a web page; **⋯ → How to use** opens it in a new tab, and **💬 Ask a question** (the help chat, `shared/planner/ask.js`) searches it to answer questions. Built, don't edit |
@@ -86,15 +92,19 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
 | `tests/` | Playwright smoke tests (see below) |
 | `HOW-TO-USE.md` | User guide (edit this; `how-to.html` is built from it) |
-| `apple-touch-icon.png`, `icon-rounded-512.png` | App icons |
+| `apple-touch-icon.png`, `icon-rounded-512.png` | App icons (iPhone/iPad, and 512 × 512 with rounded corners) |
+| `icon-192.png`, `icon-maskable-512.png` | Android icons: 192 × 192 (Chrome needs it to offer Install), and a full-bleed 512 × 512 that Android crops to its own icon shape |
 
 ## How it works (technical)
 
+- **🔊 Drill sounds (technical).** `/shared/planner/sound.js`, imported after `actions.js` (before `level.js`). Every sound is synthesized with the Web Audio API (oscillators and filtered noise): no audio files, offline, a few KB. `anim.js` calls `G.hooks.frame` after each frame; the module compares step and time with the last frame and plays every event it just passed (line start, end, bend point, repeating touches, skating strides). `SOUND_PACKS[SPORT.id]` maps each line kind to sounds; names starting with `@` are picked from the drill (`sndPick`: pass length, a player across the pass, shot distance, goalie or post where the shot ends, boards). `G.hooks.lead` holds step 1 back for the whistle. `G.hooks.videoAudio` schedules the same events on the 🎬 video clock and adds a `MediaStreamDestination` track (2D and 3D). Per-line picks (🟣 Pro, `level.js` feature `soundline`) are `line.snd = {0, 1}` (`'-'` = none), rendered through `G.hooks.lineCtx`, carried in share links as `sn`. iOS: the AudioContext is resumed on the first tap, and `navigator.audioSession.type='playback'` lets sounds play with the ring switch on silent. Settings: `sound`, `soundVol`, `soundMute`, `soundWhistle`.
 - **Tour, bench mode, usage counts (technical).** `/shared/planner/tour.js` (steps lit by a fixed `#tourRing`, each finished by a 300 ms check of `G.drill`/`G.tool`/`G.A`; offered once when localStorage `<id>Planner.tour` and the settings key are both empty; `window.TOUR`), `/shared/planner/bench.js` (`body.bench` CSS turns `#mainCol` into a stage + `#benchBar` grid; reuses run.js's timer; `settings.benchSun`; `window.BENCH`) and `/shared/planner/stats.js` (GoatCounter image hits `/<sport>` per open and `/<sport>/use/<feature>` once per session per feature, by wrapping the `ACT` entries in `STATS_TRACK`; off while `GOATCOUNTER_CODE` is empty, and for http/localhost, webdriver, Do Not Track and `settings.stats===false`). All three are imported from `main.js` after `actions.js` (stats after `level.js`).
 - **Levels (technical).** `/shared/planner/level.js`, imported after `actions.js`. `G.settings.level` is `rookie`, `coach` or `pro` (per device), `G.settings.showAll` is the 👁 Show everything override. `applyLevel()` (first in `G.hooks.pre`) sets `<body data-level>`, and one generated style sheet hides each feature's selectors below its level (`FEATURES` in level.js; selectors of features a sport lacks match nothing). Toolbar tools go through `G.toolOff(t)` in `render.js`; `SPORT.proTools` lists a pack's Pro-only tools. Nothing is removed from saved data. Test browsers (`navigator.webdriver`) start in Pro and skip the first-run picker unless `window.__levelPicker` is set.
 - **Shared core plus a soccer pack.** Hockey and soccer run the same code: the planner core in `/shared/planner/` (editor, animation, storage, run mode, library, links, video, printing, settings, sync). `src/` holds only what is soccer: field geometry and views, words and line names (`sport.js`), field styles, goals, balls, markers, poles, gear and the center logo (`markup.js`), the soccer-only controls (`ui.js`), and the sample plan, templates and tags (`samples.js`). A fix in the core reaches both apps; see `/shared/README.md` for the pack contract.
 - **Source in modules, shipped as one file.** `build.mjs` (Node, no dependencies) calls `buildPlanner()` in `/shared/planner/build.mjs`, which joins the core and pack modules in the order `main.js` imports them, drops the `import`/`export` lines, and inlines them into `soccer.html`. The shipped app stays one file, so it works offline, on GitHub Pages, and when opened straight from a folder. Edit `src/` or `/shared/planner/`, then run `node soccer/build.mjs` (and `node hockey/build.mjs` after a core change) and commit the results. To try the modules without building, serve the repo (for example `python3 -m http.server`) and open `/soccer/src/app.html`. Its import map sends the core's `sport/...` imports to `src/`. CI fails if `soccer.html` doesn't match the source.
 - **Field.** SVG, 200 units long for 105 m (`MU` = 200/105 units per metre), so the field is 200 × 129.5 units.
+- **Playbook (technical).** `/shared/planner/playbook.js`, opt-in: `main.js` imports it after `actions.js` and `samples.js` exports `PLAYBOOK` (formations, sample plays, pack, books, sides, pack filters, tags, flip words, `first: false`). The playbook is **one plan with `book: true`**, and each play is a drill in it with `call`, `formation` and `tags`, so plays save, sync, export, undo and keep version history like any plan with no new storage code. On a device that already has soccer plans, `ensureBook()` adds the Playbook plan with seven sample plays the first time the new version opens; nothing in the existing plans changes. 🟢 Rookie can hide the tab (`G.pbOptional`).
+- **Play library (technical).** `src/plays.js` builds everything from data in **metres from the right goal line** (`[dx, dy]`: dx in front of that goal line, so the halfway line is 52.5 and our own goal line 105; dy from the middle, negative = top touchline), turned into field units by `scX`/`scY`. Objects are `['A'|'B', role, num, dx, dy]` plus ball, coach, goal, mini goal and gear; lines are `[step, kind, who, ...points or target]` where who is a player key (`M1`, `xD2` for team B) and a pass or shot target is a player key, a point or `'goal'`. `scObjs`/`scLines` give every line its player's exact start, moves first and passes after, and nudge a ball onto the edge of its player's circle. A setup with `left: true` (low block, defending corner, goal kick, 7 v 7 build-out) is drawn at the right goal and turned end to end by `scTurn`, so team A attacks the right goal in every play. Formations are drawn across the whole field like a tactics board, so 9 v 9 and 7 v 7 shapes read the same on any field size. Pack plays and starter drills (`src/drills.js`, same language) are built once at start-up and never saved; an added one is the coach's copy. A smoke test checks that every line in the play pack and the drill pack finds the player or ball it moves.
 - **Shared state.** Values that change while the app runs live on one object, `G` in `shared/planner/g.js`, because ES module imports are read-only. `window.plan`, `window.drill` and friends point at it for the console and tests.
 - **Storage.** Plans live in IndexedDB (`soccerPlanner` database, `kv` store): one record per plan (`plan:<id>`), plus `meta`, `library`, `templates`, and version history (`hist:<id>`). Settings stay in localStorage (`soccerPlanner.settings.v1`). The earlier version kept plans in localStorage (`soccerPlanner.v1`); the app moves them into IndexedDB on first start and leaves the old key as a fallback copy.
 - **Several windows** stay in step with a per-plan revision number and a `BroadcastChannel`; if two windows edit the same plan, both versions are kept.
@@ -108,7 +118,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 
 ## Tests
 
-Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, goals, mini goals, markers, gear, field styles, opening plans from the earlier app, pinch zoom, two windows at once, sync between two devices, offline, and video. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
+Smoke tests drive the real app at iPhone, iPad, and Mac sizes (and, with `ANDROID=1`, as Chrome on two Android phones and an Android tablet; CI runs both): the Playbook (tabs, formations, flip, tags, add to practice, print, merging two playbooks, the play pack, playbooks by age, 320 pt iPhone), the starter drill pack and starter practices, drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, goals, mini goals, markers, gear, field styles, opening plans from the earlier app, pinch zoom, two windows at once, sync between two devices, offline, and video. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
 
 ```
 cd soccer/tests

@@ -1,8 +1,9 @@
 // Startup for the Hockey Practice Planner. Most of the app is the planner core every sport
 // shares (shared/planner/); this folder holds the hockey pack: sport.js (facts and words),
-// markup.js (drawing the rink), ui.js (hockey-only controls) and samples.js (sample plan,
+// rink.js (NHL or International rink size), markup.js (drawing the rink), ui.js (hockey-only controls) and samples.js (sample plan,
 // templates, tags), with drills.js the starter drill pack. The imports below are also the order build.mjs joins the files in.
 import './sport.js';
+import './rink.js';
 import '../../shared/planner/constants.js';
 import '../../shared/planner/util.js';
 import '../../shared/planner/data.js';
@@ -38,11 +39,13 @@ import '../../shared/planner/actions.js';
 import '../../shared/planner/season.js';
 import '../../shared/planner/tour.js';
 import '../../shared/planner/bench.js';
+import '../../shared/planner/back.js';
 import '../../shared/planner/review.js';
 import '../../shared/planner/playbook.js';
 import '../../shared/planner/exchange.js';
 import '../../shared/planner/view3d.js';
 import '../../shared/planner/rig3d.js';
+import '../../shared/planner/sound.js';
 import '../../shared/planner/level.js';
 import '../../shared/planner/stats.js';
 import '../../shared/planner/boot.js';

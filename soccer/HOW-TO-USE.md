@@ -1,6 +1,8 @@
-# Soccer Practice Planner — How to Use
+# Soccer Practice Planner & Playbook — How to Use
 
-Draw, save, and animate soccer practice plans on a full-size field. Works on Mac, iPad, and iPhone.
+Draw, save, and animate soccer practice plans on a full-size field, and run them from the sideline. A Playbook tab keeps your formations (11 v 11, 9 v 9 and 7 v 7), pressing shapes, set pieces and build-out patterns. Works on Mac, iPad, and iPhone.
+
+New here? Open the **Sample practice**, press **▶︎ Play**, then try a **⭐ starter practice** in **＋ New plan**.
 
 **Open it:** https://centerlinesports.app/soccer
 
@@ -8,7 +10,7 @@ Draw, save, and animate soccer practice plans on a full-size field. Works on Mac
 
 ## Contents
 
-1. [Install on iPhone / iPad](#1-install-on-iphone--ipad)
+1. [Install on iPhone, iPad or Android](#1-install-on-iphone-ipad-or-android)
 2. [Screen layout](#2-screen-layout)
 3. [Plans and drills](#3-plans-and-drills)
 4. [Field views, styles, and center logo](#4-field-views-styles-and-center-logo)
@@ -26,14 +28,25 @@ Draw, save, and animate soccer practice plans on a full-size field. Works on Mac
 16. [Keyboard shortcuts (Mac)](#16-keyboard-shortcuts-mac)
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
+19. [Playbook](#19-playbook)
 
 ---
 
-## 1. Install on iPhone / iPad
+## 1. Install on iPhone, iPad or Android
+
+**iPhone or iPad**
 
 1. Open the link above in **Safari**.
 2. Tap **Share** (square with an up arrow) → **Add to Home Screen**.
 3. The app appears as **Soccer Plans** and opens full screen like a regular app.
+
+**Android phone or tablet**
+
+1. Open the link above in **Chrome**.
+2. Tap **⋮** (top right) → **Add to Home screen**. Newer Chrome may call it **Install app** or **Install and create shortcut**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
+3. The app appears on the Home screen and in your app list as **Soccer Plans**, and opens full screen like a regular app. Samsung Internet works too: **☰ → Add page to → Home screen**.
+
+The Android **Back** button (or back swipe) closes the open window, menu or plans list first, so it doesn't drop you out of the app by accident.
 
 The short link **https://centerlinesports.app/soccer** and the longer `.../soccer/soccer.html` both open the same app.
 
@@ -51,7 +64,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 ### 🎓 Take the tour (your first drill in 60 seconds)
 The first time the app opens on a device, after you pick a level, it offers a short tour. Tap **Show me**, and it walks you through making a real drill: tap **People**, place two players, drag one, pick **Pass & shoot**, draw a pass from one player to the other, and press **▶︎ Play**. A yellow outline shows where to tap, and each step moves on by itself once you've done it (or tap **Skip**).
 
-The tour works on a new drill called **My first drill**, so nothing of yours changes. At the end, **Keep it** or **Remove this drill**. Take it again any time from **⋯ → 💬 Help → 🎓 Take the tour**. **End tour** stops it.
+The tour works on a new drill (a new play, in the Playbook) called **My first drill**, so nothing of yours changes. At the end, **Keep it** or **Remove this drill**. Take it again any time from **⋯ → 💬 Help → 🎓 Take the tour**. **End tour** stops it.
 
 ---
 
@@ -80,7 +93,7 @@ On an iPhone held upright, the field turns to run up and down so it can be drawn
 
 A **plan** is one practice. Each plan holds a list of **drills**. Each drill has its own field drawing, minutes, and notes.
 
-Open the **Plans panel** (☰) to manage them.
+Open the **Plans panel** (☰) to manage them. Practice plans are on its **📋 Plans** tab; your plays are on the **⚽ Playbook** tab (see [19. Playbook](#19-playbook)).
 
 ### Hide the Plans panel
 On a Mac, or an iPad held sideways, the Plans panel sits to the left of the field. To give the field the whole width, tap the **sidebar button** (▯) at the top of the panel, or press **⌘\\** (Ctrl+\\ on Windows). The same button at the top left of the screen, or ⌘\\ again, brings it back. The app remembers your choice on each device.
@@ -93,7 +106,8 @@ On iPhone and an iPad held upright, the panel always slides in from **☰**.
 The panel has three sections: **Practice plans**, **This plan** and **This drill**. Tap a section's name (▾) to fold it up and again to open it. A folded section shows a short summary, such as the plan's name or "2-on-1 rush · 12 min". The app remembers which sections you folded, on each device.
 
 ### Plans
-- **＋ New plan** starts a blank plan, one of your own templates, or a ready-made outline (60 min team practice, 45 min U8 stations, 75 min with goalkeepers).
+- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (60 min team practice, 45 min U8 stations, 75 min with goalkeepers), or a **⭐ starter practice by age** (see below).
+- **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (45 min fun and dribbling), **U10** (60 min skills and small games), **U12** (75 min passing, 1 v 1 and building out), **U14** (90 min combinations, crossing and pressing), **High school** (100 min possession and transition) and **Goalkeepers** (45 min keeper session). Change the minutes or swap drills like any plan.
 - Tap a plan in the list to open it. The newest-edited plans are at the top, and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
@@ -388,6 +402,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **0.5× – 2×** | Playback speed |
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
+| **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the touchline at halfway, like a TV broadcast. **Short side** shows it from behind the right-hand goal, looking up the field, so an attack comes toward you. |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Half** and **Third** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
@@ -436,6 +451,12 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the field show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
 
+### 🔊 Drill sounds
+
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear the whistle before the players move, kicks on passes and shots, traps, dribble touches, the keeper's glove save when a goalkeeper (GK) stands where the shot ends, the post, or the ball into the net, and two tweets at the end.
+
+**⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play, and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound); the choice stays with the drill. On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records the sounds too.
+
 ### 📝 Practice review: what worked, and a better next practice
 When you tap **Finish 🏁** on the last drill, the app asks **How did practice go?** It takes about 20 seconds, and every part is optional.
 
@@ -474,7 +495,20 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 
 ## 11. Drill library
 
-The library keeps drills you use again and again, separate from any plan.
+The library keeps drills you use again and again, separate from any plan. It also comes with a **⭐ starter pack** of drills.
+
+### The starter pack
+The app comes with 32 ready-made soccer drills, all drawn and animated, with coaching points in the notes:
+- **Warm-up, dribbling and fun:** dribble through the gates, cone slalom (both feet), sharks and minnows, red light green light, turns (drag-back, inside hook, Cruyff), 1 v 1 to the end line, speed ladder and sprint.
+- **Passing and possession:** partner passing (two-touch), passing triangle, third-man passing pattern, wall pass (one-two) and shoot, rondo 4 v 1, rondo 5 v 2, 4 v 4 + 2 keep-away, the four-goal switch-the-field game.
+- **Finishing and crossing:** lay-off and shoot, receive-turn-shoot, crossing to near and far post runners, cutbacks from the byline.
+- **Defending and small numbers:** 1 v 1 defending (close, slow, side-on), 2 v 1 to goal, 3 v 2 then 2 v 1 back, press as a pair (pressure and cover), win it and go (4 v 4 counter game), build out from the keeper (4 + GK v 2).
+- **Games:** 3 v 3 with no goalkeepers, 4 v 4 with goals, half-field scrimmage.
+- **Goalkeepers and set pieces:** keeper handling, set-shuffle-dive, corner kick runs, free kicks over a wall.
+
+Each is tagged by skill and age (U8, U10, U12, U14, U16+). In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap a tag such as **Rondos** or **U10** to narrow the list. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
+
+**Which way is play going?** The sample drills, starter drills, plays and ✨ AI drills attack the **right** goal (your own goal is on the left). Nothing in the app depends on it: draw your drills going either way.
 
 ### Save a drill
 1. Open the drill, then in the Plans panel tap **📚 Save to library**.
@@ -589,7 +623,7 @@ What families see: the team name and your message, then each practice with its d
 
 ### Snapshot bar (PNG, PDF, Erase)
 The bar just above the animation controls holds:
-- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Soccer Practice Planner** logo at the top right, the drill's **name** as the title with a navy rule, the field drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
+- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Soccer Practice & Playbook** logo at the top right, the drill's **name** as the title with a navy rule, the field drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
 - **⌫ Erase drawing**: clears the whole drill: players, objects, and lines. It only appears once something is on the field. It asks before erasing, and **Undo** brings everything back.
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
@@ -640,8 +674,8 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 
 | Level | Who it's for | What shows |
 |---|---|---|
-| **🟢 Rookie** | Parent volunteers and first-time coaches | Draw players and lines, ▶︎ play them, plans, 📚 drill library, templates and ready-made practices, ▶︎ Run practice, 🖨 print and PDF, 🔗 share links, 💾 backup |
-| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
+| **🟢 Rookie** | Parent volunteers and first-time coaches | Draw players and lines, ▶︎ play them, plans, 📚 drill library, ⭐ starter drills, templates and ready-made practices, ▶︎ Run practice, 🖨 print and PDF, 🔗 share links, 💾 backup |
+| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, the ⚽ Playbook tab with its 📚 Play pack, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, every field style and the print style |
 
 - **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
@@ -649,6 +683,8 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 - **👁 Show everything:** **⋯ → 👁 Show everything** (or the box under the level buttons in Settings) shows every feature for now without changing your level. **⋯ → Back to Rookie** (or Coach) hides the extras again.
 - **Nothing is lost.** A hidden feature keeps its data: a drill with stations still has them, a lane you drew still shows, your roster and sync keep working in the background. Only the buttons go away.
 - The level is kept per device, like the rest of Settings.
+
+Practice comes first in soccer, so 🟢 Rookie hides the Playbook tab; 🔵 Coach and 🟣 Pro show it.
 
 **⚙︎ Settings** has six tabs. It reopens on the last tab you used. On iPhone the tabs sit in two rows of three.
 
@@ -867,3 +903,63 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 | *That photo doesn't look like a drill sketch* | Take a straighter, closer photo with the whole drawing in it, or describe the drill in words. |
 | *Could not reach the AI service* | You're offline. Everything else in the app still works offline; only ✨ needs internet. |
 | The drill isn't quite right | Tap **✎ Change…** and say what to fix, or **Keep** it and fix it by hand. AI drafts are a head start, not the final word. |
+
+---
+
+## 19. Playbook
+
+The **Playbook** holds your team's shape and set plays: formations, attacking patterns, pressing, set pieces and building out from the back. It's the second tab at the top of the Plans panel (☰ on iPhone and an iPad held upright), next to **Plans**. 🟢 Rookie hides it; 🔵 Coach and 🟣 Pro show it.
+
+The Playbook starts with a few sample plays (an overlap down the wing, a give-and-go at the top of the box, a 3 v 2 counter-attack, a high press, a near-post corner, a direct free kick and a goal kick build-out). Change them, delete them, or use them as a start.
+
+In every play your team (blue) attacks the **right** goal; your own goal is on the left.
+
+### Find a play
+- Plays are grouped by **formation**. Each one shows a small picture, its tags, and its **call** (the short name you shout from the sideline, such as **Overlap** or **Near**).
+- Type in **Search plays** to find a play by name, call, formation, tag or notes.
+- Tap a tag chip (Attack, Press, Corner…) to show only those plays.
+- Tap a play to open it on the field. A badge in the corner of the field shows its name, call and formation.
+
+### Make a play
+1. Tap **＋ Play**.
+2. Pick a formation. The tabs at the top pick the kind:
+   - **Formations**: **11 v 11** (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), **9 v 9** (3-2-3, 3-3-2, 4-3-1) and **7 v 7** (2-3-1, 3-2-1, 2-1-2-1), drawn across the whole field like a tactics board so they read the same on any field size. Under **Attacking**: your 4-3-3, 3-2-3 or 2-3-1 in their half against a defense, and a **Counter-attack 3 v 2**.
+   - **Pressing**: **High press 4-4-2 vs their goal kick**, **Mid block 4-4-2** and a **Low block 4-5-1** at your own goal.
+   - **Set pieces**: **Corner kick** (attacking and defending), **Free kick at goal** with a wall, **Wide free kick**, **Throw-in** in the attacking third and the **Penalty kick**.
+   - **Build-out**: **Goal kick build-out** (center backs split, the 6 drops), the **7 v 7 build-out line** and the **Kickoff**.
+3. The players line up. Draw the runs, dribbles, passes and shots with the usual tools (see [7. Drawing lines](#7-drawing-lines)).
+4. Give it a **name**, a **call** and **tags** under **This play** in the Plans panel.
+
+### Play pack and playbooks by age
+*The 📚 Play pack shows at the 🔵 Coach and 🟣 Pro levels, with the Playbook.*
+
+Tap **＋ Play → 📚 Play pack** for 25 ready-made plays, drawn and animated with coaching notes:
+- **Attacking:** overlap down the wing and cross, third-man run through the middle, switch play to the far winger, through ball for the striker's run, cutback from the byline, give-and-go at the top of the box, counter-attack 3 v 2.
+- **Youth:** 9 v 9 overlap with the center mid, 7 v 7 one-two and shoot, 7 v 7 build out to the wide defender.
+- **Pressing and defending:** high press on their goal kick, mid block (stay compact and shift), low block (defend the cross), counter-press after you lose it.
+- **Set pieces:** near-post flick-on corner, far-post header corner, short corner 2 v 1, defending corners (zones plus markers), direct free kick over the wall, wide free kick behind the line, throw-in down the line and back, penalty and rebound.
+- **Build-out and kickoffs:** goal kick out to the full back, build through the 6, kickoff back then switch.
+
+Search the pack or tap a filter (Attack, Defense, Press, Set piece, Corner, Free kick, Build-out, 7 v 7, 9 v 9), then **＋ Add** to copy a play into your Playbook. A play you already added shows **✓ Added**.
+
+**Playbooks by age** add a whole set in one tap: **7 v 7 (U9–U10)**, **9 v 9 (U11–U12)**, **11 v 11 (U13–U14)** and **High school** (every 11 v 11 play). Plays you already have are skipped.
+
+### This play
+Under **This play** in the Plans panel:
+- **Name**, **Call** and **Formation**. The formation decides which group the play is in.
+- **Tags**: tap a suggested tag or type your own.
+- **💾 Save formation**: saves where the players stand now under a name you choose. It shows in **＋ Play** next time. Tap ✕ on a saved formation there to delete it.
+- **⇄ Flip**: makes a mirror copy (top and bottom swap), so a play down the left wing becomes the same play down the right wing.
+- **＋ Add to practice**: puts this play (or several) in a practice plan as a period. Pick the plan, the minutes, and how it's run (**Walk-through**, **vs scout team** or **Live**).
+
+### Plays in a practice
+The practice gets one drill for the period, marked **PLAY** in its drill list. Open it on the **Plans** tab. **Plays in this period** lists the plays, so tap one to show it. The period follows the Playbook: change the play there and the practice shows the new version. **Unlink** keeps the drawing and stops following.
+
+### Print the Playbook
+Tap **🖨 Print** at the top of the Playbook (or ⋯ → Download & print → Print while you're on the Playbook). It prints the plays shown in the list, so pick a tag first to print only those:
+- **Wristband cards**: 4.5 × 2.5 inch cards with 16 plays each (number, call and name). Cut on the dashed lines.
+- **Wristband cards with pictures**: 6 plays per card, each with a small diagram.
+- **Call sheet**: one page for the sideline, plays grouped by tag (Attack, Corner, Free kick, Press…).
+- **Play sheets**: each play on its own page with notes.
+
+The Playbook saves, syncs between devices, exports and keeps version history just like a practice plan.

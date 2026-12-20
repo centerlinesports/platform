@@ -1,6 +1,6 @@
 # Hockey Practice Planner — How to Use
 
-Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad, and iPhone.
+Draw, save, and animate hockey practice plans on an NHL or International (IIHF) rink. Works on Mac, iPad, and iPhone.
 
 **Open it:** https://centerlinesports.app/hockey
 
@@ -8,7 +8,7 @@ Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad
 
 ## Contents
 
-1. [Install on iPhone / iPad](#1-install-on-iphone--ipad)
+1. [Install on iPhone, iPad or Android](#1-install-on-iphone-ipad-or-android)
 2. [Screen layout](#2-screen-layout)
 3. [Plans and drills](#3-plans-and-drills)
 4. [Rink views, styles, and center ice](#4-rink-views-styles-and-center-ice)
@@ -30,14 +30,24 @@ Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad
 
 ---
 
-## 1. Install on iPhone / iPad
+## 1. Install on iPhone, iPad or Android
 
 When the app opens, a short **Center Line Sports** intro screen shows for about two seconds. Tap it to skip.
 
 
+**iPhone or iPad**
+
 1. Open the link above in **Safari**.
 2. Tap **Share** (square with an up arrow) → **Add to Home Screen**.
 3. The app appears as **Hockey Plans**, with a rink-whiteboard icon, and opens full screen like a regular app.
+
+**Android phone or tablet**
+
+1. Open the link above in **Chrome**.
+2. Tap **⋮** (top right) → **Add to Home screen**. Newer Chrome may call it **Install app** or **Install and create shortcut**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
+3. The app appears on the Home screen and in your app list as **Hockey Plans**, and opens full screen like a regular app. Samsung Internet works too: **☰ → Add page to → Home screen**.
+
+The Android **Back** button (or back swipe) closes the open window, menu or plans list first, so it doesn't drop you out of the app by accident.
 
 The short link **https://centerlinesports.app/hockey** and the longer `.../hockey/hockey.html` both open the same app.
 
@@ -155,7 +165,19 @@ When you print or save an image, only the chosen area is shown.
 - **Mac:** pinch on the trackpad (or hold Control and scroll). While zoomed in, scroll to move around. The **+** and **−** keys also zoom, and **0** fits the rink again.
 - Tap **⤢ Fit** at the top right of the rink to see the whole view again. Zoom is only for working on the screen; prints, images, and videos always show the whole view.
 
-The rink is drawn to official NHL measurements: blue lines, center red line, goal lines, five faceoff circles with hash marks, faceoff dots, goal creases, the goalie trapezoids, and the referee crease.
+The rink is drawn to official measurements: blue lines, center red line, goal lines, five faceoff circles with hash marks, faceoff dots, goal creases, the goalie trapezoids, and the referee crease.
+
+### Rink size: NHL or International
+Pick the rink in **⚙︎ Settings → 🏒 Look → Rink size** (below the style pictures).
+
+| Rink size | Measurements |
+|---|---|
+| **NHL · 200 × 85 ft** (default) | The North American rink: goal lines 11 ft from the end boards, blue lines 75 ft from the end boards, 28 ft corners |
+| **International (IIHF) · 60 × 30 m** | The wider European and international rink (about 197 × 98 ft): goal lines 4 m from the end boards, blue lines 22.86 m from the end boards, end-zone dots 7 m either side of center, 8.5 m corners, and a half-circle goal crease |
+
+International ice is about 13 ft wider. **Your drills stretch to fit:** every drill you already have opens on the rink you pick, with players kept on the same landmarks (a player on a faceoff dot stays on the dot, a shot at the net still ends at the net, the blue lines line up), and the extra width goes between the dots and the boards. Switch back and the drills are exactly as they were. The 3D view, prints, images, videos, and ✨ AI drills all use the rink you pick.
+
+Like the rink style, the rink size is saved on each device. Drills you share (links, the drill exchange, parent pages) always travel in NHL size, and the other coach's app fits them to whichever rink they use. Tip: since 2022 the IIHF also allows NHL-size rinks for its events, so pick the one your own rink is.
 
 ### Rink styles
 Choose the look in **⚙︎ Settings → 🏒 Look** tab by tapping a picture. The rink changes right away. The two bench styles add a little space above and below the rink for the benches, so the rink is slightly smaller on screen.
@@ -411,9 +433,28 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **0.5× – 2×** | Playback speed |
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Skating lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
+| **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the rink as if you're watching from the side boards at center ice, like a TV broadcast. **Short side** shows it from behind the right-hand net, looking up the ice, so a rush comes toward you. **3D** plays the drill on a 3D rink with player figures that you can turn and zoom (see [3D view](#3d-view) below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side, Short side or 3D to see the animation from that angle. The tilted rink fills the screen: in **Half** and **Zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the rink stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+
+### 🔊 Drill sounds
+
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device, so nothing surprises you at the rink or in a meeting. Tap it again to mute.
+
+| Moment | What you hear |
+|---|---|
+| Start and end | A short ref tweet (or the coach's pea whistle, Settings → Playback → Start whistle) before the players move, a long blast when the drill ends, two quick tweets when ⟲ Loop starts it again |
+| Pass | Tape-to-tape. A pass longer than 60 ft is a hard pass, and a pass with a player across its path is a saucer (lift, then a flat landing). A board pass thumps the boards. |
+| Skating | Strides on the straight, quicker crossovers through turns, backward C-cuts, and the puck carrier stickhandling. A line with a stop end sprays snow; a long line without one ends in a glide. |
+| Shot | By distance: under 25 ft a wrist shot, 25 to 45 ft a snap shot, longer a slap shot (wind-up, crack, stick flex). One-timers crack with no wind-up. |
+| At the net | A shot that ends at a post pings it, then off the boards. A goalie where the shot ends makes a save: stick, pad, glove, or blocker out to the boards (each shot always gets the same one). No goalie: the net ripples and the horn sounds. A **Rebound** line hits the goalie at its bend, and bangs the boards if it ends there. |
+
+**⚙ Settings → Playback → 🔊 Sounds:** turn sounds on or off, set the volume, switch groups off (whistles, puck, goalie and net, skates), and see the list of every sound with **▶︎** to hear one, or **▶︎ Hear them all**.
+
+**🟣 Pro: pick a line's sound.** Tap a line, then **🔊 Sound**: **Start** (or **Strides** on a skating line) and **End**. Each is **Auto** (picked from the drill, as above), **None**, or any sound. Picking one plays it. The choice stays with the drill and in its share link.
+
+**On iPhone and iPad** sounds play even with the ring switch on silent, and may pause music that is playing. If you hear nothing, turn the volume up. **🎬 Video** records the sounds too.
 
 ### 3D view
 
@@ -751,7 +792,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | Tab | What's in it |
 |---|---|
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
-| **🏒 Look** | Rink style pictures, item size, print style, rink direction, **Plans panel** (Button or Auto-hide), and the **Center ice** logo, team name or initials, colors, your own image |
+| **🏒 Look** | Rink style pictures, rink size (NHL or International), item size, print style, rink direction, **Plans panel** (Button or Auto-hide), and the **Center ice** logo, team name or initials, colors, your own image |
 | **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
 | **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices**: turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). |
@@ -765,6 +806,7 @@ Details:
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (F1), Jersey number, or either one with the first name below the player |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
+| **Rink size** | **NHL · 200 × 85 ft** (default) or **International (IIHF) · 60 × 30 m**. Drills stretch to fit. See [Rink size](#rink-size-nhl-or-international). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
 | **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, **Star badge**, **Sticks & ribbon**, or **My image** (upload your own logo), with your own colors. See [Center ice](#center-ice). |
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
@@ -775,7 +817,7 @@ Details:
 | **Plans panel** (Look) | **Button** (default): the panel stays beside the rink until you hide it with the sidebar button or ⌘\\. **Auto-hide**: the panel tucks away and slides out over the rink when you move the mouse to the left edge (or tap the sidebar button at the top left), and goes away again when you move off it. Wide screens only. |
 | **Password lock** | See below |
 
-Settings, including rink style and an uploaded center ice logo, are saved on each device and are not synced. Set them on every device you use.
+Settings, including rink style, rink size and an uploaded center ice logo, are saved on each device and are not synced. Set them on every device you use.
 
 ---
 

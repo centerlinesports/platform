@@ -1,5 +1,6 @@
 {
-  "name": "Soccer Practice Planner",
+  "id": "soccer.html",
+  "name": "Soccer Practice Planner & Playbook",
   "short_name": "Soccer Plans",
   "description": "Draw, save, and animate soccer practice plans on a full-size field.",
   "start_url": "soccer.html",
@@ -9,6 +10,8 @@
   "theme_color": "#14532d",
   "icons": [
     { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icon-rounded-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-rounded-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

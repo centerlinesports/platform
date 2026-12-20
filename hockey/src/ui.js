@@ -3,14 +3,16 @@
 // The core calls these by name; every sport pack's ui.js exports the same names.
 import { G } from '../../shared/planner/g.js';
 import { NET_DIRS, netDirOf } from '../../shared/planner/constants.js';
-import { saveSettings } from '../../shared/planner/data.js';
+import { saveSettings, surfFit } from '../../shared/planner/data.js';
 import { commit, pushUndo } from '../../shared/planner/edit.js';
 import { RINK_STYLES, centerInner, netIcon, netInner, objMarkup, rinkMarkup } from './markup.js';
 import { colorRowH } from '../../shared/planner/menu.js';
-import { renderCtx, renderRink, renderTools, segH } from '../../shared/planner/render.js';
+import { renderAll, renderCtx, renderRink, renderTools, segH } from '../../shared/planner/render.js';
 import { GEAR, RES_STYLES } from './sport.js';
+import { RINKS, applyRink, rinkKey } from './rink.js';
+import { animReset } from '../../shared/planner/anim.js';
 import { getSel } from '../../shared/planner/state.js';
-import { $, esc } from '../../shared/planner/util.js';
+import { $, esc, toast } from '../../shared/planner/util.js';
 
 /* ================= sport pack: hockey controls ================= */
 G.resStyle='classic';
@@ -39,18 +41,29 @@ export const PACK_ACT={
   resStyle:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='resurfacer'){ pushUndo(); s.o.style=b.dataset.v; commit(); } else { G.resStyle=b.dataset.v; renderTools(); renderCtx(); } },
   rotL:()=>{ const s=getSel(); if(s&&s.o&&(s.o.type==='net'||s.o.type==='resurfacer')){ pushUndo(); s.o.rot=((s.o.rot||0)-45+360)%360; commit(); } },
   rotR:()=>{ const s=getSel(); if(s&&s.o&&(s.o.type==='net'||s.o.type==='resurfacer')){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
+  // Settings → Look → Rink size: NHL or International (per device). The open drill stretches
+  // to the new rink now; every other drill does when it is next drawn (rink.js).
+  hkRink:b=>{ if(!RINKS[b.dataset.v]||b.dataset.v===rinkKey()) return; animReset(true); G.settings.rink=b.dataset.v; saveSettings(); applyRink(); surfFit(G.drill); G.zoom=null; renderAll();
+    const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); toast(RINKS[b.dataset.v].long+' rink'); },
 };
 // Settings changes from older versions of this app, before the core checks the values.
-export function migrateSettings(){}
+export function migrateSettings(){ if(!RINKS[G.settings.rink]) G.settings.rink='nhl'; applyRink(); }
 // Help → How to use: the lines about placing things, players and lines.
 export const HELP_TOP=`<li><b>Place:</b> pick Player, Coach, Puck, Pucks, Cone or Net, then tap the rink. Drag anything to move it.</li>
   <li><b>Players:</b> choose F, W, C, D or G and the team before placing. Numbers (F1, F2…) are added for you; change them with − / +.</li>
   <li><b>Lines:</b> pick Skate, Backward, With puck, Pass or Shot. Drag to draw a curve, or tap points and press Finish (or tap the last point again). Starting on a player links the line to that player.</li>
   <li><b>Edit a line:</b> Select, tap the line, then drag its dots, or change its type, color, step or stop.</li>
   <li><b>Animate:</b> give lines step numbers. Everything in step 1 moves together, then step 2, and so on. A pass or shot moves the puck that sits at the start of the line. Press Play, or Step ▸ for one step at a time.</li>`;
-export function rinkTilesH(){ const cur=G.settings.rinkStyle||'classic'; let h='';
-  for(const [k,v] of Object.entries(RINK_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="${v.benches?'-4 -10 208 106':'-4 -4 208 93'}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(' (print-friendly)',''))}</button>`; }
-  G.themeOverride=null; return h; }
+// Settings → Look: the rink styles, then the rink size as a full-width row. The row comes last so
+// 🟢 Rookie's "first three tiles" rule (level.js) still counts tiles only.
+export function rinkTilesH(){ const cur=G.settings.rinkStyle||'classic', rk=rinkKey(), H=RINKS[rk].H; let h='';
+  for(const [k,v] of Object.entries(RINK_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="${v.benches?`-4 -10 208 ${Math.round(H+21)}`:`-4 -4 208 ${Math.round(H+8)}`}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(' (print-friendly)',''))}</button>`; }
+  G.themeOverride=null;
+  h+=`<div class="hkrk"><span>Rink size</span><div class="pbseg">${Object.entries(RINKS).map(([k,r])=>`<button class="${k===rk?'on':''}" data-act="hkRink" data-v="${k}" aria-pressed="${k===rk}">${esc(r.long)}</button>`).join('')}</div><small>International ice is 13 ft wider. Drills stretch to fit the rink you pick, so every drill works on both.</small></div>`;
+  return h; }
+const hkCss=document.createElement('style'); hkCss.textContent=`.hkrk{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:14px;font-weight:600}
+.hkrk .pbseg{display:flex;gap:4px;flex-wrap:wrap}.hkrk .pbseg button{border:1.5px solid var(--line,#e2e8f0);background:#fff;border-radius:9px;padding:6px 10px;font:inherit;font-size:13.5px;color:inherit;min-height:36px}
+.hkrk .pbseg button.on{border-color:#2563eb;background:#eff6ff;color:#1e3a8a}.hkrk small{flex-basis:100%;font-weight:400;font-size:12.5px;opacity:.75}`; document.head.append(hkCss);
 export function centerTilesH(){ const cur=G.settings.center.type||'none';
   const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['star','Star badge'],['sticks','Sticks & ribbon'],['image','My image']];
   return items.map(([k,l])=>{ let g=k==='none'?'':centerInner(k,'tile'+k); if(k==='image'&&!g) g='<text y="3" font-size="10" text-anchor="middle" fill="#94a3b8" font-family="Helvetica">＋</text>';
