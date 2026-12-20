@@ -647,6 +647,12 @@ for (const dev of DEVICES) {
       await page.evaluate(() => { document.querySelector('[data-act=animReset]').click(); settings.hlStyle = 'glow'; });
       // 🎬 Video in 3D records the 3D view (stubbed so the test stays quick)
       ok(await page.evaluate(() => { let flat = 0; const v = ACT.video; return typeof v === 'function' && /v3Record|V3/.test(v.toString()); }), '🎬 Video switches to the 3D recorder in 3D');
+      // Rink size: the 3D walls follow the International rink and come back for NHL
+      await page.evaluate(() => PACK_ACT.hkRink({ dataset: { v: 'intl' } })); await page.waitForTimeout(500);
+      ok(await page.evaluate(() => SCENE3D.h === 100 && V3.shape === [200, 100, SCENE3D.corner].join('x') && V3.walls.parent === V3.scene && V3.scene.children.filter(c => c === V3.walls).length === 1), '3D walls rebuilt for the International rink');
+      await page.screenshot({ path: path.join(out, `${D}-3d-intl.png`) });
+      await page.evaluate(() => PACK_ACT.hkRink({ dataset: { v: 'nhl' } })); await page.waitForTimeout(300);
+      ok(await page.evaluate(() => SCENE3D.h === 85 && V3.shape === '200x85x28'), '3D walls back to NHL');
     }
     await page.evaluate(() => document.querySelector('#camSeg [data-v="flat"]').click());
     ok(await page.evaluate(() => cam === 'flat' && document.querySelector('#v3').hidden && getComputedStyle(document.querySelector('#board')).visibility === 'visible'), 'back to Flat');
