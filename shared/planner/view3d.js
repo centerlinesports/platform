@@ -18,10 +18,11 @@ import { shareOrDownload, slug, svgImg, wrapText } from './files.js';
 import { closeModal, openModal } from './menu.js';
 import { videoMime } from './video.js';
 import { TH, getView, objMarkup, rinkMarkup, stationMarkup } from 'sport/markup.js';
-import { SCENE3D } from 'sport/sport.js';
+import { KIND, SCENE3D } from 'sport/sport.js';
 import { innerLabel, linesLayer, rinkLayer, stage, teamColor } from './state.js';
 import { $, esc, textOn, toast } from './util.js';
 import { LOOK3D_NAMES, LOOKS3D, v3Arena, v3CastAll, v3FigureDetailed, v3FigureLifelike, v3Fx, v3FxApply, v3LoadModel, v3Look, v3Upper } from './rig3d.js';
+import { v3FoCam, v3FoCrouch, v3FoFind, v3FoPose, v3FoPuck, v3FoSpot } from './faceoff3d.js';
 
 /* ================= 3D view ================= */
 export const V3={on:false,T:null,dirty:true,raf:0,objs:new Map(),ghosts:[],sig:'',texSig:'',texBusy:false,head:new Map(),prev:new Map(),preset:'',goalEnd:0};
@@ -208,6 +209,9 @@ function v3Leg(L,th,side){ const u=L.userData, need=u.h/Math.max(.5,Math.cos(sid
 // crosses over. mv eases 0..1 with speed; ph is the stride phase (advances with distance skated).
 function v3Stride(e,ph,mv,back,turn){ const [L,R]=e.legs, roll=e.roll=e.roll+(v3Clamp(turn,-.4,.4)*mv-e.roll)*.2;
   if(e.goalie){ v3Leg(L,.35,.38); v3Leg(R,.35,.38); return; }
+  // 🏒 A faceoff crouch (e.crouch 0..1, faceoff3d.js): hips low, feet wide, chest over the dot.
+  const cr=e.rig?e.crouch||0:0; if(e.rig){ const y=e.HIP-cr*.22; e.up.position.y=y; for(const l of e.legs){ l.position.y=y; l.userData.h=y-.3; } }
+  if(cr>.01){ v3Leg(L,(e.coach?.12:.62)*(1-cr)+cr*.8,.06+cr*.25); v3Leg(R,(e.coach?.12:.62)*(1-cr)+cr*.8,.06+cr*.25); e.up.position.z=0; e.up.rotation.x=0; for(const l of e.legs) l.position.z=l.userData.side*(.36+cr*.12); e.up.rotation.z=e.lean-cr*.12; e.up.rotation.y=0; return; }
   const base=e.coach?.12:.62, u=((ph/(2*Math.PI))%1+1)%1;
   // Each leg pushes for 40% of its half-cycle, then glides back under the body.
   const push=k=>{ const x=(u-k*.5+1)%1; return x<.4?Math.sin(Math.PI*x/.4):0; }, pl=push(0)*mv, pr=push(1)*mv;
@@ -281,7 +285,7 @@ function v3Rebuild(){
   v3CastAll(grp); // shadows from everything solid; labels, rings and blob shadows stay out of the mirror
   // Which way each player faces before anything moves: along their first line, else toward the far end.
   V3.face=new Map(); try{ for(const st of buildTimeline()) for(const tr of st.tracks) if(tr.actor&&!V3.face.has(tr.actor)){ const p=at(tr.S,Math.min(2,tr.S.len)); let a=Math.atan2(p.ty,p.tx); if(tr.l.kind==='back') a+=Math.PI; V3.face.set(tr.actor,a); } }catch(e){}
-  V3.head.clear(); V3.prev.clear(); V3.lastF=undefined; V3.dirty=true;
+  V3.head.clear(); V3.prev.clear(); V3.lastF=undefined; V3.dirty=true; V3.foTags=undefined;
 }
 function v3Ghost(i,puck){ let e=V3.ghosts[i]; if(e&&e.puck!==puck){ V3.group.remove(e.g); e=null; }
   if(!e){ const T=V3.T, g=puck?v3Puck():new T.Group(); if(!puck){ const m=new T.Mesh(new T.RingGeometry(1.8,2.3,28),new T.MeshBasicMaterial({color:'#e2e8f0',transparent:true,opacity:.75,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=.06; g.add(m); }
@@ -295,10 +299,12 @@ function v3Sync(){
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
   const st=G.A&&G.A.steps[G.A.si], kind=new Map(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
+  let fo=null;
   V3.acts=acts; // test hook
   if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), k=tr.l.kind;
     if(tr.actor) kind.set(tr.actor,k); else gk.push(k);
     const key=tr.actor||'g'+(gk.length-1);
+    if(KIND[k]&&KIND[k].hold&&F){ fo={tr,f,key}; continue; } // 🏒 faceoff: faceoff3d.js places the puck
     if(k==='carry'&&!tr.puck) gk.push('puck');
     // 🏒 Shots and passes: the player at the start of the line winds up and follows through. In 3D
     // a shot's puck waits on the blade for the wind-up, then flies the rest of the line faster.
@@ -310,6 +316,7 @@ function v3Sync(){
     const fs=shot?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;
     if(shot&&fs!==f&&f<1){ const q=at(tr.S,fs*tr.S.len); hold.set(key,{x:q.x,y:q.y}); }
     if(shot&&fs>0&&fs<1) lift.set(key,2.4*Math.sin(Math.PI*fs*.8)); } }
+  fo=v3FoFind(fo,F); V3.fo=fo; // test hook
   for(const e of V3.objs.values()){ const o=e.o; if(!e.legs&&o.type!=='puck'&&o.type!=='pucks'&&o.type!=='cone'&&o.type!=='resurfacer') continue;
     const p=hold.get(o.id)||(F&&F.pos[o.id])||o; e.g.position.set(v3X(p.x),lift.get(o.id)||0,v3Z(p.y));
     if(o.type==='resurfacer'){ e.g.rotation.y=-((p.rot??o.rot)||0)*Math.PI/180; continue; }
@@ -319,17 +326,21 @@ function v3Sync(){
     if(q&&F){ const dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); speed=d; if(d>.02){ let a=Math.atan2(dy,dx); if(kind.get(o.id)==='back') a+=Math.PI; h=v3Ang(h,a,.35); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; turn=(v3Ang(h0,a,1)-h0)/Math.max(d,.3)*2.2; }
       e.phase=(e.phase||0)+Math.min(d,3)*.36; }
     if(!F){ V3.head.delete(o.id); h=V3.face.has(o.id)?V3.face.get(o.id):h; e.phase=0; }
+    e.fo=fo&&fo.who.get(o.id)||null; if(e.fo){ h=e.fo.h; v3FoSpot(e); } // the official and the two centers face the dot
     V3.head.set(o.id,h); V3.prev.set(o.id,{x:p.x,y:p.y}); e.g.rotation.y=-h;
     // Skating strides while moving; they ease in and out so a stop glides to the ready crouch.
     // A goalie standing in the net turns to face the puck.
     if(e.goalie&&F&&!(speed>.02)){ let best=null, bd=1e9; const pk=G.drill.objects.filter(q=>q.type==='puck').map(q=>hold.get(q.id)||F.pos[q.id]||q).concat(F.ghosts.filter(g=>g.puck));
       for(const q of pk){ const d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd&&d>2){ bd=d; best=q; } }
       if(best&&bd<90){ const a=Math.atan2(best.y-p.y,best.x-p.x); h=v3Ang(h,a,.12); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; V3.head.set(o.id,h); e.g.rotation.y=-h; } }
+    e.crouch=e.fo?v3FoCrouch(e.fo):0;
     if(fresh||!(G.A&&G.A.playing)) e.mvT=speed>.02&&!e.goalie?1:0; /* a repeated frame is not a stop */ e.mv+=((e.mvT||0)-e.mv)*.15; if(e.mv>.01||Math.abs(e.roll)>.01) V3.moving=true; v3Stride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn);
     if(e.rig){ const has=!!(F&&F.hl&&F.hl.has(o.id)), act=acts.get(o.id); v3Upper(e,{has,act,t:clock,ph:e.phase||0}); if(has||act) V3.moving=true; }
+    if(e.rig&&e.fo){ v3FoPose(e); if(G.A&&G.A.playing) V3.moving=true; }
   }
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)||0,v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
+  if(fo) v3FoPuck(fo);
   v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
 }
 
@@ -363,6 +374,7 @@ function v3CamStep(){
     V3.ctl={t:{x:L(w.from.t.x,w.to.t.x),y:L(w.from.t.y,w.to.t.y),z:L(w.from.t.z,w.to.t.z)},r:Math.exp(L(Math.log(w.from.r),Math.log(w.to.r))),phi:L(w.from.phi,w.to.phi),theta:v3Ang(w.from.theta,w.to.theta,e)};
     if(k>=1) V3.tw=null; V3.dirty=true; }
   const c=V3.ctl, s=Math.sin(c.phi); V3.cam.position.set(c.t.x+c.r*s*Math.sin(c.theta),c.t.y+c.r*Math.cos(c.phi),c.t.z+c.r*s*Math.cos(c.theta)); V3.cam.lookAt(c.t.x,c.t.y,c.t.z);
+  v3FoCam(c.t); // 🏒 a low close-up on the dot for a faceoff, then back
 }
 // Hide a figure the camera is inside of (the goalie, in Goalie view), so the view is the goalie's own.
 function v3Near(){ const c=V3.cam.position, pov=V3.preset==='pov'&&V3.pov; for(const e of V3.objs.values()) if(e.legs){ const p=e.g.position, v=pov?e.o.id!==pov:!(c.y<12&&Math.hypot(c.x-p.x,c.z-p.z)<6); if(e.g.visible!==v){ e.g.visible=v; V3.dirty=true; } } }

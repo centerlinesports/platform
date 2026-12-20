@@ -159,7 +159,7 @@ for (const dev of DEVICES) {
     ok(!(await page.locator('#tools [data-act=tool][data-v=ref]').count()), 'Referee is in the People flyout, not loose');
     await page.click('#tools [data-act=toolGroup][data-v=people]');
     const items = await page.$$eval('#toolFly [data-v]', bs => bs.map(b => b.dataset.v));
-    ok(items.join() === 'player,coach,ref,linesman', items.join());
+    ok(items.join() === 'player,coach,ref,linesman,drop', items.join());
     const fr = await page.locator('#toolFly').boundingBox(), vw = page.viewportSize().width;
     ok(fr.x >= 0 && fr.x + fr.width <= vw, `flyout inside the window: ${JSON.stringify(fr)} / ${vw}`);
     await page.click('#toolFly [data-v=ref]');
@@ -1346,7 +1346,7 @@ for (const dev of DEVICES) {
     ok(!s.book && s.books === 1 && /Plans/.test(s.tabs[0]) && /Playbook/.test(s.tabs[1]), JSON.stringify(s));
     await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
     s = await p.evaluate(() => ({ plays: plan.drills.length, list: document.querySelectorAll('#pbList .pbi').length, calls: plan.drills.map(d => d.call), inPlans: [...document.querySelectorAll('#planList .pitem')].some(e => /Playbook/.test(e.textContent)) }));
-    ok(s.plays === 11 && s.list === 11 && s.calls.includes('PP1') && s.calls.includes('PK1') && !s.inPlans, JSON.stringify(s));
+    ok(s.plays === 12 && s.list === 12 && s.calls.includes('PP1') && s.calls.includes('PK1') && !s.inPlans, JSON.stringify(s));
     // Tag filter
     await p.click('#pbChips [data-v="Penalty kill"]');
     const pk = await p.evaluate(() => [...document.querySelectorAll('#pbList .pbi b')].map(b => b.textContent));
@@ -1380,7 +1380,26 @@ for (const dev of DEVICES) {
       ok(await p.evaluate(m => document.querySelector(m === 'sheet' ? '#printArea .cs section' : '#printArea .wb') !== null, m), 'print ' + m); }
     // Saved like any plan: the new and flipped plays survive a reload
     await p.reload(); await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
-    ok(await p.evaluate(() => db.plans.filter(x => x.book).length === 1 && db.plans.find(x => x.book).drills.length === 13), 'reload');
+    ok(await p.evaluate(() => db.plans.filter(x => x.book).length === 1 && db.plans.find(x => x.book).drills.length === 14), 'reload');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '🏒 Faceoff: the puck waits in the ref\'s hand, drops on the dot, and old playbooks get the new play', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    // A playbook made before the faceoff play came out gets it once; deleting it keeps it deleted
+    const add = await p.evaluate(() => { const b = db.plans.find(x => x.book), name = 'Center ice: win back to D';
+      b.drills = b.drills.filter(d => d.name !== name); delete b.added; const c1 = ensureBook(), has1 = b.drills.some(d => d.name === name);
+      b.drills = b.drills.filter(d => d.name !== name); const c2 = ensureBook(), has2 = b.drills.some(d => d.name === name);
+      return { c1, has1, c2, has2, newIn: b.drills.some(d => 'newIn' in d) }; });
+    ok(add.c1 && add.has1 && !add.c2 && !add.has2 && !add.newIn, JSON.stringify(add));
+    // The flat animation: the puck sits with the ref for the hold, then lands on the dot
+    const r = await p.evaluate(() => { const b = db.plans.find(x => x.book), d = PLAYBOOK.samples().find(d => /Center ice: win/.test(d.name)); delete d.newIn; b.drills.push(d); openPlan(b.id); openDrill(d.id);
+      const pk = drill.objects.find(o => o.type === 'puck'), at = t => { A.si = 0; A.t = t; computeFrame(); return { ...frame.pos[pk.id] }; };
+      animInit(); const st = A.steps[0]; return { dur: st.dur, a: at(1), b: at(st.dur) }; });
+    ok(Math.abs(r.dur - 2.6) < .01 && r.a.y === 33.5 && Math.abs(r.b.y - 42.5) < .01, JSON.stringify(r));
+    ok(await p.evaluate(() => KIND.drop && SPORT.proTools.includes('drop')), 'Faceoff is a Pro line tool');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

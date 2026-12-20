@@ -220,7 +220,7 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 
 | Group | Tools |
 |---|---|
-| **People** | Player, Coach, Referee, Linesman |
+| **People** | Player, Coach, Referee, Linesman, Faceoff |
 | **Gear** | Puck, Net, Cone, Training (tire, stick, bumper) |
 | **Skating** | Skate, Backward, With puck |
 | **Pass & shoot** | Pass, Board pass, Shot, One-timer, Rebound, Lane |
@@ -313,10 +313,20 @@ Under **This drill** in the Plans panel, paste a **Video link** (YouTube or any 
 | **Shot** | Double line with arrow | Shot |
 | **One-timer** | Dashed pass, a gold ★, then a double shot line | A pass shot right away. Draw it passer → shooter → net: drag through the shooter, or tap those 3 points. The ★ goes on the sharpest bend. |
 | **Rebound** | Double shot line, a burst at the net, then a dashed line | A shot that bounces off the goalie. Draw it shooter → net → where the rebound goes. |
+| **Faceoff** (in People, 🟣 Pro) | Short dotted line from the official to a target on the dot | The referee or linesman drops the puck. See **Faceoff: drop the puck** below. |
 | **Lane** | Shaded wedge that fades toward the target | A **shooting lane** (red) or **passing lane** (blue): where the puck can go, and what a defender should block. Drag from the puck carrier to the net or a teammate. It is a marking, so nothing moves along it when the drill plays. To adjust it, see [Selected line](#selected-line). |
 | **End: Stop** | Two short bars across the end | Stop |
 | **End: Pivot** | Small loop before the arrow | Pivot or tight turn |
 | **End: Screen** | One thick bar across the end | Skate there and hold position (screen). Pick any skating line (usually **Skate**), then tap **▮** under **End** in the options bar. |
+
+### Faceoff: drop the puck
+
+1. Place a **Referee** (or **Linesman**) a few feet from the faceoff dot, off to the side of the two centers, and a **Puck** right beside them (within about 5 ft). The puck is optional: without one, a puck appears in the official's hand once you press Play.
+2. Put your two centers close to the dot (within about 7 ft), one on each side.
+3. Pick **People → Faceoff** and draw a line from the official to the dot. Keep it as **step 1**.
+4. Draw the win (for example a pass from the dot back to a D) as **step 2**, and the rest of the play after it.
+
+When it plays, the puck waits in the official's hand, then drops onto the dot (a Faceoff always takes 2.6 seconds, whatever its length). In 🧊 **3D**, the official faces the dot and leans in, the centers crouch with their sticks down and swipe as the puck lands, and on the TV, End and Top cameras the view eases down to a low close-up of the dot and back out. Dragging the view or picking a camera stops the close-up. The Playbook has an example: **F3 Center ice: win back to D**.
 
 ### How to draw
 1. Pick a line tool in the toolbar: **Skating** (Skate, Backward, With puck) or **Pass & shoot** (Pass, Board pass, Shot, One-timer, Rebound, Lane).
@@ -485,6 +495,8 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 | Back to the camera button's view | Double-click, or tap the button again | Tap the camera button again |
 
 **Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down. In **Half** and **Zone** drills the views start on that part of the rink.
+
+**🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official leans in and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the referee's hand.
 
 **👁 A player's eyes:** tap any player (or the coach, ref or linesman) on the 3D ice, or tap **👁 Player** and then a player. The camera rides along at their helmet with a wide lens and looks the way they skate (the way they face on Backward lines), so you see the drill the way that player will: where the pass comes from, where the defender is, where the net is. The button shows who you are riding with (for example **👁 F1**). Drag to look around (over your shoulder, at the puck); double-click or double-tap to look straight ahead again. Tap another player to switch, or **TV**, **End**, **Goalie** or **Top** to leave.
 
@@ -782,7 +794,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 |---|---|---|
 | **🟢 Rookie** | Parent volunteers and first-time coaches | Draw players and lines, ▶︎ play them, plans, 📚 drill library, templates and ready-made practices, ▶︎ Run practice, 🖨 print and PDF, 🔗 share links, 💾 backup |
 | **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, 🌐 drill exchange, the 🏒 Playbook tab, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
-| **🟣 Pro** | Club directors and power users | Everything, including 🧊 3D view and 👁 player's eye, 🎬 animation video, the extra tools (Lane, One-timer, Rebound, Referee, Linesman), every rink style and the print style |
+| **🟣 Pro** | Club directors and power users | Everything, including 🧊 3D view and 👁 player's eye, 🎬 animation video, the extra tools (Lane, One-timer, Rebound, Referee, Linesman, Faceoff), every rink style and the print style |
 
 - **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
 - **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.

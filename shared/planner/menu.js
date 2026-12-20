@@ -367,8 +367,12 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.20.10',items:()=>[
+  {v:'2026.12.20.11',items:()=>[
     'A shorter line menu that fits every screen, even an iPhone with Display Zoom. Select a line and the bar shows one button each for the line type ▾, color ▾, Step, End ▾ and ⋯ More. Tap one to pick from a small menu. ⋯ More holds Moves (who follows the line), Start delay, Speed'+(SPORT.id==='hockey'?', lane Shade':'')+', Copy, Duplicate and Delete'+(['hockey','soccer','football'].includes(SPORT.id)?', and in 🟣 Pro the line\'s 🔊 Sound':'')+'.']},
+  {v:'2026.12.20.10',only:'hockey',items:()=>[
+    '🏒 New Faceoff tool (People, Pro): draw a line from the referee or linesman holding the puck to the dot, and the puck drops onto the dot when the drill plays.',
+    'In 🧊 3D the official leans in and lets go, the puck bounces once, both centers crouch with their sticks down and swipe for it, and the camera drops to a low close-up of the dot, then eases back out.',
+    'New Playbook play F3 "Center ice: win back to D" shows it. It is added to playbooks you already have.']},
   {v:'2026.12.20.9',items:()=>[
     'Rows that scroll sideways now show it: on a Mac (or an iPad with a trackpad), the toolbar, the snapshot and play bars and the Playbook tag chips get a thin gray scroll line when they have more than fits. Drag it, swipe with two fingers, or hold Shift and turn the mouse wheel. iPhone and iPad touch work as before.']},
   {v:'2026.12.20.8',items:()=>SPORT.id==='hockey'||SPORT.id==='soccer'||SPORT.id==='football'?[
