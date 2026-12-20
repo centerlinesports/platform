@@ -10,7 +10,7 @@
 // A pack opts in by importing this module after actions.js (before level.js).
 import { G } from './g.js';
 import { DBNAME, SSTORE } from './constants.js';
-import { newDrill } from './data.js';
+import { blankDrill } from './data.js';
 import { closeMenu, closeModal, MENU_SUBS } from './menu.js';
 import { ACT } from './actions.js';
 import { resetEditor } from './files.js';
@@ -104,7 +104,7 @@ export function startTour(){
   if(G.run&&ACT.runStop) ACT.runStop();
   if(G.cam&&G.cam!=='flat'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
   // A fresh drill in the open plan (a play, in a Playbook), so the tour never touches the coach's work.
-  const d=newDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
+  const d=blankDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
   d.objects=[]; d.lines=[];
   G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow();
   TT={i:0,drill:d,planId:G.plan.id,s:{},timer:setInterval(tourTick,300)};
