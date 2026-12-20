@@ -883,6 +883,23 @@ Good to know:
 - If Paste answer can't read the clipboard, touch and hold the box under it, tap **Paste**, then **✓ Use answer**. **Show the request** shows the full text if Copy doesn't work.
 - Nothing is sent by this app. The request and Claude's answer stay in your Claude chat history like any chat.
 
+### 💬 Make drills right in the Claude app (no planner open, no key)
+You can also start in the **Claude app** (or claude.ai) and finish in the planner. Ask Claude for a drill or a whole practice in your own words, or send it a photo of a whiteboard, and it answers with a **▶ link**. Tap the link and the drill (or the whole practice) opens here, drawn on the field and ready to play, just like a shared link. No API key, no copy and paste, and nothing to set up in this app. It uses your own Claude plan.
+
+**Set it up once (on a computer, at claude.ai):**
+1. Download the skill: [centerline-drill-links.zip](https://centerlinesports.app/tools/claude-skill/centerline-drill-links.zip). Don't unzip it.
+2. In Claude, turn on **Settings → Capabilities → Code execution and file creation** (newer layouts call it **Create and edit files**). Claude needs it to build the link.
+3. Add the skill: click **Plugins** in the sidebar (or go to claude.ai/plugins), click **Add → Upload plugin**, and pick the zip. If your sidebar shows **Customize** instead, go to **Customize → Skills → ＋ → Create skill → Upload a skill**. It then works in the Claude app on your iPhone, iPad and Mac too.
+
+**Each time:** in a new Claude chat, ask for it, for example *"Make a U10 wall pass and finish drill on half a field"* or *"Plan a 60 minute U10 soccer practice on passing"*. Claude replies with what the drill does and a **▶ Open** link. Tap it.
+
+Good to know:
+- A link opens a preview first. Tap **＋ Add**, **New plan** or **📚 Add to library** for a drill, or **▶︎ Open and play** for a whole practice, then **Keep plan** to save it.
+- **iPhone and iPad with the planner on your Home Screen:** links open in Safari, not the Home Screen app. Copy the link, then in the app tap **⋯ → 🔗 Share → 📥 Open a shared link…** and paste.
+- Ask Claude for changes in the same chat ("make it harder", "add a backchecker") and it gives a new link.
+- The skill knows all seven Centerline planners, so the same chat can make hockey, soccer, football, basketball, lacrosse, baseball and volleyball drills.
+- Nothing goes through Centerline Sports: the drill is packed inside the link itself.
+
 ### What it costs, and why you need a key
 The app is free and has no server, so the AI isn't built in. You use **your own key** from one AI company and pay them directly, a little at a time:
 
