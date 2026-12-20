@@ -4,6 +4,39 @@ The same guide is built into the game: tap **? Help** on the big screen or on yo
 
 Version: see `src/version.js` (shown in the bottom-right corner of the big screen, under the phone's join form and in the phone lobby).
 
+---
+
+## Contents
+
+- [Getting started](#getting-started)
+- [The big screen](#the-big-screen)
+- [Driving on your phone](#driving-on-your-phone)
+- [Tilt steering](#tilt-steering)
+- [Driving view](#driving-view)
+- [Race rules](#race-rules)
+- [Tracks](#tracks)
+- [Your Zamboni](#your-zamboni)
+- [Clean the ice](#clean-the-ice)
+- [Season points and podium](#season-points-and-podium)
+- [Replay, photo finish and sharing](#replay-photo-finish-and-sharing)
+- [Teams](#teams)
+- [Power-ups and hazards](#power-ups-and-hazards)
+- [Sound and buzzes](#sound-and-buzzes)
+- [CPU Zambonis and solo](#cpu-zambonis-and-solo)
+- [Kid assist](#kid-assist)
+- [Watch on your phone](#watch-on-your-phone)
+- [Start over, moving the view and the sound](#start-over-moving-the-view-and-the-sound)
+- [Coach mode](#coach-mode)
+- [QR poster](#qr-poster)
+- [Privacy and stats](#privacy-and-stats)
+- [Install as an app](#install-as-an-app)
+- [Display: colors, size, motion](#display-colors-size-motion)
+- [What's new popup and version](#whats-new-popup-and-version)
+- [Troubleshooting](#troubleshooting)
+- [Testing on real devices](#testing-on-real-devices)
+
+---
+
 ## Getting started
 
 1. On the big screen (iPad, Mac or a TV), open https://centerlinesports.app/zamboni-race/ and pick **Show the big screen**.

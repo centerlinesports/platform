@@ -45,7 +45,7 @@ export const FEATURES=[
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
-  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]']},
+  {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]','[data-feat~=v3]']},
   {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},
   {id:'tools',min:'pro',say:'Extra tools: '+PRO_TOOLS.map(t=>(KIND[t]&&KIND[t].label)||OBJ_NAMES[t]||t).join(', '),has:()=>PRO_TOOLS.length>0,
    sel:PRO_TOOLS.map(t=>`[data-act=kind][data-v="${t}"]:not(.on)`)},

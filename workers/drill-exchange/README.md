@@ -7,6 +7,16 @@ Drills go live right away (Kurt's choice, 2026-12-19); three reports hide a dril
 
 Free: Cloudflare's free Workers plan allows 100,000 requests a day.
 
+---
+
+## Contents
+
+- [One-time setup (about 10 minutes, all in the browser)](#one-time-setup-about-10-minutes-all-in-the-browser)
+- [What it accepts](#what-it-accepts)
+- [Test](#test)
+
+---
+
 ## One-time setup (about 10 minutes, all in the browser)
 
 1. **GitHub token.** github.com → your picture → Settings → Developer settings → Personal access
