@@ -94,6 +94,8 @@ The tour works on a new drill (a new play, in the Playbook) called **My first dr
 
 On an iPhone held upright, the field turns to run up and down so it can be drawn bigger. The end you're working in (the attacking end) is at the top, for either end.
 
+On a phone held sideways (landscape), the field comes first: the toolbar becomes a rail down the left side, two buttons across (scroll it up and down; a tool menu opens beside it), the top bar and play bar get slimmer, and the bar for a selected item floats over the top of the field only while something is selected. The Snapshot bar is hidden there: **PNG, PDF and Video** are in ⋯ → ⬇︎ Download & print, along with **⌫ Erase drawing**. Tap **⤢** (bottom left of the field) to hide the top bar and the toolbar for the biggest field; tap **⤡** or turn the phone upright to bring them back.
+
 ---
 
 ## 3. Plans and drills
