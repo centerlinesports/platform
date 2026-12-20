@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.20.11';
+const APP_VERSION='2026.12.20.12';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -3451,6 +3451,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.20.12',items:()=>[
+    'A shorter player menu too. Select a player and the bar shows Position ▾, Team ▾, # − +, 🎨 Color ▾ and ⋯ More (the roster Name, Copy, Duplicate, Delete)'+(SPORT.id==='football'?'. ↗ Route and 🧱 Blocking stay in the bar on a Mac or iPad and move into ⋯ More on an iPhone':'')+'. Goals, cones, text and numbers get the same short bar, and it fits on an iPhone with Display Zoom.',
+    'Fix: tapping Team A or Team B on a selected player opened the 👥 Team window. It now switches the player\'s team.']},
   {v:'2026.12.20.11',items:()=>[
     'A shorter line menu that fits every screen, even an iPhone with Display Zoom. Select a line and the bar shows one button each for the line type ▾, color ▾, Step, End ▾ and ⋯ More. Tap one to pick from a small menu. ⋯ More holds Moves (who follows the line), Start delay, Speed'+(SPORT.id==='hockey'?', lane Shade':'')+', Copy, Duplicate and Delete'+(['hockey','soccer','football'].includes(SPORT.id)?', and in 🟣 Pro the line\'s 🔊 Sound':'')+'.']},
   {v:'2026.12.20.10',only:'hockey',items:()=>[
