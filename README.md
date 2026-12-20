@@ -678,7 +678,7 @@ Also looked at, not charted: DrillDeck (free iPad planner, no AI), SnapHockey an
 
 ## License and copyright
 
-The site and every app are **proprietary, all rights reserved** (see [`LICENSE`](LICENSE)). The repository is public only so GitHub Pages can serve it; that does not let anyone copy, re-host, modify or sell the apps. Coaches may use the apps on centerlinesports.app for their own teams, and the plans they make are theirs. Third-party code in `vendor/` and `node_modules/` folders (three.js and others) keeps its own open-source license.
+The site and every app are **proprietary, all rights reserved** (see [`LICENSE`](LICENSE)). The legal owner named there is Kurt Crockett, doing business as Center Line Sports (not a registered business); the visible notices just say Center Line Sports. The repository is public only so GitHub Pages can serve it; that does not let anyone copy, re-host, modify or sell the apps. Coaches may use the apps on centerlinesports.app for their own teams, and the plans they make are theirs. Third-party code in `vendor/` and `node_modules/` folders (three.js and others) keeps its own open-source license.
 
 Where the notice appears:
 
