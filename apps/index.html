@@ -204,14 +204,27 @@
       background: #fff;
       cursor: pointer;
     }
-    /* Tap animation: the icon grows to fill the screen, like an app launching. */
+    /* Tap animation, like iOS: a panel in the icon's own color grows from the icon to fill the
+       screen, while the icon itself stays its real size in the middle and fades. Nothing is
+       scaled up, so nothing looks blurry. */
     .launch {
       position: fixed;
       z-index: 20;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
       border-radius: 23%;
-      background: #fff center / cover no-repeat;
-      transition: all .34s cubic-bezier(.4, 0, .2, 1);
+      transition: left .34s, top .34s, width .34s, height .34s, border-radius .34s;
+      transition-timing-function: cubic-bezier(.4, 0, .2, 1);
     }
+    .launch .li {
+      width: var(--icon);
+      height: var(--icon);
+      border-radius: 23%;
+      background: center / cover no-repeat;
+      transition: opacity .16s .2s, transform .34s cubic-bezier(.4, 0, .2, 1);
+    }
+    .launch.go .li { opacity: 0; transform: scale(1.15); }
     @media (prefers-reduced-motion: reduce) {
       .folder, .editing .icon { animation: none; }
       .launch { transition: none; }
@@ -319,15 +332,34 @@
         var r = link.querySelector(".icon").getBoundingClientRect();
         var fx = document.createElement("div");
         fx.className = "launch";
-        fx.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;background-image:url(" + byId[id].icon + ")";
+        fx.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;background:" + iconColor(link.querySelector(".icon"));
+        var li = document.createElement("div");
+        li.className = "li";
+        li.style.backgroundImage = "url(" + byId[id].icon + ")";
+        fx.append(li);
         document.body.append(fx);
         requestAnimationFrame(function () {
           requestAnimationFrame(function () {
-            fx.style.cssText += ";left:0;top:0;width:100vw;height:100vh;border-radius:0;opacity:.96";
+            fx.classList.add("go");
+            fx.style.cssText += ";left:0;top:0;width:100vw;height:100vh;border-radius:0";
           });
         });
         setTimeout(function () { location.href = link.href; }, 300);
       });
+      // The icon's background color (a pixel near its top-left corner), for the launch panel.
+      function iconColor(el) {
+        try {
+          var img = new Image();
+          img.src = el.style.backgroundImage.slice(5, -2).replace(/"/g, "");
+          var c = document.createElement("canvas");
+          c.width = c.height = 64;
+          var g = c.getContext("2d");
+          g.drawImage(img, 0, 0, 64, 64);
+          var d = g.getImageData(10, 10, 1, 1).data;
+          if (d[3] > 200) return "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
+        } catch (e) {}
+        return "#0b1f3a";
+      }
       // Coming back with the Back gesture restores this page from cache: drop the launch layer.
       addEventListener("pageshow", function () {
         document.querySelectorAll(".launch").forEach(function (n) { n.remove(); });
