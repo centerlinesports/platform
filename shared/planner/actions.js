@@ -205,7 +205,8 @@ $('#capBox').addEventListener('input',e=>{ const k=e.target.dataset.cap; if(!k) 
 // rink places the tool you just picked), on Escape, and when the toolbar scrolls its button away.
 document.addEventListener('pointerdown',e=>{ if(G.fly&&!(e.target.closest&&e.target.closest('#toolFly,[data-act="toolGroup"]'))) closeFly(); },true);
 $('#tools').addEventListener('scroll',()=>{ if(!G.fly) return; const b=$(`#tools [data-act="toolGroup"][data-v="${G.fly}"]`), r=b&&b.getBoundingClientRect(), t=$('#tools').getBoundingClientRect();
-  if(r&&r.left+r.width/2>t.left&&r.left+r.width/2<t.right) renderFly(); else closeFly(); },{passive:true});
+  const cx=r&&r.left+r.width/2, cy=r&&r.top+r.height/2; // across for the top toolbar, down for the landscape rail
+  if(r&&cx>t.left&&cx<t.right&&cy>t.top&&cy<t.bottom) renderFly(); else closeFly(); },{passive:true});
 addEventListener('resize',()=>{ if(G.fly) renderFly(); });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&G.fly&&!modal.classList.contains('show')){ closeFly(); return; }
