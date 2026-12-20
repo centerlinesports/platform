@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- © 2026 Center Line Sports. All rights reserved. Proprietary software: copying, re-hosting or modifying it without written permission is not allowed. See https://github.com/centerlinesports/platform/blob/main/LICENSE -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -113,6 +114,16 @@
     .all-features:hover, .all-features:focus-visible { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(11,31,58,.18); }
     .all-features strong { display: block; color: white; font-size: 1.1rem; }
     .all-features .pill { padding: 10px 18px; border-radius: 999px; background: var(--red); color: white; font-weight: 700; white-space: nowrap; }
+    /* App view banner: a mini folder of the real app icons, then the words, then the pill. */
+    .app-view { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 12px; padding: 16px 22px; border-radius: 16px; background: linear-gradient(135deg, #e8f3fa, #d7e9f5); border: 1px solid #c3dced; color: var(--muted); text-decoration: none; transition: transform .16s ease, box-shadow .16s ease; }
+    .app-view:hover, .app-view:focus-visible { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(11,31,58,.12); }
+    .app-view .mini { flex: none; display: grid; grid-template-columns: repeat(3, 18px); gap: 4px; padding: 8px; border-radius: 16px; background: rgba(11,31,58,.82); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+    .app-view .mini img { width: 18px; height: 18px; border-radius: 5px; display: block; }
+    .app-view .words { flex: 1 1 110px; }
+    .app-view strong { display: block; color: var(--navy); font-size: 1.1rem; margin-bottom: 2px; }
+    .app-view .pill { padding: 10px 18px; border-radius: 999px; background: var(--navy); color: white; font-weight: 700; white-space: nowrap; }
+    .app-view-add { margin: 8px 4px 0; font-size: .92rem; color: var(--muted); }
+    .app-view-add button { padding: 0; border: 0; background: none; color: #1f6f99; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .free-strip { margin: 18px 0 0; padding: 14px 20px; border: 1px solid #f3c4cd; border-radius: 14px; background: #fdecef; color: var(--navy); font-weight: 600; text-align: center; }
     .free-strip .free { color: var(--red); font-weight: 800; letter-spacing: .04em; }
     .sports.two { grid-template-columns: repeat(2, 1fr); }
@@ -230,6 +241,8 @@
       </a>
     </nav>
     <a class="all-features" href="/features/"><span><strong>✨ AI drills, season plans, 3D view, run-practice timer, golf stats and more</strong>Every feature, the biggest first, with the sports that have it.</span><span class="pill">See all features →</span></a>
+    <a class="app-view" href="apps/"><span class="mini" aria-hidden="true"><img src="hockey/apple-touch-icon.png" alt=""><img src="soccer/apple-touch-icon.png" alt=""><img src="football/apple-touch-icon.png" alt=""><img src="basketball/apple-touch-icon.png" alt=""><img src="lacrosse/apple-touch-icon.png" alt=""><img src="baseball/apple-touch-icon.png" alt=""><img src="volleyball/apple-touch-icon.png" alt=""><img src="golf/apple-touch-icon.png" alt=""><img src="zamboni-race/app/icons/icon-180.png" alt=""></span><span class="words"><strong>App view: every app in one folder</strong>Add centerlinesports.app to your Home Screen and it opens like an iPhone app folder.</span><span class="pill">Open app view →</span></a>
+    <p class="app-view-add" id="appViewAdd" hidden>On this phone or tablet? <button type="button" id="appViewAddBtn">📲 Add it to your Home Screen</button></p>
     <div class="eyebrow group-head" id="games">Games</div>
     <nav class="sports one" aria-label="Games">
       <a class="sport" href="https://centerlinesports.app/zamboni-race/">
@@ -253,7 +266,7 @@
       <a class="help-card dark" href="/contact/"><span class="eyebrow">Get in touch</span><strong>Send us a message</strong><span>Ask a question, report a problem, or suggest the next sport.</span><em>Contact us →</em></a>
     </section>
   </main>
-  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/features/" style="color:inherit">Features</a> · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="/faq/" style="color:inherit">FAQ</a> · <a href="/contact/" style="color:inherit">Contact</a> · <a href="/terms/" style="color:inherit">Terms</a> · <a href="/apps/" style="color:inherit">App view</a></footer>
+  <footer>© <span id="year">2026</span> Center Line Sports. All rights reserved. · <a href="/features/" style="color:inherit">Features</a> · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="/faq/" style="color:inherit">FAQ</a> · <a href="/contact/" style="color:inherit">Contact</a> · <a href="/terms/" style="color:inherit">Terms</a> · <a href="/apps/" style="color:inherit">App view</a></footer>
   <script>
     (function () {
       document.getElementById("year").textContent = new Date().getFullYear();
@@ -268,11 +281,17 @@
   <script type="module">
     // 📲 Add to Home Screen (shared/install-guide.js): on a phone or tablet, in the browser, pick a
     // sport; that app opens with #add-home and shows the taps for this device (or installs, on Android).
-    import { ahChooser, ahInstalled, ahPlatform } from "/shared/install-guide.js";
+    import { ahChooser, ahGuide, ahInstalled, ahPlatform } from "/shared/install-guide.js";
     const apps = [["Hockey", "hockey"], ["Soccer", "soccer"], ["Football", "football"], ["Basketball", "basketball"],
       ["Lacrosse", "lacrosse"], ["Volleyball", "volleyball"], ["Baseball", "baseball"], ["Golf", "golf"]]
       .map(([name, id]) => ({ name, href: id === "golf" ? "/golf/" : `/${id}/${id}.html`, icon: `/${id}/apple-touch-icon.png` }));
     const box = document.getElementById("addHome");
+    // App view banner: on a phone or tablet in the browser, offer the Home Screen steps for this page.
+    const avAdd = document.getElementById("appViewAdd");
+    if (avAdd && ahPlatform().mobile && !ahInstalled()) {
+      avAdd.hidden = false;
+      document.getElementById("appViewAddBtn").addEventListener("click", () => ahGuide({ name: "Center Line Sports" }));
+    }
     if (box && ahPlatform().mobile && !ahInstalled()) {
       box.hidden = false;
       document.getElementById("addHomeBtn").addEventListener("click", () => ahChooser(apps));

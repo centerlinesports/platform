@@ -58,6 +58,7 @@ There are no servers, databases, or accounts. Everything is static files served 
 - [13. Center Line vs competitors, all sports (December 2026)](#13-center-line-vs-competitors-all-sports-december-2026)
 - [14. Football competitors (December 2026)](#14-football-competitors-december-2026)
 - [15. Hockey competitors (December 2026)](#15-hockey-competitors-december-2026)
+- [License and copyright](#license-and-copyright)
 - [Costs](#costs)
 
 ---
@@ -308,10 +309,11 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 | Free strip | A light-red band under the hero: "Every Center Line Sports app is **FREE**. No ads, no account." (`.free-strip`; the red bold word is `.free`) |
 | 📲 Add to Home Screen | A light-blue band under the free strip (`#addHome`), shown only on phones and tablets in the browser. Its button opens a chooser of the seven planners and Golf Stats; each opens with `#add-home` and shows its own install guide (see `shared/README.md`). Each app is added on its own, not the homepage, because each app keeps its own saved plans |
 | Sports | Hockey, Soccer, Football, Basketball, Lacrosse, Volleyball, Baseball and Golf cards in two columns, then a navy **See all features →** banner (`.all-features`, links `/features/`). A coming-soon sport goes after the banner as a `soon-card` in a `<section class="soon">` (none right now) |
+| App view banner | Right after **See all features**: a light-blue banner (`.app-view`) with a mini 3×3 folder of the real app icons, "App view: every app in one folder", and an **Open app view →** pill to `apps/`. On phones and tablets in the browser, a line under it (`#appViewAdd`) opens the 📲 Home Screen steps for the homepage itself (`ahGuide`) |
 | Games | One full-width card, **Zamboni Race** ("09 / Party game", ice-blue "Play now" tag) → `/zamboni-race/` |
 | See the apps | Hockey, Soccer, Football, Basketball, Lacrosse, Volleyball, Baseball and Golf screenshots (two columns); each opens its app. |
 | Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
-| Footer | © year (filled in automatically), Features, Blog, About, FAQ, Contact, and **App view** (→ `/apps/`) links |
+| Footer | © year (filled in automatically) Center Line Sports. All rights reserved., Features, Blog, About, FAQ, Contact, and **App view** (→ `/apps/`) links |
 
 - **Brand colors:** navy `#0b1f3a`, red `#c8102e`, ice blue `#4fa8d8`, ink `#172536`, muted `#627184`, paper `#f4f7fa`.
 - **Sport icons** are inline SVG in the page, with no image files, so they stay sharp at any size.
@@ -674,6 +676,23 @@ A summary of the hockey comparison chart (December 2026, updated for the hockey 
 Also looked at, not charted: DrillDeck (free iPad planner, no AI), SnapHockey and Hockey AI-Analyzer (AI shot analysis, not planners) and USA Hockey Mobile Coach (practice analyzer, no AI).
 
 ---
+
+
+## License and copyright
+
+The site and every app are **proprietary, all rights reserved** (see [`LICENSE`](LICENSE)). The legal owner named there is Kurt Crockett, doing business as Center Line Sports (not a registered business); the visible notices just say Center Line Sports. The repository is public only so GitHub Pages can serve it; that does not let anyone copy, re-host, modify or sell the apps. Coaches may use the apps on centerlinesports.app for their own teams, and the plans they make are theirs. Third-party code in `vendor/` and `node_modules/` folders (three.js and others) keeps its own open-source license.
+
+Where the notice appears:
+
+| Place | What it says |
+|---|---|
+| Footer of every site page (home, features, blog, about, FAQ, contact) | © year Center Line Sports. All rights reserved. |
+| Each built planner (`<sport>.html`) | An HTML comment at the top and a comment at the top of the inlined script, both stamped by `shared/planner/build.mjs` (`COPYRIGHT`), plus a line under the version in Settings → Data (`shared/planner/menu.js`) |
+| Golf Stats | Header comment in `golf/golf.js` and `golf/index.html`, and a line at the bottom of the ⋯ menu |
+| Zamboni Race | HTML comment in each page of `zamboni-race/public/` and a line on the start screen under the version |
+| `apps/index.html`, `404.html` | HTML comment at the top |
+
+To change the year or wording, edit `COPYRIGHT` in `shared/planner/build.mjs` and rebuild the planners, then search the repo for "All rights reserved" for the other spots. Copying can't be stopped technically (anything a browser runs can be saved); the license is what gives legal footing to ask a copy to be taken down (for example with a DMCA notice to its host).
 
 ## Costs
 

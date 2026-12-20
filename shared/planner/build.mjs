@@ -14,6 +14,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Copyright notice stamped at the top of every built planner (see LICENSE at the repo root).
+const COPYRIGHT = '© 2026 Center Line Sports. All rights reserved. Proprietary software: copying, re-hosting or modifying it without written permission is not allowed. See https://github.com/centerlinesports/platform/blob/main/LICENSE';
+const COPYRIGHT_HTML = `<!-- ${COPYRIGHT} -->\n`;
+
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // sport: folder and file name ('hockey'); title: the how-to page title; accent: its color;
@@ -46,8 +50,8 @@ export function buildPlanner({ sport, title, accent, howtoPage, argv = process.a
   const html = read(join(src, 'app.html')).replace(/(href|src)="\.\.\//g, '$1="');
   const tags = /<script type="importmap">[^<]*<\/script>\n<script type="module" src="main\.js"><\/script>\n<script type="module" src="dev\.js"><\/script>/;
   if (!tags.test(html)) throw new Error('app.html: import map and module script tags not found');
-  const built = html.replace(tags, () =>
-    `<script>\n'use strict';\n/* Built by build.mjs from shared/planner/ and ${sport}/src/. Edit those files, then run: node ${sport}/build.mjs */\n${js}\n</script>`);
+  const built = html.replace(/^<!DOCTYPE html>\n/i, m => m + COPYRIGHT_HTML).replace(tags, () =>
+    `<script>\n'use strict';\n/* ${COPYRIGHT} */\n/* Built by build.mjs from shared/planner/ and ${sport}/src/. Edit those files, then run: node ${sport}/build.mjs */\n${js}\n</script>`);
 
   // how-to.html: the full guide, opened from ⋯ → How to use.
   const guide = howtoPage({ md: read(join(here, 'HOW-TO-USE.md')), title, app: `${sport}.html`, accent });

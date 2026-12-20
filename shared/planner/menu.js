@@ -333,7 +333,8 @@ export async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <li>${off?'✅ Ready to work offline.':'Offline use starts after the app has loaded once from the internet.'}</li></ul>
   <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
-  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>`;
+  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>
+  <p class="note">© 2026 Center Line Sports. All rights reserved.</p>`;
   const ev=box.querySelector('#sBkEvery'), au=box.querySelector('#sBkAuto'); // the box may already be closed (the storage estimate is async)
   ev.addEventListener('change',()=>{ G.settings.backupEvery=+ev.value; saveSettings(); if(au) au.disabled=!backupDays(); renderNotice(); });
   if(au) au.addEventListener('change',()=>{ G.settings.autoBackup=au.checked; saveSettings(); }); }
