@@ -951,6 +951,68 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
   });
 
+  await test(D, '📅 Plan a season: outline, no repeats, library reuse, draw on demand, re-plan with reviews, delete (AI mocked)', async () => {
+    await page.evaluate(() => closeModal());
+    const mk = (i, n) => ({ title: 'Practice ' + i, focus: 'Focus ' + i, drills: Array.from({ length: n }, (_, j) => ({ name: `D${i}-${j}`, minutes: 15, view: 'full', what: `Lines in the corners, drill ${i}-${j}.` })) });
+    const season = { name: 'Test season', arc: 'Builds up.', practices: [mk(1, 4), mk(2, 4), mk(3, 4), mk(4, 4), mk(5, 4), mk(6, 4)] };
+    season.practices[0].drills[1] = { name: 'Edges', minutes: 15, view: 'full', what: '', lib: 'Figure-8 edges' };
+    season.practices[2].drills[3] = { name: 'D1-0', minutes: 15, view: 'full', what: 'same again' }; // a repeat the app must catch
+    const replan = { name: 'x', practices: [mk(7, 3), mk(8, 3), mk(9, 3), mk(10, 3)] };
+    const drillJSON = { name: 'Drawn', minutes: 12, view: 'full', notes: 'Point', objects: [{ id: 'F1', type: 'player', role: 'F', team: 'A', num: 1, x: 20, y: 20 }], lines: [{ kind: 'skate', step: 1, by: 'F1', points: [[20, 20], [90, 30]] }], captions: {} };
+    await page.evaluate(([sj, rj, dj]) => { window.__aiSent = []; const real = window.__realFetch || (window.__realFetch = window.fetch);
+      const reply = o => new Response(JSON.stringify({ type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(o) }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      window.fetch = async (url, init) => { if (!/^https:\/\/api\.anthropic\.com\//.test(String(url))) return real(url, init);
+        const b = JSON.parse(init.body); window.__aiSent.push(b); const u = JSON.stringify(b.messages[0].content);
+        if (/whole .* season/.test(b.system)) return reply(/are done/.test(u) ? rj : sj);
+        return reply(dj); };
+      localStorage.setItem(AI_KEY, JSON.stringify({ provider: 'claude', keys: { claude: 'sk-ant-api03-test-0123456789abcdef' } })); }, [season, replan, drillJSON]);
+    const before = await page.evaluate(() => db.plans.filter(p => !p.book).length);
+    await menuPick(page, 'ai', 'aiSeasonOpen');
+    ok(await page.isVisible('#ssSkills') && await page.isVisible('#ssDays'), 'season window');
+    await page.click('#ssAge [data-v=U12]'); await page.click('#ssN [data-v="6"]'); await page.click('#ssLen [data-v="60"]');
+    await page.click('#ssSkills .tag >> nth=2');
+    await page.evaluate(() => { const i = document.querySelector('#ssStart'); i.value = '2027-01-04'; i.dispatchEvent(new Event('change')); }); // a Monday; Tue + Thu are on by default
+    await page.click('#aiGo');
+    await page.waitForFunction(() => plan.season && !G.seasonDraw && !G.aiBusy, null, { timeout: 15000 });
+    const st = await page.evaluate(() => { const ps = db.plans.filter(p => p.season).sort((a, b) => a.season.i - b.season.i), o = window.__aiSent.find(b => /whole .* season/.test(b.system));
+      return { n: ps.length, total: db.plans.filter(p => !p.book).length, dates: ps.map(p => p.date), first: plan.season.i, p1: ps[0].drills.map(d => [d.name, !!d.todo, d.objects.length]), p2todo: ps[1].drills.filter(d => d.todo).length,
+        rep: ps[2].drills[3].todo, calls: window.__aiSent.length, ask: JSON.stringify(o.messages[0].content), sys: o.system, bar: document.querySelector('#seasonBar').textContent, list: document.querySelector('#planList').textContent }; });
+    ok(st.n === 6 && st.total === before + 6 && st.first === 1, JSON.stringify(st).slice(0, 300));
+    ok(st.dates.join() === '2027-01-05,2027-01-07,2027-01-12,2027-01-14,2027-01-19,2027-01-21', 'dated on Tue/Thu: ' + st.dates);
+    ok(st.p1[1][0] === 'Figure-8 edges' && !st.p1[1][1] && st.p1[1][2] > 0, 'starter drill reused, drawn, no AI call');
+    ok(st.p1.every(d => !d[1]) && st.p2todo === 4 && st.calls === 1 + 3, 'practice 1 drawn (3 calls), the rest wait: ' + st.calls);
+    ok(/Plan 6 practices of 60 minutes each, 2 a week/.test(st.ask) && /Age group: U12/.test(st.ask) && /Passing/.test(st.ask) && /Figure-8 edges/.test(st.ask) && /NO DRILL REPEATS/.test(st.sys) && /AGE GROUP PRESET \(U12/.test(st.sys), 'outline prompt');
+    ok(/1 of 6/.test(st.bar) && /Test season/.test(st.list), 'season bar and plans heading');
+    // Next practice: ✨ Draw 4 draws only that practice
+    await page.click('#seasonBar [aria-label="Next practice"]');
+    ok(await page.evaluate(() => plan.season.i === 2 && /Draw 4/.test(document.querySelector('#seasonBar').textContent)), 'next practice shows Draw 4');
+    await page.click('#seasonBar [data-act=aiSeasonDrawPlan]');
+    await page.waitForFunction(() => !G.seasonDraw && plan.drills.every(d => !d.todo));
+    ok(await page.evaluate(() => window.__aiSent.length === 8 && plan.drills.every(d => d.objects.length && /^D2-/.test(d.name) && d.minutes === 15)), 'practice 2 drawn, names and minutes kept');
+    // Practice 3 repeats D1-0 (the AI slipped): it is copied from practice 1, so only 3 calls
+    await page.click('#seasonBar [aria-label="Next practice"]'); await page.click('#seasonBar [data-act=aiSeasonDrawPlan]');
+    await page.waitForFunction(() => !G.seasonDraw && plan.drills.every(d => !d.todo));
+    ok(await page.evaluate(() => window.__aiSent.length === 11 && plan.drills[3].name === 'D1-0' && plan.drills[3].objects.length > 0), 'a repeated drill is copied, not drawn again');
+    // Run practices 1-2, review practice 2, then re-plan the rest: reviews and used drills go along, dates stay
+    await page.evaluate(() => { const ps = db.plans.filter(p => p.season).sort((a, b) => a.season.i - b.season.i); ps[0].ranAt = ps[1].ranAt = Date.now();
+      ps[1].review = { at: Date.now(), overall: 'rough', drills: { [ps[1].drills[0].id]: { r: 'down' }, [ps[1].drills[1].id]: { r: 'up', lvl: 'hard' } }, note: 'Too much standing' }; ACT.aiSeasonView(); });
+    ok(await page.isVisible('[data-act=aiSeasonReplan]') && /Re-plan the rest \(4\)/.test(await page.textContent('[data-act=aiSeasonReplan]')), 're-plan offers the 4 ahead');
+    await page.screenshot({ path: path.join(out, `${D}-season-view.png`) });
+    const dates = await page.evaluate(() => db.plans.filter(p => p.season).sort((a, b) => a.season.i - b.season.i).map(p => p.date));
+    await page.click('[data-act=aiSeasonReplan]');
+    await page.waitForFunction(() => !G.aiBusy && db.plans.some(p => p.season && /Practice 7/.test(p.name)));
+    const rp = await page.evaluate(() => { const ps = db.plans.filter(p => p.season).sort((a, b) => a.season.i - b.season.i), b = window.__aiSent[window.__aiSent.length - 1];
+      return { names: ps.map(p => p.name), dates: ps.map(p => p.date), ask: JSON.stringify(b.messages[0].content), kept: ps[1].drills.every(d => /^D2-/.test(d.name)) }; });
+    ok(rp.names.join('|') === '1. Practice 1|2. Practice 2|3. Practice 7|4. Practice 8|5. Practice 9|6. Practice 10' && rp.dates.join() === dates.join() && rp.kept, JSON.stringify(rp.names));
+    ok(/Plan 4 practices/.test(rp.ask) && /Practices 1 to 2 are done/.test(rp.ask) && /D2-0/.test(rp.ask) && /Did not work: D2-0/.test(rp.ask) && /Too much standing/.test(rp.ask) && /Do NOT use these drills.*D2-0/.test(rp.ask), 'reviews, used and bad drills sent');
+    // Fold the season in the plans panel, then delete it
+    await page.evaluate(() => { const b = document.querySelector('.pseason'); ACT.seasonFold(b); });
+    ok(await page.evaluate(() => !document.querySelector('.pitem.inseason')), 'season folds');
+    await page.evaluate(() => ACT.aiSeasonView()); await page.click('[data-act=aiSeasonDel]');
+    ok(await page.evaluate(n => db.plans.filter(p => !p.book).length === n && !db.plans.some(p => p.season) && document.querySelector('#seasonBar').hidden, before), 'season deleted');
+    await page.evaluate(() => { window.fetch = window.__realFetch; localStorage.removeItem(AI_KEY); closeModal(); });
+  });
+
   await test(D, '🌐 Drill exchange: browse, copy, share, report, admin publish (network mocked)', async () => {
     await page.evaluate(() => closeModal());
     // The list, the relay Worker and GitHub are stubbed in the page (fetch), so nothing leaves the test.

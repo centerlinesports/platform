@@ -887,6 +887,30 @@ AI plans the practice first (a warm-up, drills that build toward the focus, and 
 
 A plan is one AI call to plan it plus one per drill, so it costs about as much as five to eight drills.
 
+
+### 📅 Plan a season
+**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 Plan a season with AI**. It uses the same AI key.
+
+Pick:
+- **Age group** (as in Plan a practice: the AI follows that age's rules).
+- **Practices:** 6, 8, 10, 12, 15 or 20.
+- **Each practice:** 30 to 90 minutes.
+- **Practice days** (Mon to Sun, Tue and Thu to start) and the **first practice** date. A line under them says when the season runs, for example *12 practices of 60 min, 2 a week: Jan 5 to Feb 11*.
+- **Skills to cover:** tap the skills you want this season, or leave them all off and AI picks a balanced season. Type anything else in the box (players, space, a tournament in week 6).
+- **Use my practice reviews** shows up once you have reviewed practices: drills you marked 👎 stay out.
+
+Tap **📅 Plan the season**. One AI call plans every practice at once (it takes a minute or two), so the AI can build each skill up across the season, from the basics to game speed, and **never use the same drill twice**. If it fits, AI also picks drills from your library and the ⭐ starter pack; those come already drawn, at no AI cost.
+
+Each practice is a normal plan with its date filled in, so Run practice, print, PDF, share links, sync and backups all work the same. In the Plans panel the season's practices sit together under **📅 the season's name**: tap it to fold or open the list.
+
+**The 📅 bar** above the rink shows which practice you're on (*3 of 12*) and its focus. **‹ ›** step to the previous or next practice, and **☰ Season** lists them all with their dates, ✓ for practices you ran, your review, and ✏️ for drills not drawn yet.
+
+**Drawing:** practice 1 is drawn right away. The other practices list their drills with the setup in the notes, and the bar shows **✨ Draw 5**: tap it when you get to that practice, so you only pay for the practices you use (about a cent or a few cents a drill). **☰ Season → ✨ Draw all** draws the whole season at once (it asks first if that is more than 12 drills). Tap **Stop** any time: drills drawn so far are kept. You can also draw any drill yourself.
+
+**✨ Re-plan the rest:** after a few practices, open **☰ Season → ✨ Re-plan the rest**. The practices after the last one you ran or reviewed are planned again (their dates stay), with what you have done so far and your practice reviews sent along, so the rest of the season adjusts and no drill from earlier comes back. Practices you ran are never changed.
+
+**☰ Season → 🗑 Delete season** deletes all its practices.
+
 ### From a photo or screenshot of a drill
 In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take a photo of a whiteboard or paper or pick one (including a screenshot from a book, a video or another app); on a Mac, choose an image file. Add a note if the sketch leaves something out (*the O is a defenseman*, *shoot on the right net*), then tap **✨ Draw it**. AI:
 - **draws it** on the rink as an animated drill (a draft to Keep, Change, Try again or Discard), and

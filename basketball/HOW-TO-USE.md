@@ -510,6 +510,28 @@ Each drill shows when it was last run and how many times (counted when you move 
 
 Changing a drill in a plan doesn't change the library copy, and the other way around. **Delete** removes a drill from the library only.
 
+### 🌐 Drill exchange: drills other coaches shared
+The **🌐 Exchange** tab in the library holds drills that coaches everywhere have shared, free. No account is needed. Each sport has its own exchange, so here you only see basketball drills.
+
+**Copy a drill**
+1. Tap **📚 Library → 🌐 Exchange** (or **⋯ → Share a drill → 🌐 Drill exchange**).
+2. Search, or pick an **age group** and a **skill**. **⭐ Coach picks** shows the ones we recommend.
+3. Tap a drill to see it bigger, with its notes and who shared it.
+4. Tap **＋ Add to** your plan, **📚 Add to my library**, or **New plan**. You get your own copy to change as you like; its notes say where it came from.
+
+The exchange needs the internet the first time. After that the last copy you saw opens offline too. **↻ Reload the list** at the bottom fetches the newest drills.
+
+**Share one of yours**
+1. Open the drill, then in the Plans panel (☰ → This drill) tap **🌐 Share to exchange** (or **⋯ → Share a drill → 📤 Share to the exchange**).
+2. Check the name and the notes (what it teaches and how to run it), and tap the age groups and skills it fits.
+3. Add your name and team if you'd like them shown (both optional).
+4. Tick the box to confirm it's your own drill and OK to list for free, then tap **Share**.
+
+It goes live right away; other devices see it within a minute or two. Only the drill itself is shared: never your plans, roster or player names. Please leave out web links, email addresses and players' names (links and emails are refused). Each device can share a few drills an hour.
+
+**Report a problem**
+On any exchange drill, tap **⚑ Report a problem with this drill** and pick a reason. A drill that several coaches report is hidden until Center Line Sports looks at it.
+
 The library and your plan templates are included in **Export all plans**, so they move to other devices with your backup.
 
 ---
@@ -659,7 +681,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | Level | Who it's for | What shows |
 |---|---|---|
 | **🟢 Rookie** | Parent volunteers and first-time coaches | Draw players and lines, ▶︎ play them, plans, 📚 drill library, 📚 Play pack and playbooks by age, ⭐ starter drills, templates and ready-made practices, ▶︎ Run practice, 🖨 print and PDF, 🔗 share links, 💾 backup |
-| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, the 🏀 Playbook tab, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
+| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, 🌐 drill exchange, the 🏀 Playbook tab, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, every court style and the print style |
 
 - **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
@@ -816,6 +838,30 @@ Each keeps the same main skill and rewrites the notes for the new version. Keep 
 AI plans the practice first (a warm-up, drills that build toward the focus, and a game or cooldown, with minutes that add up and coaching points for each), then draws every drill, three at a time; the window shows *Drawing the drills: 2 of 6 done*. It opens as a **new plan**, so your other plans are untouched. A bar offers **✓ Keep plan**, **Discard plan** (deletes it and goes back to the plan you were on) and **☰ Drills** to look through them. If one drill can't be drawn, it still comes with its name, minutes and coaching points, plus the setup written out in its notes: draw it yourself or try **✨ Change with AI** on it.
 
 A plan is one AI call to plan it plus one per drill, so it costs about as much as five to eight drills.
+
+
+### 📅 Plan a season
+**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 Plan a season with AI**. It uses the same AI key.
+
+Pick:
+- **Age group** (as in Plan a practice: the AI follows that age's rules).
+- **Practices:** 6, 8, 10, 12, 15 or 20.
+- **Each practice:** 30 to 90 minutes.
+- **Practice days** (Mon to Sun, Tue and Thu to start) and the **first practice** date. A line under them says when the season runs, for example *12 practices of 60 min, 2 a week: Jan 5 to Feb 11*.
+- **Skills to cover:** tap the skills you want this season, or leave them all off and AI picks a balanced season. Type anything else in the box (players, space, a tournament in week 6).
+- **Use my practice reviews** shows up once you have reviewed practices: drills you marked 👎 stay out.
+
+Tap **📅 Plan the season**. One AI call plans every practice at once (it takes a minute or two), so the AI can build each skill up across the season, from the basics to game speed, and **never use the same drill twice**. If it fits, AI also picks drills from your library and the ⭐ starter pack; those come already drawn, at no AI cost.
+
+Each practice is a normal plan with its date filled in, so Run practice, print, PDF, share links, sync and backups all work the same. In the Plans panel the season's practices sit together under **📅 the season's name**: tap it to fold or open the list.
+
+**The 📅 bar** above the court shows which practice you're on (*3 of 12*) and its focus. **‹ ›** step to the previous or next practice, and **☰ Season** lists them all with their dates, ✓ for practices you ran, your review, and ✏️ for drills not drawn yet.
+
+**Drawing:** practice 1 is drawn right away. The other practices list their drills with the setup in the notes, and the bar shows **✨ Draw 5**: tap it when you get to that practice, so you only pay for the practices you use (about a cent or a few cents a drill). **☰ Season → ✨ Draw all** draws the whole season at once (it asks first if that is more than 12 drills). Tap **Stop** any time: drills drawn so far are kept. You can also draw any drill yourself.
+
+**✨ Re-plan the rest:** after a few practices, open **☰ Season → ✨ Re-plan the rest**. The practices after the last one you ran or reviewed are planned again (their dates stay), with what you have done so far and your practice reviews sent along, so the rest of the season adjusts and no drill from earlier comes back. Practices you ran are never changed.
+
+**☰ Season → 🗑 Delete season** deletes all its practices.
 
 ### From a photo or screenshot of a drill
 In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take a photo of a whiteboard or paper or pick one (including a screenshot from a book, a video or another app); on a Mac, choose an image file. Add a note if the sketch leaves something out (*the X is a linebacker*, *the offense goes right*), then tap **✨ Draw it**. AI:
