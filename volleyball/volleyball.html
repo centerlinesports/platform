@@ -2553,7 +2553,7 @@ function renderLibList(){ const box=$('#libList'); if(!box) return;
   const q=G.libQuery.trim().toLowerCase();
   const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
   if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
-  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${({full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
+  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${(SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
 function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id; d.objects.forEach(o=>o.id=uid());
   // keep line actors pointing at the copied objects
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
@@ -3231,6 +3231,14 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.19.23',only:'baseball',items:()=>[
+    '⚾ Welcome to Baseball Plans: draw, animate and run baseball practices on a real diamond, with Full field, Infield and Plate views.',
+    'Settings → Look → Field size: Little League (60 ft), 13U 50/70, high school (90 ft) or softball. The infield is drawn the same size on every field, so every drill fits; the mound, infield grass and fences change.',
+    'Baseball positions (P, C, 1B, 2B, 3B, SS, LF, CF, RF, plus IF, OF, B for the batter and R for runners) and baseball lines: Run, Run with ball, Slide, Shuffle, Throw, Pitch, Ground ball (hops) and Fly ball (to an open circle).',
+    'Gear: balls and a bucket, cones, markers, batting tees, loose bases, an L-screen, hitting nets, a pitchback, ladders and hurdles. Six field looks.',
+    '⭐ 27 starter drills (throwing, ground balls, double plays, pitchers\' fielding, catchers, outfield, hitting stations, bunting, base running, games) and five drawn starter practices: U8, U10, U12, 13U–14U and high school.',
+    'Playbook tab: setups with runners on, bunt defenses, first and third, cutoffs and relays, with 22 ready-made plays (double plays, pickoffs, rundowns, steals, hit and run, squeeze, tag ups) and playbooks by age in 📚 Play pack.',
+    '👥 Team → Lines: starting defense, pitching staff and catchers. Use lines puts their names on the players in a drill.']},
   {v:'2026.12.19.22',items:()=>[
     '🎓 Take the tour: make your first drill in 60 seconds. Place two players, drag one, draw a pass and press Play, with each step lit up for you. Offered once on a new device, and any time from ⋯ → Help → 🎓 Take the tour. It uses a new drill, so nothing of yours changes.',
     '🏟 Bench mode for the bench or sideline: a huge clock and big buttons you can hit with gloves on, the '+TERM.surface+' beside them when the phone is sideways, and a ☀︎ Sun look (black on white) for bright light. Open it with 🏟 Bench in Run practice or ⋯ → 🏟 Bench mode (🔵 Coach and 🟣 Pro).',
@@ -3637,7 +3645,7 @@ Each line has "kind", "step", "by", optional "to", and "points": a list of [x,y]
 - Optional "end": "stop" (hard stop), "pivot" (turn), or "screen" (stop in front of the goalie). Optional "delay" in seconds (0-10) to start a line later within its step.
 - Use 2 to 6 steps for most drills. Keep players apart (at least 4) unless they are meant to meet.
 
-DRILL fields: "name" (short, like "2-on-0 rush"), "minutes" (typical length, 5-20), "view" ("full" for the whole ${TERM.surface}; "half" or "zone" show only the right end, and "halfL"/"zoneL" only the left end; most drills that go end to end use "full"), "notes" (2-4 short coaching points, one per line, separated by \\n), and "captions" (an object mapping each step number to a short caption, such as {"1":"F1 carries up the wall"}).
+DRILL fields: "name" (short, like "2-on-0 rush"), "minutes" (typical length, 5-20), "view" (${AI_PACK.views||`"full" for the whole ${TERM.surface}; "half" or "zone" show only the right end, and "halfL"/"zoneL" only the left end; most drills that go end to end use "full"`}), "notes" (2-4 short coaching points, one per line, separated by \\n), and "captions" (an object mapping each step number to a short caption, such as {"1":"F1 carries up the wall"}).
 
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","minutes":10,"view":"full","notes":"…","objects":[{"id":"F1","type":"player","role":"F","team":"A","num":1,"x":0,"y":0}],"lines":[{"kind":"${Object.keys(KIND)[0]}","step":1,"by":"F1","points":[[0,0],[10,10]]}],"captions":{"1":"…"}}
@@ -3924,7 +3932,7 @@ RULES
 THE ${TERM.Surface.toUpperCase()}
 ${AI_PACK.guide}
 
-For each drill give: "name" (short, a name coaches know), "minutes", "view" ("full", "half" or "zone"; "half"/"zone" show the right end), "notes" (2 to 4 short coaching points, one per line, separated by \\n), and "draw": 2 to 4 sentences that say exactly where each line of players starts (use the landmarks above), where the first players move, the passes, and the shot, in order. The draw text is for drawing one repetition of the drill, so describe the first group only.
+For each drill give: "name" (short, a name coaches know), "minutes", "view" ("full", "half" or "zone"; ${AI_PACK.views||'"half"/"zone" show the right end'}), "notes" (2 to 4 short coaching points, one per line, separated by \\n), and "draw": 2 to 4 sentences that say exactly where each line of players starts (use the landmarks above), where the first players move, the passes, and the shot, in order. The draw text is for drawing one repetition of the drill, so describe the first group only.
 
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…"}]}`;
@@ -5095,7 +5103,7 @@ function pbRenderPlayBox(ed){ const box=$('#pbPlay'), d=G.drill, dis=ed?'':' dis
   const tags=[...new Set([...PLAYBOOK.tags,...pbAllTags()])];
   box.innerHTML=`<div class="g2"><label class="fld">Call<input id="pbCall" maxlength="12" placeholder="e.g. 92" autocapitalize="characters" value="${esc(d.call||'')}"${dis}></label><label class="fld">Formation<input id="pbForm" list="pbForms" maxlength="40" placeholder="e.g. Shotgun Trips" value="${esc(d.formation||'')}"${dis}></label></div><datalist id="pbForms">${forms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
    <div class="fld" style="margin-bottom:3px">Tags</div><div class="tagrow">${tags.map(t=>`<button class="tag ${pbTagsOf(d).includes(t)?'on':''}" data-act="pbTagT" data-v="${esc(t)}"${dis}>${esc(t)}</button>`).join('')}${ed?`<button class="tag" data-act="pbTagNew">＋ Tag</button>`:''}</div>
-   <div class="row edit-only"><button class="sm" data-act="pbFlip" title="A mirror copy: Right becomes Left">⇄ Flip</button><button class="sm pri" data-act="pbAdd">＋ Add to practice</button><button class="sm" data-act="pbSaveForm" title="Save where the players stand, to start new plays from">💾 Save formation</button></div>${PLAYBOOK.hint&&ed?`<p class="note" style="margin:4px 0 0">${esc(PLAYBOOK.hint)}</p>`:''}`;
+   <div class="row edit-only">${SPORT.noFlip?'':'<button class="sm" data-act="pbFlip" title="A mirror copy: Right becomes Left">⇄ Flip</button>'}<button class="sm pri" data-act="pbAdd">＋ Add to practice</button><button class="sm" data-act="pbSaveForm" title="Save where the players stand, to start new plays from">💾 Save formation</button></div>${PLAYBOOK.hint&&ed?`<p class="note" style="margin:4px 0 0">${esc(PLAYBOOK.hint)}</p>`:''}`;
   const put=(id,f)=>$(id).addEventListener('input',e=>{ d[f]=e.target.value; touch(); save(); pbRenderList(); pbRenderHead(); });
   put('#pbCall','call'); put('#pbForm','formation'); }
 function pbRenderHead(){ if(!isBook(G.plan)) return; $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join(''); }
@@ -5265,7 +5273,7 @@ const EX_ADMIN='cls.exchange.admin';            // the admin's GitHub token (thi
 const EX_AGES=['U8','U10','U12','U14','U16+','Adult'];
 const EX_PAGE=24;
 const exSkills=()=>TAG_PRESETS.filter(t=>!/^U\d|^Adult|^Full |^Half |ice$|field$/i.test(t));
-const EX_AREA={full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'};
+const EX_AREA=SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'};
 // Where the list is: beside the built app it is ../exchange/, beside src/app.html ../../exchange/;
 // opened from a file on the computer, the live site's copy.
 const exUrl=()=>/^https?:$/.test(location.protocol)?new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+EX_PATH,location.href).href:EX_LIVE+'/'+EX_PATH;

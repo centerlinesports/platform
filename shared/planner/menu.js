@@ -345,6 +345,14 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.19.23',only:'baseball',items:()=>[
+    '⚾ Welcome to Baseball Plans: draw, animate and run baseball practices on a real diamond, with Full field, Infield and Plate views.',
+    'Settings → Look → Field size: Little League (60 ft), 13U 50/70, high school (90 ft) or softball. The infield is drawn the same size on every field, so every drill fits; the mound, infield grass and fences change.',
+    'Baseball positions (P, C, 1B, 2B, 3B, SS, LF, CF, RF, plus IF, OF, B for the batter and R for runners) and baseball lines: Run, Run with ball, Slide, Shuffle, Throw, Pitch, Ground ball (hops) and Fly ball (to an open circle).',
+    'Gear: balls and a bucket, cones, markers, batting tees, loose bases, an L-screen, hitting nets, a pitchback, ladders and hurdles. Six field looks.',
+    '⭐ 27 starter drills (throwing, ground balls, double plays, pitchers\' fielding, catchers, outfield, hitting stations, bunting, base running, games) and five drawn starter practices: U8, U10, U12, 13U–14U and high school.',
+    'Playbook tab: setups with runners on, bunt defenses, first and third, cutoffs and relays, with 22 ready-made plays (double plays, pickoffs, rundowns, steals, hit and run, squeeze, tag ups) and playbooks by age in 📚 Play pack.',
+    '👥 Team → Lines: starting defense, pitching staff and catchers. Use lines puts their names on the players in a drill.']},
   {v:'2026.12.19.22',items:()=>[
     '🎓 Take the tour: make your first drill in 60 seconds. Place two players, drag one, draw a pass and press Play, with each step lit up for you. Offered once on a new device, and any time from ⋯ → Help → 🎓 Take the tour. It uses a new drill, so nothing of yours changes.',
     '🏟 Bench mode for the bench or sideline: a huge clock and big buttons you can hit with gloves on, the '+TERM.surface+' beside them when the phone is sideways, and a ☀︎ Sun look (black on white) for bright light. Open it with 🏟 Bench in Run practice or ⋯ → 🏟 Bench mode (🔵 Coach and 🟣 Pro).',

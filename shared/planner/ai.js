@@ -72,7 +72,7 @@ Each line has "kind", "step", "by", optional "to", and "points": a list of [x,y]
 - Optional "end": "stop" (hard stop), "pivot" (turn), or "screen" (stop in front of the goalie). Optional "delay" in seconds (0-10) to start a line later within its step.
 - Use 2 to 6 steps for most drills. Keep players apart (at least 4) unless they are meant to meet.
 
-DRILL fields: "name" (short, like "2-on-0 rush"), "minutes" (typical length, 5-20), "view" ("full" for the whole ${TERM.surface}; "half" or "zone" show only the right end, and "halfL"/"zoneL" only the left end; most drills that go end to end use "full"), "notes" (2-4 short coaching points, one per line, separated by \\n), and "captions" (an object mapping each step number to a short caption, such as {"1":"F1 carries up the wall"}).
+DRILL fields: "name" (short, like "2-on-0 rush"), "minutes" (typical length, 5-20), "view" (${AI_PACK.views||`"full" for the whole ${TERM.surface}; "half" or "zone" show only the right end, and "halfL"/"zoneL" only the left end; most drills that go end to end use "full"`}), "notes" (2-4 short coaching points, one per line, separated by \\n), and "captions" (an object mapping each step number to a short caption, such as {"1":"F1 carries up the wall"}).
 
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","minutes":10,"view":"full","notes":"…","objects":[{"id":"F1","type":"player","role":"F","team":"A","num":1,"x":0,"y":0}],"lines":[{"kind":"${Object.keys(KIND)[0]}","step":1,"by":"F1","points":[[0,0],[10,10]]}],"captions":{"1":"…"}}
@@ -359,7 +359,7 @@ RULES
 THE ${TERM.Surface.toUpperCase()}
 ${AI_PACK.guide}
 
-For each drill give: "name" (short, a name coaches know), "minutes", "view" ("full", "half" or "zone"; "half"/"zone" show the right end), "notes" (2 to 4 short coaching points, one per line, separated by \\n), and "draw": 2 to 4 sentences that say exactly where each line of players starts (use the landmarks above), where the first players move, the passes, and the shot, in order. The draw text is for drawing one repetition of the drill, so describe the first group only.
+For each drill give: "name" (short, a name coaches know), "minutes", "view" ("full", "half" or "zone"; ${AI_PACK.views||'"half"/"zone" show the right end'}), "notes" (2 to 4 short coaching points, one per line, separated by \\n), and "draw": 2 to 4 sentences that say exactly where each line of players starts (use the landmarks above), where the first players move, the passes, and the shot, in order. The draw text is for drawing one repetition of the drill, so describe the first group only.
 
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…"}]}`;
