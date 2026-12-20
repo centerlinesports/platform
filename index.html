@@ -257,8 +257,8 @@
     // sport; that app opens with #add-home and shows the taps for this device (or installs, on Android).
     import { ahChooser, ahInstalled, ahPlatform } from "/shared/install-guide.js";
     const apps = [["Hockey", "hockey"], ["Soccer", "soccer"], ["Football", "football"], ["Basketball", "basketball"],
-      ["Lacrosse", "lacrosse"], ["Volleyball", "volleyball"], ["Baseball", "baseball"]]
-      .map(([name, id]) => ({ name, href: `/${id}/${id}.html`, icon: `/${id}/apple-touch-icon.png` }));
+      ["Lacrosse", "lacrosse"], ["Volleyball", "volleyball"], ["Baseball", "baseball"], ["Golf", "golf"]]
+      .map(([name, id]) => ({ name, href: id === "golf" ? "/golf/" : `/${id}/${id}.html`, icon: `/${id}/apple-touch-icon.png` }));
     const box = document.getElementById("addHome");
     if (box && ahPlatform().mobile && !ahInstalled()) {
       box.hidden = false;

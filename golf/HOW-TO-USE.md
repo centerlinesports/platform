@@ -23,7 +23,8 @@ Golf Stats keeps score and tracks the stats that matter on every hole: fairways,
 
 ## 1. Put it on your Home Screen
 
-- **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**. It opens full screen like an app and works with no signal on the course after the first visit.
+- **📲 The easy way:** tap **📲 Add to Home Screen** in the blue bar on the start screen (or **⋯ → Add to Home Screen**). On Android it installs in one tap. On iPhone and iPad it shows the exact taps for your iOS version, with an arrow pointing at the button to tap. **Not now** hides the bar for 30 days.
+- **iPhone or iPad (Safari):** on **iOS 26 and later** tap **⋯** (bottom right) → **Share** → **Add to Home Screen** (scroll or tap **View More** if needed), leave **Open as Web App** on, and tap **Add**. On **iOS 18 and earlier** tap **Share** in the bottom toolbar → **Add to Home Screen**. On **iPad**, Share is at the top right. It opens full screen like an app and works with no signal on the course after the first visit. Rounds already in Safari stay there: export a backup first and import it in the new icon.
 - **Android phone or tablet (Chrome):** tap **⋮** (top right) → **Add to Home screen** (newer Chrome may call it **Install app** or **Install and create shortcut**), then **Install**. It shows up on the Home screen and in your app list as **Golf Stats**. Samsung Internet works too: **☰ → Add page to → Home screen**. The **Back** button (or back swipe) closes the ⋯ menu or an open window before it leaves the app.
 - **Mac (Safari):** **File → Add to Dock**. In Chrome, use the install icon in the address bar.
 
