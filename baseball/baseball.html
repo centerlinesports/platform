@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the baseball-only controls are in ui.js.
 
 /* ================= sport pack: baseball ================= */
-const APP_VERSION='2026.12.20.3';
+const APP_VERSION='2026.12.20.4';
 // id names the saved data (IndexedDB 'baseballPlanner', localStorage 'baseballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 //
@@ -1730,7 +1730,7 @@ function xSlider(sel){
   return `<span class="hint">Drag to move</span>`;
 }
 function renderCtx(){
-  let h='', x; const sel=getSel();
+  let h='', x; const sel=getSel(); if(G.ctxPop&&(G.drawing||!(sel&&sel.kind==='line'||isLineTool(G.tool)&&!sel))) closePop();
   if(G.tool==='paint'&&!G.drawing){ ctxEl.innerHTML=`<span class="clab">Color</span><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===G.paintColor?'on':''}" data-act="paintColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw ${PAINT.includes(G.paintColor)||G.paintColor==='reset'?'':'on'}" style="width:28px;height:28px"><input type="color" id="paintPick" value="${G.paintColor==='reset'?'#dc2626':G.paintColor}"></label><button class="chip ${G.paintColor==='reset'?'on':''}" data-act="paintColor" data-v="reset" title="Back to the normal color">↺ Normal</button></div><span class="hint">Tap any line, player, or object to paint it</span>`; const pp=$('#paintPick'); pp.addEventListener('input',()=>{ G.paintColor=pp.value; }); pp.addEventListener('change',()=>renderCtx()); return; }
   if(G.tool==='xform'&&!G.drawing){ ctxEl.innerHTML=`<span class="clab">Transform</span>`+segH(XMODES,G.xMode,'xMode')+xSlider(sel); bindXSlider(); return; }
   if(sel&&sel.kind==='multi'){ const n=sel.objs.length+sel.lines.length; ctxEl.innerHTML=`<span class="clab">${n} selected</span><span class="hint">Drag any of them to move the group</span><button class="btn danger" data-act="del">🗑 Delete ${n}</button><button class="btn" data-act="clearSel">Clear selection</button>`; return; }
@@ -1744,20 +1744,76 @@ function renderCtx(){
     if(o.type==='text') h+=`<input class="csel" id="ctxText" style="max-width:220px;font-size:16px" maxlength="60" value="${esc(o.text||'')}" placeholder="Type text"><div class="stepper"><button data-act="tSize" data-v="-0.5">−</button><span>Size</span><button data-act="tSize" data-v="0.5">+</button></div><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`;
     h+=objCtxEndH(o); // nets, goals and other sport gear (ui.js)
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
-  else if(sel&&sel.kind==='line'){ const l=sel.l;
-    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].wide?laneH(l):'')+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+  else if(sel&&sel.kind==='line'){ const l=sel.l, k=KIND[l.kind]; // compact: Type ▾ Color ▾ Step End ▾ ⋯ More (cpopH below)
+    h=`<span class="clab cxn">Line</span>`+pickH('kind',lineIcon(l.kind,'#fff'),'Line type: '+k.label,true)+pickH('color',`<i class="cdot" style="background:${l.color}"></i>`,'Color: '+cname(l.color))+stepH(l.step)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(endOf(l)),'End: '+endName(endOf(l))))+pickH('more',`⋯<span class="cxn"> More</span>`,'More for this line',false,true)+`<button class="btn danger cxn" data-act="del">🗑 Delete</button>`; }
   else if(G.tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),G.playerRole,'role')+teamH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
-  else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+(KIND[G.tool].wide?laneH(G.laneLook):'')+(KIND[G.tool].still?`<span class="hint">Drag from the player to the net or a teammate</span>`:stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`);
+  else if(isLineTool(G.tool)){ const k=KIND[G.tool], e=G.stopEnd===true?'stop':G.stopEnd||'arrow'; h=`<span class="clab">${k.label}</span>`+pickH('color',`<i class="cdot" style="background:${G.lineColor}"></i>`,'Color: '+cname(G.lineColor))+stepH(G.curStep)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(e),'End: '+endName(e)))+(k.wide?pickH('more',`⋯<span class="cxn"> Shade</span>`,'Shade',false,true):'')+`<span class="hint">${k.still?'Drag from the player to the net or a teammate':'Drag to draw, or tap points then Finish'}</span>`; }
   else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
   else if(G.tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(G.numDigit),'numDigit')+`<span class="hint">Tap the ${TERM.surface} to place · goes up by 1 each time</span>`;
   else if(G.tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the ${TERM.surface} to paste ${G.clip?esc(G.clip.label):''} · tap again for more · Select when done</span>`;
   else if(G.tool==='text') h=`<span class="clab">Text</span><span class="hint">Tap the ${TERM.surface} to add text</span>`;
   else if(G.tool==='select') h=`<span class="hint">Tap an item to edit it · drag to move it · drag a line's dots to reshape it</span>`;
   else h=`<span class="clab">${OBJ_NAMES[G.tool]}</span><span class="hint">Tap the ${TERM.surface} to place · drag to move</span>`;
-  ctxEl.innerHTML=h;
+  ctxEl.innerHTML=h; renderPop();
   const op=$('#oPick'); if(op){ let pushed=false; op.addEventListener('input',()=>{ const s2=getSel(); if(s2&&s2.o){ if(!pushed){ pushUndo(); pushed=true; } s2.o.color=op.value; touch(); save(); renderObjects(); } }); }
   const ti=$('#ctxText'); if(ti){ let pushed=false; ti.addEventListener('focus',()=>{ if(!pushed){ pushUndo(); pushed=true; } }); ti.addEventListener('input',()=>{ const s2=getSel(); if(s2&&s2.o){ s2.o.text=ti.value; touch(); save(); renderObjects(); } }); }
 }
+// ---- The line menu's pickers (Type ▾, Color ▾, End ▾, ⋯ More) ----
+// The line menu used to be one long row (every line type, every color, End, Moves, timing, Copy…)
+// that ran off the screen on every device. Now the row holds one button per setting and each opens
+// a small popover (#ctxPop, on <body> so the scrolling #ctx bar can't clip it). Picking a type,
+// color or end closes it; ⋯ More stays open while you change Moves, timing, Shade and the like.
+// The buttons inside are the same data-act buttons as before, so actions.js didn't change.
+// G.ctxPop: which popover is open ('kind' | 'color' | 'end' | 'more'), or null.
+const endIc=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[1];
+const endName=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[2];
+const pickH=(v,inner,title,solid,noCaret)=>`<button class="mk${solid?' mki':''}${G.ctxPop===v?' open':''}" data-act="ctxPop" data-v="${v}" title="${esc(title)}" aria-label="${esc(title)}" aria-haspopup="true" aria-expanded="${G.ctxPop===v}">${inner}${noCaret?'':'<span class="cv" aria-hidden="true">▾</span>'}</button>`;
+const ctxPopEl=document.createElement('div'); ctxPopEl.id='ctxPop'; ctxPopEl.setAttribute('role','group'); ctxPopEl.hidden=true; document.body.append(ctxPopEl);
+function closePop(){ G.ctxPop=null; ctxPopEl.hidden=true; ctxPopEl.innerHTML=''; ctxEl.querySelectorAll('[data-act=ctxPop]').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); }); }
+const row=(lab,html)=>`<div class="cpr"><b>${lab}</b><div class="cpv">${html}</div></div>`;
+function popH(v,l){ // l: the selected line, or null while a line tool is picked (then it sets the next line)
+  if(v==='kind') return `<div class="cph">Line type</div><div class="cpgrid">${LINE_KINDS.map(k=>`<button class="${k===l.kind?'on':''}" data-act="kind" data-v="${k}" aria-pressed="${k===l.kind}">${lineIcon(k,k===l.kind?'#fff':'#334155')}<span>${esc(KIND[k].label)}</span></button>`).join('')}</div>`;
+  if(v==='color') return `<div class="cph">Color</div>`+colorsH(l?l.color:G.lineColor);
+  if(v==='end'){ const cur=l?endOf(l):G.stopEnd===true?'stop':G.stopEnd||'arrow'; return `<div class="cph">End of the line</div><div class="cplist">${ENDS.map(([e,ic,t])=>`<button class="${e===cur?'on':''}" data-act="endMode" data-v="${e}" aria-pressed="${e===cur}"><i>${ic}</i><span>${esc(t)}</span></button>`).join('')}</div>`; }
+  if(v==='more'){ if(!l) return `<div class="cph">Shade</div>`+laneSegH(G.laneLook);
+    const k=KIND[l.kind]; let h=`<div class="cph">More for this line</div>`;
+    if(!k.still) h+=row('Moves',actorH(l).replace(/>Moves: /g,'>'))+row('Start',timingH(l).replace(/<div class="cseg">[\s\S]*$/,'').replace('Start +','+'))+row('Speed',timingH(l).replace(/^[\s\S]*?(<div class="cseg">)/,'$1'));
+    if(k.wide) h+=row('Shade',laneSegH(l));
+    const ext=(G.hooks.lineCtx||[]).map(f=>f(l)).join(''); if(ext) h+=`<div class="cpr cpext">${ext}</div>`;
+    return h+`<div class="cpacts"><button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">🗑 Delete</button></div>`; }
+  return '';
+}
+const laneSegH=x=>segH([['fade','Fade'],['solid','Solid']],x.solid?'solid':'fade','laneFade')+segH(LANE_OPS.map(([v,t])=>[String(v),t]),String(x.op||.45),'laneOp');
+function renderPop(){ const v=G.ctxPop, a=v&&ctxEl.querySelector(`[data-act=ctxPop][data-v="${v}"]`); if(!a){ if(v||!ctxPopEl.hidden) closePop(); return; }
+  const sel=getSel(); ctxPopEl.innerHTML=popH(v,sel&&sel.kind==='line'?sel.l:null); ctxPopEl.dataset.v=v; ctxPopEl.setAttribute('aria-label',a.title); ctxPopEl.hidden=false; placePop(); }
+function placePop(){ if(ctxPopEl.hidden) return; const a=ctxEl.querySelector('[data-act=ctxPop].open'); if(!a){ closePop(); return; }
+  const r=a.getBoundingClientRect(), W=innerWidth, H=innerHeight, w=Math.min(ctxPopEl.offsetWidth,W-16);
+  ctxPopEl.style.left=Math.max(8,Math.min(r.left,W-w-8))+'px';
+  const below=r.bottom+6, h=ctxPopEl.offsetHeight; ctxPopEl.style.top=(below+h>H-8&&r.top-6-h>8?r.top-6-h:below)+'px'; }
+addEventListener('resize',placePop); ctxEl.addEventListener('scroll',placePop,{passive:true});
+// Outside tap closes it. Inside, a pick (type, color, end) or Copy/Duplicate/Delete closes it after it acts.
+document.addEventListener('pointerdown',e=>{ if(!G.ctxPop||ctxPopEl.contains(e.target)||e.target.closest('[data-act=ctxPop]')) return; closePop(); },true);
+ctxPopEl.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||b.tagName==='SELECT') return; if(G.ctxPop!=='more'||/^(copy|dup|del)$/.test(b.dataset.act)) setTimeout(closePop,0); });
+const cpCss=document.createElement('style'); cpCss.textContent=`
+#ctx .mk{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-width:40px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:#0f172a;white-space:nowrap;flex:0 0 auto;cursor:pointer}
+#ctx .mk svg{width:34px;height:14px}#ctx .mk .cv{font-size:10px;color:#64748b;margin-left:1px}
+#ctx .mk.mki{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff}#ctx .mk.mki .cv{color:#dbeafe}
+#ctx .mk.open{box-shadow:0 0 0 2px #93c5fd}
+#ctx .cdot{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #94a3b8}
+#ctxPop{position:fixed;z-index:60;width:max-content;max-width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.25);padding:10px 12px 12px;font-size:14px}
+#ctxPop[hidden]{display:none}
+#ctxPop .cph{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#475569;margin:0 0 8px}
+#ctxPop .cpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#ctxPop .cpgrid button,#ctxPop .cplist button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:inherit;text-align:left;cursor:pointer}
+#ctxPop .cpgrid svg{width:34px;height:14px;flex:0 0 auto}
+#ctxPop .cpgrid button.on,#ctxPop .cplist button.on{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff}
+#ctxPop .cplist{display:grid;gap:6px}#ctxPop .cplist i{font-style:normal;width:22px;text-align:center;font-size:16px}
+#ctxPop .swatches{flex-wrap:wrap}#ctxPop .sw{width:36px;height:36px}
+#ctxPop .cpr{display:flex;align-items:center;gap:10px;margin:0 0 10px}#ctxPop .cpr>b{width:52px;flex:0 0 auto;font-size:13px;color:#475569}
+#ctxPop .cpv{display:flex;gap:6px;flex-wrap:wrap;min-width:0}#ctxPop .csel{max-width:220px;font-size:16px}
+#ctxPop .cpacts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:10px}
+@media (max-width:400px){#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
+document.head.append(cpCss);
 function objColorsH(o){ return `<div class="swatches">${PAINT.map(c=>`<button class="sw ${o.color===c?'on':''}" data-act="oColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw" title="Any color" style="width:28px;height:28px"><input type="color" id="oPick" value="${o.color||'#1d4ed8'}"></label><button class="chip" data-act="oColor" data-v="" title="Back to the normal color">↺</button></div>`; }
 function bindXSlider(){ ctxEl.querySelectorAll('.xr').forEach(r=>{ let pushed=false;
   r.addEventListener('input',()=>{ const sel=getSel(); if(!sel) return; if(!pushed){ pushUndo(); pushed=true; } const v=+r.value;
@@ -1827,7 +1883,7 @@ function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').len
 function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 // Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
 // drawer after the Plans panel is drawn, settings after Settings opens.
-G.hooks={pre:[],drawer:[],settings:[]};
+G.hooks={pre:[],drawer:[],settings:[],lineCtx:[]}; // lineCtx: f(line) → HTML for the line menu's ⋯ More (drill sounds)
 function renderAll(){ for(const f of G.hooks.pre) f(); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
 
 /* ---------- shared/planner/edit.js ---------- */
@@ -3375,6 +3431,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.20.4',items:()=>[
+    'A shorter line menu that fits every screen, even an iPhone with Display Zoom. Select a line and the bar shows one button each for the line type ▾, color ▾, Step, End ▾ and ⋯ More. Tap one to pick from a small menu. ⋯ More holds Moves (who follows the line), Start delay, Speed'+(SPORT.id==='hockey'?', lane Shade':'')+', Copy, Duplicate and Delete.']},
   {v:'2026.12.20.3',items:()=>[
     '📝 Practice review: when you tap Finish 🏁 in Run practice, the app asks how it went. Tap 😀 Great, 🙂 OK or 😕 Rough, 👍 or 👎 and Too easy / Too hard on each drill, and add a note and what to work on next time. Review any plan later from its ⋯ menu.',
     '📄 Next practice from this one: a copy that keeps the 👍 drills, swaps each 👎 drill for one from your library, and adds a note on the drills to make easier or harder. No AI needed.',
@@ -4647,6 +4705,7 @@ const ACT={
   img:saveImage, pdf:savePDF, planPdf:savePlanPDF, print:choosePrint, printGo:b=>{ closeModal(); doPrint(b.dataset.v); },
   eraseLines:()=>{ if(!G.drill.lines.length&&!G.drill.objects.length) return; if(!confirm(`Erase everything drawn on “${G.drill.name||'this drill'}”? (You can undo.)`)) return; pushUndo(); G.drill.lines=[]; G.drill.objects=[]; G.selection=null; G.drawing=null; animReset(true); commit(); toast('Drawing erased — tap Undo to bring it back'); },
   clearSel:()=>{ G.selection=null; refresh(); },
+  ctxPop:b=>{ const v=b.dataset.v; if(G.ctxPop===v) closePop(); else { G.ctxPop=v; renderCtx(); } }, // line menu pickers (render.js)
   exportPlan:()=>exportPlans([G.plan],slug(G.plan.name)+'.json'),
   exportAll:()=>backupNow(),
   runStart:()=>runStart(false), runStop, runToggle, runPrev:()=>runGo(-1), runNext:()=>runGo(1),
@@ -4732,8 +4791,9 @@ document.addEventListener('click',e=>{
   if(G.tapDone&&G.tapDone.b===b&&Date.now()-G.tapDone.t<1000){ G.tapDone=null; e.preventDefault(); return; }
   const f=ACT[b.dataset.act]; if(f){ e.preventDefault(); f(b,e); }
 });
-ctxEl.addEventListener('change',e=>{ if(e.target.dataset.act==='rid'){ const o=selPlayer(); if(o){ pushUndo(); setRoster(o,e.target.value); commit(); } return; }
-  if(e.target.dataset.act==='actor'){ const l=selLine(); if(l){ pushUndo(); l.actor=e.target.value||null; commit(); } } });
+const ctxChange=e=>{ if(e.target.dataset.act==='rid'){ const o=selPlayer(); if(o){ pushUndo(); setRoster(o,e.target.value); commit(); } return; }
+  if(e.target.dataset.act==='actor'){ const l=selLine(); if(l){ pushUndo(); l.actor=e.target.value||null; commit(); } } };
+ctxEl.addEventListener('change',ctxChange); ctxPopEl.addEventListener('change',ctxChange); // Moves lives in the line menu's ⋯ More
 $('#drillSel').addEventListener('change',e=>openDrill(e.target.value));
 $('#speedSel').addEventListener('change',e=>{ G.speedMul=parseFloat(e.target.value)||1; });
 $('#pName').addEventListener('input',e=>{ G.plan.name=e.target.value; touch(); save(); renderPlanList(); renderHeader(); });
@@ -4779,7 +4839,7 @@ document.addEventListener('keydown',e=>{
   if(mod&&e.key.toLowerCase()==='y'){ e.preventDefault(); redo(); return; }
   if(mod&&e.key.toLowerCase()==='c'&&getSel()){ e.preventDefault(); copySel(); return; }
   if(mod&&e.key.toLowerCase()==='v'&&G.clip){ e.preventDefault(); pasteAt(null); return; }
-  if(e.key==='Escape'){ if(G.drawing) G.drawing=null; else G.selection=null; refresh(); return; }
+  if(e.key==='Escape'){ if(G.ctxPop){ closePop(); return; } if(G.drawing) G.drawing=null; else G.selection=null; refresh(); return; }
   if(e.key==='Enter'&&G.drawing&&G.drawing.points.length>=2){ e.preventDefault(); finishDrawing(false); return; }
   if((e.key==='Delete'||e.key==='Backspace')&&getSel()){ e.preventDefault(); delSel(); }
 });

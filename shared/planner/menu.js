@@ -345,6 +345,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.4',items:()=>[
+    'A shorter line menu that fits every screen, even an iPhone with Display Zoom. Select a line and the bar shows one button each for the line type ▾, color ▾, Step, End ▾ and ⋯ More. Tap one to pick from a small menu. ⋯ More holds Moves (who follows the line), Start delay, Speed'+(SPORT.id==='hockey'?', lane Shade':'')+', Copy, Duplicate and Delete.']},
   {v:'2026.12.20.3',items:()=>[
     '📝 Practice review: when you tap Finish 🏁 in Run practice, the app asks how it went. Tap 😀 Great, 🙂 OK or 😕 Rough, 👍 or 👎 and Too easy / Too hard on each drill, and add a note and what to work on next time. Review any plan later from its ⋯ menu.',
     '📄 Next practice from this one: a copy that keeps the 👍 drills, swaps each 👎 drill for one from your library, and adds a note on the drills to make easier or harder. No AI needed.',

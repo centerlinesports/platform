@@ -69,7 +69,7 @@ The tour works on a new drill (a new play, in the Playbook) called **My first dr
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
 | **⋯** (top right) | **▶︎ Run practice**, **🏟 Bench mode** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Running, Pass & kick, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
-| **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
+| **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. A selected line shows short buttons (Type ▾, Color ▾, Step, End ▾, ⋯ More) that open small menus. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
 | **Field** | Where you build the drill. Pinch with two fingers to zoom in; tap **⤢ Fit** (top right of the field) to zoom back out. |
 | **Snapshot bar** | Download the drill as a PNG, PDF, or video, or erase the drawing. |
@@ -295,7 +295,7 @@ These follow the usual lacrosse whiteboard style: solid lines for cuts, wavy lin
 
 ### How to draw
 1. Pick a line tool in the toolbar: **Running** (Run, Cradle, Dodge, Ground ball, Backpedal, Pick) or **Pass & shoot** (Pass, Shot).
-2. In the options bar, pick a **color**, a **step number** (see [Animation](#9-animation)), and the **End**: arrow, stop, pivot, or screen.
+2. In the options bar, tap **Color ▾** to pick a color, use **Step − / +** for the step number (see [Animation](#9-animation)), and tap **End ▾** to pick arrow, stop, pivot, or screen.
 3. Draw the line in one of two ways:
    - **Drag:** press and drag a curve with your finger, Pencil, or mouse. The line finishes when you let go and is smoothed automatically.
    - **Tap points:** tap where the line starts, then tap each point along the path. Tap **✓ Finish line**, or tap the last point again, to finish. The app draws a smooth curve through the points. Use **✕ Cancel** to throw the line away.
@@ -314,13 +314,14 @@ These follow the usual lacrosse whiteboard style: solid lines for cuts, wavy lin
 Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outline, and its settings appear in the options bar.
 
 ### Selected line
+- The options bar shows one button for each setting: **Type ▾** (the line's own icon), **Color ▾**, **Step − / +**, **End ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu; it closes when you pick. **⋯ More** holds Moves, Start, Speed, Copy, Duplicate and Delete, and stays open while you change them. Tap outside it or press **Esc** to close it. On a Mac or iPad, **🗑 Delete** also sits at the end of the bar.
 - **Drag the white dots** to reshape the line.
 - **Drag the line itself** to move the whole line.
 - Change its **type** (Run, Cradle, Dodge, Ground ball, Backpedal, Pick, Pass, Shot), **color**, **step**, or **End**.
-- **Start +0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed cuts, such as a cutter who leaves after a pass.
-- **Slow / Normal / Fast:** how quickly the player or ball travels along this line.
-- **Moves:** choose who travels along the line during animation. **Auto** (the default) picks the nearest player for runs, cradles, dodges, ground balls and picks, or the nearest ball for passes and kicks. You can pick a specific player or ball instead.
-- **Duplicate** or **Delete**.
+- **⋯ More → Start + 0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed cuts, such as a cutter who leaves after a pass.
+- **⋯ More → Speed (Slow / Normal / Fast):** how quickly the player or ball travels along this line.
+- **⋯ More → Moves:** choose who travels along the line during animation. **Auto** (the default) picks the nearest player for runs, cradles, dodges, ground balls and picks, or the nearest ball for passes and kicks. You can pick a specific player or ball instead.
+- **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
 - Player: role, team, number

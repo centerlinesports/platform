@@ -202,6 +202,7 @@ for (const dev of DEVICES) {
     await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down();
     for (let i = 1; i <= 6; i++) await page.mouse.move(hb.x + hb.width / 2 + e.dx / n * i * 4, hb.y + hb.height / 2 + e.dy / n * i * 4);
     await page.mouse.up();
+    await page.click('#ctx [data-act=ctxPop][data-v=more]'); // Shade lives in the line menu's ⋯ More
     await page.click('[data-act=laneFade][data-v=solid]'); await page.click('[data-act=laneOp][data-v="0.65"]');
     const after = await page.evaluate(() => { const l = drill.lines.find(l => l.kind === 'lane'); return { w: l.width || 1, solid: !!l.solid, op: l.op }; });
     ok(after.w > lane.w && after.solid && after.op === 0.65, JSON.stringify({ lane, after }));
