@@ -431,6 +431,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **0.5× – 2×** | Playback speed |
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
+| **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the sideline at the 50, like a TV broadcast. **Short side** shows it from behind the right-hand end zone, looking up the field, so an attack comes toward you. |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Half** and **Red zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
@@ -478,6 +479,12 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the field show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
+
+### 🔊 Drill sounds
+
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), pads popping on blocks, the boot on kicks, and the whistle when the play ends.
+
+**⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play (switch off the snap count if you like), and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound). On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except “Set… hut!”, which the device speaks.
 
 ### 📝 Practice review: what worked, and a better next practice
 When you tap **Finish 🏁** on the last drill, the app asks **How did practice go?** It takes about 20 seconds, and every part is optional.

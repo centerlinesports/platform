@@ -492,14 +492,15 @@ async function v3Record(){
     if(CAPH){ const c=d.captions[si+1]; if(c){ g.fillStyle='#fff'; g.font=`600 ${land?32:28}px ${FONTV}`; const ls=wrapText(g,c,W-56).slice(0,2); ls.forEach((l,i)=>g.fillText(l,28,TOP+VH+CAPH/2+(i-(ls.length-1)/2)*38)); } } };
   G.recCancel=false;
   openModal(`<h3>🎬 Making a 3D video</h3><p>Recording “${esc(d.name)}” in 3D at ${speed}× speed, from the camera you picked. Keep this screen open.</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
-  const stream=cv.captureStream(30), rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}), chunks=[];
+  const stream=cv.captureStream(30), snd=G.hooks.videoAudio&&G.hooks.videoAudio(steps,bounds,HOLD0,total,speed); if(snd){ stream.addTrack(snd.track); G.sndQuiet=true; } // 🔊 sound.js: scheduled, not live
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}), chunks=[];
   rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); }; const stopped=new Promise(res=>rec.onstop=res);
   rec.start(250); const t0=performance.now();
   // Move the drill along by the wall clock; v3Tick draws the 3D frame and V3.rec copies it into the video.
   await new Promise(res=>{ const loop=()=>{ if(G.recCancel||!V3.on||!G.A) return res(); const t=Math.min(total,(performance.now()-t0)/1000*speed), p=when(t);
     G.A.si=p.si; G.A.t=p.t; G.A.playing=false; animDraw(); const bar=$('#recBar'); if(bar) bar.style.width=(t/total*100).toFixed(1)+'%';
     if(t>=total) return res(); requestAnimationFrame(loop); }; loop(); });
-  await new Promise(res=>setTimeout(res,120)); rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop()); V3.rec=null; V3.R.setPixelRatio(oldPR); v3Resize();
+  await new Promise(res=>setTimeout(res,120)); rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop()); if(snd){ snd.stop(); G.sndQuiet=false; } V3.rec=null; V3.R.setPixelRatio(oldPR); v3Resize();
   if(G.recCancel||!V3.on||!chunks.length){ closeModal(); toast('Video cancelled'); return; }
   closeModal(); const ext=mime.startsWith('video/mp4')?'mp4':'webm';
   await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(G.plan.name)}-${slug(d.name)}-3d.${ext}`,mime.split(';')[0]);

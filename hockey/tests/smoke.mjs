@@ -1479,6 +1479,51 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 
+  await test(D, '🔊 Drill sounds: off at first, then whistles, passes, skates, shots and saves picked from the drill', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(async () => { const log = []; for (const k of Object.keys(SOUNDS)) { const f = SOUNDS[k]; SOUNDS[k] = t => { log.push(k); return f(t); }; }
+      const off = !G.settings.sound && !document.querySelector('#btnSound').classList.contains('on');
+      openDrill(plan.drills[1].id); animReset(); animPlay(); await new Promise(r => setTimeout(r, 300)); const quiet = log.length; animReset();
+      document.querySelector('#btnSound').click(); const on = G.settings.sound; await new Promise(r => setTimeout(r, 150)); log.length = 0;
+      G.speedMul = 4; animPlay(); const t0 = performance.now();
+      await new Promise(r => { const c = () => (G.A && G.A.done) || performance.now() - t0 > 15000 ? r() : setTimeout(c, 50); c(); });
+      // A made-up drill for the picks: a pass over a defender is a saucer, a long pass is hard, a shot from
+      // the point is a slap, a goalie makes a save, a rebound to the boards bangs them, a shot at the post pings.
+      const o = (type, x, y, ex = {}) => ({ id: uid(), type, x, y, ...ex }), L = (kind, pts, step, ex = {}) => ({ id: uid(), kind, color: '#111', step, stop: false, actor: null, points: pts.map(([x, y]) => ({ x, y })), ...ex });
+      const d = { id: uid(), name: 'Sound picks', minutes: 5, objects: [o('player', 40, 40, { role: 'F', team: 'A' }), o('player', 95, 41, { role: 'D', team: 'B' }), o('player', 150, 40, { role: 'F', team: 'A' }), o('player', 185.5, 42.5, { role: 'G', team: 'B' }), o('puck', 41, 41), o('player', 60, 70, { role: 'D', team: 'A' })],
+        lines: [L('pass', [[41, 41], [149, 40]], 1), L('skate', [[60, 70], [100, 70], [120, 60]], 1, { stop: true }), L('shot', [[150, 40], [186, 42.5]], 2), L('rebound', [[126, 20], [185, 42], [175, 82]], 3), L('pass', [[30, 10], [120, 12]], 4), L('shot', [[120, 12], [189, 45.5]], 5)], captions: {} };
+      const ev = []; G.drill = d; G.A = null; animInit(); G.A.steps.forEach((st, i) => ev.push(stepEvents(G.A.steps, i).map(e => e.name)));
+      G.drill.objects[3].x = 100; G.A = null; animInit(); const noGoalie = stepEvents(G.A.steps, 1).map(e => e.name); G.A = null;
+      return { off, quiet, on, log, ev, noGoalie }; });
+    ok(r.off && r.quiet === 0, 'sounds start off'); ok(r.on, '🔊 turns sounds on');
+    const L = r.log;
+    ok(L[0] === 'refTweet' && L[L.length - 1] === 'longBlast', 'short tweet to start, long blast to end: ' + L.join(' '));
+    for (const s of ['pass', 'receive', 'tick', 'stride']) ok(L.includes(s), s + ' missing: ' + L.join(' '));
+    ok(L.indexOf('pass') < L.indexOf('snap'), 'pass before the shot: ' + L.join(' '));
+    const E = r.ev.map(a => a.join(' '));
+    ok(/saucer.*saucerLand/.test(E[0]) && /stop/.test(E[0]), 'saucer over the defender, skater stops: ' + E[0]);
+    ok(/snap/.test(E[1]) && /(stickSave|pad|glove|blockerKick)/.test(E[1]), 'snap shot and a save: ' + E[1]);
+    ok(/(stickSave|pad|glove)/.test(E[2]) && /boardBang/.test(E[2]), 'rebound off the goalie to the boards: ' + E[2]);
+    ok(/passHard/.test(E[3]) && /slap/.test(E[4]) && /post/.test(E[4]), 'hard pass, slap shot at the post: ' + E[3] + ' / ' + E[4]);
+    ok(/goal/.test(r.noGoalie.join(' ')), 'no goalie: a goal and the horn: ' + r.noGoalie.join(' '));
+    // 🟣 Pro: pick a line's own sound. The test browser starts in Pro.
+    const own = await p.evaluate(() => { openDrill(plan.drills[1].id); const l = G.drill.lines.find(x => x.kind === 'shot'); G.selection = { kind: 'line', id: l.id }; renderCtx();
+      const sels = [...document.querySelectorAll('#ctx select[data-act=lnSnd], select[data-act=lnSnd]')]; const s0 = sels.find(x => x.dataset.v === '0');
+      s0.value = 'oneTimer'; s0.dispatchEvent(new Event('change', { bubbles: true })); const s1b = document.querySelector('select[data-act=lnSnd][data-v="1"]'); s1b.value = '-'; s1b.dispatchEvent(new Event('change', { bubbles: true }));
+      const l2 = G.drill.lines.find(x => x.id === l.id); G.A = null; animInit(); const names = G.A.steps.flatMap((st, i) => stepEvents(G.A.steps, i).map(e => e.name)); G.A = null;
+      const vis = !!document.querySelector('select[data-act=lnSnd]').offsetParent; G.settings.level = 'coach'; applyLevel(); renderCtx(); const coachHidden = [...document.querySelectorAll('select[data-act=lnSnd]')].every(x => !x.offsetParent);
+      G.settings.level = 'pro'; applyLevel(); G.selection = null; renderCtx(); return { snd: l2.snd, names, vis, coachHidden }; });
+    ok(own.snd && own.snd[0] === 'oneTimer' && own.snd[1] === '-', 'the pick is saved on the line: ' + JSON.stringify(own.snd));
+    ok(own.names.includes('oneTimer') && !own.names.includes('snap') && !/stickSave|pad|glove|blockerKick/.test(own.names.join(' ')), 'the line plays the pick, and None is silent: ' + own.names.join(' '));
+    ok(own.vis && own.coachHidden, 'line sound shows in Pro, hidden in Coach');
+    await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sSnd'), 'Settings → Playback has Sounds');
+    ok(await p.locator('.sndboard li').count() >= 22, 'the sound board lists every hockey sound');
+    await p.click('[data-act=soundOne][data-v="14"]'); ok(await p.evaluate(() => document.querySelectorAll('.sndboard li.on').length === 1), '▶︎ plays one sound');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
   await test(D, 'records the animation as a video', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
     const p = await openApp(ctx);

@@ -1633,7 +1633,7 @@ function renderCtx(){
     h+=objCtxEndH(o); // nets, goals and other sport gear (ui.js)
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
-    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].wide?laneH(l):'')+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].wide?laneH(l):'')+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+G.hooks.lineCtx.map(f=>f(l)).join('')+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(G.tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),G.playerRole,'role')+teamH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
   else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+(KIND[G.tool].wide?laneH(G.laneLook):'')+(KIND[G.tool].still?`<span class="hint">Drag from the player to the net or a teammate</span>`:stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`);
   else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
@@ -1715,7 +1715,10 @@ function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='player').len
 function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 // Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
 // drawer after the Plans panel is drawn, settings after Settings opens.
-G.hooks={pre:[],drawer:[],settings:[]};
+// frame runs after each animation frame is drawn (sound.js listens); lead() gives seconds of
+// lead-in before a drill starts moving (the whistle), and videoAudio() an audio track for 🎬 Video.
+// lineCtx: functions that add controls to a selected line's bar (sound.js: the line's sound, 🟣 Pro).
+G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null,lineCtx:[]};
 function renderAll(){ for(const f of G.hooks.pre) f(); surfFit(G.drill); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
 
 /* ---------- shared/planner/edit.js ---------- */
@@ -1972,7 +1975,7 @@ function puckCarriers(pos,ghosts,flying){
 }
 function animInit(){ if(G.A) return true; if(!G.drill.lines.length){ toast('Draw some lines first'); return false; } G.A={steps:buildTimeline(),si:0,t:0,playing:false,once:false,done:false,shownSi:-1}; return true; }
 function animReset(quiet){ cancelAnimationFrame(G.raf); G.A=null; G.frame=null; if(!quiet){ renderLines(); renderObjects(); renderUI(); renderAnimBar(); } }
-function animDraw(){ computeFrame(); if(G.A.shownSi!==G.A.si){ G.A.shownSi=G.A.si; renderLines(); renderUI(); } renderObjects(); renderAnimBar(); }
+function animDraw(){ computeFrame(); if(G.A.shownSi!==G.A.si){ G.A.shownSi=G.A.si; renderLines(); renderUI(); } renderObjects(); renderAnimBar(); for(const f of G.hooks.frame) f(); }
 function startLoop(){ cancelAnimationFrame(G.raf); G.lastTs=performance.now(); animDraw(); G.raf=requestAnimationFrame(tick); }
 function tick(now){
   if(!G.A||!G.A.playing) return;
@@ -1987,7 +1990,10 @@ function tick(now){
   animDraw(); if(G.A&&G.A.playing) G.raf=requestAnimationFrame(tick);
 }
 function animPlay(){ if(!animInit()) return; if(G.A.playing){ animPause(); return; }
-  if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; } G.A.once=false; G.A.playing=true; startLoop(); }
+  if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; }
+  // From the very start, wait for the lead-in (sound.js: the whistle blows, then the drill moves).
+  if(G.A.si===0&&G.A.t===0&&G.hooks.lead) G.A.t=-G.hooks.lead();
+  G.A.once=false; G.A.playing=true; startLoop(); }
 function animPause(){ if(!G.A) return; G.A.playing=false; cancelAnimationFrame(G.raf); renderAnimBar(); }
 function animNext(){ if(!animInit()) return; const st=G.A.steps[G.A.si];
   if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; } else if(G.A.t>=st.dur-1e-6){ if(G.A.si<G.A.steps.length-1){ G.A.si++; G.A.t=0; } else { G.A.si=0; G.A.t=0; } }
@@ -2146,12 +2152,13 @@ async function recordVideo(){
   await draw(0);
   G.recCancel=false;
   openModal(`<h3>🎬 Making a video</h3><p>Recording “${esc(d.name)}” at ${speed}× speed. Keep this screen open.</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
-  const stream=cv.captureStream(30), rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6}), chunks=[];
+  const stream=cv.captureStream(30), snd=G.hooks.videoAudio&&G.hooks.videoAudio(steps,bounds,HOLD0,total,speed); if(snd) stream.addTrack(snd.track); // 🔊 sound.js
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6}), chunks=[];
   rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
   const stopped=new Promise(r=>rec.onstop=r);
   rec.start(250); const t0=performance.now();
   await new Promise(res=>{ const loop=async()=>{ if(G.recCancel) return res(); const t=(performance.now()-t0)/1000*speed; await draw(Math.min(t,total)); const bar=$('#recBar'); if(bar) bar.style.width=Math.min(100,t/total*100).toFixed(1)+'%'; if(t>=total) return res(); requestAnimationFrame(loop); }; loop(); });
-  rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop());
+  rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop()); if(snd) snd.stop();
   if(G.recCancel){ toast('Video cancelled'); return; }
   closeModal(); const ext=mime.startsWith('video/mp4')?'mp4':'webm';
   await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(G.plan.name)}-${slug(d.name)}.${ext}`,mime.split(';')[0]);
@@ -2632,6 +2639,7 @@ function cleanPacked(p){
     if(l.x) q.x=1; if(l.e==='pivot'||l.e==='screen') q.e=l.e;
     if(+l.dl) q.dl=dcNum(l.dl,0,10,0); if(l.sp!=null) q.sp=dcNum(l.sp,.4,2,1); if(l.w!=null) q.w=dcNum(l.w,.2,20,1);
     if(l.a!=null&&Number.isInteger(+l.a)&&+l.a>=0&&+l.a<nObj) q.a=+l.a;
+    if(l.sn&&typeof l.sn==='object'){ const sn={}; for(const k of ['0','1']) if(l.sn[k]==='-'||dcWord(l.sn[k])) sn[k]=l.sn[k]; if(Object.keys(sn).length) q.sn=sn; } // 🔊 the line's own sound (sound.js)
     if(l.solid) q.solid=true; if(l.op!=null) q.op=dcNum(l.op,.1,.9,.5);
     return q; }).filter(Boolean);
   return d; }
@@ -2653,11 +2661,11 @@ function packDrill(d){ // short keys keep the link small; ids are rebuilt on ope
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
   return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
-    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
+    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.snd) q.sn=l.snd; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
 // Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
 function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; setDrillExtra(d,p.x); if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
-  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
+  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),...(q.sn?{snd:q.sn}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
 // Pack a value into a link code: 'z' + deflate-raw + base64url, or 'j' + plain JSON where
 // the browser has no CompressionStream (Safari before 16.4).
@@ -3273,6 +3281,13 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.20.8',items:()=>SPORT.id==='hockey'||SPORT.id==='soccer'||SPORT.id==='football'?[
+    '🔊 Drill sounds: tap 🔇 Sound on the play bar (next to Step ▸) and drills play with sound. Off at first on every device; ⚙︎ Settings → Playback → 🔊 Sounds has the volume, which groups of sounds play, and a list of every sound to hear one at a time or all together.',
+    SPORT.id==='hockey'?'Hockey: a whistle to start (short ref tweet or coach’s pea whistle) and a long blast to end; tape-to-tape, hard and saucer passes, board passes; strides, crossovers on turns, stops and glides; wrist, snap or slap shot by distance, one-timers; goalie stick, pad, glove and blocker saves, posts, the goal horn, and rebounds that bang off the boards.'
+      :SPORT.id==='soccer'?'Soccer: the whistle, passes and traps, dribble touches, shots, the keeper’s glove save, the post and the net.'
+      :'Football: “Set… hut!” in your device’s voice, the throw and the catch, pads popping on blocks, kicks, and the whistle when the play ends.',
+    'Each line picks its own sound from the drill, and in 🟣 Pro you can pick it yourself: tap a line, then 🔊 Sound → Start and End (Auto, None or any sound). It stays with the drill and its share link.',
+    '🎬 Videos include the sounds.']:[]},
   {v:'2026.12.20.7',items:()=>[
     '🤖 Works on Android: tested in Chrome on Android phones and tablets, alongside iPhone, iPad and Mac. Put it on the Home screen from Chrome’s ⋮ menu: Add to Home screen (newer Chrome says Install app), then Install.',
     '◀ The Back button (Android’s back button or swipe) now closes the open window, menu or plans list instead of leaving the app.',
@@ -3288,6 +3303,7 @@ const CHANGES=[
     'Your drills stretch to fit the rink you pick: players stay on their faceoff dots and shots still end at the net, and switching back gives the same drill. 3D, prints, video and ✨ AI use the rink you pick.',
     'Fix: the four neutral-zone faceoff dots on the NHL rink now sit inside the neutral zone, 5 ft from the blue lines, where they belong.']},
   {v:'2026.12.20.5',only:'football',items:()=>[
+
     'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
     'Every play keeps its own size: This drill → Field switches it between Full, 8-man and Flag, and the players and lines move to fit (the ball stays the same distance from the goal line). Undo puts them back.',
     'Flag formations and the flag plays in 📚 Play pack (the Flag and 7v7 playbooks) are now drawn on a real flag field. New blank plays start on the size you pick in Settings; plays you already drew stay full size.']},
@@ -3439,7 +3455,7 @@ function openWhatsNew(){
   openModal(`<h3>What's new</h3><p class="note" style="margin-top:0">You have version <b>${APP_VERSION}</b>.</p>`+
     // An entry newer than this app's version is another sport's release (CHANGES is shared), and one
     // older than SPORT.since came before this sport existed.
-    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!SPORT.since||verCmp(c.v,SPORT.since)>=0)&&(!c.only||c.only===SPORT.id)).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
+    CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!SPORT.since||verCmp(c.v,SPORT.since)>=0)&&(!c.only||c.only===SPORT.id)&&c.items().length).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
     `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }
 
@@ -6204,6 +6220,8 @@ const FEATURES=[
   {id:'exchange',min:'coach',say:'🌐 Drill exchange',has:()=>!!ACT.exOpen,sel:['[data-act=exOpen]','[data-act=exSend]','[data-act=exLib]','[data-act=exTab]']},
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
+  {id:'sound',min:'coach',say:'🔊 Drill sounds: whistle, passes, shots, saves',has:()=>!!document.querySelector('#btnSound'),sel:['#btnSound','[data-feat~=sound]']},
+  {id:'soundline',min:'pro',say:'🔊 Pick a line’s sound by hand',has:()=>!!document.querySelector('#btnSound'),sel:['[data-feat~=soundline]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
   {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]','[data-feat~=v3]']},
   {id:'video',min:'pro',say:'🎬 Animation video',has:()=>true,sel:['[data-act=video]']},

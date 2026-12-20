@@ -163,7 +163,7 @@ export function renderCtx(){
     h+=objCtxEndH(o); // nets, goals and other sport gear (ui.js)
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
-    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].wide?laneH(l):'')+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+(KIND[l.kind].wide?laneH(l):'')+(KIND[l.kind].still?'':stopH(endOf(l))+actorH(l)+timingH(l))+G.hooks.lineCtx.map(f=>f(l)).join('')+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(G.tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),G.playerRole,'role')+teamH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
   else if(isLineTool(G.tool)) h=`<span class="clab">${KIND[G.tool].label}</span>`+colorsH(G.lineColor)+stepH(G.curStep)+(KIND[G.tool].wide?laneH(G.laneLook):'')+(KIND[G.tool].still?`<span class="hint">Drag from the player to the net or a teammate</span>`:stopH(G.stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`);
   else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
@@ -245,5 +245,8 @@ export function boardLabel(){ const pl=G.drill.objects.filter(o=>o.type==='playe
 export function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 // Extras a sport opts into (the playbook, playbook.js) add to these: pre runs first in renderAll,
 // drawer after the Plans panel is drawn, settings after Settings opens.
-G.hooks={pre:[],drawer:[],settings:[]};
+// frame runs after each animation frame is drawn (sound.js listens); lead() gives seconds of
+// lead-in before a drill starts moving (the whistle), and videoAudio() an audio track for 🎬 Video.
+// lineCtx: functions that add controls to a selected line's bar (sound.js: the line's sound, 🟣 Pro).
+G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null,lineCtx:[]};
 export function renderAll(){ for(const f of G.hooks.pre) f(); surfFit(G.drill); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }

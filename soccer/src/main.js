@@ -43,6 +43,7 @@ import '../../shared/planner/bench.js';
 import '../../shared/planner/back.js';
 import '../../shared/planner/review.js';
 import '../../shared/planner/playbook.js';
+import '../../shared/planner/sound.js';
 import '../../shared/planner/level.js';
 import '../../shared/planner/stats.js';
 import '../../shared/planner/boot.js';
