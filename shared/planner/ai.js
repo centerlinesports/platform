@@ -12,7 +12,7 @@
 // belongs to and snaps line starts to where that player is at that step, so the animation
 // plays correctly even when the model's numbers are a little off.
 import { G } from './g.js';
-import { DBNAME, isSkate } from './constants.js';
+import { DBNAME, isCarry, isSkate } from './constants.js';
 import { newDrill, newPlan, normDrill } from './data.js';
 import { animPlay, animReset } from './anim.js';
 import { pushUndo } from './edit.js';
@@ -43,7 +43,7 @@ export const AI_KEY=DBNAME+'.ai.v1';
 export function aiLoad(){ try{ const s=JSON.parse(localStorage.getItem(AI_KEY)); if(s&&typeof s==='object') return {provider:AI_PROVIDERS[s.provider]?s.provider:'claude',keys:s.keys||{},models:s.models||{},last:s.last||'',lastPlan:s.lastPlan||'',lastAge:s.lastAge||'',lastLen:+s.lastLen||0}; }catch(e){} return {provider:'claude',keys:{},models:{},last:'',lastPlan:'',lastAge:'',lastLen:0}; }
 export function aiSave(s){ try{ localStorage.setItem(AI_KEY,JSON.stringify(s)); return true; }catch(e){ toast('Could not save the AI settings'); return false; } }
 export const aiReady=()=>{ const s=aiLoad(); return !!s.keys[s.provider]; };
-const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].model;
+export const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].model;
 
 /* ================= the prompt ================= */
 // Everything sport-specific comes from the pack: AI_PACK (surface and landmarks), KIND (line
@@ -72,7 +72,7 @@ Each line has "kind", "step", "by", optional "to", and "points": a list of [x,y]
 - Optional "end": "stop" (hard stop), "pivot" (turn), or "screen" (stop in front of the goalie). Optional "delay" in seconds (0-10) to start a line later within its step.
 - Use 2 to 6 steps for most drills. Keep players apart (at least 4) unless they are meant to meet.
 
-DRILL fields: "name" (short, like "2-on-0 rush"), "minutes" (typical length, 5-20), "view" ("full" for the whole ${TERM.surface}; "half" or "zone" show only the right end, and "halfL"/"zoneL" only the left end; most drills that go end to end use "full"), "notes" (2-4 short coaching points, one per line, separated by \\n), and "captions" (an object mapping each step number to a short caption, such as {"1":"F1 carries up the wall"}).
+DRILL fields: "name" (short, like "2-on-0 rush"), "minutes" (typical length, 5-20), "view" (${AI_PACK.views||`"full" for the whole ${TERM.surface}; "half" or "zone" show only the right end, and "halfL"/"zoneL" only the left end; most drills that go end to end use "full"`}), "notes" (2-4 short coaching points, one per line, separated by \\n), and "captions" (an object mapping each step number to a short caption, such as {"1":"F1 carries up the wall"}).
 
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","minutes":10,"view":"full","notes":"…","objects":[{"id":"F1","type":"player","role":"F","team":"A","num":1,"x":0,"y":0}],"lines":[{"kind":"${Object.keys(KIND)[0]}","step":1,"by":"F1","points":[[0,0],[10,10]]}],"captions":{"1":"…"}}
@@ -82,7 +82,7 @@ A PHOTO or SCREENSHOT of a drill diagram (a whiteboard, paper, a tablet drawing,
 }
 // How drills change with age (Easier/Harder/Fit to an age group, and Plan a practice).
 export const AI_AGES=[['U8','8 and under'],['U10','9–10'],['U12','11–12'],['U14','13–14'],['U16','15–16'],['U18','17–18'],['Adult','adults']];
-const AI_AGE_GUIDE=`Fitting a drill to an age group: 8 and under (U8) and U10 use small areas (a third or half of the ${TERM.surface}), short lines so nobody waits long, lots of ${TERM.ball} touches, one simple skill per drill, games and races, no complicated patterns. U12 adds simple decisions (2-on-1, give and go) and passing on the move. U14 and older play at game speed with more reads, pressure, and position play. Adults can take full game-like drills and conditioning.`;
+export const AI_AGE_GUIDE=`Fitting a drill to an age group: 8 and under (U8) and U10 use small areas (a third or half of the ${TERM.surface}), short lines so nobody waits long, lots of ${TERM.ball} touches, one simple skill per drill, games and races, no complicated patterns. U12 adds simple decisions (2-on-1, give and go) and passing on the move. U14 and older play at game speed with more reads, pressure, and position play. Adults can take full game-like drills and conditioning.`;
 // Quick changes the coach can make with one tap in the Change window.
 function aiQuick(v){
   if(v==='easier') return `Make this drill easier, for players who are struggling with it: fewer players moving at once, fewer and simpler passes, shorter routes, more space and time, no defenders or a passive one. Keep the same main skill. Update the name if it no longer fits, and rewrite the notes for the easier version.`;
@@ -134,7 +134,7 @@ export function aiParse(text){
 }
 
 /* ================= AI JSON → drill ================= */
-const aiNum=(v,d=0)=>{ const n=+v; return isFinite(n)?n:d; };
+export const aiNum=(v,d=0)=>{ const n=+v; return isFinite(n)?n:d; };
 // base: the drill that was changed, if any. Objects the AI kept (same id) keep what the AI
 // never sees, such as roster names, jersey numbers, colors and sizes.
 export function aiBuildDrill(j,base){
@@ -181,7 +181,7 @@ export function aiBuildDrill(j,base){
     for(const [id,e] of Object.entries(ends)) pos[id]={...e};
   });
   // A drill with passes or shots needs a puck/ball: add one in front of the first player who has it.
-  if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||l.kind==='carry'); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
+  if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||isCarry(l.kind)); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
   const cap=j.captions&&typeof j.captions==='object'?j.captions:{}; steps.forEach((s,si)=>{ const c=cap[s]??cap[String(s)]; if(c&&String(c).trim()) d.captions[si+1]=String(c).slice(0,140); });
   d.ai=true; // marks a draft (removed by Keep)
   return normDrill(d);
@@ -206,8 +206,13 @@ export function aiDrillJSON(d){
 G.aiBusy=null; G.aiDraft=null;
 const AI_EXAMPLES={hockey:'2 on 0: two lines in opposite corners. The first player in each line skates up the boards, they pass the puck back and forth down the rink, and one of them shoots on the goalie.',
   soccer:'2v1 to goal: two attackers start at the halfway line with one defender in front of the box. They pass twice and the second attacker shoots past the keeper.',
-  football:'Slant-flat vs air: shotgun QB, center, two receivers on the left. The outside receiver runs a slant, the slot runs to the flat, and the QB throws to the slant.'};
-const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish',football:'For example: add a linebacker and a corner, or make it a run play'};
+  football:'Slant-flat vs air: shotgun QB, center, two receivers on the left. The outside receiver runs a slant, the slot runs to the flat, and the QB throws to the slant.',
+  basketball:'Pick and roll 2 on 0: the guard at the top of the key, the center at the elbow. The center sets a screen, the guard dribbles off it, the center rolls to the rim and the guard passes to him for a layup.'};
+const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish',football:'For example: add a linebacker and a corner, or make it a run play',basketball:'For example: add two defenders, or make it a dribble handoff'};
+// A pack can bring its own examples: AI_PACK.examples {drill, change, plan} (lacrosse does).
+const AI_EXX=AI_PACK.examples||{};
+if(AI_EXX.drill) AI_EXAMPLES[SPORT.id]=AI_EXX.drill;
+if(AI_EXX.change) AI_CHANGE_EX[SPORT.id]=AI_EXX.change;
 const aiIsEmpty=d=>!d||(!d.objects.length&&!d.lines.length);
 // The window. mode 'new' draws a new drill (words and/or a photo); 'change' changes the open drill.
 export function aiOpen(mode){
@@ -232,14 +237,14 @@ export function aiOpen(mode){
   const age=$('#aiAge'); if(age) age.addEventListener('change',()=>{ if(age.value) aiGenerate(aiQuick(age.value),'change',null,'Fitting it to '+age.options[age.selectedIndex].text); });
   const f=$('#aiFile'); if(f) f.addEventListener('change',()=>{ const x=f.files&&f.files[0]; f.value=''; if(x) aiPhotoPick(x); });
 }
-function aiSetupPrompt(){
+export function aiSetupPrompt(){
   openModal(`<div class="aihead"><span aria-hidden="true">✨</span><h3>Drills and practices with AI<span class="sub">An optional extra: everything else works without it</span></h3></div>
   <p>Type or say a drill in plain words, like <i>“${esc(AI_EXAMPLES[SPORT.id]||'')}”</i>, or snap a photo of a whiteboard sketch, and AI draws the players, lines, passes and steps for you. It can also change a drill (easier, harder, for an age group) and plan a whole practice.</p>
   <p>It uses <b>your own AI key</b> from Claude, ChatGPT (OpenAI) or Gemini. The app is free and has no server: you pay the AI company directly (usually a cent or a few cents a drill), and Gemini has a free tier. It takes about 2 minutes to set up.</p>
   <div class="row"><button class="btn" data-act="closeModal">Not now</button><button class="btn pri" data-act="aiSettings">Set up AI</button></div>`);
   modal.querySelector('.mcard').classList.add('aicard');
 }
-function aiStatus(html,err){ const s=$('#aiStatus'); if(!s) return; s.hidden=!html; s.className='aistatus'+(err?' err':''); s.innerHTML=html||''; }
+export function aiStatus(html,err){ const s=$('#aiStatus'); if(!s) return; s.hidden=!html; s.className='aistatus'+(err?' err':''); s.innerHTML=html||''; }
 
 /* ---- photo of a sketch ---- */
 // The photo is shrunk on the device (longest side 1568 px, JPEG) before it is sent: that is the
@@ -338,7 +343,8 @@ export function aiRetry(){ if(G.aiDraft) aiGenerate('', 'retry'); }
 // one bad drawing doesn't spoil the plan: a drill that can't be drawn keeps its name, minutes
 // and notes, with the setup written out, and the coach can draw it or try ✨ Change on it.
 G.aiPlanDraft=null; // {id, prevId, text} while a new AI plan is showing
-const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.',football:'90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.'};
+const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.',football:'90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.',basketball:'75 minutes, U12, work on ball screens and help defense. 10 players, two baskets.'};
+if(AI_EXX.plan) AI_PLAN_EX[SPORT.id]=AI_EXX.plan;
 export function aiPlanSystem(){
   const S=SPORT.name.toLowerCase();
   return `You plan ${S} practices for a coach's practice-planning app. The coach describes the practice in plain words (length, age group or level, number of players, the skill or system to work on). You return the plan as JSON. The app then draws each drill on the ${TERM.surface} from your "draw" text, so describe each drill precisely.
@@ -353,7 +359,7 @@ RULES
 THE ${TERM.Surface.toUpperCase()}
 ${AI_PACK.guide}
 
-For each drill give: "name" (short, a name coaches know), "minutes", "view" ("full", "half" or "zone"; "half"/"zone" show the right end), "notes" (2 to 4 short coaching points, one per line, separated by \\n), and "draw": 2 to 4 sentences that say exactly where each line of players starts (use the landmarks above), where the first players move, the passes, and the shot, in order. The draw text is for drawing one repetition of the drill, so describe the first group only.
+For each drill give: "name" (short, a name coaches know), "minutes", "view" ("full", "half" or "zone"; ${AI_PACK.views||'"half"/"zone" show the right end'}), "notes" (2 to 4 short coaching points, one per line, separated by \\n), and "draw": 2 to 4 sentences that say exactly where each line of players starts (use the landmarks above), where the first players move, the passes, and the shot, in order. The draw text is for drawing one repetition of the drill, so describe the first group only.
 
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…"}]}`;
@@ -363,7 +369,7 @@ Reply with ONLY one JSON object, no other text, in exactly this shape:
 // drill runs, what to teach). A pack can give its own rules per age in AI_PACK.ages, and
 // its own label in AI_PACK.ageLabels (football's "HS"); these are the defaults.
 export const AI_PLAN_AGES=[['U8','8 & under',45],['U10','9–10',60],['U12','11–12',60],['U14','13–14',75],['U16','15–18 · high school',75],['Adult','adults',60]];
-const AI_PLAN_LENS=[30,45,60,75,90];
+export const AI_PLAN_LENS=[30,45,60,75,90];
 const AI_AGE_RULES={
   U8:`Ages 8 and under. Station-based: split the ${TERM.surface} into 3 or 4 small areas and rotate groups every 6 to 8 minutes, so nobody stands in a line. Games, races and tag over patterns. One simple skill per station (balance, agility, ${TERM.ball} control, short passes, shooting at an open net). Finish with a small-sided game in a small area. No systems, no long explanations, no conditioning skates.`,
   U10:`Ages 9 and 10. Mostly stations and small areas (half or a third of the ${TERM.surface}), with one or two simple full-area drills. Lots of ${TERM.ball} touches, passing and receiving on the move, shooting in stride, 1-on-1 battles and small-sided games. Simple 2-on-1 reads. Short drills (6 to 10 minutes).`,
@@ -372,7 +378,7 @@ const AI_AGE_RULES={
   U16:`Ages 15 to 18, high school level. High pace with short, intense drills and quick transitions. Full-area systems (breakouts, forecheck or pressing, defensive zone coverage), special situations, battles and conditioning built into the drills. Little standing around.`,
   Adult:`Adult players. Keep it fun and efficient: a short warm-up, skill drills that flow, rushes or attacking patterns, and a long game or scrimmage at the end. Plan for mixed skill levels and avoid heavy conditioning.`};
 export const aiAgeRule=k=>(AI_PACK.ages&&AI_PACK.ages[k])||AI_AGE_RULES[k]||'';
-const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
+export const aiAgeName=a=>(AI_PACK.ageLabels&&AI_PACK.ageLabels[a[0]])||(a[0]==='U16'?'U16/HS':a[0]);
 export function aiPlanOpen(){
   closeMenu();
   if(!aiReady()){ aiSetupPrompt(); return; }

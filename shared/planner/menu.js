@@ -19,9 +19,13 @@ import { HL_STYLES, hlStyle } from './highlight.js';
 
 /* ================= backup reminder & notices ================= */
 export const DAY=864e5;
-export function backupDue(){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0; if(now<(G.db.snooze||0)) return false;
+// How often to remind (Settings → Data & sync → Backup): every 7 days unless changed; 0 = never.
+export const BACKUP_EVERY=[[7,'Every week'],[14,'Every 2 weeks'],[30,'Every month'],[0,'Never']];
+export const backupDays=()=>{ const v=G.settings&&G.settings.backupEvery; return BACKUP_EVERY.some(x=>x[0]===v)?v:7; };
+// Due when plans changed since the last backup and the interval has passed (counted from the first open on a new device).
+export function backupDue(force){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0, days=backupDays(); if(!days||(!force&&now<(G.db.snooze||0))) return false;
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
-  return edited&&now-Math.max(last,G.db.created||now)>14*DAY; }
+  return edited&&now-Math.max(last,G.db.created||now)>days*DAY; }
 export function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
 G.updateReady=false; G.updateLater=false;
 /* New-version popup: the service worker has already saved the new copy, so
@@ -44,7 +48,7 @@ export function justUpdated(){ try{ if(!sessionStorage.getItem(UPD_KEY)) return;
 export function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.db) return;
   if(store.down){ n.className=''; n.innerHTML=`<span class="msg">⚠️ <b>Your saved plans didn't open this time.</b> Nothing is lost: the browser was slow to open them. Reload to see them. Until then nothing is saved or synced.</span><button class="btn pri" data-act="reloadPage">Reload</button>`; n.hidden=false; return; }
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
-  if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
+  if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Time for your ${backupDays()===7?'weekly ':''}backup. Last one: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so keep a copy in Files or iCloud Drive.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
 export async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
@@ -67,7 +71,7 @@ function menuPlace(){ const r=$('#btnMore').getBoundingClientRect(); menu.style.
 export function openMenu(sub){
   if(menuFly){ menuFly.remove(); menuFly=null; }
   const ed=G.editMode;
-  let h=menuIt('runStart','▶︎','Run practice')+(ed?menuIt('library','📚','Drill library')+menuIt('team','👥',LINE_SETS.length?'Team &amp; lines':'Team roster'):'')+'<hr>'
+  let h=menuIt('runStart','▶︎','Run practice')+(G.benchMenuH?G.benchMenuH():'')+(ed?menuIt('library','📚','Drill library')+menuIt('team','👥',LINE_SETS.length?'Team &amp; lines':'Team roster'):'')+'<hr>'
     +(ed?menuSubIt('ai'):'')+menuSubIt('dl')+menuSubIt('share')+menuSubIt('backup')+'<hr>'
     +(ed?`<span class="mset">${menuIt('settings','⚙︎','Settings')}</span>`:'');
   if(G.settings.pwHash) h+=ed?menuIt('lock','🔒','Lock editing'):menuIt('unlock','🔓','Unlock editing');
@@ -292,7 +296,10 @@ export async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   const off=navigator.serviceWorker&&navigator.serviceWorker.controller;
   box.innerHTML=`<h4 style="margin-top:0">Backup</h4><p>Last full backup: <b>${G.db.lastBackup?new Date(G.db.lastBackup).toLocaleString():'never'}</b>${G.db.lastBackup?` (${agoText(G.db.lastBackup)})`:''}</p>
   <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="exportAll">⬆︎ Export all plans</button><button class="btn" data-act="importPlans">⬇︎ Import plans</button></div>
-  <p class="note">Export all saves every plan, your drill library and roster in one file. On iPhone or iPad choose <b>Save to Files</b> (iCloud Drive). The app reminds you if you go 14 days without a backup.</p>
+  <p class="note">Export all saves every plan, your drill library and roster in one file. On iPhone or iPad choose <b>Save to Files</b> (iCloud Drive).</p>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Remind me</span><select id="sBkEvery">${BACKUP_EVERY.map(([v,l])=>`<option value="${v}"${backupDays()===v?' selected':''}>${l}</option>`).join('')}</select></div>
+  ${autoBackupCan()?`<label class="chk"><input type="checkbox" id="sBkAuto"${autoBackupOn()?' checked':''}${backupDays()?'':' disabled'}> Download the backup file by itself when it's due</label>`:''}
+  <p class="note" style="margin-top:2px">${autoBackupCan()?'When a backup is due, the app saves the file to your Downloads folder as it opens, and says so. Nothing is sent anywhere.':'iPhone and iPad need a tap to save a file, so here the reminder gives you a one-tap <b>Back up now</b> instead.'} The reminder only comes when you've changed something since the last backup.</p>
   <h4>Storage on this device</h4><ul>
   <li>${store.idb?'Saved in the browser database (IndexedDB), one record per plan.':'Saved in browser local storage (the database is not available here).'}</li>
   <li>${store.persisted?'✅ Protected: the browser has agreed not to clear this data on its own.':'⚠︎ Not protected: the browser may clear it when space is low, or Safari may after 7 days without a visit. On iPhone and iPad, use the Home Screen app to avoid this.'}</li>
@@ -300,7 +307,17 @@ export async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <li>${off?'✅ Ready to work offline.':'Offline use starts after the app has loaded once from the internet.'}</li></ul>
   <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
-  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>`; }
+  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>`;
+  const ev=box.querySelector('#sBkEvery'), au=box.querySelector('#sBkAuto'); // the box may already be closed (the storage estimate is async)
+  ev.addEventListener('change',()=>{ G.settings.backupEvery=+ev.value; saveSettings(); if(au) au.disabled=!backupDays(); renderNotice(); });
+  if(au) au.addEventListener('change',()=>{ G.settings.autoBackup=au.checked; saveSettings(); }); }
+// Automatic download needs a computer: iPhone and iPad only save a file from a tap (the share sheet).
+export const autoBackupCan=()=>!matchMedia('(pointer:coarse)').matches;
+export const autoBackupOn=()=>autoBackupCan()&&G.settings.autoBackup!==false;
+// On opening the app: when a backup is due and this device can save files by itself, save one.
+export async function autoBackup(){ if(!G.db||store.down||!canEdit()||!autoBackupOn()||!backupDue(true)) return false;
+  const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(!ok) return false;
+  G.db.lastBackup=Date.now(); G.db.lastAuto=G.db.lastBackup; G.db.snooze=0; saveNow(); renderNotice(); toast('💾 Backup saved to your Downloads folder'); return true; }
 export function renderPwBox(){
   const box=$('#pwBox'); if(!box) return;
   box.innerHTML=(G.settings.pwHash?`<p class="note">A password is set. The app opens view-only on this device; tap the title 5 times to unlock editing.</p>`:`<p class="note">With a password, the app opens view-only (play, print, export). Tap the title 5 times to unlock editing. It is stored only on this device and stops casual edits; it is not strong security.</p>`)+
@@ -328,6 +345,43 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.2',items:()=>[
+    '📅 Plan a season with AI (⋯ → ✨ AI tools → 📅 Plan a season, or ＋ New plan): pick the age group, 6 to 20 practices, how long each one is, your practice days and the skills to cover. AI spreads the skills across the whole season, building each one up from the basics to game speed, and no drill is used twice.',
+    'Each practice is a normal plan with its date filled in, grouped under the season in the Plans panel. The 📅 bar above the '+TERM.surface+' steps ‹ › through the practices; ☰ Season shows them all.',
+    'Practice 1 is drawn right away. Tap ✨ Draw on a later practice when you get to it, so you only pay your AI company for the practices you use. Drills from your library and the ⭐ starter pack are used as they are, at no cost.',
+    '✨ Re-plan the rest: after a few practices, plan the ones still ahead again. AI sees what you have run (and your practice reviews), so the rest of the season adjusts and drills you marked 👎 stay out.']},
+  {v:'2026.12.19.23',only:'baseball',items:()=>[
+    '⚾ Welcome to Baseball Plans: draw, animate and run baseball practices on a real diamond, with Full field, Infield and Plate views.',
+    'Settings → Look → Field size: Little League (60 ft), 13U 50/70, high school (90 ft) or softball. The infield is drawn the same size on every field, so every drill fits; the mound, infield grass and fences change.',
+    'Baseball positions (P, C, 1B, 2B, 3B, SS, LF, CF, RF, plus IF, OF, B for the batter and R for runners) and baseball lines: Run, Run with ball, Slide, Shuffle, Throw, Pitch, Ground ball (hops) and Fly ball (to an open circle).',
+    'Gear: balls and a bucket, cones, markers, batting tees, loose bases, an L-screen, hitting nets, a pitchback, ladders and hurdles. Six field looks.',
+    '⭐ 27 starter drills (throwing, ground balls, double plays, pitchers\' fielding, catchers, outfield, hitting stations, bunting, base running, games) and five drawn starter practices: U8, U10, U12, 13U–14U and high school.',
+    'Playbook tab: setups with runners on, bunt defenses, first and third, cutoffs and relays, with 22 ready-made plays (double plays, pickoffs, rundowns, steals, hit and run, squeeze, tag ups) and playbooks by age in 📚 Play pack.',
+    '👥 Team → Lines: starting defense, pitching staff and catchers. Use lines puts their names on the players in a drill.']},
+  {v:'2026.12.19.22',items:()=>[
+    '🎓 Take the tour: make your first drill in 60 seconds. Place two players, drag one, draw a pass and press Play, with each step lit up for you. Offered once on a new device, and any time from ⋯ → Help → 🎓 Take the tour. It uses a new drill, so nothing of yours changes.',
+    '🏟 Bench mode for the bench or sideline: a huge clock and big buttons you can hit with gloves on, the '+TERM.surface+' beside them when the phone is sideways, and a ☀︎ Sun look (black on white) for bright light. Open it with 🏟 Bench in Run practice or ⋯ → 🏟 Bench mode (🔵 Coach and 🟣 Pro).',
+    '💾 Weekly backups: the reminder now comes every week when plans changed (choose every 2 weeks, monthly or never in ⚙︎ Settings → Data & sync), and on a Mac or PC the backup file saves to Downloads by itself when it is due.']},
+  {v:'2026.12.20.1',only:'volleyball',items:()=>[
+    '🏐 Welcome to Volleyball Plans: draw, animate and run volleyball practices on a full 18 × 9 meter court with the net, attack lines and service zones, and Full, Half and Net views.',
+    'Settings → Look → Court lines: Indoor (18 × 9 m with 3 m attack lines) or Beach (16 × 8 m, no attack line), and eight court looks: Sport court, Hardwood, Team color, Sand, Whiteboard, Clipboard, Chalkboard and Blueprint.',
+    'Volleyball positions (S, OH, MB, OPP, L, DS) and volleyball lines: Move, Shuffle, Approach (ends in a ring at the take-off), Block (ends in a T), Serve, Pass, Set and Attack.',
+    '🏐 Playbook tab: serve receive for all six 5-1 rotations with overlap-legal spots, 4-2 and W receive, high ball, quick, slide and back-row pipe, free ball, coverage, serving targets and perimeter or rotational defense. 21 ready-made plays and Youth, 14U and high school books in 📚 Play pack.',
+    '⭐ 24 starter drills (pepper, butterfly, serving zones, approach footwork, hitting lines, blocking, digging, wash drills, Queen of the court and more) and five drawn starter practices: 10U, 12U, 14U, high school and beach.',
+    '👥 Team → Lines: two starting lineups (S, OH, MB, OPP, OH, MB and L) and back-row subs. Use lines puts their names on the players in a drill.']},
+  {v:'2026.12.19.21',only:'lacrosse',items:()=>[
+    '🥍 Welcome to Lacrosse Plans: draw, animate and run lacrosse practices on a 110 × 60 yard field, with goals 15 yards in so you can play behind the cage.',
+    'Settings → Look → Markings: boys\' lines (restraining and wing lines, the center X), girls\' lines (center circle, 8-meter arc and 12-meter fan) or both.',
+    'Lacrosse positions (A, M, D, G, FOGO, LSM, SSDM) and lacrosse lines: Run, Cradle, Dodge (moves the ball with the player), Ground ball, Backpedal, Pick (ends in a T), Pass and Shot.',
+    '⭐ 27 starter drills (ground balls, passing, dodging, shooting, fast breaks, slides, clears, rides, faceoffs and the draw) and six drawn starter practices: U8, U10, U12, U14, high school and girls.',
+    'Playbook tab: 2-3-1, 1-4-1, 2-2-2, 3-3 and 1-3-2 sets, fast breaks, man-up and man-down, clears, rides, faceoffs and the draw, with 21 ready-made plays and playbooks by age in 📚 Play pack.',
+    '👥 Team → Lines: three midfield lines, attack, close defense, two faceoff units (FOGO and LSM) and goalies. Use lines puts their names on the players in a drill.']},
+  {v:'2026.12.19.20',only:'basketball',items:()=>[
+    'New: the Basketball practice planner and Playbook. A 94 × 50 ft court with Full, Half and Close views, and High school, College or NBA lines (⚙︎ Settings → Look → Court lines).',
+    'Basketball positions (PG, SG, SF, PF, C, plus G and F) and basketball lines: Cut, Dribble (zigzag), Slide, Screen (ends in a T), Pass, Handoff and Shot.',
+    'Gear: cones, spot markers, chairs, a rebounder, contact pads, ladders, hurdles, a ball rack and side hoops. Six court looks: Hardwood, Arena, Whiteboard, Clipboard, Chalkboard and Blueprint.',
+    '🏀 Playbook tab: sets (5-Out, 4-Out 1-In, Horns, 1-4 High, 3-Out 2-In, 1-3-1, Box), inbounds (BLOB box and stack, SLOB), a press break and defenses (man-to-man, 2-3 and 1-3-1 zones, 2-2-1 and 1-2-1-1 presses). Flip a play, add it to a practice, print wristbands and call sheets.',
+    '📚 Play pack: 17 ready-made plays with coaching notes, plus Youth, U12 and High school playbooks in one tap. ⭐ 21 starter drills and five starter practices by age (U8 to high school).']},
   {v:'2026.12.19.19',only:'football',items:()=>[
     '📚 Play pack: 68 ready-made plays, drawn and animated with coaching notes. Runs, passes, screens, RPOs, coverages and blitzes, special teams, and flag 5v5 and 7v7. ＋ Play → 📚 Play pack, then ＋ Add.',
     'Playbooks by age: add a whole Flag, 8U, 10U, 12U, 14U, High school or 7v7 set in one tap. Plays you already have are skipped.',

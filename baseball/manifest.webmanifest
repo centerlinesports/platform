@@ -1,0 +1,14 @@
+{
+  "name": "Baseball Practice Planner & Playbook",
+  "short_name": "Baseball Plans",
+  "description": "Draw, save, and animate baseball practice plans and plays on a real diamond.",
+  "start_url": "baseball.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#991b1b",
+  "theme_color": "#991b1b",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-rounded-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

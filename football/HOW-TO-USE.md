@@ -51,6 +51,11 @@ To see which version you have and what changed, tap the version at the right end
 
 The first time you open the app, it loads a **Sample practice** with two drills so you can try everything right away. You can delete that plan whenever you like. To get it back the way it came, use **⚙︎ Settings → 💾 Data & sync → ↺ Reset the sample plan** (it asks first, and your own plans are not touched).
 
+### 🎓 Take the tour (your first drill in 60 seconds)
+The first time the app opens on a device, after you pick a level, it offers a short tour. Tap **Show me**, and it walks you through making a real drill: tap **People**, place two players, drag one, pick **Pass & kick**, draw a pass from one player to the other, and press **▶︎ Play**. A yellow outline shows where to tap, and each step moves on by itself once you've done it (or tap **Skip**).
+
+The tour works on a new drill (a new play, in the Playbook) called **My first drill**, so nothing of yours changes. At the end, **Keep it** or **Remove this drill**. Take it again any time from **⋯ → 💬 Help → 🎓 Take the tour**. **End tour** stops it.
+
 ---
 
 ## 2. Screen layout
@@ -62,7 +67,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **Full / Half / Red zone** | Change how much of the field the drill shows. **L / R** (next to them) switches Half and Red zone between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
-| **⋯** (top right) | **▶︎ Run practice** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
+| **⋯** (top right) | **▶︎ Run practice**, **🏟 Bench mode** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Running, Pass & kick, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
 | **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
@@ -444,6 +449,16 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the field show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
 
+### 🏟 Bench mode
+For a phone on the bench or the sideline: one screen with the field, a huge clock and big buttons you can hit with gloves on. It is Run practice with a bigger face (🔵 Coach and 🟣 Pro levels).
+
+- Open it with **🏟 Bench** in the Run practice bar, or **⋯ → 🏟 Bench mode** (it starts Run practice if it isn't running).
+- Turn the phone sideways for the best view: the field on the left and the buttons in a column on the right. Upright, the buttons sit under the field.
+- **▶︎ Start timer / ⏸ Pause**, **◀︎ Back** and **Next ▶︎** (or **Finish 🏁**) work like Run practice, with the same beeps and station rotations.
+- **▶︎ Show drill** plays the drill's animation for the players; **📝 Notes** shows the drill notes in large print (tap to close); **👥 Groups** opens attendance and groups.
+- **☀︎ Sun** switches to black on white with extra contrast, for bright sunlight; **🌙 Dark** switches back. The app remembers your choice.
+- **✕** (or **Esc** on a Mac) leaves bench mode and keeps the practice running. On a Mac and iPad it also uses the full screen; **Enter** starts or pauses the clock.
+
 ### Attendance and groups
 Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It needs a roster (⚙︎ Settings → Teams).
 - Tap a name to mark that player absent. **Everyone here** resets it.
@@ -499,8 +514,12 @@ The library and your plan templates are included in **Export all plans**, so the
 Plans are saved **on the device you're using**, in that browser's database. Your iPad, iPhone, and Mac each keep their own copy.
 
 - The app asks the browser to keep the data safe from automatic clean-up. **⚙︎ Settings → 💾 Data & sync** shows whether it agreed, how much space is used, when you last backed up, and whether the app is ready to work offline.
-- **Backup reminder:** if you've changed plans and haven't used **Export all plans** for 14 days, a yellow bar asks you to back up. Tap **Back up now**, or **Later** to be reminded again in 3 days.
+- **Weekly backup reminder:** if you've changed plans and haven't backed up for a week, a yellow bar says it's time. Tap **Back up now**, or **Later** to be reminded again in 3 days. Change how often in **⚙︎ Settings → 💾 Data & sync → Remind me** (every week, every 2 weeks, every month, or never). It only reminds you when something changed since the last backup.
+- **Automatic backup file (Mac and PC):** when a backup is due, the app saves the backup file to your **Downloads** folder by itself as it opens, and shows **💾 Backup saved to your Downloads folder**. Untick **Download the backup file by itself** in the same place to stop it. iPhone and iPad only save a file from a tap, so there the yellow bar's one-tap **Back up now** does it (choose **Save to Files**, ideally iCloud Drive). The file is the same one **Export all plans** makes, and **Import plans** reads it.
 - **Two windows at once:** if the app is open in two tabs or windows, a change in one shows up in the other. If both change the same plan at the same moment, nothing is lost: you get both versions, one named "(this window)".
+
+### Usage counts (privacy)
+To learn which features coaches actually use, the app can count, with GoatCounter, when it opens and the first time in a visit that a feature is used (for example "run practice" or "bench mode"). Only the feature's name is counted: never your plans, drills, roster, names or anything you type. No cookies, nothing about you is stored, nothing follows you to other sites, and browsers set to **Do Not Track** are never counted. Untick **⚙︎ Settings → 💾 Data & sync → 📊 Count which features are used** to stop it on a device. (This switch appears once counting is turned on for the site.)
 
 ### Sync between devices (optional)
 Sync keeps your plans the same on your Mac, iPad and iPhone without exporting files. It uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between. Your plans are **encrypted on the device** before they leave it, so GitHub only ever stores scrambled data.
@@ -634,7 +653,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | Level | Who it's for | What shows |
 |---|---|---|
 | **🟢 Rookie** | Parent volunteers and first-time coaches | Draw players and lines, ▶︎ play them, plans, 📚 drill library, 📚 Play pack and playbooks by age, ⭐ starter drills, templates and ready-made practices, ▶︎ Run practice, 🖨 print and PDF, 🔗 share links, 💾 backup |
-| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, ↗ Route tree and 🧱 Blocking calls, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
+| **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, ↗ Route tree and 🧱 Blocking calls, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, every field style and the print style |
 
 - **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
@@ -790,6 +809,30 @@ Each keeps the same main skill and rewrites the notes for the new version. Keep 
 AI plans the practice first (a warm-up, drills that build toward the focus, and a game or cooldown, with minutes that add up and coaching points for each), then draws every drill, three at a time; the window shows *Drawing the drills: 2 of 6 done*. It opens as a **new plan**, so your other plans are untouched. A bar offers **✓ Keep plan**, **Discard plan** (deletes it and goes back to the plan you were on) and **☰ Drills** to look through them. If one drill can't be drawn, it still comes with its name, minutes and coaching points, plus the setup written out in its notes: draw it yourself or try **✨ Change with AI** on it.
 
 A plan is one AI call to plan it plus one per drill, so it costs about as much as five to eight drills.
+
+
+### 📅 Plan a season
+**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 Plan a season with AI**. It uses the same AI key.
+
+Pick:
+- **Age group** (as in Plan a practice: the AI follows that age's rules).
+- **Practices:** 6, 8, 10, 12, 15 or 20.
+- **Each practice:** 30 to 90 minutes.
+- **Practice days** (Mon to Sun, Tue and Thu to start) and the **first practice** date. A line under them says when the season runs, for example *12 practices of 60 min, 2 a week: Jan 5 to Feb 11*.
+- **Skills to cover:** tap the skills you want this season, or leave them all off and AI picks a balanced season. Type anything else in the box (players, space, a tournament in week 6).
+- **Use my practice reviews** shows up once you have reviewed practices: drills you marked 👎 stay out.
+
+Tap **📅 Plan the season**. One AI call plans every practice at once (it takes a minute or two), so the AI can build each skill up across the season, from the basics to game speed, and **never use the same drill twice**. If it fits, AI also picks drills from your library and the ⭐ starter pack; those come already drawn, at no AI cost.
+
+Each practice is a normal plan with its date filled in, so Run practice, print, PDF, share links, sync and backups all work the same. In the Plans panel the season's practices sit together under **📅 the season's name**: tap it to fold or open the list.
+
+**The 📅 bar** above the field shows which practice you're on (*3 of 12*) and its focus. **‹ ›** step to the previous or next practice, and **☰ Season** lists them all with their dates, ✓ for practices you ran, your review, and ✏️ for drills not drawn yet.
+
+**Drawing:** practice 1 is drawn right away. The other practices list their drills with the setup in the notes, and the bar shows **✨ Draw 5**: tap it when you get to that practice, so you only pay for the practices you use (about a cent or a few cents a drill). **☰ Season → ✨ Draw all** draws the whole season at once (it asks first if that is more than 12 drills). Tap **Stop** any time: drills drawn so far are kept. You can also draw any drill yourself.
+
+**✨ Re-plan the rest:** after a few practices, open **☰ Season → ✨ Re-plan the rest**. The practices after the last one you ran or reviewed are planned again (their dates stay), with what you have done so far and your practice reviews sent along, so the rest of the season adjusts and no drill from earlier comes back. Practices you ran are never changed.
+
+**☰ Season → 🗑 Delete season** deletes all its practices.
 
 ### From a photo or screenshot of a drill
 In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take a photo of a whiteboard or paper or pick one (including a screenshot from a book, a video or another app); on a Mac, choose an image file. Add a note if the sketch leaves something out (*the X is a linebacker*, *the offense goes right*), then tap **✨ Draw it**. AI:

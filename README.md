@@ -10,8 +10,14 @@ Center Line Sports is a free, static website that links to a set of web apps for
 | Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
 | Football Playbook & Practice Planner | [`/football/`](https://centerlinesports.app/football/) | A playbook (plays by formation, flip, wristbands and call sheets) and practice plans that rep the plays, animated on a football field ([`football/README.md`](football/README.md)) |
+| Basketball Practice Planner & Playbook | [`/basketball/`](https://centerlinesports.app/basketball/) | Practice plans and a playbook (sets, inbounds, press breaks, defenses) animated on a basketball court with high school, college or NBA lines ([`basketball/README.md`](basketball/README.md)) |
+| Lacrosse Practice Planner & Playbook | [`/lacrosse/`](https://centerlinesports.app/lacrosse/) | Practice plans and a playbook (sets, man-up and man-down, clears, rides, faceoffs and draws), animated on a lacrosse field with boys' or girls' markings ([`lacrosse/README.md`](lacrosse/README.md)) |
+| Volleyball Practice Planner & Playbook | [`/volleyball/`](https://centerlinesports.app/volleyball/) | Practice plans and a playbook (serve receive for all six 5-1 rotations, offense, free ball, coverage, serving and defense), animated on an indoor or beach court ([`volleyball/README.md`](volleyball/README.md)) |
+| Baseball Practice Planner & Playbook | [`/baseball/`](https://centerlinesports.app/baseball/) | Practice plans and a playbook (bunt coverages, first-and-third, pickoffs, rundowns, cutoffs and relays, steals and squeeze), animated on a Little League, 50/70, high school or softball diamond ([`baseball/README.md`](baseball/README.md)) |
 | Golf Stats | [`/golf/`](https://centerlinesports.app/golf/) | Track every hole (score, fairways, greens in regulation, putts), scorecards, trends and a handicap estimate, with a shared course list to pick from ([`golf/README.md`](golf/README.md)) |
 | Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis with buttons or by tilting (linked from the homepage under **Games**) |
+
+How the apps compare with other coaching apps, as a feature grid and tables: [section 13](#13-center-line-vs-competitors-all-sports-december-2026) (all sports), with football and hockey in more depth in sections 14 and 15.
 
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
 
@@ -19,7 +25,7 @@ The Mahjong Hand Finder was removed from the site in December 2026 (the `mahjong
 
 Brand files (business card) live in [`brand/`](brand/README.md). They're mostly print files; the About page shows the card's front image (`brand/business-card/business-card-front.png`).
 
-Coming soon (listed on the homepage, not built yet): Baseball, Basketball, Lacrosse, Volleyball.
+Every sport listed as coming soon is now live; new ones can be added the same way (see "Adding a coming-soon sport as a live app" below).
 
 There are no servers, databases, or accounts. Everything is static files served by GitHub Pages, and each app keeps its data in the visitor's own browser. Two apps use a free outside service: Zamboni Race phones find the big screen through PeerJS's public matchmaking (the race itself then runs device to device; see [`zamboni-race/README.md`](zamboni-race/README.md#how-phones-find-the-ipad)), and Golf Stats can look up a course in OpenGolfAPI when the player taps the search button (see [`golf/README.md`](golf/README.md#online-search-opengolfapi)).
 
@@ -79,7 +85,7 @@ flowchart LR
 | Contact form | Web3Forms (free plan) | Emails contact-form messages to the owner's Gmail (section 4) |
 | Game matchmaking | PeerJS public cloud (free) | Lets Zamboni Race phones find the big screen by room code; the race runs device to device over WebRTC |
 | AI drill builder (optional) | The coach's own Claude, OpenAI or Gemini account | ✨ Describe a drill in the planners calls the AI company straight from the coach's browser with the coach's own key; no Center Line Sports server or cost (section 8) |
-| Automation | GitHub Actions | App tests (hockey, soccer, football, golf, Zamboni Race); retries a stalled Pages publish |
+| Automation | GitHub Actions | App tests (hockey, soccer, football, basketball, lacrosse, volleyball, baseball, golf, Zamboni Race); retries a stalled Pages publish |
 
 ---
 
@@ -188,6 +194,7 @@ flowchart LR
 | Hockey Practice Planner | `Hockey` | `[CLS Hockey] New message from centerlinesports.app` |
 | Soccer Practice Planner | `Soccer` | `[CLS Soccer] New message from centerlinesports.app` |
 | Football Playbook & Practice Planner | `Football` | `[CLS Football] New message from centerlinesports.app` |
+| Basketball Practice Planner & Playbook | `Basketball` | `[CLS Basketball] New message from centerlinesports.app` |
 | Coming soon: notify me or suggest a sport | `Coming soon` | `[CLS Coming Soon] …`, or `[CLS Coming Soon] Notify me: <Sport>` from a card |
 | Website or something else | `General` | `[CLS General] New message from centerlinesports.app` |
 
@@ -200,6 +207,7 @@ The values and tags are set in `contact/index.html` on each `<option>` (`value` 
 | `"CLS Hockey"` | Hockey |
 | `"CLS Soccer"` | Soccer |
 | `"CLS Football"` | Football |
+| `"CLS Basketball"` | Basketball |
 | `"CLS Coming Soon"` | Coming Soon |
 | `"CLS General"` | General |
 
@@ -223,7 +231,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── contact/index.html    Contact page with the Web3Forms form
 ├── blog/                 Blog (centerlinesports.app/blog/), see section 7
 │   ├── index.html        Blog home: "From the bench" with a card per post
-│   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; change N on every page whenever the file changes so browsers fetch the new copy. All pages currently link ?v=4)
+│   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; change N on every page whenever the file changes so browsers fetch the new copy. All pages currently link ?v=5)
 │   ├── feed.xml          RSS feed
 │   └── <slug>/index.html One folder per post (welcome, practice-planners, soccer-practice-planner, golf-stats)
 ├── CNAME                 Custom domain for GitHub Pages
@@ -233,19 +241,23 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── favicon.svg, favicon-32.png   Browser tab icon
 │   ├── apple-touch-icon.png          iPhone/iPad Home Screen icon (180×180)
 │   ├── share.png                     Link-preview image (1200×630): "Free practice planners for coaches · Hockey · Soccer"
-│   ├── hockey-/soccer-/football-/golf-preview.jpg   "See the apps" screenshots
+│   ├── hockey-/soccer-/football-/basketball-/lacrosse-/volleyball-/baseball-/golf-preview.jpg   "See the apps" screenshots
 │   └── features/                     Features page screenshots (ai, 3d, practice, golf, everywhere .jpg, 1200px wide)
 ├── brand/                Business card source and print files (see brand/README.md); the About page uses its front PNG
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
 ├── football/             Football Playbook & Practice Planner (live)
-├── exchange/             🌐 Drill exchange lists (hockey.json; backups/ from admin publishes). Written by the Worker and the in-app admin, not by hand
+├── basketball/           Basketball Practice Planner & Playbook (live)
+├── lacrosse/             Lacrosse Practice Planner & Playbook (live)
+├── volleyball/           Volleyball Practice Planner & Playbook (live)
+├── baseball/             Baseball Practice Planner & Playbook (live; baseball and softball)
+├── exchange/             🌐 Drill exchange lists, one per sport (hockey, basketball and volleyball use theirs; lacrosse.json and baseball.json are ready for when those apps turn it on; backups/ from admin publishes). Written by the Worker and the in-app admin, not by hand
 ├── workers/drill-exchange/  Cloudflare Worker that adds shared drills to exchange/ (see its README)
 ├── shared/               Code more than one app uses: planner/ (the practice planner core every sport shares), gist-sync.js (sync between devices) and help-chat.js (💬 Ask a question); see shared/README.md
 ├── golf/                 Golf Stats tracker (live; plain index.html + golf.js, no app build)
 ├── zamboni-race/         Zamboni Race party game (live; built web version in app/, see its README)
 ├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
-└── .github/workflows/    hockey-, soccer-, football-, golf-, zamboni-race-tests.yml; pages-retry.yml
+└── .github/workflows/    hockey-, soccer-, football-, basketball-, lacrosse-, volleyball-, baseball-, golf-, zamboni-race-tests.yml; pages-retry.yml
 ```
 
 Everything in the repo is public and reachable at `centerlinesports.app/<path>`, including the folders that aren't linked from the homepage.
@@ -261,9 +273,9 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 | Header | Wordmark plus a menu: Sports · Features · Games · Apps · Blog · About · FAQ · Contact (Sports, Games, and Apps scroll on the page; the rest open their own pages) |
 | Hero | Logo, "Find your game" eyebrow, "Play at Center Line.", and the intro line, which ends with a red **FREE** "(full version, no ads)" |
 | Free strip | A light-red band under the hero: "Every Center Line Sports app is **FREE**. No ads, no account." (`.free-strip`; the red bold word is `.free`) |
-| Sports | Hockey, Soccer, Football and Golf cards in two columns, a navy **See all features →** banner (`.all-features`, links `/features/`), then the coming-soon cards (Baseball, Basketball, Lacrosse, Volleyball), each with a one-line description of what its planner is planned to do |
-| Games | One full-width card, **Zamboni Race** ("03 / Party game", ice-blue "Play now" tag) → `/zamboni-race/` |
-| See the apps | Hockey, Soccer, Football and Golf screenshots (two columns); each opens its app. |
+| Sports | Hockey, Soccer, Football, Basketball, Lacrosse, Volleyball, Baseball and Golf cards in two columns, then a navy **See all features →** banner (`.all-features`, links `/features/`). A coming-soon sport goes after the banner as a `soon-card` in a `<section class="soon">` (none right now) |
+| Games | One full-width card, **Zamboni Race** ("09 / Party game", ice-blue "Play now" tag) → `/zamboni-race/` |
+| See the apps | Hockey, Soccer, Football, Basketball, Lacrosse, Volleyball, Baseball and Golf screenshots (two columns); each opens its app. |
 | Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
 | Footer | © year (filled in automatically), Blog, About, FAQ, and Contact links |
 
@@ -282,7 +294,7 @@ These pages share one look (`blog/blog.css`): the same header menu, a navy hero 
 | Page | Path | Contents |
 |---|---|---|
 | About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, the business card (front PNG from `brand/business-card/`, tilted -3.5° with a shadow), values, contact panel |
-| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (live sports and coming-soon sports; Practice plans, Playbook, Stats, Lineups & rotations, Best for; turns into cards under 640px), then six sections, biggest first: AI coach, See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
+| Features | [`/features/`](https://centerlinesports.app/features/) | "What each app does" grid (every live app; Practice plans, Playbook, Field sizes, Starter drills (drills + drawn practices, counted from each sport's STARTER_PACK and STARTER_PLANS), Lineups & rotations, Best for; no Stats column since only Golf tracks stats, so Golf says so under Best for; turns into cards under 640px), then six sections, biggest first: AI coach, See it move, Plan and run practice, Golf stats, Works everywhere, Free. Each feature lists which apps have it (Hockey/Soccer/Football/Basketball/Lacrosse/Volleyball/Baseball/Golf badges). Only list live features; anything being built goes under Coming soon. Page-only styles are inline; header, hero and footer come from `blog/blog.css`. |
 | FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
 | Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
 
@@ -297,6 +309,9 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 | The Hockey Practice Planner is live | [`/blog/practice-planners/`](https://centerlinesports.app/blog/practice-planners/) |
 | Inside the Soccer Practice Planner | [`/blog/soccer-practice-planner/`](https://centerlinesports.app/blog/soccer-practice-planner/) |
 | Golf Stats: know where your strokes go | [`/blog/golf-stats/`](https://centerlinesports.app/blog/golf-stats/) |
+| The Football Playbook is live | [`/blog/football-playbook/`](https://centerlinesports.app/blog/football-playbook/) |
+| Basketball, lacrosse, volleyball, and baseball are live | [`/blog/four-new-sports/`](https://centerlinesports.app/blog/four-new-sports/) |
+| New in every planner: levels, a tour, bench mode, and a page for parents | [`/blog/new-in-every-planner/`](https://centerlinesports.app/blog/new-in-every-planner/) |
 | RSS feed | [`/blog/feed.xml`](https://centerlinesports.app/blog/feed.xml) |
 
 ### Design
@@ -342,13 +357,13 @@ Writing tips: lead with what the reader gets, use short sections with headings, 
 
 Each app is a static web app. Details are in each folder's own README and docs.
 
-| | Hockey / Soccer / Football planners | Golf Stats | Zamboni Race |
+| | Hockey / Soccer / Football / Basketball / Lacrosse / Volleyball / Baseball planners | Golf Stats | Zamboni Race |
 |---|---|---|---|
-| Code | One shared planner core (`shared/planner/`, ES modules) plus a small sport pack in each app's `src/`, joined into one `hockey.html` / `soccer.html` / `football.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS), `golf.js` (logic) and `courselist.js` (shared course list); no app build. `build.mjs` only makes `how-to.html` and copies the shared `gistsync.js` and `helpchat.js` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
+| Code | One shared planner core (`shared/planner/`, ES modules) plus a small sport pack in each app's `src/`, joined into one `hockey.html` / `soccer.html` / `football.html` / `basketball.html` / `lacrosse.html` / `volleyball.html` / `baseball.html` by `build.mjs` (Node, no dependencies) | One plain `index.html` (markup and CSS), `golf.js` (logic) and `courselist.js` (shared course list); no app build. `build.mjs` only makes `how-to.html` and copies the shared `gistsync.js` and `helpchat.js` | Shared game logic in `src/`, pages in `public/` (three.js, PeerJS). `npm run build:web app` builds the published copy into `app/`; `server.js` is an optional Node/WebSocket version for a Mac |
 | Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to our servers; optional sync goes to the user's own GitHub (below). | localStorage key `clsGolf.v1` (courses and rounds), settings in `clsGolf.settings`. Nothing is sent to our servers; optional sync goes to the user's own GitHub. The shared course list is the static file `golf/courses.json`, edited in the app and published to this repo with a GitHub token. The optional online course search asks OpenGolfAPI, and only on a tap: it sends the typed name or a location rounded to about a mile. | The race lives in the big screen's page; each device keeps its own settings in localStorage (`zr-*` keys) |
 | Moving data | Optional sync between devices through an encrypted secret Gist in the user's own GitHub account (`shared/gist-sync.js`); Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Optional sync between devices (same `shared/gist-sync.js` engine as the planners); Export/Import one JSON backup; import merges by id | Phones join by QR code or 4-letter room code, then connect straight to the big screen over WebRTC |
 | Parent & player link | A read-only team page for families (`shared/planner/parents.js`): a snapshot packed into the link, or one season-long link whose data sits encrypted in a second secret gist in the coach's own GitHub (the Sync token), updated after each sync. No server of ours, no accounts; player names only if the coach turns them on | — | — |
-| Offline | `sw.js` service worker keeps a copy; shows an **Update ready** popup (Update now / Not now) when a new `hockey.html` / `soccer.html` / `football.html` is posted | `sw.js` keeps a copy for use on the course with no signal; same **Update ready** popup, only when `golf.js` `VERSION` changes | Needs a connection (phones talk to the big screen live) |
+| Offline | `sw.js` service worker keeps a copy; shows an **Update ready** popup (Update now / Not now) when a new `hockey.html` / `soccer.html` / `football.html` / `basketball.html` / `lacrosse.html` / `volleyball.html` / `baseball.html` is posted | `sw.js` keeps a copy for use on the course with no signal; same **Update ready** popup, only when `golf.js` `VERSION` changes | Needs a connection (phones talk to the big screen live) |
 | Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | `manifest.webmanifest` | `app/manifest.webmanifest` |
 | Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | Playwright smoke tests in `golf/tests/` (also check the golf math) | `node --test` unit tests in `test/`; the workflow also fails if `app/` doesn't match the source |
 | Version | `APP_VERSION` in each `src/sport.js` (a date, like 2026.12.18), shown in the bottom bar and Settings → Data; tap it for What's new (`CHANGES` in `shared/planner/menu.js`) | `VERSION` in `golf.js`, shown in the ⋯ menu | `src/version.js`, shown in the game with a What's new popup |
@@ -357,7 +372,7 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 ### AI drill builder: bring your own key (design decision, 2026-12-18)
 
-**What it does.** In Hockey, Soccer and Football, ✨ Describe a drill turns a typed or spoken description ("2 on 0 from opposite corners, pass down the ice, shoot on the goalie") into a drawn, animated drill: players, lines, passes, shots, steps, captions and notes. It opens as a draft the coach can Keep, Change, Try again or Discard. The code is one shared core module, `shared/planner/ai.js`, so every sport gets it; each sport pack adds only `AI_PACK` in `sport.js` (surface size and landmarks).
+**What it does.** In Hockey, Soccer, Football, Basketball, Lacrosse, Volleyball and Baseball, ✨ Describe a drill turns a typed or spoken description ("2 on 0 from opposite corners, pass down the ice, shoot on the goalie") into a drawn, animated drill: players, lines, passes, shots, steps, captions and notes. It opens as a draft the coach can Keep, Change, Try again or Discard. The code is one shared core module, `shared/planner/ai.js`, so every sport gets it; each sport pack adds only `AI_PACK` in `sport.js` (surface size and landmarks).
 
 **Why "bring your own key" (chosen over running our own AI server):**
 - **No cost and no server for Center Line Sports.** The site stays static GitHub Pages. Each coach pays the AI company directly, about 1 to 5 cents a drill, from a prepaid balance they control.
@@ -379,6 +394,13 @@ Each app is a static web app. Details are in each folder's own README and docs.
 - **Plan a practice.** One planning call returns names, minutes, coaching points and a short "draw" description per drill; then each drill is drawn by the normal drill call, three at a time, so the coach sees progress and one failed drawing doesn't lose the plan (that drill keeps its setup in its notes). Chosen over one giant call: faster, more reliable JSON, and it reuses `aiBuildDrill()` unchanged. The result is a new plan held as a draft (Keep plan / Discard plan).
 - **Photo or screenshot → drill + written description.** The image is shrunk on the device to 1568 px JPEG (the size the models read best; also converts iPhone HEIC) and sent as an image in the same request (Anthropic image block, OpenAI `image_url` data URL, Gemini `inlineData`). The prompt asks for the drawing plus notes that say what the drill does, then coaching points. Each pack adds `AI_PACK.sketch`, how coaches draw that sport. Photos are not stored.
 
+**📅 Plan a season (2026-12-20, `shared/planner/season.js`).** Kurt picked it from the next-features list. Same bring-your-own key, no server.
+- **One outline call for the whole season.** Practices (6 to 20) come back in one JSON answer: title, focus, and per drill a name, minutes, view and a one or two sentence "what". Seeing the whole season at once is what lets the model build skills up in order and keep every drill different; the prompt forbids repeats and the app still checks names (a repeat is copied from the first drawing instead of drawn again). The outline skips notes and full drawing text to stay around 5k output tokens, so it returns in a minute or two even for 20 practices.
+- **Draw on demand.** Practice 1 is drawn right away by the normal drill call, three at a time. Each later drill waits with its setup in `d.todo` and its notes, and the coach taps ✨ Draw on that practice (or Draw all). A 20-practice season would otherwise be ~100 drawing calls up front, most for practices weeks away that may be re-planned.
+- **Reuse before drawing.** The coach's library and the sport's ⭐ starter pack are listed in the prompt by name; a drill the AI picks from them (`"lib"`) is copied already drawn, at no cost.
+- **Plain plans.** Each practice is a normal plan with `p.season = {id, name, i, n, focus, age, len, arc}`, so storage, sync, export, backups, Run practice and links need no change. The Plans panel groups a season under one foldable heading (render.js), and a 📅 bar steps ‹ › through it.
+- **Re-plan the rest** keeps every practice up to the last one run or reviewed and re-plans the rest in place (same plan ids and dates), sending what was done, the drills used so far, and practice reviews. Reviews come from the practice review module through `G.review` when it is loaded, or straight from `plan.review` otherwise, so the two features ship in either order.
+
 **Trade-offs we accepted.**
 - **The key lives in the browser** (localStorage `<sport>Planner.ai.v1`). It is never exported, synced, shared in drill links or sent anywhere except the chosen AI company. Anyone with access to that device's app could use it, so the guide tells coaches to set a spend limit. There is no way to hide a key in a static web app without a server.
 - **Each device needs the key pasted once** (iOS Home Screen apps keep separate storage from Safari).
@@ -396,11 +418,11 @@ Each app is a static web app. Details are in each folder's own README and docs.
 1. Work in the clone at `~/Developer/centerlinesports/platform`. Start from `main`: `git switch main && git pull`, then `git switch -c hockey/short-description`.
 2. Preview with `python3 -m http.server 8000` and open `http://localhost:8000`.
 3. Commit, push the branch, and merge it with a pull request. Never push to `main` directly. Merging publishes in about 1–2 minutes.
-4. For the planners, edit the sport's `src/` or the shared core in `shared/planner/`, run `node hockey/build.mjs`, `node soccer/build.mjs` and `node football/build.mjs`, and commit the source and the built HTML. A core change reaches every planner.
+4. For the planners, edit the sport's `src/` or the shared core in `shared/planner/`, run `node hockey/build.mjs`, `node soccer/build.mjs`, `node football/build.mjs`, `node basketball/build.mjs`, `node lacrosse/build.mjs`, `node volleyball/build.mjs` and `node baseball/build.mjs`, and commit the source and the built HTML. A core change reaches every planner.
    For Golf Stats, edit `golf/index.html`, `golf/golf.js` and `golf/courselist.js` directly; after changing `golf/HOW-TO-USE.md` or anything in `shared/`, run `node golf/build.mjs`.
 5. For Zamboni Race, edit `src/` and `public/`, run `npm run build:web app` in `zamboni-race/`, and commit `app/` too. Bump the version and add a What's new entry as its README describes.
 
-**Adding a coming-soon sport as a live app:** add its folder (for example `/baseball/`) with a sport pack copied from `hockey/`, `soccer/` or `football/` (Football, December 2026, is the most recent example to follow) (see `shared/README.md`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
+**Adding a coming-soon sport as a live app:** add its folder (for example `/field-hockey/` or `/rugby/`; softball is already inside Baseball) with a sport pack copied from one of the planners (Basketball, Lacrosse, Volleyball and Baseball, December 2026, are the most recent examples to follow; Lacrosse and Volleyball show a sport with two sets of court or field markings, Baseball one with several field sizes) (see `shared/README.md`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
 
 **Releases:** tag each app separately, for example `hockey-v1.2.0`. Zamboni Race also carries its version in `zamboni-race/src/version.js` and `package.json`.
 
@@ -422,8 +444,9 @@ Each app is a static web app. Details are in each folder's own README and docs.
 
 ## 11. Planned / optional
 
-- **GoatCounter** (privacy-friendly visit counts, free for non-commercial sites): sign up, pick a site code, and add its one-line script to `index.html`.
-- **Pages for the coming-soon sports**, as they're built, each with a launch post on the blog.
+- **GoatCounter** (privacy-friendly visit counts, free for non-commercial sites): the planners' counter is built (`shared/planner/stats.js`: one count per app open and per feature used in a visit, no cookies, nothing personal). It's off until `GOATCOUNTER_CODE` there is set to the site code; the homepage can add GoatCounter's one-line script to `index.html` with the same code.
+- **Launch posts on the blog** for the newer planners (football, basketball, lacrosse, volleyball, baseball); the blog so far has hockey, soccer and golf posts.
+- **🌐 Drill exchange for the other planners:** lacrosse and baseball need only the `exchange.js` import (their list files and Worker entry exist); soccer and football also need a list file and a Worker `SPORTS` entry (the Worker already lists them).
 - **A "Latest from the blog" strip** on the homepage showing the newest 2–3 posts.
 
 ---
@@ -465,13 +488,67 @@ With caps like these, the worst case per user is known in advance: the allowance
 
 Today, with bring-your-own-key, the cap is the coach's own: the in-app guide tells coaches to set a spend limit at their AI company and to buy a small prepaid balance.
 
-## 13. Football competitors (December 2026)
+## 13. Center Line vs competitors, all sports (December 2026)
+
+A one-page view of what Center Line Sports has next to the best-known coaching apps for each of its seven planners. Sections 14 (football) and 15 (hockey) go deeper for those two sports. Prices are from each maker's site or App Store listing in December 2026 and will change; nothing was installed or signed up for, so features behind a login are as the makers describe them.
+
+**Where Center Line stands.** No other app found covers seven sports in one place with AI that draws a new animated drill from a sentence or a whiteboard photo, a playbook, timed practice plans, run-from-the-bench mode and a parent link, all free, offline and with no account. Rivals are usually one sport, a paid subscription, and either a drawing board (TacticalPad, FastDraw, Rotaboard) or a drill library and planner (Sportplan, USA Lacrosse, Practice Planner Baseball), not both. The gaps are the same everywhere: smaller drill libraries, the bring-your-own AI key, and no App Store listing.
+
+<img src="docs/competitors/all-sports-feature-matrix.png" width="800" alt="Feature grid: Center Line against 10 coaching apps across seven sports. Bright green is yes, dark green is partly, near-black is no or not mentioned.">
+
+*Feature grid (December 2026). Bright green: yes. Dark green: partly, only some sports, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column. Its "partly" cells: 3D is hockey only, the drill exchange is hockey, basketball and volleyball, and the drill library is a starter pack per sport.*
+
+**What Center Line has, sport by sport.** Every planner runs on the same shared core, so a feature added there reaches every sport.
+
+| Feature | Hockey | Soccer | Football | Basketball | Lacrosse | Volleyball | Baseball |
+|---|---|---|---|---|---|---|---|
+| Animated drills, captions, video (MP4) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| ✨ AI: describe a drill, plan a practice, photo to drill (coach's own key) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Playbook of set plays (flip, wristbands, call sheet) | Yes | No | Yes (first tab) | Yes | Yes | Yes (5-1 rotations) | Yes |
+| 🧊 3D view | Yes | No | No | No | No | No | No |
+| 🌐 Drill exchange | Yes | No | No | Yes | No | Yes | No |
+| Starter drills and practices by age | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Run practice, 🏟 bench mode, stations | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| 👥 Team roster and lines, 👪 parent and player link | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Plan and drill share links, Practice as PDF, print | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| 🟢 Rookie / 🔵 Coach / 🟣 Pro levels, 🎓 guided tour | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Sync (private Gist), weekly and automatic backups, export/import | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| 💬 Ask a question (offline help chat) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Works offline, no account, Mac, iPad and iPhone | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+
+**The apps in the grid.**
+
+| App | Sport | Price (Dec 2026) | Platforms | What it is | AI | Animation | Account |
+|---|---|---|---|---|---|---|---|
+| **Center Line Sports** | 7 planners | Free (coach's own AI key) | Web: Mac, iPad, iPhone | Practice plans, playbook, run and bench mode, parent link | Draws drills and practices, photo to drill | 2D, plus 3D in hockey | None |
+| TacticalPad | Soccer, lacrosse, rugby and more (separate apps per sport) | Free; $24.99/yr subscription | iPhone, iPad | 2D/3D tactics board, sessions, playbooks | None | 2D and 3D, video export | No separate account |
+| Sportplan | Many sports | Free sign-up; about £45/yr (soccer) | Web, iPhone, iPad | 500+ drill library, session plans | None | Separate animator tool | Yes |
+| Hudl FastDraw | Basketball | Paid (price not shown) | Desktop, mobile viewer | Play diagramming for coaches | None (AI is in FastScout) | Yes | Yes (Hudl) |
+| DrillFlow | Hockey | Free (5 drills); CA$90/yr | Web | 300+ animated drills, plan auto-builder, family link | "Auto-generate" by age | 2D | Only to save |
+| Endzone Engine | Football | $109.99/yr Pro | iPhone, iPad | Plays plus practice schedules | Text to play, image or PDF import | Yes | Yes |
+| Football Play Card | Football | $36 to $948/yr | Web, iPhone, iPad | Playbook, game plans, practice scripts, player quizzes | Quizzes only | Yes | Yes |
+| Touchline Studio | Soccer | Free | iPhone, iPad, Mac | Sessions, drill library, team assistant | AI drills, sessions, reports | Simple animated board | Not stated |
+| USA Lacrosse Mobile Coach | Lacrosse | Needs USA Lacrosse membership | iPhone, Android (whiteboard iPad only) | 500+ drills with video, practice plans | None | No | Membership login |
+| Rotaboard | Volleyball | Free; $9.99 once for Pro | iPhone, iPad, Mac | Rotation lineups (5-1, 6-2, 4-2) | None | No | Not stated |
+| Practice Planner – Baseball | Baseball | $9.99 | iPhone, Mac, Apple Watch | 100+ drills, practice blocks, timer, team messages | None | No | Not stated |
+
+**Where Center Line is still behind, across sports.**
+- **Library depth:** a starter pack per sport plus the drill exchange, against 300 to 500+ drills in DrillFlow, Sportplan and USA Lacrosse.
+- **3D** is hockey only; TacticalPad has 3D for soccer and lacrosse.
+- **Drill exchange** is live for hockey, basketball and volleyball only (lacrosse and baseball lists exist and wait on the Worker redeploy).
+- **Soccer has no playbook** yet; every other planner has one.
+- **Bring-your-own AI key** is a hurdle next to apps with AI included (see section 12).
+- **Not in the App Store**, where nine of the ten rivals are found.
+
+Also looked at, not charted: Lacrosse ClipPad ($1.99 iPad whiteboard and practice plans), SoloCoach Volleyball ($9.99/mo practice timeline), easy2coach (soccer drills) and the TacticalPad Basketball app.
+
+## 14. Football competitors (December 2026)
 
 A summary of the football comparison chart (December 2026, updated after the Football Playbook shipped in PR 84). Prices are from each maker's site or App Store listing in December 2026 and will change; nothing was installed or signed up for, so features behind a login are as the makers describe them.
 
 **Where Center Line stands.** Football apps mostly draw plays for game day (playbooks, wristbands, call sheets). Practice planners mostly write text or list drills. Center Line is the only one found that does all of this, free, offline and with no account: a playbook with formations, one-tap Flip, wristband cards and call sheets; timed practice plans with plays linked into team periods; a sideline run mode; AI that draws a drill or a whole practice, or reads a whiteboard photo; animation with TV-style camera angles; and field styles with a midfield logo.
 
-![Feature grid: Center Line against 12 football apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/football-feature-matrix.png)
+<img src="docs/competitors/football-feature-matrix.png" width="800" alt="Feature grid: Center Line against 12 football apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.">
 
 *Feature grid (December 2026). Bright green: yes. Dark green: partly, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column.*
 
@@ -503,13 +580,13 @@ A summary of the football comparison chart (December 2026, updated after the Foo
 
 Also looked at, not charted: TacticalPad (multi-sport 3D whiteboard, no American football; a rival for soccer), PlaySheet (a simple play-picture viewer), GoRout (wrist devices for play calls) and Pro Quick Draw (college and high school standard).
 
-## 14. Hockey competitors (December 2026)
+## 15. Hockey competitors (December 2026)
 
 A summary of the hockey comparison chart (December 2026, updated for the hockey features in PRs 75 to 87: Playbook, plan share links, age-group presets, starter drill pack, station rotations, Practice as PDF, team roster and lines, parent and player link, drill exchange, 3D). Prices are from each maker's site or App Store listing in December 2026 and will change; nothing was installed or signed up for, so features behind a login are as the makers describe them.
 
 **Where Center Line stands.** Six hockey planners now advertise AI or auto-built practices, and their AI picks drills from a library and sets the timing. Center Line is the only one found whose AI draws a new animated drill from a sentence or a whiteboard photo, and it adds a 3D view, a set-play playbook, station rotations and a parent link, free, offline and with no account. Its gaps are a smaller drill library, no game stats, the bring-your-own AI key and no App Store listing.
 
-![Feature grid: Center Line against 7 hockey apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/hockey-feature-matrix.png)
+<img src="docs/competitors/hockey-feature-matrix.png" width="612" alt="Feature grid: Center Line against 7 hockey apps. Bright green is yes, dark green is partly, near-black is no or not mentioned.">
 
 *Feature grid (December 2026). Bright green: yes. Dark green: partly, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column.*
 

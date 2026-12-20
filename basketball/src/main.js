@@ -1,0 +1,49 @@
+// Startup for the Basketball Practice Planner. Most of the app is the planner core every sport
+// shares (shared/planner/); this folder holds the basketball pack: sport.js (facts and words),
+// markup.js (drawing the court), ui.js (basketball-only controls) and samples.js (sample plan,
+// templates, tags, Playbook). The imports below are also the order build.mjs joins the files in.
+import './sport.js';
+import '../../shared/planner/constants.js';
+import '../../shared/planner/util.js';
+import '../../shared/planner/data.js';
+import './plays.js';
+import './drills.js';
+import './samples.js';
+import '../../shared/planner/storage.js';
+import '../../shared/planner/state.js';
+import '../../shared/planner/geometry.js';
+import './markup.js';
+import '../../shared/planner/draw.js';
+import './ui.js';
+import '../../shared/planner/highlight.js';
+import '../../shared/planner/render.js';
+import '../../shared/planner/edit.js';
+import '../../shared/planner/input.js';
+import '../../shared/planner/anim.js';
+import '../../shared/planner/files.js';
+import '../../shared/planner/video.js';
+import '../../shared/planner/run.js';
+import '../../shared/planner/people.js';
+import '../../shared/planner/history.js';
+import '../../shared/planner/library.js';
+import '../../shared/planner/drillclean.js';
+import '../../shared/planner/share.js';
+import '../../shared/planner/parents.js';
+import '../../shared/planner/menu.js';
+import '../../shared/help-chat.js';
+import '../../shared/planner/ask.js';
+import '../../shared/planner/ai.js';
+import '../../shared/gist-sync.js';
+import '../../shared/planner/sync.js';
+import '../../shared/planner/actions.js';
+import '../../shared/planner/season.js';
+import '../../shared/planner/tour.js';
+import '../../shared/planner/bench.js';
+import '../../shared/planner/playbook.js';
+import '../../shared/planner/exchange.js';
+import '../../shared/planner/level.js';
+import '../../shared/planner/stats.js';
+import '../../shared/planner/boot.js';
+import { startPlanner } from '../../shared/planner/boot.js';
+
+startPlanner();

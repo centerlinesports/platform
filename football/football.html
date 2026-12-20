@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-const APP_VERSION='2026.12.19.19';
+const APP_VERSION='2026.12.20.2';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -443,7 +443,9 @@ const TITLE=SPORT.title||SPORT.name+' Plans';
 const LINE_KINDS=Object.keys(KIND);
 const isLineTool=t=>LINE_KINDS.includes(t);
 // Lines that move a player (not the puck or ball). A pack can add its own with move:true (football's Block, Motion).
-const isSkate=k=>k==='skate'||k==='back'||k==='carry'||!!(KIND[k]&&KIND[k].move);
+const isSkate=k=>k==='skate'||k==='back'||k==='carry'||!!(KIND[k]&&(KIND[k].move||KIND[k].ball));
+// Lines that move a player AND the puck or ball with them: carry, plus a pack's ball:true kinds (lacrosse's Dodge).
+const isCarry=k=>k==='carry'||!!(KIND[k]&&KIND[k].ball);
 const isLeftView=v=>v==='halfL'||v==='zoneL';
 const RED='#c8102e', BLUE='#0033a0';
 const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
@@ -1963,7 +1965,16 @@ function renderHeader(){
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(G.drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(G.drill.view)?'left':'right')+' end. Switch ends.');
 }
 function renderPlanList(){
-  $('#planList').innerHTML=G.db.plans.filter(p=>!p.book).sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`).join('');
+  const item=(p,cls='')=>`<div class="pitem${cls} ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`;
+  // A season's practices (p.season, season.js) sit together under one heading that opens and
+  // closes, placed where its most recently changed practice would be. It is open when it holds
+  // the plan on screen or was opened last.
+  const rows=[], seasons=new Map();
+  for(const p of G.db.plans) if(!p.book){ const s=p.season&&p.season.id; if(!s){ rows.push({t:p.updated||0,p}); continue; }
+    let g=seasons.get(s); if(!g){ g={t:0,ps:[]}; seasons.set(s,g); rows.push(g); } g.ps.push(p); g.t=Math.max(g.t,p.updated||0); }
+  $('#planList').innerHTML=rows.sort((a,b)=>b.t-a.t).map(r=>{ if(r.p) return item(r.p);
+    const ps=r.ps.sort((a,b)=>a.season.i-b.season.i), ss=ps[0].season, open=!(G.seasonShut&&G.seasonShut.has(ss.id))&&(G.seasonOpen===ss.id||ps.includes(G.plan)), done=ps.filter(p=>p.ranAt).length;
+    return `<button class="pseason" data-act="seasonFold" data-id="${esc(ss.id)}" aria-expanded="${open}"><span class="chev" aria-hidden="true">›</span><b>📅 ${esc(ss.name||'Season')}</b><small>${done?done+' of ':''}${ps.length} practices</small></button>`+(open?ps.map(p=>item(p,' inseason')).join(''):''); }).join('');
 }
 function renderDrillList(){
   $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${Array.isArray(d.plays)&&d.plays.length?'<span class="pbadge">PLAY</span>':''}${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
@@ -2237,7 +2248,7 @@ function buildTimeline(){
       const p0=l.points[0]; let actor=null, puck=null;
       if(l.actor&&objById(l.actor)) actor=l.actor; else actor=nearestId(startPos,isSkate(l.kind)?mover:puckF,p0,R,claimed);
       if(actor) claimed.add(actor);
-      if(l.kind==='carry'){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
+      if(isCarry(l.kind)){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
       const ao=actor&&objById(actor), res=ao&&ao.type==='resurfacer';
       const move=Math.max(0.3,S.len/((res?7:KIND[l.kind].speed)*(l.speed||1))), delay=Math.max(0,+l.delay||0), dur=delay+move;
       tracks.push({l,S,actor,puck,dur,move,delay,res,trail:res&&ao.style==='trail'});
@@ -2256,7 +2267,7 @@ function computeFrame(){
   for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), d=f*tr.S.len, p=at(tr.S,d), inAir=!isSkate(tr.l.kind)&&f>0&&f<1;
     if(tr.trail&&d>0.2){ const a=tr.S.pts.filter((q,i)=>tr.S.cum[i]<d); a.push({x:p.x,y:p.y}); trails.push(a); }
     if(tr.actor){ pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; if(inAir) flying.add(tr.actor); } else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind),inAir});
-    if(tr.l.kind==='carry'){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
+    if(isCarry(tr.l.kind)){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
   G.frame={pos,ghosts,trails,hl:puckCarriers(pos,ghosts,flying)};
 }
 // Who has the puck (or ball) right now: the player or coach nearest each puck that is not in the air
@@ -2803,7 +2814,7 @@ function linesNotes(d){ const u=d&&d.useLines; if(!u) return ''; return LINE_SET
 .rx{border:0;background:none;color:#94a3b8;font-size:16px;height:36px;border-radius:8px}.rx:hover{background:#fee2e2;color:#b91c1c}
 .lnrow{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.lnrow>b{width:62px;flex:none;font-size:13.5px;padding-top:9px}
 .lnslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px;flex:1;min-width:0}
-.lns{display:flex;align-items:center;gap:5px;min-width:0}.lns span{width:24px;flex:none;font-size:12px;font-weight:700;color:#64748b;text-align:right}
+.lns{display:flex;align-items:center;gap:5px;min-width:0}.lns span{min-width:24px;flex:none;font-size:12px;font-weight:700;color:#64748b;text-align:right}
 .lns select{flex:1;min-width:0;width:100%;font-size:16px;height:36px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
 .tmwarn{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 9px;font-size:13.5px;margin:4px 0 6px}
 .tlrow{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:14px}.tlrow>span{font-weight:600;color:#334155}.tlrow>b{flex:1;font-weight:600}
@@ -2834,7 +2845,7 @@ async function histPick(t,asCopy){ const h=(await store.get('hist:'+G.plan.id))|
 // The built-in templates (BUILTIN_TPL) are in the sport pack's samples.js.
 function tplToPlan(t){ const p=newPlan(t.name); p.drills=t.drills.map(d=>{ if(Array.isArray(d)){ const n=newDrill(d[0]); n.minutes=d[1]; n.notes=d[2]; return n; } const c=clone(d); c.id=uid(); delete c.libId; return normDrill(c); }); return p; }
 function openNewPlan(){ const mine=G.db.templates||[];
-  openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button><button class="btn" data-act="aiPlanOpen"><b>✨ Plan it with AI</b><span>Describe the practice: AI picks the drills and draws them</span></button>
+  openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button><button class="btn" data-act="aiPlanOpen"><b>✨ Plan it with AI</b><span>Describe the practice: AI picks the drills and draws them</span></button><button class="btn" data-act="aiSeasonOpen"><b>📅 Plan a season with AI</b><span>6 to 20 practices that build skills up, with no drill used twice</span></button>
    ${mine.map(t=>`<div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Your template · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+(+d.minutes||0),0)} min</span></button><button class="btn danger" data-act="delTpl" data-id="${t.id}" aria-label="Delete template">🗑</button></div>`).join('')}
    ${BUILTIN_TPL.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Outline · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+d[1],0)} min</span></button>`).join('')}</div>
    ${STARTER_PLANS.length?`<div class="mlab" style="margin-top:10px">⭐ Starter practices by age <span class="note">(every drill drawn and animated)</span></div><div class="stplans">${STARTER_PLANS.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name.split(' · ')[0])}</b><span>${esc(t.name.split(' · ').slice(1).join(' · '))} · ${t.drills.length} drills</span></button>`).join('')}</div>`:''}
@@ -2887,7 +2898,7 @@ function renderLibList(){ const box=$('#libList'); if(!box) return;
   const q=G.libQuery.trim().toLowerCase();
   const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
   if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
-  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${({full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
+  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${(SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
 function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id; d.objects.forEach(o=>o.id=uid());
   // keep line actors pointing at the copied objects
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
@@ -3239,9 +3250,13 @@ body.pvwatch aside{display:none!important}
 
 /* ================= backup reminder & notices ================= */
 const DAY=864e5;
-function backupDue(){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0; if(now<(G.db.snooze||0)) return false;
+// How often to remind (Settings → Data & sync → Backup): every 7 days unless changed; 0 = never.
+const BACKUP_EVERY=[[7,'Every week'],[14,'Every 2 weeks'],[30,'Every month'],[0,'Never']];
+const backupDays=()=>{ const v=G.settings&&G.settings.backupEvery; return BACKUP_EVERY.some(x=>x[0]===v)?v:7; };
+// Due when plans changed since the last backup and the interval has passed (counted from the first open on a new device).
+function backupDue(force){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0, days=backupDays(); if(!days||(!force&&now<(G.db.snooze||0))) return false;
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
-  return edited&&now-Math.max(last,G.db.created||now)>14*DAY; }
+  return edited&&now-Math.max(last,G.db.created||now)>days*DAY; }
 function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
 G.updateReady=false; G.updateLater=false;
 /* New-version popup: the service worker has already saved the new copy, so
@@ -3264,7 +3279,7 @@ function justUpdated(){ try{ if(!sessionStorage.getItem(UPD_KEY)) return; sessio
 function renderNotice(){ renderUpdate(); const n=$('#notice'); if(!n||!G.db) return;
   if(store.down){ n.className=''; n.innerHTML=`<span class="msg">⚠️ <b>Your saved plans didn't open this time.</b> Nothing is lost: the browser was slow to open them. Reload to see them. Until then nothing is saved or synced.</span><button class="btn pri" data-act="reloadPage">Reload</button>`; n.hidden=false; return; }
   if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
-  if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
+  if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Time for your ${backupDays()===7?'weekly ':''}backup. Last one: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so keep a copy in Files or iCloud Drive.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
 async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
@@ -3287,7 +3302,7 @@ function menuPlace(){ const r=$('#btnMore').getBoundingClientRect(); menu.style.
 function openMenu(sub){
   if(menuFly){ menuFly.remove(); menuFly=null; }
   const ed=G.editMode;
-  let h=menuIt('runStart','▶︎','Run practice')+(ed?menuIt('library','📚','Drill library')+menuIt('team','👥',LINE_SETS.length?'Team &amp; lines':'Team roster'):'')+'<hr>'
+  let h=menuIt('runStart','▶︎','Run practice')+(G.benchMenuH?G.benchMenuH():'')+(ed?menuIt('library','📚','Drill library')+menuIt('team','👥',LINE_SETS.length?'Team &amp; lines':'Team roster'):'')+'<hr>'
     +(ed?menuSubIt('ai'):'')+menuSubIt('dl')+menuSubIt('share')+menuSubIt('backup')+'<hr>'
     +(ed?`<span class="mset">${menuIt('settings','⚙︎','Settings')}</span>`:'');
   if(G.settings.pwHash) h+=ed?menuIt('lock','🔒','Lock editing'):menuIt('unlock','🔓','Unlock editing');
@@ -3512,7 +3527,10 @@ async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   const off=navigator.serviceWorker&&navigator.serviceWorker.controller;
   box.innerHTML=`<h4 style="margin-top:0">Backup</h4><p>Last full backup: <b>${G.db.lastBackup?new Date(G.db.lastBackup).toLocaleString():'never'}</b>${G.db.lastBackup?` (${agoText(G.db.lastBackup)})`:''}</p>
   <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="exportAll">⬆︎ Export all plans</button><button class="btn" data-act="importPlans">⬇︎ Import plans</button></div>
-  <p class="note">Export all saves every plan, your drill library and roster in one file. On iPhone or iPad choose <b>Save to Files</b> (iCloud Drive). The app reminds you if you go 14 days without a backup.</p>
+  <p class="note">Export all saves every plan, your drill library and roster in one file. On iPhone or iPad choose <b>Save to Files</b> (iCloud Drive).</p>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Remind me</span><select id="sBkEvery">${BACKUP_EVERY.map(([v,l])=>`<option value="${v}"${backupDays()===v?' selected':''}>${l}</option>`).join('')}</select></div>
+  ${autoBackupCan()?`<label class="chk"><input type="checkbox" id="sBkAuto"${autoBackupOn()?' checked':''}${backupDays()?'':' disabled'}> Download the backup file by itself when it's due</label>`:''}
+  <p class="note" style="margin-top:2px">${autoBackupCan()?'When a backup is due, the app saves the file to your Downloads folder as it opens, and says so. Nothing is sent anywhere.':'iPhone and iPad need a tap to save a file, so here the reminder gives you a one-tap <b>Back up now</b> instead.'} The reminder only comes when you've changed something since the last backup.</p>
   <h4>Storage on this device</h4><ul>
   <li>${store.idb?'Saved in the browser database (IndexedDB), one record per plan.':'Saved in browser local storage (the database is not available here).'}</li>
   <li>${store.persisted?'✅ Protected: the browser has agreed not to clear this data on its own.':'⚠︎ Not protected: the browser may clear it when space is low, or Safari may after 7 days without a visit. On iPhone and iPad, use the Home Screen app to avoid this.'}</li>
@@ -3520,7 +3538,17 @@ async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <li>${off?'✅ Ready to work offline.':'Offline use starts after the app has loaded once from the internet.'}</li></ul>
   <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
-  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>`; }
+  <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>`;
+  const ev=box.querySelector('#sBkEvery'), au=box.querySelector('#sBkAuto'); // the box may already be closed (the storage estimate is async)
+  ev.addEventListener('change',()=>{ G.settings.backupEvery=+ev.value; saveSettings(); if(au) au.disabled=!backupDays(); renderNotice(); });
+  if(au) au.addEventListener('change',()=>{ G.settings.autoBackup=au.checked; saveSettings(); }); }
+// Automatic download needs a computer: iPhone and iPad only save a file from a tap (the share sheet).
+const autoBackupCan=()=>!matchMedia('(pointer:coarse)').matches;
+const autoBackupOn=()=>autoBackupCan()&&G.settings.autoBackup!==false;
+// On opening the app: when a backup is due and this device can save files by itself, save one.
+async function autoBackup(){ if(!G.db||store.down||!canEdit()||!autoBackupOn()||!backupDue(true)) return false;
+  const ok=await exportPlans(G.db.plans,`${SPORT.id}-plans-all-${today()}.json`,true); if(!ok) return false;
+  G.db.lastBackup=Date.now(); G.db.lastAuto=G.db.lastBackup; G.db.snooze=0; saveNow(); renderNotice(); toast('💾 Backup saved to your Downloads folder'); return true; }
 function renderPwBox(){
   const box=$('#pwBox'); if(!box) return;
   box.innerHTML=(G.settings.pwHash?`<p class="note">A password is set. The app opens view-only on this device; tap the title 5 times to unlock editing.</p>`:`<p class="note">With a password, the app opens view-only (play, print, export). Tap the title 5 times to unlock editing. It is stored only on this device and stops casual edits; it is not strong security.</p>`)+
@@ -3548,6 +3576,43 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.20.2',items:()=>[
+    '📅 Plan a season with AI (⋯ → ✨ AI tools → 📅 Plan a season, or ＋ New plan): pick the age group, 6 to 20 practices, how long each one is, your practice days and the skills to cover. AI spreads the skills across the whole season, building each one up from the basics to game speed, and no drill is used twice.',
+    'Each practice is a normal plan with its date filled in, grouped under the season in the Plans panel. The 📅 bar above the '+TERM.surface+' steps ‹ › through the practices; ☰ Season shows them all.',
+    'Practice 1 is drawn right away. Tap ✨ Draw on a later practice when you get to it, so you only pay your AI company for the practices you use. Drills from your library and the ⭐ starter pack are used as they are, at no cost.',
+    '✨ Re-plan the rest: after a few practices, plan the ones still ahead again. AI sees what you have run (and your practice reviews), so the rest of the season adjusts and drills you marked 👎 stay out.']},
+  {v:'2026.12.19.23',only:'baseball',items:()=>[
+    '⚾ Welcome to Baseball Plans: draw, animate and run baseball practices on a real diamond, with Full field, Infield and Plate views.',
+    'Settings → Look → Field size: Little League (60 ft), 13U 50/70, high school (90 ft) or softball. The infield is drawn the same size on every field, so every drill fits; the mound, infield grass and fences change.',
+    'Baseball positions (P, C, 1B, 2B, 3B, SS, LF, CF, RF, plus IF, OF, B for the batter and R for runners) and baseball lines: Run, Run with ball, Slide, Shuffle, Throw, Pitch, Ground ball (hops) and Fly ball (to an open circle).',
+    'Gear: balls and a bucket, cones, markers, batting tees, loose bases, an L-screen, hitting nets, a pitchback, ladders and hurdles. Six field looks.',
+    '⭐ 27 starter drills (throwing, ground balls, double plays, pitchers\' fielding, catchers, outfield, hitting stations, bunting, base running, games) and five drawn starter practices: U8, U10, U12, 13U–14U and high school.',
+    'Playbook tab: setups with runners on, bunt defenses, first and third, cutoffs and relays, with 22 ready-made plays (double plays, pickoffs, rundowns, steals, hit and run, squeeze, tag ups) and playbooks by age in 📚 Play pack.',
+    '👥 Team → Lines: starting defense, pitching staff and catchers. Use lines puts their names on the players in a drill.']},
+  {v:'2026.12.19.22',items:()=>[
+    '🎓 Take the tour: make your first drill in 60 seconds. Place two players, drag one, draw a pass and press Play, with each step lit up for you. Offered once on a new device, and any time from ⋯ → Help → 🎓 Take the tour. It uses a new drill, so nothing of yours changes.',
+    '🏟 Bench mode for the bench or sideline: a huge clock and big buttons you can hit with gloves on, the '+TERM.surface+' beside them when the phone is sideways, and a ☀︎ Sun look (black on white) for bright light. Open it with 🏟 Bench in Run practice or ⋯ → 🏟 Bench mode (🔵 Coach and 🟣 Pro).',
+    '💾 Weekly backups: the reminder now comes every week when plans changed (choose every 2 weeks, monthly or never in ⚙︎ Settings → Data & sync), and on a Mac or PC the backup file saves to Downloads by itself when it is due.']},
+  {v:'2026.12.20.1',only:'volleyball',items:()=>[
+    '🏐 Welcome to Volleyball Plans: draw, animate and run volleyball practices on a full 18 × 9 meter court with the net, attack lines and service zones, and Full, Half and Net views.',
+    'Settings → Look → Court lines: Indoor (18 × 9 m with 3 m attack lines) or Beach (16 × 8 m, no attack line), and eight court looks: Sport court, Hardwood, Team color, Sand, Whiteboard, Clipboard, Chalkboard and Blueprint.',
+    'Volleyball positions (S, OH, MB, OPP, L, DS) and volleyball lines: Move, Shuffle, Approach (ends in a ring at the take-off), Block (ends in a T), Serve, Pass, Set and Attack.',
+    '🏐 Playbook tab: serve receive for all six 5-1 rotations with overlap-legal spots, 4-2 and W receive, high ball, quick, slide and back-row pipe, free ball, coverage, serving targets and perimeter or rotational defense. 21 ready-made plays and Youth, 14U and high school books in 📚 Play pack.',
+    '⭐ 24 starter drills (pepper, butterfly, serving zones, approach footwork, hitting lines, blocking, digging, wash drills, Queen of the court and more) and five drawn starter practices: 10U, 12U, 14U, high school and beach.',
+    '👥 Team → Lines: two starting lineups (S, OH, MB, OPP, OH, MB and L) and back-row subs. Use lines puts their names on the players in a drill.']},
+  {v:'2026.12.19.21',only:'lacrosse',items:()=>[
+    '🥍 Welcome to Lacrosse Plans: draw, animate and run lacrosse practices on a 110 × 60 yard field, with goals 15 yards in so you can play behind the cage.',
+    'Settings → Look → Markings: boys\' lines (restraining and wing lines, the center X), girls\' lines (center circle, 8-meter arc and 12-meter fan) or both.',
+    'Lacrosse positions (A, M, D, G, FOGO, LSM, SSDM) and lacrosse lines: Run, Cradle, Dodge (moves the ball with the player), Ground ball, Backpedal, Pick (ends in a T), Pass and Shot.',
+    '⭐ 27 starter drills (ground balls, passing, dodging, shooting, fast breaks, slides, clears, rides, faceoffs and the draw) and six drawn starter practices: U8, U10, U12, U14, high school and girls.',
+    'Playbook tab: 2-3-1, 1-4-1, 2-2-2, 3-3 and 1-3-2 sets, fast breaks, man-up and man-down, clears, rides, faceoffs and the draw, with 21 ready-made plays and playbooks by age in 📚 Play pack.',
+    '👥 Team → Lines: three midfield lines, attack, close defense, two faceoff units (FOGO and LSM) and goalies. Use lines puts their names on the players in a drill.']},
+  {v:'2026.12.19.20',only:'basketball',items:()=>[
+    'New: the Basketball practice planner and Playbook. A 94 × 50 ft court with Full, Half and Close views, and High school, College or NBA lines (⚙︎ Settings → Look → Court lines).',
+    'Basketball positions (PG, SG, SF, PF, C, plus G and F) and basketball lines: Cut, Dribble (zigzag), Slide, Screen (ends in a T), Pass, Handoff and Shot.',
+    'Gear: cones, spot markers, chairs, a rebounder, contact pads, ladders, hurdles, a ball rack and side hoops. Six court looks: Hardwood, Arena, Whiteboard, Clipboard, Chalkboard and Blueprint.',
+    '🏀 Playbook tab: sets (5-Out, 4-Out 1-In, Horns, 1-4 High, 3-Out 2-In, 1-3-1, Box), inbounds (BLOB box and stack, SLOB), a press break and defenses (man-to-man, 2-3 and 1-3-1 zones, 2-2-1 and 1-2-1-1 presses). Flip a play, add it to a practice, print wristbands and call sheets.',
+    '📚 Play pack: 17 ready-made plays with coaching notes, plus Youth, U12 and High school playbooks in one tap. ⭐ 21 starter drills and five starter practices by age (U8 to high school).']},
   {v:'2026.12.19.19',only:'football',items:()=>[
     '📚 Play pack: 68 ready-made plays, drawn and animated with coaching notes. Runs, passes, screens, RPOs, coverages and blitzes, special teams, and flag 5v5 and 7v7. ＋ Play → 📚 Play pack, then ＋ Add.',
     'Playbooks by age: add a whole Flag, 8U, 10U, 12U, 14U, High school or 7v7 set in one tap. Plays you already have are skipped.',
@@ -3836,9 +3901,9 @@ function createHelpChat(cfg){
 // ⋯ → Ask a question, a ? in the top bar on wide screens, and the ? key (actions.js).
 
 // Words coaches use for the same thing as the guide.
-const ASK_SYN=[['puck','ball'],['rink','field','ice','pitch'],['player','skater','kid','athlete'],['zoom','pinch','magnify','enlarge'],
+const ASK_SYN=[['puck','ball'],['rink','field','ice','pitch','court','floor'],['player','skater','kid','athlete'],['zoom','pinch','magnify','enlarge'],
   ['roster','jersey'],['animation','animate','play','playback'],['step','order','sequence'],['speed','slow','fast','faster','slower'],
-  ['text','label','caption','words'],['gear','cone','cones','equipment','tire','pylon'],['net','goal','nets','goals','goalpost','goalposts','uprights'],['drill','exercise'],
+  ['text','label','caption','words'],['gear','cone','cones','equipment','tire','pylon'],['net','goal','nets','goals','goalpost','goalposts','uprights','hoop','hoops','basket','baskets','rim'],['drill','exercise'],
   ['plan','practice','session'],['screen','pick','hold'],['pivot','turn'],['stop','halt'],['pass','passing'],['lane','lanes','wedge','shaded'],['referee','ref','refs','official','officials','linesman','linesmen','zebra'],['shot','shoot','shooting','kick','punt','kicking'],['route','routes','pattern'],['block','blocking','blocker'],['motion','shift'],['snap','handoff','pitch','toss'],
   ['template','templates'],['library','saved'],['line','arrow','path'],['video','movie','mp4','record','recording','film']];
 const askChat=createHelpChat({ guide:GUIDE, app:`the ${SPORT.name} planner`, synonyms:ASK_SYN,
@@ -3930,7 +3995,7 @@ Each line has "kind", "step", "by", optional "to", and "points": a list of [x,y]
 - Optional "end": "stop" (hard stop), "pivot" (turn), or "screen" (stop in front of the goalie). Optional "delay" in seconds (0-10) to start a line later within its step.
 - Use 2 to 6 steps for most drills. Keep players apart (at least 4) unless they are meant to meet.
 
-DRILL fields: "name" (short, like "2-on-0 rush"), "minutes" (typical length, 5-20), "view" ("full" for the whole ${TERM.surface}; "half" or "zone" show only the right end, and "halfL"/"zoneL" only the left end; most drills that go end to end use "full"), "notes" (2-4 short coaching points, one per line, separated by \\n), and "captions" (an object mapping each step number to a short caption, such as {"1":"F1 carries up the wall"}).
+DRILL fields: "name" (short, like "2-on-0 rush"), "minutes" (typical length, 5-20), "view" (${AI_PACK.views||`"full" for the whole ${TERM.surface}; "half" or "zone" show only the right end, and "halfL"/"zoneL" only the left end; most drills that go end to end use "full"`}), "notes" (2-4 short coaching points, one per line, separated by \\n), and "captions" (an object mapping each step number to a short caption, such as {"1":"F1 carries up the wall"}).
 
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","minutes":10,"view":"full","notes":"…","objects":[{"id":"F1","type":"player","role":"F","team":"A","num":1,"x":0,"y":0}],"lines":[{"kind":"${Object.keys(KIND)[0]}","step":1,"by":"F1","points":[[0,0],[10,10]]}],"captions":{"1":"…"}}
@@ -4039,7 +4104,7 @@ function aiBuildDrill(j,base){
     for(const [id,e] of Object.entries(ends)) pos[id]={...e};
   });
   // A drill with passes or shots needs a puck/ball: add one in front of the first player who has it.
-  if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||l.kind==='carry'); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
+  if(!d.objects.some(o=>o.type==='puck')){ const f=d.lines.find(l=>!isSkate(l.kind)||isCarry(l.kind)); if(f){ const p=f.points[0], q=f.points[1]; const len=Math.hypot(q.x-p.x,q.y-p.y)||1; d.objects.push({id:uid(),type:'puck',x:cx(p.x+(q.x-p.x)/len*2.5),y:cy(p.y+(q.y-p.y)/len*2.5)}); } }
   const cap=j.captions&&typeof j.captions==='object'?j.captions:{}; steps.forEach((s,si)=>{ const c=cap[s]??cap[String(s)]; if(c&&String(c).trim()) d.captions[si+1]=String(c).slice(0,140); });
   d.ai=true; // marks a draft (removed by Keep)
   return normDrill(d);
@@ -4064,8 +4129,13 @@ function aiDrillJSON(d){
 G.aiBusy=null; G.aiDraft=null;
 const AI_EXAMPLES={hockey:'2 on 0: two lines in opposite corners. The first player in each line skates up the boards, they pass the puck back and forth down the rink, and one of them shoots on the goalie.',
   soccer:'2v1 to goal: two attackers start at the halfway line with one defender in front of the box. They pass twice and the second attacker shoots past the keeper.',
-  football:'Slant-flat vs air: shotgun QB, center, two receivers on the left. The outside receiver runs a slant, the slot runs to the flat, and the QB throws to the slant.'};
-const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish',football:'For example: add a linebacker and a corner, or make it a run play'};
+  football:'Slant-flat vs air: shotgun QB, center, two receivers on the left. The outside receiver runs a slant, the slot runs to the flat, and the QB throws to the slant.',
+  basketball:'Pick and roll 2 on 0: the guard at the top of the key, the center at the elbow. The center sets a screen, the guard dribbles off it, the center rolls to the rim and the guard passes to him for a layup.'};
+const AI_CHANGE_EX={hockey:'For example: add a defenseman who gaps up, or make it 3-on-2',soccer:'For example: add a second defender, or make the shot a first-time finish',football:'For example: add a linebacker and a corner, or make it a run play',basketball:'For example: add two defenders, or make it a dribble handoff'};
+// A pack can bring its own examples: AI_PACK.examples {drill, change, plan} (lacrosse does).
+const AI_EXX=AI_PACK.examples||{};
+if(AI_EXX.drill) AI_EXAMPLES[SPORT.id]=AI_EXX.drill;
+if(AI_EXX.change) AI_CHANGE_EX[SPORT.id]=AI_EXX.change;
 const aiIsEmpty=d=>!d||(!d.objects.length&&!d.lines.length);
 // The window. mode 'new' draws a new drill (words and/or a photo); 'change' changes the open drill.
 function aiOpen(mode){
@@ -4196,7 +4266,8 @@ function aiRetry(){ if(G.aiDraft) aiGenerate('', 'retry'); }
 // one bad drawing doesn't spoil the plan: a drill that can't be drawn keeps its name, minutes
 // and notes, with the setup written out, and the coach can draw it or try ✨ Change on it.
 G.aiPlanDraft=null; // {id, prevId, text} while a new AI plan is showing
-const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.',football:'90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.'};
+const AI_PLAN_EX={hockey:'60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.',soccer:'75 minutes, U10, work on passing and finishing. 12 players, half a field.',football:'90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.',basketball:'75 minutes, U12, work on ball screens and help defense. 10 players, two baskets.'};
+if(AI_EXX.plan) AI_PLAN_EX[SPORT.id]=AI_EXX.plan;
 function aiPlanSystem(){
   const S=SPORT.name.toLowerCase();
   return `You plan ${S} practices for a coach's practice-planning app. The coach describes the practice in plain words (length, age group or level, number of players, the skill or system to work on). You return the plan as JSON. The app then draws each drill on the ${TERM.surface} from your "draw" text, so describe each drill precisely.
@@ -4211,7 +4282,7 @@ RULES
 THE ${TERM.Surface.toUpperCase()}
 ${AI_PACK.guide}
 
-For each drill give: "name" (short, a name coaches know), "minutes", "view" ("full", "half" or "zone"; "half"/"zone" show the right end), "notes" (2 to 4 short coaching points, one per line, separated by \\n), and "draw": 2 to 4 sentences that say exactly where each line of players starts (use the landmarks above), where the first players move, the passes, and the shot, in order. The draw text is for drawing one repetition of the drill, so describe the first group only.
+For each drill give: "name" (short, a name coaches know), "minutes", "view" ("full", "half" or "zone"; ${AI_PACK.views||'"half"/"zone" show the right end'}), "notes" (2 to 4 short coaching points, one per line, separated by \\n), and "draw": 2 to 4 sentences that say exactly where each line of players starts (use the landmarks above), where the first players move, the passes, and the shot, in order. The draw text is for drawing one repetition of the drill, so describe the first group only.
 
 Reply with ONLY one JSON object, no other text, in exactly this shape:
 {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…"}]}`;
@@ -4911,6 +4982,607 @@ addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
 new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G.rot!==old){ renderRink(); renderLines(); renderObjects(); renderUI(); } }).observe(stage);
 
+/* ---------- shared/planner/season.js ---------- */
+// 📅 Plan a season: the coach picks an age group, how many practices (6 to 20), how long
+// each one is, the days of the week and the skills to cover, and AI spreads those skills
+// across the whole season so no drill repeats. Uses the same bring-your-own-key AI as
+// ✨ Plan a practice (ai.js): no server, the coach's own key, straight from the browser.
+//
+// How it works, in two kinds of call:
+//  1. One "outline" call plans every practice at once: a title, a focus, and for each drill a
+//     name, minutes, view and a one or two sentence "what" (the setup). Seeing the whole
+//     season in one answer is what lets the AI build skills up in order and never use the
+//     same drill twice. A drill from the coach's library or the sport's ⭐ starter pack can be
+//     named instead ("lib"), and is copied already drawn, at no AI cost.
+//  2. Drawing: each drill is drawn later by the same call as ✨ Describe a drill (aiSystem +
+//     aiBuildDrill), three at a time. Practice 1 is drawn right away; the others are drawn when
+//     the coach taps ✨ Draw on that practice (or Draw all in the season window), so a 20-practice
+//     season doesn't cost 120 drawing calls up front. An undrawn drill keeps its setup in d.todo
+//     and in its notes, and works like any drill (the coach can also draw it by hand).
+//
+// Each practice is a normal plan with p.season = {id, name, i, n, focus, age, len, arc}, so
+// export, sync, backups, Run practice and plan links all work unchanged. The plans panel groups
+// a season's practices under one heading (render.js), and a 📅 bar above the surface steps
+// through them.
+//
+// Practice review (review.js, a separate module) fits in: when it is loaded it sets G.review
+// {text(plan), plans(n), bad()}. Re-plan the rest of the season sends the reviews of the
+// practices already run, so the practices still ahead adjust, and drills marked 👎 stay out.
+// Without review.js, plan.review is read directly in the same shape.
+//
+// 🔵 Coach and 🟣 Pro: every action here starts with "ai", so level.js's AI selector hides it in
+// 🟢 Rookie with the other AI tools. A pack opts in by importing this module after actions.js.
+
+/* ================= what each sport's coaches usually cover ================= */
+// Tap-to-pick skill chips in the Plan a season window. The coach can also type anything.
+const ssSKILLS={
+  hockey:['Skating and edges','Puck handling','Passing','Shooting','Breakouts','Forecheck','D-zone coverage','Neutral zone and regroups','Rushes (2-on-1, 3-on-2)','Battles and compete','Power play','Penalty kill','Goalie work'],
+  soccer:['Dribbling and 1v1','Passing and receiving','First touch','Finishing','Possession','Pressing and winning it back','Defending 1v1','Transition','Build-up from the back','Crossing and heading','Set pieces','Small-sided games'],
+  football:['Stance and starts','Tackling','Blocking','Ball security','Route running','Catching','QB footwork and throwing','Run game','Pass game','Pass rush','Coverage','Special teams','Conditioning'],
+  basketball:['Ball handling','Shooting form','Layups and finishing','Passing','Footwork and pivots','Rebounding','On-ball defense','Help defense','Transition','Ball screens','Motion offense','Press break','Free throws'],
+  lacrosse:['Cradling','Catching and throwing','Ground balls','Dodging','Shooting','Faceoffs and draws','Clears and rides','Man-up / man-down','On-ball defense','Slides and help','Transition','Goalie work'],
+  volleyball:['Serving','Serve receive (passing)','Setting','Attacking','Blocking','Digging and defense','Free ball and transition','Footwork and approach','Communication','Rotations','Serve tough under pressure'],
+  baseball:['Throwing and catching','Ground balls','Fly balls','Hitting','Bunting','Base running','Pitching mechanics','Catchers','Double plays','Cutoffs and relays','Bunt defense','Situational defense']};
+const ssSkillsOf=()=>ssSKILLS[SPORT.id]||ssSKILLS.hockey;
+const ssCOUNTS=[6,8,10,12,15,20];
+const ssDAYS=[['1','Mon'],['2','Tue'],['3','Wed'],['4','Thu'],['5','Fri'],['6','Sat'],['0','Sun']];
+const ssSEASON_KEY='season'; // in aiLoad(): last choices, so the window opens the way the coach left it
+
+/* ================= small helpers ================= */
+const seasonOf=id=>G.db.plans.filter(p=>p.season&&p.season.id===id).sort((a,b)=>a.season.i-b.season.i);
+const ssTodoN=p=>p.drills.filter(d=>d.todo).length;
+const ssNameKey=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const ssYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// The practice dates: from the start date, on each chosen weekday, n of them. No days → weekly.
+function seasonDates(start,days,n){
+  const [y,m,d]=String(start||today()).split('-').map(Number), t=new Date(y,(m||1)-1,d||1), on=new Set((days||[]).map(String)), out=[];
+  if(!on.size){ for(let i=0;i<n;i++){ out.push(ssYmd(t)); t.setDate(t.getDate()+7); } return out; }
+  for(let k=0;out.length<n&&k<800;k++){ if(on.has(String(t.getDay()))) out.push(ssYmd(t)); t.setDate(t.getDate()+1); }
+  return out; }
+// The drills the AI may use as they are: the coach's library first, then the sport's starter pack.
+function ssLibPool(){ const seen=new Set(), out=[];
+  for(const x of [...(G.db.library||[]),...(STARTER_PACK||[])]){ const k=ssNameKey(x.drill&&x.drill.name); if(!k||seen.has(k)) continue; seen.add(k); out.push(x); }
+  return out.slice(0,90); }
+// Practice reviews (review.js) as text for the AI. Falls back to reading plan.review itself.
+function ssReviewOf(p){
+  if(G.review&&typeof G.review.text==='function'){ try{ return String(G.review.text(p)||''); }catch(e){} }
+  const r=p.review; if(!r||typeof r!=='object') return '';
+  const by=id=>{ const d=p.drills.find(x=>x.id===id); return d?d.name:''; }, ds=r.drills||{}, pick=f=>Object.entries(ds).filter(([,v])=>v&&f(v)).map(([id])=>by(id)).filter(Boolean);
+  const parts=[`Practice "${p.name}"${r.overall?` (overall: ${r.overall})`:''}.`];
+  const up=pick(v=>v.r==='up'), dn=pick(v=>v.r==='down'), ez=pick(v=>v.lvl==='easy'), hd=pick(v=>v.lvl==='hard');
+  if(up.length) parts.push('Worked: '+up.join(', ')+'.'); if(dn.length) parts.push('Did not work: '+dn.join(', ')+'.');
+  if(ez.length) parts.push('Too easy: '+ez.join(', ')+'.'); if(hd.length) parts.push('Too hard: '+hd.join(', ')+'.');
+  if(r.note) parts.push('Coach\'s note: '+String(r.note).slice(0,300)); if(r.next) parts.push('Work on next: '+String(r.next).slice(0,300));
+  return parts.length>1?parts.join(' '):''; }
+function ssBadNames(){
+  if(G.review&&typeof G.review.bad==='function'){ try{ return [...(G.review.bad()||[])].map(String); }catch(e){} }
+  const out=new Set(); for(const p of G.db.plans){ const r=p.review&&p.review.drills; if(!r) continue; for(const d of p.drills) if(r[d.id]&&r[d.id].r==='down') out.add(d.name); }
+  return [...out]; }
+function ssRecentReviews(n){
+  let ps=[]; if(G.review&&typeof G.review.plans==='function'){ try{ ps=G.review.plans(n)||[]; }catch(e){ ps=[]; } }
+  if(!ps.length) ps=G.db.plans.filter(p=>p.review&&p.review.at).sort((a,b)=>b.review.at-a.review.at).slice(0,n);
+  return ps.map(ssReviewOf).filter(Boolean); }
+
+/* ================= the prompt ================= */
+function aiSeasonSystem(){
+  const S=SPORT.name.toLowerCase();
+  return `You plan a whole ${S} season of practices for a coach's practice-planning app. The coach gives the number of practices, how long each one is, the age group and the skills to cover. You return every practice at once as JSON. The app draws each drill on the ${TERM.surface} later from your "what" text, so describe each drill's setup plainly.
+
+RULES
+- Plan exactly the number of practices asked for. In each practice the drills' minutes add up to the practice length. Plan 4 to 7 drills a practice; most run 6 to 15 minutes.
+- Spread the skills across the season like a coach would: teach the basics of a skill first, then build it up with pressure and decisions, then use it in game-like drills. Each skill the coach lists gets practices where it is the main focus, and comes back later in the season at a harder level. Mix in a second focus so no practice is only one thing.
+- NO DRILL REPEATS, anywhere in the season. Every drill in every practice has a different name and a different setup: warm-ups, games and cool-downs included. When a skill comes back, use a new drill that is harder or more game-like, and give it its own name. Never reuse a name with a number ("Rush drill 2"): pick a real, different drill.
+- Each practice starts with a warm-up that already works on that practice's skill, and ends with a game, a competition, or a small-area game.
+- The first practice is simple and fun. The last practices are the most game-like, and the very last one is a fun review and competition.
+- ${AI_AGE_GUIDE}
+- Use the number of players and the ${TERM.surface} space the coach gives. If none, plan for a typical team.
+
+THE COACH'S DRILLS (optional)
+If a drill in the list the coach sends fits a practice well, you may use it: put its exact name in "lib" and give it a name and minutes as usual. It still counts as that drill, so use each at most once.
+
+VIEWS: "view" is "full", "half" or "zone"; ${AI_PACK.views||`"full" for the whole ${TERM.surface}, "half" or "zone" for one end`}.
+
+For each practice give: "title" (short, says the focus, like "Passing on the move"), "focus" (one line: the main skill and the second one), and "drills". For each drill give: "name" (short, a name coaches know), "minutes", "view", and "what": one or two sentences with where the players start (corners, the middle, one end, the goal), what the first group does, and the passes and shot, so it can be drawn. Optional "lib".
+
+Reply with ONLY one JSON object, no other text, in exactly this shape:
+{"name":"…","arc":"2 or 3 sentences: how the season builds","practices":[{"title":"…","focus":"…","drills":[{"name":"…","minutes":10,"view":"full","what":"…"}]}]}`;
+}
+
+/* ================= the Plan a season window ================= */
+G.aiSeason={age:'',len:0,n:12,days:['2','4'],start:'',skills:[],useRev:true};
+function aiSeasonOpen(){
+  closeMenu();
+  if(!canEdit()){ toast('Unlock editing to plan a season'); return; }
+  if(!aiReady()){ aiSetupPrompt(); return; }
+  const s=aiLoad(), last=s[ssSEASON_KEY]||{}, P=AI_PROVIDERS[s.provider];
+  const S=G.aiSeason={age:AI_PLAN_AGES.some(a=>a[0]===last.age)?last.age:(AI_PLAN_AGES.some(a=>a[0]===s.lastAge)?s.lastAge:''),
+    len:AI_PLAN_LENS.includes(last.len)?last.len:(AI_PLAN_LENS.includes(s.lastLen)?s.lastLen:60), n:ssCOUNTS.includes(last.n)?last.n:12,
+    days:Array.isArray(last.days)?last.days.filter(d=>ssDAYS.some(x=>x[0]===d)):['2','4'], start:today(), skills:Array.isArray(last.skills)?last.skills.filter(k=>ssSkillsOf().includes(k)):[], useRev:last.useRev!==false};
+  const revs=ssRecentReviews(3);
+  const chips=(id,label,list)=>`<div class="mlab">${label}</div><div class="tagrow aiages" id="${id}" role="group" aria-label="${esc(label)}">${list}</div>`;
+  openModal(`<div class="aihead"><span aria-hidden="true">📅</span><h3>Plan a season<span class="sub">${esc(P.short)} spreads the skills across every practice, with no drill used twice</span></h3></div>
+  <form id="aiForm">
+  ${chips('ssAge','Age group',AI_PLAN_AGES.map(a=>`<button type="button" class="tag" data-act="aiSeasonPick" data-k="age" data-v="${a[0]}" title="${esc(a[1])}">${esc(aiAgeName(a))}</button>`).join(''))}
+  ${chips('ssN','Practices',ssCOUNTS.map(n=>`<button type="button" class="tag" data-act="aiSeasonPick" data-k="n" data-v="${n}">${n}</button>`).join(''))}
+  ${chips('ssLen','Each practice',AI_PLAN_LENS.map(n=>`<button type="button" class="tag" data-act="aiSeasonPick" data-k="len" data-v="${n}">${n} min</button>`).join(''))}
+  <div class="ssdays"><div><div class="mlab">Practice days</div><div class="tagrow aiages" id="ssDays" role="group" aria-label="Practice days">${ssDAYS.map(([v,l])=>`<button type="button" class="tag" data-act="aiSeasonPick" data-k="day" data-v="${v}">${l}</button>`).join('')}</div></div>
+  <label class="fld ssstart">First practice<input type="date" id="ssStart" value="${S.start}"></label></div>
+  <p class="note" id="ssWhen" style="margin:0 0 6px"></p>
+  ${chips('ssSkills','Skills to cover (tap any, or leave them all off and AI picks a balanced season)',ssSkillsOf().map(k=>`<button type="button" class="tag" data-act="aiSeasonPick" data-k="skill" data-v="${esc(k)}">${esc(k)}</button>`).join(''))}
+  <textarea id="aiText" rows="2" maxlength="1500" placeholder="Anything else (optional): how many players, the space you have, a tournament in week 6, what your team needs most">${esc(last.text||'')}</textarea>
+  ${revs.length?`<label class="sschk"><input type="checkbox" id="ssRev"${S.useRev?' checked':''}> Use my practice reviews (${revs.length} recent), so drills that didn't work stay out</label>`:''}
+  <div id="aiStatus" class="aistatus" hidden></div>
+  <div class="row">${aiMicOK()?`<button type="button" class="btn" id="aiMic" data-act="aiMic" aria-label="Speak" title="Speak">🎤 Speak</button>`:''}<span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo">📅 Plan the season</button></div></form>
+  <p class="note" style="margin-bottom:0">Your words go straight from this device to ${esc(P.name)} using your key. One call plans the season (a minute or two). Practice 1 is drawn right away; tap ✨ Draw on each later practice when you get to it, so you only pay for what you use: about a cent or a few cents a drill. <a href="#" data-act="aiSettings">AI settings</a></p>`);
+  modal.querySelector('.mcard').classList.add('aicard');
+  $('#ssStart').addEventListener('change',e=>{ G.aiSeason.start=e.target.value||today(); ssChips(); });
+  const rv=$('#ssRev'); if(rv) rv.addEventListener('change',()=>{ G.aiSeason.useRev=rv.checked; });
+  $('#aiForm').addEventListener('submit',e=>{ e.preventDefault(); aiSeasonGo($('#aiText').value); });
+  ssChips();
+}
+function aiSeasonPick(k,v){ const S=G.aiSeason;
+  if(k==='age'){ S.age=S.age===v?'':v; const a=AI_PLAN_AGES.find(x=>x[0]===S.age); if(a&&!S.lenSet) S.len=a[2]; }
+  else if(k==='n') S.n=+v;
+  else if(k==='len'){ S.len=+v; S.lenSet=true; }
+  else if(k==='day') S.days=S.days.includes(v)?S.days.filter(x=>x!==v):[...S.days,v];
+  else if(k==='skill') S.skills=S.skills.includes(v)?S.skills.filter(x=>x!==v):[...S.skills,v];
+  ssChips(); }
+function ssChips(){ const S=G.aiSeason, on=(sel,f)=>document.querySelectorAll(sel+' .tag').forEach(b=>{ const o=f(b.dataset.v); b.classList.toggle('on',o); b.setAttribute('aria-pressed',String(o)); });
+  on('#ssAge',v=>v===S.age); on('#ssN',v=>+v===S.n); on('#ssLen',v=>+v===S.len); on('#ssDays',v=>S.days.includes(v)); on('#ssSkills',v=>S.skills.includes(v));
+  const w=$('#ssWhen'); if(w){ const ds=seasonDates(S.start,S.days,S.n); const per=S.days.length||1;
+    w.textContent=`${S.n} practices${S.len?' of '+S.len+' min':''}, ${S.days.length?S.days.length+' a week':'once a week'}: ${fmtDate(ds[0])} to ${fmtDate(ds[ds.length-1])} (about ${Math.ceil(S.n/per)} weeks).`; } }
+
+/* ================= planning the season ================= */
+// Turns the outline into plans. Library drills are copied drawn; the rest wait in d.todo.
+// A repeated drill name (the AI is told not to) becomes a copy of the first one, so it is
+// drawn once, and is counted so the coach is told.
+function seasonBuild(out,opt){
+  const list=(Array.isArray(out.practices)?out.practices:[]).filter(x=>x&&typeof x==='object'&&Array.isArray(x.drills)&&x.drills.length).slice(0,opt.n);
+  if(!list.length) throw new Error('The AI did not return any practices. Try again, or add a little more detail.');
+  const pool=ssLibPool(), byName=new Map(pool.map(x=>[ssNameKey(x.drill.name),x])), seen=new Map(); let repeats=0, fromLib=0;
+  const sid=opt.sid||uid(), name=String(out.name||opt.name||`${SPORT.name} season`).slice(0,60), arc=String(out.arc||'').slice(0,600), n=opt.total||list.length;
+  const plans=list.map((x,k)=>{ const i=(opt.first||1)+k;
+    const p=newPlan(`${i}. ${String(x.title||'Practice '+i).slice(0,70)}`);
+    if(opt.dates&&opt.dates[k]) p.date=opt.dates[k];
+    p.season={id:sid,name,i,n,focus:String(x.focus||'').slice(0,200),age:opt.age||'',len:opt.len||0,arc};
+    p.drills=x.drills.filter(d=>d&&typeof d==='object').slice(0,10).map((y,j)=>{
+      const dn=String(y.name||'Drill '+(j+1)).slice(0,60), mins=Math.min(90,Math.max(1,Math.round(aiNum(y.minutes,10)))), what=String(y.what||y.draw||'').slice(0,800);
+      const lib=y.lib&&byName.get(ssNameKey(y.lib)), key=ssNameKey(lib?lib.drill.name:dn);
+      let d;
+      if(seen.has(key)){ repeats++; d=clone(seen.get(key)); d.id=uid(); }
+      else if(lib){ fromLib++; d=clone(lib.drill); d.id=uid(); delete d.libId; if(!lib.starter&&lib.id) d.libId=lib.id; }
+      else { d=newDrill(dn); d.view=VIEWS[y.view]?y.view:'full'; d.notes=what?'Setup: '+what:''; d.todo={what}; }
+      d.minutes=mins; if(!lib) d.name=dn; d=normDrill(d); seen.set(key,d); return d; });
+    if(!p.drills.length) p.drills=[newDrill('Drill 1')];
+    return p; });
+  return {plans,repeats,fromLib,sid,name}; }
+
+// Sent with every outline call: the coach's choices in words, plus the library list and reviews.
+function seasonAsk(o){
+  const age=AI_PLAN_AGES.find(x=>x[0]===o.age);
+  const parts=[`Plan ${o.n} practices${o.len?` of ${o.len} minutes each`:''}${o.days?`, ${o.days} a week`:''}.`];
+  if(age) parts.push(`Age group: ${aiAgeName(age)} (${age[1]}).`);
+  if(o.skills&&o.skills.length) parts.push('Skills to cover this season: '+o.skills.join(', ')+'.');
+  if(o.text) parts.push('The coach adds: '+o.text);
+  if(o.done) parts.push(o.done);
+  const bad=o.bad||[]; if(bad.length) parts.push('Do NOT use these drills, the coach marked them as not working: '+bad.slice(0,40).join(', ')+'.');
+  if(o.used&&o.used.length) parts.push('Drills already used earlier this season (do not use them again): '+o.used.slice(0,150).join(', ')+'.');
+  if(o.revs&&o.revs.length) parts.push('How recent practices went (the coach\'s reviews), so adjust: '+o.revs.join(' '));
+  const pool=ssLibPool(); if(pool.length) parts.push('The coach\'s drills you may use by name ("lib"): '+pool.map(x=>`${x.drill.name}${x.tags&&x.tags.length?' ['+x.tags.slice(0,3).join(', ')+']':''}`).join('; ')+'.');
+  return parts.join('\n'); }
+function seasonSys(age){ return aiSeasonSystem()+(age?`\n\nAGE GROUP PRESET (${aiAgeName(age)}, ${age[1]}). Follow it over the general age advice above:\n${aiAgeRule(age[0])}`:''); }
+
+async function aiSeasonGo(text){
+  text=String(text||'').trim(); const S=G.aiSeason;
+  if(G.aiBusy) return;
+  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  s[ssSEASON_KEY]={age:S.age,len:S.len,n:S.n,days:S.days,skills:S.skills,useRev:S.useRev,text}; aiSave(s);
+  const age=AI_PLAN_AGES.find(x=>x[0]===S.age), revs=S.useRev&&$('#ssRev')?ssRecentReviews(3):[];
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),300000); G.aiBusy=ctl;
+  const go=$('#aiGo'); if(go) go.disabled=true;
+  aiStatus(`<span class="aispin" aria-hidden="true"></span> Planning ${S.n} practices… this takes a minute or two. <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`);
+  try{
+    const ask=seasonAsk({n:S.n,len:S.len,days:S.days.length,age:S.age,skills:S.skills,text,revs,bad:S.useRev?ssBadNames():[]});
+    const out=aiParse(await aiCall(s.provider,key,aiModel(s),seasonSys(age),ask,ctl.signal));
+    const r=seasonBuild(out,{n:S.n,len:S.len,age:S.age,dates:seasonDates(S.start,S.days,S.n)});
+    for(const p of r.plans) p.season.n=r.plans.length;
+    G.db.plans.push(...r.plans); G.aiPlanDraft=null; G.aiDraft=null;
+    G.plan=r.plans[0]; G.drill=G.plan.drills[0]; G.seasonOpen=r.sid; resetEditor(); touch(); saveNow(); closeModal(); renderAll();
+    toast(`📅 ${r.plans.length} practices planned${r.repeats?`, ${r.repeats} repeated drill${r.repeats>1?'s':''} merged`:', no drill repeats'}${r.fromLib?`, ${r.fromLib} from your drills`:''}. Drawing practice 1…`);
+    clearTimeout(timer); G.aiBusy=null;
+    await aiSeasonDraw([G.plan.id]);
+  }catch(e){
+    if(e.name==='AbortError') aiStatus(G.aiBusy&&G.aiBusy.stopped?'Stopped. Nothing was added.':'The AI took too long. Try again, or plan fewer practices.',true);
+    else aiStatus(esc(e.message||String(e)),true);
+  }finally{ clearTimeout(timer); if(G.aiBusy===ctl) G.aiBusy=null; const g=$('#aiGo'); if(g) g.disabled=false; }
+}
+
+/* ================= drawing the drills ================= */
+// Draws every d.todo drill in the given plans, three at a time, showing progress in the 📅 bar.
+// A drill that can't be drawn keeps its setup in the notes and stays undrawn, so Draw can
+// try it again later.
+G.seasonDraw=null; // {done, n, ctl} while drawing
+async function aiSeasonDraw(ids){
+  if(G.aiBusy||G.seasonDraw) return;
+  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  // A drill the season already has drawn under the same name (a repeat the AI slipped in) is
+  // copied from it, at no cost.
+  const drawn=new Map(); for(const p of G.db.plans) if(p.season) for(const d of p.drills) if(!d.todo&&d.objects.length) drawn.set(p.season.id+'|'+ssNameKey(d.name),d);
+  const jobs=[]; let copied=0; for(const id of ids){ const p=G.db.plans.find(x=>x.id===id); if(p) for(const d of p.drills) if(d.todo){
+    const same=p.season&&drawn.get(p.season.id+'|'+ssNameKey(d.name));
+    if(same){ const keep={id:d.id,minutes:d.minutes}; for(const k of Object.keys(d)) delete d[k]; Object.assign(d,clone(same),keep); delete d.libId; copied++; p.updated=Date.now(); }
+    else jobs.push([p,d]); } }
+  if(copied&&!jobs.length){ touch(); saveNow(); renderAll(); toast('Every drill here is drawn'); return; }
+  if(!jobs.length){ toast('Every drill here is drawn'); return; }
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),Math.max(240000,jobs.length*40000)); G.aiBusy=ctl;
+  const D=G.seasonDraw={done:0,n:jobs.length,bad:0,ctl}; seasonBar();
+  const one=async([p,d])=>{ const ss=p.season||{}, age=AI_PLAN_AGES.find(x=>x[0]===ss.age);
+    try{ const nd=aiBuildDrill(aiParse(await aiCall(s.provider,key,aiModel(s),aiSystem(),`Draw this drill: ${d.todo.what||d.name}\nDrill name: ${d.name}. It runs ${d.minutes} minutes in practice ${ss.i||1} of a ${ss.n||1}-practice season${age?` for ${aiAgeName(age)} (${age[1]})`:''}. That practice works on: ${ss.focus||p.name}.`,ctl.signal)));
+      if(nd&&G.db.plans.includes(p)&&p.drills.includes(d)){ delete nd.ai; const keep={id:d.id,name:d.name,minutes:d.minutes}; for(const k of Object.keys(d)) delete d[k]; Object.assign(d,nd,keep); normDrill(d); p.updated=Date.now(); }
+    }catch(e){ if(e.name==='AbortError') throw e; D.bad++; }
+    D.done++; seasonBar(); if(p===G.plan&&d===G.drill){ resetEditor(); renderAll(); } };
+  let next=0; const worker=async()=>{ while(next<jobs.length){ const j=jobs[next++]; await one(j); } };
+  try{ await Promise.all([worker(),worker(),worker()]);
+    touch(); saveNow(); toast(D.bad?`✨ Drawn. ${D.bad} drill${D.bad>1?'s':''} couldn’t be drawn: tap ✨ Draw to try again, or draw ${D.bad>1?'them':'it'} by hand`:`✨ ${D.n} drill${D.n>1?'s':''} drawn`);
+    setTimeout(()=>{ if(G.drill&&G.drill.lines.length&&!G.A&&!G.run) animPlay(); },500);
+  }catch(e){ touch(); saveNow(); toast(e.name==='AbortError'?(ctl.stopped?'Stopped. Drills drawn so far are kept.':'The AI took too long. Drills drawn so far are kept.'):(e.message||String(e))); }
+  finally{ clearTimeout(timer); G.aiBusy=null; G.seasonDraw=null; renderAll(); }
+}
+
+/* ================= 📅 bar above the surface ================= */
+function seasonBar(){
+  let bar=$('#seasonBar'); const p=G.plan, ss=p&&p.season;
+  if(!ss||!G.db.plans.includes(p)){ if(bar) bar.hidden=true; return; }
+  if(!bar){ const n=$('#notice'); bar=document.createElement('div'); bar.id='seasonBar'; bar.setAttribute('role','region'); bar.setAttribute('aria-label','Season'); (n||document.body).insertAdjacentElement(n?'afterend':'afterbegin',bar); }
+  const all=seasonOf(ss.id), k=all.indexOf(p), prev=all[k-1], nx=all[k+1], todo=ssTodoN(p), D=G.seasonDraw;
+  bar.innerHTML=`<button class="btn" data-act="seasonGo" data-id="${prev?prev.id:''}"${prev?'':' disabled'} aria-label="Previous practice">‹</button>
+  <span class="msg" data-act="aiSeasonView" role="button" tabindex="0"><b>📅 ${k+1} of ${all.length}</b><span class="ssname"> · ${esc(ss.name)}</span><small>${esc(p.name.replace(/^\d+\.\s*/,''))}${ss.focus?' · '+esc(ss.focus):''}</small></span>
+  ${D?`<span class="ssprog"><span class="aispin" aria-hidden="true"></span> ${D.done} of ${D.n}</span><button class="btn" data-act="aiCancel">Stop</button>`
+    :todo&&canEdit()?`<button class="btn pri" data-act="aiSeasonDrawPlan" title="Draw this practice's drills with AI">✨ Draw ${todo}</button>`:''}
+  <button class="btn" data-act="aiSeasonView" aria-label="Season overview">☰<span class="aiwide"> Season</span></button>
+  <button class="btn" data-act="seasonGo" data-id="${nx?nx.id:''}"${nx?'':' disabled'} aria-label="Next practice">›</button>`;
+  bar.hidden=false; }
+G.hooks.drawer.push(seasonBar);
+
+/* ================= season overview ================= */
+function aiSeasonView(id){
+  closeMenu(); id=id||(G.plan.season&&G.plan.season.id); const all=seasonOf(id); if(!all.length) return;
+  const ss=all[0].season, todo=all.reduce((a,p)=>a+ssTodoN(p),0), runI=ssLastDone(all), ed=canEdit();
+  const row=p=>{ const t=ssTodoN(p), r=p.review; return `<button class="btn ssrow${p===G.plan?' on':''}" data-act="seasonGo" data-id="${p.id}"><span class="ssi">${p.season.i}</span><span class="sst"><b>${esc(p.name.replace(/^\d+\.\s*/,''))}</b><small>${esc(fmtDate(p.date))} · ${sumMin(p)} min${p.season.focus?' · '+esc(p.season.focus):''}</small></span><span class="sss">${p.ranAt?'✓':''}${r&&r.at?(r.overall==='rough'?' 👎':r.overall==='great'?' 👍':' ✎'):''}${t?` <span class="sstodo" title="${t} not drawn yet">✏️${t}</span>`:''}</span></button>`; };
+  const later=all.filter((p,k)=>k>runI&&!p.ranAt).length;
+  openModal(`<div class="aihead"><span aria-hidden="true">📅</span><h3>${esc(ss.name)}<span class="sub">${all.length} practices${ss.age?' · '+esc(ss.age):''}${ss.len?' · '+ss.len+' min each':''} · ${new Set(all.flatMap(p=>p.drills.map(d=>ssNameKey(d.name)))).size} different drills</span></h3></div>
+  ${ss.arc?`<p class="note" style="margin-top:0">${esc(ss.arc)}</p>`:''}
+  <div class="sslist">${all.map(row).join('')}</div>
+  <p class="note">✓ run · 👍 👎 ✎ reviewed · ✏️ drills not drawn yet. Tap a practice to open it.</p>
+  <div class="row ssbtns">${ed?`<button class="btn danger" data-act="aiSeasonDel" data-id="${esc(id)}">🗑 Delete season</button><span style="flex:1"></span>
+  ${later?`<button class="btn" data-act="aiSeasonReplan" data-id="${esc(id)}" title="Plan the ${later} practices still ahead again, using how the season has gone">✨ Re-plan the rest (${later})</button>`:''}
+  ${todo?`<button class="btn" data-act="aiSeasonDrawAll" data-id="${esc(id)}">✨ Draw all (${todo})</button>`:''}`:'<span style="flex:1"></span>'}
+  <button class="btn pri" data-act="closeModal">Done</button></div>`);
+  modal.querySelector('.mcard').classList.add('aicard','sscard');
+}
+// The last practice that has been run or reviewed: re-planning keeps it and everything before it.
+const ssLastDone=all=>{ let k=-1; all.forEach((p,i)=>{ if(p.ranAt||(p.review&&p.review.at)) k=i; }); return k; };
+
+// ✨ Re-plan the rest: the practices after the last one run or reviewed are planned again, with
+// the earlier practices, their reviews, and every drill used so far sent along. Their dates stay.
+async function aiSeasonReplan(id){
+  if(G.aiBusy) return; const all=seasonOf(id); if(!all.length) return;
+  const k=ssLastDone(all), rest=all.filter((p,i)=>i>k&&!p.ranAt);
+  if(!rest.length){ toast('Every practice in this season has been run'); return; }
+  if(!confirm(`Plan the ${rest.length} practice${rest.length>1?'s':''} still ahead again (${rest[0].season.i} to ${rest[rest.length-1].season.i})? Their drills are replaced; the practices you ran stay as they are. Their dates stay too.`)) return;
+  const s=aiLoad(), key=s.keys[s.provider]; if(!key){ aiSetupPrompt(); return; }
+  const ss=all[0].season, before=all.slice(0,k+1), age=AI_PLAN_AGES.find(x=>x[0]===ss.age), last=s[ssSEASON_KEY]||{};
+  const done=before.length?`This season has ${all.length} practices. Practices 1 to ${before.length} are done: `+before.map(p=>`${p.season.i}. ${p.name.replace(/^\d+\.\s*/,'')} (${p.season.focus})`).join('; ')+`. Plan only the next ${rest.length} (practices ${rest[0].season.i} to ${rest[rest.length-1].season.i}), carrying on from where the season is. The season so far: ${ss.arc}`:'';
+  const used=[...new Set(before.flatMap(p=>p.drills.map(d=>d.name)))];
+  const revs=before.map(ssReviewOf).filter(Boolean);
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),300000); G.aiBusy=ctl;
+  aiStatus(''); const st=document.querySelector('.ssbtns'); if(st) st.insertAdjacentHTML('beforebegin',`<div id="aiStatus" class="aistatus"><span class="aispin" aria-hidden="true"></span> Re-planning ${rest.length} practices… <button type="button" class="btn sm" data-act="aiCancel">Stop</button></div>`);
+  try{
+    const ask=seasonAsk({n:rest.length,len:ss.len,age:ss.age,skills:last.skills||[],text:last.text||'',done,used,revs,bad:ssBadNames()});
+    const out=aiParse(await aiCall(s.provider,key,aiModel(s),seasonSys(age),ask,ctl.signal));
+    const r=seasonBuild(out,{n:rest.length,sid:id,name:ss.name,first:rest[0].season.i,total:all.length,len:ss.len,age:ss.age});
+    const usedK=new Set(used.map(ssNameKey)); let again=0;
+    r.plans.forEach((np,j)=>{ const p=rest[j]; if(!p) return; for(const d of np.drills) if(usedK.has(ssNameKey(d.name))) again++;
+      p.name=np.name; p.drills=np.drills; p.season={...p.season,focus:np.season.focus,arc:np.season.arc||p.season.arc}; p.updated=Date.now(); delete p.review; });
+    if(G.plan&&rest.includes(G.plan)){ G.drill=G.plan.drills[0]; resetEditor(); }
+    touch(); saveNow(); closeModal(); renderAll();
+    toast(`✨ ${Math.min(r.plans.length,rest.length)} practices re-planned${again?` (${again} drill${again>1?'s':''} from earlier came back)`:', no repeats'}${revs.length?', using your reviews':''}`);
+  }catch(e){ const m=e.name==='AbortError'?(ctl.stopped?'Stopped. Nothing changed.':'The AI took too long. Nothing changed.'):(e.message||String(e)); const a=$('#aiStatus'); if(a){ a.className='aistatus err'; a.textContent=m; } else toast(m); }
+  finally{ clearTimeout(timer); G.aiBusy=null; }
+}
+function aiSeasonDel(id){
+  const all=seasonOf(id); if(!all.length) return;
+  if(!confirm(`Delete the season "${all[0].season.name}": all ${all.length} practices and their drills? This can't be undone.`)) return;
+  G.db.plans=G.db.plans.filter(p=>!all.includes(p)); if(!G.db.plans.some(p=>!p.book)) G.db.plans.push(newPlan());
+  if(all.includes(G.plan)){ G.plan=G.db.plans.find(p=>!p.book); G.drill=G.plan.drills[0]; resetEditor(); }
+  saveNow(); closeModal(); renderAll(); toast('Season deleted'); }
+function seasonGo(id){ const p=G.db.plans.find(x=>x.id===id); if(!p) return; closeModal(); ACT.openPlan({dataset:{id}}); }
+
+/* ================= wiring ================= */
+Object.assign(ACT,{ aiSeasonOpen, aiSeasonPick:b=>aiSeasonPick(b.dataset.k,b.dataset.v), aiSeasonView:()=>aiSeasonView(),
+  aiSeasonDrawPlan:()=>{ if(G.plan.season) aiSeasonDraw([G.plan.id]); },
+  aiSeasonDrawAll:b=>{ const all=seasonOf(b.dataset.id), n=all.reduce((a,p)=>a+ssTodoN(p),0); if(n>12&&!confirm(`Draw all ${n} drills now? That is ${n} AI calls on your key (about ${n} to ${n*5} cents).`)) return; closeModal(); aiSeasonDraw(all.map(p=>p.id)); },
+  aiSeasonReplan:b=>aiSeasonReplan(b.dataset.id), aiSeasonDel:b=>aiSeasonDel(b.dataset.id),
+  seasonGo:b=>{ if(b.dataset.id) seasonGo(b.dataset.id); },
+  seasonFold:b=>{ const id=b.dataset.id, sh=G.seasonShut||(G.seasonShut=new Set());
+    if(b.getAttribute('aria-expanded')==='true'){ sh.add(id); if(G.seasonOpen===id) G.seasonOpen=''; } else { sh.delete(id); G.seasonOpen=id; } renderPlanList(); } });
+{ const ai=MENU_SUBS.ai[2]; MENU_SUBS.ai[2]=()=>[...ai(),['aiSeasonOpen','📅','Plan a season','10 to 20 practices, no drill repeats'],
+  ...(G.plan&&G.plan.season?[['aiSeasonView','📅','This season','All its practices, draw, re-plan']]:[])]; }
+
+(()=>{ const st=document.createElement('style'); st.id='seasonCss'; st.textContent=`
+#seasonBar{display:flex;align-items:center;gap:6px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;color:#064e3b;padding:5px max(10px,env(safe-area-inset-right)) 5px max(10px,env(safe-area-inset-left));font-size:14px;flex:0 0 auto}
+#seasonBar[hidden]{display:none}
+#seasonBar .msg{flex:1 1 auto;min-width:0;cursor:pointer;line-height:1.2}
+#seasonBar .msg small{display:block;font-size:12px;color:#047857;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seasonBar .btn{padding:6px 10px;min-height:36px}#seasonBar .btn[disabled]{opacity:.35}
+#seasonBar .ssprog{display:flex;align-items:center;gap:6px;white-space:nowrap}
+@media (max-width:640px){#seasonBar .ssname,#seasonBar .aiwide{display:none}}
+@media (max-width:380px){#seasonBar{gap:4px;font-size:13px}#seasonBar .btn{padding:6px 7px}}
+.running #seasonBar,body.bench #seasonBar{display:none}
+.ssdays{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.ssdays>div{flex:1 1 260px}.ssstart{flex:0 0 auto;margin:0 0 6px}.ssstart input{height:36px}
+.sschk{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0 2px}
+.sscard{max-width:620px}
+.sslist{display:flex;flex-direction:column;gap:4px;max-height:min(52vh,520px);overflow:auto;margin:6px 0}
+@media (max-height:700px){.sslist{max-height:34vh}.sscard .aihead+.note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+.ssrow{display:flex;align-items:center;gap:10px;height:auto;min-height:48px;text-align:left;padding:6px 10px;white-space:normal}
+.ssrow.on{background:#ecfdf5;border-color:#6ee7b7}
+.ssi{flex:0 0 28px;height:28px;border-radius:50%;background:#d1fae5;color:#065f46;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.sst{flex:1;min-width:0}.sst b{display:block;font-size:14px}.sst small{display:block;font-size:12px;font-weight:400;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sss{flex:0 0 auto;font-size:13px;white-space:nowrap}.sstodo{color:#92400e}
+.ssbtns{flex-wrap:wrap;gap:6px}
+.pseason{display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;text-align:left;font:inherit;padding:8px 10px;border-radius:9px;margin:2px 0;border:1px solid #a7f3d0;background:#ecfdf5;color:#064e3b;cursor:pointer}
+.pseason b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pseason small{font-size:12px;color:#047857;white-space:nowrap}
+.pseason .chev{transition:transform .15s}.pseason[aria-expanded=true] .chev{transform:rotate(90deg)}
+.pitem.inseason{margin-left:14px}`; document.head.appendChild(st); })();
+
+/* ---------- shared/planner/tour.js ---------- */
+// 🎓 Guided first drill: a 60-second tour that has the coach make a real drill.
+// Place two players, drag one, draw a pass between them and press Play. Each step
+// lights up the button or the surface it needs and moves on by itself once the coach
+// has done it (a 300 ms check of the drill), so it teaches by doing, not by reading.
+//
+// It works on a new drill, "My first drill", added to the open plan; at the end the
+// coach keeps it or removes it. Offered once on a new device (after the 🟢🔵🟣 level
+// picker), and any time from ⋯ → Help → 🎓 Take the tour. Every level has it.
+//
+// A pack opts in by importing this module after actions.js (before level.js).
+
+const TOUR_KEY=DBNAME+'.tour'; // 'done' once finished or turned down on this device
+// The toolbar groups that hold the Player tool and the Pass line (ids differ by sport: basketball's is 'ball').
+const tourGrp=t=>TOOL_GROUPS.find(g=>g.tools.includes(t))||{id:'',tools:[t],label:t};
+const TOUR_PEOPLE=tourGrp('player'), TOUR_PASS=tourGrp('pass');
+const tourPlayers=()=>G.drill.objects.filter(o=>o.type==='player');
+
+(()=>{ const st=document.createElement('style'); st.id='tourCss'; st.textContent=`
+#tourRing{position:fixed;z-index:60;pointer-events:none;border-radius:14px;border:3px solid #fbbf24;box-shadow:0 0 0 9999px rgba(15,23,42,.38),0 0 0 6px rgba(251,191,36,.35);transition:all .25s ease;animation:tourPulse 1.4s ease-in-out infinite}
+#tourRing.board{box-shadow:0 0 0 6px rgba(251,191,36,.35);border-style:dashed}
+#tourRing[hidden],#tourCard[hidden]{display:none}
+@keyframes tourPulse{50%{border-color:#f59e0b;box-shadow:0 0 0 9999px rgba(15,23,42,.38),0 0 0 11px rgba(251,191,36,.18)}}
+#tourRing.board{animation:none}
+#tourCard{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 16px));background:#0f172a;color:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.4);font-size:15px;line-height:1.4}
+#tourCard.top{top:max(10px,env(safe-area-inset-top))}#tourCard.bottom{bottom:max(12px,env(safe-area-inset-bottom))}#tourCard.mid{top:50%;transform:translate(-50%,-50%)}
+#tourCard h4{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}
+#tourCard p{margin:0 0 10px;color:#e2e8f0}
+#tourCard .tdots{display:flex;gap:5px;margin:0 0 8px}#tourCard .tdots i{width:7px;height:7px;border-radius:50%;background:#334155}#tourCard .tdots i.on{background:#fbbf24}#tourCard .tdots i.done{background:#64748b}
+#tourCard .trow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#tourCard button{font:inherit;font-weight:700;border-radius:10px;min-height:40px;padding:0 14px;border:1px solid #475569;background:transparent;color:#fff;cursor:pointer}
+#tourCard button.pri{background:#fbbf24;border-color:#fbbf24;color:#111827}
+#tourCard button.lnk{border:0;padding:0 6px;color:#94a3b8;font-weight:600;margin-right:auto}
+#tourCard .tdone{color:#86efac;font-weight:800}
+@media print{#tourRing,#tourCard{display:none!important}}`; document.head.append(st); })();
+
+// The steps. find() is the element to light up; done() says the coach has done it.
+const TOUR_STEPS=[
+  {t:`Pick ${TOUR_PEOPLE.label}`,b:()=>`Tap <b>${esc(TOUR_PEOPLE.label)}</b> in the toolbar. It places players${TOUR_PEOPLE.tools.includes('coach')?' and coaches':''}.`,
+   find:()=>$(`#tools [data-act="toolGroup"][data-v="${TOUR_PEOPLE.id}"]`)||$('#tools [data-act="tool"][data-v="player"]'),
+   start:()=>{ if(G.tool!=='select') G.tool='select'; }, done:()=>G.tool==='player'||TOUR_PEOPLE.tools.includes(G.tool)},
+  {t:'Place two players',b:()=>`Tap the ${TERM.surface} in two places. Each tap adds a player.`,board:true,
+   start:()=>{ if(!TOUR_PEOPLE.tools.includes(G.tool)||G.tool==='coach'){ G.tool='player'; closeFly(); } }, done:()=>tourPlayers().length>=2},
+  {t:'Drag a player',b:()=>`Put your finger (or the mouse) on a player and drag it somewhere new. Anything on the ${TERM.surface} moves this way.`,board:true,
+   start:s=>{ s.at=tourPlayers().map(o=>o.x+','+o.y).join(' '); }, done:s=>tourPlayers().map(o=>o.x+','+o.y).join(' ')!==s.at},
+  {t:`Pick ${TOUR_PASS.label}`,b:()=>`Tap <b>${esc(TOUR_PASS.label)}</b>. That's where the pass${TOUR_PASS.tools.includes('shot')?' and shot':''} lines are.`,
+   find:()=>$(`#tools [data-act="toolGroup"][data-v="${TOUR_PASS.id}"]`)||$('#tools [data-act="kind"][data-v="pass"]'),
+   done:()=>TOUR_PASS.tools.includes(G.tool)},
+  {t:'Draw the pass',b:()=>`Drag from one player to the other. Lift your finger and the pass is drawn.`,board:true,
+   start:()=>{ closeFly(); if(!TOUR_PASS.tools.includes(G.tool)) G.tool='pass'; }, done:()=>G.drill.lines.some(l=>TOUR_PASS.tools.includes(l.kind))},
+  {t:'Press ▶︎ Play',b:()=>`Watch your drill move. The ${TERM.ball} follows the pass.`,
+   find:()=>$('#btnPlay'), start:()=>{ G.tool='select'; G.drawing=null; renderAll(); }, linger:2600, done:()=>!!(G.A&&(G.A.playing||G.A.done||G.A.si>0))}];
+
+let TT=null; // the running tour: {i, drill, planId, timer, s (step scratch)}
+const tourRunning=()=>!!TT;
+
+function tourEls(){ let r=$('#tourRing'), c=$('#tourCard');
+  if(!r){ r=document.createElement('div'); r.id='tourRing'; r.hidden=true; document.body.append(r); }
+  if(!c){ c=document.createElement('div'); c.id='tourCard'; c.setAttribute('role','dialog'); c.setAttribute('aria-live','polite'); c.hidden=true; document.body.append(c); }
+  return [r,c]; }
+function tourDots(i){ return `<div class="tdots" aria-hidden="true">${TOUR_STEPS.map((_,k)=>`<i class="${k===i?'on':k<i?'done':''}"></i>`).join('')}</div>`; }
+function tourCardShow(html,pos){ const [,c]=tourEls(); c.className=pos; c.innerHTML=html; c.hidden=false; }
+
+// Light up the step's target and put the card on the other half of the screen.
+function tourPlace(){ if(!TT) return; const st=TOUR_STEPS[TT.i]; if(!st) return; const [r,c]=tourEls();
+  const el=st.board?$('#stage'):st.find&&st.find();
+  if(!el||!el.getClientRects().length){ r.hidden=true; c.className='bottom'; return; }
+  if(!st.board&&!TT.scrolled){ TT.scrolled=true; try{ el.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){} }
+  const b=el.getBoundingClientRect(), pad=st.board?-4:5;
+  Object.assign(r.style,{left:(b.left-pad)+'px',top:(b.top-pad)+'px',width:(b.width+pad*2)+'px',height:(b.height+pad*2)+'px'});
+  r.classList.toggle('board',!!st.board); r.hidden=false;
+  // The card covers as little as possible: on the surface steps it sits at the bottom, over the play bar.
+  c.className=st.board?'bottom':(b.top+b.height/2<innerHeight/2?'bottom':'top'); }
+
+function tourShow(){ const st=TOUR_STEPS[TT.i]; TT.s={}; TT.scrolled=false; if(st.start) st.start(TT.s); renderAll();
+  tourCardShow(`${tourDots(TT.i)}<h4>${esc(st.t)}</h4><p>${st.b()}</p><div class="trow"><button class="lnk" data-act="tourEnd">End tour</button><button data-act="tourSkip">Skip</button></div>`,'bottom');
+  tourPlace(); }
+function tourTick(){ if(!TT) return;
+  if(G.drill!==TT.drill||G.run||!canEdit()){ endTour(false); return; } // the coach went elsewhere
+  const st=TOUR_STEPS[TT.i]; if(st&&!TT.s.doneAt&&st.done(TT.s)){ if(!st.linger){ tourNext(); return; } TT.s.doneAt=Date.now(); const [r,c]=tourEls(); r.hidden=true; c.hidden=true; }
+  if(TT.s.doneAt){ if(Date.now()-TT.s.doneAt>=st.linger) tourNext(); return; }
+  tourPlace(); }
+function tourNext(){ if(!TT) return; TT.i++; if(TT.i>=TOUR_STEPS.length){ tourFinish(); return; } tourShow(); }
+
+function tourFinish(){ clearInterval(TT.timer); TT.timer=0; const [r]=tourEls(); r.hidden=true;
+  tourCardShow(`<h4>🎉 That's a drill!</h4><p>You placed players, moved one, drew a pass and played it. Every drill is made this way, then you can add more steps, cones and notes.</p>
+  <p style="font-size:13.5px;color:#cbd5e1">Next: <b>▶︎ Run practice</b> runs a whole plan with a timer, <b>📚 Library</b> keeps drills you reuse, and <b>?</b> answers questions.</p>
+  <div class="trow"><button data-act="tourDrop">Remove this drill</button><button class="pri" data-act="tourKeep">Keep it</button></div>`,'mid');
+  tourFlag(); }
+
+function startTour(){
+  closeMenu(); closeModal(); if(TT) endTour(false);
+  if(!canEdit()||store.down){ toast('Unlock editing to take the tour'); return; }
+  if(G.run&&ACT.runStop) ACT.runStop();
+  if(G.cam&&G.cam!=='flat'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
+  // A fresh drill in the open plan (a play, in a Playbook), so the tour never touches the coach's work.
+  const d=newDrill(G.plan.book?'My first play':'My first drill'); d.view=G.drill?G.drill.view:'full';
+  d.objects=[]; d.lines=[];
+  G.plan.drills.push(d); G.drill=d; resetEditor(); touch(); saveNow();
+  TT={i:0,drill:d,planId:G.plan.id,s:{},timer:setInterval(tourTick,300)};
+  tourShow(); }
+function endTour(done){ if(!TT) return; clearInterval(TT.timer); TT=null; const [r,c]=tourEls(); r.hidden=true; c.hidden=true; c.innerHTML='';
+  tourFlag(); if(!done) toast('Tour closed. ⋯ → Help → 🎓 Take the tour starts it again'); }
+function tourFlag(){ try{ localStorage.setItem(TOUR_KEY,'done'); }catch(e){} }
+function tourDropDrill(){ const d=TT&&TT.drill; endTour(true); if(!d) return; const p=G.db.plans.find(x=>x.drills.includes(d)); if(!p||p.drills.length<2) return;
+  p.drills.splice(p.drills.indexOf(d),1); if(G.drill===d){ G.drill=p.drills[p.drills.length-1]; resetEditor(); } touch(); saveNow(); renderAll(); toast('Drill removed'); }
+
+ACT.tour=()=>startTour();
+ACT.tourSkip=()=>tourNext();
+ACT.tourEnd=()=>endTour(false);
+ACT.tourKeep=()=>{ endTour(true); toast('Saved in this plan. Rename it in the Plans panel'); };
+ACT.tourDrop=()=>tourDropDrill();
+addEventListener('resize',()=>{ if(TT) tourPlace(); });
+document.addEventListener('scroll',()=>{ if(TT) tourPlace(); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&TT&&!modal.classList.contains('show')) endTour(false); });
+
+// ⋯ → Help → 🎓 Take the tour.
+const helpList=MENU_SUBS.help[2];
+MENU_SUBS.help[2]=()=>[...(G.editMode?[['tour','🎓','Take the tour','Your first drill in 60 seconds']]:[]),...helpList()];
+
+// The offer, once per device: on a device that has never used the app, after the level picker,
+// once nothing else is on screen. Test browsers never see it unless window.__tourOffer is set.
+let tourFresh=false; try{ tourFresh=!localStorage.getItem(TOUR_KEY)&&!localStorage.getItem(SSTORE); }catch(e){}
+const tourRobot=()=>!!navigator.webdriver&&!window.__tourOffer;
+function tourOffer(tries=0){
+  if(tourRobot()||!tourFresh||TT) return; try{ if(localStorage.getItem(TOUR_KEY)) return; }catch(e){ return; }
+  const busy=!G.db||store.down||G.run||!canEdit()||modal.classList.contains('show')||$('#splash')||/^#./.test(location.hash)||!G.settings.level&&!!window.LEVEL;
+  if(busy){ if(tries<60) setTimeout(()=>tourOffer(tries+1),1500); return; }
+  tourCardShow(`<h4>🎓 Make your first drill?</h4><p>A 60-second tour: place players, draw a pass and press Play. It uses a new drill, so nothing of yours changes.</p>
+  <div class="trow"><button data-act="tourNo">Not now</button><button class="pri" data-act="tour">Show me</button></div>`,'mid'); }
+ACT.tourNo=()=>{ tourFlag(); const [,c]=tourEls(); c.hidden=true; toast('Anytime: ⋯ → Help → 🎓 Take the tour'); };
+setTimeout(()=>tourOffer(),3200);
+window.TOUR={startTour,endTour,tourOffer,running:tourRunning,TOUR_STEPS,key:TOUR_KEY};
+
+/* ---------- shared/planner/bench.js ---------- */
+// 🏟 Bench mode: Run practice for a phone on the bench or the sideline.
+// Big buttons a gloved finger can hit, huge timer digits, nothing else on screen, and a
+// ☀︎ Sun look (black on white, extra contrast) for bright light. Landscape puts the
+// controls in a column beside the rink or field; portrait puts them underneath.
+//
+// It is Run practice with a different face: the same timer, drill order, beeps, rotations
+// and wake lock (run.js), so leaving bench mode keeps the practice running.
+// 🔵 Coach and 🟣 Pro (level.js FEATURES). A pack opts in by importing this module after actions.js.
+
+(()=>{ const st=document.createElement('style'); st.id='benchCss'; st.textContent=`
+#benchBar{display:none}
+body.bench header,body.bench #tools,body.bench #ctx,body.bench #notice,body.bench #runBar,body.bench #snapBar,body.bench #animBar,body.bench #drawer,body.bench #scrim,body.bench #updPop,body.bench #zoomBtn{display:none!important}
+body.bench{background:#000}
+body.bench #mainCol{position:fixed;inset:0;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;background:#0b1220;margin:0;width:auto;height:auto}
+body.bench #stage{grid-row:1;min-height:0;background:#0b1220!important}
+body.bench #benchBar{grid-row:2;display:flex;flex-direction:column;gap:8px;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#0b1220;color:#fff;font-family:-apple-system,system-ui,sans-serif}
+@media (orientation:landscape){body.bench #mainCol{grid-template-columns:minmax(0,1fr) clamp(250px,34vw,400px);grid-template-rows:1fr}body.bench #benchBar{grid-column:2;grid-row:1;justify-content:space-between;padding-top:max(10px,env(safe-area-inset-top));overflow:auto}}
+#benchBar .bhead{display:flex;align-items:flex-start;gap:8px}
+#benchBar .bwho{flex:1;min-width:0}
+#benchBar .bwho b{display:block;font-size:clamp(18px,2.6vw,26px);line-height:1.15;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#benchBar .bwho small{display:block;font-size:15px;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#benchBar .bclock{font:800 clamp(64px,13vw,120px)/1 -apple-system,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.02em;border-radius:14px;padding:4px 0}
+#benchBar .bclock.over{background:#dc2626;color:#fff}
+#benchBar .bclock.paused{opacity:.55}
+#benchBar .brot{text-align:center;font-size:20px;font-weight:800;color:#e9d5ff;min-height:0}
+#benchBar .brot.soon{background:#fbbf24;color:#111;border-radius:10px;padding:4px}
+#benchBar .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#benchBar button{font:inherit;font-weight:800;font-size:22px;min-height:72px;border-radius:16px;border:2px solid #475569;background:#1e293b;color:#fff;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+#benchBar button:disabled{opacity:.35}
+#benchBar button.go{grid-column:1/-1;background:#16a34a;border-color:#22c55e;font-size:28px;min-height:84px}
+#benchBar button.go.pause{background:#ca8a04;border-color:#eab308;color:#111}
+#benchBar button.next{background:#2563eb;border-color:#3b82f6}
+#benchBar .bsmall{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#benchBar .bsmall button{min-width:0;padding:0 2px;font-size:17px;min-height:56px;flex-direction:column;gap:0;line-height:1.1}
+#benchBar .bsmall button small{font-size:12px;font-weight:700;opacity:.85}
+#benchBar button.x{min-height:52px;min-width:52px;font-size:22px;flex:0 0 auto;padding:0}
+#benchNotes{position:absolute;inset:8px;overflow:auto;background:#fff;color:#000;border-radius:14px;padding:14px 18px;z-index:7;white-space:pre-wrap;font-size:20px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#benchNotes[hidden]{display:none}
+#benchNotes h3{margin:0 0 8px;font-size:24px}
+/* ☀︎ Sun: black on white with extra contrast, for bright light. */
+body.bench.sun #mainCol,body.bench.sun #stage,body.bench.sun #benchBar{background:#fff!important;color:#000}
+body.bench.sun #board{filter:contrast(1.35) saturate(1.25)}
+body.bench.sun #benchBar .bwho small{color:#111}
+body.bench.sun #benchBar button{background:#fff;color:#000;border:3px solid #000}
+body.bench.sun #benchBar button.go{background:#000;color:#fff;border-color:#000}
+body.bench.sun #benchBar button.go.pause{background:#fde047;color:#000}
+body.bench.sun #benchBar button.next{background:#000;color:#fff}
+body.bench.sun #benchBar .brot{color:#000}
+body.bench.sun #benchBar .bclock.over{background:#000;color:#fde047}
+#benchBar .brot:empty{display:none}
+@media (orientation:landscape) and (max-height:420px){body.bench #benchBar{justify-content:flex-start;gap:6px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}#benchBar .bwho b{font-size:16px;-webkit-line-clamp:1}#benchBar .bwho small{font-size:13px}#benchBar .bclock{font-size:56px!important;padding:0}#benchBar button.x{min-height:44px;min-width:44px}}
+@media (max-width:360px),(max-height:420px){#benchBar button{min-height:60px;font-size:19px}#benchBar button.go{min-height:68px;font-size:23px}#benchBar .bsmall button{min-height:50px;font-size:15px}#benchBar .bclock{font-size:clamp(52px,12vw,96px)}}
+@media print{#benchBar,#benchNotes{display:none!important}}`; document.head.append(st); })();
+
+let benchTick=0, benchFs=false; // benchFs: bench mode put the page in full screen
+const benchOn=()=>document.body.classList.contains('bench');
+function benchBarEl(){ let b=$('#benchBar'); if(!b){ b=document.createElement('div'); b.id='benchBar'; b.setAttribute('role','region'); b.setAttribute('aria-label','Bench mode'); $('#mainCol').append(b); } return b; }
+function benchNotesEl(){ let n=$('#benchNotes'); if(!n){ n=document.createElement('div'); n.id='benchNotes'; n.hidden=true; n.addEventListener('click',()=>{ n.hidden=true; renderBench(); }); $('#stage').append(n); } return n; }
+
+function renderBench(){ if(!benchOn()) return; if(!G.run){ benchExit(); return; }
+  const i=runIdx(), n=G.plan.drills.length, nx=G.plan.drills[i+1], b=benchBarEl(), running=!G.run.paused, playing=!!(G.A&&G.A.playing);
+  const nOpen=!benchNotesEl().hidden;
+  b.innerHTML=`<div class="bhead"><div class="bwho"><b>${i+1}/${n} · ${esc(G.drill.name||'Drill')}</b><small>${nx?'Next: '+esc(nx.name||'Drill'):'Last drill'}</small></div><button class="x" data-act="benchExit" aria-label="Leave bench mode" title="Leave bench mode">✕</button></div>
+  <div class="bclock" id="benchClock" role="timer" aria-live="off"></div><div class="brot" id="benchRot"></div>
+  <div class="bgrid"><button class="go${running?' pause':''}" data-act="benchGo">${running?'⏸ Pause':runElapsed()>0?'▶︎ Resume':'▶︎ Start timer'}</button>
+  <button data-act="benchPrev" ${i<=0?'disabled':''} aria-label="Previous drill">◀︎ Back</button><button class="next" data-act="benchNext">${nx?'Next ▶︎':'Finish 🏁'}</button></div>
+  <div class="bsmall"><button data-act="benchPlay" aria-pressed="${playing}">${playing?'⏸':'▶︎'}<small>${playing?'Stop':'Show drill'}</small></button><button data-act="benchNotes" aria-pressed="${nOpen}">📝<small>Notes</small></button><button data-act="benchSun" aria-pressed="${!!G.settings.benchSun}">${G.settings.benchSun?'🌙':'☀︎'}<small>${G.settings.benchSun?'Dark':'Sun'}</small></button><button data-act="attend" aria-label="Attendance and groups">👥<small>Groups</small></button></div>`;
+  benchClock(); }
+function benchClock(){ const c=$('#benchClock'); if(!c||!G.run) return; const mins=+G.drill.minutes||0, left=mins*60-runElapsed();
+  c.textContent=(left<0?'+':'')+fmtSec(left); c.classList.toggle('over',left<0&&!!mins); c.classList.toggle('paused',!!G.run.paused);
+  const r=$('#benchRot'), ri=rotInfo(); if(r){ if(ri){ const cur=Math.min(ri.r,ri.n-1), soon=ri.r<ri.n-1&&ri.left<=10; r.textContent=`Station ${cur+1}/${ri.n} · `+(ri.r<ri.n-1?`Rotate in ${fmtSec(ri.left)}`:'Last rotation'); r.classList.toggle('soon',soon&&!G.run.paused); } else { r.textContent=''; r.classList.remove('soon'); } }
+  // The play button follows the drill's animation (it stops by itself at the end).
+  const pb=$('#benchBar [data-act="benchPlay"]'), playing=!!(G.A&&G.A.playing); if(pb&&pb.getAttribute('aria-pressed')!==String(playing)) renderBench(); }
+
+function benchEnter(){ closeMenu(); closeModal(); if(!G.run) runStart(false);
+  document.body.classList.add('bench'); document.body.classList.toggle('sun',!!G.settings.benchSun);
+  benchNotesEl().hidden=true; renderAll(); renderBench(); clearInterval(benchTick); benchTick=setInterval(benchClock,250);
+  // Full screen where the browser allows it (Mac, Android, iPad); iPhone Safari keeps its bars.
+  try{ const el=document.documentElement; if(!document.fullscreenElement&&el.requestFullscreen&&!matchMedia('(pointer:coarse) and (max-width:500px)').matches) el.requestFullscreen().then(()=>{ benchFs=true; }).catch(()=>{}); }catch(e){} }
+function benchExit(){ if(!benchOn()) return; benchFs=false; clearInterval(benchTick); benchTick=0; document.body.classList.remove('bench','sun');
+  const n=$('#benchNotes'); if(n) n.hidden=true;
+  try{ if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  renderAll(); }
+function benchNotesText(){ const d=G.drill, caps=Object.keys(d.captions||{}).sort((a,b)=>a-b).map(k=>`Step ${k}: ${d.captions[k]}`).join('\n');
+  return [d.notes||'No notes for this drill.',caps].filter(Boolean).join('\n\n'); }
+
+ACT.bench=()=>benchEnter();
+ACT.benchExit=()=>benchExit();
+ACT.benchGo=()=>{ runToggle(); renderBench(); };
+ACT.benchPrev=()=>{ runGo(-1); renderBench(); };
+ACT.benchNext=()=>{ runGo(1); if(G.run) renderBench(); };
+ACT.benchPlay=()=>{ if(!G.drill.lines.length) return; animPlay(); renderBench(); };
+ACT.benchSun=()=>{ G.settings.benchSun=!G.settings.benchSun; saveSettings(); document.body.classList.toggle('sun',!!G.settings.benchSun); renderBench(); };
+ACT.benchNotes=()=>{ const n=benchNotesEl(); if(n.hidden){ n.innerHTML=`<h3>📝 ${esc(G.drill.name||'Drill')}</h3>`; n.append(benchNotesText()); n.insertAdjacentHTML('beforeend','<p style="font-size:14px;color:#475569;margin:14px 0 0">Tap to close</p>'); n.hidden=false; } else n.hidden=true; renderBench(); };
+
+// Keep the bench face in step with the rest of the app: a new drill (from the timer's
+// Next, the arrow keys or a rotation) redraws it, and stopping the practice leaves bench mode.
+G.hooks.pre.push(()=>{ if(benchOn()&&!G.run){ clearInterval(benchTick); benchTick=0; document.body.classList.remove('bench','sun'); } });
+G.hooks.drawer.push(()=>{ if(benchOn()) renderBench(); });
+// In full screen, Esc goes to the browser (it leaves full screen and the page never sees the key),
+// so leaving the full screen bench mode opened also leaves bench mode.
+document.addEventListener('fullscreenchange',()=>{ if(benchFs&&!document.fullscreenElement){ benchFs=false; benchExit(); } });
+document.addEventListener('keydown',e=>{ if(!benchOn()||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); const n=$('#benchNotes'); if(n&&!n.hidden){ n.hidden=true; renderBench(); } else benchExit(); }
+  else if(e.key==='Enter'){ e.preventDefault(); ACT.benchGo(); } },true);
+
+// Where it opens: a 🏟 Bench button in the Run practice bar, and ⋯ → 🏟 Bench mode.
+G.benchMenuH=()=>`<button role="menuitem" data-act="bench"><span class="mic">🏟</span>Bench mode</button>`;
+const benchRunBar=document.getElementById('runBar');
+if(benchRunBar) new MutationObserver(()=>{ if(!G.run||benchRunBar.querySelector('[data-act="bench"]')) return; const nb=benchRunBar.querySelector('[data-act="runNotes"]');
+  if(nb) nb.insertAdjacentHTML('beforebegin','<button class="rb" data-act="bench" title="Bench mode: big buttons for the bench or sideline" aria-label="Bench mode">🏟 Bench</button>'); }).observe(benchRunBar,{childList:true});
+window.BENCH={benchEnter,benchExit,benchOn};
+
 /* ---------- shared/planner/playbook.js ---------- */
 // Playbook: the plays a coach calls in games, kept beside the practice plans (football first).
 // A sport opts in by importing this module (after actions.js) and exporting PLAYBOOK from its
@@ -4918,7 +5590,7 @@ new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G
 // first (true: a new device opens on the Playbook tab), practiceLabel (the other tab's name, 'Plans' if unset),
 // sides ([[side, label]] for the ＋ Play tabs, ids offense|defense|special|flag; football's labels if unset;
 // formations may carry group (a heading) and view), sheetHint (example tags in the call sheet button),
-// pack ([{id,tags,drill}] ready-made plays, never saved until added) and books ([{id,name,note,plays:[pack ids]}]
+// pack ([{id,tags,drill}] ready-made plays, never saved until added), packFilters (its filter chips; football's if unset) and books ([{id,name,note,plays:[pack ids]}]
 // age-level sets of the pack)}.
 //
 // How it is stored: the playbook is one plan with book:true, and each play is a drill in it with
@@ -5134,7 +5806,7 @@ function pbRenderPlayBox(ed){ const box=$('#pbPlay'), d=G.drill, dis=ed?'':' dis
   const tags=[...new Set([...PLAYBOOK.tags,...pbAllTags()])];
   box.innerHTML=`<div class="g2"><label class="fld">Call<input id="pbCall" maxlength="12" placeholder="e.g. 92" autocapitalize="characters" value="${esc(d.call||'')}"${dis}></label><label class="fld">Formation<input id="pbForm" list="pbForms" maxlength="40" placeholder="e.g. Shotgun Trips" value="${esc(d.formation||'')}"${dis}></label></div><datalist id="pbForms">${forms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
    <div class="fld" style="margin-bottom:3px">Tags</div><div class="tagrow">${tags.map(t=>`<button class="tag ${pbTagsOf(d).includes(t)?'on':''}" data-act="pbTagT" data-v="${esc(t)}"${dis}>${esc(t)}</button>`).join('')}${ed?`<button class="tag" data-act="pbTagNew">＋ Tag</button>`:''}</div>
-   <div class="row edit-only"><button class="sm" data-act="pbFlip" title="A mirror copy: Right becomes Left">⇄ Flip</button><button class="sm pri" data-act="pbAdd">＋ Add to practice</button><button class="sm" data-act="pbSaveForm" title="Save where the players stand, to start new plays from">💾 Save formation</button></div>${PLAYBOOK.hint&&ed?`<p class="note" style="margin:4px 0 0">${esc(PLAYBOOK.hint)}</p>`:''}`;
+   <div class="row edit-only">${SPORT.noFlip?'':'<button class="sm" data-act="pbFlip" title="A mirror copy: Right becomes Left">⇄ Flip</button>'}<button class="sm pri" data-act="pbAdd">＋ Add to practice</button><button class="sm" data-act="pbSaveForm" title="Save where the players stand, to start new plays from">💾 Save formation</button></div>${PLAYBOOK.hint&&ed?`<p class="note" style="margin:4px 0 0">${esc(PLAYBOOK.hint)}</p>`:''}`;
   const put=(id,f)=>$(id).addEventListener('input',e=>{ d[f]=e.target.value; touch(); save(); pbRenderList(); pbRenderHead(); });
   put('#pbCall','call'); put('#pbForm','formation'); }
 function pbRenderHead(){ if(!isBook(G.plan)) return; $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join(''); }
@@ -5181,7 +5853,7 @@ function pbPackRenderList(){ const box=$('#pbPackList'); if(!box) return; const 
   document.querySelectorAll('#pbPackF .tag').forEach(t=>t.classList.toggle('on',t.dataset.v===G.pbPackF));
   box.innerHTML=list.length?list.map(e=>{ const d=e.drill, has=pbHas(e.id); return `<div class="pbprow">${playMini(d,64,42)}<div class="t"><b>${esc(d.name)}</b><small>${esc([d.formation,...(d.tags||[]).slice(0,3)].filter(Boolean).join(' · '))}</small></div>${has?`<span class="pbok" title="Already in your Playbook">✓ Added</span>`:`<button class="btn sm" data-act="pbPackAdd" data-v="${e.id}" aria-label="Add ${esc(d.name)}">＋ Add</button>`}</div>`; }).join(''):`<p class="pbempty">No plays match.</p>`; }
 function pbOpenPack(){ const books=PLAYBOOK.books||[], pack=PLAYBOOK.pack||[];
-  const filters=['','Run','Pass','Screen','RPO','Play action','Defense','Special teams','Flag'].filter(t=>!t||pack.some(e=>(e.drill.tags||[]).includes(t)));
+  const filters=['',...(PLAYBOOK.packFilters||['Run','Pass','Screen','RPO','Play action','Defense','Special teams','Flag'])].filter(t=>!t||pack.some(e=>(e.drill.tags||[]).includes(t)));
   openModal(`<div class="shead" style="margin-bottom:4px"><h3>📚 Play pack</h3><button class="btn" data-act="closeModal">Done</button></div>
    <p class="note" style="margin-top:0">${pack.length} ready-made plays, drawn and animated with coaching notes. Adding one puts your own copy in the Playbook to change however you like.</p>
    ${books.length?`<div class="pbsub">Playbooks by age</div><div class="pbbooks">${books.map(k=>{ const left=k.plays.filter(id=>!pbHas(id)).length; return `<button class="btn" data-act="pbBook" data-v="${k.id}"${left?'':' disabled'}><b>${esc(k.name)}</b><span>${k.plays.length} plays${left?left<k.plays.length?` · ${left} new`:'':' · all added'}</span></button>`; }).join('')}</div>`:''}
@@ -5283,57 +5955,74 @@ Object.assign(ACT,{
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest&&e.target.closest('.pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
 
 /* ---------- shared/planner/sound.js ---------- */
-// 🔊 Drill sounds: a whistle to start and end, a stick tap on a pass, a crack on a shot, a pad or
-// stick on a save, a kick in soccer, "Set… hut!" and pads in football. Off until the coach turns it
-// on (🔊 on the play bar, or Settings → Playback), per device like the rest of Settings.
+// 🔊 Drill sounds: whistles, passes, skates, shots and saves while a drill plays. Off until the
+// coach turns it on (🔊 on the play bar, or Settings → Playback), per device like the rest of Settings.
 //
 // Every sound is made here in code with the Web Audio API (oscillators and filtered noise), so
 // there are no audio files to license or download, it works offline, and it adds a few KB.
 // Football's "hut" is the device's own voice (speechSynthesis), which video can't record.
 //
-// How it hears the drill: render.js calls G.hooks.frame after each animation frame. We compare the
+// How it hears the drill: anim.js calls G.hooks.frame after each animation frame. We compare the
 // step and time with the last frame and play every event whose moment we just passed. An event is
-// a line starting (0), ending (1), passing its bend point (mid), or a repeating touch (every).
+// a line starting (0), ending (1), passing its bend point (mid), a repeating touch (every), or a
+// skating stride (stride). A name starting with @ is picked from the drill itself (see sndPick):
+// a long pass is a hard pass, a pass over a player is a saucer, a shot's length picks wrist, snap or
+// slap, a goalie where the shot ends makes a save, a rebound that ends at the boards bangs them.
 //
 // A new sport adds one entry to SOUND_PACKS (keyed by SPORT.id). A sport with no entry gets the
-// generic ball-sport set, so basketball or lacrosse work before they get their own sounds.
-// A pack opts in by importing this module after actions.js (before level.js) in main.js and dev.js.
+// generic ball-sport set. A pack opts in by importing this module after actions.js (before level.js)
+// in main.js and dev.js. The build joins every module into one scope, so names here start with snd.
 
 /* ---------------- the sound map for each sport ---------------- */
-// lines: per line kind, the sound at its start (0), end (1), bend (mid) or repeating every n seconds.
-// '@net' is decided where the shot ends: a goalie (role G/GK) close by makes a save, a goalpost a
-// post, otherwise the net. lead: seconds of sound before the first step moves (the whistle).
+// start/end: when the drill starts and finishes; loop: when ⟲ Loop starts it again.
+// lines: per line kind. demo: the sound board in Settings, in order, [label, [[sound, delay]…]].
 const SOUND_PACKS={
-  hockey:{lead:0.75,start:'whistle',end:'whistle2',
-    save:['save','stickSave'],net:'net',post:'post',goals:[{x:11,y:42.5,rot:0,hw:3},{x:189,y:42.5,rot:180,hw:3}],
-    lines:{pass:{0:'pass',1:'receive'},bank:{0:'pass',mid:'boards',1:'receive'},shot:{0:'slap',1:'@net'},
-      onetimer:{0:'pass',mid:'slap',1:'@net'},rebound:{0:'slap',mid:'@save',1:'receive'},
-      carry:{every:[0.38,'tick']},skate:{0:'carve',1:'stop'},back:{0:'carve'}}},
-  soccer:{lead:0.75,start:'whistle',end:'whistle2',
-    save:['glove'],net:'swish',post:'postS',
+  hockey:{lead:0.75,start:'@whistle',end:'longBlast',loop:'twoTweets',
+    save:['stickSave','pad','glove','blockerKick'],net:'goal',post:'post',goals:[{x:11,y:42.5,rot:0,hw:3},{x:189,y:42.5,rot:180,hw:3}],
+    whistles:[['tweet','Short ref tweet'],['pea','Coach’s pea whistle']],
+    lines:{pass:{0:'@pass',1:'@recv'},bank:{0:'@pass',mid:'boards',1:'receive'},shot:{0:'@shot',1:'@net'},
+      onetimer:{0:'@pass',mid:'oneTimer',1:'@net'},rebound:{0:'@shot',mid:'@deflect',1:'@after'},
+      carry:{every:[0.38,'tick'],stride:1},skate:{stride:1,1:'@end'},back:{stride:'back'}},
+    demo:[['Short ref tweet (start a drill)',[['refTweet',0]]],['Long blast (stop play)',[['longBlast',0]]],['Two quick tweets (change drills, ⟲ Loop)',[['twoTweets',0]]],
+      ['Pea whistle trill (coach’s whistle)',[['peaTrill',0]]],
+      ['Tape-to-tape pass',[['pass',0],['receive',0.35]]],['Hard pass (long)',[['passHard',0],['receive',0.3]]],['Saucer pass (over a stick)',[['saucer',0],['saucerLand',0.42]]],
+      ['Board pass',[['pass',0],['boards',0.3],['receive',0.6]]],
+      ['Skating strides',[['stride',0],['stride',0.42],['stride',0.84],['stride',1.26]]],['Crossovers (turning)',[['crossover',0],['crossover',0.27],['crossover',0.54],['crossover',0.81],['crossover',1.08]]],
+      ['Hockey stop (spray)',[['stop',0]]],['Glide (coasting)',[['glide',0]]],
+      ['Wrist shot (close in)',[['wrist',0]]],['Snap shot (mid range)',[['snap',0]]],['Slap shot (from the point)',[['slap',0]]],['One-timer',[['oneTimer',0]]],
+      ['Goal: net and horn',[['goal',0]]],
+      ['Goalie stick: tock, then the puck slides off',[['stickSave',0]]],['Pad save',[['pad',0]]],['Glove save',[['glove',0]]],
+      ['Blocker kicks it out to the boards',[['blockerKick',0]]],['Post: ping, then off the boards',[['post',0]]],
+      ['Rebound off the goalie to the boards',[['wrist',0],['stickSave',0.25],['boardBang',0.85]]]]},
+  soccer:{lead:0.75,start:'peaTrill',end:'twoTweets',loop:'refTweet',
+    save:['gloveS'],net:'swish',post:'postS',
     lines:{pass:{0:'kickSoft',1:'trap'},shot:{0:'kick',1:'@net'},carry:{every:[0.55,'touch']}}},
-  football:{lead:1.3,start:'hut',end:'whistleLong',
+  football:{lead:1.3,start:'hut',end:'longBlast',loop:'refTweet',
     save:[],net:'boot',post:'postS',
     lines:{pass:{0:'throw',1:'catch'},shot:{0:'boot'},block:{0:'pads'}},
     // from: a line that starts at a player with this role sounds different (the center's snap is no throw).
     from:{C:{pass:{1:'catch'}}}},
-  // Any sport without its own entry yet (basketball, lacrosse…): whistle, passes and shots.
-  generic:{lead:0.75,start:'whistle',end:'whistle2',save:['glove'],net:'swish',post:'postS',
+  // Any sport without its own entry yet: whistle, passes and shots.
+  generic:{lead:0.75,start:'peaTrill',end:'twoTweets',loop:'refTweet',save:['gloveS'],net:'swish',post:'postS',
     lines:{pass:{0:'kickSoft',1:'trap'},shot:{0:'kick',1:'@net'},carry:{every:[0.5,'touch']}}}};
 const SND_PACK=SOUND_PACKS[SPORT.id]||SOUND_PACKS.generic;
 
 // Which group each sound is in, for the Settings check boxes.
-const SND_CAT={whistle:'whistle',whistle2:'whistle',whistleLong:'whistle',hut:'voice',
-  pass:'ball',receive:'ball',slap:'ball',tick:'ball',boards:'ball',kickSoft:'ball',trap:'ball',kick:'ball',touch:'ball',throw:'ball',catch:'ball',boot:'ball',
-  save:'goal',stickSave:'goal',net:'goal',post:'goal',glove:'goal',swish:'goal',postS:'goal',
-  carve:'move',stop:'move',pads:'move'};
-const SND_CAT_NAMES={whistle:'Coach’s whistle',voice:'Snap count (“Set… hut!”)',ball:SPORT.id==='hockey'?'Puck: passes, shots, stickhandling':'Ball: passes, shots, touches',
-  goal:SPORT.id==='hockey'?'Goalie saves, net and post':'Saves, net and post',move:SPORT.id==='hockey'?'Skates: strides and stops':'Contact: pads'};
-const sndPackCats=()=>{ const s=new Set([SND_CAT[SND_PACK.start],SND_CAT[SND_PACK.end]]); for(const m of Object.values(SND_PACK.lines)) for(const [k,v] of Object.entries(m)) s.add(SND_CAT[k==='every'?v[1]:v]||'goal'); return [...s].filter(Boolean); };
+const SND_GROUPS={whistle:['refTweet','longBlast','twoTweets','peaTrill'],voice:['hut'],
+  ball:['pass','passHard','saucer','saucerLand','receive','tick','boards','wrist','snap','slap','oneTimer','kickSoft','trap','kick','touch','throw','catch','boot'],
+  goal:['goal','stickSave','pad','glove','blockerKick','boardBang','post','gloveS','swish','postS'],
+  move:['stride','crossover','back','stop','glide','pads']};
+const SND_CAT={}; for(const [c,a] of Object.entries(SND_GROUPS)) for(const n of a) SND_CAT[n]=c;
+const SND_HOCKEY=SPORT.id==='hockey';
+const SND_CAT_NAMES={whistle:'Whistles',voice:'Snap count (“Set… hut!”)',ball:SND_HOCKEY?'Puck: passes, shots, stickhandling':'Ball: passes, shots, touches',
+  goal:SND_HOCKEY?'Goalie saves, goals, posts, boards':'Saves, net and post',move:SND_HOCKEY?'Skates: strides, crossovers, stops':'Contact: pads'};
+function sndPackCats(){ const s=new Set(['whistle']); if(SND_PACK.start==='hut') s.add('voice');
+  for(const m of Object.values(SND_PACK.lines)){ if(m.stride) s.add('move'); for(const [k,v] of Object.entries(m)){ if(k==='stride') continue; const n=k==='every'?v[1]:v; s.add(n[0]==='@'?(n==='@net'||n==='@deflect'||n==='@after'?'goal':n==='@end'?'move':'ball'):SND_CAT[n]); } }
+  return ['whistle','voice','ball','goal','move'].filter(c=>s.has(c)); }
 
 /* ---------------- settings ---------------- */
 const soundOn=()=>!!G.settings.sound;
-const sndVol=()=>{ const v=+G.settings.soundVol; return isFinite(v)&&G.settings.soundVol!=null?Math.max(0,Math.min(1,v)):0.7; };
+const sndVol=()=>{ const v=+G.settings.soundVol; return G.settings.soundVol!=null&&isFinite(v)?Math.max(0,Math.min(1,v)):0.7; };
 const sndCatOn=c=>!(G.settings.soundMute||{})[c];
 const sndOn=s=>soundOn()&&sndCatOn(SND_CAT[s]||'ball');
 
@@ -5358,125 +6047,173 @@ function sndUnlock(){ if(!soundOn()) return; sndSession(true); const c=sndAudio(
 for(const ev of ['pointerup','touchend','keydown']) document.addEventListener(ev,sndUnlock,true);
 
 // Building blocks. t: when (AudioContext time), g: loudness 0..1.
-function sndEnv(t,g,a,dur,curve=4){ const n=sndCtx.createGain(); n.gain.setValueAtTime(0.0001,t); n.gain.linearRampToValueAtTime(g,t+a); n.gain.setTargetAtTime(0.0001,t+a,dur/curve); n.connect(sndMaster); return n; }
+function sndEnv(t,g,a,dur,curve){ const n=sndCtx.createGain(); n.gain.setValueAtTime(0.0001,t); n.gain.linearRampToValueAtTime(g,t+a); n.gain.setTargetAtTime(0.0001,t+a,dur/curve); n.connect(sndMaster); return n; }
 function sndNoise(t,dur,{type='bandpass',f=1000,q=1,g=0.5,a=0.003,f2=null,curve=5}={}){
   const s=sndCtx.createBufferSource(); s.buffer=sndNoiseBuf; s.loop=true; const fl=sndCtx.createBiquadFilter(); fl.type=type; fl.frequency.setValueAtTime(f,t); fl.Q.value=q;
-  if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t+dur); s.connect(fl); fl.connect(sndEnv(t,g,a,dur,curve)); s.start(t,Math.random()*0.5); s.stop(t+dur*1.3+0.02); return fl; }
+  if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t+dur); s.connect(fl); fl.connect(sndEnv(t,g,a,dur,curve)); s.start(t,Math.random()*0.5); s.stop(t+dur*1.3+0.02); }
 function sndTone(t,dur,{f=440,f2=null,type='sine',g=0.4,a=0.002,curve=4}={}){
   const o=sndCtx.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
-  o.connect(sndEnv(t,g,a,dur,curve)); o.start(t); o.stop(t+dur+0.3); return o; }
-// A quiet overtone that follows the main tone's warble (a real whistle is not a pure tone).
-function sndOvertone(src,f,g,t,dur){ const o=sndCtx.createOscillator(), e=sndCtx.createGain(); o.frequency.value=f; e.gain.setValueAtTime(0.0001,t); e.gain.linearRampToValueAtTime(g,t+0.02); e.gain.setValueAtTime(g,t+dur-0.04); e.gain.linearRampToValueAtTime(0.0001,t+dur); o.connect(e); e.connect(sndMaster); o.start(t); o.stop(t+dur+0.05); return o; }
-// A pea whistle: a high tone warbled fast by the pea, plus a little breath.
-function sndWhistle(t,dur,{f=2850,g=0.32}={}){
-  const o=sndCtx.createOscillator(), lfo=sndCtx.createOscillator(), dep=sndCtx.createGain(), e=sndCtx.createGain();
-  o.type='sine'; o.frequency.value=f; const o2=sndOvertone(o,f*2,g*0.12,t,dur), dep2=sndCtx.createGain(); lfo.frequency.value=32; dep.gain.value=150; dep2.gain.value=300; lfo.connect(dep); dep.connect(o.frequency); lfo.connect(dep2); dep2.connect(o2.frequency);
-  const lp=sndCtx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5200; o.connect(lp); lp.connect(e); e.connect(sndMaster);
-  e.gain.setValueAtTime(0.0001,t); e.gain.linearRampToValueAtTime(g,t+0.02); e.gain.setValueAtTime(g,t+dur-0.04); e.gain.linearRampToValueAtTime(0.0001,t+dur);
-  o.start(t); lfo.start(t); o.stop(t+dur+0.05); lfo.stop(t+dur+0.05);
-  sndNoise(t,dur,{f:f*1.05,q:6,g:g*0.18,a:0.02,curve:1.2}); }
+  o.connect(sndEnv(t,g,a,dur,curve)); o.start(t); o.stop(t+dur+0.3); }
+// A held tone with a flat top (whistles, the horn). lfo: warble rate and depth in Hz (a pea whistle).
+function sndHeld(t,dur,f,g,{type='sine',lfo=0,depth=0,lp=6000}={}){
+  const o=sndCtx.createOscillator(), e=sndCtx.createGain(), fl=sndCtx.createBiquadFilter(); o.type=type; o.frequency.value=f; fl.type='lowpass'; fl.frequency.value=lp;
+  o.connect(fl); fl.connect(e); e.connect(sndMaster);
+  e.gain.setValueAtTime(0.0001,t); e.gain.linearRampToValueAtTime(g,t+0.02); e.gain.setValueAtTime(g,t+Math.max(0.03,dur-0.05)); e.gain.linearRampToValueAtTime(0.0001,t+dur);
+  if(lfo){ const l=sndCtx.createOscillator(), d=sndCtx.createGain(); l.frequency.value=lfo; d.gain.value=depth; l.connect(d); d.connect(o.frequency); l.start(t); l.stop(t+dur+0.05); }
+  o.start(t); o.stop(t+dur+0.05); }
+// A referee's pealess whistle: two close tones that beat against each other, plus breath.
+function sndRef(t,dur,g=0.26){ sndHeld(t,dur,2700,g); sndHeld(t,dur,3180,g*0.8); sndHeld(t,dur,5400,g*0.12); sndNoise(t,dur,{f:2900,q:3,g:g*0.2,a:0.02,curve:1.2}); }
+// A pea whistle: one tone warbled fast by the rolling pea, a little overtone and breath.
+function sndPea(t,dur,g=0.3){ sndHeld(t,dur,2850,g,{lfo:34,depth:170}); sndHeld(t,dur,5700,g*0.12,{lfo:34,depth:340}); sndNoise(t,dur,{f:3000,q:6,g:g*0.18,a:0.02,curve:1.2}); }
 
-// The sounds. Each plays at AudioContext time t.
+// The sounds. Each plays at AudioContext time t. Hockey's follow the list of 22 Kurt picked from.
 const SOUNDS={
-  whistle:t=>sndWhistle(t,0.55),
-  whistle2:t=>{ sndWhistle(t,0.16); sndWhistle(t+0.24,0.16); },
-  whistleLong:t=>sndWhistle(t,0.85,{f:3000}),
-  // stick on puck: a dry wooden tock, then the puck sliding away
-  pass:t=>{ sndNoise(t,0.025,{f:2600,q:3,g:0.55}); sndTone(t,0.05,{f:820,f2:600,g:0.35}); sndNoise(t+0.01,0.22,{type:'lowpass',f:900,g:0.05,a:0.02,curve:2}); },
+  // whistles (1-4)
+  refTweet:t=>sndRef(t,0.3),
+  longBlast:t=>sndRef(t,1.1,0.3),
+  twoTweets:t=>{ sndRef(t,0.14); sndRef(t+0.22,0.14); },
+  peaTrill:t=>sndPea(t,0.6),
+  // passes (5-8): stick on puck, a dry wooden tock, then the puck sliding away
+  pass:t=>{ sndNoise(t,0.025,{f:2600,q:3,g:0.5}); sndTone(t,0.05,{f:820,f2:600,g:0.32}); sndNoise(t+0.01,0.22,{type:'lowpass',f:900,g:0.05,a:0.02,curve:2}); },
+  passHard:t=>{ sndNoise(t,0.03,{f:3200,q:1.5,g:0.8}); sndTone(t,0.06,{f:950,f2:620,g:0.45}); sndTone(t,0.05,{f:230,f2:110,g:0.3}); sndNoise(t+0.01,0.3,{type:'lowpass',f:1100,g:0.08,a:0.02,curve:2}); },
+  saucer:t=>{ sndNoise(t,0.02,{f:2400,q:3,g:0.35}); sndTone(t,0.04,{f:700,f2:520,g:0.22}); sndNoise(t+0.03,0.32,{f:700,f2:2200,q:1.5,g:0.1,a:0.08,curve:2}); },
+  saucerLand:t=>{ sndNoise(t,0.04,{type:'lowpass',f:1600,g:0.35}); sndTone(t,0.06,{f:300,f2:150,g:0.3}); sndNoise(t+0.02,0.2,{type:'lowpass',f:800,g:0.05,curve:2}); },
   receive:t=>{ sndNoise(t,0.02,{f:2100,q:3,g:0.3}); sndTone(t,0.04,{f:650,f2:480,g:0.25}); },
   tick:t=>{ sndNoise(t,0.012,{f:3000,q:4,g:0.16}); sndTone(t,0.025,{f:1100,g:0.08}); },
   boards:t=>{ sndTone(t,0.18,{f:95,f2:60,g:0.5}); sndNoise(t,0.12,{type:'lowpass',f:500,g:0.35}); sndNoise(t,0.3,{f:180,q:3,g:0.12,curve:2}); },
-  // slap shot: the blade cracking the ice and puck, a low thwack under it
-  slap:t=>{ sndNoise(t,0.05,{f:2600,q:0.6,g:0.75,a:0.001}); sndTone(t,0.09,{f:210,f2:70,g:0.55}); sndTone(t+0.004,0.06,{f:1250,f2:900,g:0.2,type:'triangle'}); },
-  save:t=>{ sndTone(t,0.14,{f:130,f2:55,g:0.6}); sndNoise(t,0.1,{type:'lowpass',f:700,g:0.45}); },           // pad
-  stickSave:t=>{ sndTone(t,0.07,{f:1150,f2:980,g:0.3,type:'triangle'}); sndTone(t,0.07,{f:1720,g:0.15}); sndNoise(t,0.03,{f:2400,q:2,g:0.45}); },
-  net:t=>{ sndNoise(t,0.4,{f:1400,q:1.2,g:0.22,a:0.01,curve:2.5}); sndNoise(t,0.08,{type:'lowpass',f:400,g:0.3}); },
-  post:t=>{ [[880,0.25],[2010,0.14],[3240,0.08],[4430,0.05]].forEach(([f,g])=>sndTone(t,0.9,{f,g,curve:3})); sndNoise(t,0.01,{type:'highpass',f:3000,g:0.4}); },
-  carve:t=>sndNoise(t,0.2,{f:4600,q:2,g:0.06,a:0.05,f2:3600,curve:3}),
-  stop:t=>{ sndNoise(t,0.32,{f:3800,q:0.8,g:0.16,a:0.02,curve:3}); sndNoise(t,0.12,{type:'lowpass',f:700,g:0.08}); },
+  // skating (9-12)
+  stride:t=>sndNoise(t,0.17,{f:4300,q:1.5,g:0.055,a:0.045,f2:3400,curve:3}),
+  crossover:t=>{ sndNoise(t,0.1,{f:5000,q:1.8,g:0.06,a:0.02,f2:4000,curve:3}); sndNoise(t+0.07,0.06,{f:3600,q:2,g:0.03,curve:3}); },
+  back:t=>sndNoise(t,0.22,{f:3600,q:1.2,g:0.045,a:0.08,f2:4400,curve:3}),
+  stop:t=>{ sndNoise(t,0.34,{f:3800,q:0.8,g:0.17,a:0.02,curve:3}); sndNoise(t,0.12,{type:'lowpass',f:700,g:0.08}); },
+  glide:t=>sndNoise(t,0.7,{f:6000,q:0.7,g:0.03,a:0.12,curve:2}),
+  // shots (13-17)
+  wrist:t=>{ sndNoise(t,0.06,{f:900,f2:2600,q:1.2,g:0.12,a:0.02,curve:3}); sndNoise(t+0.05,0.025,{f:2600,q:2,g:0.5}); sndTone(t+0.05,0.05,{f:760,f2:520,g:0.3}); },
+  snap:t=>{ sndNoise(t,0.035,{f:2800,q:0.8,g:0.65,a:0.001}); sndTone(t,0.06,{f:260,f2:90,g:0.42}); sndTone(t,0.04,{f:1100,f2:800,g:0.18,type:'triangle'}); },
+  // slap shot: the wind-up whoosh, then the blade cracking the ice and puck, and the stick flexing
+  slap:t=>{ sndNoise(t,0.22,{f:500,f2:2400,q:1.3,g:0.13,a:0.12,curve:2}); const c=t+0.22;
+    sndNoise(c,0.05,{f:2600,q:0.6,g:0.85,a:0.001}); sndTone(c,0.09,{f:210,f2:70,g:0.6}); sndTone(c+0.004,0.06,{f:1250,f2:900,g:0.2,type:'triangle'}); sndTone(c+0.01,0.18,{f:150,f2:120,g:0.12,type:'triangle'}); },
+  oneTimer:t=>{ sndNoise(t,0.05,{f:2600,q:0.6,g:0.85,a:0.001}); sndTone(t,0.09,{f:220,f2:70,g:0.6}); sndTone(t+0.004,0.06,{f:1300,f2:900,g:0.2,type:'triangle'}); },
+  // goal: the twine ripples, then the horn
+  goal:t=>{ sndNoise(t,0.45,{f:1400,q:1.2,g:0.25,a:0.01,curve:2.5}); sndNoise(t,0.08,{type:'lowpass',f:400,g:0.3});
+    const h=t+0.35; sndHeld(h,1.2,185,0.16,{type:'sawtooth',lp:1400}); sndHeld(h,1.2,233,0.13,{type:'sawtooth',lp:1400}); sndHeld(h,1.2,277,0.1,{type:'sawtooth',lp:1400}); },
+  // goalie (18-22)
+  stickSave:t=>{ sndTone(t,0.07,{f:1150,f2:980,g:0.3,type:'triangle'}); sndTone(t,0.07,{f:1720,g:0.15}); sndNoise(t,0.03,{f:2400,q:2,g:0.45}); sndNoise(t+0.03,0.35,{type:'lowpass',f:900,g:0.06,a:0.03,curve:2}); },
+  pad:t=>{ sndTone(t,0.14,{f:130,f2:55,g:0.6}); sndNoise(t,0.1,{type:'lowpass',f:700,g:0.45}); },
+  glove:t=>{ sndNoise(t,0.04,{f:1500,q:1,g:0.6}); sndTone(t,0.07,{f:220,f2:120,g:0.4}); },
+  blockerKick:t=>{ sndTone(t,0.1,{f:160,f2:70,g:0.5}); sndNoise(t,0.07,{type:'lowpass',f:900,g:0.4}); SOUNDS.boardBang(t+0.45); },
+  boardBang:t=>{ sndTone(t,0.26,{f:85,f2:45,g:0.8}); sndNoise(t,0.2,{type:'lowpass',f:450,g:0.5}); sndNoise(t+0.01,0.5,{f:2200,q:2,g:0.06,curve:2}); sndNoise(t,0.4,{f:170,q:3,g:0.16,curve:2}); },
+  post:t=>{ [[880,0.25],[2010,0.14],[3240,0.08],[4430,0.05]].forEach(([f,g])=>sndTone(t,0.9,{f,g,curve:3})); sndNoise(t,0.01,{type:'highpass',f:3000,g:0.4}); SOUNDS.boards(t+0.4); },
   // soccer: foot on ball, ball into the net
   kickSoft:t=>{ sndTone(t,0.08,{f:150,f2:60,g:0.5}); sndNoise(t,0.012,{type:'lowpass',f:2500,g:0.35}); },
   kick:t=>{ sndTone(t,0.12,{f:170,f2:50,g:0.8}); sndNoise(t,0.02,{type:'lowpass',f:3000,g:0.6}); },
   trap:t=>{ sndTone(t,0.06,{f:110,f2:70,g:0.35}); sndNoise(t,0.03,{type:'lowpass',f:900,g:0.15}); },
-  touch:t=>{ sndTone(t,0.045,{f:130,f2:80,g:0.2}); },
-  glove:t=>{ sndNoise(t,0.05,{f:1300,q:1,g:0.55}); sndTone(t,0.08,{f:180,f2:90,g:0.35}); },
-  swish:t=>{ sndNoise(t,0.45,{f:2600,q:0.9,f2:900,g:0.3,a:0.02,curve:3}); },
-  postS:t=>{ [[620,0.3],[1490,0.16],[2700,0.08]].forEach(([f,g])=>sndTone(t,0.6,{f,g,curve:3})); },
+  touch:t=>sndTone(t,0.045,{f:130,f2:80,g:0.2}),
+  gloveS:t=>{ sndNoise(t,0.05,{f:1300,q:1,g:0.55}); sndTone(t,0.08,{f:180,f2:90,g:0.35}); },
+  swish:t=>sndNoise(t,0.45,{f:2600,q:0.9,f2:900,g:0.3,a:0.02,curve:3}),
+  postS:t=>[[620,0.3],[1490,0.16],[2700,0.08]].forEach(([f,g])=>sndTone(t,0.6,{f,g,curve:3})),
   // football: the throw spinning away, the catch, a boot, pads popping
   throw:t=>{ sndNoise(t,0.28,{f:500,f2:1600,q:2,g:0.12,a:0.05,curve:2}); sndTone(t,0.05,{f:180,f2:90,g:0.25}); },
   catch:t=>{ sndTone(t,0.07,{f:240,f2:95,g:0.5}); sndNoise(t,0.025,{f:1100,q:1.5,g:0.35}); },
   boot:t=>{ sndTone(t,0.14,{f:150,f2:45,g:0.85}); sndNoise(t,0.03,{type:'lowpass',f:2600,g:0.65}); },
   pads:t=>{ sndNoise(t,0.05,{f:1300,q:0.9,g:0.6}); sndTone(t,0.1,{f:95,f2:55,g:0.5}); sndNoise(t+0.008,0.02,{f:2600,q:3,g:0.25}); },
-  hut:()=>{}, // spoken, see sayHut()
+  hut:()=>{}, // spoken, see sndSayHut()
 };
+// How far before the line starts a sound begins (the slap shot's wind-up), so the crack lands on time.
+const SND_PRE={slap:0.22};
 // "Set… hut!": spoken by the device's own voice, so it is never recorded into a video.
 function sndSayHut(){ try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance('Set. Hut!'); u.rate=1.15; u.pitch=0.8; u.volume=sndVol(); speechSynthesis.speak(u); }catch(e){} }
 
 const sndLastAt={};
-function sndPlay(name,when=0){ if(!sndOn(name)) return; const c=sndAudio(); if(!c) return;
+function sndPlay(name,when=0){ if(!sndOn(name)) return; const c=sndAudio(); if(!c||!SOUNDS[name]) return;
   if(name==='hut') return sndSayHut();
-  const now=c.currentTime, w=performance.now()/1000; if(sndLastAt[name]&&w-sndLastAt[name]<0.06&&!when) return; sndLastAt[name]=w; // many players at once: one tap, not ten
-  try{ SOUNDS[name](now+0.005+when); }catch(e){} }
+  const w=performance.now()/1000; if(sndLastAt[name]&&w-sndLastAt[name]<0.06&&!when) return; sndLastAt[name]=w; // many players at once: one tap, not ten
+  try{ SOUNDS[name](c.currentTime+0.005+when); }catch(e){} }
 
-/* ---------------- drill events ---------------- */
+/* ---------------- picking the right sound from the drill ---------------- */
 const sndGoalie=o=>o&&o.type==='player'&&/^(G|GK)$/.test(o.role||'');
-// goals: the nets a pack draws on its own (hockey's two), plus any the coach placed.
+const sndHash=s=>[...String(s||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+// The nets a pack draws on its own (hockey's two), plus any the coach placed.
 const sndNets=()=>(G.drill.nets!==false&&SND_PACK.goals||[]).concat(G.drill.objects.filter(o=>o.type==='net').map(o=>({x:o.x,y:o.y,rot:o.rot||0,hw:3})));
-// Where a shot ends: next to a goalie, a save (stick or pad, picked by the line so a drill always
-// sounds the same); right at a post, a ping; otherwise into the net.
-function sndAtNet(tr,pos,mid){
-  const pts=tr.S.pts, e=mid?pts[Math.min(pts.length-1,tr.midI||0)]:pts[pts.length-1];
-  let best=null, bd=9; for(const o of G.drill.objects){ if(!sndGoalie(o)) continue; const p=pos[o.id]||o; const d=Math.hypot(p.x-e.x,p.y-e.y); if(d<bd){ bd=d; best=o; } }
-  if(best||mid){ const sv=SND_PACK.save; if(!sv.length) return SND_PACK.net; const h=[...String(tr.l.id||'')].reduce((a,c)=>a+c.charCodeAt(0),0); return sv[h%sv.length]; }
+const sndNearBoards=p=>{ const W=AI_PACK.w, H=AI_PACK.h, m=5; return p.x<m||p.y<m||p.x>W-m||p.y>H-m; };
+const sndDistSeg=(p,a,b)=>{ const dx=b.x-a.x, dy=b.y-a.y, L=dx*dx+dy*dy||1, u=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/L)); return Math.hypot(a.x+u*dx-p.x,a.y+u*dy-p.y); };
+// A pass is a saucer when another player stands across its path (not near either end).
+function sndSaucer(tr,pos){ const a=tr.l.points[0], b=tr.l.points[tr.l.points.length-1], L=Math.hypot(b.x-a.x,b.y-a.y); if(L<15) return false;
+  return G.drill.objects.some(o=>{ if(o.type!=='player'||o.id===tr.actor) return false; const p=pos[o.id]||o; return Math.hypot(p.x-a.x,p.y-a.y)>6&&Math.hypot(p.x-b.x,p.y-b.y)>6&&sndDistSeg(p,a,b)<3.5; }); }
+// What a shot ends at: a goalie close by makes a save (kind picked by the line, so a drill always
+// sounds the same); a shot right at a post rings it first. Otherwise it is a goal.
+function sndAtNet(tr,pos,e){
   for(const n of sndNets()){ const along=Math.abs((n.rot%180)?e.x-n.x:e.y-n.y), across=Math.abs((n.rot%180)?e.y-n.y:e.x-n.x); if(across<4&&Math.abs(along-n.hw)<0.8) return SND_PACK.post; }
+  for(const o of G.drill.objects){ if(!sndGoalie(o)) continue; const p=pos[o.id]||o; if(Math.hypot(p.x-e.x,p.y-e.y)<9){ const sv=SND_PACK.save; return sv.length?sv[sndHash(tr.l.id)%sv.length]:SND_PACK.net; } }
   return SND_PACK.net; }
+function sndPick(name,tr,st,endP){
+  if(name==='@whistle') return G.settings.soundWhistle==='pea'?'peaTrill':'refTweet';
+  if(!name||name[0]!=='@') return name;
+  const len=tr.S.len, pts=tr.S.pts, end=pts[pts.length-1];
+  switch(name){
+    case '@pass': return sndSaucer(tr,st.startPos)?'saucer':len>60?'passHard':'pass';
+    case '@recv': return sndSaucer(tr,st.startPos)?'saucerLand':'receive';
+    case '@shot': return len<25?'wrist':len<45?'snap':'slap';
+    case '@net': return sndAtNet(tr,endP,end);
+    // a rebound hits the goalie at its bend: stick, pad or glove; where it ends says what comes next
+    case '@deflect': return ['stickSave','pad','glove'][sndHash(tr.l.id)%3];
+    case '@after': return sndNearBoards(end)?'boardBang':'receive';
+    case '@end': return tr.l.stop?'stop':len>25?'glide':null;
+  }
+  return null; }
+// Skating strides along a line: steady strides on the straight, quicker crossovers through a turn.
+function sndStrides(tr,out,kind){ const d0=tr.delay||0, mv=tr.move||tr.dur, S=tr.S, n=S.pts.length; if(S.len<4) return;
+  const hd=i=>{ const a=S.pts[Math.max(0,i-3)], b=S.pts[Math.min(n-1,i+3)]; return Math.atan2(b.y-a.y,b.x-a.x); };
+  let x=0.12;
+  while(x<mv-0.15){ const i=Math.min(n-1,Math.round((x/mv)*(n-1))), j=Math.min(n-1,i+15); let dh=Math.abs(hd(j)-hd(i)); if(dh>Math.PI) dh=2*Math.PI-dh;
+    const turn=kind!=='back'&&dh>0.3; out.push({t:d0+x,name:kind==='back'?'back':turn?'crossover':'stride'}); x+=kind==='back'?0.5:turn?0.27:0.42; } }
 // The role of the player a line starts at, for SND_PACK.from.
 function sndFromRole(st,tr){ const f=SND_PACK.from; if(!f) return null; const p0=tr.l.points[0];
   for(const o of G.drill.objects){ if(o.type!=='player'||!f[o.role]) continue; const q=st.startPos[o.id]||o; if(Math.hypot(q.x-p0.x,q.y-p0.y)<3) return f[o.role][tr.l.kind]||null; } return null; }
-// The moments in one step that make a sound: [{t, name}] in step time, sorted.
-function stepEvents(st){
-  if(st._snd) return st._snd; const out=[];
+// The moments in one step that make a sound: [{t, name}] in step time, sorted. Names are final.
+function stepEvents(steps,si){
+  const st=steps[si]; if(st._snd) return st._snd; const out=[];
+  let endP=steps[si+1]&&steps[si+1].startPos; if(!endP){ endP={...st.startPos}; for(const tr of st.tracks) if(tr.actor){ const e=tr.S.pts[tr.S.pts.length-1]; endP[tr.actor]={x:e.x,y:e.y}; } }
+  const add=(t,n)=>{ if(n) out.push({t:t-(SND_PRE[n]||0),name:n}); };
   for(const tr of st.tracks){ const m=sndFromRole(st,tr)||SND_PACK.lines[tr.l.kind]; if(!m) continue; const d0=tr.delay||0, mv=tr.move||tr.dur;
-    if(m.mid&&tr.l.points.length>2){ const b=tr.l.points[1]; let bi=0, bd=1e9; tr.S.pts.forEach((q,i)=>{ const dd=Math.hypot(q.x-b.x,q.y-b.y); if(dd<bd){ bd=dd; bi=i; } }); tr.midI=bi;
-      out.push({t:d0+mv*(tr.S.cum[bi]/(tr.S.len||1)),name:m.mid,tr,mid:true}); }
-    if(m[0]) out.push({t:d0,name:m[0],tr});
-    if(m[1]&&!(tr.l.kind==='skate'&&tr.S.len<12)) out.push({t:d0+mv,name:m[1],tr});
-    if(m.every){ const [ev,nm]=m.every; for(let x=d0+ev*0.5;x<d0+mv-0.05;x+=ev) out.push({t:x,name:nm,tr}); } }
+    if(m.mid&&tr.l.points.length>2){ const b=tr.l.points[1]; let bi=0, bd=1e9; tr.S.pts.forEach((q,i)=>{ const dd=Math.hypot(q.x-b.x,q.y-b.y); if(dd<bd){ bd=dd; bi=i; } });
+      add(d0+mv*(tr.S.cum[bi]/(tr.S.len||1)),sndPick(m.mid,tr,st,endP)); }
+    if(m[0]) add(d0,sndPick(m[0],tr,st,endP));
+    if(m[1]) add(d0+mv,sndPick(m[1],tr,st,endP));
+    if(m.every){ const [ev,nm]=m.every; for(let x=d0+ev*0.5;x<d0+mv-0.05;x+=ev) add(x,nm); }
+    if(m.stride&&tr.actor) sndStrides(tr,out,m.stride); }
   out.sort((a,b)=>a.t-b.t); st._snd=out; return out; }
-// '@net' and '@save' are decided where the players are at that moment.
-function sndResolve(ev,pos){ return ev.name==='@net'?sndAtNet(ev.tr,pos,false):ev.name==='@save'?sndAtNet(ev.tr,pos,true):ev.name; }
-// End-of-step positions (startPos of the next step, or the last track ends).
-const sndEndPos=(steps,si)=>steps[si+1]?steps[si+1].startPos:(G.frame&&G.frame.pos)||steps[si].startPos;
 
 /* ---------------- following the animation ---------------- */
 let sndLast=null;
-function sndFire(steps,si,from,to){ for(const ev of stepEvents(steps[si])) if(ev.t>from&&ev.t<=to) sndPlay(sndResolve(ev,sndEndPos(steps,si))); }
+function sndFire(steps,si,from,to){ for(const ev of stepEvents(steps,si)) if(ev.t>from&&ev.t<=to) sndPlay(ev.name); }
+const sndStart=()=>sndPick(SND_PACK.start);
 function sndOnFrame(){
   const A=G.A; if(!A){ sndLast=null; return; }
   if(!soundOn()||G.sndQuiet){ sndLast={A,si:A.si,t:A.t,done:A.done}; return; }
-  const fresh=!sndLast||sndLast.A!==A;
-  if(fresh||A.si<sndLast.si||(A.si===sndLast.si&&A.t<sndLast.t-1e-6)){ // a new run, a loop, or ⏮ / ◀︎
-    if(A.playing&&A.si===0&&A.t<=0){ sndPlay(SND_PACK.start); }
+  const fresh=!sndLast||sndLast.A!==A, wrap=!fresh&&A.si<sndLast.si;
+  if(fresh||wrap||(A.si===sndLast.si&&A.t<sndLast.t-1e-6)){ // a new run, ⟲ Loop starting over, or ⏮ / ◀︎
+    if(A.playing&&A.si===0&&A.t<=0) sndPlay(wrap&&G.loop?SND_PACK.loop:sndStart());
     sndLast={A,si:A.si,t:fresh&&A.t>=0?A.t-1e-6:A.t,done:A.done}; if(!fresh||A.t<0) return; }
   for(let s=sndLast.si;s<=A.si;s++){ const st=A.steps[s]; if(!st) break; sndFire(A.steps,s,s===sndLast.si?sndLast.t:-1e9,s===A.si?A.t:st.dur+1); }
   if(A.done&&!sndLast.done) sndPlay(SND_PACK.end);
   sndLast={A,si:A.si,t:A.t,done:A.done}; }
 G.hooks.frame.push(sndOnFrame);
 // Lead-in: the whistle (or "Set… hut!") sounds before the first step moves.
-G.hooks.lead=()=>soundOn()&&sndCatOn(SND_CAT[SND_PACK.start])?SND_PACK.lead:0;
+G.hooks.lead=()=>soundOn()&&sndOn(sndStart())?SND_PACK.lead:0;
 
 /* ---------------- 🎬 video: the same sounds, recorded with the picture ---------------- */
-// video.js gives us its timeline (step i runs from bounds[i].start for steps[i].dur, in video
-// seconds) and the playback speed; we schedule every sound on the clock and return an audio track.
+// video.js and view3d.js give us their timeline (step i runs from bounds[i].start for steps[i].dur,
+// in video seconds) and the speed; we schedule every sound on the clock and return an audio track.
 G.hooks.videoAudio=(steps,bounds,lead,total,speed)=>{
   if(!soundOn()) return null; const c=sndAudio(); if(!c||!c.createMediaStreamDestination) return null;
   sndRecDest=c.createMediaStreamDestination(); sndMaster._comp.connect(sndRecDest);
   // The video's sounds go through their own gain, so Cancel can silence the ones still to come.
   const keep=sndMaster, bus=c.createGain(); bus.connect(keep); bus._comp=keep._comp; sndMaster=bus;
   const t0=0.15, sp=speed||1;
-  const at=(vt,name)=>{ if(!sndOn(name)||name==='hut') return; try{ SOUNDS[name](c.currentTime+t0+vt/sp); }catch(e){} };
-  if(SND_PACK.start!=='hut') at(Math.max(0,lead-0.65),SND_PACK.start);
-  bounds.forEach((b,i)=>{ for(const ev of stepEvents(steps[i])) at(b.start+Math.max(0,ev.t),sndResolve(ev,sndEndPos(steps,i))); });
+  const at=(vt,name)=>{ if(!name||!sndOn(name)||name==='hut') return; try{ SOUNDS[name](c.currentTime+t0+Math.max(0,vt)/sp); }catch(e){} };
+  at(lead-0.65,sndStart());
+  bounds.forEach((b,i)=>{ for(const ev of stepEvents(steps,i)) at(b.start+ev.t,ev.name); });
   at(bounds[bounds.length-1].end+0.2,SND_PACK.end);
   sndMaster=keep; const dest=sndRecDest, tr=dest.stream.getAudioTracks()[0];
   return {track:tr,stop:()=>{ try{ bus.disconnect(); keep._comp.disconnect(dest); }catch(e){} sndRecDest=null; }}; };
@@ -5486,7 +6223,11 @@ const sndCss=document.createElement('style'); sndCss.textContent=`
 #btnSound{min-width:44px}#btnSound .lb{margin-left:3px}
 @media (max-width:520px){#btnSound .lb{display:none}}
 .sndrow{display:flex;align-items:center;gap:10px;margin:8px 0}.sndrow input[type=range]{flex:1;min-width:0}
-.sndcats label{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}`;
+.sndcats label{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.sndboard{list-style:none;margin:6px 0;padding:0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}
+.sndboard li{display:flex;align-items:center;gap:8px;padding:2px 8px 2px 4px;border-top:1px solid #eef2f7;font-size:14px}.sndboard li:first-child{border-top:0}
+.sndboard li.on{background:#e0f2fe}.sndboard button{border:0;background:none;min-width:40px;height:40px;font-size:16px;border-radius:8px}
+.sndboard b{color:#64748b;font-weight:600;min-width:22px;text-align:right}`;
 document.head.appendChild(sndCss);
 function sndRenderBtn(){ const b=$('#btnSound'); if(!b) return; const on=soundOn(); b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
   b.innerHTML=`${on?'🔊':'🔇'}<span class="lb">Sound</span>`; b.title=on?'Sounds on: tap to mute':'Sounds off: tap to hear the drill'; }
@@ -5494,25 +6235,42 @@ function sndRenderBtn(){ const b=$('#btnSound'); if(!b) return; const on=soundOn
   const b=document.createElement('button'); b.className='ab'; b.id='btnSound'; b.dataset.act='soundTog'; b.setAttribute('aria-label','Drill sounds');
   if(ref) bar.insertBefore(b,ref); else bar.appendChild(b); sndRenderBtn(); })();
 ACT.soundTog=()=>{ G.settings.sound=!soundOn(); saveSettings(); sndSession(soundOn()); sndRenderBtn(); sndSyncPane();
-  if(soundOn()){ sndUnlock(); sndPlay(SND_PACK.start==='hut'?'whistleLong':SND_PACK.start); toast(`🔊 Sounds on${/iPhone|iPad/.test(navigator.userAgent)?'. No sound? Turn the volume up':''}. Volume and which sounds: ⚙︎ Settings → Playback`); }
+  if(soundOn()){ sndUnlock(); const s=sndStart(); sndPlay(s==='hut'?'refTweet':s); toast(`🔊 Sounds on${/iPhone|iPad/.test(navigator.userAgent)?'. No sound? Turn the volume up':''}. Volume and which sounds: ⚙︎ Settings → Playback`); }
   else { try{ speechSynthesis.cancel(); }catch(e){} toast('🔇 Sounds off'); } };
-ACT.soundTest=()=>{ sndUnlock(); const demo=[SND_PACK.start,...new Set(Object.values(SND_PACK.lines).flatMap(m=>[m[0],m.mid,m[1],m.every&&m.every[1]]).filter(n=>n&&n[0]!=='@')),...PACK.save,SND_PACK.net,SND_PACK.post,SND_PACK.end];
-  const was=G.settings.sound; G.settings.sound=true; let k=0; for(const n of demo){ if(!sndOn(n)) continue; if(n==='hut'){ sndPlay(n); k+=1.2; continue; } sndPlay(n,k); k+=n.startsWith('whistle')?0.9:0.45; } G.settings.sound=was; };
+
+// The sound board: every sound this sport makes, one ▶︎ each, and ▶︎ Hear them all.
+const SND_LABEL={peaTrill:'Whistle',twoTweets:'Two quick tweets',refTweet:'Short whistle',longBlast:'Long whistle',hut:'“Set… hut!”',kickSoft:'Pass (kick)',trap:'Trap',kick:'Shot (kick)',touch:'Dribble touch',
+  gloveS:'Keeper’s gloves',swish:'Into the net',postS:'Off the post',throw:'Throw',catch:'Catch',boot:'Kick',pads:'Pads (block)'};
+function sndDemo(){ if(SND_PACK.demo) return SND_PACK.demo; const seen=new Set(), d=[];
+  const push=n=>{ if(!n||n[0]==='@'||seen.has(n)) return; seen.add(n); d.push([SND_LABEL[n]||n,[[n,0]]]); };
+  push(SND_PACK.start); for(const m of Object.values(SND_PACK.lines)) for(const [k,v] of Object.entries(m)) if(k!=='stride') push(k==='every'?v[1]:v);
+  SND_PACK.save.forEach(push); push(SND_PACK.net); push(SND_PACK.post); push(SND_PACK.end); push(SND_PACK.loop); return d; }
+let sndDemoRun=0;
+function sndPlayDemo(i){ const it=sndDemo()[i]; if(!it) return 0; const was=G.settings.sound, mute=G.settings.soundMute; G.settings.sound=true; G.settings.soundMute={}; sndUnlock(); let end=0;
+  for(const [n,dt] of it[1]){ if(n==='hut'){ sndSayHut(); end=Math.max(end,1.2); continue; } sndPlay(n,dt+0.001); end=Math.max(end,dt+(/Blast|Trill|goal|post|glide|Tweet|blocker/.test(n)?1.1:0.5)); }
+  G.settings.sound=was; G.settings.soundMute=mute; document.querySelectorAll('.sndboard li').forEach((li,j)=>li.classList.toggle('on',j===i)); return end; }
+ACT.soundOne=b=>{ sndDemoRun++; sndPlayDemo(+b.dataset.v); };
+ACT.soundTest=()=>{ const run=++sndDemoRun, n=sndDemo().length; let i=0;
+  const next=()=>{ if(run!==sndDemoRun||i>=n||!$('.sndboard')){ document.querySelectorAll('.sndboard li').forEach(li=>li.classList.remove('on')); return; }
+    const li=document.querySelectorAll('.sndboard li')[i]; if(li) li.scrollIntoView({block:'nearest'}); const d=sndPlayDemo(i++); setTimeout(next,(d+0.45)*1000); }; next(); };
 
 /* ---------------- Settings → Playback ---------------- */
-function sndSyncPane(){ const c=$('#sSnd'); if(c) c.checked=soundOn(); const box=$('#sndMore'); if(box) box.hidden=!soundOn(); }
+function sndSyncPane(){ const c=$('#sSnd'); if(c) c.checked=soundOn(); }
 G.hooks.settings.push(()=>{
   const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sSnd')) return; const mute=G.settings.soundMute||{};
   p.insertAdjacentHTML('beforeend',`<div data-feat="sound"><h4>🔊 Sounds</h4>
   <label class="chk"><input type="checkbox" id="sSnd"> Play sounds while a drill plays</label>
-  <div id="sndMore"><div class="sndrow"><span>🔈</span><input type="range" id="sSndVol" min="0" max="100" step="5" aria-label="Volume"><span>🔊</span></div>
+  <div class="sndrow"><span>🔈</span><input type="range" id="sSndVol" min="0" max="100" step="5" aria-label="Volume"><span>🔊</span></div>
+  ${SND_PACK.whistles?`<div class="mgrid" style="grid-template-columns:auto 1fr"><span>Start whistle</span><select id="sSndWh">${SND_PACK.whistles.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></div>`:''}
   <div class="sndcats">${sndPackCats().map(c=>`<label><input type="checkbox" data-scat="${c}"${mute[c]?'':' checked'}> ${SND_CAT_NAMES[c]}</label>`).join('')}</div>
-  <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="soundTest">▶︎ Hear them all</button></div></div>
-  <p class="note" style="margin-top:4px">Off at first on every device. The 🔊 button on the play bar turns them on and off. ${SND_PACK.start==='hut'?'“Set… hut!” uses this device’s voice and is left out of 🎬 videos; the other sounds are in videos too.':'Sounds are in 🎬 videos too.'}</p></div>`);
+  <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="soundTest">▶︎ Hear them all</button></div>
+  <ol class="sndboard">${sndDemo().map(([l],i)=>`<li><button data-act="soundOne" data-v="${i}" aria-label="Play ${esc(l)}">▶︎</button><b>${i+1}</b><span>${esc(l)}</span></li>`).join('')}</ol>
+  <p class="note" style="margin-top:4px">Off at first on every device. The 🔊 button on the play bar turns them on and off. Each line picks its own sound${SND_HOCKEY?': a pass over 60 ft is a hard pass, a pass over a player is a saucer, the shot’s distance picks wrist, snap or slap, a goalie where the shot ends makes a save, and a rebound that ends at the boards bangs them':''}. ${SND_PACK.start==='hut'?'“Set… hut!” uses this device’s voice and is left out of 🎬 videos; the other sounds are in videos too.':'Sounds are in 🎬 videos too.'}</p></div>`);
   const v=$('#sSndVol'); v.value=String(Math.round(sndVol()*100)); sndSyncPane();
   $('#sSnd').addEventListener('change',e=>{ if(!!e.target.checked!==soundOn()) ACT.soundTog(); });
   v.addEventListener('input',()=>{ G.settings.soundVol=(+v.value)/100; if(sndMaster) sndMaster.gain.value=sndVol()*0.9; });
-  v.addEventListener('change',()=>{ saveSettings(); sndPlay(SND_PACK.lines.pass?SND_PACK.lines.pass[0]:SND_PACK.start); });
+  v.addEventListener('change',()=>{ saveSettings(); sndPlayDemo(SND_HOCKEY?4:1); });
+  const wh=$('#sSndWh'); if(wh){ wh.value=G.settings.soundWhistle==='pea'?'pea':'tweet'; wh.addEventListener('change',()=>{ G.settings.soundWhistle=wh.value; saveSettings(); sndPlayDemo(wh.value==='pea'?3:0); }); }
   p.querySelectorAll('[data-scat]').forEach(x=>x.addEventListener('change',()=>{ const m={...(G.settings.soundMute||{})}; if(x.checked) delete m[x.dataset.scat]; else m[x.dataset.scat]=true; G.settings.soundMute=m; saveSettings(); }));
 });
 
@@ -5541,13 +6299,14 @@ const lvOf=id=>LEVELS.find(l=>l.id===id)||LEVELS[1];
 const has3D=()=>!!document.querySelector('#camSeg [data-v="3d"]');
 const PRO_TOOLS=SPORT.proTools||[]; // sport.js: line types and people only Pro shows (hockey: Lane, One-timer…)
 const FEATURES=[
-  {id:'ai',min:'coach',say:'✨ AI tools: describe a drill, change it, plan a practice, 📷 photo to drill',
+  {id:'ai',min:'coach',say:'✨ AI tools: describe a drill, change it, plan a practice or a 📅 season, 📷 photo to drill',
    sel:['[data-act=menuSub][data-v=ai]','[data-act^=ai]','[data-act=pbAI]','.stabs [data-v=ai]']},
   {id:'playbook',min:'coach',say:'Playbook tab',has:()=>G.pbOptional&&!!document.querySelector('.pbtabs'),sel:['body.pbopt .pbtabs']},
   {id:'routes',min:'coach',say:'↗ Route tree and 🧱 blocking calls for the whole line',has:()=>!!ACT.fbRoute,sel:['[data-act=fbRoute]','[data-act=fbBlock]']},
   {id:'stations',min:'coach',say:'Stations and rotations',has:()=>true,sel:['#stnBox']},
   {id:'roster',min:'coach',say:'👥 Team roster, names on players, attendance and groups',has:()=>true,
    sel:['[data-feat~=roster]','[data-act=assignRoster]','[data-act=team]','[data-act=attend]','[data-act=useLines]','#teamBox','[data-act=teamTab]']},
+  {id:'bench',min:'coach',say:'🏟 Bench mode: big buttons and a huge timer for the bench or sideline',has:()=>!!ACT.bench,sel:['[data-act=bench]']},
   {id:'parents',min:'coach',say:'👪 Parent & player link',has:()=>!!ACT.parentLink,sel:['[data-act=parentLink]','[data-act=openLastTeam]']},
   {id:'exchange',min:'coach',say:'🌐 Drill exchange',has:()=>!!ACT.exOpen,sel:['[data-act=exOpen]','[data-act=exSend]','[data-act=exLib]','[data-act=exTab]']},
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
@@ -5663,6 +6422,73 @@ setTimeout(()=>maybeAsk(),2600); // after the splash (2.2 s)
 // Test and console hooks.
 window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,maybeAsk};
 
+/* ---------- shared/planner/stats.js ---------- */
+// 📊 Usage counts with GoatCounter (goatcounter.com): which features coaches actually use.
+// Privacy first: no cookies, nothing stored about the person, no third-party script, and no
+// plan, drill, roster or typed text ever leaves the device. Each count is one image request
+// to GoatCounter with a path such as /hockey/use/run-practice. GoatCounter itself keeps no
+// IP addresses or personal data.
+//
+// What is counted: one page view per app open, the level in use (🟢🔵🟣) once per session,
+// and the first use in a session of each feature in STATS_TRACK below (so a coach pressing Play
+// ten times is one count). Not counted: test browsers, Do Not Track, http/file pages,
+// localhost, and any device where the coach unticked Settings → Data & sync → Usage counts.
+//
+// Off until GOATCOUNTER_CODE is set to the site code (the "MYCODE" in MYCODE.goatcounter.com).
+// A pack opts in by importing this module last, just before boot.js.
+
+const GOATCOUNTER_CODE='';
+
+// Feature buttons (ACT names) and the name each is counted under.
+const STATS_TRACK={runStart:'run-practice',bench:'bench-mode',tour:'tour-start',tourKeep:'tour-finished',tourDrop:'tour-finished',
+  library:'library',libSave:'library-save',newPlanMenu:'new-plan',newFromTpl:'template',history:'version-history',
+  aiOpen:'ai-describe',aiChange:'ai-change',aiPlanOpen:'ai-plan',aiSeasonOpen:'ai-season',aiPhoto:'ai-photo',aiQuick:'ai-easier-harder',
+  sharePlan:'share-plan',shareDrill:'share-drill',parentLink:'parent-link',openLink:'open-link',
+  planPdf:'practice-pdf',pdf:'drill-pdf',img:'drill-png',video:'video',print:'print',
+  exportAll:'backup',exportPlan:'export-plan',importPlans:'import',
+  team:'team',attend:'attendance',useLines:'use-lines',mkGroups:'groups',
+  exOpen:'exchange',exAdd:'exchange-copy',exSend:'exchange-share',pbTab:'playbook',pbNew:'new-play',fbRoute:'route-tree',fbBlock:'blocking',
+  settings:'settings',ask:'help-chat',help:'how-to',levelPick:'level-picker',showAll:'show-everything',syncOn:'sync-on',loop:'loop'};
+
+const STATS_KEY=SPORT.id+'Planner.counted'; // sessionStorage: what this session already counted
+function statsOn(){
+  if(!GOATCOUNTER_CODE) return false;
+  if(location.protocol!=='https:'||/^(localhost|127\.|\[::1\])/.test(location.hostname)) return false; // test servers and files
+  if(navigator.webdriver) return false; // automated test browsers
+  if(navigator.doNotTrack==='1'||window.doNotTrack==='1') return false;
+  return !(G.settings&&G.settings.stats===false);
+}
+// count('use/bench-mode', 'Bench mode', true): one hit. Page views use event=false.
+function count(path,title='',event=false){
+  if(!statsOn()) return false;
+  const q=new URLSearchParams({p:`/${SPORT.id}/${path}`.replace(/\/+$/,'')||'/',t:title,rnd:Math.random().toString(36).slice(2,8)});
+  if(event) q.set('e','true'); else { if(document.referrer) q.set('r',document.referrer); q.set('s',`${screen.width},${screen.height},${devicePixelRatio||1}`); }
+  try{ new Image().src=`https://${GOATCOUNTER_CODE}.goatcounter.com/count?${q}`; }catch(e){ return false; }
+  return true;
+}
+// Once per session for each name.
+function countOnce(name,title){ let seen=[]; try{ seen=JSON.parse(sessionStorage.getItem(STATS_KEY)||'[]'); }catch(e){}
+  if(seen.includes(name)) return false; if(!count('use/'+name,title||name,true)) return false;
+  seen.push(name); try{ sessionStorage.setItem(STATS_KEY,JSON.stringify(seen)); }catch(e){} return true; }
+
+// Wrap each tracked button. 3D is the camera button with data-v="3d".
+for(const [act,name] of Object.entries(STATS_TRACK)){ const f=ACT[act]; if(typeof f!=='function') continue;
+  const w=function(...a){ try{ countOnce(name); }catch(e){} return f.apply(this,a); }; w.toString=()=>f.toString(); ACT[act]=w; } // toString: tests read a wrapped action's source
+if(typeof ACT.cam==='function'){ const cam=ACT.cam; ACT.cam=function(b,...a){ try{ if(b&&b.dataset&&b.dataset.v==='3d') countOnce('3d-view'); }catch(e){} return cam.call(this,b,...a); }; ACT.cam.toString=()=>cam.toString(); }
+
+// Settings → Data & sync: the switch, shown only once counting is set up.
+G.hooks.settings.push(()=>{ if(!GOATCOUNTER_CODE) return; const sb=$('#syncBox'); if(!sb||$('#statsSec')) return;
+  sb.insertAdjacentHTML('afterend',`<div id="statsSec"><h4>📊 Usage counts</h4><label class="chk"><input type="checkbox" id="sStats"${G.settings.stats===false?'':' checked'}> Count which features are used</label>
+  <p class="note" style="margin-top:2px">Helps us see which features coaches use, with GoatCounter. Only a feature's name is counted (like “run practice”), never your plans, names or anything you type. No cookies, no tracking across sites, and Do Not Track is respected.</p></div>`);
+  $('#sStats').addEventListener('change',e=>{ G.settings.stats=e.target.checked; saveSettings(); }); });
+
+// The page view and the level, once the app has its settings and plans.
+function statsStart(tries=0){ if(!G.db){ if(tries<40) setTimeout(()=>statsStart(tries+1),500); return; }
+  count('',document.title); // the app opened: /hockey, /soccer, /football
+  const lv=window.LEVEL&&window.LEVEL.level&&window.LEVEL.level(); if(lv) countOnce('level-'+lv,'Level '+lv); }
+setTimeout(()=>statsStart(),1500);
+window.STATS={count,countOnce,statsOn,STATS_TRACK,code:GOATCOUNTER_CODE};
+
 /* ---------- shared/planner/boot.js ---------- */
 // Startup every sport shares: check settings, load plans, draw, then the extras.
 
@@ -5687,7 +6513,7 @@ async function boot(){
   G.plan=G.db.plans.find(p=>p.id===G.db.cur)||G.db.plans[0];
   G.drill=G.plan.drills.find(d=>d.id===G.db.curDrill)||G.plan.drills[0];
   if(store.down){ G.editMode=false; G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); return; } // saved plans didn't open: view only, no sync (storage.js)
-  G.histDrill=G.drill; renderAll(); renderNotice(); justUpdated(); bootExtras(); runResume(); checkHashDrill(); bootSync();
+  G.histDrill=G.drill; renderAll(); renderNotice(); justUpdated(); bootExtras(); runResume(); checkHashDrill(); bootSync(); setTimeout(autoBackup,4000);
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }
 function bootExtras(){

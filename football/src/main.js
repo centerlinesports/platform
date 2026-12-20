@@ -36,9 +36,13 @@ import '../../shared/planner/ai.js';
 import '../../shared/gist-sync.js';
 import '../../shared/planner/sync.js';
 import '../../shared/planner/actions.js';
+import '../../shared/planner/season.js';
+import '../../shared/planner/tour.js';
+import '../../shared/planner/bench.js';
 import '../../shared/planner/playbook.js';
 import '../../shared/planner/sound.js';
 import '../../shared/planner/level.js';
+import '../../shared/planner/stats.js';
 import '../../shared/planner/boot.js';
 import { startPlanner } from '../../shared/planner/boot.js';
 

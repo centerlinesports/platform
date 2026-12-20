@@ -669,7 +669,7 @@ for (const dev of DEVICES) {
     await page.click('#btnMore');
     const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
     const wide = (await page.viewportSize()).width >= 600;
-    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'bench', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
     const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');
@@ -933,6 +933,68 @@ for (const dev of DEVICES) {
     await page.evaluate(() => animReset());
     await page.click('#aiDraft [data-act=aiPlanDiscard]');
     await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
+  });
+
+  await test(D, '📅 Plan a season: outline, no repeats, library reuse, draw on demand, re-plan with reviews, delete (AI mocked)', async () => {
+    await page.evaluate(() => closeModal());
+    const mk = (i, n) => ({ title: 'Practice ' + i, focus: 'Focus ' + i, drills: Array.from({ length: n }, (_, j) => ({ name: `D${i}-${j}`, minutes: 15, view: 'full', what: `Lines in the corners, drill ${i}-${j}.` })) });
+    const season = { name: 'Test season', arc: 'Builds up.', practices: [mk(1, 4), mk(2, 4), mk(3, 4), mk(4, 4), mk(5, 4), mk(6, 4)] };
+    season.practices[0].drills[1] = { name: 'Edges', minutes: 15, view: 'full', what: '', lib: 'Figure-8 edges' };
+    season.practices[2].drills[3] = { name: 'D1-0', minutes: 15, view: 'full', what: 'same again' }; // a repeat the app must catch
+    const replan = { name: 'x', practices: [mk(7, 3), mk(8, 3), mk(9, 3), mk(10, 3)] };
+    const drillJSON = { name: 'Drawn', minutes: 12, view: 'full', notes: 'Point', objects: [{ id: 'F1', type: 'player', role: 'F', team: 'A', num: 1, x: 20, y: 20 }], lines: [{ kind: 'skate', step: 1, by: 'F1', points: [[20, 20], [90, 30]] }], captions: {} };
+    await page.evaluate(([sj, rj, dj]) => { window.__aiSent = []; const real = window.__realFetch || (window.__realFetch = window.fetch);
+      const reply = o => new Response(JSON.stringify({ type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(o) }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      window.fetch = async (url, init) => { if (!/^https:\/\/api\.anthropic\.com\//.test(String(url))) return real(url, init);
+        const b = JSON.parse(init.body); window.__aiSent.push(b); const u = JSON.stringify(b.messages[0].content);
+        if (/whole .* season/.test(b.system)) return reply(/are done/.test(u) ? rj : sj);
+        return reply(dj); };
+      localStorage.setItem(AI_KEY, JSON.stringify({ provider: 'claude', keys: { claude: 'sk-ant-api03-test-0123456789abcdef' } })); }, [season, replan, drillJSON]);
+    const before = await page.evaluate(() => db.plans.filter(p => !p.book).length);
+    await menuPick(page, 'ai', 'aiSeasonOpen');
+    ok(await page.isVisible('#ssSkills') && await page.isVisible('#ssDays'), 'season window');
+    await page.click('#ssAge [data-v=U12]'); await page.click('#ssN [data-v="6"]'); await page.click('#ssLen [data-v="60"]');
+    await page.click('#ssSkills .tag >> nth=2');
+    await page.evaluate(() => { const i = document.querySelector('#ssStart'); i.value = '2027-01-04'; i.dispatchEvent(new Event('change')); }); // a Monday; Tue + Thu are on by default
+    await page.click('#aiGo');
+    await page.waitForFunction(() => plan.season && !G.seasonDraw && !G.aiBusy, null, { timeout: 15000 });
+    const st = await page.evaluate(() => { const ps = db.plans.filter(p => p.season).sort((a, b) => a.season.i - b.season.i), o = window.__aiSent.find(b => /whole .* season/.test(b.system));
+      return { n: ps.length, total: db.plans.filter(p => !p.book).length, dates: ps.map(p => p.date), first: plan.season.i, p1: ps[0].drills.map(d => [d.name, !!d.todo, d.objects.length]), p2todo: ps[1].drills.filter(d => d.todo).length,
+        rep: ps[2].drills[3].todo, calls: window.__aiSent.length, ask: JSON.stringify(o.messages[0].content), sys: o.system, bar: document.querySelector('#seasonBar').textContent, list: document.querySelector('#planList').textContent }; });
+    ok(st.n === 6 && st.total === before + 6 && st.first === 1, JSON.stringify(st).slice(0, 300));
+    ok(st.dates.join() === '2027-01-05,2027-01-07,2027-01-12,2027-01-14,2027-01-19,2027-01-21', 'dated on Tue/Thu: ' + st.dates);
+    ok(st.p1[1][0] === 'Figure-8 edges' && !st.p1[1][1] && st.p1[1][2] > 0, 'starter drill reused, drawn, no AI call');
+    ok(st.p1.every(d => !d[1]) && st.p2todo === 4 && st.calls === 1 + 3, 'practice 1 drawn (3 calls), the rest wait: ' + st.calls);
+    ok(/Plan 6 practices of 60 minutes each, 2 a week/.test(st.ask) && /Age group: U12/.test(st.ask) && /Passing/.test(st.ask) && /Figure-8 edges/.test(st.ask) && /NO DRILL REPEATS/.test(st.sys) && /AGE GROUP PRESET \(U12/.test(st.sys), 'outline prompt');
+    ok(/1 of 6/.test(st.bar) && /Test season/.test(st.list), 'season bar and plans heading');
+    // Next practice: ✨ Draw 4 draws only that practice
+    await page.click('#seasonBar [aria-label="Next practice"]');
+    ok(await page.evaluate(() => plan.season.i === 2 && /Draw 4/.test(document.querySelector('#seasonBar').textContent)), 'next practice shows Draw 4');
+    await page.click('#seasonBar [data-act=aiSeasonDrawPlan]');
+    await page.waitForFunction(() => !G.seasonDraw && plan.drills.every(d => !d.todo));
+    ok(await page.evaluate(() => window.__aiSent.length === 8 && plan.drills.every(d => d.objects.length && /^D2-/.test(d.name) && d.minutes === 15)), 'practice 2 drawn, names and minutes kept');
+    // Practice 3 repeats D1-0 (the AI slipped): it is copied from practice 1, so only 3 calls
+    await page.click('#seasonBar [aria-label="Next practice"]'); await page.click('#seasonBar [data-act=aiSeasonDrawPlan]');
+    await page.waitForFunction(() => !G.seasonDraw && plan.drills.every(d => !d.todo));
+    ok(await page.evaluate(() => window.__aiSent.length === 11 && plan.drills[3].name === 'D1-0' && plan.drills[3].objects.length > 0), 'a repeated drill is copied, not drawn again');
+    // Run practices 1-2, review practice 2, then re-plan the rest: reviews and used drills go along, dates stay
+    await page.evaluate(() => { const ps = db.plans.filter(p => p.season).sort((a, b) => a.season.i - b.season.i); ps[0].ranAt = ps[1].ranAt = Date.now();
+      ps[1].review = { at: Date.now(), overall: 'rough', drills: { [ps[1].drills[0].id]: { r: 'down' }, [ps[1].drills[1].id]: { r: 'up', lvl: 'hard' } }, note: 'Too much standing' }; ACT.aiSeasonView(); });
+    ok(await page.isVisible('[data-act=aiSeasonReplan]') && /Re-plan the rest \(4\)/.test(await page.textContent('[data-act=aiSeasonReplan]')), 're-plan offers the 4 ahead');
+    await page.screenshot({ path: path.join(out, `${D}-season-view.png`) });
+    const dates = await page.evaluate(() => db.plans.filter(p => p.season).sort((a, b) => a.season.i - b.season.i).map(p => p.date));
+    await page.click('[data-act=aiSeasonReplan]');
+    await page.waitForFunction(() => !G.aiBusy && db.plans.some(p => p.season && /Practice 7/.test(p.name)));
+    const rp = await page.evaluate(() => { const ps = db.plans.filter(p => p.season).sort((a, b) => a.season.i - b.season.i), b = window.__aiSent[window.__aiSent.length - 1];
+      return { names: ps.map(p => p.name), dates: ps.map(p => p.date), ask: JSON.stringify(b.messages[0].content), kept: ps[1].drills.every(d => /^D2-/.test(d.name)) }; });
+    ok(rp.names.join('|') === '1. Practice 1|2. Practice 2|3. Practice 7|4. Practice 8|5. Practice 9|6. Practice 10' && rp.dates.join() === dates.join() && rp.kept, JSON.stringify(rp.names));
+    ok(/Plan 4 practices/.test(rp.ask) && /Practices 1 to 2 are done/.test(rp.ask) && /D2-0/.test(rp.ask) && /Did not work: D2-0/.test(rp.ask) && /Too much standing/.test(rp.ask) && /Do NOT use these drills.*D2-0/.test(rp.ask), 'reviews, used and bad drills sent');
+    // Fold the season in the plans panel, then delete it
+    await page.evaluate(() => { const b = document.querySelector('.pseason'); ACT.seasonFold(b); });
+    ok(await page.evaluate(() => !document.querySelector('.pitem.inseason')), 'season folds');
+    await page.evaluate(() => ACT.aiSeasonView()); await page.click('[data-act=aiSeasonDel]');
+    ok(await page.evaluate(n => db.plans.filter(p => !p.book).length === n && !db.plans.some(p => p.season) && document.querySelector('#seasonBar').hidden, before), 'season deleted');
+    await page.evaluate(() => { window.fetch = window.__realFetch; localStorage.removeItem(AI_KEY); closeModal(); });
   });
 
   await test(D, '🌐 Drill exchange: browse, copy, share, report, admin publish (network mocked)', async () => {
@@ -1260,7 +1322,46 @@ for (const dev of DEVICES) {
     } finally { appVer = ''; await ctx.close(); }
   });
 
-  await test(D, '🔊 Drill sounds: off at first, then whistle, puck and save at the right moments', async () => {
+  await test(D, '🎓 tour makes a first drill, 🏟 bench mode, 💾 automatic backup', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
+    const p = await openApp(ctx);
+    // Tour: a new drill, each step moves on once it's done, Keep it keeps the drill.
+    const nDrills = await p.evaluate(() => { TOUR.startTour(); return plan.drills.length; });
+    ok(await p.evaluate(() => drill.name.startsWith('My first') && TOUR.running()), 'tour started on a new drill');
+    const bb = async sel => { const b = await p.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    await p.mouse.click(...await bb(`#tools [data-act="toolGroup"][data-v="${await p.evaluate(() => TOOL_GROUPS.find(g => g.tools.includes('player')).id)}"]`)); await p.waitForTimeout(500);
+    const bd = await p.locator('#board').boundingBox(), at = (fx, fy) => [bd.x + bd.width * fx, bd.y + bd.height * fy];
+    const [x1, y1] = at(.35, .55), [x2, y2] = at(.62, .35);
+    await p.mouse.click(x1, y1); await p.waitForTimeout(150); await p.mouse.click(x2, y2); await p.waitForTimeout(500);
+    await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x1 - 30, y1 + 30, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(500);
+    await p.mouse.click(...await bb(`#tools [data-act="toolGroup"][data-v="${await p.evaluate(() => TOOL_GROUPS.find(g => g.tools.includes('pass')).id)}"]`)); await p.waitForTimeout(500);
+    await p.mouse.move(x1 - 30, y1 + 30); await p.mouse.down(); await p.mouse.move(x2, y2, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(500);
+    await p.click('#btnPlay'); await p.waitForSelector('#tourCard [data-act="tourKeep"]', { timeout: 6000 });
+    await p.click('#tourCard [data-act="tourKeep"]');
+    ok(await p.evaluate(n => !TOUR.running() && plan.drills.length === n && drill.lines.length === 1 && localStorage.getItem(TOUR.key) === 'done', nDrills), 'tour finished and kept the drill');
+    // Bench mode: Run practice with big buttons; Esc leaves it and the practice keeps running.
+    await p.evaluate(() => { openDrill(plan.drills[0].id); ACT.bench(); });
+    ok(await p.evaluate(() => BENCH.benchOn() && !!run && getComputedStyle(document.querySelector('header')).display === 'none'), 'bench mode on');
+    await p.click('#benchBar [data-act="benchGo"]'); await p.click('#benchBar [data-act="benchNext"]');
+    ok(await p.evaluate(() => !run.paused && /^\d+\//.test(document.querySelector('#benchBar .bwho b').textContent)), 'bench timer and next');
+    await p.click('#benchBar [data-act="benchSun"]'); ok(await p.evaluate(() => document.body.classList.contains('sun')), 'sun look');
+    await p.keyboard.press('Escape'); // in full screen the browser takes Esc and leaves full screen, which leaves bench mode too
+    await p.waitForFunction(() => !BENCH.benchOn(), null, { timeout: 3000 }).catch(() => {});
+    ok(await p.evaluate(() => !BENCH.benchOn() && !!run), 'Esc leaves bench mode, practice still running');
+    await p.evaluate(() => runStop());
+    // Automatic backup: due after the interval when plans changed; it downloads one file.
+    await p.evaluate(() => { db.created = Date.now() - 20 * 864e5; db.lastBackup = Date.now() - 9 * 864e5; plan.updated = Date.now(); });
+    ok(await p.evaluate(() => backupDue()), 'weekly backup due');
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.evaluate(() => autoBackup())]);
+    ok(/-plans-all-.*\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+    ok(await p.evaluate(() => !backupDue() && Date.now() - db.lastBackup < 60000), 'backup recorded');
+    await p.evaluate(() => { settings.backupEvery = 0; db.lastBackup = 1; }); ok(!(await p.evaluate(() => backupDue())), 'Never turns reminders off');
+    ok(await p.evaluate(() => !STATS.statsOn()), 'usage counts off in test browsers');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '🔊 Drill sounds: off at first, then whistles, passes, skates, shots and saves picked from the drill', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
     const p = await openApp(ctx);
     const r = await p.evaluate(async () => { const log = []; for (const k of Object.keys(SOUNDS)) { const f = SOUNDS[k]; SOUNDS[k] = t => { log.push(k); return f(t); }; }
@@ -1269,14 +1370,28 @@ for (const dev of DEVICES) {
       document.querySelector('#btnSound').click(); const on = G.settings.sound; await new Promise(r => setTimeout(r, 150)); log.length = 0;
       G.speedMul = 4; animPlay(); const t0 = performance.now();
       await new Promise(r => { const c = () => (G.A && G.A.done) || performance.now() - t0 > 15000 ? r() : setTimeout(c, 50); c(); });
-      return { off, quiet, on, log }; });
+      // A made-up drill for the picks: a pass over a defender is a saucer, a long pass is hard, a shot from
+      // the point is a slap, a goalie makes a save, a rebound to the boards bangs them, a shot at the post pings.
+      const o = (type, x, y, ex = {}) => ({ id: uid(), type, x, y, ...ex }), L = (kind, pts, step, ex = {}) => ({ id: uid(), kind, color: '#111', step, stop: false, actor: null, points: pts.map(([x, y]) => ({ x, y })), ...ex });
+      const d = { id: uid(), name: 'Sound picks', minutes: 5, objects: [o('player', 40, 40, { role: 'F', team: 'A' }), o('player', 95, 41, { role: 'D', team: 'B' }), o('player', 150, 40, { role: 'F', team: 'A' }), o('player', 185.5, 42.5, { role: 'G', team: 'B' }), o('puck', 41, 41), o('player', 60, 70, { role: 'D', team: 'A' })],
+        lines: [L('pass', [[41, 41], [149, 40]], 1), L('skate', [[60, 70], [100, 70], [120, 60]], 1, { stop: true }), L('shot', [[150, 40], [186, 42.5]], 2), L('rebound', [[126, 20], [185, 42], [175, 82]], 3), L('pass', [[30, 10], [120, 12]], 4), L('shot', [[120, 12], [189, 45.5]], 5)], captions: {} };
+      const ev = []; G.drill = d; G.A = null; animInit(); G.A.steps.forEach((st, i) => ev.push(stepEvents(G.A.steps, i).map(e => e.name)));
+      G.drill.objects[3].x = 100; G.A = null; animInit(); const noGoalie = stepEvents(G.A.steps, 1).map(e => e.name); G.A = null;
+      return { off, quiet, on, log, ev, noGoalie }; });
     ok(r.off && r.quiet === 0, 'sounds start off'); ok(r.on, '🔊 turns sounds on');
     const L = r.log;
-    ok(L[0] === 'whistle' && L[L.length - 1] === 'whistle2', 'whistle to start and end: ' + L.join(' '));
-    for (const s of ['pass', 'receive', 'slap', 'tick']) ok(L.includes(s), s + ' missing: ' + L.join(' '));
-    ok(L.includes('save') || L.includes('stickSave'), 'the goalie saves the shot: ' + L.join(' '));
-    ok(L.indexOf('pass') < L.indexOf('slap'), 'pass before the shot');
+    ok(L[0] === 'refTweet' && L[L.length - 1] === 'longBlast', 'short tweet to start, long blast to end: ' + L.join(' '));
+    for (const s of ['pass', 'receive', 'tick', 'stride']) ok(L.includes(s), s + ' missing: ' + L.join(' '));
+    ok(L.indexOf('pass') < L.indexOf('snap'), 'pass before the shot: ' + L.join(' '));
+    const E = r.ev.map(a => a.join(' '));
+    ok(/saucer.*saucerLand/.test(E[0]) && /stop/.test(E[0]), 'saucer over the defender, skater stops: ' + E[0]);
+    ok(/snap/.test(E[1]) && /(stickSave|pad|glove|blockerKick)/.test(E[1]), 'snap shot and a save: ' + E[1]);
+    ok(/(stickSave|pad|glove)/.test(E[2]) && /boardBang/.test(E[2]), 'rebound off the goalie to the boards: ' + E[2]);
+    ok(/passHard/.test(E[3]) && /slap/.test(E[4]) && /post/.test(E[4]), 'hard pass, slap shot at the post: ' + E[3] + ' / ' + E[4]);
+    ok(/goal/.test(r.noGoalie.join(' ')), 'no goalie: a goal and the horn: ' + r.noGoalie.join(' '));
     await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sSnd'), 'Settings → Playback has Sounds');
+    ok(await p.locator('.sndboard li').count() >= 22, 'the sound board lists every hockey sound');
+    await p.click('[data-act=soundOne][data-v="14"]'); ok(await p.evaluate(() => document.querySelectorAll('.sndboard li.on').length === 1), '▶︎ plays one sound');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

@@ -15,7 +15,7 @@
    Setup: workers/drill-exchange/README.md. */
 
 const REPO = 'centerlinesports/platform', BRANCH = 'main';
-const SPORTS = ['hockey', 'soccer', 'football'];
+const SPORTS = ['hockey', 'soccer', 'football', 'basketball', 'lacrosse', 'volleyball', 'baseball'];
 const AGES = ['U8', 'U10', 'U12', 'U14', 'U16+', 'Adult'];
 const HIDE_AT = 3;            // reports that hide a drill until Kurt looks at it
 const MAX_DRILLS = 2000;
