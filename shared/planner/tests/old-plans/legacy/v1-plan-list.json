@@ -1,0 +1,12 @@
+[
+ {"name":"Version 1 list practice","date":"2026-11-02","drills":[
+  {"name":"Old drill, no ids","minutes":"15","notes":"Made before ids, stations and captions existed","objects":[
+   {"type":"player","x":40,"y":40,"team":"A","num":7},
+   {"type":"player","x":80,"y":45,"team":"B","num":3},
+   {"type":"cone","x":60,"y":20},
+   {"type":"puck","x":42,"y":42}],
+   "lines":[
+   {"kind":"skate","color":"#111827","points":[{"x":40,"y":40},{"x":60,"y":30},{"x":80,"y":40}]},
+   {"kind":"pass","color":"#dc2626","step":2,"points":[{"x":80,"y":40},{"x":40,"y":60}]}]},
+  {"name":"Old empty drill"}]}
+]

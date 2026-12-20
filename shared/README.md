@@ -112,13 +112,20 @@ drill plays: Settings `hlStyle` = `off`, `glow`, `ring`, `pressure` or `focus` (
 the ids to fade. `hlReceivers` and `hlPressers` find the pass target and the nearest opponent
 (role `G` is left out). Every pack must import it before `render.js` in `main.js`.
 
+**Old plans keep working (`planner/data.js`, `planner/files.js`, `planner/tests/`).** Plans live for years on devices, in export files and in texted links, so every way in (import, this device's IndexedDB, Gist sync, `#drill=`/`#plan=` links) runs through `normPlan`/`normDrill`, and those must accept anything any version wrote:
+- **Adding** a field: give it a default in `normDrill`/`normPlan` (or read it with `??`). Unknown keys on plans, drills, objects and lines are kept as they are, so a newer file passing through an older app loses nothing.
+- **Renaming** a line kind or object type: add the old name to the pack's `SPORT.renamed = {kinds:{old:'new'}, objects:{old:'new'}}`.
+- **Removing** one: nothing to do. An unknown line kind draws as `skate` with the old kind in `line.was`; an unknown object type becomes a `text` label with its old name and `obj.was`. If the kind or type exists again later, `was` restores it.
+- **Changing the file layout:** bump `FILE_VERSION` in `files.js` and add a step to `FILE_STEPS` (format n → n+1). Never edit an old step.
+- **Tests:** `planner/tests/old-plans.mjs` imports every file in `planner/tests/old-plans/` into all seven planners: dated "Back up everything" files and `#plan=` links frozen by `make-old-plans.mjs` (every object type, line kind and option), plus hand-written `legacy/` files (format 1, a bare plan, removed features, a newer app). It checks nothing was dropped, every key survived, unknown kinds fell back, then reloads, draws every drill and re-imports the export. CI: `old-plans-tests.yml` (Chromium and WebKit, built and src). When the plan format changes, run `node make-old-plans.mjs <date>` to add a new snapshot; never regenerate an old one.
+
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 
 ```
 node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node volleyball/build.mjs && node baseball/build.mjs
 ```
 
-CI (`hockey-tests.yml`, `soccer-tests.yml`, `football-tests.yml`, `basketball-tests.yml`, `lacrosse-tests.yml`, `volleyball-tests.yml`, `baseball-tests.yml`) runs on any change under `shared/`.
+CI (`hockey-tests.yml`, `soccer-tests.yml`, `football-tests.yml`, `basketball-tests.yml`, `lacrosse-tests.yml`, `volleyball-tests.yml`, `baseball-tests.yml`) runs on any change under `shared/`, and so does `old-plans-tests.yml`.
 Both builds fail if two modules declare the same top-level name.
 
 ## vendor/three/: three.js for the 3D view

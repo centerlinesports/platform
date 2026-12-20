@@ -1,0 +1,33 @@
+name: Old plans import tests
+# Every sport planner must open every plan file, saved plan and share link an earlier version wrote.
+# Imports the frozen files in shared/planner/tests/old-plans/ into every sport (see old-plans.mjs).
+on:
+  pull_request:
+    paths: ['shared/**', 'hockey/**', 'soccer/**', 'football/**', 'basketball/**', 'lacrosse/**', 'baseball/**', 'volleyball/**', '.github/workflows/old-plans-tests.yml']
+  push:
+    branches: [main]
+    paths: ['shared/**', 'hockey/**', 'soccer/**', 'football/**', 'basketball/**', 'lacrosse/**', 'baseball/**', 'volleyball/**']
+  workflow_dispatch:
+jobs:
+  old-plans:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        source: ['', '1']
+    name: old plans (${{ matrix.browser }}${{ matrix.source && ', src modules' || '' }})
+    defaults:
+      run:
+        working-directory: shared/planner/tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node old-plans.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SOURCE: ${{ matrix.source }}

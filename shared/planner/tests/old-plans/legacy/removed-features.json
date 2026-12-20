@@ -1,0 +1,10 @@
+{"app":"Practice Planner","version":2,"exported":"2026-12-01T12:00:00.000Z","plans":[
+ {"id":"rmplan1","name":"Uses features that are gone","date":"2026-12-01","updated":1764590400000,"drills":[
+  {"id":"rmd1","name":"Removed line kind and object","minutes":10,"notes":"zigzag and oldSled do not exist (any more)","view":"full","nets":true,"objects":[
+   {"id":"p1","type":"player","x":40,"y":40,"team":"A","num":5},
+   {"id":"x1","type":"oldSled","x":70,"y":30,"color":"#ff0000"},
+   {"id":"x2","type":"tackleWheel","x":90,"y":50,"label":"Big wheel"}],
+   "lines":[
+   {"id":"l1","kind":"zigzag","color":"#111827","step":1,"actor":"p1","points":[{"x":40,"y":40},{"x":60,"y":40},{"x":70,"y":30}]},
+   {"id":"l2","kind":"skate","color":"#2563eb","step":2,"points":[{"x":70,"y":30},{"x":90,"y":50}]},
+   {"id":"l3","kind":"pass","color":"#dc2626","step":2,"snd":{"0":"@pass","1":"-"},"points":[{"x":40,"y":40},{"x":90,"y":50}]}]}]}]}

@@ -596,6 +596,8 @@ Keep the token, sync key and setup link private: together they open your synced 
 
 If a file was made by a newer version of the app, you'll be asked to reopen the app to update it first. You can still import it.
 
+**Old plans always open.** A plan or backup file from any earlier version of the app imports with everything in it. If the app has since dropped something a drawing used (a line type or a piece of gear), that line shows as a plain line and that item as a text label with its old name, so you can see where it was and redraw it. Nothing is deleted.
+
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
 
 ### Share a whole plan by link

@@ -1,0 +1,9 @@
+{"name":"One plan on its own","date":"2026-11-10","startTime":"6:15","drills":[
+ {"id":"oldd1","name":"Back and pass","minutes":8,"view":"zoomedSomewhere","objects":[
+  {"id":"o1","type":"player","x":30,"y":30,"team":"A","num":2},
+  {"id":"o2","type":"coach","x":100,"y":40,"num":1},
+  {"id":"o3","type":"text","x":100,"y":10,"text":"Go!"},
+  {"id":"o4","type":"number","x":20,"y":70,"n":2}],
+  "lines":[
+  {"id":"l1","kind":"back","color":"#2563eb","actor":"o1","points":[{"x":30,"y":30},{"x":50,"y":50}]},
+  {"id":"l2","kind":"pass","color":"#111827","step":2,"end":"pivot","points":[{"x":50,"y":50},{"x":100,"y":40}]}]}]}
