@@ -271,7 +271,7 @@ G.pbPackQ='', G.pbPackF='';
 const pbHas=id=>bookOf().drills.some(d=>d.packId===id);
 function pbPackCopy(e){ const d=clone(e.drill), map={}; d.id=uid(); d.packId=e.id; d.objects.forEach(o=>{ const n=uid(); map[o.id]=n; o.id=n; });
   d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); return d; }
-function pbPackAdd(ids){ const b=bookOf(), pack=PLAYBOOK.pack||[]; let first=null, n=0;
+export function pbPackAdd(ids){ const b=bookOf(), pack=PLAYBOOK.pack||[]; let first=null, n=0;
   for(const id of ids){ const e=pack.find(x=>x.id===id); if(!e||pbHas(id)) continue; const d=pbPackCopy(e); b.drills.push(d); first=first||d; n++; }
   if(first){ G.plan=b; G.drill=first; resetEditor(); touch(); saveNow(); renderAll(); } return n; }
 function pbPackShown(){ const q=G.pbPackQ.trim().toLowerCase(), f=G.pbPackF;
