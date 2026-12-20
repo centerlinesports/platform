@@ -4,6 +4,7 @@ import { FONT, RED } from '../../shared/planner/constants.js';
 import { hlMarkup, stnMarkup } from '../../shared/planner/draw.js';
 import { at, lineGeom } from '../../shared/planner/geometry.js';
 import { VIEWS } from './sport.js';
+import { RG } from './rink.js';
 import { firstName, innerLabel, playerLabel, rosterOf, teamColor } from '../../shared/planner/state.js';
 import { R1, esc, textOn } from '../../shared/planner/util.js';
 
@@ -38,34 +39,40 @@ export function centerInner(type,sfx){
 export function centerMark(sfx,r){
   const c=G.settings.center||{}; if(!c.type||c.type==='none') return '';
   const g=centerInner(c.type,sfx); if(!g) return '';
-  return `<g transform="translate(100 42.5)${r?` rotate(${-r})`:''}" opacity="${TH().thick?.35:.92}">${g}</g>`;
+  return `<g transform="translate(100 ${R1(RG().cy)})${r?` rotate(${-r})`:''}" opacity="${TH().thick?.35:.92}">${g}</g>`;
 }
+// The rink for Settings → Look → Rink size (rink.js RG(): NHL or International): every line is
+// placed from that rink's numbers, so both rinks share one drawing.
 export function rinkMarkup(sfx,nets,r=0){
   const T=TH(), th=T.th, R=T.red, B=T.blue, L=(x1,y1,x2,y2,c=R)=>`<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${c}" stroke-width="${th}"/>`;
-  let s=`<defs><clipPath id="rc${sfx}"><rect x="0" y="0" width="200" height="85" rx="28" ry="28"/></clipPath><radialGradient id="ig${sfx}" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef6fb"/><stop offset="1" stop-color="#dbe9f3"/></radialGradient><filter id="cf${sfx}"><feTurbulence baseFrequency="2" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale=".35"/></filter></defs>`;
-  if(T.frame) s+=`<rect x="-3" y="-3" width="206" height="91" rx="2" fill="#f8fafc" stroke="#a1a1aa" stroke-width="1.4"/>`;
-  if(T.arena&&T.benches){ s+=`<rect x="-4" y="-4" width="208" height="93" rx="31" fill="#ffffff"/>`; }
-  else if(T.arena){ s+=`<rect x="-4" y="-4" width="208" height="93" rx="31" fill="#ffffff"/><rect x="66" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="112" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="90" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/><rect x="102" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/>`; }
-  s+=`<rect x="0" y="0" width="200" height="85" rx="28" ry="28" fill="${T.ice==='grad'?`url(#ig${sfx})`:T.ice}"/><g clip-path="url(#rc${sfx})"${T.chalk?` filter="url(#cf${sfx})"`:''}>`;
-  s+=L(11,31.5,0,28.5)+L(11,53.5,0,56.5)+L(189,31.5,200,28.5)+L(189,53.5,200,56.5);
-  s+=L(11,0,11,85)+L(189,0,189,85);
-  s+=`<rect x="74.5" y="0" width="1" height="85" fill="${T.thick||B}"/><rect x="124.5" y="0" width="1" height="85" fill="${T.thick||B}"/><rect x="99.5" y="0" width="1" height="85" fill="${T.thick||R}"/>`;
-  if(T.arena) for(let y=1;y<85;y+=3) s+=`<rect x="99.75" y="${y}" width=".5" height="1.4" fill="#fff" opacity=".85"/>`;
-  s+=`<circle cx="100" cy="42.5" r="15" fill="none" stroke="${B}" stroke-width="${th}"/><circle cx="100" cy="42.5" r=".6" fill="${B}"/>`;
+  const K=RG(), H=K.H, cy=K.cy, C=K.corner, gl=K.goal, gr=200-K.goal, f=R1;
+  let s=`<defs><clipPath id="rc${sfx}"><rect x="0" y="0" width="200" height="${f(H)}" rx="${f(C)}" ry="${f(C)}"/></clipPath><radialGradient id="ig${sfx}" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef6fb"/><stop offset="1" stop-color="#dbe9f3"/></radialGradient><filter id="cf${sfx}"><feTurbulence baseFrequency="2" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale=".35"/></filter></defs>`;
+  if(T.frame) s+=`<rect x="-3" y="-3" width="206" height="${f(H+6)}" rx="2" fill="#f8fafc" stroke="#a1a1aa" stroke-width="1.4"/>`;
+  if(T.arena&&T.benches){ s+=`<rect x="-4" y="-4" width="208" height="${f(H+8)}" rx="${f(C+3)}" fill="#ffffff"/>`; }
+  else if(T.arena){ s+=`<rect x="-4" y="-4" width="208" height="${f(H+8)}" rx="${f(C+3)}" fill="#ffffff"/><rect x="66" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="112" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="90" y="${f(H+.4)}" width="8" height="2.2" rx=".4" fill="#7f1d1d"/><rect x="102" y="${f(H+.4)}" width="8" height="2.2" rx=".4" fill="#7f1d1d"/>`; }
+  s+=`<rect x="0" y="0" width="200" height="${f(H)}" rx="${f(C)}" ry="${f(C)}" fill="${T.ice==='grad'?`url(#ig${sfx})`:T.ice}"/><g clip-path="url(#rc${sfx})"${T.chalk?` filter="url(#cf${sfx})"`:''}>`;
+  // Goalie trapezoids behind the nets, then the goal lines.
+  s+=L(gl,cy-K.trapG,0,cy-K.trapB)+L(gl,cy+K.trapG,0,cy+K.trapB)+L(gr,cy-K.trapG,200,cy-K.trapB)+L(gr,cy+K.trapG,200,cy+K.trapB);
+  s+=L(gl,0,gl,H)+L(gr,0,gr,H);
+  s+=`<rect x="${f(K.blue-.5)}" y="0" width="1" height="${f(H)}" fill="${T.thick||B}"/><rect x="${f(200-K.blue-.5)}" y="0" width="1" height="${f(H)}" fill="${T.thick||B}"/><rect x="99.5" y="0" width="1" height="${f(H)}" fill="${T.thick||R}"/>`;
+  if(T.arena) for(let y=1;y<H;y+=3) s+=`<rect x="99.75" y="${y}" width=".5" height="1.4" fill="#fff" opacity=".85"/>`;
+  s+=`<circle cx="100" cy="${f(cy)}" r="15" fill="none" stroke="${B}" stroke-width="${th}"/><circle cx="100" cy="${f(cy)}" r=".6" fill="${B}"/>`;
   s+=centerMark(sfx,r);
-  const e=Math.sqrt(225-2.875*2.875);
-  for(const cx of [31,169]) for(const cy of [20.5,64.5]){
-    s+=`<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${R}" stroke-width="${th}"/><circle cx="${cx}" cy="${cy}" r="1" fill="${R}"/>`;
-    for(const sx of [-1,1]){ const x=cx+sx*2.875; s+=L(x,cy-e,x,cy-e-2)+L(x,cy+e,x,cy+e+2); }
-    for(const sx of [-1,1]) for(const sy of [-1,1]){ const x=cx+sx*2, y=cy+sy*0.75; s+=L(x,y,cx+sx*6,y)+L(x,y,x,cy+sy*3.75); }
+  const hx=K.hashDX, e=Math.sqrt(225-hx*hx);
+  for(const cx of [K.dotX,200-K.dotX]) for(const cy2 of [cy-K.dotDY,cy+K.dotDY]){
+    s+=`<circle cx="${f(cx)}" cy="${f(cy2)}" r="15" fill="none" stroke="${R}" stroke-width="${th}"/><circle cx="${f(cx)}" cy="${f(cy2)}" r="1" fill="${R}"/>`;
+    for(const sx of [-1,1]){ const x=cx+sx*hx; s+=L(x,cy2-e,x,cy2-e-2)+L(x,cy2+e,x,cy2+e+2); }
+    for(const sx of [-1,1]) for(const sy of [-1,1]){ const x=cx+sx*2, y=cy2+sy*0.75; s+=L(x,y,cx+sx*6,y)+L(x,y,x,cy2+sy*3.75); }
   }
-  for(const cx of [70,130]) for(const cy of [20.5,64.5]) s+=`<circle cx="${cx}" cy="${cy}" r="1" fill="${R}"/>`;
-  s+=`<path d="M11 38.5L15.5 38.5A6 6 0 0 1 15.5 46.5L11 46.5Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`;
-  s+=`<path d="M189 38.5L184.5 38.5A6 6 0 0 0 184.5 46.5L189 46.5Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`;
-  s+=`<path d="M90 85A10 10 0 0 1 110 85" fill="none" stroke="${R}" stroke-width="${th}"/></g>`;
-  if(nets) s+=`<g transform="translate(11 42.5)">${netInner()}</g><g transform="translate(189 42.5) rotate(180)">${netInner()}</g>`;
-  if(T.kick) s+=`<rect x=".8" y=".8" width="198.4" height="83.4" rx="27.2" fill="none" stroke="${T.kick}" stroke-width=".9"/>`;
-  s+=`<rect x="0" y="0" width="200" height="85" rx="28" ry="28" fill="none" stroke="${T.board}" stroke-width="${T.bw}"/>`;
+  for(const cx of [K.nX,200-K.nX]) for(const cy2 of [cy-K.nDY,cy+K.nDY]) s+=`<circle cx="${f(cx)}" cy="${f(cy2)}" r="1" fill="${R}"/>`;
+  // Goal creases: the NHL's flat-sided crease with a top arc, or the IIHF half circle.
+  if(K.crease==='nhl'){ s+=`<path d="M${f(gl)} ${f(cy-4)}L${f(gl+4.5)} ${f(cy-4)}A6 6 0 0 1 ${f(gl+4.5)} ${f(cy+4)}L${f(gl)} ${f(cy+4)}Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`;
+    s+=`<path d="M${f(gr)} ${f(cy-4)}L${f(gr-4.5)} ${f(cy-4)}A6 6 0 0 0 ${f(gr-4.5)} ${f(cy+4)}L${f(gr)} ${f(cy+4)}Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`; }
+  else { const q=K.crease; s+=`<path d="M${f(gl)} ${f(cy-q)}A${f(q)} ${f(q)} 0 0 1 ${f(gl)} ${f(cy+q)}Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/><path d="M${f(gr)} ${f(cy-q)}A${f(q)} ${f(q)} 0 0 0 ${f(gr)} ${f(cy+q)}Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`; }
+  s+=`<path d="M90 ${f(H)}A10 10 0 0 1 110 ${f(H)}" fill="none" stroke="${R}" stroke-width="${th}"/></g>`;
+  if(nets) s+=`<g transform="translate(${f(gl)} ${f(cy)})">${netInner()}</g><g transform="translate(${f(gr)} ${f(cy)}) rotate(180)">${netInner()}</g>`;
+  if(T.kick) s+=`<rect x=".8" y=".8" width="198.4" height="${f(H-1.6)}" rx="${f(C-.8)}" fill="none" stroke="${T.kick}" stroke-width=".9"/>`;
+  s+=`<rect x="0" y="0" width="200" height="${f(H)}" rx="${f(C)}" ry="${f(C)}" fill="none" stroke="${T.board}" stroke-width="${T.bw}"/>`;
   if(T.benches) s+=benchMarkup(T.benches,r);
   return s;
 }
@@ -80,17 +87,19 @@ export function benchMarkup(kind,r){
       for(let i=0;i<9;i++) s+=`<circle cx="${R1(x+2+i*2.5)}" cy="-6.3" r=".8" fill="#fff" stroke="${c}" stroke-width=".3"/>`;
       s+=txt(x+12,-2.7,nm,fit(nm,22,1.8),'#334155');
       for(const dx of [1.5,20.5]) s+=`<rect x="${x+dx}" y="-1.3" width="2" height="1.4" fill="#fbfdff"/><path d="M${x+dx} -1.2l-1.2 -1.4" stroke="#475569" stroke-width=".3"/>`; } }
+  s+=`<g transform="translate(0 ${R1(RG().H-85)})">`;
   for(const x of [83,107]){
     if(kind==='simple') s+=`<rect x="${x}" y="86.2" width="10" height="6.3" rx="1" fill="#991b1b"/>`+txt(x+5,90.2,'PENALTY',1.8,'#fff');
     else s+=`<rect x="${x}" y="86" width="10" height="6.8" rx=".8" fill="#e5e7eb" stroke="#475569" stroke-width=".35"/><rect x="${x+.6}" y="90.2" width="8.8" height="1.9" rx=".4" fill="#991b1b"/>`+txt(x+5,89,'PENALTY',1.4,'#991b1b')+`<rect x="${x+4}" y="84.9" width="2" height="1.4" fill="#fbfdff"/>`; }
   if(kind==='simple') s+=`<rect x="94.5" y="86.2" width="11" height="6.3" rx="1" fill="#334155"/>`+txt(100,89.9,'OFFICIALS',1.5,'#fff');
   else s+=`<rect x="94.5" y="86" width="11" height="6.8" rx=".8" fill="#cbd5e1" stroke="#475569" stroke-width=".35"/><rect x="95.3" y="86.8" width="9.4" height="1.4" fill="#334155"/>`+txt(100,90.8,'SCORER · TIMER',1.2,'#334155');
-  return s;
+  return s+'</g>';
 }
-export const STN_REGIONS={2:[[0,0,100,85],[100,0,100,85]],3:[[0,0,75,85],[75,0,50,85],[125,0,75,85]],4:[[0,0,100,42.5],[100,0,100,42.5],[0,42.5,100,42.5],[100,42.5,100,42.5]]};
-// The stations (split the ice and rotate groups) are drawn by the core; STN_REGIONS is the full-surface split.
-export function stationMarkup(d,r=0,grp){ return stnMarkup(d,r,STN_REGIONS,1,grp); }
-export function getView(v){ const b={...(VIEWS[v]||VIEWS.full)}; if(TH().benches){ b.y=-9.5; b.h=104; } return b; }
+// The station splits for the rink picked (they follow its blue lines and width).
+export function stnRegions(){ const {H,cy,blue}=RG(), b=R1(blue); return {2:[[0,0,100,H],[100,0,100,H]],3:[[0,0,b,H],[b,0,200-2*b,H],[200-b,0,b,H]],4:[[0,0,100,cy],[100,0,100,cy],[0,cy,100,cy],[100,cy,100,cy]]}; }
+// The stations (split the ice and rotate groups) are drawn by the core; stnRegions() is the full-surface split.
+export function stationMarkup(d,r=0,grp){ return stnMarkup(d,r,stnRegions(),1,grp); }
+export function getView(v){ const b={...(VIEWS[v]||VIEWS.full)}; if(TH().benches){ b.y=-9.5; b.h=RG().H+19; } return b; }
 export function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';
   const S=lineGeom(l.points); if(S.len<0.3) return '';

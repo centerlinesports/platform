@@ -75,6 +75,7 @@ function v3Tick(){
   if(G.cam!=='3d'){ v3Exit(); return; } // Flat, Long side, Short side or Run practice took over
   V3.raf=requestAnimationFrame(v3Tick);
   if(document.hidden||!V3.R) return;
+  if(v3Shape()!==V3.shape){ v3Walls(); V3.texSig=''; v3Preset(V3.preset&&V3.preset!=='pov'?V3.preset:v3DefaultPreset(),false); } // the rink changed size
   v3Sync(); v3CamStep(); v3Near();
   if(V3.dirty||V3.rec){ V3.dirty=false; V3.R.render(V3.scene,V3.cam); if(V3.rec) V3.rec(); }
 }
@@ -93,13 +94,27 @@ function v3Init(){
   const sun=new T.DirectionalLight('#ffffff',1.6); sun.position.set(-60,140,90); scene.add(sun); V3.hemi=hemi; V3.sun=sun;
   V3.R=R; V3.scene=scene; V3.cam=cam; V3.mats={};
   // The floor around the rink, the ice (its texture is the flat drawing) and the walls.
-  const W=SCENE3D.w, H=SCENE3D.h;
   const floor=new T.Mesh(new T.PlaneGeometry(2400,2400),new T.MeshLambertMaterial({color:'#2a3547'})); floor.rotation.x=-Math.PI/2; floor.position.y=-.05; scene.add(floor);
   V3.texCv=document.createElement('canvas'); V3.tex=new T.CanvasTexture(V3.texCv); V3.tex.colorSpace=T.SRGBColorSpace; V3.tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
   V3.ice=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshPhongMaterial({map:V3.tex,shininess:70,specular:'#2a3340'})); V3.ice.rotation.x=-Math.PI/2; scene.add(V3.ice);
-  const C=SCENE3D.corner||0;
+  v3Walls();
+  const cv=R.domElement; V3.ptr=new Map();
+  cv.addEventListener('pointerdown',v3Down); cv.addEventListener('pointermove',v3Move); cv.addEventListener('pointerup',v3Up); cv.addEventListener('pointercancel',v3Up);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); V3.tw=null; V3.ctl.r=v3Clamp(V3.ctl.r*Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),6,700); V3.dirty=true; },{passive:false});
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('dblclick',()=>{ if(V3.preset==='pov'){ V3.povYaw=0; V3.povPitch=0; V3.dirty=true; } else v3Preset(V3.preset||v3DefaultPreset(),true); });
+  new ResizeObserver(()=>{ if(V3.on) v3Resize(); }).observe(stage);
+  // Redraw the ice when the flat rink or its lines change (another step, rink style, other drill).
+  const mo=new MutationObserver(()=>{ V3.texDirty=true; }); mo.observe(rinkLayer,{childList:true}); mo.observe(linesLayer,{childList:true});
+}
+// The walls around the ice (boards, kickplate, glass, seats) and the arena for SCENE3D's shape. Built again when
+// the shape changes (hockey's Settings → Look → Rink size: NHL or International), see v3Tick.
+const v3Shape=()=>[SCENE3D.w,SCENE3D.h,SCENE3D.corner||0].join('x');
+function v3Walls(){ const T=V3.T, scene=V3.scene, W=SCENE3D.w, H=SCENE3D.h, C=SCENE3D.corner||0;
+  if(V3.walls){ scene.remove(V3.walls); V3.walls.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); }
+  const walls=new T.Group(); V3.walls=walls; V3.shape=v3Shape(); scene.add(walls);
   if(SCENE3D.boards){ const ring=(o,i,y0,y1,mat)=>{ const s=v3RR(-o,-o,W+o,H+o,C?C+o:0), hole=v3RR(-i,-i,W+i,H+i,C?C+i:0,true); s.holes.push(hole);
-      const g=new T.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false,curveSegments:24}); const m=new T.Mesh(g,mat); m.rotation.x=-Math.PI/2; m.position.y=y0; scene.add(m); return m; };
+      const g=new T.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false,curveSegments:24}); const m=new T.Mesh(g,mat); m.rotation.x=-Math.PI/2; m.position.y=y0; walls.add(m); return m; };
     const B=SCENE3D.boards;
     ring(.6,0,0,B,new T.MeshLambertMaterial({color:'#f8fafc'}));
     ring(-.03,-.08,0,.85,new T.MeshLambertMaterial({color:SCENE3D.kick||'#f2c94c'}));
@@ -109,15 +124,10 @@ function v3Init(){
     const seat=['#334a6b','#2d4261','#283a56','#22324b'];
     for(let k=0;k<4;k++) ring(14+k*9,6+k*9,0,2+k*4.2,new T.MeshLambertMaterial({color:seat[k]}));
   }
+  // The arena (rig3d.js v3Arena: mirror, lights, ads, glass posts, crowd) is sized to the rink too.
+  if(V3.fx){ scene.remove(V3.fx); V3.fx.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); V3.fx=null; }
+  if(V3.mirror){ scene.remove(V3.mirror); if(V3.mirror.dispose) V3.mirror.dispose(); V3.mirror=null; }
   v3Arena();
-  const cv=R.domElement; V3.ptr=new Map();
-  cv.addEventListener('pointerdown',v3Down); cv.addEventListener('pointermove',v3Move); cv.addEventListener('pointerup',v3Up); cv.addEventListener('pointercancel',v3Up);
-  cv.addEventListener('wheel',e=>{ e.preventDefault(); V3.tw=null; V3.ctl.r=v3Clamp(V3.ctl.r*Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),6,700); V3.dirty=true; },{passive:false});
-  cv.addEventListener('contextmenu',e=>e.preventDefault());
-  cv.addEventListener('dblclick',()=>{ if(V3.preset==='pov'){ V3.povYaw=0; V3.povPitch=0; V3.dirty=true; } else v3Preset(V3.preset||v3DefaultPreset(),true); });
-  new ResizeObserver(()=>{ if(V3.on) v3Resize(); }).observe(stage);
-  // Redraw the ice when the flat rink or its lines change (another step, rink style, other drill).
-  const mo=new MutationObserver(()=>{ V3.texDirty=true; }); mo.observe(rinkLayer,{childList:true}); mo.observe(linesLayer,{childList:true});
 }
 // A rounded rectangle in drill units as a three.js Shape (or Path for a hole), already in the
 // shape-plane coordinates that, after rotation.x=-90°, land on X and Z.
