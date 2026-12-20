@@ -6,13 +6,12 @@
 //   - slims the top bar and the play bar (camera buttons show their pictures only),
 //   - shows the selected-item bar over the top of the rink, and only when something is
 //     selected (the "Tap an item..." hint is hidden),
-//   - hides the Snapshot row (PNG, PDF and Video are in ⋯ → Download & print), and
+//   - hides the Snapshot row (PNG, PDF, Video and, here only, Erase drawing are in
+//     ⋯ → Download & print; menu.js), and
 //   - adds a ⤢ button on the rink that hides the top bar and the rail for the most rink.
 // Every planner gets it. It is CSS only, apart from the ⤢ button and the toolbar flyout,
 // which opens beside the rail instead of under it (render.js renderFly).
-import { $ } from './util.js';
-
-export const LAND_MQ = '(orientation:landscape) and (max-height:500px)';
+import { $, LAND_MQ } from './util.js';
 
 (()=>{ const st=document.createElement('style'); st.id='landCss'; st.textContent=`
 #lsFocus{display:none}

@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.20.14';
+const APP_VERSION='2026.12.20.15';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -433,6 +433,8 @@ const netDirOf=o=>{ const r=((o.rot||0)%360+360)%360; const d=NET_DIRS.find(x=>x
 
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
+// A phone held sideways (landscape.js lays the planner out rink first there).
+const LAND_MQ='(orientation:landscape) and (max-height:500px)';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R1=n=>Math.round(n*100)/100;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -3147,7 +3149,9 @@ async function backupNow(){ const ok=await exportPlans(G.db.plans,`${SPORT.id}-p
    menu lists it only on phones. */
 const MENU_SUBS={
   ai:['✨','AI tools',()=>[['aiOpen','✨','Describe a drill','Type or say it, AI draws it'],['aiChange','✨','Change this drill','Easier, harder, more players…'],['aiPlanOpen','✨','Plan a practice','A whole plan from a few words']]],
-  dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF']]],
+  dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF'],
+    // A phone held sideways hides the Snapshot row (landscape.js), so its Erase drawing moves here.
+    ...(G.editMode&&matchMedia(LAND_MQ).matches?[['eraseLines','⌫','Erase drawing','Clear this drill (you can undo)']]:[])]],
   share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
   help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide']]]};
@@ -3455,6 +3459,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.20.15',items:()=>[
+    `📱 Turn your phone sideways and the ${TERM.surface} comes first. The toolbar moves to a rail down the left side, the top and play bars get slimmer, and the options bar shows over the ${TERM.surface} only while something is selected. Before, a phone in landscape left only a thin strip to draw on.`,
+    `Tap ⤢ (bottom left) to hide the bars for the biggest ${TERM.surface}. PNG, PDF, Video and Erase drawing are in ⋯ → Download & print while the phone is sideways.`]},
   {v:'2026.12.20.14',items:()=>[
     '💬 Ask a question can now answer with ✨ AI, at every level. Switch on ✨ AI answers under the chat and ask in your own words, like “how do I make the players run at the same time?”. The AI knows the whole How to use guide and what you are looking at (your level, the screen, iPhone or Mac), answers in a few plain sentences with the exact buttons, and links the parts of the guide it used.',
     'It uses the AI you set up for the ✨ tools: your own key (Claude, ChatGPT or Gemini), or your Claude app by copy and paste, which now works at 🟢 Rookie and 🔵 Coach too for questions. With a Claude key the guide is cached: the first question costs about 12¢ on Opus (6¢ on Sonnet, under 1¢ on Haiku), the next ones within 5 minutes under 1¢. With the switch off, answers come from the guide on your device, as before.']},
@@ -5833,12 +5840,11 @@ window.BENCH={benchEnter,benchExit,benchOn};
 //   - slims the top bar and the play bar (camera buttons show their pictures only),
 //   - shows the selected-item bar over the top of the rink, and only when something is
 //     selected (the "Tap an item..." hint is hidden),
-//   - hides the Snapshot row (PNG, PDF and Video are in ⋯ → Download & print), and
+//   - hides the Snapshot row (PNG, PDF, Video and, here only, Erase drawing are in
+//     ⋯ → Download & print; menu.js), and
 //   - adds a ⤢ button on the rink that hides the top bar and the rail for the most rink.
 // Every planner gets it. It is CSS only, apart from the ⤢ button and the toolbar flyout,
 // which opens beside the rail instead of under it (render.js renderFly).
-
-const LAND_MQ = '(orientation:landscape) and (max-height:500px)';
 
 (()=>{ const st=document.createElement('style'); st.id='landCss'; st.textContent=`
 #lsFocus{display:none}
