@@ -2717,15 +2717,17 @@ function openPlanMenu(){
    (hover + fine pointer) show a thin gray line under them instead. Safari, Chrome and Edge
    honor ::-webkit-scrollbar and keep it showing even with macOS overlay scroll bars; Firefox
    gets scrollbar-width:thin. Touch screens (iPhone, iPad, Android) keep the clean look and
-   swipe as before. A row that fits shows no line and takes no extra room. The body prefix
+   swipe as before. overflow-x:scroll keeps the 7px strip there even when a row fits (no thumb
+   is drawn then), so the line never adds or removes height: toggling it fed ResizeObservers
+   (stage, animBar version tag) and WebKit reported ResizeObserver loops. The body prefix
    outranks the scrollbar-width:none rules in app.html and playbook.js, whichever loads last. */
 @media (hover:hover) and (pointer:fine){
-body :is(.bar,#snapBar,#animBar,.pbchips){scrollbar-width:auto}
+body :is(.bar,#snapBar,#animBar,.pbchips){scrollbar-width:auto;overflow-x:scroll}
 body :is(.bar,#snapBar,#animBar,.pbchips)::-webkit-scrollbar{display:block;height:7px;background:transparent}
 body :is(.bar,#snapBar,#animBar,.pbchips)::-webkit-scrollbar-thumb{background:#a3b1c2;border-radius:7px;border:1px solid transparent;background-clip:padding-box}
 body :is(.bar,#snapBar,#animBar,.pbchips)::-webkit-scrollbar-thumb:hover{background-color:#64748b}
-body :is(.bar,#snapBar,#animBar,.pbchips)::-webkit-scrollbar-track{background:#eef2f6;border-radius:7px}
-@supports not selector(::-webkit-scrollbar){body :is(.bar,#snapBar,#animBar,.pbchips){scrollbar-width:thin;scrollbar-color:#a3b1c2 #eef2f6}}
+body :is(.bar,#snapBar,#animBar,.pbchips)::-webkit-scrollbar-track{background:transparent}
+@supports not selector(::-webkit-scrollbar){body :is(.bar,#snapBar,#animBar,.pbchips){scrollbar-width:thin;scrollbar-color:#a3b1c2 transparent}}
 }`; document.head.append(st); })();
 function openModal(html){ modal.innerHTML=`<div class="mcard" role="dialog" aria-modal="true">${html}</div>`; modal.classList.add('show'); }
 function closeModal(){ modal.classList.remove('show'); modal.innerHTML=''; if(typeof G.chooseRes==='function'){ const r=G.chooseRes; G.chooseRes=null; r(null); } }
