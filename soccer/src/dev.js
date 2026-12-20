@@ -1,9 +1,12 @@
 // Development only (not in the built soccer.html): put every module's exports on window
 // so the console and smoke tests can call them, as they can in the one-file build.
+import * as g_ from '../../shared/planner/g.js';
 import * as sport_ from './sport.js';
 import * as constants_ from '../../shared/planner/constants.js';
 import * as util_ from '../../shared/planner/util.js';
 import * as data_ from '../../shared/planner/data.js';
+import * as plays_ from './plays.js';
+import * as drills_ from './drills.js';
 import * as samples_ from './samples.js';
 import * as storage_ from '../../shared/planner/storage.js';
 import * as state_ from '../../shared/planner/state.js';
@@ -33,8 +36,9 @@ import * as season_ from '../../shared/planner/season.js';
 import * as tour_ from '../../shared/planner/tour.js';
 import * as bench_ from '../../shared/planner/bench.js';
 import * as review_ from '../../shared/planner/review.js';
+import * as playbook_ from '../../shared/planner/playbook.js';
 import * as sound_ from '../../shared/planner/sound.js';
 import * as level_ from '../../shared/planner/level.js';
 import * as stats_ from '../../shared/planner/stats.js';
 import * as boot_ from '../../shared/planner/boot.js';
-for (const m of [sport_, constants_, util_, data_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, season_, tour_, bench_, review_, sound_, level_, stats_, boot_]) Object.assign(window, m);
+for (const m of [g_, sport_, constants_, util_, data_, plays_, drills_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, season_, tour_, bench_, review_, playbook_, sound_, level_, stats_, boot_]) Object.assign(window, m);
