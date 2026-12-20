@@ -327,10 +327,11 @@ An iOS-style app folder for coaches who put the homepage itself on their Home Sc
 
 - **Icons** are each app's own `apple-touch-icon.png` (Zamboni uses `zamboni-race/app/icons/icon-180.png`). The glass is `backdrop-filter: blur()`; light and dark mode follow the device.
 - **Tap:** the icon springs, then grows to fill the screen, then the app opens. Back restores the folder (`pageshow` clears the zoom layer).
+- **First visit:** a one-time glass popup explains "Hold an app to move it"; **Continue** closes it for good (`cls.apps.v1` `tipSeen`).
 - **Hold half a second:** icons wiggle; drag one to a new spot (pointer events with pointer capture). **Done** or a tap on the background ends it. The order saves on that device.
 - **Blue dot:** each app in the `APPS` list has an `updated` date. The dot shows until the coach opens that app once after the date moves. First visit marks everything as seen, so a new coach sees no dots. **Bump `updated` when an app ships something worth noticing.**
-- **Storage:** `localStorage` `cls.apps.v1` = `{ order, seen, started }`; `cls.view` = `"apps"` or `"site"`.
-- **Full website** opens `/?site` and remembers the choice; the homepage footer's **App view** link switches back.
+- **Storage:** `localStorage` `cls.apps.v1` = `{ order, seen, started, tipSeen }`; `cls.view` = `"apps"` or `"site"`.
+- **Full website** (centered under the folder; **Done** joins it in move mode) opens `/?site` and remembers the choice; the homepage footer's **App view** link switches back.
 - **⌂ Apps button (way back):** a Home Screen app has no Safari back button, so every app opened from the Home Screen icon shows a button back: **Apps** (four squares) to `/apps/`, or **Home** (a house) to `/?site` when the icon shows the main page (after **Full website**): at the left of the top bar in the planners (`shared/planner/appshome.js`) and Golf (`golf/appshome.js`), and as a pill at the top left of Zamboni Race's start screen. One shared file decides when it shows and where it goes, `shared/apps-home.js`: Home Screen mode and `cls.view` = `apps` or `site`. The homepage sets `site` whenever it is shown in Home Screen mode. Golf and Zamboni keep copies (`golf/build.mjs` and Zamboni's tests check them).
 - **Saved plans:** iOS gives each Home Screen icon its own storage, so planners opened from this folder keep their plans apart from Safari and from a planner added on its own. Export and import moves plans between them.
 - **Layout:** 3 columns everywhere (5 on a phone held sideways), icons sized with `clamp()` for 320-wide Display Zoom up to iPad; safe-area padding for the notch and home bar.
