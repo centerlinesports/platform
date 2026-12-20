@@ -17,6 +17,8 @@ Center Line Sports is a free, static website that links to a set of web apps for
 | Golf Stats | [`/golf/`](https://centerlinesports.app/golf/) | Track every hole (score, fairways, greens in regulation, putts), scorecards, trends and a handicap estimate, with a shared course list to pick from ([`golf/README.md`](golf/README.md)) |
 | Zamboni Race | [`/zamboni-race/`](https://centerlinesports.app/zamboni-race/) | Party race game: an iPad or TV is the rink, phones steer the Zambonis with buttons or by tilting (linked from the homepage under **Games**) |
 
+How the apps compare with other coaching apps, as a feature grid and tables: [section 13](#13-center-line-vs-competitors-all-sports-december-2026) (all sports), with football and hockey in more depth in sections 14 and 15.
+
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
 
 The Mahjong Hand Finder was removed from the site in December 2026 (the `mahjong/` folder, its blog post, screenshot, and test workflow were deleted; `/mahjong/` now shows the 404 page). It's still in the git history if it's ever needed again.
@@ -475,7 +477,61 @@ With caps like these, the worst case per user is known in advance: the allowance
 
 Today, with bring-your-own-key, the cap is the coach's own: the in-app guide tells coaches to set a spend limit at their AI company and to buy a small prepaid balance.
 
-## 13. Football competitors (December 2026)
+## 13. Center Line vs competitors, all sports (December 2026)
+
+A one-page view of what Center Line Sports has next to the best-known coaching apps for each of its seven planners. Sections 14 (football) and 15 (hockey) go deeper for those two sports. Prices are from each maker's site or App Store listing in December 2026 and will change; nothing was installed or signed up for, so features behind a login are as the makers describe them.
+
+**Where Center Line stands.** No other app found covers seven sports in one place with AI that draws a new animated drill from a sentence or a whiteboard photo, a playbook, timed practice plans, run-from-the-bench mode and a parent link, all free, offline and with no account. Rivals are usually one sport, a paid subscription, and either a drawing board (TacticalPad, FastDraw, Rotaboard) or a drill library and planner (Sportplan, USA Lacrosse, Practice Planner Baseball), not both. The gaps are the same everywhere: smaller drill libraries, the bring-your-own AI key, and no App Store listing.
+
+![Feature grid: Center Line against 10 coaching apps across seven sports. Bright green is yes, dark green is partly, near-black is no or not mentioned.](docs/competitors/all-sports-feature-matrix.png)
+
+*Feature grid (December 2026). Bright green: yes. Dark green: partly, only some sports, limited or unclear. Near-black: no, or not mentioned. Center Line is the outlined first column. Its "partly" cells: 3D is hockey only, the drill exchange is hockey, basketball and volleyball, and the drill library is a starter pack per sport.*
+
+**What Center Line has, sport by sport.** Every planner runs on the same shared core, so a feature added there reaches every sport.
+
+| Feature | Hockey | Soccer | Football | Basketball | Lacrosse | Volleyball | Baseball |
+|---|---|---|---|---|---|---|---|
+| Animated drills, captions, video (MP4) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| ✨ AI: describe a drill, plan a practice, photo to drill (coach's own key) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Playbook of set plays (flip, wristbands, call sheet) | Yes | No | Yes (first tab) | Yes | Yes | Yes (5-1 rotations) | Yes |
+| 🧊 3D view | Yes | No | No | No | No | No | No |
+| 🌐 Drill exchange | Yes | No | No | Yes | No | Yes | No |
+| Starter drills and practices by age | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Run practice, 🏟 bench mode, stations | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| 👥 Team roster and lines, 👪 parent and player link | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Plan and drill share links, Practice as PDF, print | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| 🟢 Rookie / 🔵 Coach / 🟣 Pro levels, 🎓 guided tour | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Sync (private Gist), weekly and automatic backups, export/import | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| 💬 Ask a question (offline help chat) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Works offline, no account, Mac, iPad and iPhone | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+
+**The apps in the grid.**
+
+| App | Sport | Price (Dec 2026) | Platforms | What it is | AI | Animation | Account |
+|---|---|---|---|---|---|---|---|
+| **Center Line Sports** | 7 planners | Free (coach's own AI key) | Web: Mac, iPad, iPhone | Practice plans, playbook, run and bench mode, parent link | Draws drills and practices, photo to drill | 2D, plus 3D in hockey | None |
+| TacticalPad | Soccer, lacrosse, rugby and more (separate apps per sport) | Free; $24.99/yr subscription | iPhone, iPad | 2D/3D tactics board, sessions, playbooks | None | 2D and 3D, video export | No separate account |
+| Sportplan | Many sports | Free sign-up; about £45/yr (soccer) | Web, iPhone, iPad | 500+ drill library, session plans | None | Separate animator tool | Yes |
+| Hudl FastDraw | Basketball | Paid (price not shown) | Desktop, mobile viewer | Play diagramming for coaches | None (AI is in FastScout) | Yes | Yes (Hudl) |
+| DrillFlow | Hockey | Free (5 drills); CA$90/yr | Web | 300+ animated drills, plan auto-builder, family link | "Auto-generate" by age | 2D | Only to save |
+| Endzone Engine | Football | $109.99/yr Pro | iPhone, iPad | Plays plus practice schedules | Text to play, image or PDF import | Yes | Yes |
+| Football Play Card | Football | $36 to $948/yr | Web, iPhone, iPad | Playbook, game plans, practice scripts, player quizzes | Quizzes only | Yes | Yes |
+| Touchline Studio | Soccer | Free | iPhone, iPad, Mac | Sessions, drill library, team assistant | AI drills, sessions, reports | Simple animated board | Not stated |
+| USA Lacrosse Mobile Coach | Lacrosse | Needs USA Lacrosse membership | iPhone, Android (whiteboard iPad only) | 500+ drills with video, practice plans | None | No | Membership login |
+| Rotaboard | Volleyball | Free; $9.99 once for Pro | iPhone, iPad, Mac | Rotation lineups (5-1, 6-2, 4-2) | None | No | Not stated |
+| Practice Planner – Baseball | Baseball | $9.99 | iPhone, Mac, Apple Watch | 100+ drills, practice blocks, timer, team messages | None | No | Not stated |
+
+**Where Center Line is still behind, across sports.**
+- **Library depth:** a starter pack per sport plus the drill exchange, against 300 to 500+ drills in DrillFlow, Sportplan and USA Lacrosse.
+- **3D** is hockey only; TacticalPad has 3D for soccer and lacrosse.
+- **Drill exchange** is live for hockey, basketball and volleyball only (lacrosse and baseball lists exist and wait on the Worker redeploy).
+- **Soccer has no playbook** yet; every other planner has one.
+- **Bring-your-own AI key** is a hurdle next to apps with AI included (see section 12).
+- **Not in the App Store**, where nine of the ten rivals are found.
+
+Also looked at, not charted: Lacrosse ClipPad ($1.99 iPad whiteboard and practice plans), SoloCoach Volleyball ($9.99/mo practice timeline), easy2coach (soccer drills) and the TacticalPad Basketball app.
+
+## 14. Football competitors (December 2026)
 
 A summary of the football comparison chart (December 2026, updated after the Football Playbook shipped in PR 84). Prices are from each maker's site or App Store listing in December 2026 and will change; nothing was installed or signed up for, so features behind a login are as the makers describe them.
 
@@ -513,7 +569,7 @@ A summary of the football comparison chart (December 2026, updated after the Foo
 
 Also looked at, not charted: TacticalPad (multi-sport 3D whiteboard, no American football; a rival for soccer), PlaySheet (a simple play-picture viewer), GoRout (wrist devices for play calls) and Pro Quick Draw (college and high school standard).
 
-## 14. Hockey competitors (December 2026)
+## 15. Hockey competitors (December 2026)
 
 A summary of the hockey comparison chart (December 2026, updated for the hockey features in PRs 75 to 87: Playbook, plan share links, age-group presets, starter drill pack, station rotations, Practice as PDF, team roster and lines, parent and player link, drill exchange, 3D). Prices are from each maker's site or App Store listing in December 2026 and will change; nothing was installed or signed up for, so features behind a login are as the makers describe them.
 
