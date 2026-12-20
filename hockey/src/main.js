@@ -43,6 +43,7 @@ import '../../shared/planner/review.js';
 import '../../shared/planner/playbook.js';
 import '../../shared/planner/exchange.js';
 import '../../shared/planner/view3d.js';
+import '../../shared/planner/rig3d.js';
 import '../../shared/planner/level.js';
 import '../../shared/planner/stats.js';
 import '../../shared/planner/boot.js';
