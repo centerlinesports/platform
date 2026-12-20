@@ -95,7 +95,9 @@ const stageCenter = async page => {
 
 const BROWSER = process.env.BROWSER || 'chromium';
 const isWebKit = BROWSER === 'webkit';
-const browser = await (isWebKit ? webkit : chromium).launch(isWebKit ? {} : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); // software WebGL so the 3D checks run headless
+// WEBGL=1 turns on software WebGL in Chromium so the 🧊 3D checks run headless (slow: CI leaves it off,
+// and the 3D test then checks the fallback to Flat when there is no WebGL).
+const browser = await (isWebKit ? webkit : chromium).launch(!isWebKit && process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
 console.log(`Browser: ${BROWSER}`);
 
 for (const dev of DEVICES) {
@@ -636,8 +638,10 @@ for (const dev of DEVICES) {
       await page.evaluate(() => { delete settings.fx3d; V3.fxApply(); });
       // A shot winds up: the shooter's stick goes back while the puck waits on the blade
       const shot = await page.evaluate(async () => { animInit(); const si = A.steps.findIndex(s => s.tracks.some(t => t.l.kind === 'shot')); if (si < 0) return 'no shot';
-        const tr = A.steps[si].tracks.find(t => t.l.kind === 'shot'); A.playing = false; A.si = si; A.t = (tr.delay || 0) + tr.move * .1; animDraw(); await new Promise(r => setTimeout(r, 200));
-        const [id, act] = [...V3.acts][0] || []; return act && act.kind === 'shot' && act.w < .27 ? 'ok' : 'no wind-up'; });
+        const tr = A.steps[si].tracks.find(t => t.l.kind === 'shot'); A.playing = false; A.si = si; A.t = (tr.delay || 0) + tr.move * .1; animDraw();
+        // wait for the 3D view to draw that frame (slow on software WebGL)
+        for (let i = 0; i < 100 && !(V3.acts && [...V3.acts.values()].some(a => a.kind === 'shot')); i++) await new Promise(r => setTimeout(r, 50));
+        return [...(V3.acts || new Map()).values()].some(a => a.kind === 'shot' && a.w < .27) ? 'ok' : 'no wind-up'; });
       ok(shot === 'ok' || shot === 'no shot', 'shot wind-up: ' + shot);
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       // 🎬 Video in 3D records the 3D view (stubbed so the test stays quick)

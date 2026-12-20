@@ -113,7 +113,7 @@ If you added it before the new icon, delete the old icon and add it again to see
 
 ## Tests
 
-Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, the 3D view, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, pinch zoom, two windows at once, sync between two devices, offline, and video. GitHub Actions runs them in Chromium and WebKit (Safari's engine) on every pull request, against both the built `hockey.html` and the modules in `src/`. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
+Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, the 3D view, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, pinch zoom, two windows at once, sync between two devices, offline, and video. GitHub Actions runs them in Chromium and WebKit (Safari's engine) on every pull request, against both the built `hockey.html` and the modules in `src/`. Set `BROWSER=webkit` to run WebKit locally, `SOURCE=1` to test the modules instead of the built file, and `WEBGL=1` to give headless Chromium software WebGL so the 🧊 3D checks (looks, arena, shot wind-up) run too (slower; CI leaves it off).
 
 ```
 cd hockey/tests
