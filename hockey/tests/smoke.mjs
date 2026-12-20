@@ -95,7 +95,9 @@ const stageCenter = async page => {
 
 const BROWSER = process.env.BROWSER || 'chromium';
 const isWebKit = BROWSER === 'webkit';
-const browser = await (isWebKit ? webkit : chromium).launch();
+// WEBGL=1 turns on software WebGL in Chromium so the 🧊 3D checks run headless (slow: CI leaves it off,
+// and the 3D test then checks the fallback to Flat when there is no WebGL).
+const browser = await (isWebKit ? webkit : chromium).launch(!isWebKit && process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
 console.log(`Browser: ${BROWSER}`);
 
 for (const dev of DEVICES) {
@@ -645,6 +647,24 @@ for (const dev of DEVICES) {
       await page.evaluate(() => { document.querySelector('#btnPlay').click(); }); await page.waitForTimeout(900);
       ok(await page.evaluate(() => settings.hlStyle === 'pressure' && V3.hlG && V3.hlG.parent === V3.scene), 'pressure marks layer in the scene');
       await page.evaluate(() => { document.querySelector('[data-act=animReset]').click(); settings.hlStyle = 'glow'; });
+      // 🧍 Players' look: Lifelike (the rigged model) → Detailed → Simple, and the arena effects
+      await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 });
+      ok(await page.evaluate(() => !!V3.model && [...V3.objs.values()].some(e => e.rig && e.g.getObjectByProperty('isSkinnedMesh', true))), 'Lifelike players are the skinned model');
+      const looks = [];
+      for (let i = 0; i < 3; i++) { await page.click('#v3bar [data-act=v3look]'); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
+      ok(looks.join() === 'detailed:true,simple:true,lifelike:true', 'cycles looks: ' + looks.join());
+      ok(await page.evaluate(() => V3.R.shadowMap.enabled && V3.mirror.visible && V3.fx.visible), 'arena effects on: shadows, mirror, lights');
+      await page.evaluate(() => { settings.fx3d = false; V3.fxApply(); });
+      ok(await page.evaluate(() => !V3.R.shadowMap.enabled && !V3.mirror.visible), 'arena effects off');
+      await page.evaluate(() => { delete settings.fx3d; V3.fxApply(); });
+      // A shot winds up: the shooter's stick goes back while the puck waits on the blade
+      const shot = await page.evaluate(async () => { animInit(); const si = A.steps.findIndex(s => s.tracks.some(t => t.l.kind === 'shot')); if (si < 0) return 'no shot';
+        const tr = A.steps[si].tracks.find(t => t.l.kind === 'shot'); A.playing = false; A.si = si; A.t = (tr.delay || 0) + tr.move * .1; animDraw();
+        // wait for the 3D view to draw that frame (slow on software WebGL)
+        for (let i = 0; i < 100 && !(V3.acts && [...V3.acts.values()].some(a => a.kind === 'shot')); i++) await new Promise(r => setTimeout(r, 50));
+        return [...(V3.acts || new Map()).values()].some(a => a.kind === 'shot' && a.w < .27) ? 'ok' : 'no wind-up'; });
+      ok(shot === 'ok' || shot === 'no shot', 'shot wind-up: ' + shot);
+      await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       // 🎬 Video in 3D records the 3D view (stubbed so the test stays quick)
       ok(await page.evaluate(() => { let flat = 0; const v = ACT.video; return typeof v === 'function' && /v3Record|V3/.test(v.toString()); }), '🎬 Video switches to the 3D recorder in 3D');
     }
