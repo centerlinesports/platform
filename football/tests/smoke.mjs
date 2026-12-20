@@ -934,6 +934,9 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 
+  // Adds one play from 📚 Play pack through the screen (the add function isn't a module export).
+  const addPack = async (p, q, id) => { await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal [data-act=pbPack]');
+    await p.fill('#pbPackQ', q); await p.click(`#pbPackList [data-act=pbPackAdd][data-v="${id}"]`); await p.evaluate(() => closeModal()); };
   await test(D, 'Field sizes: hash marks, 8-man and flag fields, flag plays, links, undo', async () => {
     const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
     await ctx.addInitScript(() => { try { localStorage.removeItem('footballPlanner.playbook'); } catch (e) {} });
@@ -958,7 +961,7 @@ for (const dev of DEVICES) {
     s = await p.evaluate(() => { const pk = packDrill(drill), back = unpackDrill(JSON.parse(JSON.stringify(pk))), old = { ...pk }; delete old.x; return { x: pk.x && pk.x.fieldSize, back: back.fieldSize, old: unpackDrill(old).fieldSize || 'full', bad: unpackDrill({ ...pk, x: { fieldSize: 'moon' } }).fieldSize || 'full' }; });
     ok(s.x === 'flag' && s.back === 'flag' && s.old === 'full' && s.bad === 'full', JSON.stringify(s));
     // Settings → Look → Field size: NFL moves the hash marks of a full-field play; a drawn play keeps its size.
-    await p.evaluate(() => { pbPackAdd(['pp-smash']); renderAll(); });
+    await addPack(p, 'smash', 'pp-smash');
     const hashY = () => p.evaluate(() => { const g = geom(); return g.hash; });
     const h0 = await hashY();
     await p.click('[data-act=settings]'); await p.click('#modal [data-act=setTab][data-v=rink], #modal [data-tab=rink]').catch(() => {});
@@ -972,7 +975,7 @@ for (const dev of DEVICES) {
     await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal [data-act=pbForm][data-v=blank]');
     ok(await p.evaluate(() => drill.fieldSize === 'flag'), 'blank play on the flag field');
     // This drill → Field: 8-man moves the players to fit, undo puts them back.
-    await p.evaluate(() => { pbPackAdd(['pp-verts']); renderAll(); });
+    await addPack(p, 'four verticals', 'pp-verts');
     const before = await p.evaluate(() => JSON.stringify(drill.objects.map(o => [o.x, o.y])));
     await p.evaluate(() => document.querySelector('#fbSize [data-v=eight]').click());
     // The ball stays the same yards from the goal line it attacks.
