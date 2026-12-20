@@ -257,6 +257,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── index.html            Homepage (centerlinesports.app)
 ├── 404.html              "Offside: That page isn't here" page
 ├── about/index.html      About page (story, at-a-glance facts, tilted business card, values)
+├── apps/index.html       App view: an iPhone-style folder of every app, shown instead of the homepage when it is opened from a Home Screen icon (see section 6)
 ├── faq/index.html        FAQ page (tap-to-open questions)
 ├── features/index.html   Features page: "What each app does" grid, then features by category, biggest first, with sport badges
 ├── contact/index.html    Contact page with the Web3Forms form
@@ -310,14 +311,28 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 | Games | One full-width card, **Zamboni Race** ("09 / Party game", ice-blue "Play now" tag) → `/zamboni-race/` |
 | See the apps | Hockey, Soccer, Football, Basketball, Lacrosse, Volleyball, Baseball and Golf screenshots (two columns); each opens its app. |
 | Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
-| Footer | © year (filled in automatically), Blog, About, FAQ, and Contact links |
+| Footer | © year (filled in automatically), Features, Blog, About, FAQ, Contact, and **App view** (→ `/apps/`) links |
 
 - **Brand colors:** navy `#0b1f3a`, red `#c8102e`, ice blue `#4fa8d8`, ink `#172536`, muted `#627184`, paper `#f4f7fa`.
 - **Sport icons** are inline SVG in the page, with no image files, so they stay sharp at any size.
 - **Responsive:** one breakpoint at 760px. Below it, cards stack, coming-soon cards show two per row, and the contact panel stacks.
 - **`<head>`:** description, favicon and Home Screen icon, `theme-color`, Open Graph and Twitter tags (link previews use `assets/share.png`).
+- **App view switch (first script in `<head>`):** when the page was opened from a Home Screen icon (`navigator.standalone` on iOS, `display-mode: standalone` elsewhere), it replaces itself with `/apps/`, unless the coach tapped **Full website** there (`localStorage` `cls.view` = `"site"`). `/?site` always shows the homepage; `/#apps` always opens the app view.
 - **Module script (end of page):** shows the 📲 Add to Home Screen band and wires its chooser, from `/shared/install-guide.js`.
 - **Script (end of page):** sets the footer year, labels the coming-soon cards (sport, "coming soon", its description, and "Ask to be notified") for screen readers, and redirects old `/#faq` and `/#contact` links to the new pages.
+
+### App view (`apps/index.html`)
+
+An iOS-style app folder for coaches who put the homepage itself on their Home Screen: a frosted "Center | Line Sports" folder, 3 across, with all nine apps (the seven planners, Golf and Zamboni Race) over a blurred rink. One self-contained file, inline CSS and script, relative paths (so branch previews work), no dependencies.
+
+- **Icons** are each app's own `apple-touch-icon.png` (Zamboni uses `zamboni-race/app/icons/icon-180.png`). The glass is `backdrop-filter: blur()`; light and dark mode follow the device.
+- **Tap:** the icon springs, then grows to fill the screen, then the app opens. Back restores the folder (`pageshow` clears the zoom layer).
+- **Hold half a second:** icons wiggle; drag one to a new spot (pointer events with pointer capture). **Done** or a tap on the background ends it. The order saves on that device.
+- **Blue dot:** each app in the `APPS` list has an `updated` date. The dot shows until the coach opens that app once after the date moves. First visit marks everything as seen, so a new coach sees no dots. **Bump `updated` when an app ships something worth noticing.**
+- **Storage:** `localStorage` `cls.apps.v1` = `{ order, seen, started }`; `cls.view` = `"apps"` or `"site"`.
+- **Full website** opens `/?site` and remembers the choice; the homepage footer's **App view** link switches back.
+- **Saved plans:** iOS gives each Home Screen icon its own storage, so planners opened from this folder keep their plans apart from Safari and from a planner added on its own. Export and import moves plans between them.
+- **Layout:** 3 columns everywhere (5 on a phone held sideways), icons sized with `clamp()` for 320-wide Display Zoom up to iPad; safe-area padding for the notch and home bar.
 
 ---
 
