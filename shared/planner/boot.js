@@ -18,7 +18,9 @@ export function startPlanner(){
   // for it (Mac, iPad landscape), so it never pushes the play controls off screen.
   const bar=$('#animBar'); bar.insertAdjacentHTML('beforeend',verTagH()); const ver=bar.lastElementChild;
   const fitVer=()=>{ ver.hidden=false; ver.hidden=bar.scrollWidth>bar.clientWidth+1; };
-  const ro=new ResizeObserver(fitVer); for(const el of [bar,...bar.children]) if(el!==ver) ro.observe(el); // the step label grows once a drill loads
+  // Measured on the next frame, not inside the observer: fitVer briefly shows the tag, which resizes
+  // the observed play controls, and doing that inside the callback made WebKit report a ResizeObserver loop.
+  let fitQ=0; const ro=new ResizeObserver(()=>{ if(!fitQ) fitQ=requestAnimationFrame(()=>{ fitQ=0; fitVer(); }); }); for(const el of [bar,...bar.children]) if(el!==ver) ro.observe(el); // the step label grows once a drill loads
   migrateSettings(); // the sport pack's fixes for settings saved by older versions (ui.js)
   const sk=SPORT.styleKey; if(!SURFACE_STYLES[G.settings[sk]]) G.settings[sk]=SPORT.styleDefault;
   if(G.settings.printStyle!=='same'&&!SURFACE_STYLES[G.settings.printStyle]) G.settings.printStyle='same';
