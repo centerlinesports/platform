@@ -375,6 +375,10 @@ export const CHANGES=[
     'Tap ⇄ Flip to run a play down the other wing, add plays to a practice as a team period, and print wristbands, play pictures or a call sheet.',
     '⭐ 32 starter drills in the drill library (dribbling, passing, rondos, possession, finishing, crossing, 1 v 1 defending, 2 v 1, 3 v 2, pressing, transition, small-sided games, goalkeepers, corners and free kicks), every one drawn and animated.',
     '＋ New plan → ⭐ Starter practices by age: U8, U10, U12, U14, high school and a goalkeeper session, every drill drawn.']},
+  {v:'2026.12.20.5',only:'hockey',items:()=>[
+    '🌍 International rink: ⚙︎ Settings → Look → Rink size picks NHL (200 × 85 ft) or International (IIHF, 60 × 30 m), the wider ice used in Europe and international play, with its own goal lines, blue lines, faceoff dots, corners and crease.',
+    'Your drills stretch to fit the rink you pick: players stay on their faceoff dots and shots still end at the net, and switching back gives the same drill. 3D, prints, video and ✨ AI use the rink you pick.',
+    'Fix: the four neutral-zone faceoff dots on the NHL rink now sit inside the neutral zone, 5 ft from the blue lines, where they belong.']},
   {v:'2026.12.20.5',only:'football',items:()=>[
     'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
     'Every play keeps its own size: This drill → Field switches it between Full, 8-man and Flag, and the players and lines move to fit (the ball stays the same distance from the goal line). Undo puts them back.',

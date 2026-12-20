@@ -1,6 +1,6 @@
 # Hockey Practice Planner — How to Use
 
-Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad, and iPhone.
+Draw, save, and animate hockey practice plans on an NHL or International (IIHF) rink. Works on Mac, iPad, and iPhone.
 
 **Open it:** https://centerlinesports.app/hockey
 
@@ -155,7 +155,19 @@ When you print or save an image, only the chosen area is shown.
 - **Mac:** pinch on the trackpad (or hold Control and scroll). While zoomed in, scroll to move around. The **+** and **−** keys also zoom, and **0** fits the rink again.
 - Tap **⤢ Fit** at the top right of the rink to see the whole view again. Zoom is only for working on the screen; prints, images, and videos always show the whole view.
 
-The rink is drawn to official NHL measurements: blue lines, center red line, goal lines, five faceoff circles with hash marks, faceoff dots, goal creases, the goalie trapezoids, and the referee crease.
+The rink is drawn to official measurements: blue lines, center red line, goal lines, five faceoff circles with hash marks, faceoff dots, goal creases, the goalie trapezoids, and the referee crease.
+
+### Rink size: NHL or International
+Pick the rink in **⚙︎ Settings → 🏒 Look → Rink size** (below the style pictures).
+
+| Rink size | Measurements |
+|---|---|
+| **NHL · 200 × 85 ft** (default) | The North American rink: goal lines 11 ft from the end boards, blue lines 75 ft from the end boards, 28 ft corners |
+| **International (IIHF) · 60 × 30 m** | The wider European and international rink (about 197 × 98 ft): goal lines 4 m from the end boards, blue lines 22.86 m from the end boards, end-zone dots 7 m either side of center, 8.5 m corners, and a half-circle goal crease |
+
+International ice is about 13 ft wider. **Your drills stretch to fit:** every drill you already have opens on the rink you pick, with players kept on the same landmarks (a player on a faceoff dot stays on the dot, a shot at the net still ends at the net, the blue lines line up), and the extra width goes between the dots and the boards. Switch back and the drills are exactly as they were. The 3D view, prints, images, videos, and ✨ AI drills all use the rink you pick.
+
+Like the rink style, the rink size is saved on each device. Drills you share (links, the drill exchange, parent pages) always travel in NHL size, and the other coach's app fits them to whichever rink they use. Tip: since 2022 the IIHF also allows NHL-size rinks for its events, so pick the one your own rink is.
 
 ### Rink styles
 Choose the look in **⚙︎ Settings → 🏒 Look** tab by tapping a picture. The rink changes right away. The two bench styles add a little space above and below the rink for the benches, so the rink is slightly smaller on screen.
@@ -753,7 +765,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | Tab | What's in it |
 |---|---|
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
-| **🏒 Look** | Rink style pictures, item size, print style, rink direction, **Plans panel** (Button or Auto-hide), and the **Center ice** logo, team name or initials, colors, your own image |
+| **🏒 Look** | Rink style pictures, rink size (NHL or International), item size, print style, rink direction, **Plans panel** (Button or Auto-hide), and the **Center ice** logo, team name or initials, colors, your own image |
 | **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
 | **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices**: turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). |
@@ -767,6 +779,7 @@ Details:
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (F1), Jersey number, or either one with the first name below the player |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
+| **Rink size** | **NHL · 200 × 85 ft** (default) or **International (IIHF) · 60 × 30 m**. Drills stretch to fit. See [Rink size](#rink-size-nhl-or-international). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
 | **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, **Star badge**, **Sticks & ribbon**, or **My image** (upload your own logo), with your own colors. See [Center ice](#center-ice). |
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
@@ -777,7 +790,7 @@ Details:
 | **Plans panel** (Look) | **Button** (default): the panel stays beside the rink until you hide it with the sidebar button or ⌘\\. **Auto-hide**: the panel tucks away and slides out over the rink when you move the mouse to the left edge (or tap the sidebar button at the top left), and goes away again when you move off it. Wide screens only. |
 | **Password lock** | See below |
 
-Settings, including rink style and an uploaded center ice logo, are saved on each device and are not synced. Set them on every device you use.
+Settings, including rink style, rink size and an uploaded center ice logo, are saved on each device and are not synced. Set them on every device you use.
 
 ---
 
