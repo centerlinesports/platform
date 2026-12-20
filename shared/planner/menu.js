@@ -371,6 +371,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.20.20',items:()=>[
+    '⌂ Home button. If your Center Line Home Screen icon shows the main page (you tapped Full website in the app folder), opening an app from there now shows a ⌂ Home button at the top left that takes you back to the main page. From the folder it still says Apps.']},
   {v:'2026.12.20.19',items:()=>[
     '⌂ Apps button. If you put centerlinesports.app itself on your Home Screen, it opens as a folder of every Center Line app. Open an app from there and a ⌂ Apps button at the top left takes you back to the folder (a Home Screen app has no Safari back button). It shows only when you came from the folder.']},
   {v:'2026.12.20.18',items:()=>[

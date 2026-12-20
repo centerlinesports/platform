@@ -27,8 +27,10 @@
       var standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
       var view = null;
       try { view = localStorage.getItem("cls.view"); } catch (e) {}
-      if (/[?&]site\b/.test(location.search)) return;
-      if ((standalone && view !== "site") || location.hash === "#apps") location.replace("/apps/");
+      if (location.hash === "#apps") return location.replace("/apps/");
+      if (standalone && view !== "site" && !/[?&]site\b/.test(location.search)) return location.replace("/apps/");
+      // Shown from the Home Screen: the apps' ⌂ Home button comes back here (shared/apps-home.js).
+      if (standalone) try { localStorage.setItem("cls.view", "site"); } catch (e) {}
     })();
   </script>
   <style>
