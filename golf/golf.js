@@ -18,7 +18,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.17';
+  const VERSION = '1.18';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1872,6 +1872,23 @@
     const first = $('input,select,button', s); if (first && first.tagName !== 'BUTTON' && matchMedia('(pointer:fine)').matches) first.focus();
   }
   function closeSheet() { const s = $('#sheet'); if (s) s.remove(); }
+  // ◀ Back (Android's back button or swipe, a browser's Back) closes an open sheet or the ⋯ menu
+  // instead of leaving the app. While a sheet is open, one extra history entry (state.clsBack)
+  // sits on top; Back pops it and closes the sheet. Closed another way (✕, a tap outside,
+  // Escape), the entry comes off again so the next Back leaves as before. Same idea as the
+  // planners' shared/planner/back.js.
+  let backGuard = false, backSkip = 0;
+  function backSync() {
+    const open = !!$('#sheet');
+    if (open && !backGuard) { try { history.pushState({ ...(history.state || {}), clsBack: 1 }, ''); backGuard = true; } catch (e) {} }
+    else if (!open && backGuard) { backGuard = false; if (history.state && history.state.clsBack) { backSkip++; history.back(); } }
+  }
+  addEventListener('popstate', () => {
+    if (backSkip) { backSkip--; queueMicrotask(backSync); return; }
+    if (!backGuard) return;
+    backGuard = false; closeSheet(); queueMicrotask(backSync);
+  });
+  new MutationObserver(() => queueMicrotask(backSync)).observe(document.body, { childList: true });
   // 💬 Ask a question: the help chat all the Center Line Sports apps share. It answers from
   // how-to.html, on the device (helpchat.js, a copy of shared/help-chat.js, explains how).
   // It loads as a module the first time, so a file:// page can't use it.
