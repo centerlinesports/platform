@@ -10,7 +10,7 @@ New here? Open the sample practice, press ▶︎ Play, then look at [19. Playboo
 
 ## Contents
 
-1. [Install on iPhone / iPad](#1-install-on-iphone--ipad)
+1. [Install on iPhone, iPad or Android](#1-install-on-iphone-ipad-or-android)
 2. [Screen layout](#2-screen-layout)
 3. [Plans and drills](#3-plans-and-drills)
 4. [Court views, styles, and center logo](#4-court-views-styles-and-center-logo)
@@ -32,11 +32,21 @@ New here? Open the sample practice, press ▶︎ Play, then look at [19. Playboo
 
 ---
 
-## 1. Install on iPhone / iPad
+## 1. Install on iPhone, iPad or Android
+
+**iPhone or iPad**
 
 1. Open the link above in **Safari**.
 2. Tap **Share** (square with an up arrow) → **Add to Home Screen**.
 3. The app appears as **Basketball Plans** and opens full screen like a regular app.
+
+**Android phone or tablet**
+
+1. Open the link above in **Chrome**.
+2. Tap **⋮** (top right) → **Add to Home screen**. Newer Chrome may call it **Install app** or **Install and create shortcut**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
+3. The app appears on the Home screen and in your app list as **Basketball Plans**, and opens full screen like a regular app. Samsung Internet works too: **☰ → Add page to → Home screen**.
+
+The Android **Back** button (or back swipe) closes the open window, menu or plans list first, so it doesn't drop you out of the app by accident.
 
 The short link **https://centerlinesports.app/basketball** and the longer `.../basketball/basketball.html` both open the same app.
 

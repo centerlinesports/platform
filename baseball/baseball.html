@@ -360,7 +360,7 @@ const G = {};
 // The field drawing is in markup.js and the baseball-only controls are in ui.js.
 
 /* ================= sport pack: baseball ================= */
-const APP_VERSION='2026.12.20.3';
+const APP_VERSION='2026.12.20.6';
 // id names the saved data (IndexedDB 'baseballPlanner', localStorage 'baseballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 //
@@ -3393,6 +3393,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.20.6',items:()=>[
+    '🤖 Works on Android: tested in Chrome on Android phones and tablets, alongside iPhone, iPad and Mac. Put it on the Home screen from Chrome’s ⋮ menu: Add to Home screen (newer Chrome says Install app), then Install.',
+    '◀ The Back button (Android’s back button or swipe) now closes the open window, menu or plans list instead of leaving the app.',
+    '🖼 A sharper app icon on Android Home Screens.']},
   {v:'2026.12.20.5',only:'football',items:()=>[
     'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
     'Every play keeps its own size: This drill → Field switches it between Full, 8-man and Flag, and the players and lines move to fit (the ball stays the same distance from the goal line). Undo puts them back.',
