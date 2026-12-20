@@ -5,10 +5,23 @@
 - **Open the app:** https://centerlinesports.app/hockey
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
 
+---
+
+## Contents
+
+- [Features](#features)
+- [Install on iPhone / iPad](#install-on-iphone--ipad)
+- [Files](#files)
+- [How it works (technical)](#how-it-works-technical)
+- [Tests](#tests)
+
+---
+
 ## Features
 
 - **🎓 Guided first drill:** a 60-second tour, offered once on a new device and any time from ⋯ → Help → 🎓 Take the tour. It has the coach place two players, drag one, draw a pass and press Play, on a new "My first drill" they keep or remove.
 - **🏟 Bench mode:** Run practice for the bench or sideline: big glove-size buttons, a huge clock, landscape layout, and a ☀︎ Sun look (black on white, high contrast) for bright light (🔵 Coach and 🟣 Pro).
+- **📝 Practice review:** after Finish 🏁, tap 😀/🙂/😕 for the practice and 👍/👎, Too easy/Too hard per drill, plus notes. **📄 Next practice from this one** keeps what worked, swaps 👎 drills for library drills and flags drills to make easier or harder (no AI); **✨ Plan next practice** sends a summary of recent reviews to ✨ Plan a practice. 👍/👎 counts show in the Drill library (sort by Best rated).
 - **💾 Automatic backups:** a weekly reminder (or every 2 weeks, monthly, never) when plans changed, and on a Mac or PC the backup file downloads by itself when it's due.
 - **🟢 Rookie, 🔵 Coach, 🟣 Pro levels:** pick how much of the app shows (asked once on first open; ⚙︎ Settings or ⋯ → Level to change; ⋯ → 👁 Show everything for a moment). A display setting only: everything stays free, hidden features keep their data
 - NHL rink drawn to official measurements, with Full, Half, and Zone views for either end, and pinch to zoom

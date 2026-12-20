@@ -48,7 +48,7 @@ export function runStart(resume){
 export function runStop(){ G.run=null; G.stnRot=0; const rb=$('#rotBanner'); if(rb) rb.hidden=true; runSave(); clearInterval(G.runTick); keepAwake(false); G.notesOpen=false; $('#runNotes').hidden=true; renderAll(); }
 export function markUsed(d){ const e=d&&d.libId&&G.db.library.find(x=>x.id===d.libId); if(e){ e.lastUsed=Date.now(); e.uses=(e.uses||0)+1; } }
 export function runGo(dir){ if(!G.run) return; const i=runIdx()+dir; if(dir>0&&runElapsed()>30) markUsed(G.drill);
-  if(i>=G.plan.drills.length){ G.plan.ranAt=Date.now(); touch(); saveNow(); runStop(); toast('Practice finished 🏁'); return; }
+  if(i>=G.plan.drills.length){ G.plan.ranAt=Date.now(); touch(); saveNow(); runStop(); toast('Practice finished 🏁'); if(G.onFinish) G.onFinish(G.plan); return; }
   if(i<0) return;
   openDrill(G.plan.drills[i].id); }
 export function runToggle(){ if(!G.run) return; try{ G.audioCtx=G.audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(G.audioCtx.state==='suspended') G.audioCtx.resume(); }catch(e){}

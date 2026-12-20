@@ -20,7 +20,7 @@ import { $ } from './util.js';
 export const GOATCOUNTER_CODE='';
 
 // Feature buttons (ACT names) and the name each is counted under.
-const STATS_TRACK={runStart:'run-practice',bench:'bench-mode',tour:'tour-start',tourKeep:'tour-finished',tourDrop:'tour-finished',
+const STATS_TRACK={runStart:'run-practice',revSave:'practice-review',revNext:'next-practice',bench:'bench-mode',tour:'tour-start',tourKeep:'tour-finished',tourDrop:'tour-finished',
   library:'library',libSave:'library-save',newPlanMenu:'new-plan',newFromTpl:'template',history:'version-history',
   aiOpen:'ai-describe',aiChange:'ai-change',aiPlanOpen:'ai-plan',aiSeasonOpen:'ai-season',aiPhoto:'ai-photo',aiQuick:'ai-easier-harder',
   sharePlan:'share-plan',shareDrill:'share-drill',parentLink:'parent-link',openLink:'open-link',

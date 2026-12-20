@@ -4,6 +4,23 @@ Golf Stats keeps score and tracks the stats that matter on every hole: fairways,
 
 ---
 
+## Contents
+
+- [1. Put it on your Home Screen](#1-put-it-on-your-home-screen)
+- [2. Add your course](#2-add-your-course)
+- [3. Play a round](#3-play-a-round)
+- [4. The scorecard](#4-the-scorecard)
+- [5. Stats over time](#5-stats-over-time)
+- [6. How the stats are worked out](#6-how-the-stats-are-worked-out)
+- [7. Rounds and courses](#7-rounds-and-courses)
+- [8. Settings](#8-settings)
+- [9. Share your round](#9-share-your-round)
+- [10. Saving, backup and moving to another device](#10-saving-backup-and-moving-to-another-device)
+- [11. Ask a question](#11-ask-a-question)
+- [12. Keeping the course list (admin)](#12-keeping-the-course-list-admin)
+
+---
+
 ## 1. Put it on your Home Screen
 
 - **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**. It opens full screen like an app and works with no signal on the course after the first visit.

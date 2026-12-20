@@ -31,6 +31,37 @@ There are no servers, databases, or accounts. Everything is static files served 
 
 ---
 
+## Contents
+
+- [Where everything lives](#where-everything-lives)
+- [1. System overview](#1-system-overview)
+- [2. Domain and DNS (GoDaddy)](#2-domain-and-dns-godaddy)
+  - [Required records](#required-records)
+  - [Rules](#rules)
+- [3. Web hosting (GitHub Pages)](#3-web-hosting-github-pages)
+  - [HTTPS and the .app domain](#https-and-the-app-domain)
+- [4. Email (ImprovMX)](#4-email-improvmx)
+  - [Contact form (Web3Forms)](#contact-form-web3forms)
+- [5. Repository layout](#5-repository-layout)
+- [6. Homepage design (index.html)](#6-homepage-design-indexhtml)
+- [7. Blog, About, FAQ, and Contact pages](#7-blog-about-faq-and-contact-pages)
+  - [Blog (/blog/)](#blog-blog)
+  - [Design](#design)
+  - [Blog name (under consideration)](#blog-name-under-consideration)
+  - [Adding a post](#adding-a-post)
+- [8. App architecture (summary)](#8-app-architecture-summary)
+  - [AI drill builder: bring your own key (design decision, 2026-12-18)](#ai-drill-builder-bring-your-own-key-design-decision-2026-12-18)
+- [9. Making changes](#9-making-changes)
+- [10. Troubleshooting](#10-troubleshooting)
+- [11. Planned / optional](#11-planned--optional)
+- [12. AI costs and future pricing (to revisit)](#12-ai-costs-and-future-pricing-to-revisit)
+- [13. Center Line vs competitors, all sports (December 2026)](#13-center-line-vs-competitors-all-sports-december-2026)
+- [14. Football competitors (December 2026)](#14-football-competitors-december-2026)
+- [15. Hockey competitors (December 2026)](#15-hockey-competitors-december-2026)
+- [Costs](#costs)
+
+---
+
 ## Where everything lives
 
 GitHub is the source of truth. The Mac folders are copies, so pull before you start work.
@@ -393,6 +424,8 @@ Each app is a static web app. Details are in each folder's own README and docs.
 - **Easier / Harder / Age group.** One-tap canned change instructions (`aiQuick`), with one age guide (U8 to adults) shared with practice planning.
 - **Plan a practice.** One planning call returns names, minutes, coaching points and a short "draw" description per drill; then each drill is drawn by the normal drill call, three at a time, so the coach sees progress and one failed drawing doesn't lose the plan (that drill keeps its setup in its notes). Chosen over one giant call: faster, more reliable JSON, and it reuses `aiBuildDrill()` unchanged. The result is a new plan held as a draft (Keep plan / Discard plan).
 - **Photo or screenshot → drill + written description.** The image is shrunk on the device to 1568 px JPEG (the size the models read best; also converts iPhone HEIC) and sent as an image in the same request (Anthropic image block, OpenAI `image_url` data URL, Gemini `inlineData`). The prompt asks for the drawing plus notes that say what the drill does, then coaching points. Each pack adds `AI_PACK.sketch`, how coaches draw that sport. Photos are not stored.
+
+**Practice review (2026-12-20).** After Finish 🏁 the coach rates the practice and each drill (👍/👎, too easy/too hard) and adds notes; it is stored on the plan (`plan.review`, `shared/planner/review.js`). The next practice adjusts two ways: a no-AI copy that keeps 👍 drills, swaps 👎 drills for the best-matching library drill and adds easier/harder notes, or ✨ Plan a practice with a short text summary of the last 3 reviews added to the request (one extra paragraph, so no real cost change). Chosen so it works without a key and stays on the device like every other plan field.
 
 **📅 Plan a season (2026-12-20, `shared/planner/season.js`).** Kurt picked it from the next-features list. Same bring-your-own key, no server.
 - **One outline call for the whole season.** Practices (6 to 20) come back in one JSON answer: title, focus, and per drill a name, minutes, view and a one or two sentence "what". Seeing the whole season at once is what lets the model build skills up in order and keep every drill different; the prompt forbids repeats and the app still checks names (a repeat is copied from the first drawing instead of drawn again). The outline skips notes and full drawing text to stay around 5k output tokens, so it returns in a minute or two even for 20 practices.
