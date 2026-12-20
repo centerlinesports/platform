@@ -35,7 +35,8 @@ export const ACT={
   toolGroup:b=>{ const g=toolGroup(b.dataset.v); if(!g) return; if(G.fly===g.id){ closeFly(); return; }
     if(!g.tools.includes(G.tool)) setTool(lastIn(g)); G.fly=g.id; refresh(); },
   role:b=>{ const o=selPlayer(); if(o){ pushUndo(); o.role=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.playerRole=b.dataset.v; renderTools(); renderCtx(); } },
-  team:b=>{ const o=selPlayer(); if(o){ pushUndo(); if(o.team!==b.dataset.v) setRoster(o,''); o.team=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.team=b.dataset.v; renderTools(); renderCtx(); } },
+  pteam:b=>{ // Team A/B for a player. (It was 'team', which the 👥 Team window's own 'team' key below replaced, so it opened that window.)
+    const o=selPlayer(); if(o){ pushUndo(); if(o.team!==b.dataset.v) setRoster(o,''); o.team=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.team=b.dataset.v; renderTools(); renderCtx(); } },
   numInc:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.min(99,(o.num||0)+1); commit(); } },
   numDec:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.max(0,(o.num||0)-1); commit(); } },
   color:b=>{ const l=selLine(); if(l){ pushUndo(); l.color=b.dataset.v; commit(); } else { G.lineColor=b.dataset.v; if(G.drawing) G.drawing.color=G.lineColor; renderCtx(); renderUI(); } },

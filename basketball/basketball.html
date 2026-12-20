@@ -1535,7 +1535,7 @@ const timingH=l=>`<div class="stepper" title="Wait this long after the step star
 const ENDS=[['arrow','➤','Arrow'],['stop','⊥','Stop'],['pivot','↻','Pivot / tight turn'],['screen','▮','Screen / hold position']];
 const endOf=l=>l.end||(l.stop?'stop':'arrow');
 const stopH=mode=>`<span class="clab">End</span>`+segH(ENDS.map(([v,ic,t])=>[v,ic,t]),mode,'endMode');
-const teamH=cur=>segH(['A','B'].map(t=>[t,`<i class="dot" style="background:${teamColor(t)}"></i>${esc(G.settings.teams[t].name)}`]),cur,'team');
+const teamH=cur=>segH(['A','B'].map(t=>[t,`<i class="dot" style="background:${teamColor(t)}"></i>${esc(G.settings.teams[t].name)}`]),cur,'pteam');
 function actorH(l){ const sk=isSkate(l.kind); const list=G.drill.objects.filter(o=>sk?isMover(o):o.type==='puck');
   return `<select class="csel" data-act="actor" title="Who moves along this line"><option value="">Moves: auto (nearest)</option>${list.map(o=>`<option value="${o.id}"${l.actor===o.id?' selected':''}>Moves: ${esc(objName(o))}</option>`).join('')}</select>`; }
 const COLOR_NAMES={'#111827':'Black','#dc2626':'Red','#2563eb':'Blue','#16a34a':'Green','#ea580c':'Orange','#9333ea':'Purple','#ca8a04':'Yellow','#0ea5e9':'Sky blue','#7c3aed':'Violet','#db2777':'Pink','#ffffff':'White'};
@@ -1551,23 +1551,24 @@ function xSlider(sel){
   return `<span class="hint">Drag to move</span>`;
 }
 function renderCtx(){
-  let h='', x; const sel=getSel(); if(G.ctxPop&&(G.drawing||!(sel&&sel.kind==='line'||isLineTool(G.tool)&&!sel))) closePop();
+  let h='', x; const sel=getSel(); if(G.ctxPop&&(G.drawing||G.tool==='paint'||G.tool==='xform'||!(sel&&(sel.kind==='line'||sel.kind==='obj')||(isLineTool(G.tool)||G.tool==='player')&&!sel))) closePop();
   if(G.tool==='paint'&&!G.drawing){ ctxEl.innerHTML=`<span class="clab">Color</span><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===G.paintColor?'on':''}" data-act="paintColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw ${PAINT.includes(G.paintColor)||G.paintColor==='reset'?'':'on'}" style="width:28px;height:28px"><input type="color" id="paintPick" value="${G.paintColor==='reset'?'#dc2626':G.paintColor}"></label><button class="chip ${G.paintColor==='reset'?'on':''}" data-act="paintColor" data-v="reset" title="Back to the normal color">↺ Normal</button></div><span class="hint">Tap any line, player, or object to paint it</span>`; const pp=$('#paintPick'); pp.addEventListener('input',()=>{ G.paintColor=pp.value; }); pp.addEventListener('change',()=>renderCtx()); return; }
   if(G.tool==='xform'&&!G.drawing){ ctxEl.innerHTML=`<span class="clab">Transform</span>`+segH(XMODES,G.xMode,'xMode')+xSlider(sel); bindXSlider(); return; }
   if(sel&&sel.kind==='multi'){ const n=sel.objs.length+sel.lines.length; ctxEl.innerHTML=`<span class="clab">${n} selected</span><span class="hint">Drag any of them to move the group</span><button class="btn danger" data-act="del">🗑 Delete ${n}</button><button class="btn" data-act="clearSel">Clear selection</button>`; return; }
   if(G.drawing) h=`<span class="clab">${KIND[G.drawing.kind].label}</span><span class="hint">Tap to add points</span><button class="btn pri" data-act="finish" ${G.drawing.points.length<2?'disabled':''}>✓ Finish line</button><button class="btn" data-act="cancelDraw">✕ Cancel</button>`;
-  else if(sel&&sel.kind==='obj'){ const o=sel.o; h=`<span class="clab">${OBJ_NAMES[o.type]}</span>`;
-    if(o.type==='player'){ h+=segH(ROLES.map(r=>[r,r]),o.role,'role')+teamH(o.team)+`<div class="stepper"><button data-act="numDec" aria-label="Lower number">−</button><span>#${o.num||'–'}</span><button data-act="numInc" aria-label="Higher number">+</button></div>`;
-      const ros=(G.settings.roster||{})[o.team]||[]; h+=`<select class="csel" data-act="rid" title="Name from the roster"><option value="">${ros.length?'Name: none':'Name: add a roster in Settings → Teams'}</option>${ros.map(r=>`<option value="${r.id}"${o.rid===r.id?' selected':''}>${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</option>`).join('')}</select>`; }
-    h+=objCtxTopH(o); // sport pack extras (ui.js)
-    if(o.type==='number') h+=segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(o.n??0),'numDigit');
-    if(o.type!=='text'&&o.type!=='ref'&&o.type!=='linesman') h+=objColorsH(o);
-    if(o.type==='text') h+=`<input class="csel" id="ctxText" style="max-width:220px;font-size:16px" maxlength="60" value="${esc(o.text||'')}" placeholder="Type text"><div class="stepper"><button data-act="tSize" data-v="-0.5">−</button><span>Size</span><button data-act="tSize" data-v="0.5">+</button></div><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`;
-    h+=objCtxEndH(o); // nets, goals and other sport gear (ui.js)
-    h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+  else if(sel&&sel.kind==='obj'){ const o=sel.o, pl=o.type==='player'; // compact like the line menu: Position ▾ Team ▾ # Color ▾ ⋯ More
+    h=`<span class="clab${pl||o.type==='text'?' cxn':''}">${OBJ_NAMES[o.type]}</span>`;
+    if(pl) h+=pickH('role',`<b class="crole">${esc(o.role)}</b>`,'Position: '+o.role,true)+teamPickH(o.team)+`<div class="stepper"><button data-act="numDec" aria-label="Lower number">−</button><span>#${o.num||'–'}</span><button data-act="numInc" aria-label="Higher number">+</button></div>`;
+    const top=objCtxTopH(o), end=objCtxEndH(o); // the sport pack's extras (ui.js): in the bar on wider screens, in ⋯ More on a phone
+    if(top) h+=`<span class="cxn cxw">${top}</span>`;
+    if(o.type==='number') h+=pickH('digit',`<b>${o.n??0}</b>`,'Number: '+(o.n??0));
+    if(o.type==='text') h+=`<input class="csel" id="ctxText" maxlength="60" value="${esc(o.text||'')}" placeholder="Type text"><div class="stepper"><button data-act="tSize" data-v="-0.5" aria-label="Smaller">−</button><span>Size</span><button data-act="tSize" data-v="0.5" aria-label="Bigger">+</button></div>`;
+    if(o.type!=='ref'&&o.type!=='linesman'){ const c=o.type==='text'?o.color||'#111827':o.color||(pl?teamColor(o.team):''); h+=pickH('color',o.color||o.type==='text'?`<i class="cdot" style="background:${c}"></i>`:`<span class="cpal" aria-hidden="true">🎨</span>`,'Color'+(o.color?': '+cname(o.color):': normal')); }
+    if(end) h+=`<span class="cxn cxw">${end}</span>`;
+    h+=pickH('more',`⋯<span class="cxn"> More</span>`,'More for this '+OBJ_NAMES[o.type].toLowerCase(),false,true)+`<button class="btn danger cxn" data-act="del">🗑 Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l, k=KIND[l.kind]; // compact: Type ▾ Color ▾ Step End ▾ ⋯ More (cpopH below)
     h=`<span class="clab cxn">Line</span>`+pickH('kind',lineIcon(l.kind,'#fff'),'Line type: '+k.label,true)+pickH('color',`<i class="cdot" style="background:${l.color}"></i>`,'Color: '+cname(l.color))+stepH(l.step)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(endOf(l)),'End: '+endName(endOf(l))))+pickH('more',`⋯<span class="cxn"> More</span>`,'More for this line',false,true)+`<button class="btn danger cxn" data-act="del">🗑 Delete</button>`; }
-  else if(G.tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),G.playerRole,'role')+teamH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
+  else if(G.tool==='player') h=`<span class="clab">New player</span>`+pickH('role',`<b class="crole">${esc(G.playerRole)}</b>`,'Position: '+G.playerRole,true)+teamPickH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
   else if(isLineTool(G.tool)){ const k=KIND[G.tool], e=G.stopEnd===true?'stop':G.stopEnd||'arrow'; h=`<span class="clab">${k.label}</span>`+pickH('color',`<i class="cdot" style="background:${G.lineColor}"></i>`,'Color: '+cname(G.lineColor))+stepH(G.curStep)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(e),'End: '+endName(e)))+(k.wide?pickH('more',`⋯<span class="cxn"> Shade</span>`,'Shade',false,true):'')+`<span class="hint">${k.still?'Drag from the player to the net or a teammate':'Drag to draw, or tap points then Finish'}</span>`; }
   else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
   else if(G.tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(G.numDigit),'numDigit')+`<span class="hint">Tap the ${TERM.surface} to place · goes up by 1 each time</span>`;
@@ -1589,10 +1590,12 @@ function renderCtx(){
 const endIc=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[1];
 const endName=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[2];
 const pickH=(v,inner,title,solid,noCaret)=>`<button class="mk${solid?' mki':''}${G.ctxPop===v?' open':''}" data-act="ctxPop" data-v="${v}" title="${esc(title)}" aria-label="${esc(title)}" aria-haspopup="true" aria-expanded="${G.ctxPop===v}">${inner}${noCaret?'':'<span class="cv" aria-hidden="true">▾</span>'}</button>`;
+const teamPickH=t=>pickH('team',`<i class="cdot" style="background:${teamColor(t)}"></i><span class="ctn">${esc(G.settings.teams[t].name)}</span><b class="cta">${t}</b>`,'Team: '+G.settings.teams[t].name);
 const ctxPopEl=document.createElement('div'); ctxPopEl.id='ctxPop'; ctxPopEl.setAttribute('role','group'); ctxPopEl.hidden=true; document.body.append(ctxPopEl);
 function closePop(){ G.ctxPop=null; ctxPopEl.hidden=true; ctxPopEl.innerHTML=''; ctxEl.querySelectorAll('[data-act=ctxPop]').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); }); }
 const row=(lab,html)=>`<div class="cpr"><b>${lab}</b><div class="cpv">${html}</div></div>`;
-function popH(v,l){ // l: the selected line, or null while a line tool is picked (then it sets the next line)
+function popH(v,sel){ const o=sel&&sel.kind==='obj'?sel.o:null; if(o||v==='role'||v==='team'||v==='digit') return objPopH(v,o);
+  const l=sel&&sel.kind==='line'?sel.l:null; // null while a line tool is picked (then it sets the next line)
   if(v==='kind') return `<div class="cph">Line type</div><div class="cpgrid">${LINE_KINDS.map(k=>`<button class="${k===l.kind?'on':''}" data-act="kind" data-v="${k}" aria-pressed="${k===l.kind}">${lineIcon(k,k===l.kind?'#fff':'#334155')}<span>${esc(KIND[k].label)}</span></button>`).join('')}</div>`;
   if(v==='color') return `<div class="cph">Color</div>`+colorsH(l?l.color:G.lineColor);
   if(v==='end'){ const cur=l?endOf(l):G.stopEnd===true?'stop':G.stopEnd||'arrow'; return `<div class="cph">End of the line</div><div class="cplist">${ENDS.map(([e,ic,t])=>`<button class="${e===cur?'on':''}" data-act="endMode" data-v="${e}" aria-pressed="${e===cur}"><i>${ic}</i><span>${esc(t)}</span></button>`).join('')}</div>`; }
@@ -1604,9 +1607,22 @@ function popH(v,l){ // l: the selected line, or null while a line tool is picked
     return h+`<div class="cpacts"><button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">🗑 Delete</button></div>`; }
   return '';
 }
+// Selected player or object (o), or the Player tool before placing (o null: sets the next player).
+function objPopH(v,o){ const pl=!o||o.type==='player';
+  if(v==='role'){ const cur=o?o.role:G.playerRole; return `<div class="cph">Position</div><div class="cproles">${ROLES.map(r=>`<button class="${r===cur?'on':''}" data-act="role" data-v="${esc(r)}" aria-pressed="${r===cur}">${esc(r)}</button>`).join('')}</div>`; }
+  if(v==='team') return `<div class="cph">Team</div><div class="cplist">${['A','B'].map(t=>{ const on=(o?o.team:G.team)===t; return `<button class="${on?'on':''}" data-act="pteam" data-v="${t}" aria-pressed="${on}"><i class="cdot" style="background:${teamColor(t)}"></i><span>${esc(G.settings.teams[t].name)}</span></button>`; }).join('')}</div>`;
+  if(v==='digit'){ const cur=o?o.n??0:G.numDigit; return `<div class="cph">Number</div><div class="cproles">${[...Array(10)].map((_,i)=>`<button class="${i===cur?'on':''}" data-act="numDigit" data-v="${i}">${i}</button>`).join('')}</div>`; }
+  if(!o) return '';
+  if(v==='color') return `<div class="cph">Color</div>`+(o.type==='text'?`<div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`:objColorsH(o));
+  if(v==='more'){ let h=`<div class="cph">More for this ${esc(OBJ_NAMES[o.type].toLowerCase())}</div>`;
+    if(pl){ const ros=(G.settings.roster||{})[o.team]||[]; h+=`<div class="cpr" data-feat="roster"><b>Name</b><div class="cpv"><select class="csel" data-act="rid" title="Name from the roster"><option value="">${ros.length?'None':'Add a roster in ⚙︎ Settings → Teams'}</option>${ros.map(r=>`<option value="${r.id}"${o.rid===r.id?' selected':''}>${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</option>`).join('')}</select></div></div>`; }
+    const ext=objCtxTopH(o)+objCtxEndH(o); if(ext) h+=`<div class="cpr cpnarrow"><div class="cpv">${ext}</div></div>`; // phone only: the bar has them on wider screens
+    return h+`<div class="cpacts"><button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">🗑 Delete</button></div>`; }
+  return '';
+}
 const laneSegH=x=>segH([['fade','Fade'],['solid','Solid']],x.solid?'solid':'fade','laneFade')+segH(LANE_OPS.map(([v,t])=>[String(v),t]),String(x.op||.45),'laneOp');
 function renderPop(){ const v=G.ctxPop, a=v&&ctxEl.querySelector(`[data-act=ctxPop][data-v="${v}"]`); if(!a){ if(v||!ctxPopEl.hidden) closePop(); return; }
-  const sel=getSel(); ctxPopEl.innerHTML=popH(v,sel&&sel.kind==='line'?sel.l:null); ctxPopEl.dataset.v=v; ctxPopEl.setAttribute('aria-label',a.title); ctxPopEl.hidden=false; placePop(); }
+  const sel=getSel(); ctxPopEl.innerHTML=popH(v,sel); ctxPopEl.dataset.v=v; ctxPopEl.setAttribute('aria-label',a.title); ctxPopEl.hidden=false; placePop(); }
 function placePop(){ if(ctxPopEl.hidden) return; const a=ctxEl.querySelector('[data-act=ctxPop].open'); if(!a){ closePop(); return; }
   const r=a.getBoundingClientRect(), W=innerWidth, H=innerHeight, w=Math.min(ctxPopEl.offsetWidth,W-16);
   ctxPopEl.style.left=Math.max(8,Math.min(r.left,W-w-8))+'px';
@@ -1634,7 +1650,9 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctxPop .cpv{display:flex;gap:6px;flex-wrap:wrap;min-width:0}#ctxPop .csel{max-width:220px;font-size:16px}
 #ctxPop .cpext{flex-wrap:wrap}#ctxPop .cpext>*{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}#ctxPop .cpext select{max-width:100%;min-width:0;font-size:16px}
 #ctxPop .cpacts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:10px}
-@media (max-width:400px){#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
+#ctx .cta{display:none;font-weight:800}#ctx .cpal{font-size:17px;line-height:1}#ctx .crole{font-weight:800;min-width:14px;text-align:center}#ctx .ctn{max-width:110px;overflow:hidden;text-overflow:ellipsis}#ctx .cxw{display:contents}#ctx #ctxText{max-width:200px;font-size:16px}
+#ctxPop .cproles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;min-width:min(260px,calc(100vw - 40px))}#ctxPop .cproles button{min-height:40px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;font:inherit;font-weight:700;font-size:14px;color:inherit;cursor:pointer}#ctxPop .cproles button.on{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff}#ctxPop .cpnarrow{display:none}#ctxPop .cdot{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #94a3b8}
+@media (max-width:400px){#ctxPop .cpnarrow{display:flex}#ctx .ctn{display:none}#ctx .cta{display:inline}#ctx #ctxText{max-width:110px}#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
 document.head.append(cpCss);
 function objColorsH(o){ return `<div class="swatches">${PAINT.map(c=>`<button class="sw ${o.color===c?'on':''}" data-act="oColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw" title="Any color" style="width:28px;height:28px"><input type="color" id="oPick" value="${o.color||'#1d4ed8'}"></label><button class="chip" data-act="oColor" data-v="" title="Back to the normal color">↺</button></div>`; }
 function bindXSlider(){ ctxEl.querySelectorAll('.xr').forEach(r=>{ let pushed=false;
@@ -3296,6 +3314,9 @@ const CHANGES=[
   {v:'2026.12.20.13',items:()=>[
     '🟣 Pro: AI with your Claude app, no key. Have the Claude app or claude.ai? Pick ⚙︎ Settings → ✨ AI key → Claude app. Each ✨ tool then copies its request: paste it into Claude, copy Claude’s answer, come back and tap 📋 Paste answer, and the drill or plan is drawn. Free with your Claude subscription.',
     'A practice plan is one request (Claude draws every drill in the same answer), and a season is one request plus one for every 6 drills you draw. For 📷 photo to drill, attach the same photo in Claude.']},
+  {v:'2026.12.20.12',items:()=>[
+    'A shorter player menu too. Select a player and the bar shows Position ▾, Team ▾, # − +, 🎨 Color ▾ and ⋯ More (the roster Name, Copy, Duplicate, Delete)'+(SPORT.id==='football'?'. ↗ Route and 🧱 Blocking stay in the bar on a Mac or iPad and move into ⋯ More on an iPhone':'')+'. Goals, cones, text and numbers get the same short bar, and it fits on an iPhone with Display Zoom.',
+    'Fix: tapping Team A or Team B on a selected player opened the 👥 Team window. It now switches the player\'s team.']},
   {v:'2026.12.20.11',items:()=>[
     'A shorter line menu that fits every screen, even an iPhone with Display Zoom. Select a line and the bar shows one button each for the line type ▾, color ▾, Step, End ▾ and ⋯ More. Tap one to pick from a small menu. ⋯ More holds Moves (who follows the line), Start delay, Speed'+(SPORT.id==='hockey'?', lane Shade':'')+', Copy, Duplicate and Delete'+(['hockey','soccer','football'].includes(SPORT.id)?', and in 🟣 Pro the line\'s 🔊 Sound':'')+'.']},
   {v:'2026.12.20.10',only:'hockey',items:()=>[
@@ -4665,7 +4686,8 @@ const ACT={
   toolGroup:b=>{ const g=toolGroup(b.dataset.v); if(!g) return; if(G.fly===g.id){ closeFly(); return; }
     if(!g.tools.includes(G.tool)) setTool(lastIn(g)); G.fly=g.id; refresh(); },
   role:b=>{ const o=selPlayer(); if(o){ pushUndo(); o.role=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.playerRole=b.dataset.v; renderTools(); renderCtx(); } },
-  team:b=>{ const o=selPlayer(); if(o){ pushUndo(); if(o.team!==b.dataset.v) setRoster(o,''); o.team=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.team=b.dataset.v; renderTools(); renderCtx(); } },
+  pteam:b=>{ // Team A/B for a player. (It was 'team', which the 👥 Team window's own 'team' key below replaced, so it opened that window.)
+    const o=selPlayer(); if(o){ pushUndo(); if(o.team!==b.dataset.v) setRoster(o,''); o.team=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { G.team=b.dataset.v; renderTools(); renderCtx(); } },
   numInc:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.min(99,(o.num||0)+1); commit(); } },
   numDec:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.max(0,(o.num||0)-1); commit(); } },
   color:b=>{ const l=selLine(); if(l){ pushUndo(); l.color=b.dataset.v; commit(); } else { G.lineColor=b.dataset.v; if(G.drawing) G.drawing.color=G.lineColor; renderCtx(); renderUI(); } },

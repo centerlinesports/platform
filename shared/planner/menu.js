@@ -370,6 +370,9 @@ export const CHANGES=[
   {v:'2026.12.20.13',items:()=>[
     '🟣 Pro: AI with your Claude app, no key. Have the Claude app or claude.ai? Pick ⚙︎ Settings → ✨ AI key → Claude app. Each ✨ tool then copies its request: paste it into Claude, copy Claude’s answer, come back and tap 📋 Paste answer, and the drill or plan is drawn. Free with your Claude subscription.',
     'A practice plan is one request (Claude draws every drill in the same answer), and a season is one request plus one for every 6 drills you draw. For 📷 photo to drill, attach the same photo in Claude.']},
+  {v:'2026.12.20.12',items:()=>[
+    'A shorter player menu too. Select a player and the bar shows Position ▾, Team ▾, # − +, 🎨 Color ▾ and ⋯ More (the roster Name, Copy, Duplicate, Delete)'+(SPORT.id==='football'?'. ↗ Route and 🧱 Blocking stay in the bar on a Mac or iPad and move into ⋯ More on an iPhone':'')+'. Goals, cones, text and numbers get the same short bar, and it fits on an iPhone with Display Zoom.',
+    'Fix: tapping Team A or Team B on a selected player opened the 👥 Team window. It now switches the player\'s team.']},
   {v:'2026.12.20.11',items:()=>[
     'A shorter line menu that fits every screen, even an iPhone with Display Zoom. Select a line and the bar shows one button each for the line type ▾, color ▾, Step, End ▾ and ⋯ More. Tap one to pick from a small menu. ⋯ More holds Moves (who follows the line), Start delay, Speed'+(SPORT.id==='hockey'?', lane Shade':'')+', Copy, Duplicate and Delete'+(['hockey','soccer','football'].includes(SPORT.id)?', and in 🟣 Pro the line\'s 🔊 Sound':'')+'.']},
   {v:'2026.12.20.10',only:'hockey',items:()=>[
