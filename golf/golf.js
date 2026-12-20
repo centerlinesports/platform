@@ -19,7 +19,7 @@
   'use strict';
 
   const KEY = 'clsGolf.v1';
-  const VERSION = '1.21';
+  const VERSION = '1.22';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -407,6 +407,26 @@
   const SKEY = 'clsGolf.settings';
   const settings = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) {} return Object.assign({ art: 5, goals: {} }, v); })();
   const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {} };
+  /* ---------- Usage counts (GoatCounter, centerlinesports.goatcounter.com) ----------
+     One image request when the app opens (/golf) and the first time in a visit that a feature
+     in STAT_ACTS is used (/golf/use/<name>). Only the feature's name: never rounds, courses,
+     names or anything typed. No cookies. Off for http/localhost, test browsers, Do Not Track,
+     Settings → "Count which features are used", and the site-wide switch on the Privacy page. */
+  const STAT_CODE = 'centerlinesports';
+  const STAT_ACTS = { newRound: 'round-start', finish: 'round-finish', findCourse: 'find-course', findNear: 'near-me', oglSearch: 'online-search', newCourse: 'new-course', share: 'share-card', print: 'print', markBall: 'gps-mark', bag: 'bag', editPlayers: 'playing-partners', settings: 'settings', syncOn: 'sync-on', sample: 'sample-rounds', ask: 'help-chat', howto: 'how-to', goAdmin: 'admin' };
+  const statsOn = () => {
+    try { if (localStorage.getItem('centerlineStats') === 'off') return false; } catch (e) {}
+    return !!STAT_CODE && location.protocol === 'https:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)
+      && !navigator.webdriver && navigator.doNotTrack !== '1' && window.doNotTrack !== '1' && settings.stats !== false;
+  };
+  const statCount = (path, title, event) => { if (!statsOn()) return false;
+    const q = new URLSearchParams({ p: '/golf' + (path ? '/' + path : ''), t: title || '', rnd: Math.random().toString(36).slice(2, 8) });
+    if (event) q.set('e', 'true'); else { if (document.referrer) q.set('r', document.referrer); q.set('s', screen.width + ',' + screen.height + ',' + (devicePixelRatio || 1)); }
+    try { new Image().src = `https://${STAT_CODE}.goatcounter.com/count?${q}`; } catch (e) { return false; } return true; };
+  const statOnce = name => { let seen = []; try { seen = JSON.parse(sessionStorage.getItem('clsGolf.counted') || '[]'); } catch (e) {}
+    if (seen.includes(name) || !statCount('use/' + name, name, true)) return; seen.push(name); try { sessionStorage.setItem('clsGolf.counted', JSON.stringify(seen)); } catch (e) {} };
+  setTimeout(() => statCount('', document.title), 1200);
+  window.golfStats = { statsOn, statCount, STAT_ACTS };
   const artIndex = () => (settings.art >= 1 && settings.art <= ART.length ? settings.art : 5);
   const startArt = () => ART[artIndex() - 1]();
   const cardPicker = () => `<div class="chips cardpick" role="radiogroup" aria-label="Scorecard style">${CARD_STYLES.map(([k, n]) => `<button role="radio" data-act="setCard" data-v="${k}" aria-checked="${cardStyle() === k}">${n}</button>`).join('')}</div>`;
@@ -424,6 +444,9 @@
       <p class="note" style="margin-top:6px">Find a course lists the courses this close to you first.</p>
       ${goalsForm()}
       ${adminSettings()}
+      <span class="label">Usage counts</span>
+      <label class="field" style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-setting="stats"${settings.stats === false ? '' : ' checked'} style="width:22px;height:22px"><span>Count which features are used</span></label>
+      <p class="note" style="margin-top:2px">With GoatCounter: only a feature's name (like “start round”), never your rounds, courses or names. No cookies; Do Not Track is respected. <a href="/privacy/#counts" target="_blank" rel="noopener">Privacy</a></p>
       <p class="note">Settings are saved on this device only, so each person can set up their own.</p>
       <div class="row end"><button class="btn pri" data-act="closeSettings">Done</button></div>`);
   }
@@ -2042,6 +2065,7 @@
     if (goBtn) { closeSheet(); if (goBtn.dataset.go === 'summary' && activeRound()) viewRound = db.active; go(goBtn.dataset.go); return; }
     const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     const a = b.dataset.act, r = activeRound();
+    if (STAT_ACTS[a]) statOnce(STAT_ACTS[a]);
     if (b.tagName === 'A') e.preventDefault();
     switch (a) {
       case 'strokes': setHole(h => { h.strokes = Math.max(1, Math.min(15, h.strokes + +b.dataset.d)); }); break;
@@ -2196,6 +2220,7 @@
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset && t.dataset.setting === 'name') { settings.name = t.value.trim(); saveSettings(); }
+    if (t.dataset && t.dataset.setting === 'stats') { settings.stats = t.checked; saveSettings(); }
     if (t.dataset && t.dataset.af === 'holes' && t.closest('#admEd')) admInput(t);
     if (t.dataset && t.dataset.act === 'statCourse') { statCourse = t.value; renderStats(); }
     if (t.dataset && t.dataset.goal) { const g = GOALS.find(x => x.k === t.dataset.goal), c = goalCfg(g); c.on = t.checked; settings.goals[g.k] = c; saveSettings(); }

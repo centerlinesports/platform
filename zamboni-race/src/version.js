@@ -1,9 +1,17 @@
 // The app's version and what changed in each one. The newest version goes first.
 // The big screen and the phones show a "What's new" popup once per version
 // (public/whatsnew.js), and the Help page lists the whole history.
-export const VERSION = '1.13.0';
+export const VERSION = '1.13.1';
 
 export const CHANGES = [
+  {
+    version: '1.13.1',
+    date: '2026-12-20',
+    title: 'Race counts',
+    items: [
+      'The game now counts, with GoatCounter, how often it is opened and which tracks are raced, so we can see what people play. No names, no cookies, nothing stored on your device, and Do Not Track is respected. Turn it off for the whole site on the Privacy page.',
+    ],
+  },
   {
     version: '1.13.0',
     date: '2026-12-20',

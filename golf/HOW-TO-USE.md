@@ -207,6 +207,7 @@ Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
 - **Scorecard style:** Classic (the default), Hole by hole or Picture. See section 4. You can also switch it right above the card.
 - **Near me distance:** 5, 10 (the default), 25, 50 or 100 miles. **Find a course → Near me** lists the courses this close to you.
 - **Course list admin:** only for whoever keeps the shared course list (section 12).
+- **Usage counts:** the app counts, with GoatCounter, when it opens and the first time in a visit that you use a feature (like starting a round or Near me), by its name only. Never your rounds, courses or names; no cookies; Do Not Track is respected. Untick **Count which features are used** to stop it on this device, or turn counts off for the whole site on the [Privacy page](https://centerlinesports.app/privacy/#counts).
 - **Start screen picture:** pick Fairway, Flagstick, Ball on a tee, Hole map or Scorecard (the default).
 - **Goals:** tick the goals you want and set the target with − and +:
 
