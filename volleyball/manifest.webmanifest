@@ -1,0 +1,14 @@
+{
+  "name": "Volleyball Practice Planner & Playbook",
+  "short_name": "Volleyball Plans",
+  "description": "Draw, save, and animate volleyball practice plans and plays on a full-size court.",
+  "start_url": "volleyball.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-rounded-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
