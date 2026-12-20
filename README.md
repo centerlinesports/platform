@@ -604,11 +604,11 @@ A summary of the football comparison chart (December 2026, updated after the Foo
 **Where Center Line is still behind.**
 - **Library depth:** 8 formation presets plus your own, against Football Play Card's 36 formations with auto-aligned defenses and FirstDown's 35,000+ plays.
 - **Player accounts and quizzes** (Football Play Card); Center Line shares by drill link, video or print.
-- **Flag football** (5v5 to 9v9): Playwrist, RC Football and Wylie's support it; Center Line is 11-player with high school hashes.
+- **Flag football** (5v5 to 9v9): Playwrist, RC Football and Wylie's support it. Center Line now has a real flag field (70 × 30 yards with no-run zones), 5v5 and 7v7 formations, plays and playbooks, plus 8-man and college/NFL hash marks, but no 6v6, 8v8 or 9v9 formations yet.
 - **Bring-your-own key** is a hurdle next to RC Football's free AI actions (see section 12).
 - **Not in the App Store**, where eight of these are found.
 
-**Ideas from the comparison.** More formations and defensive fronts (Wing-T, Pro, Twins, 3-4, 4-2-5); a flag football field option; a whole-plan share link that plays every drill in a browser.
+**Ideas from the comparison.** More formations and defensive fronts (Wing-T, Pro, Twins, 3-4, 4-2-5); a flag football field option (done December 2026: Settings → Look → Field size); a whole-plan share link that plays every drill in a browser.
 
 Also looked at, not charted: TacticalPad (multi-sport 3D whiteboard, no American football; a rival for soccer), PlaySheet (a simple play-picture viewer), GoRout (wrist devices for play calls) and Pro Quick Draw (college and high school standard).
 

@@ -350,12 +350,16 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.20.5',only:'soccer',items:()=>[
+  {v:'2026.12.20.6',only:'soccer',items:()=>[
     '📒 New Playbook tab, beside your practice plans: formations for 11 v 11 (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3), 9 v 9 (3-2-3, 3-3-2, 4-3-1) and 7 v 7 (2-3-1, 3-2-1, 2-1-2-1), plus pressing shapes, corners, free kicks, throw-ins, penalties, goal kicks, the 7 v 7 build-out line and kickoffs.',
     '25 ready-made plays in 📚 Play pack: overlaps, third-man runs, switches, through balls, cutbacks, the counter-attack, high press, mid and low block, counter-press, near, far and short corners, defending corners, free kicks, throw-ins, penalties and building out. Playbooks by age: 7 v 7, 9 v 9, 11 v 11 and high school.',
     'Tap ⇄ Flip to run a play down the other wing, add plays to a practice as a team period, and print wristbands, play pictures or a call sheet.',
     '⭐ 32 starter drills in the drill library (dribbling, passing, rondos, possession, finishing, crossing, 1 v 1 defending, 2 v 1, 3 v 2, pressing, transition, small-sided games, goalkeepers, corners and free kicks), every one drawn and animated.',
     '＋ New plan → ⭐ Starter practices by age: U8, U10, U12, U14, high school and a goalkeeper session, every drill drawn.']},
+  {v:'2026.12.20.5',only:'football',items:()=>[
+    'Field sizes. Settings → Look → Field size: High school, College or NFL hash marks on full fields (college and NFL hashes sit closer to the middle), or 8-man / youth (80 × 40 yards) or Flag (70 × 30 yards with the no-run zones marked).',
+    'Every play keeps its own size: This drill → Field switches it between Full, 8-man and Flag, and the players and lines move to fit (the ball stays the same distance from the goal line). Undo puts them back.',
+    'Flag formations and the flag plays in 📚 Play pack (the Flag and 7v7 playbooks) are now drawn on a real flag field. New blank plays start on the size you pick in Settings; plays you already drew stay full size.']},
   {v:'2026.12.20.4',only:'hockey',items:()=>[
     '🧍 Realistic 3D players: Lifelike players with a real rigged body, numbered jerseys, breezers, socks, gloves, helmets with visors, skates and taped sticks. Tap 🧍 in the 3D view for Lifelike, Detailed or Simple.',
     '🏒 More life in 3D: players hold the stick with both hands, stickhandle when they have the puck, wind up and follow through on shots, sweep passes, swing the free arm when skating hard, and the goalie turns to face the puck.',

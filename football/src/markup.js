@@ -3,7 +3,7 @@ import { G } from '../../shared/planner/g.js';
 import { FONT } from '../../shared/planner/constants.js';
 import { hlMarkup, stnMarkup } from '../../shared/planner/draw.js';
 import { at, lineGeom } from '../../shared/planner/geometry.js';
-import { CY, FIELDS, FL, FW, GL, GOAL, HASH, VIEWS, YD, isGoal } from './sport.js';
+import { CY, FIELDS, FIELD_SIZES, FL, FW, GOAL, YD, fieldGeom, isGoal, sizeOfChoice } from './sport.js';
 import { firstName, innerLabel, playerLabel, rosterOf, teamColor } from '../../shared/planner/state.js';
 import { R1, esc, textOn } from '../../shared/planner/util.js';
 
@@ -36,60 +36,92 @@ export function centerMark(sfx,r){
   const g=centerInner(c.type,sfx); if(!g) return '';
   return `<g transform="translate(100 ${R1(CY)})${r?` rotate(${-r})`:''} scale(1.35)" opacity=".92">${g}</g>`;
 }
+// The field size being drawn: the drill's own (d.fieldSize; none = full). G.fieldOverride draws
+// another (the Settings tiles). Hash marks on a full field come from Settings → Look → Field size.
+G.fieldOverride=null;
+export const fieldKey=(d=G.drill)=>{ const k=G.fieldOverride||(d&&d.fieldSize); return FIELD_SIZES[k]?k:'full'; };
+export const hashKey=()=>{ const c=G.settings&&G.settings.fieldSize; return c==='college'||c==='nfl'?c:'hs'; };
+export const geom=(d)=>fieldGeom(fieldKey(d),hashKey());
+// The size a new blank play starts on (Settings → Look → Field size).
+export const defaultSize=()=>sizeOfChoice(G.settings&&G.settings.fieldSize);
 // The field: 5-yard mowing stripes, end zones, yard lines every 5 yards, numbers every 10,
-// hash marks every yard (high school width), the try mark, and goalposts on the end lines.
+// hash marks every yard, the try mark, and goalposts on the end lines. The size comes from
+// geom(): a full field, an 8-man field or a flag field (no hash marks or goalposts, and the
+// no-run zones before each goal line and on each side of midfield).
 export function rinkMarkup(sfx,nets,r=0){
-  const F=TH(), LC=F.ln, Y=v=>R1(v*YD), w=.3, ln=`fill="none" stroke="${LC}" stroke-width="${w}"`, E=FL-GL;
+  const F=TH(), LC=F.ln, g=geom(), Y=v=>R1(v*YD), w=.3, X0=g.x0, X1=g.x1, Y0=g.y0, Y1=g.y1, H=g.h, GLx=g.gl, E=g.gr, n5=g.len/5, flag=!!g.S.noRun;
   let s=`<rect x="-10" y="-10" width="${FL+20}" height="${R1(FW+20)}" fill="${F.bg}"/>`;
-  if(F.st) for(let i=0;i<20;i+=2) s+=`<rect x="${R1(GL+i*5*YD)}" y="0" width="${Y(5)}" height="${R1(FW)}" fill="${F.st.c}"/>`;
-  if(F.ez){ const tc=k=>F.ez==='team'?teamColor(k):F.ez, ez=(x,k)=>`<rect x="${x}" y="0" width="${R1(GL)}" height="${R1(FW)}" fill="${tc(k)}"${F.ez==='team'?' fill-opacity=".85"':''}/>`;
-    s+=ez(0,'A')+ez(R1(E),'B');
-    if(F.ez==='team'){ const nm=k=>esc(((G.settings.teams[k]||{}).name||'').toUpperCase().slice(0,14)), fs=k=>R1(Math.min(6,48/Math.max(4,nm(k).length)));
-      s+=`<text transform="translate(${R1(GL/2)} ${R1(CY)}) rotate(-90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('A')}" fill="${textOn(teamColor('A'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('A')}</text>`;
-      s+=`<text transform="translate(${R1(E+GL/2)} ${R1(CY)}) rotate(90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('B')}" fill="${textOn(teamColor('B'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('B')}</text>`; } }
+  if(F.st) for(let i=0;i<n5;i+=2) s+=`<rect x="${R1(GLx+i*5*YD)}" y="${Y0}" width="${Y(Math.min(5,g.len-i*5))}" height="${R1(H)}" fill="${F.st.c}"/>`;
+  if(F.ez){ const ezw=R1(GLx-X0), tc=k=>F.ez==='team'?teamColor(k):F.ez, ez=(x,k)=>`<rect x="${x}" y="${Y0}" width="${ezw}" height="${R1(H)}" fill="${tc(k)}"${F.ez==='team'?' fill-opacity=".85"':''}/>`;
+    s+=ez(X0,'A')+ez(R1(E),'B');
+    if(F.ez==='team'){ const nm=k=>esc(((G.settings.teams[k]||{}).name||'').toUpperCase().slice(0,14)), fs=k=>R1(Math.min(6,48*H/FW/Math.max(4,nm(k).length)));
+      s+=`<text transform="translate(${R1(X0+ezw/2)} ${R1(CY)}) rotate(-90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('A')}" fill="${textOn(teamColor('A'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('A')}</text>`;
+      s+=`<text transform="translate(${R1(E+ezw/2)} ${R1(CY)}) rotate(90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs('B')}" fill="${textOn(teamColor('B'))}" text-anchor="middle" dy=".35em" letter-spacing=".4" opacity=".9">${nm('B')}</text>`; } }
   // Blueprint: a faint 1-yard drafting grid under the lines.
-  if(F.grid){ let g=''; for(let yd=0;yd<=120;yd++) g+=`M${R1(yd*YD)} 0V${R1(FW)}`; for(let y=0;y<=FW;y+=YD) g+=`M0 ${R1(y)}H${FL}`; s+=`<path d="${g}" stroke="${LC}" stroke-width=".1" opacity=".22"/>`; }
+  if(F.grid){ let gr=''; for(let yd=0;yd<=g.len+20;yd++) gr+=`M${R1(X0+yd*YD)} ${Y0}V${Y1}`; for(let y=0;y<=H+.01;y+=YD) gr+=`M${X0} ${R1(Y0+y)}H${X1}`; s+=`<path d="${gr}" stroke="${LC}" stroke-width=".1" opacity=".22"/>`; }
   if(F.chalk) s+=`<defs><filter id="chalk${sfx}" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.8 1.2"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>`;
   s+=`<g${F.lo?` opacity="${F.lo}"`:''}${F.chalk?` filter="url(#chalk${sfx})"`:''}>`;
-  s+=`<rect x="0" y="0" width="${FL}" height="${R1(FW)}" fill="none" stroke="${LC}" stroke-width=".7"/>`;
-  // yard lines every 5 yards (the goal lines a little wider)
-  for(let i=0;i<=20;i++){ const x=R1(GL+i*5*YD); s+=`<line x1="${x}" y1="0" x2="${x}" y2="${R1(FW)}" stroke="${LC}" stroke-width="${i%20?w:.55}"/>`; }
-  // one-yard ticks: along both sidelines and on both hash lines
-  let t=''; const hl=Y(.67);
-  for(let yd=1;yd<100;yd++){ if(yd%5===0) continue; const x=R1(GL+yd*YD);
-    t+=`M${x} .35V${R1(.35+hl)}M${x} ${R1(FW-.35-hl)}V${R1(FW-.35)}M${x} ${R1(HASH-hl/2)}V${R1(HASH+hl/2)}M${x} ${R1(FW-HASH-hl/2)}V${R1(FW-HASH+hl/2)}`; }
-  if(!F.noTicks) s+=`<path d="${t}" stroke="${LC}" stroke-width=".25"/>`;
-  else { let h=''; for(let yd=1;yd<100;yd++){ if(yd%5===0) continue; const x=R1(GL+yd*YD); h+=`M${x} ${R1(HASH-hl/2)}V${R1(HASH+hl/2)}M${x} ${R1(FW-HASH-hl/2)}V${R1(FW-HASH+hl/2)}`; } s+=`<path d="${h}" stroke="${LC}" stroke-width=".25"/>`; }
-  // try (extra point) mark, 3 yards out
-  s+=`<path d="M${R1(GL+3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}M${R1(E-3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}" stroke="${LC}" stroke-width=".3"/>`;
-  // numbers every 10 yards, 9 yards in from each sideline (bottom ones read from the bottom, top ones from the top)
-  const N=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="${Y(2)}" fill="${F.num||LC}" text-anchor="middle" dy=".36em"`;
-  for(let i=1;i<=9;i++){ const x=R1(GL+i*10*YD), n=i<=5?i*10:100-i*10, yb=R1(FW-9*YD), yt=Y(9), sp=Y(.85);
+  // Flag: the no-run zones (5 yards before each goal line and on each side of midfield), shaded
+  // and marked NO RUN, with the midfield line to gain drawn wider.
+  if(flag){ const z=Y(5), band=(x,wd)=>`<rect x="${R1(x)}" y="${Y0}" width="${R1(wd)}" height="${R1(H)}" fill="${LC}" fill-opacity=".13"/>`;
+    s+=band(GLx,z)+band(E-z,z)+band(g.mid-z,2*z);
+    const nr=x=>`<text transform="translate(${R1(x)} ${R1(CY)}) rotate(-90)" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${Y(1.5)}" fill="${LC}" text-anchor="middle" dy=".35em" letter-spacing=".3" opacity=".75">NO RUN</text>`;
+    s+=nr(GLx+z/2)+nr(E-z/2)+nr(g.mid-z/2)+nr(g.mid+z/2); }
+  s+=`<rect x="${X0}" y="${Y0}" width="${R1(g.w)}" height="${R1(H)}" fill="none" stroke="${LC}" stroke-width=".7"/>`;
+  // yard lines every 5 yards (the goal lines, and a flag field's midfield, a little wider)
+  for(let i=0;i<=n5;i++){ const x=R1(GLx+i*5*YD); s+=`<line x1="${x}" y1="${Y0}" x2="${x}" y2="${Y1}" stroke="${LC}" stroke-width="${i%n5&&!(flag&&i*5*2===g.len)?w:.55}"${flag&&i%n5&&i*5*2!==g.len?' stroke-dasharray="1.2 .8"':''}/>`; }
+  // one-yard ticks: along both sidelines and on both hash lines (a flag field has neither)
+  const hl=Y(.67), hs=g.hash;
+  if(!flag){ let t=''; for(let yd=1;yd<g.len;yd++){ if(yd%5===0) continue; const x=R1(GLx+yd*YD);
+      if(!F.noTicks) t+=`M${x} ${R1(Y0+.35)}V${R1(Y0+.35+hl)}M${x} ${R1(Y1-.35-hl)}V${R1(Y1-.35)}`;
+      if(hs!=null) t+=`M${x} ${R1(Y0+hs-hl/2)}V${R1(Y0+hs+hl/2)}M${x} ${R1(Y1-hs-hl/2)}V${R1(Y1-hs+hl/2)}`; }
+    if(t) s+=`<path d="${t}" stroke="${LC}" stroke-width=".25"/>`;
+    // try (extra point) mark, 3 yards out
+    s+=`<path d="M${R1(GLx+3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}M${R1(E-3*YD)} ${R1(CY-.6)}V${R1(CY+.6)}" stroke="${LC}" stroke-width=".3"/>`; }
+  // numbers every 10 yards, 9 yards in from each sideline (4 on a flag field); bottom ones read
+  // from the bottom, top ones from the top; arrows point to the nearer goal line
+  const nIn=flag?4:g.S.wid<50?7:9, fsz=flag?1.5:2, N=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="${Y(fsz)}" fill="${F.num||LC}" text-anchor="middle" dy=".36em"`;
+  for(let i=1;i*10<g.len;i++){ const yd=i*10, x=R1(GLx+yd*YD), n=Math.min(yd,g.len-yd), yb=R1(Y1-nIn*YD), yt=R1(Y0+nIn*YD), sp=Y(.85*fsz/2);
     const num=(y,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><text x="${-sp}" ${N}>${String(n)[0]}</text><text x="${sp}" ${N}>${String(n)[1]}</text></g>`;
     s+=num(yb,0)+num(yt,180);
-    if(n<50){ const d=i<5?-1:1, ax=R1(+x+d*Y(2.3)), tri=y=>`<path d="M${ax} ${R1(y-.75)}L${R1(+ax+d*1.3)} ${R1(y)}L${ax} ${R1(+y+.75)}Z" fill="${LC}"/>`; s+=tri(yb)+tri(yt); } }
+    if(n*2<g.len){ const d=yd*2<g.len?-1:1, ax=R1(+x+d*Y(2.3*fsz/2)), tri=y=>`<path d="M${ax} ${R1(y-.75)}L${R1(+ax+d*1.3)} ${R1(y)}L${ax} ${R1(+y+.75)}Z" fill="${LC}"/>`; s+=tri(yb)+tri(yt); } }
   s+='</g>';
   s+=centerMark(sfx,r);
-  if(nets) s+=`<g transform="translate(0 ${R1(CY)})">${goalInner()}</g><g transform="translate(${FL} ${R1(CY)}) rotate(180)">${goalInner()}</g>`;
+  if(nets&&!g.S.noPosts) s+=`<g transform="translate(${X0} ${R1(CY)})">${goalInner()}</g><g transform="translate(${X1} ${R1(CY)}) rotate(180)">${goalInner()}</g>`;
   return s;
 }
-const H2=R1(FW/2);
-export const STN_REGIONS={2:[[0,0,100,FW],[100,0,100,FW]],3:[[0,0,66.67,FW],[66.67,0,66.66,FW],[133.33,0,66.67,FW]],4:[[0,0,100,H2],[100,0,100,H2],[0,H2,100,H2],[100,H2,100,H2]]};
+// Stations split the field (the pack's STN_REGIONS shape, fitted to this field size).
+const stnRegions=g=>{ const {x0,y0,w,h}=g, H2=h/2;
+  return {2:[[x0,y0,w/2,h],[x0+w/2,y0,w/2,h]],3:[0,1,2].map(i=>[x0+i*w/3,y0,w/3,h]),4:[[x0,y0,w/2,H2],[x0+w/2,y0,w/2,H2],[x0,y0+H2,w/2,H2],[x0+w/2,y0+H2,w/2,H2]]}; };
+export const STN_REGIONS=stnRegions(fieldGeom('full'));
 // Coach depth grid (Settings → Look): a dashed line of scrimmage at the ball and, on each 5-yard
 // line, how many yards it is from the ball (+ downfield, − behind). Downfield is away from the
 // offense (team A players). Drawn from the drill's own objects, so prints and thumbnails match.
 export function depthMarkup(d,r=0){ if(!TH().depth||!d) return ''; const objs=d.objects||[], b=objs.find(o=>o.type==='puck'); if(!b) return '';
-  const off=objs.filter(o=>o.type==='player'&&o.team==='A'), ox=off.length?off.reduce((t,o)=>t+o.x,0)/off.length:b.x-1, dir=ox<=b.x?1:-1;
+  const g=geom(d), off=objs.filter(o=>o.type==='player'&&o.team==='A'), ox=off.length?off.reduce((t,o)=>t+o.x,0)/off.length:b.x-1, dir=ox<=b.x?1:-1;
   const lx=R1(b.x), C='#2563eb', DN=`font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="2" text-anchor="middle" dy=".35em"`, rt=r?` rotate(${-r})`:'';
-  let s=`<g><line x1="${lx}" y1="0" x2="${lx}" y2="${R1(FW)}" stroke="${C}" stroke-width=".55" stroke-dasharray="1.6 .9"/><g transform="translate(${lx} ${R1(FW+2)})${rt}"><text font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="2.3" fill="${C}" text-anchor="middle" dy=".35em">LOS</text></g>`;
-  for(let i=0;i<=20;i++){ const x=GL+i*5*YD, d2=(x-b.x)/YD*dir, n=Math.round(Math.abs(d2)/5)*5; if(Math.abs(d2)<3||n>40) continue;
-    const c=d2>0?'#0f766e':'#b45309', y=R1(HASH-3.2);
-    s+=`<g transform="translate(${R1(x)} ${y})${rt}"><rect x="-2.6" y="-1.4" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text ${DN} fill="${c}">${d2>0?'+':'−'}${n}</text></g>`; }
+  let s=`<g><line x1="${lx}" y1="${g.y0}" x2="${lx}" y2="${g.y1}" stroke="${C}" stroke-width=".55" stroke-dasharray="1.6 .9"/><g transform="translate(${lx} ${R1(g.y1+2)})${rt}"><text font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="2.3" fill="${C}" text-anchor="middle" dy=".35em">LOS</text></g>`;
+  const ty=R1(g.y0+(g.hash!=null?g.hash:g.h/3)-3.2);
+  for(let i=0;i<=g.len/5;i++){ const x=g.gl+i*5*YD, d2=(x-b.x)/YD*dir, n=Math.round(Math.abs(d2)/5)*5; if(Math.abs(d2)<3||n>40) continue;
+    const c=d2>0?'#0f766e':'#b45309';
+    s+=`<g transform="translate(${R1(x)} ${ty})${rt}"><rect x="-2.6" y="-1.4" width="5.2" height="2.8" rx="1.4" fill="#fff" stroke="${c}" stroke-width=".25"/><text ${DN} fill="${c}">${d2>0?'+':'−'}${n}</text></g>`; }
   return s+'</g>'; }
-// The stations (split the field and rotate groups) are drawn by the core; STN_REGIONS is the full-surface split.
+// The stations (split the field and rotate groups) are drawn by the core. On a smaller field,
+// or a half or end view of one, the split is fitted to the part of that field on screen.
 // The Coach depth grid rides along so every drawing of a drill (prints, thumbnails, video, 3D) gets it.
-export function stationMarkup(d,r=0,grp){ return depthMarkup(d,r)+stnMarkup(d,r,STN_REGIONS,1.2,grp); }
-export function getView(v){ return {...(VIEWS[v]||VIEWS.full)}; }
+export function stationMarkup(d,r=0,grp){ const g=geom(d); let R=STN_REGIONS, dd=d;
+  if(d&&d.stations&&d.stations.n&&g.k!=='full'){ const v=getView(d.view), x0=Math.max(g.x0,v.x+6*(d.view!=='full')), x1=Math.min(g.x1,v.x+v.w-6*(d.view!=='full'));
+    R=stnRegions({...g,x0:d.view==='full'?g.x0:x0,w:d.view==='full'?g.w:x1-x0}); dd={...d,view:'full'}; }
+  return depthMarkup(d,r)+stnMarkup(dd,r,R,1.2,grp); }
+// The views, fitted to the field size: the whole field, the right half (from midfield) and the
+// right end (the last ~38 yards); the L views are the same on the left. On a full field these are
+// exactly the VIEWS in sport.js.
+export function getView(v){ const g=geom(), m=6, y=g.y0-m, h=g.h+2*m;
+  if(v==='half') return {x:g.mid-m,y,w:g.x1-g.mid+2*m,h};
+  if(v==='halfL') return {x:g.x0-m,y,w:g.mid-g.x0+2*m,h};
+  if(v==='zone') return {x:g.x1-64,y,w:70,h};
+  if(v==='zoneL') return {x:g.x0-m,y,w:70,h};
+  return {x:g.x0-m,y,w:g.w+2*m,h}; }
 export function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';
   const S=lineGeom(l.points); if(S.len<0.3) return '';
