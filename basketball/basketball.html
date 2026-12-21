@@ -7177,7 +7177,8 @@ window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,
 // service worker's cache (they would bloat the offline copy), so offline shows a short note.
 // A pack opts in by importing this module before stats.js.
 
-const TUT_DIR='tutorials/';
+// Beside the built app it is tutorials/; beside src/app.html (source-module test runs) one folder up.
+const TUT_DIR=/\/src\/app\.html$/.test(location.pathname)?'../tutorials/':'tutorials/';
 let tutList=null;
 // add the row to ⋯ → Help, after "How to use"
 { const base=MENU_SUBS.help[2]; MENU_SUBS.help[2]=()=>{ const l=base(), i=l.findIndex(r=>r[0]==='help'); l.splice(i+1,0,['tutorials','🎬','Video tutorials','Watch how, with a voice']); return l; }; }

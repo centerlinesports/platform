@@ -12,7 +12,8 @@ import { MENU_SUBS, closeMenu, openModal } from './menu.js';
 import { esc } from './util.js';
 import { SPORT } from 'sport/sport.js';
 
-const TUT_DIR='tutorials/';
+// Beside the built app it is tutorials/; beside src/app.html (source-module test runs) one folder up.
+const TUT_DIR=/\/src\/app\.html$/.test(location.pathname)?'../tutorials/':'tutorials/';
 let tutList=null;
 // add the row to ⋯ → Help, after "How to use"
 { const base=MENU_SUBS.help[2]; MENU_SUBS.help[2]=()=>{ const l=base(), i=l.findIndex(r=>r[0]==='help'); l.splice(i+1,0,['tutorials','🎬','Video tutorials','Watch how, with a voice']); return l; }; }

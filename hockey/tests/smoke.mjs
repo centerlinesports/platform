@@ -249,7 +249,7 @@ for (const dev of DEVICES) {
     ok(/Create a drill and play it/.test(await page.textContent('#modal .tutlist')), 'tutorial listed');
     await page.click('#modal .tutrow');
     const src = await page.getAttribute('#modal video', 'src');
-    ok(src === `tutorials/create-drill-${dev.viewport.width < 700 ? 'iphone' : 'mac'}.mp4`, src);
+    ok(src.replace(/^\.\.\//, "") === `tutorials/create-drill-${dev.viewport.width < 700 ? 'iphone' : 'mac'}.mp4`, src);
     ok(!!(await page.getAttribute('#modal video track', 'src')), 'caption track');
     await page.click('#modal [data-act=closeModal]');
     ok(page.errors.length === 0, page.errors.join('; '));
