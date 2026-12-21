@@ -7756,7 +7756,7 @@ const LX3_GOAL={hw:3*LX3_FT*LX3_K,h:6*LX3_FT*LX3_K,d:GOAL.net.d*1.1};
 SCENE3D.acts={pass:'pass',shot:'shot'};
 SCENE3D.hold={pass:true}; // passes wait for the wind-up too (shots always do)
 SCENE3D.scoreboard=false; SCENE3D.lamps=false;
-Object.defineProperty(SCENE3D,'endZoom',{get:()=>(G.drill.view||'full')==='full'?.66:.52}); // End: closer in when the drill uses half the field or the goal area
+Object.defineProperty(SCENE3D,'endZoom',{get:()=>(G.drill.view||'full')==='full'?.66:.6}); // End: closer in when the drill uses half the field or the goal area
 SCENE3D.mirror=()=>false; SCENE3D.arena=()=>false; // grass: no reflections and no hockey arena
 SCENE3D.sky=on=>on?'#8ec5ec':'#a9d3f0';
 SCENE3D.sig=()=>marks()+(G.settings.field||'');
@@ -7768,11 +7768,11 @@ SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="lx3marks"]'); if(b) b.textCo
 ACT.lx3marks=()=>{ const i=LX3_MARKS.findIndex(m=>m[0]===marks()), n=LX3_MARKS[(i+1)%LX3_MARKS.length]; ACT.laxMarks({dataset:{v:n[0]}}); SCENE3D.barState(); toast(n[2]); };
 
 /* ---- the goal: 6 ft wide, 6 ft high, the net running back to a point 7 ft behind ---- */
-function lx3NetMat(){ if(!V3.lx3Net){ const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d'); x.strokeStyle='#fff'; x.lineWidth=5;
+function lx3NetMat(){ if(!V3.lx3Net){ const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d'); x.strokeStyle='#fff'; x.lineWidth=9;
     x.beginPath(); for(const [a,b,c,d] of [[0,32,32,0],[32,0,64,32],[64,32,32,64],[32,64,0,32]]){ x.moveTo(a,b); x.lineTo(c,d); } x.stroke();
     const t=new T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; /* RepeatWrapping */ t.anisotropy=4; V3.lx3Net=new T.MeshLambertMaterial({map:t,color:'#ffffff',transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false,alphaTest:.04}); } return V3.lx3Net; }
 // A triangle of netting between three points, with a diamond mesh of the same size everywhere.
-function lx3Tri(a,b,c,cell=.42){ const T=V3.T, A=new T.Vector3(...a), u=new T.Vector3(...b).sub(A), w=new T.Vector3(...c).sub(A), ux=u.clone().normalize(), n=u.clone().cross(w).normalize(), uy=n.cross(ux);
+function lx3Tri(a,b,c,cell=.6){ const T=V3.T, A=new T.Vector3(...a), u=new T.Vector3(...b).sub(A), w=new T.Vector3(...c).sub(A), ux=u.clone().normalize(), n=u.clone().cross(w).normalize(), uy=n.cross(ux);
   const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute([...a,...b,...c],3)); g.setAttribute('uv',new T.Float32BufferAttribute([0,0,u.length()/cell,0,w.dot(ux)/cell,w.dot(uy)/cell],2)); g.computeVertexNormals();
   return new T.Mesh(g,lx3NetMat()); }
 function lx3Goal(hw,h,d,c,r){ const g=new V3.T.Group(), P=[-d,.05,0], L=[0,0,-hw], R=[0,0,hw], TL=[0,h,-hw], TR=[0,h,hw];
