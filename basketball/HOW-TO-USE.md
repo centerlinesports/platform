@@ -605,7 +605,40 @@ Plans are saved **on the device you're using**, in that browser's database. Your
 To learn which features coaches actually use, the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (for example "run practice" or "bench mode"). Only the feature's name is counted: never your plans, drills, roster, names or anything you type. No cookies, nothing about you is stored, nothing follows you to other sites, and browsers set to **Do Not Track** are never counted. Untick **⚙︎ Settings → 💾 Data & sync → 📊 Count which features are used** to stop it on a device. To turn counts off for every page and app on the site on this device, use the switch on the [Privacy page](https://centerlinesports.app/privacy/#counts).
 
 ### Sync between devices (optional)
-Sync keeps your plans the same on your Mac, iPad and iPhone without exporting files. It uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between. Your plans are **encrypted on the device** before they leave it, so GitHub only ever stores scrambled data.
+Sync keeps your plans the same on your Mac, iPad and iPhone. **⚙︎ Settings → 💾 Data & sync → 🔄 Sync between devices** has two tabs:
+
+| Tab | Way | Automatic? | Account needed |
+| --- | --- | --- | --- |
+| 🟢 **Simple** | 🔢 **Sync code** (recommended) | Yes | None |
+| 🟢 **Simple** | ☁️ **iCloud Drive** | Tap to save | Your Apple ID |
+| 🟢 **Simple** | 📁 **Manual** (export & import) | No | None |
+| 🛠 **Advanced** | 🐙 **GitHub Gist** | Yes | Free GitHub account |
+| 🛠 **Advanced** | **Sync server** address | (for sync codes) | Your own Cloudflare account |
+
+Only one automatic way (sync code or GitHub) can be on at a time. Whichever you use, plans are **encrypted on the device** before they leave it, so the server in between only ever stores scrambled data.
+
+#### 🔢 Sync code (Simple)
+1. On your first device, tap **Start a sync code**. A code like `7KQ2-M9XA-C4B0-TPSH` appears.
+2. On each other device, open the app, go to **⚙︎ Settings → 💾 Data & sync**, tap **I have a code**, type the code and tap **Join**. Capitals, spaces and dashes don't matter.
+3. That's it: plans, library drills and templates now sync by themselves, as GitHub sync does (see the list below). One code works in every Center Line planner.
+
+- **Copy code** shows the code again on any synced device. Keep it to yourself: anyone with the code can see and change your synced plans.
+- A typo says "No synced plans for that code" instead of starting an empty sync.
+- After an edit, a sync code waits about 20 seconds before it sends, so a burst of edits goes up together. Leaving the app sends right away.
+- **Turn off on this device** stops it on that device. **🛠 Advanced → Delete my synced data from the server** removes the synced copy from the server.
+- How it stays private: the code never leaves your device. The app turns it into an encryption key and a separate box number. The sync server only sees the box number and scrambled data, and can't work out the code from them.
+- If the card says **Coming soon**, the sync server isn't switched on yet. Use iCloud Drive, Manual or GitHub until it is.
+
+#### ☁️ iCloud Drive (Simple)
+- **Save to iCloud Drive** saves one sync file (`<sport>-planner-sync.json`, the same as **Export all plans**). On iPhone and iPad tap **Save to Files → iCloud Drive** and replace the old file. On a Mac choose your **iCloud Drive** folder.
+- On the other device, tap **Open from iCloud Drive** and pick that file. New and changed plans come in; plans already there are kept, and the app asks before replacing one that differs.
+- Each save also counts as your backup.
+
+#### 📁 Manual (Simple)
+**Export all plans**, send the file by AirDrop, Messages or email, then **Import plans** on the other device. The file is also your backup.
+
+#### 🐙 GitHub Gist (Advanced)
+GitHub sync uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between.
 
 **Turn it on (first device):**
 1. Sign in at github.com (a free account is fine) and open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
@@ -771,7 +804,7 @@ The 🏀 Playbook shows at the 🔵 Coach and 🟣 Pro levels.
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **🏀 Look** | Court style pictures, **Court lines** (High school, College, NBA), item size, print style, court direction, **Plans panel** (Button or Auto-hide), and the **Center logo** logo, team name or initials, colors, your own image |
 | **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
-| **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices**: turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
+| **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices** with 🟢 **Simple** (sync code, iCloud Drive, manual) and 🛠 **Advanced** (GitHub: setup link, Sync now, sync key, change token; your own sync server). See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). 🟣 Pro: or **Claude app: copy and paste, no key**. |
 | **🔒 Lock** | Password lock |
 
@@ -842,7 +875,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **The wrong player moves:** select the line and set **Moves:** to the right player or ball.
 - **A pass doesn't move the ball:** make sure the pass starts where the ball is at that moment (the end of the snap, handoff, or ball carrier line), or set **Moves:** to the ball.
 - **Items too small on iPhone:** turn the phone sideways, use **Half** or **Close**, or set **Item size → Large**.
-- **Plans missing on another device:** turn on sync (Settings → 💾 Data & sync), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
+- **Plans missing on another device:** turn on sync with a sync code (Settings → 💾 Data & sync → 🟢 Simple), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
 - **Plans disappeared:** clearing Safari's website data deletes saved plans, and Safari can clear a site's data after 7 days without a visit in a Safari tab. Keep a backup with **Export all plans** (the app reminds you). Using the Home Screen app instead of a Safari tab avoids the 7-day rule.
 - **Screen turns off during practice:** see the note in [Run practice mode](#10-run-practice-mode) about Auto-Lock.
 - **Video button says the browser can't record:** use Safari or Chrome.
