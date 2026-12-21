@@ -1231,7 +1231,7 @@ for (const dev of DEVICES) {
     const ctxA = await browser.newContext(opts), ctxF = await browser.newContext(opts);
     await ctxA.route('https://api.github.com/**', fake); await ctxF.route('https://api.github.com/**', fake);
     const a = await openApp(ctxA);
-    await a.evaluate(() => openSettings('sync')); await a.fill('#syTok', 'good-token'); await a.click('[data-act=syncOn]');
+    await a.evaluate(() => openSettings('sync')); await a.click('[data-act=swTab][data-v=adv]'); await a.fill('#syTok', 'good-token'); await a.click('[data-act=syncOn]');
     await a.waitForFunction(() => syncOn() && syncState().last);
     await a.evaluate(() => { closeModal(); for (const p of db.plans) delete p.parents; plan.parents = true; plan.date = today(); plan.name = 'Tuesday ice'; G.pvKind = 'live'; openParentShare(); });
     await a.screenshot({ path: path.join(out, `${D}-team-page-share.png`) });
@@ -1281,7 +1281,7 @@ for (const dev of DEVICES) {
     const a = await openApp(ctxA);
     // Device A turns sync on with a token from the Settings → Sync tab.
     await a.evaluate(() => openSettings('sync'));
-    await a.fill('#syTok', 'good-token');
+    await a.click('[data-act=swTab][data-v=adv]'); await a.fill('#syTok', 'good-token');
     await a.click('[data-act=syncOn]');
     await a.waitForFunction(() => syncOn() && syncState().last);
     ok(gists.size === 1 && [...gists.values()][0].public === false, 'one secret gist');
@@ -1313,7 +1313,7 @@ for (const dev of DEVICES) {
     const ctxC = await browser.newContext(opts); await ctxC.route('https://api.github.com/**', fake);
     const c = await openApp(ctxC);
     await c.evaluate(() => openSettings('sync'));
-    await c.fill('#syLink', 'Here you go: ' + link);
+    await c.click('[data-act=swTab][data-v=adv]'); await c.fill('#syLink', 'Here you go: ' + link);
     await c.click('[data-act=syncUseLink]');
     await c.waitForFunction(() => syncOn() && syncState().last);
     const cN = await c.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
@@ -1342,6 +1342,47 @@ for (const dev of DEVICES) {
     await a.evaluate(() => { const s = syncState(); s.token = 'expired'; localStorage.setItem(SYNC.key, JSON.stringify(s)); return syncNow(); });
     ok(await a.evaluate(() => /token/.test(document.querySelector('#notice').textContent)), 'expired token notice');
     await ctxA.close(); await ctxB.close(); await ctxC.close();
+  });
+
+  await test(D, '🔢 sync code: two devices sync through the sync-code Worker with no account', async () => {
+    // The real Worker (workers/sync-code/worker.js) with an in-memory KV, answering both "devices".
+    const { handle } = await import('../../workers/sync-code/worker.js');
+    const kv = new Map(), env = { WRITES_PER_MIN: 500, BOXES: {
+      async getWithMetadata(k) { const v = kv.get(k); return v ? { value: v.value, metadata: v.metadata } : { value: null, metadata: null }; },
+      async put(k, value, o) { kv.set(k, { value, metadata: o.metadata }); }, async delete(k) { kv.delete(k); } } };
+    const fake = async route => { const q = route.request(), body = q.postData();
+      const r = await handle(new Request(q.url(), { method: q.method(), headers: q.headers(), body: ['GET', 'HEAD', 'OPTIONS'].includes(q.method()) ? undefined : body }), env);
+      if (r.status === 304 && BROWSER === 'webkit') { const g = await handle(new Request(q.url()), env); return route.fulfill({ status: g.status, headers: Object.fromEntries(g.headers), body: await g.text() }); }
+      return route.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: r.status === 304 || r.status === 204 ? '' : await r.text() }); };
+    const opts = { viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' };
+    const ctxA = await browser.newContext(opts), ctxB = await browser.newContext(opts);
+    for (const c of [ctxA, ctxB]) { await c.route('https://sync.test/**', fake); await c.addInitScript(() => localStorage.setItem('centerlineSyncApi', 'https://sync.test')); }
+    const a = await openApp(ctxA), b = await openApp(ctxB);
+    await a.evaluate(() => openSettings('sync'));
+    ok(await a.locator('[data-act=swTab][data-v=simple].on').count() === 1, 'Simple is the first tab');
+    await a.click('[data-act=swCodeStart]');
+    await a.waitForFunction(() => syncVia() === 'code' && syncState().last);
+    const code = await a.locator('.swCode').textContent();
+    ok(/^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$/.test(code), 'code shown: ' + code);
+    await a.evaluate(async () => { closeModal(); const p = newPlan('Code sync'); db.plans.push(p); await saveNow(); await syncNow(); });
+    const all = [...kv.values()].map(v => v.value).join('');
+    ok(kv.size === 2 && !all.includes('Code sync') && !all.includes(code.replace(/-/g, '')), 'server holds only ciphertext (plans box + marker)');
+    // B: a typo is refused, then the right code (lower case, spaces) joins.
+    await b.evaluate(() => openSettings('sync')); await b.click('[data-act=swCodeHave]');
+    await b.fill('#scIn', 'ZZZZ-ZZZZ-ZZZZ-ZZZZ'); await b.click('[data-act=swCodeJoin]');
+    await b.waitForFunction(() => /No synced plans/.test(document.querySelector('#scMsg').textContent));
+    await b.fill('#scIn', code.toLowerCase().replace(/-/g, ' ')); await b.click('[data-act=swCodeJoin]');
+    await b.waitForFunction(() => db.plans.some(p => p.name === 'Code sync'));
+    ok(await b.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|')) === 'Code sync|Sample practice', 'B got A\'s plans and dropped its untouched sample');
+    await b.evaluate(async () => { const p = db.plans.find(x => x.name === 'Code sync'); p.name = 'Renamed on B'; p.updated = Date.now(); await saveNow(); await syncNow(); });
+    await a.evaluate(() => syncNow());
+    ok(await a.evaluate(() => db.plans.some(p => p.name === 'Renamed on B')), 'rename synced back to A');
+    // Only one automatic way at a time: Advanced shows GitHub as unavailable while the code is on.
+    await a.evaluate(() => openSettings('sync')); await a.click('[data-act=swTab][data-v=adv]');
+    ok(await a.locator('#syTok').count() === 0, 'GitHub setup hidden while a sync code is on');
+    const errs = a.errors.concat(b.errors).filter(e => !/status of 404/.test(e)); // 404 = "no box yet", which the browser logs
+    ok(!errs.length, errs.join('; '));
+    await ctxA.close(); await ctxB.close();
   });
 
   await test(D, 'saved plans that are slow to open are never replaced (library kept, nothing saved)', async () => {

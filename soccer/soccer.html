@@ -4807,6 +4807,12 @@ const AI_CSS=`.aicard{max-width:560px}
 // writes it; its --check fails otherwise). It has no imports and every top-level
 // name starts with gs/GS, so it fits in one shared script scope.
 //
+// Two ways to store the encrypted file, chosen when sync is turned on (state.via):
+//   GitHub Gist (Advanced): a secret gist in the coach's own GitHub account, with their token.
+//   Sync code   (Simple):   a short code typed on each device; the file sits on the Center Line
+//                           sync server (workers/sync-code, a Cloudflare Worker) under a box id
+//                           derived from the code. No account. Same encryption, same merge.
+//
 // Usage: const sync = createGistSync({ ...see GS_DOC below... }); sync.boot();
 
 const GS_API='https://api.github.com';
@@ -4824,7 +4830,8 @@ const GS_TOMB_DAYS=180;
    cfg.joinDrop(data) optional: on a device that joins existing sync, drop throwaway items (untouched sample)
    cfg.status(msg) show a lasting problem ('' clears it)
    cfg.done({conflicts,changedLocal,quiet}) after a good sync (toasts)
-   cfg.render()   redraw the Sync settings box */
+   cfg.render()   redraw the Sync settings box
+   cfg.codeApi()  optional: the sync server's address for sync codes ('demo' = this browser only, for previews) */
 
 /* ---- bytes, hashing, encryption ---- */
 const gsB64={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
@@ -4859,6 +4866,46 @@ function gsParseSetup(text){
   if(!code) return null;
   try{ const v=JSON.parse(new TextDecoder().decode(gsB64.dec(code))); return v&&v.t&&v.k?v:null; }catch(e){ return null; }
 }
+
+/* ---- sync code: a short code instead of a GitHub account ---- */
+// The code (16 letters and digits, 80 random bits) never leaves the device. PBKDF2 stretches it into
+// two unrelated 256-bit values: the AES-GCM key (state.k, the same kind of key the gist uses) and a
+// secret that, hashed with the app id, names this app's box on the sync server. So one code works in
+// every planner, and the server only ever sees a box id and ciphertext: it can't read the plans or
+// work the code out. A small "marker" box (app '*') proves a code was really started, so a typo
+// on a joining device says "no plans for that code" instead of quietly starting a new, empty sync.
+const GS_ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ', GS_PBKDF2=210000; // Crockford base32: no I, L, O or U
+const gsFmtCode=c=>c.match(/.{4}/g).join('-');
+function gsNewCode(){ const b=crypto.getRandomValues(new Uint8Array(16)); let c=''; for(const x of b) c+=GS_ABC[x&31]; return gsFmtCode(c); }
+// Forgiving about case, spaces, dashes and look-alikes (O→0, I/L→1). Returns 16 characters or ''.
+function gsNormCode(t){ const c=String(t||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,''); return /^[0-9A-HJKMNP-TV-Z]{16}$/.test(c)?c:''; }
+async function gsCodeKeys(code,app){
+  const c=gsNormCode(code); if(!c) throw gsErr('badcode','That code should be 16 letters and numbers');
+  const te=new TextEncoder(), pw=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('centerline-sync-code-v1'),iterations:GS_PBKDF2},pw,512));
+  const boxOf=async a=>gsB64.enc(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...bits.subarray(32),...te.encode('|'+a)]))));
+  return {code:gsFmtCode(c),k:gsB64.enc(bits.subarray(0,32)),box:await boxOf(app),mark:await boxOf('*')};
+}
+// Stand-in for the Worker until it is deployed (codeApi 'demo'): boxes live in this browser's localStorage.
+function gsDemoBox(box,opt){
+  const k='centerlineSyncDemo.'+box, h=opt.headers||{}, m=opt.method||'GET'; let cur=null; try{ cur=JSON.parse(localStorage.getItem(k)); }catch(e){}
+  const res=(st,body,et)=>new Response(body,{status:st,headers:et?{ETag:et}:{}});
+  if(m==='GET') return !cur?res(404,'{}'):h['If-None-Match']===cur.e?res(304,null,cur.e):res(200,cur.text,cur.e);
+  if(m==='DELETE'){ localStorage.removeItem(k); return res(200,'{"ok":true}'); }
+  if(h['If-None-Match']==='*'&&cur) return res(412,'{}');
+  const e='"'+Date.now().toString(36)+'"'; localStorage.setItem(k,JSON.stringify({text:opt.body,e})); return res(200,'{"ok":true}',e);
+}
+async function gsBox(s,box,opt={}){
+  const r=s.api==='demo'?gsDemoBox(box,opt):await fetch(s.api.replace(/\/+$/,'')+'/v1/box/'+box,{...opt,cache:'no-store'});
+  if(r.status===429) throw gsErr('rate');
+  if(r.status===404) throw gsErr('missing');
+  if(r.status===412) throw gsErr('exists');
+  if(r.status===413) throw gsErr('big','There is too much to sync with a sync code');
+  if(r.status!==304&&!r.ok) throw gsErr('http','Sync server error '+r.status);
+  return r;
+}
+async function gsBoxRead(s,box=s.box){ const r=await gsBox(s,box,{headers:s.etag&&box===s.box?{'If-None-Match':s.etag}:{}}); return r.status===304?null:{etag:r.headers.get('etag')||'',text:await r.text()}; }
+async function gsBoxWrite(s,text,create,box=s.box){ const r=await gsBox(s,box,{method:'PUT',body:text,headers:{'Content-Type':'application/json',...(create?{'If-None-Match':'*'}:{})}}); return r.headers.get('etag')||''; }
 
 /* ---- GitHub ---- */
 async function gsGh(token,path,opt={}){
@@ -4918,7 +4965,10 @@ function createGistSync(cfg){
   const clean=cfg.clean||(x=>x), cols=cfg.collections;
   const state=()=>{ try{ return JSON.parse(localStorage.getItem(cfg.key))||null; }catch(e){ return null; } };
   const setState=s=>{ if(s) localStorage.setItem(cfg.key,JSON.stringify(s)); else localStorage.removeItem(cfg.key); };
-  const on=()=>{ const s=state(); return !!(s&&s.token&&s.gist&&s.k); };
+  const on=()=>{ const s=state(); return !!(s&&s.k&&(s.via==='code'?s.box&&s.api:s.token&&s.gist)); };
+  const via=()=>{ const s=on()&&state(); return s?(s.via==='code'?'code':'gist'):''; };
+  const read=s=>s.via==='code'?gsBoxRead(s):gsRead(s,cfg.file);
+  const emptyFile=k=>gsSeal({...Object.fromEntries(cols.map(c=>[c.name,[]])),deleted:{},saved:Date.now()},k,cfg.app);
   const emptyBase=()=>Object.fromEntries(cols.map(c=>[c.kind,{}]));
   // Local items go through the same clean-up and normalising as remote ones, so an item that only
   // gained default fields still hashes the same on both sides.
@@ -4926,7 +4976,7 @@ function createGistSync(cfg){
   const localData=()=>{ const d=cfg.local(); return Object.fromEntries(cols.map(c=>[c.name,(d[c.name]||[]).map(x=>prep(c,x)).filter(Boolean)])); };
   const hashData=(d,del)=>gsHash({...Object.fromEntries(cols.map(c=>[c.kind,d[c.name]||[]])),...(del?{d:del}:{})});
   let running=null, queued=null, timer=0, poll=0, msg='';
-  const api={ state, on, get msg(){ return msg; }, applying:false };
+  const api={ state, on, via, get msg(){ return msg; }, applying:false };
 
   function merge(local,remote,s){
     const tomb={...(s.tomb||{}),...(remote.deleted||{})}, base=s.base||emptyBase(), conflicts=[], data={};
@@ -4939,7 +4989,8 @@ function createGistSync(cfg){
     data.deleted=tomb; return {data,base:nb,conflicts};
   }
   function setMsg(m){ if(msg!==m){ msg=m; cfg.status(m); } }
-  function schedule(ms=6000){ if(!on()||api.applying) return; clearTimeout(timer); timer=setTimeout(()=>{ timer=0; now(); },ms); }
+  // After an edit: 6 s for a gist; a sync code waits 20 s so a burst of edits is one server write.
+  function schedule(ms){ if(!on()||api.applying) return; if(ms==null) ms=via()==='code'?20000:6000; clearTimeout(timer); timer=setTimeout(()=>{ timer=0; now(); },ms); }
   function now(quiet=true){
     if(!on()) return Promise.resolve(false);
     // Asked while one runs: wait for it, then run once more so it sees the latest edits.
@@ -4952,11 +5003,11 @@ function createGistSync(cfg){
     try{
       if(cfg.ready&&!(await cfg.ready())){ schedule(3000); return false; }
       let local=localData(); const localJ=hashData(local);
-      let got=await gsRead(s,cfg.file);                            // null: unchanged since we last read it (304)
+      let got=await read(s);                                       // null: unchanged since we last read it (304)
       if(!got){
         if(s.lastLocal===localJ){ s.last=Date.now(); setState(s); setMsg(''); return true; } // nothing new on either side
         const copy=localStorage.getItem(cfg.key+'.copy');
-        got=copy?{etag:s.etag,text:copy}:await gsRead({...s,etag:''},cfg.file);
+        got=copy?{etag:s.etag,text:copy}:await read({...s,etag:''});
       }
       const remote=await gsUnseal(got.text,s.k); let joined=false;
       if(s.join){ delete s.join; if(cols.some(c=>(remote[c.name]||[]).length)&&cfg.joinDrop){ const kept=cfg.joinDrop(local); if(hashData(kept)!==localJ){ local=kept; joined=true; } } }
@@ -4965,7 +5016,9 @@ function createGistSync(cfg){
       const changedLocal=joined||hashData(m.data)!==localJ;
       if(changedLocal){ api.applying=true; try{ cfg.apply(m.data,{joined}); }finally{ setTimeout(()=>{ api.applying=false; },0); } }
       let etag=got.etag, copy=got.text;
-      if(hashData(m.data,m.data.deleted)!==before){ copy=await gsSeal({...m.data,saved:Date.now()},s.k,cfg.app); await gsWrite(s,cfg.file,copy); etag=''; } // the next read fetches the new ETag
+      if(hashData(m.data,m.data.deleted)!==before){ copy=await gsSeal({...m.data,saved:Date.now()},s.k,cfg.app);
+        if(s.via==='code') etag=await gsBoxWrite(s,copy);            // the server's new ETag is for exactly this copy
+        else { await gsWrite(s,cfg.file,copy); etag=''; } }          // the next read fetches the gist's new ETag
       try{ localStorage.setItem(cfg.key+'.copy',copy); }catch(e){}
       // lastLocal is what this sync saw, so an edit made while it ran still counts as new next time.
       // tomb keeps our deletions here too, so a write from another device that raced ours can't bring them back.
@@ -4973,14 +5026,18 @@ function createGistSync(cfg){
       setMsg(''); cfg.done&&cfg.done({conflicts:m.conflicts,changedLocal,quiet}); return true;
     }catch(e){
       console.warn('sync',e);
-      const t=e.code==='auth'?'Sync stopped: GitHub turned down the token (it may have expired). Add a new one in Settings → Sync.'
+      const code=s&&s.via==='code';
+      const t=code&&e.code==='missing'?'Sync stopped: the sync server no longer has data for this sync code. Turn the code off and start it again in Settings → Sync.'
+        :code&&e.code==='rate'?'The sync server is busy; sync will try again in a few minutes.'
+        :e.code==='big'?'Sync stopped: '+e.message+'. Use GitHub sync (Settings → Sync → Advanced) instead.'
+        :e.code==='auth'?'Sync stopped: GitHub turned down the token (it may have expired). Add a new one in Settings → Sync.'
         :e.code==='key'?'Sync stopped: the sync key on this device does not match. Check it in Settings → Sync.'
         :e.code==='missing'?'Sync stopped: the sync gist is gone. Turn sync off and on again in Settings → Sync.'
         :e.code==='old'?'Sync stopped: '+e.message+'.'
         :e.code==='rate'?'GitHub asked the app to slow down; sync will try again in a few minutes.'
         :navigator.onLine===false?'':'Sync failed this time; it will try again.';
       // Passing problems don't need a lasting notice; ones the user must fix do.
-      setMsg(['auth','key','missing','old'].includes(e.code)?t:''); if(!quiet&&t) cfg.toast&&cfg.toast(t); return false;
+      setMsg(['auth','key','missing','old','big'].includes(e.code)?t:''); if(!quiet&&t) cfg.toast&&cfg.toast(t); return false;
     }finally{ cfg.render(); }
   }
   async function setup(token,key){
@@ -4998,9 +5055,26 @@ function createGistSync(cfg){
     localStorage.removeItem(cfg.key+'.copy');
     loop(); await now(false); return true;
   }
+  // Sync code. fresh: start a new code on this device; otherwise join a code started on another device.
+  async function setupCode(code,fresh){
+    const a=cfg.codeApi&&cfg.codeApi(); if(!a) throw gsErr('noapi','There is no sync server yet');
+    const x=await gsCodeKeys(code,cfg.app), s={via:'code',api:a,code:x.code,box:x.box,k:x.k,base:emptyBase()};
+    const has=async box=>{ try{ return await gsBoxRead(s,box); }catch(e){ if(e.code==='missing') return null; throw e; } };
+    let got=await has(x.box);
+    if(got){ await gsUnseal(got.text,x.k); s.join=1; }              // checks the key
+    else {
+      if(!fresh&&!(await has(x.mark))) throw gsErr('nocode','No synced plans for that code. Check it for typos.');
+      if(fresh) await gsBoxWrite(s,await gsSeal({started:Date.now()},x.k,'*'),true,x.mark);
+      await gsBoxWrite(s,await emptyFile(x.k),true); if(!fresh) s.join=1;
+    }
+    setState(s); localStorage.removeItem(cfg.key+'.copy');
+    loop(); await now(false); return x.code;
+  }
+  // Remove this app's synced copy from the sync server (other devices then stop with a notice).
+  async function wipe(){ const s=state(); if(!s||s.via!=='code') return false; try{ await gsBox(s,s.box,{method:'DELETE'}); }catch(e){ if(e.code!=='missing') throw e; } off(); return true; }
   function off(){ setState(null); try{ localStorage.removeItem(cfg.key+'.copy'); }catch(e){} clearInterval(poll); clearTimeout(timer); setMsg(''); cfg.render(); }
   async function setToken(t){ const s=state(); t=String(t||'').trim(); if(!s||!t) return false; s.token=t; setState(s); setMsg(''); return now(false); }
-  function link(){ const s=state(); return s?location.href.split('#')[0]+'#sync='+gsSetupCode(s.token,s.k):''; }
+  function link(){ const s=state(); return s&&s.via!=='code'?location.href.split('#')[0]+'#sync='+gsSetupCode(s.token,s.k):''; }
   function loop(){ clearInterval(poll); if(!on()) return; poll=setInterval(()=>{ if(document.visibilityState==='visible') now(); },120e3); }
   // Opened from a setup link (…#sync=…): take it out of the address at once, then offer to turn sync on.
   async function checkLink(){
@@ -5018,7 +5092,7 @@ function createGistSync(cfg){
     addEventListener('online',()=>schedule(800));
     checkLink().then(done=>{ if(!done&&on()){ loop(); schedule(1200); } });
   }
-  Object.assign(api,{schedule,now,setup,off,setToken,link,checkLink,boot,loop});
+  Object.assign(api,{schedule,now,setup,setupCode,wipe,off,setToken,link,checkLink,boot,loop});
   return api;
 }
 
@@ -5027,6 +5101,12 @@ function createGistSync(cfg){
 // It says what to sync (plans, the drill library, templates), how to apply a merged
 // result to the open editor, and draws Settings → Data & sync (sync part). Settings, roster and version
 // history stay on each device.
+
+// The sync server for sync codes (workers/sync-code). 'demo' keeps codes in this browser only, for
+// previews, until Kurt deploys the Worker; then this becomes its https://….workers.dev address.
+// Advanced → Sync server can point one device at another copy (localStorage centerlineSyncApi, all planners).
+const SYNC_CODE_API='demo';
+const syncCodeApi=()=>{ try{ return localStorage.getItem('centerlineSyncApi')||SYNC_CODE_API; }catch(e){ return SYNC_CODE_API; } };
 
 const syncStrip=p=>{ const q=clone(p); delete q.rev; return q; };
 const syncHash=p=>gsHash(normPlan(syncStrip(p))); // as the engine hashes it
@@ -5049,11 +5129,13 @@ const sync=createGistSync({
     else if(!quiet) toast(changedLocal?'Synced: updated from your other devices':'Synced'); },
   toast,
   render:()=>renderSyncBox(),
+  codeApi:syncCodeApi,
 });
 G.syncMsg='';
 const syncState=sync.state, syncOn=sync.on;
 const syncNow=q=>sync.now(q), scheduleSync=ms=>sync.schedule(ms), syncOff=()=>sync.off(), setupLink=()=>sync.link(), bootSync=()=>sync.boot();
 const syncSetup=(t,k)=>sync.setup(t,k), syncSetToken=t=>sync.setToken(t);
+const syncVia=()=>sync.via(), syncSetupCode=(c,fresh)=>sync.setupCode(c,fresh), syncWipe=()=>sync.wipe();
 async function syncUseLink(text){ const v=gsParseSetup(text); if(!v){ const e=new Error('That is not a setup link. Copy it again on your other device (Settings → Data & sync → Copy setup link).'); e.code='link'; throw e; } return sync.setup(v.t,v.k); }
 
 function syncApply(d,{joined}){
@@ -5068,11 +5150,12 @@ function syncApply(d,{joined}){
   saveNow(); renderAll();
 }
 
-/* ---- Settings → Data & sync: sync ---- */
+/* ---- Settings → Data & sync: sync (the Simple/Advanced chooser is syncways.js; the GitHub part is here) ---- */
 const syncAgo=t=>{ if(!t) return 'never'; const s=Math.round((Date.now()-t)/1000); return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString(); };
-function renderSyncBox(){
-  const box=$('#syncBox'); if(!box) return; const s=syncState();
-  if(!syncOn()){ box.innerHTML=`<p class="note" style="margin-top:0">Keep plans, the drill library and templates the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and the roster stay on each device.</p>
+function renderSyncBox(){ const box=$('#syncBox'); if(box) renderSyncWays(box); }
+function gistSyncHtml(){
+  const s=syncState();
+  if(!syncOn()){ return `<p class="note" style="margin-top:0">Keep plans, the drill library and templates the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and the roster stay on each device.</p>
     <h4 class="syh">Already syncing on another device?</h4>
     <p class="note">On that device tap <b>Copy setup link</b> (Settings → 💾 Data & sync), send it to yourself (Notes, Messages, AirDrop), copy it here and paste it below. On iPhone and iPad this is the way to set up the Home Screen app, because it doesn't open links.</p>
     <label class="fld">Setup link<input id="syLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#sync=…"></label>
@@ -5081,8 +5164,8 @@ function renderSyncBox(){
     <ol class="note"><li>On GitHub, create a token: Settings → Developer settings → Fine-grained tokens → <b>Generate new token</b>, with <b>Account permissions → Gists: Read and write</b> (nothing else). A classic token with only the <b>gist</b> scope works too.</li><li>Paste it below and tap <b>Turn on sync</b>.</li></ol>
     <label class="fld">GitHub token<input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
     <label class="fld" id="syKeyRow" hidden>Sync key (from your other device)<input id="syKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="syncOn">Turn on sync</button></div><p class="note" id="syMsg" role="status"></p>`; return; }
-  box.innerHTML=`<p class="note" style="margin-top:0">✅ Sync is on. Last synced <b>${syncAgo(s.last)}</b>.${G.syncMsg?`<br><b style="color:#b91c1c">${esc(G.syncMsg)}</b>`:''}</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="syncOn">Turn on sync</button></div><p class="note" id="syMsg" role="status"></p>`; }
+  return `<p class="note" style="margin-top:0">✅ GitHub sync is on. Last synced <b>${syncAgo(s.last)}</b>.${G.syncMsg?`<br><b style="color:#b91c1c">${esc(G.syncMsg)}</b>`:''}</p>
    <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="syncLink">Copy setup link</button><button class="btn" data-act="syncKey">Show sync key</button><button class="btn" data-act="syncToken">Change token</button><button class="btn danger" data-act="syncOff">Turn off on this device</button></div>
    <p class="note">To add a device, tap <b>Copy setup link</b>, send it to yourself (AirDrop, Notes, Messages), then open the app on the other device and paste it in Settings → 💾 Data & sync → <b>Setup link</b>. The link holds your token and sync key, so keep it to yourself. Plans sync when the app opens, a few seconds after a change, when you leave the app, and every 2 minutes while it's open.</p><div id="syExtra"></div>`;
 }
@@ -5299,6 +5382,111 @@ document.addEventListener('keydown',e=>{
 addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
 new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G.rot!==old){ renderRink(); renderLines(); renderObjects(); renderUI(); } }).observe(stage);
+
+/* ---------- shared/planner/syncways.js ---------- */
+// 🔄 Sync between devices, Settings → Data & sync: the ways to keep plans the same on several
+// devices, in two groups so a new coach isn't faced with GitHub tokens.
+//   Simple:   🔢 Sync code (automatic, no account), ☁️ iCloud Drive (save the backup file to Files,
+//             open it on the other device), 📁 Manual (export a file, AirDrop/email it, import it).
+//   Advanced: 🐙 GitHub Gist (automatic, your own GitHub account; sync.js draws it) and
+//             🛠 Sync server (point sync codes at your own copy of workers/sync-code).
+// Only one automatic way (sync code or GitHub) can be on at a time: both use the one sync state.
+
+G.syncTab=null; // 'simple' | 'adv'; first shown: Advanced when GitHub sync is on, else Simple
+const SW_TOUCH=()=>matchMedia('(pointer:coarse)').matches;
+const swCard=(cls,icon,title,tag,body)=>`<div class="swCard ${cls}"><div class="swHead"><span class="swIcon">${icon}</span><b>${title}</b><span class="swTag">${tag}</span></div>${body}</div>`;
+
+function renderSyncWays(box){
+  const via=syncVia(); if(!G.syncTab) G.syncTab=via==='gist'?'adv':'simple';
+  const tab=G.syncTab, on=via?`<p class="swOn">✅ ${via==='code'?'Sync code':'GitHub sync'} is on · last synced <b>${syncAgo((syncState()||{}).last)}</b></p>`:'';
+  box.innerHTML=`${on}<div class="swSeg" role="tablist"><button role="tab" data-act="swTab" data-v="simple" class="${tab==='simple'?'on':''}" aria-selected="${tab==='simple'}">🟢 Simple</button><button role="tab" data-act="swTab" data-v="adv" class="${tab==='adv'?'on':''}" aria-selected="${tab==='adv'}">🛠 Advanced</button></div>
+  <p class="note swLead">${tab==='simple'?'No accounts or tokens. Pick one.':'For coaches comfortable with GitHub or running their own server.'}</p>
+  ${tab==='simple'?simpleHtml(via):advHtml(via)}`;
+}
+
+function simpleHtml(via){
+  const demo=syncCodeApi()==='demo', s=syncState();
+  const code=via==='code'?`<p class="note">Type this code on your other iPhone, iPad or Mac: Settings → 💾 Data & sync → <b>Sync code</b> → <b>I have a code</b>. It works in every Center Line planner.</p>
+    <div class="swCode" aria-label="Your sync code">${esc(s.code)}</div>${G.syncMsg?`<p class="note"><b style="color:#b91c1c">${esc(G.syncMsg)}</b></p>`:''}
+    <div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="swCopyCode">Copy code</button><button class="btn danger" data-act="swCodeOff">Turn off on this device</button></div>
+    <p class="note">Keep the code to yourself: anyone with it can see and change your synced plans.</p>`
+   :via==='gist'?`<p class="note">GitHub sync is on (🛠 Advanced). Turn it off there to use a sync code instead.</p>`
+   :`<p class="note">One short code links your devices. Plans, the drill library and templates then stay the same on all of them, by themselves.</p>
+    <div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="swCodeStart">Start a sync code</button><button class="btn" data-act="swCodeHave">I have a code</button></div>
+    <div id="scExtra"></div><p class="note" id="scMsg" role="status"></p>`;
+  const cloudAt=G.settings.cloudSaved;
+  return swCard('swCodeCard','🔢','Sync code','Automatic · Recommended',code
+      +`<p class="note swFine">Locked on this device before it's sent (AES-256), so the sync server only stores scrambled data it can't read.${demo?'<br>🧪 <b>Preview:</b> the sync server isn’t live yet, so a code only works in this browser. You can try Start and Join, but it can’t reach your other devices until the server is live.':''}</p>`)
+    +swCard('','☁️','iCloud Drive','Tap to save · Apple devices',`<p class="note">Save one sync file to iCloud Drive, then open it on your other device. Plans already there are kept; only new and changed ones come in.</p>
+      <div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="swCloudSave">☁️ Save to iCloud Drive</button><button class="btn" data-act="importPlans">Open from iCloud Drive</button></div>
+      <p class="note swFine">${SW_TOUCH()?'Save: tap <b>Save to Files</b> → <b>iCloud Drive</b>, and replace the old file. Open: pick it under <b>Recents</b> or <b>iCloud Drive</b>.':'Save: choose your <b>iCloud Drive</b> folder (in Finder’s sidebar) and replace the old file. Open: pick the same file.'}${cloudAt?` Last saved here: <b>${syncAgo(cloudAt)}</b>.`:''}</p>`)
+    +swCard('','📁','Manual','Export & import a file',`<p class="note">Export a file, send it by AirDrop, Messages or email, and import it on the other device. Also your backup.</p>
+      <div class="row swRow" style="justify-content:flex-start"><button class="btn" data-act="exportAll">⬆︎ Export all plans</button><button class="btn" data-act="importPlans">⬇︎ Import plans</button></div>`)
+    +`<details class="swWhich"><summary>Which one should I use?</summary><table><tr><th></th><th>Automatic</th><th>Account</th></tr>
+      <tr><td>🔢 Sync code</td><td>Yes</td><td>None</td></tr><tr><td>☁️ iCloud Drive</td><td>Tap to save</td><td>Apple ID</td></tr>
+      <tr><td>📁 Manual</td><td>No</td><td>None</td></tr><tr><td>🐙 GitHub <small>(Advanced)</small></td><td>Yes</td><td>GitHub</td></tr></table></details>`;
+}
+
+function advHtml(via){
+  const api=syncCodeApi(), mine=api!==SYNC_CODE_API;
+  return swCard('','🐙','GitHub Gist','Automatic · your GitHub',via==='code'?'<p class="note">A sync code is on (🟢 Simple). Turn it off there to use GitHub instead.</p>':gistSyncHtml())
+    +swCard('','🛠','Sync server','For sync codes',`<p class="note">Sync codes use the Center Line sync server. To keep your data on your own Cloudflare account, deploy a copy of <b>workers/sync-code</b> and put its address here (this device, all planners).</p>
+      <label class="fld">Server address<input id="scApi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sync-code.example.workers.dev" value="${mine?esc(api):''}"></label>
+      <div class="row swRow" style="justify-content:flex-start"><button class="btn" data-act="swApiSave">Save address</button>${mine?'<button class="btn" data-act="swApiReset">Use Center Line’s</button>':''}</div>
+      ${via==='code'?'<p class="note">Change it with the sync code turned off.</p><div class="row swRow" style="justify-content:flex-start"><button class="btn danger" data-act="swWipe">Delete my synced data from the server</button></div>':''}`);
+}
+
+function swFileBlob(){ // the same file as ⬆︎ Export all plans (files.js exportPlans)
+  const data={app:APP_NAME,version:FILE_VERSION,exported:new Date().toISOString(),plans:G.db.plans.map(p=>{ const q=clone(p); delete q.rev; return q; }),
+    templates:clone(G.db.templates||[]),library:clone(G.db.library||[]),roster:clone(G.settings.roster||{A:[],B:[]})};
+  if(G.settings.lines) data.lines=clone(G.settings.lines);
+  return new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+}
+const swCodeErr=e=>e.code==='nocode'||e.code==='badcode'?e.message:e.code==='rate'?'The sync server is busy. Try again in a minute.':e.code==='key'?'That code does not match the synced plans.':navigator.onLine===false?'You are offline. Try again when you have a connection.':'Could not turn on the sync code: '+(e.message||e);
+
+Object.assign(ACT,{
+  swTab:b=>{ G.syncTab=b.dataset.v; renderSyncBox(); },
+  swCodeStart:async b=>{ const msg=$('#scMsg'); b.disabled=true; msg.textContent='Starting…';
+    try{ await syncSetupCode(gsNewCode(),true); toast('Sync code is on'); }catch(e){ b.disabled=false; msg.textContent=swCodeErr(e); } },
+  swCodeHave:()=>{ $('#scExtra').innerHTML=`<label class="fld">Sync code from your other device<input id="scIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24"></label><div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="swCodeJoin">Join</button></div>`; $('#scIn').focus(); },
+  swCodeJoin:async b=>{ const msg=$('#scMsg'); b.disabled=true; msg.textContent='Checking the code…';
+    try{ await syncSetupCode($('#scIn').value,false); toast('Sync code is on'); }catch(e){ b.disabled=false; msg.textContent=swCodeErr(e); } },
+  swCopyCode:async()=>{ const c=(syncState()||{}).code||''; try{ await navigator.clipboard.writeText(c); toast('Code copied'); }catch(e){ toast(c); } },
+  swCodeOff:()=>{ if(confirm('Turn off the sync code on this device? Plans here stay as they are, and your other devices keep syncing.')) syncOff(); },
+  swWipe:async()=>{ if(!confirm('Delete your synced plans from the sync server? Plans on your devices stay, but they stop syncing until you start a new code.')) return;
+    try{ await syncWipe(); toast('Deleted from the sync server'); }catch(e){ toast('Could not delete: '+(e.message||e)); } },
+  swApiSave:()=>{ const v=$('#scApi').value.trim(); if(syncVia()==='code'){ toast('Turn the sync code off first'); return; }
+    if(v&&!/^https:\/\/[\w.-]+(:\d+)?(\/[\w./-]*)?$/.test(v)){ toast('That should be an https:// address'); return; }
+    try{ v?localStorage.setItem('centerlineSyncApi',v.replace(/\/+$/,'')):localStorage.removeItem('centerlineSyncApi'); }catch(e){} renderSyncBox(); toast(v?'Sync server saved':'Using the Center Line sync server'); },
+  swApiReset:()=>{ if(syncVia()==='code'){ toast('Turn the sync code off first'); return; } try{ localStorage.removeItem('centerlineSyncApi'); }catch(e){} renderSyncBox(); toast('Using the Center Line sync server'); },
+  // ☁️ Save to iCloud Drive: one fixed file name, so each save replaces the last one.
+  // iPhone/iPad: the Share sheet (Save to Files). Mac: a Save dialog where the browser has one
+  // (Chrome, Edge), otherwise a download (Safari asks where to save if set to).
+  swCloudSave:async()=>{ const name=`${SPORT.id}-planner-sync.json`, blob=swFileBlob(); let ok=false;
+    if(!SW_TOUCH()&&window.showSaveFilePicker){
+      try{ const h=await showSaveFilePicker({suggestedName:name,types:[{description:'Plans file',accept:{'application/json':['.json']}}]}); const w=await h.createWritable(); await w.write(blob); await w.close(); ok=true; }
+      catch(e){ if(e&&e.name==='AbortError') return; ok=await shareOrDownload(blob,name,'application/json'); } }
+    else ok=await shareOrDownload(blob,name,'application/json');
+    if(!ok) return; G.settings.cloudSaved=G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderDataBox(); renderSyncBox(); toast('Saved. Open it on your other device with “Open from iCloud Drive”.'); },
+});
+
+(()=>{ const st=document.createElement('style'); st.id='swCss'; st.textContent=`
+.swOn{margin:0 0 8px;font-size:13px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:6px 9px}
+.swSeg{display:flex;background:#e2e8f0;border-radius:10px;padding:3px;gap:3px}
+.swSeg button{flex:1 1 0;border:0;background:none;border-radius:8px;height:34px;font-weight:700;font-size:14px;color:#475569}
+.swSeg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.swLead{margin:6px 2px 8px}
+.swCard{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}
+.swCodeCard{border-color:#93c5fd;background:#f8fbff}
+.swHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.swHead b{font-size:15px}
+.swIcon{font-size:18px}.swTag{margin-left:auto;font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;border-radius:99px;padding:2px 8px}
+.swCodeCard .swTag{color:#1d4ed8;background:#dbeafe}
+.swCard .note{margin:6px 0}.swFine{font-size:12px;color:#64748b}
+.swRow{justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:6px 0}
+.swCode{font:700 22px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;background:#fff;border:2px dashed #93c5fd;border-radius:10px;padding:10px 4px;margin:8px 0;user-select:all;-webkit-user-select:all}
+.swWhich{font-size:13px;color:#475569;margin:2px 2px 6px}.swWhich summary{cursor:pointer;font-weight:600}
+.swWhich table{border-collapse:collapse;margin-top:6px;width:100%}.swWhich td,.swWhich th{border-bottom:1px solid #e2e8f0;padding:4px 6px;text-align:left;font-size:12px}
+@media (max-width:380px){.swCode{font-size:16px;letter-spacing:0}.swTag{margin-left:0}}`; document.head.appendChild(st); })();
 
 /* ---------- shared/install-guide.js ---------- */
 // 📲 Add to Home Screen: a button that puts the app on the Home Screen, or shows exactly how.

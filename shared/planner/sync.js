@@ -12,6 +12,13 @@ import { pvAuto } from './parents.js';
 import { renderAll } from './render.js';
 import { saveNow, store } from './storage.js';
 import { $, clone, esc, toast } from './util.js';
+import { renderSyncWays } from './syncways.js';
+
+// The sync server for sync codes (workers/sync-code). 'demo' keeps codes in this browser only, for
+// previews, until Kurt deploys the Worker; then this becomes its https://….workers.dev address.
+// Advanced → Sync server can point one device at another copy (localStorage centerlineSyncApi, all planners).
+export const SYNC_CODE_API='demo';
+export const syncCodeApi=()=>{ try{ return localStorage.getItem('centerlineSyncApi')||SYNC_CODE_API; }catch(e){ return SYNC_CODE_API; } };
 
 const syncStrip=p=>{ const q=clone(p); delete q.rev; return q; };
 const syncHash=p=>gsHash(normPlan(syncStrip(p))); // as the engine hashes it
@@ -34,11 +41,13 @@ export const sync=createGistSync({
     else if(!quiet) toast(changedLocal?'Synced: updated from your other devices':'Synced'); },
   toast,
   render:()=>renderSyncBox(),
+  codeApi:syncCodeApi,
 });
 G.syncMsg='';
 export const syncState=sync.state, syncOn=sync.on;
 export const syncNow=q=>sync.now(q), scheduleSync=ms=>sync.schedule(ms), syncOff=()=>sync.off(), setupLink=()=>sync.link(), bootSync=()=>sync.boot();
 export const syncSetup=(t,k)=>sync.setup(t,k), syncSetToken=t=>sync.setToken(t);
+export const syncVia=()=>sync.via(), syncSetupCode=(c,fresh)=>sync.setupCode(c,fresh), syncWipe=()=>sync.wipe();
 export async function syncUseLink(text){ const v=gsParseSetup(text); if(!v){ const e=new Error('That is not a setup link. Copy it again on your other device (Settings → Data & sync → Copy setup link).'); e.code='link'; throw e; } return sync.setup(v.t,v.k); }
 
 function syncApply(d,{joined}){
@@ -53,11 +62,12 @@ function syncApply(d,{joined}){
   saveNow(); renderAll();
 }
 
-/* ---- Settings → Data & sync: sync ---- */
-const syncAgo=t=>{ if(!t) return 'never'; const s=Math.round((Date.now()-t)/1000); return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString(); };
-export function renderSyncBox(){
-  const box=$('#syncBox'); if(!box) return; const s=syncState();
-  if(!syncOn()){ box.innerHTML=`<p class="note" style="margin-top:0">Keep plans, the drill library and templates the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and the roster stay on each device.</p>
+/* ---- Settings → Data & sync: sync (the Simple/Advanced chooser is syncways.js; the GitHub part is here) ---- */
+export const syncAgo=t=>{ if(!t) return 'never'; const s=Math.round((Date.now()-t)/1000); return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString(); };
+export function renderSyncBox(){ const box=$('#syncBox'); if(box) renderSyncWays(box); }
+export function gistSyncHtml(){
+  const s=syncState();
+  if(!syncOn()){ return `<p class="note" style="margin-top:0">Keep plans, the drill library and templates the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and the roster stay on each device.</p>
     <h4 class="syh">Already syncing on another device?</h4>
     <p class="note">On that device tap <b>Copy setup link</b> (Settings → 💾 Data & sync), send it to yourself (Notes, Messages, AirDrop), copy it here and paste it below. On iPhone and iPad this is the way to set up the Home Screen app, because it doesn't open links.</p>
     <label class="fld">Setup link<input id="syLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#sync=…"></label>
@@ -66,8 +76,8 @@ export function renderSyncBox(){
     <ol class="note"><li>On GitHub, create a token: Settings → Developer settings → Fine-grained tokens → <b>Generate new token</b>, with <b>Account permissions → Gists: Read and write</b> (nothing else). A classic token with only the <b>gist</b> scope works too.</li><li>Paste it below and tap <b>Turn on sync</b>.</li></ol>
     <label class="fld">GitHub token<input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
     <label class="fld" id="syKeyRow" hidden>Sync key (from your other device)<input id="syKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="syncOn">Turn on sync</button></div><p class="note" id="syMsg" role="status"></p>`; return; }
-  box.innerHTML=`<p class="note" style="margin-top:0">✅ Sync is on. Last synced <b>${syncAgo(s.last)}</b>.${G.syncMsg?`<br><b style="color:#b91c1c">${esc(G.syncMsg)}</b>`:''}</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="syncOn">Turn on sync</button></div><p class="note" id="syMsg" role="status"></p>`; }
+  return `<p class="note" style="margin-top:0">✅ GitHub sync is on. Last synced <b>${syncAgo(s.last)}</b>.${G.syncMsg?`<br><b style="color:#b91c1c">${esc(G.syncMsg)}</b>`:''}</p>
    <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="syncLink">Copy setup link</button><button class="btn" data-act="syncKey">Show sync key</button><button class="btn" data-act="syncToken">Change token</button><button class="btn danger" data-act="syncOff">Turn off on this device</button></div>
    <p class="note">To add a device, tap <b>Copy setup link</b>, send it to yourself (AirDrop, Notes, Messages), then open the app on the other device and paste it in Settings → 💾 Data & sync → <b>Setup link</b>. The link holds your token and sync key, so keep it to yourself. Plans sync when the app opens, a few seconds after a change, when you leave the app, and every 2 minutes while it's open.</p><div id="syExtra"></div>`;
 }
