@@ -379,6 +379,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.21.16',items:()=>[
+    '🔄 Sync has two tabs in ⚙︎ Settings → 💾 Data & sync. 🟢 Simple needs no account: 🔢 a sync code you type on each device (coming soon), ☁️ save a sync file to iCloud Drive and open it on the other device, or 📁 export and import a file. 🛠 Advanced has GitHub sync, as before.']},
   {v:'2026.12.21.15',items:()=>[
     '📤 Send to team (⋯ → 🔗 Share, or ⋯ on This plan): send the practice to your players as a link, the one-page PDF, or one video of every drill playing (a title card, then each drill’s card and the drill moving). Add a message, then tap 📤 Send to pick Messages, Mail or a team chat. On a computer that can’t share files, ⬇︎ Save downloads it and copies the message.']},
   {v:'2026.12.21.14',only:'hockey',items:()=>[
