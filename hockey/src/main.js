@@ -53,6 +53,7 @@ import '../../shared/planner/view3d.js';
 import '../../shared/planner/rig3d.js';
 import '../../shared/planner/faceoff3d.js';
 import '../../shared/planner/sound.js';
+import '../../shared/planner/voice.js';
 import '../../shared/planner/level.js';
 import '../../shared/planner/tutorials.js';
 import '../../shared/planner/stats.js';
