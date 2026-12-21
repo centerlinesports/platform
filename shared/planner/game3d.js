@@ -63,7 +63,7 @@ const mix=(a,b,t)=>{ const A=hex(a), B=hex(b); return '#'+A.map((v,i)=>Math.roun
 export function v3Colors(k,o){ const t=(G.settings.teams||{})[o.team]||{}, main=k.jersey, dark=textOn(main)==='#fff';
   const second=t.color2||(dark?'#ffffff':'#0f172a'), third=mix(main,'#000000',dark?.45:.62);
   const home=(G.settings.teams||{}).A||{};
-  return {main,second,third,pants:dark?mix(main,'#000000',.62):'#141a26',name:second,team:(t.name||'C').trim(),word:String((k.coach?home.word:t.word)||'').trim().toUpperCase()}; }
+  return {main,second,third,pants:dark?mix(main,'#000000',.62):'#141a26',name:second,team:(t.name||'C').trim(),word:String((k.coach?home.word||home.name:t.word||t.name)||'').trim().toUpperCase().slice(0,14)}; }
 // Texture layout (make-athlete-hd.mjs): body u 0-.875 v 0-.6 (front seam at u 0, the back's middle
 // at .4375), sleeves v .62-.80, socks v .81-.90, breezers v .91-.995 (left leg u 0-.4375, right
 // .4375-.875), visor u .885-.985 v .02-.12, helmet shell u .885-.985 v .14-.3. Drawn on a 1024
