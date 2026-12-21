@@ -368,7 +368,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.21.2';
+const APP_VERSION='2026.12.21.3';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -3512,6 +3512,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.3',only:'hockey',items:()=>[
+    '🎥 Practice from video (⋯ → ✨ AI tools): pick phone clips of your drills, one clip per drill, and AI reads still frames from them and draws each drill as a new practice plan, with what it does and what to check in the notes. The video stays on your device: only a frame every 2 to 3 seconds is sent. Works with your AI key or the 🟣 Claude app.']},
   {v:'2026.12.21.2',items:()=>[
     '🟢🔵🟣 The level picker is easier to read: tap Rookie, Coach or Pro to see what each one includes, then tap Start (or Switch). It asks once per device; change it anytime in ⋯ → Level or ⚙︎ Settings.']},
   {v:'2026.12.21.1',items:()=>[
@@ -4230,27 +4232,29 @@ async function aiFetch(url,init,signal){
     throw new Error('The AI service returned an error ('+r.status+')'+(m?': '+m:'.')); }
   return body;
 }
-// user is the coach's text, or {text, image:{mime,data}} with a base64 photo (all three
-// companies take images in the same call).
+// user is the coach's text, or {text, image:{mime,data}} with a base64 photo, or {text,
+// images:[…]} with several pictures (🎥 Practice from video sends a clip's frames; all three
+// companies take many images in one call). user.maxTokens raises the reply limit.
+const aiImgs=user=>typeof user==='string'||!user?[]:(user.images||(user.image?[user.image]:[]));
 async function aiCall(prov,key,model,system,user,signal){
   if(prov==='app') return aiRelay(system,user,signal);
-  const text=typeof user==='string'?user:user.text, img=typeof user==='string'?null:user.image;
+  const text=typeof user==='string'?user:user.text, imgs=aiImgs(user), maxT=(typeof user!=='string'&&+user.maxTokens)||16000;
   if(prov==='claude'){
-    const content=img?[{type:'image',source:{type:'base64',media_type:img.mime,data:img.data}},{type:'text',text}]:text;
+    const content=imgs.length?[...imgs.map(img=>({type:'image',source:{type:'base64',media_type:img.mime,data:img.data}})),{type:'text',text}]:text;
     // A long system text (💬 AI answers send the whole How to use guide) is marked for
     // prompt caching: the next questions within 5 minutes read it at a tenth of the price.
-    const req={model,max_tokens:16000,system:system.length>8000?[{type:'text',text:system,cache_control:{type:'ephemeral'}}]:system,messages:[{role:'user',content}]};
+    const req={model,max_tokens:maxT,system:system.length>8000?[{type:'text',text:system,cache_control:{type:'ephemeral'}}]:system,messages:[{role:'user',content}]};
     if(/^claude-(opus|sonnet|haiku|fable)-5/.test(model)) req.output_config={effort:'low'}; // drawing a drill needs little thinking; keeps it quick and cheap
     const b=await aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(req)},signal);
     if(b.stop_reason==='refusal') throw new Error('The AI declined this request. Try describing the drill another way.');
     return (b.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
   }
   if(prov==='openai'){
-    const b=await aiFetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:img?[{type:'text',text},{type:'image_url',image_url:{url:`data:${img.mime};base64,${img.data}`}}]:text}],response_format:{type:'json_object'}})},signal);
+    const b=await aiFetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:imgs.length?[{type:'text',text},...imgs.map(img=>({type:'image_url',image_url:{url:`data:${img.mime};base64,${img.data}`}}))]:text}],response_format:{type:'json_object'}})},signal);
     const c=b.choices&&b.choices[0]; if(c&&c.message&&c.message.refusal) throw new Error('The AI declined this request. Try describing the drill another way.');
     return (c&&c.message&&c.message.content)||'';
   }
-  const b=await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:img?[{inlineData:{mimeType:img.mime,data:img.data}},{text}]:[{text}]}],generationConfig:{responseMimeType:'application/json'}})},signal);
+  const b=await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:imgs.length?[...imgs.map(img=>({inlineData:{mimeType:img.mime,data:img.data}})),{text}]:[{text}]}],generationConfig:{responseMimeType:'application/json'}})},signal);
   const parts=(b.candidates&&b.candidates[0]&&b.candidates[0].content&&b.candidates[0].content.parts)||[];
   if(!parts.length&&b.promptFeedback&&b.promptFeedback.blockReason) throw new Error('The AI declined this request. Try describing the drill another way.');
   return parts.filter(p=>!p.thought&&p.text).map(p=>p.text).join('');
@@ -4457,8 +4461,8 @@ function aiRenderDraft(){
   if(!dr&&!pl&&!sh){ if(bar) bar.hidden=true; return; }
   if(!bar){ const n=$('#notice'); bar=document.createElement('div'); bar.id='aiDraft'; (n||document.body).insertAdjacentElement(n?'afterend':'afterbegin',bar); }
   const ch=dr&&G.aiDraft.orig;
-  bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
-    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
+  bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drill${G.plan.drills.length===1?'':'s'}, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
+    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drill${G.plan.drills.length===1?'':'s'}, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
     :`<span class="msg">✨ <b>${ch?'AI change':'AI draft'}</b><span class="aiwide">: ${ch?'check it, then keep it or put the old drill back':'check it, then keep it or change it'}</span></span><button class="btn" data-act="aiDiscard">${ch?'↶ Put back':'Discard'}</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
   bar.hidden=false;
 }
@@ -4666,8 +4670,8 @@ async function aiKeyTest(){ const t=aiLoad(), k=t.keys[t.provider]; if(!k) retur
 // for each drill drawn inside the plan (aiAppPlanHead/Tail), and drawing a season's drills asks
 // for up to 6 drills per answer (aiAppMany, season.js).
 function aiAppPrompt(system,user){
-  const text=typeof user==='string'?user:user.text, img=typeof user!=='string'&&user.image;
-  return `${system}\n\n=== THE COACH'S REQUEST ===\n${img?'(The photo of the drill sketch is attached to this message.)\n':''}${text}\n\nReply with only the JSON object in one code block, with no other text.`; }
+  const text=typeof user==='string'?user:user.text, imgs=aiImgs(user), many=imgs.length>1||!!user.many;
+  return `${system}\n\n=== THE COACH'S REQUEST ===\n${many?`(${imgs.length>1?imgs.length+' pictures are':'The picture is'} attached to this message${imgs.length>1?', in order':''}.)\n`:imgs.length?'(The photo of the drill sketch is attached to this message.)\n':''}${text}\n\nReply with only the JSON object in one code block, with no other text.`; }
 const aiAppPlanHead=()=>`HOW TO DRAW A DRILL (you will draw every drill of the practice in your answer)\n${aiSystem()}\n\n=== YOUR TASK: PLAN A WHOLE PRACTICE AND DRAW EVERY DRILL ===\n`;
 const aiAppPlanTail=()=>`\n\nDRAW EVERY DRILL IN THIS SAME ANSWER: give each drill one more field, "drill", the drawn drill as one JSON object in the drill shape described above (name, minutes, view, notes, objects, lines, captions). The whole reply is still ONE JSON object: {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…","drill":{"name":"…","objects":[…],"lines":[…],"captions":{…}}}]}`;
 // Several drills in one answer: asks are the per-drill requests the API path would send one by one.
@@ -4683,13 +4687,17 @@ const aiAbortErr=()=>{ try{ return new DOMException('Stopped','AbortError'); }ca
 function aiRelay(system,user,signal){
   return new Promise((ok,no)=>{
     if(aiRel) aiRel.end(aiAbortErr());
-    const prompt=aiAppPrompt(system,user), img=typeof user!=='string'&&user.image;
+    // user.many: pictures that aren't a drill sketch (🎥 video frames), even when there is only one.
+    const prompt=aiAppPrompt(system,user), imgs=aiImgs(user), isMany=imgs.length>1||(imgs.length&&!!user.many), img=!isMany&&imgs.length===1&&imgs[0];
+    // Several pictures (🎥 video frames on contact sheets): share them all at once (iPhone/iPad
+    // share sheet → Save to Photos, or straight into the Claude app), or download each one.
+    const many=isMany?`<li><b>Add ${imgs.length>1?'the '+imgs.length+' pictures':'the picture'} too.</b> Paste the request in Claude, then attach ${imgs.length>1?'all '+imgs.length+' pictures':'it'} (＋ or 📎) to the same message.<div class="arimgs">${imgs.map((m,i)=>`<img src="${m.url}" alt="Picture ${i+1}">`).join('')}</div><div class="arrow">${navigator.canShare?'<button type="button" class="btn" data-r="shareimgs">📤 Share '+(imgs.length>1?'pictures':'picture')+'</button>':''}<button type="button" class="btn" data-r="saveimgs">⬇ Save ${imgs.length>1?'pictures':'picture'}</button></div></li>`:'';
     const el=document.createElement('div'); el.id='aiRelay'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','arH');
     el.innerHTML=`<div class="arcard">
   <div class="aihead"><span aria-hidden="true">🟣</span><h3 id="arH">Ask your Claude app<span class="sub">No key: it uses your own Claude subscription</span></h3></div>
   <ol class="arsteps">
   <li><b>Copy the request</b>, then open Claude and start a new chat.<div class="arrow"><button type="button" class="btn pri" data-r="copy">📋 Copy request</button><a class="btn" data-r="open" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a></div></li>
-  ${img?`<li><b>Add your photo too.</b> Paste the request in Claude, then attach the same photo (＋ or 📎).<div class="arrow"><button type="button" class="btn" data-r="copyimg">📋 Copy photo</button><a class="btn" href="${img.url}" download="drill-sketch.jpg">⬇ Save photo</a></div></li>`:''}
+  ${many}${img?`<li><b>Add your photo too.</b> Paste the request in Claude, then attach the same photo (＋ or 📎).<div class="arrow"><button type="button" class="btn" data-r="copyimg">📋 Copy photo</button><a class="btn" href="${img.url}" download="drill-sketch.jpg">⬇ Save photo</a></div></li>`:''}
   <li><b>Paste and send it.</b> Claude answers with a block of code.</li>
   <li><b>Copy Claude’s answer</b> (its copy button), come back here and paste it.<div class="arrow"><button type="button" class="btn pri" data-r="paste">📋 Paste answer</button></div>
   <textarea id="arIn" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or paste Claude’s answer here"></textarea></li></ol>
@@ -4719,6 +4727,10 @@ function aiRelay(system,user,signal){
       else if(r==='copyimg'){ try{ const png=fetch(img.url).then(x=>x.blob()).then(bl=>createImageBitmap(bl)).then(bm=>{ const c=document.createElement('canvas'); c.width=bm.width; c.height=bm.height; c.getContext('2d').drawImage(bm,0,0); return new Promise(k=>c.toBlob(k,'image/png')); });
           await navigator.clipboard.write([new ClipboardItem({'image/png':png})]); msg('Photo copied. Paste it into the same Claude message.','ok'); }
         catch(err){ msg('This browser can’t copy a photo. Tap ⬇ Save photo, then attach it in Claude.','err'); } }
+      else if(r==='shareimgs'||r==='saveimgs'){
+        const files=await Promise.all(imgs.map(async(m,i)=>new File([await (await fetch(m.url)).blob()],(m.name||'picture-'+(i+1))+'.jpg',{type:'image/jpeg'})));
+        if(r==='shareimgs'&&navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files}); msg('Now attach the pictures to your Claude message.','ok'); }catch(err){ if(err.name!=='AbortError') msg('Sharing didn’t work here. Tap ⬇ Save pictures instead.','err'); } }
+        else { for(const f of files){ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(k=>setTimeout(k,350)); } msg('Saved. Attach them to your Claude message.','ok'); } }
       else if(r==='paste'){ let t=''; try{ t=await navigator.clipboard.readText(); }catch(err){}
         if(t){ inp.value=t; msg(''); use(false); } else { inp.focus(); msg('This browser didn’t share the clipboard. Touch and hold the box above, tap Paste, then ✓ Use answer.','err'); } }
       else if(r==='use') use(false);
@@ -4778,6 +4790,7 @@ const AI_CSS=`.aicard{max-width:560px}
 .arrow{display:flex;gap:8px;margin-top:6px}.arrow .btn{flex:1 1 0;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;box-sizing:border-box;padding:0 8px;font-size:15px}
 #arIn,#arOut{width:100%;box-sizing:border-box;margin-top:6px;font-size:16px;font-family:ui-monospace,Menlo,monospace}#arOut{font-size:12px}
 .aistatus.arok{background:#dcfce7;color:#166534}
+.arimgs{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.arimgs img{height:64px;border-radius:6px;flex:0 0 auto;border:1px solid #e2e8f0}
 @media (max-width:360px){#aiRelay .arcard{padding:12px}.arrow .btn{font-size:14px;padding:0 4px}}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
 (()=>{ const st=document.createElement('style'); st.id='aiCss'; st.textContent=AI_CSS; document.head.appendChild(st);
@@ -5974,6 +5987,219 @@ Object.assign(ACT,{ aiSeasonOpen, aiSeasonPick:b=>aiSeasonPick(b.dataset.k,b.dat
 .pseason b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pseason small{font-size:12px;color:#047857;white-space:nowrap}
 .pseason .chev{transition:transform .15s}.pseason[aria-expanded=true] .chev{transform:rotate(90deg)}
 .pitem.inseason{margin-left:14px}`; document.head.appendChild(st); })();
+
+/* ---------- shared/planner/vidplan.js ---------- */
+// 🎥 Practice from video: the coach picks phone videos of drills (one clip per drill works
+// best, or one long clip of a practice), the app pulls still frames out of each clip right
+// here in the browser, and AI reads the frames and draws the drills as a new practice plan.
+//
+// Nothing is uploaded to Center Line Sports and the video itself never leaves the device:
+//  1. Each clip plays in a hidden <video> from a blob: URL. The app seeks through it and copies
+//     a frame every few seconds onto a <canvas> (6 to 20 frames a clip; up to 40 for a long
+//     clip that may hold several drills), shrunk to 1024 px with the clip time printed on it.
+//  2. With a key: one AI call per clip, two clips at a time, with that clip's frames as
+//     images (ai.js aiCall {images}). With the 🟣 Claude app (no key): the frames go on a few
+//     contact sheets (12 frames each) and ONE request covers every clip; the coach attaches
+//     the sheets in Claude (share sheet or Save), then pastes the answer back as usual.
+//  3. The reply is the drill JSON every AI tool uses (aiSystem / aiBuildDrill), one or more
+//     drills per clip, plus "from"/"to" seconds. Each drill's notes end with the clip and the
+//     time it came from. The plan opens as an AI draft: ✓ Keep plan or Discard plan.
+//
+// The AI sees still pictures, not motion, so it reads the setup (where the lines stand,
+// which end, the pylons) well and the routes and passes roughly. Filmed from up high is far
+// better than ice level. The coach fixes the rest like any drill, or uses ✨ Change.
+//
+// 🔵 Coach and 🟣 Pro: every action starts with "ai", so level.js hides it in 🟢 Rookie
+// with the other AI tools. A pack opts in by importing this module after actions.js.
+
+const VP_MAX_CLIPS=8, VP_LONG=180; // a clip longer than 3 minutes may hold several drills
+const vpTime=s=>{ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+G.vp=null; // the open window: {clips:[{id,name,dur,frames:[{t,img}],busy,err}]}
+
+/* ================= frames from a clip ================= */
+const vpWait=(el,ev,ms)=>new Promise((ok,no)=>{ let t=0; const done=e=>{ clearTimeout(t); el.removeEventListener(ev,done); el.removeEventListener('error',bad); ok(e); };
+  const bad=()=>{ clearTimeout(t); el.removeEventListener(ev,done); no(new Error('This video can’t be played in this browser. Try another clip, or record it again with the Camera app.')); };
+  el.addEventListener(ev,done); el.addEventListener('error',bad); if(ms) t=setTimeout(()=>done(),ms); });
+// How many frames to take: about one every 2.5 s for a drill clip, one every 6 s for a long one.
+const vpFrameCount=dur=>dur<=VP_LONG?Math.min(20,Math.max(6,Math.round(dur/2.5))):Math.min(40,Math.max(20,Math.round(dur/6)));
+async function vpSample(file,onFrame){
+  const url=URL.createObjectURL(file), v=document.createElement('video');
+  v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.preload='auto';
+  // iOS Safari only decodes a video that is in the page, so it sits off to the side, invisible.
+  v.style.cssText='position:fixed;left:-2px;top:-2px;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(v);
+  try{
+    const meta=vpWait(v,'loadedmetadata',0); v.src=url; await meta;
+    let dur=v.duration;
+    if(!isFinite(dur)||!dur){ v.currentTime=1e7; await vpWait(v,'seeked',4000); dur=v.duration; } // a recorded .webm can report Infinity until it is read to the end
+    if(!isFinite(dur)||dur<1) throw new Error('This clip is too short or can’t be read.');
+    // Safari draws an empty frame until the video has started once.
+    try{ await v.play(); v.pause(); }catch(e){}
+    const n=vpFrameCount(dur), W=v.videoWidth||1280, H=v.videoHeight||720, k=Math.min(1,1024/Math.max(W,H));
+    const c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(H*k); const g=c.getContext('2d');
+    const frames=[];
+    for(let i=0;i<n;i++){
+      const t=Math.min(dur-0.05,(i+0.5)*dur/n);
+      const sk=vpWait(v,'seeked',5000); v.currentTime=t; await sk;
+      g.drawImage(v,0,0,c.width,c.height);
+      // The clip time goes on the frame, so the AI (and a contact sheet) can say where a drill starts.
+      const lab=vpTime(t), fs=Math.round(c.height/18); g.font=`600 ${fs}px -apple-system,system-ui,sans-serif`;
+      const tw=g.measureText(lab).width; g.fillStyle='rgba(15,23,42,.72)'; g.fillRect(8,8,tw+fs*.8,fs*1.5); g.fillStyle='#fff'; g.textBaseline='middle'; g.fillText(lab,8+fs*.4,8+fs*.78);
+      const du=c.toDataURL('image/jpeg',0.75); frames.push({t,img:{mime:'image/jpeg',data:du.slice(du.indexOf(',')+1),url:du}});
+      onFrame&&onFrame(frames.length,n);
+    }
+    return {dur,frames,w:c.width,h:c.height};
+  }finally{ v.removeAttribute('src'); v.load&&v.load(); v.remove(); URL.revokeObjectURL(url); }
+}
+// The Claude app takes up to 20 pictures a message, so frames go 12 to a picture (3 across),
+// each with its clip number and clip time.
+const vpImg=url=>new Promise(ok=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>ok(null); im.src=url; });
+async function vpSheets(clips){
+  const all=[]; clips.forEach((c,ci)=>c.frames.forEach(f=>all.push({url:f.img.url,ci})));
+  const out=[], per=12, cols=3, tw=640, th=360;
+  for(let s=0;s<all.length;s+=per){
+    const part=all.slice(s,s+per), rows=Math.ceil(part.length/cols), cv=document.createElement('canvas'); cv.width=cols*tw; cv.height=rows*th; const g=cv.getContext('2d');
+    g.fillStyle='#0f172a'; g.fillRect(0,0,cv.width,cv.height); g.font='600 22px -apple-system,system-ui,sans-serif'; g.textBaseline='middle';
+    for(let i=0;i<part.length;i++){ const im=await vpImg(part[i].url), x=(i%cols)*tw, y=Math.floor(i/cols)*th; if(im) g.drawImage(im,x+2,y+2,tw-4,th-4);
+      if(clips.length>1){ const lab='Clip '+(part[i].ci+1), w=g.measureText(lab).width; g.fillStyle='rgba(79,70,229,.9)'; g.fillRect(x+tw-w-22,y+10,w+14,32); g.fillStyle='#fff'; g.fillText(lab,x+tw-w-15,y+27); } }
+    const du=cv.toDataURL('image/jpeg',0.8); out.push({mime:'image/jpeg',data:du.slice(du.indexOf(',')+1),url:du,name:'practice-video-'+(out.length+1)});
+  }
+  return out; }
+
+/* ================= the prompt ================= */
+const vpGuide=()=>`=== DRAWING DRILLS FROM A PRACTICE VIDEO ===
+This time the coach did not describe the drill: you get STILL FRAMES from a phone video of a real ${SPORT.name.toLowerCase()} practice, in time order, with the clip time printed in the top-left corner of each frame. Work out the drill the players are running and draw it in the drill shape above.
+- Place everything with the ${TERM.surface} markings you can see${SPORT.id==='hockey'?' (the red center line, the blue lines, the faceoff circles and dots, the goal lines, the creases and the nets)':''}. The camera may be on either side, at an angle, panning or zooming: map what you see onto the top-down coordinates.
+- Players standing together in a group are a line (draw 3 close together); the player leaving it is the first in line. A coach is usually in a jacket or track suit, often with a bag of ${TERM.ball}s or a whistle; goalies are in the nets. Cones and pylons are "cone" objects.
+- The frames show one or more repetitions of the drill: draw ONE repetition, with steps in the order you see them happen. The pictures are a few seconds apart, so fill in the movement between them with the usual way coaches run that drill.
+- In "notes": first 2 to 3 plain sentences on what the drill does, then a blank line, then 2 to 3 coaching points, then a last line that starts "Check: " and says what you could not see clearly (for example who passes to whom) so the coach can fix it. Separate lines with \\n.
+- Give each drill "from" and "to": the clip times in seconds where it runs.`;
+const vpShape=multi=>`Reply with ONLY one JSON object: {"drills":[{"clip":1,"from":0,"to":75,"name":"…","minutes":10,"view":"full","notes":"…","objects":[…],"lines":[…],"captions":{…}}]}. ${multi?'Give "clip", the clip number written on the frames, for each drill. ':''}One clip is usually one drill; a long clip may hold several drills one after another, so return each one. If the frames show no drill (for example a game, a scrimmage or warm-up laps), still return a drill for warm-up laps or a scrimmage when that is what you see, and leave out anything you can't read. If the frames are not ${SPORT.name.toLowerCase()} at all, return {"drills":[]}.`;
+const vpClipLine=(c,i)=>`Clip ${i+1}: "${c.name}", ${vpTime(c.dur)} long, ${c.frames.length} frames about ${Math.round(c.dur/c.frames.length)} s apart${c.dur>VP_LONG?' (long: it may hold several drills)':''}.`;
+
+/* ================= the window ================= */
+function vpOpen(){
+  closeMenu();
+  if(!aiReady()){ aiSetupPrompt(vpOpen); return; }
+  const s=aiLoad(), p=AI_PROVIDERS[s.provider];
+  G.vp={clips:[]};
+  openModal(`<div class="aihead"><span aria-hidden="true">🎥</span><h3>Practice from video<span class="sub">${esc(p.short)} watches your clips and draws the drills</span></h3></div>
+  <div id="vpClips" class="vpclips"></div>
+  <label class="vppick btn"><input type="file" id="vpFile" accept="video/*" multiple hidden><span>🎥 <b>Add video clips</b><small>From Photos, Files, or take a video now. One clip per drill works best.</small></span></label>
+  <details class="vptips"><summary>Tips for a good video</summary><ul>
+    <li><b>Film from up high</b>: the stands, the bench top or the penalty box glass. At ${SPORT.id==='hockey'?'ice':'field'} level, players hide each other.</li>
+    <li><b>Keep the whole drill in the picture</b>, with the ${SPORT.id==='hockey'?'lines and circles':'lines'} showing, and hold still (no need to follow the ${TERM.ball}).</li>
+    <li><b>One clip per drill</b>, 30 seconds to 2 minutes, with two or three reps. A long clip of the whole practice works too, but it is less exact.</li>
+    <li>Only still frames are sent (about one every 2 to 3 seconds), never the video or its sound.</li></ul></details>
+  <form id="aiForm"><textarea id="aiText" rows="2" maxlength="800" placeholder="Optional: age group, what you were working on, anything the video doesn’t show"></textarea>
+  <div id="aiStatus" class="aistatus" hidden></div>
+  <div class="row"><span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo" disabled>✨ Make the practice</button></div></form>
+  <p class="note" style="margin-bottom:0" id="vpVia">${vpVia(p)} <a href="#" data-act="aiSettings">AI settings</a></p>`);
+  modal.querySelector('.mcard').classList.add('aicard','vpcard');
+  const f=$('#vpFile'); f.addEventListener('change',()=>{ const xs=[...(f.files||[])]; f.value=''; vpAdd(xs); });
+  $('#aiForm').addEventListener('submit',e=>{ e.preventDefault(); vpGo($('#aiText').value); });
+  vpRender();
+}
+const vpCount=()=>G.vp?G.vp.clips.reduce((a,c)=>a+(c.frames?c.frames.length:0),0):0;
+function vpVia(p){ const n=vpCount();
+  return p.app?`The video stays on this device. ${n?`Its ${n} frames go on ${Math.ceil(n/12)} picture${n>12?'s':''} that you attach in your Claude app.`:'Its frames go on a few pictures that you attach in your Claude app.'}`
+    :`The video stays on this device: only ${n?n+' still frames':'still frames'} go straight to ${esc(p.name)} using your key${n?`, one call per clip (usually 5 to 20¢ a clip, depending on the model)`:''}.`; }
+async function vpAdd(files){
+  const vp=G.vp; if(!vp) return;
+  const room=VP_MAX_CLIPS-vp.clips.length; if(files.length>room) toast(`Up to ${VP_MAX_CLIPS} clips at a time`);
+  const add=files.filter(x=>/^video\//.test(x.type)||/\.(mov|mp4|m4v|webm|3gp)$/i.test(x.name)).slice(0,Math.max(0,room));
+  if(!add.length&&files.length) { aiStatus('That isn’t a video. Pick a clip from Photos or Files.',true); return; }
+  const rows=add.map(x=>({id:uid(),name:x.name||'Video',file:x,dur:0,frames:[],busy:'Opening…',err:''}));
+  vp.clips.push(...rows); vpRender(); aiStatus('');
+  for(const c of rows){ // one at a time: a phone has little memory for decoding video
+    try{ const r=await vpSample(c.file,(i,n)=>{ c.busy=`Reading frames ${i} of ${n}…`; vpRow(c); }); Object.assign(c,{dur:r.dur,frames:r.frames,busy:''}); }
+    catch(e){ c.busy=''; c.err=e.message||String(e); }
+    delete c.file; if(G.vp!==vp) return; vpRender();
+  }
+}
+function vpRowH(c,i){
+  const strip=c.frames.length?`<div class="vpstrip">${c.frames.map(f=>`<img src="${f.img.url}" alt="${vpTime(f.t)}" title="${vpTime(f.t)}">`).join('')}</div>`:'';
+  const sub=c.err?`<span class="vperr">${esc(c.err)}</span>`:c.busy?`<span class="aispin" aria-hidden="true"></span> ${esc(c.busy)}`:`${vpTime(c.dur)} · ${c.frames.length} frames${c.dur>VP_LONG?' · long clip: AI looks for each drill in it':''}`;
+  return `<div class="vprow" data-id="${c.id}"><div class="vphead"><b>Clip ${i+1}</b><span class="vpname">${esc(c.name)}</span><button type="button" class="btn sm" data-act="aiVideoDrop" data-id="${c.id}" aria-label="Remove clip ${i+1}">✕</button></div><div class="vpsub">${sub}</div>${strip}</div>`; }
+function vpRow(c){ const el=document.querySelector(`.vprow[data-id="${c.id}"]`); if(!el){ vpRender(); return; } const i=G.vp.clips.indexOf(c); el.outerHTML=vpRowH(c,i); }
+function vpRender(){
+  const box=$('#vpClips'); if(!box||!G.vp) return; const cs=G.vp.clips;
+  box.innerHTML=cs.map(vpRowH).join('');
+  const pick=document.querySelector('.vppick'); if(pick) pick.classList.toggle('more',cs.length>0);
+  const lab=pick&&pick.querySelector('b'); if(lab) lab.textContent=cs.length?'Add another clip':'Add video clips';
+  const go=$('#aiGo'); if(go) go.disabled=!!G.aiBusy||!cs.some(c=>c.frames.length)||cs.some(c=>c.busy);
+  const via=$('#vpVia'); if(via){ const s=aiLoad(); via.innerHTML=vpVia(AI_PROVIDERS[s.provider])+' <a href="#" data-act="aiSettings">AI settings</a>'; }
+}
+
+/* ================= making the practice ================= */
+async function vpGo(text){
+  const vp=G.vp; if(!vp||G.aiBusy) return;
+  const clips=vp.clips.filter(c=>c.frames.length); if(!clips.length){ toast('Add a video clip first'); return; }
+  const s=aiLoad(), key=aiKey(s), app=key==='app'; if(!key){ aiSetupPrompt(); return; }
+  text=String(text||'').trim();
+  const ctl=new AbortController(); let timer=aiTimer(ctl,240000); G.aiBusy=ctl; vpRender();
+  const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
+  const sys=aiSystem()+'\n\n'+vpGuide();
+  const coach=text?`\nThe coach adds: ${text}`:'';
+  const found=[]; // {clip, j}
+  try{
+    if(app){
+      aiStatus(`<span class="aispin" aria-hidden="true"></span> Putting the frames on pictures for Claude…`);
+      const sheets=await vpSheets(clips);
+      aiStatus(`<span class="aispin" aria-hidden="true"></span> Waiting for the Claude app’s answer…`+stop);
+      const out=aiParse(await aiCall('app',key,'',sys+'\n'+vpShape(true),{text:`Draw the drills in these ${clips.length} practice clip${clips.length>1?'s':''}. The frames are on the attached pictures, ${Math.min(12,vpCount())} to a picture, each marked with its clip time${clips.length>1?' and clip number':''}.\n${clips.map(vpClipLine).join('\n')}${coach}`,images:sheets,many:true},ctl.signal));
+      for(const j of Array.isArray(out.drills)?out.drills:[]) if(j&&typeof j==='object') found.push({clip:clips[Math.min(clips.length,Math.max(1,Math.round(aiNum(j.clip,1))))-1],j});
+    } else {
+      let done=0, next=0; const n=clips.length, res=new Array(n);
+      const prog=()=>aiStatus(`<span class="aispin" aria-hidden="true"></span> ${esc(AI_PROVIDERS[s.provider].short)} is watching ${n>1?`the clips: ${done} of ${n} done`:'your clip'}…`+stop);
+      prog();
+      const one=async i=>{ const c=clips[i];
+        try{ const out=aiParse(await aiCall(s.provider,key,aiModel(s),sys+'\n'+vpShape(false),{text:`Draw the drill${c.dur>VP_LONG?'s':''} in this practice clip. ${vpClipLine(c,0).replace(/^Clip 1: /,'')} The ${c.frames.length} frames are attached in time order.${coach}`,images:c.frames.map(f=>f.img),maxTokens:c.dur>VP_LONG?32000:16000},ctl.signal));
+          res[i]=(Array.isArray(out.drills)?out.drills:[]).filter(j=>j&&typeof j==='object'); }
+        catch(e){ if(e.name==='AbortError') throw e; res[i]=e; }
+        done++; prog(); };
+      const worker=async()=>{ while(next<n){ const i=next++; await one(i); } };
+      await Promise.all([worker(),worker()]);
+      const errs=res.filter(r=>r instanceof Error); if(errs.length===n) throw errs[0];
+      res.forEach((r,i)=>{ if(Array.isArray(r)) for(const j of r) found.push({clip:clips[i],j}); });
+    }
+    const drills=[]; let bad=0;
+    for(const {clip,j} of found.slice(0,20)){
+      try{ const d=aiBuildDrill(j); delete d.ai;
+        const from=aiNum(j.from,NaN), to=aiNum(j.to,NaN), span=isFinite(from)&&isFinite(to)&&to>from?`, ${vpTime(from)}–${vpTime(to)}`:'';
+        d.notes=(d.notes?d.notes+'\n\n':'')+`🎥 From video: ${clip.name}${span}`;
+        drills.push(normDrill(d)); }
+      catch(e){ bad++; }
+    }
+    if(!drills.length) throw new Error('AI couldn’t find a drill in '+(clips.length>1?'these clips':'this clip')+'. Try a clip filmed from higher up, with the whole drill in view.');
+    clearTimeout(timer);
+    const p=newPlan(drills.length===1?'🎥 '+drills[0].name:'🎥 Practice from video'); p.drills=drills; p.ai=true;
+    G.db.plans.push(p); G.aiPlanDraft={id:p.id,prevId:G.plan.id,text}; G.aiDraft=null;
+    G.plan=p; G.drill=p.drills[0]; resetEditor(); touch(); saveNow(); G.vp=null; closeModal(); renderAll(); aiRenderDraft();
+    toast(`🎥 ${drills.length} drill${drills.length>1?'s':''} from your video, ${sumMin(p)} min. Check each one, then keep the plan`+(bad?` (${bad} couldn’t be drawn)`:''));
+    setTimeout(()=>{ if(G.drill===p.drills[0]&&G.drill.lines.length&&!G.A) animPlay(); },600);
+  }catch(e){
+    if(e.name==='AbortError') aiStatus(G.aiBusy&&G.aiBusy.stopped?'Stopped. Nothing was added.':'The AI took too long. Try fewer or shorter clips.',true);
+    else aiStatus(esc(e.message||String(e)),true);
+  }finally{ clearTimeout(timer); G.aiBusy=null; vpRender(); }
+}
+
+/* ================= wiring ================= */
+Object.assign(ACT,{ aiVideoOpen:vpOpen, aiVideoDrop:b=>{ if(!G.vp||G.aiBusy) return; G.vp.clips=G.vp.clips.filter(c=>c.id!==b.dataset.id); vpRender(); } });
+{ const ai=MENU_SUBS.ai[2]; MENU_SUBS.ai[2]=()=>{ const l=ai(), i=l.findIndex(x=>x[0]==='aiPlanOpen'); l.splice(i<0?l.length:i+1,0,['aiVideoOpen','🎥','Practice from video','Clips from your phone → drills']); return l; }; }
+
+(()=>{ const st=document.createElement('style'); st.id='vpCss'; st.textContent=`
+.vpcard{max-width:600px}
+.vpclips{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
+.vprow{border:1px solid #e2e8f0;border-radius:10px;padding:8px;background:#f8fafc}
+.vphead{display:flex;align-items:center;gap:8px}.vphead b{flex:0 0 auto}.vpname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475569;font-size:14px}
+.vpsub{display:flex;align-items:center;gap:6px;font-size:13px;color:#475569;margin:2px 0 0}.vperr{color:#991b1b}
+.vpstrip{display:flex;gap:4px;overflow-x:auto;margin-top:6px;padding-bottom:2px}.vpstrip img{height:54px;border-radius:4px;flex:0 0 auto}
+.vppick{display:flex!important;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:64px;padding:10px 14px;border:2px dashed #a5b4fc;background:#eef2ff;color:#312e81;border-radius:12px;cursor:pointer;text-align:left;font-size:22px}
+.vppick span{font-size:22px;line-height:1.2;white-space:normal;min-width:0}.vppick b{font-size:16px}.vppick small{display:block;font-size:13px;font-weight:400;color:#4338ca}
+.vppick.more{min-height:44px;padding:6px 12px}.vppick.more small{display:none}
+.vptips{margin:8px 0;font-size:14px}.vptips summary{cursor:pointer;color:#475569}.vptips ul{margin:6px 0 0;padding-left:20px}.vptips li{margin:3px 0}
+.vpcard textarea{min-height:64px}`; document.head.appendChild(st); })();
 
 /* ---------- shared/planner/tour.js ---------- */
 // 🎓 Guided first drill: a 60-second tour that has the coach make a real drill.
