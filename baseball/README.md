@@ -1,6 +1,6 @@
 # Baseball
 
-**Baseball Practice Planner & Playbook** (short name **Baseball Plans**): a web app for baseball practice plans and a playbook of team defense (double plays, bunt defenses, pickoffs, first and third, cutoffs and relays) and the offense's plays. Everything is drawn and animated on a real diamond sized for Little League, 13U 50/70, high school or softball. Works on Mac, iPad, iPhone, and Android phones and tablets.
+**Baseball & Softball Practice Planner and Playbook** (**Baseball & Softball Plans** in the app, **Baseball Plans** under the Home Screen icon, where longer names get cut off): a web app for baseball and softball practice plans and a playbook of team defense (double plays, bunt defenses, pickoffs, first and third, cutoffs and relays) and the offense's plays. Everything is drawn and animated on a real diamond sized for Little League, 13U 50/70, high school or softball. Works on Mac, iPad, iPhone, and Android phones and tablets.
 
 - **Open the app:** https://centerlinesports.app/baseball
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)

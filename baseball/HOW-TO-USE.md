@@ -1,4 +1,4 @@
-# Baseball Practice Planner & Playbook — How to Use
+# Baseball & Softball Practice Planner and Playbook — How to Use
 
 Plan baseball practices with drills that move: draw them on a real diamond (Little League, 50/70, high school or softball), press Play, and run the practice from the dugout. A Playbook tab keeps your bunt defenses, first-and-third plays, pickoffs, cutoffs and relays, and the offense's plays. Works on Mac, iPad, and iPhone.
 

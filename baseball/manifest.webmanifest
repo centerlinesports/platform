@@ -1,8 +1,8 @@
 {
   "id": "baseball.html",
-  "name": "Baseball Practice Planner & Playbook",
+  "name": "Baseball & Softball Practice Planner and Playbook",
   "short_name": "Baseball Plans",
-  "description": "Draw, save, and animate baseball practice plans and plays on a real diamond.",
+  "description": "Draw, save, and animate baseball and softball practice plans and plays on a real diamond.",
   "start_url": "baseball.html",
   "scope": "./",
   "display": "standalone",

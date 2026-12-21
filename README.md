@@ -12,7 +12,7 @@ Free practice planners, playbooks and stats apps for coaches and players. They r
 | Basketball Practice Planner & Playbook | https://centerlinesports.app/basketball/ |
 | Lacrosse Practice Planner & Playbook | https://centerlinesports.app/lacrosse/ |
 | Volleyball Practice Planner & Playbook | https://centerlinesports.app/volleyball/ |
-| Baseball Practice Planner & Playbook | https://centerlinesports.app/baseball/ |
+| Baseball & Softball Practice Planner and Playbook | https://centerlinesports.app/baseball/ |
 | Golf Stats | https://centerlinesports.app/golf/ |
 | Zamboni Race (party game) | https://centerlinesports.app/zamboni-race/ |
 

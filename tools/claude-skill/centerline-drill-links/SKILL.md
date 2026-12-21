@@ -174,7 +174,7 @@ View: "full" for the whole field; "half" or "zone" show only the right end, and 
 
 Reading a sketch: O or letters (A, M, D) mark offensive players, X marks defenders, and G the goalie; a small triangle is usually a cone. A solid line with an arrow is a run or cut, a wavy (squiggly) line is cradling with the ball, a sharp zigzag near the end is a dodge, a line ending in a short bar (a T) is a pick, a dashed line is a pass, and a double or thick arrow into the goal is a shot. The goal with its crease circle, goal line extended and the restraining line show which part of the field is drawn.
 
-## Baseball (`baseball`, Baseball Plans)
+## Baseball (`baseball`, Baseball & Softball Plans)
 
 The field is a baseball diamond seen from above, home plate at the bottom and center field at the top: x runs 0 to 200 from left to right, y runs 0 to 212 from the top (the center field fence) to the bottom (behind home plate). On a 90 ft diamond 1 foot = 0.42 units; on smaller fields the infield is drawn the same size.
 Landmarks: home plate (100,180), first base (126.87,153.13), second base (100,126.26), third base (73.13,153.13), the pitcher's rubber (100,154.46). The first-base foul line runs from home up and to the right, the third-base line up and to the left, both at 45°, out to the foul poles (on a 90 ft field near (2,82) and (198,82)). Fair territory is between the foul lines. The center field fence is near (100,12).
