@@ -5146,7 +5146,8 @@ function syncApply(d,{joined}){
 
 /* ---- Settings → Data & sync: sync (the Simple/Advanced chooser is syncways.js; the GitHub part is here) ---- */
 const syncAgo=t=>{ if(!t) return 'never'; const s=Math.round((Date.now()-t)/1000); return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString(); };
-function renderSyncBox(){ const box=$('#syncBox'); if(box) renderSyncWays(box); }
+// syncways.js sets G.syncWays (it can't be imported here: it imports actions.js, which imports this file).
+function renderSyncBox(){ const box=$('#syncBox'); if(box&&G.syncWays) G.syncWays(box); }
 function gistSyncHtml(){
   const s=syncState();
   if(!syncOn()){ return `<p class="note" style="margin-top:0">Keep plans, the drill library and templates the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and the roster stay on each device.</p>
@@ -5386,6 +5387,7 @@ new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G
 //             🛠 Sync server (point sync codes at your own copy of workers/sync-code).
 // Only one automatic way (sync code or GitHub) can be on at a time: both use the one sync state.
 
+G.syncWays=box=>renderSyncWays(box); // called by renderSyncBox (sync.js)
 G.syncTab=null; // 'simple' | 'adv'; first shown: Advanced when GitHub sync is on, else Simple
 const SW_TOUCH=()=>matchMedia('(pointer:coarse)').matches;
 const swCard=(cls,icon,title,tag,body)=>`<div class="swCard ${cls}"><div class="swHead"><span class="swIcon">${icon}</span><b>${title}</b><span class="swTag">${tag}</span></div>${body}</div>`;

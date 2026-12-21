@@ -16,6 +16,7 @@ import { gistSyncHtml, renderSyncBox, syncAgo, syncCodeApi, syncOff, syncSetupCo
 import { gsNewCode } from '../gist-sync.js';
 import { $, clone, esc, toast } from './util.js';
 
+G.syncWays=box=>renderSyncWays(box); // called by renderSyncBox (sync.js)
 G.syncTab=null; // 'simple' | 'adv'; first shown: Advanced when GitHub sync is on, else Simple
 const SW_TOUCH=()=>matchMedia('(pointer:coarse)').matches;
 const swCard=(cls,icon,title,tag,body)=>`<div class="swCard ${cls}"><div class="swHead"><span class="swIcon">${icon}</span><b>${title}</b><span class="swTag">${tag}</span></div>${body}</div>`;

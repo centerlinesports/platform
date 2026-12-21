@@ -12,7 +12,6 @@ import { pvAuto } from './parents.js';
 import { renderAll } from './render.js';
 import { saveNow, store } from './storage.js';
 import { $, clone, esc, toast } from './util.js';
-import { renderSyncWays } from './syncways.js';
 
 // The sync server for sync codes (workers/sync-code/README.md). Empty until Kurt deploys the Worker:
 // then put its https://….workers.dev address here. While it is empty, the live site shows the sync
@@ -66,7 +65,8 @@ function syncApply(d,{joined}){
 
 /* ---- Settings → Data & sync: sync (the Simple/Advanced chooser is syncways.js; the GitHub part is here) ---- */
 export const syncAgo=t=>{ if(!t) return 'never'; const s=Math.round((Date.now()-t)/1000); return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString(); };
-export function renderSyncBox(){ const box=$('#syncBox'); if(box) renderSyncWays(box); }
+// syncways.js sets G.syncWays (it can't be imported here: it imports actions.js, which imports this file).
+export function renderSyncBox(){ const box=$('#syncBox'); if(box&&G.syncWays) G.syncWays(box); }
 export function gistSyncHtml(){
   const s=syncState();
   if(!syncOn()){ return `<p class="note" style="margin-top:0">Keep plans, the drill library and templates the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and the roster stay on each device.</p>
