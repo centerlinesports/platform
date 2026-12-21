@@ -46,7 +46,7 @@ export const firstName=n=>{ const w=String(n||'').trim().split(/\s+/)[0]||''; re
 // A pack without a map shows the position as typed, cut to 2 letters (soccer "10CM" would be too wide).
 export function posTag(o,r){ const raw=String((r&&r.pos)||o.role||'').toUpperCase().trim(), map=TEAM&&TEAM.posTag; return map?(map[raw]??raw.slice(0,1)):raw.slice(0,2); }
 export const LABEL_NUM=['jersey','jerseyName','jerseyPos','jerseyPosName'], LABEL_NAME=['name','jerseyName','jerseyPosName'];
-export function innerLabel(o){ const r=rosterOf(o), m=G.settings.labelMode; if(!r||!r.num||!LABEL_NUM.includes(m)) return playerLabel(o); return m==='jerseyPos'||m==='jerseyPosName'?String(r.num)+posTag(o,r):String(r.num); }
+export function innerLabel(o){ const r=rosterOf(o), m=G.settings.labelMode; if(!r||!r.num||!LABEL_NUM.includes(m)) return playerLabel(o); if(m!=='jerseyPos'&&m!=='jerseyPosName') return String(r.num); const t=posTag(o,r); return String(r.num)+(/^\d/.test(t)?'-':'')+t; } // 12-2B, not 122B
 export const showName=()=>LABEL_NAME.includes(G.settings.labelMode);
 export const maxStep=()=>Math.max(1,...G.drill.lines.map(l=>l.step||1));
 export const inMulti=(k,id)=>G.selection&&G.selection.kind==='multi'&&G.selection[k].includes(id);
