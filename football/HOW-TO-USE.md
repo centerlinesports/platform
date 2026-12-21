@@ -448,6 +448,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
+| **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
 | **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the sideline at the 50, like a TV broadcast. **Short side** shows it from behind the right-hand end zone, looking up the field, so an attack comes toward you. |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Half** and **Red zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
@@ -501,6 +502,16 @@ Use this on the bench during practice. It shows one drill at a time with a count
 Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), pads popping on blocks, the boot on kicks, and the whistle when the play ends.
 
 **⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play (switch off the snap count if you like), and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound). On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except “Set… hut!”, which the device speaks.
+
+### 🗣 Read aloud
+
+Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
+
+- **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
+- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
+- Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
 ### 📝 Practice review: what worked, and a better next practice
 When you tap **Finish 🏁** on the last drill, the app asks **How did practice go?** It takes about 20 seconds, and every part is optional.

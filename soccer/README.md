@@ -74,6 +74,7 @@
 - **Hide the Plans panel** on wide screens with the sidebar button or ⌘\\ for a bigger field, or set it to auto-hide and slide out from the left edge
 - Optional password lock that opens the app in view-only mode
 - **💬 Ask a question:** a help chat that answers from the How to use guide, on the device (no internet once opened, no AI service, nothing sent anywhere). Optional **✨ AI answers** switch, at every level: the coach's AI key or 🟣 Claude app (copy and paste) answers in plain words from the whole guide plus the current level and screen, with links to the guide sections it used (`shared/help-chat.js` cfg.ai, `shared/planner/ask.js` askAI). **?** in the top bar on Mac and iPad, ⋯ → Ask a question on iPhone, or the **?** key
+- **🗣 Read aloud:** off until you tap 🗣 Read on the play bar. ▶︎ Play reads the drill's name and notes, then each step caption as its step starts, in the device's own voice (offline, no key). Pause, ⏮ and ⟲ Loop follow the animation. Settings → Playback: what to read, ♀ / ♂ voice type, voice, speed. 🎙 A coach can record the description in their own voice per drill, which plays instead (kept on this device).
 
 Plans, settings, and passwords from the earlier version of the app carry over: on first start, plans move from browser storage into the new database.
 

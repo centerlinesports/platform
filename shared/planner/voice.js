@@ -129,7 +129,7 @@ function voOnFrame(){
     voRun={A,said:new Set()}; voLastSi=-1;
     if(voMine()){ voRun.mine=true; voPlayMine(); return; } // 🎙 the coach's own recording instead of the device voice
     const w=voWhat(); let t='';
-    if(w!=='steps'){ const notes=String(G.drill.notes||'').trim(); t=(G.drill.name||'')+'. '+notes; }
+    if(w!=='steps'){ const notes=String(G.drill.notes||'').trim(); t=(G.drill.name||'')+'\n'+notes; }
     voSay(t||' '); } // ' ' still opens speech on iOS when there is nothing to read yet
   if(voRun.mine) return;
   if(A.si!==voLastSi){ voLastSi=A.si; if(voWhat()!=='notes'&&!voRun.said.has(A.si)){ voRun.said.add(A.si); const c=voStepText(A,A.si); if(c) voSay((A.steps.length>1?`Step ${A.si+1}. `:'')+c); } }
@@ -173,7 +173,7 @@ function voFillPicker(){ const s=$('#sVoiceName'); if(!s) return; const cur=G.se
   const nf=voList.filter(v=>voSex(v)==='f').length, nm=voList.filter(v=>voSex(v)==='m').length, c=$('#voSexN'); if(c) c.textContent=`This device has ${nf} female and ${nm} male voice${nm===1?'':'s'} in your language.`; }
 ACT.voiceSex=b=>{ G.settings.voiceSex=b.dataset.v; const v=voList.find(x=>x.voiceURI===G.settings.voiceName); if(v&&!voFits(v)) G.settings.voiceName=''; saveSettings(); voFillPicker(); ACT.voiceHear(); };
 ACT.voiceHear=()=>{ const d=G.drill||{}, cap=Object.values(d.captions||{})[0];
-  const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}. ${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
+  const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}\n${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
   voSay(t.length>260?t.slice(0,t.lastIndexOf(' ',260))+'.':t,{flush:true}); };
 G.hooks.settings.push(()=>{
   const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sVoice')||!voSS()) return;

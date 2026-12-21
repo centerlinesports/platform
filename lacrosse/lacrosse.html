@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-const APP_VERSION='2026.12.20.22';
+const APP_VERSION='2026.12.21.1';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -3507,6 +3507,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.1',items:()=>[
+    '🗣 Read aloud: tap 🗣 Read on the play bar and ▶︎ Play reads the drill’s name and notes, then each step caption as its step starts, in your device’s own voice (works offline, no key). ⏸ Pause pauses it and ⏮ stops it. Pick ♀ Female or ♂ Male, the voice and the speed in ⚙︎ Settings → Playback.',
+    `🎙 Your own voice: under a drill’s Notes, tap 🎙 Record and read the drill the way you’d say it on the ${TERM.surface}. ▶︎ Play then plays your recording for that drill. It stays on this device.`]},
   {v:'2026.12.20.22',items:()=>[
     '📊 Usage counts are on: the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (like “run practice”), so we can see which features coaches use. Never your plans, names or anything you type; no cookies; Do Not Track is respected. Turn it off in ⚙︎ Settings → Data & sync, or for the whole site on the Privacy page.']},
   {v:'2026.12.20.21',items:()=>[
@@ -6989,7 +6992,7 @@ function voOnFrame(){
     voRun={A,said:new Set()}; voLastSi=-1;
     if(voMine()){ voRun.mine=true; voPlayMine(); return; } // 🎙 the coach's own recording instead of the device voice
     const w=voWhat(); let t='';
-    if(w!=='steps'){ const notes=String(G.drill.notes||'').trim(); t=(G.drill.name||'')+'. '+notes; }
+    if(w!=='steps'){ const notes=String(G.drill.notes||'').trim(); t=(G.drill.name||'')+'\n'+notes; }
     voSay(t||' '); } // ' ' still opens speech on iOS when there is nothing to read yet
   if(voRun.mine) return;
   if(A.si!==voLastSi){ voLastSi=A.si; if(voWhat()!=='notes'&&!voRun.said.has(A.si)){ voRun.said.add(A.si); const c=voStepText(A,A.si); if(c) voSay((A.steps.length>1?`Step ${A.si+1}. `:'')+c); } }
@@ -7033,7 +7036,7 @@ function voFillPicker(){ const s=$('#sVoiceName'); if(!s) return; const cur=G.se
   const nf=voList.filter(v=>voSex(v)==='f').length, nm=voList.filter(v=>voSex(v)==='m').length, c=$('#voSexN'); if(c) c.textContent=`This device has ${nf} female and ${nm} male voice${nm===1?'':'s'} in your language.`; }
 ACT.voiceSex=b=>{ G.settings.voiceSex=b.dataset.v; const v=voList.find(x=>x.voiceURI===G.settings.voiceName); if(v&&!voFits(v)) G.settings.voiceName=''; saveSettings(); voFillPicker(); ACT.voiceHear(); };
 ACT.voiceHear=()=>{ const d=G.drill||{}, cap=Object.values(d.captions||{})[0];
-  const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}. ${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
+  const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}\n${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
   voSay(t.length>260?t.slice(0,t.lastIndexOf(' ',260))+'.':t,{flush:true}); };
 G.hooks.settings.push(()=>{
   const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sVoice')||!voSS()) return;
