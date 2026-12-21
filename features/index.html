@@ -69,10 +69,13 @@
     .shot figcaption { margin-top: 10px; color: var(--muted); font-size: .86rem; text-align: center; }
     .feature .views { grid-column: 1 / -1; order: 3; }
     .views h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.1rem; }
-    .feature .views ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .feature .views ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .feature .views li { padding: 0; border: 0; }
     .views img { display: block; width: 100%; height: auto; border-radius: 12px; background: #0b1f3a; }
-    .views li span { display: block; margin-top: 6px; color: var(--navy); font-size: .86rem; font-weight: 700; }
+    .feature .eyes { order: 2; }
+    .views p { margin: -6px 0 14px; color: var(--muted); line-height: 1.55; }
+    .views li .tag { display: inline-block; margin-top: 3px; font-size: .66rem; }
+    .views li span:not(.tag) { display: block; margin-top: 6px; color: var(--navy); font-size: .86rem; font-weight: 700; }
     .note { margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--paper); color: var(--muted); font-size: .88rem; line-height: 1.55; }
     .note a { color: var(--red); font-weight: 600; }
     .free-band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 28px; padding: clamp(24px, 4vw, 40px); border-radius: 24px; background: var(--navy); color: white; }
@@ -223,7 +226,7 @@
         </tbody>
       </table>
       <p class="key"><span class="yes main">★ Main</span> what the app is built around · <span class="yes">✓ Yes</span> in the app now · <span class="next">Soon</span> being built or planned · Field sizes in gray: one size · AI is optional and uses your own Claude, ChatGPT or Gemini key, usually a few cents a drill</p>
-      <p class="every"><strong>Every practice planner also has:</strong> AI drills from a sentence or a photo · 📅 a season plan with AI · run-practice timer · 📝 practice review, so the next practice adjusts · roster and attendance · print and PDF · sync between devices. <strong>Hockey</strong> adds a 3D view with lifelike players.</p>
+      <p class="every"><strong>Every practice planner also has:</strong> AI drills from a sentence or a photo · 📅 a season plan with AI · run-practice timer · 📝 practice review, so the next practice adjusts · roster and attendance · print and PDF · sync between devices · 3D view with a player's eyes.</p>
     </section>
     <section class="free-band" id="free" aria-labelledby="free-h">
       <div class="head"><div class="num">FREE</div><h2 id="free-h">The full version is <span class="free">FREE</span>.</h2></div>
@@ -259,27 +262,39 @@
       <div class="copy">
         <div class="num">3D VIEW</div>
         <h2 id="view3d-h">Walk around your drill.</h2>
-        <p class="lead">Tap 3D and the drill you drew plays on a 3D rink. Turn it, zoom in, or watch it through a player's eyes.</p>
-        <span class="tags" style="margin:0 0 14px"><span class="tag t-h">Hockey</span></span>
+        <p class="lead">Tap 3D and the drill you drew plays on a 3D rink, field or court. Turn it, zoom in, or watch it through a player's eyes.</p>
+        <span class="tags" style="margin:0 0 14px"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span><span class="tag t-b">Basketball</span><span class="tag t-l">Lacrosse</span><span class="tag t-v">Volleyball</span><span class="tag t-r">Baseball</span></span>
         <ul>
-          <li><strong>🖱 Move the rink</strong><span class="d">Drag to spin and tilt it. Pinch or scroll to zoom in and out. Slide it with two fingers, or Shift-drag on a computer.</span></li>
-          <li><strong>👁 See what a player sees</strong><span class="d">Tap any player and ride along at their helmet, then drag to look around. It works for the coach and the refs too.</span></li>
-          <li><strong>📺 One-tap cameras</strong><span class="d">TV from the stands, End from behind the play, Goalie from the crease, and Top from straight above.</span></li>
-          <li><strong>🏒 It looks like a game</strong><span class="d">Players that stickhandle, wind up and shoot, jerseys with your team name and numbers, full goalie gear, and an arena with a crowd and a scoreboard that counts goals.</span></li>
-          <li><strong>✨ Follow the puck</strong><span class="d">A glow, a ring with the passing lane, pressure from the nearest defender, or a spotlight.</span></li>
+          <li><strong>🖱 Move the rink, field or court</strong><span class="d">Drag to spin and tilt it. Pinch or scroll to zoom in and out. Slide it with two fingers, or Shift-drag on a computer.</span></li>
+          <li><strong>👁 See what a player sees</strong><span class="d">Tap any player and ride along at eye level, then drag to look around. It works for the coach too.</span></li>
+          <li><strong>📺 One-tap cameras</strong><span class="d">TV from the stands, End from behind the play, and Top from straight above. Goalie in hockey, soccer and lacrosse, plus QB in football, Baseline in basketball, Passer in volleyball, and Catcher in baseball.</span></li>
+          <li><strong>🏒 It looks like a game</strong><span class="d">Players that stickhandle, throw, kick, dribble and spike, with real-size goals, hoops, nets and goalposts. Hockey adds jerseys with your team name, full goalie gear and a scoreboard that counts goals.</span></li>
+          <li><strong>✨ Follow the puck or ball</strong><span class="d">A glow, a ring with the passing lane, pressure from the nearest defender, or a spotlight.</span></li>
           <li><strong>🎬 Save it as a video</strong><span class="d">Pick a camera and record the drill in 3D to send to your players.</span></li>
         </ul>
       </div>
       <figure class="shot"><img src="../assets/features/3d.jpg?v=2" alt="Hockey 3D view of a 2-on-1: two forwards in blue, a defender and a goalie in red with a mask, blocker and catcher, and the pass and shot lines on the ice" width="1200" height="680" loading="lazy"><figcaption>A 2-on-1 in the 3D view, with numbered jerseys and full goalie gear.</figcaption></figure>
+      <div class="views eyes" id="eyes">
+        <h3>Through a player's eyes, in every sport</h3>
+        <p>Tap any player and the camera rides along with them: where the pass comes from, where the defender is, where the goal is.</p>
+        <ul>
+          <li><img src="../assets/features/3d-player.jpg" alt="3D view from the eyes of a hockey forward about to take a pass in front of the net" width="720" height="450" loading="lazy"><span>👁 The forward</span><span class="tag t-h">Hockey</span></li>
+          <li><img src="../assets/features/3d-eyes-soccer.jpg" alt="3D view from the eyes of a forward shooting past a defender at the goalkeeper" width="720" height="450" loading="lazy"><span>👁 The striker</span><span class="tag t-s">Soccer</span></li>
+          <li><img src="../assets/features/3d-eyes-football.jpg" alt="3D view from the eyes of a running back behind the offensive line at the snap" width="720" height="450" loading="lazy"><span>👁 The running back</span><span class="tag t-f">Football</span></li>
+          <li><img src="../assets/features/3d-eyes-basketball.jpg" alt="3D view from the eyes of a point guard passing to the center under the hoop" width="720" height="450" loading="lazy"><span>👁 The point guard</span><span class="tag t-b">Basketball</span></li>
+          <li><img src="../assets/features/3d-eyes-lacrosse.jpg" alt="3D view from the eyes of a lacrosse goalie facing a shooter with a two on one in front" width="720" height="450" loading="lazy"><span>👁 The goalie</span><span class="tag t-l">Lacrosse</span></li>
+          <li><img src="../assets/features/3d-eyes-volleyball.jpg" alt="3D view from the eyes of an outside hitter watching the setter and the middle at the net" width="720" height="450" loading="lazy"><span>👁 The outside hitter</span><span class="tag t-v">Volleyball</span></li>
+          <li><img src="../assets/features/3d-eyes-baseball.jpg" alt="3D view from the eyes of a second baseman taking the shortstop's feed for a double play" width="720" height="450" loading="lazy"><span>👁 Second base</span><span class="tag t-r">Baseball</span></li>
+          <li><img src="../assets/features/3d-coach.jpg" alt="3D view from the eyes of the coach at the blue line, watching a 2-on-1" width="720" height="450" loading="lazy"><span>👁 The coach</span><span class="tag t-h">Hockey</span></li>
+        </ul>
+      </div>
       <div class="views">
-        <h3>One drill, six ways to see it</h3>
+        <h3>One-tap cameras: the same hockey drill four ways</h3>
         <ul>
           <li><img src="../assets/features/3d-tv.jpg" alt="The same 2-on-1 seen from the stands" width="720" height="450" loading="lazy"><span>📺 TV</span></li>
           <li><img src="../assets/features/3d-end.jpg" alt="The same 2-on-1 seen from behind the play" width="720" height="450" loading="lazy"><span>End</span></li>
           <li><img src="../assets/features/3d-goalie.jpg" alt="The same 2-on-1 seen from the goalie's crease" width="720" height="450" loading="lazy"><span>🥅 Goalie</span></li>
           <li><img src="../assets/features/3d-top.jpg" alt="The same 2-on-1 seen from straight above" width="720" height="450" loading="lazy"><span>Top</span></li>
-          <li><img src="../assets/features/3d-player.jpg" alt="The same 2-on-1 seen from a forward's helmet" width="720" height="450" loading="lazy"><span>👁 A player's eyes</span></li>
-          <li><img src="../assets/features/3d-coach.jpg" alt="The same 2-on-1 seen from where the coach stands" width="720" height="450" loading="lazy"><span>👁 The coach's eyes</span></li>
         </ul>
       </div>
     </section>
@@ -393,7 +408,7 @@
           <tr><th scope="row">Seven or more sports</th><td><span class="yes">✓ Yes</span></td><td><b>2 of 8</b><small>2 partly</small></td></tr>
           <tr><th scope="row">iPhone, iPad, Android, Mac and PC</th><td><span class="yes">✓ Yes</span></td><td><b>2 of 8</b><small>5 partly</small></td></tr>
           <tr><th scope="row">Works with no signal</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b><small>5 partly</small></td></tr>
-          <tr class="extra"><th scope="row">3D view</th><td><span class="yes">✓ Hockey</span></td><td><b>2 of 8</b></td></tr>
+          <tr class="extra"><th scope="row">3D view</th><td><span class="yes">✓ All seven</span></td><td><b>2 of 8</b></td></tr>
           <tr class="only extra"><th scope="row">Reads the drill aloud as it plays</th><td><span class="yes">✓ All seven</span></td><td><b>None</b></td></tr>
           <tr class="only extra"><th scope="row">Drill sounds</th><td><span class="yes">✓ Hockey, soccer, football</span></td><td><b>None</b></td></tr>
           <tr class="only extra"><th scope="row">Paths that vary a little on each run</th><td><span class="yes">✓ All seven</span></td><td><b>None</b></td></tr>
