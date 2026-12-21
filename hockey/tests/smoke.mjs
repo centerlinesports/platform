@@ -698,6 +698,10 @@ for (const dev of DEVICES) {
       ok(await page.evaluate(id => { const e = V3.objs.get(id), c = V3.cam.position; return !e.g.visible && Math.hypot(c.x - e.g.position.x, c.z - e.g.position.z) < 2 && c.y > 4 && c.y < 9; }, pt.id), 'camera at their helmet, their own figure hidden');
       await page.click('#v3bar [data-v=top]');
       ok(await page.evaluate(() => V3.preset === 'top' && !V3.pov), 'a preset leaves the player view');
+      // 🔝 From above, the hanging lights and scoreboard are out of the way; from the stands they are back
+      await page.waitForFunction(() => !V3.tw && !V3.over.visible, null, { timeout: 15000 });
+      await page.click('#v3bar [data-act=v3preset][data-v=tv]'); await page.waitForFunction(() => !V3.tw && V3.over.visible, null, { timeout: 15000 });
+      await page.click('#v3bar [data-act=v3preset][data-v=top]'); await page.waitForFunction(() => !V3.tw, null, { timeout: 15000 });
       // ✨ Highlight styles: glow → ring → pressure → focus → off → glow, saved in settings
       const seen = [];
       for (let i = 0; i < 5; i++) { await page.click('#v3bar [data-act=v3hl]'); seen.push(await page.evaluate(() => settings.hlStyle + ':' + document.querySelector('#v3bar [data-act=v3hl]').textContent)); }

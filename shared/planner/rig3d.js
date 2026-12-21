@@ -238,10 +238,12 @@ export function v3Arena(){ const T=V3.T, R=V3.R, scene=V3.scene, W=SCENE3D.w, H=
   mirror.rotation.x=-Math.PI/2; mirror.position.y=-.02; V3.mirror=mirror; scene.add(mirror);
   const rcam=mirror.getReflectionCamera.bind(mirror); mirror.getReflectionCamera=c=>{ const rc=rcam(c); rc.layers.mask=1; return rc; }; // layer 0 only
   // Light banks over the ice and a scoreboard hanging at center ice.
+  // They hang in one group, so a view from above can hide them (view3d.js v3Overhead).
+  const over=new T.Group(); over.name='overhead'; fx.add(over); V3.over=over;
   const lampM=new T.MeshBasicMaterial({color:'#fffbe8'}), rig=new T.MeshLambertMaterial({color:'#475569'});
-  for(let i=0;i<7;i++) for(let r=0;r<3;r++){ const x=v3X(W*(i+.5)/7), z=v3Z(H*(r+.5)/3); const lamp=new T.Mesh(new T.BoxGeometry(5,.4,2.2),lampM); lamp.position.set(x,70,z); fx.add(lamp); const frame=new T.Mesh(new T.BoxGeometry(5.6,.6,2.8),rig); frame.position.set(x,70.5,z); fx.add(frame); }
-  for(const z of [v3Z(H*.18),v3Z(H*.5),v3Z(H*.82)]){ const truss=new T.Mesh(new T.BoxGeometry(W+30,.8,.8),rig); truss.position.set(0,71.2,z); fx.add(truss); }
-  const board=new T.Group(); board.position.set(0,48,0); fx.add(board);
+  for(let i=0;i<7;i++) for(let r=0;r<3;r++){ const x=v3X(W*(i+.5)/7), z=v3Z(H*(r+.5)/3); const lamp=new T.Mesh(new T.BoxGeometry(5,.4,2.2),lampM); lamp.position.set(x,70,z); over.add(lamp); const frame=new T.Mesh(new T.BoxGeometry(5.6,.6,2.8),rig); frame.position.set(x,70.5,z); over.add(frame); }
+  for(const z of [v3Z(H*.18),v3Z(H*.5),v3Z(H*.82)]){ const truss=new T.Mesh(new T.BoxGeometry(W+30,.8,.8),rig); truss.position.set(0,71.2,z); over.add(truss); }
+  const board=new T.Group(); board.position.set(0,48,0); over.add(board);
   const scr=v3ScoreTex(), boxM=new T.MeshLambertMaterial({color:'#1e293b'});
   board.add(new T.Mesh(new T.BoxGeometry(22,12,22),[new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr}),boxM,boxM,new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr})]));
   board.add(new T.Mesh(new T.BoxGeometry(16,3,16),boxM).translateY(-7.5)); const cable=new T.Mesh(new T.CylinderGeometry(.15,.15,22,6),rig); cable.position.y=17; board.add(cable);

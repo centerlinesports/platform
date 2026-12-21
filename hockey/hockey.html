@@ -3536,7 +3536,8 @@ const CHANGES=[
   {v:'2026.12.21.8',only:'hockey',items:()=>[
     '🪖 New 3D helmets in the 🎮 Game look: a vented helmet with the player’s number on both sides and the back, a clear visor and a chin strap. For youth teams, ⚙︎ Settings → Playback → Face guard puts a full cage on it.',
     '🥅 New 3D goalie mask: a pro-style shell with a long chin, a cat-eye cage, a strapped backplate and a clear throat guard, painted in your team colors with the goalie’s number.',
-    '🧤 New 3D goalie gloves: the blocker faces the shooter, upright in front of the stick hand, and the catcher is a real trapper with a deep pocket, a laced web you can see through and a wide cuff. Both carry the goalie’s number.']},
+    '🧤 New 3D goalie gloves: the blocker faces the shooter, upright in front of the stick hand, and the catcher is a real trapper with a deep pocket, a laced web you can see through and a wide cuff. Both carry the goalie’s number.',
+    '🔝 In 🧊 3D, the Top view no longer has the hanging lights and scoreboard in front of the players.']},
   {v:'2026.12.21.7',only:'hockey',items:()=>[
     '🎮 Game look in 🧊 3D: game-style players with painted uniforms (number, name bar, sleeve numbers), a V-stride with crossovers, hockey stops with ice spray and skate marks, wrist, snap and slap shots and one-timers with a flexing stick, and pass catches. Tap 🧍 to switch looks; set Quality and Face guard (visor, cage, none) in ⚙︎ Settings → Playback.',
     '🏟 3D scoreboard: the clock starts when the drill plays, and a shot that goes in shows GOAL! and counts for the shooter’s team.',
@@ -7480,7 +7481,7 @@ function v3Tick(){
   if(!V3.manual) V3.raf=requestAnimationFrame(v3Tick); // V3.manual: a test or recorder calls V3.tick() itself, with V3.clock in seconds
   if(document.hidden||!V3.R) return;
   if(v3Shape()!==V3.shape){ v3Walls(); V3.texSig=''; v3Preset(V3.preset&&V3.preset!=='pov'?V3.preset:v3DefaultPreset(),false); } // the rink changed size
-  v3Sync(); v3CamStep(); v3Near();
+  v3Sync(); v3CamStep(); v3Near(); v3Overhead();
   if(v3Scoreboard()) V3.dirty=true; // 🏒 goals on the scoreboard (GOAL! flashes for a moment)
   { const now=V3.manual?V3.clock*1000:performance.now(), dt=Math.min(.05,(now-(V3.fxT||now))/1000); V3.fxT=now; if(v3GameFx(dt)) V3.dirty=true; } // 🎮 ice spray, skate marks
   if(V3.dirty||V3.rec){ V3.dirty=false; V3.R.render(V3.scene,V3.cam); if(V3.rec) V3.rec(); }
@@ -7804,6 +7805,8 @@ function v3CamStep(){
   const c=V3.ctl, s=Math.sin(c.phi); V3.cam.position.set(c.t.x+c.r*s*Math.sin(c.theta),c.t.y+c.r*Math.cos(c.phi),c.t.z+c.r*s*Math.cos(c.theta)); V3.cam.lookAt(c.t.x,c.t.y,c.t.z);
   v3FoCam(c.t); // 🏒 a low close-up on the dot for a faceoff, then back
 }
+// Looking down from above the lights (Top, or a steep drag), the light banks and scoreboard would cover the players: hide them.
+function v3Overhead(){ const o=V3.over; if(!o) return; const v=!(V3.preset!=='pov'&&V3.ctl.phi<.75&&V3.cam.position.y>40); if(o.visible!==v){ o.visible=v; V3.dirty=true; } }
 // Hide a figure the camera is inside of (the goalie, in Goalie view), so the view is the goalie's own.
 function v3Near(){ const c=V3.cam.position, pov=V3.preset==='pov'&&V3.pov; for(const e of V3.objs.values()) if(e.legs){ const p=e.g.position, v=pov?e.o.id!==pov:!(c.y<12&&Math.hypot(c.x-p.x,c.z-p.z)<6); if(e.g.visible!==v){ e.g.visible=v; V3.dirty=true; } } }
 function v3Down(e){ e.preventDefault(); V3.R.domElement.setPointerCapture&&V3.R.domElement.setPointerCapture(e.pointerId); V3.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,shift:e.shiftKey,x0:e.clientX,y0:e.clientY,t0:performance.now()}); V3.multi=V3.ptr.size>1; V3.tw=null; V3.pinch=null; $('#v3hint').classList.add('off'); }
@@ -8183,10 +8186,12 @@ function v3Arena(){ const T=V3.T, R=V3.R, scene=V3.scene, W=SCENE3D.w, H=SCENE3D
   mirror.rotation.x=-Math.PI/2; mirror.position.y=-.02; V3.mirror=mirror; scene.add(mirror);
   const rcam=mirror.getReflectionCamera.bind(mirror); mirror.getReflectionCamera=c=>{ const rc=rcam(c); rc.layers.mask=1; return rc; }; // layer 0 only
   // Light banks over the ice and a scoreboard hanging at center ice.
+  // They hang in one group, so a view from above can hide them (view3d.js v3Overhead).
+  const over=new T.Group(); over.name='overhead'; fx.add(over); V3.over=over;
   const lampM=new T.MeshBasicMaterial({color:'#fffbe8'}), rig=new T.MeshLambertMaterial({color:'#475569'});
-  for(let i=0;i<7;i++) for(let r=0;r<3;r++){ const x=v3X(W*(i+.5)/7), z=v3Z(H*(r+.5)/3); const lamp=new T.Mesh(new T.BoxGeometry(5,.4,2.2),lampM); lamp.position.set(x,70,z); fx.add(lamp); const frame=new T.Mesh(new T.BoxGeometry(5.6,.6,2.8),rig); frame.position.set(x,70.5,z); fx.add(frame); }
-  for(const z of [v3Z(H*.18),v3Z(H*.5),v3Z(H*.82)]){ const truss=new T.Mesh(new T.BoxGeometry(W+30,.8,.8),rig); truss.position.set(0,71.2,z); fx.add(truss); }
-  const board=new T.Group(); board.position.set(0,48,0); fx.add(board);
+  for(let i=0;i<7;i++) for(let r=0;r<3;r++){ const x=v3X(W*(i+.5)/7), z=v3Z(H*(r+.5)/3); const lamp=new T.Mesh(new T.BoxGeometry(5,.4,2.2),lampM); lamp.position.set(x,70,z); over.add(lamp); const frame=new T.Mesh(new T.BoxGeometry(5.6,.6,2.8),rig); frame.position.set(x,70.5,z); over.add(frame); }
+  for(const z of [v3Z(H*.18),v3Z(H*.5),v3Z(H*.82)]){ const truss=new T.Mesh(new T.BoxGeometry(W+30,.8,.8),rig); truss.position.set(0,71.2,z); over.add(truss); }
+  const board=new T.Group(); board.position.set(0,48,0); over.add(board);
   const scr=v3ScoreTex(), boxM=new T.MeshLambertMaterial({color:'#1e293b'});
   board.add(new T.Mesh(new T.BoxGeometry(22,12,22),[new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr}),boxM,boxM,new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr})]));
   board.add(new T.Mesh(new T.BoxGeometry(16,3,16),boxM).translateY(-7.5)); const cable=new T.Mesh(new T.CylinderGeometry(.15,.15,22,6),rig); cable.position.y=17; board.add(cable);

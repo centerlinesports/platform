@@ -526,7 +526,7 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 | Slide the view | Shift-drag or right-drag | Drag with two fingers |
 | Back to the camera button's view | Double-click, or tap the button again | Tap the camera button again |
 
-**Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down. In **Half** and **Zone** drills the views start on that part of the rink.
+**Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down, with the hanging lights and scoreboard hidden so nothing covers the players. In **Half** and **Zone** drills the views start on that part of the rink.
 
 **🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official leans in and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the referee's hand.
 
