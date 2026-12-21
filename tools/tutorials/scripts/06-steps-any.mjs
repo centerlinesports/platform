@@ -5,7 +5,7 @@ export default {
   id: 'steps', order: 6, group: 'Drawing drills',
   title: 'Steps and captions',
   blurb: 'Make things happen in order, and add a line of coaching for each step.',
-  sports: Object.keys(GEO),
+  sports: Object.keys(GEO).filter(s => s !== 'hockey'), // hockey has its own
   async run(t) {
     await skipSplash(t);
     const g = GEO[t.sport], w = words(t.sport), f = ([x, y]) => [x, y];
