@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-const APP_VERSION='2026.12.21.6';
+const APP_VERSION='2026.12.21.9';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -3519,6 +3519,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.9',items:()=>[
+    'Safety check for shared links: drill, plan and team links from other people are checked so they can only ever hold a drill, never code. A new test opens booby-trapped links in every planner on every change.',
+  ]},
   {v:'2026.12.21.6',items:()=>[
     '🎲 Vary: a line a player moves along can change a little on each run, so the drill looks less robotic. Select the line, then ⋯ More → 🎲 Vary → Subtle or Lots. The start and end stay put, so passes still connect. 🎲 New look replays it with new paths, and 📌 Keep this look saves one you like. The line you drew never changes (🔵 Coach and 🟣 Pro).']},
   {v:'2026.12.21.5',items:()=>[

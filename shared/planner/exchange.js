@@ -61,7 +61,7 @@ function exVisible(){
 function exDrill(x){ if(!EXS.drills.has(x.id)){ let d=null; try{ d=unpackDrill(x.d); }catch(e){} EXS.drills.set(x.id,d); } return EXS.drills.get(x.id); }
 function exSvg(x){ if(!EXS.svg.has(x.id)){ const d=exDrill(x); EXS.svg.set(x.id,d?drillSVG(d,'ex'+x.id.replace(/\W/g,''),0):''); } return EXS.svg.get(x.id); }
 const exBy=x=>x.by?esc(x.by)+(x.team?' · '+esc(x.team):''):x.team?esc(x.team):'A coach';
-const exAges=x=>(x.ages||[]).length?x.ages[0]+(x.ages.length>1?'–'+x.ages[x.ages.length-1]:''):'All ages';
+const exAges=x=>(x.ages||[]).length?esc(x.ages[0]+(x.ages.length>1?'–'+x.ages[x.ages.length-1]:'')):'All ages';
 
 /* ---- the library's two tabs ---- */
 const exTabs=on=>`<div class="exTabs" role="tablist"><button role="tab" class="${on==='mine'?'on':''}" data-act="exTab" data-v="mine">📚 Library</button><button role="tab" class="${on==='ex'?'on':''}" data-act="exTab" data-v="ex">🌐 Exchange</button></div>`;
@@ -101,7 +101,7 @@ function exView(id){ const x=exVisible().find(e=>e.id===id); const d=x&&exDrill(
   openModal(`<div class="shead" style="margin-bottom:8px"><button class="btn" data-act="exTab" data-v="ex">‹ Exchange</button><button class="btn" data-act="closeModal">Close</button></div>
    <div class="exBig">${drillSVG(d,'exbig',0)}</div>
    <b style="font-size:17px">${esc(d.name)}</b>${x.pick?'<span class="exPick">⭐ Coach pick</span>':''}
-   <div class="exMeta">${+d.minutes||0} min · ${EX_AREA[d.view]||''} · ${(x.ages||[]).join(', ')||'All ages'}<br>Shared by ${exBy(x)}${x.added?' · '+fmtDate(x.added):''}</div>
+   <div class="exMeta">${+d.minutes||0} min · ${EX_AREA[d.view]||''} · ${esc((x.ages||[]).join(', ')||'All ages')}<br>Shared by ${exBy(x)}${x.added?' · '+fmtDate(x.added):''}</div>
    <div class="tagrow" style="margin:0">${(x.tags||[]).map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>
    ${d.notes?`<p class="exNotes">${esc(d.notes)}</p>`:'<p></p>'}
    ${G.editMode?`<div class="exActs"><button class="btn pri" data-act="exAdd">＋ Add to “${esc(G.plan.name)}”</button><button class="btn" data-act="exLib">📚 Add to my library</button><button class="btn" data-act="exNewPlan">New plan</button></div>`:''}
