@@ -102,7 +102,9 @@ const stageCenter = async page => {
 
 const BROWSER = process.env.BROWSER || 'chromium';
 const isWebKit = BROWSER === 'webkit';
-const browser = await (isWebKit ? webkit : chromium).launch();
+// WEBGL=1 turns on software WebGL in Chromium so the 🧊 3D checks run headless (slow: CI leaves it off,
+// and the 3D test then checks the fallback to Flat when there is no WebGL).
+const browser = await (isWebKit ? webkit : chromium).launch(!isWebKit && process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
 console.log(`Browser: ${BROWSER}`);
 // A new device opens on the Playbook tab. Most tests below are about practice plans, so they
 // start on the Practice tab as a returning coach would; the Playbook tests open it themselves.
@@ -398,6 +400,32 @@ for (const dev of DEVICES) {
       ok(f.inside && Math.max(f.w, f.h) > 0.85, `${v}: ${JSON.stringify(f)}`);
     }
     await page.click('#camSeg [data-v=flat]');
+  });
+
+  await test(D, '🧊 3D: hoops, court players, the ball in hand, at the rim and on the dribble', async () => {
+    await page.evaluate(() => { const x = BB_PACK.find(e => e.id === 'bp-hornspop'), d = JSON.parse(JSON.stringify(x.drill)); d.id = 'b3d'; plan.drills.push(d); openDrill('b3d'); });
+    await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
+    // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
+    await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    if (await page.evaluate(() => cam === '3d')) {
+      const s = await page.evaluate(() => ({ hoops: V3.bb3Nets.length, bar: document.querySelector('#v3bar').textContent, players: [...V3.objs.values()].filter(e => e.arms).length }));
+      ok(s.hoops === 2 && s.players === 5 && /Baseline/.test(s.bar) && !/Goalie|Lifelike/.test(s.bar), JSON.stringify(s));
+      // The ball's height in feet at a moment of the play, once the pose has settled.
+      const ball = async (si, t) => { await page.evaluate(([si, t]) => { animInit(); A.si = si; A.t = t; A.playing = false; animDraw(); }, [si, t]); await page.waitForTimeout(900);
+        return page.evaluate(() => [...V3.objs.values()].find(e => e.o.type === 'puck').g.position.y / FT); };
+      const hold = await ball(0, .1); ok(hold > 3 && hold < 6, 'held ' + hold);
+      const low = await ball(1, .5 / 2.1); ok(low < 1, 'bottom of the first dribble ' + low);
+      const fly = await ball(3, await page.evaluate(() => A.steps[3].dur * .65)); ok(fly > 11, 'top of the shot ' + fly);
+      const down = await ball(3, await page.evaluate(() => A.steps[3].dur)); await page.waitForTimeout(3000);
+      const rest = await page.evaluate(() => [...V3.objs.values()].find(e => e.o.type === 'puck').g.position.y / FT); ok(rest < 1.5, `through the net to the floor ${down} ${rest}`);
+      await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
+      await page.evaluate(() => document.querySelector('#v3bar [data-act=bb3base]').click()); ok(await page.evaluate(() => V3.preset === 'base'), 'baseline camera');
+      await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
+      await page.evaluate(() => document.querySelector('#camSeg [data-v=flat]').click());
+    }
+    ok(await page.evaluate(() => cam === 'flat'), 'back to Flat');
+    ok(page.errors.length === 0, page.errors.join('; '));
+    await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.id !== 'b3d'); openDrill(plan.drills[0].id); });
   });
 
   await test(D, 'double-click a text box to type in place', async () => {

@@ -14,6 +14,7 @@ import { animDraw, animInit, animReset, buildTimeline } from './anim.js';
 import { saveSettings } from './data.js';
 import { hlPressers, hlReceivers, hlStyle } from './highlight.js';
 import { at, lineGeom } from './geometry.js';
+import { isSkate } from './constants.js';
 import { shareOrDownload, slug, svgImg, wrapText } from './files.js';
 import { closeModal, openModal } from './menu.js';
 import { videoMime } from './video.js';
@@ -25,7 +26,7 @@ import { LOOK3D_NAMES, LOOKS3D, v3Arena, v3CastAll, v3FigureDetailed, v3FigureLi
 import { v3FoCam, v3FoCrouch, v3FoFind, v3FoPose, v3FoPuck, v3FoSpot } from './faceoff3d.js';
 
 /* ================= 3D view ================= */
-export const V3={on:false,T:null,dirty:true,raf:0,objs:new Map(),ghosts:[],sig:'',texSig:'',texBusy:false,head:new Map(),prev:new Map(),preset:'',goalEnd:0};
+export const V3={on:false,T:null,dirty:true,raf:0,objs:new Map(),ghosts:[],sig:'',texSig:'',texBusy:false,head:new Map(),prev:new Map(),ballY:new Map(),preset:'',goalEnd:0};
 window.V3=V3; // console and test hook (the 3D state; V3.T is three.js once loaded)
 V3.fxApply=()=>v3FxApply(); // Settings → Playback changes the arena effects
 // Where the three.js file is: beside the built app it is ../shared/, beside src/app.html ../../shared/.
@@ -56,13 +57,13 @@ async function v3Load(){
 }
 async function v3Enter(){
   v3Css(); let wrap=$('#v3');
-  if(!wrap){ wrap=document.createElement('div'); wrap.id='v3'; wrap.innerHTML=`<div id="v3bar" role="group" aria-label="3D camera"><button data-act="v3preset" data-v="tv" title="From the stands, like on TV">📺 TV</button><button data-act="v3preset" data-v="end" title="From behind the net, down the length of the ${'rink'}">End</button><button data-act="v3preset" data-v="goalie" title="What the goalie sees. Tap again for the other net">🥅 Goalie</button><button data-act="v3preset" data-v="top" title="Straight down from above">Top</button><button data-act="v3preset" data-v="pov" title="See the drill through a player’s eyes: tap a player">👁 Player</button><button data-act="v3hl" title="How the player with the puck is highlighted: Glow, Ring, Pressure or Spotlight">✨ Glow</button><button data-act="v3look" title="How the players look: Lifelike, Detailed or Simple">🧍 Lifelike</button></div><div id="v3hint">Drag to turn · pinch to zoom · two fingers to move · tap a player to ride along</div>`; stage.prepend(wrap); }
+  if(!wrap){ wrap=document.createElement('div'); wrap.id='v3'; wrap.innerHTML=`<div id="v3bar" role="group" aria-label="3D camera"><button data-act="v3preset" data-v="tv" title="From the stands, like on TV">📺 TV</button><button data-act="v3preset" data-v="end" title="From behind the net, down the length of the ${'rink'}">End</button>${SCENE3D.goalieBtn||'<button data-act="v3preset" data-v="goalie" title="What the goalie sees. Tap again for the other net">🥅 Goalie</button>'}<button data-act="v3preset" data-v="top" title="Straight down from above">Top</button><button data-act="v3preset" data-v="pov" title="See the drill through a player’s eyes: tap a player">👁 Player</button><button data-act="v3hl" title="How the player with the puck is highlighted: Glow, Ring, Pressure or Spotlight">✨ Glow</button>${SCENE3D.figure?'':'<button data-act="v3look" title="How the players look: Lifelike, Detailed or Simple">🧍 Lifelike</button>'}${SCENE3D.barHtml||''}</div><div id="v3hint">Drag to turn · pinch to zoom · two fingers to move · tap a player to ride along</div>`; stage.prepend(wrap); }
   wrap.hidden=false; stage.classList.add('v3d'); V3.on=true;
   try{ await v3Load(); }
   catch(e){ v3Fail(location.protocol==='file:'?'The 3D view needs the app opened from the website, not from a file':'Could not load the 3D view. Check the internet connection and try again'); return; }
   if(G.cam!=='3d') return v3Exit();
   try{ v3Init(); }catch(e){ v3Fail('This device can’t show 3D (WebGL is off or not supported)'); return; }
-  if(v3Look()==='lifelike') v3LoadModel(); // players show the detailed look until the model arrives
+  if(!SCENE3D.figure&&v3Look()==='lifelike') v3LoadModel(); // players show the detailed look until the model arrives
   V3.sig=''; V3.texSig=''; V3.head.clear(); V3.prev.clear(); V3.preset='';
   v3Resize(); v3Sync(); v3Preset(v3DefaultPreset(),false);
   const h=$('#v3hint'); h.classList.remove('off'); clearTimeout(V3.hintT); V3.hintT=setTimeout(()=>h.classList.add('off'),4500);
@@ -96,7 +97,7 @@ function v3Init(){
   // The floor around the rink, the ice (its texture is the flat drawing) and the walls.
   const floor=new T.Mesh(new T.PlaneGeometry(2400,2400),new T.MeshLambertMaterial({color:'#2a3547'})); floor.rotation.x=-Math.PI/2; floor.position.y=-.05; scene.add(floor);
   V3.texCv=document.createElement('canvas'); V3.tex=new T.CanvasTexture(V3.texCv); V3.tex.colorSpace=T.SRGBColorSpace; V3.tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
-  V3.ice=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshPhongMaterial({map:V3.tex,shininess:70,specular:'#2a3340'})); V3.ice.rotation.x=-Math.PI/2; scene.add(V3.ice);
+  V3.ice=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshPhongMaterial({map:V3.tex,shininess:SCENE3D.shine??70,specular:'#2a3340'})); V3.ice.rotation.x=-Math.PI/2; scene.add(V3.ice);
   v3Walls();
   const cv=R.domElement; V3.ptr=new Map();
   cv.addEventListener('pointerdown',v3Down); cv.addEventListener('pointermove',v3Move); cv.addEventListener('pointerup',v3Up); cv.addEventListener('pointercancel',v3Up);
@@ -109,7 +110,7 @@ function v3Init(){
 }
 // The walls around the ice (boards, kickplate, glass, seats) and the arena for SCENE3D's shape. Built again when
 // the shape changes (hockey's Settings → Look → Rink size: NHL or International), see v3Tick.
-const v3Shape=()=>[SCENE3D.w,SCENE3D.h,SCENE3D.corner||0].join('x');
+const v3Shape=()=>[SCENE3D.w,SCENE3D.h,SCENE3D.corner||0,...(SCENE3D.sig?[SCENE3D.sig()]:[])].join('x'); // sig: a pack's own scenery settings (volleyball's net height)
 function v3Walls(){ const T=V3.T, scene=V3.scene, W=SCENE3D.w, H=SCENE3D.h, C=SCENE3D.corner||0;
   if(V3.walls){ scene.remove(V3.walls); V3.walls.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); }
   const walls=new T.Group(); V3.walls=walls; V3.shape=v3Shape(); scene.add(walls);
@@ -124,6 +125,8 @@ function v3Walls(){ const T=V3.T, scene=V3.scene, W=SCENE3D.w, H=SCENE3D.h, C=SC
     const seat=['#334a6b','#2d4261','#283a56','#22324b'];
     for(let k=0;k<4;k++) ring(14+k*9,6+k*9,0,2+k*4.2,new T.MeshLambertMaterial({color:seat[k]}));
   }
+  // A pack's own scenery (volleyball's net, posts and antennas, see volleyball/src/scene3d.js).
+  if(SCENE3D.scenery) SCENE3D.scenery(walls);
   // The arena (rig3d.js v3Arena: mirror, lights, ads, glass posts, crowd) is sized to the rink too.
   if(V3.fx){ scene.remove(V3.fx); V3.fx.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); V3.fx=null; }
   if(V3.mirror){ scene.remove(V3.mirror); if(V3.mirror.dispose) V3.mirror.dispose(); V3.mirror=null; }
@@ -158,10 +161,10 @@ async function v3Texture(){
 
 /* ---- the drill's things: made again when the drill, its players or the settings change ---- */
 export function v3Mat(c,kind){ const k=(kind||'l')+c; if(!V3.mats[k]){ const T=V3.T; V3.mats[k]=kind==='b'?new T.MeshBasicMaterial({color:c,transparent:true,opacity:.28,depthWrite:false}):new T.MeshLambertMaterial({color:c}); } return V3.mats[k]; }
-function v3Box(w,h,d,c,x=0,y=0,z=0){ const m=new V3.T.Mesh(new V3.T.BoxGeometry(w,h,d),v3Mat(c)); m.position.set(x,y,z); return m; }
-function v3Cyl(r1,r2,h,c,seg=14){ return new V3.T.Mesh(new V3.T.CylinderGeometry(r1,r2,h,seg),v3Mat(c)); }
+export function v3Box(w,h,d,c,x=0,y=0,z=0){ const m=new V3.T.Mesh(new V3.T.BoxGeometry(w,h,d),v3Mat(c)); m.position.set(x,y,z); return m; }
+export function v3Cyl(r1,r2,h,c,seg=14){ return new V3.T.Mesh(new V3.T.CylinderGeometry(r1,r2,h,seg),v3Mat(c)); }
 // A cylinder from point a to point b (sticks, net posts).
-function v3Rod(a,b,r,c){ const T=V3.T, A=new T.Vector3(...a), B=new T.Vector3(...b), m=v3Cyl(r,r,A.distanceTo(B),c,8);
+export function v3Rod(a,b,r,c){ const T=V3.T, A=new T.Vector3(...a), B=new T.Vector3(...b), m=v3Cyl(r,r,A.distanceTo(B),c,8);
   m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize()); return m; }
 export function v3Shadow(r){ const T=V3.T, m=new T.Mesh(new T.CircleGeometry(r,20),v3Mat('#000000','b')); m.rotation.x=-Math.PI/2; m.position.y=.04; m.renderOrder=1; return m; }
 // A player, goalie or coach, standing on the ice and facing +X (the way the drill's lines point).
@@ -227,7 +230,7 @@ function v3Stride(e,ph,mv,back,turn){ const [L,R]=e.legs, roll=e.roll=e.roll+(v3
 const OFF_JERSEY='#fafafb', V3_HOLD=.27; // V3_HOLD: the part of a shot's time the puck waits on the blade (3D only)
 function v3StripeMat(){ if(!V3.stripeMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=64; cv.height=8; const x=cv.getContext('2d'); x.fillStyle='#f8fafc'; x.fillRect(0,0,64,8); x.fillStyle='#111827'; for(let i=0;i<64;i+=16) x.fillRect(i,0,8,8);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(2,1); V3.stripeMat=new T.MeshLambertMaterial({map:t}); } return V3.stripeMat; }
-export const v3Size=()=>1.25*Math.max(.7,+G.settings.size||1);
+export const v3Size=()=>1.25*(SCENE3D.scale||1)*Math.max(.7,+G.settings.size||1); // scale: drill units per foot (volleyball's are 12 cm)
 export function v3Label(text,bg,inv=1){ const T=V3.T, cv=document.createElement('canvas'), x=cv.getContext('2d'), fs=44; x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`;
   const w=Math.max(64,Math.ceil(x.measureText(text).width)+34); cv.width=w; cv.height=64;
   x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; x.fillStyle=bg; x.strokeStyle='rgba(255,255,255,.95)'; x.lineWidth=5;
@@ -238,7 +241,7 @@ export function v3Label(text,bg,inv=1){ const T=V3.T, cv=document.createElement(
 // Labels keep the same size on screen (about 20 px tall) however far the camera is.
 function v3LabelOne(sp){ const P=1/Math.tan(V3.cam.fov*Math.PI/360), h=Math.max(16,Math.min(22,(V3.vh||600)/28)), s=(2*h/(V3.vh||600))/P*sp.userData.inv; sp.scale.set(s*sp.userData.aspect,s,1); }
 function v3LabelScale(){ for(const e of V3.objs.values()) if(e.lab) v3LabelOne(e.lab); }
-function v3Puck(){ const m=v3Cyl(.5,.5,.28,'#0b0f17',18); m.position.y=.14; const g=new V3.T.Group(); g.add(m); return g; }
+function v3Puck(){ if(SCENE3D.ball) return SCENE3D.ball({type:'puck'}); const m=v3Cyl(.5,.5,.28,'#0b0f17',18); m.position.y=.14; const g=new V3.T.Group(); g.add(m); return g; }
 // A hockey net (or a goal, from SCENE3D.goal), opening facing +X: posts and crossbar in front,
 // netting going back and down.
 function v3Net(scale=1){ const T=V3.T, n=SCENE3D.goal||{w:6,h:4,d:3.4,color:'#c8102e'}, g=new T.Group(), hw=n.w/2, H=n.h, D=n.d, top=D*.42, c=n.color||'#c8102e';
@@ -260,6 +263,9 @@ function v3Resurfacer(o){ const T=V3.T, g=new T.Group(), st=o.style||'classic', 
   for(const [x,z] of [[4.8,3.6],[4.8,-3.6],[-3.6,3.6],[-3.6,-3.6]]){ const w=v3Cyl(.95,.95,.6,'#111827',16); w.rotation.x=Math.PI/2; w.position.set(x,.95,z); g.add(w); }
   return {g}; }
 function v3Thing(o){ const T=V3.T;
+  if(SCENE3D.figure&&(o.type==='player'||o.type==='coach')) return SCENE3D.figure(o); // court sports: court3d.js
+  if(SCENE3D.ball&&(o.type==='puck'||o.type==='pucks')) return {g:SCENE3D.ball(o)};
+  if(SCENE3D.thing){ const r=SCENE3D.thing(o); if(r!==undefined) return r; } // a pack's own gear (football's goalposts, dummies, sleds), placed by the pack; null: not drawn
   if(o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='linesman'){ const look=v3Look();
     if(look==='lifelike'&&V3.model) return v3FigureLifelike(o); if(look==='lifelike') v3LoadModel();
     return look==='simple'?v3Figure(o):v3FigureDetailed(o); }
@@ -285,7 +291,7 @@ function v3Rebuild(){
   v3CastAll(grp); // shadows from everything solid; labels, rings and blob shadows stay out of the mirror
   // Which way each player faces before anything moves: along their first line, else toward the far end.
   V3.face=new Map(); try{ for(const st of buildTimeline()) for(const tr of st.tracks) if(tr.actor&&!V3.face.has(tr.actor)){ const p=at(tr.S,Math.min(2,tr.S.len)); let a=Math.atan2(p.ty,p.tx); if(tr.l.kind==='back') a+=Math.PI; V3.face.set(tr.actor,a); } }catch(e){}
-  V3.head.clear(); V3.prev.clear(); V3.lastF=undefined; V3.dirty=true; V3.foTags=undefined;
+  V3.head.clear(); V3.prev.clear(); V3.ballY.clear(); V3.lastF=undefined; V3.dirty=true; V3.foTags=undefined;
 }
 function v3Ghost(i,puck){ let e=V3.ghosts[i]; if(e&&e.puck!==puck){ V3.group.remove(e.g); e=null; }
   if(!e){ const T=V3.T, g=puck?v3Puck():new T.Group(); if(!puck){ const m=new T.Mesh(new T.RingGeometry(1.8,2.3,28),new T.MeshBasicMaterial({color:'#e2e8f0',transparent:true,opacity:.75,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=.06; g.add(m); }
@@ -298,27 +304,30 @@ function v3Sync(){
   if(sig!==V3.sig){ V3.sig=sig; V3.texDirty=true; v3Rebuild(); }
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
-  const st=G.A&&G.A.steps[G.A.si], kind=new Map(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
+  const st=G.A&&G.A.steps[G.A.si], prog=new Map(), kind=new Map(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
   let fo=null;
   V3.acts=acts; // test hook
   if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), k=tr.l.kind;
-    if(tr.actor) kind.set(tr.actor,k); else gk.push(k);
+    if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); } else gk.push(k);
     const key=tr.actor||'g'+(gk.length-1);
     if(KIND[k]&&KIND[k].hold&&F){ fo={tr,f,key}; continue; } // 🏒 faceoff: faceoff3d.js places the puck
     if(k==='carry'&&!tr.puck) gk.push('puck');
     // 🏒 Shots and passes: the player at the start of the line winds up and follows through. In 3D
     // a shot's puck waits on the blade for the wind-up, then flies the rest of the line faster.
-    const shot=k==='shot'||k==='rebound', pass=k==='pass'||k==='bank'||k==='onetimer';
-    if((shot||pass)&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0]; let who=null, bd=6*Math.max(1,G.settings.size);
+    const shot=k==='shot'||k==='rebound', pass=k==='pass'||k==='bank'||k==='onetimer', ak=SCENE3D.acts?SCENE3D.acts[k]:shot?'shot':pass?'pass':null, hk=shot||!!(SCENE3D.hold&&SCENE3D.hold[k]); // hk: the ball waits for the wind-up (a pack's SCENE3D.hold adds kinds, like volleyball's serve)
+    // SCENE3D.lift(kind, f, track): a pack's ball height along a line (volleyball's arcs), in drill units.
+    const lf=SCENE3D.lift&&!isSkate(k)?((x,raw)=>{ const y=SCENE3D.lift(k,x,tr,raw); if(y!=null){ lift.set(key,y); V3.ballY.set(key,y); } }):null;
+    if(ak&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0]; let who=null, bd=6*Math.max(1,G.settings.size);
       for(const o of G.drill.objects) if(o.type==='player'||o.type==='coach'){ const q=F.pos[o.id]||o, d=Math.hypot(q.x-p0.x,q.y-p0.y); if(d<bd){ bd=d; who=o.id; } }
-      if(who) acts.set(who,{kind:shot?'shot':'pass',w:f});
-      if(shot&&who&&f<V3_HOLD){ hold.set(key,{x:p0.x,y:p0.y}); continue; } }
-    const fs=shot?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;
-    if(shot&&fs!==f&&f<1){ const q=at(tr.S,fs*tr.S.len); hold.set(key,{x:q.x,y:q.y}); }
-    if(shot&&fs>0&&fs<1) lift.set(key,2.4*Math.sin(Math.PI*fs*.8)); } }
+      if(who) acts.set(who,{kind:ak,w:f});
+      if(hk&&who&&f<V3_HOLD){ hold.set(key,{x:p0.x,y:p0.y}); if(lf) lf(0,f); continue; } }
+    const fs=hk?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;
+    if(hk&&fs!==f&&f<1){ const q=at(tr.S,fs*tr.S.len); hold.set(key,{x:q.x,y:q.y}); }
+    if(lf){ if(F&&t>=(tr.delay||0)) lf(fs,f); }
+    else if(shot&&fs>0&&fs<1) lift.set(key,2.4*Math.sin(Math.PI*fs*.8)); } }
   fo=v3FoFind(fo,F); V3.fo=fo; // test hook
   for(const e of V3.objs.values()){ const o=e.o; if(!e.legs&&o.type!=='puck'&&o.type!=='pucks'&&o.type!=='cone'&&o.type!=='resurfacer') continue;
-    const p=hold.get(o.id)||(F&&F.pos[o.id])||o; e.g.position.set(v3X(p.x),lift.get(o.id)||0,v3Z(p.y));
+    const p=hold.get(o.id)||(F&&F.pos[o.id])||o; e.g.position.set(v3X(p.x),lift.get(o.id)??(SCENE3D.rest&&o.type==='puck'?SCENE3D.rest(o,p,F,o.id):0),v3Z(p.y));
     if(o.type==='resurfacer'){ e.g.rotation.y=-((p.rot??o.rot)||0)*Math.PI/180; continue; }
     if(!e.legs) continue;
     const q=V3.prev.get(o.id); let h=V3.head.get(o.id); if(h===undefined) h=V3.face.has(o.id)?V3.face.get(o.id):(o.role==='G'?(o.x>SCENE3D.w/2?Math.PI:0):(o.type==='coach'||o.type==='ref'||o.type==='linesman')?Math.atan2(SCENE3D.h/2-o.y,SCENE3D.w/2-o.x):(o.team==='B'?Math.PI:0));
@@ -334,11 +343,11 @@ function v3Sync(){
       for(const q of pk){ const d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd&&d>2){ bd=d; best=q; } }
       if(best&&bd<90){ const a=Math.atan2(best.y-p.y,best.x-p.x); h=v3Ang(h,a,.12); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; V3.head.set(o.id,h); e.g.rotation.y=-h; } }
     e.crouch=e.fo?v3FoCrouch(e.fo):0;
-    if(fresh||!(G.A&&G.A.playing)) e.mvT=speed>.02&&!e.goalie?1:0; /* a repeated frame is not a stop */ e.mv+=((e.mvT||0)-e.mv)*.15; if(e.mv>.01||Math.abs(e.roll)>.01) V3.moving=true; v3Stride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn);
+    if(fresh||!(G.A&&G.A.playing)) e.mvT=speed>.02&&!e.goalie?1:0; /* a repeated frame is not a stop */ e.mv+=((e.mvT||0)-e.mv)*.15; if(e.mv>.01||Math.abs(e.roll)>.01) V3.moving=true; if(e.pose){ if(e.pose(e,{ph:e.phase||0,mv:e.mv,back:kind.get(o.id)==='back',turn,act:acts.get(o.id),kind:kind.get(o.id),f:prog.get(o.id)||0})) V3.moving=true; } else v3Stride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn);
     if(e.rig){ const has=!!(F&&F.hl&&F.hl.has(o.id)), act=acts.get(o.id); v3Upper(e,{has,act,t:clock,ph:e.phase||0}); if(has||act) V3.moving=true; }
     if(e.rig&&e.fo){ v3FoPose(e); if(G.A&&G.A.playing) V3.moving=true; }
   }
-  const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)||0,v3Z(p.y)); });
+  const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
   if(fo) v3FoPuck(fo);
   v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
@@ -352,17 +361,18 @@ function v3Bounds(){ const b=getView(G.drill.view||'full'); const y0=Math.max(0,
 // The net the drill attacks: the one its view shows, else the one more lines end near.
 function v3AttackEnd(){ const v=G.drill.view||'full'; if(v==='half'||v==='zone') return 1; if(v==='halfL'||v==='zoneL') return -1;
   let L=0, Rr=0; for(const l of G.drill.lines){ const e=l.points[l.points.length-1]; if(e.x<SCENE3D.w*.3) L++; else if(e.x>SCENE3D.w*.7) Rr++; } return L>Rr?-1:1; }
-const v3DefaultPreset=()=>{ const r=stage.getBoundingClientRect(); return r.height>r.width*1.05&&(G.drill.view||'full')==='full'?'end':'tv'; };
+const v3DefaultPreset=()=>{ const r=stage.getBoundingClientRect(); if(SCENE3D.preset) return SCENE3D.preset; return r.height>r.width*1.05&&(G.drill.view||'full')==='full'?'end':'tv'; };
 function v3Preset(name,smooth){
   const b=v3Bounds(), c=V3.cam, vf=c.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*c.aspect); let to;
   if(name==='pov'){ if(!V3.pov||!V3.objs.has(V3.pov)){ V3.preset='pov'; v3BarState(); toast('👁 Tap a player to see the drill through their eyes'); } return; }
   V3.pov=null;
   if(name==='goalie'){ if(V3.preset==='goalie'&&smooth) V3.goalEnd=-V3.goalEnd; else V3.goalEnd=v3AttackEnd();
-    const n=(SCENE3D.nets||[]).slice().sort((a,b2)=>(a.x-b2.x)*V3.goalEnd)[1]||{x:SCENE3D.w*.95,y:SCENE3D.h/2}, dir=n.x>SCENE3D.w/2?-1:1, eye={x:v3X(n.x)+dir*3,y:5.2,z:v3Z(n.y)}, look={x:v3X(n.x)+dir*70,y:2.6,z:v3Z(n.y)};
+    const n=(SCENE3D.nets||[]).slice().sort((a,b2)=>(a.x-b2.x)*V3.goalEnd)[1]||{x:SCENE3D.w*.95,y:SCENE3D.h/2}, dir=n.x>SCENE3D.w/2?-1:1, sc=SCENE3D.scale||1, eye={x:v3X(n.x)+dir*(SCENE3D.goalieBack||3),y:5.2*sc,z:v3Z(n.y)}, look={x:v3X(n.x)+dir*70*sc,y:2.6*sc,z:v3Z(n.y)};
     to=v3FromTo(eye,look); }
   else if(name==='top'){ const r=Math.max((b.w/2)/Math.tan(hf/2),(b.h/2)/Math.tan(vf/2))*1.06; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)},r,phi:.0015,theta:0}; }
-  else if(name==='end'){ const end=-v3AttackEnd(), phi=.95, r=Math.max((b.h/2+8)/Math.tan(hf/2),(b.w*.5)/Math.tan(vf/2))*1.0; to={t:{x:v3X(b.cx)-end*b.w*.08,y:0,z:v3Z(b.cy)},r:v3Clamp(r,40,520),phi,theta:end*Math.PI/2}; }
+  else if(name==='end'){ const end=-v3AttackEnd(), phi=.95, r=Math.max((b.h/2+8)/Math.tan(hf/2),(b.w*.5)/Math.tan(vf/2))*(SCENE3D.endZoom||1); to={t:{x:v3X(b.cx)-end*b.w*.08,y:0,z:v3Z(b.cy)},r:v3Clamp(r,40,520),phi,theta:end*Math.PI/2}; }
   else { const phi=.98, r=((b.w/2+6)/Math.tan(hf/2))*.97; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)+4},r:v3Clamp(r,40,620),phi,theta:0}; name='tv'; }
+  if(SCENE3D.camFit) to=SCENE3D.camFit(name,to,b,vf,hf); // a pack can reframe a preset (basketball: keep the hoop's top in the picture)
   V3.preset=name; v3BarState();
   if(!smooth){ V3.ctl=to; V3.tw=null; } else { const f=V3.ctl; V3.tw={from:{t:{...f.t},r:f.r,phi:f.phi,theta:f.theta},to,t0:performance.now(),dur:650}; }
   V3.dirty=true; }
@@ -400,7 +410,7 @@ function v3Tap(x,y){ const r=V3.R.domElement.getBoundingClientRect(), T=V3.T, v=
   for(const e of V3.objs.values()){ if(!e.legs||!e.g.visible) continue; for(const h of [2.5,5]){ v.set(e.g.position.x,h*v3Size()/1.25,e.g.position.z).project(V3.cam); if(v.z>1) continue;
     const d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y); if(d<bd){ bd=d; best=e; } } }
   if(best) v3Pov(best.o.id); else if(V3.preset==='pov') toast('Tap a player to ride along with them'); }
-function v3Pov(id){ $('#v3hint').classList.add('off'); V3.pov=id; V3.povYaw=0; V3.povPitch=0; V3.povH=undefined; V3.tw=null; V3.preset='pov'; v3BarState(); V3.dirty=true;
+export function v3Pov(id){ $('#v3hint').classList.add('off'); V3.pov=id; V3.povYaw=0; V3.povPitch=0; V3.povH=undefined; V3.tw=null; V3.preset='pov'; v3BarState(); V3.dirty=true;
   const e=V3.objs.get(id); toast(`👁 Seeing what ${e?v3Name(e.o):'the player'} sees. Tap TV, End, Goalie or Top to leave`); }
 const v3Name=o=>o.type==='ref'?'the referee':o.type==='linesman'?'the linesman':o.type==='coach'?'the coach':innerLabel(o);
 function v3PovCam(){ const e=V3.objs.get(V3.pov); if(!e){ V3.pov=null; v3Preset('tv',true); return; }
@@ -411,7 +421,8 @@ function v3PovCam(){ const e=V3.objs.get(V3.pov); if(!e){ V3.pov=null; v3Preset(
 function v3BarState(){ document.querySelectorAll('#v3bar button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===V3.preset));
   const b=$('#v3bar [data-v="pov"]'); if(b){ const e=V3.preset==='pov'&&V3.objs.get(V3.pov); b.textContent=e?'👁 '+(e.o.type==='ref'?'Ref':e.o.type==='linesman'?'Linesman':innerLabel(e.o)):'👁 Player'; }
   const h=$('#v3bar [data-act="v3hl"]'); if(h) h.textContent='✨ '+V3_HL_NAMES[v3HlStyle()];
-  const lk=$('#v3bar [data-act="v3look"]'); if(lk) lk.textContent='🧍 '+LOOK3D_NAMES[v3Look()]; }
+  const lk=$('#v3bar [data-act="v3look"]'); if(lk) lk.textContent='🧍 '+LOOK3D_NAMES[v3Look()];
+  if(SCENE3D.barState) SCENE3D.barState(); }
 
 /* ---- ✨ Highlights in 3D: the same styles as the flat view (G.settings.hlStyle) ---- */
 // glow: the yellow ring under the puck carrier. ring: a spinning ring and a marker over the

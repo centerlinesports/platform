@@ -437,9 +437,24 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
-| **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the court as if you're watching from the sideline at half court, like a TV broadcast. **Short side** shows it from behind the right-hand baseline, looking up the court, so an attack comes toward you. |
+| **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the court as if you're watching from the sideline at half court, like a TV broadcast. **Short side** shows it from behind the right-hand baseline, looking up the court, so an attack comes toward you. **3D** shows the drill on a 3D court (see **3D view** below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted court fills the screen: in **Half** and **Net** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the court stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+
+### 3D view
+
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D court: the court and your lines on the floor, the net at its real height with its white bands, red-and-white antennas over each sideline and padded posts, bleachers along both sides, and simple player figures in your team colors with their labels (S, OH, MB…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+
+- **The ball flies in arcs.** A serve is tossed, hit and floats over the net; a pass rises to the setter; a set goes up high to the hitter (a short quick set stays low); an attack is driven down into the other court. A ball nobody catches lands on the floor.
+- **Players play the ball.** Passers drop their arms into a platform, setters take it with their hands over their forehead, servers toss and swing, hitters swing their arms back at the end of the approach, then jump, hit at the top of the jump and land. Blockers jump with both arms up at the end of a **Block** line.
+- **Cameras:** **📺 TV** (from the sideline), **End** (down the court from behind an end line, the default because it shows the net face on), **🏐 Passer** (what our passers see from behind our end line), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
+- **♀ Women / ♂ Men / ⚥ Mixed players:** tap it to change how the players look: women (slimmer build, spandex shorts, a ponytail, about 1.78 m), men (broader shoulders, longer shorts, short hair, about 1.92 m) or a mixed coed team (even numbers women, odd numbers men). Women or Men also sets the net to that height. Skin and hair vary from player to player.
+- **🟡 Libero:** a player with the **L** role wears a contrasting jersey, as the rules require: yellow, orange, green or white, whichever stands out most from the team color. In the flat view the libero's circle is that color with a ring in the team color; in 3D it's the libero's jersey. Pick a player's own 🎨 color to override it.
+- **📏 Net height:** tap it to switch between **2.24 m** (women and girls, 7′ 4⅛″), **2.43 m** (men and boys, 7′ 11⅝″) and **2.13 m** (12 and under, 7′ 0″).
+- **Beach:** with **Court lines: Beach** (or the Beach sand style) the court is 16 × 8 m on sand under a blue sky, with a 0.8 m net and no gym.
+- **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
+
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads one extra file the first time, then works offline.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the court to edit automatically resets the animation.
 

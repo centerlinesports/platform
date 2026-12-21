@@ -210,9 +210,9 @@ export function v3Arena(){ const T=V3.T, R=V3.R, scene=V3.scene, W=SCENE3D.w, H=
   const rcam=mirror.getReflectionCamera.bind(mirror); mirror.getReflectionCamera=c=>{ const rc=rcam(c); rc.layers.mask=1; return rc; }; // layer 0 only
   // Light banks over the ice and a scoreboard hanging at center ice.
   const lampM=new T.MeshBasicMaterial({color:'#fffbe8'}), rig=new T.MeshLambertMaterial({color:'#475569'});
-  for(let i=0;i<7;i++) for(let r=0;r<3;r++){ const x=v3X(W*(i+.5)/7), z=v3Z(H*(r+.5)/3); const lamp=new T.Mesh(new T.BoxGeometry(5,.4,2.2),lampM); lamp.position.set(x,70,z); fx.add(lamp); const frame=new T.Mesh(new T.BoxGeometry(5.6,.6,2.8),rig); frame.position.set(x,70.5,z); fx.add(frame); }
-  for(const z of [v3Z(H*.18),v3Z(H*.5),v3Z(H*.82)]){ const truss=new T.Mesh(new T.BoxGeometry(W+30,.8,.8),rig); truss.position.set(0,71.2,z); fx.add(truss); }
-  const board=new T.Group(); board.position.set(0,48,0); fx.add(board);
+  if(SCENE3D.lamps!==false) for(let i=0;i<7;i++) for(let r=0;r<3;r++){ const x=v3X(W*(i+.5)/7), z=v3Z(H*(r+.5)/3); const lamp=new T.Mesh(new T.BoxGeometry(5,.4,2.2),lampM); lamp.position.set(x,70,z); fx.add(lamp); const frame=new T.Mesh(new T.BoxGeometry(5.6,.6,2.8),rig); frame.position.set(x,70.5,z); fx.add(frame); }
+  if(SCENE3D.lamps!==false) for(const z of [v3Z(H*.18),v3Z(H*.5),v3Z(H*.82)]){ const truss=new T.Mesh(new T.BoxGeometry(W+30,.8,.8),rig); truss.position.set(0,71.2,z); fx.add(truss); }
+  const board=new T.Group(); board.position.set(0,48,0); board.visible=SCENE3D.scoreboard!==false; fx.add(board);
   const scr=v3ScoreTex(), boxM=new T.MeshLambertMaterial({color:'#1e293b'});
   board.add(new T.Mesh(new T.BoxGeometry(22,12,22),[new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr}),boxM,boxM,new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr})]));
   board.add(new T.Mesh(new T.BoxGeometry(16,3,16),boxM).translateY(-7.5)); const cable=new T.Mesh(new T.CylinderGeometry(.15,.15,22,6),rig); cable.position.y=17; board.add(cable);
@@ -235,10 +235,10 @@ export function v3Arena(){ const T=V3.T, R=V3.R, scene=V3.scene, W=SCENE3D.w, H=
       const g=new T.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false,curveSegments:20}); const m=new T.Mesh(g,crowd); m.rotation.x=-Math.PI/2; m.position.y=2.4+k*4.3; fx.add(m); } }
   v3FxApply(); }
 // Turn the arena effects on or off (settings.fx3d): shadows, the mirror and the extras.
-export function v3FxApply(){ if(!V3.fx) return; const on=v3Fx(); V3.fx.visible=on; V3.mirror.visible=on; V3.sun.castShadow=on; V3.R.shadowMap.enabled=on;
+export function v3FxApply(){ if(!V3.fx) return; const on=v3Fx(); V3.fx.visible=on&&(SCENE3D.arena?SCENE3D.arena():true); V3.mirror.visible=on&&(SCENE3D.mirror?SCENE3D.mirror():true); /* mirror(): a pack can turn the floor's reflection off (beach sand) */ V3.sun.castShadow=on; V3.R.shadowMap.enabled=on;
   V3.ice.material.transparent=on; V3.ice.material.opacity=on?.86:1; V3.ice.material.needsUpdate=true;
   V3.scene.traverse(m=>{ if(m.material&&!Array.isArray(m.material)) m.material.needsUpdate=true; });
-  V3.scene.background.set(on?'#0d1626':'#16243a'); V3.dirty=true; }
+  V3.scene.background.set(SCENE3D.sky?SCENE3D.sky(on):on?'#0d1626':'#16243a'); /* mirror, arena, sky: a pack's outdoor court (volleyball's beach) */ V3.dirty=true; }
 // Figures, nets and pucks cast shadows; the label sprites and highlight marks stay out of the mirror.
 export function v3CastAll(grp){ grp.traverse(m=>{ const flat=m.geometry&&(m.geometry.type==='CircleGeometry'||m.geometry.type==='RingGeometry');
   if(m.isMesh&&!flat&&!m.material.transparent) m.castShadow=true; if(m.isSprite||flat) m.layers.set(1); }); }
