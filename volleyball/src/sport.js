@@ -3,7 +3,7 @@
 // The court drawing is in markup.js and the volleyball-only controls are in ui.js.
 
 /* ================= sport pack: volleyball ================= */
-export const APP_VERSION='2026.12.21.2';
+export const APP_VERSION='2026.12.21.8';
 // id names the saved data (IndexedDB 'volleyballPlanner', localStorage 'volleyballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // The drawing is 24 × 13 meters, 200 units long (the length every planner uses), so M units per

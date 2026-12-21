@@ -12,7 +12,7 @@ import { FILE_VERSION, shareOrDownload } from './files.js';
 import { renderDataBox } from './menu.js';
 import { SPORT } from 'sport/sport.js';
 import { saveNow } from './storage.js';
-import { SYNC_CODE_API, gistSyncHtml, renderSyncBox, syncAgo, syncCodeApi, syncOff, syncSetupCode, syncState, syncVia, syncWipe } from './sync.js';
+import { gistSyncHtml, renderSyncBox, syncAgo, syncCodeApi, syncOff, syncSetupCode, syncState, syncVia, syncWipe } from './sync.js';
 import { gsNewCode } from '../gist-sync.js';
 import { $, clone, esc, toast } from './util.js';
 
@@ -29,17 +29,18 @@ export function renderSyncWays(box){
 }
 
 function simpleHtml(via){
-  const demo=syncCodeApi()==='demo', s=syncState();
+  const api=syncCodeApi(), demo=api==='demo', soon=!api&&via!=='code', s=syncState();
   const code=via==='code'?`<p class="note">Type this code on your other iPhone, iPad or Mac: Settings → 💾 Data & sync → <b>Sync code</b> → <b>I have a code</b>. It works in every Center Line planner.</p>
     <div class="swCode" aria-label="Your sync code">${esc(s.code)}</div>${G.syncMsg?`<p class="note"><b style="color:#b91c1c">${esc(G.syncMsg)}</b></p>`:''}
     <div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="swCopyCode">Copy code</button><button class="btn danger" data-act="swCodeOff">Turn off on this device</button></div>
     <p class="note">Keep the code to yourself: anyone with it can see and change your synced plans.</p>`
    :via==='gist'?`<p class="note">GitHub sync is on (🛠 Advanced). Turn it off there to use a sync code instead.</p>`
+   :soon?`<p class="note">One short code will link your devices, with no account. <b>Coming soon:</b> the sync server is being set up. Until then, use iCloud Drive or Manual below, or GitHub in 🛠 Advanced.</p>`
    :`<p class="note">One short code links your devices. Plans, the drill library and templates then stay the same on all of them, by themselves.</p>
     <div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="swCodeStart">Start a sync code</button><button class="btn" data-act="swCodeHave">I have a code</button></div>
     <div id="scExtra"></div><p class="note" id="scMsg" role="status"></p>`;
   const cloudAt=G.settings.cloudSaved;
-  return swCard('swCodeCard','🔢','Sync code','Automatic · Recommended',code
+  return swCard('swCodeCard','🔢','Sync code',soon?'Coming soon':'Automatic · Recommended',code
       +`<p class="note swFine">Locked on this device before it's sent (AES-256), so the sync server only stores scrambled data it can't read.${demo?'<br>🧪 <b>Preview:</b> the sync server isn’t live yet, so a code only works in this browser. You can try Start and Join, but it can’t reach your other devices until the server is live.':''}</p>`)
     +swCard('','☁️','iCloud Drive','Tap to save · Apple devices',`<p class="note">Save one sync file to iCloud Drive, then open it on your other device. Plans already there are kept; only new and changed ones come in.</p>
       <div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="swCloudSave">☁️ Save to iCloud Drive</button><button class="btn" data-act="importPlans">Open from iCloud Drive</button></div>
@@ -52,10 +53,10 @@ function simpleHtml(via){
 }
 
 function advHtml(via){
-  const api=syncCodeApi(), mine=api!==SYNC_CODE_API;
+  let mine=''; try{ mine=localStorage.getItem('centerlineSyncApi')||''; }catch(e){}
   return swCard('','🐙','GitHub Gist','Automatic · your GitHub',via==='code'?'<p class="note">A sync code is on (🟢 Simple). Turn it off there to use GitHub instead.</p>':gistSyncHtml())
     +swCard('','🛠','Sync server','For sync codes',`<p class="note">Sync codes use the Center Line sync server. To keep your data on your own Cloudflare account, deploy a copy of <b>workers/sync-code</b> and put its address here (this device, all planners).</p>
-      <label class="fld">Server address<input id="scApi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sync-code.example.workers.dev" value="${mine?esc(api):''}"></label>
+      <label class="fld">Server address<input id="scApi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sync-code.example.workers.dev" value="${esc(mine)}"></label>
       <div class="row swRow" style="justify-content:flex-start"><button class="btn" data-act="swApiSave">Save address</button>${mine?'<button class="btn" data-act="swApiReset">Use Center Line’s</button>':''}</div>
       ${via==='code'?'<p class="note">Change it with the sync code turned off.</p><div class="row swRow" style="justify-content:flex-start"><button class="btn danger" data-act="swWipe">Delete my synced data from the server</button></div>':''}`);
 }

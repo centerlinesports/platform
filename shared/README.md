@@ -142,8 +142,15 @@ rebuild it: `vendor/models/README.md`.
 ## gist-sync.js: sync between devices
 
 Keeps an app's records the same on a user's iPhone, iPad and Mac through one
-secret GitHub Gist in their own account, encrypted on the device. No server,
-no account with us. Used by Hockey, Soccer and Golf.
+secret GitHub Gist in their own account, or (planners) through a **sync code**
+and the Center Line sync server (`workers/sync-code`), encrypted on the device
+either way. Used by every planner and Golf (Golf: GitHub only).
+
+**Sync codes:** `sync.setupCode(code, fresh)` starts (`fresh`, with `gsNewCode()`)
+or joins a code; `cfg.codeApi()` gives the server address (`'demo'` keeps boxes in
+this browser's localStorage for previews). `gsCodeKeys()` derives the AES key and
+box id with PBKDF2; the server only sees the box id and ciphertext. Same merge,
+same sealed file format as the gist. `sync.wipe()` deletes the box.
 
 **Editing:** the planners import this file directly (through
 `planner/sync.js`) and their builds inline it. Golf keeps a byte-for-byte copy,

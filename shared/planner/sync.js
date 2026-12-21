@@ -14,11 +14,13 @@ import { saveNow, store } from './storage.js';
 import { $, clone, esc, toast } from './util.js';
 import { renderSyncWays } from './syncways.js';
 
-// The sync server for sync codes (workers/sync-code). 'demo' keeps codes in this browser only, for
-// previews, until Kurt deploys the Worker; then this becomes its https://….workers.dev address.
+// The sync server for sync codes (workers/sync-code/README.md). Empty until Kurt deploys the Worker:
+// then put its https://….workers.dev address here. While it is empty, the live site shows the sync
+// code as "Coming soon" and previews (any other host) use 'demo', which keeps codes in this browser only.
 // Advanced → Sync server can point one device at another copy (localStorage centerlineSyncApi, all planners).
-export const SYNC_CODE_API='demo';
-export const syncCodeApi=()=>{ try{ return localStorage.getItem('centerlineSyncApi')||SYNC_CODE_API; }catch(e){ return SYNC_CODE_API; } };
+export const SYNC_CODE_API='';
+export const syncCodeApi=()=>{ let v=''; try{ v=localStorage.getItem('centerlineSyncApi')||''; }catch(e){}
+  return v||SYNC_CODE_API||(location.hostname==='centerlinesports.app'?'':'demo'); };
 
 const syncStrip=p=>{ const q=clone(p); delete q.rev; return q; };
 const syncHash=p=>gsHash(normPlan(syncStrip(p))); // as the engine hashes it
