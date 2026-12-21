@@ -9,17 +9,17 @@
      "mp4": "create-drill-mac.mp4",
      "vtt": "create-drill-mac.vtt",
      "poster": "create-drill-mac.jpg",
-     "seconds": 36,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 36
     },
     "iphone": {
      "mp4": "create-drill-iphone.mp4",
      "vtt": "create-drill-iphone.vtt",
      "poster": "create-drill-iphone.jpg",
-     "seconds": 41,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 41
     }
    },
    "order": 1,
@@ -36,17 +36,17 @@
      "mp4": "level-mac.mp4",
      "vtt": "level-mac.vtt",
      "poster": "level-mac.jpg",
-     "seconds": 34,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 34
     },
     "iphone": {
      "mp4": "level-iphone.mp4",
      "vtt": "level-iphone.vtt",
      "poster": "level-iphone.jpg",
-     "seconds": 34,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 34
     }
    }
   },
@@ -61,17 +61,17 @@
      "mp4": "home-screen-mac.mp4",
      "vtt": "home-screen-mac.vtt",
      "poster": "home-screen-mac.jpg",
-     "seconds": 29,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 29
     },
     "iphone": {
      "mp4": "home-screen-iphone.mp4",
      "vtt": "home-screen-iphone.vtt",
      "poster": "home-screen-iphone.jpg",
-     "seconds": 39,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 39
     }
    }
   },
@@ -86,17 +86,17 @@
      "mp4": "tour-mac.mp4",
      "vtt": "tour-mac.vtt",
      "poster": "tour-mac.jpg",
-     "seconds": 42,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 42
     },
     "iphone": {
      "mp4": "tour-iphone.mp4",
      "vtt": "tour-iphone.vtt",
      "poster": "tour-iphone.jpg",
-     "seconds": 41,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 41
     }
    }
   },
@@ -111,17 +111,17 @@
      "mp4": "lines-mac.mp4",
      "vtt": "lines-mac.vtt",
      "poster": "lines-mac.jpg",
-     "seconds": 49,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 49
     },
     "iphone": {
      "mp4": "lines-iphone.mp4",
      "vtt": "lines-iphone.vtt",
      "poster": "lines-iphone.jpg",
-     "seconds": 50,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 50
     }
    }
   },
@@ -136,17 +136,17 @@
      "mp4": "steps-mac.mp4",
      "vtt": "steps-mac.vtt",
      "poster": "steps-mac.jpg",
-     "seconds": 46,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 46
     },
     "iphone": {
      "mp4": "steps-iphone.mp4",
      "vtt": "steps-iphone.vtt",
      "poster": "steps-iphone.jpg",
-     "seconds": 48,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 48
     }
    }
   },
@@ -161,17 +161,17 @@
      "mp4": "views-mac.mp4",
      "vtt": "views-mac.vtt",
      "poster": "views-mac.jpg",
-     "seconds": 32,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 32
     },
     "iphone": {
      "mp4": "views-iphone.mp4",
      "vtt": "views-iphone.vtt",
      "poster": "views-iphone.jpg",
-     "seconds": 32,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 32
     }
    }
   },
@@ -186,17 +186,17 @@
      "mp4": "sounds-mac.mp4",
      "vtt": "sounds-mac.vtt",
      "poster": "sounds-mac.jpg",
-     "seconds": 29,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 29
     },
     "iphone": {
      "mp4": "sounds-iphone.mp4",
      "vtt": "sounds-iphone.vtt",
      "poster": "sounds-iphone.jpg",
-     "seconds": 29,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 29
     }
    }
   },
@@ -211,17 +211,17 @@
      "mp4": "practice-plan-mac.mp4",
      "vtt": "practice-plan-mac.vtt",
      "poster": "practice-plan-mac.jpg",
-     "seconds": 53,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 54
     },
     "iphone": {
      "mp4": "practice-plan-iphone.mp4",
      "vtt": "practice-plan-iphone.vtt",
      "poster": "practice-plan-iphone.jpg",
-     "seconds": 55,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 55
     }
    }
   },
@@ -236,17 +236,17 @@
      "mp4": "stations-pdf-mac.mp4",
      "vtt": "stations-pdf-mac.vtt",
      "poster": "stations-pdf-mac.jpg",
-     "seconds": 39,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 39
     },
     "iphone": {
      "mp4": "stations-pdf-iphone.mp4",
      "vtt": "stations-pdf-iphone.vtt",
      "poster": "stations-pdf-iphone.jpg",
-     "seconds": 40,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 40
     }
    }
   },
@@ -261,17 +261,17 @@
      "mp4": "ai-mac.mp4",
      "vtt": "ai-mac.vtt",
      "poster": "ai-mac.jpg",
-     "seconds": 69,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 69
     },
     "iphone": {
      "mp4": "ai-iphone.mp4",
      "vtt": "ai-iphone.vtt",
      "poster": "ai-iphone.jpg",
-     "seconds": 69,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 69
     }
    }
   },
@@ -286,24 +286,24 @@
      "mp4": "season-mac.mp4",
      "vtt": "season-mac.vtt",
      "poster": "season-mac.jpg",
-     "seconds": 36,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 36
     },
     "iphone": {
      "mp4": "season-iphone.mp4",
      "vtt": "season-iphone.vtt",
      "poster": "season-iphone.jpg",
-     "seconds": 36,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 36
     }
    }
   },
   {
    "id": "run-practice",
    "title": "Run practice, bench mode and review",
-   "blurb": "A timer for every drill on the ice, big buttons for the bench, then a quick review.",
+   "blurb": "A timer for every drill, big buttons for the bench, then a quick review.",
    "order": 13,
    "group": "Planning practice",
    "videos": {
@@ -311,17 +311,17 @@
      "mp4": "run-practice-mac.mp4",
      "vtt": "run-practice-mac.vtt",
      "poster": "run-practice-mac.jpg",
-     "seconds": 40,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 40
     },
     "iphone": {
      "mp4": "run-practice-iphone.mp4",
      "vtt": "run-practice-iphone.vtt",
      "poster": "run-practice-iphone.jpg",
-     "seconds": 41,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 41
     }
    }
   },
@@ -336,17 +336,17 @@
      "mp4": "roster-mac.mp4",
      "vtt": "roster-mac.vtt",
      "poster": "roster-mac.jpg",
-     "seconds": 45,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 45
     },
     "iphone": {
      "mp4": "roster-iphone.mp4",
      "vtt": "roster-iphone.vtt",
      "poster": "roster-iphone.jpg",
-     "seconds": 47,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 47
     }
    }
   },
@@ -361,17 +361,17 @@
      "mp4": "share-mac.mp4",
      "vtt": "share-mac.vtt",
      "poster": "share-mac.jpg",
-     "seconds": 33,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 33
     },
     "iphone": {
      "mp4": "share-iphone.mp4",
      "vtt": "share-iphone.vtt",
      "poster": "share-iphone.jpg",
-     "seconds": 32,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 32
     }
    }
   },
@@ -386,17 +386,17 @@
      "mp4": "parent-page-mac.mp4",
      "vtt": "parent-page-mac.vtt",
      "poster": "parent-page-mac.jpg",
-     "seconds": 40,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 40
     },
     "iphone": {
      "mp4": "parent-page-iphone.mp4",
      "vtt": "parent-page-iphone.vtt",
      "poster": "parent-page-iphone.jpg",
-     "seconds": 40,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 40
     }
    }
   },
@@ -411,17 +411,17 @@
      "mp4": "exchange-mac.mp4",
      "vtt": "exchange-mac.vtt",
      "poster": "exchange-mac.jpg",
-     "seconds": 41,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 41
     },
     "iphone": {
      "mp4": "exchange-iphone.mp4",
      "vtt": "exchange-iphone.vtt",
      "poster": "exchange-iphone.jpg",
-     "seconds": 41,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 41
     }
    }
   },
@@ -436,17 +436,17 @@
      "mp4": "sync-mac.mp4",
      "vtt": "sync-mac.vtt",
      "poster": "sync-mac.jpg",
-     "seconds": 45,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 45
     },
     "iphone": {
      "mp4": "sync-iphone.mp4",
      "vtt": "sync-iphone.vtt",
      "poster": "sync-iphone.jpg",
-     "seconds": 45,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 45
     }
    }
   },
@@ -461,17 +461,67 @@
      "mp4": "backup-mac.mp4",
      "vtt": "backup-mac.vtt",
      "poster": "backup-mac.jpg",
-     "seconds": 47,
      "w": 1440,
-     "h": 1032
+     "h": 1032,
+     "seconds": 47
     },
     "iphone": {
      "mp4": "backup-iphone.mp4",
      "vtt": "backup-iphone.vtt",
      "poster": "backup-iphone.jpg",
-     "seconds": 48,
      "w": 640,
-     "h": 1596
+     "h": 1596,
+     "seconds": 48
+    }
+   }
+  },
+  {
+   "id": "playbook",
+   "title": "Your Playbook",
+   "blurb": "Keep game plays beside your practices, add ready-made ones, flip them and print a call sheet.",
+   "order": 20,
+   "group": "Game day",
+   "videos": {
+    "iphone": {
+     "mp4": "playbook-iphone.mp4",
+     "vtt": "playbook-iphone.vtt",
+     "poster": "playbook-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 38
+    },
+    "mac": {
+     "mp4": "playbook-mac.mp4",
+     "vtt": "playbook-mac.vtt",
+     "poster": "playbook-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 33
+    }
+   }
+  },
+  {
+   "id": "advanced",
+   "title": "Build an advanced drill",
+   "blurb": "Several players, three steps, timing, captions, notes and read aloud, start to finish.",
+   "order": 21,
+   "group": "Drawing drills",
+   "videos": {
+    "iphone": {
+     "mp4": "advanced-iphone.mp4",
+     "vtt": "advanced-iphone.vtt",
+     "poster": "advanced-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 88
+    },
+    "mac": {
+     "mp4": "advanced-mac.mp4",
+     "vtt": "advanced-mac.vtt",
+     "poster": "advanced-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 86
     }
    }
   }

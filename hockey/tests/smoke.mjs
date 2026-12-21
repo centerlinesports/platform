@@ -502,6 +502,17 @@ for (const dev of DEVICES) {
     await page.evaluate(() => closeModal());
   });
 
+  await test(D, 'number + position labels (12F, 4D) from the roster, plain label without one', async () => {
+    const r = await page.evaluate(() => {
+      const was = settings.labelMode; settings.labelMode = 'jerseyPos';
+      const labs = drill.objects.filter(o => o.type === 'player' && o.rid).map(innerLabel);
+      const plain = innerLabel({ type: 'player', team: 'A', role: 'D', num: 2 });
+      settings.labelMode = was; return { labs, plain };
+    });
+    ok(['9F', '4D', '30G'].every(x => r.labs.includes(x)), r.labs.join(','));
+    ok(r.plain === 'D2', 'fallback ' + r.plain);
+  });
+
   await test(D, '👪 Parent link: read-only page with drills, video link and Watch; names only when turned on', async () => {
     const link = await page.evaluate(async () => {
       drill.video = 'https://youtu.be/abc123'; for (const p of db.plans) delete p.parents; plan.parents = true; plan.date = today();
@@ -687,6 +698,10 @@ for (const dev of DEVICES) {
       ok(await page.evaluate(id => { const e = V3.objs.get(id), c = V3.cam.position; return !e.g.visible && Math.hypot(c.x - e.g.position.x, c.z - e.g.position.z) < 2 && c.y > 4 && c.y < 9; }, pt.id), 'camera at their helmet, their own figure hidden');
       await page.click('#v3bar [data-v=top]');
       ok(await page.evaluate(() => V3.preset === 'top' && !V3.pov), 'a preset leaves the player view');
+      // 🔝 From above, the hanging lights and scoreboard are out of the way; from the stands they are back
+      await page.waitForFunction(() => !V3.tw && !V3.over.visible, null, { timeout: 15000 });
+      await page.click('#v3bar [data-act=v3preset][data-v=tv]'); await page.waitForFunction(() => !V3.tw && V3.over.visible, null, { timeout: 15000 });
+      await page.click('#v3bar [data-act=v3preset][data-v=top]'); await page.waitForFunction(() => !V3.tw, null, { timeout: 15000 });
       // ✨ Highlight styles: glow → ring → pressure → focus → off → glow, saved in settings
       const seen = [];
       for (let i = 0; i < 5; i++) { await page.click('#v3bar [data-act=v3hl]'); seen.push(await page.evaluate(() => settings.hlStyle + ':' + document.querySelector('#v3bar [data-act=v3hl]').textContent)); }
@@ -695,13 +710,33 @@ for (const dev of DEVICES) {
       await page.evaluate(() => { document.querySelector('#btnPlay').click(); }); await page.waitForTimeout(900);
       ok(await page.evaluate(() => settings.hlStyle === 'pressure' && V3.hlG && V3.hlG.parent === V3.scene), 'pressure marks layer in the scene');
       await page.evaluate(() => { document.querySelector('[data-act=animReset]').click(); settings.hlStyle = 'glow'; });
-      // 🧍 Players' look: Lifelike (the rigged model) → Detailed → Simple, and the arena effects
-      await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 });
-      ok(await page.evaluate(() => !!V3.model && [...V3.objs.values()].some(e => e.rig && e.g.getObjectByProperty('isSkinnedMesh', true))), 'Lifelike players are the skinned model');
+      // 🧍 Players' look: 🎮 Game (the HD model, painted uniforms) → Lifelike → Detailed → Simple, and the arena effects
+      await page.waitForFunction(() => V3.hd || V3.hdFailed, null, { timeout: 15000 });
+      ok(await page.evaluate(() => !!V3.hd && [...V3.objs.values()].some(e => e.game && e.g.getObjectByProperty('isSkinnedMesh', true) && e.stick.userData.low)), 'Game players are the HD skinned model with a flexing stick');
+      // 🪖 Helmets and goalie masks: built on every head, and skaters share one geometry
+      const gear = await page.evaluate(async () => { const out = [], wait = () => new Promise(r => setTimeout(r, 0)); if (!drill.objects.some(o => o.role === 'G')) out.push('nogoalie');
+        for (let i = 0; i < 3; i++) { settings.face3d = ['visor', 'cage', 'none'][i]; V3.sig = ''; V3.tick(); await wait();
+          const es = [...V3.objs.values()].filter(e => e.game && e.o.type === 'player'), sk = es.filter(e => !e.goalie).map(e => e.head.getObjectByName('gear')); out.push(es.length > 0 && es.every(e => e.head.getObjectByName('gear')) && new Set(sk.map(g => g.children[0].geometry)).size <= 1); }
+        delete settings.face3d; V3.sig = ''; return out.filter(x => x !== 'nogoalie'); });
+      ok(gear.length === 3 && gear.every(Boolean), 'the helmet with each face guard, and the goalie mask: ' + gear.join());
+      // 🧤 Goalie gloves: the blocker's board and the catcher's opening face the way the goalie faces, and the stick hand is right behind the board
+      const mitts = await page.evaluate(async () => { const added = !drill.objects.some(o => o.role === 'G'); if (added) drill.objects.push({ id: 'gtest', type: 'player', team: 'B', role: 'G', num: 1, x: 189, y: 42.5 });
+        V3.sig = ''; V3.tick(); await new Promise(r => setTimeout(r, 300)); V3.dirty = true; V3.tick();
+        const T = V3.T, e = [...V3.objs.values()].find(e => e.game && e.goalie), dir = o => new T.Vector3(1, 0, 0).transformDirection(o.matrixWorld), at = o => o.getWorldPosition(new T.Vector3()); e.g.updateMatrixWorld(true);
+        const f = dir(e.g), s = e.g.scale.x, r = [dir(e.blocker).dot(f), dir(e.catcher).dot(f), at(e.blocker).distanceTo(at(e.arms[1].hand)) / s, at(e.catcher).distanceTo(at(e.arms[0].hand)) / s, ...e.legs.map(l => { const m = l.getObjectByName('pad'); return m ? dir(m).dot(f) : 0; })].map(v => +v.toFixed(2));
+        if (added) { drill.objects = drill.objects.filter(o => o.id !== 'gtest'); V3.sig = ''; V3.tick(); } return r; });
+      ok(mitts[0] > .95 && mitts[1] > .95 && mitts[2] < 1 && mitts[3] < 1 && mitts[4] > .8 && mitts[5] > .8, 'the blocker, catcher and leg pads face the shooter: ' + mitts.join());
       const looks = [];
-      for (let i = 0; i < 3; i++) { await page.click('#v3bar [data-act=v3look]'); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
-      ok(looks.join() === 'detailed:true,simple:true,lifelike:true', 'cycles looks: ' + looks.join());
+      for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
+      ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());
       ok(await page.evaluate(() => V3.R.shadowMap.enabled && V3.mirror.visible && V3.fx.visible), 'arena effects on: shadows, mirror, lights');
+      ok(await page.evaluate(() => !!V3.score && /^\d+:\d\d$/.test(V3.score.clock) && V3.scoreNow && V3.scoreNow.A + V3.scoreNow.B === 0), 'scoreboard shows a clock and 0-0 before Play');
+      // Player labels "… + first name below" show the first name under the 3D label too, like the flat rink
+      const subs = await page.evaluate(async () => { const o = G.drill.objects.find(o => o.type === 'player'); const keep = [o.pname, o.jersey, settings.labelMode];
+        o.pname = 'Sam Laroche'; o.jersey = '9'; settings.labelMode = 'jerseyName'; V3.sig = ''; V3.dirty = true; V3.tick(); await new Promise(r => setTimeout(r, 300));
+        const e = V3.objs.get(o.id), got = e && e.lab && e.lab.userData.sub; settings.labelMode = 'role'; V3.sig = ''; V3.tick(); await new Promise(r => setTimeout(r, 300));
+        const off = V3.objs.get(o.id).lab.userData.sub; [o.pname, o.jersey, settings.labelMode] = keep; V3.sig = ''; V3.tick(); return got + '|' + (off || ''); });
+      ok(subs === 'Sam|', '3D label shows the first name below only when Player labels asks for names: ' + subs);
       await page.evaluate(() => { settings.fx3d = false; V3.fxApply(); });
       ok(await page.evaluate(() => !V3.R.shadowMap.enabled && !V3.mirror.visible), 'arena effects off');
       await page.evaluate(() => { delete settings.fx3d; V3.fxApply(); });
@@ -731,9 +766,16 @@ for (const dev of DEVICES) {
     await c2.addInitScript(() => { window.__levelPicker = true; }); // test browsers skip the picker unless asked
     const p = await openApp(c2);
     await p.waitForSelector('#modal .lvpick', { timeout: 15000 });
-    ok(await p.locator('#modal .lvcard').count() === 3, 'three level cards');
-    ok((await p.textContent('#modal .lvcard[data-v=pro]')).includes('3D'), 'Pro card lists 3D');
-    await p.click('#modal .lvcard[data-v=rookie]');
+    ok(await p.locator('#modal .lvtab input[type=radio]').count() === 3, 'three level radio tabs');
+    ok(await p.isChecked('#modal input[name=lvpick][value=coach]') && await p.isVisible('#modal .lvpanel.on[data-p=coach]'), 'Coach picked first, its panel showing');
+    ok((await p.textContent('#modal .lvpanel[data-p=pro]')).includes('3D'), 'Pro panel lists 3D');
+    const h0 = await p.evaluate(() => document.querySelector('#modal .lvpanels').offsetHeight);
+    await p.click('#modal .lvtab:has(input[value=pro])');
+    ok(await p.evaluate(() => document.querySelector('#modal .lvpanel.on').dataset.p) === 'pro' && await p.isVisible('#modal .lvpick'), 'tapping a level only previews it');
+    ok(await p.evaluate(() => document.querySelector('#modal .lvpanels').offsetHeight) === h0, 'panel keeps its height between levels');
+    await p.click('#modal .lvtab:has(input[value=rookie])');
+    ok((await p.textContent('#modal [data-act=levelOk]')).includes('Rookie'), 'button names the picked level');
+    await p.click('#modal [data-act=levelOk]');
     const lv = () => p.evaluate(() => document.body.dataset.level);
     ok(await lv() === 'rookie', 'rookie picked: ' + await lv());
     ok(!(await p.isVisible('#camSeg [data-v="3d"]')), '3D hidden in Rookie');
@@ -805,7 +847,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sendTeam', 'sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
@@ -1063,6 +1105,32 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
   });
 
+  await test(D, '🎥 Practice from video: frames from a clip, one AI call with the images, plan draft (AI mocked)', async () => {
+    const dj = { drills: [{ clip: 1, from: 0, to: 9, name: '2-on-1 rush', minutes: 10, view: 'half', notes: 'Two on one.\n\nDrive the middle\nCheck: who shoots',
+      objects: [{ id: 'F1', type: 'player', role: 'F', team: 'A', num: 1, x: 122, y: 14 }, { id: 'F2', type: 'player', role: 'F', team: 'A', num: 2, x: 120, y: 50 }],
+      lines: [{ kind: 'carry', step: 1, by: 'F1', points: [[122, 14], [160, 20]] }, { kind: 'pass', step: 2, by: 'F1', to: 'F2', points: [[160, 20], [120, 50]] }], captions: { 1: 'Go' } }] };
+    await page.evaluate(dj => { window.__aiSent = []; const real = window.__realFetch || (window.__realFetch = window.fetch);
+      window.fetch = async (url, init) => { if (!/^https:\/\/api\.anthropic\.com\//.test(String(url))) return real(url, init);
+        window.__aiSent.push(JSON.parse(init.body)); return new Response(JSON.stringify({ type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(dj) }] }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+      localStorage.setItem(AI_KEY, JSON.stringify({ provider: 'claude', keys: { claude: 'sk-ant-api03-test-0123456789abcdef' } })); }, dj);
+    const before = await page.evaluate(() => ({ n: db.plans.length, id: plan.id }));
+    await menuPick(page, 'ai', 'aiVideoOpen');
+    await page.setInputFiles('#vpFile', path.join(here, 'clip.webm'));
+    await page.waitForFunction(() => { const c = G.vp && G.vp.clips[0]; return c && (c.err || (c.frames.length && !c.busy)); }, null, { timeout: 30000 });
+    const clip = await page.evaluate(() => { const c = G.vp.clips[0]; return { err: c.err, n: c.frames.length, dur: c.dur, strip: document.querySelectorAll('.vpstrip img').length, go: document.querySelector('#aiGo').disabled }; });
+    ok(!clip.err && clip.n >= 6 && clip.strip === clip.n && clip.dur > 8 && !clip.go, 'frames sampled: ' + JSON.stringify(clip));
+    await page.screenshot({ path: path.join(out, `${D}-video-clip.png`) });
+    await page.click('#aiGo');
+    await page.waitForFunction(() => plan.ai && !document.querySelector('#modal').classList.contains('show'));
+    const r = await page.evaluate(() => { const b = window.__aiSent[0]; const c = b.messages[0].content; return { calls: window.__aiSent.length, imgs: c.filter(x => x.type === 'image').length, text: c[c.length - 1].text, sys: /STILL FRAMES/.test(JSON.stringify(b.system)) }; });
+    ok(r.calls === 1 && r.imgs === clip.n && /clip\.webm/.test(r.text) && r.sys, 'one call with every frame: ' + JSON.stringify(r).slice(0, 200));
+    const st = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, drills: plan.drills.length, lines: drill.lines.length, notes: drill.notes, bar: document.querySelector('#aiDraft').textContent }));
+    ok(st.n === before.n + 1 && st.drills === 1 && st.lines === 2 && /🎥 From video: clip\.webm, 0:00–0:09/.test(st.notes) && /1 drill,/.test(st.bar), 'plan draft: ' + JSON.stringify(st));
+    await page.evaluate(() => animReset());
+    await page.click('#aiDraft [data-act=aiPlanDiscard]');
+    ok(await page.evaluate(id => plan.id === id, before.id), 'discard goes back');
+    await page.evaluate(() => { if (window.__realFetch) window.fetch = window.__realFetch; localStorage.removeItem(AI_KEY); closeModal(); });
+  });
   await test(D, '📅 Plan a season: outline, no repeats, library reuse, draw on demand, re-plan with reviews, delete (AI mocked)', async () => {
     await page.evaluate(() => closeModal());
     const mk = (i, n) => ({ title: 'Practice ' + i, focus: 'Focus ' + i, drills: Array.from({ length: n }, (_, j) => ({ name: `D${i}-${j}`, minutes: 15, view: 'full', what: `Lines in the corners, drill ${i}-${j}.` })) });
@@ -1579,6 +1647,66 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 
+  await test(D, '🎲 Vary: a skater line bends a little each run, ends fixed, a kept look repeats, saved with the plan', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(() => { openDrill(plan.drills[1].id); const l = G.drill.lines.find(x => x.kind === 'skate' && x.step === 1);
+      G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx();
+      const seg = !!document.querySelector('#ctxPop [data-act=varySet][data-v=lots]'); document.querySelector('#ctxPop [data-act=varySet][data-v=lots]').click();
+      const l2 = G.drill.lines.find(x => x.id === l.id), out = { seg, vary: l2.vary, preview: document.querySelectorAll('#uiLayer path[stroke-dasharray]').length };
+      const run = () => { animReset(true); animInit(); const tr = G.A.steps[0].tracks.find(t => t.l.id === l.id); return tr.S.pts; };
+      const a = run(), b = run(), base = lineGeom(l2.points).pts, e = q => q.x.toFixed(3) + ',' + q.y.toFixed(3);
+      out.ends = e(a[0]) === e(base[0]) && e(a.at(-1)) === e(base.at(-1)) && e(b.at(-1)) === e(base.at(-1));
+      out.differs = JSON.stringify(a) !== JSON.stringify(b) && JSON.stringify(a) !== JSON.stringify(base);
+      animDraw(); out.dots = !!document.querySelector('#varyRun path'); animReset(true);
+      G.varyUsed[l.id] = 777; G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); document.querySelector('#ctxPop [data-act=varyKeep][data-v="1"]').click();
+      out.seed = G.drill.lines.find(x => x.id === l.id).seed; out.kept = JSON.stringify(run()) === JSON.stringify(run());
+      const n = normDrill(JSON.parse(JSON.stringify(G.drill))).lines.find(x => x.id === l.id); out.saved = n.vary === 'lots' && n.seed === 777;
+      G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); document.querySelector('#ctxPop [data-act=varySet][data-v=off]').click();
+      const l3 = G.drill.lines.find(x => x.id === l.id); out.off = !l3.vary && !l3.seed && JSON.stringify(run()) === JSON.stringify(base); animReset(true);
+      G.settings.level = 'rookie'; applyLevel(); G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); out.rookieHidden = !document.querySelector('.vryln')?.offsetParent;
+      G.settings.level = 'pro'; applyLevel(); G.selection = null; G.ctxPop = null; renderCtx(); return out; });
+    ok(r.seg && r.vary === 'lots', '⋯ More → Vary → Lots saves l.vary: ' + r.vary);
+    ok(r.preview >= 2, 'selected line shows its widest and narrowest bends: ' + r.preview);
+    ok(r.ends, 'start and end stay where they were drawn'); ok(r.differs, 'each run gets a new path, not the drawn one');
+    ok(r.dots, 'this run\'s path is drawn dotted while playing');
+    ok(r.seed === 777 && r.kept, '📌 Keep saves the seed and the look repeats'); ok(r.saved, 'vary and seed survive export/import');
+    ok(r.off, 'Off clears it and the path is as drawn again'); ok(r.rookieHidden, 'hidden in 🟢 Rookie');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '🗣 Read aloud: off at first, reads name + notes + captions on Play, pause/resume/stop, ♀/♂ voices', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    // A stand-in voice: the test browser has no real speech, so log what would be said.
+    await ctx.addInitScript(() => { window.__say = []; const V = [['Samantha', 'en-US'], ['Daniel', 'en-GB'], ['Alex', 'en-US'], ['Mystery', 'en-US']].map(([n, l]) => ({ name: n, voiceURI: n, lang: l }));
+      const ss = { speaking: false, getVoices: () => V, speak(u) { __say.push((u.voice ? u.voice.name + ': ' : '') + u.text); this.speaking = true; }, cancel() { __say.push('cancel'); this.speaking = false; }, pause() { __say.push('pause'); }, resume() { __say.push('resume'); }, addEventListener() {} };
+      Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      openDrill(plan.drills[1].id); const d = G.drill; d.notes = '- Two lines ⚡\n- Shoot x3'; d.captions = { 1: 'Carry wide', 2: 'Pass across' };
+      const off = !G.settings.voice; animReset(); animPlay(); await wait(200); const quiet = __say.length; animReset();
+      document.querySelector('#btnVoice').click(); __say.length = 0; G.loop = false;
+      animPlay(); await wait(150); const first = __say.slice(); animPause(); const paused = __say.includes('pause'); animPlay(); await wait(100); const resumed = __say.includes('resume');
+      G.speedMul = 4; const t0 = performance.now(); await new Promise(r => { const c = () => (G.A && G.A.done) || performance.now() - t0 > 15000 ? r() : setTimeout(c, 50); c(); });
+      const all = __say.slice(); animReset(); const stopped = __say[__say.length - 1] === 'cancel'; G.speedMul = 1;
+      return { off, quiet, first, paused, resumed, all, stopped }; });
+    ok(r.off && r.quiet === 0, 'read aloud starts off');
+    ok(r.first[0] === `${await p.evaluate(() => G.drill.name)}. Two lines. Shoot times 3`, 'name + cleaned notes first, inside the Play tap: ' + r.first[0]);
+    ok(r.first.some(s => /^Step 1\. Carry wide/.test(s)), 'step 1 caption: ' + r.first.join(' | '));
+    ok(r.paused && r.resumed, 'pause and resume follow the animation');
+    ok(r.all.some(s => /^Step 2\. Pass across/.test(s)), 'step 2 caption when step 2 starts: ' + r.all.join(' | '));
+    ok(r.stopped, '⏮ stops the voice');
+    await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sVoice'), 'Settings → Playback has Read aloud');
+    await p.click('#voSex [data-v=m]');
+    const m = await p.evaluate(() => ({ opts: [...document.querySelectorAll('#sVoiceName option')].map(o => o.textContent), last: __say[__say.length - 1] }));
+    ok(m.opts.length === 3 && m.opts.slice(1).every(o => o.startsWith('♂')) && /^Daniel: /.test(m.last), '♂ Male lists male voices and picks the best one: ' + m.opts.join(' | ') + ' / ' + m.last);
+    await p.evaluate(() => { G.settings.level = 'rookie'; applyLevel(); }); ok(!(await p.isVisible('#btnVoice')), '🗣 hidden in Rookie');
+    await p.evaluate(() => { G.settings.level = 'pro'; applyLevel(); G.settings.voice = false; G.settings.voiceSex = ''; saveSettings(); closeModal(); });
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
   await test(D, 'records the animation as a video', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
     const p = await openApp(ctx);
@@ -1588,6 +1716,32 @@ for (const dev of DEVICES) {
     const f = path.join(out, dl.suggestedFilename());
     await dl.saveAs(f);
     ok(/\.(mp4|webm)$/.test(f) && fs.statSync(f).size > 50000, f);
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '📤 Send to team: link, PDF and one video of the whole plan, through the Share sheet', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    await ctx.addInitScript(() => { window.__shared = []; navigator.canShare = () => true; navigator.share = async o => { window.__shared.push({ files: (o.files || []).map(f => f.name), text: o.text, url: o.url }); }; });
+    const p = await openApp(ctx);
+    await p.click('#btnMore'); await p.click('[data-act="menuSub"][data-v="share"]');
+    const row = p.locator('[role=menuitem][data-act="sendTeam"]:visible'); ok(await row.count() === 1, '⋯ → Share lists Send to team'); await row.click();
+    ok(await p.locator('#modal .sendopt').count() === 3, 'three choices: Link, PDF, Video');
+    await p.fill('#sendMsg', 'See you at 5'); await p.click('[data-act="sendGo"]'); await p.waitForTimeout(300);
+    let sh = await p.evaluate(() => window.__shared.pop());
+    ok(sh && /#plan=/.test(sh.url) && sh.text === 'See you at 5', 'Link shares the plan link with the message: ' + JSON.stringify(sh && { ...sh, url: (sh.url || '').slice(0, 40) }));
+    await p.evaluate(() => ACT.sendTeam({ dataset: { v: 'pdf' } }));
+    ok(await p.inputValue('#sendMsg') === 'See you at 5', 'the message is remembered for this plan');
+    await p.click('[data-act="sendGo"]'); await p.waitForSelector('[data-act="sendShare"]', { timeout: 30000 });
+    ok(await p.evaluate(() => G.send.mime === 'application/pdf' && G.send.blob.size > 20000), 'PDF made');
+    await p.click('[data-act="sendShare"]'); await p.waitForTimeout(300);
+    sh = await p.evaluate(() => window.__shared.pop()); ok(sh && sh.files.length === 1 && /\.pdf$/.test(sh.files[0]) && sh.text === 'See you at 5', 'Send hands the PDF and message to the Share sheet: ' + JSON.stringify(sh));
+    // a menu row on the plan ⋯ too
+    await p.evaluate(() => { closeModal(); ACT.planMenu(); }); ok(await p.evaluate(() => !!document.querySelector('#menu.show [data-act="sendTeam"]')), 'This plan ⋯ lists Send to team'); await p.evaluate(() => closeMenu());
+    if (await p.evaluate(() => videoMime())) {
+      const r = await p.evaluate(async () => { G.speedMul = 4; const v = await recordPlanVideo(plan); G.speedMul = 1; closeModal(); return v && { name: v.name, size: v.blob.size, secs: v.secs, est: planVideoSecs(plan, 4) }; });
+      ok(r && /-video\.(mp4|webm)$/.test(r.name) && r.size > 30000 && Math.abs(r.secs - r.est) < 1.5, 'one video of every drill: ' + JSON.stringify(r));
+    } else results.push('  – Mac: plan video skipped: this browser cannot record');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

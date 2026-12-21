@@ -296,7 +296,7 @@ Team names and colors can be changed in **⚙︎ Settings**.
 Open **⋯ → 👥 Team & lines** (or **⚙︎ Settings → 👥 Teams → Open Team**).
 1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `17 Jake Smith C`.
 2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
-3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Position + first name below, or Jersey number + first name below.
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Number + position (17F, 4D, 30G), or any of these with the first name below. Number + position takes F, D or G from the player's roster position (C, LW and RW count as F; LD and RD as D), or from the drill's role when the roster has none. Players with no roster name keep the plain label (F1).
 4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
@@ -373,6 +373,7 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Start + 0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed routes, such as a player who leaves after a pass.
 - **⋯ More → Speed (Slow / Normal / Fast):** how quickly the player or puck travels along this line.
 - **⋯ More → Moves:** choose who travels along the line during animation. **Auto** (the default) picks the nearest player for skating lines, or the nearest puck for passes and shots. You can pick a specific player or puck instead.
+- **⋯ More → 🎲 Vary (Off / Subtle / Lots)** (🔵 Coach and 🟣 Pro, skating lines): the line you drew is the base pattern, and each run of the drill bends it a little, so the skater curls a bit wider or cuts a bit earlier and is a touch faster or slower. The start and end never move, so passes still meet the skater. With the line selected you see the widest and narrowest it can bend as faint dotted lines; while the drill plays, this run's path is dotted. **🎲 New look** plays it again with new paths. **📌 Keep this look** saves the path you just saw so every run repeats it (tap **📌 Kept ✕** to let it vary again). The line you drew is never changed.
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
@@ -466,6 +467,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Skating lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
+| **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
 | **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the rink as if you're watching from the side boards at center ice, like a TV broadcast. **Short side** shows it from behind the right-hand net, looking up the ice, so a rush comes toward you. **3D** plays the drill on a 3D rink with player figures that you can turn and zoom (see [3D view](#3d-view) below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side, Short side or 3D to see the animation from that angle. The tilted rink fills the screen: in **Half** and **Zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the rink stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
@@ -488,21 +490,32 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 
 **On iPhone and iPad** sounds play even with the ring switch on silent, and may pause music that is playing. If you hear nothing, turn the volume up. **🎬 Video** records the sounds too.
 
+### 🗣 Read aloud
+
+Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
+
+- **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
+- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
+- Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
+
 ### 3D view
 
 Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and simple player figures in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They skate like hockey players: crouched with knees bent, pushing each skate out to the side and back, then gliding, with the stick low in front. They lean into turns and cross over, and backward skaters use C-cuts. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck stands out (see **✨ Highlight** below).
 
-**🧍 How the players look:** tap **🧍** in the 3D bar to switch between three looks (it remembers your pick):
+**🧍 How the players look:** tap **🧍** in the 3D bar to switch between four looks (it remembers your pick):
 
 | Look | What you see |
 |---|---|
-| **Lifelike** (the default) | A real 3D body with bending joints: jersey with stripes and the player's number on the back (from 👥 Team, or a made-up one), hockey pants, socks, gloves, a helmet with a visor, skates with steel blades, and a taped stick. Goalies get white pads, a catching glove, a blocker and a cage mask; refs wear stripes with orange armbands; coaches have no helmet. It loads a small extra file (about 180 KB) the first time, then works offline. Until it arrives you see the Detailed look. |
+| **🎮 Game** (the default) | Video-game style players. Painted uniforms in your team color: shoulder yoke, stripes at the hem and elbows, your **school or team name** arched across the chest (it starts as the team name, like TEAM A; change it to your school, like VALOR, in ⚙ Settings → Teams → 🧊 3D jerseys, where you can also pick a second color for stripes and numbers; the name shows on the 3D scoreboard too), the player's **last name** and number on the back (from 👥 Team), numbers on both sleeves, striped socks, breezers with side stripes, and a **vented helmet** with the number on both sides and the back and a clear visor (or a youth **cage**, or nothing: ⚙ Settings → Playback → 🧊 3D view → Face guard). **Goalies** wear a pro-style mask: a long chin, a cat-eye cage, a backplate held by straps, a clear throat guard, and a cracked-ice paint job in your team colors with their number. The **blocker** is held upright, facing the shooter, in front of the stick hand, and the **catcher** is held open, with a deep pocket, a laced web and a wide cuff; both have the goalie's number. The **leg pads** are smooth pro-style pads in your team colors, and the goalie stands with bent knees so they face the shooter. Skating looks like hockey: skates push out in a V and come back just off the ice, knees bend deeper at speed, skaters bank into turns with crossovers, and at the end of a line they do a **hockey stop** that sprays ice. Skate marks build up on the ice. Shots differ: a short **Shot** is a wrist shot, a long one a slap shot with the stick bending, a **Rebound** a snap shot, a **One-timer** is already wound up when the pass arrives, and the player a pass goes to reaches out and cushions it. Coaches on the ice wear a track jacket (COACH on the back, the school name on the chest), track pants and a toque, carry a clipboard, blow the whistle as each step starts and point at the puck while the drill runs. Loads a bigger file (about 390 KB) the first time. |
+| **Lifelike** | A real 3D body with bending joints: jersey with stripes and the player's number on the back (from 👥 Team, or a made-up one), hockey pants, socks, gloves, a helmet with a visor, skates with steel blades, and a taped stick. Goalies get white pads, a catching glove, a blocker and a cage mask; refs wear stripes with orange armbands; coaches have no helmet. It loads a small extra file (about 180 KB) the first time, then works offline. Until it arrives you see the Detailed look. |
 | **Detailed** | The same gear built from simple 3D shapes. Nothing extra to load. |
 | **Simple** | The original block figures. The fastest. |
 
 **Moves in Lifelike and Detailed:** players hold the stick with both hands. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. Skating hard without the puck, they let go with the bottom hand and swing that arm with the stride. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
 
-**🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead, ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Arena: Plain**, or **Players: Simple**.
+**🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead (it shows your team names, its clock counts down from the drill's minutes while the drill plays, stops when you pause and resets with ⏮, and when a Shot, Rebound or One-timer line ends in a net the shooter's team scores and **GOAL!** flashes), ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Quality: Low**, **Arena: Plain**, or **Players: Simple**. **Quality** (Auto, High, Medium, Low) sets how sharp the picture is, the ice mirror, shadows, skate marks and ice spray; Auto picks Medium on phones.
 
 **Move the camera**
 
@@ -513,7 +526,7 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 | Slide the view | Shift-drag or right-drag | Drag with two fingers |
 | Back to the camera button's view | Double-click, or tap the button again | Tap the camera button again |
 
-**Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down. In **Half** and **Zone** drills the views start on that part of the rink.
+**Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down, with the hanging lights and scoreboard hidden so nothing covers the players. In **Half** and **Zone** drills the views start on that part of the rink.
 
 **🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official leans in and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the referee's hand.
 
@@ -722,6 +735,21 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
 
+### 📤 Send to team: link, PDF or video
+Send today's practice to your players before they arrive, by text, email or a team chat:
+1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** on **This plan → 📤 Send to team**).
+2. Pick how players get it:
+   - **🔗 Link:** opens in any browser and plays every drill. Nothing to download. (The same link as Share plan link, below.)
+   - **📄 PDF:** the whole plan on one page with diagrams, times and notes (the same file as 📄 Practice as PDF). Easy to print.
+   - **🎬 Video:** every drill playing, one after another, in **one** video: a title card, then for each drill a card with its name, time, minutes and notes, then the drill moving, and a "See you at practice!" card at the end. The window shows about how long it will be.
+3. Change the **Message** if you like. It starts as the sport, date, start time and plan name, and it goes along with the link or file. The app remembers your message for this plan on this device.
+4. Tap **📤 Send link**, **Make PDF** or **Make video**.
+   - A link opens the Share sheet straight away.
+   - A PDF or video is made first, then a **✅ ready** window shows it (you can play the video there). Tap **📤 Send** to open the Share sheet and pick Messages, Mail, AirDrop or a team chat. (iPhone and iPad only open the Share sheet right after a tap, so making the file and sending it are two taps.)
+   - Where the browser can't hand files to other apps (Chrome or Firefox on a computer), you get **⬇︎ Save** instead: it downloads the file and copies your message, ready to paste into an email with the file attached.
+
+Making the video plays each drill once while it records, so it takes about as long as the video runs. Keep the screen open; **Cancel** stops it. It uses the speed set on the play bar (1×, 2×…), and it is an MP4 where the browser can record one (Safari, recent Chrome), otherwise WebM. Drill sounds are not in the whole-practice video. Your roster names, attendance and other plans are never in the link, PDF or video.
+
 ### Share a whole plan by link
 Send a whole practice to another coach, an assistant, or your players, with no file and no account:
 1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** on **This plan → 🔗 Share plan link**).
@@ -817,8 +845,8 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, 🌐 drill exchange, the 🏒 Playbook tab, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🧊 3D view and 👁 player's eye, 🎬 animation video, the extra tools (Lane, One-timer, Rebound, Referee, Linesman, Faceoff), every rink style and the print style, and 🟣 AI with your Claude app (no key) |
 
-- **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
-- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.
+- **The first time the app opens** it asks which level you want, once per device. Tap **Rookie**, **Coach** or **Pro** to see what each shows, then tap **Start with …**. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
+- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** opens the same picker.
 - **👁 Show everything:** **⋯ → 👁 Show everything** (or the box under the level buttons in Settings) shows every feature for now without changing your level. **⋯ → Back to Rookie** (or Coach) hides the extras again.
 - **Nothing is lost.** A hidden feature keeps its data: a drill with stations still has them, a lane you drew still shows, your roster and sync keep working in the background. Only the buttons go away.
 - The level is kept per device, like the rest of Settings.
@@ -840,7 +868,7 @@ Details:
 |---|---|
 | **Team A / Team B** | Team names and colors |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
-| **Player labels** | Position (F1), Jersey number, or either one with the first name below the player |
+| **Player labels** | Position (F1), Jersey number, Number + position (17F, 4D), or any of them with the first name below the player |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
 | **Rink size** | **NHL · 200 × 85 ft** (default) or **International (IIHF) · 60 × 30 m**. Drills stretch to fit. See [Rink size](#rink-size-nhl-or-international). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
@@ -1032,6 +1060,16 @@ In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take
 
 It reads the usual symbols: X, O or letters for skaters, G for the goalie, a solid line for skating, a wavy line for skating with the puck, a dashed line for a pass, a zigzag for skating backward, and a double arrow for a shot. The photo is shrunk on your device before it's sent (it costs about the same as a typed drill) and is not saved anywhere. If the picture isn't a drill diagram, you'll see a message instead of a drill.
 
+### 🎥 Practice from video
+Film your drills at the rink with your iPhone, and AI turns the clips into a practice plan. **⋯ → ✨ AI tools → 🎥 Practice from video**, then tap **🎥 Add video clips** and pick clips from Photos or Files (or take a video right then). Add a note if you like (*U12, working on 2-on-1s*), then tap **✨ Make the practice**.
+
+- **One clip per drill works best**, 30 seconds to 2 minutes, with two or three reps. You can add up to 8 clips; each becomes a drill, in order. A long clip of a whole practice works too, and AI looks for each drill in it, but it is less exact.
+- **Film from up high**: the stands, the top of the bench or the glass. At ice level players hide each other. Keep the whole drill in the picture with the lines and circles showing, and hold the phone still.
+- The app takes a **still frame every 2 to 3 seconds** (6 to 20 a clip) and shows them under each clip. Only those frames are sent, never the video or its sound, and nothing is saved anywhere.
+- The drills open as a new plan with the **✨ AI practice plan** bar: play each drill, fix anything with the usual tools or **✨ Change**, then **✓ Keep plan** (or **Discard plan**). Each drill's notes say what it does, end with a **Check:** line about anything AI couldn't see clearly (often who passes to whom), and name the clip and the time it came from.
+- AI sees pictures a few seconds apart, not motion, so the setup (where the lines start, which end, the pylons) comes out well, and routes and passes come out roughly. It is one AI call per clip with your key, usually 5 to 20¢ a clip depending on the model.
+- With the **🟣 Claude app** (no key), the frames are put on a few pictures (12 frames each). Paste the request in Claude, attach the pictures (**📤 Share pictures** on iPhone and iPad, or **⬇ Save pictures**), send, and paste the answer back.
+
 ### 🟣 No key? Use your Claude app (Pro)
 If you have the **Claude app** (iPhone, iPad or Mac) or use **claude.ai**, you can use every AI tool with **no key and no extra cost**: your Claude subscription (Free, Pro or Max) does the work. The app can't reach your Claude account by itself, so you carry each request across with copy and paste. It's on the **🟣 Pro** level.
 
@@ -1045,6 +1083,7 @@ If you have the **Claude app** (iPhone, iPad or Mac) or use **claude.ai**, you c
 Good to know:
 - **✨ Plan a practice** is one request: Claude plans it and draws every drill in the same answer. **📅 Plan a season** is one request to plan it, then one for every 6 drills you draw.
 - **📷 Photo to drill:** paste the request, then attach the same photo in Claude (＋ or 📎). The window has **📋 Copy photo** and **⬇ Save photo** to help.
+- **🎥 Practice from video:** one request for all your clips; attach the frame pictures the window gives you (📤 Share pictures or ⬇ Save pictures).
 - If Paste answer can't read the clipboard, touch and hold the box under it, tap **Paste**, then **✓ Use answer**. **Show the request** shows the full text if Copy doesn't work.
 - Nothing is sent by this app. The request and Claude's answer stay in your Claude chat history like any chat.
 
