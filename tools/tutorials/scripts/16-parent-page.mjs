@@ -3,7 +3,7 @@ export default {
   id: 'parent-page', order: 16, group: 'Team and sharing',
   title: 'The parent and team page',
   blurb: 'A read-only page for families with the practices you pick.',
-  sports: ['hockey'],
+  sports: ['hockey'], shared: true, // app-wide: recorded in hockey, listed in every sport (publish.mjs)
   before: page => page.addInitScript(() => { if (navigator.clipboard) navigator.clipboard.writeText = async s => { window.__copied = s; }; }),
   async run(t) {
     await skipSplash(t);
