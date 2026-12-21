@@ -24,7 +24,8 @@
 // the drawn one (G.hooks.frame). With the line selected (not playing), the widest and narrowest
 // bends are shown faintly so you can see the range (G.hooks.ui).
 //
-// A pack opts in by importing this module after actions.js (before level.js) in main.js and dev.js.
+// A pack opts in by importing this module after actions.js (before level.js) in main.js and dev.js;
+// every planner does.
 import { G } from './g.js';
 import { ACT } from './actions.js';
 import { commit, pushUndo } from './edit.js';

@@ -368,7 +368,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.20.22';
+const APP_VERSION='2026.12.21.1';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -3518,6 +3518,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.1',items:()=>[
+    '🎲 Vary: a line a player moves along can change a little on each run, so the drill looks less robotic. Select the line, then ⋯ More → 🎲 Vary → Subtle or Lots. The start and end stay put, so passes still connect. 🎲 New look replays it with new paths, and 📌 Keep this look saves one you like. The line you drew never changes (🔵 Coach and 🟣 Pro).']},
   {v:'2026.12.20.22',items:()=>[
     '📊 Usage counts are on: the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (like “run practice”), so we can see which features coaches use. Never your plans, names or anything you type; no cookies; Do Not Track is respected. Turn it off in ⚙︎ Settings → Data & sync, or for the whole site on the Privacy page.']},
   {v:'2026.12.20.21',items:()=>[
@@ -8380,7 +8382,8 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t.matches||!t.matc
 // the drawn one (G.hooks.frame). With the line selected (not playing), the widest and narrowest
 // bends are shown faintly so you can see the range (G.hooks.ui).
 //
-// A pack opts in by importing this module after actions.js (before level.js) in main.js and dev.js.
+// A pack opts in by importing this module after actions.js (before level.js) in main.js and dev.js;
+// every planner does.
 
 const VARY_LV={sub:{label:'Subtle',amp:3.5,share:.07,speed:.05},lots:{label:'Lots',amp:8,share:.14,speed:.12}};
 const canVary=l=>!!l&&isSkate(l.kind)&&l.points&&l.points.length>=2;
