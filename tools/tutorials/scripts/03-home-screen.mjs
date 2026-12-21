@@ -8,7 +8,7 @@ export default {
   id: 'home-screen', order: 3, group: 'Getting started',
   title: 'Add the app to your Home Screen',
   blurb: 'Its own icon, full screen like an app, and it works with no signal.',
-  sports: ['hockey'],
+  sports: ['hockey'], shared: true, // app-wide: recorded in hockey, listed in every sport (publish.mjs)
   context: d => ({ userAgent: UA[d] }),
   async run(t) {
     await skipSplash(t);
