@@ -21,14 +21,16 @@ import { at } from './geometry.js';
 import { SCENE3D } from 'sport/sport.js';
 import { rosterOf } from './state.js';
 import { textOn } from './util.js';
+import { GEAR3D } from './gear3d.js';
+import { MITTS3D } from './mitts3d.js';
 import { V3, v3Clamp, v3Shadow, v3Stride } from './view3d.js';
 import { PART, hash, v3Kit, v3Part, v3Reach, v3RigEntry, v3RigLabel, v3ScoreDraw, v3Std } from './rig3d.js';
 
 /* ---- ⚙︎ Quality ---- */
 export const Q3D=['auto','high','medium','low'], Q3D_NAMES={auto:'Auto',high:'High',medium:'Medium',low:'Low'};
-const QV={high:{dpr:2,shadow:4096,mirror:.5,tex:1024,marks:8,every:2,spray:1,weave:true},
-  medium:{dpr:1.5,shadow:2048,mirror:.35,tex:1024,marks:5,every:4,spray:.7,weave:false},
-  low:{dpr:1,shadow:1024,mirror:0,tex:512,marks:0,every:0,spray:.4,weave:false}};
+const QV={high:{dpr:2,shadow:4096,mirror:.5,tex:1024,gear:1024,marks:8,every:2,spray:1,weave:true},
+  medium:{dpr:1.5,shadow:2048,mirror:.35,tex:1024,gear:512,marks:5,every:4,spray:.7,weave:false},
+  low:{dpr:1,shadow:1024,mirror:0,tex:512,gear:512,marks:0,every:0,spray:.4,weave:false}};
 export function v3Q(){ const q=G.settings.q3d; if(QV[q]) return q; return Math.min(screen.width||innerWidth,screen.height||innerHeight)<600?'medium':'high'; }
 export const v3QV=()=>QV[v3Q()];
 // Apply the quality to the renderer, the sun's shadow map and the ice mirror (after v3FxApply).
@@ -48,15 +50,23 @@ export function v3LoadHd(){ if(V3.hd||V3.hdP||V3.hdFailed) return V3.hdP;
     undefined,()=>{ V3.hdFailed=true; V3.sig=''; res(null); }));
   return V3.hdP; }
 // Vertex colors per palette: the cloth and the visor are white (the texture paints them).
-function v3HdGeo(k,face){ const T=V3.T, M=V3.hd, key=[k.skin,k.helmet,k.glove,k.hair,face,k.goalie?1:0].join(); let g=M.variants.get(key); if(g) return g;
+// bare: the model's own helmet is folded away inside the head (gear3d.js puts a better one on).
+function v3HdGeo(k,face,bare){ const T=V3.T, M=V3.hd, key=[k.skin,k.helmet,k.glove,k.hair,face,k.goalie?1:0,bare?1:0].join(); let g=M.variants.get(key); if(g) return g;
   const src=M.geo, part=src.attributes._part, n=part.count, col=new Float32Array(n*3), c=new T.Color();
   const pal={[PART.skin]:k.skin,[PART.helmet]:k.helmet,[PART.glove]:k.glove,[PART.boot]:'#0b0f17',[PART.blade]:'#d4dce6',[PART.dark]:'#111418',[PART.hair]:k.hair};
-  for(let i=0;i<n;i++){ c.set(pal[Math.round(part.getX(i))]||'#ffffff'); c.convertSRGBToLinear(); col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
+  for(let i=0;i<n;i++){ c.set(pal[Math.round(part.getX(i))]||'#ffffff'); /* set() already converts to linear: converting again made skin and gloves far too dark */ col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
   g=new T.BufferGeometry(); for(const a of ['normal','uv','skinIndex','skinWeight']) g.setAttribute(a,src.attributes[a]); g.setIndex(src.index);
   let pos=src.attributes.position;
-  if(face!=='visor'){ const p=pos.array.slice(); for(let i=0;i<n;i++) if(Math.round(part.getX(i))===PART.visor){ p[i*3]=0; p[i*3+1]=5.6; p[i*3+2]=0; } pos=new T.BufferAttribute(p,3); }
+  if(face!=='visor'||bare){ const p=pos.array.slice(); for(let i=0;i<n;i++) if(k.goalie&&Math.round(part.getX(i))===PART.glove&&p[i*3+2]<0&&p[i*3+1]<3.25){ p[i*3]*=.1; p[i*3+1]=3.3; p[i*3+2]=-.82+(p[i*3+2]+.82)*.1; } /* the catching hand's fingers are inside the catcher */ else if(v3OldLid(Math.round(part.getX(i)),p[i*3],p[i*3+1],bare)){ p[i*3]=0; p[i*3+1]=5.6; p[i*3+2]=0; } pos=new T.BufferAttribute(p,3); }
+  // The knit's own texture coordinates: the plain parts (skin, gloves...) all sit on one point of the
+  // painted texture, which left the knit's direction undefined and speckled the skin close up.
+  if(!M.uv1){ const p=src.attributes.position, uv=src.attributes.uv, a=new Float32Array(n*2), cloth={[PART.jersey]:1,[PART.sleeve]:1,[PART.sock]:1,[PART.pants]:1};
+    for(let i=0;i<n;i++){ const on=cloth[Math.round(part.getX(i))]; a[i*2]=on?uv.getX(i):(p.getX(i)+p.getZ(i)*.7)*4e-4; a[i*2+1]=on?uv.getY(i):p.getY(i)*4e-4; } M.uv1=new T.BufferAttribute(a,2); }
+  g.setAttribute('uv1',M.uv1);
   g.setAttribute('position',pos); g.setAttribute('color',new T.BufferAttribute(col,3)); g.boundingSphere=src.boundingSphere; M.variants.set(key,g); return g; }
 
+// The visor, and with bare the shell, its vents and its chin strap (and the block eyes: gear3d.js draws better ones).
+const v3OldLid=(q,x,y,bare)=>q===PART.visor||(bare&&(q===PART.helmet||(q===PART.dark&&y>5.2&&(x<.28||y>5.5))));
 /* ---- uniform colors and the painted texture ---- */
 const hex=c=>{ c=String(c||'#888888').replace('#',''); if(c.length===3) c=c.split('').map(x=>x+x).join(''); const n=parseInt(c,16)||0; return [n>>16&255,n>>8&255,n&255]; };
 const mix=(a,b,t)=>{ const A=hex(a), B=hex(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); };
@@ -126,7 +136,7 @@ function v3RoughTex(){ if(V3.roughT) return V3.roughT; const cv=document.createE
 function v3Weave(){ if(V3.weave) return V3.weave; const N=64, cv=document.createElement('canvas'); cv.width=cv.height=N; const x=cv.getContext('2d'), d=x.createImageData(N,N), w=Math.PI*2*4/N;
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const dx=Math.cos(i*w)*Math.sin(j*w)*1.2, dy=Math.sin(i*w)*Math.cos(j*w)*1.2, l=Math.hypot(dx,dy,1), o=(j*N+i)*4;
     d.data[o]=(-dx/l*.5+.5)*255; d.data[o+1]=(-dy/l*.5+.5)*255; d.data[o+2]=(1/l*.5+.5)*255; d.data[o+3]=255; }
-  x.putImageData(d,0,0); const t=new V3.T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; t.repeat.set(70,70); return V3.weave=t; }
+  x.putImageData(d,0,0); const t=new V3.T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; t.repeat.set(70,70); t.channel=1; return V3.weave=t; }
 function v3GameMat(k,o,C){ const T=V3.T, q=v3QV(), m=new T.MeshStandardMaterial({map:v3GameTex(k,o,C,q.tex),vertexColors:true,roughness:1,roughnessMap:v3RoughTex()});
   if(q.weave){ m.normalMap=v3Weave(); m.normalScale.set(.35,.35); }
   return m; }
@@ -137,14 +147,13 @@ export function v3FigureGame(o){
   sc.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; if(m.isBone) j[m.name]=m; });
   const face=k.coach||k.off||k.goalie?'none':G.settings.face3d==='cage'?'cage':G.settings.face3d==='none'?'none':'visor';
   if(k.coach) k.helmet=C.third; // a knit toque in the jacket's dark shade
-  mesh.geometry=v3HdGeo(k,face); mesh.material=v3GameMat(k,o,C); mesh.castShadow=true; mesh.frustumCulled=false;
+  mesh.geometry=v3HdGeo(k,face,!k.coach); mesh.material=v3GameMat(k,o,C); mesh.castShadow=true; mesh.frustumCulled=false;
   g.add(sc); g.add(v3Shadow(k.goalie?2:1.5));
   if(k.goalie){ const white=v3Std('#f8fafc',.5), tm=v3Std(k.jersey,.55);
     for(const s of ['L','R']){ j['knee'+s].add(v3Part(new T.BoxGeometry(.64,1.85,.74),white,.28,-.6,0)); for(const y of [-.15,-.75]) j['knee'+s].add(v3Part(new T.BoxGeometry(.66,.13,.76),tm,.29,y,0)); }
-    const mitt=v3Part(new T.CylinderGeometry(.46,.46,.22,20),tm,0,-.2,0); mitt.rotation.x=Math.PI/2; j.handL.add(mitt);
-    j.handR.add(v3Part(new T.BoxGeometry(.18,.95,.68),white,0,-.12,.32)); j.chest.scale.set(1.12,1.04,1.1);
-    j.head.add(v3Cage(.44,'#e5e7eb')); }
-  else if(face==='cage') j.head.add(v3Cage(.43,'#cbd5e1'));
+    j.chest.scale.set(1.12,1.04,1.1);
+  }
+  if(!k.coach) j.head.add(v3Gear(k,C,face));
   if(k.coach){ // 🧥 a clipboard in the left hand, a whistle on a lanyard
     const cb=new T.Group(); cb.add(v3Part(new T.BoxGeometry(.06,.95,.72),v3Std('#1f2937',.6),0,0,0)); cb.add(v3Part(new T.BoxGeometry(.065,.8,.6),v3Std('#f8fafc',.9),.005,-.03,0));
     cb.add(v3Part(new T.BoxGeometry(.09,.1,.25),v3Std('#94a3b8',.3,.8),.01,.46,0)); cb.position.set(.15,-.35,.18); cb.rotation.z=-.25; j.handL.add(cb);
@@ -154,13 +163,16 @@ export function v3FigureGame(o){
   const e=v3RigEntry(g,j.root,j,k,v3RigLabel(g,o,k)); e.game=true; e.dir=hash(o.id||'x')%2?1:-1;
   if(k.coach){ if(e.stick){ j.root.remove(e.stick); e.stick=null; } e.coachG=true; }
   if(e.stick){ j.root.remove(e.stick); e.stick=v3GameStick(k,o,C); j.root.add(e.stick); }
+  // 🧤 The catcher and blocker sit in the same space as the stick; rig3d.js v3GoalieGloves puts them on the hands.
+  if(k.goalie){ const q={num:k.num,W:v3QV().gear,env:GEAR3D.env(T),colors:C}; j.root.add(e.catcher=MITTS3D.catcher(T,q)); j.root.add(e.blocker=MITTS3D.blocker(T,q)); }
   return e; }
-// A wire cage over the face (goalies, and skaters when Settings → Face guard is Cage).
-function v3Cage(r,c){ const T=V3.T, m=new T.Mesh(new T.SphereGeometry(r,14,10,-Math.PI*.42,Math.PI*.84,Math.PI*.3,Math.PI*.44),new T.MeshStandardMaterial({color:c,metalness:.7,roughness:.3,wireframe:true}));
-  m.rotation.y=Math.PI/2; m.position.set(.05,.33,0); return m; }
+// 🪖 The helmet (settings.face3d: visor, cage or none) or goalie mask, with the jersey's own number on it.
+function v3Gear(k,C,face){ const q=v3QV(), id=k.goalie?'pro':'vented';
+  return GEAR3D.make(V3.T,{kind:k.goalie?'mask':'helm',id,face,num:k.off?'':k.num,word:(C.word||C.team[0]||'C').toUpperCase().slice(0,8),W:q.gear,
+    colors:{shell:k.helmet,main:C.main,second:C.second,third:C.third,skin:k.skin}}); }
 // A stick in two parts: the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.
 function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3;
-  const shaft=v3Std(k.coach?'#64748b':['#111827','#111827','#e5e7eb','#1e3a8a'][h%4],.3), tape=v3Std('#f8fafc',.85), black=v3Std('#0b0f17',.75), art=v3Std(['#ef4444','#facc15','#22d3ee','#a3e635'][(h>>2)%4],.35);
+  const shaft=v3Std(k.coach?'#64748b':['#111827','#111827','#e5e7eb','#1e3a8a'][h%4],.3), tape=v3Std('#f8fafc',.85), black=v3Std('#0b0f17',.75), art=v3Std(['#ef4444','#facc15','#22d3ee','#a3e635'][(h>>>2)%4],.35);
   s.add(v3Part(new T.BoxGeometry(.1,L-H,.065),shaft,0,H+(L-H)/2,0)); s.add(v3Part(new T.BoxGeometry(.12,.5,.085),k.coach?tape:black,0,L-.22,0));
   if(!goalie&&!k.coach) s.add(v3Part(new T.BoxGeometry(.104,.7,.069),art,0,H+.9,0));
   const low=new T.Group(); low.position.y=H; s.add(low); low.add(v3Part(new T.BoxGeometry(.1,H,.065),shaft,0,-H/2,0));
