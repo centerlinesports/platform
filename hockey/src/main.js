@@ -52,6 +52,7 @@ import '../../shared/planner/exchange.js';
 import '../../shared/planner/view3d.js';
 import '../../shared/planner/rig3d.js';
 import '../../shared/planner/faceoff3d.js';
+import '../../shared/planner/gear3d.js';
 import '../../shared/planner/game3d.js';
 import '../../shared/planner/sound.js';
 import '../../shared/planner/voice.js';
