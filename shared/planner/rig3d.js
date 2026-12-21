@@ -265,9 +265,9 @@ export function v3CastAll(grp){ grp.traverse(m=>{ const flat=m.geometry&&(m.geom
 // for a moment after a goal, GOAL! in the scoring team's color instead of the clock. The clock counts
 // down from the drill's minutes while it plays (game3d.js v3Scoreboard).
 function v3ScoreTex(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=512; cv.height=288;
-  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; V3.score={cv,tex:t,a:-1,b:-1,flash:'',clock:''}; v3ScoreDraw(0,0,'','20:00'); return t; }
-export function v3ScoreDraw(a,b,flash,clock){ const S=V3.score; if(!S||(S.a===a&&S.b===b&&S.flash===flash&&S.clock===clock)) return; S.a=a; S.b=b; S.flash=flash; S.clock=clock;
-  const x=S.cv.getContext('2d'); x.setTransform(2,0,0,2,0,0); const nm=t=>String(((G.settings.teams||{})[t]||{}).name||(t==='A'?'HOME':'AWAY')).toUpperCase().slice(0,10);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; V3.score={cv,tex:t,a:-1,b:-1,flash:'',clock:'',names:''}; v3ScoreDraw(0,0,'','20:00'); return t; }
+export function v3ScoreDraw(a,b,flash,clock){ const S=V3.score; const names=JSON.stringify(G.settings.teams); if(!S||(S.a===a&&S.b===b&&S.flash===flash&&S.clock===clock&&S.names===names)) return; S.names=names; S.a=a; S.b=b; S.flash=flash; S.clock=clock;
+  const x=S.cv.getContext('2d'); x.setTransform(2,0,0,2,0,0); const nm=t=>{ const tm=(G.settings.teams||{})[t]||{}; return String(tm.word||tm.name||(t==='A'?'HOME':'AWAY')).toUpperCase().slice(0,12); };
   x.fillStyle='#0b1220'; x.fillRect(0,0,256,144); x.fillStyle=teamColor('A'); x.fillRect(10,10,110,40); x.fillStyle=teamColor('B'); x.fillRect(136,10,110,40);
   x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#fff';
   for(const [t,cx] of [['A',65],['B',191]]){ const n=nm(t); x.font=`900 ${n.length>6?16:22}px "Arial Black",Helvetica,Arial,sans-serif`; x.fillStyle=textOn(teamColor(t)); x.fillText(n,cx,31,104); }

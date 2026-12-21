@@ -3408,7 +3408,9 @@ function openSettings(tab){
   <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default ${TERM.center} color.</p><div class="mgrid">
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
-  </div>
+  </div>${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D jerseys</h4><p class="note" style="margin-top:0">A school or team name across the front of the jersey (also on the 3D scoreboard), and a second color for stripes and numbers.</p><div class="mgrid">
+   <span>Team A</span><input type="text" id="sAw" value="${esc(t.A.word||'')}" maxlength="14" placeholder="e.g. VALOR"><input type="color" id="sAc2" value="${t.A.color2||'#ffffff'}">
+   <span>Team B</span><input type="text" id="sBw" value="${esc(t.B.word||'')}" maxlength="14" placeholder="e.g. EAGLES"><input type="color" id="sBc2" value="${t.B.color2||'#ffffff'}"></div></div>`:''}
   <div data-feat="roster"><h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn pri" data-act="team" data-v="players">👥 Open Team</button></div>
   <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div></div>
@@ -3442,13 +3444,14 @@ function openSettings(tab){
   $('#sLab').value=G.settings.labelMode||'role';
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
-  const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
+  const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value; if($('#sAw')){ for(const k of ['A','B']){ t[k].word=$('#s'+k+'w').value.trim(); const c2=$('#s'+k+'c2'); if(c2.dataset.set) t[k].color2=c2.value; } }
     G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
   if($('#sLook3d')){ $('#sLook3d').value=['game','lifelike','detailed','simple'].includes(G.settings.look3d)?G.settings.look3d:'game'; $('#sFx3d').value=G.settings.fx3d===false?'off':'on';
     $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor';
     for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d']) $(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
+  if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
   for(const f of G.hooks.settings) f();
 }
@@ -7496,7 +7499,8 @@ function v3Sync(){
       const sk=stops&&stops.get(o.id)||0; e.stopK=(e.stopK||0)+(sk-(e.stopK||0))*(sk>(e.stopK||0)?.3:.08); if(e.stopK>.003) V3.moving=true;
       v3GameStride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn); }
     else v3Stride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn);
-    if(e.rig){ const has=!!(F&&F.hl&&F.hl.has(o.id)), act=acts.get(o.id); v3Upper(e,{has,act,t:clock,ph:e.phase||0}); if(has||act) V3.moving=true; }
+    if(e.coachG){ const pk=G.drill.objects.find(q=>q.type==='puck'), gp=F&&F.ghosts.find(g=>g.puck), pp=gp||(pk&&(hold.get(pk.id)||(F&&F.pos[pk.id])||pk)); v3CoachUpper(e,{t:G.A?G.A.t:0,playing:!!(G.A&&G.A.playing),puck:pp&&{x:v3X(pp.x),z:v3Z(pp.y)}}); if(G.A&&G.A.playing) V3.moving=true; }
+    else if(e.rig){ const has=!!(F&&F.hl&&F.hl.has(o.id)), act=acts.get(o.id); v3Upper(e,{has,act,t:clock,ph:e.phase||0}); if(has||act) V3.moving=true; }
     if(e.game) v3GameAfter(e);
     if(e.rig&&e.fo){ v3FoPose(e); if(G.A&&G.A.playing) V3.moving=true; }
   }
@@ -7944,9 +7948,9 @@ function v3CastAll(grp){ grp.traverse(m=>{ const flat=m.geometry&&(m.geometry.ty
 // for a moment after a goal, GOAL! in the scoring team's color instead of the clock. The clock counts
 // down from the drill's minutes while it plays (game3d.js v3Scoreboard).
 function v3ScoreTex(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=512; cv.height=288;
-  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; V3.score={cv,tex:t,a:-1,b:-1,flash:'',clock:''}; v3ScoreDraw(0,0,'','20:00'); return t; }
-function v3ScoreDraw(a,b,flash,clock){ const S=V3.score; if(!S||(S.a===a&&S.b===b&&S.flash===flash&&S.clock===clock)) return; S.a=a; S.b=b; S.flash=flash; S.clock=clock;
-  const x=S.cv.getContext('2d'); x.setTransform(2,0,0,2,0,0); const nm=t=>String(((G.settings.teams||{})[t]||{}).name||(t==='A'?'HOME':'AWAY')).toUpperCase().slice(0,10);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; V3.score={cv,tex:t,a:-1,b:-1,flash:'',clock:'',names:''}; v3ScoreDraw(0,0,'','20:00'); return t; }
+function v3ScoreDraw(a,b,flash,clock){ const S=V3.score; const names=JSON.stringify(G.settings.teams); if(!S||(S.a===a&&S.b===b&&S.flash===flash&&S.clock===clock&&S.names===names)) return; S.names=names; S.a=a; S.b=b; S.flash=flash; S.clock=clock;
+  const x=S.cv.getContext('2d'); x.setTransform(2,0,0,2,0,0); const nm=t=>{ const tm=(G.settings.teams||{})[t]||{}; return String(tm.word||tm.name||(t==='A'?'HOME':'AWAY')).toUpperCase().slice(0,12); };
   x.fillStyle='#0b1220'; x.fillRect(0,0,256,144); x.fillStyle=teamColor('A'); x.fillRect(10,10,110,40); x.fillStyle=teamColor('B'); x.fillRect(136,10,110,40);
   x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#fff';
   for(const [t,cx] of [['A',65],['B',191]]){ const n=nm(t); x.font=`900 ${n.length>6?16:22}px "Arial Black",Helvetica,Arial,sans-serif`; x.fillStyle=textOn(teamColor(t)); x.fillText(n,cx,31,104); }
@@ -8115,7 +8119,8 @@ const hex=c=>{ c=String(c||'#888888').replace('#',''); if(c.length===3) c=c.spli
 const mix=(a,b,t)=>{ const A=hex(a), B=hex(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); };
 function v3Colors(k,o){ const t=(G.settings.teams||{})[o.team]||{}, main=k.jersey, dark=textOn(main)==='#fff';
   const second=t.color2||(dark?'#ffffff':'#0f172a'), third=mix(main,'#000000',dark?.45:.62);
-  return {main,second,third,pants:dark?mix(main,'#000000',.62):'#141a26',name:second,team:(t.name||'C').trim()}; }
+  const home=(G.settings.teams||{}).A||{};
+  return {main,second,third,pants:dark?mix(main,'#000000',.62):'#141a26',name:second,team:(t.name||'C').trim(),word:String((k.coach?home.word:t.word)||'').trim().toUpperCase()}; }
 // Texture layout (make-athlete-hd.mjs): body u 0-.875 v 0-.6 (front seam at u 0, the back's middle
 // at .4375), sleeves v .62-.80, socks v .81-.90, breezers v .91-.995 (left leg u 0-.4375, right
 // .4375-.875), visor u .885-.985 v .02-.12, helmet shell u .885-.985 v .14-.3. Drawn on a 1024
@@ -8127,11 +8132,16 @@ function v3GameTex(k,o,C,S){ const T=V3.T, cv=document.createElement('canvas'); 
   if(k.off){ // officials: black and white stripes, the referee's orange armbands, black pants and socks
     band(0,614,'#f8fafc'); band(635,820,'#f8fafc'); x.fillStyle='#111827'; for(let i=0;i<W;i+=32){ x.fillRect(i,0,16,614); x.fillRect(i,635,16,185); }
     if(k.ref) band(668,690,'#f97316'); band(829,922,'#0b0f17'); band(932,1024,'#0b0f17'); }
-  else if(k.coach){ band(0,614,C.main); band(635,820,C.main); band(600,614,C.third); band(808,820,C.third); band(829,922,'#1f2937'); band(932,1024,'#1f2937');
-    x.fillStyle=C.second; x.fillRect(0,0,W,6); }
+  else if(k.coach){ // 🧥 a track jacket: zipper, collar, piping down the sleeves and sides, COACH on the back; track pants
+    const pipe=C.second, pants='#161b26'; band(0,614,C.main); band(635,820,C.main); band(0,26,C.third); band(586,614,C.third); band(806,820,C.third);
+    for(const cx of [224,672]){ band(0,586,pipe,cx-7,cx+7); band(635,806,pipe,cx-9,cx+9); }
+    band(0,614,'#cbd5e1',0,5); band(0,614,'#cbd5e1',W-5,W);
+    band(829,922,pants); band(932,1024,pants); for(const cx of [109,766]) band(932,1019,C.main,cx-6,cx+6); for(const cx of [109,320]) band(829,922,C.main,cx-6,cx+6);
+    x.save(); x.translate(448,230); x.scale(.62,1); x.font='900 84px "Arial Black",Impact,Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle=pipe; x.fillText('COACH',0,0,560); x.restore();
+    if(C.word){ x.save(); x.beginPath(); x.rect(0,0,W,614); x.clip(); for(const cx of [W-84]){ x.save(); x.translate(cx,165); x.scale(.65,1); x.font='900 40px "Arial Black",Impact,Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle=pipe; x.fillText(C.word,0,0,150); x.restore(); } x.restore(); } }
   else {
     band(0,614,C.main);
-    band(0,92,C.second); band(92,100,C.third);                       // shoulder yoke
+    band(0,56,C.second); band(56,63,C.third);                        // shoulder yoke
     band(478,500,C.second); band(504,512,C.third); band(516,530,C.second); // hem stripes
     band(635,820,C.main); band(635,652,C.second);                     // sleeves: yoke over the shoulder
     band(728,744,C.second); band(746,750,C.third); band(752,760,C.second); band(806,820,C.second); // elbow stripes, cuff
@@ -8139,7 +8149,15 @@ function v3GameTex(k,o,C,S){ const T=V3.T, cv=document.createElement('canvas'); 
     band(932,1024,C.pants); for(const cx of [109,766]){ band(932,1019,C.second,cx-22,cx+22); band(932,1019,C.main,cx-13,cx+13); } band(1006,1018,C.second); // breezers
     // Front crest (an original round badge with the team's initial), drawn across the front seam.
     x.save(); x.beginPath(); x.rect(0,0,W,614); x.clip();
-    for(const cx of [0,W]){ x.save(); x.translate(cx,282); x.scale(.65,1); x.fillStyle=C.second; x.beginPath(); x.arc(0,0,92,0,7); x.fill(); x.fillStyle=C.third; x.beginPath(); x.arc(0,0,80,0,7); x.fill();
+    // 🏫 A school or team name across the chest (Settings → Teams → 3D jerseys), else the crest.
+    if(C.word){ const n=C.word.length, fs=n<=5?92:n<=8?76:n<=11?62:52;
+      for(const cx of [0,W]){ x.save(); x.translate(cx,132); x.scale(.65,1); x.font=`900 ${fs}px "Arial Black",Impact,Helvetica,Arial,sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.lineJoin='round';
+        // a gentle arch: each letter set on a wide circle
+        const tw=Math.min(x.measureText(C.word).width,620), R=900; let a0=-tw/2/R; const ws=[...C.word].map(ch=>x.measureText(ch).width), sum=ws.reduce((p,q)=>p+q,0), k2=tw/sum;
+        x.lineWidth=18; for(const pass of [0,1]){ let a=a0; [...C.word].forEach((ch,i)=>{ const w=ws[i]*k2, m=a+w/2/R; x.save(); x.translate(Math.sin(m)*R,R-Math.cos(m)*R); x.rotate(m); x.scale(k2,1);
+          if(pass===0){ x.strokeStyle=C.third; x.strokeText(ch,0,0); } else { x.fillStyle=C.second; x.fillText(ch,0,0); } x.restore(); a+=w/R; }); }
+        x.restore(); } }
+    else for(const cx of [0,W]){ x.save(); x.translate(cx,282); x.scale(.65,1); x.fillStyle=C.second; x.beginPath(); x.arc(0,0,92,0,7); x.fill(); x.fillStyle=C.third; x.beginPath(); x.arc(0,0,80,0,7); x.fill();
       x.fillStyle=C.main; x.beginPath(); x.arc(0,0,70,0,7); x.fill(); x.fillStyle=C.second; x.font='900 104px "Arial Black",Impact,Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText((C.team[0]||'C').toUpperCase(),0,8); x.restore(); }
     x.restore(); }
   // Name bar and number on the back (two-color tackle-twill look), numbers on both sleeves.
@@ -8175,6 +8193,7 @@ function v3FigureGame(o){
   const T=V3.T, k=v3Kit(o), C=v3Colors(k,o), g=new T.Group(), sc=T.cloneSkinned(V3.hd.scene); let mesh=null; const j={};
   sc.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; if(m.isBone) j[m.name]=m; });
   const face=k.coach||k.off||k.goalie?'none':G.settings.face3d==='cage'?'cage':G.settings.face3d==='none'?'none':'visor';
+  if(k.coach) k.helmet=C.third; // a knit toque in the jacket's dark shade
   mesh.geometry=v3HdGeo(k,face); mesh.material=v3GameMat(k,o,C); mesh.castShadow=true; mesh.frustumCulled=false;
   g.add(sc); g.add(v3Shadow(k.goalie?2:1.5));
   if(k.goalie){ const white=v3Std('#f8fafc',.5), tm=v3Std(k.jersey,.55);
@@ -8183,7 +8202,14 @@ function v3FigureGame(o){
     j.handR.add(v3Part(new T.BoxGeometry(.18,.95,.68),white,0,-.12,.32)); j.chest.scale.set(1.12,1.04,1.1);
     j.head.add(v3Cage(.44,'#e5e7eb')); }
   else if(face==='cage') j.head.add(v3Cage(.43,'#cbd5e1'));
+  if(k.coach){ // 🧥 a clipboard in the left hand, a whistle on a lanyard
+    const cb=new T.Group(); cb.add(v3Part(new T.BoxGeometry(.06,.95,.72),v3Std('#1f2937',.6),0,0,0)); cb.add(v3Part(new T.BoxGeometry(.065,.8,.6),v3Std('#f8fafc',.9),.005,-.03,0));
+    cb.add(v3Part(new T.BoxGeometry(.09,.1,.25),v3Std('#94a3b8',.3,.8),.01,.46,0)); cb.position.set(.15,-.35,.18); cb.rotation.z=-.25; j.handL.add(cb);
+    j.head.add(v3Part(new T.SphereGeometry(.13,10,8),v3Std(C.second,.95),-.03,.86,0)); // the toque's pom-pom
+    const wh=v3Part(new T.BoxGeometry(.16,.11,.1),v3Std('#e5e7eb',.25,.9),.62,.55,0); j.chest.add(wh);
+    const lan=v3Part(new T.TorusGeometry(.36,.02,4,16,Math.PI),v3Std('#dc2626',.7),.4,.9,0); lan.rotation.set(Math.PI/2,0,Math.PI/2); j.chest.add(lan); }
   const e=v3RigEntry(g,j.root,j,k,v3RigLabel(g,o,k)); e.game=true; e.dir=hash(o.id||'x')%2?1:-1;
+  if(k.coach){ if(e.stick){ j.root.remove(e.stick); e.stick=null; } e.coachG=true; }
   if(e.stick){ j.root.remove(e.stick); e.stick=v3GameStick(k,o,C); j.root.add(e.stick); }
   return e; }
 // A wire cage over the face (goalies, and skaters when Settings → Face guard is Cage).
@@ -8304,6 +8330,21 @@ function v3Scoreboard(){ if(!V3.score) return false; const A=G.A, sc={A:0,B:0}; 
   const left=Math.max(0,Math.ceil((G.drill.minutes||20)*60-el)), clock=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
   v3ScoreDraw(sc.A,sc.B,flash,clock); V3.scoreNow=sc; V3.clockNow=clock; // test hooks
   return !!flash; }
+
+/* ---- 🧥 the coach on the ice ---- */
+// Clipboard held in front in the left hand; the right hand blows the whistle as each step starts,
+// then points at the puck while the drill runs (or hangs relaxed). The head follows the puck.
+let _w;
+function v3CoachUpper(e,{t,playing,puck}){ const T=V3.T, [L,R]=e.arms, P=(x,y,z)=>new T.Vector3(x,y,z); _w=_w||new T.Vector3();
+  e.neck.rotation.z=-e.up.rotation.z*.55; e.head.rotation.z=-e.up.rotation.z*.35; e.up.rotation.y=0;
+  v3Reach(L,P(.85,L.sh.position.y-1.15,-.35)); L.hand.rotation.set(0,.5,0);
+  e.g.updateMatrixWorld(true);
+  let aim=null; if(puck){ _w.set(puck.x,1.2,puck.z); const loc=e.chest.worldToLocal(_w.clone()); if(loc.x>-2&&Math.hypot(loc.x,loc.z)<90&&Math.hypot(loc.x,loc.z)>4) aim=loc; }
+  const whistle=playing&&t>-.4&&t<.55;
+  if(whistle){ v3Reach(R,P(.42,e.neck.position.y+.38,.05)); }
+  else if(aim&&playing){ const sh=R.sh.position, d=aim.clone().sub(sh).normalize(); v3Reach(R,sh.clone().addScaledVector(d,1.6)); }
+  else v3Reach(R,P(.25,R.sh.position.y-1.55,.95));
+  const yaw=aim?Math.atan2(-aim.z,aim.x):0; e.head.rotation.y=v3Clamp(yaw,-1.1,1.1)*.8; }
 
 /* ---------- shared/planner/sound.js ---------- */
 // 🔊 Drill sounds: whistles, passes, skates, shots and saves while a drill plays. Off until the
