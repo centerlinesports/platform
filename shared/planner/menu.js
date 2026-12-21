@@ -372,6 +372,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.21.5',items:()=>[
+    'Safety check for shared links: drill, plan and team links from other people are checked so they can only ever hold a drill, never code. A new test opens booby-trapped links in every planner on every change.',
+  ]},
   {v:'2026.12.21.1',items:()=>[
     '🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials plays short videos with a voice that show how to do things, grouped by topic. Hockey has 19, from “Create a drill and play it” to practice plans, AI, running practice, sharing, sync and backups; football has “Your Playbook”. The words are on screen too, so they work with the sound off.']},
   {v:'2026.12.20.22',items:()=>[
