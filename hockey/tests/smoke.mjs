@@ -698,6 +698,10 @@ for (const dev of DEVICES) {
       ok(await page.evaluate(id => { const e = V3.objs.get(id), c = V3.cam.position; return !e.g.visible && Math.hypot(c.x - e.g.position.x, c.z - e.g.position.z) < 2 && c.y > 4 && c.y < 9; }, pt.id), 'camera at their helmet, their own figure hidden');
       await page.click('#v3bar [data-v=top]');
       ok(await page.evaluate(() => V3.preset === 'top' && !V3.pov), 'a preset leaves the player view');
+      // 🔝 From above, the hanging lights and scoreboard are out of the way; from the stands they are back
+      await page.waitForFunction(() => !V3.tw && !V3.over.visible, null, { timeout: 15000 });
+      await page.click('#v3bar [data-act=v3preset][data-v=tv]'); await page.waitForFunction(() => !V3.tw && V3.over.visible, null, { timeout: 15000 });
+      await page.click('#v3bar [data-act=v3preset][data-v=top]'); await page.waitForFunction(() => !V3.tw, null, { timeout: 15000 });
       // ✨ Highlight styles: glow → ring → pressure → focus → off → glow, saved in settings
       const seen = [];
       for (let i = 0; i < 5; i++) { await page.click('#v3bar [data-act=v3hl]'); seen.push(await page.evaluate(() => settings.hlStyle + ':' + document.querySelector('#v3bar [data-act=v3hl]').textContent)); }
@@ -709,6 +713,19 @@ for (const dev of DEVICES) {
       // 🧍 Players' look: 🎮 Game (the HD model, painted uniforms) → Lifelike → Detailed → Simple, and the arena effects
       await page.waitForFunction(() => V3.hd || V3.hdFailed, null, { timeout: 15000 });
       ok(await page.evaluate(() => !!V3.hd && [...V3.objs.values()].some(e => e.game && e.g.getObjectByProperty('isSkinnedMesh', true) && e.stick.userData.low)), 'Game players are the HD skinned model with a flexing stick');
+      // 🪖 Helmets and goalie masks: built on every head, and skaters share one geometry
+      const gear = await page.evaluate(async () => { const out = [], wait = () => new Promise(r => setTimeout(r, 0)); if (!drill.objects.some(o => o.role === 'G')) out.push('nogoalie');
+        for (let i = 0; i < 3; i++) { settings.face3d = ['visor', 'cage', 'none'][i]; V3.sig = ''; V3.tick(); await wait();
+          const es = [...V3.objs.values()].filter(e => e.game && e.o.type === 'player'), sk = es.filter(e => !e.goalie).map(e => e.head.getObjectByName('gear')); out.push(es.length > 0 && es.every(e => e.head.getObjectByName('gear')) && new Set(sk.map(g => g.children[0].geometry)).size <= 1); }
+        delete settings.face3d; V3.sig = ''; return out.filter(x => x !== 'nogoalie'); });
+      ok(gear.length === 3 && gear.every(Boolean), 'the helmet with each face guard, and the goalie mask: ' + gear.join());
+      // 🧤 Goalie gloves: the blocker's board and the catcher's opening face the way the goalie faces, and the stick hand is right behind the board
+      const mitts = await page.evaluate(async () => { const added = !drill.objects.some(o => o.role === 'G'); if (added) drill.objects.push({ id: 'gtest', type: 'player', team: 'B', role: 'G', num: 1, x: 189, y: 42.5 });
+        V3.sig = ''; V3.tick(); await new Promise(r => setTimeout(r, 300)); V3.dirty = true; V3.tick();
+        const T = V3.T, e = [...V3.objs.values()].find(e => e.game && e.goalie), dir = o => new T.Vector3(1, 0, 0).transformDirection(o.matrixWorld), at = o => o.getWorldPosition(new T.Vector3()); e.g.updateMatrixWorld(true);
+        const f = dir(e.g), s = e.g.scale.x, r = [dir(e.blocker).dot(f), dir(e.catcher).dot(f), at(e.blocker).distanceTo(at(e.arms[1].hand)) / s, at(e.catcher).distanceTo(at(e.arms[0].hand)) / s, ...e.legs.map(l => { const m = l.getObjectByName('pad'); return m ? dir(m).dot(f) : 0; })].map(v => +v.toFixed(2));
+        if (added) { drill.objects = drill.objects.filter(o => o.id !== 'gtest'); V3.sig = ''; V3.tick(); } return r; });
+      ok(mitts[0] > .95 && mitts[1] > .95 && mitts[2] < 1 && mitts[3] < 1 && mitts[4] > .8 && mitts[5] > .8, 'the blocker, catcher and leg pads face the shooter: ' + mitts.join());
       const looks = [];
       for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
       ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());

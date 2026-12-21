@@ -36,7 +36,7 @@ export function v3Arch(x,word,cx,cy,{size,fill,edge,w=18,sx=1,max=620,R=900}){ x
 export function v3Weave(){ if(V3.weave) return V3.weave; const N=64, cv=document.createElement('canvas'); cv.width=cv.height=N; const x=cv.getContext('2d'), d=x.createImageData(N,N), w=Math.PI*2*4/N;
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const dx=Math.cos(i*w)*Math.sin(j*w)*1.2, dy=Math.sin(i*w)*Math.cos(j*w)*1.2, l=Math.hypot(dx,dy,1), o=(j*N+i)*4;
     d.data[o]=(-dx/l*.5+.5)*255; d.data[o+1]=(-dy/l*.5+.5)*255; d.data[o+2]=(1/l*.5+.5)*255; d.data[o+3]=255; }
-  x.putImageData(d,0,0); const t=new V3.T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; t.repeat.set(70,70); return V3.weave=t; }
+  x.putImageData(d,0,0); const t=new V3.T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; t.repeat.set(70,70); t.channel=1; /* its own coordinates (uv1): game3d.js v3HdGeo */ return V3.weave=t; }
 // A roughness map from regions [x0,y0,x1,y1,roughness] in 0..1 texture coordinates, over a base value.
 export function v3RoughMap(key,base,rects){ V3.roughs=V3.roughs||{}; if(V3.roughs[key]) return V3.roughs[key]; const N=128, cv=document.createElement('canvas'); cv.width=cv.height=N; const x=cv.getContext('2d'), g=v=>`rgb(0,${Math.round(v*255)},0)`;
   x.fillStyle=g(base); x.fillRect(0,0,N,N); for(const [a,b,c,d,v] of rects){ x.fillStyle=g(v); x.fillRect(a*N,b*N,(c-a)*N,(d-b)*N); }
@@ -48,8 +48,8 @@ export function v3RoughMap(key,base,rects){ V3.roughs=V3.roughs||{}; if(V3.rough
 // exact: match colors painted on the texture (hockey's palette is deliberately a shade deeper).
 // shape(x,y,z,part) can move a point (a slimmer build): return [x,y,z]. Kept in M.variants by key,
 // sharing the model's normals, UVs and skin weights.
-export function v3PalGeo(M,key,pal,{fold,at=[0,5,0],shape,exact}={}){ let g=M.variants.get(key); if(g) return g; const T=V3.T, src=M.geo, part=src.attributes._part, n=part.count, col=new Float32Array(n*3), c=new T.Color();
-  for(let i=0;i<n;i++){ c.set(pal[Math.round(part.getX(i))]||'#ffffff'); if(!exact) c.convertSRGBToLinear(); col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
+export function v3PalGeo(M,key,pal,{fold,at=[0,5,0],shape}={}){ let g=M.variants.get(key); if(g) return g; const T=V3.T, src=M.geo, part=src.attributes._part, n=part.count, col=new Float32Array(n*3), c=new T.Color();
+  for(let i=0;i<n;i++){ c.set(pal[Math.round(part.getX(i))]||'#ffffff'); col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
   g=new T.BufferGeometry(); for(const a of ['normal','uv','skinIndex','skinWeight']) g.setAttribute(a,src.attributes[a]); g.setIndex(src.index);
   let pos=src.attributes.position; if((fold&&fold.size)||shape){ const p=new Float32Array(n*3); for(let i=0;i<n;i++){ const k=Math.round(part.getX(i)); let v=[pos.getX(i),pos.getY(i),pos.getZ(i)]; if(fold&&fold.has(k)) v=at; else if(shape) v=shape(...v,k); p.set(v,i*3); } pos=new T.BufferAttribute(p,3); }
   g.setAttribute('position',pos); g.setAttribute('color',new T.BufferAttribute(col,3)); g.boundingSphere=src.boundingSphere; M.variants.set(key,g); return g; }

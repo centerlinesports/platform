@@ -6,9 +6,9 @@ import { SCENE3D } from 'sport/sport.js';
 import { V3 } from './view3d.js';
 
 export const Q3D=['auto','high','medium','low'], Q3D_NAMES={auto:'Auto',high:'High',medium:'Medium',low:'Low'};
-const QV={high:{dpr:2,shadow:4096,mirror:.5,tex:1024,marks:8,every:2,spray:1,weave:true},
-  medium:{dpr:1.5,shadow:2048,mirror:.35,tex:1024,marks:5,every:4,spray:.7,weave:false},
-  low:{dpr:1,shadow:1024,mirror:0,tex:512,marks:0,every:0,spray:.4,weave:false}};
+const QV={high:{dpr:2,shadow:4096,mirror:.5,tex:1024,gear:1024,marks:8,every:2,spray:1,weave:true},
+  medium:{dpr:1.5,shadow:2048,mirror:.35,tex:1024,gear:512,marks:5,every:4,spray:.7,weave:false},
+  low:{dpr:1,shadow:1024,mirror:0,tex:512,gear:512,marks:0,every:0,spray:.4,weave:false}};
 export function v3Q(){ const q=G.settings.q3d; if(QV[q]) return q; return Math.min(screen.width||innerWidth,screen.height||innerHeight)<600?'medium':'high'; }
 export const v3QV=()=>QV[v3Q()];
 // Apply the quality to the renderer, the sun's shadow map and the ice mirror (after v3FxApply).
