@@ -33,7 +33,7 @@ SCENE3D.scoreboard=false; SCENE3D.lamps=false; // they would hang between the ca
 Object.defineProperty(SCENE3D,'preset',{get:()=>innerHeight>innerWidth*1.1?'end':''});
 // Frame the TV and End cameras on players and hoops, not only the floor: aim a few feet up, and stand back far
 // enough for the top of the backboard (13 ft) and the near line to fit, whatever the screen's shape.
-SCENE3D.camFit=(name,to,b,vf,hf)=>{ if(name!=='tv'&&name!=='end') return to; const end=name==='end', deep=end?b.w:b.h, wide=end?b.h:b.w, phi=end?1.12:1.1, tall=13*FT, up=1.5*FT;
+SCENE3D.camFit=(name,to,b,vf,hf)=>{ if(name!=='tv'&&name!=='end') return to; const end=name==='end', deep=end?b.w:b.h, wide=end?b.h:b.w, phi=end?1.12:1.1, tall=13*FT, up=(end&&innerWidth<500?14:1.5)*FT; // on a phone the camera buttons take two rows, so End aims higher to bring the hoop out from under them
   const rh=(deep*Math.cos(phi)+tall*Math.sin(phi))/2/Math.tan(vf/2)+deep*.16, rw=(wide/2+3*FT)/Math.tan(hf/2)+(end?-deep*.12:deep*.28);
   return {t:{x:v3X(b.cx),y:up,z:v3Z(b.cy)},r:v3Clamp(Math.max(rh,rw),40,620),phi,theta:to.theta}; };
 SCENE3D.sig=()=>(G.drill.nets!==false?'h':'')+(G.settings.court||'')+teamColor('A');
