@@ -706,13 +706,14 @@ for (const dev of DEVICES) {
       await page.evaluate(() => { document.querySelector('#btnPlay').click(); }); await page.waitForTimeout(900);
       ok(await page.evaluate(() => settings.hlStyle === 'pressure' && V3.hlG && V3.hlG.parent === V3.scene), 'pressure marks layer in the scene');
       await page.evaluate(() => { document.querySelector('[data-act=animReset]').click(); settings.hlStyle = 'glow'; });
-      // 🧍 Players' look: Lifelike (the rigged model) → Detailed → Simple, and the arena effects
-      await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 });
-      ok(await page.evaluate(() => !!V3.model && [...V3.objs.values()].some(e => e.rig && e.g.getObjectByProperty('isSkinnedMesh', true))), 'Lifelike players are the skinned model');
+      // 🧍 Players' look: 🎮 Game (the HD model, painted uniforms) → Lifelike → Detailed → Simple, and the arena effects
+      await page.waitForFunction(() => V3.hd || V3.hdFailed, null, { timeout: 15000 });
+      ok(await page.evaluate(() => !!V3.hd && [...V3.objs.values()].some(e => e.game && e.g.getObjectByProperty('isSkinnedMesh', true) && e.stick.userData.low)), 'Game players are the HD skinned model with a flexing stick');
       const looks = [];
-      for (let i = 0; i < 3; i++) { await page.click('#v3bar [data-act=v3look]'); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
-      ok(looks.join() === 'detailed:true,simple:true,lifelike:true', 'cycles looks: ' + looks.join());
+      for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
+      ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());
       ok(await page.evaluate(() => V3.R.shadowMap.enabled && V3.mirror.visible && V3.fx.visible), 'arena effects on: shadows, mirror, lights');
+      ok(await page.evaluate(() => !!V3.score && /^\d+:\d\d$/.test(V3.score.clock) && V3.scoreNow && V3.scoreNow.A + V3.scoreNow.B === 0), 'scoreboard shows a clock and 0-0 before Play');
       await page.evaluate(() => { settings.fx3d = false; V3.fxApply(); });
       ok(await page.evaluate(() => !V3.R.shadowMap.enabled && !V3.mirror.visible), 'arena effects off');
       await page.evaluate(() => { delete settings.fx3d; V3.fxApply(); });
