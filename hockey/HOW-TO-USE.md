@@ -504,17 +504,18 @@ Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe t
 
 Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and simple player figures in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They skate like hockey players: crouched with knees bent, pushing each skate out to the side and back, then gliding, with the stick low in front. They lean into turns and cross over, and backward skaters use C-cuts. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck stands out (see **✨ Highlight** below).
 
-**🧍 How the players look:** tap **🧍** in the 3D bar to switch between three looks (it remembers your pick):
+**🧍 How the players look:** tap **🧍** in the 3D bar to switch between four looks (it remembers your pick):
 
 | Look | What you see |
 |---|---|
-| **Lifelike** (the default) | A real 3D body with bending joints: jersey with stripes and the player's number on the back (from 👥 Team, or a made-up one), hockey pants, socks, gloves, a helmet with a visor, skates with steel blades, and a taped stick. Goalies get white pads, a catching glove, a blocker and a cage mask; refs wear stripes with orange armbands; coaches have no helmet. It loads a small extra file (about 180 KB) the first time, then works offline. Until it arrives you see the Detailed look. |
+| **🎮 Game** (the default) | Video-game style players. Painted uniforms in your team color: shoulder yoke, stripes at the hem and elbows, your **school or team name** arched across the chest (it starts as the team name, like TEAM A; change it to your school, like VALOR, in ⚙ Settings → Teams → 🧊 3D jerseys, where you can also pick a second color for stripes and numbers; the name shows on the 3D scoreboard too), the player's **last name** and number on the back (from 👥 Team), numbers on both sleeves, striped socks, breezers with side stripes, and a **vented helmet** with the number on both sides and the back and a clear visor (or a youth **cage**, or nothing: ⚙ Settings → Playback → 🧊 3D view → Face guard). **Goalies** wear a pro-style mask: a long chin, a cat-eye cage, a backplate held by straps, a clear throat guard, and a cracked-ice paint job in your team colors with their number. The **blocker** is held upright, facing the shooter, in front of the stick hand, and the **catcher** is held open, with a deep pocket, a laced web and a wide cuff; both have the goalie's number. The **leg pads** are smooth pro-style pads in your team colors, and the goalie stands with bent knees so they face the shooter. Skating looks like hockey: skates push out in a V and come back just off the ice, knees bend deeper at speed, skaters bank into turns with crossovers, and at the end of a line they do a **hockey stop** that sprays ice. Skate marks build up on the ice. Shots differ: a short **Shot** is a wrist shot, a long one a slap shot with the stick bending, a **Rebound** a snap shot, a **One-timer** is already wound up when the pass arrives, and the player a pass goes to reaches out and cushions it. Coaches on the ice wear a track jacket (COACH on the back, the school name on the chest), track pants and a toque, carry a clipboard, blow the whistle as each step starts and point at the puck while the drill runs. Loads a bigger file (about 390 KB) the first time. |
+| **Lifelike** | A real 3D body with bending joints: jersey with stripes and the player's number on the back (from 👥 Team, or a made-up one), hockey pants, socks, gloves, a helmet with a visor, skates with steel blades, and a taped stick. Goalies get white pads, a catching glove, a blocker and a cage mask; refs wear stripes with orange armbands; coaches have no helmet. It loads a small extra file (about 180 KB) the first time, then works offline. Until it arrives you see the Detailed look. |
 | **Detailed** | The same gear built from simple 3D shapes. Nothing extra to load. |
 | **Simple** | The original block figures. The fastest. |
 
 **Moves in Lifelike and Detailed:** players hold the stick with both hands. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. Skating hard without the puck, they let go with the bottom hand and swing that arm with the stride. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
 
-**🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead, ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Arena: Plain**, or **Players: Simple**.
+**🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead (it shows your team names, its clock counts down from the drill's minutes while the drill plays, stops when you pause and resets with ⏮, and when a Shot, Rebound or One-timer line ends in a net the shooter's team scores and **GOAL!** flashes), ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Quality: Low**, **Arena: Plain**, or **Players: Simple**. **Quality** (Auto, High, Medium, Low) sets how sharp the picture is, the ice mirror, shadows, skate marks and ice spray; Auto picks Medium on phones.
 
 **Move the camera**
 
@@ -525,7 +526,7 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 | Slide the view | Shift-drag or right-drag | Drag with two fingers |
 | Back to the camera button's view | Double-click, or tap the button again | Tap the camera button again |
 
-**Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down. In **Half** and **Zone** drills the views start on that part of the rink.
+**Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down, with the hanging lights and scoreboard hidden so nothing covers the players. In **Half** and **Zone** drills the views start on that part of the rink.
 
 **🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official leans in and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the referee's hand.
 
@@ -766,6 +767,21 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 **Old plans always open.** A plan or backup file from any earlier version of the app imports with everything in it. If the app has since dropped something a drawing used (a line type or a piece of gear), that line shows as a plain line and that item as a text label with its old name, so you can see where it was and redraw it. Nothing is deleted.
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
+
+### 📤 Send to team: link, PDF or video
+Send today's practice to your players before they arrive, by text, email or a team chat:
+1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** on **This plan → 📤 Send to team**).
+2. Pick how players get it:
+   - **🔗 Link:** opens in any browser and plays every drill. Nothing to download. (The same link as Share plan link, below.)
+   - **📄 PDF:** the whole plan on one page with diagrams, times and notes (the same file as 📄 Practice as PDF). Easy to print.
+   - **🎬 Video:** every drill playing, one after another, in **one** video: a title card, then for each drill a card with its name, time, minutes and notes, then the drill moving, and a "See you at practice!" card at the end. The window shows about how long it will be.
+3. Change the **Message** if you like. It starts as the sport, date, start time and plan name, and it goes along with the link or file. The app remembers your message for this plan on this device.
+4. Tap **📤 Send link**, **Make PDF** or **Make video**.
+   - A link opens the Share sheet straight away.
+   - A PDF or video is made first, then a **✅ ready** window shows it (you can play the video there). Tap **📤 Send** to open the Share sheet and pick Messages, Mail, AirDrop or a team chat. (iPhone and iPad only open the Share sheet right after a tap, so making the file and sending it are two taps.)
+   - Where the browser can't hand files to other apps (Chrome or Firefox on a computer), you get **⬇︎ Save** instead: it downloads the file and copies your message, ready to paste into an email with the file attached.
+
+Making the video plays each drill once while it records, so it takes about as long as the video runs. Keep the screen open; **Cancel** stops it. It uses the speed set on the play bar (1×, 2×…), and it is an MP4 where the browser can record one (Safari, recent Chrome), otherwise WebM. Drill sounds are not in the whole-practice video. Your roster names, attendance and other plans are never in the link, PDF or video.
 
 ### Share a whole plan by link
 Send a whole practice to another coach, an assistant, or your players, with no file and no account:
