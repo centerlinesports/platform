@@ -363,7 +363,7 @@ const G = {};
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-const APP_VERSION='2026.12.21.2';
+const APP_VERSION='2026.12.21.6';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -7343,7 +7343,7 @@ function v3Init(){
 }
 // The walls around the ice (boards, kickplate, glass, seats) and the arena for SCENE3D's shape. Built again when
 // the shape changes (hockey's Settings → Look → Rink size: NHL or International), see v3Tick.
-const v3Shape=()=>[SCENE3D.w,SCENE3D.h,SCENE3D.corner||0,SCENE3D.sig?SCENE3D.sig():''].join('x'); // sig: a pack's own scenery settings (volleyball's net height)
+const v3Shape=()=>[SCENE3D.w,SCENE3D.h,SCENE3D.corner||0,...(SCENE3D.sig?[SCENE3D.sig()]:[])].join('x'); // sig: a pack's own scenery settings (volleyball's net height)
 function v3Walls(){ const T=V3.T, scene=V3.scene, W=SCENE3D.w, H=SCENE3D.h, C=SCENE3D.corner||0;
   if(V3.walls){ scene.remove(V3.walls); V3.walls.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); }
   const walls=new T.Group(); V3.walls=walls; V3.shape=v3Shape(); scene.add(walls);
