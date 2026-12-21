@@ -345,6 +345,7 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Start + 0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed cuts, such as a runner who goes when the throw is made.
 - **⋯ More → Speed (Slow / Normal / Fast):** how quickly the player or ball travels along this line.
 - **⋯ More → Moves:** choose who travels along the line during animation. **Auto** (the default) picks the nearest player for runs, slides and shuffles, or the nearest ball for throws, pitches, ground balls and fly balls. You can pick a specific player or ball instead.
+- **⋯ More → 🎲 Vary (Off / Subtle / Lots)** (🔵 Coach and 🟣 Pro, lines a player moves along): the line you drew is the base pattern, and each run of the drill bends it a little, so the player swings a bit wider or cuts a bit earlier and is a touch faster or slower. The start and end never move, so passes still meet the player. With the line selected you see the widest and narrowest it can bend as faint dotted lines; while the drill plays, this run's path is dotted. **🎲 New look** plays it again with new paths. **📌 Keep this look** saves the path you just saw so every run repeats it (tap **📌 Kept ✕** to let it vary again). The line you drew is never changed.
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
