@@ -709,17 +709,23 @@ for (const dev of DEVICES) {
       // 🧍 Players' look: 🎮 Game (the HD model, painted uniforms) → Lifelike → Detailed → Simple, and the arena effects
       await page.waitForFunction(() => V3.hd || V3.hdFailed, null, { timeout: 15000 });
       ok(await page.evaluate(() => !!V3.hd && [...V3.objs.values()].some(e => e.game && e.g.getObjectByProperty('isSkinnedMesh', true) && e.stick.userData.low)), 'Game players are the HD skinned model with a flexing stick');
-      // 🪖 Helmets and goalie masks: each design is built on the head, and players in the same design share its geometry
+      // 🪖 Helmets and goalie masks: built on every head, and skaters share one geometry
       const gear = await page.evaluate(async () => { const out = [], wait = () => new Promise(r => setTimeout(r, 0)); if (!drill.objects.some(o => o.role === 'G')) out.push('nogoalie');
-        for (let i = 0; i < 4; i++) { settings.face3d = ['visor', 'cage', 'none', 'visor'][i]; settings.mask3d = GEAR3D.MASKS[i]; V3.sig = ''; V3.tick(); await wait();
+        for (let i = 0; i < 3; i++) { settings.face3d = ['visor', 'cage', 'none'][i]; V3.sig = ''; V3.tick(); await wait();
           const es = [...V3.objs.values()].filter(e => e.game && e.o.type === 'player'), sk = es.filter(e => !e.goalie).map(e => e.head.getObjectByName('gear')); out.push(es.length > 0 && es.every(e => e.head.getObjectByName('gear')) && new Set(sk.map(g => g.children[0].geometry)).size <= 1); }
-        delete settings.face3d; delete settings.mask3d; V3.sig = ''; return out.filter(x => x !== 'nogoalie'); });
-      ok(gear.length === 4 && gear.every(Boolean), 'the helmet with each face guard, and four masks: ' + gear.join());
+        delete settings.face3d; V3.sig = ''; return out.filter(x => x !== 'nogoalie'); });
+      ok(gear.length === 3 && gear.every(Boolean), 'the helmet with each face guard, and the goalie mask: ' + gear.join());
       const looks = [];
       for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
       ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());
       ok(await page.evaluate(() => V3.R.shadowMap.enabled && V3.mirror.visible && V3.fx.visible), 'arena effects on: shadows, mirror, lights');
       ok(await page.evaluate(() => !!V3.score && /^\d+:\d\d$/.test(V3.score.clock) && V3.scoreNow && V3.scoreNow.A + V3.scoreNow.B === 0), 'scoreboard shows a clock and 0-0 before Play');
+      // Player labels "… + first name below" show the first name under the 3D label too, like the flat rink
+      const subs = await page.evaluate(async () => { const o = G.drill.objects.find(o => o.type === 'player'); const keep = [o.pname, o.jersey, settings.labelMode];
+        o.pname = 'Sam Laroche'; o.jersey = '9'; settings.labelMode = 'jerseyName'; V3.sig = ''; V3.dirty = true; V3.tick(); await new Promise(r => setTimeout(r, 300));
+        const e = V3.objs.get(o.id), got = e && e.lab && e.lab.userData.sub; settings.labelMode = 'role'; V3.sig = ''; V3.tick(); await new Promise(r => setTimeout(r, 300));
+        const off = V3.objs.get(o.id).lab.userData.sub; [o.pname, o.jersey, settings.labelMode] = keep; V3.sig = ''; V3.tick(); return got + '|' + (off || ''); });
+      ok(subs === 'Sam|', '3D label shows the first name below only when Player labels asks for names: ' + subs);
       await page.evaluate(() => { settings.fx3d = false; V3.fxApply(); });
       ok(await page.evaluate(() => !V3.R.shadowMap.enabled && !V3.mirror.visible), 'arena effects off');
       await page.evaluate(() => { delete settings.fx3d; V3.fxApply(); });
@@ -1626,6 +1632,35 @@ for (const dev of DEVICES) {
     await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sSnd'), 'Settings → Playback has Sounds');
     ok(await p.locator('.sndboard li').count() >= 22, 'the sound board lists every hockey sound');
     await p.click('[data-act=soundOne][data-v="14"]'); ok(await p.evaluate(() => document.querySelectorAll('.sndboard li.on').length === 1), '▶︎ plays one sound');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '🎲 Vary: a skater line bends a little each run, ends fixed, a kept look repeats, saved with the plan', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(() => { openDrill(plan.drills[1].id); const l = G.drill.lines.find(x => x.kind === 'skate' && x.step === 1);
+      G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx();
+      const seg = !!document.querySelector('#ctxPop [data-act=varySet][data-v=lots]'); document.querySelector('#ctxPop [data-act=varySet][data-v=lots]').click();
+      const l2 = G.drill.lines.find(x => x.id === l.id), out = { seg, vary: l2.vary, preview: document.querySelectorAll('#uiLayer path[stroke-dasharray]').length };
+      const run = () => { animReset(true); animInit(); const tr = G.A.steps[0].tracks.find(t => t.l.id === l.id); return tr.S.pts; };
+      const a = run(), b = run(), base = lineGeom(l2.points).pts, e = q => q.x.toFixed(3) + ',' + q.y.toFixed(3);
+      out.ends = e(a[0]) === e(base[0]) && e(a.at(-1)) === e(base.at(-1)) && e(b.at(-1)) === e(base.at(-1));
+      out.differs = JSON.stringify(a) !== JSON.stringify(b) && JSON.stringify(a) !== JSON.stringify(base);
+      animDraw(); out.dots = !!document.querySelector('#varyRun path'); animReset(true);
+      G.varyUsed[l.id] = 777; G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); document.querySelector('#ctxPop [data-act=varyKeep][data-v="1"]').click();
+      out.seed = G.drill.lines.find(x => x.id === l.id).seed; out.kept = JSON.stringify(run()) === JSON.stringify(run());
+      const n = normDrill(JSON.parse(JSON.stringify(G.drill))).lines.find(x => x.id === l.id); out.saved = n.vary === 'lots' && n.seed === 777;
+      G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); document.querySelector('#ctxPop [data-act=varySet][data-v=off]').click();
+      const l3 = G.drill.lines.find(x => x.id === l.id); out.off = !l3.vary && !l3.seed && JSON.stringify(run()) === JSON.stringify(base); animReset(true);
+      G.settings.level = 'rookie'; applyLevel(); G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); out.rookieHidden = !document.querySelector('.vryln')?.offsetParent;
+      G.settings.level = 'pro'; applyLevel(); G.selection = null; G.ctxPop = null; renderCtx(); return out; });
+    ok(r.seg && r.vary === 'lots', '⋯ More → Vary → Lots saves l.vary: ' + r.vary);
+    ok(r.preview >= 2, 'selected line shows its widest and narrowest bends: ' + r.preview);
+    ok(r.ends, 'start and end stay where they were drawn'); ok(r.differs, 'each run gets a new path, not the drawn one');
+    ok(r.dots, 'this run\'s path is drawn dotted while playing');
+    ok(r.seed === 777 && r.kept, '📌 Keep saves the seed and the look repeats'); ok(r.saved, 'vary and seed survive export/import');
+    ok(r.off, 'Off clears it and the path is as drawn again'); ok(r.rookieHidden, 'hidden in 🟢 Rookie');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

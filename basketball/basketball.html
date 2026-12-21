@@ -362,7 +362,7 @@ const G = {};
 // The court drawing is in markup.js and the basketball-only controls are in ui.js.
 
 /* ================= sport pack: basketball ================= */
-const APP_VERSION='2026.12.21.5';
+const APP_VERSION='2026.12.21.6';
 // id names the saved data (IndexedDB 'basketballPlanner', localStorage 'basketballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Court: 94 × 50 feet drawn 200 units long (the length every planner uses), so FT units per foot.
@@ -1508,6 +1508,7 @@ function renderUI(){
     // A lane's width handle: on the edge of the wide end. Drag it out or in.
     if(K.wide){ const w=wideEdge(L,k); s+=`<g data-handle="${L.id}:w"><circle cx="${R1(w.x)}" cy="${R1(w.y)}" r="${R1(1.5*k)}" fill="#f59e0b" stroke="#fff" stroke-width=".45"/><path d="M${R1(w.x-w.px*.8*k)} ${R1(w.y-w.py*.8*k)}L${R1(w.x+w.px*.8*k)} ${R1(w.y+w.py*.8*k)}" stroke="#fff" stroke-width="${R1(.35*k)}" stroke-linecap="round"/></g>`; } }
   if(G.drag&&G.drag.type==='marq'&&G.drag.cur){ const a=G.drag.start,b=G.drag.cur; s+=`<rect x="${R1(Math.min(a.x,b.x))}" y="${R1(Math.min(a.y,b.y))}" width="${R1(Math.abs(a.x-b.x))}" height="${R1(Math.abs(a.y-b.y))}" fill="#3b82f6" fill-opacity=".08" stroke="#2563eb" stroke-width=".35" stroke-dasharray="1.4 .9"/>`; }
+  for(const f of G.hooks.ui) s+=f(sel);
   uiLayer.innerHTML=s;
 }
 // The far edge of a wide line (a lane): half-width 3 × size × width, as lineMarkup draws it.
@@ -1768,8 +1769,10 @@ function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); renderCap
 // drawer after the Plans panel is drawn, settings after Settings opens.
 // frame runs after each animation frame is drawn (sound.js listens); lead() gives seconds of
 // lead-in before a drill starts moving (the whistle), and videoAudio() an audio track for 🎬 Video.
+// ui: functions that add marks to the edit layer for the selection (vary.js: sample looks).
+// vary/newRun: vary.js's per-run paths, used by anim.js.
 // lineCtx: functions that add rows to a selected line's ⋯ More popover (sound.js: the line's sound, 🟣 Pro).
-G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null,lineCtx:[]};
+G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null,lineCtx:[],ui:[],vary:null,newRun:null};
 function renderAll(){ for(const f of G.hooks.pre) f(); surfFit(G.drill); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
 
 /* ---------- shared/planner/edit.js ---------- */
@@ -1989,15 +1992,16 @@ function buildTimeline(){
     const startPos=clone(pos), tracks=[], claimed=new Set();
     for(const l of G.drill.lines.filter(l=>l.step===s)){
       if(KIND[l.kind].still) continue; // a lane (or other marking) moves nothing
-      const S=lineGeom(l.points); if(S.len<0.3) continue;
+      // 🎲 vary.js: a line set to Vary gets this run's bent path and a small speed change.
+      const V=G.hooks.vary&&G.hooks.vary(l), S=V?V.S:lineGeom(l.points); if(S.len<0.3) continue;
       const p0=l.points[0]; let actor=null, puck=null;
       if(l.actor&&objById(l.actor)) actor=l.actor; else actor=nearestId(startPos,isSkate(l.kind)?mover:puckF,p0,R,claimed);
       if(actor) claimed.add(actor);
       if(isCarry(l.kind)){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
       const ao=actor&&objById(actor), res=ao&&ao.type==='resurfacer';
       // A kind with a fixed time (hockey's 🏒 Faceoff: whistle, lean in, drop) takes that long whatever its length.
-      const K=KIND[l.kind], move=K.dur?K.dur/(l.speed||1):Math.max(0.3,S.len/((res?7:K.speed)*(l.speed||1))), delay=Math.max(0,+l.delay||0), dur=delay+move;
-      tracks.push({l,S,actor,puck,dur,move,delay,res,trail:res&&ao.style==='trail'});
+      const K=KIND[l.kind], move=K.dur?K.dur/(l.speed||1):Math.max(0.3,S.len/((res?7:K.speed)*(l.speed||1)))*(V?V.tm:1), delay=Math.max(0,+l.delay||0), dur=delay+move;
+      tracks.push({l,S,actor,puck,dur,move,delay,res,trail:res&&ao.style==='trail',vary:!!V});
       const e=S.pts[S.pts.length-1];
       if(actor){ pos[actor]={x:e.x,y:e.y}; if(res){ const q=at(S,Math.max(0,S.len-1)); pos[actor].rot=Math.atan2(e.y-q.y,e.x-q.x)*180/Math.PI; } }
       if(puck) pos[puck]=carryPos(S,S.len);
@@ -2029,7 +2033,9 @@ function puckCarriers(pos,ghosts,flying){
   for(const q of pucks){ let best=null, bd=R; for(const o of people){ const p=pos[o.id]; const dd=Math.hypot(p.x-q.x,p.y-q.y); if(dd<=bd){ bd=dd; best=o.id; } } if(best) hl.add(best); }
   return hl;
 }
-function animInit(){ if(G.A) return true; if(!G.drill.lines.length){ toast('Draw some lines first'); return false; } G.A={steps:buildTimeline(),si:0,t:0,playing:false,once:false,done:false,shownSi:-1}; return true; }
+// 🎲 vary.js: a run that starts from the top gets new paths for lines set to Vary.
+function freshRun(){ if(G.A&&G.hooks.newRun&&G.hooks.newRun()) G.A.steps=buildTimeline(); }
+function animInit(){ if(G.A) return true; if(!G.drill.lines.length){ toast('Draw some lines first'); return false; } if(G.hooks.newRun) G.hooks.newRun(); G.A={steps:buildTimeline(),si:0,t:0,playing:false,once:false,done:false,shownSi:-1}; return true; }
 function animReset(quiet){ cancelAnimationFrame(G.raf); for(const f of G.hooks.stop||[]) f('reset'); G.A=null; G.frame=null; if(!quiet){ renderLines(); renderObjects(); renderUI(); renderAnimBar(); } }
 function animDraw(){ computeFrame(); if(G.A.shownSi!==G.A.si){ G.A.shownSi=G.A.si; renderLines(); renderUI(); } renderObjects(); renderAnimBar(); for(const f of G.hooks.frame) f(); }
 function startLoop(){ cancelAnimationFrame(G.raf); G.lastTs=performance.now(); animDraw(); G.raf=requestAnimationFrame(tick); }
@@ -2040,19 +2046,19 @@ function tick(now){
   if(G.A.t>=st.dur){
     if(G.A.once){ G.A.t=st.dur; G.A.playing=false; if(last) G.A.done=true; }
     else if(!last){ G.A.si++; G.A.t=-0.4; }
-    else if(G.loop){ if(G.A.t>=st.dur+1.2){ G.A.si=0; G.A.t=-0.4; } }
+    else if(G.loop){ if(G.A.t>=st.dur+1.2){ G.A.si=0; G.A.t=-0.4; freshRun(); } }
     else { G.A.t=st.dur; G.A.playing=false; G.A.done=true; }
   }
   animDraw(); if(G.A&&G.A.playing) G.raf=requestAnimationFrame(tick);
 }
 function animPlay(){ if(!animInit()) return; if(G.A.playing){ animPause(); return; }
-  if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; }
+  if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; freshRun(); }
   // From the very start, wait for the lead-in (sound.js: the whistle blows, then the drill moves).
   if(G.A.si===0&&G.A.t===0&&G.hooks.lead) G.A.t=-G.hooks.lead();
   G.A.once=false; G.A.playing=true; startLoop(); }
 function animPause(){ if(!G.A) return; G.A.playing=false; for(const f of G.hooks.stop||[]) f('pause'); cancelAnimationFrame(G.raf); renderAnimBar(); }
 function animNext(){ if(!animInit()) return; const st=G.A.steps[G.A.si];
-  if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; } else if(G.A.t>=st.dur-1e-6){ if(G.A.si<G.A.steps.length-1){ G.A.si++; G.A.t=0; } else { G.A.si=0; G.A.t=0; } }
+  if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; freshRun(); } else if(G.A.t>=st.dur-1e-6){ if(G.A.si<G.A.steps.length-1){ G.A.si++; G.A.t=0; } else { G.A.si=0; G.A.t=0; freshRun(); } }
   G.A.once=true; G.A.playing=true; startLoop(); }
 function animBack(){ if(!animInit()) return; G.A.playing=false; G.A.done=false; cancelAnimationFrame(G.raf);
   if(G.A.t>0.05) G.A.t=0; else if(G.A.si>0){ G.A.si--; G.A.t=0; } animDraw(); }
@@ -3281,9 +3287,9 @@ function openSettings(tab){
   <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default ${TERM.center} color.</p><div class="mgrid">
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
-  </div>${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D jerseys</h4><p class="note" style="margin-top:0">A school or team name across the front of the jersey (also on the 3D scoreboard), and a second color for stripes and numbers.</p><div class="mgrid">
-   <span>Team A</span><input type="text" id="sAw" value="${esc(t.A.word||'')}" maxlength="14" placeholder="e.g. VALOR"><input type="color" id="sAc2" value="${t.A.color2||'#ffffff'}">
-   <span>Team B</span><input type="text" id="sBw" value="${esc(t.B.word||'')}" maxlength="14" placeholder="e.g. EAGLES"><input type="color" id="sBc2" value="${t.B.color2||'#ffffff'}"></div></div>`:''}
+  </div>${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D jerseys</h4><p class="note" style="margin-top:0">A school or team name across the front of the jersey (also on the 3D scoreboard). It starts as the team’s name, and a second color for stripes and numbers.</p><div class="mgrid">
+   <span>Team A</span><input type="text" id="sAw" value="${esc(t.A.word||t.A.name||'Team A')}" maxlength="14" placeholder="e.g. Team A"><input type="color" id="sAc2" value="${t.A.color2||'#ffffff'}">
+   <span>Team B</span><input type="text" id="sBw" value="${esc(t.B.word||t.B.name||'Team B')}" maxlength="14" placeholder="e.g. Team B"><input type="color" id="sBc2" value="${t.B.color2||'#ffffff'}"></div></div>`:''}
   <div data-feat="roster"><h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn pri" data-act="team" data-v="players">👥 Open Team</button></div>
   <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option><option value="jerseyPos">Number + position (12F)</option><option value="jerseyPosName">Number + position + name</option></select></div></div></div>
@@ -3306,8 +3312,7 @@ function openSettings(tab){
    <span>Players</span><select id="sLook3d"><option value="game">🎮 Game (painted uniforms, game-style skating)</option><option value="lifelike">Lifelike (rigged 3D body)</option><option value="detailed">Detailed (helmets, numbered jerseys)</option><option value="simple">Simple (fastest)</option></select>
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest, no ice mirror)</option></select>
-   <span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>
-   <span>🥅 Goalie mask</span><select id="sMask3d"><option value="pro">Pro</option><option value="cateye">Classic cat-eye</option><option value="modern">Modern painted</option><option value="combo">Cage over helmet</option></select></div>
+   <span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select></div>
   <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
@@ -3318,12 +3323,12 @@ function openSettings(tab){
   $('#sLab').value=G.settings.labelMode||'role';
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
-  const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value; if($('#sAw')){ for(const k of ['A','B']){ t[k].word=$('#s'+k+'w').value.trim(); const c2=$('#s'+k+'c2'); if(c2.dataset.set) t[k].color2=c2.value; } }
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value; G.settings.mask3d=$('#sMask3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+  const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value; if($('#sAw')){ for(const k of ['A','B']){ const w=$('#s'+k+'w').value.trim(); t[k].word=w===t[k].name?'':w; const c2=$('#s'+k+'c2'); if(c2.dataset.set) t[k].color2=c2.value; } }
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
   if($('#sLook3d')){ $('#sLook3d').value=['game','lifelike','detailed','simple'].includes(G.settings.look3d)?G.settings.look3d:'game'; $('#sFx3d').value=G.settings.fx3d===false?'off':'on';
-    $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor'; $('#sMask3d').value=['cateye','modern','combo'].includes(G.settings.mask3d)?G.settings.mask3d:'pro';
-    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sMask3d']) $(id).addEventListener('change',upd); }
+    $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor';
+    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d']) $(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
@@ -3393,10 +3398,16 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.21.6',only:'hockey',items:()=>[
+  {v:'2026.12.21.8',only:'hockey',items:()=>[
+    '🪖 New 3D helmets in the 🎮 Game look: a vented helmet with the player’s number on both sides and the back, a clear visor and a chin strap. For youth teams, ⚙︎ Settings → Playback → Face guard puts a full cage on it.',
+    '🥅 New 3D goalie mask: a pro-style shell with a long chin, a cat-eye cage, a strapped backplate and a clear throat guard, painted in your team colors with the goalie’s number.']},
+  {v:'2026.12.21.7',only:'hockey',items:()=>[
     '🎮 Game look in 🧊 3D: game-style players with painted uniforms (number, name bar, sleeve numbers), a V-stride with crossovers, hockey stops with ice spray and skate marks, wrist, snap and slap shots and one-timers with a flexing stick, and pass catches. Tap 🧍 to switch looks; set Quality and Face guard (visor, cage, none) in ⚙︎ Settings → Playback.',
     '🏟 3D scoreboard: the clock starts when the drill plays, and a shot that goes in shows GOAL! and counts for the shooter’s team.',
-    '🧑‍🏫 The coach is on the ice in a track jacket with a clipboard and whistle. Put your school’s name on the jerseys in ⚙︎ Settings → Teams → 🧊 3D jerseys (for example VALOR).']},
+    '🧑‍🏫 The coach is on the ice in a track jacket with a clipboard and whistle. Put your school’s name on the jerseys in ⚙︎ Settings → Teams → 🧊 3D jerseys (for example VALOR; it starts as the team name).',
+    '👥 In 🧊 3D, Player labels that include names now show the first name below the label, as on the flat rink.']},
+  {v:'2026.12.21.6',items:()=>[
+    '🎲 Vary: a line a player moves along can change a little on each run, so the drill looks less robotic. Select the line, then ⋯ More → 🎲 Vary → Subtle or Lots. The start and end stay put, so passes still connect. 🎲 New look replays it with new paths, and 📌 Keep this look saves one you like. The line you drew never changes (🔵 Coach and 🟣 Pro).']},
   {v:'2026.12.21.5',items:()=>[
     '🗣 Read aloud: tap 🗣 Read on the play bar and ▶︎ Play reads the drill’s name and notes, then each step caption as its step starts, in your device’s own voice (works offline, no key). ⏸ Pause pauses it and ⏮ stops it. Pick ♀ Female or ♂ Male, the voice and the speed in ⚙︎ Settings → Playback.',
     `🎙 Your own voice: under a drill’s Notes, tap 🎙 Record and read the drill the way you’d say it on the ${TERM.surface}. ▶︎ Play then plays your recording for that drill. It stays on this device.`]},
@@ -7250,6 +7261,110 @@ G.hooks.settings.push(()=>{
   r.addEventListener('change',()=>{ saveSettings(); ACT.voiceHear(); });
 });
 
+/* ---------- shared/planner/vary.js ---------- */
+// 🎲 Vary: a skater's drawn line is the base pattern, and each run of the drill bends it a little,
+// so the skater curls a bit wider or cuts a bit earlier and is a touch faster or slower, the way
+// real players never skate a drill the same way twice. The drill still looks like the drill.
+//
+// Per line, in the selected line's ⋯ More (G.hooks.lineCtx):
+//   Vary  Off | Subtle | Lots      saved as l.vary = 'sub' | 'lots' (no key = Off)
+//   🎲 New look                     plays the drill again with new paths
+//   📌 Keep this look               saves the look you just saw as l.seed, so every run repeats it
+//                                   (🎲 on a kept line rolls a new kept look; ✕ lets it vary again)
+//
+// How: the saved points never change, so plans, imports, links and the editor are untouched.
+// anim.js asks G.hooks.vary(l) for each line while it builds the timeline. For a varied line we
+// take the drawn curve (densePts), and push every point sideways along the curve's normal by
+// d(s) = A·(c1·sin πs + c2·sin 2πs + c3·sin 3πs), s = share of the length gone. Every term is 0 at
+// s=0 and s=1, so the start and the end stay exactly where they were drawn: the skater still
+// starts at the player and still arrives where the pass goes. c1..c3 and a speed factor come from
+// a seeded random generator (mulberry32), so a seed always gives the same look. The seed for a
+// run is the line's kept l.seed, or the line's id mixed with G.varyRun, which anim.js asks us to
+// change (G.hooks.newRun) when a run starts from the top: Play from the start, ⟲ Loop going
+// round, ⏭ past the last step. G.varyUsed remembers each line's last seed for 📌 Keep.
+// A = Subtle up to 3.5 ft (7% of the line), Lots up to 8 ft (14%); speed ±5% or ±12%.
+//
+// While a drill plays, a varied line's path for this run is drawn as a thin dotted line next to
+// the drawn one (G.hooks.frame). With the line selected (not playing), the widest and narrowest
+// bends are shown faintly so you can see the range (G.hooks.ui).
+//
+// A pack opts in by importing this module after actions.js (before level.js) in main.js and dev.js;
+// every planner does.
+
+const VARY_LV={sub:{label:'Subtle',amp:3.5,share:.07,speed:.05},lots:{label:'Lots',amp:8,share:.14,speed:.12}};
+const canVary=l=>!!l&&isSkate(l.kind)&&l.points&&l.points.length>=2;
+const vrRand=a=>()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+const vrHash=s=>{ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; };
+const vrNewSeed=()=>(Math.random()*1e9|0)+1;
+G.varyRun=G.varyRun||vrNewSeed(); G.varyUsed={};
+const vrSeed=l=>l.seed?+l.seed:(vrHash(l.id)^G.varyRun)>>>0||1;
+
+// The path for one look: the drawn curve pushed sideways, ends fixed. Returns {pts, tm}.
+function varyPath(l,seed,force){
+  const lv=VARY_LV[l.vary]; const base=densePts(l.points); if(!lv||base.length<3) return null;
+  const n=base.length, cum=[0]; for(let i=1;i<n;i++) cum.push(cum[i-1]+Math.hypot(base[i].x-base[i-1].x,base[i].y-base[i-1].y));
+  const len=cum[n-1]; if(len<2) return null;
+  const r=vrRand(seed); let c1=r()*2-1, c2=(r()*2-1)*.6, c3=(r()*2-1)*.3; const tm=1+(r()*2-1)*lv.speed;
+  if(force) ({c1,c2,c3}=force); // the selected line's preview: the widest and narrowest bends
+  const A=Math.min(lv.amp,lv.share*len)/1.3;
+  // Normals from a tangent averaged over ±2 ft of the curve, so a tight turn doesn't flip them.
+  const vb=VIEWS.full, x0=vb.x+4.5, x1=vb.x+vb.w-4.5, y0=vb.y+4.5, y1=vb.y+vb.h-4.5;
+  let j0=0, j1=0; const out=[];
+  for(let i=0;i<n;i++){
+    while(cum[i]-cum[j0]>2) j0++; while(j1<n-1&&cum[j1]-cum[i]<2) j1++;
+    let tx=base[j1].x-base[j0].x, ty=base[j1].y-base[j0].y; const tl=Math.hypot(tx,ty)||1; tx/=tl; ty/=tl;
+    const s=cum[i]/len, d=Math.max(-1.3,Math.min(1.3,c1*Math.sin(Math.PI*s)+c2*Math.sin(2*Math.PI*s)+c3*Math.sin(3*Math.PI*s)))*A;
+    const p=i===0||i===n-1?base[i]:{x:base[i].x-ty*d,y:base[i].y+tx*d};
+    // Stay on the ice: a point pushed past the boards stops short of them (unless it was drawn there).
+    out.push(i===0||i===n-1?p:{x:Math.min(Math.max(p.x,Math.min(x0,base[i].x)),Math.max(x1,base[i].x)),y:Math.min(Math.max(p.y,Math.min(y0,base[i].y)),Math.max(y1,base[i].y))});
+  }
+  // A light smoothing pass takes out the kinks a tight inside turn can leave.
+  for(let k=0;k<2;k++) for(let i=1;i<n-1;i++) out[i]={x:(out[i-1].x+2*out[i].x+out[i+1].x)/4,y:(out[i-1].y+2*out[i].y+out[i+1].y)/4};
+  return {pts:out,tm};
+}
+
+// anim.js: the geometry and time factor for a line in this run (null = as drawn).
+G.hooks.vary=l=>{ if(!l.vary||!canVary(l)) return null; const seed=vrSeed(l), v=varyPath(l,seed); if(!v) return null;
+  G.varyUsed[l.id]=seed; return {S:resample(v.pts,0.4),tm:v.tm}; };
+// anim.js: a run starts from the top. True = rebuild the timeline (some line varies).
+G.hooks.newRun=()=>{ if(!G.drill.lines.some(l=>l.vary&&!l.seed)) return false; G.varyRun=vrNewSeed(); return true; };
+
+// ---- drawing ----
+const vrD=pts=>'M'+pts.filter((q,i)=>i%3===0||i===pts.length-1).map(q=>q.x.toFixed(1)+' '+q.y.toFixed(1)).join('L');
+// While playing: this run's path for the varied lines of the current step, dotted.
+G.hooks.frame.push(()=>{ const A=G.A; if(!A) return; const st=A.steps[A.si]; if(!st) return;
+  const key=A.si+':'+G.varyRun; let g=linesLayer.querySelector('#varyRun'); if(g&&g.dataset.k===key) return;
+  const s=st.tracks.filter(t=>t.l.vary&&t.vary).map(t=>`<path d="${vrD(t.S.pts)}" fill="none" stroke="${esc(t.l.color||'#111827')}" stroke-width=".55" stroke-dasharray=".2 1.3" stroke-linecap="round" opacity=".85"/>`).join('');
+  if(!g){ g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.id='varyRun'; g.setAttribute('pointer-events','none'); linesLayer.append(g); }
+  g.dataset.k=key; g.innerHTML=s; });
+// Selected (not playing): the widest and narrowest it can bend, faint, to show the range
+// (a kept line shows its kept look instead).
+G.hooks.ui.push(sel=>{ if(!G.A){ const g=linesLayer.querySelector('#varyRun'); if(g) g.remove(); } const l=sel&&sel.kind==='line'?sel.l:null; if(!l||G.A||!l.vary||!canVary(l)) return '';
+  const looks=l.seed?[[+l.seed]]:[[1,{c1:1,c2:0,c3:0}],[1,{c1:-1,c2:0,c3:0}]];
+  return looks.map(([sd,f])=>{ const v=varyPath(l,sd,f); return v?`<path d="${vrD(v.pts)}" fill="none" stroke="${esc(l.color||'#111827')}" stroke-width=".45" stroke-dasharray=".2 1.2" stroke-linecap="round" opacity=".55" pointer-events="none"/>`:''; }).join(''); });
+
+// ---- the controls in the line's ⋯ More ----
+G.hooks.lineCtx.push(l=>{ if(!canVary(l)) return '';
+  const cur=l.vary||'off', seg=[['off','Off'],['sub','Subtle'],['lots','Lots']].map(([v,t])=>`<button class="${v===cur?'on':''}" data-act="varySet" data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join('');
+  const on=!!l.vary, kept=!!l.seed;
+  return `<span data-feat="vary" class="vryln"><b title="Each run bends this skater’s path a little. Start and end stay put.">🎲 Vary</b><span class="cseg">${seg}</span>`+
+    (on?`<button class="btn" data-act="varyNew" title="${kept?'Pick a new look and keep it':'Play the drill again with new paths'}">🎲 New look</button>`+
+      (kept?`<button class="btn on" data-act="varyKeep" data-v="0" title="This look repeats every run. Tap to let it vary again.">📌 Kept · #${String(l.seed).slice(-4)} ✕</button>`
+           :`<button class="btn" data-act="varyKeep" data-v="1" title="Keep the look you just saw, every run"${G.varyUsed[l.id]?'':' disabled'}>📌 Keep this look</button>`):'')+`</span>`; });
+const vrLine=()=>{ const s=getSel(); return s&&s.kind==='line'&&canVary(s.l)?s.l:null; };
+ACT.varySet=b=>{ const l=vrLine(); if(!l) return; pushUndo(); const v=b.dataset.v; if(v==='off'){ delete l.vary; delete l.seed; } else l.vary=v; commit(); };
+ACT.varyNew=()=>{ const l=vrLine(); if(!l) return;
+  if(l.seed){ pushUndo(); l.seed=vrNewSeed(); commit(); renderCtx(); return; }
+  G.varyRun=vrNewSeed(); animReset(true); animPlay(); };
+ACT.varyKeep=b=>{ const l=vrLine(); if(!l) return; pushUndo();
+  if(b.dataset.v==='1'){ const s=G.varyUsed[l.id]; if(!s){ toast('Play the drill first, then keep the look you like'); return; } l.seed=s; toast('📌 Kept. This path repeats every run.'); }
+  else delete l.seed;
+  commit(); };
+
+const vrCss=document.createElement('style'); vrCss.id='varyCss';
+vrCss.textContent=`.vryln{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.vryln>b{margin-right:2px}.vryln .btn{min-height:34px;padding:4px 10px;font-size:13px}.vryln .btn.on{background:#eff6ff;border-color:#2563eb;color:#1e3a8a}`;
+document.head.append(vrCss);
+
 /* ---------- shared/planner/level.js ---------- */
 // 🟢 Rookie, 🔵 Coach, 🟣 Pro: how much of the app shows.
 // A display setting only. Nothing is paid for or locked, a hidden feature keeps its data
@@ -7288,6 +7403,7 @@ const FEATURES=[
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
   {id:'sound',min:'coach',say:'🔊 Drill sounds: whistle, passes, shots, saves',has:()=>!!document.querySelector('#btnSound'),sel:['#btnSound','[data-feat~=sound]']},
+  {id:'vary',min:'coach',say:'🎲 Vary a skater’s path a little on each run',has:()=>!!G.hooks.vary,sel:['[data-feat~=vary]']},
   {id:'voice',min:'coach',say:'🗣 Read aloud: the drill notes and step captions while it plays',has:()=>!!document.querySelector('#btnVoice'),sel:['#btnVoice','[data-feat~=voice]']},
   {id:'soundline',min:'pro',say:'🔊 Pick a line’s sound by hand',has:()=>!!document.querySelector('#btnSound'),sel:['[data-feat~=soundline]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},

@@ -72,7 +72,7 @@ const mix=(a,b,t)=>{ const A=hex(a), B=hex(b); return '#'+A.map((v,i)=>Math.roun
 export function v3Colors(k,o){ const t=(G.settings.teams||{})[o.team]||{}, main=k.jersey, dark=textOn(main)==='#fff';
   const second=t.color2||(dark?'#ffffff':'#0f172a'), third=mix(main,'#000000',dark?.45:.62);
   const home=(G.settings.teams||{}).A||{};
-  return {main,second,third,pants:dark?mix(main,'#000000',.62):'#141a26',name:second,team:(t.name||'C').trim(),word:String((k.coach?home.word:t.word)||'').trim().toUpperCase()}; }
+  return {main,second,third,pants:dark?mix(main,'#000000',.62):'#141a26',name:second,team:(t.name||'C').trim(),word:String((k.coach?home.word||home.name:t.word||t.name)||'').trim().toUpperCase().slice(0,14)}; }
 // Texture layout (make-athlete-hd.mjs): body u 0-.875 v 0-.6 (front seam at u 0, the back's middle
 // at .4375), sleeves v .62-.80, socks v .81-.90, breezers v .91-.995 (left leg u 0-.4375, right
 // .4375-.875), visor u .885-.985 v .02-.12, helmet shell u .885-.985 v .14-.3. Drawn on a 1024
@@ -164,8 +164,8 @@ export function v3FigureGame(o){
   if(k.coach){ if(e.stick){ j.root.remove(e.stick); e.stick=null; } e.coachG=true; }
   if(e.stick){ j.root.remove(e.stick); e.stick=v3GameStick(k,o,C); j.root.add(e.stick); }
   return e; }
-// 🪖 The helmet or goalie mask (settings.mask3d), with the jersey's own number on it.
-function v3Gear(k,C,face){ const q=v3QV(), id=k.goalie?G.settings.mask3d:'vented';
+// 🪖 The helmet (settings.face3d: visor, cage or none) or goalie mask, with the jersey's own number on it.
+function v3Gear(k,C,face){ const q=v3QV(), id=k.goalie?'pro':'vented';
   return GEAR3D.make(V3.T,{kind:k.goalie?'mask':'helm',id,face,num:k.off?'':k.num,word:(C.word||C.team[0]||'C').toUpperCase().slice(0,8),W:q.gear,
     colors:{shell:k.helmet,main:C.main,second:C.second,third:C.third,skin:k.skin}}); }
 // A stick in two parts: the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.

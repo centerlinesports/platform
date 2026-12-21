@@ -56,6 +56,7 @@ import '../../shared/planner/gear3d.js';
 import '../../shared/planner/game3d.js';
 import '../../shared/planner/sound.js';
 import '../../shared/planner/voice.js';
+import '../../shared/planner/vary.js';
 import '../../shared/planner/level.js';
 import '../../shared/planner/tutorials.js';
 import '../../shared/planner/stats.js';
