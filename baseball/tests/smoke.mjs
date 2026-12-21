@@ -403,7 +403,7 @@ for (const dev of DEVICES) {
     await page.click('#camSeg [data-v=flat]');
   });
 
-  await test(D, '🧊 3D: ballpark per field size, pitch and swing, grounder hops, cameras', async () => {
+  await test(D, '🧊 3D: ballpark per field size, pitch and swing, grounder hops, cameras, men/women/mixed', async () => {
     await page.evaluate(() => { const x = BS_PACK.find(e => e.id === 'bp-63'), d = JSON.parse(JSON.stringify(x.drill)); d.id = 'b3d'; plan.drills.push(d); openDrill('b3d'); });
     await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
     // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
@@ -417,6 +417,15 @@ for (const dev of DEVICES) {
         A.si = 1; const tr = A.steps[1].tracks.find(t => t.l.kind === 'grounder'); for (let i = 1; i < 20; i++) { A.t = .3 + (tr.dur - .3) * i / 20; animDraw(); await wait(); out.push(b.g.visible ? b.g.position.y : -1); } return out; });
       ok(h.every(y => y >= 0) && Math.max(...h.slice(3, 10)) > .8 && Math.max(...h.slice(-3)) < Math.max(...h.slice(3, 10)), h.map(x => x.toFixed(2)).join());
       await page.evaluate(() => { settings.diamond = 'sb'; }); await page.waitForFunction(() => V3.shape.includes('sb'));
+      await page.evaluate(() => { settings.diamond = 'll'; }); await page.waitForFunction(() => V3.shape.includes('ll'));
+      // ♂ Men → ♀ Women (softball field, yellow ball) → ⚥ Mixed (keeps the field) → ♂ Men (back to the baseball size)
+      const who = () => page.evaluate(() => { const f = [...V3.objs.values()].filter(e => e.arms && e.o.type === 'player'); return { d: settings.diamond, t: document.querySelector('[data-act=bs3who]').textContent, w: f.filter(e => e.tail).length, n: f.length }; });
+      const pick = async (shape, tails) => { await page.click('#v3bar [data-act=bs3who]'); await page.waitForFunction(([shape, tails]) => { const w = [...V3.objs.values()].filter(e => e.tail && e.o.type === 'player').length; return V3.shape.includes(shape) && (tails === 'some' ? w > 0 && w < 11 : w === tails); }, [shape, tails]); return who(); };
+      await page.evaluate(() => { settings.diamond = 'mid'; }); await page.waitForFunction(() => V3.shape.includes('mid'));
+      let w = await who(); ok(/Men/.test(w.t) && w.w === 0, JSON.stringify(w));
+      w = await pick('sb', 11); ok(/Women/.test(w.t) && w.d === 'sb', JSON.stringify(w));
+      w = await pick('sb', 'some'); ok(/Mixed/.test(w.t) && w.d === 'sb', JSON.stringify(w));
+      w = await pick('mid', 0); ok(/Men/.test(w.t) && w.d === 'mid', JSON.stringify(w));
       await page.evaluate(() => { settings.diamond = 'll'; }); await page.waitForFunction(() => V3.shape.includes('ll'));
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
