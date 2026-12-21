@@ -25,12 +25,12 @@ B.tube({keys:[[3.02,0,.42,.52],[3.16,0,.455,.56],[3.4,.0,.45,.545],[3.7,.01,.475
 for(const z of [-.74,.74]){ const s=Math.sign(z);
   B.tube({cz:z+s*.05,keys:[[4.33,0,.235,.225],[4.31,0,.262,.252],[4.38,0,.268,.258],[4.6,0,.285,.27],[4.78,0,.335,.31],[4.95,0,.38,.345],[5.1,0,.365,.325],[5.21,0,.27,.24],[5.26,0,.12,.1],[5.265,0,.01,.01]],nu:20,sub:1,part:PART.padcap,uv:(a,v,p)=>[around(a)*.75,.48+.12*(5.27-p.y)/.96],bump:(a,y)=>.008*Math.sin(a*6+y*14)*gauss(y,4.55,.15),
     weight:p=>{ const c=.3*sm(4.75,5.15,p.y); return {['sh'+S(z)]:1-c,chest:c}; }});
-  B.arm(z,{k:1.1,from:.75,delt:0}); B.hand(z,{part:PART.glove,k:1.14});
+  B.arm(z,{k:1.1,from:.75,delt:0}); B.hand(z,{part:PART.glove,k:1.02});
   B.tube({cz:z,part:PART.glove,nu:14,sub:1,keys:[[Y.hand-.02,0,.115,.09],[Y.hand+.06,0,.122,.104],[Y.hand+.17,0,.132,.115],[Y.hand+.18,0,.1,.09]],weight:p=>{ const h=1-sm(Y.hand-.02,Y.hand+.12,p.y); return {['hand'+S(z)]:h,['el'+S(z)]:1-h}; }});
   // Tape or a sweatband at the elbow, on some players.
   B.tube({cz:z,part:PART.band,nu:16,sub:1,keys:[[Y.el-.3,.01,.18,.17],[Y.el-.29,.01,.2,.19],[Y.el-.1,.0,.19,.18],[Y.el-.09,0,.16,.15]],weight:()=>({['el'+S(z)]:1})}); }
 // Pants: hips and seat, then tight legs over the thigh and knee pads, ending below the knee. A belt.
-B.tube({keys:[[2.4,-.01,.27,.4,.2],[2.58,-.02,.385,.53,.2],[2.8,-.02,.425,.575,.15],[2.98,-.01,.435,.565],[3.1,0,.44,.55],[3.14,0,.43,.53]],nu:32,sub:1,part:PART.cloth,uv:(a,v,p)=>[around(a)*.75,.62+.03*(3.14-p.y)/.74],bump:(a,y)=>.06*gauss(Math.abs(a),2.55,.42)*gauss(y,2.75,.17),
+B.tube({keys:[[2.4,-.05,.25,.4,.2],[2.58,-.07,.34,.53,.2],[2.8,-.045,.4,.575,.15],[2.98,-.01,.435,.565],[3.1,0,.44,.55],[3.14,0,.43,.53]],nu:32,sub:1,part:PART.cloth,uv:(a,v,p)=>[around(a)*.75,.62+.03*(3.14-p.y)/.74],bump:(a,y)=>.06*gauss(Math.abs(a),2.55,.42)*gauss(y,2.75,.17),
   weight:p=>{ const l=1-sm(2.62,3.02,p.y), m=Math.min(1,.5+Math.abs(p.z)/.5); return {spine:1-l,['hip'+S(p.z)]:l*m,['hip'+S(-p.z)]:l*(1-m)}; }});
 B.tube({keys:[[3.02,0,.4,.5],[3.02,0,.452,.57],[3.11,0,.455,.565],[3.12,0,.4,.5]],nu:32,sub:1,part:PART.dark,weight:()=>({spine:1})});
 B.solid(new THREE.BoxGeometry(.05,.1,.16),PART.mask,{spine:1},new THREE.Matrix4().makeTranslation(.455,3.065,0));

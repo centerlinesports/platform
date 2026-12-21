@@ -102,7 +102,9 @@ const stageCenter = async page => {
 
 const BROWSER = process.env.BROWSER || 'chromium';
 const isWebKit = BROWSER === 'webkit';
-const browser = await (isWebKit ? webkit : chromium).launch();
+// WEBGL=1 turns on software WebGL in Chromium so the 🧊 3D checks run headless (slow: CI leaves it off, and
+// the test then checks the no-WebGL message instead).
+const browser = await (isWebKit ? webkit : chromium).launch(!isWebKit && process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
 console.log(`Browser: ${BROWSER}`);
 // A new device opens on the Playbook tab. Most tests below are about practice plans, so they
 // start on the Practice tab as a returning coach would; the Playbook tests open it themselves.
@@ -395,6 +397,29 @@ for (const dev of DEVICES) {
       ok(f.inside && Math.max(f.w, f.h) > 0.85, `${v}: ${JSON.stringify(f)}`);
     }
     await page.click('#camSeg [data-v=flat]');
+  });
+
+  await test(D, '🧊 3D: Lifelike and Simple football players', async () => {
+    await page.evaluate(() => { const x = FP_PACK.find(e => e.id === 'pp-slantflat'), d = JSON.parse(JSON.stringify(x.drill)); d.id = 'f3d'; plan.drills.push(d); openDrill('f3d'); });
+    await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
+    // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
+    await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    if (await page.evaluate(() => cam === '3d')) {
+      // 🧍 Lifelike is the default look and loads its model; the button switches to Simple and back.
+      await page.waitForFunction(() => V3.ath || V3.athFailed, null, { timeout: 20000 });
+      const look = () => page.evaluate(() => ({ ath: !!V3.ath, body: [...V3.objs.values()].filter(e => e.ath).length, bar: document.querySelector('#v3bar').textContent }));
+      await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 });
+      const l1 = await look(); ok(l1.ath && l1.body >= 5 && /Lifelike/.test(l1.bar), JSON.stringify(l1));
+      await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click());
+      await page.waitForFunction(() => ![...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 }); ok(/Simple/.test((await look()).bar), 'Simple look');
+      await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click());
+      await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 });
+      await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
+      await page.evaluate(() => document.querySelector('#camSeg [data-v=flat]').click());
+    }
+    ok(await page.evaluate(() => cam === 'flat'), 'back to Flat');
+    ok(page.errors.length === 0, page.errors.join('; '));
+    await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.id !== 'f3d'); openDrill(plan.drills[0].id); });
   });
 
   await test(D, 'double-click a text box to type in place', async () => {

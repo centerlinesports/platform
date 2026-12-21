@@ -29,10 +29,10 @@ export function makeBody({shZ=.66,hipZ=.36}={}){
   const bones={}, bone=(name,parent,x,y,z)=>{ const b=new THREE.Bone(); b.name=name; b.position.set(x,y,z); if(parent) bones[parent].add(b); bones[name]=b; };
   bone('root',null,0,0,0);
   for(const [s,z] of [['L',-hipZ],['R',hipZ]]){ bone('hip'+s,'root',0,HIP,z); bone('knee'+s,'hip'+s,0,-THIGH,0); bone('ankle'+s,'knee'+s,0,-SHIN,0); }
-  bone('spine','root',0,HIP,0); bone('chest','spine',0,1,0); bone('neck','chest',0,1.04,0); bone('head','neck',0,.24,0);
+  bone('spine','root',0,HIP,0); bone('chest','spine',0,1,0); bone('neck','chest',0,1.04,0); bone('head','neck',0,.19,0);
   for(const [s,z] of [['L',-shZ],['R',shZ]]){ bone('sh'+s,'chest',0,.97,z); bone('el'+s,'sh'+s,0,-UPPER,0); bone('hand'+s,'el'+s,0,-FORE,0); }
   const order=Object.keys(bones), idx=n=>order.indexOf(n); bones.root.updateMatrixWorld(true);
-  const Y={hip:HIP,knee:HIP-THIGH,ankle:FOOT,sh:HIP+1.97,el:HIP+1.97-UPPER,hand:HIP+1.97-UPPER-FORE,neck:HIP+2.04,head:HIP+2.28}, shz=shZ, hz=hipZ;
+  const Y={hip:HIP,knee:HIP-THIGH,ankle:FOOT,sh:HIP+1.97,el:HIP+1.97-UPPER,hand:HIP+1.97-UPPER-FORE,neck:HIP+2.04,head:HIP+2.23}, shz=shZ, hz=hipZ;
   const P=[],N=[],UV=[],SI=[],SW=[],PT=[],IX=[], WHITE=[.985,.985];
   function put(p,n,uv,w,part){ const e=Object.entries(w).filter(([,v])=>v>4e-3).sort((a,b)=>b[1]-a[1]).slice(0,4), s=e.reduce((a,[,v])=>a+v,0)||1;
     P.push(p.x,p.y,p.z); N.push(n.x,n.y,n.z); UV.push(uv[0],uv[1]); PT.push(part); for(let k=0;k<4;k++){ SI.push(e[k]?idx(e[k][0]):0); SW.push(e[k]?e[k][1]/s:0); } return P.length/3-1; }
@@ -64,7 +64,7 @@ export function makeBody({shZ=.66,hipZ=.36}={}){
   const side=z=>z<0?'L':'R';
   // Bare arm from the shoulder to the wrist: deltoid, biceps, triceps, forearm. k: how thick.
   function arm(z,{k=1,from=1,part=PART.arm,uv,delt=1}={}){ const S=side(z), y=Y.sh, s=Math.sign(z), W=p=>{ const e=1-sm(Y.el-.12,Y.el+.12,p.y), h=1-sm(Y.hand-.02,Y.hand+.1,p.y), c=.35*sm(y+.02,y+.24,p.y); return {['hand'+S]:h,['el'+S]:e*(1-h),['sh'+S]:(1-e)*(1-c),chest:c}; };
-    const keys=[[Y.hand-.06,.0,.1,.075],[Y.hand+.05,0,.098,.08],[Y.hand+.22,0,.115,.1],[Y.hand+.45,.01,.15,.14],[Y.hand+.66,.015,.175,.165],[Y.el-.05,0,.16,.155],[Y.el+.06,0,.158,.155],[Y.el+.25,.01,.18,.165],[Y.el+.48,.015,.205,.185],[Y.el+.68,.01,.205,.195],[y-.16,0,.235,.225],[y-.02,-.01,.24,.225],[y+.08,-.015,.2,.19],[y+.14,-.02,.13,.13],[y+.165,-.02,.02,.02]].map(q=>[q[0],q[1],q[2]*k,q[3]*k]);
+    const keys=[[Y.hand-.06,.0,.1,.075],[Y.hand+.05,0,.098,.08],[Y.hand+.22,0,.115,.1],[Y.hand+.45,.01,.15,.14],[Y.hand+.66,.015,.175,.165],[Y.el-.05,0,.16,.155],[Y.el+.06,0,.158,.155],[Y.el+.25,.01,.18,.165],[Y.el+.48,.015,.205,.185],[Y.el+.68,.01,.205,.195],[y-.18,0,.228,.212],[y-.04,-.01,.232,.208],[y+.06,-.02,.2,.178],[y+.125,-.02,.135,.125],[y+.15,-.02,.02,.02]].map(q=>[q[0],q[1],q[2]*k,q[3]*k]);
     const f=rings(keys,{cz:z,bump:(a,yy)=>{ const d=Math.abs(a), o=wrap(a-s*Math.PI/2); return k*(.028*gauss(d,0,.6)*gauss(yy,Y.el+.5,.17)+.024*gauss(d,Math.PI,.6)*gauss(yy,Y.el+.62,.2)+.045*delt*gauss(o,0,.8)*gauss(yy,y-.08,.17)+.02*gauss(o,.3,.6)*gauss(yy,Y.el-.25,.15)); }});
     const all=steps(keys,1), n=keys.length-1, vs=all.filter((v,i)=>keys[Math.min(n,Math.round(v*n))][0]<=y+.24&&v<=from+1e-6); surf({f,nu:16,vs,part,weight:W,uv}); }
   // Hand: palm, four slightly curled fingers and a thumb. The palm faces the body.

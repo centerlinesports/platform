@@ -51,8 +51,8 @@ export function v3Kit(o){ const off=o.type==='ref'||o.type==='linesman', coach=o
   const jersey=off?'#f8fafc':coach?(o.color||'#334155'):(o.color||teamColor(o.team)), dark=textOn(jersey)==='#fff', trim=off?'#111827':dark?'#ffffff':'#0f172a';
   const r=rosterOf&&rosterOf(o), num=off?String(((o.num||1)*11+(o.type==='ref'?4:50))%99):coach?'':String(r&&r.num?r.num:(o.num?((o.role==='D'?2:goalie?30:10)+o.num*7)%99||9:9));
   const h=hash(o.id||o.num||'x');
-  return {off,coach,goalie,ref:o.type==='ref',jersey,dark,trim,num,skin:SKINS[h%SKINS.length],hair:HAIR[(h>>3)%HAIR.length],
-    pants:off?'#0b0f17':coach?'#1f2937':'#121826', sock:off?'#0b0f17':coach?'#1f2937':jersey, helmet:off?'#111827':coach?HAIR[(h>>3)%HAIR.length]:goalie?'#f8fafc':(dark?jersey:'#0f172a'),
+  return {off,coach,goalie,ref:o.type==='ref',jersey,dark,trim,num,skin:SKINS[h%SKINS.length],hair:HAIR[(h>>>3)%HAIR.length],
+    pants:off?'#0b0f17':coach?'#1f2937':'#121826', sock:off?'#0b0f17':coach?'#1f2937':jersey, helmet:off?'#111827':coach?HAIR[(h>>>3)%HAIR.length]:goalie?'#f8fafc':(dark?jersey:'#0f172a'),
     glove:off?SKINS[h%SKINS.length]:coach?'#334155':dark?jersey:'#111827'}; } // officials go bare-handed, so the puck shows in the referee's hand
 // The jersey as a texture: body (u 0-.875, v 0-.6, v=0 at the collar, u=.4375 the middle of the
 // back), sleeves (v .62-.86) and a white corner for every other part. Number on the back,

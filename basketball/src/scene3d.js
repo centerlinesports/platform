@@ -230,8 +230,8 @@ const bb3Group=key=>{ const e=V3.objs.get(key); if(e) return e.g; const g=/^g\d+
 // Between the hands of player id, in drill units: {x, y, h}. Read from the figure's own arms, so the ball
 // goes wherever the pose takes them.
 function bb3Hands(id,F){ const e=V3.objs.get(id); if(!e||!e.arms) return null; const T=V3.T, p=(F&&F.pos[id])||e.o; e.g.updateWorldMatrix(true,true);
-  if(e.ath&&!e.grip) return null;
-  const m0=e.ath&&e.grip.clone(), [l,r]=e.ath?[m0,m0]:e.arms.map(a=>a.userData.el.localToWorld(new T.Vector3(.1,-1.3,0))), a=bb3Scan().act.get(id), one=!e.ath&&a&&a.k==='shoot'&&a.lay?v3Clamp((a.q-.4)/.3,0,1)*.5:0, m=l.lerp(r,.5+one), g=e.g.position;
+  // Lifelike: where the palms meet (e.grip), or out in front of the chest for a ball on its way in.
+  const h0=V3.head.get(id)||0, m0=e.ath&&(e.grip?e.grip.clone():new T.Vector3(e.g.position.x+Math.cos(h0)*1.3*e.g.scale.x,4.35*e.g.scale.x,e.g.position.z+Math.sin(h0)*1.3*e.g.scale.x)), [l,r]=e.ath?[m0,m0]:e.arms.map(a=>a.userData.el.localToWorld(new T.Vector3(.1,-1.3,0))), a=bb3Scan().act.get(id), one=!e.ath&&a&&a.k==='shoot'&&a.lay?v3Clamp((a.q-.4)/.3,0,1)*.5:0, m=l.lerp(r,.5+one), g=e.g.position;
   let x=p.x+m.x-g.x, y=p.y+m.z-g.z, h=m.y; if(one) h+=BB3_R*2*one;
   // On the dribble: beside the dribble hand and a step ahead, down to the floor and back up.
   const db=e.P.db||0; if(db>.01){ const u=a&&a.k==='drib'?e.P.dt=a.t*BB3_DPS:e.P.dt||0, dir=V3.head.get(id)||0, s=v3Size(), fw=1.35*s, sd=(e.P.side||1)*1.0*s, top=2.95*s;
@@ -294,22 +294,22 @@ function bb3Paint(x,k,C){ const W=768, women=k.w, band=(y0,y1,c,x0=0,x1=W)=>{ x.
     for(const c of [192,576]) cut(c,60,66,102); seam(c=>cut(c,0,92,62)); cut(384,0,92,24); band(0,8,k.skin); }
   x.restore();
   // Shorts: waistband, side panels (left leg's outside at 96, right leg's at 672) and a hem stripe.
-  const sh=k.coach?'#1b2130':C.main; band(532,820,sh); if(!k.coach){ band(532,545,C.second); band(545,549,C.third); for(const c of [192,576]) band(549,594,C.second,c-26,c+26); for(const c of [96,672]){ band(594,820,C.second,c-27,c+27); band(594,820,C.third,c-15,c+15); } band(797,803,C.third); band(803,812,C.second); }
+  const sh=k.coach?'#1b2130':C.main; band(532,820,sh); if(!k.coach){ band(532,539,C.second); band(539,542,C.third); for(const c of [192,576]) band(549,594,C.second,c-26,c+26); for(const c of [96,672]){ band(594,820,C.second,c-27,c+27); band(594,820,C.third,c-15,c+15); } band(797,803,C.third); band(803,812,C.second); }
   band(838,924,'#f8fafc'); band(849,856,C.main); band(860,863,C.main);
   // Cloth: folds down the sides and shorts, a fine mesh.
   x.save(); for(const [c,w,a,y0,y1] of [[192,70,.14,170,512],[576,70,.14,170,512],[0,60,.1,594,820],[384,60,.1,594,820],[768,60,.1,594,820],[250,40,.08,594,820],[520,40,.08,594,820]]){ const g=x.createLinearGradient(c-w,0,c+w,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.5,`rgba(0,0,0,${a})`); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(c-w,y0,w*2,y1-y0); }
   x.globalAlpha=.05; x.fillStyle='#000'; for(let y=170;y<820;y+=6) for(let i=(y/6%2)*3;i<W;i+=6) x.fillRect(i,y,2,2); x.restore(); }
 const BB3_LIFE={name:'basketball',top:7.15,pose:bb3Pose,life:bb3Life,paint:bb3Paint,key:k=>'bb'+k.w,rough:[.58,[[0,0,.75,1,.86]]],scale:k=>k.w?.95:k.coach?.97:1.02,
   kit:o=>{ const same=G.drill.objects.filter(p=>p.type==='player'&&p.team===o.team), i=Math.max(0,same.findIndex(p=>p.id===o.id)), k=v3AthKit(o,[3,11,24,32,5,14,21,0,42,33,10,23,1,44,15][(i*2+(o.team==='B'?1:0))%15]); k.w=SCENE3D.gender(o)==='w'; return k; },
-  parts:(k,C)=>{ const h=k.h, team=C.main, shoe=['#f8fafc','#f8fafc',team,'#14181f'][(h>>2)%4], fold=['shell','mask','visor','dark'], hair=k.coach?'hairShort':k.w?(h%4===0?'hairBig':'hairTail'):['hairShort','hairShort','hairBig','hairShort','bald','hairBig'][(h>>4)%6];
-    for(const n of ['hairShort','hairBig','hairTail']) if(n!==hair&&!(hair==='hairTail'&&n==='hairShort')) fold.push(n); if(k.coach||(h>>3)%5) fold.push('band'); if(k.coach||(h>>1)%4) fold.push('sleeve'); if(k.coach||(h>>6)%2) fold.push('glove');
-    const tights=!k.coach&&(h>>7)%5===0; return {pal:{skin:k.skin,arm:k.coach?C.main:k.skin,leg:k.coach?'#1b2130':tights?'#14181f':k.skin,shoe,sole:'#e8ecf1',accent:shoe===team?'#f8fafc':team,white:'#f8fafc',hairShort:k.hair,hairBig:k.hair,hairTail:k.hair,band:C.second,sleeve:C.dark?C.second:'#14181f',glove:C.second},fold,shape:k.coach?BB3_SHAPES.coach:k.w?BB3_SHAPES.w:undefined,shapeKey:k.coach?'coach':k.w?'w':'',shZ:k.w?.54:.61}; }};
+  parts:(k,C)=>{ const h=k.h, team=C.main, shoe=['#f8fafc','#f8fafc',team,'#14181f'][(h>>>2)%4], fold=['shell','mask','visor','dark'], hair=k.coach?'hairShort':k.w?(h%4===0?'hairBig':'hairTail'):['hairShort','hairShort','hairBig','hairShort','bald','hairBig'][(h>>>4)%6];
+    for(const n of ['hairShort','hairBig','hairTail']) if(n!==hair&&!(hair==='hairTail'&&n==='hairShort')) fold.push(n); if(k.coach||(h>>>3)%5) fold.push('band'); if(k.coach||(h>>>1)%4) fold.push('sleeve'); if(k.coach||(h>>>6)%2) fold.push('glove');
+    const tights=!k.coach&&(h>>>7)%5===0; return {pal:{skin:k.skin,arm:k.coach?C.main:k.skin,leg:k.coach?'#1b2130':tights?'#14181f':k.skin,shoe,sole:'#e8ecf1',accent:shoe===team?'#f8fafc':team,white:'#f8fafc',hairShort:k.hair,hairBig:k.hair,hairTail:k.hair,band:C.second,sleeve:C.dark?C.second:'#14181f',glove:C.second},fold,shape:k.coach?BB3_SHAPES.coach:k.w?BB3_SHAPES.w:undefined,shapeKey:k.coach?'coach':k.w?'w':'',shZ:k.w?.54:.61}; }};
 function bb3Lifelike(o){ const e=v3AthFigure(o,BB3_LIFE); return e; }
 // Hands on the ball. Where the pose's palms meet is where the ball goes (e.grip, read by bb3Hands); then each
 // palm is put on its side of it: the shooting hand behind and under, the guide hand on the side.
 function bb3Life(e){ const T=V3.T, S=bb3Scan(), id=e.o.id, a=S.act.get(id)||{}, P=e.P, s=e.g.scale.x, R=BB3_R*.96, now=bb3Now(), has=S.has.has(id)||(a.k==='shoot'&&a.w<0)||((a.k==='pass'||a.k==='give')&&a.w<.05), db=P.db||0; let moving=false;
   const h=-e.g.rotation.y-e.body.rotation.y-e.chest.rotation.y-e.up.rotation.y, fx=Math.cos(h), fz=Math.sin(h), at=(c,f,u,r)=>({x:c.x+(fx*f-fz*r)*R,y:c.y+u*R,z:c.z+(fz*f+fx*r)*R});
-  e.grip=null;
+  e.up.rotation.z-=.1*(e.mv||0); e.grip=null;
   if(has){ const l=v3AthPalm(e,0), r=v3AthPalm(e,1), c=l.lerp(r,a.lay?v3Clamp(.5+(a.q-.4)*1.6,.5,1):.5); if(a.lay&&a.q>.5) c.y+=R*bb3Sm(.5,.8,a.q); c.x+=fx*R*.25; c.z+=fz*R*.25; e.grip=c; const k=1-db;
     if(a.k==='shoot'&&!a.lay){ const u=bb3Sm(.3,.7,a.q); v3AthReach(e,1,at(c,-.45*u,-.75*u-.1,.95-.55*u),k,[.5,-.8,.25]); v3AthReach(e,0,at(c,0,0,-1),k*(1-.0*u),[.2,-.8,.5]); }
     else if(a.lay&&a.q>.4){ v3AthReach(e,1,at(c,0,-1,.1),k); } else { v3AthReach(e,1,at(c,-.25,-.1,.97),k,[-.35,-.8,.7]); v3AthReach(e,0,at(c,-.25,-.1,-.97),k,[-.35,-.8,.7]); } }

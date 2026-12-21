@@ -363,7 +363,7 @@ const G = {};
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-const APP_VERSION='2026.12.21.6';
+const APP_VERSION='2026.12.21.91'; // mockup branch: above main so preview copies offer the update
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -3791,7 +3791,7 @@ function openSettings(tab){
   <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default ${TERM.center} color.</p><div class="mgrid">
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
-  </div>${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D jerseys</h4><p class="note" style="margin-top:0">A school or team name across the front of the jersey (also on the 3D scoreboard), and a second color for stripes and numbers.</p><div class="mgrid">
+  </div>${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D jerseys</h4><p class="note" style="margin-top:0">A school or team name across the front of the jersey${SPORT.id==="hockey"?" (also on the 3D scoreboard)":""}, and a second color for stripes and numbers.</p><div class="mgrid">
    <span>Team A</span><input type="text" id="sAw" value="${esc(t.A.word||'')}" maxlength="14" placeholder="e.g. VALOR"><input type="color" id="sAc2" value="${t.A.color2||'#ffffff'}">
    <span>Team B</span><input type="text" id="sBw" value="${esc(t.B.word||'')}" maxlength="14" placeholder="e.g. EAGLES"><input type="color" id="sBc2" value="${t.B.color2||'#ffffff'}"></div></div>`:''}
   <div data-feat="roster"><h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
@@ -7553,6 +7553,9 @@ function v3Thing(o){ const T=V3.T;
   if(o.type==='resurfacer') return v3Resurfacer(o);
   return null; // text and numbers are drawn on the ice
 }
+// Moving backward while facing the play: a Backward line, or one the pack says so of (SCENE3D.backward: football's
+// pass blockers and dropping quarterback). SCENE3D.face(o): which way a player faces before the drill starts.
+const v3Backs=tr=>tr.l.kind==='back'||!!(SCENE3D.backward&&SCENE3D.backward(tr));
 function v3Rebuild(){
   const T=V3.T; if(V3.group) V3.scene.remove(V3.group); for(const e of V3.objs.values()) e.g.traverse(m=>{ if(m.geometry) m.geometry.dispose(); });
   V3.objs.clear(); V3.ghosts=[]; const grp=new T.Group(); V3.group=grp; V3.scene.add(grp);
@@ -7564,7 +7567,7 @@ function v3Rebuild(){
   for(const e of V3.objs.values()) if(e.legs){ const r=new T.Mesh(new T.RingGeometry(1.7,2.3,28),V3.hlMat); r.rotation.x=-Math.PI/2; r.position.y=.06; r.renderOrder=2; r.visible=false; e.g.add(r); e.ring=r; }
   v3CastAll(grp); // shadows from everything solid; labels, rings and blob shadows stay out of the mirror
   // Which way each player faces before anything moves: along their first line, else toward the far end.
-  V3.face=new Map(); try{ for(const st of buildTimeline()) for(const tr of st.tracks) if(tr.actor&&!V3.face.has(tr.actor)){ const p=at(tr.S,Math.min(2,tr.S.len)); let a=Math.atan2(p.ty,p.tx); if(tr.l.kind==='back') a+=Math.PI; V3.face.set(tr.actor,a); } }catch(e){}
+  V3.face=new Map(); try{ for(const st of buildTimeline()) for(const tr of st.tracks) if(tr.actor&&!V3.face.has(tr.actor)){ const p=at(tr.S,Math.min(2,tr.S.len)); let a=Math.atan2(p.ty,p.tx); if(v3Backs(tr)) a+=Math.PI; const o=SCENE3D.face&&V3.objs.get(tr.actor), f=o&&SCENE3D.face(o.o); V3.face.set(tr.actor,f===undefined||f===null||!o?a:f); } }catch(e){}
   V3.head.clear(); V3.prev.clear(); V3.ballY.clear(); V3.lastF=undefined; V3.dirty=true; V3.foTags=undefined; v3MarksClear();
 }
 function v3Ghost(i,puck){ let e=V3.ghosts[i]; if(e&&e.puck!==puck){ V3.group.remove(e.g); e=null; }
@@ -7578,11 +7581,11 @@ function v3Sync(){
   if(sig!==V3.sig){ V3.sig=sig; V3.texDirty=true; v3Rebuild(); }
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
-  const st=G.A&&G.A.steps[G.A.si], prog=new Map(), kind=new Map(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
+  const st=G.A&&G.A.steps[G.A.si], prog=new Map(), kind=new Map(), backs=new Set(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
   let fo=null;
   V3.acts=acts; // test hook
   if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), k=tr.l.kind;
-    if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); } else gk.push(k);
+    if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); if(v3Backs(tr)) backs.add(tr.actor); } else gk.push(k);
     const key=tr.actor||'g'+(gk.length-1);
     if(KIND[k]&&KIND[k].hold&&F){ fo={tr,f,key}; continue; } // 🏒 faceoff: faceoff3d.js places the puck
     if(k==='carry'&&!tr.puck) gk.push('puck');
@@ -7616,7 +7619,7 @@ function v3Sync(){
     if(!e.legs) continue;
     const q=V3.prev.get(o.id); let h=V3.head.get(o.id); if(h===undefined) h=V3.face.has(o.id)?V3.face.get(o.id):(o.role==='G'?(o.x>SCENE3D.w/2?Math.PI:0):(o.type==='coach'||o.type==='ref'||o.type==='linesman')?Math.atan2(SCENE3D.h/2-o.y,SCENE3D.w/2-o.x):(o.team==='B'?Math.PI:0));
     let speed=0, turn=0; const h0=h;
-    if(q&&F){ const dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); speed=d; if(d>.02){ let a=Math.atan2(dy,dx); if(kind.get(o.id)==='back') a+=Math.PI; h=v3Ang(h,a,.35); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; turn=(v3Ang(h0,a,1)-h0)/Math.max(d,.3)*2.2; }
+    if(q&&F){ const dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); speed=d; if(d>.02){ let a=Math.atan2(dy,dx); if(backs.has(o.id)) a+=Math.PI; h=v3Ang(h,a,.35); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; turn=(v3Ang(h0,a,1)-h0)/Math.max(d,.3)*2.2; }
       e.phase=(e.phase||0)+Math.min(d,3)*.36; }
     if(!F){ V3.head.delete(o.id); h=V3.face.has(o.id)?V3.face.get(o.id):h; e.phase=0; }
     e.fo=fo&&fo.who.get(o.id)||null; if(e.fo){ h=e.fo.h; v3FoSpot(e); } // the official and the two centers face the dot
@@ -7629,9 +7632,9 @@ function v3Sync(){
     e.crouch=e.fo?v3FoCrouch(e.fo):0;
     if(fresh||!(G.A&&G.A.playing)) e.mvT=speed>.02&&!e.goalie?1:0; /* a repeated frame is not a stop */ e.mv+=((e.mvT||0)-e.mv)*.15; if(e.mv>.01||Math.abs(e.roll)>.01) V3.moving=true; if(e.game){ if(fresh) e.spd=(e.spd||0)+(v3Clamp(speed/V3.gdt/20,0,1)-(e.spd||0))*.2; e.mvPeak=Math.max(e.mv,(e.mvPeak||0)*.97);
       const sk=stops&&stops.get(o.id)||0; e.stopK=(e.stopK||0)+(sk-(e.stopK||0))*(sk>(e.stopK||0)?.3:.08); if(e.stopK>.003) V3.moving=true;
-      v3GameStride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn); }
-    else if(e.pose){ if(e.pose(e,{ph:e.phase||0,mv:e.mv,back:kind.get(o.id)==='back',turn,act:acts.get(o.id),kind:kind.get(o.id),f:prog.get(o.id)||0})) V3.moving=true; }
-    else v3Stride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn);
+      v3GameStride(e,e.phase||0,e.mv,backs.has(o.id),turn); }
+    else if(e.pose){ if(e.pose(e,{ph:e.phase||0,mv:e.mv,back:backs.has(o.id),turn,act:acts.get(o.id),kind:kind.get(o.id),f:prog.get(o.id)||0})) V3.moving=true; }
+    else v3Stride(e,e.phase||0,e.mv,backs.has(o.id),turn);
     if(e.coachG){ const pk=G.drill.objects.find(q=>q.type==='puck'), gp=F&&F.ghosts.find(g=>g.puck), pp=gp||(pk&&(hold.get(pk.id)||(F&&F.pos[pk.id])||pk)); v3CoachUpper(e,{t:G.A?G.A.t:0,playing:!!(G.A&&G.A.playing),puck:pp&&{x:v3X(pp.x),z:v3Z(pp.y)}}); if(G.A&&G.A.playing) V3.moving=true; }
     else if(e.rig){ const has=!!(F&&F.hl&&F.hl.has(o.id)), act=acts.get(o.id); v3Upper(e,{has,act,t:clock,ph:e.phase||0}); if(has||act) V3.moving=true; }
     if(e.game) v3GameAfter(e);
@@ -7870,8 +7873,8 @@ function v3Kit(o){ const off=o.type==='ref'||o.type==='linesman', coach=o.type==
   const jersey=off?'#f8fafc':coach?(o.color||'#334155'):(o.color||teamColor(o.team)), dark=textOn(jersey)==='#fff', trim=off?'#111827':dark?'#ffffff':'#0f172a';
   const r=rosterOf&&rosterOf(o), num=off?String(((o.num||1)*11+(o.type==='ref'?4:50))%99):coach?'':String(r&&r.num?r.num:(o.num?((o.role==='D'?2:goalie?30:10)+o.num*7)%99||9:9));
   const h=hash(o.id||o.num||'x');
-  return {off,coach,goalie,ref:o.type==='ref',jersey,dark,trim,num,skin:SKINS[h%SKINS.length],hair:HAIR[(h>>3)%HAIR.length],
-    pants:off?'#0b0f17':coach?'#1f2937':'#121826', sock:off?'#0b0f17':coach?'#1f2937':jersey, helmet:off?'#111827':coach?HAIR[(h>>3)%HAIR.length]:goalie?'#f8fafc':(dark?jersey:'#0f172a'),
+  return {off,coach,goalie,ref:o.type==='ref',jersey,dark,trim,num,skin:SKINS[h%SKINS.length],hair:HAIR[(h>>>3)%HAIR.length],
+    pants:off?'#0b0f17':coach?'#1f2937':'#121826', sock:off?'#0b0f17':coach?'#1f2937':jersey, helmet:off?'#111827':coach?HAIR[(h>>>3)%HAIR.length]:goalie?'#f8fafc':(dark?jersey:'#0f172a'),
     glove:off?SKINS[h%SKINS.length]:coach?'#334155':dark?jersey:'#111827'}; } // officials go bare-handed, so the puck shows in the referee's hand
 // The jersey as a texture: body (u 0-.875, v 0-.6, v=0 at the collar, u=.4375 the middle of the
 // back), sleeves (v .62-.86) and a white corner for every other part. Number on the back,
@@ -8391,7 +8394,7 @@ function v3Cage(r,c){ const T=V3.T, m=new T.Mesh(new T.SphereGeometry(r,14,10,-M
   m.rotation.y=Math.PI/2; m.position.set(.05,.33,0); return m; }
 // A stick in two parts: the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.
 function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3;
-  const shaft=v3Std(k.coach?'#64748b':['#111827','#111827','#e5e7eb','#1e3a8a'][h%4],.3), tape=v3Std('#f8fafc',.85), black=v3Std('#0b0f17',.75), art=v3Std(['#ef4444','#facc15','#22d3ee','#a3e635'][(h>>2)%4],.35);
+  const shaft=v3Std(k.coach?'#64748b':['#111827','#111827','#e5e7eb','#1e3a8a'][h%4],.3), tape=v3Std('#f8fafc',.85), black=v3Std('#0b0f17',.75), art=v3Std(['#ef4444','#facc15','#22d3ee','#a3e635'][(h>>>2)%4],.35);
   s.add(v3Part(new T.BoxGeometry(.1,L-H,.065),shaft,0,H+(L-H)/2,0)); s.add(v3Part(new T.BoxGeometry(.12,.5,.085),k.coach?tape:black,0,L-.22,0));
   if(!goalie&&!k.coach) s.add(v3Part(new T.BoxGeometry(.104,.7,.069),art,0,H+.9,0));
   const low=new T.Group(); low.position.y=H; s.add(low); low.add(v3Part(new T.BoxGeometry(.1,H,.065),shaft,0,-H/2,0));
@@ -8538,7 +8541,7 @@ function v3CoachUpper(e,{t,playing,puck}){ const T=V3.T, [L,R]=e.arms, P=(x,y,z)
 
 // Part numbers in the models (athlete-kit.mjs PART).
 const APART={cloth:0,skin:1,face:2,shoe:3,sole:4,accent:5,sock:6,glove:7,shell:8,mask:9,dark:10,visor:11,white:12,hairShort:13,hairBig:14,hairTail:15,band:16,sleeve:17,leg:18,arm:19,cap:20,headset:21,padcap:22};
-const ATH_SKIN=['#e6b48e','#c98f65','#8f5c3c','#f0c8a6','#a97049','#6f452e','#d9a27a'], ATH_HAIR=['#2a1d15','#15110f','#5a3a22','#8a6438','#1f1a17'];
+const ATH_SKIN=['#dfa981','#c48a60','#8a5838','#e6b994','#a97049','#6f452e','#d9a27a'], ATH_HAIR=['#2a1d15','#15110f','#5a3a22','#8a6438','#1f1a17'];
 
 /* ---- loading ---- */
 function v3AthLoad(name){ if(v3Look()!=='lifelike'||V3.ath||V3.athP||V3.athFailed||!V3.T) return;
@@ -8546,7 +8549,7 @@ function v3AthLoad(name){ if(v3Look()!=='lifelike'||V3.ath||V3.athP||V3.athFaile
   V3.athP=new Promise(res=>new T.GLTFLoader().load(url,gl=>{ let mesh=null; gl.scene.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; }); if(!mesh) fail(); else { V3.ath={scene:gl.scene,geo:mesh.geometry,variants:new Map()}; V3.sig=''; } res(); },undefined,()=>{ fail(); res(); })); }
 
 /* ---- who they are: the same person every time (from the player's id) ---- */
-function v3AthKit(o,num){ const k=v3Kit(o), h=hash(o.id||o.num||'x'), r=rosterOf(o); k.h=h; k.skin=ATH_SKIN[(h>>2)%ATH_SKIN.length]; k.hair=ATH_HAIR[(h>>5)%ATH_HAIR.length];
+function v3AthKit(o,num){ const k=v3Kit(o), h=hash(o.id||o.num||'x'), r=rosterOf(o); k.h=h; k.skin=ATH_SKIN[(h>>>2)%ATH_SKIN.length]; k.hair=ATH_HAIR[(h>>>5)%([2,4,5].includes((h>>>2)%ATH_SKIN.length)?2:ATH_HAIR.length)];
   k.num=k.coach?'':String(r&&r.num?r.num:num!==undefined?num:k.num); k.last=(r&&r.name||'').trim().split(/\s+/).pop().toUpperCase().slice(0,12); return k; }
 
 /* ---- the face, painted on the front of the head (u .77-.97, v .02-.34 of a 1024 canvas) ---- */
@@ -8568,11 +8571,12 @@ function v3PaintFace(x,k,{beard=0,women=false,tight=false}={}){ const cx=891, Y=
 /* ---- the uniform ---- */
 // spec.paint(x,k,C,o) draws on a 1024 grid. Materials are kept by everything that changes the picture.
 function athMat(spec,k,C,o){ const T=V3.T, q=v3QV(), crowd=G.drill.objects.filter(p=>p.type==='player').length>14, S=crowd&&q.tex>512&&innerWidth<900?512:q.tex; // a full football field on a phone: half-size uniforms
-  const key=[SCENE3D.w,S,q.weave,spec.key(k,o),JSON.stringify(C),k.num,k.last,k.skin,k.hair,k.h%35,k.coach].join('|'); V3.athMats=V3.athMats||new Map(); let m=V3.athMats.get(key);
+  const key=[SCENE3D.w,S,spec.key(k,o),JSON.stringify(C),k.num,k.last,k.skin,k.hair,k.h%35,k.coach].join('|'); V3.athMats=V3.athMats||new Map(); let m=V3.athMats.get(key);
   if(m){ V3.athMats.delete(key); V3.athMats.set(key,m); return m; }
   const cv=document.createElement('canvas'); cv.width=cv.height=S; const x=cv.getContext('2d'); x.scale(S/1024,S/1024); x.fillStyle='#ffffff'; x.fillRect(0,0,1024,1024); spec.paint(x,k,C,o);
+  x.setTransform(1,0,0,1,0,0); x.drawImage(cv,0,0,Math.round(S/85),S,S*.75,0,Math.round(S/85),S); // carry the start of the cloth past its end, so no line shows at the seam
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.flipY=false; t.anisotropy=4;
-  m=new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:1,roughnessMap:v3RoughMap(spec.name,spec.rough[0],spec.rough[1])}); if(q.weave){ m.normalMap=v3Weave(); m.normalScale.set(.22,.22); }
+  m=new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:1,roughnessMap:v3RoughMap(spec.name,spec.rough[0],spec.rough[1])});
   V3.athMats.set(key,m); if(V3.athMats.size>64){ const [k0,old]=V3.athMats.entries().next().value; if(![...V3.objs.values()].some(e=>e.mat===old)){ old.map.dispose(); old.dispose(); V3.athMats.delete(k0); } }
   return m; }
 
@@ -8588,7 +8592,7 @@ function v3AthFigure(o,spec){ const T=V3.T, k=spec.kit(o), C=v3Colors(k,o), g=ne
   const arms=['L','R'].map((s,i)=>{ const sh=j['sh'+s], sp=new T.Group(); sp.position.copy(sh.position); if(P.shZ) sp.position.z=(i?1:-1)*P.shZ; j.chest.add(sp); sp.add(sh); sh.position.set(0,0,0); sp.userData={sw:sh,el:j['el'+s],hand:j['hand'+s],side:i?1:-1}; return sp; });
   const legs=['L','R'].map((s,i)=>{ const h=j['hip'+s]; h.userData={knee:j['knee'+s],ank:j['ankle'+s],side:i?1:-1}; return h; });
   const S=v3Size()*(spec.scale?spec.scale(k,o):1), lab=v3Label(innerLabel(o),k.jersey,1/S); lab.position.y=spec.top||7.3; g.add(lab); g.scale.setScalar(S);
-  const e={g,body,legs,arms,up:j.spine,chest:j.chest,neck:j.neck,hd:j.head,hands:[j.handL,j.handR],kit:k,coach:k.coach,lab,mat:mesh.material,mv:0,roll:0,P:{},o,ath:true,spec,pose:v3AthPose};
+  const e={g,body,legs,arms,up:j.spine,chest:j.chest,neck:j.neck,hd:j.head,hands:[j.handL,j.handR],kit:k,coach:k.coach,lab,mat:mesh.material,mv:0,roll:0,P:{},o,tk:new T.Group(),ath:true,spec,pose:v3AthPose};
   v3AthPose(e,{ph:0,mv:0}); return e; }
 
 /* ---- motion ---- */
@@ -8683,6 +8687,14 @@ SCENE3D.scenery=walls=>{ const T=V3.T, g=new T.Group(), f=geom(), F=fb3Style(); 
     g.add(v3Rod([x,0,z],[x,H,z],.5,'#94a3b8')); const bank=v3Box(1,5,9,'#fefce8',x,H+2,z); bank.rotation.y=Math.atan2(-z,x)+Math.PI/2; g.add(bank); }
 };
 
+/* ---- who faces where ---- */
+// Everyone lines up square to the line of scrimmage. Pass blockers, a dropping quarterback and defenders
+// dropping into coverage go backward with their eyes on the play.
+const fb3Dir=()=>{ const f=r=>G.drill.objects.find(o=>o.type==='player'&&o.role===r), c=f('C'), q=f('QB'); return c&&q&&Math.abs(c.x-q.x)>.5?Math.sign(c.x-q.x):0; };
+SCENE3D.face=o=>{ const d=fb3Dir(); return !d||o.type!=='player'?undefined:(o.team==='B')===(d>0)?Math.PI:0; };
+SCENE3D.backward=tr=>{ if(tr._bk!==undefined) return tr._bk; const d=fb3Dir(), o=G.drill.objects.find(q=>q.id===tr.actor), a=tr.S.pts[0], b=tr.S.pts[tr.S.pts.length-1]; if(!d||!o||o.type!=='player') return tr._bk=false;
+  const up=(b.x-a.x)*d*(o.team==='B'?-1:1)/Math.max(1,tr.S.len), k=tr.l.kind; return tr._bk=up<-.35&&(k==='block'||(o.team==='B'?tr.S.len<14*YD&&['CB','S','LB','DB'].includes(o.role):o.role==='QB'||['OL','C','TE'].includes(o.role))); };
+
 /* ---- the football ---- */
 // A real ball is 11 in long and 6.7 in across; it is drawn 1.6 times that so it shows from the stands.
 const FB3_L=11/12*FB3_FT*1.6, FB3_D=6.7/12*FB3_FT*1.6;
@@ -8726,7 +8738,7 @@ SCENE3D.lift=(k,f,tr,raw)=>{ if(k!=='pass'&&k!=='shot') return null; const st=G.
     if(W.w==='kick'||W.w==='punt'){ if(W.w==='kick') bl.pitch.rotation.z-=.35; else { bl.pitch.rotation.z=slope; bl.b.rotation.x+=.4; } }
     else { bl.pitch.rotation.z=slope; bl.b.rotation.x+=W.w==='throw'?.6:0; } }
   if(bl&&f>=1&&!W.caught){ bl.pitch.rotation.z=0; }
-  if(bl&&f>0){ const h=tr._fbh, k=h?Math.max(0,1-f*3):0; bl.yaw.position.x=h?h.x*k:0; bl.yaw.position.z=h?h.z*k:0; bl.yaw.visible=true; }
+  if(bl&&f>0){ const h=tr._fbh, k=h?Math.max(0,1-f*3):0; bl.yaw.position.x=h?h.x*k:0; bl.yaw.position.z=h?h.z*k:0; bl.yaw.visible=true; bl.holder=f>=1&&W.to||null; }
   return Math.max(0,y-FB3_D/2); };
 // A ball not on a ball line: on the ground before the snap, else where the last line left it.
 SCENE3D.rest=(o,p,F,key)=>{ const hb=V3.objs.get(key), hk=hb&&hb.g.userData.ball; if(hk){ hk.yaw.position.x=hk.yaw.position.z=0; hk.yaw.visible=true; }
@@ -8787,7 +8799,7 @@ function fb3Simple(o){ const T=V3.T, g=new T.Group(), coach=o.type==='coach', je
 const FB3_A={ready:[[.3,-.12,.6],[.3,.12,.6]],block:[[1.5,-.25,.35],[1.5,.25,.35]],punch:[[1.35,-.3,1.2],[1.35,.3,1.2]],
   cock:[[1.5,-.1,.5],[2.6,.35,1.7]],release:[[.9,-.2,.6],[1.9,.05,.2]],follow:[[.4,-.4,.6],[.6,-.6,.4]],
   give:[[1.2,-.15,.25],[1.2,.15,.25]],pocket:[[1.9,.3,1.9],[.8,.1,1.4]],catch:[[2.35,-.12,.2],[2.35,.12,.2]],tuck:[[.35,-.1,.8],[.55,.15,1.95]],
-  uc:[[1.15,-.05,.6],[1.15,.05,.6]],gun:[[1.2,-.25,1.3],[1.2,.25,1.3]],kick:[[1.2,-1.1,.3],[.2,.6,.3]],snapArm:[[.4,-.2,.3],[-.9,.05,.1]]};
+  uc:[[1.15,-.05,.6],[1.15,.05,.6]],tuckL:[[.35,-.1,.8],[-.2,.16,1.72]],gunL:[[.95,-.02,.75],[.95,.02,.75]],gun:[[1.2,-.25,1.3],[1.2,.25,1.3]],kick:[[1.2,-1.1,.3],[.2,.6,.3]],snapArm:[[.4,-.2,.3],[-.9,.05,.1]]};
 const fb3Mix=(a,b,k)=>a.map((r,i)=>r.map((v,j)=>v+(b[i][j]-v)*Math.max(0,Math.min(1,k))));
 const FB3_LINE=new Set(['OL','C','DL','TE']);
 // Has the ball been snapped yet in this play? (No snap line: never in a stance.)
@@ -8805,31 +8817,32 @@ function fb3Pose(e,s){ const {ph=0,mv=0,act,kind,f=0}=s, k=ph*3.3, P=e.P, o=e.o|
   if(pre&&mv<.2){ // before the snap: stances
     if(role==='C'){ crouch=e.ath?1.6:1.25; lean=e.ath?1.38:1.0; arms=[[.4,-.3,.9],[1.15,.05,.1]]; }
     else if(FB3_LINE.has(role)){ crouch=e.ath?1.6:1.2; lean=e.ath?1.38:1.05; arms=[[.9,-.4,1.4],[1.2,.15,.05]]; }
-    else if(role==='QB'){ const c=G.drill.objects.find(q=>q.type==='player'&&q.role==='C'), uc=c&&Math.hypot(c.x-o.x,c.y-o.y)<2.4*YD; crouch=uc?.85:.45; lean=uc?.55:.3; arms=uc?FB3_A.uc:FB3_A.gun; }
+    else if(role==='QB'){ const c=G.drill.objects.find(q=>q.type==='player'&&q.role==='C'), uc=c&&Math.hypot(c.x-o.x,c.y-o.y)<2.4*YD; crouch=uc?.85:e.ath?.75:.45; lean=uc?.55:e.ath?.42:.3; arms=uc?FB3_A.uc:e.ath?FB3_A.gunL:FB3_A.gun; }
     else if(o.type==='player'){ crouch=.7; lean=.4; arms=[[.6,-.15,.9],[.6,.15,.9]]; } }
   e.fb={pre:pre&&mv<.2,mine,kind,f}; const fr=mine.from, to=mine.to, w=act?act.w:fr?fr.f:0;
   if(fr&&fr.f<1&&(act||fr.f>0)){ const W=fr.W.w;
     if(W==='snap'){ crouch=1.2; lean=.95; arms=w<.27?fb3Mix([[.4,-.3,.9],[1.15,.05,.1]],FB3_A.snapArm,w/.27):fb3Mix(FB3_A.snapArm,FB3_A.block,(w-.27)/.4); }
-    else if(W==='throw'){ arms=w<.27?fb3Mix(FB3_A.ready,FB3_A.cock,w/.24):w<.4?fb3Mix(FB3_A.cock,FB3_A.release,(w-.27)/.13):fb3Mix(FB3_A.release,FB3_A.follow,(w-.4)/.3); crouch=.15; lean=w>.27&&w<.6?.35:.15; }
+    else if(W==='throw'){ arms=w<.27?fb3Mix(FB3_A.ready,FB3_A.cock,w/.24):w<.4?fb3Mix(FB3_A.cock,FB3_A.release,(w-.27)/.13):fb3Mix(FB3_A.release,FB3_A.follow,(w-.4)/.3); crouch=e.ath?.4:.15; lean=w>.27&&w<.6?.35:.15; }
     else if(W==='hand'||W==='pitch'){ arms=w<.45?fb3Mix(FB3_A.ready,FB3_A.give,w/.25):fb3Mix(FB3_A.give,FB3_A.ready,(w-.45)/.4); }
     else if(W==='kick'||W==='punt'){ arms=FB3_A.kick; lean=.05; legK=w; } }
   else if(to&&to.f>(to.W.w==='hand'?.15:.55)&&to.f<1.0001&&!(fr)){ arms=to.W.w==='hand'?FB3_A.pocket:FB3_A.catch; if(to.W.w==='throw') lean=.0; }
-  else if(carry){ arms=FB3_A.tuck; lean=.2+mv*.1; }
-  else if(kind==='block'){ const bk=Math.min(1,f*3); arms=fb3Mix(FB3_A.ready,FB3_A.block,bk); if(f>.3) arms=fb3Mix(FB3_A.block,FB3_A.punch,.5+.5*Math.sin(f*14)); lean=.45; crouch=.7; }
+  else if(carry){ arms=e.ath?FB3_A.tuckL:FB3_A.tuck; lean=.2+mv*.1; }
+  else if(kind==='block'){ const bk=Math.min(1,f*3); arms=fb3Mix(FB3_A.ready,FB3_A.block,bk); if(f>.3) arms=fb3Mix(FB3_A.block,FB3_A.punch,.5+.5*Math.sin(f*14)); lean=.45; crouch=e.ath?1.05:.7; }
   e.tk.visible=!!carry||(!!(to&&to.f>=1)&&!fr);
   const ease=(key,v,r=.3)=>{ const ov=P[key]===undefined?v:P[key]; const n=ov+(v-ov)*r; P[key]=n; return n; };
   let moving=false; const runA=(act||fr||carry||kind==='block'||(to&&to.f>.15))?0:1;
   e.arms.forEach((a,i)=>{ const u=a.userData, t=arms[i], run=mv*runA*.8*Math.sin(k+(i?0:Math.PI)), tuckRun=carry&&i===0?mv*.8*Math.sin(k+Math.PI):0;
     const sw=ease('s'+i,t[0]+run+tuckRun), sp=ease('p'+i,t[1]), el=ease('e'+i,t[2]+mv*.5*runA);
     if(Math.abs(sw-(t[0]+run+tuckRun))>.01) moving=true; u.sw.rotation.z=sw; a.rotation.x=-sp; u.el.rotation.z=el; });
-  const cr=ease('c',crouch,.18); let lowest=9;
+  const cr=ease('c',crouch,.18), stride=e.ath?ease('step',fr&&fr.W.w==='throw'&&w<.75?fb3Sm(.08,.27,w):0,.35):0; let lowest=e.ath?0:9; // stride: a passer steps into the throw
   e.legs.forEach((L,i)=>{ const u=L.userData, sg=Math.sin(k+(i?Math.PI:0));
-    let th=mv*.8*sg*(s.back?-.7:1)+cr*.6, kn=-(mv*(.4+.8*Math.max(0,s.back?sg:-sg))+cr*1.05);
+    const c2=e.ath?cr*(1-.65*mv):cr; let th=mv*.8*sg*(s.back?-.7:1)+c2*.6, kn=-(mv*(.4+.8*Math.max(0,s.back?sg:-sg))+c2*1.05); // on the move a crouch opens up
     if(cr>.9&&i===1&&!mv){ th+=.15; kn-=.2; } // the stance: one foot staggered back
+    if(stride){ th+=(i?-1:1)*stride*.55; if(i) kn-=stride*.35; }
     if(legK!=null&&i===1){ const q=legK; th=q<.27?-.9*q/.27:q<.45?-.9+2.7*(q-.27)/.18:1.8-1.6*Math.min(1,(q-.45)/.4); kn=q<.27?-1.4*q/.27:q<.45?-1.4+1.4*(q-.27)/.18:-.2; }
     if(legK!=null&&i===0){ th=.15; kn=-.35; }
     L.rotation.z=th; u.knee.rotation.z=kn; u.ank.rotation.z=-(th+kn)*.85;
-    const y=FB3_TH*Math.cos(th)+FB3_SH*Math.cos(th+kn)+FB3_FOOT; if(legK==null||i===0) lowest=Math.min(lowest,y); });
+    const y=FB3_TH*Math.cos(th)+FB3_SH*Math.cos(th+kn)+FB3_FOOT; if(legK==null||i===0) lowest=e.ath?Math.max(lowest,y):Math.min(lowest,y); });
   for(const L of e.legs) L.position.y=lowest; e.up.position.y=lowest;
   const ln=ease('l',lean,.2); e.up.rotation.z=-ln; e.hd.rotation.z=Math.min(.9,ln*.8); // keep the eyes up in a stance
   if(Math.abs(cr-crouch)>.01||Math.abs(ln-lean)>.01) moving=true;
@@ -8838,7 +8851,7 @@ function fb3Pose(e,s){ const {ph=0,mv=0,act,kind,f=0}=s, k=ph*3.3, P=e.P, o=e.o|
 
 /* ---- 🧍 Lifelike players (shared/planner/athlete3d.js, shared/vendor/models/athlete-football.glb) ---- */
 // Jersey numbers by position when the roster has none, the way teams number them.
-const FB3_NUMS={QB:[1,18],RB:[20,29],FB:[30,49],WR:[80,89],TE:[81,89],OL:[60,79],C:[50,59],DL:[90,99],DE:[90,99],DT:[70,79],LB:[40,59],CB:[21,29],S:[30,39],DB:[20,39],K:[2,9],P:[3,9]};
+const FB3_NUMS={QB:[1,18],RB:[20,29],FB:[30,49],WR:[80,89],TE:[81,89],OL:[60,79],C:[50,59],DL:[90,99],DE:[90,99],DT:[70,79],LB:[40,59],CB:[21,29],S:[30,39],DB:[20,39],K:[5,9],P:[4,9]};
 function fb3Num(o){ const [a,b]=FB3_NUMS[o.role]||[10,49], n=b-a+1, same=G.drill.objects.filter(p=>p.type==='player'&&p.team===o.team&&p.role===o.role), i=Math.max(0,same.findIndex(p=>p.id===o.id)); return a+(i*3+(o.team==='B'?1:0)+(o.role||'').length)%n; }
 const FB3_BIG=new Set(['OL','C','DL','DT','DE','G','T','NT']), FB3_LEAN=new Set(['WR','CB','DB','S','K','P']), fb3Build=(k,o)=>k.coach?'coach':FB3_BIG.has(o.role)?'big':FB3_LEAN.has(o.role)?'lean':'mid';
 // A point pushed toward or away from the line x=cx, z=cz.
@@ -8874,10 +8887,10 @@ function fb3Paint(x,k,C){ const W=768, band=(y0,y1,c,x0=0,x1=W)=>{ x.fillStyle=c
   x.globalAlpha=.06; x.fillStyle='#000'; for(let y=0;y<615;y+=6) for(let i=(y/6%2)*3;i<W;i+=6) x.fillRect(i,y,2,2); x.restore(); }
 const FB3_LIFE={name:'football',top:7.35,pose:fb3Pose,life:fb3Life,key:(k,o)=>'fb'+o.team,paint:fb3Paint,kit:o=>{ const k=v3AthKit(o,fb3Num(o)); k.team=o.team; return k; },
   rough:[.6,[[0,0,.75,1,.85],[.77,.37,.98,.79,.22]]], scale:(k,o)=>({big:1.045,lean:.975,coach:.97})[fb3Build(k,o)]||1,
-  parts:(k,C,o)=>{ const b=fb3Build(k,o), h=k.h, skill=!FB3_BIG.has(o.role), gl=['#12161d','#f4f6f8',C.main][h%3], shoe=['#f8fafc','#12161d'][(h>>3)%2];
+  parts:(k,C,o)=>{ const b=fb3Build(k,o), h=k.h, skill=!FB3_BIG.has(o.role), gl=['#12161d','#f4f6f8',C.main][h%3], shoe=['#f8fafc','#12161d'][(h>>>3)%2];
     if(k.coach) return {pal:{skin:k.skin,arm:C.main,glove:k.skin,shoe:'#e9edf2',sole:'#cbd5e1',cap:C.main,hairShort:k.hair,headset:'#111827'},fold:['shell','mask','visor','dark','white','accent','band','leg'],shape:FB3_SHAPES.coach,shapeKey:'coach',shZ:.6};
     const fold=['cap','headset','hairShort','leg']; if(!(skill&&o.role!=='QB'&&h%4===1)) fold.push('visor'); if(h%3!==0) fold.push('band');
-    return {pal:{skin:k.skin,arm:h%4===2?(C.dark?C.second:'#12161d'):k.skin,glove:o.role==='QB'?k.skin:gl,shoe,sole:shoe==='#f8fafc'?'#dfe5ec':'#2a303a',accent:C.second,mask:h%2&&C.second!=='#ffffff'?C.second:'#8b929d',dark:'#14171c',visor:'#0a0f18',band:['#f8fafc','#12161d'][(h>>1)%2]},fold,shape:FB3_SHAPES[b],shapeKey:b,shZ:b==='big'?.8:b==='lean'?.7:.74}; }};
+    return {pal:{skin:k.skin,arm:h%4===2?(C.dark?C.second:'#12161d'):k.skin,glove:o.role==='QB'?k.skin:gl,shoe,sole:shoe==='#f8fafc'?'#dfe5ec':'#2a303a',accent:C.second,mask:h%2&&C.second!=='#ffffff'?C.second:'#8b929d',dark:'#14171c',visor:'#0a0f18',band:['#f8fafc','#12161d'][(h>>>1)%2]},fold,shape:FB3_SHAPES[b],shapeKey:b,shZ:b==='big'?.8:b==='lean'?.7:.74}; }};
 function fb3Lifelike(o){ const T=V3.T, e=v3AthFigure({...o},FB3_LIFE); e.o=o;
   // The tucked ball rides on the right forearm.
   const tk=new T.Group(), tm=new T.Mesh(new T.SphereGeometry(.5,16,10),v3Mat('#7c3f1d')), S=fb3S(); tm.scale.set(FB3_D/S,FB3_L/S,FB3_D/S); tk.add(tm); tk.position.set(.16,-.62,-.16); tk.visible=false; e.arms[1].userData.el.add(tk); e.tk=tk; tk.traverse(m=>{ m.castShadow=true; }); return e; }
@@ -8887,7 +8900,10 @@ function fb3Lifelike(o){ const T=V3.T, e=v3AthFigure({...o},FB3_LIFE); e.o=o;
 function fb3InHand(W,raw,tr){ const e=V3.objs.get(W.from), k=V3.objs.get(tr.actor), bl=k&&k.g.userData.ball; if(!e||!e.ath||!bl||W.w==='snap'||W.w==='kick') return null;
   const q=v3AthPalm(e,1), l=v3AthPalm(e,0), two=W.w==='throw'?v3Clamp(1-raw/.1,0,1)*.5:.5; q.lerp(l,two); const p0=tr.S.pts[0], x=q.x-v3X(p0.x), z=q.z-v3Z(p0.y), y=q.y+FB3_D*.35; tr._fbh={x,y,z}; bl.yaw.position.x=x; bl.yaw.position.z=z; bl.yaw.visible=true; bl.yaw.rotation.y=e.g.rotation.y; bl.pitch.rotation.z=.35; return Math.max(0,y-FB3_D/2); }
 // A ball somebody is standing with (the quarterback after the snap): out in front of the chest.
-function fb3Held(p,F,bl){ let e=null, bd=3.2; for(const q of V3.objs.values()) if(q.ath&&!q.coach){ const w=F.pos[q.o.id]||q.o, d=Math.hypot(w.x-p.x,w.y-p.y); if(d<bd){ bd=d; e=q; } } if(!e) return null;
+function fb3Held(p,F,bl){ const near=q=>{ const w=F.pos[q.o.id]||q.o; return Math.hypot(w.x-p.x,w.y-p.y); };
+  // Whoever has it keeps it: a teammate running past does not take it out of his hands.
+  let e=bl.holder&&V3.objs.get(bl.holder)||null; if(e&&(!e.ath||near(e)>4.5)) e=null;
+  if(!e){ let bd=3.2; for(const q of V3.objs.values()) if(q.ath&&!q.coach){ const d=near(q); if(d<bd){ bd=d; e=q; } } } bl.holder=e?e.o.id:null; if(!e) return null;
   if(e.tk.visible){ bl.yaw.visible=false; return 3.4*fb3S(); }
   const S=e.g.scale.x, h=-e.g.rotation.y, w=F.pos[e.o.id]||e.o; bl.yaw.position.x=w.x-p.x+(Math.cos(h)*.95-Math.sin(h)*.18)*S; bl.yaw.position.z=w.y-p.y+(Math.sin(h)*.95+Math.cos(h)*.18)*S; bl.yaw.rotation.y=e.g.rotation.y+.5; bl.pitch.rotation.z=.25; return 4.15*S; }
 let _fbv=null;
@@ -8895,6 +8911,8 @@ function fb3Life(e,s){ const T=V3.T, S=e.g.scale.x, P=e.P, {pre,mine,kind,f}=e.f
   const ease=(key,v,r=.25)=>{ const o=P[key]===undefined?v:P[key], n=o+(v-o)*r; if(Math.abs(n-v)>.01) moving=true; P[key]=n; return n; };
   const line=!!pre&&(role==='C'||FB3_LINE.has(role)); e.stiff=ease('stiff',line?.85:0); const gl=ease('grass',line?1:0,.2), fr=mine&&mine.from, W=fr&&fr.f<1?fr.W.w:'';
   if(gl>.02){ e.g.updateMatrixWorld(true); const ball=role==='C'&&fb3Ball(e,3.4*S); if(ball) v3AthReach(e,1,ball,gl); else v3AthReach(e,1,L(2.0,.33,.3),gl); }
+  // Feet apart when they are set, widest on the line.
+  const wd=ease('wide',line?.2:(1-(s.mv||0))*(kind==='block'?.2:pre?.12:.09),.2); e.legs.forEach((q,i)=>{ q.rotation.x=(i?-1:1)*wd; q.userData.ank.rotation.x=-(i?-1:1)*wd; });
   // Throwing: the shoulders wind back, then whip through ahead of the arm; the wrist snaps.
   if(W==='throw'){ const w=fr.f, k=(a,b)=>fb3Sm(a,b,w); e.chest.rotation.y+=-.75*k(0,.2)+1.25*k(.22,.36)-.5*k(.5,.9); e.up.rotation.y+=-.3*k(0,.2)+.5*k(.2,.34)-.2*k(.5,.9); e.hands[1].rotation.z=.5*k(.05,.2)-1.2*k(.26,.36)+.7*k(.5,.9); moving=true; }
   else if(!line&&!(e.tk&&e.tk.visible)&&W!=='kick'){ // Both hands to a ball that is here or on its way in.

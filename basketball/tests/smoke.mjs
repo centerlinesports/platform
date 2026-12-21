@@ -409,7 +409,16 @@ for (const dev of DEVICES) {
     await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
     if (await page.evaluate(() => cam === '3d')) {
       const s = await page.evaluate(() => ({ hoops: V3.bb3Nets.length, bar: document.querySelector('#v3bar').textContent, players: [...V3.objs.values()].filter(e => e.arms).length }));
-      ok(s.hoops === 2 && s.players === 5 && /Baseline/.test(s.bar) && !/Goalie|Lifelike/.test(s.bar), JSON.stringify(s));
+      ok(s.hoops === 2 && s.players === 5 && /Baseline/.test(s.bar) && !/Goalie/.test(s.bar), JSON.stringify(s));
+      // 🧍 Lifelike is the default look and loads its model; the button switches to Simple and back.
+      await page.waitForFunction(() => V3.ath || V3.athFailed, null, { timeout: 20000 });
+      const look = () => page.evaluate(() => ({ ath: !!V3.ath, body: [...V3.objs.values()].filter(e => e.ath).length, bar: document.querySelector('#v3bar').textContent }));
+      await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 });
+      const l1 = await look(); ok(l1.ath && l1.body >= 5 && /Lifelike/.test(l1.bar), JSON.stringify(l1));
+      await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click());
+      await page.waitForFunction(() => ![...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 }); ok(/Simple/.test((await look()).bar), 'Simple look');
+      await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click());
+      await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 });
       // The ball's height in feet at a moment of the play, once the pose has settled.
       const ball = async (si, t) => { await page.evaluate(([si, t]) => { animInit(); A.si = si; A.t = t; A.playing = false; animDraw(); }, [si, t]); await page.waitForTimeout(900);
         return page.evaluate(() => [...V3.objs.values()].find(e => e.o.type === 'puck').g.position.y / FT); };

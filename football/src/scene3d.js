@@ -69,6 +69,14 @@ SCENE3D.scenery=walls=>{ const T=V3.T, g=new T.Group(), f=geom(), F=fb3Style(); 
     g.add(v3Rod([x,0,z],[x,H,z],.5,'#94a3b8')); const bank=v3Box(1,5,9,'#fefce8',x,H+2,z); bank.rotation.y=Math.atan2(-z,x)+Math.PI/2; g.add(bank); }
 };
 
+/* ---- who faces where ---- */
+// Everyone lines up square to the line of scrimmage. Pass blockers, a dropping quarterback and defenders
+// dropping into coverage go backward with their eyes on the play.
+const fb3Dir=()=>{ const f=r=>G.drill.objects.find(o=>o.type==='player'&&o.role===r), c=f('C'), q=f('QB'); return c&&q&&Math.abs(c.x-q.x)>.5?Math.sign(c.x-q.x):0; };
+SCENE3D.face=o=>{ const d=fb3Dir(); return !d||o.type!=='player'?undefined:(o.team==='B')===(d>0)?Math.PI:0; };
+SCENE3D.backward=tr=>{ if(tr._bk!==undefined) return tr._bk; const d=fb3Dir(), o=G.drill.objects.find(q=>q.id===tr.actor), a=tr.S.pts[0], b=tr.S.pts[tr.S.pts.length-1]; if(!d||!o||o.type!=='player') return tr._bk=false;
+  const up=(b.x-a.x)*d*(o.team==='B'?-1:1)/Math.max(1,tr.S.len), k=tr.l.kind; return tr._bk=up<-.35&&(k==='block'||(o.team==='B'?tr.S.len<14*YD&&['CB','S','LB','DB'].includes(o.role):o.role==='QB'||['OL','C','TE'].includes(o.role))); };
+
 /* ---- the football ---- */
 // A real ball is 11 in long and 6.7 in across; it is drawn 1.6 times that so it shows from the stands.
 const FB3_L=11/12*FB3_FT*1.6, FB3_D=6.7/12*FB3_FT*1.6;
@@ -112,7 +120,7 @@ SCENE3D.lift=(k,f,tr,raw)=>{ if(k!=='pass'&&k!=='shot') return null; const st=G.
     if(W.w==='kick'||W.w==='punt'){ if(W.w==='kick') bl.pitch.rotation.z-=.35; else { bl.pitch.rotation.z=slope; bl.b.rotation.x+=.4; } }
     else { bl.pitch.rotation.z=slope; bl.b.rotation.x+=W.w==='throw'?.6:0; } }
   if(bl&&f>=1&&!W.caught){ bl.pitch.rotation.z=0; }
-  if(bl&&f>0){ const h=tr._fbh, k=h?Math.max(0,1-f*3):0; bl.yaw.position.x=h?h.x*k:0; bl.yaw.position.z=h?h.z*k:0; bl.yaw.visible=true; }
+  if(bl&&f>0){ const h=tr._fbh, k=h?Math.max(0,1-f*3):0; bl.yaw.position.x=h?h.x*k:0; bl.yaw.position.z=h?h.z*k:0; bl.yaw.visible=true; bl.holder=f>=1&&W.to||null; }
   return Math.max(0,y-FB3_D/2); };
 // A ball not on a ball line: on the ground before the snap, else where the last line left it.
 SCENE3D.rest=(o,p,F,key)=>{ const hb=V3.objs.get(key), hk=hb&&hb.g.userData.ball; if(hk){ hk.yaw.position.x=hk.yaw.position.z=0; hk.yaw.visible=true; }
@@ -173,7 +181,7 @@ function fb3Simple(o){ const T=V3.T, g=new T.Group(), coach=o.type==='coach', je
 const FB3_A={ready:[[.3,-.12,.6],[.3,.12,.6]],block:[[1.5,-.25,.35],[1.5,.25,.35]],punch:[[1.35,-.3,1.2],[1.35,.3,1.2]],
   cock:[[1.5,-.1,.5],[2.6,.35,1.7]],release:[[.9,-.2,.6],[1.9,.05,.2]],follow:[[.4,-.4,.6],[.6,-.6,.4]],
   give:[[1.2,-.15,.25],[1.2,.15,.25]],pocket:[[1.9,.3,1.9],[.8,.1,1.4]],catch:[[2.35,-.12,.2],[2.35,.12,.2]],tuck:[[.35,-.1,.8],[.55,.15,1.95]],
-  uc:[[1.15,-.05,.6],[1.15,.05,.6]],gun:[[1.2,-.25,1.3],[1.2,.25,1.3]],kick:[[1.2,-1.1,.3],[.2,.6,.3]],snapArm:[[.4,-.2,.3],[-.9,.05,.1]]};
+  uc:[[1.15,-.05,.6],[1.15,.05,.6]],tuckL:[[.35,-.1,.8],[-.2,.16,1.72]],gunL:[[.95,-.02,.75],[.95,.02,.75]],gun:[[1.2,-.25,1.3],[1.2,.25,1.3]],kick:[[1.2,-1.1,.3],[.2,.6,.3]],snapArm:[[.4,-.2,.3],[-.9,.05,.1]]};
 const fb3Mix=(a,b,k)=>a.map((r,i)=>r.map((v,j)=>v+(b[i][j]-v)*Math.max(0,Math.min(1,k))));
 const FB3_LINE=new Set(['OL','C','DL','TE']);
 // Has the ball been snapped yet in this play? (No snap line: never in a stance.)
@@ -191,31 +199,32 @@ function fb3Pose(e,s){ const {ph=0,mv=0,act,kind,f=0}=s, k=ph*3.3, P=e.P, o=e.o|
   if(pre&&mv<.2){ // before the snap: stances
     if(role==='C'){ crouch=e.ath?1.6:1.25; lean=e.ath?1.38:1.0; arms=[[.4,-.3,.9],[1.15,.05,.1]]; }
     else if(FB3_LINE.has(role)){ crouch=e.ath?1.6:1.2; lean=e.ath?1.38:1.05; arms=[[.9,-.4,1.4],[1.2,.15,.05]]; }
-    else if(role==='QB'){ const c=G.drill.objects.find(q=>q.type==='player'&&q.role==='C'), uc=c&&Math.hypot(c.x-o.x,c.y-o.y)<2.4*YD; crouch=uc?.85:.45; lean=uc?.55:.3; arms=uc?FB3_A.uc:FB3_A.gun; }
+    else if(role==='QB'){ const c=G.drill.objects.find(q=>q.type==='player'&&q.role==='C'), uc=c&&Math.hypot(c.x-o.x,c.y-o.y)<2.4*YD; crouch=uc?.85:e.ath?.75:.45; lean=uc?.55:e.ath?.42:.3; arms=uc?FB3_A.uc:e.ath?FB3_A.gunL:FB3_A.gun; }
     else if(o.type==='player'){ crouch=.7; lean=.4; arms=[[.6,-.15,.9],[.6,.15,.9]]; } }
   e.fb={pre:pre&&mv<.2,mine,kind,f}; const fr=mine.from, to=mine.to, w=act?act.w:fr?fr.f:0;
   if(fr&&fr.f<1&&(act||fr.f>0)){ const W=fr.W.w;
     if(W==='snap'){ crouch=1.2; lean=.95; arms=w<.27?fb3Mix([[.4,-.3,.9],[1.15,.05,.1]],FB3_A.snapArm,w/.27):fb3Mix(FB3_A.snapArm,FB3_A.block,(w-.27)/.4); }
-    else if(W==='throw'){ arms=w<.27?fb3Mix(FB3_A.ready,FB3_A.cock,w/.24):w<.4?fb3Mix(FB3_A.cock,FB3_A.release,(w-.27)/.13):fb3Mix(FB3_A.release,FB3_A.follow,(w-.4)/.3); crouch=.15; lean=w>.27&&w<.6?.35:.15; }
+    else if(W==='throw'){ arms=w<.27?fb3Mix(FB3_A.ready,FB3_A.cock,w/.24):w<.4?fb3Mix(FB3_A.cock,FB3_A.release,(w-.27)/.13):fb3Mix(FB3_A.release,FB3_A.follow,(w-.4)/.3); crouch=e.ath?.4:.15; lean=w>.27&&w<.6?.35:.15; }
     else if(W==='hand'||W==='pitch'){ arms=w<.45?fb3Mix(FB3_A.ready,FB3_A.give,w/.25):fb3Mix(FB3_A.give,FB3_A.ready,(w-.45)/.4); }
     else if(W==='kick'||W==='punt'){ arms=FB3_A.kick; lean=.05; legK=w; } }
   else if(to&&to.f>(to.W.w==='hand'?.15:.55)&&to.f<1.0001&&!(fr)){ arms=to.W.w==='hand'?FB3_A.pocket:FB3_A.catch; if(to.W.w==='throw') lean=.0; }
-  else if(carry){ arms=FB3_A.tuck; lean=.2+mv*.1; }
-  else if(kind==='block'){ const bk=Math.min(1,f*3); arms=fb3Mix(FB3_A.ready,FB3_A.block,bk); if(f>.3) arms=fb3Mix(FB3_A.block,FB3_A.punch,.5+.5*Math.sin(f*14)); lean=.45; crouch=.7; }
+  else if(carry){ arms=e.ath?FB3_A.tuckL:FB3_A.tuck; lean=.2+mv*.1; }
+  else if(kind==='block'){ const bk=Math.min(1,f*3); arms=fb3Mix(FB3_A.ready,FB3_A.block,bk); if(f>.3) arms=fb3Mix(FB3_A.block,FB3_A.punch,.5+.5*Math.sin(f*14)); lean=.45; crouch=e.ath?1.05:.7; }
   e.tk.visible=!!carry||(!!(to&&to.f>=1)&&!fr);
   const ease=(key,v,r=.3)=>{ const ov=P[key]===undefined?v:P[key]; const n=ov+(v-ov)*r; P[key]=n; return n; };
   let moving=false; const runA=(act||fr||carry||kind==='block'||(to&&to.f>.15))?0:1;
   e.arms.forEach((a,i)=>{ const u=a.userData, t=arms[i], run=mv*runA*.8*Math.sin(k+(i?0:Math.PI)), tuckRun=carry&&i===0?mv*.8*Math.sin(k+Math.PI):0;
     const sw=ease('s'+i,t[0]+run+tuckRun), sp=ease('p'+i,t[1]), el=ease('e'+i,t[2]+mv*.5*runA);
     if(Math.abs(sw-(t[0]+run+tuckRun))>.01) moving=true; u.sw.rotation.z=sw; a.rotation.x=-sp; u.el.rotation.z=el; });
-  const cr=ease('c',crouch,.18); let lowest=9;
+  const cr=ease('c',crouch,.18), stride=e.ath?ease('step',fr&&fr.W.w==='throw'&&w<.75?fb3Sm(.08,.27,w):0,.35):0; let lowest=e.ath?0:9; // stride: a passer steps into the throw
   e.legs.forEach((L,i)=>{ const u=L.userData, sg=Math.sin(k+(i?Math.PI:0));
-    let th=mv*.8*sg*(s.back?-.7:1)+cr*.6, kn=-(mv*(.4+.8*Math.max(0,s.back?sg:-sg))+cr*1.05);
+    const c2=e.ath?cr*(1-.65*mv):cr; let th=mv*.8*sg*(s.back?-.7:1)+c2*.6, kn=-(mv*(.4+.8*Math.max(0,s.back?sg:-sg))+c2*1.05); // on the move a crouch opens up
     if(cr>.9&&i===1&&!mv){ th+=.15; kn-=.2; } // the stance: one foot staggered back
+    if(stride){ th+=(i?-1:1)*stride*.55; if(i) kn-=stride*.35; }
     if(legK!=null&&i===1){ const q=legK; th=q<.27?-.9*q/.27:q<.45?-.9+2.7*(q-.27)/.18:1.8-1.6*Math.min(1,(q-.45)/.4); kn=q<.27?-1.4*q/.27:q<.45?-1.4+1.4*(q-.27)/.18:-.2; }
     if(legK!=null&&i===0){ th=.15; kn=-.35; }
     L.rotation.z=th; u.knee.rotation.z=kn; u.ank.rotation.z=-(th+kn)*.85;
-    const y=FB3_TH*Math.cos(th)+FB3_SH*Math.cos(th+kn)+FB3_FOOT; if(legK==null||i===0) lowest=Math.min(lowest,y); });
+    const y=FB3_TH*Math.cos(th)+FB3_SH*Math.cos(th+kn)+FB3_FOOT; if(legK==null||i===0) lowest=e.ath?Math.max(lowest,y):Math.min(lowest,y); });
   for(const L of e.legs) L.position.y=lowest; e.up.position.y=lowest;
   const ln=ease('l',lean,.2); e.up.rotation.z=-ln; e.hd.rotation.z=Math.min(.9,ln*.8); // keep the eyes up in a stance
   if(Math.abs(cr-crouch)>.01||Math.abs(ln-lean)>.01) moving=true;
@@ -224,7 +233,7 @@ function fb3Pose(e,s){ const {ph=0,mv=0,act,kind,f=0}=s, k=ph*3.3, P=e.P, o=e.o|
 
 /* ---- 🧍 Lifelike players (shared/planner/athlete3d.js, shared/vendor/models/athlete-football.glb) ---- */
 // Jersey numbers by position when the roster has none, the way teams number them.
-const FB3_NUMS={QB:[1,18],RB:[20,29],FB:[30,49],WR:[80,89],TE:[81,89],OL:[60,79],C:[50,59],DL:[90,99],DE:[90,99],DT:[70,79],LB:[40,59],CB:[21,29],S:[30,39],DB:[20,39],K:[2,9],P:[3,9]};
+const FB3_NUMS={QB:[1,18],RB:[20,29],FB:[30,49],WR:[80,89],TE:[81,89],OL:[60,79],C:[50,59],DL:[90,99],DE:[90,99],DT:[70,79],LB:[40,59],CB:[21,29],S:[30,39],DB:[20,39],K:[5,9],P:[4,9]};
 function fb3Num(o){ const [a,b]=FB3_NUMS[o.role]||[10,49], n=b-a+1, same=G.drill.objects.filter(p=>p.type==='player'&&p.team===o.team&&p.role===o.role), i=Math.max(0,same.findIndex(p=>p.id===o.id)); return a+(i*3+(o.team==='B'?1:0)+(o.role||'').length)%n; }
 const FB3_BIG=new Set(['OL','C','DL','DT','DE','G','T','NT']), FB3_LEAN=new Set(['WR','CB','DB','S','K','P']), fb3Build=(k,o)=>k.coach?'coach':FB3_BIG.has(o.role)?'big':FB3_LEAN.has(o.role)?'lean':'mid';
 // A point pushed toward or away from the line x=cx, z=cz.
@@ -260,10 +269,10 @@ function fb3Paint(x,k,C){ const W=768, band=(y0,y1,c,x0=0,x1=W)=>{ x.fillStyle=c
   x.globalAlpha=.06; x.fillStyle='#000'; for(let y=0;y<615;y+=6) for(let i=(y/6%2)*3;i<W;i+=6) x.fillRect(i,y,2,2); x.restore(); }
 const FB3_LIFE={name:'football',top:7.35,pose:fb3Pose,life:fb3Life,key:(k,o)=>'fb'+o.team,paint:fb3Paint,kit:o=>{ const k=v3AthKit(o,fb3Num(o)); k.team=o.team; return k; },
   rough:[.6,[[0,0,.75,1,.85],[.77,.37,.98,.79,.22]]], scale:(k,o)=>({big:1.045,lean:.975,coach:.97})[fb3Build(k,o)]||1,
-  parts:(k,C,o)=>{ const b=fb3Build(k,o), h=k.h, skill=!FB3_BIG.has(o.role), gl=['#12161d','#f4f6f8',C.main][h%3], shoe=['#f8fafc','#12161d'][(h>>3)%2];
+  parts:(k,C,o)=>{ const b=fb3Build(k,o), h=k.h, skill=!FB3_BIG.has(o.role), gl=['#12161d','#f4f6f8',C.main][h%3], shoe=['#f8fafc','#12161d'][(h>>>3)%2];
     if(k.coach) return {pal:{skin:k.skin,arm:C.main,glove:k.skin,shoe:'#e9edf2',sole:'#cbd5e1',cap:C.main,hairShort:k.hair,headset:'#111827'},fold:['shell','mask','visor','dark','white','accent','band','leg'],shape:FB3_SHAPES.coach,shapeKey:'coach',shZ:.6};
     const fold=['cap','headset','hairShort','leg']; if(!(skill&&o.role!=='QB'&&h%4===1)) fold.push('visor'); if(h%3!==0) fold.push('band');
-    return {pal:{skin:k.skin,arm:h%4===2?(C.dark?C.second:'#12161d'):k.skin,glove:o.role==='QB'?k.skin:gl,shoe,sole:shoe==='#f8fafc'?'#dfe5ec':'#2a303a',accent:C.second,mask:h%2&&C.second!=='#ffffff'?C.second:'#8b929d',dark:'#14171c',visor:'#0a0f18',band:['#f8fafc','#12161d'][(h>>1)%2]},fold,shape:FB3_SHAPES[b],shapeKey:b,shZ:b==='big'?.8:b==='lean'?.7:.74}; }};
+    return {pal:{skin:k.skin,arm:h%4===2?(C.dark?C.second:'#12161d'):k.skin,glove:o.role==='QB'?k.skin:gl,shoe,sole:shoe==='#f8fafc'?'#dfe5ec':'#2a303a',accent:C.second,mask:h%2&&C.second!=='#ffffff'?C.second:'#8b929d',dark:'#14171c',visor:'#0a0f18',band:['#f8fafc','#12161d'][(h>>>1)%2]},fold,shape:FB3_SHAPES[b],shapeKey:b,shZ:b==='big'?.8:b==='lean'?.7:.74}; }};
 function fb3Lifelike(o){ const T=V3.T, e=v3AthFigure({...o},FB3_LIFE); e.o=o;
   // The tucked ball rides on the right forearm.
   const tk=new T.Group(), tm=new T.Mesh(new T.SphereGeometry(.5,16,10),v3Mat('#7c3f1d')), S=fb3S(); tm.scale.set(FB3_D/S,FB3_L/S,FB3_D/S); tk.add(tm); tk.position.set(.16,-.62,-.16); tk.visible=false; e.arms[1].userData.el.add(tk); e.tk=tk; tk.traverse(m=>{ m.castShadow=true; }); return e; }
@@ -273,7 +282,10 @@ function fb3Lifelike(o){ const T=V3.T, e=v3AthFigure({...o},FB3_LIFE); e.o=o;
 function fb3InHand(W,raw,tr){ const e=V3.objs.get(W.from), k=V3.objs.get(tr.actor), bl=k&&k.g.userData.ball; if(!e||!e.ath||!bl||W.w==='snap'||W.w==='kick') return null;
   const q=v3AthPalm(e,1), l=v3AthPalm(e,0), two=W.w==='throw'?v3Clamp(1-raw/.1,0,1)*.5:.5; q.lerp(l,two); const p0=tr.S.pts[0], x=q.x-v3X(p0.x), z=q.z-v3Z(p0.y), y=q.y+FB3_D*.35; tr._fbh={x,y,z}; bl.yaw.position.x=x; bl.yaw.position.z=z; bl.yaw.visible=true; bl.yaw.rotation.y=e.g.rotation.y; bl.pitch.rotation.z=.35; return Math.max(0,y-FB3_D/2); }
 // A ball somebody is standing with (the quarterback after the snap): out in front of the chest.
-function fb3Held(p,F,bl){ let e=null, bd=3.2; for(const q of V3.objs.values()) if(q.ath&&!q.coach){ const w=F.pos[q.o.id]||q.o, d=Math.hypot(w.x-p.x,w.y-p.y); if(d<bd){ bd=d; e=q; } } if(!e) return null;
+function fb3Held(p,F,bl){ const near=q=>{ const w=F.pos[q.o.id]||q.o; return Math.hypot(w.x-p.x,w.y-p.y); };
+  // Whoever has it keeps it: a teammate running past does not take it out of his hands.
+  let e=bl.holder&&V3.objs.get(bl.holder)||null; if(e&&(!e.ath||near(e)>4.5)) e=null;
+  if(!e){ let bd=3.2; for(const q of V3.objs.values()) if(q.ath&&!q.coach){ const d=near(q); if(d<bd){ bd=d; e=q; } } } bl.holder=e?e.o.id:null; if(!e) return null;
   if(e.tk.visible){ bl.yaw.visible=false; return 3.4*fb3S(); }
   const S=e.g.scale.x, h=-e.g.rotation.y, w=F.pos[e.o.id]||e.o; bl.yaw.position.x=w.x-p.x+(Math.cos(h)*.95-Math.sin(h)*.18)*S; bl.yaw.position.z=w.y-p.y+(Math.sin(h)*.95+Math.cos(h)*.18)*S; bl.yaw.rotation.y=e.g.rotation.y+.5; bl.pitch.rotation.z=.25; return 4.15*S; }
 let _fbv=null;
@@ -281,6 +293,8 @@ function fb3Life(e,s){ const T=V3.T, S=e.g.scale.x, P=e.P, {pre,mine,kind,f}=e.f
   const ease=(key,v,r=.25)=>{ const o=P[key]===undefined?v:P[key], n=o+(v-o)*r; if(Math.abs(n-v)>.01) moving=true; P[key]=n; return n; };
   const line=!!pre&&(role==='C'||FB3_LINE.has(role)); e.stiff=ease('stiff',line?.85:0); const gl=ease('grass',line?1:0,.2), fr=mine&&mine.from, W=fr&&fr.f<1?fr.W.w:'';
   if(gl>.02){ e.g.updateMatrixWorld(true); const ball=role==='C'&&fb3Ball(e,3.4*S); if(ball) v3AthReach(e,1,ball,gl); else v3AthReach(e,1,L(2.0,.33,.3),gl); }
+  // Feet apart when they are set, widest on the line.
+  const wd=ease('wide',line?.2:(1-(s.mv||0))*(kind==='block'?.2:pre?.12:.09),.2); e.legs.forEach((q,i)=>{ q.rotation.x=(i?-1:1)*wd; q.userData.ank.rotation.x=-(i?-1:1)*wd; });
   // Throwing: the shoulders wind back, then whip through ahead of the arm; the wrist snaps.
   if(W==='throw'){ const w=fr.f, k=(a,b)=>fb3Sm(a,b,w); e.chest.rotation.y+=-.75*k(0,.2)+1.25*k(.22,.36)-.5*k(.5,.9); e.up.rotation.y+=-.3*k(0,.2)+.5*k(.2,.34)-.2*k(.5,.9); e.hands[1].rotation.z=.5*k(.05,.2)-1.2*k(.26,.36)+.7*k(.5,.9); moving=true; }
   else if(!line&&!(e.tk&&e.tk.visible)&&W!=='kick'){ // Both hands to a ball that is here or on its way in.

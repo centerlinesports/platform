@@ -18,10 +18,10 @@ B.tube({keys:torsoK,nu:40,sub:2,part:PART.cloth,uv:(a,v,p)=>[around(a)*.75,(T1-p
     +.02*sm(3.7,3.2,y)*(1-sm(3.2,3.0,y))+.010*Math.sin(a*7+y*6)*gauss(y,3.45,.3)+.006*Math.sin(a*11-y*9)*gauss(y,3.8,.35); },
   weight:p=>{ const c=sm(3.55,4.15,p.y), sh=.5*sm(.42,.68,Math.abs(p.z))*sm(4.45,4.85,p.y), n=.6*sm(5.12,5.32,p.y); return {spine:(1-c),chest:c*(1-sh)*(1-n),['sh'+S(p.z)]:c*sh*(1-n),neck:c*n}; }});
 B.neck(.18);
-for(const z of [-.61,.61]){ B.arm(z,{k:.96}); B.hand(z,{k:1.05}); }
+for(const z of [-.61,.61]){ B.arm(z,{k:.94}); B.hand(z,{k:.98}); }
 // Shorts: a waistband and hips, then two loose legs to just above the knee with a flared hem.
 const LU={L:0,R:.375};
-B.tube({keys:[[2.42,-.01,.27,.4,.2],[2.6,-.015,.4,.53,.2],[2.85,-.015,.44,.575,.15],[3.02,-.01,.43,.55,.1],[3.16,0,.415,.52],[3.22,0,.41,.51],[3.24,0,.385,.485]],nu:36,sub:1,part:PART.cloth,uv:(a,v,p)=>[around(a)*.75,.52+.05*(3.24-p.y)/.74],bump:(a,y)=>.05*gauss(Math.abs(a),2.55,.4)*gauss(y,2.78,.16)+.008*Math.sin(a*14)*sm(3.1,2.8,y),
+B.tube({keys:[[2.42,-.05,.25,.4,.2],[2.6,-.07,.34,.53,.2],[2.85,-.035,.42,.575,.15],[3.02,-.01,.43,.55,.1],[3.16,0,.415,.52],[3.22,0,.41,.51],[3.24,0,.385,.485]],nu:36,sub:1,part:PART.cloth,uv:(a,v,p)=>[around(a)*.75,.52+.05*(3.24-p.y)/.74],bump:(a,y)=>.05*gauss(Math.abs(a),2.55,.4)*gauss(y,2.78,.16)+.008*Math.sin(a*14)*sm(3.1,2.8,y),
   weight:p=>{ const l=1-sm(2.62,3.05,p.y), m=Math.min(1,.5+Math.abs(p.z)/.5); return {spine:1-l,['hip'+S(p.z)]:l*m,['hip'+S(-p.z)]:l*(1-m)}; }});
 for(const z of [-.3,.3]) B.tube({cz:z,keys:[[1.9,.03,.315,.3],[1.87,.03,.35,.33],[1.93,.03,.352,.332],[2.1,.02,.345,.325],[2.35,.01,.338,.315],[2.6,-.01,.36,.31],[2.85,-.015,.35,.265]],nu:26,sub:2,part:PART.cloth,uv:(a,v,p)=>[LU[S(z)]+around(a)*.375,.58+.22*Math.min(1,Math.max(0,(2.85-p.y)/.98))],
   bump:(a,y)=>.022*Math.sin(a*5+(z>0?1:2.6)+y*2)*sm(2.6,1.95,y)+.012*Math.sin(a*9-y*4)*sm(2.7,2.1,y),
