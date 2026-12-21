@@ -20,4 +20,4 @@ Each app has a how-to guide inside it (💬 Ask a question, or the ? button), an
 
 ## License
 
-© 2026 Center Line Sports. All rights reserved. This code is proprietary (see [`LICENSE`](LICENSE)). The repository is public only so GitHub Pages can serve the site; that does not give permission to copy, re-host, modify or sell the apps. Coaches are welcome to use the apps on centerlinesports.app for their own teams, and the plans they make are theirs. See also the [Terms](https://centerlinesports.app/terms/) and [Privacy](https://centerlinesports.app/privacy/) pages.
+© 2026 Center Line Sports. All rights reserved. This code is proprietary (see [`LICENSE.md`](LICENSE.md)). The repository is public only so GitHub Pages can serve the site; that does not give permission to copy, re-host, modify or sell the apps. Coaches are welcome to use the apps on centerlinesports.app for their own teams, and the plans they make are theirs. See also the [Terms](https://centerlinesports.app/terms/) and [Privacy](https://centerlinesports.app/privacy/) pages.
