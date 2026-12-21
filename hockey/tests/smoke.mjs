@@ -1624,6 +1624,35 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 
+  await test(D, '🎲 Vary: a skater line bends a little each run, ends fixed, a kept look repeats, saved with the plan', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(() => { openDrill(plan.drills[1].id); const l = G.drill.lines.find(x => x.kind === 'skate' && x.step === 1);
+      G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx();
+      const seg = !!document.querySelector('#ctxPop [data-act=varySet][data-v=lots]'); document.querySelector('#ctxPop [data-act=varySet][data-v=lots]').click();
+      const l2 = G.drill.lines.find(x => x.id === l.id), out = { seg, vary: l2.vary, preview: document.querySelectorAll('#uiLayer path[stroke-dasharray]').length };
+      const run = () => { animReset(true); animInit(); const tr = G.A.steps[0].tracks.find(t => t.l.id === l.id); return tr.S.pts; };
+      const a = run(), b = run(), base = lineGeom(l2.points).pts, e = q => q.x.toFixed(3) + ',' + q.y.toFixed(3);
+      out.ends = e(a[0]) === e(base[0]) && e(a.at(-1)) === e(base.at(-1)) && e(b.at(-1)) === e(base.at(-1));
+      out.differs = JSON.stringify(a) !== JSON.stringify(b) && JSON.stringify(a) !== JSON.stringify(base);
+      animDraw(); out.dots = !!document.querySelector('#varyRun path'); animReset(true);
+      G.varyUsed[l.id] = 777; G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); document.querySelector('#ctxPop [data-act=varyKeep][data-v="1"]').click();
+      out.seed = G.drill.lines.find(x => x.id === l.id).seed; out.kept = JSON.stringify(run()) === JSON.stringify(run());
+      const n = normDrill(JSON.parse(JSON.stringify(G.drill))).lines.find(x => x.id === l.id); out.saved = n.vary === 'lots' && n.seed === 777;
+      G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); document.querySelector('#ctxPop [data-act=varySet][data-v=off]').click();
+      const l3 = G.drill.lines.find(x => x.id === l.id); out.off = !l3.vary && !l3.seed && JSON.stringify(run()) === JSON.stringify(base); animReset(true);
+      G.settings.level = 'rookie'; applyLevel(); G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); out.rookieHidden = !document.querySelector('.vryln')?.offsetParent;
+      G.settings.level = 'pro'; applyLevel(); G.selection = null; G.ctxPop = null; renderCtx(); return out; });
+    ok(r.seg && r.vary === 'lots', '⋯ More → Vary → Lots saves l.vary: ' + r.vary);
+    ok(r.preview >= 2, 'selected line shows its widest and narrowest bends: ' + r.preview);
+    ok(r.ends, 'start and end stay where they were drawn'); ok(r.differs, 'each run gets a new path, not the drawn one');
+    ok(r.dots, 'this run\'s path is drawn dotted while playing');
+    ok(r.seed === 777 && r.kept, '📌 Keep saves the seed and the look repeats'); ok(r.saved, 'vary and seed survive export/import');
+    ok(r.off, 'Off clears it and the path is as drawn again'); ok(r.rookieHidden, 'hidden in 🟢 Rookie');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
   await test(D, '🗣 Read aloud: off at first, reads name + notes + captions on Play, pause/resume/stop, ♀/♂ voices', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
     // A stand-in voice: the test browser has no real speech, so log what would be said.
