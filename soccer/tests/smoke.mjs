@@ -385,7 +385,7 @@ for (const dev of DEVICES) {
       ok(await kinds('sd-pairs') === Array(6).fill('ground').join(), 'partner passes roll');
       ok(await kinds('sd-freekick') === 'shot goal wall', 'free kick goes over the wall');
       ok(await kinds('sd-corners') === 'loft+,head goal', 'corner is lofted, then headed in');
-      const high = f => page.evaluate(async f => { A.si = 1; A.t = A.steps[1].dur * f; A.playing = false; animDraw(); await new Promise(r => setTimeout(r, 500)); return [...V3.objs.values()].find(e => e.o.type === 'puck').g.position.y / MU; }, f);
+      const high = f => page.evaluate(async f => { A.si = 1; A.t = A.steps[1].dur * f; A.playing = false; animDraw(); const t0 = Date.now(); while (V3.lastF !== G.frame && Date.now() - t0 < 15000) await new Promise(r => setTimeout(r, 50)); /* until the 3D view has drawn this frame: slow on a busy machine */ return [...V3.objs.values()].find(e => e.o.type === 'puck').g.position.y / MU; }, f);
       const up = await high(.6), end = await high(1); ok(up > 3.5 && end > 1.8 && end < 3, `corner height ${up}, at the head ${end}`);
       await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
       await page.evaluate(() => { document.querySelector('[data-act=animReset]').click(); document.querySelector('#camSeg [data-v=flat]').click(); });
