@@ -1,6 +1,7 @@
 // Where the sport-neutral line and step tutorials put things, as fractions of the drawing area
 // (AI_PACK.w × AI_PACK.h): two players, where each one moves, and the goal for the shot (null: no shot).
 export const GEO = {
+  hockey:     { view: 'half', p1: [0.64, 0.28], p2: [0.64, 0.73], c: [0.8, 0.3], s: [0.84, 0.7], goal: [0.945, 0.5] },
   soccer:     { view: 'half', p1: [0.62, 0.26], p2: [0.62, 0.72], c: [0.80, 0.2], s: [0.86, 0.6], goal: [0.995, 0.5] },
   lacrosse:   { view: 'half', p1: [0.56, 0.26], p2: [0.56, 0.72], c: [0.72, 0.22], s: [0.76, 0.6], goal: [0.855, 0.5] },
   basketball: { view: 'half', p1: [0.62, 0.2], p2: [0.62, 0.8], c: [0.78, 0.14], s: [0.84, 0.66], goal: [0.935, 0.5] },

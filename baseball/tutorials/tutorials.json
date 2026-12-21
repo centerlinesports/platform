@@ -329,6 +329,31 @@
      "seconds": 37
     }
    }
+  },
+  {
+   "id": "advanced",
+   "title": "Build an advanced drill",
+   "blurb": "Several players, three steps, timing, captions, notes and read aloud, start to finish.",
+   "order": 21,
+   "group": "Drawing drills",
+   "videos": {
+    "iphone": {
+     "mp4": "advanced-iphone.mp4",
+     "vtt": "advanced-iphone.vtt",
+     "poster": "advanced-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 76
+    },
+    "mac": {
+     "mp4": "advanced-mac.mp4",
+     "vtt": "advanced-mac.vtt",
+     "poster": "advanced-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 73
+    }
+   }
   }
  ],
  "recorded": "2026-12-21"

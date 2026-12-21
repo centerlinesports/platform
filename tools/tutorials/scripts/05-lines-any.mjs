@@ -5,7 +5,7 @@ export default {
   id: 'lines', order: 5, group: 'Drawing drills',
   title: 'Draw runs, passes and shots',
   blurb: 'The line tools, then change, reshape or delete a line.',
-  sports: Object.keys(GEO),
+  sports: Object.keys(GEO).filter(s => s !== 'hockey'), // hockey has its own
   async run(t) {
     await skipSplash(t);
     const g = GEO[t.sport], w = words(t.sport);
