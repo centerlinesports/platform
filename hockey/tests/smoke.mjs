@@ -805,7 +805,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sendTeam', 'sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
@@ -1588,6 +1588,32 @@ for (const dev of DEVICES) {
     const f = path.join(out, dl.suggestedFilename());
     await dl.saveAs(f);
     ok(/\.(mp4|webm)$/.test(f) && fs.statSync(f).size > 50000, f);
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '📤 Send to team: link, PDF and one video of the whole plan, through the Share sheet', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    await ctx.addInitScript(() => { window.__shared = []; navigator.canShare = () => true; navigator.share = async o => { window.__shared.push({ files: (o.files || []).map(f => f.name), text: o.text, url: o.url }); }; });
+    const p = await openApp(ctx);
+    await p.click('#btnMore'); await p.click('[data-act="menuSub"][data-v="share"]');
+    const row = p.locator('[role=menuitem][data-act="sendTeam"]:visible'); ok(await row.count() === 1, '⋯ → Share lists Send to team'); await row.click();
+    ok(await p.locator('#modal .sendopt').count() === 3, 'three choices: Link, PDF, Video');
+    await p.fill('#sendMsg', 'See you at 5'); await p.click('[data-act="sendGo"]'); await p.waitForTimeout(300);
+    let sh = await p.evaluate(() => window.__shared.pop());
+    ok(sh && /#plan=/.test(sh.url) && sh.text === 'See you at 5', 'Link shares the plan link with the message: ' + JSON.stringify(sh && { ...sh, url: (sh.url || '').slice(0, 40) }));
+    await p.evaluate(() => ACT.sendTeam({ dataset: { v: 'pdf' } }));
+    ok(await p.inputValue('#sendMsg') === 'See you at 5', 'the message is remembered for this plan');
+    await p.click('[data-act="sendGo"]'); await p.waitForSelector('[data-act="sendShare"]', { timeout: 30000 });
+    ok(await p.evaluate(() => G.send.mime === 'application/pdf' && G.send.blob.size > 20000), 'PDF made');
+    await p.click('[data-act="sendShare"]'); await p.waitForTimeout(300);
+    sh = await p.evaluate(() => window.__shared.pop()); ok(sh && sh.files.length === 1 && /\.pdf$/.test(sh.files[0]) && sh.text === 'See you at 5', 'Send hands the PDF and message to the Share sheet: ' + JSON.stringify(sh));
+    // a menu row on the plan ⋯ too
+    await p.evaluate(() => { closeModal(); ACT.planMenu(); }); ok(await p.evaluate(() => !!document.querySelector('#menu.show [data-act="sendTeam"]')), 'This plan ⋯ lists Send to team'); await p.evaluate(() => closeMenu());
+    if (await p.evaluate(() => videoMime())) {
+      const r = await p.evaluate(async () => { G.speedMul = 4; const v = await recordPlanVideo(plan); G.speedMul = 1; closeModal(); return v && { name: v.name, size: v.blob.size, secs: v.secs, est: planVideoSecs(plan, 4) }; });
+      ok(r && /-video\.(mp4|webm)$/.test(r.name) && r.size > 30000 && Math.abs(r.secs - r.est) < 1.5, 'one video of every drill: ' + JSON.stringify(r));
+    } else results.push('  – Mac: plan video skipped: this browser cannot record');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

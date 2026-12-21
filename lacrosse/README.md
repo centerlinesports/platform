@@ -59,6 +59,7 @@
 - **Share a whole plan by link** (⋯ → 🔗 Share → Share plan link): the practice opens in any browser with a preview of every drill, then ▶︎ Open and play, with Keep / Remove. No file, account or server: the plan rides in the link
 - **Share a drill by link** (no file needed), and open links other coaches send
 - **Video** of a drill's animation (MP4) to send to players
+- **📤 Send to team:** the plan as a link, the one-page PDF, or one video of every drill playing (title card, a card per drill, then the drill), sent from the Share sheet with a message (Messages, Mail, team chat); ⬇︎ Save on browsers that can't share files (`/shared/planner/send.js`)
 - **Sync between devices** through a secret GitHub Gist, encrypted on the device, with both versions kept when two devices edit the same plan
 - **✨ Describe a drill (AI, optional):** type or say a drill in plain words and AI draws the players, lines, passes, steps and captions on the field as a draft to Keep, Change, Try again or Discard. Uses the coach's own Claude, ChatGPT (OpenAI) or Gemini key, set up in Settings → ✨ AI with 🔑 Get a key and 📋 Paste key
 - **✨ More AI tools (optional, same key):** ✨ Change any drill by saying how, with one-tap − Easier, ＋ Harder and Age group (U8 to adults), and ↶ Put back; ✨ Plan a practice from a description or one-tap age-group presets (U8 to Adult) ("75 min, U12, ground balls and fast breaks") into a new plan with every drill drawn; 📷 Photo of a whiteboard sketch or a screenshot of a drill turns into an animated drill with what it does written in the notes
