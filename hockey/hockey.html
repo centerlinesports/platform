@@ -368,7 +368,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.21.2';
+const APP_VERSION='2026.12.21.5';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -393,7 +393,9 @@ const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
 // A slot is [label, drill roles it fits]: Use lines puts the slot's player on a drill player with
 // that role (exact label first). fill: roster positions that go in the set; open: players with no
 // position can fill it too.
-const TEAM={positions:['F','C','LW','RW','D','G'],lineSets:[
+const TEAM={positions:['F','C','LW','RW','D','G'],
+  posTag:{F:'F',C:'F',LW:'F',RW:'F',W:'F',D:'D',LD:'D',RD:'D',G:'G'}, // 👥 "12F" / "4D" player labels
+  lineSets:[
   {id:'f',label:'Forward lines',one:'Line',count:4,slots:[['LW',['LW','W','F']],['C',['C','F']],['RW',['RW','W','F']]],fill:['F','C','LW','RW','W'],open:true},
   {id:'d',label:'Defense pairs',one:'D pair',count:3,slots:[['LD',['LD','D']],['RD',['RD','D']]],fill:['D','LD','RD'],open:true},
   {id:'g',label:'Goalies',one:'Goalie',count:2,slots:[['G',['G']]],fill:['G']}]};
@@ -1062,7 +1064,13 @@ const teamColor=t=>(G.settings.teams[t]||G.settings.teams.A).color;
 const playerLabel=o=>o.type==='coach'?('CO'+((o.num||1)>1?o.num:'')):(o.role||'F')+(o.num?o.num:'');
 function rosterOf(o){ if(!o||o.type!=='player') return null; const r=o.rid&&((G.settings.roster||{})[o.team]||[]).find(x=>x.id===o.rid); if(r) return r; return o.pname||o.jersey?{name:o.pname||'',num:o.jersey||''}:null; }
 const firstName=n=>{ const w=String(n||'').trim().split(/\s+/)[0]||''; return w.length>10?w.slice(0,9)+'…':w; };
-function innerLabel(o){ const r=rosterOf(o), m=G.settings.labelMode; return r&&r.num&&(m==='jersey'||m==='jerseyName')?String(r.num):playerLabel(o); }
+// Number + position tag ("12F", "4D"): the tag comes from the roster position, else the drill
+// role on the icon, squeezed by the pack's TEAM.posTag map (hockey: C/LW/RW → F, LD/RD → D).
+// A pack without a map shows the position as typed, cut to 2 letters (soccer "10CM" would be too wide).
+function posTag(o,r){ const raw=String((r&&r.pos)||o.role||'').toUpperCase().trim(), map=TEAM&&TEAM.posTag; return map?(map[raw]??raw.slice(0,1)):raw.slice(0,2); }
+const LABEL_NUM=['jersey','jerseyName','jerseyPos','jerseyPosName'], LABEL_NAME=['name','jerseyName','jerseyPosName'];
+function innerLabel(o){ const r=rosterOf(o), m=G.settings.labelMode; if(!r||!r.num||!LABEL_NUM.includes(m)) return playerLabel(o); if(m!=='jerseyPos'&&m!=='jerseyPosName') return String(r.num); const t=posTag(o,r); return String(r.num)+(/^\d/.test(t)?'-':'')+t; } // 12-2B, not 122B
+const showName=()=>LABEL_NAME.includes(G.settings.labelMode);
 const maxStep=()=>Math.max(1,...G.drill.lines.map(l=>l.step||1));
 const inMulti=(k,id)=>G.selection&&G.selection.kind==='multi'&&G.selection[k].includes(id);
 function getSel(){ if(!G.selection) return null;
@@ -1298,7 +1306,7 @@ function objMarkup(o,x,y,opt={}){
     return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${o.rot||0})${o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:''}">${s}</g>`;
   }
   let s='', rr=3*k;
-  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&(G.settings.labelMode==='name'||G.settings.labelMode==='jerseyName')?firstName(rs.name):'';
+  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&showName()?firstName(rs.name):'';
     s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.65:lab.length>2?2.05:2.6)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k)+(nm?`<g${cr}><text y="${R1(rr+2.4*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="${R1(2*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.55*k)}" paint-order="stroke" stroke-linejoin="round">${esc(nm)}</text></g>`:''); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
     s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="${o.color||'#334155'}" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.8:2.1)*k)}" fill="${textOn(o.color||'#334155')}">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
@@ -2157,7 +2165,7 @@ function puckCarriers(pos,ghosts,flying){
   return hl;
 }
 function animInit(){ if(G.A) return true; if(!G.drill.lines.length){ toast('Draw some lines first'); return false; } G.A={steps:buildTimeline(),si:0,t:0,playing:false,once:false,done:false,shownSi:-1}; return true; }
-function animReset(quiet){ cancelAnimationFrame(G.raf); G.A=null; G.frame=null; if(!quiet){ renderLines(); renderObjects(); renderUI(); renderAnimBar(); } }
+function animReset(quiet){ cancelAnimationFrame(G.raf); for(const f of G.hooks.stop||[]) f('reset'); G.A=null; G.frame=null; if(!quiet){ renderLines(); renderObjects(); renderUI(); renderAnimBar(); } }
 function animDraw(){ computeFrame(); if(G.A.shownSi!==G.A.si){ G.A.shownSi=G.A.si; renderLines(); renderUI(); } renderObjects(); renderAnimBar(); for(const f of G.hooks.frame) f(); }
 function startLoop(){ cancelAnimationFrame(G.raf); G.lastTs=performance.now(); animDraw(); G.raf=requestAnimationFrame(tick); }
 function tick(now){
@@ -2177,7 +2185,7 @@ function animPlay(){ if(!animInit()) return; if(G.A.playing){ animPause(); retur
   // From the very start, wait for the lead-in (sound.js: the whistle blows, then the drill moves).
   if(G.A.si===0&&G.A.t===0&&G.hooks.lead) G.A.t=-G.hooks.lead();
   G.A.once=false; G.A.playing=true; startLoop(); }
-function animPause(){ if(!G.A) return; G.A.playing=false; cancelAnimationFrame(G.raf); renderAnimBar(); }
+function animPause(){ if(!G.A) return; G.A.playing=false; for(const f of G.hooks.stop||[]) f('pause'); cancelAnimationFrame(G.raf); renderAnimBar(); }
 function animNext(){ if(!animInit()) return; const st=G.A.steps[G.A.si];
   if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; } else if(G.A.t>=st.dur-1e-6){ if(G.A.si<G.A.steps.length-1){ G.A.si++; G.A.t=0; } else { G.A.si=0; G.A.t=0; } }
   G.A.once=true; G.A.playing=true; startLoop(); }
@@ -3411,7 +3419,7 @@ function openSettings(tab){
   </div>
   <div data-feat="roster"><h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn pri" data-act="team" data-v="players">👥 Open Team</button></div>
-  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div></div>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option><option value="jerseyPos">Number + position (12F)</option><option value="jerseyPosName">Number + position + name</option></select></div></div></div>
   <div class="pane" data-tab="rink"><div class="mlab">${TERM.Surface} style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
    <div data-feat="looks" style="display:contents"><span>Print style</span><select id="sPStyle"><option value="same">Same as ${TERM.surface} style</option>${Object.entries(SURFACE_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div>
@@ -3512,6 +3520,13 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.5',items:()=>[
+    '🗣 Read aloud: tap 🗣 Read on the play bar and ▶︎ Play reads the drill’s name and notes, then each step caption as its step starts, in your device’s own voice (works offline, no key). ⏸ Pause pauses it and ⏮ stops it. Pick ♀ Female or ♂ Male, the voice and the speed in ⚙︎ Settings → Playback.',
+    `🎙 Your own voice: under a drill’s Notes, tap 🎙 Record and read the drill the way you’d say it on the ${TERM.surface}. ▶︎ Play then plays your recording for that drill. It stays on this device.`]},
+  {v:'2026.12.21.4',items:()=>[
+    '👥 Player labels can show the jersey number with the position, like '+(SPORT.id==='hockey'?'17F, 4D or 30G':'10M, 7WR or 12-2B')+', straight from your roster. Pick ⚙︎ Settings → Teams → Player labels → Number + position (with or without the first name below). Players with no roster number keep their usual label.']},
+  {v:'2026.12.21.3',only:'hockey',items:()=>[
+    '🎥 Practice from video (⋯ → ✨ AI tools): pick phone clips of your drills, one clip per drill, and AI reads still frames from them and draws each drill as a new practice plan, with what it does and what to check in the notes. The video stays on your device: only a frame every 2 to 3 seconds is sent. Works with your AI key or the 🟣 Claude app.']},
   {v:'2026.12.21.2',items:()=>[
     '🟢🔵🟣 The level picker is easier to read: tap Rookie, Coach or Pro to see what each one includes, then tap Start (or Switch). It asks once per device; change it anytime in ⋯ → Level or ⚙︎ Settings.']},
   {v:'2026.12.21.1',items:()=>[
@@ -4230,27 +4245,29 @@ async function aiFetch(url,init,signal){
     throw new Error('The AI service returned an error ('+r.status+')'+(m?': '+m:'.')); }
   return body;
 }
-// user is the coach's text, or {text, image:{mime,data}} with a base64 photo (all three
-// companies take images in the same call).
+// user is the coach's text, or {text, image:{mime,data}} with a base64 photo, or {text,
+// images:[…]} with several pictures (🎥 Practice from video sends a clip's frames; all three
+// companies take many images in one call). user.maxTokens raises the reply limit.
+const aiImgs=user=>typeof user==='string'||!user?[]:(user.images||(user.image?[user.image]:[]));
 async function aiCall(prov,key,model,system,user,signal){
   if(prov==='app') return aiRelay(system,user,signal);
-  const text=typeof user==='string'?user:user.text, img=typeof user==='string'?null:user.image;
+  const text=typeof user==='string'?user:user.text, imgs=aiImgs(user), maxT=(typeof user!=='string'&&+user.maxTokens)||16000;
   if(prov==='claude'){
-    const content=img?[{type:'image',source:{type:'base64',media_type:img.mime,data:img.data}},{type:'text',text}]:text;
+    const content=imgs.length?[...imgs.map(img=>({type:'image',source:{type:'base64',media_type:img.mime,data:img.data}})),{type:'text',text}]:text;
     // A long system text (💬 AI answers send the whole How to use guide) is marked for
     // prompt caching: the next questions within 5 minutes read it at a tenth of the price.
-    const req={model,max_tokens:16000,system:system.length>8000?[{type:'text',text:system,cache_control:{type:'ephemeral'}}]:system,messages:[{role:'user',content}]};
+    const req={model,max_tokens:maxT,system:system.length>8000?[{type:'text',text:system,cache_control:{type:'ephemeral'}}]:system,messages:[{role:'user',content}]};
     if(/^claude-(opus|sonnet|haiku|fable)-5/.test(model)) req.output_config={effort:'low'}; // drawing a drill needs little thinking; keeps it quick and cheap
     const b=await aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(req)},signal);
     if(b.stop_reason==='refusal') throw new Error('The AI declined this request. Try describing the drill another way.');
     return (b.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
   }
   if(prov==='openai'){
-    const b=await aiFetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:img?[{type:'text',text},{type:'image_url',image_url:{url:`data:${img.mime};base64,${img.data}`}}]:text}],response_format:{type:'json_object'}})},signal);
+    const b=await aiFetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:imgs.length?[{type:'text',text},...imgs.map(img=>({type:'image_url',image_url:{url:`data:${img.mime};base64,${img.data}`}}))]:text}],response_format:{type:'json_object'}})},signal);
     const c=b.choices&&b.choices[0]; if(c&&c.message&&c.message.refusal) throw new Error('The AI declined this request. Try describing the drill another way.');
     return (c&&c.message&&c.message.content)||'';
   }
-  const b=await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:img?[{inlineData:{mimeType:img.mime,data:img.data}},{text}]:[{text}]}],generationConfig:{responseMimeType:'application/json'}})},signal);
+  const b=await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:imgs.length?[...imgs.map(img=>({inlineData:{mimeType:img.mime,data:img.data}})),{text}]:[{text}]}],generationConfig:{responseMimeType:'application/json'}})},signal);
   const parts=(b.candidates&&b.candidates[0]&&b.candidates[0].content&&b.candidates[0].content.parts)||[];
   if(!parts.length&&b.promptFeedback&&b.promptFeedback.blockReason) throw new Error('The AI declined this request. Try describing the drill another way.');
   return parts.filter(p=>!p.thought&&p.text).map(p=>p.text).join('');
@@ -4457,8 +4474,8 @@ function aiRenderDraft(){
   if(!dr&&!pl&&!sh){ if(bar) bar.hidden=true; return; }
   if(!bar){ const n=$('#notice'); bar=document.createElement('div'); bar.id='aiDraft'; (n||document.body).insertAdjacentElement(n?'afterend':'afterbegin',bar); }
   const ch=dr&&G.aiDraft.orig;
-  bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
-    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
+  bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drill${G.plan.drills.length===1?'':'s'}, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
+    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drill${G.plan.drills.length===1?'':'s'}, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
     :`<span class="msg">✨ <b>${ch?'AI change':'AI draft'}</b><span class="aiwide">: ${ch?'check it, then keep it or put the old drill back':'check it, then keep it or change it'}</span></span><button class="btn" data-act="aiDiscard">${ch?'↶ Put back':'Discard'}</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
   bar.hidden=false;
 }
@@ -4666,8 +4683,8 @@ async function aiKeyTest(){ const t=aiLoad(), k=t.keys[t.provider]; if(!k) retur
 // for each drill drawn inside the plan (aiAppPlanHead/Tail), and drawing a season's drills asks
 // for up to 6 drills per answer (aiAppMany, season.js).
 function aiAppPrompt(system,user){
-  const text=typeof user==='string'?user:user.text, img=typeof user!=='string'&&user.image;
-  return `${system}\n\n=== THE COACH'S REQUEST ===\n${img?'(The photo of the drill sketch is attached to this message.)\n':''}${text}\n\nReply with only the JSON object in one code block, with no other text.`; }
+  const text=typeof user==='string'?user:user.text, imgs=aiImgs(user), many=imgs.length>1||!!user.many;
+  return `${system}\n\n=== THE COACH'S REQUEST ===\n${many?`(${imgs.length>1?imgs.length+' pictures are':'The picture is'} attached to this message${imgs.length>1?', in order':''}.)\n`:imgs.length?'(The photo of the drill sketch is attached to this message.)\n':''}${text}\n\nReply with only the JSON object in one code block, with no other text.`; }
 const aiAppPlanHead=()=>`HOW TO DRAW A DRILL (you will draw every drill of the practice in your answer)\n${aiSystem()}\n\n=== YOUR TASK: PLAN A WHOLE PRACTICE AND DRAW EVERY DRILL ===\n`;
 const aiAppPlanTail=()=>`\n\nDRAW EVERY DRILL IN THIS SAME ANSWER: give each drill one more field, "drill", the drawn drill as one JSON object in the drill shape described above (name, minutes, view, notes, objects, lines, captions). The whole reply is still ONE JSON object: {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…","drill":{"name":"…","objects":[…],"lines":[…],"captions":{…}}}]}`;
 // Several drills in one answer: asks are the per-drill requests the API path would send one by one.
@@ -4683,13 +4700,17 @@ const aiAbortErr=()=>{ try{ return new DOMException('Stopped','AbortError'); }ca
 function aiRelay(system,user,signal){
   return new Promise((ok,no)=>{
     if(aiRel) aiRel.end(aiAbortErr());
-    const prompt=aiAppPrompt(system,user), img=typeof user!=='string'&&user.image;
+    // user.many: pictures that aren't a drill sketch (🎥 video frames), even when there is only one.
+    const prompt=aiAppPrompt(system,user), imgs=aiImgs(user), isMany=imgs.length>1||(imgs.length&&!!user.many), img=!isMany&&imgs.length===1&&imgs[0];
+    // Several pictures (🎥 video frames on contact sheets): share them all at once (iPhone/iPad
+    // share sheet → Save to Photos, or straight into the Claude app), or download each one.
+    const many=isMany?`<li><b>Add ${imgs.length>1?'the '+imgs.length+' pictures':'the picture'} too.</b> Paste the request in Claude, then attach ${imgs.length>1?'all '+imgs.length+' pictures':'it'} (＋ or 📎) to the same message.<div class="arimgs">${imgs.map((m,i)=>`<img src="${m.url}" alt="Picture ${i+1}">`).join('')}</div><div class="arrow">${navigator.canShare?'<button type="button" class="btn" data-r="shareimgs">📤 Share '+(imgs.length>1?'pictures':'picture')+'</button>':''}<button type="button" class="btn" data-r="saveimgs">⬇ Save ${imgs.length>1?'pictures':'picture'}</button></div></li>`:'';
     const el=document.createElement('div'); el.id='aiRelay'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','arH');
     el.innerHTML=`<div class="arcard">
   <div class="aihead"><span aria-hidden="true">🟣</span><h3 id="arH">Ask your Claude app<span class="sub">No key: it uses your own Claude subscription</span></h3></div>
   <ol class="arsteps">
   <li><b>Copy the request</b>, then open Claude and start a new chat.<div class="arrow"><button type="button" class="btn pri" data-r="copy">📋 Copy request</button><a class="btn" data-r="open" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a></div></li>
-  ${img?`<li><b>Add your photo too.</b> Paste the request in Claude, then attach the same photo (＋ or 📎).<div class="arrow"><button type="button" class="btn" data-r="copyimg">📋 Copy photo</button><a class="btn" href="${img.url}" download="drill-sketch.jpg">⬇ Save photo</a></div></li>`:''}
+  ${many}${img?`<li><b>Add your photo too.</b> Paste the request in Claude, then attach the same photo (＋ or 📎).<div class="arrow"><button type="button" class="btn" data-r="copyimg">📋 Copy photo</button><a class="btn" href="${img.url}" download="drill-sketch.jpg">⬇ Save photo</a></div></li>`:''}
   <li><b>Paste and send it.</b> Claude answers with a block of code.</li>
   <li><b>Copy Claude’s answer</b> (its copy button), come back here and paste it.<div class="arrow"><button type="button" class="btn pri" data-r="paste">📋 Paste answer</button></div>
   <textarea id="arIn" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or paste Claude’s answer here"></textarea></li></ol>
@@ -4719,6 +4740,10 @@ function aiRelay(system,user,signal){
       else if(r==='copyimg'){ try{ const png=fetch(img.url).then(x=>x.blob()).then(bl=>createImageBitmap(bl)).then(bm=>{ const c=document.createElement('canvas'); c.width=bm.width; c.height=bm.height; c.getContext('2d').drawImage(bm,0,0); return new Promise(k=>c.toBlob(k,'image/png')); });
           await navigator.clipboard.write([new ClipboardItem({'image/png':png})]); msg('Photo copied. Paste it into the same Claude message.','ok'); }
         catch(err){ msg('This browser can’t copy a photo. Tap ⬇ Save photo, then attach it in Claude.','err'); } }
+      else if(r==='shareimgs'||r==='saveimgs'){
+        const files=await Promise.all(imgs.map(async(m,i)=>new File([await (await fetch(m.url)).blob()],(m.name||'picture-'+(i+1))+'.jpg',{type:'image/jpeg'})));
+        if(r==='shareimgs'&&navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files}); msg('Now attach the pictures to your Claude message.','ok'); }catch(err){ if(err.name!=='AbortError') msg('Sharing didn’t work here. Tap ⬇ Save pictures instead.','err'); } }
+        else { for(const f of files){ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(k=>setTimeout(k,350)); } msg('Saved. Attach them to your Claude message.','ok'); } }
       else if(r==='paste'){ let t=''; try{ t=await navigator.clipboard.readText(); }catch(err){}
         if(t){ inp.value=t; msg(''); use(false); } else { inp.focus(); msg('This browser didn’t share the clipboard. Touch and hold the box above, tap Paste, then ✓ Use answer.','err'); } }
       else if(r==='use') use(false);
@@ -4778,6 +4803,7 @@ const AI_CSS=`.aicard{max-width:560px}
 .arrow{display:flex;gap:8px;margin-top:6px}.arrow .btn{flex:1 1 0;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;box-sizing:border-box;padding:0 8px;font-size:15px}
 #arIn,#arOut{width:100%;box-sizing:border-box;margin-top:6px;font-size:16px;font-family:ui-monospace,Menlo,monospace}#arOut{font-size:12px}
 .aistatus.arok{background:#dcfce7;color:#166534}
+.arimgs{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.arimgs img{height:64px;border-radius:6px;flex:0 0 auto;border:1px solid #e2e8f0}
 @media (max-width:360px){#aiRelay .arcard{padding:12px}.arrow .btn{font-size:14px;padding:0 4px}}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
 (()=>{ const st=document.createElement('style'); st.id='aiCss'; st.textContent=AI_CSS; document.head.appendChild(st);
@@ -5974,6 +6000,219 @@ Object.assign(ACT,{ aiSeasonOpen, aiSeasonPick:b=>aiSeasonPick(b.dataset.k,b.dat
 .pseason b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pseason small{font-size:12px;color:#047857;white-space:nowrap}
 .pseason .chev{transition:transform .15s}.pseason[aria-expanded=true] .chev{transform:rotate(90deg)}
 .pitem.inseason{margin-left:14px}`; document.head.appendChild(st); })();
+
+/* ---------- shared/planner/vidplan.js ---------- */
+// 🎥 Practice from video: the coach picks phone videos of drills (one clip per drill works
+// best, or one long clip of a practice), the app pulls still frames out of each clip right
+// here in the browser, and AI reads the frames and draws the drills as a new practice plan.
+//
+// Nothing is uploaded to Center Line Sports and the video itself never leaves the device:
+//  1. Each clip plays in a hidden <video> from a blob: URL. The app seeks through it and copies
+//     a frame every few seconds onto a <canvas> (6 to 20 frames a clip; up to 40 for a long
+//     clip that may hold several drills), shrunk to 1024 px with the clip time printed on it.
+//  2. With a key: one AI call per clip, two clips at a time, with that clip's frames as
+//     images (ai.js aiCall {images}). With the 🟣 Claude app (no key): the frames go on a few
+//     contact sheets (12 frames each) and ONE request covers every clip; the coach attaches
+//     the sheets in Claude (share sheet or Save), then pastes the answer back as usual.
+//  3. The reply is the drill JSON every AI tool uses (aiSystem / aiBuildDrill), one or more
+//     drills per clip, plus "from"/"to" seconds. Each drill's notes end with the clip and the
+//     time it came from. The plan opens as an AI draft: ✓ Keep plan or Discard plan.
+//
+// The AI sees still pictures, not motion, so it reads the setup (where the lines stand,
+// which end, the pylons) well and the routes and passes roughly. Filmed from up high is far
+// better than ice level. The coach fixes the rest like any drill, or uses ✨ Change.
+//
+// 🔵 Coach and 🟣 Pro: every action starts with "ai", so level.js hides it in 🟢 Rookie
+// with the other AI tools. A pack opts in by importing this module after actions.js.
+
+const VP_MAX_CLIPS=8, VP_LONG=180; // a clip longer than 3 minutes may hold several drills
+const vpTime=s=>{ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+G.vp=null; // the open window: {clips:[{id,name,dur,frames:[{t,img}],busy,err}]}
+
+/* ================= frames from a clip ================= */
+const vpWait=(el,ev,ms)=>new Promise((ok,no)=>{ let t=0; const done=e=>{ clearTimeout(t); el.removeEventListener(ev,done); el.removeEventListener('error',bad); ok(e); };
+  const bad=()=>{ clearTimeout(t); el.removeEventListener(ev,done); no(new Error('This video can’t be played in this browser. Try another clip, or record it again with the Camera app.')); };
+  el.addEventListener(ev,done); el.addEventListener('error',bad); if(ms) t=setTimeout(()=>done(),ms); });
+// How many frames to take: about one every 2.5 s for a drill clip, one every 6 s for a long one.
+const vpFrameCount=dur=>dur<=VP_LONG?Math.min(20,Math.max(6,Math.round(dur/2.5))):Math.min(40,Math.max(20,Math.round(dur/6)));
+async function vpSample(file,onFrame){
+  const url=URL.createObjectURL(file), v=document.createElement('video');
+  v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.preload='auto';
+  // iOS Safari only decodes a video that is in the page, so it sits off to the side, invisible.
+  v.style.cssText='position:fixed;left:-2px;top:-2px;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(v);
+  try{
+    const meta=vpWait(v,'loadedmetadata',0); v.src=url; await meta;
+    let dur=v.duration;
+    if(!isFinite(dur)||!dur){ v.currentTime=1e7; await vpWait(v,'seeked',4000); dur=v.duration; } // a recorded .webm can report Infinity until it is read to the end
+    if(!isFinite(dur)||dur<1) throw new Error('This clip is too short or can’t be read.');
+    // Safari draws an empty frame until the video has started once.
+    try{ await v.play(); v.pause(); }catch(e){}
+    const n=vpFrameCount(dur), W=v.videoWidth||1280, H=v.videoHeight||720, k=Math.min(1,1024/Math.max(W,H));
+    const c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(H*k); const g=c.getContext('2d');
+    const frames=[];
+    for(let i=0;i<n;i++){
+      const t=Math.min(dur-0.05,(i+0.5)*dur/n);
+      const sk=vpWait(v,'seeked',5000); v.currentTime=t; await sk;
+      g.drawImage(v,0,0,c.width,c.height);
+      // The clip time goes on the frame, so the AI (and a contact sheet) can say where a drill starts.
+      const lab=vpTime(t), fs=Math.round(c.height/18); g.font=`600 ${fs}px -apple-system,system-ui,sans-serif`;
+      const tw=g.measureText(lab).width; g.fillStyle='rgba(15,23,42,.72)'; g.fillRect(8,8,tw+fs*.8,fs*1.5); g.fillStyle='#fff'; g.textBaseline='middle'; g.fillText(lab,8+fs*.4,8+fs*.78);
+      const du=c.toDataURL('image/jpeg',0.75); frames.push({t,img:{mime:'image/jpeg',data:du.slice(du.indexOf(',')+1),url:du}});
+      onFrame&&onFrame(frames.length,n);
+    }
+    return {dur,frames,w:c.width,h:c.height};
+  }finally{ v.removeAttribute('src'); v.load&&v.load(); v.remove(); URL.revokeObjectURL(url); }
+}
+// The Claude app takes up to 20 pictures a message, so frames go 12 to a picture (3 across),
+// each with its clip number and clip time.
+const vpImg=url=>new Promise(ok=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>ok(null); im.src=url; });
+async function vpSheets(clips){
+  const all=[]; clips.forEach((c,ci)=>c.frames.forEach(f=>all.push({url:f.img.url,ci})));
+  const out=[], per=12, cols=3, tw=640, th=360;
+  for(let s=0;s<all.length;s+=per){
+    const part=all.slice(s,s+per), rows=Math.ceil(part.length/cols), cv=document.createElement('canvas'); cv.width=cols*tw; cv.height=rows*th; const g=cv.getContext('2d');
+    g.fillStyle='#0f172a'; g.fillRect(0,0,cv.width,cv.height); g.font='600 22px -apple-system,system-ui,sans-serif'; g.textBaseline='middle';
+    for(let i=0;i<part.length;i++){ const im=await vpImg(part[i].url), x=(i%cols)*tw, y=Math.floor(i/cols)*th; if(im) g.drawImage(im,x+2,y+2,tw-4,th-4);
+      if(clips.length>1){ const lab='Clip '+(part[i].ci+1), w=g.measureText(lab).width; g.fillStyle='rgba(79,70,229,.9)'; g.fillRect(x+tw-w-22,y+10,w+14,32); g.fillStyle='#fff'; g.fillText(lab,x+tw-w-15,y+27); } }
+    const du=cv.toDataURL('image/jpeg',0.8); out.push({mime:'image/jpeg',data:du.slice(du.indexOf(',')+1),url:du,name:'practice-video-'+(out.length+1)});
+  }
+  return out; }
+
+/* ================= the prompt ================= */
+const vpGuide=()=>`=== DRAWING DRILLS FROM A PRACTICE VIDEO ===
+This time the coach did not describe the drill: you get STILL FRAMES from a phone video of a real ${SPORT.name.toLowerCase()} practice, in time order, with the clip time printed in the top-left corner of each frame. Work out the drill the players are running and draw it in the drill shape above.
+- Place everything with the ${TERM.surface} markings you can see${SPORT.id==='hockey'?' (the red center line, the blue lines, the faceoff circles and dots, the goal lines, the creases and the nets)':''}. The camera may be on either side, at an angle, panning or zooming: map what you see onto the top-down coordinates.
+- Players standing together in a group are a line (draw 3 close together); the player leaving it is the first in line. A coach is usually in a jacket or track suit, often with a bag of ${TERM.ball}s or a whistle; goalies are in the nets. Cones and pylons are "cone" objects.
+- The frames show one or more repetitions of the drill: draw ONE repetition, with steps in the order you see them happen. The pictures are a few seconds apart, so fill in the movement between them with the usual way coaches run that drill.
+- In "notes": first 2 to 3 plain sentences on what the drill does, then a blank line, then 2 to 3 coaching points, then a last line that starts "Check: " and says what you could not see clearly (for example who passes to whom) so the coach can fix it. Separate lines with \\n.
+- Give each drill "from" and "to": the clip times in seconds where it runs.`;
+const vpShape=multi=>`Reply with ONLY one JSON object: {"drills":[{"clip":1,"from":0,"to":75,"name":"…","minutes":10,"view":"full","notes":"…","objects":[…],"lines":[…],"captions":{…}}]}. ${multi?'Give "clip", the clip number written on the frames, for each drill. ':''}One clip is usually one drill; a long clip may hold several drills one after another, so return each one. If the frames show no drill (for example a game, a scrimmage or warm-up laps), still return a drill for warm-up laps or a scrimmage when that is what you see, and leave out anything you can't read. If the frames are not ${SPORT.name.toLowerCase()} at all, return {"drills":[]}.`;
+const vpClipLine=(c,i)=>`Clip ${i+1}: "${c.name}", ${vpTime(c.dur)} long, ${c.frames.length} frames about ${Math.round(c.dur/c.frames.length)} s apart${c.dur>VP_LONG?' (long: it may hold several drills)':''}.`;
+
+/* ================= the window ================= */
+function vpOpen(){
+  closeMenu();
+  if(!aiReady()){ aiSetupPrompt(vpOpen); return; }
+  const s=aiLoad(), p=AI_PROVIDERS[s.provider];
+  G.vp={clips:[]};
+  openModal(`<div class="aihead"><span aria-hidden="true">🎥</span><h3>Practice from video<span class="sub">${esc(p.short)} watches your clips and draws the drills</span></h3></div>
+  <div id="vpClips" class="vpclips"></div>
+  <label class="vppick btn"><input type="file" id="vpFile" accept="video/*" multiple hidden><span>🎥 <b>Add video clips</b><small>From Photos, Files, or take a video now. One clip per drill works best.</small></span></label>
+  <details class="vptips"><summary>Tips for a good video</summary><ul>
+    <li><b>Film from up high</b>: the stands, the bench top or the penalty box glass. At ${SPORT.id==='hockey'?'ice':'field'} level, players hide each other.</li>
+    <li><b>Keep the whole drill in the picture</b>, with the ${SPORT.id==='hockey'?'lines and circles':'lines'} showing, and hold still (no need to follow the ${TERM.ball}).</li>
+    <li><b>One clip per drill</b>, 30 seconds to 2 minutes, with two or three reps. A long clip of the whole practice works too, but it is less exact.</li>
+    <li>Only still frames are sent (about one every 2 to 3 seconds), never the video or its sound.</li></ul></details>
+  <form id="aiForm"><textarea id="aiText" rows="2" maxlength="800" placeholder="Optional: age group, what you were working on, anything the video doesn’t show"></textarea>
+  <div id="aiStatus" class="aistatus" hidden></div>
+  <div class="row"><span style="flex:1"></span><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn pri" id="aiGo" disabled>✨ Make the practice</button></div></form>
+  <p class="note" style="margin-bottom:0" id="vpVia">${vpVia(p)} <a href="#" data-act="aiSettings">AI settings</a></p>`);
+  modal.querySelector('.mcard').classList.add('aicard','vpcard');
+  const f=$('#vpFile'); f.addEventListener('change',()=>{ const xs=[...(f.files||[])]; f.value=''; vpAdd(xs); });
+  $('#aiForm').addEventListener('submit',e=>{ e.preventDefault(); vpGo($('#aiText').value); });
+  vpRender();
+}
+const vpCount=()=>G.vp?G.vp.clips.reduce((a,c)=>a+(c.frames?c.frames.length:0),0):0;
+function vpVia(p){ const n=vpCount();
+  return p.app?`The video stays on this device. ${n?`Its ${n} frames go on ${Math.ceil(n/12)} picture${n>12?'s':''} that you attach in your Claude app.`:'Its frames go on a few pictures that you attach in your Claude app.'}`
+    :`The video stays on this device: only ${n?n+' still frames':'still frames'} go straight to ${esc(p.name)} using your key${n?`, one call per clip (usually 5 to 20¢ a clip, depending on the model)`:''}.`; }
+async function vpAdd(files){
+  const vp=G.vp; if(!vp) return;
+  const room=VP_MAX_CLIPS-vp.clips.length; if(files.length>room) toast(`Up to ${VP_MAX_CLIPS} clips at a time`);
+  const add=files.filter(x=>/^video\//.test(x.type)||/\.(mov|mp4|m4v|webm|3gp)$/i.test(x.name)).slice(0,Math.max(0,room));
+  if(!add.length&&files.length) { aiStatus('That isn’t a video. Pick a clip from Photos or Files.',true); return; }
+  const rows=add.map(x=>({id:uid(),name:x.name||'Video',file:x,dur:0,frames:[],busy:'Opening…',err:''}));
+  vp.clips.push(...rows); vpRender(); aiStatus('');
+  for(const c of rows){ // one at a time: a phone has little memory for decoding video
+    try{ const r=await vpSample(c.file,(i,n)=>{ c.busy=`Reading frames ${i} of ${n}…`; vpRow(c); }); Object.assign(c,{dur:r.dur,frames:r.frames,busy:''}); }
+    catch(e){ c.busy=''; c.err=e.message||String(e); }
+    delete c.file; if(G.vp!==vp) return; vpRender();
+  }
+}
+function vpRowH(c,i){
+  const strip=c.frames.length?`<div class="vpstrip">${c.frames.map(f=>`<img src="${f.img.url}" alt="${vpTime(f.t)}" title="${vpTime(f.t)}">`).join('')}</div>`:'';
+  const sub=c.err?`<span class="vperr">${esc(c.err)}</span>`:c.busy?`<span class="aispin" aria-hidden="true"></span> ${esc(c.busy)}`:`${vpTime(c.dur)} · ${c.frames.length} frames${c.dur>VP_LONG?' · long clip: AI looks for each drill in it':''}`;
+  return `<div class="vprow" data-id="${c.id}"><div class="vphead"><b>Clip ${i+1}</b><span class="vpname">${esc(c.name)}</span><button type="button" class="btn sm" data-act="aiVideoDrop" data-id="${c.id}" aria-label="Remove clip ${i+1}">✕</button></div><div class="vpsub">${sub}</div>${strip}</div>`; }
+function vpRow(c){ const el=document.querySelector(`.vprow[data-id="${c.id}"]`); if(!el){ vpRender(); return; } const i=G.vp.clips.indexOf(c); el.outerHTML=vpRowH(c,i); }
+function vpRender(){
+  const box=$('#vpClips'); if(!box||!G.vp) return; const cs=G.vp.clips;
+  box.innerHTML=cs.map(vpRowH).join('');
+  const pick=document.querySelector('.vppick'); if(pick) pick.classList.toggle('more',cs.length>0);
+  const lab=pick&&pick.querySelector('b'); if(lab) lab.textContent=cs.length?'Add another clip':'Add video clips';
+  const go=$('#aiGo'); if(go) go.disabled=!!G.aiBusy||!cs.some(c=>c.frames.length)||cs.some(c=>c.busy);
+  const via=$('#vpVia'); if(via){ const s=aiLoad(); via.innerHTML=vpVia(AI_PROVIDERS[s.provider])+' <a href="#" data-act="aiSettings">AI settings</a>'; }
+}
+
+/* ================= making the practice ================= */
+async function vpGo(text){
+  const vp=G.vp; if(!vp||G.aiBusy) return;
+  const clips=vp.clips.filter(c=>c.frames.length); if(!clips.length){ toast('Add a video clip first'); return; }
+  const s=aiLoad(), key=aiKey(s), app=key==='app'; if(!key){ aiSetupPrompt(); return; }
+  text=String(text||'').trim();
+  const ctl=new AbortController(); let timer=aiTimer(ctl,240000); G.aiBusy=ctl; vpRender();
+  const stop=` <button type="button" class="btn sm" data-act="aiCancel">Stop</button>`;
+  const sys=aiSystem()+'\n\n'+vpGuide();
+  const coach=text?`\nThe coach adds: ${text}`:'';
+  const found=[]; // {clip, j}
+  try{
+    if(app){
+      aiStatus(`<span class="aispin" aria-hidden="true"></span> Putting the frames on pictures for Claude…`);
+      const sheets=await vpSheets(clips);
+      aiStatus(`<span class="aispin" aria-hidden="true"></span> Waiting for the Claude app’s answer…`+stop);
+      const out=aiParse(await aiCall('app',key,'',sys+'\n'+vpShape(true),{text:`Draw the drills in these ${clips.length} practice clip${clips.length>1?'s':''}. The frames are on the attached pictures, ${Math.min(12,vpCount())} to a picture, each marked with its clip time${clips.length>1?' and clip number':''}.\n${clips.map(vpClipLine).join('\n')}${coach}`,images:sheets,many:true},ctl.signal));
+      for(const j of Array.isArray(out.drills)?out.drills:[]) if(j&&typeof j==='object') found.push({clip:clips[Math.min(clips.length,Math.max(1,Math.round(aiNum(j.clip,1))))-1],j});
+    } else {
+      let done=0, next=0; const n=clips.length, res=new Array(n);
+      const prog=()=>aiStatus(`<span class="aispin" aria-hidden="true"></span> ${esc(AI_PROVIDERS[s.provider].short)} is watching ${n>1?`the clips: ${done} of ${n} done`:'your clip'}…`+stop);
+      prog();
+      const one=async i=>{ const c=clips[i];
+        try{ const out=aiParse(await aiCall(s.provider,key,aiModel(s),sys+'\n'+vpShape(false),{text:`Draw the drill${c.dur>VP_LONG?'s':''} in this practice clip. ${vpClipLine(c,0).replace(/^Clip 1: /,'')} The ${c.frames.length} frames are attached in time order.${coach}`,images:c.frames.map(f=>f.img),maxTokens:c.dur>VP_LONG?32000:16000},ctl.signal));
+          res[i]=(Array.isArray(out.drills)?out.drills:[]).filter(j=>j&&typeof j==='object'); }
+        catch(e){ if(e.name==='AbortError') throw e; res[i]=e; }
+        done++; prog(); };
+      const worker=async()=>{ while(next<n){ const i=next++; await one(i); } };
+      await Promise.all([worker(),worker()]);
+      const errs=res.filter(r=>r instanceof Error); if(errs.length===n) throw errs[0];
+      res.forEach((r,i)=>{ if(Array.isArray(r)) for(const j of r) found.push({clip:clips[i],j}); });
+    }
+    const drills=[]; let bad=0;
+    for(const {clip,j} of found.slice(0,20)){
+      try{ const d=aiBuildDrill(j); delete d.ai;
+        const from=aiNum(j.from,NaN), to=aiNum(j.to,NaN), span=isFinite(from)&&isFinite(to)&&to>from?`, ${vpTime(from)}–${vpTime(to)}`:'';
+        d.notes=(d.notes?d.notes+'\n\n':'')+`🎥 From video: ${clip.name}${span}`;
+        drills.push(normDrill(d)); }
+      catch(e){ bad++; }
+    }
+    if(!drills.length) throw new Error('AI couldn’t find a drill in '+(clips.length>1?'these clips':'this clip')+'. Try a clip filmed from higher up, with the whole drill in view.');
+    clearTimeout(timer);
+    const p=newPlan(drills.length===1?'🎥 '+drills[0].name:'🎥 Practice from video'); p.drills=drills; p.ai=true;
+    G.db.plans.push(p); G.aiPlanDraft={id:p.id,prevId:G.plan.id,text}; G.aiDraft=null;
+    G.plan=p; G.drill=p.drills[0]; resetEditor(); touch(); saveNow(); G.vp=null; closeModal(); renderAll(); aiRenderDraft();
+    toast(`🎥 ${drills.length} drill${drills.length>1?'s':''} from your video, ${sumMin(p)} min. Check each one, then keep the plan`+(bad?` (${bad} couldn’t be drawn)`:''));
+    setTimeout(()=>{ if(G.drill===p.drills[0]&&G.drill.lines.length&&!G.A) animPlay(); },600);
+  }catch(e){
+    if(e.name==='AbortError') aiStatus(G.aiBusy&&G.aiBusy.stopped?'Stopped. Nothing was added.':'The AI took too long. Try fewer or shorter clips.',true);
+    else aiStatus(esc(e.message||String(e)),true);
+  }finally{ clearTimeout(timer); G.aiBusy=null; vpRender(); }
+}
+
+/* ================= wiring ================= */
+Object.assign(ACT,{ aiVideoOpen:vpOpen, aiVideoDrop:b=>{ if(!G.vp||G.aiBusy) return; G.vp.clips=G.vp.clips.filter(c=>c.id!==b.dataset.id); vpRender(); } });
+{ const ai=MENU_SUBS.ai[2]; MENU_SUBS.ai[2]=()=>{ const l=ai(), i=l.findIndex(x=>x[0]==='aiPlanOpen'); l.splice(i<0?l.length:i+1,0,['aiVideoOpen','🎥','Practice from video','Clips from your phone → drills']); return l; }; }
+
+(()=>{ const st=document.createElement('style'); st.id='vpCss'; st.textContent=`
+.vpcard{max-width:600px}
+.vpclips{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
+.vprow{border:1px solid #e2e8f0;border-radius:10px;padding:8px;background:#f8fafc}
+.vphead{display:flex;align-items:center;gap:8px}.vphead b{flex:0 0 auto}.vpname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475569;font-size:14px}
+.vpsub{display:flex;align-items:center;gap:6px;font-size:13px;color:#475569;margin:2px 0 0}.vperr{color:#991b1b}
+.vpstrip{display:flex;gap:4px;overflow-x:auto;margin-top:6px;padding-bottom:2px}.vpstrip img{height:54px;border-radius:4px;flex:0 0 auto}
+.vppick{display:flex!important;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:64px;padding:10px 14px;border:2px dashed #a5b4fc;background:#eef2ff;color:#312e81;border-radius:12px;cursor:pointer;text-align:left;font-size:22px}
+.vppick span{font-size:22px;line-height:1.2;white-space:normal;min-width:0}.vppick b{font-size:16px}.vppick small{display:block;font-size:13px;font-weight:400;color:#4338ca}
+.vppick.more{min-height:44px;padding:6px 12px}.vppick.more small{display:none}
+.vptips{margin:8px 0;font-size:14px}.vptips summary{cursor:pointer;color:#475569}.vptips ul{margin:6px 0 0;padding-left:20px}.vptips li{margin:3px 0}
+.vpcard textarea{min-height:64px}`; document.head.appendChild(st); })();
 
 /* ---------- shared/planner/tour.js ---------- */
 // 🎓 Guided first drill: a 60-second tour that has the coach make a real drill.
@@ -8362,6 +8601,202 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t.matches||!t.matc
   if(t.value&&t.value!=='-'){ const was=G.settings.sound, mute=G.settings.soundMute; G.settings.sound=true; G.settings.soundMute={}; sndUnlock(); sndPlay(t.value,0.001); G.settings.sound=was; G.settings.soundMute=mute; }
   commit(); });
 
+/* ---------- shared/planner/voice.js ---------- */
+// 🗣 Read aloud: when a drill plays, the device's own voice reads what the coach wrote for it.
+// Off until the coach turns it on (🗣 on the play bar, or Settings → Playback), per device.
+//
+// Plain words: tap ▶︎ Play and the phone says the drill's name and its notes, then reads each step's
+// caption as that step starts. ⏸ Pause pauses the voice too, ⏮ stops it, ⟲ Loop does not read it again.
+//
+// How: the browser's built-in speechSynthesis (Web Speech API). It is on every iPhone, iPad and Mac
+// (and Android and Windows), works offline with the voices the device already has, needs no key and
+// costs nothing. iOS speaks only if the first words start inside a tap, so the first words are spoken
+// from the ▶︎ Play tap itself: animPlay draws its first frame inside the tap, and we listen to
+// G.hooks.frame, after sound.js (its whistle or football's "Set… hut!" goes first, then we queue).
+// Speech is not recorded into 🎬 videos (the browser gives no audio stream for it).
+//
+// The build joins every module into one scope, so names here start with vo.
+
+const voSS=()=>window.speechSynthesis||null;
+const voiceOn=()=>!!G.settings.voice;
+// What to read: notes = drill name + notes, steps = step captions, both (default).
+const voWhat=()=>['notes','steps','both'].includes(G.settings.voiceWhat)?G.settings.voiceWhat:'both';
+const voRate=()=>{ const r=+G.settings.voiceRate; return r>=0.5&&r<=2?r:1; };
+
+/* ---------------- voices ---------------- */
+// The list fills in late on some browsers (Chrome, Android), so we also listen for voiceschanged.
+// Shown: voices in the device's language first (English on an English device), best ones first.
+let voList=[];
+function voLoad(){ const ss=voSS(); if(!ss) return; const all=ss.getVoices()||[]; if(!all.length) return;
+  const lang=(navigator.language||'en').slice(0,2).toLowerCase();
+  const mine=all.filter(v=>(v.lang||'').toLowerCase().startsWith(lang));
+  const rank=v=>(/premium|enhanced|natural|neural/i.test(v.name)?0:/siri|samantha|daniel|karen|google/i.test(v.name)?1:2);
+  voList=(mine.length?mine:all).slice().sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+  voFillPicker(); }
+// Male or female: the Web Speech API doesn't say, so we go by the voice's name. Apple, Google and
+// Microsoft voices are named after people (Samantha, Daniel, Zira…), or say Female / Male outright.
+// A voice we can't place shows under "Any" only.
+const VO_F='samantha karen moira tessa fiona victoria allison ava susan zoe kate serena nicky martha catherine veena sangeeta nora joana paulina monica amelie amélie anna alice ellen kyoko sara milena zuzana ioana mariska melina laura luciana carmit lekha damayanti yelda ewa satu kanya zira hazel heera aria jenny michelle sonia libby natasha clara emma isabella linda flo sandy shelley grandma kathy princess vicki agnes';
+const VO_M='alex daniel fred tom aaron arthur gordon rishi oliver lee thomas jorge diego juan luca xander yuri maged tarik rocko eddy reed grandpa ralph albert bruce junior david mark guy george ryan james william liam eric christopher roger brian evan nathan';
+const voFS=new Set(VO_F.split(' ')), voMS=new Set(VO_M.split(' '));
+function voSex(v){ const n=String(v&&v.name||'').toLowerCase(); if(/\bfemale\b/.test(n)) return 'f'; if(/\bmale\b/.test(n)) return 'm'; if(/^google us english$/.test(n)) return 'f';
+  const w=n.replace(/^(microsoft|google|apple)\s+/,'').split(/[\s(,-]/)[0]; return voFS.has(w)?'f':voMS.has(w)?'m':''; }
+const voType=()=>['f','m'].includes(G.settings.voiceSex)?G.settings.voiceSex:'';
+const voFits=v=>!voType()||voSex(v)===voType();
+// The chosen voice; with only a type chosen (♀ / ♂), the best voice of that type on this device.
+function voVoice(){ const n=G.settings.voiceName; const v=n?voList.find(v=>v.voiceURI===n||v.name===n):null; if(v&&voFits(v)) return v;
+  return voType()?voList.find(voFits)||null:null; }
+if(voSS()){ voLoad(); try{ voSS().addEventListener('voiceschanged',voLoad); }catch(e){ voSS().onvoiceschanged=voLoad; } }
+
+/* ---------------- speaking ---------------- */
+// Words written for the eye, said for the ear: bullets and dashes become pauses, emoji and arrows go,
+// "F1"/"D2" style labels stay as they are (voices read them well), "x3" reads "times 3".
+function voClean(s){ return String(s||'')
+  .replace(/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu,'')
+  .replace(/[→⟶➜►▶︎▸]/g,' to ').replace(/[←◀︎◂]/g,' from ')
+  .replace(/\b[xX](\d+)\b/g,'times $1').replace(/\b(\d+)\s*[xX]\b/g,'$1 times')
+  .replace(/^\s*(?:[-*•·]|\d+[.)])\s+/gm,'').replace(/\s*\n+\s*/g,'. ').replace(/\.{2,}/g,'.').replace(/([.!?])\s*\./g,'$1')
+  .replace(/\s{2,}/g,' ').trim(); }
+function voSay(text,{flush=false}={}){ const ss=voSS(); text=voClean(text); if(!ss||!text) return;
+  if(flush) ss.cancel();
+  // Long notes go in sentence-sized pieces: Safari and Chrome can stop a long utterance part way.
+  const parts=text.match(/[^.!?]+[.!?]*\s*/g)||[text]; let buf='';
+  const out=t=>{ const u=new SpeechSynthesisUtterance(t.trim()); const v=voVoice(); if(v){ u.voice=v; u.lang=v.lang; } u.rate=voRate(); u.pitch=1; u.volume=1;
+    voBusy++; voTalk(); u.onend=u.onerror=()=>{ voBusy=Math.max(0,voBusy-1); voTalk(); }; ss.speak(u); };
+  for(const p of parts){ if((buf+p).length>220&&buf){ out(buf); buf=''; } buf+=p; } if(buf.trim()) out(buf); }
+function voStop(){ const ss=voSS(); if(ss){ try{ ss.cancel(); }catch(e){} } try{ voAud.pause(); voAud.currentTime=0; }catch(e){} voRun=null; voPaused=false; voBusy=0; voTalk(); }
+// While it is speaking, 🗣 on the play bar glows so the coach can see where the voice is coming from.
+let voBusy=0; function voTalk(){ const b=$('#btnVoice'); if(b) b.classList.toggle('talk',voBusy>0||!voAud.paused); }
+
+/* ---------------- 🎙 the coach's own voice ---------------- */
+// One recording per drill, kept on this device in its own IndexedDB (cls.voice.<sport>, store rec,
+// key = drill id, value {blob,type,dur,at}). Recorded with MediaRecorder: audio/mp4 on iPhone, iPad
+// and Mac Safari, webm/opus on Chrome. Played by one shared <audio>, started from the Play tap.
+// Mockup limits: the recording is not in Export, Share links or Sync yet, and stays with this drill id.
+const voAud=new Audio(); voAud.preload='auto'; voAud.addEventListener('play',()=>voTalk()); for(const ev of ['pause','ended']) voAud.addEventListener(ev,()=>voTalk());
+const VO_DB='cls.voice.'+SPORT.id; let voDbP=null;
+function voDb(){ return voDbP||(voDbP=new Promise((res,rej)=>{ if(!window.indexedDB) return rej(new Error('no IndexedDB')); const r=indexedDB.open(VO_DB,1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('rec'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); })); }
+async function voIdb(mode,fn){ const db=await voDb(); return new Promise((res,rej)=>{ const tx=db.transaction('rec',mode), st=tx.objectStore('rec'), r=fn(st); tx.oncomplete=()=>res(r&&r.result); tx.onerror=()=>rej(tx.error); }); }
+const voRecs=new Map(); // drill id → {url,dur,at} or null (none), filled as drills open
+async function voRecLoad(id){ if(!id) return null; if(voRecs.has(id)) return voRecs.get(id);
+  let v=null; try{ const r=await voIdb('readonly',st=>st.get(id)); if(r&&r.blob) v={url:URL.createObjectURL(r.blob),dur:r.dur||0,at:r.at||0}; }catch(e){}
+  voRecs.set(id,v); return v; }
+const voMine=()=>{ const r=G.drill&&voRecs.get(G.drill.id); return r||null; };
+function voPlayMine(resume){ const r=voMine(); if(!r) return; if(voAud.src!==r.url) voAud.src=r.url; if(!resume) voAud.currentTime=0; voAud.playbackRate=1; const pr=voAud.play(); if(pr&&pr.catch) pr.catch(()=>{}); }
+const voFmt=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+let voRec=null; // the recording in progress: {mr,chunks,t0,timer,id}
+async function voRecStart(){ if(voRec) return;
+  if(!navigator.mediaDevices||!window.MediaRecorder){ toast('This browser can’t record audio'); return; }
+  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch(e){ toast(e&&e.name==='NotAllowedError'?'🎙 Microphone blocked. Allow it for this site in Settings, then try again':'🎙 No microphone found'); return; }
+  const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const mr=new MediaRecorder(stream,type?{mimeType:type}:undefined), chunks=[]; voStop();
+  voRec={mr,chunks,t0:Date.now(),id:G.drill.id,stream};
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  mr.onstop=async()=>{ const r=voRec; voRec=null; clearInterval(r.timer); r.stream.getTracks().forEach(t=>t.stop());
+    const dur=(Date.now()-r.t0)/1000; if(dur<0.6||!chunks.length){ voRenderRec(); toast('Too short: hold on a little longer'); return; }
+    const blob=new Blob(chunks,{type:mr.mimeType||type||'audio/webm'});
+    try{ await voIdb('readwrite',st=>st.put({blob,type:blob.type,dur,at:Date.now()},r.id)); }catch(e){ toast('Could not save the recording: storage may be full'); }
+    const old=voRecs.get(r.id); if(old) URL.revokeObjectURL(old.url); voRecs.set(r.id,{url:URL.createObjectURL(blob),dur,at:Date.now()});
+    voRenderRec(); toast(`🎙 Saved (${voFmt(dur)}). ▶︎ Play now plays your voice${voiceOn()?'':': turn on 🗣 Read on the play bar'}`); };
+  mr.start(250); voRec.timer=setInterval(()=>{ const t=(Date.now()-voRec.t0)/1000; const el=$('#voRecT'); if(el) el.textContent=voFmt(t); if(t>=120) mr.stop(); },250); voRenderRec(); }
+ACT.voRec=()=>{ if(voRec) voRec.mr.stop(); else voRecStart(); };
+ACT.voRecPlay=()=>{ const r=voMine(); if(!r) return; if(!voAud.paused&&!voRun){ voAud.pause(); return; } voStop(); voPlayMine(); };
+ACT.voRecDel=async()=>{ const id=G.drill.id; if(!confirm('Delete your recording for this drill? ▶︎ Play goes back to the device voice.')) return; voStop();
+  try{ await voIdb('readwrite',st=>st.delete(id)); }catch(e){} const old=voRecs.get(id); if(old) URL.revokeObjectURL(old.url); voRecs.set(id,null); voRenderRec(); toast('🗑 Recording deleted'); };
+// Under the drill's Notes: record, listen, redo, delete.
+function voRenderRec(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; let box=$('#voRecBox');
+  if(!box){ box=document.createElement('div'); box.id='voRecBox'; box.dataset.feat='voice'; (notes.closest('label')||notes).insertAdjacentElement('afterend',box); }
+  const id=G.drill.id; if(!voRecs.has(id)){ box.innerHTML=''; voRecLoad(id).then(()=>{ if(G.drill&&G.drill.id===id) voRenderRec(); }); return; }
+  const r=voRecs.get(id), rec=voRec&&voRec.id===id;
+  box.innerHTML=rec?`<div class="vorec live"><span class="dot"></span><b>Recording</b> <span id="voRecT">0:00</span><button class="sm pri" data-act="voRec">■ Stop</button></div><p class="note">Read the drill the way you’d say it on the ice. Up to 2 minutes.</p>`
+    :r?`<div class="vorec"><span>🎙 <b>Your voice</b> ${voFmt(r.dur)}</span><button class="sm" data-act="voRecPlay">▶︎ Listen</button><button class="sm edit-only" data-act="voRec">🎙 Redo</button><button class="sm danger edit-only" data-act="voRecDel" aria-label="Delete recording">🗑</button></div><p class="note">▶︎ Play plays this instead of the device voice${voiceOn()?'':' (turn on 🗣 Read on the play bar)'}.</p>`
+    :`<div class="vorec"><button class="sm edit-only" data-act="voRec">🎙 Record the description in your voice</button></div>`; }
+G.hooks.drawer.push(voRenderRec);
+
+/* ---------------- following the animation ---------------- */
+// voRun: the run being read (G.A object) and which steps' captions were already said in it,
+// so ⟲ Loop doesn't read them again. ⏮ (animReset) makes a fresh G.A, so Play reads from the top.
+let voRun=null, voLastSi=-1, voPaused=false;
+const voStepText=(A,si)=>{ const c=(G.drill.captions||{})[si+1]; return c?String(c):''; };
+function voOnFrame(){
+  const A=G.A; if(!A||!voiceOn()||!voSS()||G.sndQuiet) return;
+  if(!A.playing) return;
+  if(voPaused){ voPaused=false; if(voRun&&voRun.mine) voPlayMine(true); else try{ voSS().resume(); }catch(e){} }
+  if(!voRun||voRun.A!==A){ // a new run: from the ▶︎ Play tap (iOS needs this first speak inside it)
+    voRun={A,said:new Set()}; voLastSi=-1;
+    if(voMine()){ voRun.mine=true; voPlayMine(); return; } // 🎙 the coach's own recording instead of the device voice
+    const w=voWhat(); let t='';
+    if(w!=='steps'){ const notes=String(G.drill.notes||'').trim(); t=(G.drill.name||'')+'\n'+notes; }
+    voSay(t||' '); } // ' ' still opens speech on iOS when there is nothing to read yet
+  if(voRun.mine) return;
+  if(A.si!==voLastSi){ voLastSi=A.si; if(voWhat()!=='notes'&&!voRun.said.has(A.si)){ voRun.said.add(A.si); const c=voStepText(A,A.si); if(c) voSay((A.steps.length>1?`Step ${A.si+1}. `:'')+c); } }
+}
+G.hooks.frame.push(voOnFrame);
+// anim.js calls these: pause holds the voice where it is, ⏮ / a new drill stops it.
+G.hooks.stop=G.hooks.stop||[];
+G.hooks.stop.push(why=>{ const ss=voSS(); if(!ss||!voRun) return;
+  if(voRun.mine){ if(why==='pause'){ voAud.pause(); voPaused=true; } else voStop(); return; }
+  if(why==='pause'&&ss.speaking){ try{ ss.pause(); voPaused=true; }catch(e){ voStop(); } }
+  else if(why!=='pause') voStop(); });
+// A different drill on screen: stop reading the old one.
+let voDrillId=null; G.hooks.frame.push(()=>{ if(G.drill&&G.drill.id!==voDrillId){ if(voDrillId) voStop(); voDrillId=G.drill.id; } });
+
+/* ---------------- 🗣 on the play bar ---------------- */
+const voCss=document.createElement('style'); voCss.textContent=`
+#btnVoice{min-width:44px}#btnVoice.talk{box-shadow:0 0 0 3px #a5b4fc;animation:voPulse 1.2s ease-in-out infinite}@keyframes voPulse{50%{box-shadow:0 0 0 6px #c7d2fe}}@media (prefers-reduced-motion:reduce){#btnVoice.talk{animation:none}}#btnVoice .lb{margin-left:3px}
+@media (max-width:520px){#btnVoice .lb{display:none}}
+#voRecBox{margin:-2px 0 8px}#voRecBox .note{margin:4px 0 0;font-size:12.5px}.vorec{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.vorec>span{margin-right:auto}
+.vorec.live{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:6px 8px}.vorec.live b{color:#b91c1c}#voRecT{font-variant-numeric:tabular-nums;margin-right:auto}
+.vorec .dot{width:10px;height:10px;border-radius:50%;background:#dc2626;animation:voPulse2 1s infinite}@keyframes voPulse2{50%{opacity:.25}}
+.voseg{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.voseg button{white-space:nowrap;padding:0 4px}.voseg button{border:1.5px solid var(--line,#e2e8f0);background:#fff;border-radius:9px;min-height:38px;font:inherit;font-size:14px;color:inherit}.voseg button.on{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;font-weight:700}
+.vorow{display:flex;align-items:center;gap:10px;margin:8px 0}.vorow input[type=range]{flex:1;min-width:0}.vorow output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}`;
+document.head.appendChild(voCss);
+function voRenderBtn(){ const b=$('#btnVoice'); if(!b) return; const on=voiceOn(); b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
+  b.innerHTML=`🗣<span class="lb">Read</span>`; b.style.opacity=on?'':'0.55'; b.title=on?'Reading the drill aloud: tap to stop':'Read the drill notes aloud while it plays'; }
+(()=>{ const bar=$('#animBar'); if(!bar||$('#btnVoice')||!voSS()) return; const ref=$('#stepLbl');
+  const b=document.createElement('button'); b.className='ab'; b.id='btnVoice'; b.dataset.act='voiceTog'; b.setAttribute('aria-label','Read the drill aloud');
+  if(ref) bar.insertBefore(b,ref); else bar.appendChild(b); voRenderBtn(); })();
+ACT.voiceTog=()=>{ G.settings.voice=!voiceOn(); saveSettings(); voRenderBtn(); voSyncPane();
+  if(voiceOn()){ const playing=G.A&&G.A.playing; if(!playing) voSay('Read aloud on.',{flush:true});
+    toast(`🗣 Read aloud on: ▶︎ Play reads the drill notes${voWhat()==='notes'?'':' and step captions'}${/iPhone|iPad/.test(navigator.userAgent)?'. Nothing? Turn the volume up and the silent switch off':''}. Voice and speed: ⚙︎ Settings → Playback`); }
+  else { voStop(); toast('🗣 Read aloud off'); } };
+
+/* ---------------- Settings → Playback ---------------- */
+function voSyncPane(){ const c=$('#sVoice'); if(c) c.checked=voiceOn(); }
+const VO_SYM={f:'♀ ',m:'♂ ','':''};
+function voFillPicker(){ const s=$('#sVoiceName'); if(!s) return; const cur=G.settings.voiceName||'', list=voList.filter(voFits), t=voType();
+  s.innerHTML=`<option value="">${t?`Best ${t==='f'?'female':'male'} voice`:'Device default'}</option>`+list.map(v=>`<option value="${esc(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${VO_SYM[voSex(v)]}${esc(v.name.replace(/\s*\(.*?\)\s*$/,''))}${v.lang?` · ${esc(v.lang)}`:''}</option>`).join('');
+  const seg=document.querySelectorAll('#voSex button'); seg.forEach(b=>{ const on=b.dataset.v===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  const nf=voList.filter(v=>voSex(v)==='f').length, nm=voList.filter(v=>voSex(v)==='m').length, c=$('#voSexN'); if(c) c.textContent=`This device has ${nf} female and ${nm} male voice${nm===1?'':'s'} in your language.`; }
+ACT.voiceSex=b=>{ G.settings.voiceSex=b.dataset.v; const v=voList.find(x=>x.voiceURI===G.settings.voiceName); if(v&&!voFits(v)) G.settings.voiceName=''; saveSettings(); voFillPicker(); ACT.voiceHear(); };
+ACT.voiceHear=()=>{ const d=G.drill||{}, cap=Object.values(d.captions||{})[0];
+  const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}\n${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
+  voSay(t.length>260?t.slice(0,t.lastIndexOf(' ',260))+'.':t,{flush:true}); };
+G.hooks.settings.push(()=>{
+  const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sVoice')||!voSS()) return;
+  const html=`<div data-feat="voice" id="voPane"><h4>🗣 Read aloud</h4>
+  <label class="chk"><input type="checkbox" id="sVoice"> Read the drill aloud when it plays</label>
+  <div class="mgrid" style="grid-template-columns:auto 1fr">
+   <span>Read</span><select id="sVoiceWhat"><option value="both">Notes + step captions</option><option value="notes">Notes only</option><option value="steps">Step captions only</option></select>
+   <div class="voseg" id="voSex" role="group" aria-label="Voice type"><button data-act="voiceSex" data-v="">Any voice</button><button data-act="voiceSex" data-v="f">♀ Female</button><button data-act="voiceSex" data-v="m">♂ Male</button></div>
+   <span>Voice</span><select id="sVoiceName"><option value="">Device default</option></select></div>
+  <div class="vorow"><span>Speed</span><input type="range" id="sVoiceRate" min="0.6" max="1.6" step="0.1" aria-label="Speaking speed"><output id="sVoiceRateOut"></output></div>
+  <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="voiceHear">▶︎ Hear it</button></div><p class="note" id="voSexN" style="margin:2px 0 0"></p>
+  <p class="note" style="margin-top:6px">🎙 Your own voice: open a drill and tap 🎙 Record under its Notes. That drill then plays your recording instead.</p>
+  <p class="note" style="margin-top:4px">Uses this device’s own voices: no internet, no key, no cost. ⏸ Pause pauses it, ⏮ stops it. ⟲ Loop reads it once, not every time round. More voices: iPhone and iPad Settings → Accessibility → Spoken Content → Voices; Mac System Settings → Accessibility → Spoken Content. Not in 🎬 videos.</p></div>`;
+  const snd=$('#sSnd'); const anchor=snd&&snd.closest('[data-feat="sound"]'); if(anchor) anchor.insertAdjacentHTML('afterend',html); else p.insertAdjacentHTML('beforeend',html);
+  voFillPicker(); voSyncPane();
+  const w=$('#sVoiceWhat'), r=$('#sVoiceRate'), ro=$('#sVoiceRateOut'), n=$('#sVoiceName');
+  w.value=voWhat(); r.value=String(voRate()); ro.textContent=voRate().toFixed(1)+'×';
+  $('#sVoice').addEventListener('change',e=>{ if(!!e.target.checked!==voiceOn()) ACT.voiceTog(); });
+  w.addEventListener('change',()=>{ G.settings.voiceWhat=w.value; saveSettings(); });
+  n.addEventListener('change',()=>{ G.settings.voiceName=n.value; saveSettings(); ACT.voiceHear(); });
+  r.addEventListener('input',()=>{ G.settings.voiceRate=+r.value; ro.textContent=(+r.value).toFixed(1)+'×'; });
+  r.addEventListener('change',()=>{ saveSettings(); ACT.voiceHear(); });
+});
+
 /* ---------- shared/planner/level.js ---------- */
 // 🟢 Rookie, 🔵 Coach, 🟣 Pro: how much of the app shows.
 // A display setting only. Nothing is paid for or locked, a hidden feature keeps its data
@@ -8400,6 +8835,7 @@ const FEATURES=[
   {id:'sync',min:'coach',say:'🔄 Sync between your devices',has:()=>true,sel:['#syncSec','#syncBox']},
   {id:'hl',min:'coach',say:`Game-style highlights for the player with the ${TERM.ball}`,has:()=>true,sel:['[data-feat~=hl]']},
   {id:'sound',min:'coach',say:'🔊 Drill sounds: whistle, passes, shots, saves',has:()=>!!document.querySelector('#btnSound'),sel:['#btnSound','[data-feat~=sound]']},
+  {id:'voice',min:'coach',say:'🗣 Read aloud: the drill notes and step captions while it plays',has:()=>!!document.querySelector('#btnVoice'),sel:['#btnVoice','[data-feat~=voice]']},
   {id:'soundline',min:'pro',say:'🔊 Pick a line’s sound by hand',has:()=>!!document.querySelector('#btnSound'),sel:['[data-feat~=soundline]']},
   {id:'lock',min:'coach',say:'🔒 Lock editing with a password',has:()=>true,sel:['.stabs [data-v=lock]']},
   {id:'3d',min:'pro',say:'🧊 3D view and 👁 player\'s eye',has:has3D,sel:['#camSeg [data-v="3d"]','[data-feat~=v3]']},

@@ -17,7 +17,7 @@ export default {
   id: 'sync', order: 18, group: 'Your plans',
   title: 'Sync between your devices',
   blurb: 'Keep plans the same on iPhone, iPad and Mac with a free GitHub gist.',
-  sports: ['hockey'],
+  sports: ['hockey'], shared: true, // app-wide: recorded in hockey, listed in every sport (publish.mjs)
   before: page => Promise.all([fakeGitHub(page), page.addInitScript(() => { if (navigator.clipboard) navigator.clipboard.writeText = async s => { window.__copied = s; }; })]),
   async run(t) {
     await skipSplash(t);
