@@ -723,9 +723,9 @@ for (const dev of DEVICES) {
       const mitts = await page.evaluate(async () => { const added = !drill.objects.some(o => o.role === 'G'); if (added) drill.objects.push({ id: 'gtest', type: 'player', team: 'B', role: 'G', num: 1, x: 189, y: 42.5 });
         V3.sig = ''; V3.tick(); await new Promise(r => setTimeout(r, 300)); V3.dirty = true; V3.tick();
         const T = V3.T, e = [...V3.objs.values()].find(e => e.game && e.goalie), dir = o => new T.Vector3(1, 0, 0).transformDirection(o.matrixWorld), at = o => o.getWorldPosition(new T.Vector3()); e.g.updateMatrixWorld(true);
-        const f = dir(e.g), s = e.g.scale.x, r = [dir(e.blocker).dot(f), dir(e.catcher).dot(f), at(e.blocker).distanceTo(at(e.arms[1].hand)) / s, at(e.catcher).distanceTo(at(e.arms[0].hand)) / s].map(v => +v.toFixed(2));
+        const f = dir(e.g), s = e.g.scale.x, r = [dir(e.blocker).dot(f), dir(e.catcher).dot(f), at(e.blocker).distanceTo(at(e.arms[1].hand)) / s, at(e.catcher).distanceTo(at(e.arms[0].hand)) / s, ...e.legs.map(l => { const m = l.getObjectByName('pad'); return m ? dir(m).dot(f) : 0; })].map(v => +v.toFixed(2));
         if (added) { drill.objects = drill.objects.filter(o => o.id !== 'gtest'); V3.sig = ''; V3.tick(); } return r; });
-      ok(mitts[0] > .95 && mitts[1] > .95 && mitts[2] < 1 && mitts[3] < 1, 'the blocker and catcher face the shooter, on the hands: ' + mitts.join());
+      ok(mitts[0] > .95 && mitts[1] > .95 && mitts[2] < 1 && mitts[3] < 1 && mitts[4] > .8 && mitts[5] > .8, 'the blocker, catcher and leg pads face the shooter: ' + mitts.join());
       const looks = [];
       for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
       ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());

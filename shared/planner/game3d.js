@@ -23,6 +23,7 @@ import { rosterOf } from './state.js';
 import { textOn } from './util.js';
 import { GEAR3D } from './gear3d.js';
 import { MITTS3D } from './mitts3d.js';
+import { PADS3D } from './pads3d.js';
 import { V3, v3Clamp, v3Shadow, v3Stride } from './view3d.js';
 import { PART, hash, v3Kit, v3Part, v3Reach, v3RigEntry, v3RigLabel, v3ScoreDraw, v3Std } from './rig3d.js';
 
@@ -149,8 +150,8 @@ export function v3FigureGame(o){
   if(k.coach) k.helmet=C.third; // a knit toque in the jacket's dark shade
   mesh.geometry=v3HdGeo(k,face,!k.coach); mesh.material=v3GameMat(k,o,C); mesh.castShadow=true; mesh.frustumCulled=false;
   g.add(sc); g.add(v3Shadow(k.goalie?2:1.5));
-  if(k.goalie){ const white=v3Std('#f8fafc',.5), tm=v3Std(k.jersey,.55);
-    for(const s of ['L','R']){ j['knee'+s].add(v3Part(new T.BoxGeometry(.64,1.85,.74),white,.28,-.6,0)); for(const y of [-.15,-.75]) j['knee'+s].add(v3Part(new T.BoxGeometry(.66,.13,.76),tm,.29,y,0)); }
+  if(k.goalie){
+    for(const s of ['L','R']) j['knee'+s].add(PADS3D.make(T,s==='R'?1:-1,{id:'smooth',W:v3QV().gear,env:GEAR3D.env(T),colors:C}));
     j.chest.scale.set(1.12,1.04,1.1);
   }
   if(!k.coach) j.head.add(v3Gear(k,C,face));

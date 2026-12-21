@@ -213,7 +213,7 @@ function v3Leg(L,th,side){ const u=L.userData, need=u.h/Math.max(.5,Math.cos(sid
 // uses C-cuts (each foot sweeps out and forward). On turns the skater leans in and the outside leg
 // crosses over. mv eases 0..1 with speed; ph is the stride phase (advances with distance skated).
 export function v3Stride(e,ph,mv,back,turn){ const [L,R]=e.legs, roll=e.roll=e.roll+(v3Clamp(turn,-.4,.4)*mv-e.roll)*.2;
-  if(e.goalie){ v3Leg(L,.35,.38); v3Leg(R,.35,.38); return; }
+  if(e.goalie){ const th=e.game?.8:.35; /* 🎮 a real ready stance: knees bent, shins nearly upright, so the pads face the shooter */ v3Leg(L,th,.38); v3Leg(R,th,.38); return; }
   // 🏒 A faceoff crouch (e.crouch 0..1, faceoff3d.js): hips low, feet wide, chest over the dot.
   const cr=e.rig?e.crouch||0:0; if(e.rig){ const y=e.HIP-cr*.22; e.up.position.y=y; for(const l of e.legs){ l.position.y=y; l.userData.h=y-.3; } }
   if(cr>.01){ v3Leg(L,(e.coach?.12:.62)*(1-cr)+cr*.8,.06+cr*.25); v3Leg(R,(e.coach?.12:.62)*(1-cr)+cr*.8,.06+cr*.25); e.up.position.z=0; e.up.rotation.x=0; for(const l of e.legs) l.position.z=l.userData.side*(.36+cr*.12); e.up.rotation.z=e.lean-cr*.12; e.up.rotation.y=0; return; }
