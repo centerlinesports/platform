@@ -368,7 +368,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.20.22';
+const APP_VERSION='2026.12.21.1';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -3512,6 +3512,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.1',items:()=>[
+    '🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials plays short videos with a voice that show how to do things, grouped by topic. Hockey has 19, from “Create a drill and play it” to practice plans, AI, running practice, sharing, sync and backups; football has “Your Playbook”. The words are on screen too, so they work with the sound off.']},
   {v:'2026.12.20.22',items:()=>[
     '📊 Usage counts are on: the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (like “run practice”), so we can see which features coaches use. Never your plans, names or anything you type; no cookies; Do Not Track is respected. Turn it off in ⚙︎ Settings → Data & sync, or for the whole site on the Privacy page.']},
   {v:'2026.12.20.21',items:()=>[
@@ -8519,6 +8521,68 @@ applyLevel();
 setTimeout(()=>maybeAsk(),2600); // after the splash (2.2 s)
 // Test and console hooks.
 window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,maybeAsk};
+
+/* ---------- shared/planner/tutorials.js ---------- */
+// 🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials opens a window listing short
+// narrated videos for this sport, and plays the one tapped right there.
+//
+// The videos are made by tools/tutorials/record.mjs, which acts each tutorial out in the real
+// app and writes <sport>/tutorials/*.mp4 + *.vtt + tutorials.json. This module only reads that
+// list, so a new or re-recorded tutorial shows up with no app change. Phones get the iPhone-sized
+// video (portrait), wider screens the Mac one. Videos stream from the site and are not in the
+// service worker's cache (they would bloat the offline copy), so offline shows a short note.
+// A pack opts in by importing this module before stats.js.
+
+// Beside the built app it is tutorials/; beside src/app.html (source-module test runs) one folder up.
+const TUT_DIR=/\/src\/app\.html$/.test(location.pathname)?'../tutorials/':'tutorials/';
+let tutList=null;
+// add the row to ⋯ → Help, after "How to use"
+{ const base=MENU_SUBS.help[2]; MENU_SUBS.help[2]=()=>{ const l=base(), i=l.findIndex(r=>r[0]==='help'); l.splice(i+1,0,['tutorials','🎬','Video tutorials','Watch how, with a voice']); return l; }; }
+
+const tutDevice=()=>innerWidth<700?'iphone':'mac';
+const tutTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+async function tutLoad(){
+  if(tutList) return tutList;
+  const r=await fetch(TUT_DIR+'tutorials.json',{cache:'no-cache'});
+  if(r.status===404) return tutList=[];          // no videos for this sport yet
+  if(!r.ok) throw new Error(r.status);
+  return tutList=(await r.json()).tutorials||[];
+}
+async function openTutorials(){ closeMenu();
+  openModal(`<h3>🎬 Video tutorials</h3><div class="tutlist"><p class="note">Loading…</p></div>`);
+  let list; try{ list=await tutLoad(); }catch(e){ list=null; }
+  const box=document.querySelector('#modal .tutlist'); if(!box) return;
+  if(!list){ box.innerHTML=`<p class="note">Tutorials stream from the site, so they need an internet connection. Try again when you're online.</p><div class="row"><button class="btn" data-act="closeModal">Close</button></div>`; return; }
+  const dv=tutDevice();
+  let grp=null; // a heading each time the group changes (the list is in order)
+  box.innerHTML=(list.length?list.map(t=>{ const v=t.videos[dv]||Object.values(t.videos)[0];
+    const h=t.group&&t.group!==grp?`<div class="tutgrp">${esc(grp=t.group)}</div>`:'';
+    return h+`<button class="tutrow" data-act="tutPlay" data-v="${esc(t.id)}">${v.poster?`<img class="tutimg" src="${TUT_DIR+v.poster}" alt="">`:''}<span class="tutplay">▶</span><span><b>${esc(t.title)}</b><small>${esc(t.blurb||'')}</small></span><span class="tutlen">${tutTime(v.seconds)}</span></button>`; }).join('')
+    :`<p class="note">No tutorials for ${esc(SPORT.name)} yet.</p>`)
+    +`<div class="row"><button class="btn" data-act="closeModal">Close</button></div>`;
+}
+function tutPlay(id){
+  const t=(tutList||[]).find(x=>x.id===id); if(!t) return;
+  const v=t.videos[tutDevice()]||Object.values(t.videos)[0];
+  openModal(`<h3>🎬 ${esc(t.title)}</h3>
+    <video class="tutvid ${v.h>v.w?'tall':''}" src="${TUT_DIR+v.mp4}" controls playsinline autoplay preload="metadata"${v.poster?` poster="${TUT_DIR+v.poster}"`:''}><track kind="captions" srclang="en" label="English" src="${TUT_DIR+v.vtt}"></video>
+    <p class="note">The words are on the video too, so it works with the sound off.</p>
+    <div class="row"><button class="btn" data-act="tutorials">‹ All tutorials</button><button class="btn pri" data-act="closeModal">Done</button></div>`);
+}
+ACT.tutorials=()=>openTutorials();
+ACT.tutPlay=(el)=>tutPlay(el&&el.dataset?el.dataset.v:el);
+
+(()=>{ const st=document.createElement('style'); st.textContent=`.tutlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.tutrow{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.tutgrp{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin:8px 2px 0}.tutgrp:first-child{margin-top:0}
+.tutrow:hover{background:#f8fafc}.tutrow b{display:block}.tutrow small{display:block;color:#64748b;margin-top:2px}
+.tutrow{position:relative}.tutimg{flex:none;width:96px;height:60px;object-fit:cover;object-position:top;border-radius:8px}.tutimg+.tutplay{position:absolute;left:41px;top:50%;transform:translateY(-50%);width:30px;height:30px;font-size:12px;opacity:.92}
+.tutplay{flex:none;width:38px;height:38px;border-radius:50%;background:#c8102e;color:#fff;display:grid;place-items:center;font-size:15px}
+.tutlen{margin-left:auto;color:#64748b;font-size:13px;font-variant-numeric:tabular-nums}
+.mcard:has(.tutvid:not(.tall)){width:min(94vw,1000px);max-width:none}
+@media (max-width:420px){.tutimg{width:64px;height:44px}.tutimg+.tutplay{left:27px;width:26px;height:26px}}
+.tutvid{display:block;width:100%;max-height:70vh;border-radius:10px;background:#0b1f3a;margin:6px 0}.tutvid.tall{width:auto;margin:6px auto;max-height:66vh;max-width:100%}`;
+  document.head.appendChild(st); })();
 
 /* ---------- shared/planner/stats.js ---------- */
 // 📊 Usage counts with GoatCounter (goatcounter.com): which features coaches actually use.

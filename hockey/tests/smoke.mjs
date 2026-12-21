@@ -243,6 +243,18 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { for (let i = 0; i < 8; i++) undo(); selection = null; refresh(); });
   });
 
+  await test(D, '🎬 Video tutorials: Help menu lists the hockey videos and plays the right size', async () => {
+    await menuPick(page, 'help', 'tutorials');
+    await page.waitForSelector('#modal .tutrow');
+    ok(/Create a drill and play it/.test(await page.textContent('#modal .tutlist')), 'tutorial listed');
+    await page.click('#modal .tutrow');
+    const src = await page.getAttribute('#modal video', 'src');
+    ok(src.replace(/^\.\.\//, "") === `tutorials/create-drill-${dev.viewport.width < 700 ? 'iphone' : 'mac'}.mp4`, src);
+    ok(!!(await page.getAttribute('#modal video track', 'src')), 'caption track');
+    await page.click('#modal [data-act=closeModal]');
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
   await test(D, 'undo history survives switching drills', async () => {
     const n = await page.evaluate(() => undoStack.length);
     await page.evaluate(() => { openDrill(plan.drills[1].id); openDrill(plan.drills[0].id); });
