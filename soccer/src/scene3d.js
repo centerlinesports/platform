@@ -94,7 +94,7 @@ function sc3Goals(){ const L=[]; if(G.drill.nets!==false) for(const n of SCENE3D
 // The next line that plays the same ball (or null when somebody dribbles it first), and the last one before.
 function sc3Next(id,si){ if(!id) return null; for(let j=si+1;j<G.A.steps.length;j++) for(const t of G.A.steps[j].tracks){ if(t.puck===id) return null; if(t.actor===id) return t; } return null; }
 function sc3Prev(id,si){ if(!id) return null; for(let j=si-1;j>=0;j--) for(const t of G.A.steps[j].tracks){ if(t.puck===id) return null; if(t.actor===id) return sc3Info(t,j); } return null; }
-function sc3Info(tr,si){ if(tr._sc3) return tr._sc3;
+export function sc3Info(tr,si){ if(tr._sc3) return tr._sc3;
   const st=G.A.steps[si], S=tr.S, len=S.len, m=len/MU, p0=at(S,0), p1=at(S,len), shot=tr.l.kind==='shot', from=sc3Near(st.startPos,p0,4.5);
   const end={...st.startPos}; for(const t of st.tracks) if(t.actor) end[t.actor]=t.S.pts[t.S.pts.length-1];
   const to=shot?null:sc3Near(end,p1,3), T=(tr.move||tr.dur)*(1-SC3_HOLD), prev=sc3Prev(tr.actor,si);
