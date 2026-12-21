@@ -35,10 +35,7 @@
     .js[data-tab="apps"] .legend, .js[data-tab="compare"] .legend { display: none; }
     .js .legend { margin: 0 0 20px; }
     .js .feature, .js .apps-grid, .js .compare { scroll-margin-top: 80px; }
-    .more-rows, .sport-more { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--navy); font: inherit; font-weight: 700; cursor: pointer; }
-    .more-rows { width: 100%; margin-top: 14px; }
-    .more-rows[hidden] { display: none; }
-    .js .compare table:not(.all) tr.extra { display: none; }
+    .sport-more { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--navy); font: inherit; font-weight: 700; cursor: pointer; }
     .sport-more { display: none; }
     .free-strip { margin: 0 0 40px; padding: 14px 20px; border: 1px solid #f3c4cd; border-radius: 14px; background: #fdecef; color: var(--navy); font-weight: 600; text-align: center; }
     .free-strip .free, .free { color: var(--red); font-weight: 800; letter-spacing: .04em; }
@@ -395,30 +392,29 @@
     <div class="panel" id="panel-compare" data-tab="compare">
     <section class="compare" id="compare" aria-labelledby="compare-h">
       <div class="eyebrow">How we compare</div>
-      <h2 id="compare-h">Everything you expect, plus six extras</h2>
-      <p class="sub">We looked at eight well-known coaching apps and counted how many offer each feature. The six rows with a red edge are the extras: no other app we looked at fully offers them.</p>
+      <h2 id="compare-h">Everything you expect, plus the extras</h2>
+      <p class="sub">We looked at eight well-known coaching apps and counted how many offer each feature. The extras come first, with a red edge: none of the other apps fully offers those seven.</p>
       <table>
         <thead><tr><th scope="col">Feature</th><th scope="col">Center Line</th><th scope="col">Other apps</th></tr></thead>
         <tbody>
           <tr class="only"><th scope="row">Full version free, no ads, no account</th><td><span class="yes">✓ All seven</span></td><td><b>None</b><small>4 partly</small></td></tr>
           <tr class="only"><th scope="row">AI your way: off, your own key, or the Claude app</th><td><span class="yes">✓ All seven</span></td><td><b>None</b><small>1 partly</small></td></tr>
+          <tr class="only"><th scope="row">Practice from video: AI draws drills from phone clips</th><td><span class="yes">✓ Hockey</span></td><td><b>None</b></td></tr>
+          <tr class="only"><th scope="row">Reads the drill aloud as it plays</th><td><span class="yes">✓ All seven</span></td><td><b>None</b></td></tr>
+          <tr class="only"><th scope="row">Drill sounds</th><td><span class="yes">✓ Hockey, soccer, football</span></td><td><b>None</b></td></tr>
+          <tr class="only"><th scope="row">Paths that vary a little on each run</th><td><span class="yes">✓ All seven</span></td><td><b>None</b></td></tr>
+          <tr class="only"><th scope="row">Season plan and practice review</th><td><span class="yes">✓ All seven</span></td><td><b>None</b><small>4 partly</small></td></tr>
           <tr><th scope="row">AI draws a new animated drill from a sentence</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b><small>1 partly</small></td></tr>
           <tr><th scope="row">Whiteboard photo becomes a drill</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b></td></tr>
-          <tr class="only"><th scope="row">Practice from video: AI draws drills from phone clips</th><td><span class="yes">✓ Hockey</span></td><td><b>None</b></td></tr>
+          <tr><th scope="row">Works with no signal</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b><small>5 partly</small></td></tr>
+          <tr><th scope="row">A screen for running practice from the bench</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b><small>2 partly</small></td></tr>
           <tr><th scope="row">Seven or more sports</th><td><span class="yes">✓ Yes</span></td><td><b>2 of 8</b><small>2 partly</small></td></tr>
           <tr><th scope="row">iPhone, iPad, Android, Mac and PC</th><td><span class="yes">✓ Yes</span></td><td><b>2 of 8</b><small>5 partly</small></td></tr>
-          <tr><th scope="row">Works with no signal</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b><small>5 partly</small></td></tr>
-          <tr class="extra"><th scope="row">3D view</th><td><span class="yes">✓ All seven</span></td><td><b>2 of 8</b></td></tr>
-          <tr class="only extra"><th scope="row">Reads the drill aloud as it plays</th><td><span class="yes">✓ All seven</span></td><td><b>None</b></td></tr>
-          <tr class="only extra"><th scope="row">Drill sounds</th><td><span class="yes">✓ Hockey, soccer, football</span></td><td><b>None</b></td></tr>
-          <tr class="only extra"><th scope="row">Paths that vary a little on each run</th><td><span class="yes">✓ All seven</span></td><td><b>None</b></td></tr>
-          <tr class="extra"><th scope="row">A screen for running practice from the bench</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b><small>2 partly</small></td></tr>
-          <tr class="extra"><th scope="row">Season plan and practice review</th><td><span class="yes">✓ All seven</span></td><td><b>None</b><small>4 partly</small></td></tr>
-          <tr class="extra"><th scope="row">Parent and player link</th><td><span class="yes">✓ All seven</span></td><td><b>2 of 8</b><small>2 partly</small></td></tr>
-          <tr class="extra"><th scope="row">Animated drills saved as video</th><td><span class="yes">✓ All seven</span></td><td><b>4 of 8</b><small>2 partly</small></td></tr>
+          <tr><th scope="row">3D view</th><td><span class="yes">✓ All seven</span></td><td><b>2 of 8</b></td></tr>
+          <tr><th scope="row">Parent and player link</th><td><span class="yes">✓ All seven</span></td><td><b>2 of 8</b><small>2 partly</small></td></tr>
+          <tr><th scope="row">Animated drills saved as video</th><td><span class="yes">✓ All seven</span></td><td><b>4 of 8</b><small>2 partly</small></td></tr>
         </tbody>
       </table>
-      <button type="button" class="more-rows" id="moreRows" aria-expanded="false" hidden>Show all 16 features</button>
       <p class="how">Checked December 2026 from each app's public website and store listing. The eight cover multi-sport, hockey, football, basketball and soccer apps. "Partly" means some sports, a paid plan, or a limited version. A feature an app doesn't mention is counted as not offered. Apps change, so <a href="/contact/">tell us</a> if something here is out of date.</p>
     </section>
     </div>
@@ -474,12 +470,6 @@
       go(location.hash, false);
       if (location.hash) window.addEventListener("load", function () { go(location.hash, true); });
 
-      var more = document.getElementById("moreRows"), table = document.querySelector(".compare table");
-      more.hidden = false;
-      more.addEventListener("click", function () {
-        var all = table.classList.toggle("all");
-        more.setAttribute("aria-expanded", all); more.textContent = all ? "Show fewer" : "Show all 16 features";
-      });
       document.querySelectorAll(".apps-grid tbody tr").forEach(function (tr) {
         var b = document.createElement("button"), name = tr.querySelector("strong").textContent;
         b.type = "button"; b.className = "sport-more"; b.textContent = "Details"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", name + " details");
