@@ -27,7 +27,7 @@ self.addEventListener('message', e => {
   if (e.data === 'hello' && pendingUpdate && e.source) e.source.postMessage({ type: 'update-ready' });
 });
 
-const isApp = url => url.origin === location.origin && url.pathname.startsWith(new URL('./', location).pathname);
+const isApp = url => url.origin === location.origin && (url.pathname.startsWith(new URL('./', location).pathname) || url.pathname === new URL(THREE, location).pathname); // three.js lives in ../shared/ (football's 3D uses basic players, so no athlete.glb)
 
 async function refresh(req, cached) {
   try {
