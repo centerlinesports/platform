@@ -5,6 +5,8 @@ export const GEO = {
   lacrosse:   { view: 'half', p1: [0.56, 0.26], p2: [0.56, 0.72], c: [0.72, 0.22], s: [0.76, 0.6], goal: [0.855, 0.5] },
   basketball: { view: 'half', p1: [0.62, 0.2], p2: [0.62, 0.8], c: [0.78, 0.14], s: [0.84, 0.66], goal: [0.935, 0.5] },
   football:   { view: 'half', p1: [0.6, 0.62], p2: [0.6, 0.2], c: [0.74, 0.7], s: [0.8, 0.26], goal: null },
+  // baseball: infield, a shortstop carries the ball to second, the first baseman runs to the bag, throw to first
+  baseball:   { view: 'half', p1: [0.40, 0.627], p2: [0.64, 0.684], c: [0.49, 0.599], s: [0.632, 0.726], goal: null },
   volleyball: { view: 'full', p1: [0.2, 0.3], p2: [0.25, 0.7], c: [0.36, 0.34], s: [0.42, 0.62], goal: [0.78, 0.4], noCarry: true },
 };
 // a new drill with the two players and a ball at the first one's feet, opened, nothing selected
