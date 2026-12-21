@@ -27,7 +27,9 @@ self.addEventListener('message', e => {
   if (e.data === 'hello' && pendingUpdate && e.source) e.source.postMessage({ type: 'update-ready' });
 });
 
-const isApp = url => url.origin === location.origin && url.pathname.startsWith(new URL('./', location).pathname);
+// The shared 3D engine sits outside this folder, so it is named here to be served from the cache offline.
+const SHARED = [THREE].map(f => new URL(f, location).pathname);
+const isApp = url => url.origin === location.origin && (url.pathname.startsWith(new URL('./', location).pathname) || SHARED.includes(url.pathname));
 
 async function refresh(req, cached) {
   try {

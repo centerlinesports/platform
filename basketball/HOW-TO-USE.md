@@ -436,6 +436,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **0.5× – 2×** | Playback speed |
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
+| **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
 | **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the court as if you're watching from the sideline at half court, like a TV broadcast. **Short side** shows it from behind the right-hand baseline, looking up the court, so an attack comes toward you. **3D** shows the drill on a 3D court (see **3D view** below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted court fills the screen: in **Half** and **Close** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the court stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
@@ -496,6 +497,16 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the court show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
+
+### 🗣 Read aloud
+
+Tap **🗣 Read** on the play bar (next to **Step ▸**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
+
+- **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
+- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
+- Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
 ### 📝 Practice review: what worked, and a better next practice
 When you tap **Finish 🏁** on the last drill, the app asks **How did practice go?** It takes about 20 seconds, and every part is optional.
