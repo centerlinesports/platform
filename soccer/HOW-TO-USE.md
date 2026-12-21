@@ -85,6 +85,7 @@ The tour works on a new drill (a new play, in the Playbook) called **My first dr
 | **Drill menu** (top) | Switch between the drills in the current plan. |
 | **Full / Half / Third** | Change how much of the field the drill shows. **L / R** (next to them) switches Half and Third between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
+| **⋯ → Help → 🎬 Video tutorials** | Short videos with a voice and on-screen words that show how to do things, like making a drill and pressing Play. They stream from the site, so they need internet. New videos are added over time. |
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
 | **⋯** (top right) | **▶︎ Run practice**, **🏟 Bench mode** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Running, Pass & shoot, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
@@ -271,7 +272,7 @@ Team names and colors can be changed in **⚙︎ Settings**.
 Open **⋯ → 👥 Team roster** (or **⚙︎ Settings → 👥 Teams → Open Team**).
 1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `10 Maya Ortiz M`.
 2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
-3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (10), Position + first name below, or Jersey number + first name below.
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (10), Number + position (10M: the roster position, cut to 2 letters, or the drill's role if the roster has none), or any of these with the first name below. Players with no roster number keep the plain label.
 4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
@@ -419,6 +420,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
+| **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
 | **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the touchline at halfway, like a TV broadcast. **Short side** shows it from behind the right-hand goal, looking up the field, so an attack comes toward you. |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Half** and **Third** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
@@ -472,6 +474,16 @@ Use this on the bench during practice. It shows one drill at a time with a count
 Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear the whistle before the players move, kicks on passes and shots, traps, dribble touches, the keeper's glove save when a goalkeeper (GK) stands where the shot ends, the post, or the ball into the net, and two tweets at the end.
 
 **⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play, and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound); the choice stays with the drill. On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records the sounds too.
+
+### 🗣 Read aloud
+
+Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
+
+- **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
+- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
+- Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
 ### 📝 Practice review: what worked, and a better next practice
 When you tap **Finish 🏁** on the last drill, the app asks **How did practice go?** It takes about 20 seconds, and every part is optional.
@@ -696,8 +708,8 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, the ⚽ Playbook tab with its 📚 Play pack, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, every field style and the print style, and 🟣 AI with your Claude app (no key) |
 
-- **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
-- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.
+- **The first time the app opens** it asks which level you want, once per device. Tap **Rookie**, **Coach** or **Pro** to see what each shows, then tap **Start with …**. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
+- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** opens the same picker.
 - **👁 Show everything:** **⋯ → 👁 Show everything** (or the box under the level buttons in Settings) shows every feature for now without changing your level. **⋯ → Back to Rookie** (or Coach) hides the extras again.
 - **Nothing is lost.** A hidden feature keeps its data: a drill with stations still has them, a lane you drew still shows, your roster and sync keep working in the background. Only the buttons go away.
 - The level is kept per device, like the rest of Settings.
@@ -721,7 +733,7 @@ Details:
 |---|---|
 | **Team A / Team B** | Team names and colors |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
-| **Player labels** | Position (F1), Jersey number, or either one with the first name below the player |
+| **Player labels** | Position (F1), Jersey number, Number + position (10M), or any of them with the first name below the player |
 | **Field style** | Tap a picture: **Striped grass**, **Stadium checkerboard**, **Horizontal stripes**, **Classic coaching board**, or **Whiteboard**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |

@@ -4,6 +4,12 @@ Draw, save, and animate hockey practice plans on an NHL or International (IIHF) 
 
 **Open it:** https://centerlinesports.app/hockey
 
+### 🎬 Watch first: create a drill and play it
+
+A 40-second video with a voice: add a drill, place two skaters, draw a skate and a pass, then press Play. More videos are in the app under **⋯ → Help → 🎬 Video tutorials**: levels, Add to Home Screen, the tour, lines, steps, views and 3D, sounds, practice plans, stations and PDF, AI, a season plan, running practice, roster and lines, share links, the parent page, the drill exchange, sync, and backups.
+
+@video tutorials/create-drill
+
 ---
 
 ## Contents
@@ -86,6 +92,7 @@ The tour works on a new drill (a new play, in the Playbook) called **My first dr
 | **Drill menu** (top) | Switch between the drills in the current plan. |
 | **Full / Half / Zone** | Change how much of the rink the drill shows. **L / R** (next to them) switches Half and Zone between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
+| **⋯ → Help → 🎬 Video tutorials** | Short videos with a voice and on-screen words that show how to do things, like making a drill and pressing Play. They stream from the site, so they need internet. |
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
 | **⋯** (top right) | **▶︎ Run practice**, **🏟 Bench mode** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Skating, Pass & shoot, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
@@ -289,7 +296,7 @@ Team names and colors can be changed in **⚙︎ Settings**.
 Open **⋯ → 👥 Team & lines** (or **⚙︎ Settings → 👥 Teams → Open Team**).
 1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `17 Jake Smith C`.
 2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
-3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Position + first name below, or Jersey number + first name below.
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Number + position (17F, 4D, 30G), or any of these with the first name below. Number + position takes F, D or G from the player's roster position (C, LW and RW count as F; LD and RD as D), or from the drill's role when the roster has none. Players with no roster name keep the plain label (F1).
 4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
@@ -460,6 +467,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Skating lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
+| **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
 | **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the rink as if you're watching from the side boards at center ice, like a TV broadcast. **Short side** shows it from behind the right-hand net, looking up the ice, so a rush comes toward you. **3D** plays the drill on a 3D rink with player figures that you can turn and zoom (see [3D view](#3d-view) below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side, Short side or 3D to see the animation from that angle. The tilted rink fills the screen: in **Half** and **Zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the rink stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
@@ -481,6 +489,16 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 **🟣 Pro: pick a line's sound.** Tap a line, then **🔊 Sound**: **Start** (or **Strides** on a skating line) and **End**. Each is **Auto** (picked from the drill, as above), **None**, or any sound. Picking one plays it. The choice stays with the drill and in its share link.
 
 **On iPhone and iPad** sounds play even with the ring switch on silent, and may pause music that is playing. If you hear nothing, turn the volume up. **🎬 Video** records the sounds too.
+
+### 🗣 Read aloud
+
+Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
+
+- **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
+- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
+- Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
 ### 3D view
 
@@ -811,8 +829,8 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, 🌐 drill exchange, the 🏒 Playbook tab, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🧊 3D view and 👁 player's eye, 🎬 animation video, the extra tools (Lane, One-timer, Rebound, Referee, Linesman, Faceoff), every rink style and the print style, and 🟣 AI with your Claude app (no key) |
 
-- **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
-- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.
+- **The first time the app opens** it asks which level you want, once per device. Tap **Rookie**, **Coach** or **Pro** to see what each shows, then tap **Start with …**. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
+- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** opens the same picker.
 - **👁 Show everything:** **⋯ → 👁 Show everything** (or the box under the level buttons in Settings) shows every feature for now without changing your level. **⋯ → Back to Rookie** (or Coach) hides the extras again.
 - **Nothing is lost.** A hidden feature keeps its data: a drill with stations still has them, a lane you drew still shows, your roster and sync keep working in the background. Only the buttons go away.
 - The level is kept per device, like the rest of Settings.
@@ -834,7 +852,7 @@ Details:
 |---|---|
 | **Team A / Team B** | Team names and colors |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
-| **Player labels** | Position (F1), Jersey number, or either one with the first name below the player |
+| **Player labels** | Position (F1), Jersey number, Number + position (17F, 4D), or any of them with the first name below the player |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
 | **Rink size** | **NHL · 200 × 85 ft** (default) or **International (IIHF) · 60 × 30 m**. Drills stretch to fit. See [Rink size](#rink-size-nhl-or-international). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
@@ -1015,6 +1033,16 @@ In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take
 
 It reads the usual symbols: X, O or letters for skaters, G for the goalie, a solid line for skating, a wavy line for skating with the puck, a dashed line for a pass, a zigzag for skating backward, and a double arrow for a shot. The photo is shrunk on your device before it's sent (it costs about the same as a typed drill) and is not saved anywhere. If the picture isn't a drill diagram, you'll see a message instead of a drill.
 
+### 🎥 Practice from video
+Film your drills at the rink with your iPhone, and AI turns the clips into a practice plan. **⋯ → ✨ AI tools → 🎥 Practice from video**, then tap **🎥 Add video clips** and pick clips from Photos or Files (or take a video right then). Add a note if you like (*U12, working on 2-on-1s*), then tap **✨ Make the practice**.
+
+- **One clip per drill works best**, 30 seconds to 2 minutes, with two or three reps. You can add up to 8 clips; each becomes a drill, in order. A long clip of a whole practice works too, and AI looks for each drill in it, but it is less exact.
+- **Film from up high**: the stands, the top of the bench or the glass. At ice level players hide each other. Keep the whole drill in the picture with the lines and circles showing, and hold the phone still.
+- The app takes a **still frame every 2 to 3 seconds** (6 to 20 a clip) and shows them under each clip. Only those frames are sent, never the video or its sound, and nothing is saved anywhere.
+- The drills open as a new plan with the **✨ AI practice plan** bar: play each drill, fix anything with the usual tools or **✨ Change**, then **✓ Keep plan** (or **Discard plan**). Each drill's notes say what it does, end with a **Check:** line about anything AI couldn't see clearly (often who passes to whom), and name the clip and the time it came from.
+- AI sees pictures a few seconds apart, not motion, so the setup (where the lines start, which end, the pylons) comes out well, and routes and passes come out roughly. It is one AI call per clip with your key, usually 5 to 20¢ a clip depending on the model.
+- With the **🟣 Claude app** (no key), the frames are put on a few pictures (12 frames each). Paste the request in Claude, attach the pictures (**📤 Share pictures** on iPhone and iPad, or **⬇ Save pictures**), send, and paste the answer back.
+
 ### 🟣 No key? Use your Claude app (Pro)
 If you have the **Claude app** (iPhone, iPad or Mac) or use **claude.ai**, you can use every AI tool with **no key and no extra cost**: your Claude subscription (Free, Pro or Max) does the work. The app can't reach your Claude account by itself, so you carry each request across with copy and paste. It's on the **🟣 Pro** level.
 
@@ -1028,6 +1056,7 @@ If you have the **Claude app** (iPhone, iPad or Mac) or use **claude.ai**, you c
 Good to know:
 - **✨ Plan a practice** is one request: Claude plans it and draws every drill in the same answer. **📅 Plan a season** is one request to plan it, then one for every 6 drills you draw.
 - **📷 Photo to drill:** paste the request, then attach the same photo in Claude (＋ or 📎). The window has **📋 Copy photo** and **⬇ Save photo** to help.
+- **🎥 Practice from video:** one request for all your clips; attach the frame pictures the window gives you (📤 Share pictures or ⬇ Save pictures).
 - If Paste answer can't read the clipboard, touch and hold the box under it, tap **Paste**, then **✓ Use answer**. **Show the request** shows the full text if Copy doesn't work.
 - Nothing is sent by this app. The request and Claude's answer stay in your Claude chat history like any chat.
 
