@@ -16,6 +16,60 @@ const fdL=(kind,pts,step,color='#111827',extra={})=>({kind,color,step,stop:false
 const fdRt=(x,y,code,by=44.4)=>fpRoutePts({x,y},code,by).pts;
 const fdB='#2563eb', fdRd='#dc2626', fdPu='#9333ea';
 
+// ---- flag football drills, on the flag field (70 × 30 yards, 1 yard = 1.667 units) ----
+// x runs 41.7 to 158.3 with goal lines at 58.3 and 141.7; y runs 19.4 to 69.4. The no-run zones are
+// 133.4–141.7 (goal) and 91.7–108.3 (midfield). Rushers start 7 yards (11.7 units) off the ball.
+const FF={fieldSize:'flag'};
+const ffTeam=(x,ys,at=0)=>[fdP('C',1,'A',x-2,44.4),fdO('puck',x,44.4),fdP('QB',1,'A',x-8,44.4),...ys.map((y,i)=>fdP('WR',i+1,'A',x-2,y+at))];
+const ffSnap=(x,step=1)=>fdL('pass',[[x,44.4],[x-6.5,44.4]],step);
+const FF_DRILLS=[
+  ['ff-gauntlet','Flag: pull gauntlet',8,'full',['Flag','Tackling','Agility','U8','U10','U12','U14'],
+    'Three defenders, each in a box of cones, 10 yards apart. The runner has to get through all three.\nDefender: short steps, hips low, eyes on the belt, grab with the near hand.\nRunner: change speed and direction. No spinning with the hand or ball over the flags (flag guarding).',
+    [fdP('RB',1,'A',66,44.4),fdO('puck',67.5,44.4),...[84,101,118].flatMap((x,i)=>[fdP('LB',i+1,'B',x,i%2?40:49),fdO('cone',x,35),fdO('cone',x,54)])],
+    [fdL('carry',[[66,44.4],[76,42],[84,38.5],[93,44],[101,50.5],[110,45],[118,38.5],[134,42]],1,fdRd),fdL('skate',[[84,49],[83,41.5]],1,fdB),fdL('skate',[[101,40],[100,47.5]],1,fdB,{delay:.9}),fdL('skate',[[118,49],[117.5,40]],1,fdB,{delay:1.9})],FF],
+  ['ff-mirror','Flag: mirror and pull, 1 on 1',8,'full',['Flag','Tackling','Agility','Defensive backs','U8','U10','U12','U14','High school'],
+    'Runner and defender face each other in a 10-yard lane. Runner makes one move and goes.\nDefender shuffles to stay in front, closes the gap, then pulls. Don’t dive and don’t grab the jersey.\nBest of three, then switch.',
+    [28,44.4,61].flatMap((y,i)=>[fdP('RB',i+1,'A',88,y),fdO('puck',89.5,y),fdP('CB',i+1,'B',106,y),fdO('cone',88,y-6.5),fdO('cone',106,y-6.5)]),
+    [28,44.4,61].flatMap(y=>[fdL('carry',[[88,y],[94,y-3],[100,y+3],[104,y+3.5]],1,fdRd),fdL('back',[[106,y],[107,y-2]],1,fdB),fdL('skate',[[107,y-2],[105.8,y+3]],2,fdB)]),FF],
+  ['ff-angle','Flag: chase to the sideline',8,'full',['Flag','Tackling','Linebackers','Defensive backs','U10','U12','U14','High school'],
+    'The runner takes a handoff and heads for the sideline. The defender runs to where the runner is going, not where the runner is.\nUse the sideline as a second defender. Pull with the hand nearest the runner.',
+    [fdP('QB',1,'A',78,40),fdO('puck',79.5,40),fdP('RB',1,'A',76,48),fdP('S',1,'B',104,40),fdO('cone',98,66)],
+    [fdL('pass',[[79.5,40],[77,46.5]],1),fdL('carry',[[76,48],[80,58],[90,64],[98,65]],2,fdRd),fdL('skate',[[104,40],[102,52],[98.8,63]],2,fdB)],FF],
+  ['ff-rush','Flag: rush from 7 yards',8,'full',['Flag','Defensive line','Passing','U10','U12','U14','High school'],
+    'The rusher starts on the cone 7 yards from the ball and goes on the snap. Aim for the QB’s throwing-side hip, not the chest.\nPull the flag; never touch the arm. QB has to throw or step away inside 7 seconds.',
+    [...ffTeam(78,[28,60]),fdP('DL',1,'B',89.7,47),fdO('cone',89.7,50)],
+    [ffSnap(78),fdL('skate',[[89.7,47],[81,50],[72,46]],2,fdRd),fdL('carry',[[70,44.4],[67,40]],2),fdL('skate',[[76,28],[86,28],[88,33]],2,fdB),fdL('skate',[[76,60],[90,60]],2,fdPu),fdL('pass',[[67,40],[88,33]],3)],FF],
+  ['ff-center','Flag: snap and go (center)',8,'full',['Flag','Passing','Receivers','U8','U10','U12'],
+    'The center can catch passes in flag. Snap it, take one step back to see the QB, then run the route.\nWork a 5-yard sit, a drag and a seam. Bad snaps count as drops: keep score.',
+    [fdP('C',1,'A',76,32),fdO('puck',78,32),fdP('QB',1,'A',70,32),fdP('C',2,'A',76,57),fdO('puck',78,57),fdP('QB',2,'A',70,57)],
+    [fdL('pass',[[78,32],[71.5,32]],1),fdL('pass',[[78,57],[71.5,57]],1),fdL('skate',[[76,32],[86,32]],2,fdB,{end:'pivot'}),fdL('skate',[[76,57],[80,55],[83,45]],2,fdPu),fdL('pass',[[70,32],[86,32]],3),fdL('pass',[[70,57],[83,45]],3)],FF],
+  ['ff-jet','Flag: handoff timing, jet and middle',8,'full',['Flag','Running backs','Quarterbacks','Run game','U8','U10','U12'],
+    'QB in the middle. The first runner comes across from the side, the second comes from behind.\nQB holds the ball still at belly height; the runner makes a pocket and doesn’t slow down.\nHandoffs have to happen behind the line.',
+    [fdP('QB',1,'A',86,44.4),fdO('puck',87.5,44.4),fdP('WR',1,'A',88,64),fdP('RB',1,'A',74,44.4),fdO('cone',94,38),fdO('cone',94,51)],
+    [fdL('skate',[[88,64],[88,47]],1,fdB),fdL('pass',[[87.5,44.4],[88,47]],2),fdL('carry',[[88,47],[89,34],[98,26],[116,24]],3,fdRd),fdL('skate',[[74,44.4],[84,48]],3,fdPu)],FF],
+  ['ff-1v1','Flag: 1 on 1 routes',10,'full',['Flag','Receivers','Routes','Defensive backs','U10','U12','U14','High school'],
+    'Receiver against defender with a QB throwing. The receiver calls the route in secret.\nReceiver: run at the defender’s toes, then break. Defender: stay a step behind the hip and play the hands.\nA catch with both flags on is 2 points, a catch and a pull is 1 each.',
+    [fdP('QB',1,'A',84,44.4),fdO('puck',85.5,44.4),fdP('WR',1,'A',92,27),fdP('CB',1,'B',99,27),fdP('WR',2,'A',92,62),fdP('CB',2,'B',99,62)],
+    [fdL('skate',[[92,27],[107,27],[107,40]],1,fdB),fdL('back',[[99,27],[109,28],[110,36]],1,fdRd),fdL('skate',[[92,62],[126,63]],1,fdPu),fdL('back',[[99,62],[123,60.5]],1,fdRd),fdL('pass',[[85.5,44.4],[107,40]],2),fdL('carry',[[107,40],[118,36]],3,fdB),fdL('skate',[[110,36],[116.6,36]],3,fdRd)],FF],
+  ['ff-zone','Flag: zone drops and break on the ball',8,'full',['Flag','Defensive backs','Linebackers','U10','U12','U14','High school'],
+    'Four defenders drop to their spots on the snap: two outside, one middle, one deep. Eyes on the QB.\nThe coach points, then throws. Everyone breaks to the ball; the nearest one catches it, the rest get to a runner’s flags.',
+    [fdO('coach',84,44.4,{num:1}),fdO('puck',85.5,44.4),fdP('CB',1,'B',99,27),fdP('CB',2,'B',99,62),fdP('LB',1,'B',98,44.4),fdP('S',1,'B',110,44.4)],
+    [fdL('back',[[99,27],[110,28]],1,fdB),fdL('back',[[99,62],[110,61]],1,fdB),fdL('back',[[98,44.4],[104,44.4]],1,fdB),fdL('back',[[110,44.4],[124,44.4]],1,fdB),fdL('pass',[[85.5,44.4],[112,34]],2),
+     fdL('skate',[[110,28],[112,34]],2,fdRd),fdL('skate',[[104,44.4],[110,37]],2,fdRd),fdL('skate',[[124,44.4],[115,36]],2,fdRd)],FF],
+  ['ff-norun','Flag: no-run zone, 3 on 3',10,'full',['Flag','Passing','Receivers','Team','U10','U12','U14','High school'],
+    'Ball on the 5, inside the no-run zone: the offense has to throw. Four downs to score, then switch.\nQuick routes that end past the goal line. Defenders stand on the goal line and keep everything in front of them.',
+    [fdP('C',1,'A',131.5,44.4),fdO('puck',133.5,44.4),fdP('QB',1,'A',125,44.4),fdP('WR',1,'A',132,30),fdP('WR',2,'A',132,52),fdP('WR',3,'A',132,62),fdP('CB',1,'B',142,30),fdP('LB',1,'B',142,48),fdP('CB',2,'B',142,62)],
+    [ffSnap(133.5),fdL('skate',[[132,30],[136,30],[145,37]],2,fdRd),fdL('skate',[[132,52],[136,54],[140,63]],2,fdB),fdL('skate',[[132,62],[142,60],[152,65]],2,fdPu),fdL('back',[[142,30],[146,33]],2),fdL('back',[[142,48],[145,50]],2),fdL('back',[[142,62],[149,63]],2),fdL('pass',[[125,44.4],[145,37]],3)],FF],
+  ['ff-tag','Fun: everyone’s it (flag tag)',6,'full',['Flag','Fun','Warm-up','U8','U10','U12'],
+    'Everyone wears flags inside a 15 × 15-yard box. Pull as many as you can without losing your own.\nHold up a flag you pull, drop it and keep going. Lost both? Five jumping jacks, put them back on, back in.',
+    [...[[88,32],[112,32],[88,57],[112,57]].map(([x,y])=>fdO('cone',x,y)),...[[92,36],[104,34],[97,47],[109,45]].map(([x,y],i)=>fdP('RB',i+1,'A',x,y)),...[[99,38],[92,52],[105,53],[110,38]].map(([x,y],i)=>fdP('LB',i+1,'B',x,y))],
+    [...[[[92,36],[90,45],[97,53]],[[104,34],[96,35],[90,41]],[[97,47],[104,45],[108,51]],[[109,45],[104,39],[96,43]]].map(p=>fdL('skate',p,1,fdB)),...[[[99,38],[93,47],[98.5,50]],[[92,52],[94,42],[92,40]],[[105,53],[98,49],[106,48]],[[110,38],[107,42],[99,42]]].map(p=>fdL('skate',p,1,fdRd))],FF],
+  ['ff-script','Flag: 5v5 drive, midfield to the goal line',12,'full',['Flag','Team','Passing','U10','U12','U14','High school'],
+    'Walk the ball down the field like a game: cross midfield for a first down, then score. Coach calls the plays.\nStop at each no-run zone and ask: can we run here? Rusher from 7 yards, everyone else covers.\nSwitch offense and defense after every drive.',
+    [...ffTeam(80,[27,54,62]),fdP('DL',1,'B',91.7,44.4),fdP('CB',1,'B',88,27),fdP('CB',2,'B',88,62),fdP('LB',1,'B',90,54),fdP('S',1,'B',104,44.4)],
+    [ffSnap(80),fdL('skate',[[78,27],[86,27],[98,38]],2,fdRd),fdL('skate',[[78,54],[82,57],[84,65]],2,fdB),fdL('skate',[[78,62],[116,63]],2,fdPu),fdL('skate',[[78,44.4],[87,41]],2),fdL('skate',[[91.7,44.4],[82,48],[75,46]],2,fdRd),fdL('back',[[88,27],[98,33]],2),fdL('back',[[88,62],[112,61]],2),fdL('back',[[90,54],[88,62]],2),
+     fdL('pass',[[72,44.4],[98,38]],3),fdL('carry',[[98,38],[112,42]],4,fdRd),fdL('skate',[[104,44.4],[111,43.5]],4)],FF]];
+
 // [id, name, minutes, view, tags, notes, objects, lines, extra drill fields]
 const FD_PACK=[
   // ---- quarterbacks ----
@@ -163,14 +217,15 @@ const FD_PACK=[
     [fdO('coach',175,44.4,{num:1}),fdO('puck',173.5,44.4),fdP('RB',1,'A',110,44.4)],
     [fdL('shot',[[173.5,44.4],[112,44.4]],1),fdL('skate',[[110,44.4],[112,46]],1,fdB),fdL('carry',[[112,46],[130,40],[150,30]],2,fdRd)]],
   // ---- flag, fun and conditioning ----
-  ['fd-flagpull','Flag: break down and pull',8,'half',['Flag','Tackling','U8','U10','U12'],
+  ['fd-flagpull','Flag: break down and pull',8,'full',['Flag','Tackling','U8','U10','U12'],
     'Defender breaks down in front of the runner: feet wide, knees bent, eyes on the belt.\nGrab the flag, pull, hold it up high. Then switch.',
-    [24,44.4,64].flatMap((y,i)=>[fdP('RB',i+1,'A',130,y),fdP('LB',i+1,'B',150,y)]),
-    [24,44.4,64].flatMap(y=>[fdL('skate',[[130,y],[140,y+4]],1,fdB),fdL('skate',[[150,y],[142,y+2.5]],1,fdRd)])],
-  ['fd-sharks','Fun: sharks and minnows (flags)',7,'half',['Fun','Flag','Warm-up','U8','U10'],
+    [29,44.4,60].flatMap((y,i)=>[fdP('RB',i+1,'A',88,y),fdO('puck',89.5,y),fdP('LB',i+1,'B',108,y)]),
+    [29,44.4,60].flatMap(y=>[fdL('carry',[[88,y],[98,y+4]],1,fdB),fdL('skate',[[108,y],[99.5,y+3]],1,fdRd)]),FF],
+  ['fd-sharks','Fun: sharks and minnows (flags)',7,'full',['Fun','Flag','Warm-up','U8','U10'],
     'Minnows run from one end to the other. The shark in the middle pulls as many flags as it can.\nMinnows who lose a flag become sharks next time.',
-    [...[12,26,40,54,68,80].map((y,i)=>fdP('RB',i+1,'A',100,y)),fdP('LB',1,'B',150,44.4)],
-    [...[12,26,40,54,68,80].map((y,i)=>fdL('skate',[[100,y],[150,y+(i%2?6:-6)],[198,y]],1,fdB)),fdL('skate',[[150,44.4],[160,48],[172,44]],1,fdRd)]],
+    [...[23,31,39,47,55,64].map((y,i)=>fdP('RB',i+1,'A',60,y)),fdP('LB',1,'B',100,44.4)],
+    [...[23,31,39,47,55,64].map((y,i)=>fdL('skate',[[60,y],[100,y+(i%2?4:-2)],[140,y]],1,fdB)),fdL('skate',[[100,44.4],[106,48],[116,44]],1,fdRd)],FF],
+  ...FF_DRILLS,
   ['fd-gassers','Conditioning: gassers',5,'half',['Conditioning','U10','U12','U14','High school'],
     'Sprint sideline to sideline and back. Rest 30 seconds; repeat 4 times.\nTouch the line with a hand each time.',
     [110,124,138,152].map((x,i)=>fdP('OL',i+1,'A',x,3)),
