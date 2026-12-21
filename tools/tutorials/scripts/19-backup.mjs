@@ -3,7 +3,7 @@ export default {
   id: 'backup', order: 19, group: 'Your plans',
   title: 'Export, import and backups',
   blurb: 'Save a backup file, get plans back from it, and set the reminder.',
-  sports: ['hockey'],
+  sports: ['hockey'], shared: true, // app-wide: recorded in hockey, listed in every sport (publish.mjs)
   async run(t) {
     await skipSplash(t);
     await t.say('Your plans live on this device. A backup file keeps them safe, and moves them to another device.');

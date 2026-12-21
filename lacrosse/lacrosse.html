@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-const APP_VERSION='2026.12.21.1';
+const APP_VERSION='2026.12.21.4';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -1131,7 +1131,13 @@ const teamColor=t=>(G.settings.teams[t]||G.settings.teams.A).color;
 const playerLabel=o=>o.type==='coach'?('CO'+((o.num||1)>1?o.num:'')):(o.role||'F')+(o.num?o.num:'');
 function rosterOf(o){ if(!o||o.type!=='player') return null; const r=o.rid&&((G.settings.roster||{})[o.team]||[]).find(x=>x.id===o.rid); if(r) return r; return o.pname||o.jersey?{name:o.pname||'',num:o.jersey||''}:null; }
 const firstName=n=>{ const w=String(n||'').trim().split(/\s+/)[0]||''; return w.length>10?w.slice(0,9)+'…':w; };
-function innerLabel(o){ const r=rosterOf(o), m=G.settings.labelMode; return r&&r.num&&(m==='jersey'||m==='jerseyName')?String(r.num):playerLabel(o); }
+// Number + position tag ("12F", "4D"): the tag comes from the roster position, else the drill
+// role on the icon, squeezed by the pack's TEAM.posTag map (hockey: C/LW/RW → F, LD/RD → D).
+// A pack without a map shows the position as typed, cut to 2 letters (soccer "10CM" would be too wide).
+function posTag(o,r){ const raw=String((r&&r.pos)||o.role||'').toUpperCase().trim(), map=TEAM&&TEAM.posTag; return map?(map[raw]??raw.slice(0,1)):raw.slice(0,2); }
+const LABEL_NUM=['jersey','jerseyName','jerseyPos','jerseyPosName'], LABEL_NAME=['name','jerseyName','jerseyPosName'];
+function innerLabel(o){ const r=rosterOf(o), m=G.settings.labelMode; if(!r||!r.num||!LABEL_NUM.includes(m)) return playerLabel(o); if(m!=='jerseyPos'&&m!=='jerseyPosName') return String(r.num); const t=posTag(o,r); return String(r.num)+(/^\d/.test(t)?'-':'')+t; } // 12-2B, not 122B
+const showName=()=>LABEL_NAME.includes(G.settings.labelMode);
 const maxStep=()=>Math.max(1,...G.drill.lines.map(l=>l.step||1));
 const inMulti=(k,id)=>G.selection&&G.selection.kind==='multi'&&G.selection[k].includes(id);
 function getSel(){ if(!G.selection) return null;
@@ -1309,7 +1315,7 @@ function objMarkup(o,x,y,opt={}){
     return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${o.rot||0})">${s}</g>`;
   }
   let s='', rr=2.4*k;
-  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&(G.settings.labelMode==='name'||G.settings.labelMode==='jerseyName')?firstName(rs.name):'';
+  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&showName()?firstName(rs.name):'';
     s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.25:lab.length>2?1.6:2)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k)+(nm?`<g${cr}><text y="${R1(rr+2.4*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="${R1(2*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.55*k)}" paint-order="stroke" stroke-linejoin="round">${esc(nm)}</text></g>`:''); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
     s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="${o.color||'#334155'}" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.35:1.6)*k)}" fill="${textOn(o.color||'#334155')}">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
@@ -3415,7 +3421,7 @@ function openSettings(tab){
   </div>
   <div data-feat="roster"><h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn pri" data-act="team" data-v="players">👥 Open Team</button></div>
-  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div></div>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option><option value="jerseyPos">Number + position (12F)</option><option value="jerseyPosName">Number + position + name</option></select></div></div></div>
   <div class="pane" data-tab="rink"><div class="mlab">${TERM.Surface} style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
    <div data-feat="looks" style="display:contents"><span>Print style</span><select id="sPStyle"><option value="same">Same as ${TERM.surface} style</option>${Object.entries(SURFACE_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div>
@@ -3516,6 +3522,12 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.4',items:()=>[
+    '👥 Player labels can show the jersey number with the position, like '+(SPORT.id==='hockey'?'17F, 4D or 30G':'10M, 7WR or 12-2B')+', straight from your roster. Pick ⚙︎ Settings → Teams → Player labels → Number + position (with or without the first name below). Players with no roster number keep their usual label.']},
+  {v:'2026.12.21.3',only:'hockey',items:()=>[
+    '🎥 Practice from video (⋯ → ✨ AI tools): pick phone clips of your drills, one clip per drill, and AI reads still frames from them and draws each drill as a new practice plan, with what it does and what to check in the notes. The video stays on your device: only a frame every 2 to 3 seconds is sent. Works with your AI key or the 🟣 Claude app.']},
+  {v:'2026.12.21.2',items:()=>[
+    '🟢🔵🟣 The level picker is easier to read: tap Rookie, Coach or Pro to see what each one includes, then tap Start (or Switch). It asks once per device; change it anytime in ⋯ → Level or ⚙︎ Settings.']},
   {v:'2026.12.21.1',items:()=>[
     '🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials plays short videos with a voice that show how to do things, grouped by topic. Hockey has 19, from “Create a drill and play it” to practice plans, AI, running practice, sharing, sync and backups; football has “Your Playbook”. The words are on screen too, so they work with the sound off.']},
   {v:'2026.12.20.22',items:()=>[
@@ -4232,27 +4244,29 @@ async function aiFetch(url,init,signal){
     throw new Error('The AI service returned an error ('+r.status+')'+(m?': '+m:'.')); }
   return body;
 }
-// user is the coach's text, or {text, image:{mime,data}} with a base64 photo (all three
-// companies take images in the same call).
+// user is the coach's text, or {text, image:{mime,data}} with a base64 photo, or {text,
+// images:[…]} with several pictures (🎥 Practice from video sends a clip's frames; all three
+// companies take many images in one call). user.maxTokens raises the reply limit.
+const aiImgs=user=>typeof user==='string'||!user?[]:(user.images||(user.image?[user.image]:[]));
 async function aiCall(prov,key,model,system,user,signal){
   if(prov==='app') return aiRelay(system,user,signal);
-  const text=typeof user==='string'?user:user.text, img=typeof user==='string'?null:user.image;
+  const text=typeof user==='string'?user:user.text, imgs=aiImgs(user), maxT=(typeof user!=='string'&&+user.maxTokens)||16000;
   if(prov==='claude'){
-    const content=img?[{type:'image',source:{type:'base64',media_type:img.mime,data:img.data}},{type:'text',text}]:text;
+    const content=imgs.length?[...imgs.map(img=>({type:'image',source:{type:'base64',media_type:img.mime,data:img.data}})),{type:'text',text}]:text;
     // A long system text (💬 AI answers send the whole How to use guide) is marked for
     // prompt caching: the next questions within 5 minutes read it at a tenth of the price.
-    const req={model,max_tokens:16000,system:system.length>8000?[{type:'text',text:system,cache_control:{type:'ephemeral'}}]:system,messages:[{role:'user',content}]};
+    const req={model,max_tokens:maxT,system:system.length>8000?[{type:'text',text:system,cache_control:{type:'ephemeral'}}]:system,messages:[{role:'user',content}]};
     if(/^claude-(opus|sonnet|haiku|fable)-5/.test(model)) req.output_config={effort:'low'}; // drawing a drill needs little thinking; keeps it quick and cheap
     const b=await aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(req)},signal);
     if(b.stop_reason==='refusal') throw new Error('The AI declined this request. Try describing the drill another way.');
     return (b.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
   }
   if(prov==='openai'){
-    const b=await aiFetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:img?[{type:'text',text},{type:'image_url',image_url:{url:`data:${img.mime};base64,${img.data}`}}]:text}],response_format:{type:'json_object'}})},signal);
+    const b=await aiFetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:imgs.length?[{type:'text',text},...imgs.map(img=>({type:'image_url',image_url:{url:`data:${img.mime};base64,${img.data}`}}))]:text}],response_format:{type:'json_object'}})},signal);
     const c=b.choices&&b.choices[0]; if(c&&c.message&&c.message.refusal) throw new Error('The AI declined this request. Try describing the drill another way.');
     return (c&&c.message&&c.message.content)||'';
   }
-  const b=await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:img?[{inlineData:{mimeType:img.mime,data:img.data}},{text}]:[{text}]}],generationConfig:{responseMimeType:'application/json'}})},signal);
+  const b=await aiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:imgs.length?[...imgs.map(img=>({inlineData:{mimeType:img.mime,data:img.data}})),{text}]:[{text}]}],generationConfig:{responseMimeType:'application/json'}})},signal);
   const parts=(b.candidates&&b.candidates[0]&&b.candidates[0].content&&b.candidates[0].content.parts)||[];
   if(!parts.length&&b.promptFeedback&&b.promptFeedback.blockReason) throw new Error('The AI declined this request. Try describing the drill another way.');
   return parts.filter(p=>!p.thought&&p.text).map(p=>p.text).join('');
@@ -4459,8 +4473,8 @@ function aiRenderDraft(){
   if(!dr&&!pl&&!sh){ if(bar) bar.hidden=true; return; }
   if(!bar){ const n=$('#notice'); bar=document.createElement('div'); bar.id='aiDraft'; (n||document.body).insertAdjacentElement(n?'afterend':'afterbegin',bar); }
   const ch=dr&&G.aiDraft.orig;
-  bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
-    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drills, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
+  bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drill${G.plan.drills.length===1?'':'s'}, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
+    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drill${G.plan.drills.length===1?'':'s'}, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
     :`<span class="msg">✨ <b>${ch?'AI change':'AI draft'}</b><span class="aiwide">: ${ch?'check it, then keep it or put the old drill back':'check it, then keep it or change it'}</span></span><button class="btn" data-act="aiDiscard">${ch?'↶ Put back':'Discard'}</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
   bar.hidden=false;
 }
@@ -4668,8 +4682,8 @@ async function aiKeyTest(){ const t=aiLoad(), k=t.keys[t.provider]; if(!k) retur
 // for each drill drawn inside the plan (aiAppPlanHead/Tail), and drawing a season's drills asks
 // for up to 6 drills per answer (aiAppMany, season.js).
 function aiAppPrompt(system,user){
-  const text=typeof user==='string'?user:user.text, img=typeof user!=='string'&&user.image;
-  return `${system}\n\n=== THE COACH'S REQUEST ===\n${img?'(The photo of the drill sketch is attached to this message.)\n':''}${text}\n\nReply with only the JSON object in one code block, with no other text.`; }
+  const text=typeof user==='string'?user:user.text, imgs=aiImgs(user), many=imgs.length>1||!!user.many;
+  return `${system}\n\n=== THE COACH'S REQUEST ===\n${many?`(${imgs.length>1?imgs.length+' pictures are':'The picture is'} attached to this message${imgs.length>1?', in order':''}.)\n`:imgs.length?'(The photo of the drill sketch is attached to this message.)\n':''}${text}\n\nReply with only the JSON object in one code block, with no other text.`; }
 const aiAppPlanHead=()=>`HOW TO DRAW A DRILL (you will draw every drill of the practice in your answer)\n${aiSystem()}\n\n=== YOUR TASK: PLAN A WHOLE PRACTICE AND DRAW EVERY DRILL ===\n`;
 const aiAppPlanTail=()=>`\n\nDRAW EVERY DRILL IN THIS SAME ANSWER: give each drill one more field, "drill", the drawn drill as one JSON object in the drill shape described above (name, minutes, view, notes, objects, lines, captions). The whole reply is still ONE JSON object: {"name":"…","drills":[{"name":"…","minutes":10,"view":"full","notes":"…","draw":"…","drill":{"name":"…","objects":[…],"lines":[…],"captions":{…}}}]}`;
 // Several drills in one answer: asks are the per-drill requests the API path would send one by one.
@@ -4685,13 +4699,17 @@ const aiAbortErr=()=>{ try{ return new DOMException('Stopped','AbortError'); }ca
 function aiRelay(system,user,signal){
   return new Promise((ok,no)=>{
     if(aiRel) aiRel.end(aiAbortErr());
-    const prompt=aiAppPrompt(system,user), img=typeof user!=='string'&&user.image;
+    // user.many: pictures that aren't a drill sketch (🎥 video frames), even when there is only one.
+    const prompt=aiAppPrompt(system,user), imgs=aiImgs(user), isMany=imgs.length>1||(imgs.length&&!!user.many), img=!isMany&&imgs.length===1&&imgs[0];
+    // Several pictures (🎥 video frames on contact sheets): share them all at once (iPhone/iPad
+    // share sheet → Save to Photos, or straight into the Claude app), or download each one.
+    const many=isMany?`<li><b>Add ${imgs.length>1?'the '+imgs.length+' pictures':'the picture'} too.</b> Paste the request in Claude, then attach ${imgs.length>1?'all '+imgs.length+' pictures':'it'} (＋ or 📎) to the same message.<div class="arimgs">${imgs.map((m,i)=>`<img src="${m.url}" alt="Picture ${i+1}">`).join('')}</div><div class="arrow">${navigator.canShare?'<button type="button" class="btn" data-r="shareimgs">📤 Share '+(imgs.length>1?'pictures':'picture')+'</button>':''}<button type="button" class="btn" data-r="saveimgs">⬇ Save ${imgs.length>1?'pictures':'picture'}</button></div></li>`:'';
     const el=document.createElement('div'); el.id='aiRelay'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','arH');
     el.innerHTML=`<div class="arcard">
   <div class="aihead"><span aria-hidden="true">🟣</span><h3 id="arH">Ask your Claude app<span class="sub">No key: it uses your own Claude subscription</span></h3></div>
   <ol class="arsteps">
   <li><b>Copy the request</b>, then open Claude and start a new chat.<div class="arrow"><button type="button" class="btn pri" data-r="copy">📋 Copy request</button><a class="btn" data-r="open" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude ↗</a></div></li>
-  ${img?`<li><b>Add your photo too.</b> Paste the request in Claude, then attach the same photo (＋ or 📎).<div class="arrow"><button type="button" class="btn" data-r="copyimg">📋 Copy photo</button><a class="btn" href="${img.url}" download="drill-sketch.jpg">⬇ Save photo</a></div></li>`:''}
+  ${many}${img?`<li><b>Add your photo too.</b> Paste the request in Claude, then attach the same photo (＋ or 📎).<div class="arrow"><button type="button" class="btn" data-r="copyimg">📋 Copy photo</button><a class="btn" href="${img.url}" download="drill-sketch.jpg">⬇ Save photo</a></div></li>`:''}
   <li><b>Paste and send it.</b> Claude answers with a block of code.</li>
   <li><b>Copy Claude’s answer</b> (its copy button), come back here and paste it.<div class="arrow"><button type="button" class="btn pri" data-r="paste">📋 Paste answer</button></div>
   <textarea id="arIn" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or paste Claude’s answer here"></textarea></li></ol>
@@ -4721,6 +4739,10 @@ function aiRelay(system,user,signal){
       else if(r==='copyimg'){ try{ const png=fetch(img.url).then(x=>x.blob()).then(bl=>createImageBitmap(bl)).then(bm=>{ const c=document.createElement('canvas'); c.width=bm.width; c.height=bm.height; c.getContext('2d').drawImage(bm,0,0); return new Promise(k=>c.toBlob(k,'image/png')); });
           await navigator.clipboard.write([new ClipboardItem({'image/png':png})]); msg('Photo copied. Paste it into the same Claude message.','ok'); }
         catch(err){ msg('This browser can’t copy a photo. Tap ⬇ Save photo, then attach it in Claude.','err'); } }
+      else if(r==='shareimgs'||r==='saveimgs'){
+        const files=await Promise.all(imgs.map(async(m,i)=>new File([await (await fetch(m.url)).blob()],(m.name||'picture-'+(i+1))+'.jpg',{type:'image/jpeg'})));
+        if(r==='shareimgs'&&navigator.canShare&&navigator.canShare({files})){ try{ await navigator.share({files}); msg('Now attach the pictures to your Claude message.','ok'); }catch(err){ if(err.name!=='AbortError') msg('Sharing didn’t work here. Tap ⬇ Save pictures instead.','err'); } }
+        else { for(const f of files){ const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(k=>setTimeout(k,350)); } msg('Saved. Attach them to your Claude message.','ok'); } }
       else if(r==='paste'){ let t=''; try{ t=await navigator.clipboard.readText(); }catch(err){}
         if(t){ inp.value=t; msg(''); use(false); } else { inp.focus(); msg('This browser didn’t share the clipboard. Touch and hold the box above, tap Paste, then ✓ Use answer.','err'); } }
       else if(r==='use') use(false);
@@ -4780,6 +4802,7 @@ const AI_CSS=`.aicard{max-width:560px}
 .arrow{display:flex;gap:8px;margin-top:6px}.arrow .btn{flex:1 1 0;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;box-sizing:border-box;padding:0 8px;font-size:15px}
 #arIn,#arOut{width:100%;box-sizing:border-box;margin-top:6px;font-size:16px;font-family:ui-monospace,Menlo,monospace}#arOut{font-size:12px}
 .aistatus.arok{background:#dcfce7;color:#166534}
+.arimgs{display:flex;gap:6px;overflow-x:auto;margin-top:6px}.arimgs img{height:64px;border-radius:6px;flex:0 0 auto;border:1px solid #e2e8f0}
 @media (max-width:360px){#aiRelay .arcard{padding:12px}.arrow .btn{font-size:14px;padding:0 4px}}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
 (()=>{ const st=document.createElement('style'); st.id='aiCss'; st.textContent=AI_CSS; document.head.appendChild(st);
@@ -7082,16 +7105,27 @@ lvCss.textContent=['rookie','coach'].map(lv=>{ const sel=FEATURES.filter(f=>RANK
 .lvseg button.on{border-color:#2563eb;background:#eff6ff;color:#1e3a8a}
 .lvrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:#475569}
 .lvrow .chk{margin:0}.lvrow a{color:#2563eb;font-weight:600}
-.lvpick .lvcards{display:grid;gap:8px;margin:10px 0 6px}
-.lvcard{display:block;width:100%;text-align:left;border:2px solid var(--line,#e2e8f0);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
-.lvcard:hover{border-color:#93c5fd}.lvcard.on{border-color:#2563eb;background:#eff6ff}
-.lvcard .lvh{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800}
-.lvcard .lvh small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#dbeafe;color:#1e40af;border-radius:6px;padding:2px 6px}
-.lvcard .lvwho{font-size:13px;color:#64748b;margin:1px 0 4px}
-.lvcard ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.4}
-.lvcard li.plus{list-style:'＋ ';}
-.lvpick .note{font-size:12.5px}
-@media (max-width:400px){.lvcard{padding:8px 10px}.lvcard ul{font-size:13px}}`;
+.lvpick h3{margin-bottom:2px}
+.lvtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 0;position:relative;z-index:1}
+.lvtab{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line,#e2e8f0);border-bottom:0;border-radius:12px 12px 0 0;background:#f8fafc;padding:8px 2px 9px;cursor:pointer;font-size:15px;font-weight:800;color:#475569;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.lvtab .lvr{display:flex;align-items:center;gap:6px}
+.lvtab input{width:18px;height:18px;margin:0;accent-color:#2563eb;flex:none}
+.lvtab small{font-size:10.5px;font-weight:700;color:#94a3b8;letter-spacing:.02em;white-space:nowrap}
+.lvtab:has(input:checked){background:#fff;color:#0f172a;border-color:#2563eb;margin-bottom:-1.5px;padding-bottom:10.5px}
+.lvtab:has(input:checked) small{color:#1e40af}
+.lvtab:has(input:focus-visible){outline:2px solid #2563eb;outline-offset:2px}
+.lvpanels{display:grid;border:1.5px solid #2563eb;border-radius:0 0 12px 12px;background:#fff;padding:10px 12px 12px;max-height:max(150px,calc(100dvh - 390px));overflow:auto;overscroll-behavior:contain}
+.lvpanel{grid-area:1/1;visibility:hidden}
+.lvpanel.on{visibility:visible}
+.lvpanel .lvwho{font-size:13px;color:#64748b;margin:0 0 6px}
+.lvpanel .lvwho b{color:#0f172a}
+.lvpanel ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.45}
+.lvpanel li.plus{list-style:'＋ '}
+.lvpanel li.base{color:#64748b;list-style:none;margin-left:-18px;font-weight:600}
+.lvpick .lvfoot{font-size:12.5px;margin:10px 0 0}
+.lvpick .row{margin-top:10px}
+.lvpick .row .btn.pri{flex:1}
+@media (max-width:400px){.lvtab{font-size:14px;padding:7px 1px 8px}.lvtab:has(input:checked){padding-bottom:9.5px}.lvtab .lvr{gap:4px}.lvtab input{width:16px;height:16px}.lvpanels{padding:9px 10px 10px}.lvpanel ul{font-size:13px}}`;
 document.head.append(lvCss);
 
 // Put the level on <body>; step off anything that just went out of sight.
@@ -7111,19 +7145,31 @@ function setShowAll(on){ G.settings.showAll=!!on; saveSettings(); applyLevel(); 
   toast(on?'👁 Showing everything':`${lvOf(level()).dot} Back to ${lvOf(level()).name}`); }
 
 /* ---------------- the picker (first open, and "What's in each level") ---------------- */
-function cardH(l,cur){
+// Three radio buttons styled as tabs, one panel below that shows what the picked level has.
+// Picking only previews; the button under the panel commits. Real <input type=radio> in a
+// shared name, so arrow keys, screen readers and the tap target come from the browser.
+// The panels share one grid cell (hidden ones keep their space), so the window doesn't
+// jump in height as the coach flips between levels.
+function panelH(l,cur){
   const mine=FEATURES.filter(f=>f.min===l.id&&(f.has?f.has():f.sel.some(s=>{ try{ return document.querySelector(s.replace(/:not\(\.on\)$/,'')); }catch(e){ return false; } })));
-  const items=l.id==='rookie'?BASICS().map(t=>`<li>${esc(t)}</li>`).join(''):`<li>Everything in ${l.id==='coach'?'🟢 Rookie':'🔵 Coach'}, plus:</li>`+mine.map(f=>`<li class="plus">${esc(f.say)}</li>`).join('');
-  return `<button class="lvcard${cur===l.id?' on':''}" data-act="levelSet" data-v="${l.id}" aria-pressed="${cur===l.id}"><span class="lvh"><span aria-hidden="true">${l.dot}</span>${l.name}${l.id==='coach'?'<small>Most coaches</small>':''}</span><div class="lvwho">${esc(l.who)}</div><ul>${items}</ul></button>`;
+  const items=l.id==='rookie'?BASICS().map(t=>`<li>${esc(t)}</li>`).join(''):`<li class="base">Everything in ${l.id==='coach'?'🟢 Rookie':'🔵 Coach'}, plus:</li>`+mine.map(f=>`<li class="plus">${esc(f.say)}</li>`).join('');
+  return `<div class="lvpanel${cur===l.id?' on':''}" data-p="${l.id}" role="region" aria-label="${l.name}"${cur===l.id?'':' aria-hidden="true"'}><p class="lvwho"><b>${l.dot} ${l.name}</b> · ${esc(l.who)}</p><ul>${items}</ul></div>`;
 }
+const okLabel=(id,first,now)=>{ const l=lvOf(id); return first?`Start with ${l.dot} ${l.name}`:id===now?'Done':`Switch to ${l.dot} ${l.name}`; };
 function openLevelPicker(first){
-  closeMenu(); const cur=first?'':level();
-  openModal(`<div class="lvpick"><h3 style="margin-bottom:2px">${first?'How much do you want to see?':'Rookie, Coach or Pro'}</h3>
-  <p class="note" style="margin:0">Pick the level that fits you. Everything stays free; this only makes the menus shorter.</p>
-  <div class="lvcards">${LEVELS.map(l=>cardH(l,cur)).join('')}</div>
-  <p class="note">Change it anytime in ⚙︎ Settings, or tap ⋯ → 👁 Show everything for a moment. Hidden features keep your work: nothing is deleted.</p>
-  ${first?'':'<div class="row"><button class="btn pri" data-act="closeModal">Done</button></div>'}</div>`);
+  closeMenu(); const now=level(), cur=now; // first run: the default (Coach, or Pro on a device that used the app before levels)
+  openModal(`<div class="lvpick"><h3>${first?'How much do you want to see?':'Rookie, Coach or Pro'}</h3>
+  <p class="note" style="margin:0">Pick a level to see what it shows. Everything stays free; this only makes the menus shorter.</p>
+  <div class="lvtabs" role="radiogroup" aria-label="Level">${LEVELS.map(l=>`<label class="lvtab"><span class="lvr"><input type="radio" name="lvpick" value="${l.id}"${cur===l.id?' checked':''}><span>${l.name}</span></span><small>${l.dot} ${l.id==='rookie'?'Basics':l.id==='coach'?'Popular':'Everything'}</small></label>`).join('')}</div>
+  <div class="lvpanels">${LEVELS.map(l=>panelH(l,cur)).join('')}</div>
+  <p class="note lvfoot">${first?'We only ask once on this device. ':''}Change it anytime: ⋯ → Level, or ⚙︎ Settings. Hidden features keep your work; nothing is deleted.</p>
+  <div class="row"><button class="btn pri" data-act="levelOk" data-first="${first?1:''}">${okLabel(cur,first,now)}</button></div></div>`);
+  document.querySelectorAll('#modal input[name=lvpick]').forEach(r=>r.addEventListener('change',()=>{
+    document.querySelectorAll('#modal .lvpanel').forEach(p=>{ const on=p.dataset.p===r.value; p.classList.toggle('on',on); p.toggleAttribute('aria-hidden',!on); });
+    const ok=document.querySelector('#modal [data-act=levelOk]'); if(ok) ok.textContent=okLabel(r.value,first,now); }));
 }
+ACT.levelOk=b=>{ const v=document.querySelector('#modal input[name=lvpick]:checked')?.value||'coach', first=!!b.dataset.first; closeModal();
+  if(first||v!==level()) setLevel(v); };
 ACT.levelSet=b=>{ closeModal(); setLevel(b.dataset.v); };
 ACT.levelPick=()=>openLevelPicker(false);
 ACT.showAll=()=>{ closeMenu(); setShowAll(!showingAll()); };

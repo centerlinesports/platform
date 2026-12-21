@@ -286,7 +286,7 @@ Team names and colors can be changed in **⚙︎ Settings**.
 Open **⋯ → 👥 Team roster** (or **⚙︎ Settings → 👥 Teams → Open Team**).
 1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `12 Maya Ortiz OH`.
 2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
-3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (S, OH1), Jersey number (10), Position + first name below, or Jersey number + first name below.
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (S, OH1), Jersey number (10), Number + position (5OH: the roster position, cut to 2 letters, or the drill's role if the roster has none), or any of these with the first name below. Players with no roster number keep the plain label.
 4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
@@ -746,8 +746,8 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, 🌐 drill exchange, the 🏐 Playbook tab, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, every court style and the print style, and 🟣 AI with your Claude app (no key) |
 
-- **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
-- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.
+- **The first time the app opens** it asks which level you want, once per device. Tap **Rookie**, **Coach** or **Pro** to see what each shows, then tap **Start with …**. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
+- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** opens the same picker.
 - **👁 Show everything:** **⋯ → 👁 Show everything** (or the box under the level buttons in Settings) shows every feature for now without changing your level. **⋯ → Back to Rookie** (or Coach) hides the extras again.
 - **Nothing is lost.** A hidden feature keeps its data: a drill with stations still has them, a lane you drew still shows, your roster and sync keep working in the background. Only the buttons go away.
 - The level is kept per device, like the rest of Settings.
@@ -771,7 +771,7 @@ Details:
 |---|---|
 | **Team A / Team B** | Team names and colors (Our team and Opponent to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
-| **Player labels** | Position (S, OH1), Jersey number, or either one with the first name below the player |
+| **Player labels** | Position (S, OH1), Jersey number, Number + position (5OH), or any of them with the first name below the player |
 | **Court style** | Tap a picture: **Hardwood**, **Arena**, **Whiteboard**, **Clipboard**, **Chalkboard**, or **Blueprint**. See [Court styles](#court-styles). |
 | **Court lines** | **Indoor** (18 × 9 m with attack lines) or **Beach** (16 × 8 m). See [Court lines](#court-lines-indoor-or-beach). |
 | **Print style** | Dropdown: the court style used when printing or saving a PDF. **Same as court style**, or pick one, for example plan on Hardwood but print on Whiteboard to save ink. |

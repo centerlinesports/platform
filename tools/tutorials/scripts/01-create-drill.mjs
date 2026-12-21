@@ -20,6 +20,12 @@ export default {
       await t.hold(0.9);
       await t.tap('#splash', { after: 0.6 });
     }
+    // football opens on its Playbook tab: show the practice plans, where drills live
+    if (await t.js(() => !!(G.plan && G.plan.book))) {
+      if (t.phone) await t.tap('[data-act=drawerOpen]', { after: 0.5 });
+      await t.tap('#drawer [data-act=pbTab][data-v=prac]:visible', { after: 0.5 });
+      if (t.phone) await t.tap(await t.page.evaluate(() => { const d = document.querySelector('#drawer').getBoundingClientRect(); return { x: (d.right + innerWidth) / 2, y: innerHeight / 2 }; }), { after: 0.4 });
+    }
 
     if (t.phone) {
       await t.say('Tap the menu button to open your practice.');

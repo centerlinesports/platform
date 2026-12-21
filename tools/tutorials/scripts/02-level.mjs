@@ -3,7 +3,7 @@ export default {
   id: 'level', order: 2, group: 'Getting started',
   title: 'Pick your level: Rookie, Coach or Pro',
   blurb: 'Choose how many tools you see, and change it any time.',
-  sports: ['hockey'],
+  sports: ['hockey'], shared: true, // app-wide: recorded in hockey, listed in every sport (publish.mjs)
   before: page => page.addInitScript(() => { window.__levelPicker = true; }),
   async run(t) {
     await t.say('The first time you open the planner, it asks how much you want to see.');

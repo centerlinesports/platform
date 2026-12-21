@@ -41,6 +41,7 @@ import '../../shared/planner/install.js';
 import '../../shared/apps-home.js';
 import '../../shared/planner/appshome.js';
 import '../../shared/planner/season.js';
+import '../../shared/planner/vidplan.js';
 import '../../shared/planner/tour.js';
 import '../../shared/planner/bench.js';
 import '../../shared/planner/landscape.js';
