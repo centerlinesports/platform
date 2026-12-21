@@ -451,7 +451,7 @@ Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 
 - **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
   - **Lifelike** (the default): real builds, jerseys and shorts in your team color with the number and last name from **👥 Team roster** (made-up numbers without one), hoop shoes, different hair, faces and skin tones, and wristbands and sleeves on some players. Both hands grip the ball, the hand follows each dribble, the wrist snaps on a shot, and the head follows the ball.
   - **Simple:** the basic figures. The lightest choice for an older phone.
-- **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. Type a name (up to 14 letters, like VALOR) and pick a second color for the numbers and stripes.
+- **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. It starts as the team's name. Type another (up to 14 letters, like VALOR) and pick a second color for the numbers and stripes.
 - **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low). Auto picks Medium on phones.
 - **Cameras:** **📺 TV** (from the sideline), **End** (behind the offense, looking at the hoop; the first view on an upright phone or tablet), **📷 Baseline** (from the floor behind the hoop; tap again for the other end), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - **Court lines:** high school, college and NBA lines come from **⚙︎ Settings → Look → Court lines**, the same as the flat view.

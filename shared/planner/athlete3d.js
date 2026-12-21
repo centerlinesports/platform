@@ -15,7 +15,7 @@
 import { G } from './g.js';
 import { SCENE3D } from 'sport/sport.js';
 import { innerLabel, rosterOf } from './state.js';
-import { V3, v3Clamp, v3Label, v3Shadow, v3Size } from './view3d.js';
+import { V3, v3Clamp, v3Label, v3Shadow, v3Size, v3SubName } from './view3d.js';
 import { hash, v3Kit, v3Look } from './rig3d.js';
 import { v3QV } from './quality3d.js';
 import { v3Colors, v3Mix, v3PalGeo, v3RoughMap } from './uniform3d.js';
@@ -72,7 +72,7 @@ export function v3AthFigure(o,spec){ const T=V3.T, k=spec.kit(o), C=v3Colors(k,o
   // The shoulder's swing-out group sits between the chest and the shoulder bone, as in the Simple figures.
   const arms=['L','R'].map((s,i)=>{ const sh=j['sh'+s], sp=new T.Group(); sp.position.copy(sh.position); if(P.shZ) sp.position.z=(i?1:-1)*P.shZ; j.chest.add(sp); sp.add(sh); sh.position.set(0,0,0); sp.userData={sw:sh,el:j['el'+s],hand:j['hand'+s],side:i?1:-1}; return sp; });
   const legs=['L','R'].map((s,i)=>{ const h=j['hip'+s]; h.userData={knee:j['knee'+s],ank:j['ankle'+s],side:i?1:-1}; return h; });
-  const S=v3Size()*(spec.scale?spec.scale(k,o):1), lab=v3Label(innerLabel(o),k.jersey,1/S); lab.position.y=spec.top||7.3; g.add(lab); g.scale.setScalar(S);
+  const S=v3Size()*(spec.scale?spec.scale(k,o):1), lab=v3Label(innerLabel(o),k.jersey,1/S,v3SubName(o)); lab.position.y=spec.top||7.3; g.add(lab); g.scale.setScalar(S);
   const e={g,body,legs,arms,up:j.spine,chest:j.chest,neck:j.neck,hd:j.head,hands:[j.handL,j.handR],kit:k,coach:k.coach,lab,mat:mesh.material,mv:0,roll:0,P:{},o,tk:new T.Group(),ath:true,spec,pose:v3AthPose};
   v3AthPose(e,{ph:0,mv:0}); return e; }
 

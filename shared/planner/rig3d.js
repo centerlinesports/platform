@@ -20,7 +20,7 @@ import { G } from './g.js';
 import { SCENE3D } from 'sport/sport.js';
 import { innerLabel, rosterOf, teamColor } from './state.js';
 import { textOn } from './util.js';
-import { V3, v3Clamp, v3Label, v3Mat, v3RR, v3Shadow, v3Size, v3X, v3Z } from './view3d.js';
+import { V3, v3Clamp, v3Label, v3Mat, v3RR, v3Shadow, v3Size, v3SubName, v3X, v3Z } from './view3d.js';
 
 export const LOOKS3D=['game','lifelike','detailed','simple'], LOOK3D_NAMES={game:'Game',lifelike:'Lifelike',detailed:'Detailed',simple:'Simple'};
 // 🎮 Game is the default (mockup); it falls back to Lifelike if its model can't load, Lifelike to Detailed.
@@ -123,7 +123,7 @@ export function v3FigureDetailed(o){
     else hand.add(v3Part(new T.BoxGeometry(.38,.36,.32),k.coach?skin:glove,.03,-.14,0)); }
   return v3RigEntry(g,root,j,k,v3RigLabel(g,o,k)); }
 // The label above the head (role and number, like the flat view), drawn on layer 1 so the ice's mirror skips it.
-export function v3RigLabel(g,o,k){ const S=v3Size(), lab=v3Label(k.off?(k.ref?'REF':'LINES'):innerLabel(o),k.off?'#111827':k.jersey,1/S); lab.position.y=7.4; lab.layers.set(1); g.add(lab); g.scale.setScalar(S); return lab; }
+export function v3RigLabel(g,o,k){ const S=v3Size(), lab=v3Label(k.off?(k.ref?'REF':'LINES'):innerLabel(o),k.off?'#111827':k.jersey,1/S,k.off?'':v3SubName(o)); lab.position.y=7.4; lab.layers.set(1); g.add(lab); g.scale.setScalar(S); return lab; }
 
 /* ---- 🧍 lifelike: the skinned model ---- */
 // Each palette (skin, helmet, pants, socks, gloves, coach or not) is a geometry that shares the

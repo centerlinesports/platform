@@ -17,7 +17,7 @@ export const v3Mix=(a,b,t)=>{ const A=v3Hex(a), B=v3Hex(b); return '#'+A.map((v,
 export function v3Colors(k,o){ const t=(G.settings.teams||{})[o.team]||{}, main=k.jersey, dark=textOn(main)==='#fff';
   const second=t.color2||(dark?'#ffffff':'#0f172a'), third=v3Mix(main,'#000000',dark?.45:.62);
   const home=(G.settings.teams||{}).A||{};
-  return {main,dark,second,third,pants:dark?v3Mix(main,'#000000',.62):'#141a26',name:second,team:(t.name||'C').trim(),word:String((k.coach?home.word:t.word)||'').trim().toUpperCase()}; }
+  return {main,dark,second,third,pants:dark?v3Mix(main,'#000000',.62):'#141a26',name:second,team:(t.name||'C').trim(),word:String((k.coach?home.word||home.name:t.word||t.name)||'').trim().toUpperCase().slice(0,14)}; }
 
 /* ---- lettering ---- */
 export const V3_BLOCK='"Arial Black",Impact,Helvetica,Arial,sans-serif';
