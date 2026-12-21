@@ -113,6 +113,12 @@ export function lineMarkup(l,o={}){
   if(o.hit) b+=`<path d="${P(S.pts)}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="4.5"/>`;
   return `<g${o.hit?` data-lid="${l.id}"`:''}${o.op!==undefined&&o.op<1?` opacity="${o.op}"`:''}>${b}</g>`;
 }
+// 🟡 The libero wears a jersey that contrasts with the team's (the rules require it): yellow, orange,
+// green or white, whichever is farthest from the team color. In the flat view the libero's circle is
+// that color with a ring in the team color, so you still see the team; the 3D view uses the same color.
+const VB_LIB=['#facc15','#f97316','#22c55e','#f8fafc'];
+export function vbLibero(t){ const c=teamColor(t), rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), a=rgb(/^#[0-9a-f]{6}$/i.test(c)?c:'#1d4ed8');
+  let best=VB_LIB[0], bd=-1; for(const x of VB_LIB){ const b=rgb(x), d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]); if(d>bd){ bd=d; best=x; } } return best; }
 export function objMarkup(o,x,y,opt={}){
   const k=opt.k||G.settings.size, cr=opt.rot?` transform="rotate(${-opt.rot})"`:'';
   const ring=r=>opt.sel?`<circle r="${R1(r)}" fill="none" stroke="#f59e0b" stroke-width="${R1(.5*k)}" stroke-dasharray="${R1(1.2*k)} ${R1(.7*k)}"/>`:'';
@@ -123,8 +129,8 @@ export function objMarkup(o,x,y,opt={}){
     return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${o.rot||0})">${s}</g>`;
   }
   let s='', rr=2.2*k;
-  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&(G.settings.labelMode==='name'||G.settings.labelMode==='jerseyName')?firstName(rs.name):'';
-    s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.25:lab.length>2?1.6:2)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k)+(nm?`<g${cr}><text y="${R1(rr+2.4*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="${R1(2*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.55*k)}" paint-order="stroke" stroke-linejoin="round">${esc(nm)}</text></g>`:''); }
+  if(o.type==='player'){ const c=o.color||(o.role==='L'?vbLibero(o.team):teamColor(o.team)), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&(G.settings.labelMode==='name'||G.settings.labelMode==='jerseyName')?firstName(rs.name):'';
+    s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/>${o.role==='L'&&!o.color?`<circle r="${R1(rr+.75*k)}" fill="none" stroke="${teamColor(o.team)}" stroke-width="${R1(.6*k)}"/>`:''}<text${cr} ${FONT} font-size="${R1((lab.length>3?1.25:lab.length>2?1.6:2)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k)+(nm?`<g${cr}><text y="${R1(rr+2.4*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="${R1(2*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.55*k)}" paint-order="stroke" stroke-linejoin="round">${esc(nm)}</text></g>`:''); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
     s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="${o.color||'#334155'}" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.35:1.6)*k)}" fill="${textOn(o.color||'#334155')}">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
   else if(o.type==='puck'){ rr=1.4*k; s=ballMarkup(0,0,rr)+ring(rr+1.1*k); }

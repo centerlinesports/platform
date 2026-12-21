@@ -1247,6 +1247,12 @@ function lineMarkup(l,o={}){
   if(o.hit) b+=`<path d="${P(S.pts)}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="4.5"/>`;
   return `<g${o.hit?` data-lid="${l.id}"`:''}${o.op!==undefined&&o.op<1?` opacity="${o.op}"`:''}>${b}</g>`;
 }
+// 🟡 The libero wears a jersey that contrasts with the team's (the rules require it): yellow, orange,
+// green or white, whichever is farthest from the team color. In the flat view the libero's circle is
+// that color with a ring in the team color, so you still see the team; the 3D view uses the same color.
+const VB_LIB=['#facc15','#f97316','#22c55e','#f8fafc'];
+function vbLibero(t){ const c=teamColor(t), rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), a=rgb(/^#[0-9a-f]{6}$/i.test(c)?c:'#1d4ed8');
+  let best=VB_LIB[0], bd=-1; for(const x of VB_LIB){ const b=rgb(x), d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]); if(d>bd){ bd=d; best=x; } } return best; }
 function objMarkup(o,x,y,opt={}){
   const k=opt.k||G.settings.size, cr=opt.rot?` transform="rotate(${-opt.rot})"`:'';
   const ring=r=>opt.sel?`<circle r="${R1(r)}" fill="none" stroke="#f59e0b" stroke-width="${R1(.5*k)}" stroke-dasharray="${R1(1.2*k)} ${R1(.7*k)}"/>`:'';
@@ -1257,8 +1263,8 @@ function objMarkup(o,x,y,opt={}){
     return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${o.rot||0})">${s}</g>`;
   }
   let s='', rr=2.2*k;
-  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&(G.settings.labelMode==='name'||G.settings.labelMode==='jerseyName')?firstName(rs.name):'';
-    s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.25:lab.length>2?1.6:2)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k)+(nm?`<g${cr}><text y="${R1(rr+2.4*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="${R1(2*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.55*k)}" paint-order="stroke" stroke-linejoin="round">${esc(nm)}</text></g>`:''); }
+  if(o.type==='player'){ const c=o.color||(o.role==='L'?vbLibero(o.team):teamColor(o.team)), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&(G.settings.labelMode==='name'||G.settings.labelMode==='jerseyName')?firstName(rs.name):'';
+    s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/>${o.role==='L'&&!o.color?`<circle r="${R1(rr+.75*k)}" fill="none" stroke="${teamColor(o.team)}" stroke-width="${R1(.6*k)}"/>`:''}<text${cr} ${FONT} font-size="${R1((lab.length>3?1.25:lab.length>2?1.6:2)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k)+(nm?`<g${cr}><text y="${R1(rr+2.4*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="${R1(2*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.55*k)}" paint-order="stroke" stroke-linejoin="round">${esc(nm)}</text></g>`:''); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
     s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="${o.color||'#334155'}" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.35:1.6)*k)}" fill="${textOn(o.color||'#334155')}">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
   else if(o.type==='puck'){ rr=1.4*k; s=ballMarkup(0,0,rr)+ring(rr+1.1*k); }
@@ -7685,32 +7691,37 @@ function v3FoCam(look){ const fo=V3.fo, live=fo&&G.A&&(G.A.playing||V3.rec)&&fo.
 //   block  a jump with both arms straight up
 // The pose eases between these, so a player who just passed drifts back to the ready crouch.
 
+const C3_SKIN=['#e3b48c','#c68e62','#8d5a3b','#f0c9a6','#a46f47'], C3_HAIR=['#3b2a1e','#111111','#6b4423','#c9a25a','#1f1a17'];
 const C3_THIGH=1.45, C3_SHIN=1.45, C3_FOOT=.22;
+// SCENE3D.gender(o) picks 'w' (women: slimmer build, spandex shorts, ponytail, about 1.78 m) or
+// 'm' (men: broader shoulders, longer shorts, short hair, about 1.92 m); without it, everyone is 'm'.
 function v3FigureCourt(o){
-  const T=V3.T, g=new T.Group(), coach=o.type==='coach', jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team));
-  const shorts=coach?'#1f2937':'#111827', skin='#e3b48c', hair='#3b2a1e', shoe='#f8fafc';
-  const body=new T.Group(); g.add(body); g.add(v3Shadow(1.4));
+  const T=V3.T, g=new T.Group(), coach=o.type==='coach', jersey=coach?(o.color||'#334155'):(o.color||(SCENE3D.jersey&&SCENE3D.jersey(o))||teamColor(o.team)), /* jersey(o): a pack's own color (volleyball's libero) */ W=(SCENE3D.gender?SCENE3D.gender(o):'m')==='w';
+  const shorts=coach?'#1f2937':'#111827', skin=C3_SKIN[(o.num||0)%C3_SKIN.length], hair=C3_HAIR[(o.num||0)%C3_HAIR.length], shoe='#f8fafc';
+  const body=new T.Group(), e0={}; g.add(body); g.add(v3Shadow(1.4));
   // Legs: hip → thigh → knee → shin → sneaker. A libero's darker kneepads are the same as everyone's.
   const legs=[]; for(const z of [-.34,.34]){ const hip=new T.Group(); hip.position.set(0,3,z);
     const knee=new T.Group(); knee.position.y=-C3_THIGH; const ank=new T.Group(); ank.position.y=-C3_SHIN;
-    hip.add(v3Box(.5,.62,.5,shorts,0,-.3,0)); hip.add(v3Box(.4,C3_THIGH-.5,.4,skin,0,-.5-(C3_THIGH-.5)/2,0));
+    hip.add(v3Box(W&&!coach?.46:.5,W&&!coach?.42:.72,W&&!coach?.46:.5,shorts,0,W&&!coach?-.2:-.35,0)); hip.add(v3Box(.4,C3_THIGH-.5,.4,skin,0,-.5-(C3_THIGH-.5)/2,0));
     knee.add(v3Box(.46,.4,.46,coach?skin:'#0f172a',.03,-.08,0)); knee.add(v3Box(.36,C3_SHIN-.4,.36,skin,0,-.25-(C3_SHIN-.4)/2,0));
     knee.add(v3Box(.4,.32,.4,'#f8fafc',0,-C3_SHIN+.32,0)); // socks
     ank.add(v3Box(.95,C3_FOOT,.42,shoe,.2,-C3_FOOT/2,0)); ank.add(v3Box(.97,.06,.44,'#94a3b8',.2,-C3_FOOT+.03,0));
     knee.add(ank); hip.add(knee); body.add(hip); hip.userData={knee,ank}; legs.push(hip); }
   const up=new T.Group(); up.position.y=3; body.add(up);
-  const torso=v3Cyl(.74,.6,2.05,jersey); torso.position.y=1.02; up.add(torso);
-  const sh=new T.Mesh(new T.SphereGeometry(.8,16,10),v3Mat(jersey)); sh.scale.set(.8,.45,1.12); sh.position.y=2.0; up.add(sh);
+  const torso=v3Cyl(W?.62:.78,W?.56:.6,2.05,jersey); torso.position.y=1.02; up.add(torso);
+  const sh=new T.Mesh(new T.SphereGeometry(.8,16,10),v3Mat(jersey)); sh.scale.set(.8,.45,W?.92:1.18); sh.position.y=2.0; up.add(sh);
   const neck=v3Cyl(.2,.22,.3,skin); neck.position.y=2.25; up.add(neck);
   const head=new T.Mesh(new T.SphereGeometry(.42,16,12),v3Mat(skin)); head.position.y=2.68; up.add(head);
-  const hr=new T.Mesh(new T.SphereGeometry(.45,16,10,0,Math.PI*2,0,Math.PI*.5),v3Mat(hair)); hr.position.set(-.04,2.72,0); hr.rotation.z=.25; up.add(hr);
+  const hr=new T.Mesh(new T.SphereGeometry(W?.47:.45,16,10,0,Math.PI*2,0,Math.PI*(W?.56:.5)),v3Mat(hair)); hr.position.set(-.04,2.72,0); hr.rotation.z=.25; up.add(hr);
+  // A ponytail: a hair tie at the back of the head and a tail hanging down behind.
+  if(W){ const tie=new T.Mesh(new T.SphereGeometry(.17,10,8),v3Mat(hair)); tie.position.set(-.44,2.8,0); up.add(tie); const tail=v3Cyl(.15,.07,.8,hair,10); tail.position.set(-.52,2.42,0); tail.rotation.z=-.18; up.add(tail); e0.tail=tail; }
   // Arms: a shoulder group (swing about z, forward is +), turned in or out about x first, and an elbow.
-  const arms=[]; for(const z of [-.82,.82]){ const spread=new T.Group(); spread.position.set(0,1.98,z); const sw=new T.Group(); spread.add(sw);
+  const arms=[]; for(const z of W?[-.7,.7]:[-.84,.84]){ const spread=new T.Group(); spread.position.set(0,1.98,z); const sw=new T.Group(); spread.add(sw);
     sw.add(v3Box(.34,1.12,.34,jersey,0,-.5,0)); const el=new T.Group(); el.position.y=-1.05; sw.add(el);
     el.add(v3Box(.28,1.0,.28,skin,0,-.5,0)); el.add(v3Box(.32,.3,.24,skin,0,-1.08,0));
     up.add(spread); spread.userData={sw,el,side:z<0?-1:1}; arms.push(spread); }
-  const S=v3Size(), lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=7.2; g.add(lab); g.scale.setScalar(S);
-  const e={g,legs,arms,up,body,coach,lab,mv:0,roll:0,pose:v3CourtPose,P:{}};
+  const k=W?.96:1.04, S=v3Size()*k, lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=7.2/k; g.add(lab); g.scale.setScalar(S);
+  const e={g,legs,arms,up,body,coach,lab,mv:0,roll:0,pose:v3CourtPose,P:{},...e0};
   v3CourtPose(e,{ph:0,mv:0}); return e;
 }
 // Arm angles: [swing, spread, elbow] for each arm (left = index 0, the -z side; the right arm hits).
@@ -7745,7 +7756,7 @@ function v3CourtPose(e,s){
     const y=C3_THIGH*Math.cos(th)+C3_SHIN*Math.cos(th+kn)+C3_FOOT; lowest=Math.min(lowest,y); });
   const hip=lowest; for(const L of e.legs) L.position.y=hip; e.up.position.y=hip;
   e.up.rotation.z=-(.08+cr*.32+mv*.1)+(J>.2?.12:0); // lean forward over the ball; straighter in the air
-  e.body.position.y=J; if(Math.abs(J-jump)>.01||Math.abs(cr-crouch)>.01) moving=true;
+  e.body.position.y=J; if(e.tail) e.tail.rotation.z=-.18-mv*.25*Math.abs(Math.sin(k))-Math.min(.5,Math.abs(J-(P.jp||0))*.6); P.jp=J; if(Math.abs(J-jump)>.01||Math.abs(cr-crouch)>.01) moving=true;
   return moving;
 }
 
@@ -7767,13 +7778,22 @@ const vb3Beach=()=>G.settings.lines==='beach'||G.settings.court==='sand';
 const VB3_R=.16*M;
 
 SCENE3D.figure=v3FigureCourt;
+SCENE3D.jersey=o=>o.role==='L'?vbLibero(o.team):null; // the libero's contrasting jersey, as in the flat view (markup.js)
 SCENE3D.acts={pass:'pass',set:'set',shot:'shot',serve:'serve'};
 SCENE3D.hold={serve:true}; // the server tosses before the ball leaves (attacks wait for the jump already)
 SCENE3D.goalieBtn='<button data-act="v3preset" data-v="goalie" title="What our passers see, from behind our end line">🏐 Passer</button>';
 SCENE3D.goalieBack=-.8*M;
 SCENE3D.preset='end'; SCENE3D.endZoom=.66; SCENE3D.scoreboard=false; SCENE3D.lamps=false; // no center scoreboard or light rig: they hang in the End camera's line over the net // open looking down the court, so the net is seen face on (from the side it is edge-on)
-SCENE3D.barHtml='<button data-act="vb3net" title="Net height: women, men or 12 and under">📏 2.24 m</button>';
-SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="vb3net"]'); if(b) b.textContent='📏 '+vb3Net()[1].toFixed(2)+' m'; };
+SCENE3D.barHtml='<button data-act="vb3who" title="Players: women, men or mixed (coed)">♀ Women</button><button data-act="vb3net" title="Net height: women, men or 12 and under">📏 2.24 m</button>';
+SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="vb3net"]'); if(b) b.textContent='📏 '+vb3Net()[1].toFixed(2)+' m'; const w=$('#v3bar [data-act="vb3who"]'); if(w) w.textContent=vb3Who()[1]; };
+// 🧍 Women, men or mixed players (settings.players3d). Picking Women or Men also sets that net height
+// (📏 can still change it after, say for 12U girls); Mixed is a coed team: even numbers women, odd men.
+const VB3_WHO=[['w','♀ Women','Women'],['m','♂ Men','Men'],['x','⚥ Mixed','Mixed (coed)']];
+const vb3Who=()=>VB3_WHO.find(n=>n[0]===G.settings.players3d)||VB3_WHO[0];
+SCENE3D.gender=o=>{ const w=vb3Who()[0]; return w==='x'?((o.num||0)%2?'m':'w'):w; };
+ACT.vb3who=()=>{ const i=VB3_WHO.indexOf(vb3Who()), n=VB3_WHO[(i+1)%VB3_WHO.length]; G.settings.players3d=n[0];
+  if(n[0]!=='x'&&G.settings.netH!=='u12') G.settings.netH=n[0]==='w'?'women':'men'; saveSettings(); V3.sig=''; SCENE3D.barState(); V3.dirty=true;
+  toast(`Players: ${n[2]}`+(n[0]==='x'?'':`, net ${vb3Net()[1].toFixed(2)} m`)); };
 SCENE3D.sig=()=>vb3Net()[0]+(G.settings.lines||'')+(vb3Beach()?'b':'');
 SCENE3D.mirror=()=>!vb3Beach(); SCENE3D.arena=()=>!vb3Beach(); SCENE3D.sky=on=>vb3Beach()?'#9cc9ea':on?'#0d1626':'#16243a'; // the beach: no gym lights or floor shine, a blue sky
 ACT.vb3net=()=>{ const i=VB3_NETS.indexOf(vb3Net()), n=VB3_NETS[(i+1)%VB3_NETS.length]; G.settings.netH=n[0]; saveSettings(); SCENE3D.barState(); V3.dirty=true;

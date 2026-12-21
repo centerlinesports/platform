@@ -13,33 +13,39 @@
 // The pose eases between these, so a player who just passed drifts back to the ready crouch.
 import { V3, v3Box, v3Cyl, v3Label, v3Mat, v3Shadow, v3Size } from './view3d.js';
 import { innerLabel, teamColor } from './state.js';
+import { SCENE3D } from 'sport/sport.js';
 
+const C3_SKIN=['#e3b48c','#c68e62','#8d5a3b','#f0c9a6','#a46f47'], C3_HAIR=['#3b2a1e','#111111','#6b4423','#c9a25a','#1f1a17'];
 const C3_THIGH=1.45, C3_SHIN=1.45, C3_FOOT=.22;
+// SCENE3D.gender(o) picks 'w' (women: slimmer build, spandex shorts, ponytail, about 1.78 m) or
+// 'm' (men: broader shoulders, longer shorts, short hair, about 1.92 m); without it, everyone is 'm'.
 export function v3FigureCourt(o){
-  const T=V3.T, g=new T.Group(), coach=o.type==='coach', jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team));
-  const shorts=coach?'#1f2937':'#111827', skin='#e3b48c', hair='#3b2a1e', shoe='#f8fafc';
-  const body=new T.Group(); g.add(body); g.add(v3Shadow(1.4));
+  const T=V3.T, g=new T.Group(), coach=o.type==='coach', jersey=coach?(o.color||'#334155'):(o.color||(SCENE3D.jersey&&SCENE3D.jersey(o))||teamColor(o.team)), /* jersey(o): a pack's own color (volleyball's libero) */ W=(SCENE3D.gender?SCENE3D.gender(o):'m')==='w';
+  const shorts=coach?'#1f2937':'#111827', skin=C3_SKIN[(o.num||0)%C3_SKIN.length], hair=C3_HAIR[(o.num||0)%C3_HAIR.length], shoe='#f8fafc';
+  const body=new T.Group(), e0={}; g.add(body); g.add(v3Shadow(1.4));
   // Legs: hip → thigh → knee → shin → sneaker. A libero's darker kneepads are the same as everyone's.
   const legs=[]; for(const z of [-.34,.34]){ const hip=new T.Group(); hip.position.set(0,3,z);
     const knee=new T.Group(); knee.position.y=-C3_THIGH; const ank=new T.Group(); ank.position.y=-C3_SHIN;
-    hip.add(v3Box(.5,.62,.5,shorts,0,-.3,0)); hip.add(v3Box(.4,C3_THIGH-.5,.4,skin,0,-.5-(C3_THIGH-.5)/2,0));
+    hip.add(v3Box(W&&!coach?.46:.5,W&&!coach?.42:.72,W&&!coach?.46:.5,shorts,0,W&&!coach?-.2:-.35,0)); hip.add(v3Box(.4,C3_THIGH-.5,.4,skin,0,-.5-(C3_THIGH-.5)/2,0));
     knee.add(v3Box(.46,.4,.46,coach?skin:'#0f172a',.03,-.08,0)); knee.add(v3Box(.36,C3_SHIN-.4,.36,skin,0,-.25-(C3_SHIN-.4)/2,0));
     knee.add(v3Box(.4,.32,.4,'#f8fafc',0,-C3_SHIN+.32,0)); // socks
     ank.add(v3Box(.95,C3_FOOT,.42,shoe,.2,-C3_FOOT/2,0)); ank.add(v3Box(.97,.06,.44,'#94a3b8',.2,-C3_FOOT+.03,0));
     knee.add(ank); hip.add(knee); body.add(hip); hip.userData={knee,ank}; legs.push(hip); }
   const up=new T.Group(); up.position.y=3; body.add(up);
-  const torso=v3Cyl(.74,.6,2.05,jersey); torso.position.y=1.02; up.add(torso);
-  const sh=new T.Mesh(new T.SphereGeometry(.8,16,10),v3Mat(jersey)); sh.scale.set(.8,.45,1.12); sh.position.y=2.0; up.add(sh);
+  const torso=v3Cyl(W?.62:.78,W?.56:.6,2.05,jersey); torso.position.y=1.02; up.add(torso);
+  const sh=new T.Mesh(new T.SphereGeometry(.8,16,10),v3Mat(jersey)); sh.scale.set(.8,.45,W?.92:1.18); sh.position.y=2.0; up.add(sh);
   const neck=v3Cyl(.2,.22,.3,skin); neck.position.y=2.25; up.add(neck);
   const head=new T.Mesh(new T.SphereGeometry(.42,16,12),v3Mat(skin)); head.position.y=2.68; up.add(head);
-  const hr=new T.Mesh(new T.SphereGeometry(.45,16,10,0,Math.PI*2,0,Math.PI*.5),v3Mat(hair)); hr.position.set(-.04,2.72,0); hr.rotation.z=.25; up.add(hr);
+  const hr=new T.Mesh(new T.SphereGeometry(W?.47:.45,16,10,0,Math.PI*2,0,Math.PI*(W?.56:.5)),v3Mat(hair)); hr.position.set(-.04,2.72,0); hr.rotation.z=.25; up.add(hr);
+  // A ponytail: a hair tie at the back of the head and a tail hanging down behind.
+  if(W){ const tie=new T.Mesh(new T.SphereGeometry(.17,10,8),v3Mat(hair)); tie.position.set(-.44,2.8,0); up.add(tie); const tail=v3Cyl(.15,.07,.8,hair,10); tail.position.set(-.52,2.42,0); tail.rotation.z=-.18; up.add(tail); e0.tail=tail; }
   // Arms: a shoulder group (swing about z, forward is +), turned in or out about x first, and an elbow.
-  const arms=[]; for(const z of [-.82,.82]){ const spread=new T.Group(); spread.position.set(0,1.98,z); const sw=new T.Group(); spread.add(sw);
+  const arms=[]; for(const z of W?[-.7,.7]:[-.84,.84]){ const spread=new T.Group(); spread.position.set(0,1.98,z); const sw=new T.Group(); spread.add(sw);
     sw.add(v3Box(.34,1.12,.34,jersey,0,-.5,0)); const el=new T.Group(); el.position.y=-1.05; sw.add(el);
     el.add(v3Box(.28,1.0,.28,skin,0,-.5,0)); el.add(v3Box(.32,.3,.24,skin,0,-1.08,0));
     up.add(spread); spread.userData={sw,el,side:z<0?-1:1}; arms.push(spread); }
-  const S=v3Size(), lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=7.2; g.add(lab); g.scale.setScalar(S);
-  const e={g,legs,arms,up,body,coach,lab,mv:0,roll:0,pose:v3CourtPose,P:{}};
+  const k=W?.96:1.04, S=v3Size()*k, lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=7.2/k; g.add(lab); g.scale.setScalar(S);
+  const e={g,legs,arms,up,body,coach,lab,mv:0,roll:0,pose:v3CourtPose,P:{},...e0};
   v3CourtPose(e,{ph:0,mv:0}); return e;
 }
 // Arm angles: [swing, spread, elbow] for each arm (left = index 0, the -z side; the right arm hits).
@@ -74,6 +80,6 @@ export function v3CourtPose(e,s){
     const y=C3_THIGH*Math.cos(th)+C3_SHIN*Math.cos(th+kn)+C3_FOOT; lowest=Math.min(lowest,y); });
   const hip=lowest; for(const L of e.legs) L.position.y=hip; e.up.position.y=hip;
   e.up.rotation.z=-(.08+cr*.32+mv*.1)+(J>.2?.12:0); // lean forward over the ball; straighter in the air
-  e.body.position.y=J; if(Math.abs(J-jump)>.01||Math.abs(cr-crouch)>.01) moving=true;
+  e.body.position.y=J; if(e.tail) e.tail.rotation.z=-.18-mv*.25*Math.abs(Math.sin(k))-Math.min(.5,Math.abs(J-(P.jp||0))*.6); P.jp=J; if(Math.abs(J-jump)>.01||Math.abs(cr-crouch)>.01) moving=true;
   return moving;
 }

@@ -12,6 +12,7 @@ import { saveSettings } from '../../shared/planner/data.js';
 import { G } from '../../shared/planner/g.js';
 import { $, toast } from '../../shared/planner/util.js';
 import { COURT_LINES, CY, M, SCENE3D } from './sport.js';
+import { vbLibero } from './markup.js';
 
 // Net heights in meters, in the order the 📏 button steps through them.
 const VB3_NETS=[['women',2.24,'Women and girls'],['men',2.43,'Men and boys'],['u12',2.13,'12 and under']];
@@ -22,13 +23,22 @@ const vb3Beach=()=>G.settings.lines==='beach'||G.settings.court==='sand';
 const VB3_R=.16*M;
 
 SCENE3D.figure=v3FigureCourt;
+SCENE3D.jersey=o=>o.role==='L'?vbLibero(o.team):null; // the libero's contrasting jersey, as in the flat view (markup.js)
 SCENE3D.acts={pass:'pass',set:'set',shot:'shot',serve:'serve'};
 SCENE3D.hold={serve:true}; // the server tosses before the ball leaves (attacks wait for the jump already)
 SCENE3D.goalieBtn='<button data-act="v3preset" data-v="goalie" title="What our passers see, from behind our end line">🏐 Passer</button>';
 SCENE3D.goalieBack=-.8*M;
 SCENE3D.preset='end'; SCENE3D.endZoom=.66; SCENE3D.scoreboard=false; SCENE3D.lamps=false; // no center scoreboard or light rig: they hang in the End camera's line over the net // open looking down the court, so the net is seen face on (from the side it is edge-on)
-SCENE3D.barHtml='<button data-act="vb3net" title="Net height: women, men or 12 and under">📏 2.24 m</button>';
-SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="vb3net"]'); if(b) b.textContent='📏 '+vb3Net()[1].toFixed(2)+' m'; };
+SCENE3D.barHtml='<button data-act="vb3who" title="Players: women, men or mixed (coed)">♀ Women</button><button data-act="vb3net" title="Net height: women, men or 12 and under">📏 2.24 m</button>';
+SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="vb3net"]'); if(b) b.textContent='📏 '+vb3Net()[1].toFixed(2)+' m'; const w=$('#v3bar [data-act="vb3who"]'); if(w) w.textContent=vb3Who()[1]; };
+// 🧍 Women, men or mixed players (settings.players3d). Picking Women or Men also sets that net height
+// (📏 can still change it after, say for 12U girls); Mixed is a coed team: even numbers women, odd men.
+const VB3_WHO=[['w','♀ Women','Women'],['m','♂ Men','Men'],['x','⚥ Mixed','Mixed (coed)']];
+const vb3Who=()=>VB3_WHO.find(n=>n[0]===G.settings.players3d)||VB3_WHO[0];
+SCENE3D.gender=o=>{ const w=vb3Who()[0]; return w==='x'?((o.num||0)%2?'m':'w'):w; };
+ACT.vb3who=()=>{ const i=VB3_WHO.indexOf(vb3Who()), n=VB3_WHO[(i+1)%VB3_WHO.length]; G.settings.players3d=n[0];
+  if(n[0]!=='x'&&G.settings.netH!=='u12') G.settings.netH=n[0]==='w'?'women':'men'; saveSettings(); V3.sig=''; SCENE3D.barState(); V3.dirty=true;
+  toast(`Players: ${n[2]}`+(n[0]==='x'?'':`, net ${vb3Net()[1].toFixed(2)} m`)); };
 SCENE3D.sig=()=>vb3Net()[0]+(G.settings.lines||'')+(vb3Beach()?'b':'');
 SCENE3D.mirror=()=>!vb3Beach(); SCENE3D.arena=()=>!vb3Beach(); SCENE3D.sky=on=>vb3Beach()?'#9cc9ea':on?'#0d1626':'#16243a'; // the beach: no gym lights or floor shine, a blue sky
 ACT.vb3net=()=>{ const i=VB3_NETS.indexOf(vb3Net()), n=VB3_NETS[(i+1)%VB3_NETS.length]; G.settings.netH=n[0]; saveSettings(); SCENE3D.barState(); V3.dirty=true;
