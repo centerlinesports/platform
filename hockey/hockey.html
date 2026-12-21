@@ -7222,6 +7222,7 @@ function v3Tick(){
   if(document.hidden||!V3.R) return;
   if(v3Shape()!==V3.shape){ v3Walls(); V3.texSig=''; v3Preset(V3.preset&&V3.preset!=='pov'?V3.preset:v3DefaultPreset(),false); } // the rink changed size
   v3Sync(); v3CamStep(); v3Near();
+  if(v3Scoreboard()) V3.dirty=true; // 🏒 goals on the scoreboard (GOAL! flashes for a moment)
   { const now=V3.manual?V3.clock*1000:performance.now(), dt=Math.min(.05,(now-(V3.fxT||now))/1000); V3.fxT=now; if(v3GameFx(dt)) V3.dirty=true; } // 🎮 ice spray, skate marks
   if(V3.dirty||V3.rec){ V3.dirty=false; V3.R.render(V3.scene,V3.cam); if(V3.rec) V3.rec(); }
 }
@@ -7460,9 +7461,11 @@ function v3Sync(){
     const game=v3Look()==='game', ot=game&&k==='onetimer', shot=k==='shot'||k==='rebound', pass=!ot&&(k==='pass'||k==='bank'||k==='onetimer');
     const near=(p,not)=>{ let who=null, bd=6*Math.max(1,G.settings.size); for(const o of G.drill.objects) if((o.type==='player'||o.type==='coach')&&o.id!==not){ const q=F.pos[o.id]||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; who=o.id; } } return who; };
     if(ot&&F&&t<(tr.delay||0)&&t>(tr.delay||0)-.7){ const who=near(tr.l.points[0]); if(who&&!acts.has(who)) acts.set(who,{kind:'shot',style:'onetimer',w:0,pre:1-((tr.delay||0)-t)/.7}); }
+    if(k==='onetimer'&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]), wo=who&&G.drill.objects.find(o=>o.id===who); if(wo&&wo.team){ V3.shotTeam=V3.shotTeam||new Map(); V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); } }
     if(ot&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]); if(who) acts.set(who,{kind:'shot',style:'onetimer',w:f}); }
     if(game&&pass&&F&&f>.72&&f<1){ const pe=tr.l.points[tr.l.points.length-1], rcv=near(pe,near(tr.l.points[0])); if(rcv&&!acts.has(rcv)) acts.set(rcv,{kind:'recv',w:(f-.72)/.28}); }
     if((shot||pass)&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0], who=near(p0);
+      if(who&&shot){ const wo=G.drill.objects.find(o=>o.id===who); V3.shotTeam=V3.shotTeam||new Map(); if(wo&&wo.team) V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); }
       if(who) acts.set(who,{kind:shot?'shot':'pass',w:f,style:game&&shot?(k==='rebound'?'snap':tr.S.len>50?'slap':'wrist'):undefined});
       if(shot&&who&&f<V3_HOLD){ hold.set(key,{x:p0.x,y:p0.y}); continue; } }
     const fs=shot?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;
@@ -7937,11 +7940,20 @@ function v3FxApply(){ if(!V3.fx) return; const on=v3Fx(); V3.fx.visible=on; V3.m
 // Figures, nets and pucks cast shadows; the label sprites and highlight marks stay out of the mirror.
 function v3CastAll(grp){ grp.traverse(m=>{ const flat=m.geometry&&(m.geometry.type==='CircleGeometry'||m.geometry.type==='RingGeometry');
   if(m.isMesh&&!flat&&!m.material.transparent) m.castShadow=true; if(m.isSprite||flat) m.layers.set(1); }); }
-function v3ScoreTex(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=256; cv.height=144; const x=cv.getContext('2d');
+// 🏒 The scoreboard: team names, the score (game3d.js v3Scoreboard counts goals in the drill) and,
+// for a moment after a goal, GOAL! in the scoring team's color instead of the clock. The clock counts
+// down from the drill's minutes while it plays (game3d.js v3Scoreboard).
+function v3ScoreTex(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=512; cv.height=288;
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; V3.score={cv,tex:t,a:-1,b:-1,flash:'',clock:''}; v3ScoreDraw(0,0,'','20:00'); return t; }
+function v3ScoreDraw(a,b,flash,clock){ const S=V3.score; if(!S||(S.a===a&&S.b===b&&S.flash===flash&&S.clock===clock)) return; S.a=a; S.b=b; S.flash=flash; S.clock=clock;
+  const x=S.cv.getContext('2d'); x.setTransform(2,0,0,2,0,0); const nm=t=>String(((G.settings.teams||{})[t]||{}).name||(t==='A'?'HOME':'AWAY')).toUpperCase().slice(0,10);
   x.fillStyle='#0b1220'; x.fillRect(0,0,256,144); x.fillStyle=teamColor('A'); x.fillRect(10,10,110,40); x.fillStyle=teamColor('B'); x.fillRect(136,10,110,40);
-  x.font='900 26px "Arial Black",Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#fff'; x.fillText('HOME',65,31); x.fillText('AWAY',191,31);
-  x.fillStyle='#fbbf24'; x.font='900 52px "Courier New",monospace'; x.fillText('0',65,92); x.fillText('0',191,92); x.fillStyle='#f87171'; x.font='900 30px "Courier New",monospace'; x.fillText('20:00',128,126);
-  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; return t; }
+  x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#fff';
+  for(const [t,cx] of [['A',65],['B',191]]){ const n=nm(t); x.font=`900 ${n.length>6?16:22}px "Arial Black",Helvetica,Arial,sans-serif`; x.fillStyle=textOn(teamColor(t)); x.fillText(n,cx,31,104); }
+  x.fillStyle='#fbbf24'; x.font='900 52px "Courier New",monospace'; x.fillText(String(a),65,90); x.fillText(String(b),191,90);
+  if(flash){ x.fillStyle=teamColor(flash); x.fillRect(40,110,176,30); x.fillStyle=textOn(teamColor(flash)); x.font='900 26px "Arial Black",Helvetica,Arial,sans-serif'; x.fillText('GOAL!',128,126); }
+  else { x.fillStyle='#f87171'; x.font='900 30px "Courier New",monospace'; x.fillText(clock,128,126); }
+  S.tex.needsUpdate=true; V3.dirty=true; }
 function v3AdTex(text,i){ const T=V3.T, cv=document.createElement('canvas'); cv.width=512; cv.height=64; const x=cv.getContext('2d'), bg=['#ffffff','#0b1f3a','#ffffff','#c8102e'][i%4];
   x.fillStyle=bg; x.fillRect(0,0,512,64); x.fillStyle=textOn(bg)==='#fff'?'#ffffff':'#0b1f3a'; x.font='900 34px "Arial Black",Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,256,34);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; return t; }
@@ -8264,6 +8276,34 @@ function v3GameFx(dt){ let busy=false; const S=V3.spray, M=V3.marks;
   else if(S&&S.m.count){ S.m.count=0; busy=true; }
   if(M&&M.dirty){ const q=v3QV(); if(++M.n%(q.every||4)===0){ M.dirty=false; M.tex.needsUpdate=true; busy=true; } }
   return busy; }
+
+/* ---- 🏒 the scoreboard counts goals ---- */
+// A goal is a Shot, Rebound or One-timer line that ends within 5 ft of a net's mouth (the rink's
+// nets, or nets placed in the drill). It counts once its line has finished, for the shooter's team:
+// the player nearest the line's start when the shot is taken (v3Sync tells us, V3.shotTeam), or if
+// that wasn't seen (a jump ahead), the team whose goalie isn't in that net. Counted from the start of
+// the run every frame, so ⏮, replays and other drills start at 0-0. A fresh goal flashes GOAL!.
+// The clock counts down from the drill's minutes as the drill plays.
+const GOAL_KINDS={shot:1,rebound:1,onetimer:1};
+function v3Nets(){ const n=(G.drill.nets!==false?SCENE3D.nets||[]:[]).map(q=>({x:q.x,y:q.y})); for(const o of G.drill.objects) if(o.type==='net') n.push({x:o.x,y:o.y}); return n; }
+function v3Scoreboard(){ if(!V3.score) return false; const A=G.A, sc={A:0,B:0}; let last=null;
+  if(A&&A.steps){ const nets=v3Nets(), goalies=G.drill.objects.filter(o=>o.type==='player'&&o.role==='G');
+    for(let si=0;si<=A.si&&si<A.steps.length;si++) A.steps[si].tracks.forEach((tr,i)=>{ if(!GOAL_KINDS[tr.l.kind]) return;
+      const pts=tr.l.points, e=pts[pts.length-1], net=nets.find(q=>Math.hypot(q.x-e.x,q.y-e.y)<5); if(!net) return;
+      if(si===A.si&&A.t<(tr.delay||0)+(tr.move||tr.dur)) return;
+      let team=V3.shotTeam&&V3.shotTeam.get(si+':'+i);
+      if(!team){ const g=goalies.find(o=>Math.hypot(o.x-net.x,o.y-net.y)<12); team=g?(g.team==='A'?'B':'A'):'A'; }
+      sc[team]++; last={team,key:si+':'+i}; }); }
+  const now=V3.manual?V3.clock*1000:performance.now();
+  if(last&&last.key!==V3.lastGoal&&A&&A.playing) V3.goalAt={t:now,team:last.team};
+  V3.lastGoal=last&&last.key; if(!A) V3.goalAt=null;
+  const flash=V3.goalAt&&now-V3.goalAt.t<2600?V3.goalAt.team:'';
+  // The game clock: the drill's minutes (20 if none), counting down with the drill's own clock
+  // (each finished step plus the pause between steps), so it stops on pause and resets on ⏮.
+  let el=0; if(A&&A.steps){ for(let i=0;i<A.si&&i<A.steps.length;i++) el+=A.steps[i].dur+.4; el+=Math.max(0,A.t); }
+  const left=Math.max(0,Math.ceil((G.drill.minutes||20)*60-el)), clock=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  v3ScoreDraw(sc.A,sc.B,flash,clock); V3.scoreNow=sc; V3.clockNow=clock; // test hooks
+  return !!flash; }
 
 /* ---------- shared/planner/sound.js ---------- */
 // 🔊 Drill sounds: whistles, passes, skates, shots and saves while a drill plays. Off until the

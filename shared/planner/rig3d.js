@@ -261,11 +261,20 @@ export function v3FxApply(){ if(!V3.fx) return; const on=v3Fx(); V3.fx.visible=o
 // Figures, nets and pucks cast shadows; the label sprites and highlight marks stay out of the mirror.
 export function v3CastAll(grp){ grp.traverse(m=>{ const flat=m.geometry&&(m.geometry.type==='CircleGeometry'||m.geometry.type==='RingGeometry');
   if(m.isMesh&&!flat&&!m.material.transparent) m.castShadow=true; if(m.isSprite||flat) m.layers.set(1); }); }
-function v3ScoreTex(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=256; cv.height=144; const x=cv.getContext('2d');
+// 🏒 The scoreboard: team names, the score (game3d.js v3Scoreboard counts goals in the drill) and,
+// for a moment after a goal, GOAL! in the scoring team's color instead of the clock. The clock counts
+// down from the drill's minutes while it plays (game3d.js v3Scoreboard).
+function v3ScoreTex(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=512; cv.height=288;
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; V3.score={cv,tex:t,a:-1,b:-1,flash:'',clock:''}; v3ScoreDraw(0,0,'','20:00'); return t; }
+export function v3ScoreDraw(a,b,flash,clock){ const S=V3.score; if(!S||(S.a===a&&S.b===b&&S.flash===flash&&S.clock===clock)) return; S.a=a; S.b=b; S.flash=flash; S.clock=clock;
+  const x=S.cv.getContext('2d'); x.setTransform(2,0,0,2,0,0); const nm=t=>String(((G.settings.teams||{})[t]||{}).name||(t==='A'?'HOME':'AWAY')).toUpperCase().slice(0,10);
   x.fillStyle='#0b1220'; x.fillRect(0,0,256,144); x.fillStyle=teamColor('A'); x.fillRect(10,10,110,40); x.fillStyle=teamColor('B'); x.fillRect(136,10,110,40);
-  x.font='900 26px "Arial Black",Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#fff'; x.fillText('HOME',65,31); x.fillText('AWAY',191,31);
-  x.fillStyle='#fbbf24'; x.font='900 52px "Courier New",monospace'; x.fillText('0',65,92); x.fillText('0',191,92); x.fillStyle='#f87171'; x.font='900 30px "Courier New",monospace'; x.fillText('20:00',128,126);
-  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; return t; }
+  x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#fff';
+  for(const [t,cx] of [['A',65],['B',191]]){ const n=nm(t); x.font=`900 ${n.length>6?16:22}px "Arial Black",Helvetica,Arial,sans-serif`; x.fillStyle=textOn(teamColor(t)); x.fillText(n,cx,31,104); }
+  x.fillStyle='#fbbf24'; x.font='900 52px "Courier New",monospace'; x.fillText(String(a),65,90); x.fillText(String(b),191,90);
+  if(flash){ x.fillStyle=teamColor(flash); x.fillRect(40,110,176,30); x.fillStyle=textOn(teamColor(flash)); x.font='900 26px "Arial Black",Helvetica,Arial,sans-serif'; x.fillText('GOAL!',128,126); }
+  else { x.fillStyle='#f87171'; x.font='900 30px "Courier New",monospace'; x.fillText(clock,128,126); }
+  S.tex.needsUpdate=true; V3.dirty=true; }
 function v3AdTex(text,i){ const T=V3.T, cv=document.createElement('canvas'); cv.width=512; cv.height=64; const x=cv.getContext('2d'), bg=['#ffffff','#0b1f3a','#ffffff','#c8102e'][i%4];
   x.fillStyle=bg; x.fillRect(0,0,512,64); x.fillStyle=textOn(bg)==='#fff'?'#ffffff':'#0b1f3a'; x.font='900 34px "Arial Black",Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,256,34);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; return t; }

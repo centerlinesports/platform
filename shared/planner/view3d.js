@@ -22,7 +22,7 @@ import { KIND, SCENE3D } from 'sport/sport.js';
 import { innerLabel, linesLayer, rinkLayer, stage, teamColor } from './state.js';
 import { $, esc, textOn, toast } from './util.js';
 import { LOOK3D_NAMES, LOOKS3D, v3Arena, v3CastAll, v3FigureDetailed, v3FigureLifelike, v3Fx, v3FxApply, v3LoadModel, v3Look, v3Upper } from './rig3d.js';
-import { v3FigureGame, v3GameAfter, v3GameFx, v3GameStops, v3GameStride, v3LoadHd, v3MarksClear, v3Q, v3QApply } from './game3d.js';
+import { v3FigureGame, v3GameAfter, v3GameFx, v3GameStops, v3GameStride, v3LoadHd, v3MarksClear, v3Q, v3QApply, v3Scoreboard } from './game3d.js';
 import { v3FoCam, v3FoCrouch, v3FoFind, v3FoPose, v3FoPuck, v3FoSpot } from './faceoff3d.js';
 
 /* ================= 3D view ================= */
@@ -80,6 +80,7 @@ function v3Tick(){
   if(document.hidden||!V3.R) return;
   if(v3Shape()!==V3.shape){ v3Walls(); V3.texSig=''; v3Preset(V3.preset&&V3.preset!=='pov'?V3.preset:v3DefaultPreset(),false); } // the rink changed size
   v3Sync(); v3CamStep(); v3Near();
+  if(v3Scoreboard()) V3.dirty=true; // 🏒 goals on the scoreboard (GOAL! flashes for a moment)
   { const now=V3.manual?V3.clock*1000:performance.now(), dt=Math.min(.05,(now-(V3.fxT||now))/1000); V3.fxT=now; if(v3GameFx(dt)) V3.dirty=true; } // 🎮 ice spray, skate marks
   if(V3.dirty||V3.rec){ V3.dirty=false; V3.R.render(V3.scene,V3.cam); if(V3.rec) V3.rec(); }
 }
@@ -318,9 +319,11 @@ function v3Sync(){
     const game=v3Look()==='game', ot=game&&k==='onetimer', shot=k==='shot'||k==='rebound', pass=!ot&&(k==='pass'||k==='bank'||k==='onetimer');
     const near=(p,not)=>{ let who=null, bd=6*Math.max(1,G.settings.size); for(const o of G.drill.objects) if((o.type==='player'||o.type==='coach')&&o.id!==not){ const q=F.pos[o.id]||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; who=o.id; } } return who; };
     if(ot&&F&&t<(tr.delay||0)&&t>(tr.delay||0)-.7){ const who=near(tr.l.points[0]); if(who&&!acts.has(who)) acts.set(who,{kind:'shot',style:'onetimer',w:0,pre:1-((tr.delay||0)-t)/.7}); }
+    if(k==='onetimer'&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]), wo=who&&G.drill.objects.find(o=>o.id===who); if(wo&&wo.team){ V3.shotTeam=V3.shotTeam||new Map(); V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); } }
     if(ot&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]); if(who) acts.set(who,{kind:'shot',style:'onetimer',w:f}); }
     if(game&&pass&&F&&f>.72&&f<1){ const pe=tr.l.points[tr.l.points.length-1], rcv=near(pe,near(tr.l.points[0])); if(rcv&&!acts.has(rcv)) acts.set(rcv,{kind:'recv',w:(f-.72)/.28}); }
     if((shot||pass)&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0], who=near(p0);
+      if(who&&shot){ const wo=G.drill.objects.find(o=>o.id===who); V3.shotTeam=V3.shotTeam||new Map(); if(wo&&wo.team) V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); }
       if(who) acts.set(who,{kind:shot?'shot':'pass',w:f,style:game&&shot?(k==='rebound'?'snap':tr.S.len>50?'slap':'wrist'):undefined});
       if(shot&&who&&f<V3_HOLD){ hold.set(key,{x:p0.x,y:p0.y}); continue; } }
     const fs=shot?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;

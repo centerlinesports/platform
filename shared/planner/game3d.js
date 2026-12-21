@@ -22,7 +22,7 @@ import { SCENE3D } from 'sport/sport.js';
 import { rosterOf } from './state.js';
 import { textOn } from './util.js';
 import { V3, v3Clamp, v3Shadow, v3Stride } from './view3d.js';
-import { PART, hash, v3Kit, v3Part, v3RigEntry, v3RigLabel, v3Std } from './rig3d.js';
+import { PART, hash, v3Kit, v3Part, v3RigEntry, v3RigLabel, v3ScoreDraw, v3Std } from './rig3d.js';
 
 /* ---- ⚙︎ Quality ---- */
 export const Q3D=['auto','high','medium','low'], Q3D_NAMES={auto:'Auto',high:'High',medium:'Medium',low:'Low'};
@@ -223,3 +223,31 @@ export function v3GameFx(dt){ let busy=false; const S=V3.spray, M=V3.marks;
   else if(S&&S.m.count){ S.m.count=0; busy=true; }
   if(M&&M.dirty){ const q=v3QV(); if(++M.n%(q.every||4)===0){ M.dirty=false; M.tex.needsUpdate=true; busy=true; } }
   return busy; }
+
+/* ---- 🏒 the scoreboard counts goals ---- */
+// A goal is a Shot, Rebound or One-timer line that ends within 5 ft of a net's mouth (the rink's
+// nets, or nets placed in the drill). It counts once its line has finished, for the shooter's team:
+// the player nearest the line's start when the shot is taken (v3Sync tells us, V3.shotTeam), or if
+// that wasn't seen (a jump ahead), the team whose goalie isn't in that net. Counted from the start of
+// the run every frame, so ⏮, replays and other drills start at 0-0. A fresh goal flashes GOAL!.
+// The clock counts down from the drill's minutes as the drill plays.
+const GOAL_KINDS={shot:1,rebound:1,onetimer:1};
+function v3Nets(){ const n=(G.drill.nets!==false?SCENE3D.nets||[]:[]).map(q=>({x:q.x,y:q.y})); for(const o of G.drill.objects) if(o.type==='net') n.push({x:o.x,y:o.y}); return n; }
+export function v3Scoreboard(){ if(!V3.score) return false; const A=G.A, sc={A:0,B:0}; let last=null;
+  if(A&&A.steps){ const nets=v3Nets(), goalies=G.drill.objects.filter(o=>o.type==='player'&&o.role==='G');
+    for(let si=0;si<=A.si&&si<A.steps.length;si++) A.steps[si].tracks.forEach((tr,i)=>{ if(!GOAL_KINDS[tr.l.kind]) return;
+      const pts=tr.l.points, e=pts[pts.length-1], net=nets.find(q=>Math.hypot(q.x-e.x,q.y-e.y)<5); if(!net) return;
+      if(si===A.si&&A.t<(tr.delay||0)+(tr.move||tr.dur)) return;
+      let team=V3.shotTeam&&V3.shotTeam.get(si+':'+i);
+      if(!team){ const g=goalies.find(o=>Math.hypot(o.x-net.x,o.y-net.y)<12); team=g?(g.team==='A'?'B':'A'):'A'; }
+      sc[team]++; last={team,key:si+':'+i}; }); }
+  const now=V3.manual?V3.clock*1000:performance.now();
+  if(last&&last.key!==V3.lastGoal&&A&&A.playing) V3.goalAt={t:now,team:last.team};
+  V3.lastGoal=last&&last.key; if(!A) V3.goalAt=null;
+  const flash=V3.goalAt&&now-V3.goalAt.t<2600?V3.goalAt.team:'';
+  // The game clock: the drill's minutes (20 if none), counting down with the drill's own clock
+  // (each finished step plus the pause between steps), so it stops on pause and resets on ⏮.
+  let el=0; if(A&&A.steps){ for(let i=0;i<A.si&&i<A.steps.length;i++) el+=A.steps[i].dur+.4; el+=Math.max(0,A.t); }
+  const left=Math.max(0,Math.ceil((G.drill.minutes||20)*60-el)), clock=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  v3ScoreDraw(sc.A,sc.B,flash,clock); V3.scoreNow=sc; V3.clockNow=clock; // test hooks
+  return !!flash; }
