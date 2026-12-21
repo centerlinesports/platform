@@ -6,7 +6,9 @@
    announcing it made the popup appear right after updating (opening the guide). */
 const CACHE = 'football-planner-v1';
 const APP = 'football.html';
-const FILES = ['./', 'index.html', 'football.html', 'how-to.html', 'manifest.webmanifest', 'icon-rounded-512.png', 'apple-touch-icon.png'];
+// three.js for the 🧊 3D view lives in /shared/ so every planner can use the same copy.
+const THREE = '../shared/vendor/three/three.min.js';
+const FILES = ['./', 'index.html', 'football.html', 'how-to.html', 'manifest.webmanifest', 'icon-rounded-512.png', 'apple-touch-icon.png', THREE];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
