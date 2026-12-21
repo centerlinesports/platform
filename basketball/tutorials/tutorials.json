@@ -1,0 +1,335 @@
+{
+ "tutorials": [
+  {
+   "id": "create-drill",
+   "title": "Create a drill and play it",
+   "blurb": "Add a drill, place players, draw a skate and a pass, then press Play.",
+   "order": 1,
+   "group": "Getting started",
+   "videos": {
+    "iphone": {
+     "mp4": "create-drill-iphone.mp4",
+     "vtt": "create-drill-iphone.vtt",
+     "poster": "create-drill-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 41
+    },
+    "mac": {
+     "mp4": "create-drill-mac.mp4",
+     "vtt": "create-drill-mac.vtt",
+     "poster": "create-drill-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 37
+    }
+   }
+  },
+  {
+   "id": "level",
+   "title": "Pick your level: Rookie, Coach or Pro",
+   "blurb": "Choose how many tools you see, and change it any time.",
+   "order": 2,
+   "group": "Getting started",
+   "shared": "hockey",
+   "videos": {
+    "mac": {
+     "mp4": "../../hockey/tutorials/level-mac.mp4",
+     "vtt": "../../hockey/tutorials/level-mac.vtt",
+     "poster": "../../hockey/tutorials/level-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 34
+    },
+    "iphone": {
+     "mp4": "../../hockey/tutorials/level-iphone.mp4",
+     "vtt": "../../hockey/tutorials/level-iphone.vtt",
+     "poster": "../../hockey/tutorials/level-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 34
+    }
+   }
+  },
+  {
+   "id": "home-screen",
+   "title": "Add the app to your Home Screen",
+   "blurb": "Its own icon, full screen like an app, and it works with no signal.",
+   "order": 3,
+   "group": "Getting started",
+   "shared": "hockey",
+   "videos": {
+    "mac": {
+     "mp4": "../../hockey/tutorials/home-screen-mac.mp4",
+     "vtt": "../../hockey/tutorials/home-screen-mac.vtt",
+     "poster": "../../hockey/tutorials/home-screen-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 29
+    },
+    "iphone": {
+     "mp4": "../../hockey/tutorials/home-screen-iphone.mp4",
+     "vtt": "../../hockey/tutorials/home-screen-iphone.vtt",
+     "poster": "../../hockey/tutorials/home-screen-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 39
+    }
+   }
+  },
+  {
+   "id": "tour",
+   "title": "Take the tour",
+   "blurb": "A one-minute guided first drill, right in the app.",
+   "order": 4,
+   "group": "Getting started",
+   "videos": {
+    "iphone": {
+     "mp4": "tour-iphone.mp4",
+     "vtt": "tour-iphone.vtt",
+     "poster": "tour-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 42
+    },
+    "mac": {
+     "mp4": "tour-mac.mp4",
+     "vtt": "tour-mac.vtt",
+     "poster": "tour-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 42
+    }
+   }
+  },
+  {
+   "id": "lines",
+   "title": "Draw runs, passes and shots",
+   "blurb": "The line tools, then change, reshape or delete a line.",
+   "order": 5,
+   "group": "Drawing drills",
+   "videos": {
+    "iphone": {
+     "mp4": "lines-iphone.mp4",
+     "vtt": "lines-iphone.vtt",
+     "poster": "lines-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 45
+    },
+    "mac": {
+     "mp4": "lines-mac.mp4",
+     "vtt": "lines-mac.vtt",
+     "poster": "lines-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 44
+    }
+   }
+  },
+  {
+   "id": "steps",
+   "title": "Steps and captions",
+   "blurb": "Make things happen in order, and add a line of coaching for each step.",
+   "order": 6,
+   "group": "Drawing drills",
+   "videos": {
+    "iphone": {
+     "mp4": "steps-iphone.mp4",
+     "vtt": "steps-iphone.vtt",
+     "poster": "steps-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 45
+    },
+    "mac": {
+     "mp4": "steps-mac.mp4",
+     "vtt": "steps-mac.vtt",
+     "poster": "steps-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 41
+    }
+   }
+  },
+  {
+   "id": "practice-plan",
+   "title": "Build a practice plan",
+   "blurb": "Start a plan, add drills from the library, set minutes and the order.",
+   "order": 9,
+   "group": "Planning practice",
+   "videos": {
+    "iphone": {
+     "mp4": "practice-plan-iphone.mp4",
+     "vtt": "practice-plan-iphone.vtt",
+     "poster": "practice-plan-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 51
+    },
+    "mac": {
+     "mp4": "practice-plan-mac.mp4",
+     "vtt": "practice-plan-mac.vtt",
+     "poster": "practice-plan-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 50
+    }
+   }
+  },
+  {
+   "id": "run-practice",
+   "title": "Run practice, bench mode and review",
+   "blurb": "A timer for every drill, big buttons for the bench, then a quick review.",
+   "order": 13,
+   "group": "Planning practice",
+   "videos": {
+    "iphone": {
+     "mp4": "run-practice-iphone.mp4",
+     "vtt": "run-practice-iphone.vtt",
+     "poster": "run-practice-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 43
+    },
+    "mac": {
+     "mp4": "run-practice-mac.mp4",
+     "vtt": "run-practice-mac.vtt",
+     "poster": "run-practice-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 42
+    }
+   }
+  },
+  {
+   "id": "share",
+   "title": "Share a drill or a whole plan",
+   "blurb": "Send a link: it opens and plays in any browser, no account.",
+   "order": 15,
+   "group": "Team and sharing",
+   "videos": {
+    "iphone": {
+     "mp4": "share-iphone.mp4",
+     "vtt": "share-iphone.vtt",
+     "poster": "share-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 32
+    },
+    "mac": {
+     "mp4": "share-mac.mp4",
+     "vtt": "share-mac.vtt",
+     "poster": "share-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 32
+    }
+   }
+  },
+  {
+   "id": "parent-page",
+   "title": "The parent and team page",
+   "blurb": "A read-only page for families with the practices you pick.",
+   "order": 16,
+   "group": "Team and sharing",
+   "shared": "hockey",
+   "videos": {
+    "mac": {
+     "mp4": "../../hockey/tutorials/parent-page-mac.mp4",
+     "vtt": "../../hockey/tutorials/parent-page-mac.vtt",
+     "poster": "../../hockey/tutorials/parent-page-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 40
+    },
+    "iphone": {
+     "mp4": "../../hockey/tutorials/parent-page-iphone.mp4",
+     "vtt": "../../hockey/tutorials/parent-page-iphone.vtt",
+     "poster": "../../hockey/tutorials/parent-page-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 40
+    }
+   }
+  },
+  {
+   "id": "sync",
+   "title": "Sync between your devices",
+   "blurb": "Keep plans the same on iPhone, iPad and Mac with a free GitHub gist.",
+   "order": 18,
+   "group": "Your plans",
+   "shared": "hockey",
+   "videos": {
+    "mac": {
+     "mp4": "../../hockey/tutorials/sync-mac.mp4",
+     "vtt": "../../hockey/tutorials/sync-mac.vtt",
+     "poster": "../../hockey/tutorials/sync-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 45
+    },
+    "iphone": {
+     "mp4": "../../hockey/tutorials/sync-iphone.mp4",
+     "vtt": "../../hockey/tutorials/sync-iphone.vtt",
+     "poster": "../../hockey/tutorials/sync-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 45
+    }
+   }
+  },
+  {
+   "id": "backup",
+   "title": "Export, import and backups",
+   "blurb": "Save a backup file, get plans back from it, and set the reminder.",
+   "order": 19,
+   "group": "Your plans",
+   "shared": "hockey",
+   "videos": {
+    "mac": {
+     "mp4": "../../hockey/tutorials/backup-mac.mp4",
+     "vtt": "../../hockey/tutorials/backup-mac.vtt",
+     "poster": "../../hockey/tutorials/backup-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 47
+    },
+    "iphone": {
+     "mp4": "../../hockey/tutorials/backup-iphone.mp4",
+     "vtt": "../../hockey/tutorials/backup-iphone.vtt",
+     "poster": "../../hockey/tutorials/backup-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 48
+    }
+   }
+  },
+  {
+   "id": "playbook",
+   "title": "Your Playbook",
+   "blurb": "Keep game plays beside your practices, add ready-made ones, flip them and print a call sheet.",
+   "order": 20,
+   "group": "Game day",
+   "videos": {
+    "iphone": {
+     "mp4": "playbook-iphone.mp4",
+     "vtt": "playbook-iphone.vtt",
+     "poster": "playbook-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 47
+    },
+    "mac": {
+     "mp4": "playbook-mac.mp4",
+     "vtt": "playbook-mac.vtt",
+     "poster": "playbook-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 43
+    }
+   }
+  }
+ ],
+ "recorded": "2026-12-21"
+}

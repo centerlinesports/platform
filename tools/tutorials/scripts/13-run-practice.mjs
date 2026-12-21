@@ -1,12 +1,13 @@
-import { skipSplash } from './_common.mjs';
+import { skipSplash, words } from './_common.mjs';
 export default {
   id: 'run-practice', order: 13, group: 'Planning practice',
   title: 'Run practice, bench mode and review',
-  blurb: 'A timer for every drill on the ice, big buttons for the bench, then a quick review.',
-  sports: ['hockey'],
+  blurb: 'A timer for every drill, big buttons for the bench, then a quick review.',
+  sports: ['hockey', 'soccer', 'football', 'basketball', 'lacrosse', 'baseball', 'volleyball'],
   async run(t) {
     await skipSplash(t);
-    await t.say((t.phone ? 'At the rink, open the menu, and tap Run practice.' : 'At the rink, tap Run practice.') + ' It takes you through your plan, one drill at a time.');
+    const w = words(t.sport);
+    await t.say((t.phone ? `${w.at}, open the menu, and tap Run practice.` : `${w.at}, tap Run practice.`) + ' It takes you through your plan, one drill at a time.');
     if (!t.phone) await t.tap('#drawer [data-act=runStart]', { after: 0.6 });
     else await t.menu(null, 'runStart');
     await t.say('Tap Start. The timer counts down this drill’s minutes, and beeps when time is up.');
@@ -16,7 +17,7 @@ export default {
     await t.tap('[data-act=runNotes]', { after: 1.2 });
     await t.tap('[data-act=runNotes]', { after: 0.3 });
     await t.tap('[data-act=runNext]', { after: 0.8 });
-    await t.say('On the bench, tap Bench for big buttons and a huge timer you can read from the ice. Sun makes it easy to see outdoors.');
+    await t.say(`On the bench, tap Bench for big buttons and a huge timer you can read from ${w.far}. Sun makes it easy to see outdoors.`);
     await t.tap('[data-act=bench]:visible', { after: 0.8 });
     await t.tap('#benchBar [data-act=benchSun]', { after: 1 });
     await t.tap('#benchBar [data-act=benchSun]', { after: 0.6 });

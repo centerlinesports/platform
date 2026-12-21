@@ -283,7 +283,7 @@ Team names and colors can be changed in **⚙︎ Settings**.
 Open **⋯ → 👥 Team roster** (or **⚙︎ Settings → 👥 Teams → Open Team**).
 1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `12 Maya Ortiz SS`. Positions: P, C, 1B, 2B, 3B, SS, LF, CF, RF, IF, OF, UT, DH.
 2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
-3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (SS), Jersey number (10), Position + first name below, or Jersey number + first name below.
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (SS), Jersey number (10), Number + position (12SS, or 12-2B for 1B/2B/3B: the roster position, cut to 2 letters, or the drill's role if the roster has none), or any of these with the first name below. Players with no roster number keep the plain label.
 4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
@@ -345,6 +345,7 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Start + 0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed cuts, such as a runner who goes when the throw is made.
 - **⋯ More → Speed (Slow / Normal / Fast):** how quickly the player or ball travels along this line.
 - **⋯ More → Moves:** choose who travels along the line during animation. **Auto** (the default) picks the nearest player for runs, slides and shuffles, or the nearest ball for throws, pitches, ground balls and fly balls. You can pick a specific player or ball instead.
+- **⋯ More → 🎲 Vary (Off / Subtle / Lots)** (🔵 Coach and 🟣 Pro, lines a player moves along): the line you drew is the base pattern, and each run of the drill bends it a little, so the player swings a bit wider or cuts a bit earlier and is a touch faster or slower. The start and end never move, so passes still meet the player. With the line selected you see the widest and narrowest it can bend as faint dotted lines; while the drill plays, this run's path is dotted. **🎲 New look** plays it again with new paths. **📌 Keep this look** saves the path you just saw so every run repeats it (tap **📌 Kept ✕** to let it vary again). The line you drew is never changed.
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
@@ -437,6 +438,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **0.5× – 2×** | Playback speed |
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
+| **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
 | **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from behind home plate, looking out to center field. **Short side** turns the field and shows it from down the foul line. |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Infield** and **Plate** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
@@ -484,6 +486,16 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the field show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
+
+### 🗣 Read aloud
+
+Tap **🗣 Read** on the play bar (next to **Step ▸**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
+
+- **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
+- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
+- Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
 ### 📝 Practice review: what worked, and a better next practice
 When you tap **Finish 🏁** on the last drill, the app asks **How did practice go?** It takes about 20 seconds, and every part is optional.
@@ -707,8 +719,8 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, the ⚾ Playbook tab with its 📚 Play pack, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, the Backpedal and Pick lines, every field style and the print style, and 🟣 AI with your Claude app (no key) |
 
-- **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
-- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.
+- **The first time the app opens** it asks which level you want, once per device. Tap **Rookie**, **Coach** or **Pro** to see what each shows, then tap **Start with …**. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
+- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** opens the same picker.
 - **👁 Show everything:** **⋯ → 👁 Show everything** (or the box under the level buttons in Settings) shows every feature for now without changing your level. **⋯ → Back to Rookie** (or Coach) hides the extras again.
 - **Nothing is lost.** A hidden feature keeps its data: a drill with stations still has them, a lane you drew still shows, your roster and sync keep working in the background. Only the buttons go away.
 - The level is kept per device, like the rest of Settings.
@@ -732,7 +744,7 @@ Details:
 |---|---|
 | **Team A / Team B** | Team names and colors (Offense and Defense to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
-| **Player labels** | Position (WR1), Jersey number, or either one with the first name below the player |
+| **Player labels** | Position (WR1), Jersey number, Number + position (12SS), or any of them with the first name below the player |
 | **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, **Whiteboard**, **Scout card**, **Chalkboard**, **Coach depth grid**, or **Blueprint**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Field logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Field logo](#field-logo). |

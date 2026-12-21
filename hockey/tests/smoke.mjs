@@ -502,6 +502,17 @@ for (const dev of DEVICES) {
     await page.evaluate(() => closeModal());
   });
 
+  await test(D, 'number + position labels (12F, 4D) from the roster, plain label without one', async () => {
+    const r = await page.evaluate(() => {
+      const was = settings.labelMode; settings.labelMode = 'jerseyPos';
+      const labs = drill.objects.filter(o => o.type === 'player' && o.rid).map(innerLabel);
+      const plain = innerLabel({ type: 'player', team: 'A', role: 'D', num: 2 });
+      settings.labelMode = was; return { labs, plain };
+    });
+    ok(['9F', '4D', '30G'].every(x => r.labs.includes(x)), r.labs.join(','));
+    ok(r.plain === 'D2', 'fallback ' + r.plain);
+  });
+
   await test(D, '👪 Parent link: read-only page with drills, video link and Watch; names only when turned on', async () => {
     const link = await page.evaluate(async () => {
       drill.video = 'https://youtu.be/abc123'; for (const p of db.plans) delete p.parents; plan.parents = true; plan.date = today();
@@ -731,9 +742,16 @@ for (const dev of DEVICES) {
     await c2.addInitScript(() => { window.__levelPicker = true; }); // test browsers skip the picker unless asked
     const p = await openApp(c2);
     await p.waitForSelector('#modal .lvpick', { timeout: 15000 });
-    ok(await p.locator('#modal .lvcard').count() === 3, 'three level cards');
-    ok((await p.textContent('#modal .lvcard[data-v=pro]')).includes('3D'), 'Pro card lists 3D');
-    await p.click('#modal .lvcard[data-v=rookie]');
+    ok(await p.locator('#modal .lvtab input[type=radio]').count() === 3, 'three level radio tabs');
+    ok(await p.isChecked('#modal input[name=lvpick][value=coach]') && await p.isVisible('#modal .lvpanel.on[data-p=coach]'), 'Coach picked first, its panel showing');
+    ok((await p.textContent('#modal .lvpanel[data-p=pro]')).includes('3D'), 'Pro panel lists 3D');
+    const h0 = await p.evaluate(() => document.querySelector('#modal .lvpanels').offsetHeight);
+    await p.click('#modal .lvtab:has(input[value=pro])');
+    ok(await p.evaluate(() => document.querySelector('#modal .lvpanel.on').dataset.p) === 'pro' && await p.isVisible('#modal .lvpick'), 'tapping a level only previews it');
+    ok(await p.evaluate(() => document.querySelector('#modal .lvpanels').offsetHeight) === h0, 'panel keeps its height between levels');
+    await p.click('#modal .lvtab:has(input[value=rookie])');
+    ok((await p.textContent('#modal [data-act=levelOk]')).includes('Rookie'), 'button names the picked level');
+    await p.click('#modal [data-act=levelOk]');
     const lv = () => p.evaluate(() => document.body.dataset.level);
     ok(await lv() === 'rookie', 'rookie picked: ' + await lv());
     ok(!(await p.isVisible('#camSeg [data-v="3d"]')), '3D hidden in Rookie');
@@ -1063,6 +1081,32 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
   });
 
+  await test(D, '🎥 Practice from video: frames from a clip, one AI call with the images, plan draft (AI mocked)', async () => {
+    const dj = { drills: [{ clip: 1, from: 0, to: 9, name: '2-on-1 rush', minutes: 10, view: 'half', notes: 'Two on one.\n\nDrive the middle\nCheck: who shoots',
+      objects: [{ id: 'F1', type: 'player', role: 'F', team: 'A', num: 1, x: 122, y: 14 }, { id: 'F2', type: 'player', role: 'F', team: 'A', num: 2, x: 120, y: 50 }],
+      lines: [{ kind: 'carry', step: 1, by: 'F1', points: [[122, 14], [160, 20]] }, { kind: 'pass', step: 2, by: 'F1', to: 'F2', points: [[160, 20], [120, 50]] }], captions: { 1: 'Go' } }] };
+    await page.evaluate(dj => { window.__aiSent = []; const real = window.__realFetch || (window.__realFetch = window.fetch);
+      window.fetch = async (url, init) => { if (!/^https:\/\/api\.anthropic\.com\//.test(String(url))) return real(url, init);
+        window.__aiSent.push(JSON.parse(init.body)); return new Response(JSON.stringify({ type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(dj) }] }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+      localStorage.setItem(AI_KEY, JSON.stringify({ provider: 'claude', keys: { claude: 'sk-ant-api03-test-0123456789abcdef' } })); }, dj);
+    const before = await page.evaluate(() => ({ n: db.plans.length, id: plan.id }));
+    await menuPick(page, 'ai', 'aiVideoOpen');
+    await page.setInputFiles('#vpFile', path.join(here, 'clip.webm'));
+    await page.waitForFunction(() => { const c = G.vp && G.vp.clips[0]; return c && (c.err || (c.frames.length && !c.busy)); }, null, { timeout: 30000 });
+    const clip = await page.evaluate(() => { const c = G.vp.clips[0]; return { err: c.err, n: c.frames.length, dur: c.dur, strip: document.querySelectorAll('.vpstrip img').length, go: document.querySelector('#aiGo').disabled }; });
+    ok(!clip.err && clip.n >= 6 && clip.strip === clip.n && clip.dur > 8 && !clip.go, 'frames sampled: ' + JSON.stringify(clip));
+    await page.screenshot({ path: path.join(out, `${D}-video-clip.png`) });
+    await page.click('#aiGo');
+    await page.waitForFunction(() => plan.ai && !document.querySelector('#modal').classList.contains('show'));
+    const r = await page.evaluate(() => { const b = window.__aiSent[0]; const c = b.messages[0].content; return { calls: window.__aiSent.length, imgs: c.filter(x => x.type === 'image').length, text: c[c.length - 1].text, sys: /STILL FRAMES/.test(JSON.stringify(b.system)) }; });
+    ok(r.calls === 1 && r.imgs === clip.n && /clip\.webm/.test(r.text) && r.sys, 'one call with every frame: ' + JSON.stringify(r).slice(0, 200));
+    const st = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, drills: plan.drills.length, lines: drill.lines.length, notes: drill.notes, bar: document.querySelector('#aiDraft').textContent }));
+    ok(st.n === before.n + 1 && st.drills === 1 && st.lines === 2 && /🎥 From video: clip\.webm, 0:00–0:09/.test(st.notes) && /1 drill,/.test(st.bar), 'plan draft: ' + JSON.stringify(st));
+    await page.evaluate(() => animReset());
+    await page.click('#aiDraft [data-act=aiPlanDiscard]');
+    ok(await page.evaluate(id => plan.id === id, before.id), 'discard goes back');
+    await page.evaluate(() => { if (window.__realFetch) window.fetch = window.__realFetch; localStorage.removeItem(AI_KEY); closeModal(); });
+  });
   await test(D, '📅 Plan a season: outline, no repeats, library reuse, draw on demand, re-plan with reviews, delete (AI mocked)', async () => {
     await page.evaluate(() => closeModal());
     const mk = (i, n) => ({ title: 'Practice ' + i, focus: 'Focus ' + i, drills: Array.from({ length: n }, (_, j) => ({ name: `D${i}-${j}`, minutes: 15, view: 'full', what: `Lines in the corners, drill ${i}-${j}.` })) });
@@ -1575,6 +1619,66 @@ for (const dev of DEVICES) {
     await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sSnd'), 'Settings → Playback has Sounds');
     ok(await p.locator('.sndboard li').count() >= 22, 'the sound board lists every hockey sound');
     await p.click('[data-act=soundOne][data-v="14"]'); ok(await p.evaluate(() => document.querySelectorAll('.sndboard li.on').length === 1), '▶︎ plays one sound');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '🎲 Vary: a skater line bends a little each run, ends fixed, a kept look repeats, saved with the plan', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(() => { openDrill(plan.drills[1].id); const l = G.drill.lines.find(x => x.kind === 'skate' && x.step === 1);
+      G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx();
+      const seg = !!document.querySelector('#ctxPop [data-act=varySet][data-v=lots]'); document.querySelector('#ctxPop [data-act=varySet][data-v=lots]').click();
+      const l2 = G.drill.lines.find(x => x.id === l.id), out = { seg, vary: l2.vary, preview: document.querySelectorAll('#uiLayer path[stroke-dasharray]').length };
+      const run = () => { animReset(true); animInit(); const tr = G.A.steps[0].tracks.find(t => t.l.id === l.id); return tr.S.pts; };
+      const a = run(), b = run(), base = lineGeom(l2.points).pts, e = q => q.x.toFixed(3) + ',' + q.y.toFixed(3);
+      out.ends = e(a[0]) === e(base[0]) && e(a.at(-1)) === e(base.at(-1)) && e(b.at(-1)) === e(base.at(-1));
+      out.differs = JSON.stringify(a) !== JSON.stringify(b) && JSON.stringify(a) !== JSON.stringify(base);
+      animDraw(); out.dots = !!document.querySelector('#varyRun path'); animReset(true);
+      G.varyUsed[l.id] = 777; G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); document.querySelector('#ctxPop [data-act=varyKeep][data-v="1"]').click();
+      out.seed = G.drill.lines.find(x => x.id === l.id).seed; out.kept = JSON.stringify(run()) === JSON.stringify(run());
+      const n = normDrill(JSON.parse(JSON.stringify(G.drill))).lines.find(x => x.id === l.id); out.saved = n.vary === 'lots' && n.seed === 777;
+      G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); document.querySelector('#ctxPop [data-act=varySet][data-v=off]').click();
+      const l3 = G.drill.lines.find(x => x.id === l.id); out.off = !l3.vary && !l3.seed && JSON.stringify(run()) === JSON.stringify(base); animReset(true);
+      G.settings.level = 'rookie'; applyLevel(); G.selection = { kind: 'line', id: l.id }; G.ctxPop = 'more'; renderCtx(); out.rookieHidden = !document.querySelector('.vryln')?.offsetParent;
+      G.settings.level = 'pro'; applyLevel(); G.selection = null; G.ctxPop = null; renderCtx(); return out; });
+    ok(r.seg && r.vary === 'lots', '⋯ More → Vary → Lots saves l.vary: ' + r.vary);
+    ok(r.preview >= 2, 'selected line shows its widest and narrowest bends: ' + r.preview);
+    ok(r.ends, 'start and end stay where they were drawn'); ok(r.differs, 'each run gets a new path, not the drawn one');
+    ok(r.dots, 'this run\'s path is drawn dotted while playing');
+    ok(r.seed === 777 && r.kept, '📌 Keep saves the seed and the look repeats'); ok(r.saved, 'vary and seed survive export/import');
+    ok(r.off, 'Off clears it and the path is as drawn again'); ok(r.rookieHidden, 'hidden in 🟢 Rookie');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '🗣 Read aloud: off at first, reads name + notes + captions on Play, pause/resume/stop, ♀/♂ voices', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    // A stand-in voice: the test browser has no real speech, so log what would be said.
+    await ctx.addInitScript(() => { window.__say = []; const V = [['Samantha', 'en-US'], ['Daniel', 'en-GB'], ['Alex', 'en-US'], ['Mystery', 'en-US']].map(([n, l]) => ({ name: n, voiceURI: n, lang: l }));
+      const ss = { speaking: false, getVoices: () => V, speak(u) { __say.push((u.voice ? u.voice.name + ': ' : '') + u.text); this.speaking = true; }, cancel() { __say.push('cancel'); this.speaking = false; }, pause() { __say.push('pause'); }, resume() { __say.push('resume'); }, addEventListener() {} };
+      Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      openDrill(plan.drills[1].id); const d = G.drill; d.notes = '- Two lines ⚡\n- Shoot x3'; d.captions = { 1: 'Carry wide', 2: 'Pass across' };
+      const off = !G.settings.voice; animReset(); animPlay(); await wait(200); const quiet = __say.length; animReset();
+      document.querySelector('#btnVoice').click(); __say.length = 0; G.loop = false;
+      animPlay(); await wait(150); const first = __say.slice(); animPause(); const paused = __say.includes('pause'); animPlay(); await wait(100); const resumed = __say.includes('resume');
+      G.speedMul = 4; const t0 = performance.now(); await new Promise(r => { const c = () => (G.A && G.A.done) || performance.now() - t0 > 15000 ? r() : setTimeout(c, 50); c(); });
+      const all = __say.slice(); animReset(); const stopped = __say[__say.length - 1] === 'cancel'; G.speedMul = 1;
+      return { off, quiet, first, paused, resumed, all, stopped }; });
+    ok(r.off && r.quiet === 0, 'read aloud starts off');
+    ok(r.first[0] === `${await p.evaluate(() => G.drill.name)}. Two lines. Shoot times 3`, 'name + cleaned notes first, inside the Play tap: ' + r.first[0]);
+    ok(r.first.some(s => /^Step 1\. Carry wide/.test(s)), 'step 1 caption: ' + r.first.join(' | '));
+    ok(r.paused && r.resumed, 'pause and resume follow the animation');
+    ok(r.all.some(s => /^Step 2\. Pass across/.test(s)), 'step 2 caption when step 2 starts: ' + r.all.join(' | '));
+    ok(r.stopped, '⏮ stops the voice');
+    await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sVoice'), 'Settings → Playback has Read aloud');
+    await p.click('#voSex [data-v=m]');
+    const m = await p.evaluate(() => ({ opts: [...document.querySelectorAll('#sVoiceName option')].map(o => o.textContent), last: __say[__say.length - 1] }));
+    ok(m.opts.length === 3 && m.opts.slice(1).every(o => o.startsWith('♂')) && /^Daniel: /.test(m.last), '♂ Male lists male voices and picks the best one: ' + m.opts.join(' | ') + ' / ' + m.last);
+    await p.evaluate(() => { G.settings.level = 'rookie'; applyLevel(); }); ok(!(await p.isVisible('#btnVoice')), '🗣 hidden in Rookie');
+    await p.evaluate(() => { G.settings.level = 'pro'; applyLevel(); G.settings.voice = false; G.settings.voiceSex = ''; saveSettings(); closeModal(); });
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

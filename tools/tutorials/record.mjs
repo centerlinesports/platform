@@ -168,7 +168,8 @@ class Take {
     if (await this.page.locator(`#tools [data-act=tool][data-v="${t}"]`).count()) return this.tap(`#tools [data-act=tool][data-v="${t}"]`, { after: 0.3 });
     const g = await this.page.evaluate(t => TOOL_GROUPS.find(g => g.tools.includes(t)).id, t);
     await this.tap(`#tools [data-act=toolGroup][data-v="${g}"]`, { after: 0.35 });
-    if (await this.page.evaluate(t => window.tool !== t, t)) await this.tap(`#toolFly [data-v="${t}"]`, { after: 0.3 });
+    // tap the tool in the flyout when it isn't chosen yet, or when the flyout stayed open over the bar
+    if (await this.page.evaluate(t => window.tool !== t, t) || await this.page.locator('#toolFly:visible').count()) await this.tap(`#toolFly [data-v="${t}"]`, { after: 0.3 });
   }
   // ⋯ menu → a group (›) → an item, as a coach taps it
   async menu(sub, act) {
@@ -320,17 +321,5 @@ try {
   }
 } finally { await browser.close(); server.close(); }
 
-// --publish: copy into <sport>/tutorials/ with a tutorials.json the app's 🎬 Tutorials window reads
-if (PUBLISH) for (const [sport, list] of Object.entries(made)) {
-  const dir = path.join(ROOT, sport, 'tutorials'); fs.mkdirSync(dir, { recursive: true });
-  const jf = path.join(dir, 'tutorials.json'), old = fs.existsSync(jf) ? JSON.parse(fs.readFileSync(jf, 'utf8')) : { tutorials: [] };
-  for (const v of list) {
-    for (const f of [v.mp4, v.vtt, v.poster]) fs.copyFileSync(path.join(here, 'out', sport, f), path.join(dir, f));
-    let t = old.tutorials.find(t => t.id === v.id); if (!t) old.tutorials.push(t = { id: v.id });
-    Object.assign(t, { title: v.title, blurb: v.blurb, order: v.order, group: v.group }); (t.videos ||= {})[v.device] = { mp4: v.mp4, vtt: v.vtt, poster: v.poster, seconds: v.seconds, w: v.w, h: v.h };
-  }
-  old.tutorials.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-  old.recorded = new Date().toISOString().slice(0, 10);
-  fs.writeFileSync(jf, JSON.stringify(old, null, 1) + '\n');
-  console.log(`  → ${path.relative(ROOT, jf)}`);
-}
+// --publish: copy into <sport>/tutorials/ with the tutorials.json the app's 🎬 window reads (publish.mjs)
+if (PUBLISH) await (await import('./publish.mjs')).publish(Object.keys(made));
