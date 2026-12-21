@@ -4,7 +4,7 @@ import { FONT } from '../../shared/planner/constants.js';
 import { hlMarkup, stnMarkup } from '../../shared/planner/draw.js';
 import { at, lineGeom } from '../../shared/planner/geometry.js';
 import { COURTS, COURT_LINES, CY, FL, FW, GOAL, M, VIEWS, isGoal } from './sport.js';
-import { firstName, innerLabel, playerLabel, rosterOf, teamColor } from '../../shared/planner/state.js';
+import { firstName, innerLabel, playerLabel, rosterOf, showName, teamColor } from '../../shared/planner/state.js';
 import { R1, esc, textOn } from '../../shared/planner/util.js';
 
 /* ================= drawing markup ================= */
@@ -123,7 +123,7 @@ export function objMarkup(o,x,y,opt={}){
     return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${o.rot||0})">${s}</g>`;
   }
   let s='', rr=2.2*k;
-  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&(G.settings.labelMode==='name'||G.settings.labelMode==='jerseyName')?firstName(rs.name):'';
+  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&showName()?firstName(rs.name):'';
     s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.25:lab.length>2?1.6:2)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k)+(nm?`<g${cr}><text y="${R1(rr+2.4*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="${R1(2*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.55*k)}" paint-order="stroke" stroke-linejoin="round">${esc(nm)}</text></g>`:''); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
     s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="${o.color||'#334155'}" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.35:1.6)*k)}" fill="${textOn(o.color||'#334155')}">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }

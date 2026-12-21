@@ -502,6 +502,17 @@ for (const dev of DEVICES) {
     await page.evaluate(() => closeModal());
   });
 
+  await test(D, 'number + position labels (12F, 4D) from the roster, plain label without one', async () => {
+    const r = await page.evaluate(() => {
+      const was = settings.labelMode; settings.labelMode = 'jerseyPos';
+      const labs = drill.objects.filter(o => o.type === 'player' && o.rid).map(innerLabel);
+      const plain = innerLabel({ type: 'player', team: 'A', role: 'D', num: 2 });
+      settings.labelMode = was; return { labs, plain };
+    });
+    ok(['9F', '4D', '30G'].every(x => r.labs.includes(x)), r.labs.join(','));
+    ok(r.plain === 'D2', 'fallback ' + r.plain);
+  });
+
   await test(D, '👪 Parent link: read-only page with drills, video link and Watch; names only when turned on', async () => {
     const link = await page.evaluate(async () => {
       drill.video = 'https://youtu.be/abc123'; for (const p of db.plans) delete p.parents; plan.parents = true; plan.date = today();

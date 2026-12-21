@@ -1131,7 +1131,13 @@ const teamColor=t=>(G.settings.teams[t]||G.settings.teams.A).color;
 const playerLabel=o=>o.type==='coach'?('CO'+((o.num||1)>1?o.num:'')):(o.role||'F')+(o.num?o.num:'');
 function rosterOf(o){ if(!o||o.type!=='player') return null; const r=o.rid&&((G.settings.roster||{})[o.team]||[]).find(x=>x.id===o.rid); if(r) return r; return o.pname||o.jersey?{name:o.pname||'',num:o.jersey||''}:null; }
 const firstName=n=>{ const w=String(n||'').trim().split(/\s+/)[0]||''; return w.length>10?w.slice(0,9)+'…':w; };
-function innerLabel(o){ const r=rosterOf(o), m=G.settings.labelMode; return r&&r.num&&(m==='jersey'||m==='jerseyName')?String(r.num):playerLabel(o); }
+// Number + position tag ("12F", "4D"): the tag comes from the roster position, else the drill
+// role on the icon, squeezed by the pack's TEAM.posTag map (hockey: C/LW/RW → F, LD/RD → D).
+// A pack without a map shows the position as typed, cut to 2 letters (soccer "10CM" would be too wide).
+function posTag(o,r){ const raw=String((r&&r.pos)||o.role||'').toUpperCase().trim(), map=TEAM&&TEAM.posTag; return map?(map[raw]??raw.slice(0,1)):raw.slice(0,2); }
+const LABEL_NUM=['jersey','jerseyName','jerseyPos','jerseyPosName'], LABEL_NAME=['name','jerseyName','jerseyPosName'];
+function innerLabel(o){ const r=rosterOf(o), m=G.settings.labelMode; if(!r||!r.num||!LABEL_NUM.includes(m)) return playerLabel(o); if(m!=='jerseyPos'&&m!=='jerseyPosName') return String(r.num); const t=posTag(o,r); return String(r.num)+(/^\d/.test(t)?'-':'')+t; } // 12-2B, not 122B
+const showName=()=>LABEL_NAME.includes(G.settings.labelMode);
 const maxStep=()=>Math.max(1,...G.drill.lines.map(l=>l.step||1));
 const inMulti=(k,id)=>G.selection&&G.selection.kind==='multi'&&G.selection[k].includes(id);
 function getSel(){ if(!G.selection) return null;
@@ -1309,7 +1315,7 @@ function objMarkup(o,x,y,opt={}){
     return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${o.rot||0})">${s}</g>`;
   }
   let s='', rr=2.4*k;
-  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&(G.settings.labelMode==='name'||G.settings.labelMode==='jerseyName')?firstName(rs.name):'';
+  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&showName()?firstName(rs.name):'';
     s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.25:lab.length>2?1.6:2)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k)+(nm?`<g${cr}><text y="${R1(rr+2.4*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="${R1(2*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.55*k)}" paint-order="stroke" stroke-linejoin="round">${esc(nm)}</text></g>`:''); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
     s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="${o.color||'#334155'}" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.35:1.6)*k)}" fill="${textOn(o.color||'#334155')}">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
@@ -3406,7 +3412,7 @@ function openSettings(tab){
   </div>
   <div data-feat="roster"><h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn pri" data-act="team" data-v="players">👥 Open Team</button></div>
-  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div></div>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option><option value="jerseyPos">Number + position (12F)</option><option value="jerseyPosName">Number + position + name</option></select></div></div></div>
   <div class="pane" data-tab="rink"><div class="mlab">${TERM.Surface} style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
    <div data-feat="looks" style="display:contents"><span>Print style</span><select id="sPStyle"><option value="same">Same as ${TERM.surface} style</option>${Object.entries(SURFACE_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select></div>
@@ -3510,6 +3516,8 @@ const CHANGES=[
   {v:'2026.12.21.5',items:()=>[
     '🗣 Read aloud: tap 🗣 Read on the play bar and ▶︎ Play reads the drill’s name and notes, then each step caption as its step starts, in your device’s own voice (works offline, no key). ⏸ Pause pauses it and ⏮ stops it. Pick ♀ Female or ♂ Male, the voice and the speed in ⚙︎ Settings → Playback.',
     `🎙 Your own voice: under a drill’s Notes, tap 🎙 Record and read the drill the way you’d say it on the ${TERM.surface}. ▶︎ Play then plays your recording for that drill. It stays on this device.`]},
+  {v:'2026.12.21.4',items:()=>[
+    '👥 Player labels can show the jersey number with the position, like '+(SPORT.id==='hockey'?'17F, 4D or 30G':'10M, 7WR or 12-2B')+', straight from your roster. Pick ⚙︎ Settings → Teams → Player labels → Number + position (with or without the first name below). Players with no roster number keep their usual label.']},
   {v:'2026.12.21.3',only:'hockey',items:()=>[
     '🎥 Practice from video (⋯ → ✨ AI tools): pick phone clips of your drills, one clip per drill, and AI reads still frames from them and draws each drill as a new practice plan, with what it does and what to check in the notes. The video stays on your device: only a frame every 2 to 3 seconds is sent. Works with your AI key or the 🟣 Claude app.']},
   {v:'2026.12.21.2',items:()=>[
