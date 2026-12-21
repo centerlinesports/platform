@@ -1,7 +1,7 @@
 // Makes athlete-basketball.glb, the Lifelike basketball player (shared/planner/athlete3d.js,
 // basketball/src/scene3d.js): our own model, drawn in code with athlete-kit.mjs. A bare-armed body whose
 // tank-top jersey is painted on the texture (the armholes and neckline are paint), loose shorts, crew
-// socks, high-tops, hands with fingers, a face, and three heads of hair the app picks from.
+// socks, high-tops, hands with fingers, a face, and the heads of hair the app picks from.
 //
 // Texture layout (the app paints a 1024 × 1024 canvas, basketball/src/scene3d.js bb3Paint):
 //   torso   u 0-.75  v 0-.50   (.375 is the middle of the back, the seam is at the front)
@@ -35,9 +35,14 @@ B.head();
 B.hair(PART.hairShort,()=>.028);
 B.hair(PART.hairBig,(d,h)=>.022+.115*sm(.3,.72,h)*(1-.25*sm(2,2.8,d))+.01*Math.sin(d*17)*Math.sin(h*47));
 { const W={head:1}, H=B.H0; B.ball(-.36,H+.58,0,.09,.1,.09,PART.hairTail,W,10,8);
-  B.rod([[-.36,H+.6,0],[-.52,H+.55,0],[-.6,H+.3,0],[-.57,H+.02,0],[-.52,H-.22,0]],.085,PART.hairTail,y=>({head:sm(H-.3,H+.4,y),neck:.5*(1-sm(H-.3,H+.4,y)),chest:.5*(1-sm(H-.3,H+.4,y))}),9,false,10); B.ball(-.515,H-.24,0,.07,.13,.07,PART.hairTail,{neck:.5,chest:.5},9,6); }
+  B.rod([[-.36,H+.6,0],[-.52,H+.55,0],[-.6,H+.3,0],[-.57,H+.02,0],[-.52,H-.22,0]],.1,PART.hairTail,y=>({head:sm(H-.3,H+.4,y),neck:.5*(1-sm(H-.3,H+.4,y)),chest:.5*(1-sm(H-.3,H+.4,y))}),9,false,10); B.ball(-.515,H-.24,0,.085,.17,.085,PART.hairTail,{neck:.5,chest:.5},9,6);
+  // Women's styles, each over the short crop pulled back: a bun, a long braid, a natural puff. And the hair tie.
+  B.ball(-.43,H+.64,0,.15,.155,.165,PART.hairBun,W,14,10); B.ball(-.5,H+.66,0,.1,.1,.11,PART.hairBun,W,10,8);
+  B.ball(-.3,H+.77,0,.25,.23,.27,PART.hairPuff,W,16,12);
+  for(let i=0;i<11;i++){ const y=H+.5-i*.105, t=i/10, h=sm(H-.3,H+.4,y); B.ball(-.42-.13*Math.sin(Math.PI*Math.min(1,t*1.15))-.05*t,y,(i%2?1:-1)*.028,.082-.028*t,.082,.088-.03*t,PART.hairBraid,{head:h,neck:.4*(1-h),chest:.6*(1-h)},9,6); }
+  B.ball(-.35,H+.6,0,.085,.125,.125,PART.tie,W,12,8); }
 { const keys=[[.55,-.02,.345,.29],[.56,-.02,.356,.3],[.655,-.038,.35,.297],[.665,-.04,.33,.28]].map(q=>[B.H0+q[0],...q.slice(1)]); B.tube({keys,nu:28,sub:1,part:PART.band,weight:()=>({head:1})}); }
 // A compression sleeve on the right arm and wristbands: worn by some players.
-B.tube({cz:.61,part:PART.sleeve,nu:14,sub:1,keys:[[Y.hand+.12,0,.118,.1],[Y.hand+.45,.01,.158,.148],[Y.el-.2,.015,.18,.17],[Y.el,0,.17,.165],[Y.el+.3,.012,.196,.178],[Y.el+.55,.015,.212,.193],[Y.el+.57,.015,.18,.17]],bump:(a,y)=>.028*gauss(Math.abs(a),0,.6)*gauss(y,Y.el+.5,.17)+.024*gauss(Math.abs(a),Math.PI,.6)*gauss(y,Y.el+.62,.2),weight:p=>{ const e=1-sm(Y.el-.12,Y.el+.12,p.y); return {elR:e,shR:1-e}; }});
+B.tube({cz:.61,part:PART.sleeve,nu:14,sub:1,keys:[[Y.hand+.12,0,.118,.1],[Y.hand+.45,.01,.158,.148],[Y.el-.2,.015,.196,.186],[Y.el,0,.196,.188],[Y.el+.3,.012,.206,.188],[Y.el+.55,.015,.212,.193],[Y.el+.57,.015,.18,.17]],bump:(a,y)=>.028*gauss(Math.abs(a),0,.6)*gauss(y,Y.el+.5,.17)+.024*gauss(Math.abs(a),Math.PI,.6)*gauss(y,Y.el+.62,.2),weight:p=>{ const e=1-sm(Y.el-.12,Y.el+.12,p.y); return {elR:e,shR:1-e}; }});
 for(const z of [-.61,.61]) B.tube({cz:z,part:PART.glove,nu:14,sub:1,keys:[[Y.hand+.06,0,.1,.09],[Y.hand+.07,0,.125,.108],[Y.hand+.2,0,.13,.115],[Y.hand+.21,0,.1,.09]],weight:()=>({['el'+S(z)]:1})});
 B.save(process.argv[2]||'athlete-basketball.glb','athlete-basketball');

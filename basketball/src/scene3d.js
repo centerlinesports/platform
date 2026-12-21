@@ -45,10 +45,12 @@ SCENE3D.sig=()=>(G.drill.nets!==false?'h':'')+(G.settings.court||'')+teamColor('
 /* ---- 📷 Baseline camera, and ♂ / ♀ / mixed players ---- */
 SCENE3D.goalieBtn='<button data-act="bb3base" title="From the floor behind the baseline, like a courtside photographer. Tap again for the other end">📷 Baseline</button>';
 SCENE3D.barHtml='<button data-act="bb3who" title="Players: men, women or mixed">♂ Men</button>';
+// Everyone in the drill, coaches too. The same choice is in Settings (V3.who, menu.js).
 const BB3_WHO=[['m','♂ Men','men'],['w','♀ Women','women'],['x','⚥ Mixed','mixed']];
+V3.who=BB3_WHO;
 const bb3Who=()=>BB3_WHO.find(n=>n[0]===G.settings.players3d)||BB3_WHO[0];
 SCENE3D.gender=o=>{ const w=bb3Who()[0]; return w==='x'?((o.num||(o.role||'').length+(o.role||' ').charCodeAt(0))%2?'m':'w'):w; };
-SCENE3D.barState=()=>{ const w=$('#v3bar [data-act="bb3who"]'), b=$('#v3bar [data-act="bb3base"]'); if(w) w.textContent=bb3Who()[1]; if(b) b.classList.toggle('on',V3.preset==='base'); };
+SCENE3D.barState=()=>{ const w=$('#v3bar [data-act="bb3who"]'), b=$('#v3bar [data-act="bb3base"]'); if(w) w.textContent=innerWidth<360?{m:'♂ Men',w:'♀ Wom.',x:'⚥ Mix'}[bb3Who()[0]]:bb3Who()[1]; /* two rows of buttons on a small phone */ if(b) b.classList.toggle('on',V3.preset==='base'); };
 ACT.bb3who=()=>{ const n=BB3_WHO[(BB3_WHO.indexOf(bb3Who())+1)%BB3_WHO.length]; G.settings.players3d=n[0]; saveSettings(); V3.sig=''; SCENE3D.barState(); V3.dirty=true; toast('Players: '+n[2]); };
 let bb3End=1;
 ACT.bb3base=()=>{ bb3End=V3.preset==='base'?-bb3End:bb3Attack(); V3.pov=null; V3.preset='base';
@@ -275,11 +277,15 @@ SCENE3D.rest=(o,p,F,key)=>{ const S=bb3Scan(), id=S.holds.get(key), q=id&&bb3Han
 
 /* ---- 🧍 Lifelike players (shared/planner/athlete3d.js, shared/vendor/models/athlete-basketball.glb) ---- */
 const bb3Sm=(a,b,v)=>{ const t=v3Clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); }, bb3Bell=(v,m,s)=>Math.exp(-((v-m)*(v-m))/(2*s*s));
-// Women: the same body with slimmer limbs, narrower shoulders and waist (part numbers: athlete3d.js APART).
+// Women: the same body with narrower shoulders and waist, wider hips, slimmer limbs and neck, shorter shorts, and
+// a smaller face: narrower jaw and chin, a finer nose and a softer brow (part numbers: athlete3d.js APART).
 const BB3_SHAPES={
-  w:(x,y,z,p)=>{ const s=Math.sign(z), to=(cx,cz,k)=>[cx+(x-cx)*k,y,cz+(z-cz)*k]; if(p===0&&y>3.1){ const k=.9-.07*bb3Bell(y,3.62,.28); return [x*.92+(x>0?.075*bb3Bell(y,4.47,.13)*bb3Bell(Math.abs(z),.23,.11):0),y,z*k]; } if(p===19||p===7||p===17||(p===1&&y<3.4)) return to(0,s*.61,.84); if(p===1&&y>4.7&&Math.abs(z)<.25&&y<5.6&&Math.abs(x)<.32) return to(-.02,0,.86); if(p===18||p===6) return to(-.02,s*.3,.92);
-    if(p===2||p===13||p===14||p===15||p===16||p===1) return [-.03+(x+.03)*.95,5.36+(y-5.36)*.96,z*.94]; return [x,y,z]; },
+  w:(x,y,z,p)=>{ const s=Math.sign(z), to=(cx,cz,k)=>[cx+(x-cx)*k,y,cz+(z-cz)*k]; if(p===0&&y>3.1){ const w=bb3Sm(3.05,3.4,y), k=1-w*(.1+.1*bb3Bell(y,3.66,.3)+.05*bb3Sm(4.3,4.8,y)); return [x*(1-.08*w)+(x>0?.075*bb3Bell(y,4.47,.13)*bb3Bell(Math.abs(z),.23,.11):0),y,z*k]; } if(p===0){ const q=1+.045*bb3Bell(y,2.8,.25); return [x*q,y<2.75?2.75-(2.75-y)*.8:y,z*q]; } if(p===19||p===7||p===17||(p===1&&y<3.4)) return to(0,s*.61,p===17?.82:.79); if(p===1&&y>4.7&&Math.abs(z)<.25&&y<5.6&&Math.abs(x)<.32) return to(-.02,0,.8); if(p===18||p===6) return to(-.02,s*.3,.9);
+    if(p===2||p===1||p===16||(p>=13&&p<=15)||p>=23){ const h=y-5.35, j=p===2?bb3Sm(.34,-.02,h):0, up=p===13?1.05:1; let X=x; if(p===2&&x>.3) X=.3+(x-.3)*.62; return [-.03+(X+.03)*(.95-.07*j)*up,5.35+h*.96+.02*j,z*(.93-.2*j)*up]; } return [x,y,z]; },
   coach:(x,y,z,p)=>{ const s=Math.sign(z); if(p===19) return [x*1.14,y,s*.61+(z-s*.61)*1.14]; if(p===18) return [x*1.18,y,s*.3+(z-s*.3)*1.18]; if(p===0&&y>3.1) return [x*1.05,y,z*1.04]; if(p===0&&y<2.8) { const k=1-.2*bb3Sm(2.7,2.1,y); return [x*k,y,s*.3+(z-s*.3)*k]; } return [x,y,z]; }};
+BB3_SHAPES.wcoach=(x,y,z,p)=>p===0&&y<3.1?BB3_SHAPES.coach(x,y,z,p):BB3_SHAPES.w(...(p===18||p===19?BB3_SHAPES.coach(x,y,z,p):[x,y,z]),p);
+// By place in the team, so teammates differ: a ponytail, a bun, a long braid, or a natural puff with dark hair.
+const bb3WomenHair=k=>{ const t=['hairTail','hairPuff','hairBraid','hairBun','hairTail'][k.i%5]; return t==='hairPuff'&&!/^#[12]/.test(k.hair)?'hairTail':t; };
 // Texture layout: see make-athlete-basketball.mjs. 768 px is once around the body, about 220 px a foot.
 function bb3Paint(x,k,C){ const W=768, women=k.w, band=(y0,y1,c,x0=0,x1=W)=>{ x.fillStyle=c; x.fillRect(x0,y0,x1-x0,y1-y0); }, seam=f=>{ f(0); f(W); };
   v3PaintFace(x,k,{beard:women?0:[0,0,.3,.55,.85][k.h%5],women});
@@ -300,10 +306,10 @@ function bb3Paint(x,k,C){ const W=768, women=k.w, band=(y0,y1,c,x0=0,x1=W)=>{ x.
   x.save(); for(const [c,w,a,y0,y1] of [[192,70,.14,170,512],[576,70,.14,170,512],[0,60,.1,594,820],[384,60,.1,594,820],[768,60,.1,594,820],[250,40,.08,594,820],[520,40,.08,594,820]]){ const g=x.createLinearGradient(c-w,0,c+w,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.5,`rgba(0,0,0,${a})`); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(c-w,y0,w*2,y1-y0); }
   x.globalAlpha=.05; x.fillStyle='#000'; for(let y=170;y<820;y+=6) for(let i=(y/6%2)*3;i<W;i+=6) x.fillRect(i,y,2,2); x.restore(); }
 const BB3_LIFE={name:'basketball',top:7.15,pose:bb3Pose,life:bb3Life,paint:bb3Paint,key:k=>'bb'+k.w,rough:[.58,[[0,0,.75,1,.86]]],scale:k=>k.w?.95:k.coach?.97:1.02,
-  kit:o=>{ const same=G.drill.objects.filter(p=>p.type==='player'&&p.team===o.team), i=Math.max(0,same.findIndex(p=>p.id===o.id)), k=v3AthKit(o,[3,11,24,32,5,14,21,0,42,33,10,23,1,44,15][(i*2+(o.team==='B'?1:0))%15]); k.w=SCENE3D.gender(o)==='w'; return k; },
-  parts:(k,C)=>{ const h=k.h, team=C.main, shoe=['#f8fafc','#f8fafc',team,'#14181f'][(h>>>2)%4], fold=['shell','mask','visor','dark'], hair=k.coach?'hairShort':k.w?(h%4===0?'hairBig':'hairTail'):['hairShort','hairShort','hairBig','hairShort','bald','hairBig'][(h>>>4)%6];
-    for(const n of ['hairShort','hairBig','hairTail']) if(n!==hair&&!(hair==='hairTail'&&n==='hairShort')) fold.push(n); if(k.coach||(h>>>3)%5) fold.push('band'); if(k.coach||(h>>>1)%4) fold.push('sleeve'); if(k.coach||(h>>>6)%2) fold.push('glove');
-    const tights=!k.coach&&(h>>>7)%5===0; return {pal:{skin:k.skin,arm:k.coach?C.main:k.skin,leg:k.coach?'#1b2130':tights?'#14181f':k.skin,shoe,sole:'#e8ecf1',accent:shoe===team?'#f8fafc':team,white:'#f8fafc',hairShort:k.hair,hairBig:k.hair,hairTail:k.hair,band:C.second,sleeve:C.dark?C.second:'#14181f',glove:C.second},fold,shape:k.coach?BB3_SHAPES.coach:k.w?BB3_SHAPES.w:undefined,shapeKey:k.coach?'coach':k.w?'w':'',shZ:k.w?.54:.61}; }};
+  kit:o=>{ const same=G.drill.objects.filter(p=>p.type==='player'&&p.team===o.team), i=Math.max(0,same.findIndex(p=>p.id===o.id)), k=v3AthKit(o,[3,11,24,32,5,14,21,0,42,33,10,23,1,44,15][(i*2+(o.team==='B'?1:0))%15]); k.w=SCENE3D.gender(o)==='w'; k.i=i; return k; },
+  parts:(k,C)=>{ const h=k.h, team=C.main, shoe=['#f8fafc','#f8fafc',team,'#14181f'][(h>>>2)%4], fold=['shell','mask','visor','dark'], hair=k.w?bb3WomenHair(k):k.coach?'hairShort':['hairShort','hairShort','hairBig','hairShort','bald','hairBig'][(h>>>4)%6];
+    for(const n of ['hairShort','hairBig','hairTail','hairBun','hairBraid','hairPuff']) if(n!==hair&&!(k.w&&n==='hairShort')) fold.push(n); if(!k.w||hair==='hairBun') fold.push('tie'); if(k.coach||(h>>>3)%5) fold.push('band'); if(k.coach||(h>>>1)%4) fold.push('sleeve'); if(k.coach||(h>>>6)%2) fold.push('glove');
+    const tights=!k.coach&&(h>>>7)%5===0; return {pal:{skin:k.skin,arm:k.coach?C.main:k.skin,leg:k.coach?'#1b2130':tights?'#14181f':k.skin,shoe,sole:'#e8ecf1',accent:shoe===team?'#f8fafc':team,white:'#f8fafc',hairShort:k.hair,hairBig:k.hair,hairTail:k.hair,hairBun:k.hair,hairBraid:k.hair,hairPuff:k.hair,tie:C.second,band:C.second,sleeve:C.dark?C.second:'#14181f',glove:C.second},fold,shape:k.coach?(k.w?BB3_SHAPES.wcoach:BB3_SHAPES.coach):k.w?BB3_SHAPES.w:undefined,shapeKey:(k.coach?'coach':'')+(k.w?'w':''),shZ:k.w?.54:.61}; }};
 function bb3Lifelike(o){ const e=v3AthFigure(o,BB3_LIFE); return e; }
 // Hands on the ball. Where the pose's palms meet is where the ball goes (e.grip, read by bb3Hands); then each
 // palm is put on its side of it: the shooting hand behind and under, the guide hand on the side.

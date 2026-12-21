@@ -21,7 +21,7 @@ import { v3QV } from './quality3d.js';
 import { v3Colors, v3Mix, v3PalGeo, v3RoughMap } from './uniform3d.js';
 
 // Part numbers in the models (athlete-kit.mjs PART).
-export const APART={cloth:0,skin:1,face:2,shoe:3,sole:4,accent:5,sock:6,glove:7,shell:8,mask:9,dark:10,visor:11,white:12,hairShort:13,hairBig:14,hairTail:15,band:16,sleeve:17,leg:18,arm:19,cap:20,headset:21,padcap:22};
+export const APART={cloth:0,skin:1,face:2,shoe:3,sole:4,accent:5,sock:6,glove:7,shell:8,mask:9,dark:10,visor:11,white:12,hairShort:13,hairBig:14,hairTail:15,band:16,sleeve:17,leg:18,arm:19,cap:20,headset:21,padcap:22,hairBun:23,hairBraid:24,hairPuff:25,tie:26};
 const ATH_SKIN=['#dfa981','#c48a60','#8a5838','#e6b994','#a97049','#6f452e','#d9a27a'], ATH_HAIR=['#2a1d15','#15110f','#5a3a22','#8a6438','#1f1a17'];
 
 /* ---- loading ---- */
@@ -41,11 +41,11 @@ export function v3PaintFace(x,k,{beard=0,women=false,tight=false}={}){ const cx=
   for(const s of [-1,1]){ soft(cx+s*23,Y(.425),17,20,dark,.5); soft(cx+s*38,Y(.28),18,26,'#b4402c',.12); }
   if(beard){ x.globalAlpha=beard; x.fillStyle=k.hair; x.beginPath(); x.moveTo(cx-72,Y(.34)); x.quadraticCurveTo(cx-52,Y(.2),cx-24,Y(.225)); x.quadraticCurveTo(cx,Y(.245),cx+24,Y(.225)); x.quadraticCurveTo(cx+52,Y(.2),cx+72,Y(.34)); x.lineTo(cx+80,Y(-.1)); x.lineTo(cx-80,Y(-.1)); x.closePath(); x.fill(); x.globalAlpha=1; }
   for(const s of [-1,1]){ const ex=cx+s*22.5, ey=Y(.42);
-    x.fillStyle='#f3efe9'; x.beginPath(); x.ellipse(ex,ey,9.5,6.4,0,0,7); x.fill(); x.fillStyle=k.h%5===0?'#4a6b8a':'#3a2415'; x.beginPath(); x.ellipse(ex,ey-.4,4.1,6.6,0,0,7); x.fill(); x.fillStyle='#0a0605'; x.beginPath(); x.ellipse(ex,ey-.4,2,3.4,0,0,7); x.fill(); x.fillStyle='#fff'; x.fillRect(ex+1,ey-4,1.6,2.4);
-    x.strokeStyle=v3Mix(k.skin,'#120806',.8); x.lineWidth=women?4.2:3; x.lineCap='round'; x.beginPath(); x.moveTo(ex-10.5,ey+1); x.quadraticCurveTo(ex,ey-12,ex+10.5,ey+1); x.stroke();
-    x.strokeStyle=k.hair; x.lineWidth=women?4.5:7.5; x.beginPath(); x.moveTo(ex-s*9,Y(.485)); x.quadraticCurveTo(ex+s*3,Y(.515),ex+s*15,Y(.485)); x.stroke();
+    x.fillStyle='#f3efe9'; x.beginPath(); x.ellipse(ex,ey,women?10.5:9.5,women?7.6:6.4,0,0,7); x.fill(); x.fillStyle=k.h%5===0?'#4a6b8a':'#3a2415'; x.beginPath(); x.ellipse(ex,ey-.4,4.1,6.6,0,0,7); x.fill(); x.fillStyle='#0a0605'; x.beginPath(); x.ellipse(ex,ey-.4,2,3.4,0,0,7); x.fill(); x.fillStyle='#fff'; x.fillRect(ex+1,ey-4,1.6,2.4);
+    x.strokeStyle=v3Mix(k.skin,'#120806',.8); x.lineWidth=women?4.2:3; x.lineCap='round'; x.beginPath(); x.moveTo(ex-10.5,ey+1); x.quadraticCurveTo(ex,ey-(women?14:12),ex+10.5,ey+1); x.stroke(); if(women){ x.lineWidth=3; x.beginPath(); x.moveTo(ex+s*9,ey-1); x.lineTo(ex+s*14.5,ey-5.5); x.stroke(); }
+    x.strokeStyle=k.hair; x.lineWidth=women?3.6:7.5; x.beginPath(); x.moveTo(ex-s*9,Y(women?.495:.485)); x.quadraticCurveTo(ex+s*(women?6:3),Y(women?.54:.515),ex+s*15,Y(women?.49:.485)); x.stroke();
     x.fillStyle=dark; x.globalAlpha=.8; x.beginPath(); x.ellipse(cx+s*6.5,Y(.262),3.4,3.6,0,0,7); x.fill(); x.globalAlpha=1; }
-  const lip=women?v3Mix(k.skin,'#a02a35',.5):v3Mix(k.skin,'#8a2f28',.38); x.fillStyle=lip; x.beginPath(); x.moveTo(cx-17,Y(.163)); x.quadraticCurveTo(cx-6,Y(.2),cx,Y(.19)); x.quadraticCurveTo(cx+6,Y(.2),cx+17,Y(.163)); x.quadraticCurveTo(cx,Y(.115),cx-17,Y(.163)); x.fill();
+  const lip=women?v3Mix(k.skin,'#a02a35',.6):v3Mix(k.skin,'#8a2f28',.38); x.fillStyle=lip; x.beginPath(); { const up=women?.21:.2, dn=women?.098:.115; x.moveTo(cx-17,Y(.163)); x.quadraticCurveTo(cx-6,Y(up),cx,Y(up-.01)); x.quadraticCurveTo(cx+6,Y(up),cx+17,Y(.163)); x.quadraticCurveTo(cx,Y(dn),cx-17,Y(.163)); x.fill(); }
   x.strokeStyle=v3Mix(k.skin,'#2a0c08',.75); x.lineWidth=2.4; x.beginPath(); x.moveTo(cx-16,Y(.163)); x.quadraticCurveTo(cx,Y(.155),cx+16,Y(.163)); x.stroke(); soft(cx,Y(.1),16,9,mid,.35);
   x.restore(); }
 

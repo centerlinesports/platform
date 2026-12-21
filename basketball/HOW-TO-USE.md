@@ -448,16 +448,16 @@ Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 
 - **The ball is real.** A shot leaves the shooter's hands at the top of the jump, arcs into the rim and drops through the net. Passes and handoffs go from hand to hand (a long pass gets more air), and on a **Dribble** line the ball bounces beside the player, on the side away from the closest defender. Every shot drawn to a basket goes in.
 - **Players play basketball.** Jump shots, layups from close in (under 9 feet), chest passes, hands out to catch, a low stance and sideways steps on **Slide** lines, crossed arms at the end of a **Screen**, and a hand up from the defender closest to a shooter.
 - **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
-  - **Lifelike** (the default): real builds, jerseys and shorts in your team color with the number and last name from **👥 Team roster** (made-up numbers without one), hoop shoes, different hair, faces and skin tones, and wristbands and sleeves on some players. Both hands grip the ball, the hand follows each dribble, the wrist snaps on a shot, and the head follows the ball. ♂ Men / ♀ Women / ⚥ Mixed works here too.
+  - **Lifelike** (the default): real builds, jerseys and shorts in your team color with the number and last name from **👥 Team roster** (made-up numbers without one), hoop shoes, different hair, faces and skin tones, and wristbands and sleeves on some players. Both hands grip the ball, the hand follows each dribble, the wrist snaps on a shot, and the head follows the ball.
   - **Simple:** the basic figures. The lightest choice for an older phone.
 - **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. Type a name (up to 14 letters, like VALOR) and pick a second color for the numbers and stripes.
 - **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low). Auto picks Medium on phones.
 - **Cameras:** **📺 TV** (from the sideline), **End** (behind the offense, looking at the hoop; the first view on an upright phone or tablet), **📷 Baseline** (from the floor behind the hoop; tap again for the other end), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - **Court lines:** high school, college and NBA lines come from **⚙︎ Settings → Look → Court lines**, the same as the flat view.
-- **♂ Men / ♀ Women / ⚥ Mixed** changes how the players look.
+- **♀ Women's teams:** tap **♂ Men** in the 3D bar to switch to **♀ Women**, and again for **⚥ Mixed** (also in **⚙︎ Settings → Playback → 🧊 3D view → Men or women**). Women players have their own build and faces, with a ponytail, bun, long braid or natural puff. It remembers your pick on this device and changes the coaches too.
 - **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
-The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). The first time you open 3D it loads the 3D engine (about 170 KB) and the player model (about 350 KB), then works offline.
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). The first time you open 3D it loads the 3D engine (about 170 KB) and the player model (about 400 KB), then works offline.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the court to edit automatically resets the animation.
 

@@ -30,7 +30,7 @@ import { v3FoCam, v3FoCrouch, v3FoFind, v3FoPose, v3FoPuck, v3FoSpot } from './f
 /* ================= 3D view ================= */
 export const V3={on:false,T:null,dirty:true,raf:0,objs:new Map(),ghosts:[],sig:'',texSig:'',texBusy:false,head:new Map(),prev:new Map(),ballY:new Map(),preset:'',goalEnd:0};
 window.V3=V3; // console and test hook (the 3D state; V3.T is three.js once loaded)
-V3.looks=()=>v3Looks(); V3.ownFigure=!!SCENE3D.figure; // for Settings (menu.js), which planners without 3D share
+V3.looks=()=>v3Looks(); V3.bar=()=>v3BarState(); V3.ownFigure=!!SCENE3D.figure; // for Settings (menu.js), which planners without 3D share
 V3.tick=()=>v3Tick(); // one frame by hand (with V3.manual)
 V3.fxApply=()=>{ v3FxApply(); v3QApply(); }; // Settings → Playback changes the arena effects
 // Where the three.js file is: beside the built app it is ../shared/, beside src/app.html ../../shared/.
