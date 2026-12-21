@@ -15,7 +15,7 @@ globalThis.FileReader = class { readAsArrayBuffer(b){ b.arrayBuffer().then(r=>{ 
   readAsDataURL(b){ b.arrayBuffer().then(r=>{ this.result='data:application/octet-stream;base64,'+Buffer.from(r).toString('base64'); this.onloadend&&this.onloadend(); this.onload&&this.onload({target:this}); }); } };
 
 // Part numbers, kept on every vertex (_PART). The app colors or hides parts by them (athlete3d.js APART).
-export const PART={cloth:0,skin:1,face:2,shoe:3,sole:4,accent:5,sock:6,glove:7,shell:8,mask:9,dark:10,visor:11,white:12,hairShort:13,hairBig:14,hairTail:15,band:16,sleeve:17,leg:18,arm:19,cap:20,headset:21,padcap:22,hairBun:23,hairBraid:24,hairPuff:25,tie:26};
+export const PART={cloth:0,skin:1,face:2,shoe:3,sole:4,accent:5,sock:6,glove:7,shell:8,mask:9,dark:10,visor:11,white:12,hairShort:13,hairBig:14,hairTail:15,band:16,sleeve:17,leg:18,arm:19,cap:20,headset:21,padcap:22,hairBun:23,hairBraid:24,hairPuff:25,tie:26,pants:27,shorts:28,belt:29};
 
 export const THIGH=1.45, SHIN=1.45, FOOT=.22, HIP=THIGH+SHIN+FOOT, UPPER=1.05, FORE=.88;
 export const sm=(a,b,v)=>{ const t=Math.max(0,Math.min(1,(v-a)/(b-a))); return t*t*(3-2*t); };
@@ -25,12 +25,14 @@ export const wrap=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
 export const around=a=>1-a/(2*Math.PI);
 export const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
-export function makeBody({shZ=.66,hipZ=.36}={}){
+// tail: one more bone at the back of the head, for hair that swings.
+export function makeBody({shZ=.66,hipZ=.36,tail=false}={}){
   const bones={}, bone=(name,parent,x,y,z)=>{ const b=new THREE.Bone(); b.name=name; b.position.set(x,y,z); if(parent) bones[parent].add(b); bones[name]=b; };
   bone('root',null,0,0,0);
   for(const [s,z] of [['L',-hipZ],['R',hipZ]]){ bone('hip'+s,'root',0,HIP,z); bone('knee'+s,'hip'+s,0,-THIGH,0); bone('ankle'+s,'knee'+s,0,-SHIN,0); }
   bone('spine','root',0,HIP,0); bone('chest','spine',0,1,0); bone('neck','chest',0,1.04,0); bone('head','neck',0,.19,0);
   for(const [s,z] of [['L',-shZ],['R',shZ]]){ bone('sh'+s,'chest',0,.97,z); bone('el'+s,'sh'+s,0,-UPPER,0); bone('hand'+s,'el'+s,0,-FORE,0); }
+  if(tail) bone('tail','head',-.36,.6,0);
   const order=Object.keys(bones), idx=n=>order.indexOf(n); bones.root.updateMatrixWorld(true);
   const Y={hip:HIP,knee:HIP-THIGH,ankle:FOOT,sh:HIP+1.97,el:HIP+1.97-UPPER,hand:HIP+1.97-UPPER-FORE,neck:HIP+2.04,head:HIP+2.23}, shz=shZ, hz=hipZ;
   const P=[],N=[],UV=[],SI=[],SW=[],PT=[],IX=[], WHITE=[.985,.985];

@@ -27,7 +27,7 @@ export const FIELD_SIZES={full:{label:'Full field (100 yd)',short:'Full',len:100
 // (40 ft apart), NFL 70 ft 9 in (18 ft 6 in apart, the width of the goalposts).
 export const HASHES={hs:{label:'High school',hash:160/9},college:{label:'College',hash:20},nfl:{label:'NFL',hash:70.75/3}};
 // Settings → Look → Field size: the five choices, in order.
-export const FIELD_CHOICES=[['hs','High school'],['college','College'],['nfl','NFL'],['eight','8-man / youth'],['flag','Flag']];
+export const FIELD_CHOICES=[['hs','High school'],['college','College'],['nfl','NFL'],['eight','8-man / youth'],['flag','🚩 Flag football']];
 export const sizeOfChoice=c=>c==='eight'||c==='flag'?c:'full';
 // Where everything is on a field of size k ('full', 'eight', 'flag') with hash marks hk.
 // x0..x1 and y0..y1: the end lines and sidelines; gl, gr: the goal lines; hash: units in from

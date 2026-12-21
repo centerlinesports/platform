@@ -3511,7 +3511,7 @@ function openSettings(tab){
   <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>
   ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
-   ${window.V3&&V3.who?`<span>Men or women</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
+   ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}</div>
@@ -3615,17 +3615,16 @@ const CHANGES=[
     '👥 In 🧊 3D, Player labels that include names now show the first name below the label, as on the flat rink.']},
   {v:'2026.12.21.12',only:'football',items:()=>[
     '🧍 Lifelike players in 🧊 3D: helmets, pads, builds and numbers that fit each position, painted uniforms with your team’s name, linemen in a stance, throws with a step and two-handed catches. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.']},
+  {v:'2026.12.21.7',only:'football',items:()=>[
+    '🚩 Flag football: pick ⚙︎ Settings → Look → Field size → 🚩 Flag football. New plays start on the flag field, ＋ Play and 📚 Play pack open on flag, and the 3D players wear flag belts. 38 flag plays for 5v5 and 7v7, playbooks by age, 13 flag drills and three flag practices.',
+    'No-run zones are striped amber. When the ball starts in one, This play → Field says it has to be a pass, and turns red if the play looks like a run.',
+    '♂ Boys, ♀ Girls or ⚥ Mixed players in the 3D view, in flag and tackle, Lifelike or Simple: tap the button at the end of the camera bar. In flag, defenders pull the flags.']},
   {v:'2026.12.21.12',only:'basketball',items:()=>[
     '🧍 Lifelike players in 🧊 3D: jerseys with your team’s name and numbers, hands that grip the ball, dribbles, jump shots and layups. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
     '♀ Women, men or mixed players in the Lifelike look, with ponytails, buns, braids and more: tap ♂ Men in the 3D bar, or pick it in ⚙︎ Settings → Playback → 🧊 3D view.']},
   {v:'2026.12.21.9',items:()=>[
     'Safety check for shared links: drill, plan and team links from other people are checked so they can only ever hold a drill, never code. A new test opens booby-trapped links in every planner on every change.',
   ]},
-  {v:'2026.12.21.7',only:'hockey',items:()=>[
-    '🎮 Game look in 🧊 3D: game-style players with painted uniforms (number, name bar, sleeve numbers), a V-stride with crossovers, hockey stops with ice spray and skate marks, wrist, snap and slap shots and one-timers with a flexing stick, and pass catches. Tap 🧍 to switch looks; set Quality and Face guard (visor, cage, none) in ⚙︎ Settings → Playback.',
-    '🏟 3D scoreboard: the clock starts when the drill plays, and a shot that goes in shows GOAL! and counts for the shooter’s team.',
-    '🧑‍🏫 The coach is on the ice in a track jacket with a clipboard and whistle. Put your school’s name on the jerseys in ⚙︎ Settings → Teams → 🧊 3D jerseys (for example VALOR; it starts as the team name).',
-    '👥 In 🧊 3D, Player labels that include names now show the first name below the label, as on the flat rink.']},
   {v:'2026.12.21.6',items:()=>[
     '🎲 Vary: a line a player moves along can change a little on each run, so the drill looks less robotic. Select the line, then ⋯ More → 🎲 Vary → Subtle or Lots. The start and end stay put, so passes still connect. 🎲 New look replays it with new paths, and 📌 Keep this look saves one you like. The line you drew never changes (🔵 Coach and 🟣 Pro).']},
   {v:'2026.12.21.5',items:()=>[

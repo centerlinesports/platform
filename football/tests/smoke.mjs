@@ -959,7 +959,7 @@ for (const dev of DEVICES) {
         books: PLAYBOOK.books.every(b => b.plays.length && b.plays.every(id => PLAYBOOK.pack.some(e => e.id === id))), mins: STARTER_PLANS.map(t => t.drills.reduce((a, d) => a + d.minutes, 0)) }; });
     ok(!info.bad.length, info.bad.join(', '));
     ok(info.plays >= 60 && info.ids === info.plays && info.drills >= 30 && info.off >= 30 && info.def >= 12 && info.flag >= 10 && info.sp >= 5 && info.books, JSON.stringify(info));
-    ok(info.mins.join() === '45,60,75,90,90,120', info.mins.join());
+    ok(info.mins.join() === '45,60,90,60,75,90,90,120', info.mins.join());
     // ＋ Play: grouped formations and a Flag tab
     await p.click('#pbSec [data-act=pbNew]');
     ok(await p.evaluate(() => document.querySelectorAll('#modal .pbgrp').length >= 5), 'formation groups');
@@ -1012,7 +1012,7 @@ for (const dev of DEVICES) {
     let s = await p.evaluate(() => { const g = fieldGeom('flag'), bad = [];
       for (const e of PLAYBOOK.pack) { const flag = (e.drill.tags || []).includes('Flag');
         if (flag !== (e.drill.fieldSize === 'flag')) bad.push(e.id + ' size');
-        if (flag) for (const q of [...e.drill.objects, ...e.drill.lines.flatMap(l => l.points)]) if (q.y < g.y0 || q.y > g.y1 || q.x < g.gl - 1 || q.x > g.gr) { bad.push(e.id + ' outside'); break; } }
+        if (flag) for (const q of [...e.drill.objects, ...e.drill.lines.flatMap(l => l.points)]) if (q.y < g.y0 || q.y > g.y1 || q.x < g.gl - 1 || q.x > g.x1) { bad.push(e.id + ' outside'); break; } }
       return { bad, n: PLAYBOOK.pack.filter(e => e.drill.fieldSize === 'flag').length }; });
     ok(!s.bad.length && s.n >= 10, JSON.stringify(s));
     // Real sizes: flag 70 × 30 yards, 8-man 80 between the goal lines × 40, all at 1 yard = YD units.
@@ -1050,6 +1050,47 @@ for (const dev of DEVICES) {
     await p.evaluate(() => undo());
     s = await p.evaluate(() => ({ size: drill.fieldSize || 'full', same: JSON.stringify(drill.objects.map(o => [o.x, o.y])) }));
     ok(s.size === 'full' && s.same === before, 'undo field size');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '🚩 Flag football: mode, plays, drills, no-run zones, 3D belts and girls', async () => {
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    await p.click('.pbtabs [data-v=book]');
+    // Every flag play starts where its rules allow: only the no-run zone plays start in a no-run zone, and none of them is a run.
+    let s = await p.evaluate(() => { const bad = []; for (const e of PLAYBOOK.pack.filter(e => e.drill.fieldSize === 'flag')) { const n = fbNoRun(e.drill); if (!!n !== e.tags.includes('No-run zone') || (n && n.run)) bad.push(e.id); if (e.drill.lines.some(l => l.kind === 'block' || l.kind === 'shot')) bad.push(e.id + ' block'); }
+      return { bad, n5: PLAYBOOK.books.find(b => b.id === 'flag5').plays.length, n7: PLAYBOOK.books.find(b => b.id === '7v7').plays.length, drills: STARTER_PACK.filter(e => e.drill.fieldSize === 'flag').length }; });
+    ok(!s.bad.length && s.n5 >= 20 && s.n7 >= 10 && s.drills >= 12, JSON.stringify(s));
+    // Rushers line up at least 7 yards off the ball.
+    ok(await p.evaluate(() => PLAYBOOK.formations.filter(f => f.side === 'flag').every(f => { const o = f.objs(), b = o.find(q => q.type === 'puck'); return o.filter(q => q.role === 'DL').every(q => q.x - b.x > 6.99 * YD); })), 'rushers at 7 yards');
+    // Flag mode: ＋ Play and the play pack open on flag; turning it off goes back.
+    await p.evaluate(() => PACK_ACT.fbFieldSize({ dataset: { v: 'flag' } })); await p.click('#pbSec [data-act=pbNew]');
+    ok(await p.evaluate(() => document.querySelector('#modal [data-act=pbSide].on').dataset.v === 'flag'), '＋ Play on the Flag tab');
+    await p.click('#modal [data-act=pbPack]'); ok(await p.evaluate(() => document.querySelector('#pbPackF .on').dataset.v === 'Flag'), 'pack on Flag');
+    await p.evaluate(() => { closeModal(); PACK_ACT.fbFieldSize({ dataset: { v: 'hs' } }); }); await p.click('#pbSec [data-act=pbNew]');
+    ok(await p.evaluate(() => document.querySelector('#modal [data-act=pbSide].on').dataset.v === 'offense'), 'back to Offense'); await p.evaluate(() => closeModal());
+    // A run moved into the no-run zone gets a warning; the center can run a route and has no Blocking button.
+    await p.evaluate(() => { pbPackAdd(['pf-dive']); renderAll(); }); ok(await p.evaluate(() => !document.querySelector('.fbnr')), 'no warning at the start');
+    await p.evaluate(() => { const dx = geom().gr - 4 * YD - drill.objects.find(o => o.type === 'puck').x; for (const o of drill.objects) o.x += dx; for (const l of drill.lines) for (const q of l.points) q.x += dx; renderAll(); });
+    ok(await p.evaluate(() => /No-run zone.*goal line.*looks like a run/.test((document.querySelector('.fbnr.bad') || {}).textContent || '')), 'warns about a run');
+    await p.evaluate(() => { G.selection = { kind: 'obj', id: drill.objects.find(o => o.role === 'C').id }; renderAll(); });
+    ok(await p.evaluate(() => { const h = objCtxTopH(drill.objects.find(o => o.role === 'C')); return h.includes('fbRoute') && !h.includes('fbBlock'); }), 'center is a receiver');
+    if (process.env.WEBGL) {
+      await p.evaluate(() => { const e = STARTER_PACK.find(e => e.id === 'fd-flagpull'); G.drill = clone(e.drill); G.plan.drills.push(G.drill); G.settings.players3d = 'm'; renderAll(); document.querySelector('#camSeg [data-v="3d"]').click(); });
+      await p.waitForFunction(() => V3.group && V3.objs.size, null, { timeout: 60000 });
+      await p.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 60000 }); // Lifelike first, then Simple
+      const look = () => p.evaluate(() => [...V3.objs.values()].filter(e => e.legs).map(e => [(e.flags || []).length, !!e.tail]));
+      ok((await look()).every(([f, t]) => f === 2 && !t), 'boys with two flags');
+      await p.click('#v3bar [data-act=fb3who]'); await p.waitForTimeout(400); ok((await look()).every(([f, t]) => f === 2 && t), 'girls');
+      await p.click('#v3bar [data-act=fb3who]'); await p.waitForTimeout(400); s = await look(); ok(s.some(x => x[1]) && s.some(x => !x[1]), 'mixed');
+      await p.click('#btnPlay'); await p.waitForFunction(() => [...V3.objs.values()].some(e => e.pulls && e.pulls.length && !e.flags[1].visible === false), null, { timeout: 20000 });
+      ok(await p.evaluate(() => [...V3.objs.values()].some(e => e.arms && e.arms[1].userData.held && e.arms[1].userData.held.visible)), 'the defender holds the flag');
+      await p.evaluate(() => { const e = PLAYBOOK.pack.find(e => e.id === 'pp-smash'); G.drill = clone(e.drill); G.plan.drills.push(G.drill); resetEditor(); renderAll(); }); await p.waitForTimeout(500);
+      ok((await look()).every(([f]) => f === 0), 'tackle players keep helmets and pads');
+      await p.evaluate(() => { const e = STARTER_PACK.find(e => e.id === 'fd-flagpull'); G.settings.look3d = 'simple'; G.settings.players3d = 'w'; G.drill = clone(e.drill); G.plan.drills.push(G.drill); resetEditor(); SCENE3D.redress(); renderAll(); }); await p.waitForTimeout(500);
+      ok((await look()).every(([f, t]) => f === 2 && t) && await p.evaluate(() => ![...V3.objs.values()].some(e => e.ath)), 'Simple girls with two flags');
+    }
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

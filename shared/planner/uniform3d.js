@@ -52,4 +52,6 @@ export function v3PalGeo(M,key,pal,{fold,at=[0,5,0],shape}={}){ let g=M.variants
   for(let i=0;i<n;i++){ c.set(pal[Math.round(part.getX(i))]||'#ffffff'); col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
   g=new T.BufferGeometry(); for(const a of ['normal','uv','skinIndex','skinWeight']) g.setAttribute(a,src.attributes[a]); g.setIndex(src.index);
   let pos=src.attributes.position; if((fold&&fold.size)||shape){ const p=new Float32Array(n*3); for(let i=0;i<n;i++){ const k=Math.round(part.getX(i)); let v=[pos.getX(i),pos.getY(i),pos.getZ(i)]; if(fold&&fold.has(k)) v=at; else if(shape) v=shape(...v,k); p.set(v,i*3); } pos=new T.BufferAttribute(p,3); }
+  // Hidden parts leave the triangle list too: their points follow different bones, and would show as slivers when a player bends.
+  if(fold&&fold.size){ const ix=src.index.array, out=[]; for(let i=0;i<ix.length;i+=3) if(!fold.has(Math.round(part.getX(ix[i])))) out.push(ix[i],ix[i+1],ix[i+2]); g.setIndex(out); }
   g.setAttribute('position',pos); g.setAttribute('color',new T.BufferAttribute(col,3)); g.boundingSphere=src.boundingSphere; M.variants.set(key,g); return g; }
