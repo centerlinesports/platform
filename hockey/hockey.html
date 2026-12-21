@@ -368,7 +368,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.21.8';
+const APP_VERSION='2026.12.21.12';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -3533,16 +3533,19 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.21.8',only:'hockey',items:()=>[
+  {v:'2026.12.21.12',only:'hockey',items:()=>[
     '🪖 New 3D helmets in the 🎮 Game look: a vented helmet with the player’s number on both sides and the back, a clear visor and a chin strap. For youth teams, ⚙︎ Settings → Playback → Face guard puts a full cage on it.',
     '🥅 New 3D goalie mask: a pro-style shell with a long chin, a cat-eye cage, a strapped backplate and a clear throat guard, painted in your team colors with the goalie’s number.',
     '🧤 New 3D goalie gloves: the blocker faces the shooter, upright in front of the stick hand, and the catcher is a real trapper with a deep pocket, a laced web you can see through and a wide cuff. Both carry the goalie’s number.',
     '🔝 In 🧊 3D, the Top view no longer has the hanging lights and scoreboard in front of the players.']},
-  {v:'2026.12.21.7',only:'hockey',items:()=>[
+  {v:'2026.12.21.10',only:'hockey',items:()=>[
     '🎮 Game look in 🧊 3D: game-style players with painted uniforms (number, name bar, sleeve numbers), a V-stride with crossovers, hockey stops with ice spray and skate marks, wrist, snap and slap shots and one-timers with a flexing stick, and pass catches. Tap 🧍 to switch looks; set Quality and Face guard (visor, cage, none) in ⚙︎ Settings → Playback.',
     '🏟 3D scoreboard: the clock starts when the drill plays, and a shot that goes in shows GOAL! and counts for the shooter’s team.',
     '🧑‍🏫 The coach is on the ice in a track jacket with a clipboard and whistle. Put your school’s name on the jerseys in ⚙︎ Settings → Teams → 🧊 3D jerseys (for example VALOR; it starts as the team name).',
     '👥 In 🧊 3D, Player labels that include names now show the first name below the label, as on the flat rink.']},
+  {v:'2026.12.21.9',items:()=>[
+    'Safety check for shared links: drill, plan and team links from other people are checked so they can only ever hold a drill, never code. A new test opens booby-trapped links in every planner on every change.',
+  ]},
   {v:'2026.12.21.6',items:()=>[
     '🎲 Vary: a line a player moves along can change a little on each run, so the drill looks less robotic. Select the line, then ⋯ More → 🎲 Vary → Subtle or Lots. The start and end stay put, so passes still connect. 🎲 New look replays it with new paths, and 📌 Keep this look saves one you like. The line you drew never changes (🔵 Coach and 🟣 Pro).']},
   {v:'2026.12.21.5',items:()=>[
@@ -7184,7 +7187,7 @@ function exVisible(){
 function exDrill(x){ if(!EXS.drills.has(x.id)){ let d=null; try{ d=unpackDrill(x.d); }catch(e){} EXS.drills.set(x.id,d); } return EXS.drills.get(x.id); }
 function exSvg(x){ if(!EXS.svg.has(x.id)){ const d=exDrill(x); EXS.svg.set(x.id,d?drillSVG(d,'ex'+x.id.replace(/\W/g,''),0):''); } return EXS.svg.get(x.id); }
 const exBy=x=>x.by?esc(x.by)+(x.team?' · '+esc(x.team):''):x.team?esc(x.team):'A coach';
-const exAges=x=>(x.ages||[]).length?x.ages[0]+(x.ages.length>1?'–'+x.ages[x.ages.length-1]:''):'All ages';
+const exAges=x=>(x.ages||[]).length?esc(x.ages[0]+(x.ages.length>1?'–'+x.ages[x.ages.length-1]:'')):'All ages';
 
 /* ---- the library's two tabs ---- */
 const exTabs=on=>`<div class="exTabs" role="tablist"><button role="tab" class="${on==='mine'?'on':''}" data-act="exTab" data-v="mine">📚 Library</button><button role="tab" class="${on==='ex'?'on':''}" data-act="exTab" data-v="ex">🌐 Exchange</button></div>`;
@@ -7224,7 +7227,7 @@ function exView(id){ const x=exVisible().find(e=>e.id===id); const d=x&&exDrill(
   openModal(`<div class="shead" style="margin-bottom:8px"><button class="btn" data-act="exTab" data-v="ex">‹ Exchange</button><button class="btn" data-act="closeModal">Close</button></div>
    <div class="exBig">${drillSVG(d,'exbig',0)}</div>
    <b style="font-size:17px">${esc(d.name)}</b>${x.pick?'<span class="exPick">⭐ Coach pick</span>':''}
-   <div class="exMeta">${+d.minutes||0} min · ${EX_AREA[d.view]||''} · ${(x.ages||[]).join(', ')||'All ages'}<br>Shared by ${exBy(x)}${x.added?' · '+fmtDate(x.added):''}</div>
+   <div class="exMeta">${+d.minutes||0} min · ${EX_AREA[d.view]||''} · ${esc((x.ages||[]).join(', ')||'All ages')}<br>Shared by ${exBy(x)}${x.added?' · '+fmtDate(x.added):''}</div>
    <div class="tagrow" style="margin:0">${(x.tags||[]).map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>
    ${d.notes?`<p class="exNotes">${esc(d.notes)}</p>`:'<p></p>'}
    ${G.editMode?`<div class="exActs"><button class="btn pri" data-act="exAdd">＋ Add to “${esc(G.plan.name)}”</button><button class="btn" data-act="exLib">📚 Add to my library</button><button class="btn" data-act="exNewPlan">New plan</button></div>`:''}

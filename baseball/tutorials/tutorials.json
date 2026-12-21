@@ -103,6 +103,56 @@
    }
   },
   {
+   "id": "lines",
+   "title": "Draw runs, passes and shots",
+   "blurb": "The line tools, then change, reshape or delete a line.",
+   "order": 5,
+   "group": "Drawing drills",
+   "videos": {
+    "iphone": {
+     "mp4": "lines-iphone.mp4",
+     "vtt": "lines-iphone.vtt",
+     "poster": "lines-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 40
+    },
+    "mac": {
+     "mp4": "lines-mac.mp4",
+     "vtt": "lines-mac.vtt",
+     "poster": "lines-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 40
+    }
+   }
+  },
+  {
+   "id": "steps",
+   "title": "Steps and captions",
+   "blurb": "Make things happen in order, and add a line of coaching for each step.",
+   "order": 6,
+   "group": "Drawing drills",
+   "videos": {
+    "iphone": {
+     "mp4": "steps-iphone.mp4",
+     "vtt": "steps-iphone.vtt",
+     "poster": "steps-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 33
+    },
+    "mac": {
+     "mp4": "steps-mac.mp4",
+     "vtt": "steps-mac.vtt",
+     "poster": "steps-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 30
+    }
+   }
+  },
+  {
    "id": "practice-plan",
    "title": "Build a practice plan",
    "blurb": "Start a plan, add drills from the library, set minutes and the order.",
@@ -277,6 +327,31 @@
      "w": 1440,
      "h": 1032,
      "seconds": 37
+    }
+   }
+  },
+  {
+   "id": "advanced",
+   "title": "Build an advanced drill",
+   "blurb": "Several players, three steps, timing, captions, notes and read aloud, start to finish.",
+   "order": 21,
+   "group": "Drawing drills",
+   "videos": {
+    "iphone": {
+     "mp4": "advanced-iphone.mp4",
+     "vtt": "advanced-iphone.vtt",
+     "poster": "advanced-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 76
+    },
+    "mac": {
+     "mp4": "advanced-mac.mp4",
+     "vtt": "advanced-mac.vtt",
+     "poster": "advanced-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 73
     }
    }
   }
