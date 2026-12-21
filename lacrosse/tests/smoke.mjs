@@ -1013,6 +1013,9 @@ for (const dev of DEVICES) {
     await ctx.setOffline(true);
     await p.reload();
     await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
+    // 🧊 the shared 3D engine (outside lacrosse/) comes from the cache too, so 3D works offline
+    const three = await p.evaluate(async () => { try { const r = await fetch('../shared/vendor/three/three.min.js'); return r.ok && (await r.text()).length > 100000; } catch (e) { return String(e); } });
+    ok(three === true, 'three.js offline: ' + three);
     await ctx.setOffline(false);
     await ctx.close();
   });
