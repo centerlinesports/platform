@@ -30,6 +30,7 @@ import '../../shared/planner/drillclean.js';
 import '../../shared/planner/share.js';
 import '../../shared/planner/parents.js';
 import '../../shared/planner/menu.js';
+import '../../shared/planner/guides.js';
 import '../../shared/help-chat.js';
 import '../../shared/planner/ask.js';
 import '../../shared/planner/ai.js';
