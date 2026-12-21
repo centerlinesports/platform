@@ -624,6 +624,21 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
 
+### 📤 Send to team: link, PDF or video
+Send today's practice to your players before they arrive, by text, email or a team chat:
+1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** on **This plan → 📤 Send to team**).
+2. Pick how players get it:
+   - **🔗 Link:** opens in any browser and plays every drill. Nothing to download. (The same link as Share plan link, below.)
+   - **📄 PDF:** the whole plan on one page with diagrams, times and notes (the same file as 📄 Practice as PDF). Easy to print.
+   - **🎬 Video:** every drill playing, one after another, in **one** video: a title card, then for each drill a card with its name, time, minutes and notes, then the drill moving, and a "See you at practice!" card at the end. The window shows about how long it will be.
+3. Change the **Message** if you like. It starts as the sport, date, start time and plan name, and it goes along with the link or file. The app remembers your message for this plan on this device.
+4. Tap **📤 Send link**, **Make PDF** or **Make video**.
+   - A link opens the Share sheet straight away.
+   - A PDF or video is made first, then a **✅ ready** window shows it (you can play the video there). Tap **📤 Send** to open the Share sheet and pick Messages, Mail, AirDrop or a team chat. (iPhone and iPad only open the Share sheet right after a tap, so making the file and sending it are two taps.)
+   - Where the browser can't hand files to other apps (Chrome or Firefox on a computer), you get **⬇︎ Save** instead: it downloads the file and copies your message, ready to paste into an email with the file attached.
+
+Making the video plays each drill once while it records, so it takes about as long as the video runs. Keep the screen open; **Cancel** stops it. It uses the speed set on the play bar (1×, 2×…), and it is an MP4 where the browser can record one (Safari, recent Chrome), otherwise WebM. Drill sounds are not in the whole-practice video. Your roster names, attendance and other plans are never in the link, PDF or video.
+
 ### Share a whole plan by link
 Send a whole practice to another coach, an assistant, or your players, with no file and no account:
 1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** on **This plan → 🔗 Share plan link**).

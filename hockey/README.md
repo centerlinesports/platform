@@ -64,6 +64,7 @@
 - **Share a drill by link** (no file needed), and open links other coaches send
 - **🌐 Drill exchange**: copy drills other coaches shared, and share your own with every coach (no account; list in `/exchange/hockey.json`, written by the relay in `/workers/drill-exchange/`)
 - **Video** of a drill's animation (MP4) to send to players
+- **📤 Send to team:** the plan as a link, the one-page PDF, or one video of every drill playing (title card, a card per drill, then the drill), sent from the Share sheet with a message (Messages, Mail, team chat); ⬇︎ Save on browsers that can't share files (`/shared/planner/send.js`)
 - **Sync between devices** through a secret GitHub Gist, encrypted on the device, with both versions kept when two devices edit the same plan
 - Automatic saving, undo/redo (kept per drill), and export/import to move plans between devices, with a reminder to back up and a clear choice when an imported plan is already on the device
 - **Works offline** after the first visit, and shows an Update ready popup (Update now / Not now) when a new version is posted
