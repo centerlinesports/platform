@@ -27,7 +27,7 @@ export default {
     const K = async k => kindName(t, k);
     await t.say(`Let's build a real drill from start to finish: ${NAME[sp]}. The ${w.many} are placed: three in blue${def ? ', two defenders in red' : ''}.`);
 
-    await t.say(`Step 1: everyone moves at once. ${g.noCarry ? 'Two of them move' : `The first ${w.one} carries the ball with ${await K('carry')}`}, and the others ${def ? 'run their lanes while the defenders back up' : 'move to their spots'}.`);
+    await t.say(`Step 1: everyone moves at once. ${g.noCarry ? 'Two of them move' : `The first ${w.one} carries the ${w.ball}: pick ${await K('carry')}`}, and the others ${def ? 'run their lanes while the defenders back up' : 'move to their spots'}.`);
     await t.pickTool(g.noCarry ? 'skate' : 'carry');
     await drag([g.p1, add(g.p1, [0.06, -0.01]), g.c], 0.9);
     await t.pickTool('skate');
@@ -35,7 +35,7 @@ export default {
     await drag([a3, add(a3, [0.06, 0]), m], 0.8);
     if (def) { await t.pickTool('back'); await drag([d1, add(d1, [0.04, 0])], 0.5); await drag([d2, add(d2, [0.04, 0])], 0.5); }
 
-    await t.say(`Step 2: tap plus so the next lines are Step 2. The ball goes across with ${await K('pass')}, and the third ${w.one} keeps going.`);
+    await t.say(`Step 2: tap plus so the next lines are Step 2. The ${w.ball} goes across with ${await K('pass')}, and the third ${w.one} keeps going.`);
     await t.pickTool('pass');
     await setStep(t, 2);
     await drag([g.c, g.s], 0.6);
@@ -48,7 +48,7 @@ export default {
     await setStep(t, 3);
     await drag(g.goal ? [g.s, g.goal] : [g.s, m2], 0.6);
 
-    await t.say('Now timing. Select the third run, open More, and tap plus by Start, so it leaves a second later and arrives with the ball.');
+    await t.say(`Now timing. Select the third run, open More, and tap plus by Start, so it leaves a second later and arrives with the ${w.ball}.`);
     await t.pickTool('select');
     const run3 = await t.js(() => drill.lines.findIndex(l => l.step === 2 && l.kind === 'skate'));
     await t.tap(await t.onLine(run3, 0.5), { after: 0.4 });
@@ -62,7 +62,7 @@ export default {
     await t.say(t.phone ? 'Open the menu for captions and notes. A caption for each step says what to watch for.' : 'On the left, a caption for each step says what to watch for.');
     await openDrawer(t);
     const caps = def ? ['Wide lanes, carry with speed', 'Pass as the defender commits', g.goal ? 'Finish fast, follow the shot' : 'Hit the runner in stride']
-      : ['Move to your spot early', 'Ball on time, to the target', 'Finish strong'];
+      : ['Move to your spot early', `${w.ball[0].toUpperCase() + w.ball.slice(1)} on time, to the target`, 'Finish strong'];
     for (let i = 1; i <= 3; i++) await t.type(`#capBox [data-cap="${i}"]`, caps[i - 1]);
     await t.say('Notes hold the setup and coaching points.');
     await t.type('#dNotes', 'Run it from both sides. Add pressure when it gets easy.');
