@@ -101,6 +101,28 @@
       .apps-grid td::before { flex: 0 1 auto; min-width: 5.5em; }
       .apps-grid td.sport-name strong { display: inline; margin-right: 8px; }
     }
+    .compare { margin: 0 0 28px; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--line); border-radius: 24px; background: white; scroll-margin-top: 16px; }
+    .compare h2 { margin: 6px 0 8px; color: var(--navy); font-size: clamp(1.4rem, 2.6vw, 1.8rem); letter-spacing: -.03em; }
+    .compare .sub { max-width: 72ch; margin: 0 0 18px; color: var(--muted); line-height: 1.6; }
+    .compare table { width: 100%; border-collapse: collapse; }
+    .compare th, .compare td { padding: 11px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; line-height: 1.35; }
+    .compare thead th { border-bottom-width: 2px; color: var(--muted); font-size: .78rem; font-weight: 800; }
+    .compare tbody th { color: var(--navy); font-weight: 600; }
+    .compare td { width: 24%; color: var(--navy); font-size: .92rem; }
+    .compare td .yes { white-space: normal; border-radius: 12px; }
+    .compare td b { white-space: nowrap; }
+    .compare td small { display: block; color: var(--muted); font-size: .8rem; }
+    .compare tr.only th { box-shadow: inset 4px 0 0 var(--red); padding-left: 14px; }
+    .compare tr.only td b { color: var(--red); }
+    .compare .how { margin: 16px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.6; }
+    @media (max-width: 720px) {
+      .compare { padding: 18px 14px; }
+      .compare th, .compare td { padding: 10px 5px; font-size: .86rem; }
+      .compare thead th { font-size: .74rem; }
+      .compare td { width: 27%; }
+      .compare tr.only th { padding-left: 10px; }
+      .compare .yes { padding: 3px 7px; font-size: .74rem; }
+    }
     .section-head { margin: 48px 0 14px; }
     .cta { margin-top: 40px; }
     @media (max-width: 860px) {
@@ -145,6 +167,7 @@
         <a href="#practice">📋 Plan and run practice</a>
         <a href="#golf">⛳ Golf stats</a>
         <a href="#everywhere">📱 Works everywhere</a>
+        <a href="#compare">⚖️ How we compare</a>
         <a href="#free">Free</a>
       </nav>
     </div>
@@ -265,6 +288,34 @@
         </ul>
       </div>
       <figure class="shot"><img src="../assets/features/everywhere.jpg" alt="The hockey planner on a Mac and on an iPhone showing the same practice plan" width="1200" height="792" loading="lazy"><figcaption>The same plan on a Mac and an iPhone.</figcaption></figure>
+    </section>
+
+    <section class="compare" id="compare" aria-labelledby="compare-h">
+      <div class="eyebrow">How we compare</div>
+      <h2 id="compare-h">Everything you expect, plus six extras</h2>
+      <p class="sub">We looked at eight well-known coaching apps and counted how many offer each feature. The six rows with a red edge are the extras: no other app we looked at fully offers them.</p>
+      <table>
+        <thead><tr><th scope="col">Feature</th><th scope="col">Center Line</th><th scope="col">Other apps</th></tr></thead>
+        <tbody>
+          <tr class="only"><th scope="row">Practice from video: AI draws drills from phone clips</th><td><span class="yes">✓ Hockey</span></td><td><b>None</b></td></tr>
+          <tr class="only"><th scope="row">Drill sounds</th><td><span class="yes">✓ Hockey, soccer, football</span></td><td><b>None</b></td></tr>
+          <tr class="only"><th scope="row">Reads the drill aloud as it plays</th><td><span class="yes">✓ All seven</span></td><td><b>None</b></td></tr>
+          <tr class="only"><th scope="row">Paths that vary a little on each run</th><td><span class="yes">✓ All seven</span></td><td><b>None</b></td></tr>
+          <tr class="only"><th scope="row">AI your way: off, your own key, or the Claude app</th><td><span class="yes">✓ All seven</span></td><td><b>None</b><small>1 partly</small></td></tr>
+          <tr class="only"><th scope="row">Full version free, no ads, no account</th><td><span class="yes">✓ All seven</span></td><td><b>None</b><small>4 partly</small></td></tr>
+          <tr><th scope="row">Season plan and practice review</th><td><span class="yes">✓ All seven</span></td><td><b>None</b><small>4 partly</small></td></tr>
+          <tr><th scope="row">AI draws a new animated drill from a sentence</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b><small>1 partly</small></td></tr>
+          <tr><th scope="row">Whiteboard photo becomes a drill</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b></td></tr>
+          <tr><th scope="row">A screen for running practice from the bench</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b><small>2 partly</small></td></tr>
+          <tr><th scope="row">Works with no signal</th><td><span class="yes">✓ All seven</span></td><td><b>1 of 8</b><small>5 partly</small></td></tr>
+          <tr><th scope="row">Seven or more sports</th><td><span class="yes">✓ Yes</span></td><td><b>2 of 8</b><small>2 partly</small></td></tr>
+          <tr><th scope="row">iPhone, iPad, Android and Mac</th><td><span class="yes">✓ Yes</span></td><td><b>2 of 8</b><small>5 partly</small></td></tr>
+          <tr><th scope="row">Parent and player link</th><td><span class="yes">✓ All seven</span></td><td><b>2 of 8</b><small>2 partly</small></td></tr>
+          <tr><th scope="row">3D view</th><td><span class="yes">✓ Hockey</span></td><td><b>2 of 8</b></td></tr>
+          <tr><th scope="row">Animated drills saved as video</th><td><span class="yes">✓ All seven</span></td><td><b>4 of 8</b><small>2 partly</small></td></tr>
+        </tbody>
+      </table>
+      <p class="how">Checked December 2026 from each app's public website and store listing. The eight cover multi-sport, hockey, football, basketball and soccer apps. "Partly" means some sports, a paid plan, or a limited version. A feature an app doesn't mention is counted as not offered. Apps change, so <a href="/contact/">tell us</a> if something here is out of date.</p>
     </section>
 
     <section class="free-band" id="free" aria-labelledby="free-h">

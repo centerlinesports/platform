@@ -115,7 +115,7 @@
     .all-features strong { display: block; color: white; font-size: 1.1rem; }
     .all-features .pill { padding: 10px 18px; border-radius: 999px; background: var(--red); color: white; font-weight: 700; white-space: nowrap; }
     /* App view banner: a mini folder of the real app icons, then the words, then the pill. */
-    .app-view { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 12px; padding: 16px 22px; border-radius: 16px; background: linear-gradient(135deg, #e8f3fa, #d7e9f5); border: 1px solid #c3dced; color: var(--muted); text-decoration: none; transition: transform .16s ease, box-shadow .16s ease; }
+    .app-view { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 18px; padding: 16px 22px; border-radius: 16px; background: linear-gradient(135deg, #e8f3fa, #d7e9f5); border: 1px solid #c3dced; color: var(--muted); text-decoration: none; transition: transform .16s ease, box-shadow .16s ease; }
     .app-view:hover, .app-view:focus-visible { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(11,31,58,.12); }
     .app-view .mini { flex: none; display: grid; grid-template-columns: repeat(3, 18px); gap: 4px; padding: 8px; border-radius: 16px; background: rgba(11,31,58,.82); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
     .app-view .mini img { width: 18px; height: 18px; border-radius: 5px; display: block; }
@@ -124,6 +124,23 @@
     .app-view .pill { padding: 10px 18px; border-radius: 999px; background: var(--navy); color: white; font-weight: 700; white-space: nowrap; }
     .app-view-add { margin: 8px 4px 0; font-size: .92rem; color: var(--muted); }
     .app-view-add button { padding: 0; border: 0; background: none; color: #1f6f99; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    /* Why Center Line: the usual features in one line, then six extras. Claims match features/#compare. */
+    .why { margin-top: 52px; padding: clamp(22px, 4vw, 40px); border-radius: 24px; background: var(--navy); color: #c9d6e4; }
+    .why .eyebrow { color: #ff8094; }
+    .why h2 { margin: 10px 0 12px; color: white; font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.08; letter-spacing: -.035em; }
+    .why h2 span { display: block; color: var(--blue); }
+    .why-lead { max-width: 68ch; margin: 0; line-height: 1.6; }
+    .why-sub { margin: 24px 0 12px; color: white; font-weight: 700; }
+    .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .why-grid li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-content: start; gap: 0 12px; padding: 18px; border-radius: 16px; background: white; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    .why-grid .ico { grid-row: 1 / span 3; font-size: 1.6rem; line-height: 1.2; }
+    .why-grid strong { color: var(--navy); font-size: 1.08rem; line-height: 1.3; }
+    .why-grid p { margin: 4px 0 8px; }
+    .why-grid em { color: #1f6f99; font-size: .8rem; font-style: normal; font-weight: 700; }
+    .why-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin-top: 20px; }
+    .why-foot p { margin: 0; color: white; font-weight: 600; }
+    .why-foot a { padding: 12px 20px; border-radius: 999px; background: var(--red); color: white; font-weight: 700; text-decoration: none; }
+    .why-foot a:hover, .why-foot a:focus-visible { background: #a50d26; }
     .free-strip { margin: 18px 0 0; padding: 14px 20px; border: 1px solid #f3c4cd; border-radius: 14px; background: #fdecef; color: var(--navy); font-weight: 600; text-align: center; }
     .free-strip .free { color: var(--red); font-weight: 800; letter-spacing: .04em; }
     .sports.two { grid-template-columns: repeat(2, 1fr); }
@@ -177,7 +194,11 @@
       .shots { grid-template-columns: 1fr; }
       .sports.two, .shots.two { grid-template-columns: 1fr; }
       .help-strip { grid-template-columns: 1fr; }
+      .why-grid { grid-template-columns: 1fr; gap: 10px; }
+      .why-grid li { padding: 14px; }
+      .why-foot a { width: 100%; text-align: center; }
     }
+    @media (min-width: 761px) and (max-width: 980px) { .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
   <script defer src="/assets/stats.js"></script>
 </head>
@@ -242,6 +263,21 @@
       </a>
     </nav>
     <a class="all-features" href="/features/"><span><strong>✨ AI drills, season plans, 3D view, run-practice timer, golf stats and more</strong>Every feature, the biggest first, with the sports that have it.</span><span class="pill">See all features →</span></a>
+    <section class="why" id="why" aria-labelledby="why-h">
+      <div class="eyebrow">Why Center Line</div>
+      <h2 id="why-h">Everything you expect. <span>Plus six extras.</span></h2>
+      <p class="why-lead">Draw and animate drills, keep a playbook, plan a practice or a whole season, run it from the bench, and share it by link, PDF or video.</p>
+      <p class="why-sub">Six things we didn't find in the eight other coaching apps we compared:</p>
+      <ul class="why-grid">
+        <li><span class="ico" aria-hidden="true">🎥</span><strong>Film a drill, get a plan</strong><p>AI reads your phone clips from the rink and draws each drill.</p><em>Hockey</em></li>
+        <li><span class="ico" aria-hidden="true">🔊</span><strong>Hear the drill</strong><p>Whistles, passes and shots play along with the animation.</p><em>Hockey, soccer, football</em></li>
+        <li><span class="ico" aria-hidden="true">🗣</span><strong>It reads the drill aloud</strong><p>Your notes and steps, spoken as it plays. Or record your own voice.</p><em>All seven planners</em></li>
+        <li><span class="ico" aria-hidden="true">🎲</span><strong>No two runs the same</strong><p>Turn on Vary and paths bend a little each run, the way real players move.</p><em>All seven planners</em></li>
+        <li><span class="ico" aria-hidden="true">✨</span><strong>AI on your terms</strong><p>Leave it off, use your own AI key, or use your Claude app with no key.</p><em>All seven planners</em></li>
+        <li><span class="ico" aria-hidden="true">🏅</span><strong>Seven sports, all free</strong><p>The full version of every planner, with no ads and no account.</p><em>Every sport</em></li>
+      </ul>
+      <div class="why-foot"><p>Free, no subscription.</p><a href="features/index.html#compare">See how we compare →</a></div>
+    </section>
     <a class="app-view" href="apps/"><span class="mini" aria-hidden="true"><img src="hockey/apple-touch-icon.png" alt=""><img src="soccer/apple-touch-icon.png" alt=""><img src="football/apple-touch-icon.png" alt=""><img src="basketball/apple-touch-icon.png" alt=""><img src="lacrosse/apple-touch-icon.png" alt=""><img src="baseball/apple-touch-icon.png" alt=""><img src="volleyball/apple-touch-icon.png" alt=""><img src="golf/apple-touch-icon.png" alt=""><img src="zamboni-race/app/icons/icon-180.png" alt=""></span><span class="words"><strong>App view: every app in one folder</strong>Add centerlinesports.app to your Home Screen and it opens like an iPhone app folder.</span><span class="pill">Open app view →</span></a>
     <p class="app-view-add" id="appViewAdd" hidden>On this phone or tablet? <button type="button" id="appViewAddBtn">📲 Add it to your Home Screen</button></p>
     <div class="eyebrow group-head" id="games">Games</div>
