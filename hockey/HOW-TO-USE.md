@@ -289,7 +289,7 @@ Team names and colors can be changed in **⚙︎ Settings**.
 Open **⋯ → 👥 Team & lines** (or **⚙︎ Settings → 👥 Teams → Open Team**).
 1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `17 Jake Smith C`.
 2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
-3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Position + first name below, or Jersey number + first name below.
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Number + position (17F, 4D, 30G), or any of these with the first name below. Number + position takes F, D or G from the player's roster position (C, LW and RW count as F; LD and RD as D), or from the drill's role when the roster has none. Players with no roster name keep the plain label (F1).
 4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
@@ -833,7 +833,7 @@ Details:
 |---|---|
 | **Team A / Team B** | Team names and colors |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
-| **Player labels** | Position (F1), Jersey number, or either one with the first name below the player |
+| **Player labels** | Position (F1), Jersey number, Number + position (17F, 4D), or any of them with the first name below the player |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
 | **Rink size** | **NHL · 200 × 85 ft** (default) or **International (IIHF) · 60 × 30 m**. Drills stretch to fit. See [Rink size](#rink-size-nhl-or-international). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
