@@ -164,9 +164,9 @@ export function v3FigureGame(o){
   if(k.coach){ if(e.stick){ j.root.remove(e.stick); e.stick=null; } e.coachG=true; }
   if(e.stick){ j.root.remove(e.stick); e.stick=v3GameStick(k,o,C); j.root.add(e.stick); }
   return e; }
-// 🪖 The helmet (settings.helm3d) or goalie mask (settings.mask3d), with the jersey's own number on it.
-function v3Gear(k,C,face){ const q=v3QV(), id=k.goalie?G.settings.mask3d:G.settings.helm3d;
-  return GEAR3D.make(V3.T,{kind:k.goalie?'mask':'helm',id,face:id==='youth'?'cage':face,num:k.off?'':k.num,word:(C.word||C.team[0]||'C').toUpperCase().slice(0,8),W:q.gear,
+// 🪖 The helmet or goalie mask (settings.mask3d), with the jersey's own number on it.
+function v3Gear(k,C,face){ const q=v3QV(), id=k.goalie?G.settings.mask3d:'vented';
+  return GEAR3D.make(V3.T,{kind:k.goalie?'mask':'helm',id,face,num:k.off?'':k.num,word:(C.word||C.team[0]||'C').toUpperCase().slice(0,8),W:q.gear,
     colors:{shell:k.helmet,main:C.main,second:C.second,third:C.third,skin:k.skin}}); }
 // A stick in two parts: the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.
 function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3;

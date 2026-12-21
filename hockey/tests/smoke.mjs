@@ -711,10 +711,10 @@ for (const dev of DEVICES) {
       ok(await page.evaluate(() => !!V3.hd && [...V3.objs.values()].some(e => e.game && e.g.getObjectByProperty('isSkinnedMesh', true) && e.stick.userData.low)), 'Game players are the HD skinned model with a flexing stick');
       // 🪖 Helmets and goalie masks: each design is built on the head, and players in the same design share its geometry
       const gear = await page.evaluate(async () => { const out = [], wait = () => new Promise(r => setTimeout(r, 0)); if (!drill.objects.some(o => o.role === 'G')) out.push('nogoalie');
-        for (let i = 0; i < 3; i++) { settings.helm3d = GEAR3D.HELMS[i]; settings.mask3d = GEAR3D.MASKS[i]; V3.sig = ''; V3.tick(); await wait();
+        for (let i = 0; i < 4; i++) { settings.face3d = ['visor', 'cage', 'none', 'visor'][i]; settings.mask3d = GEAR3D.MASKS[i]; V3.sig = ''; V3.tick(); await wait();
           const es = [...V3.objs.values()].filter(e => e.game && e.o.type === 'player'), sk = es.filter(e => !e.goalie).map(e => e.head.getObjectByName('gear')); out.push(es.length > 0 && es.every(e => e.head.getObjectByName('gear')) && new Set(sk.map(g => g.children[0].geometry)).size <= 1); }
-        delete settings.helm3d; delete settings.mask3d; V3.sig = ''; return out.filter(x => x !== 'nogoalie'); });
-      ok(gear.length === 3 && gear.every(Boolean), 'three helmets and masks: ' + gear.join());
+        delete settings.face3d; delete settings.mask3d; V3.sig = ''; return out.filter(x => x !== 'nogoalie'); });
+      ok(gear.length === 4 && gear.every(Boolean), 'the helmet with each face guard, and four masks: ' + gear.join());
       const looks = [];
       for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
       ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());
