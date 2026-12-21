@@ -60,7 +60,7 @@ export function puckCarriers(pos,ghosts,flying){
   return hl;
 }
 export function animInit(){ if(G.A) return true; if(!G.drill.lines.length){ toast('Draw some lines first'); return false; } G.A={steps:buildTimeline(),si:0,t:0,playing:false,once:false,done:false,shownSi:-1}; return true; }
-export function animReset(quiet){ cancelAnimationFrame(G.raf); G.A=null; G.frame=null; if(!quiet){ renderLines(); renderObjects(); renderUI(); renderAnimBar(); } }
+export function animReset(quiet){ cancelAnimationFrame(G.raf); for(const f of G.hooks.stop||[]) f('reset'); G.A=null; G.frame=null; if(!quiet){ renderLines(); renderObjects(); renderUI(); renderAnimBar(); } }
 export function animDraw(){ computeFrame(); if(G.A.shownSi!==G.A.si){ G.A.shownSi=G.A.si; renderLines(); renderUI(); } renderObjects(); renderAnimBar(); for(const f of G.hooks.frame) f(); }
 export function startLoop(){ cancelAnimationFrame(G.raf); G.lastTs=performance.now(); animDraw(); G.raf=requestAnimationFrame(tick); }
 export function tick(now){
@@ -80,7 +80,7 @@ export function animPlay(){ if(!animInit()) return; if(G.A.playing){ animPause()
   // From the very start, wait for the lead-in (sound.js: the whistle blows, then the drill moves).
   if(G.A.si===0&&G.A.t===0&&G.hooks.lead) G.A.t=-G.hooks.lead();
   G.A.once=false; G.A.playing=true; startLoop(); }
-export function animPause(){ if(!G.A) return; G.A.playing=false; cancelAnimationFrame(G.raf); renderAnimBar(); }
+export function animPause(){ if(!G.A) return; G.A.playing=false; for(const f of G.hooks.stop||[]) f('pause'); cancelAnimationFrame(G.raf); renderAnimBar(); }
 export function animNext(){ if(!animInit()) return; const st=G.A.steps[G.A.si];
   if(G.A.done){ G.A.si=0; G.A.t=0; G.A.done=false; } else if(G.A.t>=st.dur-1e-6){ if(G.A.si<G.A.steps.length-1){ G.A.si++; G.A.t=0; } else { G.A.si=0; G.A.t=0; } }
   G.A.once=true; G.A.playing=true; startLoop(); }
