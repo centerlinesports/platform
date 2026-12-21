@@ -330,7 +330,7 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
    <button class="ab" data-act="animNext" title="Play the next step">Step ▸</button>
    <span id="stepLbl"></span>
    <span class="spacer"></span>
-   <div id="camSeg" class="camseg" role="group" aria-label="Camera view"><button data-act="cam" data-v="flat" class="on" title="Flat: top-down, for drawing"><svg viewBox="0 0 44 26"><rect x="2" y="3" width="40" height="20" fill="#4e9a4e" stroke="#14532d" stroke-width="1.4"/><rect x="2.7" y="3.7" width="4.3" height="18.6" fill="#3f8a42"/><rect x="37" y="3.7" width="4.3" height="18.6" fill="#3f8a42"/><g fill="none" stroke="#fff" stroke-width=".8"><line x1="7" y1="3.5" x2="7" y2="22.5"/><line x1="37" y1="3.5" x2="37" y2="22.5"/><line x1="14.5" y1="3.5" x2="14.5" y2="22.5"/><line x1="22" y1="3.5" x2="22" y2="22.5"/><line x1="29.5" y1="3.5" x2="29.5" y2="22.5"/></g></svg><span>Flat</span></button><button data-act="cam" data-v="long" title="Long side: from the sideline"><svg viewBox="0 0 44 26"><path d="M7 6H37L42.5 23H1.5Z" fill="#4e9a4e" stroke="#14532d" stroke-width="1.4"/><g fill="none" stroke="#fff" stroke-width=".8"><line x1="11" y1="6.5" x2="8" y2="22.5"/><line x1="16.5" y1="6.5" x2="15" y2="22.5"/><line x1="22" y1="6.5" x2="22" y2="22.5"/><line x1="27.5" y1="6.5" x2="29" y2="22.5"/><line x1="33" y1="6.5" x2="36" y2="22.5"/></g></svg><span>Long side</span></button><button data-act="cam" data-v="short" title="Short side: from behind the end zone"><svg viewBox="0 0 44 26"><path d="M15 2.5H29L34 24H10Z" fill="#4e9a4e" stroke="#14532d" stroke-width="1.4"/><path d="M11.6 19.5H32.4L33.6 23.4H10.4Z" fill="#3f8a42"/><g fill="none" stroke="#fff" stroke-width=".8"><line x1="13.6" y1="9" x2="30.4" y2="9"/><line x1="12.6" y1="13.5" x2="31.4" y2="13.5"/><line x1="11.6" y1="19" x2="32.4" y2="19"/></g><path d="M18 23.6H26" stroke="#facc15" stroke-width="1.2"/></svg><span>Short side</span></button></div>
+   <div id="camSeg" class="camseg" role="group" aria-label="Camera view"><button data-act="cam" data-v="flat" class="on" title="Flat: top-down, for drawing"><svg viewBox="0 0 44 26"><rect x="2" y="3" width="40" height="20" fill="#4e9a4e" stroke="#14532d" stroke-width="1.4"/><rect x="2.7" y="3.7" width="4.3" height="18.6" fill="#3f8a42"/><rect x="37" y="3.7" width="4.3" height="18.6" fill="#3f8a42"/><g fill="none" stroke="#fff" stroke-width=".8"><line x1="7" y1="3.5" x2="7" y2="22.5"/><line x1="37" y1="3.5" x2="37" y2="22.5"/><line x1="14.5" y1="3.5" x2="14.5" y2="22.5"/><line x1="22" y1="3.5" x2="22" y2="22.5"/><line x1="29.5" y1="3.5" x2="29.5" y2="22.5"/></g></svg><span>Flat</span></button><button data-act="cam" data-v="long" title="Long side: from the sideline"><svg viewBox="0 0 44 26"><path d="M7 6H37L42.5 23H1.5Z" fill="#4e9a4e" stroke="#14532d" stroke-width="1.4"/><g fill="none" stroke="#fff" stroke-width=".8"><line x1="11" y1="6.5" x2="8" y2="22.5"/><line x1="16.5" y1="6.5" x2="15" y2="22.5"/><line x1="22" y1="6.5" x2="22" y2="22.5"/><line x1="27.5" y1="6.5" x2="29" y2="22.5"/><line x1="33" y1="6.5" x2="36" y2="22.5"/></g></svg><span>Long side</span></button><button data-act="cam" data-v="short" title="Short side: from behind the end zone"><svg viewBox="0 0 44 26"><path d="M15 2.5H29L34 24H10Z" fill="#4e9a4e" stroke="#14532d" stroke-width="1.4"/><path d="M11.6 19.5H32.4L33.6 23.4H10.4Z" fill="#3f8a42"/><g fill="none" stroke="#fff" stroke-width=".8"><line x1="13.6" y1="9" x2="30.4" y2="9"/><line x1="12.6" y1="13.5" x2="31.4" y2="13.5"/><line x1="11.6" y1="19" x2="32.4" y2="19"/></g><path d="M18 23.6H26" stroke="#facc15" stroke-width="1.2"/></svg><span>Short side</span></button><button data-act="cam" data-v="3d" title="3D: the drill in a 3D ballpark. Drag to turn, pinch to zoom"><svg viewBox="0 0 44 26"><path d="M22 22L4 10Q22 -2 40 10Z" fill="#4e9a4e" stroke="#14532d" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 22L13 16L22 11L31 16Z" fill="#c98a5a" stroke="#fff" stroke-width=".8"/><path d="M4 10V6Q22 -5 40 6V10" fill="none" stroke="#14532d" stroke-width="1.4"/><circle cx="33" cy="5.5" r="2.6" fill="#fff" stroke="#dc2626" stroke-width=".8"/></svg><span>3D</span></button></div>
    <select id="speedSel" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
    <button class="ab on" data-act="linesTog" id="btnLines" title="Show or hide the lines while the drill plays" aria-pressed="true">〰 Lines</button>
    <button class="ab" data-act="loop" id="btnLoop">⟲ Loop</button>
@@ -464,6 +464,10 @@ A "pass" line is a throw, "pitch" is a pitch to the catcher, "grounder" is a gro
     Adult:`Adult or college club players. A throwing program, infield and outfield practice, batting practice, then live situations or a scrimmage. Mixed skill levels, so keep patterns simple.`},
   // ✨ Plan a practice age chips: baseball says HS for the 15 to 18 group.
   ageLabels:{U16:'HS'}};
+// 🧊 3D view (shared/planner/view3d.js, baseball's ballpark in scene3d.js): the drawing's size in
+// units, no boards or goals, and scale .48 (units per foot of the shared figure × 1/1.25), so
+// players read from the stands at every field size. shine 0: grass is not glossy.
+const SCENE3D={w:FL,h:FW,corner:0,boards:0,nets:[],scale:.48,shine:0};
 
 /* ---------- shared/planner/constants.js ---------- */
 // Fixed tables every sport shares: line kinds, views, net directions, storage keys.
@@ -6935,6 +6939,1232 @@ Object.assign(ACT,{
   print:(b,e)=>isBook(G.plan)?pbOpenPrint():pbPrintPlan0(b,e),
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest&&e.target.closest('.pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
+
+/* ---------- shared/planner/view3d.js ---------- */
+// 🧊 3D view: the drill on a 3D rink (or field), with simple player figures, played by the same
+// step timeline as the flat animation (anim.js fills G.frame; this file only draws it).
+//
+// three.js is not part of the one-file app: shared/vendor/three/three.min.js is loaded with
+// import() the first time a coach taps 3D, and the service worker keeps a copy for offline use.
+// The ice, its lines, logo and the drill's drawn lines are the flat SVG drawing itself
+// (rinkMarkup + the lines layer), turned into a texture, so the 3D rink always matches the
+// rink style and the lines on screen. The sport pack's SCENE3D (sport.js) gives the shape and
+// sizes in drill units. A pack opts in by importing this file in main.js and adding a
+// data-v="3d" button to #camSeg in app.html.
+
+/* ================= 3D view ================= */
+const V3={on:false,T:null,dirty:true,raf:0,objs:new Map(),ghosts:[],sig:'',texSig:'',texBusy:false,head:new Map(),prev:new Map(),ballY:new Map(),preset:'',goalEnd:0};
+window.V3=V3; // console and test hook (the 3D state; V3.T is three.js once loaded)
+V3.fxApply=()=>v3FxApply(); // Settings → Playback changes the arena effects
+// Where the three.js file is: beside the built app it is ../shared/, beside src/app.html ../../shared/.
+const v3Url=()=>new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/three/three.min.js',location.href).href;
+// Drill units (x right, y down the screen) to 3D (X right, Y up, Z toward the TV camera).
+const v3X=x=>x-SCENE3D.w/2, v3Z=y=>y-SCENE3D.h/2;
+
+function v3Css(){ if($('#v3css')) return; const s=document.createElement('style'); s.id='v3css'; s.textContent=`
+#v3{position:absolute;inset:0;z-index:1;background:#16243a}#v3[hidden]{display:none}
+#v3 canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+#stage.v3d #board{visibility:hidden}#stage.v3d #capView,#stage.v3d #runNotes{z-index:3}
+#v3bar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#v3bar button{pointer-events:auto;border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.72);color:#fff;border-radius:16px;height:32px;padding:0 12px;font:700 13px -apple-system,Helvetica,Arial,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#v3bar button.on{background:#fff;color:#0f172a;border-color:#fff}
+#v3hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(15,23,42,.8);color:#fff;font:600 12.5px -apple-system,Helvetica,Arial,sans-serif;padding:6px 12px;border-radius:14px;max-width:calc(100% - 24px);text-align:center;pointer-events:none;transition:opacity .6s}
+#v3hint.off{opacity:0}
+@media (max-width:420px){#v3bar button{height:30px;padding:0 9px;font-size:12px}#v3hint{font-size:11.5px}}`;
+  document.head.appendChild(s); }
+
+/* ---- turning the 3D view on and off (the 3D button in the camera group, #camSeg) ---- */
+const v3PrevCam=ACT.cam;
+ACT.cam=b=>{ const was=G.cam; v3PrevCam(b); if(G.cam==='3d'&&was!=='3d') v3Enter(); else if(G.cam!=='3d'&&was==='3d') v3Exit(); }; // the loop also exits when Run practice sets G.cam
+ACT.v3preset=b=>v3Preset(b.dataset.v,true);
+async function v3Load(){
+  if(V3.T) return V3.T;
+  if(!V3.loading) V3.loading=import(v3Url()).catch(e=>{ V3.loading=null; throw e; });
+  return V3.T=await V3.loading;
+}
+async function v3Enter(){
+  v3Css(); let wrap=$('#v3');
+  if(!wrap){ wrap=document.createElement('div'); wrap.id='v3'; wrap.innerHTML=`<div id="v3bar" role="group" aria-label="3D camera"><button data-act="v3preset" data-v="tv" title="From the stands, like on TV">📺 TV</button><button data-act="v3preset" data-v="end" title="From behind the net, down the length of the ${'rink'}">End</button>${SCENE3D.goalieBtn||'<button data-act="v3preset" data-v="goalie" title="What the goalie sees. Tap again for the other net">🥅 Goalie</button>'}<button data-act="v3preset" data-v="top" title="Straight down from above">Top</button><button data-act="v3preset" data-v="pov" title="See the drill through a player’s eyes: tap a player">👁 Player</button><button data-act="v3hl" title="How the player with the puck is highlighted: Glow, Ring, Pressure or Spotlight">✨ Glow</button>${SCENE3D.figure?'':'<button data-act="v3look" title="How the players look: Lifelike, Detailed or Simple">🧍 Lifelike</button>'}${SCENE3D.barHtml||''}</div><div id="v3hint">Drag to turn · pinch to zoom · two fingers to move · tap a player to ride along</div>`; stage.prepend(wrap); }
+  wrap.hidden=false; stage.classList.add('v3d'); V3.on=true;
+  try{ await v3Load(); }
+  catch(e){ v3Fail(location.protocol==='file:'?'The 3D view needs the app opened from the website, not from a file':'Could not load the 3D view. Check the internet connection and try again'); return; }
+  if(G.cam!=='3d') return v3Exit();
+  try{ v3Init(); }catch(e){ v3Fail('This device can’t show 3D (WebGL is off or not supported)'); return; }
+  if(!SCENE3D.figure&&v3Look()==='lifelike') v3LoadModel(); // players show the detailed look until the model arrives
+  V3.sig=''; V3.texSig=''; V3.head.clear(); V3.prev.clear(); V3.preset='';
+  v3Resize(); v3Sync(); v3Preset(v3DefaultPreset(),false);
+  const h=$('#v3hint'); h.classList.remove('off'); clearTimeout(V3.hintT); V3.hintT=setTimeout(()=>h.classList.add('off'),4500);
+  toast('3D view: press Play to watch the drill');
+  cancelAnimationFrame(V3.raf); V3.raf=requestAnimationFrame(v3Tick);
+}
+function v3Fail(msg){ v3Exit(); if(G.cam==='3d') v3PrevCam({dataset:{v:'flat'}}); toast(msg); }
+function v3Exit(){ V3.on=false; cancelAnimationFrame(V3.raf); const w=$('#v3'); if(w) w.hidden=true; stage.classList.remove('v3d'); }
+function v3Tick(){
+  if(G.cam!=='3d'){ v3Exit(); return; } // Flat, Long side, Short side or Run practice took over
+  V3.raf=requestAnimationFrame(v3Tick);
+  if(document.hidden||!V3.R) return;
+  if(v3Shape()!==V3.shape){ v3Walls(); V3.texSig=''; v3Preset(V3.preset&&V3.preset!=='pov'?V3.preset:v3DefaultPreset(),false); } // the rink changed size
+  v3Sync(); v3CamStep(); v3Near();
+  if(V3.dirty||V3.rec){ V3.dirty=false; V3.R.render(V3.scene,V3.cam); if(V3.rec) V3.rec(); }
+}
+
+/* ---- renderer, lights, rink, boards and stands: made once ---- */
+function v3Init(){
+  if(V3.R) return; const T=V3.T, wrap=$('#v3');
+  const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); R.outputColorSpace=T.SRGBColorSpace;
+  wrap.prepend(R.domElement); R.domElement.setAttribute('aria-label','3D view of the drill'); R.domElement.tabIndex=-1;
+  R.domElement.addEventListener('webglcontextlost',e=>e.preventDefault());
+  R.domElement.addEventListener('webglcontextrestored',()=>{ V3.dirty=true; });
+  const scene=new T.Scene(); scene.background=new T.Color('#16243a'); scene.fog=new T.Fog('#16243a',420,900);
+  const cam=new T.PerspectiveCamera(40,1,0.8,2000); cam.layers.enable(1); // layer 1: labels and marks, left out of the ice's reflection
+  const hemi=new T.HemisphereLight('#ffffff','#3b4a60',2.2); scene.add(hemi);
+  const sun=new T.DirectionalLight('#ffffff',1.6); sun.position.set(-60,140,90); scene.add(sun); V3.hemi=hemi; V3.sun=sun;
+  V3.R=R; V3.scene=scene; V3.cam=cam; V3.mats={};
+  // The floor around the rink, the ice (its texture is the flat drawing) and the walls.
+  const floor=new T.Mesh(new T.PlaneGeometry(2400,2400),new T.MeshLambertMaterial({color:'#2a3547'})); floor.rotation.x=-Math.PI/2; floor.position.y=-.05; scene.add(floor);
+  V3.texCv=document.createElement('canvas'); V3.tex=new T.CanvasTexture(V3.texCv); V3.tex.colorSpace=T.SRGBColorSpace; V3.tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+  V3.ice=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshPhongMaterial({map:V3.tex,shininess:SCENE3D.shine??70,specular:'#2a3340'})); V3.ice.rotation.x=-Math.PI/2; scene.add(V3.ice);
+  v3Walls();
+  const cv=R.domElement; V3.ptr=new Map();
+  cv.addEventListener('pointerdown',v3Down); cv.addEventListener('pointermove',v3Move); cv.addEventListener('pointerup',v3Up); cv.addEventListener('pointercancel',v3Up);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); V3.tw=null; V3.ctl.r=v3Clamp(V3.ctl.r*Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),6,700); V3.dirty=true; },{passive:false});
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('dblclick',()=>{ if(V3.preset==='pov'){ V3.povYaw=0; V3.povPitch=0; V3.dirty=true; } else v3Preset(V3.preset||v3DefaultPreset(),true); });
+  new ResizeObserver(()=>{ if(V3.on) v3Resize(); }).observe(stage);
+  // Redraw the ice when the flat rink or its lines change (another step, rink style, other drill).
+  const mo=new MutationObserver(()=>{ V3.texDirty=true; }); mo.observe(rinkLayer,{childList:true}); mo.observe(linesLayer,{childList:true});
+}
+// The walls around the ice (boards, kickplate, glass, seats) and the arena for SCENE3D's shape. Built again when
+// the shape changes (hockey's Settings → Look → Rink size: NHL or International), see v3Tick.
+const v3Shape=()=>[SCENE3D.w,SCENE3D.h,SCENE3D.corner||0,...(SCENE3D.sig?[SCENE3D.sig()]:[])].join('x'); // sig: a pack's own scenery settings (volleyball's net height)
+function v3Walls(){ const T=V3.T, scene=V3.scene, W=SCENE3D.w, H=SCENE3D.h, C=SCENE3D.corner||0;
+  if(V3.walls){ scene.remove(V3.walls); V3.walls.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); }
+  const walls=new T.Group(); V3.walls=walls; V3.shape=v3Shape(); scene.add(walls);
+  if(SCENE3D.boards){ const ring=(o,i,y0,y1,mat)=>{ const s=v3RR(-o,-o,W+o,H+o,C?C+o:0), hole=v3RR(-i,-i,W+i,H+i,C?C+i:0,true); s.holes.push(hole);
+      const g=new T.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false,curveSegments:24}); const m=new T.Mesh(g,mat); m.rotation.x=-Math.PI/2; m.position.y=y0; walls.add(m); return m; };
+    const B=SCENE3D.boards;
+    ring(.6,0,0,B,new T.MeshLambertMaterial({color:'#f8fafc'}));
+    ring(-.03,-.08,0,.85,new T.MeshLambertMaterial({color:SCENE3D.kick||'#f2c94c'}));
+    ring(1.0,-.05,B,B+.3,new T.MeshLambertMaterial({color:'#cbd5e1'}));
+    if(SCENE3D.glass) ring(.2,.05,B+.3,B+.3+SCENE3D.glass,new T.MeshBasicMaterial({color:'#cfeaf7',transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide}));
+    // Rows of seats: stepped rings that climb away from the boards.
+    const seat=['#334a6b','#2d4261','#283a56','#22324b'];
+    for(let k=0;k<4;k++) ring(14+k*9,6+k*9,0,2+k*4.2,new T.MeshLambertMaterial({color:seat[k]}));
+  }
+  // A pack's own scenery (volleyball's net, posts and antennas, see volleyball/src/scene3d.js).
+  if(SCENE3D.scenery) SCENE3D.scenery(walls);
+  // The arena (rig3d.js v3Arena: mirror, lights, ads, glass posts, crowd) is sized to the rink too.
+  if(V3.fx){ scene.remove(V3.fx); V3.fx.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); V3.fx=null; }
+  if(V3.mirror){ scene.remove(V3.mirror); if(V3.mirror.dispose) V3.mirror.dispose(); V3.mirror=null; }
+  v3Arena();
+}
+// A rounded rectangle in drill units as a three.js Shape (or Path for a hole), already in the
+// shape-plane coordinates that, after rotation.x=-90°, land on X and Z.
+function v3RR(x0,y0,x1,y1,r,hole){ const T=V3.T, s=hole?new T.Path():new T.Shape(), X=v3X, Y=y=>-v3Z(y);
+  r=Math.max(0,Math.min(r,(x1-x0)/2,(y1-y0)/2));
+  s.moveTo(X(x0+r),Y(y0)); s.lineTo(X(x1-r),Y(y0)); if(r) s.quadraticCurveTo(X(x1),Y(y0),X(x1),Y(y0+r));
+  s.lineTo(X(x1),Y(y1-r)); if(r) s.quadraticCurveTo(X(x1),Y(y1),X(x1-r),Y(y1));
+  s.lineTo(X(x0+r),Y(y1)); if(r) s.quadraticCurveTo(X(x0),Y(y1),X(x0),Y(y1-r));
+  s.lineTo(X(x0),Y(y0+r)); if(r) s.quadraticCurveTo(X(x0),Y(y0),X(x0+r),Y(y0));
+  return s; }
+const v3Clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function v3Resize(){ if(!V3.R) return; const r=stage.getBoundingClientRect(); if(!r.width||!r.height) return;
+  V3.R.setSize(r.width,r.height,false); V3.cam.aspect=r.width/r.height; V3.cam.updateProjectionMatrix(); V3.vh=r.height; v3LabelScale(); V3.dirty=true; }
+
+/* ---- the ice texture: the flat rink drawing, its stations and the drill's lines ---- */
+async function v3Texture(){
+  const T=TH(), E={x:-6,y:T.benches?-10:-6,w:SCENE3D.w+12,h:SCENE3D.h+(T.benches?20:12)};
+  const words=G.drill.objects.filter(o=>o.type==='text'||o.type==='number').map(o=>objMarkup(o,o.x,o.y,{noId:1})).join('');
+  const inner=rinkMarkup('v3',false,0)+stationMarkup(G.drill,0)+linesLayer.innerHTML+words;
+  const sig=E.y+'|'+inner; if(V3.texBusy){ V3.texDirty=true; return; } if(sig===V3.texSig) return; V3.texBusy=true; V3.texSig=sig;
+  const max=Math.min(V3.R.capabilities.maxTextureSize,innerWidth>900?3072:2048), W=max, H=Math.round(max*E.h/E.w);
+  const floor='#2a3547', svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${E.x} ${E.y} ${E.w} ${E.h}" width="${W}" height="${H}"><rect x="${E.x}" y="${E.y}" width="${E.w}" height="${E.h}" fill="${floor}"/>${inner}</svg>`;
+  try{ const img=await svgImg(svg), cv=V3.texCv; cv.width=W; cv.height=H; const g=cv.getContext('2d'); g.drawImage(img,0,0,W,H);
+    V3.tex.dispose(); V3.tex.needsUpdate=true; V3.ice.scale.set(E.w,E.h,1); V3.ice.position.set(v3X(E.x+E.w/2),0,v3Z(E.y+E.h/2)); V3.dirty=true; }
+  catch(e){}
+  V3.texBusy=false; if(V3.texSig!==sig) V3.texDirty=true;
+}
+
+/* ---- the drill's things: made again when the drill, its players or the settings change ---- */
+function v3Mat(c,kind){ const k=(kind||'l')+c; if(!V3.mats[k]){ const T=V3.T; V3.mats[k]=kind==='b'?new T.MeshBasicMaterial({color:c,transparent:true,opacity:.28,depthWrite:false}):new T.MeshLambertMaterial({color:c}); } return V3.mats[k]; }
+function v3Box(w,h,d,c,x=0,y=0,z=0){ const m=new V3.T.Mesh(new V3.T.BoxGeometry(w,h,d),v3Mat(c)); m.position.set(x,y,z); return m; }
+function v3Cyl(r1,r2,h,c,seg=14){ return new V3.T.Mesh(new V3.T.CylinderGeometry(r1,r2,h,seg),v3Mat(c)); }
+// A cylinder from point a to point b (sticks, net posts).
+function v3Rod(a,b,r,c){ const T=V3.T, A=new T.Vector3(...a), B=new T.Vector3(...b), m=v3Cyl(r,r,A.distanceTo(B),c,8);
+  m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize()); return m; }
+function v3Shadow(r){ const T=V3.T, m=new T.Mesh(new T.CircleGeometry(r,20),v3Mat('#000000','b')); m.rotation.x=-Math.PI/2; m.position.y=.04; m.renderOrder=1; return m; }
+// A player, goalie or coach, standing on the ice and facing +X (the way the drill's lines point).
+function v3Figure(o){
+  const T=V3.T, g=new T.Group(), off=o.type==='ref'||o.type==='linesman', coach=o.type==='coach'||off, goalie=!coach&&o.role==='G';
+  const jersey=off?OFF_JERSEY:coach?(o.color||'#334155'):(o.color||teamColor(o.team)), pants=coach?'#1f2937':'#111827', helmet=coach?'#e2e8f0':'#0f172a', skin='#e8b98f';
+  const body=new T.Group(); g.add(body); g.add(v3Shadow(goalie?2:1.5));
+  // Legs with knees: hip → thigh → knee → shin → ankle → skate. v3Leg() poses them so the
+  // blade stays flat on the ice whatever the knee and hip do.
+  const HIP=goalie?2.3:coach?2.85:2.45, legs=[]; for(const z of [-.36,.36]){ const hip=new T.Group(); hip.position.set(0,HIP,z); hip.rotation.order='XZY';
+    const knee=new T.Group(); knee.position.y=-1.3; const ankle=new T.Group(); ankle.position.y=-1.3; const wd=goalie?.9:.44, dp=goalie?.8:.44, pc=goalie?'#f8fafc':pants;
+    hip.add(v3Box(wd,1.4,dp,pc,0,-.62,0)); knee.add(v3Box(wd*.9,1.35,dp*.9,goalie?'#f8fafc':'#1f2937',0,-.65,0)); ankle.add(v3Box(1.05,.3,.36,'#0b0f17',.15,-.15,0)); ankle.add(v3Box(1.2,.06,.08,'#cbd5e1',.15,-.3,0));
+    knee.add(ankle); hip.add(knee); g.add(hip); hip.userData={knee,ankle,side:z<0?-1:1,h:HIP-.3}; legs.push(hip); }
+  const up=new T.Group(); up.position.y=HIP; body.add(up);
+  const torso=v3Cyl(goalie?1.0:.78,goalie?.86:.64,2.1,jersey); torso.position.y=1.05; up.add(torso);
+  const sh=new T.Mesh(new T.SphereGeometry(goalie?1.05:.84,16,10),v3Mat(jersey)); sh.scale.set(.85,.5,1.1); sh.position.y=2.05; up.add(sh);
+  const head=new T.Mesh(new T.SphereGeometry(.44,16,12),v3Mat(skin)); head.position.y=2.75; up.add(head);
+  const hel=new T.Mesh(new T.SphereGeometry(.48,16,10,0,Math.PI*2,0,Math.PI*.55),v3Mat(helmet)); hel.position.y=2.8; up.add(hel);
+  if(!coach){ const cage=v3Box(.08,.5,.6,goalie?'#f8fafc':'#cbd5e1',.43,2.68,0); up.add(cage); }
+  // Arms reach forward to the stick held low on the right.
+  up.add(v3Rod([0,1.95,-.85],[.95,1.05,-.45],.17,jersey)); up.add(v3Rod([0,1.95,.85],[1.05,1.15,.4],.17,jersey));
+  if(goalie){ up.add(v3Box(.35,.95,.75,'#f8fafc',1.05,1.1,-.55)); up.add(v3Box(.6,.6,.6,'#f8fafc',1.0,1.2,.6)); }
+  const stick=new T.Group(); const sc=coach?'#94a3b8':'#c08a4b', lean=goalie?-.15:coach?-.08:-.55;
+  // The stick hangs from the hands (which lean with the upper body) to a blade flat on the ice,
+  // low and out in front, so it is drawn in the unleaned body group.
+  const hand=([x,y,z])=>[x*Math.cos(lean)-y*Math.sin(lean),HIP+x*Math.sin(lean)+y*Math.cos(lean),z];
+  if(goalie){ const h=hand([1.05,1.0,-.4]); stick.add(v3Rod(h,[h[0]+.5,.3,-.2],.08,sc)); stick.add(v3Box(.2,.3,1.6,sc,h[0]+.55,.15,.4)); }
+  else { const h=hand([1.0,1.1,-.02]), bx=coach?2.5:3.1; stick.add(v3Rod(h,[bx,.2,.85],.07,sc)); stick.add(v3Box(.95,.28,.09,"#0b0f17",bx+.35,.14,.9)); }
+  if(!off) body.add(stick);
+  // Officials: black-and-white stripes, and the referee's orange armband on each arm.
+  if(off){ const sm=v3StripeMat(); up.traverse(m=>{ if(m.material===V3.mats['l'+OFF_JERSEY]) m.material=sm; });
+    if(o.type==='ref') for(const [a,b] of [[[0,1.95,-.85],[.95,1.05,-.45]],[[0,1.95,.85],[1.05,1.15,.4]]]){ const L=(f)=>a.map((v,i)=>v+(b[i]-v)*f); up.add(v3Rod(L(.25),L(.45),.21,'#f97316')); } }
+  // The label above the head: role and number (F1, D2, G), or the jersey number, like the flat view.
+  const S=v3Size(), lab=v3Label(off?(o.type==='ref'?'REF':'LINES'):innerLabel(o),off?'#111827':jersey,1/S); lab.position.y=7.4; g.add(lab); g.scale.setScalar(S);
+  up.rotation.z=lean; // skaters bend well forward at the waist
+  const e={g,legs,up,body,lean,goalie,coach,lab,mv:0,roll:0}; v3Stride(e,0,0,false,0); return e;
+}
+// Pose one leg: th = thigh swing (+ forward), side = out to the side (+ away from the body),
+// with the knee bent just enough that the blade sits on the ice, and the blade kept flat.
+function v3Leg(L,th,side){ const u=L.userData, need=u.h/Math.max(.5,Math.cos(side)), c=v3Clamp(need/1.3-Math.cos(th),-1,1), shin=-Math.acos(c);
+  L.rotation.x=-u.side*side; L.rotation.z=th; u.knee.rotation.z=shin-th; u.ankle.rotation.z=-shin; u.ankle.rotation.x=u.side*side*.6; }
+// Skating, not walking: a deep crouch, each leg pushes out to the side and back, then comes back
+// under the body for a glide; the body moves over the gliding leg with no bob. Backward skating
+// uses C-cuts (each foot sweeps out and forward). On turns the skater leans in and the outside leg
+// crosses over. mv eases 0..1 with speed; ph is the stride phase (advances with distance skated).
+function v3Stride(e,ph,mv,back,turn){ const [L,R]=e.legs, roll=e.roll=e.roll+(v3Clamp(turn,-.4,.4)*mv-e.roll)*.2;
+  if(e.goalie){ v3Leg(L,.35,.38); v3Leg(R,.35,.38); return; }
+  // 🏒 A faceoff crouch (e.crouch 0..1, faceoff3d.js): hips low, feet wide, chest over the dot.
+  const cr=e.rig?e.crouch||0:0; if(e.rig){ const y=e.HIP-cr*.22; e.up.position.y=y; for(const l of e.legs){ l.position.y=y; l.userData.h=y-.3; } }
+  if(cr>.01){ v3Leg(L,(e.coach?.12:.62)*(1-cr)+cr*.8,.06+cr*.25); v3Leg(R,(e.coach?.12:.62)*(1-cr)+cr*.8,.06+cr*.25); e.up.position.z=0; e.up.rotation.x=0; for(const l of e.legs) l.position.z=l.userData.side*(.36+cr*.12); e.up.rotation.z=e.lean-cr*.12; e.up.rotation.y=0; return; }
+  const base=e.coach?.12:.62, u=((ph/(2*Math.PI))%1+1)%1;
+  // Each leg pushes for 40% of its half-cycle, then glides back under the body.
+  const push=k=>{ const x=(u-k*.5+1)%1; return x<.4?Math.sin(Math.PI*x/.4):0; }, pl=push(0)*mv, pr=push(1)*mv;
+  if(back){ v3Leg(L,base*.7+pl*.45,.08+pl*.5); v3Leg(R,base*.7+pr*.45,.08+pr*.5); }
+  else {
+    // Crossover: on a turn the outside leg comes over in front of the inside one while it recovers.
+    const xo=Math.abs(roll)>.12?Math.min(1,(Math.abs(roll)-.12)*4):0, outL=roll<0, rec=k=>{ const x=(u-k*.5+1)%1; return x>=.45&&x<.95?Math.sin(Math.PI*(x-.45)/.5):0; };
+    v3Leg(L,base-pl*.7,.06+pl*.45-(outL?xo*rec(0)*.35:0)); v3Leg(R,base-pr*.7,.06+pr*.45-(!outL?xo*rec(1)*.35:0)); }
+  // Weight over the gliding leg (a sideways shift, not up and down), and a lean into turns.
+  const shift=(pr-pl)*.28; e.up.position.z=shift; e.up.rotation.x=-roll*.9+(pr-pl)*.05;
+  for(const l of e.legs) l.position.z=(l.userData.side*.36)+shift*.4;
+  e.up.rotation.z=e.lean+(back?.3*mv:0); e.up.rotation.y=(pl-pr)*.12; }
+const OFF_JERSEY='#fafafb', V3_HOLD=.27; // V3_HOLD: the part of a shot's time the puck waits on the blade (3D only)
+function v3StripeMat(){ if(!V3.stripeMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=64; cv.height=8; const x=cv.getContext('2d'); x.fillStyle='#f8fafc'; x.fillRect(0,0,64,8); x.fillStyle='#111827'; for(let i=0;i<64;i+=16) x.fillRect(i,0,8,8);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(2,1); V3.stripeMat=new T.MeshLambertMaterial({map:t}); } return V3.stripeMat; }
+const v3Size=()=>1.25*(SCENE3D.scale||1)*Math.max(.7,+G.settings.size||1); // scale: drill units per foot (volleyball's are 12 cm)
+function v3Label(text,bg,inv=1){ const T=V3.T, cv=document.createElement('canvas'), x=cv.getContext('2d'), fs=44; x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`;
+  const w=Math.max(64,Math.ceil(x.measureText(text).width)+34); cv.width=w; cv.height=64;
+  x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; x.fillStyle=bg; x.strokeStyle='rgba(255,255,255,.95)'; x.lineWidth=5;
+  x.beginPath(); x.roundRect?x.roundRect(3,3,w-6,58,26):x.rect(3,3,w-6,58); x.fill(); x.stroke();
+  x.fillStyle=textOn(bg); x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,w/2,34);
+  const tex=new T.CanvasTexture(cv); tex.colorSpace=T.SRGBColorSpace; const sp=new T.Sprite(new T.SpriteMaterial({map:tex,sizeAttenuation:false,depthTest:false,transparent:true}));
+  sp.renderOrder=10; sp.userData.aspect=w/64; sp.userData.inv=inv; v3LabelOne(sp); return sp; }
+// Labels keep the same size on screen (about 20 px tall) however far the camera is.
+function v3LabelOne(sp){ const P=1/Math.tan(V3.cam.fov*Math.PI/360), h=Math.max(16,Math.min(22,(V3.vh||600)/28)), s=(2*h/(V3.vh||600))/P*sp.userData.inv; sp.scale.set(s*sp.userData.aspect,s,1); }
+function v3LabelScale(){ for(const e of V3.objs.values()) if(e.lab) v3LabelOne(e.lab); }
+function v3Puck(){ if(SCENE3D.ball) return SCENE3D.ball({type:'puck'}); const m=v3Cyl(.5,.5,.28,'#0b0f17',18); m.position.y=.14; const g=new V3.T.Group(); g.add(m); return g; }
+// A hockey net (or a goal, from SCENE3D.goal), opening facing +X: posts and crossbar in front,
+// netting going back and down.
+function v3Net(scale=1){ const T=V3.T, n=SCENE3D.goal||{w:6,h:4,d:3.4,color:'#c8102e'}, g=new T.Group(), hw=n.w/2, H=n.h, D=n.d, top=D*.42, c=n.color||'#c8102e';
+  if(!V3.netMat){ const cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d'); x.strokeStyle='#ffffff'; x.lineWidth=3; for(let i=0;i<=64;i+=8){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,64); x.moveTo(0,i); x.lineTo(64,i); x.stroke(); }
+    const t=new T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; t.repeat.set(.75,.75); /* 1000 = RepeatWrapping; texture coordinates are in feet */ V3.netMat=new T.MeshLambertMaterial({map:t,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false,alphaTest:.05}); V3.netMat.color.set('#f1f5f9'); }
+  const side=new T.Shape(); side.moveTo(0,0); side.lineTo(-D,0); side.lineTo(-D,H*.25); side.lineTo(-top,H); side.lineTo(0,H); side.closePath();
+  for(const z of [-hw,hw]){ const m=new T.Mesh(new T.ShapeGeometry(side),V3.netMat); m.position.z=z; g.add(m); }
+  // A flat panel of netting from (x0,y0) to (x1,y1) in the net's side view, as wide as the net.
+  const panel=(x0,y0,x1,y1)=>{ const L=Math.hypot(x1-x0,y1-y0), m=new T.Mesh(v3UvFeet(new T.PlaneGeometry(L,n.w),L,n.w),V3.netMat); m.position.set((x0+x1)/2,(y0+y1)/2,0); m.rotation.set(Math.PI/2,0,Math.atan2(y1-y0,x1-x0),'ZYX'); return m; };
+  g.add(panel(0,H,-top,H)); g.add(panel(-top,H,-D,H*.25)); g.add(panel(-D,H*.25,-D,0));
+  g.add(v3Rod([0,0,-hw],[0,H,-hw],.14,c)); g.add(v3Rod([0,0,hw],[0,H,hw],.14,c)); g.add(v3Rod([0,H,-hw],[0,H,hw],.14,c));
+  g.add(v3Rod([0,.08,-hw],[-D,.08,-hw*.85],.1,'#e2e8f0')); g.add(v3Rod([0,.08,hw],[-D,.08,hw*.85],.1,'#e2e8f0')); g.add(v3Rod([-D,.08,-hw*.85],[-D,.08,hw*.85],.1,'#e2e8f0'));
+  g.scale.setScalar(scale); return g; }
+// Plane texture coordinates in feet, like ShapeGeometry's, so the net's mesh is the same size everywhere.
+function v3UvFeet(g,w,h){ const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*w,uv.getY(i)*h); return g; }
+function v3Resurfacer(o){ const T=V3.T, g=new T.Group(), st=o.style||'classic', cab=o.color||(st==='trail'?'#16a34a':st==='stripe'?teamColor('A'):'#1d4ed8');
+  g.add(v3Shadow(5.5)); g.add(v3Box(12.6,3.6,7.2,'#f8fafc',.2,2.5,0)); g.add(v3Box(12.7,.7,7.3,cab,.2,1.4,0));
+  g.add(v3Box(3.6,3.6,4.6,cab,4.3,5.6,0)); g.add(v3Box(1.6,1.1,7.8,'#475569',-6.8,.6,0));
+  for(const [x,z] of [[4.8,3.6],[4.8,-3.6],[-3.6,3.6],[-3.6,-3.6]]){ const w=v3Cyl(.95,.95,.6,'#111827',16); w.rotation.x=Math.PI/2; w.position.set(x,.95,z); g.add(w); }
+  return {g}; }
+function v3Thing(o){ const T=V3.T;
+  if(SCENE3D.figure&&(o.type==='player'||o.type==='coach')) return SCENE3D.figure(o); // court sports: court3d.js
+  if(SCENE3D.ball&&(o.type==='puck'||o.type==='pucks')) return {g:SCENE3D.ball(o)};
+  if(SCENE3D.thing){ const r=SCENE3D.thing(o); if(r!==undefined) return r; } // a pack's own gear (football's goalposts, dummies, sleds), placed by the pack; null: not drawn
+  if(o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='linesman'){ const look=v3Look();
+    if(look==='lifelike'&&V3.model) return v3FigureLifelike(o); if(look==='lifelike') v3LoadModel();
+    return look==='simple'?v3Figure(o):v3FigureDetailed(o); }
+  if(o.type==='puck') return {g:v3Puck()};
+  if(o.type==='pucks'){ const g=new T.Group(); for(const [a,b] of [[0,0],[1.6,.4],[-1.5,.6],[.5,1.7],[-.6,-1.6],[1.2,-1.3],[-1.6,-.9]]){ const p=v3Puck(); p.scale.setScalar(.8); p.position.set(a,0,b); g.add(p); } return {g}; }
+  if(o.type==='cone'){ const g=new T.Group(), m=new T.Mesh(new T.ConeGeometry(.75,1.7,18),v3Mat(o.color||'#f97316')); m.position.y=.85; g.add(m); g.add(v3Box(1.6,.12,1.6,o.color||'#f97316',0,.06,0)); return {g}; }
+  if(o.type==='tire'){ const g=new T.Group(), m=new T.Mesh(new T.TorusGeometry(1.8,.6,10,24),v3Mat(o.color||'#1f2937')); m.rotation.x=Math.PI/2; m.position.y=.6; g.add(m); return {g}; }
+  if(o.type==='stick'){ const g=new T.Group(); g.add(v3Box(6.6,.12,.18,o.color||'#92400e',-.7,.08,0)); g.add(v3Box(1.6,.14,.4,'#111827',3.2,.08,.25)); return {g}; }
+  if(o.type==='bumper'){ const g=new T.Group(); g.add(v3Box(6,1.1,2,o.color||'#facc15',0,.55,0)); return {g}; }
+  if(o.type==='net') return {g:v3Net(o.scale||1)};
+  if(o.type==='resurfacer') return v3Resurfacer(o);
+  return null; // text and numbers are drawn on the ice
+}
+function v3Rebuild(){
+  const T=V3.T; if(V3.group) V3.scene.remove(V3.group); for(const e of V3.objs.values()) e.g.traverse(m=>{ if(m.geometry) m.geometry.dispose(); });
+  V3.objs.clear(); V3.ghosts=[]; const grp=new T.Group(); V3.group=grp; V3.scene.add(grp);
+  if(G.drill.nets!==false) for(const n of SCENE3D.nets||[]){ const m=v3Net(1); m.position.set(v3X(n.x),0,v3Z(n.y)); m.rotation.y=-(n.rot||0)*Math.PI/180; grp.add(m); }
+  for(const o of G.drill.objects){ const e=v3Thing(o); if(!e) continue; e.o=o; grp.add(e.g); V3.objs.set(o.id,e);
+    if(o.type==='net'||o.type==='stick'||o.type==='bumper'||o.type==='tire'){ e.g.position.set(v3X(o.x),0,v3Z(o.y)); e.g.rotation.y=-(o.rot||0)*Math.PI/180; } }
+  // Ring under whoever has the puck, like the glow in the flat view.
+  V3.hlMat=V3.hlMat||new T.MeshBasicMaterial({color:'#facc15',transparent:true,opacity:.8,depthWrite:false});
+  for(const e of V3.objs.values()) if(e.legs){ const r=new T.Mesh(new T.RingGeometry(1.7,2.3,28),V3.hlMat); r.rotation.x=-Math.PI/2; r.position.y=.06; r.renderOrder=2; r.visible=false; e.g.add(r); e.ring=r; }
+  v3CastAll(grp); // shadows from everything solid; labels, rings and blob shadows stay out of the mirror
+  // Which way each player faces before anything moves: along their first line, else toward the far end.
+  V3.face=new Map(); try{ for(const st of buildTimeline()) for(const tr of st.tracks) if(tr.actor&&!V3.face.has(tr.actor)){ const p=at(tr.S,Math.min(2,tr.S.len)); let a=Math.atan2(p.ty,p.tx); if(tr.l.kind==='back') a+=Math.PI; V3.face.set(tr.actor,a); } }catch(e){}
+  V3.head.clear(); V3.prev.clear(); V3.ballY.clear(); V3.lastF=undefined; V3.dirty=true; V3.foTags=undefined;
+}
+function v3Ghost(i,puck){ let e=V3.ghosts[i]; if(e&&e.puck!==puck){ V3.group.remove(e.g); e=null; }
+  if(!e){ const T=V3.T, g=puck?v3Puck():new T.Group(); if(!puck){ const m=new T.Mesh(new T.RingGeometry(1.8,2.3,28),new T.MeshBasicMaterial({color:'#e2e8f0',transparent:true,opacity:.75,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=.06; g.add(m); }
+    g.traverse(m=>{ if(m.geometry&&m.geometry.type==='RingGeometry') m.layers.set(1); else if(m.isMesh) m.castShadow=true; }); e={g,puck}; V3.ghosts[i]=e; V3.group.add(g); } e.g.visible=true; return e; }
+
+/* ---- each frame: put everything where the flat animation has it ---- */
+const v3Ang=(a,b,k)=>{ let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
+function v3Sync(){
+  const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+G.settings.size+G.settings.labelMode+v3Look()+!!V3.model+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
+  if(sig!==V3.sig){ V3.sig=sig; V3.texDirty=true; v3Rebuild(); }
+  if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
+  const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
+  const st=G.A&&G.A.steps[G.A.si], prog=new Map(), kind=new Map(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
+  let fo=null;
+  V3.acts=acts; // test hook
+  if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), k=tr.l.kind;
+    if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); } else gk.push(k);
+    const key=tr.actor||'g'+(gk.length-1);
+    if(KIND[k]&&KIND[k].hold&&F){ fo={tr,f,key}; continue; } // 🏒 faceoff: faceoff3d.js places the puck
+    if(k==='carry'&&!tr.puck) gk.push('puck');
+    // 🏒 Shots and passes: the player at the start of the line winds up and follows through. In 3D
+    // a shot's puck waits on the blade for the wind-up, then flies the rest of the line faster.
+    const shot=k==='shot'||k==='rebound', pass=k==='pass'||k==='bank'||k==='onetimer', ak=SCENE3D.acts?SCENE3D.acts[k]:shot?'shot':pass?'pass':null, hk=shot||!!(SCENE3D.hold&&SCENE3D.hold[k]); // hk: the ball waits for the wind-up (a pack's SCENE3D.hold adds kinds, like volleyball's serve)
+    // SCENE3D.lift(kind, f, track): a pack's ball height along a line (volleyball's arcs), in drill units.
+    const lf=SCENE3D.lift&&!isSkate(k)?((x,raw)=>{ const y=SCENE3D.lift(k,x,tr,raw); if(y!=null){ lift.set(key,y); V3.ballY.set(key,y); } }):null;
+    if(ak&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0]; let who=null, bd=6*Math.max(1,G.settings.size);
+      for(const o of G.drill.objects) if(o.type==='player'||o.type==='coach'){ const q=F.pos[o.id]||o, d=Math.hypot(q.x-p0.x,q.y-p0.y); if(d<bd){ bd=d; who=o.id; } }
+      if(who) acts.set(who,{kind:ak,w:f});
+      if(hk&&who&&f<V3_HOLD){ hold.set(key,{x:p0.x,y:p0.y}); if(lf) lf(0,f); continue; } }
+    const fs=hk?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;
+    if(hk&&fs!==f&&f<1){ const q=at(tr.S,fs*tr.S.len); hold.set(key,{x:q.x,y:q.y}); }
+    if(lf){ if(F&&t>=(tr.delay||0)) lf(fs,f); }
+    else if(shot&&fs>0&&fs<1) lift.set(key,2.4*Math.sin(Math.PI*fs*.8)); } }
+  fo=v3FoFind(fo,F); V3.fo=fo; // test hook
+  for(const e of V3.objs.values()){ const o=e.o; if(!e.legs&&o.type!=='puck'&&o.type!=='pucks'&&o.type!=='cone'&&o.type!=='resurfacer') continue;
+    const p=hold.get(o.id)||(F&&F.pos[o.id])||o; e.g.position.set(v3X(p.x),lift.get(o.id)??(SCENE3D.rest&&o.type==='puck'?SCENE3D.rest(o,p,F,o.id):0),v3Z(p.y));
+    if(o.type==='resurfacer'){ e.g.rotation.y=-((p.rot??o.rot)||0)*Math.PI/180; continue; }
+    if(!e.legs) continue;
+    const q=V3.prev.get(o.id); let h=V3.head.get(o.id); if(h===undefined) h=V3.face.has(o.id)?V3.face.get(o.id):(o.role==='G'?(o.x>SCENE3D.w/2?Math.PI:0):(o.type==='coach'||o.type==='ref'||o.type==='linesman')?Math.atan2(SCENE3D.h/2-o.y,SCENE3D.w/2-o.x):(o.team==='B'?Math.PI:0));
+    let speed=0, turn=0; const h0=h;
+    if(q&&F){ const dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); speed=d; if(d>.02){ let a=Math.atan2(dy,dx); if(kind.get(o.id)==='back') a+=Math.PI; h=v3Ang(h,a,.35); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; turn=(v3Ang(h0,a,1)-h0)/Math.max(d,.3)*2.2; }
+      e.phase=(e.phase||0)+Math.min(d,3)*.36; }
+    if(!F){ V3.head.delete(o.id); h=V3.face.has(o.id)?V3.face.get(o.id):h; e.phase=0; }
+    e.fo=fo&&fo.who.get(o.id)||null; if(e.fo){ h=e.fo.h; v3FoSpot(e); } // the official and the two centers face the dot
+    V3.head.set(o.id,h); V3.prev.set(o.id,{x:p.x,y:p.y}); e.g.rotation.y=-h;
+    // Skating strides while moving; they ease in and out so a stop glides to the ready crouch.
+    // A goalie standing in the net turns to face the puck.
+    if(e.goalie&&F&&!(speed>.02)){ let best=null, bd=1e9; const pk=G.drill.objects.filter(q=>q.type==='puck').map(q=>hold.get(q.id)||F.pos[q.id]||q).concat(F.ghosts.filter(g=>g.puck));
+      for(const q of pk){ const d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd&&d>2){ bd=d; best=q; } }
+      if(best&&bd<90){ const a=Math.atan2(best.y-p.y,best.x-p.x); h=v3Ang(h,a,.12); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; V3.head.set(o.id,h); e.g.rotation.y=-h; } }
+    e.crouch=e.fo?v3FoCrouch(e.fo):0;
+    if(fresh||!(G.A&&G.A.playing)) e.mvT=speed>.02&&!e.goalie?1:0; /* a repeated frame is not a stop */ e.mv+=((e.mvT||0)-e.mv)*.15; if(e.mv>.01||Math.abs(e.roll)>.01) V3.moving=true; if(e.pose){ if(e.pose(e,{ph:e.phase||0,mv:e.mv,back:kind.get(o.id)==='back',turn,act:acts.get(o.id),kind:kind.get(o.id),f:prog.get(o.id)||0})) V3.moving=true; } else v3Stride(e,e.phase||0,e.mv,kind.get(o.id)==='back',turn);
+    if(e.rig){ const has=!!(F&&F.hl&&F.hl.has(o.id)), act=acts.get(o.id); v3Upper(e,{has,act,t:clock,ph:e.phase||0}); if(has||act) V3.moving=true; }
+    if(e.rig&&e.fo){ v3FoPose(e); if(G.A&&G.A.playing) V3.moving=true; }
+  }
+  const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
+  for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
+  if(fo) v3FoPuck(fo);
+  if(SCENE3D.frame) SCENE3D.frame(F); // a pack's last word on the frame (baseball places its ball here)
+  v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
+}
+
+/* ---- camera: presets and drag to orbit, pinch or scroll to zoom, two fingers to move ---- */
+// The camera sits on a sphere around ctl.t: r away, phi down from straight overhead, theta
+// around (0 = from the bottom boards, where TV cameras are; the benches are at the top).
+V3.ctl={t:{x:0,y:0,z:0},r:250,phi:1,theta:0};
+function v3Bounds(){ const b=getView(G.drill.view||'full'); const y0=Math.max(0,b.y), y1=Math.min(SCENE3D.h,b.y+b.h), x0=Math.max(0,b.x), x1=Math.min(SCENE3D.w,b.x+b.w); return {x0,x1,y0,y1,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0}; }
+// The net the drill attacks: the one its view shows, else the one more lines end near.
+function v3AttackEnd(){ const v=G.drill.view||'full'; if(v==='half'||v==='zone') return 1; if(v==='halfL'||v==='zoneL') return -1;
+  let L=0, Rr=0; for(const l of G.drill.lines){ const e=l.points[l.points.length-1]; if(e.x<SCENE3D.w*.3) L++; else if(e.x>SCENE3D.w*.7) Rr++; } return L>Rr?-1:1; }
+const v3DefaultPreset=()=>{ const r=stage.getBoundingClientRect(); if(SCENE3D.preset) return SCENE3D.preset; return r.height>r.width*1.05&&(G.drill.view||'full')==='full'?'end':'tv'; };
+function v3Preset(name,smooth){
+  const b=v3Bounds(), c=V3.cam, vf=c.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*c.aspect); let to;
+  if(name==='pov'){ if(!V3.pov||!V3.objs.has(V3.pov)){ V3.preset='pov'; v3BarState(); toast('👁 Tap a player to see the drill through their eyes'); } return; }
+  V3.pov=null;
+  if(SCENE3D.cams&&SCENE3D.cams[name]) to=SCENE3D.cams[name](b,hf,vf); // a pack's own cameras (baseball's catcher and center field)
+  else if(name==='goalie'){ if(V3.preset==='goalie'&&smooth) V3.goalEnd=-V3.goalEnd; else V3.goalEnd=v3AttackEnd();
+    const n=(SCENE3D.nets||[]).slice().sort((a,b2)=>(a.x-b2.x)*V3.goalEnd)[1]||{x:SCENE3D.w*.95,y:SCENE3D.h/2}, dir=n.x>SCENE3D.w/2?-1:1, sc=SCENE3D.scale||1, eye={x:v3X(n.x)+dir*(SCENE3D.goalieBack||3),y:5.2*sc,z:v3Z(n.y)}, look={x:v3X(n.x)+dir*70*sc,y:2.6*sc,z:v3Z(n.y)};
+    to=v3FromTo(eye,look); }
+  else if(name==='top'){ const r=Math.max((b.w/2)/Math.tan(hf/2),(b.h/2)/Math.tan(vf/2))*1.06; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)},r,phi:.0015,theta:0}; }
+  else if(name==='end'){ const end=-v3AttackEnd(), phi=.95, r=Math.max((b.h/2+8)/Math.tan(hf/2),(b.w*.5)/Math.tan(vf/2))*(SCENE3D.endZoom||1); to={t:{x:v3X(b.cx)-end*b.w*.08,y:0,z:v3Z(b.cy)},r:v3Clamp(r,40,520),phi,theta:end*Math.PI/2}; }
+  else { const phi=.98, r=((b.w/2+6)/Math.tan(hf/2))*.97; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)+4},r:v3Clamp(r,40,620),phi,theta:0}; name='tv'; }
+  V3.preset=name; v3BarState();
+  if(!smooth){ V3.ctl=to; V3.tw=null; } else { const f=V3.ctl; V3.tw={from:{t:{...f.t},r:f.r,phi:f.phi,theta:f.theta},to,t0:performance.now(),dur:650}; }
+  V3.dirty=true; }
+function v3FromTo(eye,look){ const dx=eye.x-look.x, dy=eye.y-look.y, dz=eye.z-look.z, r=Math.hypot(dx,dy,dz); return {t:{...look},r,phi:Math.acos(dy/r),theta:Math.atan2(dx,dz)}; }
+function v3CamStep(){
+  const fov=V3.preset==='pov'?72:40; /* a wide helmet-cam lens in a player's eyes */ if(V3.cam.fov!==fov){ V3.cam.fov=fov; V3.cam.updateProjectionMatrix(); v3LabelScale(); V3.dirty=true; }
+  if(V3.preset==='pov'){ if(V3.pov) v3PovCam(); return; }
+  if(V3.tw){ const w=V3.tw, k=Math.min(1,(performance.now()-w.t0)/w.dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, L=(a,b)=>a+(b-a)*e;
+    V3.ctl={t:{x:L(w.from.t.x,w.to.t.x),y:L(w.from.t.y,w.to.t.y),z:L(w.from.t.z,w.to.t.z)},r:Math.exp(L(Math.log(w.from.r),Math.log(w.to.r))),phi:L(w.from.phi,w.to.phi),theta:v3Ang(w.from.theta,w.to.theta,e)};
+    if(k>=1) V3.tw=null; V3.dirty=true; }
+  const c=V3.ctl, s=Math.sin(c.phi); V3.cam.position.set(c.t.x+c.r*s*Math.sin(c.theta),c.t.y+c.r*Math.cos(c.phi),c.t.z+c.r*s*Math.cos(c.theta)); V3.cam.lookAt(c.t.x,c.t.y,c.t.z);
+  v3FoCam(c.t); // 🏒 a low close-up on the dot for a faceoff, then back
+}
+// Hide a figure the camera is inside of (the goalie, in Goalie view), so the view is the goalie's own.
+function v3Near(){ const c=V3.cam.position, pov=V3.preset==='pov'&&V3.pov; for(const e of V3.objs.values()) if(e.legs){ const p=e.g.position, v=pov?e.o.id!==pov:!(c.y<12&&Math.hypot(c.x-p.x,c.z-p.z)<6); if(e.g.visible!==v){ e.g.visible=v; V3.dirty=true; } } }
+function v3Down(e){ e.preventDefault(); V3.R.domElement.setPointerCapture&&V3.R.domElement.setPointerCapture(e.pointerId); V3.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,shift:e.shiftKey,x0:e.clientX,y0:e.clientY,t0:performance.now()}); V3.multi=V3.ptr.size>1; V3.tw=null; V3.pinch=null; $('#v3hint').classList.add('off'); }
+function v3Move(e){ const p=V3.ptr.get(e.pointerId); if(!p) return; const dx=e.clientX-p.x, dy=e.clientY-p.y, c=V3.ctl, H=V3.vh||600;
+  if(V3.ptr.size===1&&V3.preset==='pov'){ V3.povYaw+=dx*Math.PI/H; V3.povPitch=v3Clamp(V3.povPitch-dy*Math.PI/H*.7,-.9,.7); }
+  else if(V3.ptr.size===1){ if(p.b===2||p.shift||e.shiftKey||e.altKey) v3Pan(dx,dy); else { c.theta-=dx*2.2*Math.PI/H*.55; c.phi=v3Clamp(c.phi-dy*Math.PI/H*.9,.0015,1.53); } }
+  else if(V3.ptr.size===2){ const [a,b]=[...V3.ptr.entries()]; const other=a[0]===e.pointerId?b[1]:a[1];
+    const d0=Math.hypot(p.x-other.x,p.y-other.y), d1=Math.hypot(e.clientX-other.x,e.clientY-other.y); if(d0>4&&d1>4) c.r=v3Clamp(c.r*d0/d1,6,700); v3Pan(dx/2,dy/2); }
+  p.x=e.clientX; p.y=e.clientY; V3.dirty=true; }
+// A quick tap that hardly moved picks a player to ride along with.
+function v3Up(e){ const p=V3.ptr.get(e.pointerId); V3.ptr.delete(e.pointerId);
+  if(p&&e.type==='pointerup'&&!V3.multi&&p.b===0&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&performance.now()-p.t0<450) v3Tap(e.clientX,e.clientY);
+  if(!V3.ptr.size) V3.multi=false; }
+function v3Pan(dx,dy){ const c=V3.ctl, H=V3.vh||600, k=2*c.r*Math.tan(V3.cam.fov*Math.PI/360)/H, ct=Math.cos(c.theta), st=Math.sin(c.theta), fwd=c.phi<.05?1:1/Math.max(.35,Math.cos(Math.PI/2-c.phi));
+  // Right on screen is (cos θ, 0, −sin θ); "up" on screen moves the target away from the camera along the ice.
+  c.t.x=v3Clamp(c.t.x-dx*k*ct-dy*k*st*fwd,-SCENE3D.w,SCENE3D.w); c.t.z=v3Clamp(c.t.z+dx*k*st-dy*k*ct*fwd,-SCENE3D.h*1.5,SCENE3D.h*1.5); }
+
+/* ---- 👁 Player's eye: tap a player to see the drill from their helmet ---- */
+// The camera rides at the player's eye height and looks the way they face (their direction of
+// travel, reversed on Backward lines). Drag to look around; double-tap to look straight again.
+function v3Tap(x,y){ const r=V3.R.domElement.getBoundingClientRect(), T=V3.T, v=new T.Vector3(); let best=null, bd=38;
+  for(const e of V3.objs.values()){ if(!e.legs||!e.g.visible) continue; for(const h of [2.5,5]){ v.set(e.g.position.x,h*v3Size()/1.25,e.g.position.z).project(V3.cam); if(v.z>1) continue;
+    const d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y); if(d<bd){ bd=d; best=e; } } }
+  if(best) v3Pov(best.o.id); else if(V3.preset==='pov') toast('Tap a player to ride along with them'); }
+function v3Pov(id){ $('#v3hint').classList.add('off'); V3.pov=id; V3.povYaw=0; V3.povPitch=0; V3.povH=undefined; V3.tw=null; V3.preset='pov'; v3BarState(); V3.dirty=true;
+  const e=V3.objs.get(id); toast(`👁 Seeing what ${e?v3Name(e.o):'the player'} sees. Tap TV, End, Goalie or Top to leave`); }
+const v3Name=o=>o.type==='ref'?'the referee':o.type==='linesman'?'the linesman':o.type==='coach'?'the coach':innerLabel(o);
+function v3PovCam(){ const e=V3.objs.get(V3.pov); if(!e){ V3.pov=null; v3Preset('tv',true); return; }
+  const p=e.g.position, h=V3.head.get(V3.pov)??V3.face.get(V3.pov)??0; V3.povH=V3.povH===undefined?h:v3Ang(V3.povH,h,.18);
+  const a=V3.povH+V3.povYaw, eye=5.35*v3Size()/1.25*(e.goalie?.85:1), fx=Math.cos(a), fz=Math.sin(a), pt=-.12+V3.povPitch;
+  V3.cam.position.set(p.x+fx*.6,eye,p.z+fz*.6); V3.cam.lookAt(p.x+fx*40,eye+Math.tan(pt)*40,p.z+fz*40);
+  if(Math.abs(v3Ang(V3.povH,h,1)-V3.povH)>.002) V3.dirty=true; }
+function v3BarState(){ document.querySelectorAll('#v3bar button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===V3.preset));
+  const b=$('#v3bar [data-v="pov"]'); if(b){ const e=V3.preset==='pov'&&V3.objs.get(V3.pov); b.textContent=e?'👁 '+(e.o.type==='ref'?'Ref':e.o.type==='linesman'?'Linesman':innerLabel(e.o)):'👁 Player'; }
+  const h=$('#v3bar [data-act="v3hl"]'); if(h) h.textContent='✨ '+V3_HL_NAMES[v3HlStyle()];
+  const lk=$('#v3bar [data-act="v3look"]'); if(lk) lk.textContent='🧍 '+LOOK3D_NAMES[v3Look()];
+  if(SCENE3D.barState) SCENE3D.barState(); }
+
+/* ---- ✨ Highlights in 3D: the same styles as the flat view (G.settings.hlStyle) ---- */
+// glow: the yellow ring under the puck carrier. ring: a spinning ring and a marker over the
+// carrier, and a dashed pass lane to the teammate the puck is going to. pressure: an arc on the
+// carrier's ring toward the nearest opponent, yellow to red as they close in, and the receiver
+// green when open. spotlight: the arena dims and lights pick out the carrier and receiver.
+// The setting is hlStyle ('off', 'glow', 'ring', 'pressure', 'focus'); before it existed, the
+// hlPuck checkbox was on or off. ✨ steps through the styles and keeps hlPuck in step.
+const V3_HL=['glow','ring','pressure','focus','off'], V3_HL_NAMES={glow:'Glow',ring:'Ring',pressure:'Pressure',focus:'Spotlight',off:'Off'};
+// 🧍 Players' look, Lifelike → Detailed → Simple (settings.look3d; rig3d.js).
+ACT.v3look=()=>{ const i=LOOKS3D.indexOf(v3Look()), l=LOOKS3D[(i+1)%LOOKS3D.length]; G.settings.look3d=l; saveSettings(); V3.sig=''; v3BarState(); V3.dirty=true;
+  toast('Players: '+LOOK3D_NAMES[l]+(l==='lifelike'&&!V3.model&&!V3.modelFailed?' (loading…)':'')); if(l==='lifelike') v3LoadModel(); };
+const v3HlStyle=()=>{ const s=hlStyle(); return V3_HL.includes(s)?s:'glow'; };
+ACT.v3hl=()=>{ const i=V3_HL.indexOf(v3HlStyle()), s=V3_HL[(i+1)%V3_HL.length]; G.settings.hlStyle=s; G.settings.hlPuck=s!=='off'; saveSettings();
+  if(G.A){ G.A.shownSi=-1; animDraw(); } v3BarState(); V3.lastF=undefined; V3.dirty=true;
+  toast(s==='off'?'Highlight off':'Highlight: '+V3_HL_NAMES[s]+(G.A?'':' (press Play to see it)')); };
+const v3HlCol=o=>o.type==='coach'?(o.color||'#334155'):(o.color||teamColor(o.team));
+function v3HlMat(c,op=1){ const k='hl'+c+op; if(!V3.mats[k]) V3.mats[k]=new V3.T.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,side:V3.T.DoubleSide}); return V3.mats[k]; }
+function v3HlGeo(k,make){ V3.hlGeo=V3.hlGeo||new Map(); if(!V3.hlGeo.has(k)) V3.hlGeo.set(k,make()); return V3.hlGeo.get(k); }
+// A flat ring (or arc) on the ice at (x,z): radius r, width w, from angle a0 for len radians.
+function v3HlRing(x,z,r,w,mat,a0=0,len=Math.PI*2,y=.07){ const T=V3.T, q=n=>Math.round(n*20)/20;
+  const m=new T.Mesh(v3HlGeo(['r',q(r),q(w),q(a0),q(len)].join(),()=>new T.RingGeometry(r,r+w,48,1,q(a0),q(len))),mat); m.rotation.x=-Math.PI/2; m.position.set(x,y,z); m.renderOrder=3; V3.hlG.add(m); return m; }
+function v3HlDashes(x,z,r,w,mat,n,spin){ for(let i=0;i<n;i++) v3HlRing(x,z,r,w,mat,spin+i*2*Math.PI/n,Math.PI*2/n*.62); }
+function v3HlLane(a,b,mat,t){ const T=V3.T, dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz), seg=1.6, gap=1.1, off=(t*6)%(seg+gap);
+  for(let s=off;s<L-.5;s+=seg+gap){ const e=Math.min(L,s+seg), m=new T.Mesh(v3HlGeo('lane',()=>new T.PlaneGeometry(1,.55)),mat); m.scale.x=e-s; m.rotation.set(-Math.PI/2,0,-Math.atan2(dz,dx)); m.position.set(a.x+dx*(s+e)/2/L,.08,a.z+dz*(s+e)/2/L); m.renderOrder=3; V3.hlG.add(m); } }
+function v3HlGlow(){ if(!V3.glowMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=128; const x=cv.getContext('2d'), g=x.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,'rgba(255,236,170,.85)'); g.addColorStop(.5,'rgba(255,220,120,.35)'); g.addColorStop(1,'rgba(255,220,120,0)'); x.fillStyle=g; x.fillRect(0,0,128,128);
+    const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; V3.glowMat=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}); } return V3.glowMat; }
+function v3Highlights(F){
+  const T=V3.T; if(!V3.hlG){ V3.hlG=new T.Group(); V3.scene.add(V3.hlG); } V3.hlG.clear();
+  const st=v3HlStyle(), focus=st==='focus'&&F&&F.hl&&F.hl.size;
+  if(st==='off') F=null;
+  for(const e of V3.objs.values()) if(e.ring) e.ring.visible=!!(F&&F.hl&&F.hl.has(e.o.id)&&st==='glow');
+  v3Spot(focus?F:null);
+  if(!F||!F.hl||!F.hl.size||st==='glow') return;
+  const S=v3Size(), rr=2.1*S, t=Math.max(0,G.A?G.A.t:0), pulse=.5+.5*Math.sin(t*6), carriers=F.hl, rec=hlReceivers(carriers,G.A);
+  const P=id=>{ const e=V3.objs.get(id); return e?e.g.position:null; }, O=id=>V3.objs.get(id)?.o;
+  if(st==='ring'){
+    for(const id of carriers){ const p=P(id), o=O(id); if(!p) continue; const c=v3HlCol(o);
+      v3HlRing(p.x,p.z,rr-.2,1.1*S,v3HlMat('#ffffff',.55)); v3HlDashes(p.x,p.z,rr+.9*S,.7*S,v3HlMat(c,.95),3,t*1.4);
+      v3HlRing(p.x,p.z,rr+2.1*S+pulse*1.2*S,.35*S,v3HlMat(c,.55-.4*pulse));
+      const mk=new T.Mesh(v3HlGeo('mk',()=>new T.ConeGeometry(.75,1.4,20)),v3HlMat(c,.95)); mk.rotation.x=Math.PI; mk.scale.setScalar(S); mk.position.set(p.x,6.9*S+.4*pulse,p.z); V3.hlG.add(mk); }
+    for(const id of rec){ const p=P(id), o=O(id); if(!p) continue; const c=v3HlCol(o);
+      v3HlRing(p.x,p.z,rr,1.2*S,v3HlMat(c,.22)); v3HlDashes(p.x,p.z,rr+.2,.45*S,v3HlMat(c,.9),8,0);
+      for(const cid of carriers){ const q=P(cid); if(q) v3HlLane(q,p,v3HlMat(c,.7),t); } }
+  } else if(st==='pressure'){
+    for(const id of carriers){ const p=P(id), o=O(id); if(!p) continue; v3HlRing(p.x,p.z,0,rr+.6*S,v3HlMat('#ffffff',.55)); v3HlRing(p.x,p.z,rr+.6*S,.5*S,v3HlMat(v3HlCol(o),.95)); }
+    for(const {c,d,dist} of hlPressers(F.pos,carriers)){ const p=P(c.id), q=P(d.id); if(!p||!q) continue; const I=Math.max(0,Math.min(1,1-(dist-5)/30)), col=I>.66?'#dc2626':I>.33?'#f97316':'#facc15';
+      const ang=Math.atan2(q.z-p.z,q.x-p.x), sw=.6+I*1.4, R=rr+1.5*S;
+      // RingGeometry angles turn counter-clockwise seen from above after rotation.x=-90°, so mirror z.
+      const a0=-ang-sw/2; v3HlRing(p.x,p.z,R,.9*S,v3HlMat(col,1),a0,sw,.09); v3HlRing(p.x,p.z,R+1.3*S,.35*S,v3HlMat(col,.4+.4*pulse),a0,sw,.09);
+      v3HlRing(p.x,p.z,0,rr+4*S+I*3*S,v3HlMat(col,.1+.12*I),0,Math.PI*2,.05);
+      v3HlLane(q,{x:p.x+Math.cos(ang)*R,z:p.z+Math.sin(ang)*R},v3HlMat(col,.7),0); v3HlRing(q.x,q.z,rr+.2,.5*S,v3HlMat(col,1));
+      const bar=new T.Mesh(v3HlGeo('bar',()=>new T.BoxGeometry(1,.35,.35)),v3HlMat(col,1)); bar.scale.x=Math.max(.4,4.5*I)*S; bar.position.set(p.x,7.2*S,p.z); V3.hlG.add(bar); }
+    for(const id of rec){ const p=P(id), r=O(id); if(!p) continue; let open=true;
+      for(const o of G.drill.objects) if(o.type==='player'&&o.team!==r.team&&o.role!=='G'){ const q=F.pos[o.id]||o; const rp=F.pos[id]||r; if(Math.hypot(q.x-rp.x,q.y-rp.y)<12) open=false; }
+      const col=open?'#22c55e':'#f97316'; v3HlRing(p.x,p.z,0,rr+.8*S+pulse*.5*S,v3HlMat(col,.25)); v3HlRing(p.x,p.z,rr+.8*S+pulse*.5*S,.45*S,v3HlMat(col,.95)); }
+  } else if(st==='focus'){
+    for(const id of carriers){ const p=P(id), o=O(id); if(!p) continue; const g=new T.Mesh(v3HlGeo('glow',()=>new T.PlaneGeometry(1,1)),v3HlGlow()); g.rotation.x=-Math.PI/2; g.scale.setScalar(20*S); g.position.set(p.x,.06,p.z); g.renderOrder=3; V3.hlG.add(g); v3HlRing(p.x,p.z,rr+.4*S,.5*S,v3HlMat(v3HlCol(o),1)); }
+    for(const id of rec){ const p=P(id), o=O(id); if(!p) continue; const g=new T.Mesh(v3HlGeo('glow',()=>new T.PlaneGeometry(1,1)),v3HlGlow()); g.rotation.x=-Math.PI/2; g.scale.setScalar(13*S); g.position.set(p.x,.06,p.z); g.renderOrder=3; V3.hlG.add(g); v3HlDashes(p.x,p.z,rr+.4*S,.4*S,v3HlMat(v3HlCol(o),1),8,0); }
+  }
+}
+// Spotlight: dim the arena and shine lights on the carrier and the receiver.
+function v3Spot(F){ const T=V3.T, on=!!F; if(!V3.spots){ V3.spots=[0,1].map(()=>{ const s=new T.SpotLight('#fff3d6',0,0,.32,.55,0); s.position.set(0,90,0); V3.scene.add(s); V3.scene.add(s.target); return s; }); }
+  V3.hemi.intensity=on?.55:2.2; V3.sun.intensity=on?.25:1.6;
+  const ids=on?[...F.hl,...hlReceivers(F.hl,G.A)].slice(0,2):[];
+  V3.spots.forEach((s,i)=>{ const e=ids[i]&&V3.objs.get(ids[i]); if(!e){ s.intensity=0; return; } const p=e.g.position; s.intensity=i===0?7:4.5; s.position.set(p.x-10,90,p.z+30); s.target.position.set(p.x,0,p.z); s.target.updateMatrixWorld(); }); }
+
+/* ---- 🎬 3D video: record the 3D view while the drill plays ---- */
+// With the 3D view open, 🎬 Video records it instead of the flat drawing: the drill plays once
+// in real time from the current camera (Follow, Goalie, a player's eyes…), and each rendered frame
+// is drawn onto a canvas with the drill's title bar and captions, and recorded with MediaRecorder.
+const v3PrevVideo=ACT.video;
+ACT.video=(b,e)=>{ if(G.cam==='3d'&&V3.R&&V3.on) v3Record(); else v3PrevVideo(b,e); };
+async function v3Record(){
+  const mime=videoMime(), probe=document.createElement('canvas');
+  if(!mime||!probe.captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return; }
+  if(!G.drill.lines.length){ toast('Draw some lines first'); return; }
+  const d=G.drill, r=stage.getBoundingClientRect(), land=r.width>=r.height, W=land?1280:720, VH=Math.round(W*r.height/r.width/2)*2, TOP=land?84:96, CAPH=Object.keys(d.captions||{}).length?96:0, H=TOP+VH+CAPH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
+  animReset(); animInit(); const steps=G.A.steps, n=steps.length, HOLD0=1, GAP=.4, HOLD1=1.6, speed=G.speedMul||1;
+  // The same clock as the flat video: a second's pause, each step, a short gap, and a pause at the end.
+  const bounds=[]; let T=HOLD0; steps.forEach((st,i)=>{ bounds.push({i,start:T,end:T+st.dur}); T+=st.dur+(i<n-1?GAP:0); }); const total=T+HOLD1;
+  const when=t=>{ if(t<HOLD0) return {si:0,t:0}; for(const x of bounds){ if(t<x.start) return {si:x.i,t:0}; if(t<=x.end) return {si:x.i,t:t-x.start}; } return {si:n-1,t:steps[n-1].dur}; };
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+  const oldPR=V3.R.getPixelRatio(); V3.R.setPixelRatio(Math.min(3,Math.max(oldPR,W/r.width))); v3Resize();
+  V3.rec=()=>{ const si=G.A?G.A.si:0, src=V3.R.domElement;
+    g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,H); g.drawImage(src,0,0,src.width,src.height,0,TOP,W,VH);
+    g.fillStyle='#fff'; g.font=`700 ${land?38:34}px ${FONTV}`; g.textBaseline='middle'; const nm=d.name||'Drill', room=n>1?W*.62:W-56; let s=nm; while(s.length>1&&g.measureText(s).width>room) s=s.slice(0,-2)+'…'; g.fillText(s,28,TOP/2);
+    if(n>1){ const t=`Step ${si+1} of ${n}`; g.font=`600 ${land?30:26}px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(t,W-28-g.measureText(t).width,TOP/2); }
+    if(CAPH){ const c=d.captions[si+1]; if(c){ g.fillStyle='#fff'; g.font=`600 ${land?32:28}px ${FONTV}`; const ls=wrapText(g,c,W-56).slice(0,2); ls.forEach((l,i)=>g.fillText(l,28,TOP+VH+CAPH/2+(i-(ls.length-1)/2)*38)); } } };
+  G.recCancel=false;
+  openModal(`<h3>🎬 Making a 3D video</h3><p>Recording “${esc(d.name)}” in 3D at ${speed}× speed, from the camera you picked. Keep this screen open.</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
+  const stream=cv.captureStream(30), snd=G.hooks.videoAudio&&G.hooks.videoAudio(steps,bounds,HOLD0,total,speed); if(snd){ stream.addTrack(snd.track); G.sndQuiet=true; } // 🔊 sound.js: scheduled, not live
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}), chunks=[];
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); }; const stopped=new Promise(res=>rec.onstop=res);
+  rec.start(250); const t0=performance.now();
+  // Move the drill along by the wall clock; v3Tick draws the 3D frame and V3.rec copies it into the video.
+  await new Promise(res=>{ const loop=()=>{ if(G.recCancel||!V3.on||!G.A) return res(); const t=Math.min(total,(performance.now()-t0)/1000*speed), p=when(t);
+    G.A.si=p.si; G.A.t=p.t; G.A.playing=false; animDraw(); const bar=$('#recBar'); if(bar) bar.style.width=(t/total*100).toFixed(1)+'%';
+    if(t>=total) return res(); requestAnimationFrame(loop); }; loop(); });
+  await new Promise(res=>setTimeout(res,120)); rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop()); if(snd){ snd.stop(); G.sndQuiet=false; } V3.rec=null; V3.R.setPixelRatio(oldPR); v3Resize();
+  if(G.recCancel||!V3.on||!chunks.length){ closeModal(); toast('Video cancelled'); return; }
+  closeModal(); const ext=mime.startsWith('video/mp4')?'mp4':'webm';
+  await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(G.plan.name)}-${slug(d.name)}-3d.${ext}`,mime.split(';')[0]);
+  if(ext!=='mp4') toast('Saved as WebM: this browser can’t record MP4');
+}
+
+/* ---------- shared/planner/rig3d.js ---------- */
+// 🧊 3D players and arena, the realistic side of the 3D view (view3d.js draws the drill itself).
+//
+// Three looks for the people on the ice, picked with 🧍 in the 3D bar (settings.look3d):
+//   simple   - the original block figures (view3d.js v3Figure)
+//   detailed - built from three.js shapes: numbered jersey, breezers, socks, gloves, helmet and
+//              visor, skates with steel, a taped stick (code only, nothing to download)
+//   lifelike - a rigged, skinned body: shared/vendor/models/athlete.glb (about 180 KB, ours, made
+//              by make-athlete.mjs), loaded with the 3D view and kept offline by the service worker.
+//              One draw call per player; the jersey, sleeves and number are a canvas texture.
+// Detailed and lifelike share one rig (hips, knees, ankles, spine, chest, neck, head, shoulders,
+// elbows, hands), so the same motion code poses both: the skating stride (view3d.js v3Stride),
+// and here the arms reaching for the stick (two-bone IK), stick handling with the puck, a slap
+// shot wind-up and follow-through, a pass sweep, a free arm swinging on the stride, officials'
+// arm swing, and a goalie who turns to face the puck.
+//
+// The arena (settings.fx3d, on unless turned off): real shadows from the arena lights, the ice
+// reflecting players and lights, light banks and a scoreboard overhead, ad panels on the boards,
+// glass with stanchions, and a crowd in the seats.
+
+const LOOKS3D=['lifelike','detailed','simple'], LOOK3D_NAMES={lifelike:'Lifelike',detailed:'Detailed',simple:'Simple'};
+const v3Look=()=>{ const l=G.settings.look3d; return LOOKS3D.includes(l)?(l==='lifelike'&&V3.modelFailed?'detailed':l):'lifelike'; };
+const v3Fx=()=>G.settings.fx3d!==false;
+// The model file sits beside three.js in /shared/vendor/.
+const v3ModelUrl=()=>new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/models/athlete.glb',location.href).href;
+// Start loading the model with three.js; the 3D view opens with the detailed look until it arrives.
+function v3LoadModel(){ if(V3.model||V3.modelP||V3.modelFailed) return V3.modelP;
+  const T=V3.T; V3.modelP=new Promise(res=>new T.GLTFLoader().load(v3ModelUrl(),gl=>{ let mesh=null; gl.scene.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; });
+      if(!mesh){ V3.modelFailed=true; return res(null); } V3.model={scene:gl.scene,geo:mesh.geometry,variants:new Map()}; V3.sig=''; res(V3.model); },
+    undefined,()=>{ V3.modelFailed=true; V3.sig=''; res(null); }));
+  return V3.modelP; }
+
+/* ---- shared pieces ---- */
+const PART={jersey:0,pants:1,sock:2,skin:3,helmet:4,visor:5,glove:6,boot:7,blade:8,dark:9,sleeve:10,hair:11};
+const SKINS=['#e8b98f','#d9a47a','#b07a52','#8a5a3a','#f1c9a5'], HAIR=['#3b2a1e','#1f1a17','#6b4a2b','#9a7b4f','#4b4b4b'];
+const hash=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
+function v3Std(c,rough=.6,metal=0){ c=c||'#64748b'; const k='s'+c+rough+metal; if(!V3.mats[k]) V3.mats[k]=new V3.T.MeshStandardMaterial({color:c,roughness:rough,metalness:metal}); return V3.mats[k]; }
+function v3Part(geo,mat,x=0,y=0,z=0){ const m=new V3.T.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; return m; }
+function v3RodM(A,B,r,mat){ const T=V3.T, m=new T.Mesh(new T.CylinderGeometry(r,r,A.distanceTo(B),10),mat); m.castShadow=true; m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize()); return m; }
+// Who wears what: team colors, a number from the roster (or a made-up one), and the kind of person.
+function v3Kit(o){ const off=o.type==='ref'||o.type==='linesman', coach=o.type==='coach', goalie=o.type==='player'&&o.role==='G';
+  const jersey=off?'#f8fafc':coach?(o.color||'#334155'):(o.color||teamColor(o.team)), dark=textOn(jersey)==='#fff', trim=off?'#111827':dark?'#ffffff':'#0f172a';
+  const r=rosterOf&&rosterOf(o), num=off?String(((o.num||1)*11+(o.type==='ref'?4:50))%99):coach?'':String(r&&r.num?r.num:(o.num?((o.role==='D'?2:goalie?30:10)+o.num*7)%99||9:9));
+  const h=hash(o.id||o.num||'x');
+  return {off,coach,goalie,ref:o.type==='ref',jersey,dark,trim,num,skin:SKINS[h%SKINS.length],hair:HAIR[(h>>3)%HAIR.length],
+    pants:off?'#0b0f17':coach?'#1f2937':'#121826', sock:off?'#0b0f17':coach?'#1f2937':jersey, helmet:off?'#111827':coach?HAIR[(h>>3)%HAIR.length]:goalie?'#f8fafc':(dark?jersey:'#0f172a'),
+    glove:off?SKINS[h%SKINS.length]:coach?'#334155':dark?jersey:'#111827'}; } // officials go bare-handed, so the puck shows in the referee's hand
+// The jersey as a texture: body (u 0-.875, v 0-.6, v=0 at the collar, u=.4375 the middle of the
+// back), sleeves (v .62-.86) and a white corner for every other part. Number on the back,
+// stripes at the hem and elbows; officials get black and white stripes (and the referee orange
+// armbands).
+function v3JerseyTex(k){ const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=512; const x=cv.getContext('2d'), W=448;
+  x.fillStyle='#ffffff'; x.fillRect(0,0,512,512); x.fillStyle=k.jersey; x.fillRect(0,0,W,442);
+  if(k.off){ x.fillStyle='#111827'; for(let i=0;i<W;i+=28) x.fillRect(i,0,14,442); }
+  else { x.fillStyle=k.trim; x.fillRect(0,262,W,14); x.fillRect(0,284,W,6); x.fillRect(0,0,W,10); x.fillRect(0,350,W,12); x.fillRect(0,370,W,5); }
+  if(k.ref){ x.fillStyle='#f97316'; x.fillRect(0,336,W,18); }
+  if(k.num){ x.save(); x.translate(224,140); x.scale(.62,1); x.font='900 124px "Arial Black",Impact,Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.lineJoin='round';
+    if(k.off){ x.fillStyle='#f8fafc'; x.fillRect(-110,-70,220,140); x.fillStyle='#111827'; x.fillText(k.num,0,6); }
+    else { x.lineWidth=14; x.strokeStyle=k.dark?'#0f172a':'#ffffff'; x.strokeText(k.num,0,6); x.fillStyle=k.dark?'#ffffff':'#0f172a'; x.fillText(k.num,0,6); }
+    x.restore(); }
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.flipY=false; t.anisotropy=4; return t; }
+
+/* ---- the rig both detailed and lifelike players use ---- */
+// e = { g (heading, scale), root, legs (v3Leg's hips with knee/ankle in userData), up (spine),
+//       chest, neck, head, arms [{sh,el,hand,s}], stick (in root space, so it is not leaned),
+//       kit, HIP, lean } — v3Stride poses the legs and spine, v3Upper the arms and stick.
+function v3RigEntry(g,root,j,kit,lab){ const T=V3.T, goalie=kit.goalie, coach=kit.coach||kit.off, HIP=goalie?2.3:coach?2.85:2.45;
+  const legs=[j.hipL,j.hipR].map((hip,i)=>{ hip.rotation.order='XZY'; hip.position.y=HIP; hip.userData={knee:i?j.kneeR:j.kneeL,ankle:i?j.ankleR:j.ankleL,side:i?1:-1,h:HIP-.3}; return hip; });
+  j.spine.position.y=HIP;
+  const e={g,root,legs,up:j.spine,chest:j.chest,neck:j.neck,head:j.head,arms:[{sh:j.shL,el:j.elL,hand:j.handL,s:-1},{sh:j.shR,el:j.elR,hand:j.handR,s:1}],
+    kit,goalie,coach,off:kit.off,lab,mv:0,roll:0,lean:goalie?-.3:coach?-.08:-.55,HIP,rig:true};
+  if(!kit.off) e.stick=v3StickMesh(goalie,coach), root.add(e.stick);
+  e.ring=null; return e; }
+// A stick: origin at the heel of the blade, shaft up +Y, blade toward +X.
+const STICK_L=4.3;
+function v3StickMesh(goalie,coach){ const T=V3.T, s=new T.Group(), shaft=v3Std(coach?'#64748b':'#111827',.35), tape=v3Std('#f8fafc',.8), L=goalie?3.5:STICK_L;
+  s.add(v3Part(new T.BoxGeometry(.11,L,.07),shaft,0,L/2,0)); s.add(v3Part(new T.BoxGeometry(.13,.45,.09),tape,0,L-.2,0));
+  if(goalie){ s.add(v3Part(new T.BoxGeometry(.26,1.3,.09),shaft,0,.75,0)); s.add(v3Part(new T.BoxGeometry(1.25,.3,.08),tape,.55,.15,0)); }
+  else { const b=v3Part(new T.BoxGeometry(1.0,.26,.06),tape,.5,.13,0); s.add(b); }
+  s.userData.L=L; return s; }
+
+/* ---- 🧍 detailed: three.js shapes on the rig ---- */
+function v3FigureDetailed(o){
+  const T=V3.T, k=v3Kit(o), g=new T.Group(), root=new T.Group(); g.add(root); g.add(v3Shadow(k.goalie?2:1.5));
+  const J=new T.MeshStandardMaterial({map:v3JerseyTex(k),roughness:.7}), jm=v3Std(k.jersey,.7), pantsM=v3Std(k.pants,.7), sockM=v3Std(k.sock,.7), skin=v3Std(k.skin,.8),
+    helm=v3Std(k.helmet,.35), glove=v3Std(k.glove,.6), boot=v3Std('#0b0f17',.4), steel=v3Std('#cbd5e1',.25,.9), white=v3Std('#f8fafc',.6), trimM=v3Std(k.trim,.7);
+  const G3=(p,x=0,y=0,z=0)=>{ const n=new T.Group(); n.position.set(x,y,z); (p||root).add(n); return n; }, j={};
+  // Legs: hip → knee → ankle (thigh and shin 1.3 ft, like the lifelike body).
+  for(const [s,z] of [['L',-.38],['R',.38]]){ const hip=j['hip'+s]=G3(root,0,2.9,z), knee=j['knee'+s]=G3(hip,0,-1.3,0), ank=j['ankle'+s]=G3(knee,0,-1.3,0);
+    hip.add(v3Part(new T.CylinderGeometry(.46,.36,1.15,16),pantsM,0,-.5,0));
+    knee.add(v3Part(new T.CylinderGeometry(.3,.21,1.15,14),k.goalie?white:sockM,0,-.6,0)); if(!k.goalie&&!k.coach&&!k.off) knee.add(v3Part(new T.CylinderGeometry(.27,.26,.12,14),trimM,0,-.32,0));
+    if(k.goalie){ const pad=v3Part(new T.BoxGeometry(.6,1.75,.7),white,.25,-.55,0); knee.add(pad); knee.add(v3Part(new T.BoxGeometry(.62,.12,.72),v3Std(k.jersey,.6),.26,-.2,0)); }
+    ank.add(v3Part(new T.BoxGeometry(.95,.45,.38),boot,.12,.22,0)); ank.add(v3Part(new T.BoxGeometry(1.0,.2,.1),v3Std('#1f2937',.5),.1,-.08,0)); ank.add(v3Part(new T.BoxGeometry(1.1,.08,.04),steel,.1,-.25,0)); }
+  // Breezers, jersey (number on the back), shoulder yoke, neck and head with helmet and visor.
+  const spine=j.spine=G3(root,0,2.9,0), chest=j.chest=G3(spine,0,1.0,0);
+  spine.add(v3Part(new T.CylinderGeometry(.78,.66,.7,20),pantsM,0,.05,0));
+  // The cylinder's seam is at the front (thetaStart 90°), so u 0.5 is the middle of the back, like the lifelike body.
+  const bg=new T.CylinderGeometry(k.goalie?1.1:.97,.8,1.95,28,1,true,Math.PI/2), uv=bg.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*.875,(1-uv.getY(i))*.6);
+  chest.add(v3Part(bg,J,0,-.05,0));
+  const yoke=v3Part(new T.SphereGeometry(k.goalie?1.1:.98,24,10,0,Math.PI*2,0,Math.PI/2),jm,0,.9,0); yoke.scale.set(.62,.32,1); chest.add(yoke);
+  const neck=j.neck=G3(chest,0,1.05,0), head=j.head=G3(neck,0,.3,0); neck.add(v3Part(new T.CylinderGeometry(.18,.19,.4,10),skin,0,.05,0));
+  const face=v3Part(new T.SphereGeometry(.33,18,14),skin,.03,.36,0); face.scale.set(1,1.15,.9); head.add(face);
+  head.add(v3Part(new T.SphereGeometry(.05,8,6),v3Std('#0b0f17',.4),.33,.42,-.11)); head.add(v3Part(new T.SphereGeometry(.05,8,6),v3Std('#0b0f17',.4),.33,.42,.11));
+  const hel=v3Part(new T.SphereGeometry(.4,22,14,0,Math.PI*2,0,Math.PI*.55),helm,-.02,.4,0); hel.scale.set(1,1,.9); head.add(hel);
+  if(!k.coach){ if(k.goalie){ const cage=new T.Mesh(new T.SphereGeometry(.4,12,10,-Math.PI*.45,Math.PI*.9,Math.PI*.3,Math.PI*.45),new T.MeshStandardMaterial({color:'#e5e7eb',wireframe:true})); cage.rotation.y=Math.PI/2; cage.position.set(.02,.34,0); head.add(cage); }
+    else { const vis=new T.Mesh(new T.CylinderGeometry(.42,.42,.18,20,1,true,-Math.PI*.32,Math.PI*.64),new T.MeshStandardMaterial({color:'#0b1220',roughness:.05,metalness:.4,transparent:true,opacity:.35,side:T.DoubleSide})); vis.position.set(-.02,.42,0); vis.rotation.y=Math.PI/2; head.add(vis); } }
+  // Arms: shoulder → elbow → hand, each a group that v3Upper turns.
+  for(const [s,z] of [['L',-.82],['R',.82]]){ const sh=j['sh'+s]=G3(chest,0,.95,z), el=j['el'+s]=G3(sh,0,-.85,0), hand=j['hand'+s]=G3(el,0,-.8,0), sl=jm;
+    sh.add(v3Part(new T.SphereGeometry(.3,12,10),jm,0,0,0)); sh.add(v3Part(new T.CylinderGeometry(.28,.25,.85,12),sl,0,-.42,0));
+    el.add(v3Part(new T.SphereGeometry(.25,10,8),k.off?jm:trimM,0,0,0)); el.add(v3Part(new T.CylinderGeometry(.23,.2,.75,12),jm,0,-.38,0));
+    if(k.ref) sh.add(v3Part(new T.CylinderGeometry(.295,.29,.16,12),v3Std('#f97316',.6),0,-.35,0));
+    if(k.goalie&&s==='L'){ const mitt=v3Part(new T.CylinderGeometry(.42,.42,.18,16),glove,0,-.18,0); mitt.rotation.x=Math.PI/2; hand.add(mitt); }
+    else if(k.goalie){ hand.add(v3Part(new T.BoxGeometry(.18,.9,.65),white,0,-.1,.3)); hand.add(v3Part(new T.BoxGeometry(.3,.32,.3),glove,0,-.1,0)); }
+    else hand.add(v3Part(new T.BoxGeometry(.38,.36,.32),k.coach?skin:glove,.03,-.14,0)); }
+  return v3RigEntry(g,root,j,k,v3RigLabel(g,o,k)); }
+// The label above the head (role and number, like the flat view), drawn on layer 1 so the ice's mirror skips it.
+function v3RigLabel(g,o,k){ const S=v3Size(), lab=v3Label(k.off?(k.ref?'REF':'LINES'):innerLabel(o),k.off?'#111827':k.jersey,1/S); lab.position.y=7.4; lab.layers.set(1); g.add(lab); g.scale.setScalar(S); return lab; }
+
+/* ---- 🧍 lifelike: the skinned model ---- */
+// Each palette (skin, helmet, pants, socks, gloves, coach or not) is a geometry that shares the
+// model's positions, normals and skin weights and adds its own vertex colors.
+function v3ModelGeo(k){ const T=V3.T, M=V3.model, key=[k.skin,k.helmet,k.pants,k.sock,k.glove,k.coach?1:0,k.goalie?1:0].join(); let g=M.variants.get(key); if(g) return g;
+  const src=M.geo, part=src.attributes._part, n=part.count, col=new Float32Array(n*3), c=new T.Color();
+  const pal={[PART.jersey]:'#ffffff',[PART.sleeve]:'#ffffff',[PART.pants]:k.pants,[PART.sock]:k.goalie?'#f8fafc':k.sock,[PART.skin]:k.skin,[PART.helmet]:k.helmet,[PART.visor]:'#1e293b',[PART.glove]:k.glove,[PART.boot]:'#0b0f17',[PART.blade]:'#d4dce6',[PART.dark]:'#111418',[PART.hair]:k.hair};
+  for(let i=0;i<n;i++){ c.set(pal[Math.round(part.getX(i))]||'#ffffff'); c.convertSRGBToLinear(); col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
+  g=new T.BufferGeometry(); for(const a of ['normal','uv','skinIndex','skinWeight']) g.setAttribute(a,src.attributes[a]); g.setIndex(src.index);
+  let pos=src.attributes.position;
+  // Coaches: no visor (folded away inside the head).
+  if(k.coach){ const p=pos.array.slice(); for(let i=0;i<n;i++) if(Math.round(part.getX(i))===PART.visor){ p[i*3]=0; p[i*3+1]=5.6; p[i*3+2]=0; } pos=new T.BufferAttribute(p,3); }
+  g.setAttribute('position',pos); g.setAttribute('color',new T.BufferAttribute(col,3)); g.boundingSphere=src.boundingSphere; M.variants.set(key,g); return g; }
+function v3FigureLifelike(o){
+  const T=V3.T, k=v3Kit(o), g=new T.Group(), sc=T.cloneSkinned(V3.model.scene); let mesh=null; const j={};
+  sc.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; if(m.isBone) j[m.name]=m; });
+  mesh.geometry=v3ModelGeo(k); mesh.material=new T.MeshStandardMaterial({map:v3JerseyTex(k),vertexColors:true,roughness:.62}); mesh.castShadow=true; mesh.frustumCulled=false;
+  g.add(sc); g.add(v3Shadow(k.goalie?2:1.5));
+  // Goalie gear on the bones: leg pads, catching glove, blocker, a bigger chest protector, a cage.
+  if(k.goalie){ const white=v3Std('#f8fafc',.6), tm=v3Std(k.jersey,.6);
+    for(const s of ['L','R']){ const pad=v3Part(new T.BoxGeometry(.62,1.8,.72),white,.27,-.6,0); j['knee'+s].add(pad); j['knee'+s].add(v3Part(new T.BoxGeometry(.64,.14,.74),tm,.28,-.15,0)); }
+    const mitt=v3Part(new T.CylinderGeometry(.44,.44,.2,16),v3Std(k.jersey,.6),0,-.2,0); mitt.rotation.x=Math.PI/2; j.handL.add(mitt);
+    j.handR.add(v3Part(new T.BoxGeometry(.18,.92,.66),white,0,-.12,.32)); j.chest.scale.set(1.12,1.04,1.1);
+    const cage=new T.Mesh(new T.SphereGeometry(.42,12,10,-Math.PI*.45,Math.PI*.9,Math.PI*.3,Math.PI*.45),new T.MeshStandardMaterial({color:'#e5e7eb',wireframe:true})); cage.rotation.y=Math.PI/2; cage.position.set(.04,.34,0); j.head.add(cage); }
+  return v3RigEntry(g,j.root,j,k,v3RigLabel(g,o,k)); }
+
+/* ---- motion of the upper body ---- */
+const V=()=>new V3.T.Vector3();
+let _tmp, _q1, _q2, _qi, _m, _down;
+// Two-bone reach: turn shoulder and elbow so the hand lands on p (in the chest's space). The elbow
+// bends out to the side and a little back, like a skater's.
+function v3Reach(a,p){ const T=V3.T; if(!_tmp){ _tmp=V(); _q1=new T.Quaternion(); _q2=new T.Quaternion(); _qi=new T.Quaternion(); _down=new T.Vector3(0,-1,0); }
+  const S=a.sh.position, d=p.clone().sub(S), L1=.85, L2=.8, dist=v3Clamp(d.length(),.35,L1+L2-.02); d.normalize();
+  const pole=new T.Vector3(-.35,-.3,a.s).normalize(); pole.addScaledVector(d,-pole.dot(d)).normalize();
+  const ca=v3Clamp((L1*L1+dist*dist-L2*L2)/(2*L1*dist),-1,1), sa=Math.sqrt(1-ca*ca);
+  const elb=d.clone().multiplyScalar(ca*L1).addScaledVector(pole,sa*L1), hand=d.clone().multiplyScalar(dist);
+  _q1.setFromUnitVectors(_down,elb.clone().normalize()); a.sh.quaternion.copy(_q1);
+  _q2.setFromUnitVectors(_down,hand.sub(elb).normalize()); _qi.copy(_q1).invert(); a.el.quaternion.copy(_qi.multiply(_q2)); a.hand.quaternion.set(0,0,0,1); }
+// Point the stick: heel of the blade at B, shaft toward the top hand target, blade along f.
+function v3AimStick(st,B,top,f){ const T=V3.T; if(!_m) _m=new T.Matrix4(); const y=top.clone().sub(B).normalize(), x=f.clone().addScaledVector(y,-f.dot(y)).normalize(), z=x.clone().cross(y);
+  _m.makeBasis(x,y,z); st.quaternion.setFromRotationMatrix(_m); st.position.copy(B); st.updateMatrix(); }
+const lerp3=(a,b,t)=>a.clone().lerp(b,v3Clamp(t,0,1)), ease=t=>{ t=v3Clamp(t,0,1); return t*t*(3-2*t); };
+const P3=(x,y,z)=>new V3.T.Vector3(x,y,z);
+// act: {kind:'shot'|'pass', w: 0..1 through the shot or pass}; has: carrying the puck; t: the clock.
+function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.kit, mv=e.mv;
+  // Keep the eyes level whatever the lean.
+  e.neck.rotation.z=-e.up.rotation.z*.55; e.head.rotation.z=-e.up.rotation.z*.35;
+  const [L,R]=e.arms, swing=Math.sin(ph||0)*mv;
+  if(k.off){ // Officials: no stick, arms swing with the stride (or hang at rest).
+    for(const a of e.arms){ const sw=a.s<0?swing:-swing; v3Reach(a,P3(.25+sw*.75,a.sh.position.y-1.5+Math.abs(sw)*.2,a.s*(.95))); } return; }
+  let B, top, f=P3(1,0,-.12), twist=0;
+  if(e.goalie){ B=P3(2.8,.08,.95); top=P3(1.55,2.35,.95); f=P3(-.15,0,-1); }
+  else if(e.coach){ B=P3(2.4,.1,.75); top=P3(1.0,3.9,.05); }
+  else { B=P3(2.95,.1,.8); top=P3(1.35,3.35,-.1);
+    if(has&&!act){ const s=Math.sin(t*7.5); B.z=.8+.42*s; B.x=2.9+.18*Math.cos(t*7.5); f=P3(1,0,-.12-.25*s); }
+    else if(mv>.5&&!act){ B.y=.1; B.x=2.7+.2*swing; } }
+  if(act&&!e.goalie){ const w=act.w;
+    if(act.kind==='shot'){ // wind-up (stick back and high), strike, follow-through, settle
+      const back=P3(-.6,3.1,1.7), backT=P3(1.0,3.7,.35), hit=P3(2.8,.1,.55), fol=P3(3.0,2.6,-.7), folT=P3(1.45,3.3,-.55);
+      if(w<.22){ const s=ease(w/.22); B=lerp3(B,back,s); top=lerp3(top,backT,s); twist=-.5*s; }
+      else if(w<.3){ const s=ease((w-.22)/.08); B=lerp3(back,hit,s); top=lerp3(backT,top,s); twist=-.5+.6*s; }
+      else if(w<.45){ const s=ease((w-.3)/.15); B=lerp3(hit,fol,s); top=lerp3(top,folT,s); twist=.1+.3*s; }
+      else { const s=ease((w-.45)/.4); B=lerp3(fol,B,s); top=lerp3(folT,top,s); twist=.4*(1-s); } }
+    else { const s=ease(w/.3), r=ease((w-.3)/.4); const a0=P3(2.2,.1,1.35), a1=P3(3.4,.35,-.1); B=w<.3?lerp3(a0,a1,s):lerp3(a1,B,r); twist=w<.3?-.25+.45*s:.2*(1-r); } }
+  e.up.rotation.y+=twist;
+  v3AimStick(e.stick,B,top,f);
+  // Hands on the stick: the top hand near the knob, the bottom hand halfway down (skaters let the
+  // bottom hand go and swing it while they skate hard without the puck).
+  const Ls=e.stick.userData.L, y=top.clone().sub(B).normalize(), grip=s=>B.clone().addScaledVector(y,s);
+  e.g.updateMatrixWorld(true);
+  const local=v=>e.chest.worldToLocal(v.clone().applyMatrix4(e.g.matrixWorld));
+  if(e.goalie){ v3Reach(R,local(grip(Ls-.35))); v3Reach(L,P3(.9,L.sh.position.y-.65,-1.25)); L.hand.rotation.y=-.6; return; }
+  v3Reach(L,local(grip(Ls-.22)));
+  const free=!has&&!act&&mv>.55&&!e.coach;
+  if(free){ v3Reach(R,P3(.3+swing*.85,R.sh.position.y-1.45+Math.max(0,swing)*.35,1.05)); }
+  else v3Reach(R,local(grip(Ls*.52)));
+}
+
+/* ---- the arena: shadows, reflections, lights, boards, glass, crowd ---- */
+function v3Arena(){ const T=V3.T, R=V3.R, scene=V3.scene, W=SCENE3D.w, H=SCENE3D.h, C=SCENE3D.corner||0, Bh=SCENE3D.boards||3.5;
+  const fx=new T.Group(); fx.name='arena'; scene.add(fx); V3.fx=fx;
+  // Shadows from the main light (soft edges).
+  R.shadowMap.type=1; /* PCFShadowMap, softened by shadow.radius */ const sun=V3.sun, sc=sun.shadow.camera; sun.position.set(-30,160,55); sc.left=-W/2-12; sc.right=W/2+12; sc.top=H/2+20; sc.bottom=-H/2-20; sc.near=40; sc.far=320;
+  sun.shadow.mapSize.set(innerWidth>900?4096:2048,innerWidth>900?2048:1024); sun.shadow.bias=-.0005; sun.shadow.normalBias=.04; sun.shadow.radius=3; sun.target.position.set(0,0,0); scene.add(sun.target);
+  V3.ice.receiveShadow=true;
+  // The ice reflects: a mirror just under the ice, seen through it (labels and marks stay out of the mirror: layer 1).
+  const rs=Math.min(2,devicePixelRatio||1)*.5, mirror=new T.Reflector(new T.PlaneGeometry(W+12,H+20),{textureWidth:Math.round(innerWidth*rs),textureHeight:Math.round(innerHeight*rs),color:'#7f8a99',clipBias:.003});
+  mirror.rotation.x=-Math.PI/2; mirror.position.y=-.02; V3.mirror=mirror; scene.add(mirror);
+  const rcam=mirror.getReflectionCamera.bind(mirror); mirror.getReflectionCamera=c=>{ const rc=rcam(c); rc.layers.mask=1; return rc; }; // layer 0 only
+  // Light banks over the ice and a scoreboard hanging at center ice.
+  const lampM=new T.MeshBasicMaterial({color:'#fffbe8'}), rig=new T.MeshLambertMaterial({color:'#475569'});
+  if(SCENE3D.lamps!==false) for(let i=0;i<7;i++) for(let r=0;r<3;r++){ const x=v3X(W*(i+.5)/7), z=v3Z(H*(r+.5)/3); const lamp=new T.Mesh(new T.BoxGeometry(5,.4,2.2),lampM); lamp.position.set(x,70,z); fx.add(lamp); const frame=new T.Mesh(new T.BoxGeometry(5.6,.6,2.8),rig); frame.position.set(x,70.5,z); fx.add(frame); }
+  if(SCENE3D.lamps!==false) for(const z of [v3Z(H*.18),v3Z(H*.5),v3Z(H*.82)]){ const truss=new T.Mesh(new T.BoxGeometry(W+30,.8,.8),rig); truss.position.set(0,71.2,z); fx.add(truss); }
+  const board=new T.Group(); board.position.set(0,48,0); board.visible=SCENE3D.scoreboard!==false; fx.add(board);
+  const scr=v3ScoreTex(), boxM=new T.MeshLambertMaterial({color:'#1e293b'});
+  board.add(new T.Mesh(new T.BoxGeometry(22,12,22),[new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr}),boxM,boxM,new T.MeshBasicMaterial({map:scr}),new T.MeshBasicMaterial({map:scr})]));
+  board.add(new T.Mesh(new T.BoxGeometry(16,3,16),boxM).translateY(-7.5)); const cable=new T.Mesh(new T.CylinderGeometry(.15,.15,22,6),rig); cable.position.y=17; board.add(cable);
+  // Fill light from above: a cool wash on the ice, warm on the players.
+  const fill=new T.HemisphereLight('#f8fbff','#334155',.35); fx.add(fill);
+  if(SCENE3D.boards){
+    // Ad panels on the inside of the boards' straight runs.
+    const ads=['CENTER | LINE SPORTS','PRACTICE PLANNER','CENTERLINESPORTS.APP','DRAW · PLAY · COACH'], adM=ads.map((t,i)=>new T.MeshLambertMaterial({map:v3AdTex(t,i)}));
+    const panel=(x,z,len,rot,i)=>{ const m=new T.Mesh(new T.PlaneGeometry(len,Bh*.55),adM[i%adM.length]); m.position.set(x,.85+Bh*.3,z); m.rotation.y=rot; fx.add(m); };
+    const runs=Math.max(1,Math.round((W-2*C)/22)), len=(W-2*C)/runs;
+    for(let i=0;i<runs;i++){ const x=v3X(C+len*(i+.5)); panel(x,v3Z(0)+.05,len-1.2,0,i); panel(x,v3Z(H)-.05,len-1.2,Math.PI,i+2); }
+    for(const [x,rot] of [[v3X(0)+.05,Math.PI/2],[v3X(W)-.05,-Math.PI/2]]) panel(x,0,Math.max(4,H-2*C-4),rot,1);
+    // Glass: stanchions and a top rail along the straight runs.
+    if(SCENE3D.glass){ const post=new T.MeshPhongMaterial({color:'#e2e8f0',shininess:60}), G0=Bh+.3, GH=SCENE3D.glass;
+      for(let x=C;x<=W-C+.1;x+=8) for(const y of [-.15,H+.15]){ const m=new T.Mesh(new T.BoxGeometry(.18,GH,.18),post); m.position.set(v3X(x),G0+GH/2,v3Z(y)); fx.add(m); }
+      for(let y=C;y<=H-C+.1;y+=8) for(const x of [-.15,W+.15]){ const m=new T.Mesh(new T.BoxGeometry(.18,GH,.18),post); m.position.set(v3X(x),G0+GH/2,v3Z(y)); fx.add(m); }
+      for(const y of [-.15,H+.15]){ const m=new T.Mesh(new T.BoxGeometry(W-2*C,.14,.22),post); m.position.set(0,G0+GH,v3Z(y)); fx.add(m); } }
+    // A crowd in the seats: a repeating texture of fans in team colors.
+    const crowd=v3Crowd(); for(let k=0;k<6;k++){ const s=v3RR(-(16+k*9),-(16+k*9),W+16+k*9,H+16+k*9,C?C+16+k*9:0), hole=v3RR(-(10+k*9),-(10+k*9),W+10+k*9,H+10+k*9,C?C+10+k*9:0,true); s.holes.push(hole);
+      const g=new T.ExtrudeGeometry(s,{depth:.4,bevelEnabled:false,curveSegments:20}); const m=new T.Mesh(g,crowd); m.rotation.x=-Math.PI/2; m.position.y=2.4+k*4.3; fx.add(m); } }
+  v3FxApply(); }
+// Turn the arena effects on or off (settings.fx3d): shadows, the mirror and the extras.
+function v3FxApply(){ if(!V3.fx) return; const on=v3Fx(); V3.fx.visible=on&&(SCENE3D.arena?SCENE3D.arena():true); V3.mirror.visible=on&&(SCENE3D.mirror?SCENE3D.mirror():true); /* mirror(): a pack can turn the floor's reflection off (beach sand) */ V3.sun.castShadow=on; V3.R.shadowMap.enabled=on;
+  V3.ice.material.transparent=on; V3.ice.material.opacity=on?.86:1; V3.ice.material.needsUpdate=true;
+  V3.scene.traverse(m=>{ if(m.material&&!Array.isArray(m.material)) m.material.needsUpdate=true; });
+  V3.scene.background.set(SCENE3D.sky?SCENE3D.sky(on):on?'#0d1626':'#16243a'); /* mirror, arena, sky: a pack's outdoor court (volleyball's beach) */ V3.dirty=true; }
+// Figures, nets and pucks cast shadows; the label sprites and highlight marks stay out of the mirror.
+function v3CastAll(grp){ grp.traverse(m=>{ const flat=m.geometry&&(m.geometry.type==='CircleGeometry'||m.geometry.type==='RingGeometry');
+  if(m.isMesh&&!flat&&!m.material.transparent) m.castShadow=true; if(m.isSprite||flat) m.layers.set(1); }); }
+function v3ScoreTex(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=256; cv.height=144; const x=cv.getContext('2d');
+  x.fillStyle='#0b1220'; x.fillRect(0,0,256,144); x.fillStyle=teamColor('A'); x.fillRect(10,10,110,40); x.fillStyle=teamColor('B'); x.fillRect(136,10,110,40);
+  x.font='900 26px "Arial Black",Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#fff'; x.fillText('HOME',65,31); x.fillText('AWAY',191,31);
+  x.fillStyle='#fbbf24'; x.font='900 52px "Courier New",monospace'; x.fillText('0',65,92); x.fillText('0',191,92); x.fillStyle='#f87171'; x.font='900 30px "Courier New",monospace'; x.fillText('20:00',128,126);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; return t; }
+function v3AdTex(text,i){ const T=V3.T, cv=document.createElement('canvas'); cv.width=512; cv.height=64; const x=cv.getContext('2d'), bg=['#ffffff','#0b1f3a','#ffffff','#c8102e'][i%4];
+  x.fillStyle=bg; x.fillRect(0,0,512,64); x.fillStyle=textOn(bg)==='#fff'?'#ffffff':'#0b1f3a'; x.font='900 34px "Arial Black",Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,256,34);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; return t; }
+function v3Crowd(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=256; const x=cv.getContext('2d'); x.fillStyle='#1b2436'; x.fillRect(0,0,256,256);
+  const cols=[teamColor('A'),teamColor('A'),teamColor('B'),'#f8fafc','#94a3b8','#0f172a','#facc15','#475569',teamColor('A')], skin=['#f1c7a3','#d9a47a','#a8754f','#7a4e30'];
+  let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  for(let r=0;r<11;r++) for(let c=0;c<11;c++){ if(rnd()<.12) continue; const px=c*23.3+rnd()*4, py=r*23.3+rnd()*3; x.fillStyle=cols[Math.floor(rnd()*cols.length)]; x.beginPath(); x.roundRect?x.roundRect(px+2,py+9,17,13,5):x.rect(px+2,py+9,17,13); x.fill(); x.fillStyle=skin[Math.floor(rnd()*4)]; x.beginPath(); x.arc(px+10.5,py+6,4.6,0,7); x.fill(); }
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(1/14,1/14); t.anisotropy=8; return new T.MeshLambertMaterial({map:t}); }
+
+/* ---------- shared/planner/faceoff3d.js ---------- */
+// 🏒 Faceoff in 3D: the official drops the puck on the dot and the two centers take the draw.
+//
+// A Faceoff line (KIND.drop in hockey/src/sport.js) runs from the official holding the puck to
+// the dot. The flat animation holds the puck for the first part of the line's fixed time, then
+// drops it (anim.js dropF). In 3D the same clock drives:
+//   - the official (referee or linesman nearest the line's start): faces the dot, holds the puck
+//     at chest height, leans in over the dot, lets go, straightens up
+//   - the puck: in the official's hand, falls to the dot with a small bounce
+//   - the centers (the two skaters nearest the dot): face it in a low crouch, sticks down, and
+//     swipe for it as it lands; the next step's lines (the win back) carry on from there
+//   - the camera: on TV, End or Top it eases down to a low close-up of the dot for the drop and
+//     back out afterwards (dragging the view or picking a camera stops it)
+// Before Play, the first step's faceoff shows its setup: puck in hand, centers crouched.
+
+const foEase=t=>{ t=v3Clamp(t,0,1); return t*t*(3-2*t); };
+const foP=(x,y,z)=>new V3.T.Vector3(x,y,z);
+const foK=l=>KIND[l.kind]||{};
+// The moments of a faceoff, as shares of the line's time: release (the puck leaves the hand) and land.
+const foT=l=>{ const K=foK(l), rel=K.hold||.62; return {rel,land:rel+(K.fall||.1)}; };
+
+// Who takes part, and where the dot is. fo = {tr, f, key} from v3Sync's tracks (playing or
+// stepped), or null: then the first step's faceoff line, if any, waiting for the whistle.
+function v3FoFind(fo,F){
+  if(!fo){ if(F) return null; const l=G.drill.lines.find(l=>l.step===1&&foK(l).hold&&l.points.length>1); if(!l) return null; fo={tr:{l},f:0,key:null}; }
+  const l=fo.tr.l, p0=l.points[0], pe=l.points[l.points.length-1], S=Math.max(1,+G.settings.size||1), at=o=>(F&&F.pos[o.id])||o, who=new Map();
+  let off=null, bd=9*S;
+  for(const o of G.drill.objects) if(o.type==='ref'||o.type==='linesman'){ const q=at(o), d=Math.hypot(q.x-p0.x,q.y-p0.y); if(d<bd){ bd=d; off=o; } }
+  // The two centers: the skaters nearest the dot (one from each team when there are two teams there).
+  const near=G.drill.objects.filter(o=>o.type==='player'&&o.role!=='G').map(o=>({o,d:Math.hypot(at(o).x-pe.x,at(o).y-pe.y)})).filter(x=>x.d<7*S).sort((a,b)=>a.d-b.d);
+  const cs=near.slice(0,1); const other=near.find(x=>cs[0]&&x.o.team!==cs[0].o.team); if(other) cs.push(other); else if(near[1]) cs.push(near[1]);
+  const face=o=>{ const q=at(o); return Math.atan2(pe.y-q.y,pe.x-q.x); };
+  if(off) who.set(off.id,{h:face(off),w:fo.f,l,pe,off:true});
+  for(const {o} of cs) who.set(o.id,{h:face(o),w:fo.f,l,pe,c:true});
+  if(!fo.key){ let pk=null, pd=5*S; for(const o of G.drill.objects) if(o.type==='puck'){ const d=Math.hypot(o.x-p0.x,o.y-p0.y); if(d<pd){ pd=d; pk=o.id; } } fo.key=pk; }
+  return Object.assign(fo,{pe,off:off&&off.id,cs:cs.map(x=>x.o.id),who});
+}
+
+// The 3D players are drawn bigger than life (v3Size), so in 3D the centers set up a little further
+// from the dot than the flat drawing has them, easing back as they stand up after the draw.
+function v3FoSpot(e){ const r=e.fo, S=v3Size()/1.25, d={x:v3X(r.pe.x),z:v3Z(r.pe.y)}, p=e.g.position;
+  // The official comes in close enough to reach over the dot, and backs off again once the puck is down.
+  const want=(r.c?3.7:3.3)*S, k0=r.c?v3FoCrouch(r):(r.w<foT(r.l).rel?1:foLean(r));
+  let dx=p.x-d.x, dz=p.z-d.z; const n=Math.hypot(dx,dz); if(n<.01) return; const k=(want-n)*k0; if(r.c&&k>0||!r.c){ p.x+=dx/n*k; p.z+=dz/n*k; } }
+// How low each one is: centers stay down until just after the puck lands; the official bends a little with the lean.
+function v3FoCrouch(r){ const {land}=foT(r.l), w=r.w;
+  if(r.c) return 1-foEase((w-land-.06)/.22);
+  return .35*foLean(r); }
+function foLean(r){ const {rel}=foT(r.l), w=r.w; return w<rel+.1?foEase((w-.22)/(rel-.22)):1-foEase((w-rel-.1)/.2); }
+
+// Arms, stick and lean (after rig3d.js v3Upper has posed the usual stride, so this wins).
+function v3FoPose(e){ const r=e.fo, w=r.w, {rel,land}=foT(r.l), [L,R]=e.arms;
+  if(r.off){ const a=foLean(r), after=w>rel?foEase((w-rel)/.08):0, sy=R.sh.position.y;
+    e.up.rotation.z+=-.55*a; e.up.rotation.y=0;
+    // Puck hand out in front at chest height, reaching down over the dot as he leans; a small flick up once it's gone.
+    const hold=foP(1.1+.45*a,sy-.45+.12*a,.2-.15*a), gone=foP(.85,sy-.4,.4);
+    v3Reach(R,hold.lerp(gone,after)); R.hand.rotation.z=-.5*(1-after);
+    v3Reach(L,foP(.15,L.sh.position.y-1.5,L.s*.95)); return; }
+  if(!r.c||!e.stick) return;
+  // Centers: blade flat on the ice across the front of the dot, top hand low; at the drop a quick
+  // swipe back to the forehand side, then the stick comes back as they stand up.
+  const sw=foEase((w-(land-.03))/.09), back=1-foEase((w-land-.12)/.25);
+  const B=foP(2.05,.08,.55).lerp(foP(1.15,.08,1.75),sw*back), top=foP(1.05,2.55,-.2).lerp(foP(.6,2.9,.2),sw*back), f=foP(.18,0,-1).lerp(foP(1,0,-.45),sw*back).normalize();
+  e.up.rotation.y=-.25*sw*back;
+  v3AimStick(e.stick,B,top,f); e.g.updateMatrixWorld(true);
+  const D=top.distanceTo(B), y=top.clone().sub(B).normalize(), grip=s=>e.chest.worldToLocal(B.clone().addScaledVector(y,s).applyMatrix4(e.g.matrixWorld));
+  v3Reach(L,grip(D)); v3Reach(R,grip(D*.55));
+}
+
+// The puck: in the official's hand until the release, falls to the dot, a small bounce, still.
+function v3FoPuck(fo){ const l=fo.tr.l, w=fo.f, {rel,land}=foT(l), S=v3Size(), dot={x:v3X(fo.pe.x),z:v3Z(fo.pe.y)};
+  const m=fo.key&&V3.objs.has(fo.key)?V3.objs.get(fo.key).g:(typeof fo.key==='string'&&/^g\d+$/.test(fo.key)?V3.ghosts[+fo.key.slice(1)]&&V3.ghosts[+fo.key.slice(1)].g:null);
+  if(!m) return; const off=fo.off&&V3.objs.get(fo.off);
+  let hand=null; if(off&&off.rig){ off.g.updateMatrixWorld(true); hand=off.arms[1].hand.getWorldPosition(foP(0,0,0)); hand.y-=.4*S/1.25; }
+  if(!hand) hand=foP(dot.x,4.4*S/1.25,dot.z);
+  if(w<rel){ m.position.copy(hand); m.rotation.set(0,0,0); return; }
+  if(w<land){ const u=(w-rel)/(land-rel); m.position.set(hand.x+(dot.x-hand.x)*u,hand.y*(1-u*u),hand.z+(dot.z-hand.z)*u); m.rotation.set(.25*u,0,.15*u); return; }
+  const b=(w-land)/.07; m.position.set(dot.x,b<1?.45*Math.sin(Math.PI*b):0,dot.z); m.rotation.set(0,0,0);
+  V3.dirty=true; }
+
+// 🎥 The close-up: eases toward a low camera on the dot while the faceoff plays, then back out.
+function v3FoCam(look){ const fo=V3.fo, live=fo&&G.A&&(G.A.playing||V3.rec)&&fo.f<.9&&!V3.ptr.size&&(V3.preset==='tv'||V3.preset==='end'||V3.preset==='top')&&G.settings.foCam!==false;
+  const goal=live?1:0; V3.foK=V3.foK||0; if(Math.abs(goal-V3.foK)>.002){ V3.foK+=(goal-V3.foK)*(goal?.07:.045); V3.dirty=true; } else V3.foK=goal;
+  if(fo) V3.foDot={x:v3X(fo.pe.x),z:v3Z(fo.pe.y)};
+  // Name tags would crowd the close-up: they fade out with it.
+  const tags=V3.foK<.35; if(V3.foTags!==tags){ V3.foTags=tags; for(const e of V3.objs.values()) if(e.lab) e.lab.visible=tags; }
+  if(V3.foK<.002||!V3.foDot) return;
+  const k=foEase(V3.foK), c=V3.cam.position, d=V3.foDot, S=v3Size();
+  // From the side the camera already looks from, 21 ft back and 11 ft up, looking over the centers' backs at the official.
+  let ux=d.x-c.x, uz=d.z-c.z; const n=Math.hypot(ux,uz)||1; ux/=n; uz/=n;
+  const eye={x:d.x-ux*21*S/1.25,y:11*S/1.25,z:d.z-uz*21*S/1.25}, aim={x:d.x,y:2.6*S/1.25,z:d.z};
+  c.set(c.x+(eye.x-c.x)*k,c.y+(eye.y-c.y)*k,c.z+(eye.z-c.z)*k);
+  V3.cam.lookAt(look.x+(aim.x-look.x)*k,look.y+(aim.y-look.y)*k,look.z+(aim.z-look.z)*k); }
+
+/* ---------- shared/planner/court3d.js ---------- */
+// 🧊 3D court players: a basic figure in sneakers for court and field sports (volleyball first),
+// used by view3d.js in place of its skater when a pack sets SCENE3D.figure (see volleyball/src/scene3d.js).
+//
+// Built in the same "feet" units as the hockey skater (about 6 tall) and scaled by v3Size(), which
+// takes the pack's SCENE3D.scale, so it stands at a real height on the pack's court. It runs (not
+// skates): legs swing from the hip with a bent knee, arms swing against the legs. Its arms have a
+// shoulder and an elbow, so view3d.js can pose them for the touch the player is making:
+//   pass   forearm platform, arms out front and together
+//   set    hands up over the forehead
+//   shot   attack: a jump, the hitting arm back and up, then the swing
+//   serve  a toss arm up and an overhand swing
+//   block  a jump with both arms straight up
+// The pose eases between these, so a player who just passed drifts back to the ready crouch.
+
+const C3_SKIN=['#e3b48c','#c68e62','#8d5a3b','#f0c9a6','#a46f47'], C3_HAIR=['#3b2a1e','#111111','#6b4423','#c9a25a','#1f1a17'];
+const C3_THIGH=1.45, C3_SHIN=1.45, C3_FOOT=.22;
+// SCENE3D.gender(o) picks 'w' (women: slimmer build, spandex shorts, ponytail, about 1.78 m) or
+// 'm' (men: broader shoulders, longer shorts, short hair, about 1.92 m); without it, everyone is 'm'.
+function v3FigureCourt(o){
+  const T=V3.T, g=new T.Group(), coach=o.type==='coach', jersey=coach?(o.color||'#334155'):(o.color||(SCENE3D.jersey&&SCENE3D.jersey(o))||teamColor(o.team)), /* jersey(o): a pack's own color (volleyball's libero) */ W=(SCENE3D.gender?SCENE3D.gender(o):'m')==='w';
+  const shorts=coach?'#1f2937':'#111827', skin=C3_SKIN[(o.num||0)%C3_SKIN.length], hair=C3_HAIR[(o.num||0)%C3_HAIR.length], shoe='#f8fafc';
+  const body=new T.Group(), e0={}; g.add(body); g.add(v3Shadow(1.4));
+  // Legs: hip → thigh → knee → shin → sneaker. A libero's darker kneepads are the same as everyone's.
+  const legs=[]; for(const z of [-.34,.34]){ const hip=new T.Group(); hip.position.set(0,3,z);
+    const knee=new T.Group(); knee.position.y=-C3_THIGH; const ank=new T.Group(); ank.position.y=-C3_SHIN;
+    hip.add(v3Box(W&&!coach?.46:.5,W&&!coach?.42:.72,W&&!coach?.46:.5,shorts,0,W&&!coach?-.2:-.35,0)); hip.add(v3Box(.4,C3_THIGH-.5,.4,skin,0,-.5-(C3_THIGH-.5)/2,0));
+    knee.add(v3Box(.46,.4,.46,coach?skin:'#0f172a',.03,-.08,0)); knee.add(v3Box(.36,C3_SHIN-.4,.36,skin,0,-.25-(C3_SHIN-.4)/2,0));
+    knee.add(v3Box(.4,.32,.4,'#f8fafc',0,-C3_SHIN+.32,0)); // socks
+    ank.add(v3Box(.95,C3_FOOT,.42,shoe,.2,-C3_FOOT/2,0)); ank.add(v3Box(.97,.06,.44,'#94a3b8',.2,-C3_FOOT+.03,0));
+    knee.add(ank); hip.add(knee); body.add(hip); hip.userData={knee,ank}; legs.push(hip); }
+  const up=new T.Group(); up.position.y=3; body.add(up);
+  const torso=v3Cyl(W?.62:.78,W?.56:.6,2.05,jersey); torso.position.y=1.02; up.add(torso);
+  const sh=new T.Mesh(new T.SphereGeometry(.8,16,10),v3Mat(jersey)); sh.scale.set(.8,.45,W?.92:1.18); sh.position.y=2.0; up.add(sh);
+  const neck=v3Cyl(.2,.22,.3,skin); neck.position.y=2.25; up.add(neck);
+  const head=new T.Mesh(new T.SphereGeometry(.42,16,12),v3Mat(skin)); head.position.y=2.68; up.add(head);
+  const hr=new T.Mesh(new T.SphereGeometry(W?.47:.45,16,10,0,Math.PI*2,0,Math.PI*(W?.56:.5)),v3Mat(hair)); hr.position.set(-.04,2.72,0); hr.rotation.z=.25; up.add(hr);
+  // A ponytail: a hair tie at the back of the head and a tail hanging down behind.
+  if(W){ const tie=new T.Mesh(new T.SphereGeometry(.17,10,8),v3Mat(hair)); tie.position.set(-.44,2.8,0); up.add(tie); const tail=v3Cyl(.15,.07,.8,hair,10); tail.position.set(-.52,2.42,0); tail.rotation.z=-.18; up.add(tail); e0.tail=tail; }
+  // Arms: a shoulder group (swing about z, forward is +), turned in or out about x first, and an elbow.
+  const arms=[]; for(const z of W?[-.7,.7]:[-.84,.84]){ const spread=new T.Group(); spread.position.set(0,1.98,z); const sw=new T.Group(); spread.add(sw);
+    sw.add(v3Box(.34,1.12,.34,jersey,0,-.5,0)); const el=new T.Group(); el.position.y=-1.05; sw.add(el);
+    el.add(v3Box(.28,1.0,.28,skin,0,-.5,0)); el.add(v3Box(.32,.3,.24,skin,0,-1.08,0));
+    up.add(spread); spread.userData={sw,el,side:z<0?-1:1}; arms.push(spread); }
+  const k=W?.96:1.04, S=v3Size()*k, lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=7.2/k; g.add(lab); g.scale.setScalar(S);
+  const e={g,legs,arms,up,body,coach,lab,mv:0,roll:0,pose:v3CourtPose,P:{},...e0};
+  v3CourtPose(e,{ph:0,mv:0}); return e;
+}
+// Arm angles: [swing, spread, elbow] for each arm (left = index 0, the -z side; the right arm hits).
+const C3_ARMS={ready:[[.55,-.12,.75],[.55,.12,.75]],pass:[[1.05,-.55,.05],[1.05,.55,.05]],set:[[2.05,.2,.95],[2.05,-.2,.95]],
+  block:[[3.0,.12,.05],[3.0,-.12,.05]],load:[[2.7,.25,.6],[3.7,.1,1.4]],hit:[[.6,.1,.3],[3.05,-.05,.1]],toss:[[2.9,.1,0],[3.7,.1,1.4]],swing:[[.4,-.1,.2],[2.4,-.05,.05]]};
+const c3Mix=(a,b,k)=>a.map((r,i)=>r.map((v,j)=>v+(b[i][j]-v)*k));
+// Pose a court player for this frame. s: ph (stride phase), mv (0..1 running), back (backpedal),
+// act {kind:'pass'|'set'|'shot'|'serve', w: 0..1 through the touch}, kind (their line's kind), f (0..1 along it).
+// Returns true while something is still moving, so view3d keeps drawing.
+function v3CourtPose(e,s){
+  const {ph=0,mv=0,act,kind,f=0}=s, k=ph*1.5, P=e.P;
+  // The target arms, and a jump height in figure units (about 0.75 m on a volleyball court).
+  let arms=C3_ARMS.ready, jump=0, crouch=1-mv;
+  if(act&&act.kind==='pass'){ arms=C3_ARMS.pass; crouch=1; }
+  else if(act&&act.kind==='set'){ arms=C3_ARMS.set; crouch=.6; }
+  else if(act&&act.kind==='shot'){ const w=act.w; // jump peaks as the ball is hit (view3d holds the ball for the first 27%)
+    jump=w<.6?Math.sin(Math.PI*w/.6)*2.6:0; arms=w<.22?c3Mix(C3_ARMS.ready,C3_ARMS.load,w/.22):w<.34?c3Mix(C3_ARMS.load,C3_ARMS.hit,(w-.22)/.12):c3Mix(C3_ARMS.hit,C3_ARMS.ready,Math.min(1,(w-.34)/.4)); crouch=w<.08?1:0; }
+  else if(act&&act.kind==='serve'){ const w=act.w; arms=w<.2?c3Mix(C3_ARMS.ready,C3_ARMS.toss,w/.2):w<.3?c3Mix(C3_ARMS.toss,C3_ARMS.swing,(w-.2)/.1):c3Mix(C3_ARMS.swing,C3_ARMS.ready,Math.min(1,(w-.3)/.4)); crouch=.2; }
+  else if(kind==='block'&&f>.55){ const w=(f-.55)/.45; jump=Math.sin(Math.PI*Math.min(1,w*1.15))*2.2; arms=c3Mix(C3_ARMS.ready,C3_ARMS.block,Math.min(1,w*2.2)); crouch=0; }
+  else if(kind==='approach'&&f>.65){ const w=(f-.65)/.35; arms=c3Mix(C3_ARMS.ready,[[-1.0,-.2,.2],[-1.0,.2,.2]],w); } // arms swing back for the jump
+  // Ease toward the target so poses blend.
+  const ease=(key,v,r=.3)=>{ const o=P[key]===undefined?v:P[key]; const n=o+(v-o)*r; P[key]=n; return n; };
+  let moving=false;
+  e.arms.forEach((a,i)=>{ const u=a.userData, t=arms[i], run=mv*(act?0:1)*.7*Math.sin(k+(i?0:Math.PI));
+    const sw=ease('s'+i,t[0]+run), sp=ease('p'+i,t[1]), el=ease('e'+i,t[2]+mv*.6*(act?0:1));
+    if(Math.abs(sw-(t[0]+run))>.01) moving=true; u.sw.rotation.z=sw; a.rotation.x=sp; u.el.rotation.z=el; });
+  // Legs: running strides (or a backpedal), the ready crouch when still, and tucked knees in the air.
+  const J=ease('j',jump,.5), air=Math.min(1,J/1.2), cr=ease('c',crouch,.15);
+  let lowest=9; e.legs.forEach((L,i)=>{ const u=L.userData, sg=Math.sin(k+(i?Math.PI:0));
+    let th=mv*.75*sg*(s.back?-.7:1)+cr*.55+air*.5, kn=-(mv*(.35+.75*Math.max(0,s.back?sg:-sg))+cr*1.0+air*.9);
+    L.rotation.z=th; u.knee.rotation.z=kn; u.ank.rotation.z=-(th+kn)*.85;
+    const y=C3_THIGH*Math.cos(th)+C3_SHIN*Math.cos(th+kn)+C3_FOOT; lowest=Math.min(lowest,y); });
+  const hip=lowest; for(const L of e.legs) L.position.y=hip; e.up.position.y=hip;
+  e.up.rotation.z=-(.08+cr*.32+mv*.1)+(J>.2?.12:0); // lean forward over the ball; straighter in the air
+  e.body.position.y=J; if(e.tail) e.tail.rotation.z=-.18-mv*.25*Math.abs(Math.sin(k))-Math.min(.5,Math.abs(J-(P.jp||0))*.6); P.jp=J; if(Math.abs(J-jump)>.01||Math.abs(cr-crouch)>.01) moving=true;
+  return moving;
+}
+
+/* ---------- baseball/src/scene3d.js ---------- */
+// 🧊 Baseball in the 3D view (shared/planner/view3d.js): the ballpark around the flat drawing
+// (mound, bags, fence, foul poles, backstop, dugouts, stands, scoreboard and lights, all placed from
+// the field size in Settings → Look), the ball in the air, and basic players in caps and gloves.
+//
+// Sizes: the infield is always 38 units from base to base (sport.js), so the units per foot, g.s,
+// change with the field size: 0.42 on a 90 ft diamond, 0.63 on a Little League one. Distances on the
+// ground follow it. Players and heights use "figure feet" × bs3S() (about 0.8 units), so the
+// players are 1.2 to 1.9 times life size and can still be seen from the stands.
+//
+// The flat animation says when each line starts and ends. This file adds what happens above the
+// ground (bs3State): who throws, pitches, hits and catches in the step, when the ball leaves the
+// hand, and how high it is. The poses (bs3Pose) and the ball (SCENE3D.frame) both read it.
+
+const bs3S=()=>v3Size(), bs3Clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), bs3Lerp=(a,b,k)=>a+(b-a)*k;
+const bs3Style=()=>FIELDS[G.settings.field]||FIELDS.stripes;
+const BS3_R=.32; // the ball's radius in units: a real one is 0.05 to 0.08, too small to see from the stands
+
+SCENE3D.scoreboard=false; SCENE3D.lamps=false; SCENE3D.mirror=()=>false; SCENE3D.arena=()=>false; // outdoors: no arena
+SCENE3D.sky=on=>on?'#8ec5ec':'#a9d3f0';
+SCENE3D.sig=()=>[diamondKey(),G.settings.field||'',G.drill&&G.drill.nets===false?0:1,G.settings.size,teamColor('A'),teamColor('B'),G.settings.teams.A.name,G.settings.teams.B.name].join(',');
+
+/* ---- cameras: TV (high behind home), first-base side, the catcher's eyes, center field, Top ---- */
+const bs3Cam=(eye,look)=>{ const dx=eye.x-look.x, dy=eye.y-look.y, dz=eye.z-look.z, r=Math.hypot(dx,dy,dz); return {t:{...look},r,phi:Math.acos(dy/r),theta:Math.atan2(dx,dz)}; };
+SCENE3D.goalieBtn='<button data-act="v3preset" data-v="goalie" title="What the catcher sees from behind the plate">🧤 Catcher</button><button data-act="v3preset" data-v="cf" title="From center field, over the pitcher, like a TV broadcast">CF</button>';
+SCENE3D.cams={
+  tv:(b,hf)=>{ const full=(G.drill.view||'full')==='full'; return {t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)+(full?4:7)},r:bs3Clamp((b.w/2+6)/Math.tan(hf/2)*(full?.97:.8),40,620),phi:.98,theta:0}; },
+  end:(b,hf)=>({t:{x:v3X(b.cx)-b.w*.03,y:0,z:v3Z(b.cy)+b.h*.04},r:bs3Clamp((b.w*.5+4)/Math.tan(hf/2)*.92,45,620),phi:1.12,theta:.95}),
+  goalie:()=>bs3Cam({x:v3X(HP.x),y:5*bs3S(),z:v3Z(HP.y)+7.5},{x:v3X(HP.x),y:4*bs3S(),z:v3Z(HP.y-40)}),
+  cf:()=>{ const g=fieldGeom(); return bs3Cam({x:v3X(HP.x)+7,y:17,z:v3Z(g.rubber.y)-46},{x:v3X(HP.x),y:2,z:v3Z(HP.y)-7}); }};
+SCENE3D.barState=()=>{ const b=$('#v3bar [data-v="end"]'); if(b){ b.textContent='1B side'; b.title='From the first-base side'; } };
+
+/* ---- the ballpark ---- */
+const BS3_WALL={hs:[8,'#14532d'],mid:[7,'#14532d'],ll:[5,'#14532d'],sb:[5.5,'#14532d']}; // fence height in figure feet
+const bs3MoundH=()=>{ const D=fieldGeom().D; return D.circle?0:.75; }; // units: 10 in, about twice life size like the players
+const bs3MoundR=g=>Math.max(2.6,g.D.moundR*g.s);
+// The ground's height under a spot: only the mound rises, flat on top and sloping to the grass.
+function bs3Ground(x,y){ const h=bs3MoundH(); if(!h) return 0; const g=fieldGeom(), R=bs3MoundR(g), d=Math.hypot(x-g.rubber.x,y-g.rubber.y); return h*bs3Clamp((R-d)/(R*.6)); }
+function bs3Sign(text,w,h,bg,fg,fs=.62){ const T=V3.T, cv=document.createElement('canvas'); cv.height=128; cv.width=Math.round(128*w/h); const x=cv.getContext('2d'); if(bg){ x.fillStyle=bg; x.fillRect(0,0,cv.width,128); }
+  x.fillStyle=fg; x.textAlign='center'; x.textBaseline='middle'; x.font=`800 ${Math.round(128*fs)}px -apple-system,Helvetica,Arial,sans-serif`; x.fillText(text,cv.width/2,68,cv.width*.94);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:!bg})); }
+SCENE3D.scenery=walls=>{ const T=V3.T, F=bs3Style(), g=fieldGeom(), S=bs3S(), key=diamondKey(), q=Math.SQRT1_2, grp=new T.Group(); walls.add(grp);
+  const add=m=>{ grp.add(m); return m; }, solid=m=>{ m.castShadow=true; return add(m); }, X=p=>v3X(p.x), Z=p=>v3Z(p.y), out=F.out||F.bg, plain=!F.dirt;
+  if(V3.scene.fog) V3.scene.fog.color.set('#a9d3f0');
+  const grass=add(new T.Mesh(new T.PlaneGeometry(1800,1800),v3Mat(out))); grass.rotation.x=-Math.PI/2; grass.position.y=-.1;
+  for(const m of V3.scene.children) if(m.geometry&&m.geometry.parameters&&m.geometry.parameters.width===2400) m.visible=false; // the shared floor is an arena's: here it is all grass
+  // The mound and the rubber on it.
+  const mh=bs3MoundH(), rub=g.rubber; if(mh){ const R=bs3MoundR(g), m=add(new T.Mesh(new T.CylinderGeometry(R*.4,R,mh,40),v3Mat(F.dirt||(F.dark?'#475569':'#cbd5e1')))); m.position.set(X(rub),mh/2,Z(rub)); m.receiveShadow=true; }
+  // Bags, home plate and the rubber (the drill's "Bases on the field").
+  if(!G.drill||G.drill.nets!==false){ const bag=(b,dx)=>{ const m=solid(v3Box(1.5,.35,1.5,'#ffffff',X(b)+dx,.17,Z(b))); m.rotation.y=Math.PI/4; };
+    bag(BASES.first,-.75); bag(BASES.second,0); bag(BASES.third,.75);
+    const s=new T.Shape(); s.moveTo(-.85,.9); s.lineTo(.85,.9); s.lineTo(.85,.1); s.lineTo(0,-.8); s.lineTo(-.85,.1); s.closePath();
+    const hp=add(new T.Mesh(new T.ShapeGeometry(s),v3Mat('#ffffff'))); hp.rotation.x=-Math.PI/2; hp.position.set(X(HP),.06,Z(HP));
+    add(v3Box(1.8,.14,.44,'#ffffff',X(rub),mh+.05,Z(rub))); }
+  // The outfield fence, following the drawing's fence, with a yellow line on top and its distances.
+  const [wf,wc]=BS3_WALL[key]||BS3_WALL.hs, wh=wf*.7, N=48, fp=i=>g.pt(-Math.PI/4+i*Math.PI/2/N,g.fence(-Math.PI/4+i*Math.PI/2/N));
+  const wallC=plain?(F.dark?'#334155':'#94a3b8'):wc;
+  for(let i=0;i<N;i++){ const a=fp(i), b=fp(i+1), L=Math.hypot(b.x-a.x,b.y-a.y)+.12, rot=-Math.atan2(b.y-a.y,b.x-a.x), mx=(X(a)+X(b))/2, mz=(Z(a)+Z(b))/2;
+    const m=solid(v3Box(L,wh,.5,wallC,mx,wh/2,mz)); m.rotation.y=rot; const t=add(v3Box(L,.35,.6,'#facc15',mx,wh+.1,mz)); t.rotation.y=rot; }
+  const mark=(a,txt)=>{ const p=g.pt(a,g.fence(a)-.75), l=g.pt(a-.02,g.fence(a-.02)), r=g.pt(a+.02,g.fence(a+.02)), m=add(bs3Sign(txt,7,3.2,null,'#ffffff',.8)); m.position.set(X(p),wh*.52,Z(p)); m.rotation.y=-Math.atan2(r.y-l.y,r.x-l.x); // flat against the wall
+  };
+  mark(-Math.PI/4+.12,String(g.D.line)); mark(0,String(g.D.cf)); mark(Math.PI/4-.12,String(g.D.line));
+  // Foul poles, with the screen on the fair side.
+  for(const a of [-Math.PI/4,Math.PI/4]){ const p=g.pt(a,g.line), ph=wh+16; solid(v3Rod([X(p),0,Z(p)],[X(p),ph,Z(p)],.28,'#facc15'));
+    const n=add(new T.Mesh(new T.PlaneGeometry(1.4,ph-wh),bs3NetMat())); n.position.set(X(p)-Math.sign(a)*.75,(ph+wh)/2,Z(p)); }
+  // Foul ground: a spot `along` a foul line and `off` from it (sx −1 third-base side, 1 first-base side).
+  const f=g.foul, spot=(sx,along,off)=>({x:HP.x+sx*(along+off)*q,y:HP.y+(off-along)*q});
+  // The rail and seats run down one line, round behind home and up the other, like the drawing's edge.
+  const tEnd=g.line*.72, run=off=>{ const a=[spot(-1,tEnd,off)]; for(let i=0;i<=16;i++){ const w=Math.PI*3/4-i*Math.PI/2/16; a.push({x:HP.x+off*Math.cos(w),y:HP.y+off*Math.sin(w)}); } a.push(spot(1,tEnd,off)); return a; };
+  const strip=(o0,o1,y0,y1,c)=>{ const s=new T.Shape(); [...run(o0),...run(o1).reverse()].forEach((p,i)=>i?s.lineTo(X(p),-Z(p)):s.moveTo(X(p),-Z(p))); s.closePath();
+    const m=add(new T.Mesh(new T.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false}),v3Mat(c))); m.rotation.x=-Math.PI/2; m.position.y=y0; return m; };
+  strip(f+.1,f+.5,0,1.9,wallC);
+  const rows=['#a3afbf','#97a4b5','#8b98aa','#7f8c9f','#738094','#677489']; rows.forEach((c,i)=>strip(f+5+i*2,f+7+i*2,0,1.6+i*1.15,c));
+  // The backstop net behind home plate.
+  { const pts=[]; for(let i=0;i<=16;i++){ const w=Math.PI*3/4-i*Math.PI/2/16; pts.push({x:HP.x+(f+.3)*Math.cos(w),y:HP.y+(f+.3)*Math.sin(w)}); }
+    for(let i=0;i<16;i++){ const a=pts[i], b=pts[i+1], L=Math.hypot(b.x-a.x,b.y-a.y), m=add(new T.Mesh(new T.PlaneGeometry(L,11),bs3NetMat())); m.position.set((X(a)+X(b))/2,7.4,(Z(a)+Z(b))/2); m.rotation.y=-Math.atan2(b.y-a.y,b.x-a.x); if(i%4===0) add(v3Rod([X(a),0,Z(a)],[X(a),13,Z(a)],.16,'#475569')); }
+    const z=pts[16]; add(v3Rod([X(z),0,Z(z)],[X(z),13,Z(z)],.16,'#475569')); }
+  // Dugouts where the drawing has them: a back wall, a bench and a roof in the team's color.
+  for(const sx of [-1,1]){ const t0=BASE*.22, t1=BASE*.62, L=t1-t0, c=spot(sx,(t0+t1)/2,f+2.4), d=new T.Group(); d.position.set(X(c),0,Z(c)); d.rotation.y=sx*Math.PI/4; add(d);
+    // in the dugout's own frame x runs along the foul line and the open side (toward the field) is −z
+    const col=teamColor(sx<0?'A':'B'); d.add(v3Box(L,4.6,.3,'#475569',0,2.3,1.9)); for(const s of [-1,1]) d.add(v3Box(.3,4.6,4,'#475569',s*L/2,2.3,0));
+    d.add(v3Box(L-1,.3,.9,'#a16207',0,1.2,1.2)); const roof=v3Box(L+1,.35,4.8,col,0,4.8,0); roof.castShadow=true; d.add(roof); }
+  // The scoreboard past left-center, light towers, and trees behind the fence.
+  { const a=-.3, p=g.pt(a,g.fence(a)+9), b=new T.Group(); b.position.set(X(p),0,Z(p)); b.rotation.y=-a; add(b); const base=wh+3;
+    for(const s of [-8,8]) b.add(v3Rod([s,0,-.6],[s,base+9,-.6],.4,'#475569')); b.add(v3Box(26,11,1,'#14281c',0,base+5.5,0));
+    const cv=document.createElement('canvas'); cv.width=512; cv.height=208; const x=cv.getContext('2d'); x.fillStyle='#14281c'; x.fillRect(0,0,512,208); x.textBaseline='middle'; x.font='800 24px Helvetica,Arial,sans-serif'; x.fillStyle='#e2e8f0';
+    for(let i=1;i<=7;i++) x.fillText(String(i),196+i*30,30); x.fillText('R',446,30); [['B',88],['A',152]].forEach(([t,y])=>{ x.fillStyle=teamColor(t); x.fillRect(16,y-24,12,48); x.fillStyle='#fff'; x.font='800 30px Helvetica,Arial,sans-serif'; x.fillText((G.settings.teams[t].name||'').toUpperCase().slice(0,12),40,y,170); x.fillStyle='#facc15'; for(let i=1;i<=7;i++) x.fillText('0',194+i*30,y); x.fillText('0',444,y); });
+    const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; const face=new T.Mesh(new T.PlaneGeometry(25,10.2),new T.MeshBasicMaterial({map:t})); face.position.set(0,base+5.5,.52); b.add(face); }
+  for(const [a,r] of [[-.78,g.line+16],[.78,g.line+16],[-.42,g.cf+12],[.42,g.cf+12]]){ const p=g.pt(a,r), H=46; add(v3Rod([X(p),0,Z(p)],[X(p),H,Z(p)],.5,'#94a3b8')); const m=add(v3Box(9,4.4,.8,'#fefce8',X(p),H+1.6,Z(p))); m.rotation.y=-a; }
+  if(!plain) for(let i=0;i<34;i++){ const a=-.98+i*1.96/33, k=(i*37%11)/11, r=g.fence(bs3Clamp(a,-.785,.785))+22+k*16, p=g.pt(a,r), h=11+k*8; if(Math.abs(a+.3)<.13) continue;
+    add(v3Rod([X(p),0,Z(p)],[X(p),h*.5,Z(p)],.5,'#5b4630')); const m=add(new T.Mesh(new T.SphereGeometry(h*.42,10,8),v3Mat(i%3?'#2c6b35':'#357a3c'))); m.scale.y=1.25; m.position.set(X(p),h*.8,Z(p)); }
+};
+function bs3NetMat(){ if(!V3.bsNet){ const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=32; const x=cv.getContext('2d'); x.strokeStyle='#e2e8f0'; x.lineWidth=2.5; x.strokeRect(0,0,32,32); const t=new T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; t.repeat.set(6,14); V3.bsNet=new T.MeshBasicMaterial({map:t,transparent:true,opacity:.42,side:T.DoubleSide,depthWrite:false}); } return V3.bsNet; }
+
+/* ---- the ball and the gear ---- */
+function bs3BallMesh(r){ const T=V3.T; if(!V3.bsBall){ const cv=document.createElement('canvas'); cv.width=128; cv.height=64; const x=cv.getContext('2d'); x.fillStyle='#fdfdfb'; x.fillRect(0,0,128,64); x.strokeStyle='#dc2626'; x.lineWidth=3;
+    for(const o of [0,Math.PI]){ x.beginPath(); for(let u=0;u<=128;u+=4){ const v=32+Math.sin(u/128*Math.PI*4+o)*17; u?x.lineTo(u,v):x.moveTo(u,v); } x.stroke(); }
+    const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; V3.bsBall=new T.MeshLambertMaterial({map:t,emissive:'#555555'}); }
+  return new T.Mesh(new T.SphereGeometry(r,16,12),V3.bsBall); }
+SCENE3D.ball=o=>{ const T=V3.T, g=new T.Group(), S=bs3S();
+  if(o&&o.type==='pucks'){ const b=v3Cyl(.62*S,.5*S,1.1*S,'#1d4ed8',18); b.position.y=.55*S; g.add(b); // a bucket of balls
+    for(const [x,y,z] of [[0,.1,0],[.3,0,.1],[-.28,0,.15],[.05,0,-.3],[-.1,.02,.32]]){ const m=bs3BallMesh(.24*S); m.position.set(x*S,(1.12+y)*S,z*S); g.add(m); } return g; }
+  const m=bs3BallMesh(BS3_R); m.position.y=BS3_R; g.add(m); g.userData.spin=m; return g; };
+SCENE3D.thing=o=>{ const T=V3.T, g=new T.Group(), S=bs3S(), c=o.color, put=()=>{ g.position.set(v3X(o.x),0,v3Z(o.y)); g.rotation.y=-(o.rot||0)*Math.PI/180; g.scale.setScalar(S*(o.scale||1)); return {g}; };
+  const net=(w,h,x,y,z)=>{ const m=new T.Mesh(new T.PlaneGeometry(w,h),bs3NetMat()); m.rotation.y=Math.PI/2; m.position.set(x,y,z); g.add(m); }, rod=(a,b,r=.09,k='#cbd5e1')=>g.add(v3Rod(a,b,r,k));
+  if(o.type==='net'){ // an L-screen, 7 ft tall with the notch the pitcher throws through
+    rod([0,0,-3.5],[0,7,-3.5]); rod([0,7,-3.5],[0,7,0]); rod([0,7,0],[0,4,0]); rod([0,4,0],[0,4,3.5]); rod([0,4,3.5],[0,0,3.5]); rod([0,.1,-3.5],[0,.1,3.5]); net(3.5,7,0,3.5,-1.75); net(3.5,4,0,2,1.75);
+    for(const z of [-3.5,3.5]) rod([0,.1,z],[-2.4,.1,z]); rod([0,5,-3.5],[-2.4,.1,-3.5]); return put(); }
+  if(o.type==='minigoal'){ for(const z of [-3.5,3.5]){ rod([0,0,z],[0,7,z],.09,'#dc2626'); rod([0,.1,z],[-2,.1,z],.09,'#dc2626'); } rod([0,7,-3.5],[0,7,3.5],.09,'#dc2626'); net(7,7,-.4,3.5,0); return put(); }
+  if(o.type==='rebounder'){ g.rotation.order='YXZ'; for(const x of [-3,3]){ rod([x,.4,0],[x,5,-1.2],.09,c||'#334155'); rod([x,3,-.7],[x,0,-2.4],.07,c||'#334155'); } rod([-3,5,-1.2],[3,5,-1.2],.09,c||'#334155'); rod([-3,.4,0],[3,.4,0],.09,c||'#334155');
+    const m=new T.Mesh(new T.PlaneGeometry(6,4.7),bs3NetMat()); m.position.set(0,2.7,-.6); m.rotation.x=-.25; g.add(m); return put(); }
+  if(o.type==='tee'){ g.add(v3Box(1.5,.2,1.5,'#111827',0,.1,0)); const p=v3Cyl(.12,.16,2.4,'#1f2937',12); p.position.y=1.3; g.add(p); return put(); }
+  if(o.type==='base'){ const m=v3Box(1.6,.4,1.6,'#ffffff',0,.2,0); m.rotation.y=Math.PI/4; g.add(m); return put(); }
+  if(o.type==='disc'){ const m=new T.Mesh(new T.CylinderGeometry(.6,.9,.25,18),v3Mat(c||'#facc15')); m.position.y=.13; g.add(m); return put(); }
+  if(o.type==='ladder'){ for(const z of [-1.3,1.3]) g.add(v3Box(12,.08,.14,'#334155',0,.05,z)); for(let i=0;i<6;i++) g.add(v3Box(.25,.1,2.6,c||'#facc15',-6+i*2.4,.05,0)); return put(); }
+  if(o.type==='hurdle'){ for(const x of [-2.6,2.6]){ rod([x,0,-.8],[x,0,.8]); rod([x,0,0],[x,1.6,0]); } g.add(v3Box(5.2,.3,.12,c||'#f97316',0,1.6,0)); return put(); }
+  return undefined; };
+
+/* ---- what happens in this step: who throws, pitches, hits and catches, and where the ball is ---- */
+const BS3_HIT=k=>k==='grounder'||k==='fly', BS3_GAP=.4; // the pause the animation leaves between steps (anim.js)
+const bs3Off=o=>o.type==='player'&&(o.role==='B'||o.role==='R');
+const bs3Near=(pos,p,r,ok)=>{ let best=null, bd=r; for(const o of G.drill.objects) if((o.type==='player'||o.type==='coach')&&(!ok||ok(o))){ const q=(pos&&pos[o.id])||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; best=o; } } return best; };
+// Who hits a ball that starts at p: the batter or a coach there, else whoever is closest.
+const bs3Hitter=(pos,p,r)=>bs3Near(pos,p,r,o=>o.type==='coach'||o.role==='B')||bs3Near(pos,p,r);
+// The rubber is drawn at each field size's real distance, but the pitcher's usual spot (58 ft on a
+// 90 ft diamond) is the same on all of them. In 3D a pitcher on that spot stands on the rubber: how
+// far to move someone at (x,y), fading out as they leave the spot.
+const bs3Rubber=p=>{ const y0=HP.y-58*U, k=bs3Clamp(1.6-Math.hypot(p.x-HP.x,p.y-y0)/3.5); return (fieldGeom().rubber.y+.3-y0)*k; };
+// Seconds into the step. Below 0 is the pause before it, which is when a thrower winds up. A video
+// (view3d.js v3Record) shows the pause as time 0, so there it is read from the clock.
+const bs3Seen={si:-1,at:0};
+function bs3Tau(){ const A=G.A; if(!V3.rec||A.t!==0){ bs3Seen.si=V3.rec?bs3Seen.si:-1; return A.t; } if(bs3Seen.si!==A.si){ bs3Seen.si=A.si; bs3Seen.at=performance.now(); }
+  return Math.min(0,(A.si?-BS3_GAP:-1)+(performance.now()-bs3Seen.at)/1000*(G.speedMul||1)); }
+// The ball lines of a step, with who starts and ends each one (kept on the step).
+function bs3Lines(st){ if(st._bs) return st._bs; const end={...st.startPos}, out=[]; for(const t of st.tracks) if(t.actor) end[t.actor]=t.S.pts[t.S.pts.length-1];
+  let gi=0; for(const tr of st.tracks){ const k=tr.l.kind, key=tr.actor||'g'+gi++; if(isCarry(k)&&!tr.puck) gi++; if(isSkate(k)) continue;
+    const p0=tr.S.pts[0], p1=tr.S.pts[tr.S.pts.length-1], hit=BS3_HIT(k), R=6*Math.max(1,G.settings.size);
+    const from=(hit&&bs3Hitter(st.startPos,p0,R))||bs3Near(st.startPos,p0,R,o=>!bs3Off(o))||bs3Near(st.startPos,p0,R);
+    const to=bs3Near(end,p1,5.2,o=>o!==from&&!bs3Off(o));
+    out.push({tr,k,hit,key,p0,p1,len:tr.S.len,dir:Math.atan2(p1.y-p0.y,p1.x-p0.x),from:from&&from.id,to:to&&to.id,start:tr.delay||0,end:(tr.delay||0)+(tr.move||tr.dur)}); }
+  return st._bs=out; }
+// The hit that follows a pitch in the next step, if there is one.
+const bs3HitOf=(i,p)=>{ const n=G.A.steps[i+1]; return n&&p.k==='pitch'?bs3Lines(n).find(h=>h.hit&&h.start===0&&Math.hypot(h.p0.x-p.p1.x,h.p0.y-p.p1.y)<6):null; };
+// How high a ball is, in units, a share f of the way along its line.
+function bs3Height(b,f){ const S=bs3S(), L=b.len, sb=!!fieldGeom().D.circle, a=b.k==='pitch'?(sb?2.4:5.9)*S+bs3Ground(b.p0.x,b.p0.y+bs3Rubber(b.p0)):b.hit?2.7*S:6*S;
+  if(b.k==='grounder'){ // off the bat to the grass, then hops that get lower and shorter
+    const e=b.to?.7*S:BS3_R, g0=.1; if(f<g0) return bs3Lerp(a,BS3_R,Math.pow(f/g0,.8)); const u=(f-g0)/(1-g0), n=Math.max(2,Math.round(L/11)), h=Math.abs(Math.sin(Math.PI*n*Math.pow(u,.85)));
+    return BS3_R+h*(1-u)*(1-u*.4)*2.6*S+(e-BS3_R)*Math.pow(u,6); }
+  const e=b.to?(b.k==='fly'?6.3:b.k==='pitch'?2.5:4.4)*S:b.k==='pitch'?2.6*S:BS3_R;
+  const drive=b.k==='fly'&&G.drill.objects.some(o=>(o.type==='minigoal'||o.type==='net')&&Math.hypot(o.x-b.p1.x,o.y-b.p1.y)<7); if(drive&&!b.to) return bs3Lerp(a,2.6*S,f)+.2*L*f*(1-f); // hit into a net: a low line drive
+  const arc=b.k==='fly'?Math.max(12,.36*L):b.k==='pitch'?(sb?.05:.025)*L:.075*L+.4; // a fly ball hangs: its top is about a third of its distance
+  return bs3Lerp(a,e,f)+4*arc*f*(1-f); }
+let bs3Memo={};
+function bs3State(){ const F=G.A?G.frame:null; if(F&&bs3Memo.F===F&&bs3Memo.t===G.A.t&&!V3.rec) return bs3Memo;
+  const s={F,t:G.A?G.A.t:0,tau:0,thr:new Map(),rec:new Map(),balls:new Map(),hold:new Map(),look:null,vis:null}; bs3Memo=s;
+  const pos=F?F.pos:{}, P=o=>pos[o.id]||o, S=bs3S();
+  if(F){ const A=G.A, st=A.steps[A.si], tau=s.tau=bs3Tau(), cont=(A.playing&&!A.once)||!!V3.rec, lines=bs3Lines(st);
+    // A pitch that is about to be hit takes the pause too: a longer wind-up, and the ball reaches the
+    // plate just as the next step's hit starts, so it never hangs in the air.
+    const time=(b,i,step)=>{ if(cont&&bs3HitOf(i,b)){ const e=step.dur+BS3_GAP; return [Math.max(.1,e-Math.max(.45,(b.end-b.start)*.85)),e]; } return [cont?b.start:b.start+Math.min(.3,(b.end-b.start)*.27),b.end]; };
+    const prev=A.si>0?A.steps[A.si-1]:null, late=cont&&tau<0&&prev?bs3Lines(prev).find(b=>bs3HitOf(A.si-1,b)):null;
+    const put=(b,rel,end,t)=>{ const f=bs3Clamp((t-rel)/(end-rel)), q=at(b.tr.S,f*b.len); return {f,x:q.x,y:q.y+(b.hit?0:bs3Rubber(b.p0)*(1-f)),h:bs3Height(b,f)}; };
+    for(const b of lines){ const [rel,end]=time(b,A.si,st), tw=tau-rel; if(b.from&&(!s.thr.has(b.from)||s.thr.get(b.from).tw>.6)) s.thr.set(b.from,{b,tw}); if(b.to) s.rec.set(b.to,{b,tt:tau-end,f:bs3Clamp(tw/(end-rel))});
+      if(tau<b.start&&!b.hit&&!(b.start===0)) continue; // delayed: still in the hand
+      if(tw<0){ if(!b.hit){ if(b.from) s.hold.set(b.from,b.key); s.balls.set(b.key,{x:b.p0.x,y:b.p0.y,h:4*S,held:b.from}); if(bs3HitOf(A.si,b)) F.hl=new Set(b.from?[b.from]:[]); continue; } /* still in the hand */ const tee=G.drill.objects.find(o=>o.type==='tee'&&Math.hypot(o.x-b.p0.x,o.y-b.p0.y)<6), hb=late&&bs3HitOf(A.si-1,late)===b;
+        if(hb||tee) continue; if(prev&&bs3Lines(prev).some(x=>bs3HitOf(A.si-1,x)===b)){ s.balls.set(b.key,{...put(b,rel,end,rel),fly:true}); continue; } // stepping: the pitch waits at the plate for the swing
+        const u=bs3Clamp(1+tw/.55), d=b.dir+bs3Hand(b.from,b.p0)*Math.PI/2; // a fungo: tossed up, then hit
+        if(tw>-.55) s.balls.set(b.key,{x:b.p0.x+Math.cos(d)*2.9*S,y:b.p0.y+Math.sin(d)*2.9*S,h:(2.7+2.6*Math.sin(Math.PI*u))*S,fly:true}); continue; }
+      const p=put(b,rel,end,tau); if(b.hit){ const d=b.dir+bs3Hand(b.from,b.p0)*Math.PI/2, k=Math.pow(1-p.f,5)*2.9*S; p.x+=Math.cos(d)*k; p.y+=Math.sin(d)*k; }
+      if(p.f<1){ s.balls.set(b.key,{...p,fly:true,b}); if(cont&&bs3HitOf(A.si,b)) F.hl=new Set(); } else if(!b.to) s.balls.set(b.key,{...p,b}); }
+    if(late){ F.hl=new Set(); const h=bs3HitOf(A.si-1,late), [rel,end]=time(late,A.si-1,prev), t=prev.dur+BS3_GAP+tau, p=put(late,rel,end,t); s.balls.set(h.key,{...p,fly:true,b:late}); if(late.from) s.thr.set(late.from,{b:late,tw:t-rel}); if(late.to&&late.to!==late.from) s.rec.set(late.to,{b:late,tt:t-end,f:p.f}); }
+    // a batter times the pitch: contact is the end of the pitch, which is the hit's start
+    for(const b of lines){ const h=bs3HitOf(A.si,b); if(h&&h.from&&cont) s.thr.set(h.from,{b:h,tw:tau-(st.dur+BS3_GAP)}); }
+  }
+  // Balls that are not in the air: in the glove of the fielder or coach beside them, on a tee, or on the ground.
+  const rest=(key,p,o)=>{ if(s.balls.has(key)) return; const w=bs3Near(pos,p,5.4,q=>!bs3Off(q)), tee=G.drill.objects.find(q=>q.type==='tee'&&Math.hypot(q.x-p.x,q.y-p.y)<4.5);
+    if(tee&&(!F||!w||Math.hypot(P(w).x-p.x,P(w).y-p.y)>2)) return s.balls.set(key,{x:tee.x,y:tee.y,h:2.5*S+BS3_R});
+    if(w&&!s.hold.has(w.id)){ s.hold.set(w.id,key); s.balls.set(key,{x:p.x,y:p.y,h:4*S,held:w.id}); return; }
+    s.balls.set(key,{x:p.x,y:p.y,h:BS3_R+bs3Ground(p.x,p.y)}); };
+  for(const o of G.drill.objects) if(o.type==='puck') rest(o.id,P(o),o);
+  if(F) F.ghosts.forEach((q,i)=>{ if(q.puck) rest('g'+i,q); });
+  // Everyone watches the ball: the one in the air, else the one someone is holding.
+  const bs=[...s.balls.values()]; s.look=bs.find(b=>b.fly)||bs.find(b=>b.held)||bs[0]||HP; return s; }
+// After everyone is placed: put each ball where bs3State says (view3d.js calls this every frame).
+SCENE3D.frame=()=>{ const s=bs3State(); for(const [key,b] of s.balls){ const e=V3.objs.get(key)||(key[0]==='g'?V3.ghosts[+key.slice(1)]:null); if(!e||!e.g.userData.spin) continue;
+    e.g.visible=!b.held; const c=V3.cam.position, k=bs3Clamp(Math.hypot(c.x-v3X(b.x),c.y-b.h,c.z-v3Z(b.y))/110,1,2.6); e.g.scale.setScalar(k); // drawn bigger from far away, so a fly ball can be followed
+    e.g.position.set(v3X(b.x),Math.max(0,b.h-BS3_R*k),v3Z(b.y)); if(b.fly){ e.g.userData.spin.rotation.z-=.35; e.g.userData.spin.rotation.x+=.12; } } };
+// Play in 3D starts with a moment for the first wind-up.
+const bs3Lead=G.hooks.lead; G.hooks.lead=()=>{ const n=bs3Lead?bs3Lead():0; if(G.cam!=='3d'||!G.A) return n; const b=bs3Lines(G.A.steps[0]).find(x=>x.start===0); return b?Math.max(n,.7):n; };
+
+/* ---- the players: the shared basic figure in a baseball uniform ---- */
+// Which side of the plate someone bats from: 1 right-handed (left of the plate, or anyone hitting
+// fungoes), −1 left-handed. A left-handed batter is the same figure mirrored.
+function bs3Hand(id,p){ const o=G.drill.objects.find(q=>q.id===id); return o&&o.role==='B'&&Math.abs(p.y-HP.y)<5&&p.x>HP.x+.5&&p.x<HP.x+6?-1:1; }
+const bs3Hits=o=>G.drill.lines.some(l=>BS3_HIT(l.kind)&&l.points[0]&&bs3Hitter(null,l.points[0],6)===o);
+SCENE3D.figure=o=>{ const T=V3.T, e=v3FigureCourt(o), coach=e.coach, off=bs3Off(o), catcher=o.role==='C'&&!coach, jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team));
+  const pants=v3Mat(coach?'#374151':off?'#d1d5db':'#f8fafc'), sock=v3Mat(coach?'#1f2937':jersey), shoe=v3Mat('#111827');
+  // Long pants, team socks and dark cleats over the shared figure's shorts.
+  for(const L of e.legs){ L.children[0].material=pants; L.children[1].material=pants; L.children[1].scale.set(1.2,1,1.2); const k=L.userData.knee.children; k[0].material=pants; k[1].material=catcher?sock:pants; k[1].scale.set(1.12,1,1.12); k[2].material=sock; L.userData.ank.children[0].material=shoe;
+    if(catcher){ L.userData.knee.add(v3Box(.14,1.25,.5,jersey,.26,-.62,0)); L.userData.knee.add(v3Box(.3,.5,.56,jersey,.18,0,0)); } } // shin guards
+  const up=e.up, half=(r,c,k=.5)=>new T.Mesh(new T.SphereGeometry(r,18,12,0,Math.PI*2,0,Math.PI*k),v3Mat(c));
+  if(off){ const h=half(.54,jersey,.6); h.position.y=2.72; up.add(h); up.add(v3Box(.45,.07,.6,jersey,.55,2.78,0)); for(const z of [-.44,.44]) up.add(v3Box(.36,.42,.1,jersey,.02,2.55,z)); } // a batting helmet with ear flaps
+  else if(catcher){ const h=half(.55,jersey,.62); h.position.y=2.7; up.add(h); for(const y of [2.45,2.62,2.8]) up.add(v3Box(.07,.06,.62,'#94a3b8',.55,y,0)); for(const z of [-.28,0,.28]) up.add(v3Box(.07,.5,.06,'#94a3b8',.56,2.62,z));
+    const cp=v3Box(.3,1.6,1.2,jersey,.62,1.15,0); up.add(cp); for(const y of [.65,1.05,1.45]) up.add(v3Box(.04,.05,1.1,'#f8fafc',.79,y,0)); }
+  else { const h=half(.49,jersey); h.position.y=2.78; up.add(h); up.add(v3Box(.5,.06,.58,jersey,.58,2.82,0)); } // a cap
+  // Arms: view units are "figure feet"; the glove goes on the left hand (index 0).
+  for(const a of e.arms) a.children[0].children[0].scale.set(1.08,1,1.08);
+  const el0=e.arms[0].userData.el, el1=e.arms[1].userData.el, held=()=>bs3BallMesh(.3);
+  if(!off){ const gl=new T.Mesh(new T.SphereGeometry(catcher?.55:.46,14,10),v3Mat(catcher?'#7c2d12':'#92400e')); gl.scale.set(.55,1,.95); gl.position.set(.08,-1.3,0); el0.add(gl); e.gball=held(); e.gball.position.set(.32,-1.35,0); el0.add(e.gball); e.hball=held(); e.hball.position.set(.05,-1.34,0); el1.add(e.hball); e.gball.visible=e.hball.visible=false; }
+  // A bat for batters, and for a coach who hits ground balls or fly balls.
+  if(o.role==='B'||bs3Hits(o)){ const b=new T.Group(); b.rotation.order='YZX'; const rod=(r1,r2,l,x,c)=>{ const m=v3Cyl(r1,r2,l,c,12); m.rotation.z=-Math.PI/2; m.position.x=x; b.add(m); }; rod(.075,.06,1.1,.35,'#111827'); rod(.16,.075,1.0,1.35,'#c8914f'); rod(.15,.16,1.0,2.3,'#c8914f'); up.add(b); e.bat=b; if(coach){ el0.children.filter(m=>m.isMesh&&m.material===v3Mat('#92400e')).forEach(m=>el0.remove(m)); } }
+  e.up.rotation.order='ZYX'; e.body.rotation.order='YZX'; e.P={}; e.pose=bs3Pose; e.o=o; bs3Pose(e,{ph:0,mv:0}); return e; };
+
+// Put a hand at a spot in the upper body's frame (x forward, y up, z right), bending the elbow.
+const BS3_A1=1.05, BS3_A2=1.2;
+function bs3Reach(arm,x,y,z){ const T=V3.T, s=arm.position, v=new T.Vector3(x-s.x,y-s.y,z-s.z), D=bs3Clamp(v.length(),.45,BS3_A1+BS3_A2-.02), u=arm.userData; v.normalize();
+  arm.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),v); const a=Math.acos(bs3Clamp((BS3_A1*BS3_A1+D*D-BS3_A2*BS3_A2)/(2*BS3_A1*D),-1,1)), b=Math.PI-Math.acos(bs3Clamp((BS3_A1*BS3_A1+BS3_A2*BS3_A2-D*D)/(2*BS3_A1*BS3_A2),-1,1));
+  u.sw.rotation.z=-a; u.el.rotation.z=b; }
+// Keyed poses. Each is [left hand x,y,z, right hand x,y,z, turn of the upper body, lean forward, crouch].
+const BS3_POSE={
+  stand:[.45,.55,-.8,.45,.55,.8,0,.06,.12], ready:[1.15,.55,-.55,1.05,.5,.5,0,.5,.75], outf:[.9,.8,-.5,.8,.75,.45,0,.28,.45],
+  lead:[.7,.3,-1.1,.7,.3,1.1,0,.42,.8], field:[1.5,-.75,-.25,1.25,-.35,.25,0,.95,1.35], catch:[1.7,2.05,-.35,1.35,1.75,.15,0,.1,.3],
+  flyc:[1.05,3.7,-.45,.75,3.35,.2,0,-.12,.15], squat:[1.65,1.35,-.35,.1,.35,.95,0,.3,2.15], receive:[2.1,1.45,-.3,.2,.4,.9,0,.42,2.05],
+  load:[1.5,2.2,-.75,-1.0,2.55,1.1,-.95,-.05,.35], rel:[.75,1.3,-.9,1.35,3.2,.75,.3,.28,.4], follow:[.1,1.2,-1.0,1.35,.5,-.55,.75,.62,.45],
+  set:[.6,1.45,-.12,.6,1.4,.12,0,.05,.12], kick:[.75,1.9,-.25,.45,1.8,.25,-1.0,-.08,.1],
+  tag:[1.6,.1,-.2,1.3,.3,.2,0,.75,.9], slide:[-.3,2.7,-1.0,-.5,2.5,1.0,0,.5,0],
+  bat:[.35,1.95,.62,.3,2.12,.72,-.35,.2,.55], hit:[1.5,1.15,.05,1.4,1.2,.2,.55,.2,.5], thru:[.35,2.2,-.7,.45,2.1,-.65,1.35,.02,.3]};
+const bs3Mix=(a,b,k)=>{ k=bs3Clamp(k); return a.map((v,i)=>v+(b[i]-v)*k); };
+// The bat's [turn, height] in the hands for the stance, contact and the follow-through.
+const BS3_BAT={bat:[-2.3,1.05],hit:[-.55,-.05],thru:[1.2,.45]};
+const bs3Turn=(a,b,k)=>{ const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
+function bs3Pose(e,s){ const {ph=0,mv=0,kind,f=0}=s, o=e.o, st=bs3State(), F=st.F, me=(F&&F.pos[o.id])||o, P=e.P, K=BS3_POSE, off=bs3Off(o), S=bs3S(), sb=!!fieldGeom().D.circle;
+  const th=st.thr.get(o.id), rc=st.rec.get(o.id), H=V3.head.get(o.id)??0, moving0=mv>.12;
+  const lookA=Math.hypot(st.look.x-me.x,st.look.y-me.y)>1.5?Math.atan2(st.look.y-me.y,st.look.x-me.x):Math.atan2(HP.y-me.y,HP.x-me.x);
+  let p=e.coach?K.stand:K.ready, yaw=lookA, r=.22, bat=null, hand=1, legK=0, arm=null, lay=0, hball=false, gball=st.hold.has(o.id), run=mv;
+  // Between plays: infielders ready low, outfielders taller, the catcher in a squat, runners on a lead.
+  if(o.type==='player'){ if(/^[LCR]F$|^OF$/.test(o.role)) p=K.outf; else if(o.role==='C'&&Math.hypot(me.x-HP.x,me.y-HP.y)<8) p=K.squat; else if(o.role==='P') p=K.set; else if(o.role==='R') p=K.lead; }
+  if(gball&&o.role!=='P'&&p!==K.squat) p=K.stand;
+  // A batter in the box (or a coach with a bat) stands sideways to where the ball is going.
+  const hits=e.bat&&(th&&th.b.hit?th.b:null), inBox=o.role==='B'&&Math.abs(me.x-HP.x)<5&&Math.abs(me.y-HP.y)<5;
+  if(e.bat&&!moving0&&(inBox||hits||o.role!=='B')){ hand=bs3Hand(o.id,me); const d=hits&&!inBox?hits.dir:e.coach?(e.hd=e.hd??bs3HitDir(o)):inBox?-Math.PI/2:bs3HitDir(o); if(inBox||hits||(F&&!st.hold.has(o.id))||!F){ p=K.bat; bat=BS3_BAT.bat; yaw=d+hand*Math.PI/2; } }
+  if(moving0&&kind!=='back'&&!(rc&&rc.f>.8)) yaw=H;
+  if(moving0||run>.05){ const w=ph*2.3, a=Math.sin(w)*.75, c=mv; p=bs3Mix(p,[.35-a,1.05+Math.max(0,-a)*.7,-.75,.35+a,1.05+Math.max(0,a)*.7,.75,0,kind==='back'?.3:.24,kind==='back'?.6:.18],kind==='back'?c*.5:c); }
+  if(rc){ const b=rc.b, left=-rc.tt; // seconds until the ball gets here
+    if(left<(b.k==='fly'?.9:.55)&&left>-.35){ const q=b.k==='grounder'?K.field:b.k==='fly'?K.flyc:b.k==='pitch'?K.receive:o.role==='C'&&p===K.squat?K.receive:K.catch; p=bs3Mix(p,q,b.k==='grounder'?1:1-run*.25); r=.3; yaw=lookA; } }
+  if(th&&th.b.hit&&e.bat&&th.tw<.45){ const w=th.tw; hand=bs3Hand(o.id,th.b.p0); yaw=(inBox?-Math.PI/2:th.b.dir)+hand*Math.PI/2; r=.55;
+    if(w<-.2){ p=K.bat; bat=BS3_BAT.bat; } else if(w<0){ const k=(w+.2)/.2; p=bs3Mix(K.bat,K.hit,k); bat=bs3Mix(BS3_BAT.bat,BS3_BAT.hit,k); r=1; } else { const k=w/.22; p=bs3Mix(K.hit,K.thru,k); bat=bs3Mix(BS3_BAT.hit,BS3_BAT.thru,k); r=1; } }
+  else if(th&&!th.b.hit&&th.tw<.5&&th.tw>-1.2){ const w=th.tw, pit=th.b.k==='pitch', d=th.b.dir; yaw=d; r=.45; gball=false; hball=w<0;
+    if(pit&&sb){ // softball: the arm goes once round, and lets go at the hip
+      p=w<-.5?K.set:bs3Mix(K.set,[1.2,1.6,-.7,0,0,0,-.35,.12,.35],(w+.5)/.15); if(w>-.45) arm=w<0?-Math.PI*2*(1+w/.45):-Math.min(2.2,w*9); hball=w<0; }
+    else if(pit){ if(w<-.8){ p=K.set; } else if(w<-.4){ p=bs3Mix(K.set,K.kick,(w+.8)/.25); legK=bs3Clamp((w+.8)/.25); } else if(w<-.13){ p=bs3Mix(K.kick,K.load,(w+.4)/.22); legK=1-bs3Clamp((w+.4)/.25); } else if(w<0) p=bs3Mix(K.load,K.rel,(w+.13)/.13); else p=bs3Mix(K.rel,K.follow,w/.16); }
+    else if(w<-.12) p=bs3Mix(K.stand,K.load,(w+.42)/.22); else if(w<0) p=bs3Mix(K.load,K.rel,(w+.12)/.12); else p=bs3Mix(K.rel,w>.3?K.stand:K.follow,w>.3?1:w/.16); }
+  else if(kind==='slide'&&f>.45){ lay=bs3Clamp((f-.45)/.2); p=bs3Mix(p,K.slide,lay); run*=1-lay; yaw=H; }
+  else if(kind==='carry'&&f>.75) p=bs3Mix(p,K.tag,(f-.75)/.2);
+  if(kind==='slide'&&f>=1){ lay=1; p=K.slide; yaw=H; }
+  // Ease toward the target, quicker in a throw or a swing, so one pose flows into the next.
+  let busy=false; const ease=(k,v,q=r)=>{ const w=P[k]===undefined?v:P[k], n=w+(v-w)*q; P[k]=n; if(Math.abs(v-n)>.01) busy=true; return n; };
+  const v=p.map((x,i)=>ease('p'+i,x)); P.yaw=P.yaw===undefined?yaw:bs3Turn(P.yaw,yaw,Math.min(.5,r)); if(Math.abs(bs3Turn(P.yaw,yaw,1)-P.yaw)>.01) busy=true;
+  e.body.rotation.y=H-P.yaw; e.body.scale.z=hand; e.up.rotation.y=v[6]; e.up.rotation.z=-v[7];
+  bs3Reach(e.arms[0],v[0],v[1],v[2]); bs3Reach(e.arms[1],v[3],v[4],v[5]);
+  if(arm!=null){ const a=e.arms[1]; bs3Reach(a,a.position.x+2*Math.sin(-arm),a.position.y-2*Math.cos(arm),a.position.z+.1); }
+  if(e.bat){ e.bat.visible=!!bat; if(bat){ e.bat.position.set((v[0]+v[3])/2,(v[1]+v[4])/2,(v[2]+v[5])/2); e.bat.rotation.y=bat[0]; e.bat.rotation.z=bat[1]; } }
+  if(e.gball){ e.gball.visible=gball&&!hball; e.hball.visible=hball; }
+  // Legs: running strides, a wide low stance, the pitcher's leg kick, and a feet-first slide.
+  const w=ph*2.3, cr=v[8], lk=ease('lk',legK,.4), ly=ease('ly',lay,.35); let low=9;
+  e.legs.forEach((L,i)=>{ const u=L.userData, sg=Math.sin(w+(i?Math.PI:0)), side=i?1:-1; let a=run*.85*sg+cr*.85*(cr>1.5?.98:.72), k=-(run*(.35+.95*Math.max(0,-Math.cos(w+(i?Math.PI:0))))+cr*1.12);
+    if(lk>.01&&i===0){ a=bs3Lerp(a,1.75,lk); k=bs3Lerp(k,-1.7,lk); } if(ly>.01){ a=bs3Lerp(a,i?.75:.1,ly); k=bs3Lerp(k,i?-1.6:-.05,ly); }
+    L.rotation.z=a; u.knee.rotation.z=k; u.ank.rotation.z=-(a+k)*.85*(1-ly); L.rotation.x=-side*Math.min(.38,.1+cr*.22)*(1-run)*(1-ly);
+    const y=(1.45*Math.cos(a)+1.45*Math.cos(a+k))*Math.cos(L.rotation.x)+.22; if(!(lk>.2&&i===0)) low=Math.min(low,y); });
+  if(ly>.01) low=bs3Lerp(low,2.9,ly); for(const L of e.legs) L.position.y=low; e.up.position.y=low;
+  e.body.rotation.z=ly*1.2; const dy=o.type==='player'&&o.role==='P'?bs3Rubber(me):0, gy=bs3Ground(me.x,me.y+dy)/S; e.g.position.z=v3Z(me.y+dy); // on the rubber
+  e.body.position.y=gy+ly*.45; if(e.ring) e.ring.position.y=.06+gy;
+  if(lk>.01||arm!=null) busy=true; return busy||!!(G.A&&G.A.playing); }
+// The way a batter or coach away from home plate hits: along their first ground ball or fly ball, else to the outfield.
+function bs3HitDir(o){ const l=G.drill.lines.find(l=>BS3_HIT(l.kind)&&Math.hypot(l.points[0].x-o.x,l.points[0].y-o.y)<6); if(!l) return -Math.PI/2; const a=l.points[0], b=l.points[l.points.length-1]; return Math.atan2(b.y-a.y,b.x-a.x); }
 
 /* ---------- shared/planner/level.js ---------- */
 // 🟢 Rookie, 🔵 Coach, 🟣 Pro: how much of the app shows.
