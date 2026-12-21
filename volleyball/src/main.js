@@ -49,6 +49,7 @@ import '../../shared/planner/review.js';
 import '../../shared/planner/send.js';
 import '../../shared/planner/playbook.js';
 import '../../shared/planner/exchange.js';
+import '../../shared/planner/voice.js';
 import '../../shared/planner/level.js';
 import '../../shared/planner/tutorials.js';
 import '../../shared/planner/stats.js';

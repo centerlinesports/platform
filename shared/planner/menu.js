@@ -374,6 +374,9 @@ export function openHelp(){
 export const CHANGES=[
   {v:'2026.12.21.7',items:()=>[
     '📤 Send to team (⋯ → 🔗 Share, or ⋯ on This plan): send the practice to your players as a link, the one-page PDF, or one video of every drill playing (a title card, then each drill’s card and the drill moving). Add a message, then tap 📤 Send to pick Messages, Mail or a team chat. On a computer that can’t share files, ⬇︎ Save downloads it and copies the message.']},
+  {v:'2026.12.21.5',items:()=>[
+    '🗣 Read aloud: tap 🗣 Read on the play bar and ▶︎ Play reads the drill’s name and notes, then each step caption as its step starts, in your device’s own voice (works offline, no key). ⏸ Pause pauses it and ⏮ stops it. Pick ♀ Female or ♂ Male, the voice and the speed in ⚙︎ Settings → Playback.',
+    `🎙 Your own voice: under a drill’s Notes, tap 🎙 Record and read the drill the way you’d say it on the ${TERM.surface}. ▶︎ Play then plays your recording for that drill. It stays on this device.`]},
   {v:'2026.12.21.4',items:()=>[
     '👥 Player labels can show the jersey number with the position, like '+(SPORT.id==='hockey'?'17F, 4D or 30G':'10M, 7WR or 12-2B')+', straight from your roster. Pick ⚙︎ Settings → Teams → Player labels → Number + position (with or without the first name below). Players with no roster number keep their usual label.']},
   {v:'2026.12.21.3',only:'hockey',items:()=>[

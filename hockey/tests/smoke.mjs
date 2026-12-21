@@ -1623,6 +1623,37 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 
+  await test(D, '🗣 Read aloud: off at first, reads name + notes + captions on Play, pause/resume/stop, ♀/♂ voices', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    // A stand-in voice: the test browser has no real speech, so log what would be said.
+    await ctx.addInitScript(() => { window.__say = []; const V = [['Samantha', 'en-US'], ['Daniel', 'en-GB'], ['Alex', 'en-US'], ['Mystery', 'en-US']].map(([n, l]) => ({ name: n, voiceURI: n, lang: l }));
+      const ss = { speaking: false, getVoices: () => V, speak(u) { __say.push((u.voice ? u.voice.name + ': ' : '') + u.text); this.speaking = true; }, cancel() { __say.push('cancel'); this.speaking = false; }, pause() { __say.push('pause'); }, resume() { __say.push('resume'); }, addEventListener() {} };
+      Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
+    const p = await openApp(ctx);
+    const r = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      openDrill(plan.drills[1].id); const d = G.drill; d.notes = '- Two lines ⚡\n- Shoot x3'; d.captions = { 1: 'Carry wide', 2: 'Pass across' };
+      const off = !G.settings.voice; animReset(); animPlay(); await wait(200); const quiet = __say.length; animReset();
+      document.querySelector('#btnVoice').click(); __say.length = 0; G.loop = false;
+      animPlay(); await wait(150); const first = __say.slice(); animPause(); const paused = __say.includes('pause'); animPlay(); await wait(100); const resumed = __say.includes('resume');
+      G.speedMul = 4; const t0 = performance.now(); await new Promise(r => { const c = () => (G.A && G.A.done) || performance.now() - t0 > 15000 ? r() : setTimeout(c, 50); c(); });
+      const all = __say.slice(); animReset(); const stopped = __say[__say.length - 1] === 'cancel'; G.speedMul = 1;
+      return { off, quiet, first, paused, resumed, all, stopped }; });
+    ok(r.off && r.quiet === 0, 'read aloud starts off');
+    ok(r.first[0] === `${await p.evaluate(() => G.drill.name)}. Two lines. Shoot times 3`, 'name + cleaned notes first, inside the Play tap: ' + r.first[0]);
+    ok(r.first.some(s => /^Step 1\. Carry wide/.test(s)), 'step 1 caption: ' + r.first.join(' | '));
+    ok(r.paused && r.resumed, 'pause and resume follow the animation');
+    ok(r.all.some(s => /^Step 2\. Pass across/.test(s)), 'step 2 caption when step 2 starts: ' + r.all.join(' | '));
+    ok(r.stopped, '⏮ stops the voice');
+    await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sVoice'), 'Settings → Playback has Read aloud');
+    await p.click('#voSex [data-v=m]');
+    const m = await p.evaluate(() => ({ opts: [...document.querySelectorAll('#sVoiceName option')].map(o => o.textContent), last: __say[__say.length - 1] }));
+    ok(m.opts.length === 3 && m.opts.slice(1).every(o => o.startsWith('♂')) && /^Daniel: /.test(m.last), '♂ Male lists male voices and picks the best one: ' + m.opts.join(' | ') + ' / ' + m.last);
+    await p.evaluate(() => { G.settings.level = 'rookie'; applyLevel(); }); ok(!(await p.isVisible('#btnVoice')), '🗣 hidden in Rookie');
+    await p.evaluate(() => { G.settings.level = 'pro'; applyLevel(); G.settings.voice = false; G.settings.voiceSex = ''; saveSettings(); closeModal(); });
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
   await test(D, 'records the animation as a video', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
     const p = await openApp(ctx);
