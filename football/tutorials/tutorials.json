@@ -1,0 +1,30 @@
+{
+ "tutorials": [
+  {
+   "id": "playbook",
+   "title": "Your Playbook",
+   "blurb": "Keep game plays beside your practices, add ready-made ones, flip them and print a call sheet.",
+   "order": 20,
+   "group": "Game day",
+   "videos": {
+    "mac": {
+     "mp4": "playbook-mac.mp4",
+     "vtt": "playbook-mac.vtt",
+     "poster": "playbook-mac.jpg",
+     "seconds": 41,
+     "w": 1440,
+     "h": 1032
+    },
+    "iphone": {
+     "mp4": "playbook-iphone.mp4",
+     "vtt": "playbook-iphone.vtt",
+     "poster": "playbook-iphone.jpg",
+     "seconds": 47,
+     "w": 640,
+     "h": 1596
+    }
+   }
+  }
+ ],
+ "recorded": "2026-12-21"
+}

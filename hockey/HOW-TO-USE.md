@@ -4,6 +4,12 @@ Draw, save, and animate hockey practice plans on an NHL or International (IIHF) 
 
 **Open it:** https://centerlinesports.app/hockey
 
+### 🎬 Watch first: create a drill and play it
+
+A 40-second video with a voice: add a drill, place two skaters, draw a skate and a pass, then press Play. More videos are in the app under **⋯ → Help → 🎬 Video tutorials**: levels, Add to Home Screen, the tour, lines, steps, views and 3D, sounds, practice plans, stations and PDF, AI, a season plan, running practice, roster and lines, share links, the parent page, the drill exchange, sync, and backups.
+
+@video tutorials/create-drill
+
 ---
 
 ## Contents
@@ -86,6 +92,7 @@ The tour works on a new drill (a new play, in the Playbook) called **My first dr
 | **Drill menu** (top) | Switch between the drills in the current plan. |
 | **Full / Half / Zone** | Change how much of the rink the drill shows. **L / R** (next to them) switches Half and Zone between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
+| **⋯ → Help → 🎬 Video tutorials** | Short videos with a voice and on-screen words that show how to do things, like making a drill and pressing Play. They stream from the site, so they need internet. |
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
 | **⋯** (top right) | **▶︎ Run practice**, **🏟 Bench mode** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Skating, Pass & shoot, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
