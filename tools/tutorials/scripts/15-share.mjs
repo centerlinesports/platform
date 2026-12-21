@@ -3,7 +3,7 @@ export default {
   id: 'share', order: 15, group: 'Team and sharing',
   title: 'Share a drill or a whole plan',
   blurb: 'Send a link: it opens and plays in any browser, no account.',
-  sports: ['hockey'],
+  sports: ['hockey', 'soccer', 'football', 'basketball', 'lacrosse', 'baseball', 'volleyball'],
   before: page => page.addInitScript(() => { if (navigator.clipboard) navigator.clipboard.writeText = async s => { window.__copied = s; }; }),
   async run(t) {
     await skipSplash(t);

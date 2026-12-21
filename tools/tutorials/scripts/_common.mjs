@@ -1,12 +1,17 @@
 // Shared bits for tutorial scripts (files starting with _ are not tutorials).
 export const SURFACE = { hockey: 'rink', soccer: 'field', football: 'field', basketball: 'court', lacrosse: 'field', baseball: 'field', volleyball: 'court' };
-export const words = sport => ({ app: `${sport} planner`, surface: SURFACE[sport] || 'field', one: sport === 'hockey' ? 'skater' : 'player', many: sport === 'hockey' ? 'skaters' : 'players' });
+export const words = sport => ({ app: `${sport} planner`, surface: SURFACE[sport] || 'field', one: sport === 'hockey' ? 'skater' : 'player', many: sport === 'hockey' ? 'skaters' : 'players',
+  ball: sport === 'hockey' ? 'puck' : 'ball', at: sport === 'hockey' ? 'At the rink' : sport === 'basketball' || sport === 'volleyball' ? 'At the gym' : 'At the field', far: sport === 'hockey' ? 'the ice' : 'across the ' + (SURFACE[sport] || 'field') });
 // tap the opening logo screen if the sport has one
 export async function start(t) {
   if (await t.page.locator('#splash').count()) { await t.hold(0.6); await t.tap('#splash', { after: 0.6 }); }
 }
 // skip the logo screen without showing it (for tutorials that start mid-app)
-export async function skipSplash(t) { await t.js(() => document.querySelector('#splash')?.remove()); }
+// (football opens on its Playbook tab: tutorials start on the practice plans, like the other sports)
+export async function skipSplash(t) {
+  await t.js(() => { document.querySelector('#splash')?.remove();
+    if (G.plan && G.plan.book) { const p = G.db.plans.find(x => !x.book); if (p) { G.plan = p; G.drill = p.drills[0]; resetEditor(); renderAll(); } } });
+}
 // iPhone: the plans drawer holds the plan and drill lists
 export async function openDrawer(t) { if (t.phone && !(await t.js(() => document.querySelector('#drawer').classList.contains('open')))) await t.tap('[data-act=drawerOpen]', { after: 0.5 }); }
 export async function closeDrawer(t) {
