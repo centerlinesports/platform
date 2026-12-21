@@ -714,6 +714,12 @@ for (const dev of DEVICES) {
       ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());
       ok(await page.evaluate(() => V3.R.shadowMap.enabled && V3.mirror.visible && V3.fx.visible), 'arena effects on: shadows, mirror, lights');
       ok(await page.evaluate(() => !!V3.score && /^\d+:\d\d$/.test(V3.score.clock) && V3.scoreNow && V3.scoreNow.A + V3.scoreNow.B === 0), 'scoreboard shows a clock and 0-0 before Play');
+      // Player labels "… + first name below" show the first name under the 3D label too, like the flat rink
+      const subs = await page.evaluate(async () => { const o = G.drill.objects.find(o => o.type === 'player'); const keep = [o.pname, o.jersey, settings.labelMode];
+        o.pname = 'Sam Laroche'; o.jersey = '9'; settings.labelMode = 'jerseyName'; V3.sig = ''; V3.dirty = true; V3.tick(); await new Promise(r => setTimeout(r, 300));
+        const e = V3.objs.get(o.id), got = e && e.lab && e.lab.userData.sub; settings.labelMode = 'role'; V3.sig = ''; V3.tick(); await new Promise(r => setTimeout(r, 300));
+        const off = V3.objs.get(o.id).lab.userData.sub; [o.pname, o.jersey, settings.labelMode] = keep; V3.sig = ''; V3.tick(); return got + '|' + (off || ''); });
+      ok(subs === 'Sam|', '3D label shows the first name below only when Player labels asks for names: ' + subs);
       await page.evaluate(() => { settings.fx3d = false; V3.fxApply(); });
       ok(await page.evaluate(() => !V3.R.shadowMap.enabled && !V3.mirror.visible), 'arena effects off');
       await page.evaluate(() => { delete settings.fx3d; V3.fxApply(); });
