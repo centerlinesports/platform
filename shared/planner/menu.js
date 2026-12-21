@@ -372,6 +372,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.21.2',items:()=>[
+    '🟢🔵🟣 The level picker is easier to read: tap Rookie, Coach or Pro to see what each one includes, then tap Start (or Switch). It asks once per device; change it anytime in ⋯ → Level or ⚙︎ Settings.']},
   {v:'2026.12.21.1',items:()=>[
     '🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials plays short videos with a voice that show how to do things, grouped by topic. Hockey has 19, from “Create a drill and play it” to practice plans, AI, running practice, sharing, sync and backups; football has “Your Playbook”. The words are on screen too, so they work with the sound off.']},
   {v:'2026.12.20.22',items:()=>[

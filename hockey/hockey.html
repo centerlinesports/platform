@@ -368,7 +368,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.21.1';
+const APP_VERSION='2026.12.21.2';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -3512,6 +3512,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.2',items:()=>[
+    '🟢🔵🟣 The level picker is easier to read: tap Rookie, Coach or Pro to see what each one includes, then tap Start (or Switch). It asks once per device; change it anytime in ⋯ → Level or ⚙︎ Settings.']},
   {v:'2026.12.21.1',items:()=>[
     '🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials plays short videos with a voice that show how to do things, grouped by topic. Hockey has 19, from “Create a drill and play it” to practice plans, AI, running practice, sharing, sync and backups; football has “Your Playbook”. The words are on screen too, so they work with the sound off.']},
   {v:'2026.12.20.22',items:()=>[
@@ -8426,16 +8428,27 @@ lvCss.textContent=['rookie','coach'].map(lv=>{ const sel=FEATURES.filter(f=>RANK
 .lvseg button.on{border-color:#2563eb;background:#eff6ff;color:#1e3a8a}
 .lvrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:#475569}
 .lvrow .chk{margin:0}.lvrow a{color:#2563eb;font-weight:600}
-.lvpick .lvcards{display:grid;gap:8px;margin:10px 0 6px}
-.lvcard{display:block;width:100%;text-align:left;border:2px solid var(--line,#e2e8f0);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
-.lvcard:hover{border-color:#93c5fd}.lvcard.on{border-color:#2563eb;background:#eff6ff}
-.lvcard .lvh{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800}
-.lvcard .lvh small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#dbeafe;color:#1e40af;border-radius:6px;padding:2px 6px}
-.lvcard .lvwho{font-size:13px;color:#64748b;margin:1px 0 4px}
-.lvcard ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.4}
-.lvcard li.plus{list-style:'＋ ';}
-.lvpick .note{font-size:12.5px}
-@media (max-width:400px){.lvcard{padding:8px 10px}.lvcard ul{font-size:13px}}`;
+.lvpick h3{margin-bottom:2px}
+.lvtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 0;position:relative;z-index:1}
+.lvtab{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line,#e2e8f0);border-bottom:0;border-radius:12px 12px 0 0;background:#f8fafc;padding:8px 2px 9px;cursor:pointer;font-size:15px;font-weight:800;color:#475569;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.lvtab .lvr{display:flex;align-items:center;gap:6px}
+.lvtab input{width:18px;height:18px;margin:0;accent-color:#2563eb;flex:none}
+.lvtab small{font-size:10.5px;font-weight:700;color:#94a3b8;letter-spacing:.02em;white-space:nowrap}
+.lvtab:has(input:checked){background:#fff;color:#0f172a;border-color:#2563eb;margin-bottom:-1.5px;padding-bottom:10.5px}
+.lvtab:has(input:checked) small{color:#1e40af}
+.lvtab:has(input:focus-visible){outline:2px solid #2563eb;outline-offset:2px}
+.lvpanels{display:grid;border:1.5px solid #2563eb;border-radius:0 0 12px 12px;background:#fff;padding:10px 12px 12px;max-height:max(150px,calc(100dvh - 390px));overflow:auto;overscroll-behavior:contain}
+.lvpanel{grid-area:1/1;visibility:hidden}
+.lvpanel.on{visibility:visible}
+.lvpanel .lvwho{font-size:13px;color:#64748b;margin:0 0 6px}
+.lvpanel .lvwho b{color:#0f172a}
+.lvpanel ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.45}
+.lvpanel li.plus{list-style:'＋ '}
+.lvpanel li.base{color:#64748b;list-style:none;margin-left:-18px;font-weight:600}
+.lvpick .lvfoot{font-size:12.5px;margin:10px 0 0}
+.lvpick .row{margin-top:10px}
+.lvpick .row .btn.pri{flex:1}
+@media (max-width:400px){.lvtab{font-size:14px;padding:7px 1px 8px}.lvtab:has(input:checked){padding-bottom:9.5px}.lvtab .lvr{gap:4px}.lvtab input{width:16px;height:16px}.lvpanels{padding:9px 10px 10px}.lvpanel ul{font-size:13px}}`;
 document.head.append(lvCss);
 
 // Put the level on <body>; step off anything that just went out of sight.
@@ -8455,19 +8468,31 @@ function setShowAll(on){ G.settings.showAll=!!on; saveSettings(); applyLevel(); 
   toast(on?'👁 Showing everything':`${lvOf(level()).dot} Back to ${lvOf(level()).name}`); }
 
 /* ---------------- the picker (first open, and "What's in each level") ---------------- */
-function cardH(l,cur){
+// Three radio buttons styled as tabs, one panel below that shows what the picked level has.
+// Picking only previews; the button under the panel commits. Real <input type=radio> in a
+// shared name, so arrow keys, screen readers and the tap target come from the browser.
+// The panels share one grid cell (hidden ones keep their space), so the window doesn't
+// jump in height as the coach flips between levels.
+function panelH(l,cur){
   const mine=FEATURES.filter(f=>f.min===l.id&&(f.has?f.has():f.sel.some(s=>{ try{ return document.querySelector(s.replace(/:not\(\.on\)$/,'')); }catch(e){ return false; } })));
-  const items=l.id==='rookie'?BASICS().map(t=>`<li>${esc(t)}</li>`).join(''):`<li>Everything in ${l.id==='coach'?'🟢 Rookie':'🔵 Coach'}, plus:</li>`+mine.map(f=>`<li class="plus">${esc(f.say)}</li>`).join('');
-  return `<button class="lvcard${cur===l.id?' on':''}" data-act="levelSet" data-v="${l.id}" aria-pressed="${cur===l.id}"><span class="lvh"><span aria-hidden="true">${l.dot}</span>${l.name}${l.id==='coach'?'<small>Most coaches</small>':''}</span><div class="lvwho">${esc(l.who)}</div><ul>${items}</ul></button>`;
+  const items=l.id==='rookie'?BASICS().map(t=>`<li>${esc(t)}</li>`).join(''):`<li class="base">Everything in ${l.id==='coach'?'🟢 Rookie':'🔵 Coach'}, plus:</li>`+mine.map(f=>`<li class="plus">${esc(f.say)}</li>`).join('');
+  return `<div class="lvpanel${cur===l.id?' on':''}" data-p="${l.id}" role="region" aria-label="${l.name}"${cur===l.id?'':' aria-hidden="true"'}><p class="lvwho"><b>${l.dot} ${l.name}</b> · ${esc(l.who)}</p><ul>${items}</ul></div>`;
 }
+const okLabel=(id,first,now)=>{ const l=lvOf(id); return first?`Start with ${l.dot} ${l.name}`:id===now?'Done':`Switch to ${l.dot} ${l.name}`; };
 function openLevelPicker(first){
-  closeMenu(); const cur=first?'':level();
-  openModal(`<div class="lvpick"><h3 style="margin-bottom:2px">${first?'How much do you want to see?':'Rookie, Coach or Pro'}</h3>
-  <p class="note" style="margin:0">Pick the level that fits you. Everything stays free; this only makes the menus shorter.</p>
-  <div class="lvcards">${LEVELS.map(l=>cardH(l,cur)).join('')}</div>
-  <p class="note">Change it anytime in ⚙︎ Settings, or tap ⋯ → 👁 Show everything for a moment. Hidden features keep your work: nothing is deleted.</p>
-  ${first?'':'<div class="row"><button class="btn pri" data-act="closeModal">Done</button></div>'}</div>`);
+  closeMenu(); const now=level(), cur=now; // first run: the default (Coach, or Pro on a device that used the app before levels)
+  openModal(`<div class="lvpick"><h3>${first?'How much do you want to see?':'Rookie, Coach or Pro'}</h3>
+  <p class="note" style="margin:0">Pick a level to see what it shows. Everything stays free; this only makes the menus shorter.</p>
+  <div class="lvtabs" role="radiogroup" aria-label="Level">${LEVELS.map(l=>`<label class="lvtab"><span class="lvr"><input type="radio" name="lvpick" value="${l.id}"${cur===l.id?' checked':''}><span>${l.name}</span></span><small>${l.dot} ${l.id==='rookie'?'Basics':l.id==='coach'?'Popular':'Everything'}</small></label>`).join('')}</div>
+  <div class="lvpanels">${LEVELS.map(l=>panelH(l,cur)).join('')}</div>
+  <p class="note lvfoot">${first?'We only ask once on this device. ':''}Change it anytime: ⋯ → Level, or ⚙︎ Settings. Hidden features keep your work; nothing is deleted.</p>
+  <div class="row"><button class="btn pri" data-act="levelOk" data-first="${first?1:''}">${okLabel(cur,first,now)}</button></div></div>`);
+  document.querySelectorAll('#modal input[name=lvpick]').forEach(r=>r.addEventListener('change',()=>{
+    document.querySelectorAll('#modal .lvpanel').forEach(p=>{ const on=p.dataset.p===r.value; p.classList.toggle('on',on); p.toggleAttribute('aria-hidden',!on); });
+    const ok=document.querySelector('#modal [data-act=levelOk]'); if(ok) ok.textContent=okLabel(r.value,first,now); }));
 }
+ACT.levelOk=b=>{ const v=document.querySelector('#modal input[name=lvpick]:checked')?.value||'coach', first=!!b.dataset.first; closeModal();
+  if(first||v!==level()) setLevel(v); };
 ACT.levelSet=b=>{ closeModal(); setLevel(b.dataset.v); };
 ACT.levelPick=()=>openLevelPicker(false);
 ACT.showAll=()=>{ closeMenu(); setShowAll(!showingAll()); };
