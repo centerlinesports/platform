@@ -6851,6 +6851,7 @@ body.book #drawerBody [data-sec="plans"],body.book #drawerBody [data-sec="plan"]
 #pbChip b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pbChip code{font:700 11.5px ui-monospace,Menlo,monospace;background:#facc15;color:#111;border-radius:4px;padding:1px 5px;margin-right:5px}
 body.running #pbChip{display:none}
+.v3d #pbChip{top:auto;bottom:10px} /* 🧊 3D: the camera bar has the top */
 @media (max-width:500px){#pbChip{font-size:11px;padding:3px 7px;left:6px;top:6px;max-width:58%}#pbChip b{font-size:12px}#pbChip code{font-size:10.5px}}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 10px}
 .fcard{border:1px solid #cbd5e1;border-radius:10px;padding:6px;text-align:center;font-size:12.5px;font-weight:600;background:#fff;color:inherit;position:relative}
@@ -7639,6 +7640,7 @@ function v3Resurfacer(o){ const T=V3.T, g=new T.Group(), st=o.style||'classic', 
 function v3Thing(o){ const T=V3.T;
   if(SCENE3D.figure&&(o.type==='player'||o.type==='coach')) return SCENE3D.figure(o); // court sports: court3d.js
   if(SCENE3D.ball&&(o.type==='puck'||o.type==='pucks')) return {g:SCENE3D.ball(o)};
+  if(SCENE3D.thing){ const r=SCENE3D.thing(o); if(r!==undefined) return r; } // a pack's own gear (football's goalposts, dummies, sleds), placed by the pack; null: not drawn
   if(o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='linesman'){ const look=v3Look();
     if(look==='lifelike'&&V3.model) return v3FigureLifelike(o); if(look==='lifelike') v3LoadModel();
     return look==='simple'?v3Figure(o):v3FigureDetailed(o); }
@@ -7745,6 +7747,7 @@ function v3Preset(name,smooth){
   else if(name==='top'){ const r=Math.max((b.w/2)/Math.tan(hf/2),(b.h/2)/Math.tan(vf/2))*1.06; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)},r,phi:.0015,theta:0}; }
   else if(name==='end'){ const end=-v3AttackEnd(), phi=.95, r=Math.max((b.h/2+8)/Math.tan(hf/2),(b.w*.5)/Math.tan(vf/2))*(SCENE3D.endZoom||1); to={t:{x:v3X(b.cx)-end*b.w*.08,y:0,z:v3Z(b.cy)},r:v3Clamp(r,40,520),phi,theta:end*Math.PI/2}; }
   else { const phi=.98, r=((b.w/2+6)/Math.tan(hf/2))*.97; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)+4},r:v3Clamp(r,40,620),phi,theta:0}; name='tv'; }
+  if(SCENE3D.camFit) to=SCENE3D.camFit(name,to,b,vf,hf); // a pack can reframe a preset (basketball: keep the hoop's top in the picture)
   V3.preset=name; v3BarState();
   if(!smooth){ V3.ctl=to; V3.tw=null; } else { const f=V3.ctl; V3.tw={from:{t:{...f.t},r:f.r,phi:f.phi,theta:f.theta},to,t0:performance.now(),dur:650}; }
   V3.dirty=true; }
