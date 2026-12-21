@@ -139,7 +139,7 @@ function lx3Sim(steps){ if(steps._lx) return steps._lx; const start=[], first=(s
   if(!steps.length) start.push(cur); return steps._lx=start; }
 const lx3Loose=(m,p)=>{ let best=null, bd=4.5; for(const [id,s] of m) if(s.at){ const d=Math.hypot(s.at[0]-p.x,s.at[1]-p.y); if(d<bd){ bd=d; best=id; } } return best; };
 const lx3Land=(W,tr)=>{ const e=lx3EndOf(tr); return W.to?{who:W.to}:W.goal?{at:[W.goal.x,W.goal.y]}:{at:[e.x,e.y]}; };
-function lx3Now(){ const A=G.A, F=A?G.frame:null, key=F||V3.sig; if(V3.lx3&&V3.lx3.key===key) return V3.lx3;
+export function lx3Now(){ const A=G.A, F=A?G.frame:null, key=F||V3.sig; if(V3.lx3&&V3.lx3.key===key) return V3.lx3;
   let steps; if(A) steps=A.steps; else { try{ steps=buildTimeline(); }catch(e){ steps=[]; } }
   const si=A?A.si:0, st=steps[si], start=lx3Sim(steps)[si]||new Map(), m=new Map(start), t=A?A.t:-1, tt=Math.max(0,t), N={key,steps,st,m,held:new Map(),play:!!(A&&A.playing)};
   if(A&&st){ let gi=0; for(const tr of st.tracks){ const k=tr.l.kind, dl=tr.delay||0, raw=(tt-dl)/(tr.move||tr.dur), f=lx3Clamp(raw,0,1), gk=tr.actor?null:'g'+gi++;
