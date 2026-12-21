@@ -6,7 +6,7 @@ Draw, save, and animate hockey practice plans on an NHL or International (IIHF) 
 
 ### 🎬 Watch first: create a drill and play it
 
-A 40-second video with a voice: add a drill, place two skaters, draw a skate and a pass, then press Play. More videos are in the app under **⋯ → Help → 🎬 Video tutorials**.
+A 40-second video with a voice: add a drill, place two skaters, draw a skate and a pass, then press Play. More videos are in the app under **⋯ → Help → 🎬 Video tutorials**: levels, Add to Home Screen, the tour, lines, steps, views and 3D, sounds, practice plans, stations and PDF, AI, a season plan, running practice, roster and lines, share links, the parent page, the drill exchange, sync, and backups.
 
 @video tutorials/create-drill
 

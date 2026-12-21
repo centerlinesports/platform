@@ -2,7 +2,7 @@
 
 Draw your plays by formation, flip them, print wristbands and call sheets, and build practices that rep the plays you'll call. Everything is drawn and animated on a full-size field. Works on Mac, iPad, and iPhone.
 
-New here? Start with [19. Playbook](#19-playbook).
+New here? Start with [19. Playbook](#19-playbook), or watch the narrated video **⋯ → Help → 🎬 Video tutorials → Your Playbook**.
 
 **Open it:** https://centerlinesports.app/football
 

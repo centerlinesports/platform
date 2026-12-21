@@ -32,8 +32,10 @@ export async function openTutorials(){ closeMenu();
   const box=document.querySelector('#modal .tutlist'); if(!box) return;
   if(!list){ box.innerHTML=`<p class="note">Tutorials stream from the site, so they need an internet connection. Try again when you're online.</p><div class="row"><button class="btn" data-act="closeModal">Close</button></div>`; return; }
   const dv=tutDevice();
+  let grp=null; // a heading each time the group changes (the list is in order)
   box.innerHTML=(list.length?list.map(t=>{ const v=t.videos[dv]||Object.values(t.videos)[0];
-    return `<button class="tutrow" data-act="tutPlay" data-v="${esc(t.id)}">${v.poster?`<img class="tutimg" src="${TUT_DIR+v.poster}" alt="">`:''}<span class="tutplay">▶</span><span><b>${esc(t.title)}</b><small>${esc(t.blurb||'')}</small></span><span class="tutlen">${tutTime(v.seconds)}</span></button>`; }).join('')
+    const h=t.group&&t.group!==grp?`<div class="tutgrp">${esc(grp=t.group)}</div>`:'';
+    return h+`<button class="tutrow" data-act="tutPlay" data-v="${esc(t.id)}">${v.poster?`<img class="tutimg" src="${TUT_DIR+v.poster}" alt="">`:''}<span class="tutplay">▶</span><span><b>${esc(t.title)}</b><small>${esc(t.blurb||'')}</small></span><span class="tutlen">${tutTime(v.seconds)}</span></button>`; }).join('')
     :`<p class="note">No tutorials for ${esc(SPORT.name)} yet.</p>`)
     +`<div class="row"><button class="btn" data-act="closeModal">Close</button></div>`;
 }
@@ -50,6 +52,7 @@ ACT.tutPlay=(el)=>tutPlay(el&&el.dataset?el.dataset.v:el);
 
 (()=>{ const st=document.createElement('style'); st.textContent=`.tutlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .tutrow{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.tutgrp{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin:8px 2px 0}.tutgrp:first-child{margin-top:0}
 .tutrow:hover{background:#f8fafc}.tutrow b{display:block}.tutrow small{display:block;color:#64748b;margin-top:2px}
 .tutrow{position:relative}.tutimg{flex:none;width:96px;height:60px;object-fit:cover;object-position:top;border-radius:8px}.tutimg+.tutplay{position:absolute;left:41px;top:50%;transform:translateY(-50%);width:30px;height:30px;font-size:12px;opacity:.92}
 .tutplay{flex:none;width:38px;height:38px;border-radius:50%;background:#c8102e;color:#fff;display:grid;place-items:center;font-size:15px}

@@ -373,7 +373,7 @@ export function openHelp(){
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
   {v:'2026.12.21.1',items:()=>[
-    '🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials plays short videos with a voice that show how to do things, starting with “Create a drill and play it” (hockey). The words are on screen too, so they work with the sound off. More are on the way for every sport.']},
+    '🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials plays short videos with a voice that show how to do things, grouped by topic. Hockey has 19, from “Create a drill and play it” to practice plans, AI, running practice, sharing, sync and backups; football has “Your Playbook”. The words are on screen too, so they work with the sound off.']},
   {v:'2026.12.20.22',items:()=>[
     '📊 Usage counts are on: the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (like “run practice”), so we can see which features coaches use. Never your plans, names or anything you type; no cookies; Do Not Track is respected. Turn it off in ⚙︎ Settings → Data & sync, or for the whole site on the Privacy page.']},
   {v:'2026.12.20.21',items:()=>[

@@ -30,6 +30,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const ONLY = arg('only'), SPORT = arg('sport'), DEVICE = arg('device'), PUBLISH = !!arg('publish');
 const VOICE = process.env.VOICE || 'en-us-lessac-medium';
 const FPS = 30;
+const SITE = 'https://centerlinesports.app';
 // DRY=1: no video, just one screenshot per step into out/dry/ (a fast storyboard while writing a script)
 const DRY = !!process.env.DRY;
 
@@ -40,7 +41,7 @@ export const DEVICES = {
 };
 
 // ---------- a tiny static server for the repo (the planners are plain files) ----------
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.css': 'text/css', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
 const server = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0].split('#')[0]));
   if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
@@ -51,7 +52,12 @@ const server = http.createServer((req, res) => {
 });
 
 // ---------- narration ----------
+// what the voice should say for symbols the captions show
+const sayable = text => text.replace(/[⋯⋮]/g, 'the three dots').replace(/\s*→\s*/g, ', then ').replace(/[＋+](?=\s*\w)/g, 'plus ').replace(/⌘/g, 'Command ')
+  .replace(/\bPNG\b/g, 'P N G').replace(/\bPDF\b/g, 'P D F').replace(/\b3D\b/g, '3 D').replace(/\bAI\b/g, 'A I')
+  .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}▶︎⏸⏮]/gu, '').replace(/\s+/g, ' ').trim();
 function speak(text, wav) {
+  text = sayable(text);
   const cache = path.join(here, '.cache');
   const piper = process.env.PIPER || path.join(cache, 'piper', 'piper');
   if (fs.existsSync(piper)) {
@@ -83,6 +89,11 @@ class Take {
   get t() { return this.frames.reduce((a, f) => a + f.dur, 0); }
   // keep the picture for a while (the app clock still runs; 5 shots a second is plenty for a still screen)
   async hold(sec) { for (let left = sec; left > 0.001; left -= 0.2) await this.frame(Math.min(0.2, left) * 1000); }
+  // keep filming (10 shots a second) until fn() is true in the page, e.g. an AI answer has arrived
+  async until(fn, maxSec = 20, arg) {
+    for (let i = 0; i < maxSec * 10; i++) { if (await this.page.evaluate(fn, arg)) return true; await this.frame(100); await new Promise(r => setTimeout(r, 30)); }
+    throw new Error('until: timed out: ' + fn);
+  }
   async wait(sec) { for (let i = 0; i < Math.round(sec * FPS); i++) await this.frame(); }
   // ---- narration: say() starts a new scene; the previous one is held until its words finish ----
   async say(text) {
@@ -120,7 +131,7 @@ class Take {
   }
   async at(target) {
     if (typeof target !== 'string') return target;
-    const loc = this.page.locator(target).first(); await loc.scrollIntoViewIfNeeded();
+    const loc = this.page.locator(target).first(); await loc.scrollIntoViewIfNeeded({ timeout: 4000 }).catch(() => {});
     const b = await loc.boundingBox(); if (!b) throw new Error('Not on screen: ' + target);
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   }
@@ -169,6 +180,41 @@ class Take {
   js(fn, arg) { return this.page.evaluate(fn, arg); }
   // a point on the drawing area, as fractions of #board (works whichever way the rink is turned)
   async board(fx, fy) { const b = await this.page.locator('#board').boundingBox(); return { x: b.x + b.width * fx, y: b.y + b.height * fy }; }
+  // a drill point (feet/yards) → where it is on screen
+  world(x, y) { return this.js(([x, y]) => { const w = document.querySelector('#world'), m = w.getScreenCTM(), p = w.ownerSVGElement.createSVGPoint(); p.x = x; p.y = y; const r = p.matrixTransform(m); return { x: r.x, y: r.y }; }, [x, y]); }
+  // a spot on a drawn line (k = 0..1 along its points), on screen; which = index in drill.lines or a kind
+  async onLine(which, k = 0.5) {
+    const p = await this.js(([which, k]) => { const ls = drill.lines, l = typeof which === 'number' ? ls[which < 0 ? ls.length + which : which] : ls.find(l => l.kind === which);
+      const pts = l.points, seg = (pts.length - 1) * k, i = Math.min(pts.length - 2, Math.floor(seg)), f = seg - i;
+      return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * f, y: pts[i].y + (pts[i + 1].y - pts[i].y) * f }; }, [which, k]);
+    return this.world(p.x, p.y);
+  }
+  async objAt(pred) { const o = await this.js(pred); return this.world(o.x, o.y); }
+  // show a picture over the app (e.g. the PDF the app just made), until hideImage()
+  async showImage(file, label = '') {
+    const b64 = fs.readFileSync(file).toString('base64');
+    await this.js(([b64, label]) => {
+      const d = document.createElement('div'); d.id = 'vtImg';
+      d.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(11,31,58,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px';
+      d.innerHTML = `<div style="color:#fff;font:700 15px Inter,system-ui">${label}</div><img src="data:image/png;base64,${b64}" style="max-width:100%;max-height:86%;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#fff">`;
+      document.documentElement.appendChild(d);
+    }, [b64, label]);
+  }
+  hideImage() { return this.js(() => document.getElementById('vtImg')?.remove()); }
+  // tap something that downloads a file; returns the saved path
+  async download(target, sec = 2) {
+    const ev = this.page.waitForEvent('download', { timeout: 60000 });
+    await this.tap(target, { after: 0.2 });
+    for (let i = 0; i < 40; i++) { await this.hold(sec / 10); if (await Promise.race([ev.then(() => true), new Promise(r => setTimeout(() => r(false), 50))])) break; }
+    const d = await ev, f = path.join(this.work, d.suggestedFilename()); await d.saveAs(f); return f;
+  }
+  // open a link in this same window (a link from the live site is opened from the local copy instead)
+  async goto(url) {
+    await this.page.goto('about:blank'); await this.page.goto(url);
+    for (let i = 0; i < 200 && !(await this.page.evaluate(() => typeof db !== 'undefined' && db && db.plans.length > 0)); i++) await this.page.clock.runFor(20);
+    await this.js(() => document.querySelector('#splash')?.remove());
+    await this.finger(this.fx, this.fy);
+  }
   group(t) { return this.page.evaluate(t => TOOL_GROUPS.find(g => g.tools.includes(t)).label, t); }
 }
 
@@ -204,13 +250,20 @@ async function record(browser, script, sport, devName) {
   const outDir = path.join(here, 'out', sport), work = path.join(outDir, id + '.work');
   fs.rmSync(work, { recursive: true, force: true }); fs.mkdirSync(work, { recursive: true });
   const { strip, font, small, finger, ...ctxOpts } = dev;
-  const ctx = await browser.newContext({ ...ctxOpts, reducedMotion: 'no-preference', ...(script.context ? script.context(devName) : {}) });
+  const ctx = await browser.newContext({ ...ctxOpts, acceptDownloads: true, serviceWorkers: 'block', reducedMotion: 'no-preference', ...(script.context ? script.context(devName) : {}) });
+  // The app runs at its real address (https://centerlinesports.app/...), answered from this repo,
+  // so links it shows (share, parent page) look like the real ones. Nothing goes to the live site.
+  await ctx.route(`${SITE}/**`, async route => {
+    const f = path.join(ROOT, decodeURIComponent(new URL(route.request().url()).pathname));
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });
+    route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
+  });
   const page = await ctx.newPage();
   await page.clock.install({ time: new Date('2026-12-21T16:00:00') });
   page.on('pageerror', e => console.warn('  page error:', e.message));
   page.on('dialog', d => d.accept());
   if (script.before) await script.before(page, devName);   // e.g. addInitScript before the app loads
-  await page.goto(`http://localhost:${server.address().port}/${sport}/${sport}.html`);
+  await page.goto(`${SITE}/${sport}/${sport}.html`);
   let boot = 0; for (; boot < 200 && !(await page.evaluate(() => typeof db !== 'undefined' && db && db.plans.length > 0)); boot++) await page.clock.runFor(20);
   if (process.env.DEBUG) console.log('  booted after', boot * 20, 'ms of app time');
   const take = new Take(page, dev, devName, sport, work);
@@ -249,7 +302,7 @@ async function record(browser, script, sport, devName) {
 
 // ---------- main ----------
 await new Promise(r => server.listen(0, r));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); // software WebGL for the 🧊 3D view
 const scripts = [];
 for (const f of fs.readdirSync(path.join(here, 'scripts')).filter(f => f.endsWith('.mjs') && !f.startsWith('_')).sort())
   scripts.push((await import(pathToFileURL(path.join(here, 'scripts', f)))).default);
