@@ -1,0 +1,27 @@
+# EXAMPLE ONLY (not in .github/workflows, so it never runs).
+# Re-records the video tutorials when the planners change and opens a PR with the new videos.
+name: Re-record video tutorials
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['shared/planner/**', '*/src/**', 'tools/tutorials/**']
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    permissions: { contents: write, pull-requests: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-inter
+      - run: npm i playwright && npx playwright install --with-deps chromium
+        working-directory: tools/tutorials
+      - run: ./setup.sh && node record.mjs --publish
+        working-directory: tools/tutorials
+      - uses: peter-evans/create-pull-request@v6
+        with:
+          branch: tutorials/re-record
+          title: Re-record video tutorials
+          commit-message: Re-record video tutorials
+          add-paths: '*/tutorials/*'
