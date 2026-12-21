@@ -71,7 +71,7 @@ JSON into a checked, normal drill. Each pack exports `AI_PACK` from `sport.js`:
 `{w, h, unit, guide}`, the surface size in drill units and a plain-English description of the
 landmarks (lines, nets/goals, faceoff dots, corners) with their coordinates, plus an optional
 `sketch` line (how coaches draw that sport, for 📷 Photo) and optional `examples` (`{drill, change, plan}`: worked JSON examples in this sport's words, used instead of hockey's; lacrosse and baseball have them) and optional `views` (how the full, half and zone views are described to the AI; baseball's half view is the infield). A new sport needs only that. The same
-module also does ✨ Change this drill (with Easier, Harder, Age group), ✨ Plan a practice and 📷 Photo. The design and trade-offs are in section 8 of the private docs `README.md` (centerlinesports/doc-private).
+module also does ✨ Change this drill (with Easier, Harder, Age group), ✨ Plan a practice and 📷 Photo. The design and trade-offs are in section 8 of the private docs `README.md` (centerlinesports/docs-private).
 
 **📅 Plan a season (`planner/season.js`).** AI plans 6 to 20 practices at once (no drill repeats), as normal plans tagged `p.season`, drawn on demand (`d.todo` holds an undrawn drill's setup), with ✨ Re-plan the rest using practice reviews (`G.review` or `plan.review`). Every pack imports it right after `actions.js`. Its actions start with `ai`, so 🟢 Rookie hides it with the other AI tools.
 
