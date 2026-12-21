@@ -133,6 +133,7 @@ body.book #drawerBody [data-sec="plans"],body.book #drawerBody [data-sec="plan"]
 #pbChip b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pbChip code{font:700 11.5px ui-monospace,Menlo,monospace;background:#facc15;color:#111;border-radius:4px;padding:1px 5px;margin-right:5px}
 body.running #pbChip{display:none}
+.v3d #pbChip{top:auto;bottom:10px} /* 🧊 3D: the camera bar has the top */
 @media (max-width:500px){#pbChip{font-size:11px;padding:3px 7px;left:6px;top:6px;max-width:58%}#pbChip b{font-size:12px}#pbChip code{font-size:10.5px}}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 10px}
 .fcard{border:1px solid #cbd5e1;border-radius:10px;padding:6px;text-align:center;font-size:12.5px;font-weight:600;background:#fff;color:inherit;position:relative}

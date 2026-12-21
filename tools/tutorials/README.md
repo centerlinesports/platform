@@ -40,6 +40,15 @@ just like a test, so a video can never quietly show an old screen.
   into `.cache/` (ignored by git). `VOICE=en-us-ryan-high ./setup.sh` gets a different voice; run with
   the same `VOICE=`. `PACE=1.1` speaks slower. On a Mac without Piper it falls back to `say`.
 
+- **Which sports get which videos.** A script's `sports` list says where it is recorded. Hockey has its
+  own scripts for lines and steps (`05-lines.mjs`, `06-steps.mjs`); the other sports use
+  `05-lines-any.mjs` / `06-steps-any.mjs`, which place things from `scripts/_geo.mjs` and speak each
+  sport's own line names (`KIND`). Scripts marked `shared: true` (levels, Home Screen, sync, backups,
+  parent page) are app-wide: recorded once in hockey, and `publish.mjs` lists hockey's files in every
+  other sport (`../../hockey/tutorials/...`), so the repo keeps one copy.
+- **Publishing.** `node publish.mjs --sport soccer,football` copies what is in `out/<sport>/` into
+  `<sport>/tutorials/` and rewrites `tutorials.json`; `record.mjs --publish` calls it after recording.
+
 ## Run it
 
 ```

@@ -296,7 +296,7 @@ Team names and colors can be changed in **⚙︎ Settings**.
 Open **⋯ → 👥 Team & lines** (or **⚙︎ Settings → 👥 Teams → Open Team**).
 1. On the **Players** tab, pick the team at the top, then tap **＋ Add player** and type the jersey number, name and position. Or tap **📋 Paste a list** and paste one player per line, number first and position last if you like, for example `17 Jake Smith C`.
 2. The **Here** column counts the practices each player came to, out of the practices where you took attendance (see [Attendance and groups](#attendance-and-groups)).
-3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Position + first name below, or Jersey number + first name below.
+3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Number + position (17F, 4D, 30G), or any of these with the first name below. Number + position takes F, D or G from the player's roster position (C, LW and RW count as F; LD and RD as D), or from the drill's role when the roster has none. Players with no roster name keep the plain label (F1).
 4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
    - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
@@ -840,7 +840,7 @@ Details:
 |---|---|
 | **Team A / Team B** | Team names and colors |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
-| **Player labels** | Position (F1), Jersey number, or either one with the first name below the player |
+| **Player labels** | Position (F1), Jersey number, Number + position (17F, 4D), or any of them with the first name below the player |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
 | **Rink size** | **NHL · 200 × 85 ft** (default) or **International (IIHF) · 60 × 30 m**. Drills stretch to fit. See [Rink size](#rink-size-nhl-or-international). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
@@ -1021,6 +1021,16 @@ In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take
 
 It reads the usual symbols: X, O or letters for skaters, G for the goalie, a solid line for skating, a wavy line for skating with the puck, a dashed line for a pass, a zigzag for skating backward, and a double arrow for a shot. The photo is shrunk on your device before it's sent (it costs about the same as a typed drill) and is not saved anywhere. If the picture isn't a drill diagram, you'll see a message instead of a drill.
 
+### 🎥 Practice from video
+Film your drills at the rink with your iPhone, and AI turns the clips into a practice plan. **⋯ → ✨ AI tools → 🎥 Practice from video**, then tap **🎥 Add video clips** and pick clips from Photos or Files (or take a video right then). Add a note if you like (*U12, working on 2-on-1s*), then tap **✨ Make the practice**.
+
+- **One clip per drill works best**, 30 seconds to 2 minutes, with two or three reps. You can add up to 8 clips; each becomes a drill, in order. A long clip of a whole practice works too, and AI looks for each drill in it, but it is less exact.
+- **Film from up high**: the stands, the top of the bench or the glass. At ice level players hide each other. Keep the whole drill in the picture with the lines and circles showing, and hold the phone still.
+- The app takes a **still frame every 2 to 3 seconds** (6 to 20 a clip) and shows them under each clip. Only those frames are sent, never the video or its sound, and nothing is saved anywhere.
+- The drills open as a new plan with the **✨ AI practice plan** bar: play each drill, fix anything with the usual tools or **✨ Change**, then **✓ Keep plan** (or **Discard plan**). Each drill's notes say what it does, end with a **Check:** line about anything AI couldn't see clearly (often who passes to whom), and name the clip and the time it came from.
+- AI sees pictures a few seconds apart, not motion, so the setup (where the lines start, which end, the pylons) comes out well, and routes and passes come out roughly. It is one AI call per clip with your key, usually 5 to 20¢ a clip depending on the model.
+- With the **🟣 Claude app** (no key), the frames are put on a few pictures (12 frames each). Paste the request in Claude, attach the pictures (**📤 Share pictures** on iPhone and iPad, or **⬇ Save pictures**), send, and paste the answer back.
+
 ### 🟣 No key? Use your Claude app (Pro)
 If you have the **Claude app** (iPhone, iPad or Mac) or use **claude.ai**, you can use every AI tool with **no key and no extra cost**: your Claude subscription (Free, Pro or Max) does the work. The app can't reach your Claude account by itself, so you carry each request across with copy and paste. It's on the **🟣 Pro** level.
 
@@ -1034,6 +1044,7 @@ If you have the **Claude app** (iPhone, iPad or Mac) or use **claude.ai**, you c
 Good to know:
 - **✨ Plan a practice** is one request: Claude plans it and draws every drill in the same answer. **📅 Plan a season** is one request to plan it, then one for every 6 drills you draw.
 - **📷 Photo to drill:** paste the request, then attach the same photo in Claude (＋ or 📎). The window has **📋 Copy photo** and **⬇ Save photo** to help.
+- **🎥 Practice from video:** one request for all your clips; attach the frame pictures the window gives you (📤 Share pictures or ⬇ Save pictures).
 - If Paste answer can't read the clipboard, touch and hold the box under it, tap **Paste**, then **✓ Use answer**. **Show the request** shows the full text if Copy doesn't work.
 - Nothing is sent by this app. The request and Claude's answer stay in your Claude chat history like any chat.
 

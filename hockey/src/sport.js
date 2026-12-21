@@ -3,7 +3,7 @@
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-export const APP_VERSION='2026.12.21.2';
+export const APP_VERSION='2026.12.21.4';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -28,7 +28,9 @@ export const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
 // A slot is [label, drill roles it fits]: Use lines puts the slot's player on a drill player with
 // that role (exact label first). fill: roster positions that go in the set; open: players with no
 // position can fill it too.
-export const TEAM={positions:['F','C','LW','RW','D','G'],lineSets:[
+export const TEAM={positions:['F','C','LW','RW','D','G'],
+  posTag:{F:'F',C:'F',LW:'F',RW:'F',W:'F',D:'D',LD:'D',RD:'D',G:'G'}, // 👥 "12F" / "4D" player labels
+  lineSets:[
   {id:'f',label:'Forward lines',one:'Line',count:4,slots:[['LW',['LW','W','F']],['C',['C','F']],['RW',['RW','W','F']]],fill:['F','C','LW','RW','W'],open:true},
   {id:'d',label:'Defense pairs',one:'D pair',count:3,slots:[['LD',['LD','D']],['RD',['RD','D']]],fill:['D','LD','RD'],open:true},
   {id:'g',label:'Goalies',one:'Goalie',count:2,slots:[['G',['G']]],fill:['G']}]};

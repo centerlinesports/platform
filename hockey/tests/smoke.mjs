@@ -502,6 +502,17 @@ for (const dev of DEVICES) {
     await page.evaluate(() => closeModal());
   });
 
+  await test(D, 'number + position labels (12F, 4D) from the roster, plain label without one', async () => {
+    const r = await page.evaluate(() => {
+      const was = settings.labelMode; settings.labelMode = 'jerseyPos';
+      const labs = drill.objects.filter(o => o.type === 'player' && o.rid).map(innerLabel);
+      const plain = innerLabel({ type: 'player', team: 'A', role: 'D', num: 2 });
+      settings.labelMode = was; return { labs, plain };
+    });
+    ok(['9F', '4D', '30G'].every(x => r.labs.includes(x)), r.labs.join(','));
+    ok(r.plain === 'D2', 'fallback ' + r.plain);
+  });
+
   await test(D, '👪 Parent link: read-only page with drills, video link and Watch; names only when turned on', async () => {
     const link = await page.evaluate(async () => {
       drill.video = 'https://youtu.be/abc123'; for (const p of db.plans) delete p.parents; plan.parents = true; plan.date = today();
@@ -1070,6 +1081,32 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { plan.drills = plan.drills.filter(d => d.name !== 'Mine'); if (!plan.drills.includes(drill)) openDrill(plan.drills[0].id); closeModal(); localStorage.removeItem(AI_KEY); });
   });
 
+  await test(D, '🎥 Practice from video: frames from a clip, one AI call with the images, plan draft (AI mocked)', async () => {
+    const dj = { drills: [{ clip: 1, from: 0, to: 9, name: '2-on-1 rush', minutes: 10, view: 'half', notes: 'Two on one.\n\nDrive the middle\nCheck: who shoots',
+      objects: [{ id: 'F1', type: 'player', role: 'F', team: 'A', num: 1, x: 122, y: 14 }, { id: 'F2', type: 'player', role: 'F', team: 'A', num: 2, x: 120, y: 50 }],
+      lines: [{ kind: 'carry', step: 1, by: 'F1', points: [[122, 14], [160, 20]] }, { kind: 'pass', step: 2, by: 'F1', to: 'F2', points: [[160, 20], [120, 50]] }], captions: { 1: 'Go' } }] };
+    await page.evaluate(dj => { window.__aiSent = []; const real = window.__realFetch || (window.__realFetch = window.fetch);
+      window.fetch = async (url, init) => { if (!/^https:\/\/api\.anthropic\.com\//.test(String(url))) return real(url, init);
+        window.__aiSent.push(JSON.parse(init.body)); return new Response(JSON.stringify({ type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(dj) }] }), { status: 200, headers: { 'content-type': 'application/json' } }); };
+      localStorage.setItem(AI_KEY, JSON.stringify({ provider: 'claude', keys: { claude: 'sk-ant-api03-test-0123456789abcdef' } })); }, dj);
+    const before = await page.evaluate(() => ({ n: db.plans.length, id: plan.id }));
+    await menuPick(page, 'ai', 'aiVideoOpen');
+    await page.setInputFiles('#vpFile', path.join(here, 'clip.webm'));
+    await page.waitForFunction(() => { const c = G.vp && G.vp.clips[0]; return c && (c.err || (c.frames.length && !c.busy)); }, null, { timeout: 30000 });
+    const clip = await page.evaluate(() => { const c = G.vp.clips[0]; return { err: c.err, n: c.frames.length, dur: c.dur, strip: document.querySelectorAll('.vpstrip img').length, go: document.querySelector('#aiGo').disabled }; });
+    ok(!clip.err && clip.n >= 6 && clip.strip === clip.n && clip.dur > 8 && !clip.go, 'frames sampled: ' + JSON.stringify(clip));
+    await page.screenshot({ path: path.join(out, `${D}-video-clip.png`) });
+    await page.click('#aiGo');
+    await page.waitForFunction(() => plan.ai && !document.querySelector('#modal').classList.contains('show'));
+    const r = await page.evaluate(() => { const b = window.__aiSent[0]; const c = b.messages[0].content; return { calls: window.__aiSent.length, imgs: c.filter(x => x.type === 'image').length, text: c[c.length - 1].text, sys: /STILL FRAMES/.test(JSON.stringify(b.system)) }; });
+    ok(r.calls === 1 && r.imgs === clip.n && /clip\.webm/.test(r.text) && r.sys, 'one call with every frame: ' + JSON.stringify(r).slice(0, 200));
+    const st = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, drills: plan.drills.length, lines: drill.lines.length, notes: drill.notes, bar: document.querySelector('#aiDraft').textContent }));
+    ok(st.n === before.n + 1 && st.drills === 1 && st.lines === 2 && /🎥 From video: clip\.webm, 0:00–0:09/.test(st.notes) && /1 drill,/.test(st.bar), 'plan draft: ' + JSON.stringify(st));
+    await page.evaluate(() => animReset());
+    await page.click('#aiDraft [data-act=aiPlanDiscard]');
+    ok(await page.evaluate(id => plan.id === id, before.id), 'discard goes back');
+    await page.evaluate(() => { if (window.__realFetch) window.fetch = window.__realFetch; localStorage.removeItem(AI_KEY); closeModal(); });
+  });
   await test(D, '📅 Plan a season: outline, no repeats, library reuse, draw on demand, re-plan with reviews, delete (AI mocked)', async () => {
     await page.evaluate(() => closeModal());
     const mk = (i, n) => ({ title: 'Practice ' + i, focus: 'Focus ' + i, drills: Array.from({ length: n }, (_, j) => ({ name: `D${i}-${j}`, minutes: 15, view: 'full', what: `Lines in the corners, drill ${i}-${j}.` })) });
