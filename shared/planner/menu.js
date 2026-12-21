@@ -372,9 +372,15 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.21.1',items:()=>[
+  {v:'2026.12.21.5',items:()=>[
     '🗣 Read aloud: tap 🗣 Read on the play bar and ▶︎ Play reads the drill’s name and notes, then each step caption as its step starts, in your device’s own voice (works offline, no key). ⏸ Pause pauses it and ⏮ stops it. Pick ♀ Female or ♂ Male, the voice and the speed in ⚙︎ Settings → Playback.',
     `🎙 Your own voice: under a drill’s Notes, tap 🎙 Record and read the drill the way you’d say it on the ${TERM.surface}. ▶︎ Play then plays your recording for that drill. It stays on this device.`]},
+  {v:'2026.12.21.3',only:'hockey',items:()=>[
+    '🎥 Practice from video (⋯ → ✨ AI tools): pick phone clips of your drills, one clip per drill, and AI reads still frames from them and draws each drill as a new practice plan, with what it does and what to check in the notes. The video stays on your device: only a frame every 2 to 3 seconds is sent. Works with your AI key or the 🟣 Claude app.']},
+  {v:'2026.12.21.2',items:()=>[
+    '🟢🔵🟣 The level picker is easier to read: tap Rookie, Coach or Pro to see what each one includes, then tap Start (or Switch). It asks once per device; change it anytime in ⋯ → Level or ⚙︎ Settings.']},
+  {v:'2026.12.21.1',items:()=>[
+    '🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials plays short videos with a voice that show how to do things, grouped by topic. Hockey has 19, from “Create a drill and play it” to practice plans, AI, running practice, sharing, sync and backups; football has “Your Playbook”. The words are on screen too, so they work with the sound off.']},
   {v:'2026.12.20.22',items:()=>[
     '📊 Usage counts are on: the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (like “run practice”), so we can see which features coaches use. Never your plans, names or anything you type; no cookies; Do Not Track is respected. Turn it off in ⚙︎ Settings → Data & sync, or for the whole site on the Privacy page.']},
   {v:'2026.12.20.21',items:()=>[
