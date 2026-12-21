@@ -4,6 +4,12 @@ Draw, save, and animate hockey practice plans on an NHL or International (IIHF) 
 
 **Open it:** https://centerlinesports.app/hockey
 
+### 🎬 Watch first: create a drill and play it
+
+A 40-second video with a voice: add a drill, place two skaters, draw a skate and a pass, then press Play. More videos are in the app under **⋯ → Help → 🎬 Video tutorials**.
+
+@video tutorials/create-drill
+
 ---
 
 ## Contents
