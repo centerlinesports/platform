@@ -30,6 +30,8 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const ONLY = arg('only'), SPORT = arg('sport'), DEVICE = arg('device'), PUBLISH = !!arg('publish');
 const VOICE = process.env.VOICE || 'en-us-lessac-medium';
 const FPS = 30;
+// DRY=1: no video, just one screenshot per step into out/dry/ (a fast storyboard while writing a script)
+const DRY = !!process.env.DRY;
 
 // Mac at 1× (1440×900) and an iPhone with Display Zoom (320 pt wide) at 2×. strip = caption bar height in video pixels.
 export const DEVICES = {
@@ -73,6 +75,7 @@ class Take {
   // one video frame: advance the app's clock by 1/30 s, then screenshot
   async frame(ms = 1000 / FPS) {
     await this.page.clock.runFor(Math.round(ms));
+    if (DRY) { this.frames.push({ dur: ms / 1000 }); return; }
     const file = path.join(this.work, `f${String(this.n++).padStart(5, '0')}.jpg`);
     await this.page.screenshot({ path: file, type: 'jpeg', quality: 82, animations: 'allow' });
     this.frames.push({ file, dur: ms / 1000 });
@@ -85,12 +88,13 @@ class Take {
   async say(text) {
     await this.closeScene();
     const wav = path.join(this.work, `say${this.scenes.length}.wav`);
-    this.scenes.push({ text, wav, dur: speak(text, wav), start: this.t });
+    this.scenes.push({ text, wav, dur: DRY ? 1 : speak(text, wav), start: this.t });
     await this.hold(0.25);
   }
   async closeScene() {
     const s = this.scenes[this.scenes.length - 1]; if (!s) return;
     const need = s.start + s.dur + 0.45 - this.t; if (need > 0) await this.hold(need);
+    if (DRY) await this.page.screenshot({ path: path.join(here, 'out', 'dry', `${this.sport}-${this.id}-${this.devName}-${String(this.scenes.length).padStart(2, '0')}.png`) });
     s.end = this.t;
   }
   // ---- the tap highlight (a finger dot on phones, a smaller dot on Mac), drawn in the page ----
@@ -155,6 +159,14 @@ class Take {
     await this.tap(`#tools [data-act=toolGroup][data-v="${g}"]`, { after: 0.35 });
     if (await this.page.evaluate(t => window.tool !== t, t)) await this.tap(`#toolFly [data-v="${t}"]`, { after: 0.3 });
   }
+  // ⋯ menu → a group (›) → an item, as a coach taps it
+  async menu(sub, act) {
+    await this.tap('#btnMore', { after: 0.3 });
+    if (sub) await this.tap(`#menu [data-act=menuSub][data-v=${sub}]`, { after: 0.3 });
+    if (act) await this.tap(`#menu [data-act=${act}]:visible, #menuFly [data-act=${act}]:visible`, { after: 0.5 });
+  }
+  // run code in the page (no frame)
+  js(fn, arg) { return this.page.evaluate(fn, arg); }
   // a point on the drawing area, as fractions of #board (works whichever way the rink is turned)
   async board(fx, fy) { const b = await this.page.locator('#board').boundingBox(); return { x: b.x + b.width * fx, y: b.y + b.height * fy }; }
   group(t) { return this.page.evaluate(t => TOOL_GROUPS.find(g => g.tools.includes(t)).label, t); }
@@ -192,19 +204,26 @@ async function record(browser, script, sport, devName) {
   const outDir = path.join(here, 'out', sport), work = path.join(outDir, id + '.work');
   fs.rmSync(work, { recursive: true, force: true }); fs.mkdirSync(work, { recursive: true });
   const { strip, font, small, finger, ...ctxOpts } = dev;
-  const ctx = await browser.newContext({ ...ctxOpts, reducedMotion: 'no-preference' });
+  const ctx = await browser.newContext({ ...ctxOpts, reducedMotion: 'no-preference', ...(script.context ? script.context(devName) : {}) });
   const page = await ctx.newPage();
   await page.clock.install({ time: new Date('2026-12-21T16:00:00') });
   page.on('pageerror', e => console.warn('  page error:', e.message));
+  page.on('dialog', d => d.accept());
+  if (script.before) await script.before(page, devName);   // e.g. addInitScript before the app loads
   await page.goto(`http://localhost:${server.address().port}/${sport}/${sport}.html`);
   let boot = 0; for (; boot < 200 && !(await page.evaluate(() => typeof db !== 'undefined' && db && db.plans.length > 0)); boot++) await page.clock.runFor(20);
   if (process.env.DEBUG) console.log('  booted after', boot * 20, 'ms of app time');
   const take = new Take(page, dev, devName, sport, work);
   await take.finger(take.fx, take.fy, { hide: true });
   console.log(`● ${sport} / ${id}`);
-  await script.run(take, script.words(sport));
+  take.id = script.id; fs.mkdirSync(path.join(here, 'out', 'dry'), { recursive: true });
+  if (script.setup) await script.setup(take);
+  try { await script.run(take, script.words ? script.words(sport) : {}); }
+  catch (e) { await page.screenshot({ path: path.join(here, 'out', 'dry', `${sport}-${script.id}-${devName}-ERROR.png`) }).catch(() => {}); await ctx.close(); throw e; }
   await take.closeScene(); await take.hold(0.6);
+  await take.shot?.();
   await ctx.close();
+  if (DRY) { console.log(`  (dry) ${take.scenes.length} steps, ${take.t.toFixed(1)} s`); return null; }
 
   // join the frames, add the caption strip, lay the narration on top
   const vw = dev.viewport.width * dev.deviceScaleFactor, vh = dev.viewport.height * dev.deviceScaleFactor, W = vw, H = vh + strip, total = take.t;
@@ -225,24 +244,24 @@ async function record(browser, script, sport, devName) {
   if (!process.env.KEEP) fs.rmSync(work, { recursive: true, force: true });
   const kb = Math.round(fs.statSync(mp4).size / 1024);
   console.log(`  ✓ ${path.relative(ROOT, mp4)}  ${total.toFixed(1)} s, ${kb} KB, ${take.scenes.length} steps`);
-  return { id: script.id, device: devName, title: script.title, blurb: script.blurb, seconds: Math.round(total), mp4: id + '.mp4', vtt: id + '.vtt', poster: id + '.jpg', w: W, h: H };
+  return { id: script.id, order: script.order, group: script.group, device: devName, title: script.title, blurb: script.blurb, seconds: Math.round(total), mp4: id + '.mp4', vtt: id + '.vtt', poster: id + '.jpg', w: W, h: H };
 }
 
 // ---------- main ----------
 await new Promise(r => server.listen(0, r));
 const browser = await chromium.launch();
 const scripts = [];
-for (const f of fs.readdirSync(path.join(here, 'scripts')).filter(f => f.endsWith('.mjs')).sort())
+for (const f of fs.readdirSync(path.join(here, 'scripts')).filter(f => f.endsWith('.mjs') && !f.startsWith('_')).sort())
   scripts.push((await import(pathToFileURL(path.join(here, 'scripts', f)))).default);
 const made = {};
 try {
   for (const s of scripts) {
-    if (ONLY && !String(ONLY).split(',').includes(s.id)) continue;
+    if (ONLY && !String(ONLY).split(',').some(o => o === s.id || o === String(s.order))) continue;
     for (const sport of s.sports) {
       if (SPORT && !String(SPORT).split(',').includes(sport)) continue;
       for (const d of Object.keys(DEVICES)) {
         if (DEVICE && !String(DEVICE).split(',').includes(d)) continue;
-        (made[sport] ||= []).push(await record(browser, s, sport, d));
+        { const r = await record(browser, s, sport, d); if (r) (made[sport] ||= []).push(r); }
       }
     }
   }
@@ -255,8 +274,9 @@ if (PUBLISH) for (const [sport, list] of Object.entries(made)) {
   for (const v of list) {
     for (const f of [v.mp4, v.vtt, v.poster]) fs.copyFileSync(path.join(here, 'out', sport, f), path.join(dir, f));
     let t = old.tutorials.find(t => t.id === v.id); if (!t) old.tutorials.push(t = { id: v.id });
-    Object.assign(t, { title: v.title, blurb: v.blurb }); (t.videos ||= {})[v.device] = { mp4: v.mp4, vtt: v.vtt, poster: v.poster, seconds: v.seconds, w: v.w, h: v.h };
+    Object.assign(t, { title: v.title, blurb: v.blurb, order: v.order, group: v.group }); (t.videos ||= {})[v.device] = { mp4: v.mp4, vtt: v.vtt, poster: v.poster, seconds: v.seconds, w: v.w, h: v.h };
   }
+  old.tutorials.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
   old.recorded = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(jf, JSON.stringify(old, null, 1) + '\n');
   console.log(`  → ${path.relative(ROOT, jf)}`);

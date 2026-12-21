@@ -6,7 +6,7 @@ const SURFACE = { hockey: 'rink', soccer: 'field', football: 'field', basketball
 const PLAYERS = { hockey: ['skater', 'skaters', 'skate'] };
 
 export default {
-  id: 'create-drill',
+  id: 'create-drill', order: 1, group: 'Getting started',
   title: 'Create a drill and play it',
   blurb: 'Add a drill, place players, draw a skate and a pass, then press Play.',
   sports: ['hockey', 'soccer', 'football', 'basketball', 'lacrosse', 'baseball', 'volleyball'],

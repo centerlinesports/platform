@@ -1,4 +1,4 @@
-// 🎬 Video tutorials (MOCKUP): ⋯ → Help → 🎬 Video tutorials opens a window listing short
+// 🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials opens a window listing short
 // narrated videos for this sport, and plays the one tapped right there.
 //
 // The videos are made by tools/tutorials/record.mjs, which acts each tutorial out in the real
@@ -21,7 +21,9 @@ const tutDevice=()=>innerWidth<700?'iphone':'mac';
 const tutTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 async function tutLoad(){
   if(tutList) return tutList;
-  const r=await fetch(TUT_DIR+'tutorials.json',{cache:'no-cache'}); if(!r.ok) throw new Error(r.status);
+  const r=await fetch(TUT_DIR+'tutorials.json',{cache:'no-cache'});
+  if(r.status===404) return tutList=[];          // no videos for this sport yet
+  if(!r.ok) throw new Error(r.status);
   return tutList=(await r.json()).tutorials||[];
 }
 export async function openTutorials(){ closeMenu();

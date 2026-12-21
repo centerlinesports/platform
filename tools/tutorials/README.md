@@ -1,4 +1,4 @@
-# Video tutorials (mockup)
+# Video tutorials
 
 Short narrated videos that show a coach how to do one thing in a planner, like
 "Create a drill and play it". They are **made by a script, not screen-recorded by hand**,
