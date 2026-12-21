@@ -1,5 +1,5 @@
 /* Center Line Sports · Golf Stats
-   © 2026 Center Line Sports. All rights reserved. Proprietary; see LICENSE.
+   © 2026 Center Line Sports. All rights reserved. Proprietary; see LICENSE.md.
    One plain script, no build step and no libraries. Data lives in this
    browser's localStorage under one key; Export/Import moves it between devices.
 

@@ -14,8 +14,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Copyright notice stamped at the top of every built planner (see LICENSE at the repo root).
-const COPYRIGHT = '© 2026 Center Line Sports. All rights reserved. Proprietary software: copying, re-hosting or modifying it without written permission is not allowed. See https://github.com/centerlinesports/platform/blob/main/LICENSE';
+// Copyright notice stamped at the top of every built planner (see LICENSE.md at the repo root).
+const COPYRIGHT = '© 2026 Center Line Sports. All rights reserved. Proprietary software: copying, re-hosting or modifying it without written permission is not allowed. See https://centerlinesports.app/license/';
 const COPYRIGHT_HTML = `<!-- ${COPYRIGHT} -->\n`;
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
