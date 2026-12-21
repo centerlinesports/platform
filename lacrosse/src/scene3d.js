@@ -12,13 +12,20 @@ import { buildTimeline } from '../../shared/planner/anim.js';
 import { isCarry, isSkate } from '../../shared/planner/constants.js';
 import { at } from '../../shared/planner/geometry.js';
 import { G } from '../../shared/planner/g.js';
+import { saveSettings } from '../../shared/planner/data.js';
 import { innerLabel, teamColor } from '../../shared/planner/state.js';
 import { $, toast } from '../../shared/planner/util.js';
 import { CY, FL, FW, GL, GOAL, SCENE3D, YD } from './sport.js';
 import { TH, marks } from './markup.js';
 
 const LX3_FT=YD/3, LX3_K=1.2, LX3_HOLD=.27; // LX3_HOLD: view3d.js holds a thrown ball for this part of its line (the wind-up)
-const lx3Girls=()=>marks()==='girls';
+// ♂ ♀ ⚥ Who is playing (settings.players3d, the same setting name as volleyball's and basketball's 3D).
+// Until a coach picks, it follows the field lines: girls' lines show women, any others men.
+const LX3_WHO=[['m','♂ Men','Men: helmets, gloves and long poles, boys’ field lines'],['w','♀ Women','Women: goggles, kilts and short sticks, girls’ field lines'],['x','⚥ Mixed','Mixed: even numbers women, odd numbers men']];
+const lx3Who=()=>LX3_WHO.find(w=>w[0]===(G.settings.players3d||(marks()==='girls'?'w':'m')))||LX3_WHO[0];
+SCENE3D.gender=o=>{ const w=lx3Who()[0]; return w==='x'?((o.num||0)%2?'m':'w'):w; };
+// Girls' rules (a standing draw) or boys' (a faceoff on the ground). A mixed team goes by the field lines.
+const lx3Girls=()=>{ const w=lx3Who()[0]; return w==='x'?marks()==='girls':w==='w'; };
 const lx3Clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lx3Mix=(a,b,k)=>a+(b-a)*lx3Clamp(k,0,1);
 const lx3Turn=(a,b)=>((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; // the short way round from angle a to b
 const LX3_BALL=.34; // the ball's radius in units (about 3 times real, so it shows from the stands)
@@ -31,11 +38,12 @@ Object.defineProperty(SCENE3D,'endZoom',{get:()=>(G.drill.view||'full')==='full'
 SCENE3D.mirror=()=>false; SCENE3D.arena=()=>false; // grass: no reflections and no hockey arena
 SCENE3D.sky=on=>on?'#8ec5ec':'#a9d3f0';
 SCENE3D.sig=()=>marks()+(G.settings.field||'');
-// 🥍 in the camera bar: boys' or girls' lacrosse. It is the same setting as Settings → Look →
-// Markings; in 3D it also picks the players' gear, sticks and how a faceoff or draw looks.
-const LX3_MARKS=[['boys','🥍 Boys','Boys: helmets, gloves and long poles, boys’ field lines'],['girls','🥍 Girls','Girls: goggles, girls’ field lines with the 8-meter arc'],['both','🥍 Both lines','Both sets of field lines (boys’ gear)']];
-SCENE3D.barHtml='<button data-act="lx3marks" title="Boys’ or girls’ lacrosse: the field lines and the players’ gear">🥍 Boys</button>';
-SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="lx3marks"]'); if(b) b.textContent=(LX3_MARKS.find(m=>m[0]===marks())||LX3_MARKS[0])[1]; };
+// 🥍 in the camera bar: the field lines, the same setting as Settings → Look → Markings.
+const LX3_MARKS=[['boys','🥍 Boys','Boys’ field lines'],['girls','🥍 Girls','Girls’ field lines with the 8-meter arc'],['both','🥍 Both','Both sets of field lines']];
+SCENE3D.barHtml='<button data-act="lx3who" title="Players: men, women or mixed. Men and Women also switch to their field lines">♂ Men</button><button data-act="lx3marks" title="Field lines: boys’, girls’ or both">🥍 Boys</button>';
+SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="lx3marks"]'); if(b) b.textContent=(LX3_MARKS.find(m=>m[0]===marks())||LX3_MARKS[0])[1]; const w=$('#v3bar [data-act="lx3who"]'); if(w) w.textContent=lx3Who()[1]; };
+ACT.lx3who=()=>{ const n=LX3_WHO[(LX3_WHO.indexOf(lx3Who())+1)%LX3_WHO.length]; G.settings.players3d=n[0]; if(n[0]==='x') saveSettings(); else ACT.laxMarks({dataset:{v:n[0]==='w'?'girls':'boys'}}); // laxMarks saves the settings
+  V3.sig=''; SCENE3D.barState(); V3.dirty=true; toast(n[2]); };
 ACT.lx3marks=()=>{ const i=LX3_MARKS.findIndex(m=>m[0]===marks()), n=LX3_MARKS[(i+1)%LX3_MARKS.length]; ACT.laxMarks({dataset:{v:n[0]}}); SCENE3D.barState(); toast(n[2]); };
 
 /* ---- the goal: 6 ft wide, 6 ft high, the net running back to a point 7 ft behind ---- */
@@ -186,8 +194,8 @@ SCENE3D.rest=(o,p,F,key)=>lx3Put(o?o.id:key,p.x,p.y);
 const LX3_SKIN=['#e3b48c','#c68e62','#8d5a3b','#f0c9a6','#a46f47'], LX3_HAIR=['#3b2a1e','#111111','#6b4423','#c9a25a','#1f1a17'];
 const LX3_TH=1.45, LX3_SH=1.45, LX3_FOOT=.22, LX3_UA=1.12, LX3_FA=1.18; // thigh, shin, foot, upper arm, forearm to the palm
 const LX3_DRAW=3.7; // a girls' draw is taken standing: the ball starts between the sticks, this high
-// Stick lengths in feet: attack and midfield 40 in, a long pole (D and LSM, boys only) 72 in, a goalie's 50 in with a big head.
-const lx3Len=o=>o.role==='G'?4.3:!lx3Girls()&&o.type==='player'&&(o.role==='D'||o.role==='LSM')?6:3.6;
+// Stick lengths in feet: attack and midfield 40 in, a long pole (D and LSM, men only) 72 in, a goalie's 50 in with a big head.
+const lx3Len=o=>o.role==='G'?4.3:SCENE3D.gender(o)!=='w'&&o.type==='player'&&(o.role==='D'||o.role==='LSM')?6:3.6;
 function lx3Stick(o,c){ const T=V3.T, g=new T.Group(), len=lx3Len(o), big=o.role==='G'?1.5:1, hl=1.15*big, hw=.42*big, y0=len-hl;
   g.add(v3Rod([0,-.25,0],[0,y0+.05,0],.055,'#cbd5e1')); g.add(v3Cyl(.085,.085,.16,'#111827',10).translateY(-.25)); // the shaft and its butt end
   // The head: a narrow throat opening to a rounded scoop, with a mesh pocket hanging behind it.
@@ -199,7 +207,7 @@ function lx3Stick(o,c){ const T=V3.T, g=new T.Group(), len=lx3Len(o), big=o.role
   const ball=new T.Mesh(new T.SphereGeometry(.3,16,12),v3Mat('#ffffff')); ball.position.copy(pk.position); ball.visible=false; g.add(ball);
   return {g,pk,ball,len,hy:y0+hl*.55}; }
 function lx3PocketMat(){ if(!V3.lx3Pk){ V3.lx3Pk=lx3NetMat().clone(); V3.lx3Pk.map=V3.lx3Pk.map.clone(); V3.lx3Pk.map.repeat.set(7,4); V3.lx3Pk.map.needsUpdate=true; } return V3.lx3Pk; }
-SCENE3D.figure=o=>{ const T=V3.T, g=new T.Group(), coach=o.type==='coach', girl=lx3Girls(), gk=!coach&&o.role==='G', jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team));
+SCENE3D.figure=o=>{ const T=V3.T, g=new T.Group(), coach=o.type==='coach', girl=SCENE3D.gender(o)==='w', gk=!coach&&o.role==='G', jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team));
   const skin=LX3_SKIN[(o.num||0)%LX3_SKIN.length], hair=LX3_HAIR[(o.num||0)%LX3_HAIR.length], dark='#111827', shorts=coach?'#1f2937':o.team==='B'?'#e5e7eb':'#1e293b', helmet=!coach&&(!girl||gk);
   const body=new T.Group(); g.add(body); g.add(v3Shadow(1.4));
   const legs=[]; for(const z of [-.36,.36]){ const hip=new T.Group(); hip.position.set(0,3,z); const knee=new T.Group(); knee.position.y=-LX3_TH; const ank=new T.Group(); ank.position.y=-LX3_SH;
@@ -220,14 +228,15 @@ SCENE3D.figure=o=>{ const T=V3.T, g=new T.Group(), coach=o.type==='coach', girl=
   else if(coach){ const cap=new T.Mesh(new T.SphereGeometry(.45,16,10,0,Math.PI*2,0,Math.PI*.5),v3Mat(jersey)); hd.add(cap); hd.add(v3Box(.5,.06,.6,jersey,.4,.04,0)); }
   else { const h=new T.Mesh(new T.SphereGeometry(.47,16,10,0,Math.PI*2,0,Math.PI*.56),v3Mat(hair)); h.position.x=-.05; h.rotation.z=.3; hd.add(h);
     const gg=new T.Mesh(new T.TorusGeometry(.42,.055,8,24),v3Mat(dark)); gg.rotation.x=Math.PI/2; gg.position.y=.05; hd.add(gg); for(const z of [-.17,.17]) hd.add(v3Box(.1,.2,.26,'#334155',.42,.03,z)); } // goggles and their strap
-  let tail=null; if(girl&&!coach){ tail=new T.Group(); tail.position.set(-.46,.08,0); tail.add(ball(.16,hair)); const t=v3Cyl(.15,.06,.85,hair,10); t.position.set(-.08,-.42,0); tail.add(t); hd.add(tail); }
+  let tail=null; if(girl){ tail=new T.Group(); tail.position.set(-.46,.08,0); tail.add(ball(.16,hair)); const t=v3Cyl(.15,.06,.85,hair,10); t.position.set(-.08,-.42,0); tail.add(t); hd.add(tail); }
   // Arms are aimed by lx3Reach so both hands stay on the stick.
   const arms=[]; for(const z of girl?[-.76,.76]:[-.92,.92]){ const a=new T.Group(); a.position.set(0,1.95,z); const el=new T.Group(); el.position.y=-LX3_UA; a.add(el);
     a.add(v3Box(.38,girl?.5:.7,.38,jersey,0,girl?-.2:-.32,0)); a.add(v3Box(.28,LX3_UA,.28,skin,0,-LX3_UA/2,0)); if(helmet) a.add(v3Box(.36,.4,.36,dark,0,-LX3_UA+.05,0)); // elbow pads
     el.add(v3Box(.26,LX3_FA-.15,.26,skin,0,-(LX3_FA-.15)/2,0)); el.add(helmet?v3Box(.36,.5,.36,o.team==='B'?'#f8fafc':dark,0,-LX3_FA+.05,0):v3Box(.26,.28,.24,skin,0,-LX3_FA+.02,0)); // gloves, or bare hands
     up.add(a); a.userData={el}; arms.push(a); }
   const st=lx3Stick(o,gk?'#f8fafc':o.team==='B'?'#f8fafc':'#fde047'); up.add(st.g);
-  const S=v3Size(), lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=7.5; g.add(lab); g.scale.setScalar(S);
+  const size=girl?.95:1.03, S=v3Size()*size, lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=7.5/size; // women a little shorter than men
+  g.add(lab); g.scale.setScalar(S);
   const e={g,legs,arms,up,body,hd,tail,st,pk:st.pk,coach,goalie:gk,lab,mv:0,roll:0,pose:lx3Pose,P:{},o}; lx3Pose(e,{ph:0,mv:0}); return e; };
 
 // Bend an arm so its palm is at point p (in the upper body's space): shoulder → elbow (down and out) → hand.
@@ -256,7 +265,7 @@ const LX3_P={
 const lx3Blend=(a,b,k)=>a.map((v,i)=>lx3Mix(v,b[i],k));
 // Pose a player for this frame (see v3CourtPose for what view3d.js passes in). Returns true while
 // something is still moving, so the view keeps drawing.
-function lx3Pose(e,s){ const T=V3.T, {ph=0,mv:mv0=0,kind,f=0}=s, o=e.o, P=e.P, N=lx3Now(), F=G.A?G.frame:null, S=v3Size(), pos=(F&&F.pos[o.id])||o, st=G.A?N.st:null, t=G.A?G.A.t:0;
+function lx3Pose(e,s){ const T=V3.T, {ph=0,mv:mv0=0,kind,f=0}=s, o=e.o, P=e.P, N=lx3Now(), F=G.A?G.frame:null, S=e.g.scale.x, pos=(F&&F.pos[o.id])||o, st=G.A?N.st:null, t=G.A?G.A.t:0;
   let moving=false; const run=P.ph!==undefined&&ph!==P.ph&&!!F; P.ph=ph; if(e.goalie){ P.gm=lx3Mix(P.gm||0,run?1:0,.15); if(P.gm>.01) moving=true; }
   const mv=e.goalie?P.gm:mv0, has=N.held.has(o.id);
   // This player's part in the step's passes and shots: throwing one, or about to catch one.

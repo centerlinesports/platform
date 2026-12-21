@@ -415,9 +415,15 @@ for (const dev of DEVICES) {
       ok(n.shown && n.y < .5 && n.x > 172.7, 'in the net: ' + JSON.stringify(n));
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       await page.evaluate(() => document.querySelector('#v3bar [data-act=lx3marks]').click()); await page.waitForTimeout(500);
-      ok(await page.evaluate(() => settings.marks === 'girls' && /Girls/.test(document.querySelector('#v3bar').textContent) && [...V3.objs.values()].find(e => e.o.role === 'D').st.len < 4), 'girls: field lines and short sticks');
+      ok(await page.evaluate(() => settings.marks === 'girls' && /Girls/.test(document.querySelector('#v3bar').textContent) && [...V3.objs.values()].find(e => e.o.role === 'D').st.len < 4), 'girls’ lines show women with short sticks until players are picked');
+      const who = async () => { await page.click('#v3bar [data-act=lx3who]'); await page.waitForTimeout(400);
+        return page.evaluate(() => ({ w: settings.players3d, marks: settings.marks, bar: document.querySelector('#v3bar [data-act=lx3who]').textContent, tails: [...V3.objs.values()].filter(e => e.legs).map(e => (e.o.num % 2 ? 'm' : 'w') + (e.tail ? 1 : 0)) })); };
+      const x = await who(), men = await who(), wom = await who();
+      ok(x.w === 'x' && /Mixed/.test(x.bar) && x.marks === 'girls' && x.tails.includes('w1') && x.tails.includes('m0') && !x.tails.includes('m1'), 'mixed: ' + JSON.stringify(x));
+      ok(men.w === 'm' && men.marks === 'boys' && men.tails.every(t => t[1] === '0'), 'men: ' + JSON.stringify(men));
+      ok(wom.w === 'w' && wom.marks === 'girls' && wom.tails.every(t => t[1] === '1'), 'women: ' + JSON.stringify(wom));
       await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
-      await page.evaluate(() => ACT.laxMarks({ dataset: { v: 'boys' } }));
+      await page.evaluate(() => { delete settings.players3d; ACT.laxMarks({ dataset: { v: 'boys' } }); });
       await page.click('#camSeg [data-v=flat]');
     }
     ok(await page.evaluate(() => cam === 'flat'), 'back to Flat');
