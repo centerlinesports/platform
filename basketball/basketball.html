@@ -3687,9 +3687,9 @@ const PAGES=()=>[
   cards:[
    {ic:'🔗',t:'Plan link',rows:[['Best for','One practice, sent in a text or email.'],['Players see',`Every drill drawn and playing on the ${TERM.surface}. They can keep a copy.`]],net:`${ON} the first time ${OFF} after that`,act:'sharePlan',btn:'Share plan link'},
    {ic:'👪',t:'Team page',rows:[['Best for','The whole season, with one link families can bookmark.'],['Players see','The practices you tick, plus your message. It updates itself when you sync.']],net:`${ON} for new practices ${OFF} shows the last one`,note:'Needs 🔄 Sync turned on.',act:'parentLink',edit:1,btn:'Parent & player link'},
-   {ic:'📄',t:'PDF',rows:[['Best for','Printing, or families who like paper.'],['Players see','Every drill as a picture, with your notes. It does not move.']],net:`${OFF} once they have it`,act:'planPdf',btn:'Practice as PDF'},
-   {ic:'🎬',t:'Video',rows:[['Best for','Showing one drill in motion.'],['Players see','The drill playing, in Photos or any video app.']],net:`${OFF} once they have it`,act:'video',btn:'Animation video'}],
-  soon:'<b>📤 Send to team</b> <span>Coming soon</span><br>One button for all four: pick Link, PDF or Video and send it.',
+   {ic:'📄',t:'PDF',rows:[['Best for','Printing, or families who like paper.'],['Players see','Every drill as a picture, with your notes. It does not move.']],net:`${OFF} once they have it`,act:'sendTeam',v:'pdf',btn:'Send as PDF'},
+   {ic:'🎬',t:'Video',rows:[['Best for','Showing the whole practice in motion.'],['Players see','One video: a title card, then each drill’s name and the drill playing. It plays in Photos or any video app.']],net:`${OFF} once they have it`,act:'sendTeam',v:'video',btn:'Send as video'}],
+  soon:'<b>📤 Send to team</b> (⋯ → 🔗 Share → Send to team) does Link, PDF or Video in one window, then opens your phone’s share sheet.',soonAct:'sendTeam',soonBtn:'📤 Send to team',
   tip:`<b>No signal at the ${esc(TERM.surface)}?</b> Ask players to open the link once at home on Wi‑Fi. After that the app and the practice open without internet. Sending a text or email needs signal; AirDrop works without it.`},
  {id:'plans',ic:'💾',tab:'Your plans',title:'Where your plans live, and how not to lose them',
   pic:pic('Plans stay on your device, with a backup file and sync to your own account',gCoach(10)+gArrow(48,98)+gDoc(108,14,'#475569','JSON')+`<text x="122" y="64" font-size="9" fill="#475569" text-anchor="middle" font-family="system-ui,sans-serif">Backup</text>`+gTwo(150,196)+gCloud(200)+`<text x="232" y="64" font-size="9" fill="#475569" text-anchor="middle" font-family="system-ui,sans-serif">Sync</text>`+gPhone(282)),
@@ -3744,7 +3744,7 @@ function openGuides(id){ closeMenu(); const all=PAGES(), p=all.find(x=>x.id===id
   openModal(`<div class="gdtabs" role="tablist">${all.map(x=>`<button role="tab" aria-selected="${x===p}" class="${x===p?'on':''}" data-act="guide" data-v="${x.id}">${x.ic} ${esc(x.tab)}</button>`).join('')}</div>
    <h3>${p.ic} ${esc(p.title)}</h3>${p.pic}<p class="gdok">${p.lead}</p>
    <div class="gdgrid">${p.cards.map(card).join('')}</div>
-   ${p.soon?`<div class="gdsoon">${p.soon}</div>`:''}${p.tip?`<p class="note">${p.tip}</p>`:''}
+   ${p.soon?`<div class="gdsoon">${p.soon}${p.soonAct&&G.editMode?`<br><button class="btn sm pri" data-act="${p.soonAct}">${esc(p.soonBtn)}</button>`:''}</div>`:''}${p.tip?`<p class="note">${p.tip}</p>`:''}
    <div class="row"><button class="btn pri" data-act="closeModal">Got it</button></div>`);
   const m=modal.querySelector('.mcard'); m.classList.add('wide','guides'); m.scrollTop=0;
   const on=m.querySelector('.gdtabs .on'); if(on) on.scrollIntoView({block:'nearest',inline:'center'}); }
@@ -3769,8 +3769,7 @@ const sendHelpLink=()=>`<button class="gdlink" data-act="sendHelp">How does send
 .gdb{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .gdb.on{background:#e8effd;color:#1d4ed8}.gdb.off{background:#e6f4ea;color:#15803d}
 .gdnote{color:#92400e}.gdway .btn.sm{margin-top:auto;align-self:flex-start;font-size:13px;padding:6px 10px}.gdway p+.btn.sm{margin-top:8px}
-.gdsoon{margin:10px 0 4px;padding:8px 12px;border-radius:10px;border:1.5px dashed #b45309;background:#fff7ed;color:#7c4a12;font-size:13.5px}
-.gdsoon span{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;border:1px solid #b45309;font-size:11.5px;font-weight:700}
+.gdsoon{margin:10px 0 4px;padding:10px 12px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;font-size:13.5px}.gdsoon .btn{margin-top:8px}
 .gdlink{border:0;background:none;padding:2px 0;color:#1d4ed8;font-weight:600;font-size:13.5px;text-decoration:underline;cursor:pointer}
 @media (max-width:560px){.gdgrid{grid-template-columns:minmax(0,1fr)}}`; document.head.append(st); })();
 
