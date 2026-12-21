@@ -715,6 +715,13 @@ for (const dev of DEVICES) {
           const es = [...V3.objs.values()].filter(e => e.game && e.o.type === 'player'), sk = es.filter(e => !e.goalie).map(e => e.head.getObjectByName('gear')); out.push(es.length > 0 && es.every(e => e.head.getObjectByName('gear')) && new Set(sk.map(g => g.children[0].geometry)).size <= 1); }
         delete settings.face3d; V3.sig = ''; return out.filter(x => x !== 'nogoalie'); });
       ok(gear.length === 3 && gear.every(Boolean), 'the helmet with each face guard, and the goalie mask: ' + gear.join());
+      // 🧤 Goalie gloves: the blocker's board and the catcher's opening face the way the goalie faces, and the stick hand is right behind the board
+      const mitts = await page.evaluate(async () => { const added = !drill.objects.some(o => o.role === 'G'); if (added) drill.objects.push({ id: 'gtest', type: 'player', team: 'B', role: 'G', num: 1, x: 189, y: 42.5 });
+        V3.sig = ''; V3.tick(); await new Promise(r => setTimeout(r, 300)); V3.dirty = true; V3.tick();
+        const T = V3.T, e = [...V3.objs.values()].find(e => e.game && e.goalie), dir = o => new T.Vector3(1, 0, 0).transformDirection(o.matrixWorld), at = o => o.getWorldPosition(new T.Vector3()); e.g.updateMatrixWorld(true);
+        const f = dir(e.g), s = e.g.scale.x, r = [dir(e.blocker).dot(f), dir(e.catcher).dot(f), at(e.blocker).distanceTo(at(e.arms[1].hand)) / s, at(e.catcher).distanceTo(at(e.arms[0].hand)) / s].map(v => +v.toFixed(2));
+        if (added) { drill.objects = drill.objects.filter(o => o.id !== 'gtest'); V3.sig = ''; V3.tick(); } return r; });
+      ok(mitts[0] > .95 && mitts[1] > .95 && mitts[2] < 1 && mitts[3] < 1, 'the blocker and catcher face the shooter, on the hands: ' + mitts.join());
       const looks = [];
       for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
       ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());

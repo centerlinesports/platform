@@ -171,7 +171,8 @@ export function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.
   if(k.off){ // Officials: no stick, arms swing with the stride (or hang at rest).
     for(const a of e.arms){ const sw=a.s<0?swing:-swing; v3Reach(a,P3(.25+sw*.75,a.sh.position.y-1.5+Math.abs(sw)*.2,a.s*(.95))); } return; }
   let B, top, f=P3(1,0,-.12), twist=0;
-  if(e.goalie){ B=P3(2.8,.08,.95); top=P3(1.55,2.35,.95); f=P3(-.15,0,-1); }
+  if(e.catcher){ B=P3(2.35,.08,1.0); top=P3(1.75,2.5,1.3); f=P3(-.12,0,-1); } // 🎮 a paddle that stands up nearly straight, behind the blocker
+  else if(e.goalie){ B=P3(2.8,.08,.95); top=P3(1.55,2.35,.95); f=P3(-.15,0,-1); }
   else if(e.coach){ B=P3(2.4,.1,.75); top=P3(1.0,3.9,.05); }
   else { B=P3(2.95,.1,.8); top=P3(1.35,3.35,-.1);
     if(has&&!act){ const s=Math.sin(t*7.5); B.z=.8+.42*s; B.x=2.9+.18*Math.cos(t*7.5); f=P3(1,0,-.12-.25*s); }
@@ -209,12 +210,21 @@ export function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.
   const Ls=e.stick.userData.L, y=top.clone().sub(B).normalize(), grip=s=>B.clone().addScaledVector(y,s);
   e.g.updateMatrixWorld(true);
   const local=v=>e.chest.worldToLocal(v.clone().applyMatrix4(e.g.matrixWorld));
+  if(e.goalie&&e.catcher){ v3GoalieGloves(e,{L,R,local,grip,Ls}); return; }
   if(e.goalie){ v3Reach(R,local(grip(Ls-.35))); v3Reach(L,P3(.9,L.sh.position.y-.65,-1.25)); L.hand.rotation.y=-.6; return; }
   v3Reach(L,local(grip(Ls-.22)));
   const free=!has&&!act&&mv>.55&&!e.coach;
   if(free){ v3Reach(R,P3(.3+swing*.85,R.sh.position.y-1.45+Math.max(0,swing)*.35,1.05)); }
   else v3Reach(R,local(grip(Ls*.52)));
 }
+
+// 🎮 The Game look's goalie: the fist closes round the stick's paddle with the blocker's board square
+// to the shooter in front of it, and the catcher is held out open, fingers up and out.
+function v3GoalieGloves(e,{L,R,local,grip,Ls}){ const T=V3.T, hold=grip(Ls-.5), fist=()=>{ e.g.updateMatrixWorld(true); return e.root.worldToLocal(R.hand.localToWorld(P3(.1,-.42,0))); };
+  const want=hold.clone(); for(let i=0;i<3;i++){ v3Reach(R,local(want)); want.add(hold.clone().sub(fist())); }
+  v3Reach(R,local(want)); e.blocker.position.copy(hold).add(P3(.42,.12,0)); e.blocker.rotation.set(0,-.08,.1);
+  v3Reach(L,P3(1.0,L.sh.position.y-.75,-1.35)); e.g.updateMatrixWorld(true);
+  e.catcher.scale.setScalar(.9); e.catcher.rotation.set(-.5,.12,0); e.catcher.position.copy(e.root.worldToLocal(L.hand.getWorldPosition(new T.Vector3()))).add(P3(.36,.38,0).applyEuler(e.catcher.rotation)); }
 
 /* ---- the arena: shadows, reflections, lights, boards, glass, crowd ---- */
 export function v3Arena(){ const T=V3.T, R=V3.R, scene=V3.scene, W=SCENE3D.w, H=SCENE3D.h, C=SCENE3D.corner||0, Bh=SCENE3D.boards||3.5;
