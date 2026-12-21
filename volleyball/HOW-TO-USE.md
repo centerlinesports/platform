@@ -730,8 +730,8 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | **🔵 Coach** | Most team coaches | Everything in Rookie, plus ✨ AI tools, 🏟 bench mode, 🌐 drill exchange, the 🏐 Playbook tab, stations, 👥 Team roster and attendance, 👪 parent & player link, 🔄 sync, game-style highlights and 🔒 Lock |
 | **🟣 Pro** | Club directors and power users | Everything, including 🎬 animation video, every court style and the print style, and 🟣 AI with your Claude app (no key) |
 
-- **The first time the app opens** it asks which level you want. Tap a card. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
-- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** shows the cards again.
+- **The first time the app opens** it asks which level you want, once per device. Tap **Rookie**, **Coach** or **Pro** to see what each shows, then tap **Start with …**. If you close it without picking, a device that already had plans keeps everything (🟣 Pro) and a new one starts on 🔵 Coach.
+- **Change it anytime:** the three buttons at the top of **⚙︎ Settings**, or **⋯ → Level**. **What's in each?** opens the same picker.
 - **👁 Show everything:** **⋯ → 👁 Show everything** (or the box under the level buttons in Settings) shows every feature for now without changing your level. **⋯ → Back to Rookie** (or Coach) hides the extras again.
 - **Nothing is lost.** A hidden feature keeps its data: a drill with stations still has them, a lane you drew still shows, your roster and sync keep working in the background. Only the buttons go away.
 - The level is kept per device, like the rest of Settings.

@@ -719,9 +719,16 @@ for (const dev of DEVICES) {
     await c2.addInitScript(() => { window.__levelPicker = true; }); // test browsers skip the picker unless asked
     const p = await openApp(c2);
     await p.waitForSelector('#modal .lvpick', { timeout: 15000 });
-    ok(await p.locator('#modal .lvcard').count() === 3, 'three level cards');
-    ok((await p.textContent('#modal .lvcard[data-v=pro]')).includes('3D'), 'Pro card lists 3D');
-    await p.click('#modal .lvcard[data-v=rookie]');
+    ok(await p.locator('#modal .lvtab input[type=radio]').count() === 3, 'three level radio tabs');
+    ok(await p.isChecked('#modal input[name=lvpick][value=coach]') && await p.isVisible('#modal .lvpanel.on[data-p=coach]'), 'Coach picked first, its panel showing');
+    ok((await p.textContent('#modal .lvpanel[data-p=pro]')).includes('3D'), 'Pro panel lists 3D');
+    const h0 = await p.evaluate(() => document.querySelector('#modal .lvpanels').offsetHeight);
+    await p.click('#modal .lvtab:has(input[value=pro])');
+    ok(await p.evaluate(() => document.querySelector('#modal .lvpanel.on').dataset.p) === 'pro' && await p.isVisible('#modal .lvpick'), 'tapping a level only previews it');
+    ok(await p.evaluate(() => document.querySelector('#modal .lvpanels').offsetHeight) === h0, 'panel keeps its height between levels');
+    await p.click('#modal .lvtab:has(input[value=rookie])');
+    ok((await p.textContent('#modal [data-act=levelOk]')).includes('Rookie'), 'button names the picked level');
+    await p.click('#modal [data-act=levelOk]');
     const lv = () => p.evaluate(() => document.body.dataset.level);
     ok(await lv() === 'rookie', 'rookie picked: ' + await lv());
     ok(!(await p.isVisible('#camSeg [data-v="3d"]')), '3D hidden in Rookie');
