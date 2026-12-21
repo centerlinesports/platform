@@ -2,7 +2,7 @@
 
 Draw your plays by formation, flip them, print wristbands and call sheets, and build practices that rep the plays you'll call. Everything is drawn and animated on a full-size field. Works on Mac, iPad, and iPhone.
 
-New here? Start with [19. Playbook](#19-playbook).
+New here? Start with [19. Playbook](#19-playbook), or watch the narrated video **⋯ → Help → 🎬 Video tutorials → Your Playbook**.
 
 **Open it:** https://centerlinesports.app/football
 
@@ -85,6 +85,7 @@ The tour works on a new drill (a new play, in the Playbook) called **My first dr
 | **Drill menu** (top) | Switch between the drills in the current plan. |
 | **Full / Half / Red zone** | Change how much of the field the drill shows. **L / R** (next to them) switches Half and Red zone between the left and right end. |
 | **?** (top right, Mac and iPad) | Opens **💬 Ask a question**, a help chat that answers from this guide. See [Ask a question](#ask-a-question-help-chat). On iPhone it's in the ⋯ menu. |
+| **⋯ → Help → 🎬 Video tutorials** | Short videos with a voice and on-screen words that show how to do things, like making a drill and pressing Play. They stream from the site, so they need internet. New videos are added over time. |
 | **⚙︎** (top right, Mac and iPad) | Opens **Settings**. On iPhone it's in the ⋯ menu. |
 | **⋯** (top right) | **▶︎ Run practice**, **🏟 Bench mode** and **📚 Drill library**, then groups that open with **›**: **✨ AI tools**, **⬇︎ Download & print**, **🔗 Share** (a plan or a drill), **💾 Backup & import** and **💬 Help**. On a Mac a group opens beside the menu (rest the mouse on it); on iPhone it opens in place, with **‹ Back**. Also lock/unlock, and Settings on iPhone. |
 | **Toolbar** | Undo/Redo, Select, the tool groups (**People, Gear, Running, Pass & kick, Labels**), Color, Transform, Copy/Paste, Delete. See [The toolbar groups](#the-toolbar-groups). |
