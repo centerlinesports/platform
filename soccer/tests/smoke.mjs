@@ -995,6 +995,8 @@ for (const dev of DEVICES) {
     await ctx.setOffline(true);
     await p.reload();
     await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
+    // 🧊 3D offline: three.js comes from the service worker's copy (the offline import fails without it)
+    ok(await p.evaluate(() => import(new URL('../shared/vendor/three/three.min.js', location.href).href).then(m => !!m.WebGLRenderer, () => false)), 'three.js for the 3D view loads offline');
     await ctx.setOffline(false);
     await ctx.close();
   });
