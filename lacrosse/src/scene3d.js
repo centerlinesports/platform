@@ -278,7 +278,7 @@ const LX3_P={
   sFol:  [.6,.6,-.45, .72,-.55,-.42, .5,.85,0, 1.3, .5,.75,.4],
   catch: [.95,1.0,-.05, .42,.88,.2, .95,-.25,0, 1.25, .1,0,.3],
   pick:  [.72,.45,-.3, .05,.95,.3, 1,0,0, 1.4, .08,0,.7],
-  goal:  [.85,.8,-.35, .15,.92,.35, 1,0,0, 1.35, .3,0,.7],
+  goal:  [.95,.55,.4, -.16,.95,.22, 1,.1,0, 1.45, .22,0,.7], // a goalie set: the stick upright, its head beside the helmet
   draw:  [1.5,.75,1.45, 0,.02,-1, 0,1,0, 1.0, .12,0,.35]};
 const lx3Blend=(a,b,k)=>a.map((v,i)=>lx3Mix(v,b[i],k));
 // Pose a player for this frame (see v3CourtPose for what view3d.js passes in). Returns true while
@@ -289,7 +289,7 @@ function lx3Pose(e,s){ const T=V3.T, {ph=0,mv:mv0=0,kind,f=0}=s, o=e.o, P=e.P, N
   // This player's part in the step's passes and shots: throwing one, or about to catch one.
   let me=null, get=null, shotAt=null, wind=0; if(st) for(const tr of st.tracks) if(!isSkate(tr.l.kind)){ const W=lx3What(tr,st), q=lx3Clamp((Math.max(0,t)-(tr.delay||0))/(tr.move||tr.dur),0,1);
     if(W.from===o.id&&q<1&&t>=(tr.delay||0)&&!me) me={tr,W,q}; else if(W.from===o.id&&t<0&&!(tr.delay>0)){ wind=lx3Clamp((t+.4)/.3,0,1); me={tr,W,q:0,pre:true}; }
-    if(W.to===o.id&&q>.2&&q<1&&!get) get={tr,W,q}; if(W.goal&&e.goalie&&q>LX3_HOLD&&Math.hypot(W.goal.x-pos.x,W.goal.y-pos.y)<9) shotAt={W,q}; }
+    if(W.to===o.id&&q>.2&&q<1&&!get) get={tr,W,q}; if(W.goal&&e.goalie&&q>LX3_HOLD&&Math.hypot(W.goal.x-pos.x,W.goal.y-pos.y)<9) for(const b of N.m.values()) if(b.tr===tr&&!b.who) shotAt={W,f:b.f}; }
   let duel=null, db=null; for(const [id,b] of N.m) if(b.duel&&b.duel.includes(o.id)&&(!b.tr||b.f<.25)){ duel=b; db=b.at||[N.st.startPos[id].x,N.st.startPos[id].y]; }
   // Which way a player who stands still looks: at the pass, the ball, or the goal.
   let look=null; const ball=(()=>{ let best=null, bd=1e9; for(const [id,b] of N.m){ const p=b.who?((F&&F.pos[b.who])||G.drill.objects.find(q=>q.id===b.who)):b.tr?at(b.tr.S,b.f*b.tr.S.len):{x:b.at[0],y:b.at[1]}; if(!p||b.who===o.id) continue; const d=Math.hypot(p.x-pos.x,p.y-pos.y); if(d<bd&&d>2){ bd=d; best={p,b,d}; } } return best; })();
@@ -302,7 +302,7 @@ function lx3Pose(e,s){ const T=V3.T, {ph=0,mv:mv0=0,kind,f=0}=s, o=e.o, P=e.P, N
   else if(run&&(me||get)) turn=-lx3Clamp(lx3Turn(h,aim),-1,1); // on the run, the shoulders turn to the target
   // The pose to ease toward, and how quickly.
   const mine=ball&&ball.b.who&&G.drill.objects.find(q=>q.id===ball.b.who), foe=mine&&mine.team&&o.team!==mine.team; let to=LX3_P.ready, r=.18, gw=0;
-  if(e.goalie&&!has&&!me){ to=LX3_P.goal; if(shotAt){ const b=shotAt.W.goal, k=lx3Clamp((shotAt.q-LX3_HOLD)/.5,0,1), a=h, dx=b.x-pos.x, dy=b.y-pos.y, side=lx3Clamp((-Math.sin(a)*dx+Math.cos(a)*dy)/S,-1.4,1.4); // the stick goes to the shot
+  if(e.goalie&&!has&&!me){ to=LX3_P.goal; r=.14; if(shotAt){ const b=shotAt.W.goal, k=lx3Clamp(shotAt.f/.6,0,1), a=h, dx=b.x-pos.x, dy=b.y-pos.y, side=lx3Clamp((-Math.sin(a)*dx+Math.cos(a)*dy)/S,-1.4,1.4); // the stick goes to the shot, and comes back up once the ball is by him
       to=lx3Blend(to,[1.1,.8+(b.h>1.6?.5:-.3),side*.4, .45,b.h>1.6?.85:-.55,side*.7, 1,0,0, 1.3, .4,0,b.h>1.6?.4:1.1],k); r=.4; } }
   else if(duel) { to=lx3Girls()?LX3_P.draw:LX3_P.ready; gw=lx3Girls()?0:2; }
   else if(has) to=LX3_P.carry;
@@ -333,9 +333,11 @@ function lx3Pose(e,s){ const T=V3.T, {ph=0,mv:mv0=0,kind,f=0}=s, o=e.o, P=e.P, N
     if(g2>g1){ const dist=Math.hypot(db?db[0]-pos.x:1.45,db?db[1]-pos.y:0)/S; P.fd=db?dist:P.fd||2; H=new T.Vector3(P.fd-.25+back,.16,.2); D=new T.Vector3(0,.02,-1); slide=g2*(L-1.75); } // faceoff: the stick flat on the ground beside the ball
     else { H=new T.Vector3(3.1,.22,.2); D=new T.Vector3(.82,-.57,0); } // scooping: the head slides under the ball
     D.normalize(); const b2=H.clone().addScaledVector(D,-(L-slide)).applyMatrix4(inv); B.lerp(b2,w); d.lerp(D.applyQuaternion(q),w).normalize(); face.lerp(new T.Vector3(g2>g1?-1:.4,g2>g1?0:1,0).applyQuaternion(q),w); }
+  slide+=ease('sl',e.goalie&&!has&&!me?.85:0,.15)*(1-Math.max(g1,g2)); // a goalie holds the stick up near its head, with the butt end below his hands
   const z=face.clone().cross(d).normalize(), x=d.clone().cross(z), mt=new T.Matrix4().makeBasis(x,d,z); e.st.g.quaternion.setFromRotationMatrix(mt); if(roll) e.st.g.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),roll));
   e.st.g.position.copy(B).addScaledVector(d,-slide); const lo=m>0?0:1; e.st.ball.visible=has;
   if(e.ath){ e.up.updateMatrix(); e.st.g.updateMatrix(); e.st.g.matrix.premultiply(e.up.matrix).decompose(e.st.g.position,e.st.g.quaternion,e.st.g.scale); e.grip={lo,at:[slide,slide+top],bend:Math.max(g1,g2)}; return moving; } // Lifelike: the stick hangs from the body and lx3Life puts the hands on it
+  if(e.goalie) for(let n=0;n<6;n++) for(const [i,u] of [[lo,0],[1-lo,top]]){ const w=B.clone().addScaledVector(d,u).sub(e.arms[i].position), L=w.length()-(LX3_UA+LX3_FA-.02); if(L>0){ w.setLength(L); B.sub(w); e.st.g.position.sub(w); } } // a save can ask for more than an arm's length: the stick comes in to a goalie's hands
   lx3Reach(e.arms[lo],B,lo?1:-1); lx3Reach(e.arms[1-lo],B.clone().addScaledVector(d,top),lo?-1:1);
   return moving; }
 

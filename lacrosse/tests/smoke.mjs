@@ -439,6 +439,9 @@ for (const dev of DEVICES) {
       ok(n.shown && n.y < .5 && n.x > 172.7, 'in the net: ' + JSON.stringify(n));
       // Both hands stay on the shaft, whatever the pose.
       for (const [si, k] of [[0, .5], [1, .1], [1, .3], [2, .3], [2, .7]]) { await seek(si, k); const g = await grip(); ok(g < .06, `hands on the stick at step ${si} ${k}: ${g}`); }
+      // The goalie stands set with the stick upright and its head beside the helmet, and comes back to that after a shot.
+      const set = () => page.evaluate(() => { const e = [...V3.objs.values()].find(e => e.goalie); if (!e) return null; e.g.updateMatrixWorld(true); const T = V3.T, S = e.g.scale.x, w = (o, y) => o.localToWorld(new T.Vector3(0, y, 0)), a = w(e.st.g, 0), h = w(e.st.g, e.st.hy); return { up: h.clone().sub(a).normalize().y, over: (h.y - w(e.hd, 0).y) / S }; });
+      for (const [si, k] of [[0, .5], [2, 1]]) { await seek(si, k); await page.waitForFunction(() => { const e = [...V3.objs.values()].find(e => e.goalie), v = new V3.T.Vector3(0, 1, 0).transformDirection(e.st.g.matrixWorld); return v.y > .95; }, null, { timeout: 8000 }).catch(() => {}); const g = await set(); ok(g && g.up > .95 && Math.abs(g.over) < 1.2, `goalie's stick at step ${si} ${k}: ` + JSON.stringify(g)); }
       await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click()); await lifelike(false);
       const sim = await seek(0, .5); ok(/Simple/.test(await page.textContent('#v3bar')) && sim.pocket && sim.who === 1, 'Simple look cradles too: ' + JSON.stringify(sim));
       await look(/Real/); await real(); await look(/Lifelike\+/); await look(/Lifelike$/); await lifelike(true);

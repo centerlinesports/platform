@@ -456,9 +456,10 @@ Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 
 - **🧍 How the players look:** tap **🧍** in the 3D bar to switch between four looks (it remembers your pick):
   - **Real** (the default): human bodies, faces, hair and hands, for men and women, with folds in the jerseys. Every player is a different person and stays the same person from drill to drill. The first time, the players show as Simple for a moment while the Real ones download (about 3 MB for men or women, up to 6 MB for both).
   - **Lifelike+:** the Lifelike players with folds in the cloth and warmer sunlight. Nothing more to download.
-  - **Lifelike:** a lighter choice that makes the same moves. Both hands stay closed on the stick, as in every look but Simple.
+  - **Lifelike:** a lighter choice that makes the same moves. Both hands stay closed on the stick.
   - In Real and both Lifelike looks, men wear helmets with wire masks, arm pads, padded gloves and loose shorts. Women wear goggles and pleated kilts, with ponytails, braids and buns. Goalies have a throat guard and a big stick head, and leg pads in the women's game. Team A wears dark shorts and colored helmets, Team B white ones. The number and last name come from **👥 Team roster**; with no roster, players wear made-up numbers.
   - **Simple:** the basic figures. The fastest on an older phone.
+- **Goalies:** a goalie stands set with both hands on the stick and the stick upright, its head beside the helmet. The stick drops or reaches to meet a shot, then comes back up.
   - The same choices are in **⚙︎ Settings → Playback → 🧊 3D view**.
 - **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. It starts as the team's name. Type another (up to 14 letters, like VALOR) and pick a second color for the numbers and stripes.
 - **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low). Auto picks Medium on phones.
