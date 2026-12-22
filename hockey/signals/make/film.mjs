@@ -1,0 +1,5 @@
+import { open } from './open.mjs'; import fs from 'fs'; const [k,n]=process.argv.slice(2).map(Number), W=540,H=720,N=76; const {p,done}=await open(W,H); const ids=process.env.IDS.split(','), out={};
+for(const id of ids){ fs.mkdirSync(`g/${id}`,{recursive:true});
+ out[id]=await p.evaluate(id=>{ sigFrame(id,0,'real'); const {trail:[a,b],big}=SIG[id], T=[[],[]]; for(let i=0;i<=16;i++) sigHands(id,a+(b-a)*i/16).forEach((v,k)=>T[k].push([(v[0]+1)*150,(1-v[1])*200])); if(big){ const all=T.flat(), c=[0,1].map(k=>all.reduce((s,q)=>s+q[k],0)/all.length); T.forEach(P=>P.forEach(q=>{ for(const k of [0,1]) q[k]=c[k]+(q[k]-c[k])*big; })); } const len=P=>P.slice(1).reduce((L,q,i)=>L+Math.hypot(q[0]-P[i][0],q[1]-P[i][1]),0); return {t:[a,b],p:T.filter(P=>len(P)>20).map(P=>P.map(q=>q.map(Math.round)))}; },id);
+ for(let i=0;i<N;i++){ const s=await p.evaluate(([id,u])=>{ sigFrame(id,u,'real'); return document.querySelector('canvas').toDataURL('image/jpeg',.95); },[id,i/N]); fs.writeFileSync(`g/${id}/${String(i).padStart(3,'0')}.jpg`,Buffer.from(s.split(',')[1],'base64')); } }
+fs.writeFileSync(`g/arrows-${k}.json`,JSON.stringify(out)); await done();

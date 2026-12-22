@@ -1,0 +1,4 @@
+import { createRequire } from 'module'; const { chromium }=createRequire(import.meta.url)('playwright');
+import { serve } from '/home/user/platform/shared/planner/tests/serve.mjs'; import fs from 'fs';
+export async function open(W,H){ const {server,base}=await serve('/tmp/real'); const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}); const p=await b.newPage({viewport:{width:W,height:H}}); p.on('pageerror',e=>console.log('ERR',e.message)); p.on('console',m=>m.type()==='error'&&console.log('con',m.text().slice(0,300)));
+ await p.goto(base+'hockey/hockey.html'); await p.waitForTimeout(800); await p.evaluate(fs.readFileSync('/tmp/sg/sig3d.js','utf8')); console.log('left',await p.evaluate(([W,H,u])=>sigInit(W,H,u),[W,H,base])); return {p,done:async()=>{ await b.close(); server.close(); }}; }

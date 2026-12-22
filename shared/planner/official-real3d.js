@@ -1,4 +1,4 @@
-// 🦓 Real referees and linespersons for hockey's 🧊 3D view (the Game look): human bodies, faces and hands, men and women,
+// 🦓 Real referees and linesmen for hockey's 🧊 3D view (the Game look): human bodies, faces and hands, men and women,
 // from MakeHuman's public-domain (CC0) data, in our own Classic uniform: shared/vendor/models/human/ (human-official-m.glb
 // and -w.glb, skin, eyes and hair pictures).
 //

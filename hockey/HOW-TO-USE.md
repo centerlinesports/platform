@@ -1268,7 +1268,14 @@ Some drills stop and ask: icing or no icing, offside or onside. Tap your answer 
 - Questions are saved with your plans and backups. They are not sent in a share link yet.
 
 ### Signals
-**✋ Signals** shows 28 signals as a moving figure with how to give each one. **🙋 Quiz me** shows ten and asks which is which.
+**✋ Signals** shows a real-looking referee or linesman giving each of the 28 signals, with how to do it.
+
+- **➰ Arrows: On / Off** shows or hides orange arrows that follow the hands. It is remembered on this device.
+- **Tap a signal** to pause it, and tap again to play.
+- The clips are kept for use without internet the first time you open Hockey Officiating online. If one can't play, a simple drawn figure shows instead.
+- With Low Power Mode or Reduce Motion on, each signal holds its finished pose until you tap it.
+
+**🙋 Quiz me** shows ten and asks which is which.
 
 ### Where the rules come from
 Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.

@@ -1,0 +1,36 @@
+--- shared/vendor/models/human/make/human.py	2026-12-22 03:20:26.490795129 +0000
++++ shared/vendor/models/human/make/human.py	2026-12-22 03:31:53.467337089 +0000
+@@ -1,5 +1,5 @@
+ # MakeHuman (CC0) body -> our 18-bone rig, facing +X, arms and legs straight down, our joint lengths, feet as units.
+-import sys; sys.path.insert(0,'/tmp/hu')
++import sys; sys.path.insert(0,'/tmp/mk')
+ from mhp import *
+ BM,BA=load('base.pack'); TM,TA=load('targets.pack')
+ D={k:(TA[k+'lo'].astype(np.uint16)|(TA[k+'hi'].astype(np.uint16)<<8)).astype(np.int16) for k in 'xyz'}
+@@ -39,7 +39,11 @@
+ def arc(a,b):
+     a=a/np.linalg.norm(a); b=b/np.linalg.norm(b); c=np.cross(a,b); s=np.linalg.norm(c)
+     return np.eye(3) if s<1e-9 else rot(c,np.arctan2(s,a@b))
+-def curl(P,J,deg=(24,30,22)):
++import os
++DEG=tuple(float(x) for x in os.environ.get('CURL','24,30,22').split(',')); THUMB=tuple(float(x) for x in os.environ.get('THUMB','0,0,0').split(','))
++HAND=os.environ.get('HAND'); CURLS=dict(fist=(80,88,42),flat=(4,5,4)); THUMBS=dict(fist=((.85,-.1,.5),(.8,.25,.55),(.25,.95,.0)),flat=((.8,-.45,.35),(.95,-.25,.15),(1,-.05,.05)))
++def curl(P,J,deg=None):
++    deg=deg or DEG
+     """relaxed fingers"""
+     A={}; ch={}
+     for b in BM['bones']: ch.setdefault(b['parent'],[]).append(b)
+@@ -54,6 +58,13 @@
+             th=J[f'finger1-3.{s}____head']-J[f'wrist.{s}____head']; side=np.sign((q@dirv-dirv)@th*1.0)
+             pl=SIGN[s]; q=rot(across,pl*np.radians(deg[j-1]*(.9+.12*(f-2))))
+             R2=R@q; t2=t+R@(hd-q@hd)
++        if HAND and n.startswith('finger'):
++            s=n[-1]; j=int(n[8]); f=int(n[6]); m=lambda a,b:(lambda d:d/np.linalg.norm(d))(J[b]-J[a])
++            v=m(f'finger2-1.{s}____head',f'finger5-1.{s}____head'); u=m(f'finger3-1.{s}____head',f'finger3-2.{s}____head'); u=u-v*(u@v); u/=np.linalg.norm(u); p=rot(v,SIGN[s]*np.pi/2)@u; o=J[b['tail']]-hd
++            if f==1: c=THUMBS[HAND][j-1]; d=c[0]*u+c[1]*v+c[2]*p
++            else:
++                a=np.radians(np.cumsum(CURLS[HAND])[j-1]*(1+.03*(f-3))); d=np.cos(a)*u+np.sin(a)*p+v*(f-3)*(.03 if HAND=='flat' else -.02)
++            R2=arc(o,d); t2=(R@hd+t)-R2@hd
+         A[n]=(R2,t2)
+         for c in ch.get(n,[]): go(c,R2,t2)
+     for b in ch[None]: go(b,np.eye(3),np.zeros(3))
