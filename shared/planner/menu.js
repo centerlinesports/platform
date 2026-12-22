@@ -384,6 +384,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.21.26',only:'soccer',items:()=>[
+    '🧍 Lifelike players in the 🧊 3D view: real builds, faces and hair, shirts with your team name, crest, number and last name, long socks and boots. The boot meets the ball on passes and kicks, players head it and throw it in with both hands, and the keeper dives and catches.',
+    '🧤 The goalkeeper wears gloves and a shirt color neither team has; the label above them stays in the team color. Tap 🧍 in the 3D bar for the Simple players.',
+    '⚥ Mixed, ♀ Women or ♂ Men: tap the button at the end of the 3D bar, or pick it in ⚙︎ Settings → Playback.']},
   {v:'2026.12.21.14',only:'hockey',items:()=>[
     '🦵 New 3D goalie leg pads in the 🎮 Game look: smooth pro-style pads in your team colors that curve over the skates. Goalies also stand in a deeper, knees-bent stance, facing the shooter.']},
   {v:'2026.12.21.12',only:'hockey',items:()=>[
