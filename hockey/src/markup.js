@@ -202,7 +202,7 @@ export function objMarkup(o,x,y,opt={}){
   else if(o.type==='number'){ rr=2.3*k; const c=o.color||'#0f172a'; s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.4*k)}"/><text${cr} ${FONT} font-size="${R1(2.9*k)}" fill="${textOn(c)}">${o.n??1}</text>`+ring(rr+1*k); }
   else if(o.type==='text'){ const fs=o.size||3, t=o.text||'Text', tw=Math.max(2,t.length*fs*.56);
     s=`<rect x="${R1(-tw/2-.7)}" y="${R1(-fs*.75)}" width="${R1(tw+1.4)}" height="${R1(fs*1.5)}" fill="#000" fill-opacity="0"/>`+(opt.sel?`<rect x="${R1(-tw/2-1)}" y="${R1(-fs*.85)}" width="${R1(tw+2)}" height="${R1(fs*1.7)}" rx=".6" fill="none" stroke="#f59e0b" stroke-width=".4" stroke-dasharray="1.2 .7"/>`:'')+`<text${cr} font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".35em" font-size="${R1(fs)}" fill="${inkFix(o.color||'#111827')}">${esc(t)}</text>`; }
-  else if(o.type==='ref'||o.type==='linesman'){ rr=3*k; s=officialInner(o.type,k,o.id,cr)+ring(rr+1.2*k); }
+  else if(o.type==='ref'||o.type==='linesman'){ rr=3*k; s=officialInner(o.type,k,o.id,cr)+ring(rr+1.2*k)+(o.tag?`<g${cr}><text y="${R1(rr+2.5*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" text-anchor="middle" font-size="${R1(2.6*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.6*k)}" paint-order="stroke" stroke-linejoin="round">${esc(o.tag)}</text></g>`:''); } // tag: R1, L2… (🦓 officials.js)
   if(opt.hl&&(o.type==='player'||o.type==='coach')) s=hlMarkup(o.type==='coach'?rr*1.42:rr,k)+s;
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
