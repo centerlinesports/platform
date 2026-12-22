@@ -94,12 +94,17 @@ export const FP_FORMS=[
   fpF('f5bunch','5v5 Bunch Right','Flag 5v5','flag',fpNone,[['C',1,131.5,C],['QB',1,127,C],['WR',1,129.5,C+13],['WR',2,132,C+16],['WR',3,129.5,C+19]],{ball:1}),
   fpF('f5stack','5v5 Stack','Flag 5v5','flag',fpNone,[['C',1,131.5,C],['QB',1,127,C],['WR',1,132,15],['WR',2,132,W-20],['WR',3,128.5,W-20]],{ball:1}),
   fpF('f5rb','5v5 Offset Back','Flag 5v5','flag',fpNone,[['C',1,131.5,C],['QB',1,127,C],['RB',1,127,C+4.5],['WR',1,132,15],['WR',2,132,W-15]],{ball:1}),
+  fpF('f5i','5v5 I Back','Flag 5v5','flag',fpNone,[['C',1,131.5,C],['QB',1,127,C],['RB',1,119.5,C],['WR',1,132,15],['WR',2,132,W-15]],{ball:1}),
+  fpF('f5tight','5v5 Tight (no-run zone)','Flag 5v5','flag',fpNone,[['C',1,131.5,C],['QB',1,126,C],['WR',1,132,C-17],['WR',2,130.5,C+11],['WR',3,132,C+22]],{ball:1}),
   fpF('f5d','5v5 Defense (1 rush)','Flag 5v5','flag',()=>[...fpMk([['C',1,131.5,C],['QB',1,127,C],['WR',1,132,15],['WR',2,130,W-25],['WR',3,132,W-15]]),fpBall()],[['DL',1,145.2,C,'B'],['CB',1,140,15,'B'],['CB',2,140,W-15,'B'],['LB',1,142,C+4,'B'],['S',1,153,C,'B']]),
+  fpF('f5d2','5v5 Defense (2 rush)','Flag 5v5','flag',()=>[...fpMk([['C',1,131.5,C],['QB',1,127,C],['WR',1,132,15],['WR',2,130,W-25],['WR',3,132,W-15]]),fpBall()],[['DL',1,145.2,C-9,'B'],['DL',2,145.2,C+9,'B'],['CB',1,142,15,'B'],['CB',2,142,W-18,'B'],['S',1,152,C,'B']]),
+  fpF('f5man','5v5 Defense (man)','Flag 5v5','flag',()=>[...fpMk([['C',1,131.5,C],['QB',1,127,C],['WR',1,132,15],['WR',2,130,W-25],['WR',3,132,W-15]]),fpBall()],[['DL',1,145.2,C-5,'B'],['CB',1,139,15,'B'],['CB',2,139,W-14,'B'],['LB',1,139,W-26,'B'],['S',1,147,C+2,'B']]),
   fpF('f7doubles','7v7 Doubles','Flag 7v7','flag',fpNone,[['C',1,131.5,C],['QB',1,126,C],['RB',1,126,C+5],['WR',1,132,12],['WR',2,130,24],['WR',3,130,W-24],['WR',4,132,W-12]],{ball:1}),
   fpF('f7trips','7v7 Trips Right','Flag 7v7','flag',fpNone,[['C',1,131.5,C],['QB',1,126,C],['RB',1,126,C-5],['WR',1,132,12],['WR',2,130,C+12],['WR',3,130,C+21],['WR',4,132,W-10]],{ball:1}),
   fpF('f7bunch','7v7 Bunch Right','Flag 7v7','flag',fpNone,[['C',1,131.5,C],['QB',1,126,C],['RB',1,126,C-5],['WR',1,132,12],['WR',2,132,W-22],['WR',3,129.5,W-25],['WR',4,129.5,W-19]],{ball:1}),
   fpF('f7empty','7v7 Empty','Flag 7v7','flag',fpNone,[['C',1,131.5,C],['QB',1,126,C],['WR',1,132,10],['WR',2,130,22],['RB',1,130,C+10],['WR',3,130,W-22],['WR',4,132,W-10]],{ball:1}),
-  fpF('f7d','7v7 Defense (Cover 2)','Flag 7v7','flag',()=>[...fpMk([['C',1,131.5,C],['QB',1,126,C],['RB',1,126,C+5],['WR',1,132,12],['WR',2,130,24],['WR',3,130,W-24],['WR',4,132,W-12]]),fpBall()],[['DL',1,145.2,C,'B'],['CB',1,139,12,'B'],['CB',2,139,W-12,'B'],['LB',1,142,C-8,'B'],['LB',2,142,C+8,'B'],['S',1,154,C-15,'B'],['S',2,154,C+15,'B']])];
+  fpF('f7d','7v7 Defense (Cover 2)','Flag 7v7','flag',()=>[...fpMk([['C',1,131.5,C],['QB',1,126,C],['RB',1,126,C+5],['WR',1,132,12],['WR',2,130,24],['WR',3,130,W-24],['WR',4,132,W-12]]),fpBall()],[['DL',1,145.2,C,'B'],['CB',1,139,12,'B'],['CB',2,139,W-12,'B'],['LB',1,142,C-8,'B'],['LB',2,142,C+8,'B'],['S',1,154,C-15,'B'],['S',2,154,C+15,'B']]),
+  fpF('f7man','7v7 Defense (man free)','Flag 7v7','flag',()=>[...fpMk([['C',1,131.5,C],['QB',1,126,C],['RB',1,126,C+5],['WR',1,132,12],['WR',2,130,24],['WR',3,130,W-24],['WR',4,132,W-12]]),fpBall()],[['DL',1,145.2,C-5,'B'],['CB',1,139,12,'B'],['CB',2,139,W-12,'B'],['LB',1,141,24,'B'],['LB',2,141,C+7,'B'],['S',2,141,W-24,'B'],['S',1,157,C,'B']])];
 for(const f of FP_FORMS) if(f.ball){ const o=f.objs; f.objs=()=>[...o(),fpBall()]; delete f.ball; }
 // Moving a play from one field size to another (from, to: 'full', 'eight', 'flag'): the ball keeps
 // its distance to the goal line it attacks (the right one) and everyone keeps their place across
@@ -107,9 +112,10 @@ for(const f of FP_FORMS) if(f.ball){ const o=f.objs; f.objs=()=>[...o(),fpBall()
 export function fpMap(from,to){ const a=fieldGeom(from), b=fieldGeom(to), ky=b.h/a.h, dx=b.gr-a.gr;
   const f=p=>({x:fpR(p.x+dx),y:fpR(CY+(p.y-CY)*ky)}); f.ky=ky; f.dx=dx; return f; }
 // Flag formations are written for the full field above and drawn on the flag field (FIELD_SIZES.flag):
-// the ball ends up 30 yards from the goal line, the receivers inside the narrow sidelines.
+// the ball ends up 40 yards from the goal line (15 short of midfield and
+// 10 short of the no-run zone, so runs are legal), the receivers inside the narrow sidelines.
 // New plays from them start on the flag field, on the Full field view (the whole flag field).
-for(const f of FP_FORMS) if(f.side==='flag'){ const o=f.objs, m=fpMap('full','flag'); f.objs=()=>o().map(q=>({...q,...m(q)})); f.view='full'; f.drill={fieldSize:'flag'}; }
+for(const f of FP_FORMS) if(f.side==='flag'){ const o=f.objs, m=fpMap('full','flag'); f.objs=()=>o().map(q=>{ const p=m(q); return {...q,x:fpR(p.x-10*YD),y:p.y}; }); f.view='full'; f.drill={fieldSize:'flag'}; }
 const fpForm=id=>FP_FORMS.find(f=>f.id===id);
 
 /* ================= route tree ================= */
@@ -140,7 +146,7 @@ export const FP_ROUTES=[
 // The points (field units) of a route for a player at p, with the ball at y=by. yb: the
 // [top, bottom] a route stays inside (2 units in from the sidelines of the field it's on).
 export function fpRoutePts(p,code,by,side,yb=[2,fpW-2]){
-  const r=FP_ROUTES.find(x=>x[0]===code); if(!r) return null;
+  const r=Array.isArray(code)?['','',code]:FP_ROUTES.find(x=>x[0]===code); if(!r) return null; // code: a route tree id, or a route's own points
   const o=side||(Math.abs(p.y-by)<1?1:Math.sign(p.y-by)), clampY=y=>Math.max(yb[0],Math.min(yb[1],y));
   return {kind:(r[3]&&r[3].kind)||'skate',end:(r[3]&&r[3].end)||'',pts:[[p.x,p.y],...r[2].map(([f,s])=>[p.x+f*YD,clampY(p.y+s*o*YD)])]}; }
 
@@ -183,7 +189,8 @@ export function fpBlockPlan(objs,scheme,dir){
   return out; }
 
 /* ================= building a play ================= */
-// spec: {form, r:{WR1:'9', …} routes, b:'pass' or ['zone',1] blocking, qb:'3'|'5'|'g'|'g5'|
+// spec: {form, at:['goal',5]|['mid',5] starts the ball that many yards before the goal line or midfield (flag
+//   no-run zones), r:{WR1:'9', …} routes (or a route's own points), b:'pass' or ['zone',1] blocking, qb:'3'|'5'|'g'|'g5'|
 //   'roll-r'|'roll-l'|'boot-r'|'boot-l'|'pa', t:'WR1' who catches it, run:{c,m,q,p,keep,fake},
 //   lead:{k,p}, mo:{k,to}, def:[[key,kind,pts]], ln:[extra lines]}
 // Points in run/lead/mo/def are [dx,dy] from the ball (dy>0 is the offense's right).
@@ -197,6 +204,7 @@ function fpBuild(id,name,form,call,tags,spec,notes){
   // A flag play is on the flag field: spots across the field ([dx,dy] below) squeeze to its width
   // like the formation did; routes keep their real yards inside its sidelines.
   if(f.drill) Object.assign(d,f.drill); const fg=fieldGeom(d.fieldSize||'full'), ky=fg.h/fieldGeom('full').h, yb=[fg.y0+2,fg.y1-2];
+  if(spec.at){ const b=d.objects.find(o=>o.type==='puck'), dx=(spec.at[0]==='goal'?fg.gr:fg.mid)-spec.at[1]*YD-b.x; for(const o of d.objects) o.x=fpR(o.x+dx); }
   const ball=d.objects.find(o=>o.type==='puck'), bx=ball?ball.x:fpBX, by=ball?ball.y:fpC, B=([dx,dy])=>[bx+dx,by+dy*ky];
   const pos={}, key=o=>o.role+o.num+(o.team==='B'&&d.objects.some(q=>q!==o&&q.team!=='B'&&q.role===o.role&&q.num===o.num)?'d':'');
   for(const o of d.objects) if(o.type==='player') pos[key(o)]=[o.x,o.y];
@@ -234,7 +242,7 @@ function fpBuild(id,name,form,call,tags,spec,notes){
   // the throw and the run after the catch
   if(spec.t&&routeEnd[spec.t]){ const e=routeEnd[spec.t]; d.lines.push(fpLn('pass',[pos.QB1,e],sBall)); const ln=d.lines.filter(l=>l.step===sAct&&l.kind==='skate').find(l=>{ const q=l.points[l.points.length-1]; return Math.abs(q.x-e[0])<.01&&Math.abs(q.y-e[1])<.01; });
     const q=ln&&ln.points[ln.points.length-2]||{x:e[0]-1,y:e[1]}, vy=Math.sign(e[1]-q.y)*(Math.abs(e[1]-q.y)>Math.abs(e[0]-q.x)?.6:.25);
-    add('carry',spec.t,[[e[0]+9,Math.max(fg.y0+3,Math.min(fg.y1-3,e[1]+vy*9))]],sBall+1,'#dc2626'); }
+    if(e[0]<fg.gr-2) add('carry',spec.t,[[e[0]+9,Math.max(fg.y0+3,Math.min(fg.y1-3,e[1]+vy*9))]],sBall+1,'#dc2626'); }
   for(const l of spec.ln||[]) d.lines.push(l(B,sAct));
   return {id,tags,starter:true,drill:normDrill(Object.assign(d,{formation:f.name,tags,call:call||''}))}; }
 
@@ -391,19 +399,79 @@ export const FP_PACK=[
     'Four go routes stretch the deep zones; the back sits in the middle and the center runs a drag.'),
   P('pf7-bunch','7v7 Bunch Snag','f7bunch','Snag',['Flag','Flag 7v7','Pass','Red zone'],{qb:'g',t:'WR3',r:{WR2:'7',WR3:'stick',WR4:'1',WR1:'2',RB1:'swing',C1:'drag'}},
     'Corner, sit and flat from the bunch: a triangle the defense can’t cover with two players.'),
+  // Flag 5v5: more passes
+  P('pf-hitch','5v5 All Hitches','f5spread','Hitch',['Flag','Flag 5v5','Pass','Quick'],{qb:'g',t:'WR1',r:{WR1:'0',WR2:'0',WR3:'0',C1:'drag'}},
+    'Everyone runs 5 yards, stops and turns around. The easiest pass play in the book, and a good first one to teach.\nQB picks the receiver with the most room before the snap.'),
+  P('pf-mesh','5v5 Mesh','f5spread','Mesh',['Flag','Flag 5v5','Pass','3rd down'],{qb:'g',t:'WR1',r:{WR1:[[2.5,1],[5,-9],[5,-17]],WR2:[[2,1],[3.5,-6],[3.5,-14]],WR3:'9',C1:[[3,-.5],[13,-1.5]]}},
+    'Two receivers cross in the middle at different depths, 3 and 5 yards. They run past each other: a crosser who stops to block or bump a defender is a penalty in most flag leagues.\nThrow to the one who gets away from their defender.'),
+  P('pf-slantflat','5v5 Slant-Flat','f5stack','Sl-Flat',['Flag','Flag 5v5','Pass','Quick'],{qb:'g',t:'WR2',r:{WR2:'2',WR3:'1',WR1:'6',C1:'9'}},
+    'Read one defender: the one over the stack. If they chase the flat, throw the slant. If they sit inside, throw the flat.'),
+  P('pf-smash','5v5 Smash','f5spread','Smash',['Flag','Flag 5v5','Pass'],{qb:'g',t:'WR2',r:{WR3:'0',WR2:[[9,0],[16,6]],WR1:'6',C1:'stick'}},
+    'Outside receiver stops at 5 yards, the slot runs a corner behind.\nIf the cornerback drops, throw the hitch. If the cornerback stays, throw the corner over the top.'),
+  P('pf-levels','5v5 Trips Levels','f5trips','Levels',['Flag','Flag 5v5','Pass','3rd down'],{qb:'g',t:'WR2',r:{WR3:'9',WR2:[[10,0],[10,-13]],WR1:'drag',C1:'swing'}},
+    'Two receivers cross at 4 and 10 yards while the outside receiver clears the deep zone.\nQB looks high to low: the 10-yard in, then the drag.'),
+  P('pf-verts','5v5 Go Deep','f5spread','Deep',['Flag','Flag 5v5','Pass','2-minute'],{qb:'g5',t:'WR2',r:{WR1:'9',WR2:'seam',WR3:'9',C1:'stick'}},
+    'Three receivers run deep. One safety can’t cover the middle and both sidelines.\nThe center sits at 5 yards if the rusher gets there first.'),
+  P('pf-wheel','5v5 Post-Wheel','f5rb','Wheel',['Flag','Flag 5v5','Pass'],{qb:'g5',t:'RB1',r:{RB1:'wheel',WR2:'8',WR1:'6',C1:'drag'}},
+    'The right receiver’s post pulls the corner inside. The back runs to the flat, then turns up the empty sideline.'),
+  P('pf-swing','5v5 Swing Pass','f5rb','Swing',['Flag','Flag 5v5','Pass','Quick'],{qb:'g',t:'RB1',r:{RB1:'swing',WR2:'9',WR1:'6',C1:'seam'}},
+    'A short, safe throw to the back in space. Everyone else runs deep and takes the defenders along.'),
+  P('pf-pafake','5v5 Fake Handoff, Go','f5i','Fake',['Flag','Flag 5v5','Pass','Play action'],{qb:'pa',t:'WR2',r:{WR1:'6',WR2:'9',C1:'drag'},run:{c:'RB1',m:[-8,1.5],fake:true,p:[[-3,7],[3,12]]}},
+    'Looks just like Handoff Middle. The back runs as if carrying the ball; the QB hides it on the hip, then throws deep.\nCall it after two or three runs have worked.'),
+  // Flag 5v5: runs (handoffs behind the line; no blocking, so speed and fakes make the room)
+  P('pf-dive','5v5 Handoff Middle','f5i','Middle',['Flag','Flag 5v5','Run'],{r:{WR1:'9',WR2:'9',C1:[[4,-3],[12,-6]]},run:{c:'RB1',m:[-8,1.5],q:[-7.2,-1.2],p:[[-2,5],[6,3],[18,6]]}},
+    'The back takes the ball at full speed and runs straight at the open space past the center.\nNobody blocks: receivers run their defenders out of the way, and the center leaves the middle empty.'),
+  P('pf-jet','5v5 Jet Handoff Left','f5spread','Jet Lt',['Flag','Flag 5v5','Run','Motion'],{mo:{k:'WR2',to:[-5.5,9]},r:{WR1:'8',WR3:'9',C1:'seam'},run:{c:'WR2',m:[-5,1],q:[-7,-.6],p:[[-4.5,-14],[2,-34],[18,-38]]}},
+    'The slot runs in motion toward the QB, takes the ball at full speed and wins the race to the sideline.\nSnap it when the runner is two steps from the QB. Only one player may be moving at the snap.'),
+  P('pf-reverse','5v5 Reverse Right','f5rb','Rev Rt',['Flag','Flag 5v5','Run','Trick play'],{r:{WR2:'8',C1:[[4,-3],[12,-6]]},run:{c:'RB1',m:[-8.5,-1.5],q:[-7,.6],p:[[-9.5,-15]]},
+    ln:[(B,s)=>fpLn('skate',[B([-1.5,15-C]),B([-8,-26]),B([-11,-18])],s+2,'#2563eb'),(B,s)=>fpLn('pass',[B([-9.5,-15]),B([-11,-18])],s+3),(B,s)=>fpLn('carry',[B([-11,-18]),B([-12,0]),B([-5,24]),B([16,36])],s+4,'#dc2626')]},
+    'The back starts left with the ball, then hands it to the left receiver coming the other way.\nBoth handoffs happen behind the line. The defense chases left; the ball goes right.'),
+  // Flag 5v5: no-run zones (inside 5 yards of midfield or the goal line, every play has to be a pass)
+  P('pf-nrslant','5v5 Goal Line Slants','f5tight','G-Slant',['Flag','Flag 5v5','Pass','No-run zone','Red zone'],{at:['goal',5],qb:'g',t:'WR1',r:{WR1:[[2,.5],[7,-4]],WR2:[[2,1],[4,6]],WR3:[[2.5,0],[7.5,-4]],C1:[[7,0]]}},
+    'Ball on the 5: the no-run zone, so this has to be a pass.\nSlants from both sides cross the goal line at 5 yards; the inside receiver clears out to the flat. Throw it as the receiver breaks, low and in front.'),
+  P('pf-nrcorner','5v5 Goal Line Corner','f5tight','G-Corner',['Flag','Flag 5v5','Pass','No-run zone','Red zone'],{at:['goal',5],qb:'roll-r',t:'WR3',r:{WR1:[[8,0],[8,-12]],WR2:[[2,0],[4,5]],WR3:[[6,-1.5],[11,3]],C1:[[6,0]]}},
+    'Roll right. The outside receiver fakes inside, then breaks to the back corner of the end zone. The slot is short in front.\nThrow it high to the corner: catch it or it goes out of bounds.'),
+  P('pf-nrcenter','5v5 Center Pop','f5tight','Pop',['Flag','Flag 5v5','Pass','No-run zone','Red zone','Quick'],{at:['goal',5],qb:'g',t:'C1',r:{WR1:[[7,1]],WR2:[[7,2]],WR3:[[6,1.5]],C1:[[1,1],[6.5,0]]}},
+    'Defenders forget the center. Snap, count one, then turn around just over the goal line.\nReceivers run outside to open the middle. Good for a 1-point try from the 5.'),
+  P('pf-nrmid','5v5 First Down at Midfield','f5trips','Sticks',['Flag','Flag 5v5','Pass','No-run zone','3rd down'],{at:['mid',5],qb:'g',t:'WR2',r:{WR1:[[3,-1],[4,-9]],WR2:[[7,0],[6.2,-.8]],WR3:'9',C1:[[7,-4]]}},
+    'Ball 5 yards short of midfield: no runs allowed, and crossing midfield is a first down.\nEvery short route goes past midfield. The slot turns at 7 yards, just past the line, and faces the QB.'),
   P('pf-d5','5v5 Rush and Zone','f5d','5v5 D',['Flag','Flag 5v5','Defense'],{def:[['DL1','skate',[[-6,0]],'#dc2626'],fpDrop('CB1',[18,15-C]),fpDrop('CB2',[18,W-15-C]),fpDrop('LB1',[10,0]),fpDrop('S1',[30,0],'#dc2626')]},
     'One rusher from 7 yards. Two corners take the deep outside, one linebacker the middle, one safety deep.\nEyes on the flags at the hips, not the ball.'),
+  P('pf-d5man','5v5 Man and Rush','f5man','Man',['Flag','Flag 5v5','Defense'],{r:{WR1:'9',WR2:'6',WR3:'5',C1:'stick'},def:[['DL1','skate',[[-3,-4],[-7.5,-.5]],'#dc2626'],fpMan('CB1',[42,15-C]),fpMan('CB2',[16,W-7-C]),fpMan('LB1',[19,2]),fpDrop('S1',[14,1])]},
+    'Everyone has one player to follow. Rusher comes from 7 yards at an angle, so the QB can’t step away.\nStay a step behind the receiver’s hip and watch the hips, not the head. The safety helps in the middle and takes the center.'),
+  P('pf-d5two','5v5 Two Rushers','f5d2','Two',['Flag','Flag 5v5','Defense'],{def:[['DL1','skate',[[-4,-6],[-8,-2]],'#dc2626'],['DL2','skate',[[-4,6],[-8,2]],'#dc2626'],fpDrop('CB1',[16,16-C]),fpDrop('CB2',[16,W-16-C]),fpDrop('S1',[27,0])]},
+    'Two rushers, both from 7 yards, squeeze the QB from each side. Keep outside shoulders free so nobody rolls out.\nOnly three are left to cover: call it on third down, and check how many rushers your league allows.'),
+  P('pf-d5goal','5v5 No-Run Zone Defense','f5d','Goal D',['Flag','Flag 5v5','Defense','No-run zone','Red zone'],{at:['goal',5],def:[['DL1','skate',[[-3,3],[-7,.5]],'#dc2626'],fpDrop('CB1',[13,17-C]),fpDrop('CB2',[13,W-17-C]),fpDrop('LB1',[9,1]),fpDrop('S1',[18,0],'#dc2626')]},
+    'The offense can’t run from here, so nobody has to guard against a handoff.\nStand on the goal line and make every catch happen in front of you. Rusher keeps the hands up to block the short throw.'),
+  // Flag 7v7: more plays
+  P('pf7-slantflat','7v7 Double Slant-Flat','f7doubles','Sl-Flat',['Flag','Flag 7v7','Pass','Quick'],{qb:'g',t:'WR4',r:{WR1:'2',WR2:'1',WR3:'1',WR4:'2',RB1:'swing',C1:'stick'}},
+    'The same quick read on both sides: slant behind, flat in front. Pick the side with fewer defenders before the snap.'),
+  P('pf7-flood','7v7 Trips Flood','f7trips','Flood',['Flag','Flag 7v7','Pass'],{qb:'roll-r',t:'WR3',r:{WR4:'9',WR3:[[10,0],[10,5]],WR2:'1',WR1:'6',C1:'drag'}},
+    'Roll to three receivers at three depths: deep, 10 yards, flat. The left receiver crosses behind for the throw back.'),
+  P('pf7-levels','7v7 Empty Levels','f7empty','Levels',['Flag','Flag 7v7','Pass','3rd down'],{qb:'g',t:'WR3',r:{WR4:'9',WR3:[[10,0],[10,-14]],RB1:'drag',WR2:'seam',WR1:'5',C1:'swing'}},
+    'Two crossers at 4 and 10 yards. The seam holds the safety; read the middle linebacker and throw behind or in front.'),
+  P('pf7-sweep','7v7 Sweep Right','f7doubles','Sweep',['Flag','Flag 7v7','Run'],{r:{WR1:'8',WR2:'9',WR3:'8',WR4:'9',C1:'seam'},run:{c:'RB1',m:[-8,5],q:[-8,1.5],p:[[-5,18],[4,33],[18,36]]}},
+    'Fast handoff, then a race to the sideline. The receivers’ deep routes take their defenders along.\nNo blocking is drawn. If your league allows screen blocks (no contact), add a Block line for the outside receiver.'),
+  P('pf7-draw','7v7 Draw','f7empty','Draw',['Flag','Flag 7v7','Run'],{mo:{k:'RB1',to:[-8,4]},r:{WR1:'9',WR2:'seam',WR3:'seam',WR4:'9',C1:[[4,-4],[12,-8]]},run:{c:'RB1',m:[-8.5,1.5],q:[-9,-.5],p:[[-1,3],[8,4],[20,2]]}},
+    'Looks like four verticals. The back comes in from the slot, waits a beat, then takes the handoff up the empty middle.'),
+  P('pf7-goal','7v7 Goal Line Rush-Out','f7bunch','G-Out',['Flag','Flag 7v7','Pass','No-run zone','Red zone'],{at:['goal',5],qb:'roll-r',t:'WR4',r:{WR1:[[7,0],[7,-10]],WR2:[[6,-1],[11,1]],WR3:[[6,0],[7,-5]],WR4:[[4,.5],[6,5]],RB1:'swing',C1:[[6.5,0]]}},
+    'Ball on the 5 in the no-run zone. The bunch splits three ways: corner, in and out. Throw the out as it crosses the goal line.'),
+  P('pf-d7man','7v7 Man Free','f7man','Man',['Flag','Flag 7v7','Defense'],{r:{WR1:'9',WR2:'6',WR3:'5',WR4:'9',RB1:'swing',C1:'stick'},def:[['DL1','skate',[[-3,-4],[-8,-.5]],'#dc2626'],fpMan('CB1',[42,13-C]),fpMan('CB2',[42,W-13-C]),fpMan('LB1',[20,-2]),fpMan('LB2',[4,20]),fpMan('S2',[17,W-11-C]),fpDrop('S1',[40,0])]},
+    'Five follow one player each, one rushes from 7 yards, one stays deep in the middle and helps on every long throw.'),
   P('pf-d7','7v7 Cover 2 Zone','f7d','Cov 2',['Flag','Flag 7v7','Defense'],{def:[['DL1','skate',[[-7,0]],'#dc2626'],fpDrop('CB1',Z.fL),fpDrop('CB2',Z.fR),fpDrop('LB1',[12,-10]),fpDrop('LB2',[12,10]),fpDrop('S1',Z.hL,'#dc2626'),fpDrop('S2',Z.hR,'#dc2626')]},
     'Rusher from 7 yards, two corners in the flats, two linebackers underneath, two safeties deep in halves.')];
 
 /* ================= age-level playbooks ================= */
 // One tap adds a whole set of pack plays to the Playbook, sized for the age group.
 export const FP_BOOKS=[
-  {id:'flag',name:'Flag (5v5, ages 5–8)',note:'No blocking, no contact. Short, simple routes and one handoff.',plays:['pf-slantgo','pf-flood','pf-bunch','pf-stack','pf-sweep','pf-center','pf-d5']},
+  {id:'flag',name:'🚩 Flag 5v5, ages 5–8',note:'No blocking, no contact. Short, simple routes, two handoffs, a goal line pass and one defense.',plays:['pf-hitch','pf-slantgo','pf-swing','pf-center','pf-sweep','pf-dive','pf-nrcenter','pf-d5']},
+  {id:'flag12',name:'🚩 Flag 5v5, ages 9–12',note:'Adds the jet, a fake handoff, crossing routes, plays for both no-run zones and a goal line defense.',plays:['pf-hitch','pf-slantgo','pf-slantflat','pf-flood','pf-bunch','pf-stack','pf-swing','pf-center','pf-verts','pf-sweep','pf-dive','pf-jet','pf-pafake','pf-nrslant','pf-nrcenter','pf-nrmid','pf-d5','pf-d5goal']},
+  {id:'flag5',name:'🚩 Flag 5v5, all plays',note:'Every 5v5 flag play and defense in the pack, for ages 13 and up.',plays:'Flag 5v5'},
   {id:'8u',name:'8U tackle',note:'Under center, a few runs everyone learns, one play-action pass, a simple defense.',plays:['pp-dive','pp-iso','pp-toss','pp-buck','pp-trap','pp-papost','pp-52','pp-62','pp-kick']},
   {id:'10u',name:'10U',note:'Runs from the I and Wing-T, a quick passing game, a base defense and the kicking game.',plays:['pp-dive','pp-iso','pp-power','pp-toss','pp-buck','pp-trap','pp-sbsmash','pp-slantflat','pp-papost','pp-52','pp-c3','pp-kick','pp-punt','pp-fg']},
   {id:'12u',name:'12U',note:'Adds shotgun, zone runs, screens and two coverages.',plays:['pp-izl','pp-iso','pp-power','pp-toss','pp-buck','pp-counter','pp-sneak','pp-slantflat','pp-smash','pp-curlflat','pp-stick','pp-rbscreen','pp-papost','pp-paboot','pp-52','pp-c3','pp-c2','pp-kick','pp-kr','pp-punt','pp-fg']},
   {id:'14u',name:'14U / middle school',note:'A full spread and under-center set with RPOs, play action and four coverages.',plays:['pp-izl','pp-izr','pp-oz','pp-power','pp-counter','pp-jet','pp-sneak','pp-draw','pp-slantflat','pp-smash','pp-curlflat','pp-stick','pp-flood','pp-mesh','pp-levels','pp-verts','pp-rbscreen','pp-tunnel','pp-rpobubble','pp-paboot','pp-papost','pp-c1','pp-c2','pp-c3','pp-c4','pp-kick','pp-kr','pp-punt','pp-fg','pp-pr']},
   {id:'hs',name:'High school',note:'The whole 11-player pack: every run, pass, screen, RPO, coverage and kick.',plays:null},
-  {id:'7v7',name:'7v7 passing / flag',note:'Seven-man passing plays and a Cover 2 zone.',plays:['pf7-smash','pf7-mesh','pf7-verts','pf7-bunch','pf-d7']}];
+  {id:'7v7',name:'🚩 Flag 7v7, girls and boys',note:'Every 7v7 play: passes, a sweep, a draw, a goal line pass, Cover 2 and man. Also works for 7-on-7 passing leagues.',plays:'Flag 7v7'}];
+for(const b of FP_BOOKS) if(typeof b.plays==='string'){ const t=b.plays; b.plays=FP_PACK.filter(e=>e.tags.includes(t)).map(e=>e.id); }
 for(const b of FP_BOOKS) if(!b.plays) b.plays=FP_PACK.filter(e=>!e.id.startsWith('pf')).map(e=>e.id);

@@ -2,6 +2,7 @@
 
 **Baseball Practice Planner & Playbook** (short name **Baseball Plans**): a web app for baseball practice plans and a playbook of team defense (double plays, bunt defenses, pickoffs, first and third, cutoffs and relays) and the offense's plays. Everything is drawn and animated on a real diamond sized for Little League, 13U 50/70, high school or softball. Works on Mac, iPad, iPhone, and Android phones and tablets.
 
+- **🧊 3D view (🟣 Pro):** the drill in a 3D ballpark built from the flat field drawing and the field size (`settings.diamond`: Little League, 50/70, high school, softball): mound, bags, fence with distances, foul poles, backstop, dugouts, stands, scoreboard, lights. Pitches, hopping grounders, high fly balls and throws; basic players that wind up (windmill in softball), swing, field, catch, throw, squat, run and slide; coaches hit fungoes. ♂ Men / ♀ Women / ⚥ Mixed button: women play softball, so the players follow `settings.diamond` (`sb` = women, yellow ball) and the button changes it (`settings.baseballSize` remembers the baseball size); only Mixed is stored (`settings.players3d='x'`). Cameras: TV, 1B side, 🧤 Catcher, CF, Top, 👁 Player. Built on the shared `view3d.js` and `court3d.js` figure with `src/scene3d.js`: `bs3State()` works out who throws, hits and catches and where the ball is, `bs3Pose()` poses players by hand position (two-bone reach). Shared hooks it added: `SCENE3D.cams`, `SCENE3D.frame`; `SCENE3D.thing` is the same hook as football's.
 - **Open the app:** https://centerlinesports.app/baseball
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
 
@@ -79,7 +80,7 @@
 - **🗣 Read aloud:** off until you tap 🗣 Read on the play bar. ▶︎ Play reads the drill's name and notes, then each step caption as its step starts, in the device's own voice (offline, no key). Pause, ⏮ and ⟲ Loop follow the animation. Settings → Playback: what to read, ♀ / ♂ voice type, voice, speed. 🎙 A coach can record the description in their own voice per drill, which plays instead (kept on this device).
 
 
-Baseball is the newest planner (December 2026). It was built as a sport pack on the shared core (copied from lacrosse), so it has every planner feature from day one. There is no 3D view yet, and the 🌐 drill exchange is not turned on yet: `exchange/baseball.json`, the Worker's `SPORTS` entry and `SPORT.viewNames` are ready, but `main.js` does not import `/shared/planner/exchange.js`.
+Baseball is the newest planner (December 2026). It was built as a sport pack on the shared core (copied from lacrosse), so it has every planner feature from day one. It has a 🧊 3D view (see below). The 🌐 drill exchange is not turned on yet: `exchange/baseball.json`, the Worker's `SPORTS` entry and `SPORT.viewNames` are ready, but `main.js` does not import `/shared/planner/exchange.js`.
 
 ## Install on iPhone, iPad or Android
 

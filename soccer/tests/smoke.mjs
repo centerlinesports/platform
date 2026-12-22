@@ -104,7 +104,8 @@ const stageCenter = async page => {
 
 const BROWSER = process.env.BROWSER || 'chromium';
 const isWebKit = BROWSER === 'webkit';
-const browser = await (isWebKit ? webkit : chromium).launch();
+// WEBGL=1 turns on software WebGL, so the 🧊 3D checks really run (CI leaves it off: too slow there).
+const browser = await (isWebKit ? webkit : chromium).launch(!isWebKit && process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
 console.log(`Browser: ${BROWSER}`);
 const newCtx = async o => { const c = await browser.newContext(o); await c.addInitScript(() => { try { localStorage.setItem('soccerPlanner.playbook', '1'); } catch (e) {} }); return c; };
 
@@ -371,6 +372,30 @@ for (const dev of DEVICES) {
     ok(h.length >= 2, 'versions ' + h.length);
     await page.evaluate(t => histPick(t, false), h[h.length - 2]);
     ok(await page.evaluate(() => drill.name) === 'Before');
+  });
+
+  await test(D, '🧊 3D: goals, rolling and lofted passes, a header, a throw-in and a shot over the wall', async () => {
+    const had = await page.evaluate(() => { const v = { level: settings.level, drill: drill.id }; settings.level = 'pro'; for (const x of STARTER_PACK) if (/^sd-(corners|freekick|pairs)$/.test(x.id)) { const d = JSON.parse(JSON.stringify(x.drill)); d.id = 't3-' + x.id; plan.drills.push(d); } openDrill('t3-sd-corners'); return v; });
+    await page.evaluate(() => document.querySelector('#camSeg [data-v="3d"]').click());
+    // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
+    await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    // A crash also falls back to Flat, so only a browser that really has no WebGL may skip the checks below.
+    if (await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))) ok(await page.evaluate(() => cam === '3d'), 'this browser has WebGL, so 3D must open: ' + await page.evaluate(() => document.querySelector('#toast').textContent));
+    else ok(!process.env.WEBGL, 'WEBGL=1 but the browser has no WebGL');
+    if (await page.evaluate(() => cam === '3d')) {
+      ok(await page.evaluate(() => /Goalie/.test(document.querySelector('#v3bar').textContent) && !/Lifelike/.test(document.querySelector('#v3bar').textContent) && [...V3.objs.values()].filter(e => e.arms).length === drill.objects.filter(o => o.type === 'player').length), 'players and camera bar');
+      const kinds = id => page.evaluate(id => { openDrill('t3-' + id); animInit(); const r = []; A.steps.forEach((s, i) => s.tracks.forEach(t => { if (t.l.kind === 'pass' || t.l.kind === 'shot') { const I = sc3Info(t, i); r.push(I.type + (I.head ? '+' : '') + (I.goal ? ' goal' : '') + (I.wall ? ' wall' : '')); } })); return r.join(); }, id);
+      ok(await kinds('sd-pairs') === Array(6).fill('ground').join(), 'partner passes roll');
+      ok(await kinds('sd-freekick') === 'shot goal wall', 'free kick goes over the wall');
+      ok(await kinds('sd-corners') === 'loft+,head goal', 'corner is lofted, then headed in');
+      const high = f => page.evaluate(async f => { A.si = 1; A.t = A.steps[1].dur * f; A.playing = false; animDraw(); const t0 = Date.now(); while (V3.lastF !== G.frame && Date.now() - t0 < 15000) await new Promise(r => setTimeout(r, 50)); /* until the 3D view has drawn this frame: slow on a busy machine */ return [...V3.objs.values()].find(e => e.o.type === 'puck').g.position.y / MU; }, f);
+      const up = await high(.6), end = await high(1); ok(up > 3.5 && end > 1.8 && end < 3, `corner height ${up}, at the head ${end}`);
+      await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
+      await page.evaluate(() => { document.querySelector('[data-act=animReset]').click(); document.querySelector('#camSeg [data-v=flat]').click(); });
+    }
+    ok(await page.evaluate(() => cam === 'flat'), 'back to Flat');
+    await page.evaluate(h => { plan.drills = plan.drills.filter(d => !/^t3-/.test(d.id)); settings.level = h.level; openDrill(h.drill); }, had);
+    ok(page.errors.length === 0, page.errors.join('; '));
   });
 
   await test(D, 'Short side and Long side fill the screen in Half view', async () => {
@@ -973,6 +998,8 @@ for (const dev of DEVICES) {
     await ctx.setOffline(true);
     await p.reload();
     await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
+    // 🧊 3D offline: three.js comes from the service worker's copy (the offline import fails without it)
+    ok(await p.evaluate(() => import(new URL('../shared/vendor/three/three.min.js', location.href).href).then(m => !!m.WebGLRenderer, () => false)), 'three.js for the 3D view loads offline');
     await ctx.setOffline(false);
     await ctx.close();
   });
