@@ -152,6 +152,7 @@ export function v3FigureLifelike(o){
 
 /* ---- motion of the upper body ---- */
 const V=()=>new V3.T.Vector3();
+const V3_ARM=1.62, V3_PALM=.25; // how far a wrist reaches from its shoulder (v3Reach stops at 1.63), and the palm from the wrist
 let _tmp, _q1, _q2, _qi, _m, _down;
 // Two-bone reach: turn shoulder and elbow so the hand lands on p (in the chest's space). The elbow
 // bends out to the side and a little back, like a skater's.
@@ -209,17 +210,24 @@ export function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.
   if(e.stick.userData.low) e.stick.userData.low.rotation.z=flex;
   e.up.rotation.y+=twist;
   v3AimStick(e.stick,B,top,f);
-  // Hands on the stick: the top hand near the knob, the bottom hand halfway down (skaters let the
-  // bottom hand go and swing it while they skate hard without the puck).
-  const Ls=e.stick.userData.L, y=top.clone().sub(B).normalize(), grip=s=>B.clone().addScaledVector(y,s);
+  // Hands on the stick: the top hand near the knob, the bottom hand halfway down. Both stay on it
+  // the whole time, with or without the puck.
+  const Ls=e.stick.userData.L, axis=()=>top.clone().sub(B).normalize(), grip=s=>B.clone().addScaledVector(axis(),s);
   e.g.updateMatrixWorld(true);
-  const local=v=>e.chest.worldToLocal(v.clone().applyMatrix4(e.g.matrixWorld));
+  const local=v=>e.chest.worldToLocal(v.clone().applyMatrix4(e.root.matrixWorld)); // the stick hangs from root, which turns in a hockey stop
   if(e.goalie&&e.catcher){ v3GoalieGloves(e,{L,R,local,grip,Ls}); return; }
   if(e.goalie){ v3Reach(R,local(grip(Ls-.35))); v3Reach(L,P3(.9,L.sh.position.y-.65,-1.25)); L.hand.rotation.y=-.6; return; }
-  v3Reach(L,local(grip(Ls-.22)));
-  const free=!has&&!act&&mv>.55&&!e.coach;
-  if(free){ v3Reach(R,P3(.3+swing*.85,R.sh.position.y-1.45+Math.max(0,swing)*.35,1.05)); }
-  else v3Reach(R,local(grip(Ls*.52)));
+  // Arms are 1.65 ft long to the wrist: a bottom hand that can't reach halfway down slides up the shaft until it
+  // can (never within 1 ft of the top hand), and if it still falls short the shaft tips toward the
+  // body. The blade stays where it is. Shots, passes and catches keep their own swing and only slide.
+  const hi=Ls-.22, S=[L,R].map(a=>e.root.worldToLocal(a.sh.getWorldPosition(V()))), short=(i,s)=>{ const d=S[i].clone().sub(grip(s)), n=d.length(); return d.multiplyScalar(Math.max(0,n-V3_ARM-(i?V3_PALM:0))/n); };
+  let lo=Ls*.52; const slide=()=>{ lo=Ls*.52; while(lo<hi-1.05&&short(1,lo).lengthSq()>0) lo+=.05; };
+  slide();
+  if(!act){ const D=top.distanceTo(B); for(let i=0;i<4;i++){ const r=short(1,lo), l=short(0,hi); if(r.lengthSq()+l.lengthSq()<1e-5) break;
+      top.addScaledVector(r,D/lo).addScaledVector(l,D/hi); slide(); }
+    v3AimStick(e.stick,B,top,f); }
+  v3Reach(L,local(grip(hi)));
+  const p=grip(lo); v3Reach(R,local(p.addScaledVector(S[1].clone().sub(p).normalize(),V3_PALM))); // the palm on the shaft, not the wrist
 }
 
 // 🎮 The Game look's goalie: the fist closes round the stick's paddle with the blocker's board square

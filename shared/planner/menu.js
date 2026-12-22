@@ -384,6 +384,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.8',only:'hockey',items:()=>[
+    '🏒 Both hands on the stick in 🧊 3D: players without the puck now skate forward, skate backward and stop with two hands on the stick, instead of letting go and swinging an arm.']},
   {v:'2026.12.21.28',only:'football',items:()=>[
     '🧍 Lifelike players in 🧊 3D: helmets, pads, builds and numbers that fit each position, painted uniforms with your team’s name, linemen in a stance, throws with a step and two-handed catches. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
     '🚩 Flag players and ♂ boys, ♀ girls or ⚥ mixed teams are in the Lifelike look too: shorts, a flag belt and no helmet in flag.']},
