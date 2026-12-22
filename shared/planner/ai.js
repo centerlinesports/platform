@@ -679,6 +679,6 @@ const AI_CSS=`.aicard{max-width:560px}
 @media (max-width:360px){#aiRelay .arcard{padding:12px}.arrow .btn{font-size:14px;padding:0 4px}}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
 (()=>{ const st=document.createElement('style'); st.id='aiCss'; st.textContent=AI_CSS; document.head.appendChild(st);
-  const add=document.querySelector('[data-act="addDrill"]'); if(add&&!document.querySelector('.sech [data-act="aiOpen"]')) add.insertAdjacentHTML('beforebegin',`<button class="sm" data-act="aiOpen" title="Describe a drill and AI draws it" aria-label="Describe a drill with AI">✨ AI</button> `);
-  // ✨ Change with AI in the This drill buttons, first in the row.
-  const lib=document.querySelector('#drawer [data-act="libSave"]'); if(lib&&!document.querySelector('#drawer [data-act="aiChange"]')) lib.parentNode.insertAdjacentHTML('afterbegin',`<button class="sm" data-act="aiChange" title="Change this drill by saying how: easier, harder, an age group, or anything else">✨ Change with AI</button>`); })();
+  const add=document.querySelector('[data-act="addDrill"]'); if(add&&!document.querySelector('#addDrillBox [data-act="aiOpen"]')) add.insertAdjacentHTML('beforebegin',`<button data-act="aiOpen">✨ Describe it to AI</button>`);
+  // ✨ Change with AI on the drill's screen, above the rows that fold.
+  const cap=document.querySelector('#drawer [data-row="cap"]'); if(cap&&!document.querySelector('#drawer [data-act="aiChange"]')) cap.insertAdjacentHTML('beforebegin',`<button class="btn dai edit-only" data-act="aiChange" title="Change this drill by saying how: easier, harder, an age group, or anything else">✨ Change with AI</button>`); })();

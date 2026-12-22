@@ -2,8 +2,7 @@
 //
 // OF_SHOWN: play id -> [how, face-off spots]. The moments come from the play itself (showcall.js), for example the
 // instant the puck crosses the blue line. Mechanics follow USA Hockey's Basic Officials Manual (February 2025):
-//   off     offside: whistle and point to the blue line, then point to the face-off spot (Kurt's order; the manual goes
-//           straight from the whistle to the spot, and has no raised arm here)
+//   off     offside: whistle and point to the face-off spot, in one motion (no raised arm, manual p. 33)
 //   on      onside: washout as the puck crosses
 //   tag     tag-up ages: arm up as the puck crosses, whistle at the end        tagdown / tagstay: the arm comes down / stays up
 //   ice     icing: back linesman's arm up at the shot, front linesman whistles at the goal line, back linesman folds the arms
@@ -84,5 +83,13 @@ export const OF_ACTS={
   'oc-fz5':aShot(['B','G',1],'moving the net'),'oc-fz6':aStop('L1',[osRED[1]],'The net is off its pegs.'),'oc-fz7':aStop('L1',[osMID[0]],'Red 9 came on late and played it first.'),'oc-fz8':aStop('L2',[osRED[1]],'The second puck is in the way.'),
   'oc-fz9':{do:'warn',by:'R',voice:'Red, that is your warning. Next time it is a minor.',to:[122,3]},
   'oc-pn7':aWash('A clean poke check. “No!”','R'),'oc-pn13':aWash('A legal stick lift. “No!”','R'),'oc-pn14':aWash('Both are working for position at the puck. “No!”','R'),'oc-pb3':aWash('Blue 1 tried a gap that was too small. “No!”','R')};
+// The players at a face-off (offcalls6.js). eject: the center is sent out of the face-off, in words, by the official who drops the puck.
+//   by       who saw it: L2 (behind the one with the puck) blows the whistle and points to the end that team defends; L1 only points
+const aOut=(team,say,by)=>({do:'eject',team,say,by});
+Object.assign(OF_ACTS,{
+  'oc-fa1':aOut('A','Blue 3 came into the circle behind Linesman 1, so Linesman 2 calls it.','L2'),'oc-fa2':aOut('B','Red 2 is over the hash mark, in front of Linesman 1.','L1'),
+  'oc-fa3':aFoul(['A','W',3],DLY,{by:'L2',say:'The second time on the same face-off. Linesman 2 stops it and tells the referee.'}),'oc-fa4':aFoul(['A','C',1],'interference',{by:'L1',say:'Blue’s center hits Red’s center before the drop. Linesman 1 tells the referee.'}),
+  'oc-fa5':aOut('B'),'oc-fa6':{do:'warn',by:'L1',voice:'Blue, stick down.',head:'Say whose stick goes first',to:[166.2,64.5]},
+  'oc-fa7':aStop('L1',[osRED[1]],'The puck landed on a stick, so it was not a fair drop.'),'oc-fa8':aNone('Blue’s center played a live puck. The officials move with the play.')});
 export const OF_NETS=osNets;
 export const OF_DOTS=[...osBLU,...osMID,[100,42.5],...osNEU,...osRED];

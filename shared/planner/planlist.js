@@ -42,7 +42,7 @@ function plMatch(p,ws){
   return {rank:2,why:n?'Notes: '+plSnip(n,w):''}; }
 
 /* ---- drawing ---- */
-function plRow(p,now,ws=[],why='',cls=''){ const on=p===G.plan, n=p.drills.length;
+export function plRow(p,now,ws=[],why='',cls=''){ const on=p===G.plan, n=p.drills.length;
   return `<div class="plrow${cls}"><div class="pitem ${on?'on':''}" role="button" tabindex="0" aria-current="${on}" data-act="openPlan" data-id="${p.id}"><b>${plMark(p.name||'Untitled',ws)}</b><small>${esc(plWhen(p,now))}${p.startTime&&p.date>=now?' '+clockAt(p.startTime,0):''}<span class="pln"> · ${n} drill${n===1?'':'s'}</span> · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small>${why?`<small class="plwhy">${plMark(why,ws)}</small>`:''}</div>${
     canEdit()||p.star?`<button class="plstar${p.star?' on':''}" data-act="plStar" data-id="${p.id}" aria-pressed="${!!p.star}" aria-label="Star ${esc(p.name||'Untitled')}" title="${p.star?'Remove the star':'Star: keep it near the top'}"${canEdit()?'':' disabled'}>${p.star?'★':'☆'}</button>`:''}</div>`; }
 const plFold=(k,label,count,open)=>`<button class="plfold" data-act="plFold" data-k="${esc(k)}" aria-expanded="${open}"><span class="chev" aria-hidden="true">›</span><b>${esc(label)}</b><small>${count}</small></button>`;
@@ -79,7 +79,7 @@ G.longPlans=()=>{
   const list=$('#planList'), plans=G.db.plans.filter(p=>!p.book&&(!G.planShow||G.planShow(p)));
   const one=new Set(plans.map(p=>p.season&&p.season.id||p.id)); let box=$('#planFind');
   if(one.size<=PL_LONG){ if(box) box.remove(); plState.q=''; return false; }
-  if(!box){ box=document.createElement('div'); box.id='planFind'; box.innerHTML=`<span aria-hidden="true">🔎</span><input id="planQ" type="search" placeholder="Find a plan or drill" aria-label="Find a plan by name, date, drill or notes" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button data-act="plClear" aria-label="Clear search" hidden>✕</button><kbd title="Press / to search">/</kbd>`; list.before(box);
+  if(!box){ box=document.createElement('div'); box.id='planFind'; box.innerHTML=`<span aria-hidden="true">🔎</span><input id="planQ" type="search" placeholder="Find a plan or drill" aria-label="Find a plan by name, date, drill or notes" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button data-act="plClear" aria-label="Clear search" hidden>✕</button><kbd title="Press / to search">/</kbd>`; ($('#planSeg')||list).before(box);
     const q=box.querySelector('input'); q.addEventListener('input',()=>{ plState.q=q.value.trim(); renderPlanList(); });
     q.addEventListener('keydown',e=>{ if(e.key==='Escape'&&q.value){ e.stopPropagation(); ACT.plClear(); } else if(e.key==='Enter'){ const r=list.querySelector('.pitem'); if(!r) return; if(matchMedia('(hover:hover)').matches){ e.preventDefault(); e.stopPropagation(); ACT.openPlan(r); } q.blur(); } }); }
   box.querySelector('button').hidden=!plState.q;
@@ -92,7 +92,7 @@ G.longPlans=()=>{
 /* ---- keyboard (Mac, PC, iPad with a keyboard): / goes to search, ↑ ↓ walk the list, Enter opens ---- */
 // On the way down (capture), so the arrows don't also nudge a player on the rink.
 document.addEventListener('keydown',e=>{ const q=$('#planQ'), t=e.target; if(!q||e.metaKey||e.ctrlKey||e.altKey) return;
-  if(e.key==='/'&&!t.closest('input,textarea,select,[contenteditable]')&&q.offsetParent&&!document.querySelector('.modal.show,#modal.show')){ e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
+  if(e.key==='/'&&!t.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('.modal.show,#modal.show')&&(q.offsetParent||G.sideFind&&G.sideFind())){ e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
   if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;
   const list=$('#planList'), it=t.closest('#planList .pitem,#planList .plfold,#planList .pseason,#planList .plmore'); if(t!==q&&!it) return;
   const all=[q,...list.querySelectorAll('.pitem,.plfold,.pseason,.plmore')], n=all[all.indexOf(it||q)+(e.key==='ArrowDown'?1:-1)];
