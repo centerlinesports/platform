@@ -11,6 +11,7 @@
 // ground (bs3State): who throws, pitches, hits and catches in the step, when the ball leaves the
 // hand, and how high it is. The poses (bs3Pose) and the ball (SCENE3D.frame) both read it.
 import { V3, v3Box, v3Cyl, v3Label, v3Mat, v3Rod, v3Size, v3X, v3Z } from '../../shared/planner/view3d.js';
+import { v3Look } from '../../shared/planner/rig3d.js';
 import { v3FigureCourt } from '../../shared/planner/court3d.js';
 import { isCarry, isSkate } from '../../shared/planner/constants.js';
 import { at } from '../../shared/planner/geometry.js';
@@ -23,9 +24,9 @@ import { $, toast } from '../../shared/planner/util.js';
 import { BASE, DIAMONDS, FIELDS, FW, HP, SCENE3D, U } from './sport.js';
 import { BASES, diamondKey, fieldGeom } from './markup.js';
 
-const bs3S=()=>v3Size(), bs3Clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), bs3Lerp=(a,b,k)=>a+(b-a)*k;
+export const bs3S=()=>v3Size(), bs3Clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), bs3Lerp=(a,b,k)=>a+(b-a)*k;
 const bs3Style=()=>FIELDS[G.settings.field]||FIELDS.stripes;
-const bs3Soft=()=>!!fieldGeom().D.circle; // the softball field
+export const bs3Soft=()=>!!fieldGeom().D.circle; // the softball field
 const bs3R=()=>bs3Soft()?.42:.32; // the ball's radius in units: a real one is 0.05 to 0.08, too small to see from the stands. A softball is a third bigger
 
 SCENE3D.scoreboard=false; SCENE3D.lamps=false; SCENE3D.mirror=()=>false; SCENE3D.arena=()=>false; // outdoors: no arena
@@ -48,7 +49,7 @@ SCENE3D.barState=()=>{ const b=$('#v3bar [data-v="end"]'), w=$('#v3bar [data-act
 // baseball fields have men, and ♂/♀ in the camera bar changes the field with them. Only Mixed
 // (settings.players3d 'x') is kept, and it plays on whichever field is picked.
 const BS3_WHO=[['m','♂ Men','men, baseball field'],['w','♀ Women','women, softball field'],['x','⚥ Mixed','mixed']];
-const bs3Who=()=>BS3_WHO[G.settings.players3d==='x'?2:bs3Soft()?1:0];
+export const bs3Who=()=>BS3_WHO[G.settings.players3d==='x'?2:bs3Soft()?1:0];
 SCENE3D.gender=o=>{ const w=bs3Who()[0]; return w==='x'?((o.num||(o.role||'').length+(o.role||' ').charCodeAt(0))%2?'m':'w'):w; };
 ACT.bs3who=()=>{ const n=BS3_WHO[(BS3_WHO.indexOf(bs3Who())+1)%BS3_WHO.length], S=G.settings, was=S.diamond; S.players3d=n[0];
   if(n[0]==='w'&&was!=='sb'){ S.baseballSize=was; S.diamond='sb'; } // ♂ goes back to the baseball size used before
@@ -119,7 +120,7 @@ function bs3NetMat(){ if(!V3.bsNet){ const T=V3.T, cv=document.createElement('ca
 
 /* ---- the ball and the gear ---- */
 // A white baseball with red stitches, or a yellow softball.
-function bs3BallMesh(r){ const T=V3.T, soft=bs3Soft(), key=soft?'bsSoftball':'bsBall'; if(!V3[key]){ const cv=document.createElement('canvas'); cv.width=128; cv.height=64; const x=cv.getContext('2d'); x.fillStyle=soft?'#dcf03c':'#fdfdfb'; x.fillRect(0,0,128,64); x.strokeStyle='#dc2626'; x.lineWidth=3;
+export function bs3BallMesh(r){ const T=V3.T, soft=bs3Soft(), key=soft?'bsSoftball':'bsBall'; if(!V3[key]){ const cv=document.createElement('canvas'); cv.width=128; cv.height=64; const x=cv.getContext('2d'); x.fillStyle=soft?'#dcf03c':'#fdfdfb'; x.fillRect(0,0,128,64); x.strokeStyle='#dc2626'; x.lineWidth=3;
     for(const o of [0,Math.PI]){ x.beginPath(); for(let u=0;u<=128;u+=4){ const v=32+Math.sin(u/128*Math.PI*4+o)*17; u?x.lineTo(u,v):x.moveTo(u,v); } x.stroke(); }
     const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; V3[key]=new T.MeshLambertMaterial({map:t,emissive:soft?'#4a5210':'#555555'}); }
   return new T.Mesh(new T.SphereGeometry(r,16,12),V3[key]); }
@@ -144,7 +145,7 @@ SCENE3D.thing=o=>{ const T=V3.T, g=new T.Group(), S=bs3S(), c=o.color, put=()=>{
 
 /* ---- what happens in this step: who throws, pitches, hits and catches, and where the ball is ---- */
 const BS3_HIT=k=>k==='grounder'||k==='fly', BS3_GAP=.4; // the pause the animation leaves between steps (anim.js)
-const bs3Off=o=>o.type==='player'&&(o.role==='B'||o.role==='R');
+export const bs3Off=o=>o.type==='player'&&(o.role==='B'||o.role==='R');
 const bs3Near=(pos,p,r,ok)=>{ let best=null, bd=r; for(const o of G.drill.objects) if((o.type==='player'||o.type==='coach')&&(!ok||ok(o))){ const q=(pos&&pos[o.id])||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; best=o; } } return best; };
 // Who hits a ball that starts at p: the batter or a coach there, else whoever is closest.
 const bs3Hitter=(pos,p,r)=>bs3Near(pos,p,r,o=>o.type==='coach'||o.role==='B')||bs3Near(pos,p,r);
@@ -177,7 +178,7 @@ function bs3Height(b,f){ const S=bs3S(), L=b.len, sb=bs3Soft(), a=b.k==='pitch'?
   const arc=b.k==='fly'?Math.max(12,.36*L):b.k==='pitch'?(sb?.05:.025)*L:.075*L+.4; // a fly ball hangs: its top is about a third of its distance
   return bs3Lerp(a,e,f)+4*arc*f*(1-f); }
 let bs3Memo={};
-function bs3State(){ const F=G.A?G.frame:null; if(F&&bs3Memo.F===F&&bs3Memo.t===G.A.t&&!V3.rec) return bs3Memo;
+export function bs3State(){ const F=G.A?G.frame:null; if(F&&bs3Memo.F===F&&bs3Memo.t===G.A.t&&!V3.rec) return bs3Memo;
   const s={F,t:G.A?G.A.t:0,tau:0,thr:new Map(),rec:new Map(),balls:new Map(),hold:new Map(),look:null,vis:null}; bs3Memo=s;
   const pos=F?F.pos:{}, P=o=>pos[o.id]||o, S=bs3S();
   if(F){ const A=G.A, st=A.steps[A.si], tau=s.tau=bs3Tau(), cont=(A.playing&&!A.once)||!!V3.rec, lines=bs3Lines(st);
@@ -209,7 +210,7 @@ function bs3State(){ const F=G.A?G.frame:null; if(F&&bs3Memo.F===F&&bs3Memo.t===
   const bs=[...s.balls.values()]; s.look=bs.find(b=>b.fly)||bs.find(b=>b.held)||bs[0]||HP; return s; }
 // After everyone is placed: put each ball where bs3State says (view3d.js calls this every frame).
 SCENE3D.frame=()=>{ const s=bs3State(); for(const [key,b] of s.balls){ const e=V3.objs.get(key)||(key[0]==='g'?V3.ghosts[+key.slice(1)]:null); if(!e||!e.g.userData.spin) continue;
-    e.g.visible=!b.held; const c=V3.cam.position, k=bs3Clamp(Math.hypot(c.x-v3X(b.x),c.y-b.h,c.z-v3Z(b.y))/110,1,2.6); e.g.scale.setScalar(k); // drawn bigger from far away, so a fly ball can be followed
+    e.g.visible=!b.held; const c=V3.cam.position, k=bs3Clamp(Math.hypot(c.x-v3X(b.x),c.y-b.h,c.z-v3Z(b.y))/110,V3.ath&&v3Look()==='lifelike'?.5:1,2.6); e.g.scale.setScalar(k); // drawn bigger from far away, so a fly ball can be followed, and nearer its real size up close to Lifelike players
     e.g.position.set(v3X(b.x),Math.max(0,b.h-bs3R()*k),v3Z(b.y)); if(b.fly){ e.g.userData.spin.rotation.z-=.35; e.g.userData.spin.rotation.x+=.12; } } };
 // Play in 3D starts with a moment for the first wind-up.
 const bs3Lead=G.hooks.lead; G.hooks.lead=()=>{ const n=bs3Lead?bs3Lead():0; if(G.cam!=='3d'||!G.A) return n; const b=bs3Lines(G.A.steps[0]).find(x=>x.start===0); return b?Math.max(n,.7):n; };
@@ -218,8 +219,9 @@ const bs3Lead=G.hooks.lead; G.hooks.lead=()=>{ const n=bs3Lead?bs3Lead():0; if(G
 // Which side of the plate someone bats from: 1 right-handed (left of the plate, or anyone hitting
 // fungoes), −1 left-handed. A left-handed batter is the same figure mirrored.
 function bs3Hand(id,p){ const o=G.drill.objects.find(q=>q.id===id); return o&&o.role==='B'&&Math.abs(p.y-HP.y)<5&&p.x>HP.x+.5&&p.x<HP.x+6?-1:1; }
-const bs3Hits=o=>G.drill.lines.some(l=>BS3_HIT(l.kind)&&l.points[0]&&bs3Hitter(null,l.points[0],6)===o);
-SCENE3D.figure=o=>{ const T=V3.T, e=v3FigureCourt(o), coach=e.coach, off=bs3Off(o), catcher=o.role==='C'&&!coach, jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team));
+export const bs3Hits=o=>G.drill.lines.some(l=>BS3_HIT(l.kind)&&l.points[0]&&bs3Hitter(null,l.points[0],6)===o);
+SCENE3D.figure=o=>bs3Simple(o); // players3d.js adds the Lifelike look
+export function bs3Simple(o){ const T=V3.T, e=v3FigureCourt(o), coach=e.coach, off=bs3Off(o), catcher=o.role==='C'&&!coach, jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team));
   const pants=v3Mat(coach?'#374151':off?'#d1d5db':'#f8fafc'), sock=v3Mat(coach?'#1f2937':jersey), shoe=v3Mat('#111827');
   // Long pants, team socks and dark cleats over the shared figure's shorts.
   for(const L of e.legs){ L.children[0].material=pants; if(e.tail&&!coach){ L.children[0].scale.y=1.7; L.children[0].position.y=-.28; } /* the women's shorts are short: reach the pants */ L.children[1].material=pants; L.children[1].scale.set(1.2,1,1.2); const k=L.userData.knee.children; k[0].material=pants; k[1].material=catcher?sock:pants; k[1].scale.set(1.12,1,1.12); k[2].material=sock; L.userData.ank.children[0].material=shoe;
@@ -237,6 +239,8 @@ SCENE3D.figure=o=>{ const T=V3.T, e=v3FigureCourt(o), coach=e.coach, off=bs3Off(
   if(o.role==='B'||bs3Hits(o)){ const b=new T.Group(); b.rotation.order='YZX'; const rod=(r1,r2,l,x,c)=>{ const m=v3Cyl(r1,r2,l,c,12); m.rotation.z=-Math.PI/2; m.position.x=x; b.add(m); }; rod(.075,.06,1.1,.35,'#111827'); rod(.16,.075,1.0,1.35,'#c8914f'); rod(.15,.16,1.0,2.3,'#c8914f'); up.add(b); e.bat=b; if(coach){ el0.children.filter(m=>m.isMesh&&m.material===v3Mat('#92400e')).forEach(m=>el0.remove(m)); } }
   e.up.rotation.order='ZYX'; e.body.rotation.order='YZX'; e.P={}; e.pose=bs3Pose; e.o=o; bs3Pose(e,{ph:0,mv:0}); return e; };
 
+// The Lifelike players (players3d.js) use the same poses on a real body: e.reach places a hand there, and a
+// left-handed batter swaps arms and legs (a mirrored body would show its number backwards).
 // Put a hand at a spot in the upper body's frame (x forward, y up, z right), bending the elbow.
 const BS3_A1=1.05, BS3_A2=1.2;
 function bs3Reach(arm,x,y,z){ const T=V3.T, s=arm.position, v=new T.Vector3(x-s.x,y-s.y,z-s.z), D=bs3Clamp(v.length(),.45,BS3_A1+BS3_A2-.02), u=arm.userData; v.normalize();
@@ -255,7 +259,7 @@ const bs3Mix=(a,b,k)=>{ k=bs3Clamp(k); return a.map((v,i)=>v+(b[i]-v)*k); };
 // The bat's [turn, height] in the hands for the stance, contact and the follow-through.
 const BS3_BAT={bat:[-2.3,1.05],hit:[-.55,-.05],thru:[1.2,.45]};
 const bs3Turn=(a,b,k)=>{ const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
-function bs3Pose(e,s){ const {ph=0,mv=0,kind,f=0}=s, o=e.o, st=bs3State(), F=st.F, me=(F&&F.pos[o.id])||o, P=e.P, K=BS3_POSE, off=bs3Off(o), S=bs3S(), sb=bs3Soft();
+export function bs3Pose(e,s){ const {ph=0,mv=0,kind,f=0}=s, o=e.o, st=bs3State(), F=st.F, me=(F&&F.pos[o.id])||o, P=e.P, K=BS3_POSE, off=bs3Off(o), S=bs3S(), sb=bs3Soft();
   const th=st.thr.get(o.id), rc=st.rec.get(o.id), H=V3.head.get(o.id)??0, moving0=mv>.12;
   const lookA=Math.hypot(st.look.x-me.x,st.look.y-me.y)>1.5?Math.atan2(st.look.y-me.y,st.look.x-me.x):Math.atan2(HP.y-me.y,HP.x-me.x);
   let p=e.coach?K.stand:K.ready, yaw=lookA, r=.22, bat=null, hand=1, legK=0, arm=null, lay=0, hball=false, gball=st.hold.has(o.id), run=mv;
@@ -264,7 +268,7 @@ function bs3Pose(e,s){ const {ph=0,mv=0,kind,f=0}=s, o=e.o, st=bs3State(), F=st.
   if(gball&&o.role!=='P'&&p!==K.squat) p=K.stand;
   // A batter in the box (or a coach with a bat) stands sideways to where the ball is going.
   const hits=e.bat&&(th&&th.b.hit?th.b:null), inBox=o.role==='B'&&Math.abs(me.x-HP.x)<5&&Math.abs(me.y-HP.y)<5;
-  if(e.bat&&!moving0&&(inBox||hits||o.role!=='B')){ hand=bs3Hand(o.id,me); const d=hits&&!inBox?hits.dir:e.coach?(e.hd=e.hd??bs3HitDir(o)):inBox?-Math.PI/2:bs3HitDir(o); if(inBox||hits||(F&&!st.hold.has(o.id))||!F){ p=K.bat; bat=BS3_BAT.bat; yaw=d+hand*Math.PI/2; } }
+  if(e.bat&&!moving0&&(inBox||hits||o.role!=='B')){ hand=bs3Hand(o.id,me); const d=hits&&!inBox?hits.dir:e.coach?(e.aim=e.aim??bs3HitDir(o)):inBox?-Math.PI/2:bs3HitDir(o); if(inBox||hits||(F&&!st.hold.has(o.id))||!F){ p=K.bat; bat=BS3_BAT.bat; yaw=d+hand*Math.PI/2; } }
   if(moving0&&kind!=='back'&&!(rc&&rc.f>.8)) yaw=H;
   if(moving0||run>.05){ const w=ph*2.3, a=Math.sin(w)*.75, c=mv; p=bs3Mix(p,[.35-a,1.05+Math.max(0,-a)*.7,-.75,.35+a,1.05+Math.max(0,a)*.7,.75,0,kind==='back'?.3:.24,kind==='back'?.6:.18],kind==='back'?c*.5:c); }
   if(rc){ const b=rc.b, left=-rc.tt; // seconds until the ball gets here
@@ -282,10 +286,12 @@ function bs3Pose(e,s){ const {ph=0,mv=0,kind,f=0}=s, o=e.o, st=bs3State(), F=st.
   // Ease toward the target, quicker in a throw or a swing, so one pose flows into the next.
   let busy=false; const ease=(k,v,q=r)=>{ const w=P[k]===undefined?v:P[k], n=w+(v-w)*q; P[k]=n; if(Math.abs(v-n)>.01) busy=true; return n; };
   const v=p.map((x,i)=>ease('p'+i,x)); P.yaw=P.yaw===undefined?yaw:bs3Turn(P.yaw,yaw,Math.min(.5,r)); if(Math.abs(bs3Turn(P.yaw,yaw,1)-P.yaw)>.01) busy=true;
-  e.body.rotation.y=H-P.yaw; e.body.scale.z=hand; e.up.rotation.y=v[6]; e.up.rotation.z=-v[7];
-  bs3Reach(e.arms[0],v[0],v[1],v[2]); bs3Reach(e.arms[1],v[3],v[4],v[5]);
-  if(arm!=null){ const a=e.arms[1]; bs3Reach(a,a.position.x+2*Math.sin(-arm),a.position.y-2*Math.cos(arm),a.position.z+.1); }
-  if(e.bat){ e.bat.visible=!!bat; if(bat){ e.bat.position.set((v[0]+v[3])/2,(v[1]+v[4])/2,(v[2]+v[5])/2); e.bat.rotation.y=bat[0]; e.bat.rotation.z=bat[1]; } }
+  const flip=e.ath&&hand<0?-1:1, put=(i,x,y,z)=>e.ath?e.reach(flip<0?1-i:i,x,y,z*flip):bs3Reach(e.arms[i],x,y,z);
+  e.bs={th,rc,p,hand,bat,arm,run,lay,legK,flip,gball,hball,squat:p===K.squat||v[8]>1.7,hits:inBox||!!hits,look:st.look,me}; // for players3d.js
+  e.body.rotation.y=H-P.yaw; e.body.scale.z=e.ath?1:hand; e.up.rotation.y=v[6]*flip; e.up.rotation.z=-v[7];
+  put(0,v[0],v[1],v[2]); put(1,v[3],v[4],v[5]);
+  if(arm!=null){ const a=e.arms[1]; put(1,a.position.x+2*Math.sin(-arm),a.position.y+(e.ath?1:0)-2*Math.cos(arm),a.position.z+.1); }
+  if(e.bat){ e.bat.visible=!!bat; if(bat){ e.bat.position.set((v[0]+v[3])/2,(v[1]+v[4])/2-(e.ath?1:0),(v[2]+v[5])/2*flip); e.bat.rotation.y=bat[0]*flip; e.bat.rotation.z=bat[1]; } }
   if(e.tail) e.tail.rotation.z=-.18-run*.3*Math.abs(Math.sin(ph*2.3));
   if(e.gball){ e.gball.visible=gball&&!hball; e.hball.visible=hball; }
   // Legs: running strides, a wide low stance, the pitcher's leg kick, and a feet-first slide.
@@ -295,7 +301,7 @@ function bs3Pose(e,s){ const {ph=0,mv=0,kind,f=0}=s, o=e.o, st=bs3State(), F=st.
     L.rotation.z=a; u.knee.rotation.z=k; u.ank.rotation.z=-(a+k)*.85*(1-ly); L.rotation.x=-side*Math.min(.38,.1+cr*.22)*(1-run)*(1-ly);
     const y=(1.45*Math.cos(a)+1.45*Math.cos(a+k))*Math.cos(L.rotation.x)+.22; if(!(lk>.2&&i===0)) low=Math.min(low,y); });
   if(ly>.01) low=bs3Lerp(low,2.9,ly); for(const L of e.legs) L.position.y=low; e.up.position.y=low;
-  e.body.rotation.z=ly*1.2; const dy=o.type==='player'&&o.role==='P'?bs3Rubber(me):0, gy=bs3Ground(me.x,me.y+dy)/S; e.g.position.z=v3Z(me.y+dy); // on the rubber
+  e.bs.ly=ly; e.bs.lk=lk; e.bs.cr=cr; e.body.rotation.z=ly*1.2; const dy=o.type==='player'&&o.role==='P'?bs3Rubber(me):0, gy=bs3Ground(me.x,me.y+dy)/S; e.g.position.z=v3Z(me.y+dy); // on the rubber
   e.body.position.y=gy+ly*.45; if(e.ring) e.ring.position.y=.06+gy;
   if(lk>.01||arm!=null) busy=true; return busy||!!(G.A&&G.A.playing); }
 // The way a batter or coach away from home plate hits: along their first ground ball or fly ball, else to the outfield.

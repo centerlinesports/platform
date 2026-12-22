@@ -239,17 +239,20 @@ const OFF_JERSEY='#fafafb', V3_HOLD=.27; // V3_HOLD: the part of a shot's time t
 function v3StripeMat(){ if(!V3.stripeMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=64; cv.height=8; const x=cv.getContext('2d'); x.fillStyle='#f8fafc'; x.fillRect(0,0,64,8); x.fillStyle='#111827'; for(let i=0;i<64;i+=16) x.fillRect(i,0,8,8);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(2,1); V3.stripeMat=new T.MeshLambertMaterial({map:t}); } return V3.stripeMat; }
 export const v3Size=()=>1.25*(SCENE3D.scale||1)*Math.max(.7,+G.settings.size||1); // scale: drill units per foot (volleyball's are 12 cm)
-// sub: a first name drawn under the pill (Player labels "… + first name below"), as on the flat rink.
-export function v3Label(text,bg,inv=1,sub=''){ const T=V3.T, cv=document.createElement('canvas'), x=cv.getContext('2d'), fs=44, nf=`700 34px -apple-system,Helvetica,Arial,sans-serif`;
-  x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; let w=Math.max(64,Math.ceil(x.measureText(text).width)+34);
-  if(sub){ x.font=nf; w=Math.max(w,Math.ceil(x.measureText(sub).width)+20); } const H=sub?106:64; cv.width=w; cv.height=H;
-  x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; x.fillStyle=bg; x.strokeStyle='rgba(255,255,255,.95)'; x.lineWidth=5;
-  const pl=sub?Math.max(64,Math.ceil(x.measureText(text).width)+34):w, px=(w-pl)/2;
-  x.beginPath(); x.roundRect?x.roundRect(px+3,3,pl-6,58,26):x.rect(px+3,3,pl-6,58); x.fill(); x.stroke();
-  x.fillStyle=textOn(bg); x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,w/2,34);
-  if(sub){ x.font=nf; x.lineJoin='round'; x.lineWidth=7; x.strokeStyle='rgba(17,24,39,.85)'; x.strokeText(sub,w/2,86); x.fillStyle='#fff'; x.fillText(sub,w/2,86); }
+// sub: a first name with the number (Player labels "… + first name below"), dark on white so it reads on any
+// surface. Settings → Playback → 3D view → Player names: a white tag under the pill, or one pill with both.
+export const v3NameStyle=()=>G.settings.name3d==='pill'?'pill':'tag';
+export function v3Label(text,bg,inv=1,sub=''){ const T=V3.T, cv=document.createElement('canvas'), x=cv.getContext('2d'), ff='-apple-system,Helvetica,Arial,sans-serif', tf=`800 44px ${ff}`, pill=sub&&v3NameStyle()==='pill', nf=`700 ${pill?40:38}px ${ff}`;
+  x.font=tf; const pw=Math.max(64,Math.ceil(x.measureText(text).width)+34); let nw=0; if(sub){ x.font=nf; nw=Math.ceil(x.measureText(sub).width); }
+  const w=pill?pw+nw+34:sub?Math.max(pw,nw+36):pw, H=sub&&!pill?118:64, ink=textOn(bg), edge=ink==='#fff'||ink==='#ffffff'?bg:'#334155'; cv.width=w; cv.height=H; // a white or yellow team gets a gray outline
+  const box=(X,Y,W,h,r)=>{ x.beginPath(); x.roundRect?x.roundRect(X,Y,W,h,r):x.rect(X,Y,W,h); }, put=(t,f,c,X,Y)=>{ x.font=f; x.fillStyle=c; x.fillText(t,X,Y); };
+  x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=5;
+  if(pill){ box(3,3,w-6,58,26); x.fillStyle='#fff'; x.fill(); x.save(); x.clip(); x.fillStyle=bg; x.fillRect(0,0,pw,64); x.restore(); box(3,3,w-6,58,26); x.strokeStyle=edge; x.stroke();
+    put(text,tf,ink,pw/2+2,34); put(sub,nf,'#0f172a',(pw+w)/2-3,34); }
+  else { if(sub){ box((w-nw-32)/2+2.5,66.5,nw+27,46,12); x.fillStyle='#fff'; x.fill(); x.strokeStyle=edge; x.stroke(); put(sub,nf,'#0f172a',w/2,91); }
+    box((w-pw)/2+3,3,pw-6,58,26); x.fillStyle=bg; x.fill(); x.strokeStyle='rgba(255,255,255,.95)'; x.stroke(); put(text,tf,ink,w/2,34); }
   const tex=new T.CanvasTexture(cv); tex.colorSpace=T.SRGBColorSpace; const sp=new T.Sprite(new T.SpriteMaterial({map:tex,sizeAttenuation:false,depthTest:false,transparent:true}));
-  sp.renderOrder=10; sp.userData.aspect=w/64; sp.userData.hk=H/64; sp.userData.inv=inv; sp.userData.sub=sub; if(sub) sp.center.set(.5,1-32/H); v3LabelOne(sp); return sp; }
+  sp.renderOrder=10; Object.assign(sp.userData,{aspect:w/64,hk:H/64,inv,sub,nameStyle:sub?v3NameStyle():''}); sp.center.set(.5,1-32/H); v3LabelOne(sp); return sp; }
 // The first name under a player's 3D label, when Player labels asks for names and the player has one.
 export const v3SubName=o=>o&&o.type==='player'&&showName()?firstName((rosterOf(o)||{}).name):'';
 // Labels keep the same size on screen (about 20 px tall) however far the camera is.
@@ -319,7 +322,7 @@ function v3Ghost(i,puck){ let e=V3.ghosts[i]; if(e&&e.puck!==puck){ V3.group.rem
 /* ---- each frame: put everything where the flat animation has it ---- */
 const v3Ang=(a,b,k)=>{ let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
 function v3Sync(){
-  const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+JSON.stringify(G.settings.roster||{})+G.settings.size+G.settings.labelMode+v3Look()+!!V3.model+!!V3.hd+!!V3.ath+G.settings.face3d+v3Q()+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
+  const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+JSON.stringify(G.settings.roster||{})+G.settings.size+G.settings.labelMode+v3Look()+!!V3.model+!!V3.hd+!!V3.ath+G.settings.face3d+G.settings.name3d+v3Q()+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
   if(sig!==V3.sig){ V3.sig=sig; V3.texDirty=true; v3Rebuild(); }
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;

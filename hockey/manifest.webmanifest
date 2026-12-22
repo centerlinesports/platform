@@ -2,7 +2,7 @@
   "id": "hockey.html",
   "name": "Hockey Practice Planner",
   "short_name": "Hockey Plans",
-  "description": "Draw, save, and animate hockey practice plans on an NHL rink.",
+  "description": "Draw, save, and animate hockey practice plans on an NHL rink, for coaches and officials.",
   "start_url": "hockey.html",
   "scope": "./",
   "display": "standalone",
