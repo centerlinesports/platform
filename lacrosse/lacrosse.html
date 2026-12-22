@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-const APP_VERSION='2026.12.21.23';
+const APP_VERSION='2026.12.21.24';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -3541,6 +3541,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.24',only:'lacrosse',items:()=>[
+    '♂ Men, ♀ Women or ⚥ Mixed players in the 3D view: tap the button in the camera bar. Men and Women also switch to their own field lines, and in Mixed the even numbers are women. The 🥍 button now changes only the field lines.']},
   {v:'2026.12.21.23',only:'lacrosse',items:()=>[
     '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with real goals and nets. Players cradle, pass, catch, scoop, dodge and shoot with their sticks, and the ball flies from pocket to pocket. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
     '🥍 Boys, Girls or Both: tap the button at the end of the camera bar to change the field lines, the gear and the stick lengths together.']},
