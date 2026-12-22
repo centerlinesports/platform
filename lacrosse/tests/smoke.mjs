@@ -413,6 +413,10 @@ for (const dev of DEVICES) {
       ok(/Goalie/.test(s.bar) && /Boys/.test(s.bar) && /Lifelike/.test(s.bar) && s.sticks === 4 && s.held === 1 && s.len === 6, JSON.stringify(s));
       const seek = async (si, k) => { await page.evaluate(([si, k]) => { animInit(); A.si = si; A.t = A.steps[si].dur * k; A.playing = false; animDraw(); }, [si, k]); await page.waitForTimeout(500);
         return page.evaluate(() => { const b = [...V3.objs.values()].find(e => e.o.type === 'puck').g, m = b.userData.lx3.m, id = [...lx3Now().held.keys()][0]; return { shown: m.visible, y: m.position.y, x: b.position.x + m.position.x + SCENE3D.w / 2, who: id && drill.objects.find(o => o.id === id).num, pocket: id && V3.objs.get(id).st.ball.visible }; }); };
+      // The ball is real size close up, and never smaller than a dot from far away.
+      const ballR = await page.evaluate(() => { const T = V3.T, sc = new T.Scene(), b = SCENE3D.ball({ type: 'puck' }), m = b.userData.lx3.m, c = V3.cam.clone(); sc.add(b); m.position.set(0, LX3_BALL, 0);
+        const at = d => { c.position.set(0, d, .01); c.lookAt(0, 0, 0); c.updateMatrixWorld(); m.updateMatrixWorld(true); m.onBeforeRender(V3.R, sc, c); return m.userData.r; }; return [at(5), at(400), LX3_BALL / v3Size()]; });
+      ok(Math.abs(ballR[2] - .104) < .002 && Math.abs(ballR[0] - ballR[2] * .725) < .003 && ballR[1] > ballR[0] * 2 && ballR[1] <= .3, 'ball size: ' + ballR);
       const a = await seek(0, .5), b = await seek(1, .6), c = await seek(2, .02), n = await seek(2, 1);
       ok(!a.shown && a.who === 1 && a.pocket, 'cradling: ' + JSON.stringify(a));
       ok(b.shown && b.y > 3 && !b.who, 'pass in the air: ' + JSON.stringify(b));
