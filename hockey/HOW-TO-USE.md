@@ -340,7 +340,7 @@ Under **This drill** in the Plans panel, paste a **Video link** (YouTube or any 
 | **Skate** | Solid line with arrow | Skate forward without the puck |
 | **With puck** | Wavy line with arrow | Skate carrying the puck |
 | **Backward** | C-cuts: short curved strokes that take turns on each side, with arrow | Skate backward |
-| **Back + puck** | The same C-cuts with a puck dot where the curves meet | Skate backward carrying the puck |
+| **Back + puck** | The same C-cuts with a small puck dot in the middle of every other one | Skate backward carrying the puck |
 | **Pass** | Dashed line with arrow | Pass |
 | **Board pass** | Dash-dot line with a small ring where it hits the boards | Pass off the boards. Tap a point on the boards between the start and end. |
 | **Shot** | Double line with arrow | Shot |

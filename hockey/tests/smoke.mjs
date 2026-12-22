@@ -939,8 +939,8 @@ for (const dev of DEVICES) {
       G.A = { steps: buildTimeline(), si: 0, t: 99 }; computeFrame(); o.f = G.frame.pos.f; o.k = G.frame.pos.k; G.A = null; G.frame = null; G.drill = was; refresh();
       o.tools = TOOL_GROUPS.find(g => g.id === 'skating').tools.join(); return o; });
     ok(r.back.arcs > 10 && r.back.dots === 0, 'arcs, no dots: ' + JSON.stringify(r.back));
-    ok(r.puck.arcs > 8 && r.puck.dots === r.puck.arcs - 1, 'a puck dot on every arc but the last: ' + JSON.stringify(r.puck));
-    ok(r.rough.every(q => q.arcs >= 2 && !q.bad), 'tight and tiny lines draw: ' + JSON.stringify(r.rough));
+    ok(r.puck.arcs === r.back.arcs && r.puck.dots === Math.floor((r.puck.arcs - 1) / 2), 'the same arcs, a puck dot in every other one: ' + JSON.stringify(r.puck));
+    ok(r.rough.every((q, i) => q.arcs >= 2 && !q.bad && (i % 2 ? q.dots >= 1 : !q.dots)), 'tight and tiny lines draw: ' + JSON.stringify(r.rough));
     ok(r.f.x > 79 && r.k.x > 79, 'the puck goes with the skater: ' + JSON.stringify([r.f, r.k]));
     ok(r.tools === 'skate,carry,back,backpuck', 'menu order: ' + r.tools);
   });

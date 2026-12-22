@@ -162,12 +162,12 @@ export function lineMarkup(l,o={}){
   else if(l.kind==='bank') b+=`<path d="${P(off(()=>0,0.5))}" ${st(w,'butt')} stroke-dasharray="${R1(w*5)} ${R1(w*1.6)} ${R1(w*1.1)} ${R1(w*1.6)}"/>`+l.points.slice(1,-1).map(q=>`<circle cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(w*1.3)}" fill="none" stroke="${c}" stroke-width="${R1(w*.6)}"/>`).join('');
   // Backward: C-cuts, the mark on USA Hockey's officiating sheets. Separate flat-ended arcs take turns
   // on each side of the path, half a step (per) apart. A whole number of arcs is fitted to the line, and
-  // a short line thins out so the arrowhead doesn't cover it. With the puck, the arcs are
-  // longer (pk) and each but the last (the arrowhead is there) ends in a puck dot, so the dots stay clear on a phone.
-  else if(bk){ const pk=l.kind==='backpuck'?1.3:1, per0=(w*8+1)*pk, n=Math.max(2,Math.round((bodyEnd/per0-.68)*2)+1), per=bodyEnd/((n-1)/2+.68), k0=Math.min(per,per0), len=per*.68;
+  // a short line thins out so the arrowhead doesn't cover it. With the puck, every other arc has a small
+  // puck dot under it, on the path itself; the last arc has none (the arrowhead is there).
+  else if(bk){ const per0=w*8+1, n=Math.max(2,Math.round((bodyEnd/per0-.68)*2)+1), per=bodyEnd/((n-1)/2+.68), k0=Math.min(per,per0), len=per*.68;
     let d='', dots=''; for(let i=0;i<n;i++){ const a=[], side=i%2?1:-1; for(let j=0;j<=10;j++){ const p=at(S,Math.min(bodyEnd,i*per/2+len*j/10)), f=side*k0*(.1+.21*Math.sin(Math.PI*j/10)); a.push({x:p.x-p.ty*f,y:p.y+p.tx*f}); } d+=P(a);
-      if(l.kind==='backpuck'&&i<n-1){ const e=a[10]; dots+=`<circle cx="${R1(e.x)}" cy="${R1(e.y)}" r="${R1(k0*.19)}" fill="${c}"/>`; } }
-    b+=`<path d="${d}" ${st(k0/pk*.12,'butt')}/>`+dots; }
+      if(l.kind==='backpuck'&&(n<3?!i:i%2&&i<n-1)){ const e=at(S,i*per/2+len/2); dots+=`<circle cx="${R1(e.x)}" cy="${R1(e.y)}" r="${R1(k0*.125)}" fill="${c}"/>`; } }
+    b+=`<path d="${d}" ${st(k0*.12,'butt')}/>`+dots; }
   else if(l.kind==='carry'){ const per=w*5+1.2; b+=`<path d="${P(off(d=>amp*Math.sin(2*Math.PI*d/per)*Math.max(0,Math.min(1,d/1.2,(bodyEnd-d)/1.2)),0.2))}" ${st(w)}/>`; }
   else if(l.kind==='shot'){ const g=w*0.95; b+=`<path d="${P(off(()=>g,0.5))}" ${st(w*0.75)}/><path d="${P(off(()=>-g,0.5))}" ${st(w*0.75)}/>`; }
   else b+=`<path d="${P(off(()=>0,0.5))}" ${st(w)}/>`;
