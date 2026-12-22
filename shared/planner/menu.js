@@ -392,7 +392,7 @@ export const CHANGES=[
   {v:'2026.12.22.14',items:()=>[
     ...(SPORT.id==='hockey'?['⛸ Backward skating is now drawn as C-cuts, like on USA Hockey\'s officiating sheets. New: Back + puck, the same line with puck dots, for skating backward with the puck. Your saved drills show the new look by themselves.']:[]),
     '╱ Line or Free: pick Line at the start of the line bar and your next lines are perfectly straight, or Free to draw them by hand as before. The app remembers your pick.',
-    '━ Line width on the line bar: four buttons beside Color, from normal to extra thick, for the next line you draw or the one you selected. On an iPhone they are inside Color.']},
+    '━ Line width on the line bar: four buttons beside Color, from normal to extra thick, for the next line you draw or the one you selected. On a phone they are inside Color.']},
   {v:'2026.12.22.13',items:()=>[
     '🔎 Lots of plans? Past 10, the Plans panel gets a search box (names, dates, drills and notes) and sorts itself: what is coming up first, past practices folded by month.',
     '★ Star the plans you reuse and they stay near the top.',

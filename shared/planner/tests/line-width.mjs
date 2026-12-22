@@ -3,8 +3,8 @@
 //   import { lineWidth } from '../../shared/planner/tests/line-width.mjs';
 // Sets the width of the next line and of a selected one, checks the bar still fits, then undoes it all.
 export async function lineWidth(page, ok) {
-  const narrow = await page.evaluate(() => innerWidth <= 400);
-  const set = async v => { // on the bar, behind the ━ button (up to 760px) or in Color (up to 400px)
+  const narrow = await page.evaluate(() => innerWidth <= 600);
+  const set = async v => { // on the bar, behind the ━ button (up to 760px) or in Color (up to 600px)
     if (narrow) { await page.click('#ctx [data-act=ctxPop][data-v=color]'); return page.click(`#ctxPop .cplw [data-act=lineW][data-v="${v}"]`); }
     if (await page.isVisible('#ctx .lwp')) { await page.click('#ctx .lwp'); return page.click(`#ctxPop [data-act=lineW][data-v="${v}"]`); }
     return page.click(`#ctx .lws [data-v="${v}"]`); };

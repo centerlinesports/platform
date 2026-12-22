@@ -192,8 +192,8 @@ export function renderCtx(){
 export const endIc=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[1];
 export const endName=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[2];
 export const pickH=(v,inner,title,solid,noCaret)=>`<button class="mk${solid?' mki':''}${G.ctxPop===v?' open':''}" data-act="ctxPop" data-v="${v}" title="${esc(title)}" aria-label="${esc(title)}" aria-haspopup="true" aria-expanded="${G.ctxPop===v}">${inner}${noCaret?'':'<span class="cv" aria-hidden="true">▾</span>'}</button>`;
-// ━ Line width: four sizes on the line bar. On a phone they sit behind one button (popover 'width'),
-// and on the narrowest ones (400px or less) in the Color popover, so the bar still fits.
+// ━ Line width: four sizes on the line bar. On a narrow window they sit behind one button (popover 'width'),
+// and on phones (600px or less) in the Color popover, so the bar still fits.
 // The Transform slider sets anything in between (l.width, 1 = normal). Lanes have their own width handle.
 export const LINE_WIDTHS=[[1,'Normal'],[1.5,'Medium'],[2,'Thick'],[2.5,'Extra thick']];
 const wIc=v=>`<i class="wbar" style="height:${Math.round(v*4-1.5)}px"></i>`;
@@ -269,7 +269,8 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctxPop .cpacts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:10px}
 #ctx .cta{display:none;font-weight:800}#ctx .cpal{font-size:17px;line-height:1}#ctx .crole{font-weight:800;min-width:14px;text-align:center}#ctx .ctn{max-width:110px;overflow:hidden;text-overflow:ellipsis}#ctx .cxw{display:contents}#ctx #ctxText{max-width:200px;font-size:16px}
 #ctxPop .cproles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;min-width:min(260px,calc(100vw - 40px))}#ctxPop .cproles button{min-height:40px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;font:inherit;font-weight:700;font-size:14px;color:inherit;cursor:pointer}#ctxPop .cproles button.on{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff}#ctxPop .cpnarrow{display:none}#ctxPop .cdot{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #94a3b8}
-@media (max-width:400px){#ctx .lwp{display:none}#ctxPop .cplw{display:block;margin-top:12px}#ctxPop .cpnarrow:not(.cplw){display:flex}#ctx .ctn{display:none}#ctx .cta{display:inline}#ctx #ctxText{max-width:110px}#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
+@media (max-width:600px){#ctx .lwp{display:none}#ctxPop .cplw{display:block;margin-top:12px}#ctx .cxn:not(.cxw){display:none}}
+@media (max-width:400px){#ctxPop .cpnarrow:not(.cplw){display:flex}#ctx .ctn{display:none}#ctx .cta{display:inline}#ctx #ctxText{max-width:110px}#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
 document.head.append(cpCss);
 export function objColorsH(o){ return `<div class="swatches">${PAINT.map(c=>`<button class="sw ${o.color===c?'on':''}" data-act="oColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw" title="Any color" style="width:28px;height:28px"><input type="color" id="oPick" value="${o.color||'#1d4ed8'}"></label><button class="chip" data-act="oColor" data-v="" title="Back to the normal color">↺</button></div>`; }
 export function bindXSlider(){ ctxEl.querySelectorAll('.xr').forEach(r=>{ let pushed=false;
