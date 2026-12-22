@@ -82,6 +82,7 @@ import '../../shared/planner/level.js';
 import './signal3d.js';
 import './show3d.js';
 import './showcall.js';
+import './offshare.js';
 import './quizdata.js';
 import './quiz.js';
 import './officials.js';

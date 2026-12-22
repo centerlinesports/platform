@@ -544,9 +544,9 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 
 **Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down, with the hanging lights and scoreboard hidden so nothing covers the players. In **Half** and **Zone** drills the views start on that part of the rink.
 
-**🦓 Referees and linesmen in 3D:** in the 🎮 Game look they are real-looking people, men and women, in a striped sweater, black trousers and a black helmet with a half shield. The referee wears orange armbands; the linesman wears none. Neither has a number. They stand and skate upright with their eyes on the puck, and only the one dropping the puck bends. Each one keeps the same face every time. The first drill that shows one downloads about 2 to 4 MB, so open it once with internet; after that it works offline. Until then you may see a simpler striped official.
+**🦓 Referees and linesmen in 3D:** in the 🎮 Game look they are real-looking people, men and women, in a striped sweater, black trousers and a black helmet with a half shield. The referee wears orange armbands; the linesman wears none. Neither has a number. They stand and skate upright, always facing the play: forward toward it, backward away from it. Only the one dropping the puck bends. Each one keeps the same face every time. The first drill that shows one downloads about 2 to 4 MB, so open it once with internet; after that it works offline. Until then you may see a simpler striped official.
 
-**🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official gets set and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the official's hand. **⚙︎ Settings → Playback → 🧊 3D view → Faceoff official** picks how they set: **USA Hockey** (both hands on the knees, then drop) or **NHL** (knees bent, the puck shown over the dot).
+**🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official gets set and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the official's hand. **⚙︎ Settings → Playback → 🧊 3D view → Faceoff official** picks how they set: **USA Hockey** (as the officials manual shows it: back straight, knees slightly bent, the puck in the left hand by the hip, then the arm goes out and down) or **NHL** (knees bent, the puck shown over the dot).
 
 **👁 A player's eyes:** tap any player (or the coach, ref or linesman) on the 3D ice, or tap **👁 Player** and then a player. The camera rides along at their helmet with a wide lens and looks the way they skate (the way they face on Backward lines), so you see the drill the way that player will: where the pass comes from, where the defender is, where the net is. The button shows who you are riding with (for example **👁 F1**). Drag to look around (over your shoulder, at the puck); double-click or double-tap to look straight ahead again. Tap another player to switch, or **TV**, **End**, **Goalie** or **Top** to leave.
 
@@ -1288,7 +1288,8 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 - **Face-off spots:** tap the spot on the rink, or tap **Pick from a list**.
 - **Add a question to your own drill:** in **This drill**, tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
 - Pressing **▶︎ Play** while a question is up skips it.
-- Questions are saved with your plans and backups. They are not sent in a share link yet.
+- Questions are saved with your plans and backups.
+- **Sharing:** when you share a drill or plan that has questions, you choose: **🙋 With the questions** or **▶︎ Only the drill**. **📤 Send to team** has a tick box for it. The 🌐 drill exchange does not carry questions.
 
 ### Show me the call
 @video tutorials/of-show
@@ -1296,7 +1297,8 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 Tap **👁 Show me the call** and the same plays run without a question: the officials make the call.
 
 - **Offside:** the linesman blows the whistle, points to the blue line, then to the face-off spot.
-- **Icing:** one linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
+- **A possible icing:** the back linesman calls “Icing!” and raises an arm, with a short close-up. If the front linesman waves it off (“No!”), the back linesman’s arm comes down and play goes on.
+- **Icing:** the front linesman blows the whistle with an arm up. One linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
 - **Penalties:** the referee skates to the penalty bench, the view moves in close for the signal, and a voice reads out the call, like "Red, number 24. Two minutes, hooking."
 - **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In ten plays there is nothing to signal, so you just see the answer.
 - **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing.

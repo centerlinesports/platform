@@ -16,7 +16,7 @@ import { applyView, refresh, renderAll, renderAnimBar, renderCtx, closePop, ctxP
 import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
 import { openLastTeam, openParentShare, pvBack, pvClose, pvGo, pvPreview, pvShare, pvStop, pvSyncSetup, pvWatch } from './parents.js';
 import { samplePlan } from 'sport/samples.js';
-import { openClaudeLinks, openPasteLink, pasteLinkGo, shareDrill, sharePlan, sharedInto, sharedPlanKeep, sharedPlanOpen, sharedPlanRemove } from './share.js';
+import { openClaudeLinks, openPasteLink, pasteLinkGo, shareCalls, shareDrill, sharePlan, sharedInto, sharedPlanKeep, sharedPlanOpen, sharedPlanRemove } from './share.js';
 import { SPORT } from 'sport/sport.js';
 import { board, canEdit, ctxEl, getSel, menu, modal, stage } from './state.js';
 import { save, saveNow, touch } from './storage.js';
@@ -105,7 +105,7 @@ export const ACT={
   libFilter:b=>{ const t=b.dataset.v; G.libTags=G.libTags.includes(t)?G.libTags.filter(x=>x!==t):[...G.libTags,t]; renderLibList(); },
   libAdd:b=>libAdd(b.dataset.id),
   libDel:b=>{ const x=G.db.library.find(e=>e.id===b.dataset.id); if(!x||!confirm(`Delete “${x.drill.name}” from the library? Drills already in plans are not affected.`)) return; G.db.library=G.db.library.filter(e=>e!==x); saveNow(); renderLibList(); },
-  shareDrill, sharePlan, openLink:openPasteLink, claudeLinks:openClaudeLinks, sharedPlanOpen, sharedPlanKeep, sharedPlanRemove,
+  shareDrill, sharePlan, shareCalls, openLink:openPasteLink, claudeLinks:openClaudeLinks, sharedPlanOpen, sharedPlanKeep, sharedPlanRemove,
   copyShare:async()=>{ const t=$('#shareUrl'); try{ await navigator.clipboard.writeText(t.value); toast('Link copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Link copied'); } },
   pasteGo:pasteLinkGo,
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),

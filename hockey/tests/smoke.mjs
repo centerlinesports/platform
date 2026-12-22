@@ -1357,11 +1357,23 @@ for (const dev of DEVICES) {
       let now = performance.now(), raf = [], id = 1e6; const T = []; performance.now = () => now; window.requestAnimationFrame = f => raf.push(f);
       window.setTimeout = (f, ms = 0) => { T.push({ f, at: now + ms, id: ++id }); return id; }; window.clearTimeout = i => { const k = T.findIndex(x => x.id === i); if (k >= 0) T.splice(k, 1); };
       const step = () => { now += 40; for (const d of T.filter(x => x.at <= now)) { T.splice(T.indexOf(d), 1); d.f(); } const r = raf; raf = []; for (const f of r) f(now); };
-      let n = 0; const bad = [];
-      for (const e of CALL_DRILLS.filter(e => e.drill.calls[0].act)) { ofShowStop(); G.drill = clone(e.drill); resetEditor(); renderAll(); animReset(true); animPlay(); n++;
-        let i = 0; while (i++ < 2400 && !(OFW.s && OFW.s.end)) step(); if (!OFW.s || !OFW.s.end) bad.push(e.id + ' never ends'); else if (OFW.s.evs.filter(x => x.w).length > 1) bad.push(e.id + ' whistles'); }
+      let n = 0; const bad = [], said = [];
+      for (const e of CALL_DRILLS) { ofShowStop(); G.drill = clone(e.drill); resetEditor(); renderAll(); animReset(true); animPlay(); n++;
+        let i = 0; while (i++ < 3000 && !(OFW.s && OFW.s.end)) step(); if (!OFW.s || !OFW.s.end) bad.push(e.id + ' never ends'); else if (OFW.s.evs.filter(x => x.w).length > 1) bad.push(e.id + ' whistles');
+        const v = OFW.s ? OFW.s.evs.map(x => x.voice).filter(Boolean) : [], c = e.drill.calls[0]; said.push(...v);
+        if (c.show === 'ice' && v[0] !== 'Icing!') bad.push(e.id + ' not called'); if (c.show === 'noice') { const l = OFW.s.evs[OFW.s.evs.length - 1]; if (v.join() !== 'Icing!,No!' || l.o.tag !== 'L2' || l.sig) bad.push(e.id + ' not waved off'); } }
+      // Penalties the manual's way: color, number, foul at the stop; the minutes only at the bench.
+      for (const v of said) if (/minutes/.test(v) && !/^(Red|Blue)( bench minor|, number \d+)/.test(v)) bad.push(v);
+      // Officials never turn their backs: skating away from the players is backward, toward them forward.
+      G.A = null; const ref = { x: 100, y: 40 }; G.drill = { objects: [{ id: 'p1', type: 'player', team: 'A', role: 'F', num: 1, x: 20, y: 40 }], lines: [] }; const F = { pos: {}, ghosts: [] };
+      const a = V3.offWay({}, { x: 101, y: 40 }, ref, F), b = V3.offWay({}, { x: 99, y: 40 }, ref, F); if (!a.back || b.back || Math.cos(a.a) > -.8 || Math.cos(b.a) > -.8) bad.push('facing');
       return { n, bad }; });
-    await q.close(); ok(acts.n > 100 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    await q.close(); ok(acts.n === 191 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    // 🔗 A shared play: the questions go along only when asked for, and somebody else's text comes out clean.
+    const sh = await p.evaluate(async () => { const bad = []; for (const e of CALL_DRILLS) { const w = await readDrillCode(await drillLink(e.drill, true)), o = await readDrillCode(await drillLink(e.drill)); if (JSON.stringify(w.calls) !== JSON.stringify(e.drill.calls) || o.calls) bad.push(e.id); }
+      const d = clone(CALL_DRILLS[0].drill); d.calls = [{ after: 1, q: '<img src=x>', opts: ['A"', 'B'], ans: 1, why: '', sig: 'x', show: 'pen' }]; const c = (await readDrillCode(await drillLink(d, true))).calls[0]; if (/[<>"]/.test(c.q + c.opts) || c.show || c.sig || c.ans !== 1) bad.push('clean');
+      const was = G.drill; G.drill = d; await shareDrill(); if (document.querySelectorAll('[data-act=shareCalls]').length !== 2) bad.push('not asked'); closeModal(); G.drill = was; return bad; });
+    ok(!sh.length, 'shared questions: ' + sh);
     await p.evaluate(async () => { closeModal(); await saveNow(); });
     await p.goto(p.url()); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
     ok(await p.evaluate(() => plan.officials && plan.drills.some(d => (d.calls || []).length)), 'calls are kept after a reload');

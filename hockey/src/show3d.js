@@ -28,15 +28,15 @@ export function o3Event(e,spots){ V3.offShow=e.drop?{[e.drop.id]:'drop'}:null; /
   if(sg==='offline') head=Math.atan2(v3Z(42.5)-oxPos(o).z,v3X(125)-oxPos(o).x); // along the blue line, across the ice
   else if((sg==='offspot'||sg==='offside')&&spot) head=oxDir(o,spot)+75*Math.PI/180; // the left arm points out to the side
   else if(e.to) head=oxDir(o,e.to)+(sg==='goal'?.42:0); else if(e.big) head=Math.PI/2; else if(e.mark&&e.hold){ const m=oxPos(e.mark), q=oxPos(o); head=Math.atan2(m.z-q.z,m.x-q.x); }
-  if(/washref|washout|offline|offside|offspot|^goal$/.test(sg||'')) for(const x of all) if(x!==o) sgGive(x.id,null); // the call is made: the other arm comes down
-  if(e.give) for(const x of [o,...(e.also||[])]) sgGive(x.id,'give',{loop:false}); else sgGive(o.id,sg||null,{loop:!!(e.big||e.hold||e.loop),head});
+  if(/washref|washout|offline|offside|offspot|^goal$/.test(sg||'')&&!e.keep) for(const x of all) if(x!==o) sgGive(x.id,null); // the call is made: the other arm comes down (keep: at its own moment)
+  if(e.give) for(const x of [o,...(e.also||[])]) sgGive(x.id,'give',{loop:false}); else if(!e.same) sgGive(o.id,sg||null,{loop:!!(e.big||e.hold&&!e.peek||e.loop),head}); // same: the arm is up already
   O3.shot=!(e.stop||e.w||e.hold||e.loop||e.cam||e.big||e.wide||sg==='offspot'||sg==='say'||e.give)?null:{e,o,head}; O3.cut=!!O3.shot; if(!O3.shot) V3.hide=null; }
 
 /* ---------------- the camera ---------------- */
 // What to look at and from which side, worked out again on every frame because the official may be skating.
 function oxShot(s){ const e=s.e, low=/kneeing|tripping/.test(e.sig||''), p=oxPos(s.o), h=s.head??oxHead(s.o), pts=[p]; let az=h+.45, phi=1.32;
   const at=e.to||O3.spots[0];
-  if(e.sig==='offspot'&&at){ const q={x:v3X(at[0]),z:v3Z(at[1])}, d=Math.hypot(q.x-p.x,q.z-p.z); if(d<75){ pts.push(q); phi=1.12; const a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; az=Math.sin(a)>0?a:a+Math.PI; } else { const b=Math.atan2(p.z-q.z,p.x-q.x); phi=1.2; az=b+(p.z*Math.cos(b)>0?-.45:.45); } } // far away: over the shoulder, toward the spot
+  if(e.sig==='offspot'&&at){ const q={x:v3X(at[0]),z:v3Z(at[1])}, d=Math.hypot(q.x-p.x,q.z-p.z); if(d<75){ pts.push(q); phi=1.12; const a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; az=Math.sin(a)>0?a:a+Math.PI; } else { const b=V3.objs.get(s.o.id); az=(b?-b.g.rotation.y:h)+.35; } } // far away: from the front, so the arm shows
   else if(e.wide){ az=Math.PI/2; phi=1; for(const x of e.also||[]) pts.push(oxPos(x)); for(const q of O3.spots.slice(0,1)) pts.push({x:v3X(q[0]),z:v3Z(q[1])}); }
   else if(e.big){ az=h+sgSide(e.sig)*.8; phi=1.42; } else if(e.follow){ az=Math.PI/2; phi=1.2; }
   else if(e.hold&&e.mark){ const q=oxPos(e.mark), a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; pts.push(q); phi=1.25; az=Math.sin(a)>0?a:a+Math.PI; }
@@ -54,7 +54,9 @@ V3.camMix=look=>{ const now=sgNow(), dt=Math.min(.1,Math.max(0,now-O3.t)); O3.t=
     if(O3.k<=0||!O3.eye||(O3.cut&&O3.k>.6&&Math.hypot(O3.aim.x-g.aim.x,O3.aim.z-g.aim.z)>45)){ O3.eye=g.eye; O3.aim=g.aim; } else { const q=1-Math.exp(-dt*(O3.shot.e.follow||O3.shot.e.cam?9:4.5)); O3.eye=oxTo(O3.eye,g.eye,q); O3.aim=oxTo(O3.aim,g.aim,q); } O3.cut=false; oxClear(O3.shot); if(Math.hypot(O3.eye.x-g.eye.x,O3.eye.z-g.eye.z)>.02) V3.moving=true; }
   O3.k=Math.max(0,Math.min(1,O3.k+(on?dt/1.1:-dt/1.1))); document.body.classList.toggle('of3close',O3.k>.5); if(O3.k<=0) return; if(O3.k<1){ V3.moving=true; }
   const k=oxEase(O3.k), c=V3.cam.position, eye=oxTo(c,O3.eye,k), aim=oxTo(look,O3.aim,k); O3.now={eye,aim}; c.set(eye.x,eye.y,eye.z); V3.cam.lookAt(aim.x,aim.y,aim.z); V3.dirty=true; };
-ACT.ofWide=()=>{ O3.shot=null; V3.hide=null; V3.dirty=V3.moving=true; };
+// Back to the whole rink: the button, and after a short look at one official (peek).
+export function o3Wide(){ O3.shot=null; V3.hide=null; V3.dirty=V3.moving=true; }
+ACT.ofWide=o3Wide;
 
 /* ---------------- on the ice ---------------- */
 function oxMat(c){ return new V3.T.MeshBasicMaterial({color:c,transparent:true,opacity:.8,depthWrite:false,side:2}); }
@@ -70,6 +72,6 @@ function oxFrame(F){ if(!O3.ev&&!O3.mk) return; const M=oxMarks(), e=O3.ev, now=
   { const p=e.point&&(e.to||O3.spots[0]), a=e.o&&oxPos(e.o), b=p&&{x:v3X(p[0]),z:v3Z(p[1])}, L=p?Math.hypot(b.x-a.x,b.z-a.z):0, n=p?Math.min(M.dash.length,Math.floor((L-9)/4)):0; M.dash.forEach((m,i)=>{ m.visible=i<n; if(i<n){ const k=(3.6+i*4)/L; m.position.x=a.x+(b.x-a.x)*k; m.position.z=a.z+(b.z-a.z)*k; m.rotation.z=-Math.atan2(b.z-a.z,b.x-a.x); m.material.opacity=.45+.4*Math.max(0,Math.sin(now*5-i*.7)); } }); }
   { const t=now-O3.t0; M.waves.forEach((m,i)=>{ const k=(t-i*.16)/.8, on=e.w&&k>0&&k<1; oxPut(m,e.o&&oxPos(e.o),on); if(on){ const r=3+k*7; m.scale.set(r,r,1); m.material.opacity=.8*(1-k); } }); }
   // The puck is in a linesman's hand while they bring it to the face-off, not on the ice.
-  if(O3.hand&&G.A){ const h=O3.hand(G.A), pk=h&&V3.objs.get(h.puck), a=h&&V3.objs.get(h.a), b=h&&h.b&&V3.objs.get(h.b); if(pk&&a&&a.arms){ const q=V3.offPuckAt(a); if(b&&b.arms) q.lerp(V3.offPuckAt(b),h.k); pk.g.position.set(q.x,q.y-.14,q.z); } }
+  if(O3.hand&&G.A){ const h=O3.hand(G.A), pk=h&&V3.objs.get(h.puck), a=h&&V3.objs.get(h.a), b=h&&h.b&&V3.objs.get(h.b); if(pk&&a&&a.arms){ const q=V3.offPuckAt(a); if(b&&b.arms) q.lerp(V3.offPuckAt(b),h.k); pk.g.position.set(q.x,q.y-.14*pk.g.scale.y,q.z); } }
   V3.moving=true; }
 { const was=SCENE3D.frame; SCENE3D.frame=F=>{ if(was) was(F); oxFrame(F); }; }
