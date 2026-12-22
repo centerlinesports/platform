@@ -261,7 +261,7 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 |---|---|---|
 | **Player** | Colored circle with a label (F1, D2, G1…) | Color shows the team. See the next section. |
 | **Coach** | Dark square labeled **CO** | A second coach is CO2, and so on. |
-| **Referee** | Black-and-white striped circle with an orange armband | Like an NHL referee. It can skate along a line like a player. In 🧊 3D it's a striped official labeled REF. |
+| **Referee** | Black-and-white striped circle with an orange armband | Like an NHL referee. It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
 | **Linesman** | Striped circle with a white center and **L** | Linesmen wear no armband. It can skate along a line like a player. |
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
@@ -479,7 +479,7 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 
 | Moment | What you hear |
 |---|---|
-| Start and end | A short ref tweet (or the coach's pea whistle, Settings → Playback → Start whistle) before the players move, a long blast when the drill ends, two quick tweets when ⟲ Loop starts it again |
+| Start and end | A short ref tweet (or the coach's pea whistle, Settings → Playback → Start whistle) before the players move, a long blast when the drill ends, two quick tweets when ⟲ Loop starts it again. In [Hockey Officiating](#20-hockey-officiating-referees-and-linesmen) there is one whistle at most: at the call, and none when the right call is play on |
 | Pass | Tape-to-tape. A pass longer than 60 ft is a hard pass, and a pass with a player across its path is a saucer (lift, then a flat landing). A board pass thumps the boards. |
 | Skating | Strides on the straight, quicker crossovers through turns, backward C-cuts, and the puck carrier stickhandling. A line with a stop end sprays snow; a long line without one ends in a glide. |
 | Shot | By distance: under 25 ft a wrist shot, 25 to 45 ft a snap shot, longer a slap shot (wind-up, crack, stick flex). One-timers crack with no wind-up. |
@@ -496,8 +496,8 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
-- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
-- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
@@ -514,7 +514,9 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 | **Detailed** | The same gear built from simple 3D shapes. Nothing extra to load. |
 | **Simple** | The original block figures. The fastest. |
 
-**Moves in Lifelike and Detailed:** players hold the stick with both hands. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. Skating hard without the puck, they let go with the bottom hand and swing that arm with the stride. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
+**🏷 Player names in 3D:** when **Player labels** (⚙︎ Settings → Teams) includes the first name, the 3D view shows it with the number, in dark letters on white so it stands out from the ice. Pick the look in **⚙︎ Settings → Playback → 🧊 3D view → Player names**: **White tag** (the default) puts the name under the number, and **One-line pill** puts it beside the number.
+
+**Moves in Game, Lifelike and Detailed:** players keep both hands on the stick the whole time, with or without the puck: skating forward, skating backward and stopping. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
 
 **🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead (it shows your team names, its clock counts down from the drill's minutes while the drill plays, stops when you pause and resets with ⏮, and when a Shot, Rebound or One-timer line ends in a net the shooter's team scores and **GOAL!** flashes), ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Quality: Low**, **Arena: Plain**, or **Players: Simple**. **Quality** (Auto, High, Medium, Low) sets how sharp the picture is, the ice mirror, shadows, skate marks and ice spray; Auto picks Medium on phones.
 
@@ -528,6 +530,8 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 | Back to the camera button's view | Double-click, or tap the button again | Tap the camera button again |
 
 **Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down, with the hanging lights and scoreboard hidden so nothing covers the players. In **Half** and **Zone** drills the views start on that part of the rink.
+
+**🦓 Referees and linesmen in 3D:** in the 🎮 Game look they are real-looking people, men and women, in a striped sweater, black trousers and a black helmet with a half shield. The referee wears orange armbands; the linesman wears none. Neither has a number. A referee waits with hands on hips, a linesman bends with hands on knees, and both keep their eyes on the puck. Each one keeps the same face every time. The first drill that shows one downloads about 2 to 4 MB, so open it once with internet; after that it works offline. Until then you may see a simpler striped official.
 
 **🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official leans in and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the referee's hand.
 
@@ -912,6 +916,7 @@ Details:
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
 | **Skating lines** (Playback) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
 | **Highlight** (Playback) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
+| **Player names** (Playback → 🧊 3D view) | How first names look in 3D: **White tag** under the number (default) or **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Plans panel** (Look) | **Button** (default): the panel stays beside the rink until you hide it with the sidebar button or ⌘\\. **Auto-hide**: the panel tucks away and slides out over the rink when you move the mouse to the left edge (or tap the sidebar button at the top left), and goes away again when you move off it. Wide screens only. |
 | **Password lock** | See below |
 
@@ -1272,7 +1277,14 @@ Some drills stop and ask: icing or no icing, offside or onside. Tap your answer 
 ### Signals
 @video tutorials/of-signals
 
-**✋ Signals** shows 28 signals as a moving figure with how to give each one. **🙋 Quiz me** shows ten and asks which is which.
+**✋ Signals** shows a real-looking referee or linesman giving each of the 28 signals, with how to do it.
+
+- **➰ Arrows: On / Off** shows or hides orange arrows that follow the hands. It is remembered on this device.
+- **Tap a signal** to pause it, and tap again to play.
+- The clips are kept for use without internet the first time you open Hockey Officiating online. If one can't play, a simple drawn figure shows instead.
+- With Low Power Mode or Reduce Motion on, each signal holds its finished pose until you tap it.
+
+**🙋 Quiz me** shows ten and asks which is which.
 
 ### Where the rules come from
 Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.

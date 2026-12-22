@@ -8,7 +8,9 @@ const CACHE = 'lacrosse-planner-v1';
 const APP = 'lacrosse.html';
 // three.js for the 🧊 3D view lives in /shared/ so every planner can use the same copy.
 const THREE = '../shared/vendor/three/three.min.js';
-const FILES = ['./', 'index.html', 'lacrosse.html', 'how-to.html', 'manifest.webmanifest', 'icon-rounded-512.png', 'apple-touch-icon.png', THREE];
+// The Lifelike 3D players' model (shared/planner/athlete3d.js), beside it.
+const MODEL = '../shared/vendor/models/athlete-lacrosse.glb';
+const FILES = ['./', 'index.html', 'lacrosse.html', 'how-to.html', 'manifest.webmanifest', 'icon-rounded-512.png', 'apple-touch-icon.png', THREE, MODEL];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -27,9 +29,12 @@ self.addEventListener('message', e => {
   if (e.data === 'hello' && pendingUpdate && e.source) e.source.postMessage({ type: 'update-ready' });
 });
 
-// The shared 3D engine sits outside this folder, so it is named here to be served from the cache offline.
-const SHARED = [THREE].map(f => new URL(f, location).pathname);
-const isApp = url => url.origin === location.origin && (url.pathname.startsWith(new URL('./', location).pathname) || SHARED.includes(url.pathname));
+// The shared 3D engine and model sit outside this folder, so they are named here to be served from the cache offline.
+const SHARED = [THREE, MODEL].map(f => new URL(f, location).pathname);
+// The Real players' files (lacrosse/src/human3d.js) are kept as they are first used, not up front: a coach who never
+// opens the 3D view doesn't download them.
+const HUMAN = new URL('../shared/vendor/models/human/', location).pathname;
+const isApp = url => url.origin === location.origin && (url.pathname.startsWith(new URL('./', location).pathname) || SHARED.includes(url.pathname) || url.pathname.startsWith(HUMAN));
 
 async function refresh(req, cached) {
   try {

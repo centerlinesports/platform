@@ -39,6 +39,7 @@ import * as tour_ from '../../shared/planner/tour.js';
 import * as bench_ from '../../shared/planner/bench.js';
 import * as landscape_ from '../../shared/planner/landscape.js';
 import * as scene3d_ from './scene3d.js';
+import * as human3d_ from './human3d.js';
 import * as back_ from '../../shared/planner/back.js';
 import * as review_ from '../../shared/planner/review.js';
 import * as send_ from '../../shared/planner/send.js';

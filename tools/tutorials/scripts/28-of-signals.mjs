@@ -3,15 +3,19 @@ import { officials, keepOrder, openBar } from './_officials.mjs';
 export default {
   ...officials, id: 'of-signals', order: 7,
   title: 'Signals and the quiz',
-  blurb: 'All 28 signals, moving, and a ten-question quiz.',
+  blurb: 'All 28 signals, given by a real-looking official, and a ten-question quiz.',
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
     await t.say('Open your plans, and tap Signals.');
     await openBar(t);
     await t.tap('#ofBar [data-act=ofSignals]', { after: 0.8 });
-    await t.say('There are 28. Each one moves the way you give it, with how to do it underneath.');
-    await t.hold(2);
+    await t.say('There are 28, each given by a referee or linesman, with how to do it underneath.');
+    await t.wait(1.5);
+    await t.say('The orange arrows follow the hands. Tap Arrows to turn them off, or on.');
+    await t.wait(1.5);
+    await t.tap('#modal [data-act=sgArrows]', { after: 1.2 });
+    await t.tap('#modal [data-act=sgArrows]', { after: 0.5 });
     await t.say('Play and line signals come first. Scroll down for the penalties.');
     await t.scrollTo( '.sgc:has([aria-label^="Tripping"])', 2.5);
     await t.hold(1);

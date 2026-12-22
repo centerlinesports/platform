@@ -26,6 +26,7 @@
       --glass-edge: rgba(255, 255, 255, .38);
       --shade: radial-gradient(120% 70% at 50% 45%, rgba(11, 31, 58, .35), rgba(6, 16, 32, .85));
       --wall: blur(22px) saturate(2.2) brightness(.6);
+      --floor: #07111f;
       --icon: clamp(56px, 17vw, 84px);
       --cols: 3;
     }
@@ -35,6 +36,7 @@
         --glass-edge: rgba(255, 255, 255, .6);
         --shade: linear-gradient(180deg, rgba(24, 78, 130, .55), rgba(79, 168, 216, .25) 50%, rgba(11, 31, 58, .6));
         --wall: blur(22px) saturate(2.4) brightness(.85);
+        --floor: #45546f;
       }
     }
     .stack { margin: 0 auto; }
@@ -45,7 +47,7 @@
       margin: 0;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", sans-serif;
-      background: var(--navy);
+      background: var(--floor);
       overflow: hidden;
       -webkit-user-select: none;
       user-select: none;
@@ -58,7 +60,9 @@
       transform: scale(1.3);
       filter: var(--wall);
     }
-    .shade { background: var(--shade); }
+    /* From the Home Screen, iPhones can end the page a little above the bottom edge. The wallpaper fades
+       into --floor, the page's own color, which fills what is left, so no band shows. */
+    .shade { background: linear-gradient(180deg, transparent 72%, var(--floor) 100%), var(--shade); }
     main {
       position: relative;
       height: 100%;
@@ -230,9 +234,20 @@
       .folder, .editing .icon { animation: none; }
       .launch { transition: none; }
     }
+    /* Ten apps: two rows of five where there is room for them. */
+    @media (min-width: 740px) { :root { --cols: 5; } }
+    /* Short phones: the four rows still fit with the title and the button. */
+    @media (max-width: 599px) and (max-height: 640px) and (orientation: portrait) {
+      :root { --icon: 50px; }
+      h1 { margin-bottom: 10px; }
+      .grid { gap: 10px 4px; }
+      .folder { padding: 14px 12px 12px; }
+      .foot { margin-top: 10px; }
+    }
     @media (max-height: 520px) and (orientation: landscape) {
       :root { --cols: 5; --icon: 54px; }
       h1 { font-size: 26px; margin-bottom: 10px; }
+      .label { font-size: 13px; }
       .grid { gap: 12px 4px; }
       .folder { padding: 16px 14px 12px; }
       .foot { margin-top: 10px; }
@@ -268,6 +283,7 @@
       // `updated` drives the blue dot: bump it when an app ships something worth noticing.
       var APPS = [
         { id: "hockey", name: "Hockey", href: "../hockey/hockey.html", icon: "../hockey/apple-touch-icon.png", updated: "2026-12-20" },
+        { id: "officiating", name: "Officiating", full: "Hockey Officiating", href: "../hockey/hockey.html?officials", icon: "../hockey/officials-180.png", updated: "2026-12-22" },
         { id: "soccer", name: "Soccer", href: "../soccer/soccer.html", icon: "../soccer/apple-touch-icon.png", updated: "2026-12-20" },
         { id: "football", name: "Football", href: "../football/football.html", icon: "../football/apple-touch-icon.png", updated: "2026-12-20" },
         { id: "basketball", name: "Basketball", href: "../basketball/basketball.html", icon: "../basketball/apple-touch-icon.png", updated: "2026-12-20" },
@@ -294,7 +310,8 @@
       var byId = {};
       APPS.forEach(function (a) { byId[a.id] = a; });
       var order = (store.order || []).filter(function (id) { return byId[id]; });
-      APPS.forEach(function (a) { if (order.indexOf(a.id) < 0) order.push(a.id); });
+      // A new app goes right after the one it follows in the list above; icons a coach has moved keep their order.
+      APPS.forEach(function (a, i) { if (order.indexOf(a.id) < 0) order.splice(i ? order.indexOf(APPS[i - 1].id) + 1 : 0, 0, a.id); });
 
       var grid = document.getElementById("grid");
       var stack = document.getElementById("stack");

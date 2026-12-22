@@ -362,7 +362,7 @@ const G = {};
 // The court drawing is in markup.js and the basketball-only controls are in ui.js.
 
 /* ================= sport pack: basketball ================= */
-const APP_VERSION='2026.12.21.28';
+const APP_VERSION='2026.12.22.5';
 // id names the saved data (IndexedDB 'basketballPlanner', localStorage 'basketballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Court: 94 × 50 feet drawn 200 units long (the length every planner uses), so FT units per foot.
@@ -3289,7 +3289,7 @@ $('#title').addEventListener('click',titleTap); $('#title2').addEventListener('c
 G.lastTab='teams';
 try{ G.lastTab=localStorage.getItem(DBNAME+'.tab')||'teams'; }catch(e){}
 // What each 3D look is called in Settings (rig3d.js v3Looks lists the ones this sport has).
-const V3_LOOK_TEXT={game:'🎮 Game (painted uniforms, game-style skating)',lifelike:'Lifelike (rigged 3D body)',detailed:'Detailed (helmets, numbered jerseys)',simple:'Simple (fastest)',sport:'Lifelike (real build, painted uniforms)'};
+const V3_LOOK_TEXT={real:'Real (human bodies and faces)',plus:'Lifelike+ (cloth folds, sunlight)',game:'🎮 Game (painted uniforms, game-style skating)',lifelike:'Lifelike (rigged 3D body)',detailed:'Detailed (helmets, numbered jerseys)',simple:'Simple (fastest)',sport:'Lifelike (real build, painted uniforms)'};
 const looks3=()=>window.V3&&V3.looks?V3.looks():[];
 const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,'Look'],['play','▶️','Playback'],['data','💾','Data & sync'],['ai','✨','AI key'],['lock','🔒','Lock']];
 // Tabs that became sections of another tab (Settings went from 7 tabs to 6 in v2026.12.19.x): tab, then the section to scroll to.
@@ -3330,7 +3330,9 @@ function openSettings(tab){
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
-   ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}</div>
+   ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
+   ${looks3().length>1?`<span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select>`:''}</div>
+  ${looks3().length>1?'<p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>':''}
   <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
@@ -3342,12 +3344,13 @@ function openSettings(tab){
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value; if($('#sAw')){ for(const k of ['A','B']){ const w=$('#s'+k+'w').value.trim(); t[k].word=w===t[k].name?'':w; const c2=$('#s'+k+'c2'); if(c2.dataset.set) t[k].color2=c2.value; } }
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value||G.settings.look3d; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value||G.settings.face3d; if($('#sWho3d')) G.settings.players3d=$('#sWho3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); V3.bar&&V3.bar(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value||G.settings.look3d; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value||G.settings.face3d; if($('#sName3d')) G.settings.name3d=$('#sName3d').value; if($('#sWho3d')) G.settings.players3d=$('#sWho3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); V3.bar&&V3.bar(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
   if($('#sLook3d')){ $('#sLook3d').value=looks3().includes(G.settings.look3d)?G.settings.look3d:looks3()[0]||''; $('#sFx3d').value=G.settings.fx3d===false?'off':'on';
     $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor';
+    if($('#sName3d')) $('#sName3d').value=G.settings.name3d==='pill'?'pill':'tag';
     if($('#sWho3d')) $('#sWho3d').value=(V3.who.find(w=>w[0]===G.settings.players3d)||V3.who[0])[0];
-    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sWho3d']) $(id)&&$(id).addEventListener('change',upd); }
+    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sName3d','#sWho3d']) $(id)&&$(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
@@ -3417,13 +3420,45 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.22.7',only:'hockey',items:()=>[
+  {v:'2026.12.22.12',only:'hockey',items:()=>[
     '🎬 <b>Officiating videos.</b> Hockey Officiating has its own short videos with a voice: getting started, icing and offside calls, adding your own call, 2, 3 and 4 officials, and the signals. Tap <b>🎬 Videos</b> in the Hockey Officiating box.']},
-  {v:'2026.12.22.4',only:'hockey',items:()=>[
+  {v:'2026.12.22.11',only:'hockey',items:()=>[
+    '✋ Real officials give the signals. All 28 signals in Hockey Officiating are now clips of a referee or linesman, in the Signals window, the quiz and after a call.',
+    '➰ Arrows show where the hands go. Turn them on or off at the top of the Signals window. Tap a signal to pause it.']},
+  {v:'2026.12.22.10',only:'lacrosse',items:()=>[
+    '🧍 Real players in the 🧊 3D view: men and women with human faces, skin tones, hair and hands closed on the stick, in helmets, gloves, goggles and kilts. The first time, they download about 3 MB (up to 6 MB for men and women together) and then work offline.',
+    '✨ Lifelike+ is new too: the Lifelike players with folds in the cloth and sunlight. Tap 🧍 in the 3D bar, or go to ⚙︎ Settings → Playback → 🧊 3D view, to pick Real, Lifelike+, Lifelike or Simple.',
+    '🥅 Goalies stand ready with both hands on an upright stick in every look. The stick goes to the shot, then comes back up.']},
+  {v:'2026.12.22.9',only:'soccer',items:()=>[
+    '🧍 Real players in the 🧊 3D view: human bodies, faces and hair for men and women, with folds in the shirts and shorts. They make every move the Lifelike players did.',
+    '📱 Tap 🧍 in the 3D bar for Lifelike or Simple if an older phone or tablet feels slow. The Real players download once (about 3 to 6 MB) and then work offline.']},
+  {v:'2026.12.22.8',only:'hockey',items:()=>[
+    '🏒 Both hands on the stick in 🧊 3D: players without the puck now skate forward, skate backward and stop with two hands on the stick, instead of letting go and swinging an arm.']},
+  {v:'2026.12.22.7',only:'hockey',items:()=>[
+    '🦓 Real referees and linesmen in 🧊 3D (🎮 Game look): human bodies and faces, men and women, in a striped sweater, black trousers, helmet with a half shield and a finger whistle. The referee wears orange armbands. They skate, wait at the line with hands on knees, watch the puck and drop it for faceoffs.']},
+  {v:'2026.12.22.6',only:'hockey',items:()=>[
     '🦓 Hockey Officiating, a separate planner for referees and linesmen. Open it from the Center Line Sports homepage or at centerlinesports.app/hockey/hockey.html?officials. It has 13 officiating drills (icing, no icing, offside, face-offs, goal line, penalties, and 2, 3 and 4 officials) and ready-made clinics. Your team plans stay as they are.',
     '🙋 Make the call: a play runs, then stops and asks you. Icing or no icing? Offside or onside? See the right call, the rule and the signal, and keep score. Add your own questions in This drill.',
     '✋ Signals: 28 USA Hockey signals, drawn and moving, with a quiz. Calls follow the 2025-29 USA Hockey rules.',
     'Officials in the 3D view no longer have a number on the back.']},
+  {v:'2026.12.22.6',only:'baseball',items:()=>[
+    '🧍 Lifelike baseball and softball players in the 3D view (🟣 Pro): real builds and faces, button-front jerseys with the number and name from your roster, batting helmets, gloves, bats and full catcher\'s gear. Tap 🧍 in the 3D bar for the Simple look.',
+    '👕 Put your team or school name on the jerseys: ⚙︎ Settings → Teams → 🧊 3D jerseys.']},
+  {v:'2026.12.22.5',items:()=>looks3().length<2?[]:[ // planners whose 3D view shows names
+    '🧊 Player names in the 3D view are easier to read: dark letters on white, and a little bigger. Pick the look in ⚙︎ Settings → Playback → 3D view → Player names: White tag (under the number) or One-line pill (beside the number).']},
+  {v:'2026.12.22.4',only:'volleyball',items:()=>[
+    '🧍 Lifelike players in 3D: numbered jerseys, kneepads and real builds for women, men and mixed teams, plus the libero and beach players. They pass off the forearms, set, serve, run a full approach and spike, and block above the net. Tap 🧍 in the 3D bar for the Simple look.',
+    '🏐 The ball in 3D is now the size of a real volleyball (21 cm), and it flies from hand to hand without stopping between steps.']},
+  {v:'2026.12.22.3',only:'lacrosse',items:()=>[
+    '🧍 Lifelike players in the 🧊 3D view: men in helmets with wire masks, arm pads and gloves, women in goggles and pleated kilts, goalies with a throat guard and a big stick. Both hands stay closed on the stick as they cradle, dodge, scoop, pass and shoot. Tap 🧍 in the 3D bar for the Simple players.',
+    '👕 Your team or school name, numbers and last names are painted on the jerseys. Set them in ⚙︎ Settings → Teams → 🧊 3D jerseys and 👥 Team roster.',
+    '🥍 The ball is real size now and rides in the bottom of the pocket. From far away it is drawn a little bigger so you can still follow it.']},
+  {v:'2026.12.22.2',only:'soccer',items:()=>[
+    '🧍 Lifelike players in the 🧊 3D view: real builds, faces and hair, shirts with your team name, crest, number and last name, long socks and boots. The boot meets the ball on passes and kicks, players head it and throw it in with both hands, and the keeper dives and catches.',
+    '🧤 The goalkeeper wears gloves and a shirt color neither team has; the label above them stays in the team color. Tap 🧍 in the 3D bar for the Simple players.',
+    '⚥ Mixed, ♀ Women or ♂ Men players: also in ⚙︎ Settings → Playback now.']},
+  {v:'2026.12.22.1',items:()=>[
+    '🗣 Read aloud has a short list of voices now: Samantha, Karen, Moira and Tessa (female) and Daniel and Reed (male), on every iPhone, iPad and Mac, plus Google UK and US voices in Chrome. Samantha reads until you pick another in ⚙︎ Settings → Playback. 🎧 Hear every voice on this device lets you listen to all the voices your device has.']},
   {v:'2026.12.21.28',only:'football',items:()=>[
     '🧍 Lifelike players in 🧊 3D: helmets, pads, builds and numbers that fit each position, painted uniforms with your team’s name, linemen in a stance, throws with a step and two-handed catches. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
     '🚩 Flag players and ♂ boys, ♀ girls or ⚥ mixed teams are in the Lifelike look too: shorts, a flag belt and no helmet in flag.']},
@@ -7529,17 +7564,20 @@ const OFF_JERSEY='#fafafb', V3_HOLD=.27; // V3_HOLD: the part of a shot's time t
 function v3StripeMat(){ if(!V3.stripeMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=64; cv.height=8; const x=cv.getContext('2d'); x.fillStyle='#f8fafc'; x.fillRect(0,0,64,8); x.fillStyle='#111827'; for(let i=0;i<64;i+=16) x.fillRect(i,0,8,8);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(2,1); V3.stripeMat=new T.MeshLambertMaterial({map:t}); } return V3.stripeMat; }
 const v3Size=()=>1.25*(SCENE3D.scale||1)*Math.max(.7,+G.settings.size||1); // scale: drill units per foot (volleyball's are 12 cm)
-// sub: a first name drawn under the pill (Player labels "… + first name below"), as on the flat rink.
-function v3Label(text,bg,inv=1,sub=''){ const T=V3.T, cv=document.createElement('canvas'), x=cv.getContext('2d'), fs=44, nf=`700 34px -apple-system,Helvetica,Arial,sans-serif`;
-  x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; let w=Math.max(64,Math.ceil(x.measureText(text).width)+34);
-  if(sub){ x.font=nf; w=Math.max(w,Math.ceil(x.measureText(sub).width)+20); } const H=sub?106:64; cv.width=w; cv.height=H;
-  x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; x.fillStyle=bg; x.strokeStyle='rgba(255,255,255,.95)'; x.lineWidth=5;
-  const pl=sub?Math.max(64,Math.ceil(x.measureText(text).width)+34):w, px=(w-pl)/2;
-  x.beginPath(); x.roundRect?x.roundRect(px+3,3,pl-6,58,26):x.rect(px+3,3,pl-6,58); x.fill(); x.stroke();
-  x.fillStyle=textOn(bg); x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,w/2,34);
-  if(sub){ x.font=nf; x.lineJoin='round'; x.lineWidth=7; x.strokeStyle='rgba(17,24,39,.85)'; x.strokeText(sub,w/2,86); x.fillStyle='#fff'; x.fillText(sub,w/2,86); }
+// sub: a first name with the number (Player labels "… + first name below"), dark on white so it reads on any
+// surface. Settings → Playback → 3D view → Player names: a white tag under the pill, or one pill with both.
+const v3NameStyle=()=>G.settings.name3d==='pill'?'pill':'tag';
+function v3Label(text,bg,inv=1,sub=''){ const T=V3.T, cv=document.createElement('canvas'), x=cv.getContext('2d'), ff='-apple-system,Helvetica,Arial,sans-serif', tf=`800 44px ${ff}`, pill=sub&&v3NameStyle()==='pill', nf=`700 ${pill?40:38}px ${ff}`;
+  x.font=tf; const pw=Math.max(64,Math.ceil(x.measureText(text).width)+34); let nw=0; if(sub){ x.font=nf; nw=Math.ceil(x.measureText(sub).width); }
+  const w=pill?pw+nw+34:sub?Math.max(pw,nw+36):pw, H=sub&&!pill?118:64, ink=textOn(bg), edge=ink==='#fff'||ink==='#ffffff'?bg:'#334155'; cv.width=w; cv.height=H; // a white or yellow team gets a gray outline
+  const box=(X,Y,W,h,r)=>{ x.beginPath(); x.roundRect?x.roundRect(X,Y,W,h,r):x.rect(X,Y,W,h); }, put=(t,f,c,X,Y)=>{ x.font=f; x.fillStyle=c; x.fillText(t,X,Y); };
+  x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=5;
+  if(pill){ box(3,3,w-6,58,26); x.fillStyle='#fff'; x.fill(); x.save(); x.clip(); x.fillStyle=bg; x.fillRect(0,0,pw,64); x.restore(); box(3,3,w-6,58,26); x.strokeStyle=edge; x.stroke();
+    put(text,tf,ink,pw/2+2,34); put(sub,nf,'#0f172a',(pw+w)/2-3,34); }
+  else { if(sub){ box((w-nw-32)/2+2.5,66.5,nw+27,46,12); x.fillStyle='#fff'; x.fill(); x.strokeStyle=edge; x.stroke(); put(sub,nf,'#0f172a',w/2,91); }
+    box((w-pw)/2+3,3,pw-6,58,26); x.fillStyle=bg; x.fill(); x.strokeStyle='rgba(255,255,255,.95)'; x.stroke(); put(text,tf,ink,w/2,34); }
   const tex=new T.CanvasTexture(cv); tex.colorSpace=T.SRGBColorSpace; const sp=new T.Sprite(new T.SpriteMaterial({map:tex,sizeAttenuation:false,depthTest:false,transparent:true}));
-  sp.renderOrder=10; sp.userData.aspect=w/64; sp.userData.hk=H/64; sp.userData.inv=inv; sp.userData.sub=sub; if(sub) sp.center.set(.5,1-32/H); v3LabelOne(sp); return sp; }
+  sp.renderOrder=10; Object.assign(sp.userData,{aspect:w/64,hk:H/64,inv,sub,nameStyle:sub?v3NameStyle():''}); sp.center.set(.5,1-32/H); v3LabelOne(sp); return sp; }
 // The first name under a player's 3D label, when Player labels asks for names and the player has one.
 const v3SubName=o=>o&&o.type==='player'&&showName()?firstName((rosterOf(o)||{}).name):'';
 // Labels keep the same size on screen (about 20 px tall) however far the camera is.
@@ -7571,6 +7609,7 @@ function v3Thing(o){ const T=V3.T;
   if(SCENE3D.ball&&(o.type==='puck'||o.type==='pucks')) return {g:SCENE3D.ball(o)};
   if(SCENE3D.thing){ const r=SCENE3D.thing(o); if(r!==undefined) return r; } // a pack's own gear (football's goalposts, dummies, sleds), placed by the pack; null: not drawn
   if(o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='linesman'){ const look=v3Look();
+    if(look==='game'&&(o.type==='ref'||o.type==='linesman')&&V3.official){ const e=V3.official(o); if(e) return e; } // 🦓 official3d.js
     if(look==='game'&&V3.hd) return v3FigureGame(o); if(look==='game'){ v3LoadHd(); if(V3.model) return v3FigureLifelike(o); }
     if(look==='lifelike'&&V3.model) return v3FigureLifelike(o); if(look==='lifelike') v3LoadModel();
     return look==='simple'?v3Figure(o):v3FigureDetailed(o); }
@@ -7608,7 +7647,7 @@ function v3Ghost(i,puck){ let e=V3.ghosts[i]; if(e&&e.puck!==puck){ V3.group.rem
 /* ---- each frame: put everything where the flat animation has it ---- */
 const v3Ang=(a,b,k)=>{ let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
 function v3Sync(){
-  const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+JSON.stringify(G.settings.roster||{})+G.settings.size+G.settings.labelMode+v3Look()+!!V3.model+!!V3.hd+!!V3.ath+G.settings.face3d+v3Q()+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
+  const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+JSON.stringify(G.settings.roster||{})+G.settings.size+G.settings.labelMode+v3Look()+!!V3.model+!!V3.hd+!!V3.ath+G.settings.face3d+G.settings.name3d+v3Q()+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
   if(sig!==V3.sig){ V3.sig=sig; V3.texDirty=true; v3Rebuild(); }
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
@@ -8010,6 +8049,7 @@ function v3FigureLifelike(o){
 
 /* ---- motion of the upper body ---- */
 const V=()=>new V3.T.Vector3();
+const V3_ARM=1.62, V3_PALM=.25; // how far a wrist reaches from its shoulder (v3Reach stops at 1.63), and the palm from the wrist
 let _tmp, _q1, _q2, _qi, _m, _down;
 // Two-bone reach: turn shoulder and elbow so the hand lands on p (in the chest's space). The elbow
 // bends out to the side and a little back, like a skater's.
@@ -8067,17 +8107,24 @@ function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.kit, mv
   if(e.stick.userData.low) e.stick.userData.low.rotation.z=flex;
   e.up.rotation.y+=twist;
   v3AimStick(e.stick,B,top,f);
-  // Hands on the stick: the top hand near the knob, the bottom hand halfway down (skaters let the
-  // bottom hand go and swing it while they skate hard without the puck).
-  const Ls=e.stick.userData.L, y=top.clone().sub(B).normalize(), grip=s=>B.clone().addScaledVector(y,s);
+  // Hands on the stick: the top hand near the knob, the bottom hand halfway down. Both stay on it
+  // the whole time, with or without the puck.
+  const Ls=e.stick.userData.L, axis=()=>top.clone().sub(B).normalize(), grip=s=>B.clone().addScaledVector(axis(),s);
   e.g.updateMatrixWorld(true);
-  const local=v=>e.chest.worldToLocal(v.clone().applyMatrix4(e.g.matrixWorld));
+  const local=v=>e.chest.worldToLocal(v.clone().applyMatrix4(e.root.matrixWorld)); // the stick hangs from root, which turns in a hockey stop
   if(e.goalie&&e.catcher){ v3GoalieGloves(e,{L,R,local,grip,Ls}); return; }
   if(e.goalie){ v3Reach(R,local(grip(Ls-.35))); v3Reach(L,P3(.9,L.sh.position.y-.65,-1.25)); L.hand.rotation.y=-.6; return; }
-  v3Reach(L,local(grip(Ls-.22)));
-  const free=!has&&!act&&mv>.55&&!e.coach;
-  if(free){ v3Reach(R,P3(.3+swing*.85,R.sh.position.y-1.45+Math.max(0,swing)*.35,1.05)); }
-  else v3Reach(R,local(grip(Ls*.52)));
+  // Arms are 1.65 ft long to the wrist: a bottom hand that can't reach halfway down slides up the shaft until it
+  // can (never within 1 ft of the top hand), and if it still falls short the shaft tips toward the
+  // body. The blade stays where it is. Shots, passes and catches keep their own swing and only slide.
+  const hi=Ls-.22, S=[L,R].map(a=>e.root.worldToLocal(a.sh.getWorldPosition(V()))), short=(i,s)=>{ const d=S[i].clone().sub(grip(s)), n=d.length(); return d.multiplyScalar(Math.max(0,n-V3_ARM-(i?V3_PALM:0))/n); };
+  let lo=Ls*.52; const slide=()=>{ lo=Ls*.52; while(lo<hi-1.05&&short(1,lo).lengthSq()>0) lo+=.05; };
+  slide();
+  if(!act){ const D=top.distanceTo(B); for(let i=0;i<4;i++){ const r=short(1,lo), l=short(0,hi); if(r.lengthSq()+l.lengthSq()<1e-5) break;
+      top.addScaledVector(r,D/lo).addScaledVector(l,D/hi); slide(); }
+    v3AimStick(e.stick,B,top,f); }
+  v3Reach(L,local(grip(hi)));
+  const p=grip(lo); v3Reach(R,local(p.addScaledVector(S[1].clone().sub(p).normalize(),V3_PALM))); // the palm on the shaft, not the wrist
 }
 
 // 🎮 The Game look's goalie: the fist closes round the stick's paddle with the blocker's board square
@@ -8231,7 +8278,7 @@ function v3FoPose(e){ const r=e.fo, w=r.w, {rel,land}=foT(r.l), [L,R]=e.arms;
 function v3FoPuck(fo){ const l=fo.tr.l, w=fo.f, {rel,land}=foT(l), S=v3Size(), dot={x:v3X(fo.pe.x),z:v3Z(fo.pe.y)};
   const m=fo.key&&V3.objs.has(fo.key)?V3.objs.get(fo.key).g:(typeof fo.key==='string'&&/^g\d+$/.test(fo.key)?V3.ghosts[+fo.key.slice(1)]&&V3.ghosts[+fo.key.slice(1)].g:null);
   if(!m) return; const off=fo.off&&V3.objs.get(fo.off);
-  let hand=null; if(off&&off.rig){ off.g.updateMatrixWorld(true); hand=off.arms[1].hand.getWorldPosition(foP(0,0,0)); hand.y-=.4*S/1.25; }
+  let hand=null; if(off&&off.official){ hand=V3.offPuckAt(off); hand.y-=.08*S/1.25; } else if(off&&off.rig){ off.g.updateMatrixWorld(true); hand=off.arms[1].hand.getWorldPosition(foP(0,0,0)); hand.y-=.4*S/1.25; }
   if(!hand) hand=foP(dot.x,4.4*S/1.25,dot.z);
   if(w<rel){ m.position.copy(hand); m.rotation.set(0,0,0); return; }
   if(w<land){ const u=(w-rel)/(land-rel); m.position.set(hand.x+(dot.x-hand.x)*u,hand.y*(1-u*u),hand.z+(dot.z-hand.z)*u); m.rotation.set(.25*u,0,.15*u); return; }
@@ -8409,7 +8456,7 @@ const GEAR3D=(()=>{
   // Eyes that read as eyes close up (the body's own are plain blocks, folded away by game3d.js).
   const eyes=M=>both(s=>{ M.ball([.322,.435,s*.11],.032,.026,.044,'white',12,8); M.ball([.341,.434,s*.108],.018,.02,.02,'foam',10,6); });
   function earAndStraps(M,S){ both(s=>{
-      M.ball([EAR[0],EAR[1],s*.3],.055,.085,.035,'skin'); M.ball([EAR[0]-.005,EAR[1]-.005,s*.325],.026,.05,.018,'skin',8,6);
+      if(!M.noEar) M.ball([EAR[0],EAR[1],s*.3],.055,.085,.035,'skin'); if(!M.noEar) M.ball([EAR[0]-.005,EAR[1]-.005,s*.325],.026,.05,.018,'skin',8,6);
       const a=sideP(S,.075,.19,s,-.012), b=sideP(S,-.17,.15,s,-.012); // the strap: a Y from in front of and behind the ear to under the chin
       const j=[.1,.03,s*.265], chin=[.235,-.075,s*.1];
       M.tube(path([a,[.09,.1,s*.315],j],8),.006,'strap',{r2:.02}); M.tube(path([b,[-.05,.07,s*.32],j],8),.006,'strap',{r2:.018});
@@ -8505,7 +8552,7 @@ const GEAR3D=(()=>{
   function throat(){ const M=builder(), rows=[]; for(let v=0;v<=8;v++){ const f=v/8, r=[]; for(let u=0;u<=20;u++){ const z=(u/10-1)*TW(f); r.push(M.vert(TP(f,z),[1,.3,2.6*z],[u/20,f])); } rows.push(r); } M.grid(rows); return M; }
   /* ---- geometry, once per design ---- */
   const cache=new Map(), once=(k,f)=>{ if(!cache.has(k)) cache.set(k,f()); return cache.get(k); };
-  function geometry(T,kind,id,face){ return once('g'+kind+id+face,()=>{ const D=(kind==='mask'?MASK:HELM)[id], S=D.S, M=builder(); eyes(M); M.shell(S,D.edge);
+  function geometry(T,kind,id,face,bare){ return once('g'+kind+id+face+(bare?'-'+bare:''),()=>{ const D=(kind==='mask'?MASK:HELM)[id], S=D.S, M=builder(); M.noEar=bare===2; if(!bare) eyes(M); M.shell(S,D.edge);
       if(kind==='mask'){ M.liner(S,th=>lp(.68,max(.12,D.edge(th)+.03),ss(.78,1.0,abs(th))),.034); D.build(M,S); }
       else { M.liner(S,linerEdge(D.edge)); earRing(M,S,...D.ring); earAndStraps(M,S); D.extra(M,S); if(face==='cage') youthCage(M,S); else if(face==='visor') visorTrim(M,S); }
       return M.geo(T); }); }
@@ -8566,7 +8613,7 @@ const GEAR3D=(()=>{
   // o: {kind:'helm'|'mask', id, face:'visor'|'cage'|'none', num, word, W: texture width, colors:{shell,main,second,third,skin,wire}}
   function make(T,o){ const kind=o.kind==='mask'?'mask':'helm', set=kind==='mask'?MASK:HELM, id=set[o.id]?o.id:Object.keys(set)[0], face=kind==='mask'?'none':o.face||HELM[id].face, W=o.W||1024, C=o.colors, g=new T.Group(); g.name='gear';
     const mat=once('m'+[kind,id,W,JSON.stringify(C),o.num,o.word],()=>{ const r=relief(T,kind,id,W); return new T.MeshStandardMaterial({map:paint(T,kind,id,W,C,o.num,o.word),alphaMap:r.alpha,alphaTest:.5,roughnessMap:r.rough,metalnessMap:r.rough,roughness:1,metalness:1,normalMap:r.normal,envMap:env(T),envMapIntensity:.55}); });
-    const m=new T.Mesh(geometry(T,kind,id,face),mat); m.castShadow=true; g.add(m);
+    const m=new T.Mesh(geometry(T,kind,id,face,o.ears===false?2:o.eyes===false?1:0),mat); m.castShadow=true; g.add(m);
     if(kind==='helm'&&face==='visor'){ const v=new T.Mesh(once('visor',()=>visorSheet().geo(T)),once('vm',()=>new T.MeshStandardMaterial({color:'#b9d2e8',roughness:.06,metalness:.1,transparent:true,opacity:.15,envMap:env(T),envMapIntensity:3.2,side:T.DoubleSide,depthWrite:false}))); v.renderOrder=3; g.add(v); }
     if(kind==='mask'){ const v=new T.Mesh(once('throat',()=>throat().geo(T)),once('tm',()=>new T.MeshStandardMaterial({color:'#a9c4dc',roughness:.08,metalness:.1,transparent:true,opacity:.42,envMap:env(T),envMapIntensity:2.4,side:T.DoubleSide,depthWrite:false}))); v.renderOrder=3; g.add(v); }
     return g; }
@@ -9046,10 +9093,12 @@ function v3CoachUpper(e,{t,playing,puck}){ const T=V3.T, [L,R]=e.arms, P=(x,y,z)
 
 // Part numbers in the models (athlete-kit.mjs PART).
 const APART={cloth:0,skin:1,face:2,shoe:3,sole:4,accent:5,sock:6,glove:7,shell:8,mask:9,dark:10,visor:11,white:12,hairShort:13,hairBig:14,hairTail:15,band:16,sleeve:17,leg:18,arm:19,cap:20,headset:21,padcap:22,hairBun:23,hairBraid:24,hairPuff:25,tie:26,pants:27,shorts:28,belt:29};
+// Baseball and softball (make-athlete-baseball.mjs): gloves, catcher's gear, caps and helmets.
+Object.assign(APART,{handL:40,mitt:41,cmitt:42,lace:43,bill:44,button:45,hbill:46,cshell:47,cmask:48,chestpad:49,shin:50,cuff:51,guard:52,visorcap:53,buckle:54,fistL:55,fistR:56,strap:57});
 const ATH_SKIN=['#dfa981','#c48a60','#8a5838','#e6b994','#a97049','#6f452e','#d9a27a'], ATH_HAIR=['#2a1d15','#15110f','#5a3a22','#8a6438','#1f1a17'];
 
 /* ---- loading ---- */
-function v3AthLoad(name){ if(v3Look()!=='lifelike'||V3.ath||V3.athP||V3.athFailed||!V3.T) return;
+function v3AthLoad(name){ if((!['lifelike','plus'].includes(v3Look())&&!V3.humanFailed)||V3.ath||V3.athP||V3.athFailed||!V3.T) return;
   const T=V3.T, url=new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+`shared/vendor/models/athlete-${name}.glb`,location.href).href, fail=()=>{ V3.athFailed=true; V3.sig=''; V3.dirty=true; };
   V3.athP=new Promise(res=>new T.GLTFLoader().load(url,gl=>{ let mesh=null; gl.scene.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; }); if(!mesh) fail(); else { V3.ath={scene:gl.scene,geo:mesh.geometry,variants:new Map()}; V3.sig=''; } res(); },undefined,()=>{ fail(); res(); })); }
 
@@ -9838,14 +9887,28 @@ const voRate=()=>{ const r=+G.settings.voiceRate; return r>=0.5&&r<=2?r:1; };
 
 /* ---------------- voices ---------------- */
 // The list fills in late on some browsers (Chrome, Android), so we also listen for voiceschanged.
-// Shown: voices in the device's language first (English on an English device), best ones first.
-let voList=[];
+// Kurt's picks (2026-12-22, from the 🎧 tryout page on his Mac): only these voices are offered, in
+// this order: [label in the list, sex, matches the voice's name]. The Apple ones (Samantha, Karen,
+// Moira, Tessa, Daniel, Reed) are on every iPhone, iPad and Mac, offline. The Google ones exist only
+// in Chrome (on a Mac, PC or Android) and need internet. A device with no picked voice of one sex
+// gets its own best two of that sex instead, so the ♀ / ♂ choice always works.
+const VO_PICKS=[['Samantha · US','f',/^samantha\b/i],['Karen · Australia','f',/^karen\b/i],['Moira · Ireland','f',/^moira\b/i],['Tessa · South Africa','f',/^tessa\b/i],
+  ['Google UK · Chrome','f',/^google uk english female$/i],['Google US · Chrome','f',/^google us english$/i],
+  ['Daniel · UK','m',/^daniel\b/i],['Reed · US','m',/^reed\b/i],['Google UK · Chrome','m',/^google uk english male$/i]];
+let voList=[], voAll=[];
+const voFirst=v=>String(v.name||'').toLowerCase().replace(/^(microsoft|google|apple)\s+/,'').split(/[\s(,-]/)[0];
+const voRank=v=>(/premium|enhanced|natural|neural/i.test(v.name)?0:/siri|google/i.test(v.name)?1:2);
 function voLoad(){ const ss=voSS(); if(!ss) return; const all=ss.getVoices()||[]; if(!all.length) return;
   const lang=(navigator.language||'en').slice(0,2).toLowerCase();
   const mine=all.filter(v=>(v.lang||'').toLowerCase().startsWith(lang));
-  const rank=v=>(/premium|enhanced|natural|neural/i.test(v.name)?0:/siri|samantha|daniel|karen|google/i.test(v.name)?1:2);
-  voList=(mine.length?mine:all).slice().sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+  voAll=(mine.length?mine:all).slice().sort((a,b)=>voRank(a)-voRank(b)||a.name.localeCompare(b.name));
+  // One entry per picked name (its Enhanced/Premium copy when the coach downloaded one).
+  // Best copy first (Enhanced/Premium); for Reed, the US English one.
+  const picked=VO_PICKS.map(([,,re])=>{ const vs=voAll.filter(v=>re.test(v.name)); return vs.find(v=>/en[-_]US/i.test(v.lang)&&/reed/i.test(v.name))||vs[0]; }).filter(Boolean);
+  for(const sx of ['f','m']) if(!picked.some(v=>voSex(v)===sx)) picked.push(...voAll.filter(v=>voSex(v)===sx&&!/eloquence|novelty|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|bahh|grandma|grandpa|junior|ralph|fred|kathy|rocko|eddy|flo|reed|sandy|shelley/i.test(v.name)).slice(0,2));
+  voList=picked.length?picked:voAll.slice(0,4);
   voFillPicker(); }
+const voPick=v=>VO_PICKS.find(([,,re])=>re.test(v.name));
 // Male or female: the Web Speech API doesn't say, so we go by the voice's name. Apple, Google and
 // Microsoft voices are named after people (Samantha, Daniel, Zira…), or say Female / Male outright.
 // A voice we can't place shows under "Any" only.
@@ -9857,8 +9920,12 @@ function voSex(v){ const n=String(v&&v.name||'').toLowerCase(); if(/\bfemale\b/.
 const voType=()=>['f','m'].includes(G.settings.voiceSex)?G.settings.voiceSex:'';
 const voFits=v=>!voType()||voSex(v)===voType();
 // The chosen voice; with only a type chosen (♀ / ♂), the best voice of that type on this device.
-function voVoice(){ const n=G.settings.voiceName; const v=n?voList.find(v=>v.voiceURI===n||v.name===n):null; if(v&&voFits(v)) return v;
-  return voType()?voList.find(voFits)||null:null; }
+// No pick yet: the first on the list (Samantha on Apple devices), or the first of the chosen type.
+// Offline (at the rink), an online-only voice (Chrome's Google voices) would stay silent, so the
+// first offline voice of the same type reads instead.
+function voVoice(){ const n=G.settings.voiceName; let v=n?voList.find(v=>v.voiceURI===n||v.name===n):null; if(!v||!voFits(v)) v=voList.find(voFits)||voList[0]||null;
+  if(v&&v.localService===false&&navigator.onLine===false){ const sx=voSex(v); v=voList.find(x=>x.localService!==false&&voSex(x)===sx)||voList.find(x=>x.localService!==false)||v; }
+  return v; }
 if(voSS()){ voLoad(); try{ voSS().addEventListener('voiceschanged',voLoad); }catch(e){ voSS().onvoiceschanged=voLoad; } }
 
 /* ---------------- speaking ---------------- */
@@ -9980,9 +10047,10 @@ ACT.voiceTog=()=>{ G.settings.voice=!voiceOn(); saveSettings(); voRenderBtn(); v
 function voSyncPane(){ const c=$('#sVoice'); if(c) c.checked=voiceOn(); }
 const VO_SYM={f:'♀ ',m:'♂ ','':''};
 function voFillPicker(){ const s=$('#sVoiceName'); if(!s) return; const cur=G.settings.voiceName||'', list=voList.filter(voFits), t=voType();
-  s.innerHTML=`<option value="">${t?`Best ${t==='f'?'female':'male'} voice`:'Device default'}</option>`+list.map(v=>`<option value="${esc(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${VO_SYM[voSex(v)]}${esc(v.name.replace(/\s*\(.*?\)\s*$/,''))}${v.lang?` · ${esc(v.lang)}`:''}</option>`).join('');
+  const sel=voVoice(); s.innerHTML=list.map(v=>`<option value="${esc(v.voiceURI)}"${sel&&v.voiceURI===sel.voiceURI?' selected':''}>${VO_SYM[voPick(v)?voPick(v)[1]:voSex(v)]}${voPick(v)?esc(voPick(v)[0]):esc(v.name.replace(/\s*\(.*?\)\s*$/,''))+(v.lang?` · ${esc(v.lang)}`:'')}</option>`).join('')||'<option value="">This device’s voice</option>';
   const seg=document.querySelectorAll('#voSex button'); seg.forEach(b=>{ const on=b.dataset.v===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
-  const nf=voList.filter(v=>voSex(v)==='f').length, nm=voList.filter(v=>voSex(v)==='m').length, c=$('#voSexN'); if(c) c.textContent=`This device has ${nf} female and ${nm} male voice${nm===1?'':'s'} in your language.`; }
+  const any=voAll.some(v=>voPick(v)), google=voList.some(v=>/^google/i.test(v.name)), c=$('#voSexN');
+  if(c) c.textContent=!any?'This device doesn’t have the picked voices, so its own best voices are listed.':google?'Google voices are in Chrome only and need internet; the others work offline.':''; }
 ACT.voiceSex=b=>{ G.settings.voiceSex=b.dataset.v; const v=voList.find(x=>x.voiceURI===G.settings.voiceName); if(v&&!voFits(v)) G.settings.voiceName=''; saveSettings(); voFillPicker(); ACT.voiceHear(); };
 ACT.voiceHear=()=>{ const d=G.drill||{}, cap=Object.values(d.captions||{})[0];
   const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}\n${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
@@ -9994,11 +10062,12 @@ G.hooks.settings.push(()=>{
   <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Read</span><select id="sVoiceWhat"><option value="both">Notes + step captions</option><option value="notes">Notes only</option><option value="steps">Step captions only</option></select>
    <div class="voseg" id="voSex" role="group" aria-label="Voice type"><button data-act="voiceSex" data-v="">Any voice</button><button data-act="voiceSex" data-v="f">♀ Female</button><button data-act="voiceSex" data-v="m">♂ Male</button></div>
-   <span>Voice</span><select id="sVoiceName"><option value="">Device default</option></select></div>
+   <span>Voice</span><select id="sVoiceName"></select></div>
   <div class="vorow"><span>Speed</span><input type="range" id="sVoiceRate" min="0.6" max="1.6" step="0.1" aria-label="Speaking speed"><output id="sVoiceRateOut"></output></div>
   <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="voiceHear">▶︎ Hear it</button></div><p class="note" id="voSexN" style="margin:2px 0 0"></p>
+  <p class="note" style="margin-top:4px"><a href="/tools/voices/" target="_blank" rel="noopener">🎧 Hear every voice on this device</a> and pick more for this list.</p>
   <p class="note" style="margin-top:6px">🎙 Your own voice: open a drill and tap 🎙 Record under its Notes. That drill then plays your recording instead.</p>
-  <p class="note" style="margin-top:4px">Uses this device’s own voices: no internet, no key, no cost. ⏸ Pause pauses it, ⏮ stops it. ⟲ Loop reads it once, not every time round. More voices: iPhone and iPad Settings → Accessibility → Spoken Content → Voices; Mac System Settings → Accessibility → Spoken Content. Not in 🎬 videos.</p></div>`;
+  <p class="note" style="margin-top:4px">Uses this device’s own voices: no internet, no key, no cost. ⏸ Pause pauses it, ⏮ stops it. ⟲ Loop reads it once, not every time round. Clearer copies: download the Enhanced version of a voice on iPhone and iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content; it is used here automatically. Not in 🎬 videos.</p></div>`;
   const snd=$('#sSnd'); const anchor=snd&&snd.closest('[data-feat="sound"]'); if(anchor) anchor.insertAdjacentHTML('afterend',html); else p.insertAdjacentHTML('beforeend',html);
   voFillPicker(); voSyncPane();
   const w=$('#sVoiceWhat'), r=$('#sVoiceRate'), ro=$('#sVoiceRateOut'), n=$('#sVoiceName');

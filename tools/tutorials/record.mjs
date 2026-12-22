@@ -51,6 +51,13 @@ const server = http.createServer((req, res) => {
   });
 });
 
+// Playwright's Chromium can't play H.264, so the signal clips are handed over as VP9 (kept in .cache/)
+function vp9(f) {
+  const out = path.join(here, '.cache', 'vp9', path.basename(f, '.mp4') + '-' + Math.round(fs.statSync(f).mtimeMs) + '.webm');
+  if (!fs.existsSync(out)) { fs.mkdirSync(path.dirname(out), { recursive: true }); const tmp = out + '.' + process.pid + '.webm'; execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-c:v', 'libvpx-vp9', '-crf', '18', '-b:v', '0', '-g', '6', '-cpu-used', '5', '-an', tmp]); fs.renameSync(tmp, out); }
+  return out;
+}
+
 // ---------- narration ----------
 // what the voice should say for symbols the captions show
 const sayable = text => text.replace(/[⋯⋮]/g, 'the three dots').replace(/\s*→\s*/g, ', then ').replace(/[＋+](?=\s*\w)/g, 'plus ').replace(/⌘/g, 'Command ')
@@ -80,15 +87,17 @@ class Take {
   }
   // one video frame: advance the app's clock by 1/30 s, then screenshot
   async frame(ms = 1000 / FPS) {
-    await this.page.clock.runFor(Math.round(ms));
-    // moving pictures the fake clock can't reach (<animate> in an SVG, a looping <video>): put them at this frame's time
+    // moving pictures the fake clock can't reach (<animate> in an SVG, a looping <video>): put them at this frame's
+    // time, before the app's own frame runs, so what it draws over them (the signals' arrows) matches. Each video starts from 0.
     this.media = (this.media || 0) + ms / 1000;
     await this.page.evaluate(async at => {
       for (const s of document.querySelectorAll('svg')) if (s.querySelector('animate,animateTransform,animateMotion')) { s.pauseAnimations(); s.setCurrentTime(at); }
       await Promise.all([...document.querySelectorAll('video')].map(v => new Promise(ok => {
-        if (!v.duration) return ok(); v.pause(); v.onseeked = ok; v.onerror = ok; v.currentTime = at % v.duration;
+        if (!v.duration) return ok(); v.pause(); v.vtT0 ??= at;
+        v.addEventListener('seeked', ok, { once: true }); v.addEventListener('error', ok, { once: true }); v.currentTime = (at - v.vtT0) % v.duration;
       })));
     }, this.media);
+    await this.page.clock.runFor(Math.round(ms));
     if (DRY) { this.frames.push({ dur: ms / 1000 }); return; }
     const file = path.join(this.work, `f${String(this.n++).padStart(5, '0')}.jpg`);
     await this.page.screenshot({ path: file, type: 'jpeg', quality: 82, animations: 'allow' });
@@ -276,6 +285,7 @@ async function record(browser, script, sport, devName) {
   await ctx.route(`${SITE}/**`, async route => {
     const f = path.join(ROOT, decodeURIComponent(new URL(route.request().url()).pathname));
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });
+    if (/\/signals\/[\w-]+\.mp4$/.test(f)) return route.fulfill({ status: 200, contentType: 'video/mp4', body: fs.readFileSync(vp9(f)) });
     route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
   const page = await ctx.newPage();

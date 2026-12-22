@@ -446,17 +446,27 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 
 ### 3D view
 
-Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D field: the grass, lines and your drawing on the ground, 6 × 6 ft goals with pointed nets and the crease around them, and simple player figures in your team colors with their labels (A, M, D, G…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D field: the grass, lines and your drawing on the ground, 6 × 6 ft goals with pointed nets and the crease around them, and players in your team colors with their labels (A, M, D, G…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
 
-- **The ball rides in the stick.** A player with the ball cradles it as they run on a **Cradle** or **Dodge** line. On a **Dodge** the stick crosses the face to the other hand.
+- **The ball rides in the stick.** A player with the ball cradles it as they run on a **Cradle** or **Dodge** line. On a **Dodge** the stick crosses the face to the other hand. The ball is real size next to the players; from far away it is drawn a little bigger so you can still follow it.
 - **Passes and shots fly from stick to stick.** The passer winds up, the ball leaves the pocket, arcs over (long passes hang more, a feed from X goes over the crossbar) and drops into the catcher's stick. Shots go high, low or bounce, then drop down the net. A ball nobody catches lands on the grass.
 - **Ground balls:** the player bends down and scoops the ball up at the end of a **Ground ball** line. For a **faceoff**, two opponents on either side of a ball crouch with their sticks on the ground; for a girls' **draw** they stand with the ball between their sticks.
 - **Cameras:** **📺 TV** (from the sideline), **End** (from up the field, looking at the goal), **🥅 Goalie** (what the goalie sees; tap again for the other goal), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - **♂ Men / ♀ Women / ⚥ Mixed:** tap to change the players. Men wear helmets and gloves, and their defenders (D) and LSMs carry long poles. Women are a little shorter and wear goggles, kilts and ponytails, with short sticks for everyone but the goalie. Mixed is a coed team: even numbers women, odd numbers men. Men or Women also switches to that game's field lines, and to a faceoff on the ground or a standing draw.
+- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between four looks (it remembers your pick):
+  - **Real** (the default): human bodies, faces, hair and hands, for men and women, with folds in the jerseys. Every player is a different person and stays the same person from drill to drill. The first time, the players show as Simple for a moment while the Real ones download (about 3 MB for men or women, up to 6 MB for both).
+  - **Lifelike+:** the Lifelike players with folds in the cloth and warmer sunlight. Nothing more to download.
+  - **Lifelike:** a lighter choice that makes the same moves. Both hands stay closed on the stick.
+  - In Real and both Lifelike looks, men wear helmets with wire masks, arm pads, padded gloves and loose shorts. Women wear goggles and pleated kilts, with ponytails, braids and buns. Goalies have a throat guard and a big stick head, and leg pads in the women's game. Team A wears dark shorts and colored helmets, Team B white ones. The number and last name come from **👥 Team roster**; with no roster, players wear made-up numbers.
+  - **Simple:** the basic figures. The fastest on an older phone.
+- **Goalies:** a goalie stands set with both hands on the stick and the stick upright, its head beside the helmet. The stick drops or reaches to meet a shot, then comes back up.
+  - The same choices are in **⚙︎ Settings → Playback → 🧊 3D view**.
+- **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. It starts as the team's name. Type another (up to 14 letters, like VALOR) and pick a second color for the numbers and stripes.
+- **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low). Auto picks Medium on phones.
 - **🥍 Boys / Girls / Both:** changes only the field lines. It is the same setting as **⚙︎ Settings → Look → Markings**. Until you pick the players yourself, they follow the lines.
 - **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
-Players and goals are drawn a little bigger than real life (1.2 times) so they are easy to see on a phone. The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads one extra file the first time, then works offline.
+Players and goals are drawn a little bigger than real life (1.2 times) so they are easy to see on a phone. The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads extra files the first time, then works offline. Open the 3D view once with internet and leave it open for about a minute, so all the players are saved.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the field to edit automatically resets the animation.
 
@@ -507,8 +517,8 @@ Use this on the bench during practice. It shows one drill at a time with a count
 Tap **🗣 Read** on the play bar (next to **Step ▸**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
-- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
-- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
@@ -810,6 +820,7 @@ Details:
 | **Team A / Team B** | Team names and colors (Offense and Defense to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (WR1), Jersey number, Number + position (22M), or any of them with the first name below the player |
+| **Player names** (Playback → 🧊 3D view) | How first names look on Lifelike players in 3D: a **White tag** under the number (default) or a **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, **Whiteboard**, **Scout card**, **Chalkboard**, **Coach depth grid**, or **Blueprint**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |

@@ -444,18 +444,23 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 
 ### 3D view
 
-Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D court: the court and your lines on the floor, the net at its real height with its white bands, red-and-white antennas over each sideline and padded posts, bleachers along both sides, and simple player figures in your team colors with their labels (S, OH, MB…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D court: the court and your lines on the floor, the net at its real height with its white bands, red-and-white antennas over each sideline and padded posts, bleachers along both sides, and players in your team colors with their labels (S, OH, MB…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
 
 - **The ball flies in arcs.** A serve is tossed, hit and floats over the net; a pass rises to the setter; a set goes up high to the hitter (a short quick set stays low); an attack is driven down into the other court. A ball nobody catches lands on the floor.
 - **Players play the ball.** Passers drop their arms into a platform, setters take it with their hands over their forehead, servers toss and swing, hitters swing their arms back at the end of the approach, then jump, hit at the top of the jump and land. Blockers jump with both arms up at the end of a **Block** line.
 - **Cameras:** **📺 TV** (from the sideline), **End** (down the court from behind an end line, the default because it shows the net face on), **🏐 Passer** (what our passers see from behind our end line), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - **♀ Women / ♂ Men / ⚥ Mixed players:** tap it to change how the players look: women (slimmer build, spandex shorts, a ponytail, about 1.78 m), men (broader shoulders, longer shorts, short hair, about 1.92 m) or a mixed coed team (even numbers women, odd numbers men). Women or Men also sets the net to that height. Skin and hair vary from player to player.
+- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
+  - **Lifelike** (the default): real builds with painted uniforms, numbers, names, kneepads and faces. Players pass on a forearm platform, set with their fingertips, take a full approach and swing, serve from a toss, block with hands over the net, and catch the last ball. On the beach they wear tank tops and sand socks.
+  - **Simple:** basic figures, the lightest on an older phone.
+- **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. It starts as the team's name; pick a second color for the numbers and trim.
+- **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low), or the Simple look.
 - **🟡 Libero:** a player with the **L** role wears a contrasting jersey, as the rules require: yellow, orange, green or white, whichever stands out most from the team color. In the flat view the libero's circle is that color with a ring in the team color; in 3D it's the libero's jersey. Pick a player's own 🎨 color to override it.
 - **📏 Net height:** tap it to switch between **2.24 m** (women and girls, 7′ 4⅛″), **2.43 m** (men and boys, 7′ 11⅝″) and **2.13 m** (12 and under, 7′ 0″).
 - **Beach:** with **Court lines: Beach** (or the Beach sand style) the court is 16 × 8 m on sand under a blue sky, with a 0.8 m net and no gym.
 - **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
-The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads one extra file the first time, then works offline.
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). The first time you open 3D it loads the 3D engine (about 170 KB) and the player model (about 490 KB), then works offline.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the court to edit automatically resets the animation.
 
@@ -506,8 +511,8 @@ Use this on the bench during practice. It shows one drill at a time with a count
 Tap **🗣 Read** on the play bar (next to **Step ▸**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
-- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
-- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
@@ -832,6 +837,7 @@ Details:
 | **Team A / Team B** | Team names and colors (Our team and Opponent to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (S, OH1), Jersey number, Number + position (5OH), or any of them with the first name below the player |
+| **Player names** (Playback → 🧊 3D view) | How first names look on Lifelike players in 3D: a **White tag** under the number (default) or a **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Court style** | Tap a picture: **Hardwood**, **Arena**, **Whiteboard**, **Clipboard**, **Chalkboard**, or **Blueprint**. See [Court styles](#court-styles). |
 | **Court lines** | **Indoor** (18 × 9 m with attack lines) or **Beach** (16 × 8 m). See [Court lines](#court-lines-indoor-or-beach). |
 | **Print style** | Dropdown: the court style used when printing or saving a PDF. **Same as court style**, or pick one, for example plan on Hardwood but print on Whiteboard to save ink. |

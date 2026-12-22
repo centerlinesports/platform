@@ -6,7 +6,12 @@
 // Players and goals are drawn LX3_K = 1.2 times real size so they read on a phone (the markings
 // on the grass are true to size). Figures are built in their own "feet" (about 6 tall) and scaled
 // by v3Size(). Inside a figure +X is ahead, +Y up and +Z the player's right hand side.
+// Two looks (🧍 in the camera bar): Lifelike (shared/planner/athlete3d.js, dressed and gripping the
+// stick at the end of this file) and Simple. Both move with the same poses (lx3Pose).
 import { V3, v3Box, v3Cyl, v3Label, v3Mat, v3Rod, v3Shadow, v3Size, v3X, v3Z } from '../../shared/planner/view3d.js';
+import { APART, v3AthFigure, v3AthKit, v3AthLoad, v3AthPose, v3PaintFace } from '../../shared/planner/athlete3d.js';
+import { v3Look } from '../../shared/planner/rig3d.js';
+import { v3Arch, v3Twill } from '../../shared/planner/uniform3d.js';
 import { ACT } from '../../shared/planner/actions.js';
 import { buildTimeline } from '../../shared/planner/anim.js';
 import { isCarry, isSkate } from '../../shared/planner/constants.js';
@@ -28,7 +33,14 @@ SCENE3D.gender=o=>{ const w=lx3Who()[0]; return w==='x'?((o.num||0)%2?'m':'w'):w
 const lx3Girls=()=>{ const w=lx3Who()[0]; return w==='x'?marks()==='girls':w==='w'; };
 const lx3Clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lx3Mix=(a,b,k)=>a+(b-a)*lx3Clamp(k,0,1);
 const lx3Turn=(a,b)=>((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; // the short way round from angle a to b
-const LX3_BALL=.34; // the ball's radius in units (about 3 times real, so it shows from the stands)
+// The ball is real size next to the players (2.5 in across): radius in feet, then in drill units.
+export const LX3_BALLFT=.104, LX3_BALL=LX3_BALLFT*1.25*(SCENE3D.scale||1), LX3_BALLPX=2, LX3_BALLMAX=.3;
+// From far away a real-size ball is smaller than a dot, so it is never drawn smaller than LX3_BALLPX
+// screen pixels in radius (up to LX3_BALLMAX units). m is a ball of radius 1; k makes a trail thinner.
+function lx3BallFit(m,k=1){ m.onBeforeRender=(R,sc,cam)=>{ const T=V3.T, w=m.matrixWorld.elements, c=cam.matrixWorld.elements, pz=R.getSize({set(x,y){ this.y=y; return this; }}).y, d=Math.hypot(w[12]-c[12],w[13]-c[13],w[14]-c[14]);
+    const px=LX3_BALLPX*2*Math.tan(cam.fov*Math.PI/360)*d/(cam.zoom*pz), r=k*Math.max(LX3_BALL,Math.min(LX3_BALLMAX,px)), S=m.parent.getWorldScale(m.userData.ws||(m.userData.ws=new T.Vector3())).x;
+    m.userData.r=r; m.scale.setScalar(r/S); m.updateMatrix(); m.matrixWorld.multiplyMatrices(m.parent.matrixWorld,m.matrix); w[13]=Math.max(w[13],r); }; // it sits on the turf, not in it
+  m.scale.setScalar(LX3_BALL*k); return m; }
 const LX3_GOAL={hw:3*LX3_FT*LX3_K,h:6*LX3_FT*LX3_K,d:GOAL.net.d*1.1};
 
 SCENE3D.acts={pass:'pass',shot:'shot'};
@@ -40,7 +52,7 @@ SCENE3D.sky=on=>on?'#8ec5ec':'#a9d3f0';
 SCENE3D.sig=()=>marks()+(G.settings.field||'');
 // 🥍 in the camera bar: the field lines, the same setting as Settings → Look → Markings.
 const LX3_MARKS=[['boys','🥍 Boys','Boys’ field lines'],['girls','🥍 Girls','Girls’ field lines with the 8-meter arc'],['both','🥍 Both','Both sets of field lines']];
-SCENE3D.barHtml='<button data-act="lx3who" title="Players: men, women or mixed. Men and Women also switch to their field lines">♂ Men</button><button data-act="lx3marks" title="Field lines: boys’, girls’ or both">🥍 Boys</button>';
+SCENE3D.barHtml='<style>@media (max-width:359px){#v3bar button{padding-left:7px;padding-right:7px}}</style><button data-act="lx3who" title="Players: men, women or mixed. Men and Women also switch to their field lines">♂ Men</button><button data-act="lx3marks" title="Field lines: boys’, girls’ or both">🥍 Boys</button>';
 SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="lx3marks"]'); if(b) b.textContent=(LX3_MARKS.find(m=>m[0]===marks())||LX3_MARKS[0])[1]; const w=$('#v3bar [data-act="lx3who"]'); if(w) w.textContent=lx3Who()[1]; };
 ACT.lx3who=()=>{ const n=LX3_WHO[(LX3_WHO.indexOf(lx3Who())+1)%LX3_WHO.length]; G.settings.players3d=n[0]; if(n[0]==='x') saveSettings(); else ACT.laxMarks({dataset:{v:n[0]==='w'?'girls':'boys'}}); // laxMarks saves the settings
   V3.sig=''; SCENE3D.barState(); V3.dirty=true; toast(n[2]); };
@@ -83,12 +95,16 @@ SCENE3D.scenery=walls=>{ const T=V3.T, g=new T.Group(), F=TH(); walls.add(g); V3
 };
 
 /* ---- the ball, a bucket of balls and the training gear ---- */
-SCENE3D.ball=o=>{ const T=V3.T, g=new T.Group(), sp=(r,m)=>new T.Mesh(new T.SphereGeometry(r,16,12),m);
+// A bucket's heap of balls, and three that rolled out: one shape, made once.
+function lx3Heap(){ if(V3.lx3Heap) return V3.lx3Heap; const T=V3.T, b=new T.SphereGeometry(LX3_BALL*1.25,8,6).toNonIndexed(), P=b.attributes.position.array, N=b.attributes.normal.array, p=[], n=[], put=(x,y,z)=>{ for(let i=0;i<P.length;i+=3){ p.push(P[i]+x,P[i+1]+y,P[i+2]+z); n.push(N[i],N[i+1],N[i+2]); } };
+  for(let i=0;i<110;i++){ const q=Math.sqrt((i+.5)/110), a=i*2.39996; put(Math.cos(a)*q*1.05,1.47+.32*(1-q*q)+(i%3)*.02,Math.sin(a)*q*1.05); } for(const [x,z] of [[1.9,.8],[-1.6,1.1],[1.5,1.3]]) put(x,LX3_BALL*1.25,z); // turned by the golden angle, so they lie evenly
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(n,3)); return V3.lx3Heap=g; }
+SCENE3D.ball=o=>{ const T=V3.T, g=new T.Group(), sp=(k,m)=>lx3BallFit(new T.Mesh(new T.SphereGeometry(1,16,12),m),k);
   if(o&&o.type==='pucks'){ const b=v3Cyl(1.15,.95,1.5,'#f97316',18); b.position.y=.75; g.add(b);
-    for(const [a,c,h] of [[0,0,1.75],[.55,.2,1.6],[-.5,.35,1.6],[.1,-.6,1.6],[-.45,-.4,1.6],[.4,.65,1.55],[1.9,.8,.3],[-1.6,1.1,.3]]){ const m=sp(LX3_BALL*.9,v3Mat('#f8fafc')); m.position.set(a,h,c); g.add(m); } return g; }
-  const m=sp(LX3_BALL,v3Mat('#ffffff')); g.add(m);
+    g.add(new T.Mesh(lx3Heap(),v3Mat('#f8fafc'))); return g; }
+  const m=sp(1,v3Mat('#ffffff')); g.add(m);
   // A short fading trail behind a ball in the air, so passes and shots are easy to follow.
-  const trail=[]; for(let i=0;i<7;i++){ const k='lx3t'+i; if(!V3.mats[k]) V3.mats[k]=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5*(1-i/7),depthWrite:false}); const t=sp(LX3_BALL*(.92-i*.08),V3.mats[k]); t.visible=false; g.add(t); trail.push(t); }
+  const trail=[]; for(let i=0;i<7;i++){ const k='lx3t'+i; if(!V3.mats[k]) V3.mats[k]=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5*(1-i/7),depthWrite:false}); const t=sp(.92-i*.08,V3.mats[k]); t.visible=false; g.add(t); trail.push(t); }
   g.userData.lx3={m,trail}; return g; };
 SCENE3D.thing=o=>{ const T=V3.T, g=new T.Group(), c=o.color, f=LX3_FT*LX3_K, put=()=>{ g.position.set(v3X(o.x),0,v3Z(o.y)); g.rotation.y=-(o.rot||0)*Math.PI/180; g.scale.setScalar(o.scale||1); return {g}; };
   if(o.type==='minigoal'){ g.add(lx3Goal(GOAL.minigoal.h*LX3_K,4*f,GOAL.minigoal.d*LX3_K,'#334155',.09)); return put(); }
@@ -190,7 +206,7 @@ function lx3Put(id,bx,by){ const N=lx3Now(), s=N.m.get(id), e=V3.objs.get(id)||(
 SCENE3D.lift=(k,f,tr)=>{ if(k!=='pass'&&k!=='shot') return null; lx3Now(); const id=tr.actor||tr._key; if(!id) return null; const p=at(tr.S,f*tr.S.len); return lx3Put(id,p.x,p.y); };
 SCENE3D.rest=(o,p,F,key)=>lx3Put(o?o.id:key,p.x,p.y);
 
-/* ================= the players: basic figures with lacrosse sticks ================= */
+/* ================= the players: lacrosse sticks, and the Simple figures ================= */
 const LX3_SKIN=['#e3b48c','#c68e62','#8d5a3b','#f0c9a6','#a46f47'], LX3_HAIR=['#3b2a1e','#111111','#6b4423','#c9a25a','#1f1a17'];
 const LX3_TH=1.45, LX3_SH=1.45, LX3_FOOT=.22, LX3_UA=1.12, LX3_FA=1.18; // thigh, shin, foot, upper arm, forearm to the palm
 const LX3_DRAW=3.7; // a girls' draw is taken standing: the ball starts between the sticks, this high
@@ -204,10 +220,12 @@ function lx3Stick(o,c){ const T=V3.T, g=new T.Group(), len=lx3Len(o), big=o.role
   const fr=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.13,bevelEnabled:false,curveSegments:8}),v3Mat(c)); fr.position.z=-.06; head.add(fr);
   const bag=new T.Mesh(new T.SphereGeometry(1,14,10),lx3PocketMat()); bag.scale.set(hw*.82,hl*.38,.2*big); bag.position.set(0,hl*.57,-.1); head.add(bag);
   const pk=new T.Object3D(); pk.position.set(-.02,y0+hl*.55,0); g.add(pk);
-  const ball=new T.Mesh(new T.SphereGeometry(.3,16,12),v3Mat('#ffffff')); ball.position.copy(pk.position); ball.visible=false; g.add(ball);
+  const ball=lx3BallFit(new T.Mesh(new T.SphereGeometry(1,16,12),v3Mat('#ffffff'))); ball.position.set(-.1-.2*big+LX3_BALLFT,pk.position.y,0); ball.visible=false; g.add(ball);
   return {g,pk,ball,len,hy:y0+hl*.55}; }
 function lx3PocketMat(){ if(!V3.lx3Pk){ V3.lx3Pk=lx3NetMat().clone(); V3.lx3Pk.map=V3.lx3Pk.map.clone(); V3.lx3Pk.map.repeat.set(7,4); V3.lx3Pk.map.needsUpdate=true; } return V3.lx3Pk; }
-SCENE3D.figure=o=>{ const T=V3.T, g=new T.Group(), coach=o.type==='coach', girl=SCENE3D.gender(o)==='w', gk=!coach&&o.role==='G', jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team));
+SCENE3D.looks=['lifelike','simple']; SCENE3D.load=()=>v3AthLoad('lacrosse');
+SCENE3D.figure=o=>v3Look()==='lifelike'&&V3.ath?lx3Lifelike(o):lx3Simple(o);
+export function lx3Simple(o){ const T=V3.T, g=new T.Group(), coach=o.type==='coach', girl=SCENE3D.gender(o)==='w', gk=!coach&&o.role==='G', jersey=coach?(o.color||'#334155'):(o.color||teamColor(o.team));
   const skin=LX3_SKIN[(o.num||0)%LX3_SKIN.length], hair=LX3_HAIR[(o.num||0)%LX3_HAIR.length], dark='#111827', shorts=coach?'#1f2937':o.team==='B'?'#e5e7eb':'#1e293b', helmet=!coach&&(!girl||gk);
   const body=new T.Group(); g.add(body); g.add(v3Shadow(1.4));
   const legs=[]; for(const z of [-.36,.36]){ const hip=new T.Group(); hip.position.set(0,3,z); const knee=new T.Group(); knee.position.y=-LX3_TH; const ank=new T.Group(); ank.position.y=-LX3_SH;
@@ -237,7 +255,7 @@ SCENE3D.figure=o=>{ const T=V3.T, g=new T.Group(), coach=o.type==='coach', girl=
   const st=lx3Stick(o,gk?'#f8fafc':o.team==='B'?'#f8fafc':'#fde047'); up.add(st.g);
   const size=girl?.95:1.03, S=v3Size()*size, lab=v3Label(innerLabel(o),jersey,1/S); lab.position.y=7.5/size; // women a little shorter than men
   g.add(lab); g.scale.setScalar(S);
-  const e={g,legs,arms,up,body,hd,tail,st,pk:st.pk,coach,goalie:gk,lab,mv:0,roll:0,pose:lx3Pose,P:{},o}; lx3Pose(e,{ph:0,mv:0}); return e; };
+  const e={g,legs,arms,up,body,hd,tail,st,pk:st.pk,coach,goalie:gk,lab,mv:0,roll:0,pose:lx3Pose,P:{},o}; lx3Pose(e,{ph:0,mv:0}); return e; }
 
 // Bend an arm so its palm is at point p (in the upper body's space): shoulder → elbow (down and out) → hand.
 function lx3Reach(a,p,side){ const T=V3.T, d=new T.Vector3().copy(p).sub(a.position), L=lx3Clamp(d.length(),.3,LX3_UA+LX3_FA-.01), n=d.clone().normalize();
@@ -260,7 +278,7 @@ const LX3_P={
   sFol:  [.6,.6,-.45, .72,-.55,-.42, .5,.85,0, 1.3, .5,.75,.4],
   catch: [.95,1.0,-.05, .42,.88,.2, .95,-.25,0, 1.25, .1,0,.3],
   pick:  [.72,.45,-.3, .05,.95,.3, 1,0,0, 1.4, .08,0,.7],
-  goal:  [.85,.8,-.35, .15,.92,.35, 1,0,0, 1.35, .3,0,.7],
+  goal:  [.95,.55,.4, -.16,.95,.22, 1,.1,0, 1.45, .22,0,.7], // a goalie set: the stick upright, its head beside the helmet
   draw:  [1.5,.75,1.45, 0,.02,-1, 0,1,0, 1.0, .12,0,.35]};
 const lx3Blend=(a,b,k)=>a.map((v,i)=>lx3Mix(v,b[i],k));
 // Pose a player for this frame (see v3CourtPose for what view3d.js passes in). Returns true while
@@ -271,7 +289,7 @@ function lx3Pose(e,s){ const T=V3.T, {ph=0,mv:mv0=0,kind,f=0}=s, o=e.o, P=e.P, N
   // This player's part in the step's passes and shots: throwing one, or about to catch one.
   let me=null, get=null, shotAt=null, wind=0; if(st) for(const tr of st.tracks) if(!isSkate(tr.l.kind)){ const W=lx3What(tr,st), q=lx3Clamp((Math.max(0,t)-(tr.delay||0))/(tr.move||tr.dur),0,1);
     if(W.from===o.id&&q<1&&t>=(tr.delay||0)&&!me) me={tr,W,q}; else if(W.from===o.id&&t<0&&!(tr.delay>0)){ wind=lx3Clamp((t+.4)/.3,0,1); me={tr,W,q:0,pre:true}; }
-    if(W.to===o.id&&q>.2&&q<1&&!get) get={tr,W,q}; if(W.goal&&e.goalie&&q>LX3_HOLD&&Math.hypot(W.goal.x-pos.x,W.goal.y-pos.y)<9) shotAt={W,q}; }
+    if(W.to===o.id&&q>.2&&q<1&&!get) get={tr,W,q}; if(W.goal&&e.goalie&&q>LX3_HOLD&&Math.hypot(W.goal.x-pos.x,W.goal.y-pos.y)<9) for(const b of N.m.values()) if(b.tr===tr&&!b.who) shotAt={W,f:b.f}; }
   let duel=null, db=null; for(const [id,b] of N.m) if(b.duel&&b.duel.includes(o.id)&&(!b.tr||b.f<.25)){ duel=b; db=b.at||[N.st.startPos[id].x,N.st.startPos[id].y]; }
   // Which way a player who stands still looks: at the pass, the ball, or the goal.
   let look=null; const ball=(()=>{ let best=null, bd=1e9; for(const [id,b] of N.m){ const p=b.who?((F&&F.pos[b.who])||G.drill.objects.find(q=>q.id===b.who)):b.tr?at(b.tr.S,b.f*b.tr.S.len):{x:b.at[0],y:b.at[1]}; if(!p||b.who===o.id) continue; const d=Math.hypot(p.x-pos.x,p.y-pos.y); if(d<bd&&d>2){ bd=d; best={p,b,d}; } } return best; })();
@@ -284,7 +302,7 @@ function lx3Pose(e,s){ const T=V3.T, {ph=0,mv:mv0=0,kind,f=0}=s, o=e.o, P=e.P, N
   else if(run&&(me||get)) turn=-lx3Clamp(lx3Turn(h,aim),-1,1); // on the run, the shoulders turn to the target
   // The pose to ease toward, and how quickly.
   const mine=ball&&ball.b.who&&G.drill.objects.find(q=>q.id===ball.b.who), foe=mine&&mine.team&&o.team!==mine.team; let to=LX3_P.ready, r=.18, gw=0;
-  if(e.goalie&&!has&&!me){ to=LX3_P.goal; if(shotAt){ const b=shotAt.W.goal, k=lx3Clamp((shotAt.q-LX3_HOLD)/.5,0,1), a=h, dx=b.x-pos.x, dy=b.y-pos.y, side=lx3Clamp((-Math.sin(a)*dx+Math.cos(a)*dy)/S,-1.4,1.4); // the stick goes to the shot
+  if(e.goalie&&!has&&!me){ to=LX3_P.goal; r=.14; if(shotAt){ const b=shotAt.W.goal, k=lx3Clamp(shotAt.f/.6,0,1), a=h, dx=b.x-pos.x, dy=b.y-pos.y, side=lx3Clamp((-Math.sin(a)*dx+Math.cos(a)*dy)/S,-1.4,1.4); // the stick goes to the shot, and comes back up once the ball is by him
       to=lx3Blend(to,[1.1,.8+(b.h>1.6?.5:-.3),side*.4, .45,b.h>1.6?.85:-.55,side*.7, 1,0,0, 1.3, .4,0,b.h>1.6?.4:1.1],k); r=.4; } }
   else if(duel) { to=lx3Girls()?LX3_P.draw:LX3_P.ready; gw=lx3Girls()?0:2; }
   else if(has) to=LX3_P.carry;
@@ -293,7 +311,7 @@ function lx3Pose(e,s){ const T=V3.T, {ph=0,mv:mv0=0,kind,f=0}=s, o=e.o, P=e.P, N
   if(get&&!me){ to=lx3Blend(to,LX3_P.catch,(get.q-.2)/.25); r=.25; }
   if(kind==='ground'&&f>.45){ gw=f<.93?1:0; r=.25; }
   if(me&&!duel){ const sh=me.tr.l.kind==='shot', C=LX3_P[sh?'sCock':'pCock'], R=LX3_P[sh?'sRel':'pRel'], L=LX3_P[sh?'sFol':'pFol'], w=me.q;
-    if(me.pre){ to=lx3Blend(LX3_P.carry,C,wind); r=.35; } else if(w<.12){ to=C; r=.45; } else if(w<LX3_HOLD){ to=lx3Blend(C,R,(w-.12)/(LX3_HOLD-.12)); r=.75; } else if(w<.7){ to=lx3Blend(R,L,(w-LX3_HOLD)/.2); r=.5; } else to=L; P.fol=12; }
+    if(me.pre){ to=lx3Blend(LX3_P.carry,C,wind); r=.35; } else if(w<.12){ to=C; r=.45; } else if(w<LX3_HOLD){ to=lx3Blend(C,R,(w-.12)/(LX3_HOLD-.16)); r=.75; } else if(w<.7){ to=lx3Blend(R,L,(w-LX3_HOLD)/.2); r=.5; } else to=L; P.fol=12; }
   else if(P.fol>0&&F){ P.fol--; r=.12; moving=true; }
   const V=P.v; if(!V) P.v=to.slice(); else for(let i=0;i<to.length;i++){ const d=to[i]-V[i]; V[i]+=d*r; if(Math.abs(d)>.01) moving=true; }
   const ease=(k,v,q)=>{ const a=P[k]===undefined?v:P[k], n=a+(v-a)*q; P[k]=n; if(Math.abs(v-n)>.01) moving=true; return n; };
@@ -302,19 +320,132 @@ function lx3Pose(e,s){ const T=V3.T, {ph=0,mv:mv0=0,kind,f=0}=s, o=e.o, P=e.P, N
   const m=ease('m',kind==='dodge'&&f>.4||has&&F&&P.m<0?-1:1,.2), jab=kind==='dodge'?Math.sin(Math.PI*lx3Clamp((f-.15)/.6,0,1))*.28:0;
   // Cradling: the wrists roll the stick in and out to keep the ball in the pocket.
   let roll=0; if(has&&!me&&F){ const c=Math.max(0,t)*8.5+(G.A.si||0)*2; roll=Math.sin(c)*.85; v[5]+=Math.sin(c)*.2; v[3]+=Math.cos(c)*.1; v[2]+=Math.sin(c)*.06; if(N.play) moving=true; }
-  const lean=v[10]+mv*.12+g1*.75+g2*.72, cr=v[12]*(1-mv*.6)+g1*.75+g2*1.2; e.body.position.x=-g2*.95; // over a faceoff they sit back so their helmets don't meet
-  // Legs: running strides, a crouch, feet a little wider when crouched; the lower foot stays on the grass.
-  const k=ph*3.3; let low=9; e.legs.forEach((L,i)=>{ const u=L.userData, sg=Math.sin(k+(i?Math.PI:0)), step=me&&!me.pre&&!run?Math.sin(Math.PI*lx3Clamp(me.q/.6,0,1))*.45*(i?-1:1):0; // a step into a pass or shot
+  const L3=e.ath?1:0, lean=v[10]+mv*.12+g1*(.75+.2*L3)+g2*(.72+.38*L3), cr=v[12]*(1-mv*.6)+g1*(.75+.25*L3)+g2*(1.2+.35*L3), back=g2*(L3?lx3Clamp(2.75-(P.fd||2),-2,1):.95); const near=L3?ease('near',duel&&lx3Girls()?lx3Clamp(Math.hypot(db[0]-pos.x,db[1]-pos.y)/S-1.35,-.3,2):0,.25):0; e.body.position.x=near-back; // over a faceoff they sit back so their helmets don't meet (Lifelike arms are true to length, so those players get lower and closer)
+  // Legs: running strides, a crouch, feet a little wider when crouched; the lower foot stays on the grass (Simple's shorter legs bend into it instead).
+  const k=ph*3.3; let low=e.ath?0:9; e.legs.forEach((L,i)=>{ const u=L.userData, sg=Math.sin(k+(i?Math.PI:0)), step=me&&!me.pre&&!run?Math.sin(Math.PI*lx3Clamp(me.q/.6,0,1))*.45*(i?-1:1):0; // a step into a pass or shot
     const th=mv*.85*sg*(s.back?-.7:1)+cr*.6+step, kn=-(mv*(.4+.85*Math.max(0,s.back?sg:-sg))+cr*1.05); L.rotation.set(-u.side*.12*Math.min(1,cr),0,th); u.knee.rotation.z=kn; u.ank.rotation.z=-(th+kn)*.85;
-    low=Math.min(low,LX3_TH*Math.cos(th)+LX3_SH*Math.cos(th+kn)+LX3_FOOT); });
+    low=(e.ath?Math.max:Math.min)(low,LX3_TH*Math.cos(th)+LX3_SH*Math.cos(th+kn)+LX3_FOOT); });
   const hip=Math.min(low,3.1); for(const L of e.legs) L.position.y=hip; e.up.position.y=hip; e.up.rotation.set(jab,v[11]*m+tw,-lean); e.hd.rotation.z=lean*.75; e.hd.rotation.y=-(v[11]*m+tw)*.7; // eyes stay on the play
   if(e.tail) e.tail.rotation.z=-.25-mv*(.5+.25*Math.sin(k*2));
   // The stick, then the hands on it.
   const B=new T.Vector3(v[0],v[1],v[2]*m), d=new T.Vector3(v[3],v[4],v[5]*m).normalize(), face=new T.Vector3(v[6],v[7],v[8]*m); let top=Math.min(v[9],e.st.len-1.3), slide=0;
   if(g1>.01||g2>.01){ e.up.updateMatrix(); const inv=e.up.matrix.clone().invert(), q=e.up.quaternion.clone().invert(), L=e.st.hy, w=Math.max(g1,g2); let H, D;
-    if(g2>g1){ const dist=Math.hypot(db?db[0]-pos.x:1.45,db?db[1]-pos.y:0)/S; P.fd=db?dist:P.fd||2; H=new T.Vector3(P.fd-.25+g2*.95,.16,.2); D=new T.Vector3(0,.02,-1); slide=g2*(L-1.75); } // faceoff: the stick flat on the ground beside the ball
+    if(g2>g1){ const dist=Math.hypot(db?db[0]-pos.x:1.45,db?db[1]-pos.y:0)/S; P.fd=db?dist:P.fd||2; H=new T.Vector3(P.fd-.25+back,.16,.2); D=new T.Vector3(0,.02,-1); slide=g2*(L-1.75); } // faceoff: the stick flat on the ground beside the ball
     else { H=new T.Vector3(3.1,.22,.2); D=new T.Vector3(.82,-.57,0); } // scooping: the head slides under the ball
     D.normalize(); const b2=H.clone().addScaledVector(D,-(L-slide)).applyMatrix4(inv); B.lerp(b2,w); d.lerp(D.applyQuaternion(q),w).normalize(); face.lerp(new T.Vector3(g2>g1?-1:.4,g2>g1?0:1,0).applyQuaternion(q),w); }
+  slide+=ease('sl',e.goalie&&!has&&!me?.85:0,.15)*(1-Math.max(g1,g2)); // a goalie holds the stick up near its head, with the butt end below his hands
   const z=face.clone().cross(d).normalize(), x=d.clone().cross(z), mt=new T.Matrix4().makeBasis(x,d,z); e.st.g.quaternion.setFromRotationMatrix(mt); if(roll) e.st.g.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),roll));
-  e.st.g.position.copy(B).addScaledVector(d,-slide); const lo=m>0?0:1; lx3Reach(e.arms[lo],B,lo?1:-1); lx3Reach(e.arms[1-lo],B.clone().addScaledVector(d,top),lo?-1:1);
-  e.st.ball.visible=has; return moving; }
+  e.st.g.position.copy(B).addScaledVector(d,-slide); const lo=m>0?0:1; e.st.ball.visible=has;
+  if(e.ath){ e.up.updateMatrix(); e.st.g.updateMatrix(); e.st.g.matrix.premultiply(e.up.matrix).decompose(e.st.g.position,e.st.g.quaternion,e.st.g.scale); e.grip={lo,at:[slide,slide+top],bend:Math.max(g1,g2)}; return moving; } // Lifelike: the stick hangs from the body and lx3Life puts the hands on it
+  if(e.goalie) for(let n=0;n<6;n++) for(const [i,u] of [[lo,0],[1-lo,top]]){ const w=B.clone().addScaledVector(d,u).sub(e.arms[i].position), L=w.length()-(LX3_UA+LX3_FA-.02); if(L>0){ w.setLength(L); B.sub(w); e.st.g.position.sub(w); } } // a save can ask for more than an arm's length: the stick comes in to a goalie's hands
+  lx3Reach(e.arms[lo],B,lo?1:-1); lx3Reach(e.arms[1-lo],B.clone().addScaledVector(d,top),lo?-1:1);
+  return moving; }
+
+/* ---- 🧍 Lifelike players (shared/planner/athlete3d.js, shared/vendor/models/athlete-lacrosse.glb) ---- */
+// Lacrosse's own part numbers in the model (make-athlete-lacrosse.mjs LX).
+const LX3_PARTS={kilt:40,under:41,goggle:42,strap:43,armpad:44,throat:45,legpad:46,roll:47,cuff:48,bill:49,chin:50,fist:51,vent:52,brow:53}; Object.assign(APART,LX3_PARTS);
+const lx3Sm=(a,b,v)=>{ const t=lx3Clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); }, lx3Bell=(v,m,w)=>Math.exp(-Math.pow((v-m)/w,2)/2);
+// Builds, all from the one mesh: men field players as drawn; no shoulder pads for women and coaches; a
+// goalie's chest protector under the jersey. A point moves toward or away from the line x=cx, z=cz.
+const lx3To=(x,y,z,cx,cz,kx,kz=kx)=>[cx+(x-cx)*kx,y,cz+(z-cz)*kz];
+const lx3NoPads=(x,y,z,p)=>{ const s=Math.sign(z); if(p===0){ const t=lx3Sm(3.7,4.6,y); return lx3To(x,y,z,-.02*t,0,1-.24*t,1-.21*t); } return p===22?((c=>[x*.9*c,y-.09*lx3Sm(4.6,5.15,y),s*.68+(z-s*.72)*.88*c])(1-.13*lx3Sm(4.7,5.1,y))):[x,y,z]; };
+export const LX3_SHAPES={coach:lx3NoPads,
+  goalie:(x,y,z,p)=>{ if(p!==0) return [x,y,z]; const b=lx3Bell(y,4.15,.55); return [x*(1.03+.05*b)+(x>0?.07:.02)*b,y,z*(1+.05*b)]; },
+  w:(x0,y0,z0,p)=>{ let [x,y,z]=lx3NoPads(x0,y0,z0,p); const s=Math.sign(z);
+    if(p===0){ if(y<3.12) return lx3To(x,y,z,0,0,.86-.36*lx3Sm(3.1,2.82,y)); /* tucked into the kilt */ const w=lx3Sm(2.7,3.5,y), k=1-.05-w*(.02+.11*lx3Bell(y,3.62,.34)+.05*lx3Sm(4.3,4.8,y)); return [x*(1-.12*lx3Bell(y,3.55,.5))+(x>0?.05*lx3Bell(y,4.42,.15)*lx3Bell(Math.abs(z),.22,.12):0),y,z*k]; }
+    if(p===22) return [x*.88,y,s*.675+(z-s*.69)*.86]; if(p===19) return lx3To(x,y,z,0,s*.69,y>4.3?.76:.8); if(p===1&&y0>4.7&&y0<5.5&&Math.abs(z)<.3) return lx3To(x,y,z,-.02,0,.84); if(p===18||p===6||p===46) return lx3To(x,y,z,-.02,s*.31,.92);
+    if(p===2||p===1||(p>=13&&p<=15)||(p>=23&&p<=26)||p===42||p===43){ const h=y-5.35, j=p===2?lx3Sm(.34,-.02,h):0, up=p===13?1.04:1; if(p===2&&x>.3) x=.3+(x-.3)*.62; return [-.03+(x+.03)*(.95-.07*j)*up,5.35+h*.96+.02*j,z*(.93-.2*j)*up]; }
+    if(p===41){ const c=y>2.5?0:s*.22, q=y>2.5?.8:.86; return lx3To(x,y,z,-.03,c,q); } return [x,y,z]; }};
+LX3_SHAPES.wgoalie=(x,y,z,p)=>p===0?LX3_SHAPES.goalie(...lx3To(x,y,z,0,0,.95),p):p===19||p===18||p===6||p===46?LX3_SHAPES.w(x,y,z,p):[x,y,z];
+// Texture layout: see make-athlete-lacrosse.mjs. 768 px is once around the body.
+function lx3Paint(x,k,C){ const W=768, band=(y0,y1,c,x0=0,x1=W)=>{ x.fillStyle=c; x.fillRect(x0,y0,x1-x0,y1-y0); }, clip=(y0,y1,f)=>{ x.save(); x.beginPath(); x.rect(0,y0,W,y1-y0); x.clip(); f(); x.restore(); }, seam=f=>{ f(0); f(W); };
+  const women=k.w, home=k.team!=='B', low=k.coach?'#1b2130':lx3Low(C,home), trim=low===LX3_WHITE?C.main:C.second, cage=!k.coach&&(!women||k.gk);
+  v3PaintFace(x,k,{beard:women?0:[0,0,.35,.6,.8][k.h%5],women,tight:cage});
+  band(0,471,C.main); band(491,615,C.main); band(634,840,low); band(860,942,k.coach?'#f8fafc':'#f4f6f8');
+  if(k.coach){ band(0,20,C.third); clip(0,471,()=>{ seam(c=>band(0,150,C.second,c-3,c+3)); for(const c of [192,576]) band(60,471,C.third,c-30,c+30); if(C.word) v3Twill(x,C.word,W-70,128,{size:28,fill:C.second,max:106}); }); }
+  else { // Jersey: collar, side panels, the name over the number in front, the player's name and number behind.
+    band(0,14,C.second); clip(0,471,()=>{ for(const c of [192,576]){ band(150,471,C.second,c-23,c+23); band(150,471,C.third,c-13,c+13); }
+      band(452,458,C.second); band(462,471,C.third);
+      seam(c=>{ if(C.word) v3Arch(x,C.word,c,118,{size:C.word.length>8?38:C.word.length>5?48:56,fill:C.second,edge:C.third,w:8,sx:.92,max:270,R:760}); if(k.num) v3Twill(x,k.num,c,C.word?228:205,{size:C.word?132:165,fill:C.second,edge:C.third,w:15,sx:.9}); });
+      if(k.last) v3Twill(x,k.last,384,96,{size:40,fill:C.second,sx:.88,max:280,font:'"Arial Narrow","Helvetica Neue",Helvetica,Arial,sans-serif',weight:800}); if(k.num) v3Twill(x,k.num,384,218,{size:178,fill:C.second,edge:C.third,w:18,sx:.88}); });
+    clip(491,615,()=>{ band(584,591,C.second); band(594,604,C.second); for(const c of [192,576]) if(k.num) v3Twill(x,k.num,c,545,{size:46,fill:C.second,edge:C.third,w:5,sx:2.3}); });
+    if(women&&!k.gk) clip(634,840,()=>{ band(634,648,trim); band(806,813,trim); band(818,830,trim); // kilt: waistband, two hem stripes, shaded pleats
+      for(let i=0;i<=26;i++){ const c=W*i/26, g=x.createLinearGradient(c-13,0,c+4,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.3)'); x.fillStyle=g; x.fillRect(c-13,668,17,172); } });
+    else clip(634,840,()=>{ for(const c of [96,672]){ band(668,840,trim,c-20,c+20); band(668,840,low===LX3_WHITE?C.second:C.third,c-7,c+7); } band(826,832,trim); });
+    band(874,881,C.main); band(885,888,C.main);
+    if(cage){ const shell=home?C.main:LX3_WHITE, mark=home?C.second:C.main; band(384,580,shell,780,1002); band(608,806,shell,780,1002); // helmet: the team's initial on each side (an original mark, no team's logo)
+      for(const [cy,cx] of [[452,866],[678,915]]) v3Twill(x,(C.word||C.team||'C')[0].toUpperCase(),cx,cy,{size:64,fill:mark,edge:home?C.third:LX3_WHITE,w:5}); } }
+  // Cloth: folds down the sides, the shadow of the jersey's hem, a fine mesh.
+  x.save(); for(const [c,w,a,y0,y1] of [[192,70,.18,110,471],[576,70,.18,110,471],[384,130,.05,110,471],...(women&&!k.gk?[]:[[0,60,.1,668,840],[384,60,.12,668,840],[768,60,.1,668,840]])]){ const g=x.createLinearGradient(c-w,0,c+w,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.5,`rgba(0,0,0,${a})`); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(c-w,y0,w*2,y1-y0); }
+  const gb=x.createLinearGradient(0,634,0,690); gb.addColorStop(0,'rgba(0,0,0,.3)'); gb.addColorStop(1,'rgba(0,0,0,0)'); if(!women||k.gk){ x.fillStyle=gb; x.fillRect(0,634,W,56); }
+  x.globalAlpha=.05; x.fillStyle='#000'; for(let y=0;y<840;y+=6) for(let i=(y/6%2)*3;i<W;i+=6) x.fillRect(i,y,2,2); x.restore(); }
+const LX3_WHITE='#f1f4f7', lx3Low=(C,home)=>home?(C.dark?C.pants:'#1b2130'):LX3_WHITE; // shorts and kilts: dark at home, white away
+const LX3_HAIRS=['hairTail','hairBun','hairBraid','tie'], lx3Kind=k=>k.coach?'coach':k.w?(k.gk?'wgoalie':'w'):k.gk?'goalie':'';
+export const LX3_LIFE={name:'lacrosse',top:7.35,paint:lx3Paint,key:k=>'lx'+k.team+lx3Kind(k),rough:[.6,[[0,0,.75,1,.86],[.77,.37,.98,.79,.24]]],
+  pose:(e,s)=>e.st?lx3Pose(e,s):false,life:(e,s)=>e.st?lx3Life(e,s):false, // the figure is posed once before it has its stick
+  scale:k=>(k.w?.96:1.02)*(k.pole?1.03:1),
+  kit:o=>{ const same=G.drill.objects.filter(p=>p.type==='player'&&p.team===o.team), i=Math.max(0,same.findIndex(p=>p.id===o.id)), gk=o.type==='player'&&o.role==='G', k=v3AthKit(o,gk?[1,30][o.team==='B'?1:0]:[22,7,14,4,9,28,11,33,17,2,41,19,8,25,16][(i*2+(o.team==='B'?1:0))%15]);
+    k.team=o.team; k.w=SCENE3D.gender(o)==='w'; k.gk=gk; k.i=i; k.pole=lx3Len(o)>5; return k; },
+  parts:(k,C)=>{ const h=k.h, home=k.team!=='B', cage=!k.coach&&(!k.w||k.gk), kind=lx3Kind(k), white=LX3_WHITE, dark='#14181f', fold=[];
+    // Hair: women's tails, braids and buns (under a helmet, only what hangs out of the back); men's shows on coaches.
+    const style=k.w?(cage?['hairTail','hairBraid'][k.i%2]:['hairTail','hairBraid','hairBun','hairTail','hairBraid'][k.i%5]):''; for(const n of LX3_HAIRS) if(n!==style&&!(n==='tie'&&k.w&&!cage&&style!=='hairBun')) fold.push(n); if(cage) fold.push('hairShort');
+    if(!cage) fold.push('shell','mask','dark','white','bill','brow','chin','vent'); if(!k.gk) fold.push('throat'); if(!(k.w&&k.gk)) fold.push('legpad');
+    if(k.w&&!cage&&!k.coach) fold.push('shorts'); else fold.push('kilt','under','goggle','strap'); if(!cage) fold.push('armpad','glove','roll','cuff'); else fold.push('fist'); if(!k.coach) fold.push('cap');
+    const shell=home?C.main:white, shoe=[white,dark,C.main][(h>>>3)%3], glove=home?dark:white;
+    return {pal:{skin:k.skin,fist:k.skin,arm:!k.coach&&cage&&(h>>>5)%3===0?(home?dark:white):k.skin,leg:k.gk&&!k.w?dark:k.skin,shoe,sole:shoe===white?'#d5dbe3':'#2a303a',accent:shoe===white?C.main:white,brow:home?C.second:C.main,white,
+      glove,roll:home?(C.dark?C.main:'#3a4354'):C.main,cuff:home?C.second===white?'#e4e9ef':C.second:'#dfe5ec',armpad:home?dark:'#e4e9ef',mask:(h&1)?'#c9d0d8':home?'#e4e9ef':'#3a4354',dark:'#1b1f27',vent:'#0c0f14',bill:home?C.second:C.main,chin:shell,throat:'#d9dfe6',legpad:'#1d232d',
+      under:dark,goggle:k.i%4===3?'#2b313b':'#e4e9ef',strap:dark,cap:C.main,hairShort:k.hair,hairTail:k.hair,hairBun:k.hair,hairBraid:k.hair,tie:C.second},fold,shape:LX3_SHAPES[kind],shapeKey:kind,shZ:k.gk?.7:k.w?.55:k.coach?.58:.69}; }};
+export function lx3Lifelike(o){ const e=v3AthFigure(o,LX3_LIFE), k=e.kit; e.up.rotation.order='ZYX'; e.goalie=k.gk; // lean first, then twist around the spine
+  e.st=lx3StickPro(o,k); e.pk=e.st.pk; e.body.add(e.st.g);
+  const tail=e.hd.getObjectByName('tail'); if(k.w&&tail){ e.tail=tail; if(k.gk) tail.position.set(-.46,.1,0); } // out from under a goalie's helmet
+  v3AthPose(e,{ph:0,mv:0}); return e; }
+
+/* ---- the stick: a tapered plastic head strung with a mesh pocket, on a metal or carbon shaft ---- */
+// Same measures and the same handles as lx3Stick. Shapes are made once per kind of head and shared.
+function lx3HeadGeo(kind){ const key='head'+kind; V3.lx3Geo=V3.lx3Geo||{}; if(V3.lx3Geo[key]) return V3.lx3Geo[key]; const T=V3.T, big=kind==='g'?1.5:1, hl=1.15*big, hw=.42*big, sag=(kind==='w'?.17:.27)*(kind==='g'?1.25:1);
+  const side=(k,a,b)=>{ const w=hw*k, P=[]; for(let i=0;i<=16;i++){ const t=i/16, y=a+(hl-b-a)*t, open=Math.pow(Math.min(1,t/.7),.8), W=t<.7?.07+(w-.07)*(open*open*(3-2*open)):w*Math.sqrt(Math.max(0,1-Math.pow((t-.7)/.3,2.4))); P.push([W,y]); } return P; };
+  const O=side(1,0,0), I=side(.84,.15*big,.075*big), ring=S=>[...S,...S.slice(0,-1).reverse().map(([w,y])=>[-w,y])], o=ring(O), n=ring(I), pos=[], quad=(a,b,c,d)=>pos.push(...a,...b,...c,...a,...c,...d);
+  const dep=y=>.17-.075*lx3Sm(.35,1,y/hl); // the sidewall is deepest near the throat
+  for(let i=0;i<o.length;i++){ const j=(i+1)%o.length, d1=dep(o[i][1]), d2=dep(o[j][1]), A=[...o[i],.05], B=[...o[j],.05], C=[...n[j],.05], D=[...n[i],.05], a=[...o[i],-d1], b=[...o[j],-d2], c=[...n[j],-d2], d=[...n[i],-d1]; quad(D,C,B,A); quad(a,b,c,d); quad(A,B,b,a); quad(d,c,C,D); }
+  const frame=new T.BufferGeometry(); frame.setAttribute('position',new T.Float32BufferAttribute(pos,3)); frame.computeVertexNormals();
+  // The pocket hangs from the sidewalls, deepest a little below the middle.
+  const NU=10, NV=14, pp=[], uv=[], ix=[], y0=I[0][1], y1=I[16][1], wide=y=>{ for(let i=1;i<=16;i++) if(I[i][1]>=y){ const [w0,a]=I[i-1], [w1,b]=I[i]; return w0+(w1-w0)*(y-a)/(b-a||1); } return 0; }, deep=(u,v)=>-.05-sag*(1-u*u)*Math.pow(Math.sin(Math.PI*Math.pow(v,.85)),.8);
+  for(let j=0;j<=NV;j++) for(let i=0;i<=NU;i++){ const v=j/NV, u=i/NU*2-1, y=y0+(y1-y0)*v, w=wide(y)*1.03; pp.push(u*w,y,deep(u,v)); uv.push(u*w/.17,y/.17); if(i<NU&&j<NV){ const a=j*(NU+1)+i; ix.push(a,a+1,a+NU+2,a,a+NU+2,a+NU+1); } }
+  const bag=new T.BufferGeometry(); bag.setAttribute('position',new T.Float32BufferAttribute(pp,3)); bag.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); bag.setIndex(ix); bag.computeVertexNormals();
+  // Shooting strings: thin bands across the top of the pocket.
+  const sp=[]; for(const v of kind==='w'?[.74,.83]:[.67,.755,.84]) for(let i=0;i<NU;i++){ const P=(u,q)=>{ const y=y0+(y1-y0)*q; return [u*wide(y),y,deep(u,q)+.014]; }, u=i/NU*2-1, w=u+2/NU; const [a,b,c,d]=[P(u,v-.018),P(w,v-.018),P(w,v+.018),P(u,v+.018)]; sp.push(...a,...b,...c,...a,...c,...d); }
+  const strings=new T.BufferGeometry(); strings.setAttribute('position',new T.Float32BufferAttribute(sp,3)); strings.computeVertexNormals();
+  return V3.lx3Geo[key]={frame,bag,strings,hl,hw,sag}; }
+const lx3Std=(c,rough,metal=0)=>{ const k='lx3s'+c+rough+metal; return V3.mats[k]||(V3.mats[k]=new V3.T.MeshStandardMaterial({color:c,roughness:rough,metalness:metal,side:V3.T.DoubleSide})); };
+export function lx3StickPro(o,k){ const T=V3.T, g=new T.Group(), len=lx3Len(o), H=lx3HeadGeo(k.gk?'g':k.w?'w':'m'), y0=len-H.hl, home=k.team!=='B', h=k.h, add=(geo,m,p=g)=>{ const q=new T.Mesh(geo,m); p.add(q); return q; };
+  const shaft=['#aab4c0','#20252e',home?k.jersey:'#e8edf2'][h%3], rod=(r,a,b,m,seg=8)=>{ const q=add(new T.CylinderGeometry(r,r,b-a,seg),m); q.position.y=(a+b)/2; return q; }; // eight-sided, like a real shaft
+  rod(.05,-.22,y0+.1,lx3Std(shaft,.35,.35)); rod(.066,-.3,-.16,lx3Std('#14181f',.8),12); rod(.057,.02,.34,lx3Std('#f1f4f7',.9),10); // the butt end, and tape
+  const head=new T.Group(); head.position.y=y0; head.rotation.y=Math.PI/2; g.add(head); const col=lx3Std(['#f8fafc','#f8fafc',k.jersey,'#1c212a'][(h>>>2)%4],.45);
+  add(H.frame,col,head); const th=add(new T.CylinderGeometry(.085,.07,.34,10),col,head); th.position.y=-.02; add(H.bag,lx3PocketMat2(),head); add(H.strings,lx3Std(home?k.jersey:'#2b313b',.9),head);
+  const pk=new T.Object3D(); pk.position.set(-H.sag*.45,y0+H.hl*.5,0); g.add(pk);
+  const ball=lx3BallFit(add(new T.SphereGeometry(1,18,14),lx3Std('#fdfdfb',.55))); ball.position.set(-.05-H.sag+LX3_BALLFT,pk.position.y,0); ball.visible=false; g.traverse(m=>{ m.castShadow=true; }); return {g,pk,ball,len,hy:y0+H.hl*.5}; }
+function lx3PocketMat2(){ if(!V3.lx3Pk2){ V3.lx3Pk2=lx3NetMat().clone(); V3.lx3Pk2.map=V3.lx3Pk2.map.clone(); V3.lx3Pk2.map.repeat.set(1,1); V3.lx3Pk2.map.needsUpdate=true; V3.lx3Pk2.opacity=1; V3.lx3Pk2.alphaTest=.35; V3.lx3Pk2.depthWrite=true; } return V3.lx3Pk2; }
+
+/* ---- both hands on the shaft ---- */
+// lx3Pose leaves the stick in the body's space and says where each hand holds it (e.grip). Here each arm bends to
+// bring the shaft into the closed hand (through LX3_HOLE of the hand, along its x), thumb toward the head of the stick.
+export const LX3_HOLE=[-.33,-.125], LX3_ARM=1.05, LX3_FORE=.88, LX3_WRIST=.95; // the wrist bends up to this far (radians) to follow the shaft
+let _lxg=null;
+function lx3Life(e){ const T=V3.T, G0=e.grip; if(!G0) return false; _lxg=_lxg||{m:new T.Matrix4(),dn:new T.Vector3(0,-1,0),b:new T.Matrix4()}; e.stiff=lx3Mix(e.stiff||0,0,.2);
+  e.up.updateMatrix(); e.chest.updateMatrix(); e.st.g.updateMatrix(); const M=_lxg.m.multiplyMatrices(e.up.matrix,e.chest.matrix).invert().multiply(e.st.g.matrix), d=new T.Vector3(0,1,0).transformDirection(M);
+  // A pose can ask for more than an arm's length: then the stick comes in to the hands, not the other way round.
+  const P=[0,1].map(i=>new T.Vector3(0,G0.at[i===G0.lo?0:1],0).applyMatrix4(M)), pull=new T.Vector3(); let r;
+  for(let n=0;n<6;n++){ r=[0,1].map(i=>lx3Grip(e,i,P[i],d)); const w=r[0].lengthSq()>r[1].lengthSq()?r[0]:r[1]; if(w.length()<.02) break; pull.sub(w); for(const q of P) q.sub(w); }
+  if(pull.lengthSq()>1e-6) e.st.g.position.add(pull.applyQuaternion(e.chest.quaternion).applyQuaternion(e.up.quaternion)); return false; }
+function lx3Grip(e,i,p,d){ const T=V3.T, a=e.arms[i], u=a.userData, s=u.side, A=a.position, fwd=p.clone().sub(A).normalize(), x=new T.Vector3(), y=new T.Vector3(), z=new T.Vector3(), E=new T.Vector3(), t=new T.Vector3(), {dn,b}=_lxg, HO=e.hole||LX3_HOLE;
+  for(let n=0;n<5;n++){ // the wrist's place depends on how the hand lies, and the other way round: a few rounds settle it
+    y.copy(fwd).negate(); const c=y.dot(d); y.addScaledVector(d,-c); const sn=y.length(); y.divideScalar(Math.max(sn,1e-4)); // the forearm's line, square to the shaft
+    const over=Math.asin(Math.min(1,Math.abs(c)))-LX3_WRIST; if(over>0) y.addScaledVector(d,Math.tan(over)*Math.sign(c)).normalize();
+    x.copy(d).addScaledVector(y,-d.dot(y)).normalize(); z.crossVectors(x,y);
+    t.copy(p).addScaledVector(y,-HO[0]).addScaledVector(z,-HO[1]*s).sub(A); const D=lx3Clamp(t.length(),.4,LX3_ARM+LX3_FORE-.02); t.normalize();
+    const po=new T.Vector3(-.35,-1,s*.7); po.addScaledVector(t,-po.dot(t)).normalize(); const ca=lx3Clamp((LX3_ARM*LX3_ARM+D*D-LX3_FORE*LX3_FORE)/(2*LX3_ARM*D),-1,1); E.copy(t).multiplyScalar(ca*LX3_ARM).addScaledVector(po,Math.sqrt(1-ca*ca)*LX3_ARM); fwd.copy(t).multiplyScalar(D).sub(E).normalize(); }
+  const q1=new T.Quaternion().setFromUnitVectors(dn,E.normalize()), q1i=q1.clone().invert(), hand=new T.Quaternion().setFromRotationMatrix(b.makeBasis(x,y,z));
+  // The forearm turns over with the hand: most of the twist is in it, the rest at the wrist.
+  const f0=q1.clone().multiply(new T.Quaternion().setFromUnitVectors(dn,fwd.clone().applyQuaternion(q1i))), fy=fwd.clone().negate(), fx=x.clone().addScaledVector(fy,-x.dot(fy)).normalize(), f1=new T.Quaternion().setFromRotationMatrix(b.makeBasis(fx,fy,new T.Vector3().crossVectors(fx,fy)));
+  f0.slerp(f1,.65); a.rotation.set(0,0,0); u.sw.quaternion.copy(q1); u.el.quaternion.copy(q1i.multiply(f0)); u.hand.quaternion.copy(f0.clone().invert().multiply(hand));
+  return p.clone().sub(A).sub(E.multiplyScalar(LX3_ARM)).addScaledVector(fwd,-LX3_FORE).addScaledVector(y,-HO[0]).addScaledVector(z,-HO[1]*s); } // what is left between the hand and its place on the shaft

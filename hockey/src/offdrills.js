@@ -6,7 +6,7 @@
 // Manuals (February 2025) and, for four officials, its Four-Official System manual (2011).
 // All wording here is our own. In-app text says "Linesman" and "Linesmen" (Kurt's choice; the 2025-29 rulebook says Linesperson).
 //
-// A drill's `calls` make it stop and ask: [{after: step, q, opts, ans: index, why, sig: signal id}].
+// A drill's `calls` make it stop and ask: [{after: step, q, opts, ans: index, why, sig: signal id, stop: the right call is a whistle}].
 // Same rink and line rules as drills.js: Blue (team A) attacks to the right.
 import { newDrill, normDrill } from '../../shared/planner/data.js';
 
@@ -70,7 +70,7 @@ const OF_PACK=[
      oLn('skate',3,[[160,7],[178,9],[190,15]],oLin),oLn('skate',3,[[122.5,79.5],[108,74]],oLin,{delay:.6}),
      oLn('back',4,[[108,74],[31,71]],oLin,{speed:2}),oLn('carry',4,[[190,15],[110,34],[38,69]],'#111827',{speed:2}),oLn('skate',4,[[56,75],[28,40],[13,20.5]],oRef)],
     {1:'Blue is under pressure behind the red line.',2:'Shot from behind red: L2 arm up, then up to the blue line. L1 goes in and checks back twice.',3:'L1 whistle and arm up at the goal line. L2 points to the spot, on the side the shot came from, then three strides forward.',4:'L2 turns backward and folds the arms: icing. L1 brings the puck and hands it over.'},
-    [{after:2,q:'The puck just crossed the goal line. No Red player was close. Your call?',opts:OFC_ICE,ans:0,why:'Shot from behind the red line, all the way over the goal line, nobody touched it and no Red skater had a chance to play it (Rule 624(a)). Face-off in Blue’s end, on the side the puck was shot from.',sig:'icing'}]],
+    [{after:2,q:'The puck just crossed the goal line. No Red player was close. Your call?',opts:OFC_ICE,ans:0,why:'Shot from behind the red line, all the way over the goal line, nobody touched it and no Red skater had a chance to play it (Rule 624(a)). Face-off in Blue’s end, on the side the puck was shot from.',sig:'icing',stop:true}]],
 
   ['of-noicing','Calling no icing',6,'full',['Icing'],
     'The wave-off is the front linesman’s call.\nNo icing if a Red skater could have played the puck before the goal line and did not, even with no touch. The goalkeeper does not count.\nSweep both arms out from the chest, palms down, and say “No!” loud enough for the players.\nThen get back to the blue line and release your partner.\nRun it ten times. The Red defender decides each time: race for it, coast, or stop.',
@@ -88,7 +88,7 @@ const OF_PACK=[
     [oR('R',187,20.5),oL('L1',123.2,5.5),oL('L2',112.5,79.5),oP('F',1,'A',160,66),oPuck(162,65.5),oP('D',4,'B',178,54),oP('F',2,'A',150,26),oP('F',3,'B',136,42),oG()],
     [oLn('carry',1,[[160,66],[170,62]],oBlu),oLn('skate',1,[[178,54],[173,60]],oRed),
      oLn('pass',2,[[172,61],[152,27]]),
-     oLn('carry',3,[[150,26],[144,33]],oBlu),oLn('skate',3,[[136,42],[143,37]],oRed),oLn('skate',3,[[187,20.5],[180,46]],oRef,{end:'stop',stop:true}),
+     oLn('carry',3,[[150,26],[144,33]],oBlu),oLn('skate',3,[[136,42],[143,37]],oRed,{snd:{1:'longBlast'}}),oLn('skate',3,[[187,20.5],[180,46]],oRef,{end:'stop',stop:true}),
      oLn('skate',4,[[180,46],[166,56]],oRef),
      oLn('back',5,[[166,56],[106,77]],oRef,{speed:1.7}),oLn('skate',5,[[173,60],[140,76],[110,80]],oRed)],
     {1:'Red 4 trips Blue 1 in the corner.',2:'Blue keeps the puck: arm straight up, no whistle yet.',3:'Red takes it: whistle. Skate toward the player and come to a full stop.',4:'Point, “Red, 4, tripping”, signal. Then three quick strides.',5:'Backward to the penalty bench. Stop, and repeat number, penalty and signal.'},
@@ -155,8 +155,8 @@ const icO=(...x)=>[oL('L1',127,5.5),oL('L2',76,79.5),oG(),...x], icS=(pts,step=2
 const icL=(step=2)=>[oLn('skate',step,[[127,5.5],[160,7]],oLin,{delay:.3}),oLn('skate',step,[[76,79.5],[118,79.5]],oLin,{delay:.2})];
 const pk4=[oP('F',2,'A',70,60),oP('D',3,'A',34,34),oP('D',4,'A',36,56)], pp5=[oP('F',1,'B',54,38),oP('F',2,'B',62,64),oP('F',3,'B',44,46),oP('D',4,'B',88,28),oP('D',5,'B',90,58)];
 const OFC_NOTE='Press Play. It stops when it is time to make the call.';
-const ic=(n,view,objs,lines,q,ans,why)=>['oc-ic'+n,'Icing call '+n,2,view,['Icing','Make the call'],OFC_NOTE,objs,lines,{},[{after:Math.max(...lines.map(l=>l.step)),q,opts:OFC_ICE,ans,why,sig:ans?'washout':'icing'}]];
-const of=(n,objs,lines,q,ans,why,opts=OFC_OFF,more=[])=>['oc-of'+n,'Offside call '+n,2,'half',['Offside','Make the call'],OFC_NOTE,[oL('L1',127,5.5),oL('L2',110,79.5),oG(),...objs],lines,{},[{after:Math.max(...lines.map(l=>l.step)),q,opts,ans,why,sig:ans?'washout':'delayed'},...more]];
+const ic=(n,view,objs,lines,q,ans,why)=>['oc-ic'+n,'Icing call '+n,2,view,['Icing','Make the call'],OFC_NOTE,objs,lines,{},[{after:Math.max(...lines.map(l=>l.step)),q,opts:OFC_ICE,ans,why,sig:ans?'washout':'icing',stop:!ans}]];
+const of=(n,objs,lines,q,ans,why,opts=OFC_OFF,more=[])=>['oc-of'+n,'Offside call '+n,2,'half',['Offside','Make the call'],OFC_NOTE,[oL('L1',127,5.5),oL('L2',110,79.5),oG(),...objs],lines,{},[{after:Math.max(...lines.map(l=>l.step)),q,opts,ans,why,sig:ans?'washout':'delayed',stop:!ans},...more]];
 const OFC_TAG=['Whistle: offside','Arm down: play on'];
 const OFC_SCEN=[
   ic(1,'full',icO(oP('D',1,'A',78,30),oPuck(80,30),oP('F',1,'B',90,38),oP('D',1,'B',112,56),oP('D',2,'B',106,24)),

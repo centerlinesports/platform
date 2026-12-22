@@ -54,14 +54,16 @@ import '../../shared/planner/playbook.js';
 import '../../shared/planner/view3d.js';
 import '../../shared/planner/rig3d.js';
 import '../../shared/planner/faceoff3d.js';
+// view3d.js uses hockey's gear and Game look modules by name, so the built file needs them too.
 import '../../shared/planner/quality3d.js';
 import '../../shared/planner/uniform3d.js';
-// view3d.js uses hockey's gear and Game look modules by name, so the built file needs them too.
 import '../../shared/planner/gear3d.js';
 import '../../shared/planner/mitts3d.js';
 import '../../shared/planner/pads3d.js';
 import '../../shared/planner/game3d.js';
+import '../../shared/planner/athlete3d.js';
 import './scene3d.js';
+import './human3d.js';
 import '../../shared/planner/voice.js';
 import '../../shared/planner/vary.js';
 import '../../shared/planner/level.js';

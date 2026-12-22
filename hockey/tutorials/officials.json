@@ -63,7 +63,7 @@
      "poster": "of-icing-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 50
+     "seconds": 51
     },
     "mac": {
      "mp4": "of-icing-mac.mp4",
@@ -71,7 +71,7 @@
      "poster": "of-icing-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 51
+     "seconds": 50
     }
    }
   },
@@ -113,7 +113,7 @@
      "poster": "of-add-call-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 37
+     "seconds": 38
     },
     "mac": {
      "mp4": "of-add-call-mac.mp4",
@@ -153,7 +153,7 @@
   {
    "id": "of-signals",
    "title": "Signals and the quiz",
-   "blurb": "All 28 signals, moving, and a ten-question quiz.",
+   "blurb": "All 28 signals, given by a real-looking official, and a ten-question quiz.",
    "order": 7,
    "group": "Officiating",
    "videos": {
@@ -163,7 +163,7 @@
      "poster": "of-signals-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 30
+     "seconds": 35
     },
     "mac": {
      "mp4": "of-signals-mac.mp4",
@@ -171,7 +171,7 @@
      "poster": "of-signals-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 29
+     "seconds": 34
     }
    }
   },
