@@ -10,7 +10,7 @@ import { V3 } from '../../shared/planner/view3d.js';
 import { foBlow } from '../../shared/planner/faceoff3d.js';
 
 /* ---------------- the poses ---------------- */
-const SG_POSE=(()=>{ const mir=a=>[a[0],a[1],-a[2]];
+export const SG_POSE=(()=>{ const mir=a=>[a[0],a[1],-a[2]];
 const H=(h,f,n,g=0,pole=[-.5,-.6,.6])=>({h,f,n,g,pole}), ML=o=>({h:mir(o.h),f:mir(o.f),n:mir(o.n),g:o.g,pole:o.pole});
 const both=(o,x={})=>({R:o,L:ML(o),...x}), pair=(R,L,x={})=>({R,L:ML(L),...x}); // L is written as if it were a right arm. The whistle is in the left hand; the right one signals.
 const BY=H([.14,-.95,.74],[.12,-1,0],[0,0,-1],.1,[-.8,-.2,.35]);
