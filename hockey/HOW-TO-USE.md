@@ -33,6 +33,7 @@ A 40-second video with a voice: add a drill, place two skaters, draw a skate and
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
 19. [Playbook](#19-playbook)
+20. [Officials mode (referees and linespersons)](#20-officials-mode-referees-and-linespersons)
 
 ---
 
@@ -903,6 +904,7 @@ Details:
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (F1), Jersey number, Number + position (17F, 4D), or any of them with the first name below the player |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
+| **Who is this for?** | **🏒 Teams** (default) or **🦓 Officials**. See [Officials mode](#20-officials-mode-referees-and-linespersons). |
 | **Rink size** | **NHL · 200 × 85 ft** (default) or **International (IIHF) · 60 × 30 m**. Drills stretch to fit. See [Rink size](#rink-size-nhl-or-international). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
 | **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, **Star badge**, **Sticks & ribbon**, or **My image** (upload your own logo), with your own colors. See [Center ice](#center-ice). |
@@ -1229,3 +1231,39 @@ Tap **🖨 Print** at the top of the Playbook. It prints the plays shown in the 
 
 ### Saving, sync and backup
 The Playbook saves, syncs between devices, exports and keeps version history like a practice plan. If two devices change it before they sync, the app keeps the plays from both. It doesn't count as a plan in the Plans list, and Reset sample plan leaves it alone.
+
+---
+
+## 20. Officials mode (referees and linespersons)
+
+The same planner, for people who officiate. The rink, animation, 3D view, Run practice, printing and backups work the same way.
+
+### Turn it on
+**⚙︎ Settings → 🏒 Look → Who is this for? → 🦓 Officials**. Or open `centerlinesports.app/hockey/hockey.html?officials`, a handy link to send to an officiating group.
+
+- The **☰ Plans** panel starts with an **Officials** box: **🙋 Icing calls**, **🙋 Offside calls** and **✋ Signals**.
+- Officials' plans and team plans are listed separately. **🏒 Teams** in that box switches back, and your team plans are where you left them.
+- The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
+
+### Officiating drills
+**＋ New plan** has a one-hour **Officials clinic** and **Officiating systems**. The **📚 Library** has each drill on its own:
+
+- **Warm-up and stretch**, **Goal line movement**, **Offside station**, **Face-off station**, **Icing simulation** and **Calling no icing**
+- **Calling and reporting a penalty**
+- **2, 3 and 4 officials**: following the rush, and the end-zone face-off
+
+On the rink, **R** is a referee and **L** a linesperson, with a number when there are two.
+
+### Make the call
+Some drills stop and ask: icing or no icing, offside or onside. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
+
+- **🙋 Icing calls** and **🙋 Offside calls** play eight plays each in a new order every time, keep score, and list the ones you missed.
+- **Add a question to your own drill:** in **This drill**, tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
+- Pressing **▶︎ Play** while a question is up skips it.
+- Questions are saved with your plans and backups. They are not sent in a share link yet.
+
+### Signals
+**✋ Signals** shows 28 signals as a moving figure with how to give each one. **🙋 Quiz me** shows ten and asks which is which.
+
+### Where the rules come from
+Calls follow the **2025-29 USA Hockey** playing rules for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.
