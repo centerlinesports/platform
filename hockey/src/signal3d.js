@@ -7,11 +7,12 @@
 // y up, z to the official's right. The clips in hockey/signals/ were filmed from the same poses (signals/make/sig3d.js).
 // hockey/signals/hands.json is what the skin's hand points move by for a fist and a flat hand, for the man and the woman.
 import { V3 } from '../../shared/planner/view3d.js';
+import { foBlow } from '../../shared/planner/faceoff3d.js';
 
 /* ---------------- the poses ---------------- */
-const SG_POSE=(()=>{ const mir=a=>[a[0],a[1],-a[2]];
+export const SG_POSE=(()=>{ const mir=a=>[a[0],a[1],-a[2]];
 const H=(h,f,n,g=0,pole=[-.5,-.6,.6])=>({h,f,n,g,pole}), ML=o=>({h:mir(o.h),f:mir(o.f),n:mir(o.n),g:o.g,pole:o.pole});
-const both=(o,x={})=>({R:o,L:ML(o),...x}), pair=(R,L,x={})=>({R,L:ML(L),...x}); // L is written as if it were a right arm
+const both=(o,x={})=>({R:o,L:ML(o),...x}), pair=(R,L,x={})=>({R,L:ML(L),...x}); // L is written as if it were a right arm. The whistle is in the left hand; the right one signals.
 const BY=H([.14,-.95,.74],[.12,-1,0],[0,0,-1],.1,[-.8,-.2,.35]);
 const FI=(x,y,z,o={})=>H([x,y,z],o.f||[.25,.1,-1],o.n||[-1,0,-.2],1,o.pole||[-.2,-.6,.8]);
 const chg=a=>{ const r=.2,c=[.92,.3]; const P=(q,s)=>FI(c[0]+Math.cos(q)*r,c[1]+Math.sin(q)*r,.36,{f:[.05,0,-1],n:[-1,0,-.05],pole:[-.1,-.5,1]}); return pair(P(a),P(a+Math.PI)); };
@@ -20,41 +21,45 @@ const tap=(p,o={})=>o.p0?[[0,both(BY)],[(o.t0-.05),o.p0],[o.t0,o.p0],[o.t1,p],[.
 const rep=(a,b,n)=>n===1?[[0,both(BY)],[.15,a],[.2,a],[.36,b],[.8,b],[1,both(BY)]]:[[0,both(BY)],[.15,a],[.17,a],[.28,b],[.33,b],[.44,a],[.46,a],[.57,b],[.8,b],[1,both(BY)]];
 const WH=H([.74,.8,.2],[-.2,.85,-.3],[-1,0,-.4],.8,[.1,-1,.7]), PALM=H([.86,.1,.3],[.45,.8,-.05],[0,0,-1],-1,[-.2,-.8,.7]), FORE=H([.84,.34,.02],[0,0,-1],[0,-1,0],-1,[0,-.2,1]), EL=FI(.62,1.3,.78,{f:[-.05,1,-.05],n:[-.3,0,-1],pole:[.6,-1,.1]}), RW=FI(.98,.38,.12,{f:[.15,.8,-.6],n:[-1,.2,-.3],pole:[-.2,-1,.7]}), SL=H([1.5,.3,.3],[1,.0,-.06],[0,-.3,-1],1,[-.3,-1,.3]), SP=(x,y)=>FI(x,y,.24,{f:[1,.08,-.1],n:[0,-.6,-1],pole:[-.6,-.8,.5]});
 const K0={R:H([0,0,0],[.25,-1,-.1],[-1,-.25,0],-.6,[-.8,.1,.8]),L:ML(BY)}, KB={low:.5,lean:-.42};
+// Hooking, like pulling a rope: one hand in front of the other, one pull to the stomach.
+const RP=(x,y,z,pole)=>FI(x,y,z,{f:[1,.1,-.1],n:[0,.25,-1],pole}), RO=[pair(RP(1.12,.02,.12,[-.3,-1,.35]),RP(1.74,.1,.08,[-.3,-1,.35])),pair(RP(.5,-.46,.2,[-1,-.3,.35]),RP(1.04,-.38,.1,[-1,-.3,.35]))];
+// Tripping: the hand flat, on edge and in line with the arm, one sweep from front to back past the knee.
+const TR=(()=>{ const k=(f,kn,pole,lean)=>({R:H([0,0,0],f,[0,0,-1],-1,pole),L:ML(BY),low:.16,lean,kn}), a=k([.62,-1,0],[1.45,.85,.3],[-.5,.1,.9],-.08), b=k([0,-1,0],[.15,.3,.35],[-.6,.1,.9],-.09), c=k([-.62,-1,0],[-1.35,.85,.35],[-.7,.1,.8],-.07); return [[0,both(BY)],[.24,a],[.38,b],[.52,c],[.8,c],[1,both(BY)]]; })();
 const S={
  washout:{a:14,keys:[[0,both(BY)],[.16,both(H([.72,.05,-.16],[.35,-.25,-1],[-.2,-1,0],-1,[-.2,-.8,.8]))],[.24,both(H([.72,.05,-.16],[.35,-.25,-1],[-.2,-1,0],-1,[-.2,-.8,.8]))],[.42,both(H([.12,.93,2.5],[.0,0,1],[0,-1,0],-1,[-.6,-.7,0]))],[.8,both(H([.12,.93,2.5],[.0,0,1],[0,-1,0],-1,[-.6,-.7,0]))],[1,both(BY)]]},
  icing:{a:18,keys:[[0,both(BY)],[.32,pair(H([.76,.42,-.1],[-.3,.28,-1],[-1,0,.2],-.5,[.25,-.8,.7]),H([.6,.24,-.05],[-.35,.1,-1],[-1,0,.2],-.5,[.25,-.8,.7]))],[.82,pair(H([.76,.42,-.1],[-.3,.28,-1],[-1,0,.2],-.5,[.25,-.8,.7]),H([.6,.24,-.05],[-.35,.1,-1],[-1,0,.2],-.5,[.25,-.8,.7]))],[1,both(BY)]]},
- hooking:{a:48,keys:[[0,both(BY)],...[.18,.5].flatMap(t=>[[t,both(FI(1.5,.2,.32,{f:[1,.1,-.15],n:[0,.3,-1],pole:[-.3,-1,.35]}))],[t+.16,both(FI(.55,-.42,.34,{f:[1,.12,-.2],n:[0,.3,-1],pole:[-1,-.3,.3]}))]]),[.8,both(FI(.55,-.42,.34,{f:[1,.12,-.2],n:[0,.3,-1],pole:[-1,-.3,.3]}))],[1,both(BY)]]},
+ hooking:{a:56,keys:[[0,both(BY)],[.18,RO[0]],[.27,RO[0]],[.45,RO[1]],[.82,RO[1]],[1,both(BY)]]},
  charging:{a:32,keys:[[0,both(BY)],...Array.from({length:25},(_,i)=>[.16+i*.68/24,chg(1.57-i*Math.PI/4)]),[1,both(BY)]],lin:[.16,.84]},
- tripping:{a:62,keys:[[0,both(BY)],[.24,{R:H([0,0,0],[.35,-1,.05],[-1,-.3,-.15],-.9,[-.5,.1,.9]),L:ML(BY),low:.26,lean:-.14,kn:[1.3,1.0,.3]}],[.38,{R:H([0,0,0],[.0,-1,-.05],[-1,0,-.2],-.9,[-.6,.1,.9]),L:ML(BY),low:.26,lean:-.16,kn:[.15,.35,.4]}],[.52,{R:H([0,0,0],[-.55,-.9,.05],[-1,.5,-.1],-.9,[-.7,.1,.8]),L:ML(BY),low:.26,lean:-.12,kn:[-1.35,1.05,.4]}],[.78,{R:H([0,0,0],[-.55,-.9,.05],[-1,.5,-.1],-.9,[-.7,.1,.8]),L:ML(BY),low:.26,lean:-.12,kn:[-1.35,1.05,.4]}],[1,both(BY)]]},
+ tripping:{a:62,keys:TR},
  highstick:{a:-14,keys:tap(pair(H([.6,1.2,-.72],[.2,.45,-1],[-1,0,-.2],1,[.7,-1,.3]),FI(.45,1.56,.86,{f:[.25,.35,-1],n:[-1,0,-.2],pole:[-.1,-.3,1]})))},
- offside:{a:-16,keys:[[0,both(BY)],[.14,pair(WH,BY)],[.3,pair(WH,BY)],[.46,pair(WH,H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]))],[.84,pair(BY,H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]))],[1,both(BY)]]},
- stopup:{a:-12,keys:[[0,both(BY)],[.16,pair(BY,H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]))],[.3,pair(WH,H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]))],[.84,pair(WH,H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]))],[1,both(BY)]]},
- delayed:{a:-12,keys:tap(pair(WH,H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1])))},
- goal:{a:-52,keys:tap(pair(WH,H([1.5,-.3,.7],[.85,-.5,.1],[-.2,-.3,-1],-1,[-.5,-.8,.3])),{p0:pair(WH,H([.75,-.1,.6],[.6,-.3,-.2],[0,-.3,-1],0,[-.8,-.5,.5])),t0:.22,t1:.36})},
- handpass:{a:-50,keys:tap(pair(BY,H([1.5,.3,.66],[1,.35,0],[-.35,1,0],-1,[-.6,-.8,.2])),{p0:pair(BY,H([-.35,-.8,.72],[-.35,-1,0],[1,-.3,0],-1,[-1,.1,.2])),t0:.2,t1:.42})},
+ offside:{a:16,keys:[[0,both(BY)],[.14,pair(BY,WH)],[.3,pair(BY,WH)],[.46,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),WH)],[.84,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[1,both(BY)]]},
+ stopup:{a:12,keys:[[0,both(BY)],[.16,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),BY)],[.3,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[.84,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[1,both(BY)]]},
+ delayed:{a:12,keys:tap(pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH))},
+ goal:{a:52,keys:tap(pair(H([1.5,-.3,.7],[.85,-.5,.1],[-.2,-.3,-1],-1,[-.5,-.8,.3]),WH),{p0:pair(H([.75,-.1,.6],[.6,-.3,-.2],[0,-.3,-1],0,[-.8,-.5,.5]),WH),t0:.22,t1:.36})},
+ handpass:{a:50,keys:tap(pair(H([1.5,.3,.66],[1,.35,0],[-.35,1,0],-1,[-.6,-.8,.2]),BY),{p0:pair(H([-.35,-.8,.72],[-.35,-1,0],[1,-.3,0],-1,[-1,.1,.2]),BY),t0:.2,t1:.42})},
  boarding:{a:22,keys:rep(pair(H([.7,.32,.95],[.25,0,-1],[-1,0,-.2],1,[-.3,-.6,.8]),PALM),pair(H([.88,.32,.2],[.15,0,-1],[-1,0,-.2],1,[-.1,-.6,.9]),PALM),1)},
- bodycheck:{a:-14,keys:tap(pair(BY,H([.6,.62,-.12],[-.35,.35,-1],[-1,-.2,.3],-1,[.4,-1,.5])))},
+ bodycheck:{a:14,keys:tap(pair(H([.6,.62,-.12],[-.35,.35,-1],[-1,-.2,.3],-1,[.4,-1,.5]),BY))},
  butt:{a:18,keys:rep(pair(H([.62,.02,.85],[.15,0,-1],[0,-1,0],1,[-.4,-.3,1]),FORE),pair(H([.8,.04,.0],[.1,0,-1],[0,-1,0],1,[-.1,-.4,1]),FORE),1)},
  behind:{a:200,keys:tap(pair(H([-.62,-.42,-.02],[0,.05,-1],[-1,0,0],.2,[-.5,-.5,1]),BY))},
  cross:{a:48,keys:rep(both(FI(.62,.3,.42,{f:[1,.1,-.1],n:[0,-1,0],pole:[-.6,-.6,.8]})),both(FI(1.6,.32,.38,{f:[1,0,-.05],n:[0,-1,0],pole:[-.2,-.8,.8]})),1)},
- delay:{a:-46,keys:tap(pair(BY,H([1.8,.5,.35],[1,.05,-.05],[-.1,0,-1],-1,[-.2,-1,.3])),{p0:pair(BY,H([.66,.36,-.1],[-.1,.1,-1],[-1,0,0],-1,[.1,-.6,1])),t0:.24,t1:.46})},
- elbowing:{a:16,keys:rep(pair(EL,H([.98,.12,-.02],[-.1,.2,-1],[-1,.1,-.2],-.6,[.3,-1,.4])),pair(EL,H([.78,.22,-.22],[-.25,.2,-1],[-1,.1,-.2],-.6,[.3,-1,.4])),2)},
+ delay:{a:46,keys:tap(pair(H([1.8,.5,.35],[1,.05,-.05],[-.1,0,-1],-1,[-.2,-1,.3]),BY),{p0:pair(H([.66,.36,-.1],[-.1,.1,-1],[-1,0,0],-1,[.1,-.6,1]),BY),t0:.24,t1:.46})},
+ elbowing:{a:-16,keys:rep(pair(H([.98,.12,-.02],[-.1,.2,-1],[-1,.1,-.2],-.6,[.3,-1,.4]),EL),pair(H([.78,.22,-.22],[-.25,.2,-1],[-1,.1,-.2],-.6,[.3,-1,.4]),EL),2)},
  roughing:{a:8,keys:tap(pair(FI(.08,.95,2.5,{f:[0,0,1],n:[0,-1,0],pole:[-.6,-.7,0]}),BY),{p0:pair(FI(.5,.6,.75,{f:[.2,.5,-.4],n:[-.6,0,-1],pole:[-.6,-.7,.5]}),BY),t0:.2,t1:.33})},
- head:{a:-58,keys:tap(pair(BY,H([-.3,1.62,.4],[-.05,.4,-1],[1,.1,-.1],-.6,[.2,.2,1])))},
- holding:{a:24,keys:tap(pair(RW,H([1.0,.16,.36],[-.05,.35,-1],[-1,0,.1],.55,[.1,-.8,.7])),{p0:pair(RW,H([1.05,-.15,.75],[.2,.3,-1],[-1,0,.1],0,[-.2,-.8,.7])),t0:.22,t1:.36})},
- facemask:{a:-34,keys:tap(pair(BY,FI(.88,.18,.2,{f:[.1,1,-.1],n:[-1,.1,0],pole:[-.4,-1,.6]})),{p0:pair(BY,FI(.98,1.25,.16,{f:[0,1,-.1],n:[-1,0,0],pole:[.3,-1,.6]})),t0:.28,t1:.46})},
+ head:{a:58,keys:tap(pair(H([-.3,1.62,.4],[-.05,.4,-1],[1,.1,-.1],-.6,[.2,.2,1]),BY))},
+ holding:{a:-24,keys:tap(pair(H([1.0,.16,.36],[-.05,.35,-1],[-1,0,.1],.55,[.1,-.8,.7]),RW),{p0:pair(H([1.05,-.15,.75],[.2,.3,-1],[-1,0,.1],0,[-.2,-.8,.7]),RW),t0:.22,t1:.36})},
+ facemask:{a:34,keys:tap(pair(FI(.88,.18,.2,{f:[.1,1,-.1],n:[-1,.1,0],pole:[-.4,-1,.6]}),BY),{p0:pair(FI(.98,1.25,.16,{f:[0,1,-.1],n:[-1,0,0],pole:[.3,-1,.6]}),BY),t0:.28,t1:.46})},
  interference:{a:14,keys:tap(pair(H([.78,.55,-.12],[-.1,.7,-.75],[-1,0,.1],1,[.1,-1,.6]),H([.62,.52,-.12],[-.1,.7,-.75],[-1,0,.1],1,[.1,-1,.6])))},
  kneeing:{a:34,keys:tap({...K0,kn:[.36,.36,.06],...KB},{p0:{...pair(H([1.0,-.5,.5],[.25,-1,-.1],[-1,-.25,0],-.6,[-.8,.1,.8]),BY),...KB},t0:.26,t1:.38,o:.7})},
  slashing:{a:34,keys:rep(pair(H([.9,1.1,.45],[.5,.5,-.8],[-.8,.2,-.6],-1,[-.4,-.7,.8]),SL),pair(H([1.08,.47,.27],[.3,-.05,-1],[-1,0,-.3],-1,[-.2,-.7,.8]),SL),1)},
  spearing:{a:48,keys:[[0,both(BY)],[.18,pair(SP(.5,-.2),SP(.8,-.12))],[.24,pair(SP(.5,-.2),SP(.8,-.12))],[.38,pair(SP(1.35,-.05),SP(1.7,.02))],[.5,pair(SP(1.35,-.05),SP(1.7,.02))],[.72,both(BY)],[1,both(BY)]]},
  unsport:{a:12,keys:tap(pair(H([.86,.17,.02],[0,1,-.04],[-.4,0,-1],-1,[-.1,-.7,.8]),H([.86,.84,.42],[0,0,-1],[0,-1,0],-1,[-.1,-.1,1])))},
  misconduct:{a:14,keys:tap(both(H([.08,-.6,.68],[.75,-.5,-.35],[-.3,-.2,-1],0,[-.5,-.1,1])))},
- match:{a:-14,keys:rep(pair(BY,H([.05,2.3,.6],[0,.15,-1],[0,-1,-.1],-1,[0,.1,1])),pair(BY,H([.05,1.96,.5],[0,.12,-1],[0,-1,-.1],-1,[0,.1,1])),2)},
+ match:{a:14,keys:rep(pair(H([.05,2.3,.6],[0,.15,-1],[0,-1,-.1],-1,[0,.1,1]),BY),pair(H([.05,1.96,.5],[0,.12,-1],[0,-1,-.1],-1,[0,.1,1]),BY),2)},
  penshot:{a:12,keys:tap(pair(H([.2,2.42,-.05],[0,.8,-.6],[1,0,0],1,[.1,.1,1]),H([.02,2.4,-.05],[0,.8,-.6],[1,0,0],1,[.1,.1,1])))}
 };
 // Offside in two parts, the hand-off, and the referee's names for three of them (the clips differ, not the move).
-S.offline={keys:[[0,both(BY)],[.12,pair(WH,BY)],[.22,pair(WH,BY)],[.38,pair(WH,H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]))],[.84,pair(WH,H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]))],[1,both(BY)]]};
-S.offspot={keys:[[0,both(BY)],[.12,both(BY)],[.3,pair(BY,H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]))],[.84,pair(BY,H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]))],[1,both(BY)]]};
+S.offline={keys:[[0,both(BY)],[.12,pair(BY,WH)],[.22,pair(BY,WH)],[.38,pair(H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]),WH)],[.84,pair(H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]),WH)],[1,both(BY)]]};
+S.offspot={keys:[[0,both(BY)],[.12,both(BY)],[.3,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[.84,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[1,both(BY)]]};
 S.give={keys:[[0,both(BY)],[.18,pair(H([1.62,-.12,.3],[1,-.05,-.1],[0,.2,-1],.35,[-.4,-1,.3]),BY)],[.84,pair(H([1.62,-.12,.3],[1,-.05,-.1],[0,.2,-1],.35,[-.4,-1,.3]),BY)],[1,both(BY)]]};
 S.say={keys:[[0,both(BY)],[1,both(BY)]]}; // no signal: turn to someone and speak
 S.armref=S.delayed; S.washref=S.washout; S.stopref=S.stopup;
@@ -68,14 +73,9 @@ function sgHandsLoad(){ if(SGH.on) return; SGH.on=true; const dec=(s,C)=>new C(U
 function sgCurl(e,side,g){ if(!SGH.d||Math.abs(e.sgC[side]-g)<.004) return; e.sgC[side]=g; const D=SGH.d[e.who.g], q=e.sgSkin.geometry.attributes, P=q.position, N=q.normal, B=e.sgBase, a=Math.abs(g), A=g<0?D.flat:D.fist, M=g<0?D.flatN:D.fistN;
   for(let k=0;k<D.i.length;k++){ if((D.i[k]&1)!==side) continue; const v=D.i[k]>>1, j=k*3, x=v*3; P.setXYZ(v,B.p[x]+a*A[j]/32767,B.p[x+1]+a*A[j+1]/32767,B.p[x+2]+a*A[j+2]/32767); N.setXYZ(v,B.n[x]*(1-a)+a*M[j]/127,B.n[x+1]*(1-a)+a*M[j+1]/127,B.n[x+2]*(1-a)+a*M[j+2]/127); }
   P.needsUpdate=N.needsUpdate=true; }
-// The whistle goes on the right hand: the rulebook's one-arm signals use the other one.
-const sgKits=new Map();
-function sgSetup(e){ if(e.sgBase) return; sgHandsLoad(); let skin=null, kit=null; e.g.traverse(m=>{ if(m.isSkinnedMesh&&m.name==='skin') skin=m; if(m.isSkinnedMesh&&m.name==='kit') kit=m; });
+function sgSetup(e){ if(e.sgBase) return; sgHandsLoad(); let skin=null; e.g.traverse(m=>{ if(m.isSkinnedMesh&&m.name==='skin') skin=m; });
   const at=skin.geometry.attributes, c=at.position.count, p=new Float32Array(c*3), n=new Float32Array(c*3); for(let i=0;i<c;i++){ p[i*3]=at.position.getX(i); p[i*3+1]=at.position.getY(i); p[i*3+2]=at.position.getZ(i); n[i*3]=at.normal.getX(i); n[i*3+1]=at.normal.getY(i); n[i*3+2]=at.normal.getZ(i); }
-  const T=V3.T; e.sgSkin=skin; e.sgBase={p,n}; e.sgC=[0,0]; skin.geometry.setAttribute('position',new T.BufferAttribute(p.slice(),3)); skin.geometry.setAttribute('normal',new T.BufferAttribute(n.slice(),3));
-  let k=sgKits.get(kit.geometry); if(!k){ k=kit.geometry.clone(); const pt=window.OR[e.who.g].M.kit.attributes._part, P=k.attributes.position, N=k.attributes.normal, J=k.attributes.skinIndex, b=kit.skeleton.bones.map(b=>b.name), hl=b.indexOf('handL'), hr=b.indexOf('handR');
-    for(let i=0;i<pt.count;i++){ if(![10,77,78].includes(pt.getX(i))) continue; let hd=false; for(let q=0;q<4;q++) if(J.getComponent(i,q)===hl) hd=true; if(!hd) continue; P.setZ(i,-P.getZ(i)); N.setZ(i,-N.getZ(i)); for(let q=0;q<4;q++) if(J.getComponent(i,q)===hl) J.setComponent(i,q,hr); } sgKits.set(kit.geometry,k); }
-  kit.geometry=k; }
+  const T=V3.T; e.sgSkin=skin; e.sgBase={p,n}; e.sgC=[0,0]; skin.geometry.setAttribute('position',new T.BufferAttribute(p.slice(),3)); skin.geometry.setAttribute('normal',new T.BufferAttribute(n.slice(),3)); }
 
 /* ---------------- posing ---------------- */
 const sgMix=(a,b,t)=>a+(b-a)*t, sgM3=(a,b,t)=>a.map((v,i)=>sgMix(v,b[i],t)), sgEz=t=>t*t*(3-2*t), sgV=a=>new V3.T.Vector3(...a);
@@ -107,9 +107,9 @@ export const sgSide=k=>(SG_POSE[k]&&SG_POSE[k].a||0)*Math.PI/180;
 export function sgStop(){ for(const s of SGL.values()) s.out=true; V3.moving=V3.dirty=true; }
 const sgBones=(e,body)=>[...e.arms.flatMap(a=>[a.sh,a.el,a.hand]),...(body?[e.up,e.chest,e.neck,e.head,...e.legs.flatMap(L=>[L,L.userData.knee,L.userData.ankle])]:[])];
 { const make=V3.official; V3.official=o=>{ const e=make(o); if(!e||!e.real) return e; const pose=e.pose;
-    e.pose=(e,a)=>{ const s=SGL.get(e.o.id); if(s) sgSetup(e);
+    e.pose=(e,a)=>{ const s=SGL.get(e.o.id), bl=!s&&e.fo&&e.fo.off?foBlow(e.fo):0; if(s||bl) sgSetup(e); // bl: the whistle before a puck drop, in a closed left hand
       if(s&&s.head!==undefined){ const h=-e.g.rotation.y; let d=((s.head-h+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; e.g.rotation.y=-(h+d*sgEz(s.w)*(1-Math.min(1,a.mv||0))); }
-      const mv=pose(e,a); if(!s){ if(e.sgC){ sgCurl(e,0,0); sgCurl(e,1,0); } return mv; }
+      const mv=pose(e,a); if(!s){ if(e.sgC){ sgCurl(e,0,bl*.8); sgCurl(e,1,0); } return mv; }
       const now=sgNow(), dt=Math.min(.1,Math.max(0,now-(s.tk??now))); s.tk=now; s.w=Math.max(0,Math.min(1,s.w+(s.out?-dt/.35:dt/.25)));
       if(s.out&&!s.w){ SGL.delete(e.o.id); return true; }
       const body=(a.mv||0)<.25, bs=sgBones(e,body), was=bs.map(b=>b.quaternion.clone()), py=e.body.position.clone(), rx=e.body.rotation.x; let u=(now-s.t0)/SG_SEC; u=s.loop?u%1:Math.min(.78,u);

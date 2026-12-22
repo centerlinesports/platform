@@ -103,7 +103,7 @@
   {
    "id": "lines",
    "title": "Draw skates, passes and shots",
-   "blurb": "The line tools, then change, reshape or delete a line.",
+   "blurb": "The line tools, line widths, then reshape or delete a line.",
    "order": 5,
    "group": "Drawing drills",
    "videos": {
@@ -113,7 +113,7 @@
      "poster": "lines-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 49
+     "seconds": 67
     },
     "iphone": {
      "mp4": "lines-iphone.mp4",
@@ -121,7 +121,7 @@
      "poster": "lines-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 50
+     "seconds": 67
     }
    }
   },
@@ -526,5 +526,5 @@
    }
   }
  ],
- "recorded": "2026-12-21"
+ "recorded": "2026-12-22"
 }
