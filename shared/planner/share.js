@@ -23,16 +23,18 @@ export const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=St
 export async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 // The sport pack's own drill keys (football: fieldSize), only the ones that are set.
 const packExtra=d=>{ const x=Object.fromEntries(Object.entries(drillExtra(d)).filter(([,v])=>v!=null)); return Object.keys(x).length?x:undefined; };
-export function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
+// withCalls: the drill's make-the-call questions ride along too (Hockey Officiating; the pack has the hooks packCalls and unpackCalls).
+export function packDrill(d,withCalls){ const qs=withCalls===true&&G.hooks.packCalls&&G.hooks.packCalls(d)||undefined; // short keys keep the link small; ids are rebuilt on open
   d=surfBase(d); // always in the sport's standard surface size (data.js), so any device can fit it
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
-  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
+  return {...(qs?{qs}:{}),n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
     l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.snd) q.sn=l.snd; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
 // Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
 export function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; setDrillExtra(d,p.x); if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
   d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),...(q.sn?{snd:q.sn}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
+  if(raw.qs&&G.hooks.unpackCalls){ const c=G.hooks.unpackCalls(raw.qs,d); if(c.length) d.calls=c; }
   return normDrill(d); }
 // Pack a value into a link code: 'z' + deflate-raw + base64url, or 'j' + plain JSON where
 // the browser has no CompressionStream (Safari before 16.4).
@@ -43,32 +45,42 @@ export async function readLinkCode(code){
   let bytes=b64u.dec(code.slice(1)); if(code[0]==='z') bytes=await pipeBytes(bytes,new DecompressionStream('deflate-raw'));
   return JSON.parse(new TextDecoder().decode(bytes)); }
 const linkBase=()=>(/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL)+(G.linkQ||''); // linkQ: a pack's second page (hockey's ?officials)
-export async function drillLink(d){ return linkBase()+'#drill='+await linkCode(packDrill(d)); }
+export async function drillLink(d,withCalls){ return linkBase()+'#drill='+await linkCode(packDrill(d,withCalls)); }
 export async function readDrillCode(text){
   const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
   return unpackDrill(await readLinkCode(m[1])); }
 // A plan link: the plan's name and its drills (each packed as in a drill link). It leaves out
 // the date, start time, attendance, groups, roster names and logo: those stay on this device.
-export const packPlan=p=>({n:p.name,d:p.drills.map(packDrill)});
+export const packPlan=(p,withCalls)=>({n:p.name,d:p.drills.map(d=>packDrill(d,withCalls))});
 export function unpackPlan(q){ const p=newPlan(String(q.n||'Shared practice').slice(0,80)); p.drills=(Array.isArray(q.d)?q.d:[]).slice(0,40).map(unpackDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
-export async function planLink(p){ return linkBase()+'#plan='+await linkCode(packPlan(p)); }
+export async function planLink(p,withCalls){ return linkBase()+'#plan='+await linkCode(packPlan(p,withCalls)); }
 export async function readPlanCode(text){
   const m=/plan=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
   return unpackPlan(await readLinkCode(m[1])); }
-function shareModal(url,title,what){
-  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ navigator.share({title,text:title,url}).catch(e=>{ if(!e||e.name!=='AbortError') shareBox(url,what); }); return; }
-  shareBox(url,what); }
-function shareBox(url,what){
-  openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">${what==='plan'?'Anyone who opens this link sees the whole practice, can play every drill in any browser, and can save a copy to their own plans. No account needed. It holds the drills, minutes and notes only, not your roster names, attendance, logo or other plans.':'Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.'}</p>
+function shareModal(url,title,what,withCalls){
+  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ navigator.share({title,text:title,url}).catch(e=>{ if(!e||e.name!=='AbortError') shareBox(url,what,withCalls); }); return; }
+  shareBox(url,what,withCalls); }
+function shareBox(url,what,withCalls){
+  openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">${what==='plan'?'Anyone who opens this link sees the whole practice, can play every drill in any browser, and can save a copy to their own plans. No account needed. It holds the drills, minutes and notes only, not your roster names, attendance, logo or other plans.':'Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.'}${withCalls?' The 🙋 Make the call questions go with it.':''}</p>
    <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
    <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them, so send it by text or email if it doesn’t open':''}</p>${what==='plan'?`<p style="margin:0 0 4px">${sendHelpLink()}</p>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
   $('#shareUrl').select(); }
 export async function shareDrill(){
-  let url; try{ url=await drillLink(G.drill); }catch(e){ toast('Could not make a link'); return; }
-  shareModal(url,`${SPORT.name} drill: ${G.drill.name}`,'drill'); }
+  if(hasCalls([G.drill])){ askCalls('drill'); return; }
+  shareNow('drill',false); }
+async function shareNow(what,withCalls){ const d=G.drill, p=G.plan;
+  if(what==='plan'){ let url; try{ url=await planLink(p,withCalls); }catch(e){ toast('Could not make a link'); return; } shareModal(url,`${SPORT.name} practice: ${p.name}`,'plan',withCalls); return; }
+  let url; try{ url=await drillLink(d,withCalls); }catch(e){ toast('Could not make a link'); return; }
+  shareModal(url,`${SPORT.name} drill: ${d.name}`,'drill',withCalls); }
 export async function sharePlan(){
-  let url; try{ url=await planLink(G.plan); }catch(e){ toast('Could not make a link'); return; }
-  shareModal(url,`${SPORT.name} practice: ${G.plan.name}`,'plan'); }
+  if(hasCalls(G.plan.drills)){ askCalls('plan'); return; }
+  shareNow('plan',false); }
+// Drills with make-the-call questions: whether they go along is asked each time.
+export const hasCalls=ds=>!!G.hooks.packCalls&&ds.some(d=>G.hooks.packCalls(d));
+function askCalls(what){ closeMenu(); openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">Send the 🙋 Make the call questions with it?</p><div class="plist">
+   <button class="btn" data-act="shareCalls" data-v="1" data-what="${what}"><b>🙋 With the questions</b><span>It stops and asks for the call, and 👁 Show me the call works.</span></button>
+   <button class="btn" data-act="shareCalls" data-v="0" data-what="${what}"><b>▶︎ Only the ${what}</b><span>It plays through without asking.</span></button></div><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
+export function shareCalls(b){ closeModal(); shareNow(b.dataset.what,b.dataset.v==='1'); }
 export async function showSharedDrill(d){
   G.pendingShared=d;
   openModal(`<h3>Shared drill</h3><div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px">${drillSVG(d,'share',0)}</div>
