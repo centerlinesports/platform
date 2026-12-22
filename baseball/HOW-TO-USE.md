@@ -468,13 +468,18 @@ Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill in a 
 - **The park fits your field size.** ⚙︎ Settings → Look → Field size (Little League, 50/70, high school or softball) moves the rubber, the grass line and the fences. Softball has a flat pitching circle and an all-dirt infield.
 - **The ball flies for real.** A **Pitch** comes out of the hand to the plate, a **Ground ball** hops and gets lower, a **Fly ball** goes up in a high arc and comes down into the glove, and a **Throw** goes on a line.
 - **Players play the ball.** Pitchers wind up and kick (softball pitchers use a windmill), batters swing as the pitch arrives, infielders get low for grounders, fielders reach up for fly balls, throwers step and throw, catchers squat, and runners slide feet first on a **Slide** line. Coaches with a ground ball or fly ball line toss the ball up and hit it. A batter on the first-base side of the plate bats left-handed.
+- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
+  - **Lifelike** (the default): real builds, faces and hair, and button-front jerseys in your team color with the number and last name from **👥 Team roster** (made-up numbers without one). Hitters wear a batting helmet and batting gloves, catchers wear a mask, chest protector and shin guards, and pitchers and fielders have a glove and a cap. Softball players have their own build and hair, visors, and a face guard on the batting helmet. Both hands grip the bat, and the head follows the ball.
+  - **Simple:** the basic figures. The lightest choice for an older phone.
+- **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. It starts as the team's name. Type another (up to 14 letters, like VALOR) and pick a second color for the numbers and stripes.
+- **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low). Auto picks Medium on phones.
 - **Men, women or mixed.** Tap **♂ Men** in the camera bar to change the players. **♀ Women** play softball: the field changes to the softball field, with a yellow softball and windmill pitching. **⚥ Mixed** has both and stays on the field you have. The next tap goes back to **♂ Men** and your baseball field size. It works the other way too: picking Softball in ⚙︎ Settings → Look → Field size gives you women, and a baseball size gives you men (unless you picked Mixed). The field size is one setting for this device, so the flat drawing changes with it.
 - **Cameras:** **📺 TV** (high behind home plate), **1B side**, **🧤 Catcher** (from behind the plate), **CF** (from center field over the pitcher, like a TV broadcast), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
 In a full Play, a pitch that gets hit in the next step takes a little longer to leave the hand than in the flat view, so there is time for the wind-up and the bat meets the ball.
 
-The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads one extra file the first time, then works offline.
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). The first time you open 3D it loads the 3D engine (about 170 KB) and the player model (about 1 MB), then works offline.
 
 ## 10. Run practice mode
 
@@ -808,6 +813,7 @@ Details:
 | **Team A / Team B** | Team names and colors (Offense and Defense to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (WR1), Jersey number, Number + position (12SS), or any of them with the first name below the player |
+| **Player names** (Playback → 🧊 3D view) | How first names look on Lifelike players in 3D: a **White tag** under the number (default) or a **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, **Whiteboard**, **Scout card**, **Chalkboard**, **Coach depth grid**, or **Blueprint**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Field logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Field logo](#field-logo). |

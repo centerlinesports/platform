@@ -9,8 +9,11 @@ const APP = 'hockey.html';
 // three.js for the 🧊 3D view lives in /shared/ so every planner can use the same copy.
 const THREE = '../shared/vendor/three/three.min.js';
 // The Lifelike 3D players' model (rig3d.js), beside it.
-const MODEL = '../shared/vendor/models/athlete.glb', MODEL_HD = '../shared/vendor/models/athlete-hd.glb';
-const FILES = ['./', 'index.html', 'hockey.html', 'how-to.html', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png', THREE, MODEL, MODEL_HD];
+const MODEL = '../shared/vendor/models/athlete.glb', MODEL_HD = '../shared/vendor/models/athlete-hd.glb', MODEL_OFF = '../shared/vendor/models/athlete-official.glb';
+// The real referees and linespersons (official-real3d.js): about 2 to 5 MB, so saved the first time a drill shows one in 3D,
+// not at install. Offline before that, the small drawn official (MODEL_OFF) stands in.
+const HUMAN = '../shared/vendor/models/human/';
+const FILES = ['./', 'index.html', 'hockey.html', 'how-to.html', 'manifest.webmanifest', 'officials.webmanifest', 'officials-180.png', 'officials-192.png', 'icon.png', 'apple-touch-icon.png', THREE, MODEL, MODEL_HD, MODEL_OFF];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -29,7 +32,7 @@ self.addEventListener('message', e => {
   if (e.data === 'hello' && pendingUpdate && e.source) e.source.postMessage({ type: 'update-ready' });
 });
 
-const isApp = url => url.origin === location.origin && (url.pathname.startsWith(new URL('./', location).pathname) || url.pathname === new URL(THREE, location).pathname || url.pathname === new URL(MODEL, location).pathname || url.pathname === new URL(MODEL_HD, location).pathname);
+const isApp = url => url.origin === location.origin && (url.pathname.startsWith(new URL('./', location).pathname) || url.pathname === new URL(THREE, location).pathname || url.pathname === new URL(MODEL, location).pathname || url.pathname === new URL(MODEL_HD, location).pathname || url.pathname === new URL(MODEL_OFF, location).pathname || url.pathname.startsWith(new URL(HUMAN, location).pathname));
 
 async function refresh(req, cached) {
   try {

@@ -85,7 +85,7 @@ three.js file (and `vendor/models/athlete.glb`) in its `sw.js` list, and imports
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
 
-**🧍 Lifelike players for any sport (`planner/athlete3d.js`).** Football, basketball and soccer use it. It loads a rigged
+**🧍 Lifelike players for any sport (`planner/athlete3d.js`).** Football, basketball, soccer, lacrosse, volleyball and baseball use it. It loads a rigged
 model (`vendor/models/athlete-<sport>.glb`), clones it per player, paints the uniform on a canvas texture
 (`planner/uniform3d.js`: arched team name, numbers, last name, team colors, face) and poses the bones. Materials
 are cached by uniform, so two players share one unless their number or face differs. A pack imports
@@ -155,9 +155,10 @@ how to add a class: `vendor/three/README.md`.
 
 `athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
 It is our own model, generated in code by `make-athlete.mjs` (no outside art or license).
-`athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (564 KB) and `athlete-basketball.glb` (402 KB)
-and `athlete-soccer.glb` (559 KB) are the football, basketball and soccer Lifelike players, each downloaded only by its own planner.
-`human/` holds soccer's Real players (human bodies, skins, hair; public-domain data, see its README). How to
+`athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (564 KB), `athlete-basketball.glb` (402 KB),
+`athlete-soccer.glb` (559 KB), `athlete-lacrosse.glb` (736 KB), `athlete-volleyball.glb` (487 KB) and
+`athlete-baseball.glb` (994 KB, men's and women's builds plus all the gear) are the other planners' Lifelike players, each downloaded only by its own planner.
+`human/` holds soccer's Real players and hockey's officials (human bodies, skins, hair; public-domain data, see its README). How to
 rebuild it: `vendor/models/README.md`.
 
 ## gist-sync.js: sync between devices
