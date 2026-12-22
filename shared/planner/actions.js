@@ -8,7 +8,7 @@ import { closeDrawer, exportPlans, freshIds, openDrawer, openDrill, openPlan, re
 import { histPick, newFromTpl, openHistory, openNewPlan, saveTemplate } from './history.js';
 import { boardPt, zoomAround } from './input.js';
 import { libAdd, libSaveGo, openLibSave, openLibrary, renderLibList } from './library.js';
-import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow, menuIsOpen, openGuide, openMenu, openSettings, openWhatsNew, renderNotice, renderPwBox, renderUpdate, setTab, toggleSec, openPlanMenu, togglePlans } from './menu.js';
+import { UPD_KEY, askPassword, backupNow, closeMenu, closeModal, hashPw, lockNow, menuIsOpen, openGuide, openMenu, openSettings, openWhatsNew, renderNotice, renderPwBox, renderUpdate, setTab, openPlanMenu, togglePlans } from './menu.js';
 import { openAsk } from './ask.js';
 import { AI_ACT } from './ai.js';
 import { assignRoster, fillLines, linesData, makeGroups, openAttend, openTeam, openUseLines, rosAdd, rosDel, rosPasteGo, setRoster, teamSaved, useLinesGo, LINE_SETS } from './people.js';
@@ -70,7 +70,7 @@ export const ACT={
   view:b=>{ if(!b.dataset.flip&&b.dataset.v!=='full'&&isLeftView(G.drill.view)&&!b.dataset.v.endsWith('L')) b={dataset:{v:b.dataset.v+'L'}}; if(G.drill.view===b.dataset.v) return; G.zoom=null; if(G.editMode) pushUndo(); G.drill.view=b.dataset.v; animReset(true); touch(); save(); applyView(); renderHeader(); refresh(); },
   menu:()=>{ menu.classList.contains('show')?closeMenu():openMenu(); },
   menuSub:b=>openMenu(b.dataset.v), menuBack:()=>openMenu(), plansToggle:()=>togglePlans(),
-  secToggle:b=>toggleSec(b.dataset.v), planMenu:()=>openPlanMenu(),
+  planMenu:()=>openPlanMenu(),
   minStep:b=>{ if(!canEdit()) return; G.drill.minutes=Math.min(180,Math.max(0,(+G.drill.minutes||0)+(+b.dataset.v))); $('#dMin').value=G.drill.minutes; stnFit(); touch(); save(); renderDrillList(); renderPlanList(); },
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),

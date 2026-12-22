@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
+import { sidePanel } from '../../shared/planner/tests/side-panel.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -494,11 +495,13 @@ for (const dev of DEVICES) {
     ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'data' && !!document.querySelector('.pane.on #syncBox')), 'old Sync tab opens Data & sync');
     await page.evaluate(() => closeModal());
     ok(await page.evaluate(() => !!document.querySelector('#drawer [data-act=clearDrill]')), 'Clear drill in This drill');
-    const dt = await page.evaluate(() => { const r = document.querySelector('#pStart').getBoundingClientRect(), d = document.querySelector('#drawerBody').getBoundingClientRect(); return r.width > 0 ? r.right <= d.right + 1 : true; });
-    ok(dt, 'Start time box is not cut off');
+    const dt = await page.evaluate(() => { sideGo('plan'); planEdit(true); const r = document.querySelector('#pStart').getBoundingClientRect(), d = document.querySelector('#drawerBody').getBoundingClientRect(); return r.width > 0 ? r.right <= d.right + 1 : true; });
+    ok(dt, 'Start time box is not cut off'); await page.evaluate(() => planEdit(false));
   });
 
-  await test(D, 'Plans panel: sections fold, plan ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋', async () => {
+  await test(D, 'Plans panel: one screen at a time, calendar', async () => { await sidePanel(page, ok); });
+
+  await test(D, 'Plans panel: plan ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋', async () => {
     if (!(await page.evaluate(() => matchMedia('(min-width:1100px)').matches || document.querySelector('#drawer').classList.contains('open')))) { await page.click('#btnMenu'); await page.waitForTimeout(350); }
     const names = () => page.evaluate(() => plan.drills.map(d => d.name));
     const start = await names();
@@ -510,19 +513,17 @@ for (const dev of DEVICES) {
     const moved = await names();
     ok(moved[moved.length - 1] === start[0], 'dragged the first drill to the end: ' + moved);
     await page.evaluate(() => { const d = plan.drills.pop(); plan.drills.unshift(d); renderDrillList(); }); // put it back
+    await page.waitForTimeout(450); // the list ignores clicks just after a drag
+    await page.click('#drillList .ditem.on .goin'); // its › opens the drill's screen
     const m0 = await page.evaluate(() => drill.minutes);
     await page.click('#drawer [data-act=minStep][data-v="1"]');
     ok(await page.evaluate(() => drill.minutes) === m0 + 1, 'minutes +1');
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
+    await page.click('#sideNav .bk');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
     ok(JSON.stringify(acts) === JSON.stringify(['sendTeam', 'sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
-    await page.click('#drawer .csh[data-v=plan]');
-    ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
-    ok(await page.isVisible('#sumPlan'), 'folded section shows a summary');
-    await page.click('#drawer .csh[data-v=plan]');
-    ok(await page.isVisible('#pName'), 'and opens again');
     if (await page.isVisible('#btnCloseDrawer')) await page.click('#btnCloseDrawer');
   });
 
@@ -921,39 +922,39 @@ for (const dev of DEVICES) {
     // Baseball opens on Practice (PLAYBOOK.first is false); the Playbook is the second tab
     let s = await p.evaluate(() => ({ book: !!plan.book, tabs: [...document.querySelectorAll('.pbtabs button')].map(b => b.textContent.trim()), books: db.plans.filter(x => x.book).length }));
     ok(!s.book && s.books === 1 && /Practice|Plans/.test(s.tabs[0]) && /Playbook/.test(s.tabs[1]), JSON.stringify(s));
-    await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
     s = await p.evaluate(() => ({ plays: plan.drills.length, list: document.querySelectorAll('#pbList .pbi').length, calls: plan.drills.map(d => d.call), inPlans: [...document.querySelectorAll('#planList .pitem')].some(e => /Playbook/.test(e.textContent)) }));
     ok(s.plays === 6 && s.list === 6 && s.calls.includes('6-4-3') && s.calls.includes('Steal') && !s.inPlans, JSON.stringify(s));
     // Tag filter and search
-    await p.click('#pbChips [data-v="Defense"]');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbChips [data-v="Defense"]');
     const d = await p.evaluate(() => [...document.querySelectorAll('#pbList .pbi b')].map(b => b.textContent));
     ok(d.length === 4 && d.every(n => !/steal|Sacrifice/i.test(n)), d.join(','));
-    await p.click('#pbChips [data-v=""]'); await p.fill('#pbQ', 'pickoff');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbChips [data-v=""]'); await p.evaluate(() => sideGo('plans')); await p.fill('#pbQ', 'pickoff');
     ok(await p.evaluate(() => document.querySelectorAll('#pbList .pbi').length === 1), 'search');
-    await p.fill('#pbQ', '');
+    await p.evaluate(() => sideGo('plans')); await p.fill('#pbQ', '');
     // New play: four sides, then a set from the Bunts & 1st-and-3rd tab
-    await p.click('#pbSec [data-act=pbNew]');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbSec [data-act=pbNew]');
     const sides = await p.evaluate(() => [...document.querySelectorAll('#modal .pbseg button')].map(b => b.textContent));
     ok(sides.join('|') === 'Offense|Defense|Bunts & 1st-and-3rd|Cutoffs & relays', sides.join('|'));
     await p.click('#modal .pbseg [data-v=special]');
     await p.click('#modal .fcard >> nth=0');
     s = await p.evaluate(() => ({ a: drill.objects.filter(o => o.type === 'player' && o.team === 'A').length, b: drill.objects.filter(o => o.type === 'player' && o.team === 'B').length, f: drill.formation, view: drill.view }));
     ok(s.a === 9 && s.b >= 2 && s.f === 'Bunt defense: runner on 1st' && s.view === 'half', JSON.stringify(s));
-    await p.fill('#pbCall', '77'); await p.click('#pbPlay [data-act=pbTagT][data-v="Bunt defense"]');
+    await p.evaluate(() => sideGo('drill')); await p.fill('#pbCall', '77'); await p.evaluate(() => sideGo('drill')); await p.click('#pbPlay [data-act=pbTagT][data-v="Bunt defense"]');
     ok(await p.evaluate(() => drill.call === '77' && drill.tags.includes('Bunt defense') && /77/.test(document.querySelector('#drillSel').textContent)), 'call and tag');
     // A diamond can't be mirrored, so there is no Flip button (SPORT.noFlip)
     ok(await p.evaluate(() => !document.querySelector('#pbPlay [data-act=pbFlip]')), 'no Flip');
     // Add two plays to a practice, then change a play: the practice copy follows
-    await p.click('#pbList .pbi >> nth=0');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbList .pbi >> nth=0');
     const playId = await p.evaluate(() => drill.id);
-    await p.click('#pbPlay [data-act=pbAdd]'); await p.locator('#pbPick input').nth(1).check(); await p.fill('#pbMin', '12'); await p.click('#modal [data-act=pbAddGo]');
-    await p.click('.pbtabs [data-v=prac]');
+    await p.evaluate(() => sideGo('drill')); await p.click('#pbPlay [data-act=pbAdd]'); await p.locator('#pbPick input').nth(1).check(); await p.fill('#pbMin', '12'); await p.click('#modal [data-act=pbAddGo]');
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=prac]');
     s = await p.evaluate(() => ({ book: !!plan.book, plays: drill.plays, min: drill.minutes, badge: !!document.querySelector('#drillList .ditem.on .pbadge'), lines: drill.lines.length, chips: document.querySelectorAll('#pbPlay .pblink .tag').length }));
     ok(!s.book && s.plays && s.plays.length === 2 && s.plays[0] === playId && s.min === 12 && s.badge && s.lines > 0 && s.chips === 2, JSON.stringify(s));
     await p.evaluate(id => { const b = db.plans.find(x => x.book), pl = b.drills.find(d => d.id === id); pl.objects[0].x += 3; renderAll(); }, playId);
     ok(await p.evaluate(id => { const b = db.plans.find(x => x.book), pl = b.drills.find(d => d.id === id); return drill.objects[0].x === pl.objects[0].x; }, playId), 'practice copy follows the play');
     // Print: wristband, pictures, call sheet
-    await p.click('.pbtabs [data-v=book]');
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=book]');
     await p.evaluate(() => { window.print = () => {}; });
     for (const m of ['band', 'pics', 'sheet']) { await p.evaluate(m => ACT.pbPrintGo({ dataset: { v: m } }), m);
       ok(await p.evaluate(m => document.querySelector(m === 'sheet' ? '#printArea .cs section' : '#printArea .wb') !== null, m), 'print ' + m); }
@@ -976,7 +977,7 @@ for (const dev of DEVICES) {
     if (!(await p.evaluate(() => document.querySelector('#drawer').classList.contains('open')))) await p.click('#btnMenu');
     const w = await p.evaluate(() => { const b = document.querySelector('#drawerBody'); return { sw: b.scrollWidth, cw: b.clientWidth }; });
     ok(w.sw <= w.cw + 1, JSON.stringify(w));
-    await p.click('#pbList .pbi >> nth=1');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbList .pbi >> nth=1');
     ok(await p.evaluate(() => !document.querySelector('#drawer').classList.contains('open')), 'picking a play closes the panel');
     await p.screenshot({ path: path.join(out, 'iPhone320-playbook.png') });
     ok(!p.errors.length, p.errors.join('; '));
@@ -986,7 +987,7 @@ for (const dev of DEVICES) {
   await test(D, 'Library: sets, play pack, age playbooks, drill pack', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
     const p = await openApp(ctx);
-    await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
     // Every pack play and drill animates: each line finds the player (or ball) it moves.
     const info = await p.evaluate(() => { const bad = [], keep = G.drill;
       for (const e of [...PLAYBOOK.pack, ...STARTER_PACK]) { G.drill = clone(e.drill); for (const [i, st] of buildTimeline().entries()) for (const t of st.tracks) if (!t.actor) bad.push(`${e.id} step ${i + 1} ${t.l.kind}`); }
@@ -997,7 +998,7 @@ for (const dev of DEVICES) {
     ok(info.plays === 22 && info.ids === info.plays && info.drills === 27 && info.off === 6 && info.def === 4 && info.flag === 3 && info.sp === 3 && info.books, JSON.stringify(info));
     ok(info.mins.join() === '60,75,90,105,120', info.mins.join());
     // ＋ Play: grouped sets and the Cutoffs & relays tab
-    await p.click('#pbSec [data-act=pbNew]');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbSec [data-act=pbNew]');
     ok(await p.evaluate(() => document.querySelectorAll('#modal .pbgrp').length >= 2), 'formation groups');
     await p.click('#modal [data-act=pbSide][data-v=flag]');
     ok(await p.evaluate(() => [...document.querySelectorAll('#modal .fcard')].some(b => /Ball to the outfield, runner on 2nd/.test(b.textContent))), 'cutoff set');
@@ -1014,7 +1015,7 @@ for (const dev of DEVICES) {
     s = await p.evaluate(() => ({ n: plan.drills.length, ids: new Set(plan.drills.map(d => d.id)).size, packs: plan.drills.map(d => d.packId).filter(Boolean) }));
     ok(s.ids === s.n && ['bp-163', 'bp-tag', 'bp-score2'].every(id => s.packs.includes(id)), JSON.stringify(s));
     // Starter drills in the library
-    await p.click('.pbtabs [data-v=prac]');
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=prac]');
     await p.evaluate(() => openLibrary()); await p.selectOption('#libShow', 'starter');
     ok(await p.locator('.libitem').count() === info.drills, 'starter drills listed');
     ok(await p.evaluate(() => db.library.every(x => !x.starter)), 'pack not saved in the library');

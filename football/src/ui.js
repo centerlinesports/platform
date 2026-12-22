@@ -84,8 +84,8 @@ export const PACK_ACT={
     if(empty&&canEdit()&&fieldKey(d)!==k){ if(k==='full') delete d.fieldSize; else d.fieldSize=k; if(k==='flag') d.view='full'; commit(); }
     G.zoom=null; applyView(); renderHeader(); renderRink(); refresh(); const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); fbRenderSize();
     const lab=FIELD_CHOICES.find(([x])=>x===c)[1];
-    toast(k==='full'?`${lab} hash marks on full fields`+(fieldKey(d)!=='full'?'. This play is on a smaller field: change it under This drill → Field.':''):`New plays start on the ${FIELD_SIZES[k].short.toLowerCase()} field`+(empty||fieldKey(d)===k?'':'. This play keeps its size: change it under This drill → Field.')); },
-  // This drill → Field: the size of the play on show. Players and lines move with it (fpMap).
+    toast(k==='full'?`${lab} hash marks on full fields`+(fieldKey(d)!=='full'?'. This play is on a smaller field: change it on the play’s screen (its ›) → Field.':''):`New plays start on the ${FIELD_SIZES[k].short.toLowerCase()} field`+(empty||fieldKey(d)===k?'':'. This play keeps its size: change it under This drill → Field.')); },
+  // The drill's screen → Field: the size of the play on show. Players and lines move with it (fpMap).
   fbDrillSize:b=>{ const k=b.dataset.v, d=G.drill; if(!FIELD_SIZES[k]||!canEdit()) return; const from=fieldKey(d); if(from===k) return;
     pushUndo(); const m=fpMap(from,k); for(const o of d.objects) Object.assign(o,m(o)); for(const l of d.lines) l.points=l.points.map(m);
     if(k==='full') delete d.fieldSize; else d.fieldSize=k;
@@ -93,7 +93,7 @@ export const PACK_ACT={
     if(k==='flag') d.view='full'; G.zoom=null; applyView(); renderHeader(); renderRink(); commit(); fbRenderSize();
     toast(`${FIELD_SIZES[k].label}: players and lines moved to fit`); },
 };
-// This drill → Field (the box under the goalposts tick box in app.html).
+// The drill's screen → Field (the box under Minutes in app.html).
 function fbRenderSize(){ const box=$('#fbSize'); if(!box) return; const k=fieldKey(G.drill), dis=canEdit()?'':' disabled', nr=fbNoRun(G.drill);
   box.innerHTML=`<span>Field</span><div class="pbseg">${Object.entries(FIELD_SIZES).map(([v,S])=>`<button class="${v===k?'on':''}" data-act="fbDrillSize" data-v="${v}" aria-pressed="${v===k}"${dis}>${S.short}</button>`).join('')}</div>${nr?`<small class="fbnr${nr.run?' bad':''}">🚫 <b>No-run zone.</b> The ball starts ${nr.yd} yd before ${nr.at}, so this has to be a pass${nr.run?', and this play looks like a run':''}.</small>`:''}`; }
 // Does this play start in a no-run zone (flag: the 5 yards before midfield or the goal line, in the

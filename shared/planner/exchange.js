@@ -90,7 +90,7 @@ function exRenderList(failed){ const box=$('#exList'); if(!box) return; const f=
   const c=$('#exCount');
   if(!EXS.list&&!all.length){ c.textContent=''; box.innerHTML=`<p class="note">${failed?'The exchange could not load. Check the internet connection and tap ↻ Reload.':'Loading the exchange…'}</p>`; return; }
   c.textContent=`${all.length} drill${all.length===1?'':'s'}${EXS.list&&EXS.list.updated?' · updated '+fmtDate(EXS.list.updated.slice(0,10)):''}${failed?' · offline copy':''}`;
-  if(!all.length){ box.innerHTML=`<div class="exEmpty"><b>No drills yet.</b><br>Be the first: open a drill you like, then ☰ → This drill → 🌐 Share to exchange.</div>`; return; }
+  if(!all.length){ box.innerHTML=`<div class="exEmpty"><b>No drills yet.</b><br>Be the first: open a drill you like, then ☰ → the drill’s › → More → 🌐 Share to exchange.</div>`; return; }
   if(!xs.length){ box.innerHTML=`<p class="note">No drills match. Try another age or skill.</p>`; return; }
   box.innerHTML=`<div class="exGrid">${xs.slice(0,EXS.shown).map(x=>`<button class="exCard" data-act="exView" data-id="${esc(x.id)}">${exSvg(x)}<span class="ci"><b>${esc(x.d.n)}${x.pick?'<span class="exPick">⭐ Pick</span>':''}${mine.has(x.id)?'<span class="exPick exYours">Yours</span>':''}</b><small>${+x.d.m||0} min · ${EX_AREA[x.d.v]||''} · ${exAges(x)}</small><small>${exBy(x)}</small><span class="tagrow">${(x.tags||[]).map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</span></span></button>`).join('')}</div>`
    +(xs.length>EXS.shown?`<div class="row" style="justify-content:center"><button class="btn" data-act="exMore">Show more (${xs.length-EXS.shown})</button></div>`:''); }
@@ -233,7 +233,7 @@ function exAdmSet(kind,id){ const a=EXS.adm; if(!a) return;
   else if(kind==='pick'){ const x=EXS.list.drills.find(e=>e.id===id); const now=a.pick[id]??!!(x&&x.pick); a.pick[id]=!now; if(x&&!!x.pick===a.pick[id]) delete a.pick[id]; }
   const sc=$('.mcard')?$('.mcard').scrollTop:0; exAdmin(); const mc=$('.mcard'); if(mc) mc.scrollTop=sc; }
 
-/* ---- wiring: actions, the library button, ⋯ → Share a drill, ☰ → This drill ---- */
+/* ---- wiring: actions, the library button, ⋯ → Share a drill, the drill's screen ---- */
 Object.assign(ACT,{
   library:()=>exMineTab(),
   exTab:b=>b.dataset.v==='mine'?exMineTab():exBrowse(),

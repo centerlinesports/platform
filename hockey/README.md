@@ -75,7 +75,7 @@
 - Print or save a PDF of the whole plan
 - Tidy top bar: **⚙︎ Settings** button (Mac and iPad), and a short **⋯** menu whose groups (AI tools, Download & print, Share, Backup & import, Help) open beside it on a Mac or in place on iPhone
 - **Settings in six tabs:** Teams, Look (rink style, rink size, rink direction, Plans panel, center logo), Playback, Data & sync, AI key, Lock
-- **Plans panel sections** fold up (remembered per device), plan actions in a ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋
+- **Plans panel, one screen at a time:** All plans (list or 📅 month calendar) › the practice › one drill, with a back button and ‹ › between drills. Plays in the Playbook get their own screen too. Plan actions in a ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋
 - **Hide the Plans panel** on wide screens with the sidebar button or ⌘\\ for a bigger rink, or set it to auto-hide and slide out from the left edge
 - **✨ Describe a drill (AI, optional):** type or say a drill in plain words and AI draws the players, lines, passes, steps and captions on the rink as a draft to Keep, Change, Try again or Discard. Uses the coach's own Claude, ChatGPT (OpenAI) or Gemini key, set up in Settings → ✨ AI with 🔑 Get a key and 📋 Paste key
 - **✨ More AI tools (optional, same key):** ✨ Change any drill by saying how, with one-tap − Easier, ＋ Harder and Age group (U8 to adults), and ↶ Put back; ✨ Plan a practice from a description ("60 min, U12, breakouts") or one-tap age-group presets (U8, U10, U12, U14, U16/HS, Adult, with hockey's own rules for each age, in the spirit of USA Hockey's ADM) into a new plan with every drill drawn; 📷 Photo of a whiteboard sketch or a screenshot of a drill turns into an animated drill with what it does written in the notes
