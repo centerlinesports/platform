@@ -132,16 +132,9 @@ export function togglePlans(){
 })();
 
 
-/* ================= Plans panel sections ================= */
-/* Practice plans, This plan and This drill fold up with their ▾ headers; which are
-   folded is kept per device. Plan actions sit in a ⋯ menu on This plan, and drills
-   are put in order by dragging ⋮⋮ (or Alt+↑ / Alt+↓ on a focused drill). */
-const SECS_KEY=DBNAME+'.secsClosed';
-export function applySecs(){ let closed=[]; try{ closed=JSON.parse(localStorage.getItem(SECS_KEY)||'[]'); }catch(e){}
-  document.querySelectorAll('#drawer .cs').forEach(c=>{ const shut=closed.includes(c.dataset.sec); c.classList.toggle('closed',shut); const h=c.querySelector('.csh'); if(h) h.setAttribute('aria-expanded',String(!shut)); }); }
-export function toggleSec(id){ let closed=[]; try{ closed=JSON.parse(localStorage.getItem(SECS_KEY)||'[]'); }catch(e){}
-  closed=closed.includes(id)?closed.filter(x=>x!==id):[...closed,id]; try{ localStorage.setItem(SECS_KEY,JSON.stringify(closed)); }catch(e){} applySecs(); }
-applySecs();
+/* ================= This plan: ⋯ menu and drill order ================= */
+/* Plan actions sit in a ⋯ menu on the practice, and drills are put in order by dragging
+   ⋮⋮ (or Alt+↑ / Alt+↓ on a focused drill). The panel's screens are in sidebar.js. */
 export function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
@@ -192,28 +185,12 @@ export function openPlanMenu(){
  body.plansAuto #plansEdge{display:block}
 }
 #menu button.mdanger{color:#b91c1c}
-#drawer .sech .csh{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0 8px 0 4px;margin:0 0 0 -4px;min-height:44px;border-radius:9px;font:inherit;font-size:13px;color:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;flex:1;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-@media (hover:hover){#drawer .sech .csh:hover{background:#f1f5f9}}#drawer .sech .csh:active{background:#e2e8f0}
-#drawer .sech .csh:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
-#drawer .csh .car{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 auto;border-radius:6px;background:#e2e8f0;color:#334155;transition:transform .15s}
-#drawer .csh .car svg{width:16px;height:16px}
-#drawer .cs.closed .csh .car{transform:rotate(-90deg)}
-#drawer .cs.closed .csb{display:none}
-#drawer .cs.closed{padding-bottom:6px}
-#drawer .cssum{display:none;font-weight:600;text-transform:none;letter-spacing:0;color:#1e3a8a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
-#drawer .cs.closed .cssum{display:block}
-#drawer .cs.closed [data-act=newPlanMenu]{display:none}
 #drawer .sm.dots{font-size:17px;line-height:1;padding:3px 10px;letter-spacing:1px}
 #drawer .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #drawer .g2 .fld input{min-width:0;padding:7px 6px}
-#drawer .runrow{display:flex;gap:8px;margin:4px 0 2px}#drawer .runrow .btn.pri{flex:1;justify-content:center;font-size:15px}
-#drawer .dhd{margin-top:12px}
-#drawer .dtot{font-size:12px;color:#64748b;margin:-4px 0 4px}
 #drawer .grip{color:#94a3b8;cursor:grab;letter-spacing:-2px;font-size:14px;padding:6px 4px 6px 0;margin:-6px 0;touch-action:none;user-select:none;-webkit-user-select:none}
 #drawer .ditem.dragging{background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.22);border-color:#93c5fd;position:relative;z-index:2}
 #drawer .ditem.dragging .grip{cursor:grabbing}
-#drawer .dcard{border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8fafc;margin-top:4px}
-#drawer .dcard .fld{margin:6px 0}#drawer .dcard .chk{margin:8px 0 2px}
 #drawer .mrow{display:flex;align-items:center;gap:10px;margin:8px 0}
 #drawer .mrow .lbl{font-size:12px;font-weight:600;color:#475569}
 #drawer .step{display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;background:#fff}
@@ -389,7 +366,7 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.22.18',only:'hockey',items:()=>[
+  {v:'2026.12.22.19',only:'hockey',items:()=>[
     '🫱 The release signal. After an end-zone face-off the linesman skates backward to just outside the blue line, then one arm goes out and diagonally down, the one closest to center ice. The partner sees it and backs into the neutral zone. It plays in 🧊 3D and on the flat rink, also in your own drills, and it is the 29th signal in ✋ Signals.',
     '✋ On an offside the linesman blows the whistle and points straight to the face-off spot, the way the USA Hockey officials manual shows it. Then the two linesmen set up the face-off: one takes the spot, the other brings the puck and hands it over.',
     '✋ Tripping and slow whistle follow the manual too: strike the side of the knee, follow through once, head up. On a slow whistle the whistle hand waits in front of the chest.',
@@ -397,6 +374,12 @@ export const CHANGES=[
     '🦓 Two more drills for two officials: delayed offside with tag-up, and intentional offside.',
     '☑ Pre-game checklist to tick off at the rink, and 23 more quiz questions about equipment, face-offs and getting ready.',
     '🏷 Every officiating drill has a tag for the USA Hockey manual it comes from: Basic, Intermediate, Advanced or Four-official. Tap one in the 📚 Library.']},
+  {v:'2026.12.22.18',items:()=>[
+    '☰ The Plans panel shows one screen at a time: All plans, then your practice, then one drill, with a back button at the top. No more scrolling past every plan to reach your drills.',
+    '› Tap a drill to put it on the '+TERM.surface+', or tap its › for its notes, minutes and settings. The ‹ › buttons at the top go to the next drill.',
+    '📅 Calendar: on All plans, switch from List to Calendar to see your practices by month. Tap a day to see its practice.',
+    '▶︎ Run practice stays at the bottom of the practice. ✎ beside its name changes the name, date and start time, and ＋ Add a drill has the library, AI and a new drawing in one place.',
+    ...(document.querySelector('.pbtabs')?['Plays in the Playbook have their own screen too: tap a play’s › for its call, formation, tags and notes.']:[])]},
   {v:'2026.12.22.17',only:'hockey',items:()=>[
     '🦓 Referees and linesmen now have the whistle in the left hand and signal with the right, in 🧊 3D and in every signal clip.',
     '🔊 Before every puck drop the official blows the whistle to tell the players it is coming, then drops the puck.',

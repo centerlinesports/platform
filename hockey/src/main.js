@@ -91,6 +91,7 @@ import './quiz.js';
 import './pregame.js';
 import './officials.js';
 import '../../shared/planner/tutorials.js';
+import '../../shared/planner/sidebar.js';
 import '../../shared/planner/stats.js';
 import '../../shared/planner/boot.js';
 import { startPlanner } from '../../shared/planner/boot.js';
