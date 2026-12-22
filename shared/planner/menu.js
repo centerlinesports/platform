@@ -293,7 +293,9 @@ export function openSettings(tab){
    <span>Players</span><select id="sLook3d"><option value="game">🎮 Game (painted uniforms, game-style skating)</option><option value="lifelike">Lifelike (rigged 3D body)</option><option value="detailed">Detailed (helmets, numbered jerseys)</option><option value="simple">Simple (fastest)</option></select>
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest, no ice mirror)</option></select>
-   <span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select></div>
+   <span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>
+   <span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select></div>
+  <p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>
   <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
@@ -305,11 +307,11 @@ export function openSettings(tab){
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value; if($('#sAw')){ for(const k of ['A','B']){ const w=$('#s'+k+'w').value.trim(); t[k].word=w===t[k].name?'':w; const c2=$('#s'+k+'c2'); if(c2.dataset.set) t[k].color2=c2.value; } }
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value; G.settings.name3d=$('#sName3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
   if($('#sLook3d')){ $('#sLook3d').value=['game','lifelike','detailed','simple'].includes(G.settings.look3d)?G.settings.look3d:'game'; $('#sFx3d').value=G.settings.fx3d===false?'off':'on';
-    $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor';
-    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d']) $(id).addEventListener('change',upd); }
+    $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor'; $('#sName3d').value=G.settings.name3d==='pill'?'pill':'tag';
+    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sName3d']) $(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
@@ -379,6 +381,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.2',only:'hockey',items:()=>[
+    '🧊 Player names in the 3D view are easier to read: dark letters on white, and a little bigger. Pick the look in ⚙︎ Settings → Playback → 3D view → Player names: White tag (under the number) or One-line pill (beside the number).']},
   {v:'2026.12.21.22',only:'soccer',items:()=>[
     '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with full-size goals and nets. Passes roll, corners and crosses fly in an arc, and players kick, head, throw in and dive. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
     '⚥ Mixed, ♀ Women or ♂ Men players in the 3D view: tap the button at the end of the camera bar.']},

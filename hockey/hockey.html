@@ -368,7 +368,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.21.17';
+const APP_VERSION='2026.12.22.2';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -3457,7 +3457,9 @@ function openSettings(tab){
    <span>Players</span><select id="sLook3d"><option value="game">🎮 Game (painted uniforms, game-style skating)</option><option value="lifelike">Lifelike (rigged 3D body)</option><option value="detailed">Detailed (helmets, numbered jerseys)</option><option value="simple">Simple (fastest)</option></select>
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest, no ice mirror)</option></select>
-   <span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select></div>
+   <span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>
+   <span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select></div>
+  <p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>
   <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
@@ -3469,11 +3471,11 @@ function openSettings(tab){
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value; if($('#sAw')){ for(const k of ['A','B']){ const w=$('#s'+k+'w').value.trim(); t[k].word=w===t[k].name?'':w; const c2=$('#s'+k+'c2'); if(c2.dataset.set) t[k].color2=c2.value; } }
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value; G.settings.name3d=$('#sName3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
   if($('#sLook3d')){ $('#sLook3d').value=['game','lifelike','detailed','simple'].includes(G.settings.look3d)?G.settings.look3d:'game'; $('#sFx3d').value=G.settings.fx3d===false?'off':'on';
-    $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor';
-    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d']) $(id).addEventListener('change',upd); }
+    $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor'; $('#sName3d').value=G.settings.name3d==='pill'?'pill':'tag';
+    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sName3d']) $(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
@@ -3543,6 +3545,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.2',only:'hockey',items:()=>[
+    '🧊 Player names in the 3D view are easier to read: dark letters on white, and a little bigger. Pick the look in ⚙︎ Settings → Playback → 3D view → Player names: White tag (under the number) or One-line pill (beside the number).']},
   {v:'2026.12.21.22',only:'soccer',items:()=>[
     '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with full-size goals and nets. Passes roll, corners and crosses fly in an arc, and players kick, head, throw in and dive. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
     '⚥ Mixed, ♀ Women or ♂ Men players in the 3D view: tap the button at the end of the camera bar.']},
@@ -8127,17 +8131,20 @@ const OFF_JERSEY='#fafafb', V3_HOLD=.27; // V3_HOLD: the part of a shot's time t
 function v3StripeMat(){ if(!V3.stripeMat){ const T=V3.T, cv=document.createElement('canvas'); cv.width=64; cv.height=8; const x=cv.getContext('2d'); x.fillStyle='#f8fafc'; x.fillRect(0,0,64,8); x.fillStyle='#111827'; for(let i=0;i<64;i+=16) x.fillRect(i,0,8,8);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.wrapS=t.wrapT=1000; t.repeat.set(2,1); V3.stripeMat=new T.MeshLambertMaterial({map:t}); } return V3.stripeMat; }
 const v3Size=()=>1.25*(SCENE3D.scale||1)*Math.max(.7,+G.settings.size||1); // scale: drill units per foot (volleyball's are 12 cm)
-// sub: a first name drawn under the pill (Player labels "… + first name below"), as on the flat rink.
-function v3Label(text,bg,inv=1,sub=''){ const T=V3.T, cv=document.createElement('canvas'), x=cv.getContext('2d'), fs=44, nf=`700 34px -apple-system,Helvetica,Arial,sans-serif`;
-  x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; let w=Math.max(64,Math.ceil(x.measureText(text).width)+34);
-  if(sub){ x.font=nf; w=Math.max(w,Math.ceil(x.measureText(sub).width)+20); } const H=sub?106:64; cv.width=w; cv.height=H;
-  x.font=`800 ${fs}px -apple-system,Helvetica,Arial,sans-serif`; x.fillStyle=bg; x.strokeStyle='rgba(255,255,255,.95)'; x.lineWidth=5;
-  const pl=sub?Math.max(64,Math.ceil(x.measureText(text).width)+34):w, px=(w-pl)/2;
-  x.beginPath(); x.roundRect?x.roundRect(px+3,3,pl-6,58,26):x.rect(px+3,3,pl-6,58); x.fill(); x.stroke();
-  x.fillStyle=textOn(bg); x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,w/2,34);
-  if(sub){ x.font=nf; x.lineJoin='round'; x.lineWidth=7; x.strokeStyle='rgba(17,24,39,.85)'; x.strokeText(sub,w/2,86); x.fillStyle='#fff'; x.fillText(sub,w/2,86); }
+// sub: a first name with the number (Player labels "… + first name below"), dark on white so it reads on any
+// surface. Settings → Playback → 3D view → Player names: a white tag under the pill, or one pill with both.
+const v3NameStyle=()=>G.settings.name3d==='pill'?'pill':'tag';
+function v3Label(text,bg,inv=1,sub=''){ const T=V3.T, cv=document.createElement('canvas'), x=cv.getContext('2d'), ff='-apple-system,Helvetica,Arial,sans-serif', tf=`800 44px ${ff}`, pill=sub&&v3NameStyle()==='pill', nf=`700 ${pill?40:38}px ${ff}`;
+  x.font=tf; const pw=Math.max(64,Math.ceil(x.measureText(text).width)+34); let nw=0; if(sub){ x.font=nf; nw=Math.ceil(x.measureText(sub).width); }
+  const w=pill?pw+nw+34:sub?Math.max(pw,nw+36):pw, H=sub&&!pill?118:64, ink=textOn(bg), edge=ink==='#fff'||ink==='#ffffff'?bg:'#334155'; cv.width=w; cv.height=H; // a white or yellow team gets a gray outline
+  const box=(X,Y,W,h,r)=>{ x.beginPath(); x.roundRect?x.roundRect(X,Y,W,h,r):x.rect(X,Y,W,h); }, put=(t,f,c,X,Y)=>{ x.font=f; x.fillStyle=c; x.fillText(t,X,Y); };
+  x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=5;
+  if(pill){ box(3,3,w-6,58,26); x.fillStyle='#fff'; x.fill(); x.save(); x.clip(); x.fillStyle=bg; x.fillRect(0,0,pw,64); x.restore(); box(3,3,w-6,58,26); x.strokeStyle=edge; x.stroke();
+    put(text,tf,ink,pw/2+2,34); put(sub,nf,'#0f172a',(pw+w)/2-3,34); }
+  else { if(sub){ box((w-nw-32)/2+2.5,66.5,nw+27,46,12); x.fillStyle='#fff'; x.fill(); x.strokeStyle=edge; x.stroke(); put(sub,nf,'#0f172a',w/2,91); }
+    box((w-pw)/2+3,3,pw-6,58,26); x.fillStyle=bg; x.fill(); x.strokeStyle='rgba(255,255,255,.95)'; x.stroke(); put(text,tf,ink,w/2,34); }
   const tex=new T.CanvasTexture(cv); tex.colorSpace=T.SRGBColorSpace; const sp=new T.Sprite(new T.SpriteMaterial({map:tex,sizeAttenuation:false,depthTest:false,transparent:true}));
-  sp.renderOrder=10; sp.userData.aspect=w/64; sp.userData.hk=H/64; sp.userData.inv=inv; sp.userData.sub=sub; if(sub) sp.center.set(.5,1-32/H); v3LabelOne(sp); return sp; }
+  sp.renderOrder=10; Object.assign(sp.userData,{aspect:w/64,hk:H/64,inv,sub,nameStyle:sub?v3NameStyle():''}); sp.center.set(.5,1-32/H); v3LabelOne(sp); return sp; }
 // The first name under a player's 3D label, when Player labels asks for names and the player has one.
 const v3SubName=o=>o&&o.type==='player'&&showName()?firstName((rosterOf(o)||{}).name):'';
 // Labels keep the same size on screen (about 20 px tall) however far the camera is.
@@ -8203,7 +8210,7 @@ function v3Ghost(i,puck){ let e=V3.ghosts[i]; if(e&&e.puck!==puck){ V3.group.rem
 /* ---- each frame: put everything where the flat animation has it ---- */
 const v3Ang=(a,b,k)=>{ let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
 function v3Sync(){
-  const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+JSON.stringify(G.settings.roster||{})+G.settings.size+G.settings.labelMode+v3Look()+!!V3.model+!!V3.hd+G.settings.face3d+v3Q()+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
+  const o2=G.drill.objects, sig=G.drill.id+'|'+(G.drill.nets!==false)+'|'+JSON.stringify(G.settings.teams)+JSON.stringify(G.settings.roster||{})+G.settings.size+G.settings.labelMode+v3Look()+!!V3.model+!!V3.hd+G.settings.face3d+G.settings.name3d+v3Q()+'|'+o2.map(o=>[o.id,o.type,o.x,o.y,o.team,o.role,o.num,o.color,o.rot,o.scale,o.style,o.rid,o.text,o.n].join(',')).join(';')+'|'+G.drill.lines.length;
   if(sig!==V3.sig){ V3.sig=sig; V3.texDirty=true; v3Rebuild(); }
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;

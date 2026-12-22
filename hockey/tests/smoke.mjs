@@ -737,6 +737,13 @@ for (const dev of DEVICES) {
         const e = V3.objs.get(o.id), got = e && e.lab && e.lab.userData.sub; settings.labelMode = 'role'; V3.sig = ''; V3.tick(); await new Promise(r => setTimeout(r, 300));
         const off = V3.objs.get(o.id).lab.userData.sub; [o.pname, o.jersey, settings.labelMode] = keep; V3.sig = ''; V3.tick(); return got + '|' + (off || ''); });
       ok(subs === 'Sam|', '3D label shows the first name below only when Player labels asks for names: ' + subs);
+      // Settings → Playback → 3D view → Player names: white tag (default) or one-line pill, switched from the real menu
+      const names = await page.evaluate(async () => { const o = G.drill.objects.find(o => o.type === 'player'), keep = [o.pname, o.jersey, settings.labelMode], out = [];
+        const wait = () => new Promise(r => setTimeout(r, 300)), look = () => { V3.tick(); const u = V3.objs.get(o.id).lab.userData; out.push(u.nameStyle + ':' + (u.hk > 1 ? 'two rows' : 'one row')); };
+        o.pname = 'Sam Laroche'; o.jersey = '9'; settings.labelMode = 'jerseyName'; delete settings.name3d; V3.sig = ''; V3.dirty = true; V3.tick(); await wait(); look();
+        ACT.settings(); const s = document.querySelector('#sName3d'); out.push(s.value); s.value = 'pill'; s.dispatchEvent(new Event('change')); await wait(); look(); out.push(settings.name3d);
+        ACT.closeModal(); [o.pname, o.jersey, settings.labelMode] = keep; delete settings.name3d; V3.sig = ''; V3.tick(); return out.join(' '); });
+      ok(names === 'tag:two rows tag pill:one row pill', '3D name style follows Settings: ' + names);
       await page.evaluate(() => { settings.fx3d = false; V3.fxApply(); });
       ok(await page.evaluate(() => !V3.R.shadowMap.enabled && !V3.mirror.visible), 'arena effects off');
       await page.evaluate(() => { delete settings.fx3d; V3.fxApply(); });
