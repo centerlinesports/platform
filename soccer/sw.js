@@ -31,7 +31,10 @@ self.addEventListener('message', e => {
 
 // The shared 3D engine and model sit outside this folder, so they are named here to be served from the cache offline.
 const SHARED = [THREE, MODEL].map(f => new URL(f, location).pathname);
-const isApp = url => url.origin === location.origin && (url.pathname.startsWith(new URL('./', location).pathname) || SHARED.includes(url.pathname));
+// The Real players' files (soccer/src/human3d.js) are kept as they are first used, not up front: a coach who never
+// opens the 3D view doesn't download them.
+const HUMAN = new URL('../shared/vendor/models/human/', location).pathname;
+const isApp = url => url.origin === location.origin && (url.pathname.startsWith(new URL('./', location).pathname) || SHARED.includes(url.pathname) || url.pathname.startsWith(HUMAN));
 
 async function refresh(req, cached) {
   try {

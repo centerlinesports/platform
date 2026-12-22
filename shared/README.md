@@ -85,12 +85,12 @@ three.js file (and `vendor/models/athlete.glb`) in its `sw.js` list, and imports
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
 
-**🧍 Lifelike players for any sport (`planner/athlete3d.js`).** Football, basketball, soccer and lacrosse use it. It loads a rigged
+**🧍 Lifelike players for any sport (`planner/athlete3d.js`).** Football, basketball, soccer, lacrosse, volleyball and baseball use it. It loads a rigged
 model (`vendor/models/athlete-<sport>.glb`), clones it per player, paints the uniform on a canvas texture
 (`planner/uniform3d.js`: arched team name, numbers, last name, team colors, face) and poses the bones. Materials
 are cached by uniform, so two players share one unless their number or face differs. A pack imports
 `quality3d.js`, `uniform3d.js`, `game3d.js` and `athlete3d.js` in its `main.js` and gives `SCENE3D`:
-`looks` (`['lifelike','simple']`; lacrosse adds `'real'`, human bodies from `vendor/models/human/`, and `'plus'`, in `lacrosse/src/human3d.js`), `load` (fetches the model; if that fails the pack falls back to Simple), `figure(o)`
+`looks` (`['lifelike','simple']`; soccer and lacrosse add `'real'`, human bodies from `vendor/models/human/`, in their own `src/human3d.js`, and lacrosse adds `'plus'`, Lifelike with cloth folds), `load` (fetches the model; if that fails the pack falls back to Simple), `figure(o)`
 (returns `v3AthFigure(o, spec)`), and optionally `face(o)` (which way a player starts) and `backward(track)`.
 The `spec` holds the sport's own parts: `paint` (texture), `parts` (colors, gear on or off, body shape), `pose`
 (the same pose function the Simple figures use) and `life` (hands on the ball through `v3AthReach`, a two-bone
@@ -156,8 +156,9 @@ how to add a class: `vendor/three/README.md`.
 `athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
 It is our own model, generated in code by `make-athlete.mjs` (no outside art or license).
 `athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (564 KB), `athlete-basketball.glb` (402 KB),
-`athlete-soccer.glb` (559 KB) and `athlete-lacrosse.glb` (736 KB) are the football, basketball, soccer and lacrosse Lifelike players, each downloaded only by its own planner.
-`human/` holds the Real players (human bodies, skins, hair; public-domain data, see its README). How to
+`athlete-soccer.glb` (559 KB), `athlete-lacrosse.glb` (736 KB), `athlete-volleyball.glb` (487 KB) and
+`athlete-baseball.glb` (994 KB, men's and women's builds plus all the gear) are the other planners' Lifelike players, each downloaded only by its own planner.
+`human/` holds soccer's and lacrosse's Real players and hockey's officials (human bodies, skins, hair; public-domain data, see its README). How to
 rebuild it: `vendor/models/README.md`.
 
 ## gist-sync.js: sync between devices

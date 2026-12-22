@@ -1,13 +1,15 @@
 // Startup for the Hockey Practice Planner. Most of the app is the planner core every sport
 // shares (shared/planner/); this folder holds the hockey pack: sport.js (facts and words),
 // rink.js (NHL or International rink size), markup.js (drawing the rink), ui.js (hockey-only controls) and samples.js (sample plan,
-// templates, tags), with drills.js the starter drill pack. The imports below are also the order build.mjs joins the files in.
+// templates, tags), with drills.js the starter drill pack. officials.js is 🦓 Hockey Officiating (offdrills.js its drills, signals.js its signals). The imports below are also the order build.mjs joins the files in.
 import './sport.js';
 import './rink.js';
 import '../../shared/planner/constants.js';
 import '../../shared/planner/util.js';
 import '../../shared/planner/data.js';
 import './drills.js';
+import './offdrills.js';
+import './signals.js';
 import './samples.js';
 import '../../shared/planner/storage.js';
 import '../../shared/planner/state.js';
@@ -61,10 +63,14 @@ import '../../shared/planner/gear3d.js';
 import '../../shared/planner/mitts3d.js';
 import '../../shared/planner/pads3d.js';
 import '../../shared/planner/game3d.js';
+import '../../shared/planner/athlete3d.js';
+import '../../shared/planner/official3d.js';
+import '../../shared/planner/official-real3d.js';
 import '../../shared/planner/sound.js';
 import '../../shared/planner/voice.js';
 import '../../shared/planner/vary.js';
 import '../../shared/planner/level.js';
+import './officials.js';
 import '../../shared/planner/tutorials.js';
 import '../../shared/planner/stats.js';
 import '../../shared/planner/boot.js';
