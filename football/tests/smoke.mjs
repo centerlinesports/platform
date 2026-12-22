@@ -1081,6 +1081,7 @@ for (const dev of DEVICES) {
     if (process.env.WEBGL) {
       await p.evaluate(() => { const e = STARTER_PACK.find(e => e.id === 'fd-flagpull'); G.drill = clone(e.drill); G.plan.drills.push(G.drill); G.settings.players3d = 'm'; renderAll(); document.querySelector('#camSeg [data-v="3d"]').click(); });
       await p.waitForFunction(() => V3.group && V3.objs.size, null, { timeout: 60000 });
+      ok(await p.evaluate(() => cam === '3d'), '3D fell back to Flat (a crash, not missing WebGL)');
       await p.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 60000 }); // Lifelike first, then Simple
       const look = () => p.evaluate(() => [...V3.objs.values()].filter(e => e.legs).map(e => [(e.flags || []).length, !!e.tail]));
       ok((await look()).every(([f, t]) => f === 2 && !t), 'boys with two flags');
