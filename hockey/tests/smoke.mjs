@@ -690,10 +690,12 @@ for (const dev of DEVICES) {
       await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       // 👁 Player's eye: a tap on a player rides along at their helmet
-      await page.click('#v3bar [data-v=tv]'); await page.waitForTimeout(800);
+      // Aim only once the camera has stopped: on a slow test machine it can still be gliding from the
+      // Goalie view after a fixed wait, and the tap then lands where the player no longer is.
+      await page.click('#v3bar [data-v=tv]'); await page.waitForFunction(() => !V3.tw, null, { timeout: 15000 });
       const pt = await page.evaluate(() => { const e = [...V3.objs.values()].find(e => e.legs && e.o.type === 'player' && e.o.role !== 'G'); const v = new V3.T.Vector3(e.g.position.x, 3, e.g.position.z).project(V3.cam), r = V3.R.domElement.getBoundingClientRect();
         return { id: e.o.id, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; });
-      await page.mouse.click(pt.x, pt.y); await page.waitForTimeout(300);
+      await page.mouse.click(pt.x, pt.y); await page.waitForFunction(id => V3.pov === id && !V3.objs.get(id).g.visible, pt.id, { timeout: 5000 }).catch(() => {}); // the next frame drawn
       ok(await page.evaluate(id => V3.preset === 'pov' && V3.pov === id && document.querySelector('#v3bar [data-v=pov]').classList.contains('on'), pt.id), 'tap a player → their eyes');
       ok(await page.evaluate(id => { const e = V3.objs.get(id), c = V3.cam.position; return !e.g.visible && Math.hypot(c.x - e.g.position.x, c.z - e.g.position.z) < 2 && c.y > 4 && c.y < 9; }, pt.id), 'camera at their helmet, their own figure hidden');
       await page.click('#v3bar [data-v=top]');
