@@ -690,10 +690,12 @@ for (const dev of DEVICES) {
       await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       // 👁 Player's eye: a tap on a player rides along at their helmet
-      await page.click('#v3bar [data-v=tv]'); await page.waitForTimeout(800);
+      // Aim only once the camera has stopped: on a slow test machine it can still be gliding from the
+      // Goalie view after a fixed wait, and the tap then lands where the player no longer is.
+      await page.click('#v3bar [data-v=tv]'); await page.waitForFunction(() => !V3.tw, null, { timeout: 15000 });
       const pt = await page.evaluate(() => { const e = [...V3.objs.values()].find(e => e.legs && e.o.type === 'player' && e.o.role !== 'G'); const v = new V3.T.Vector3(e.g.position.x, 3, e.g.position.z).project(V3.cam), r = V3.R.domElement.getBoundingClientRect();
         return { id: e.o.id, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; });
-      await page.mouse.click(pt.x, pt.y); await page.waitForTimeout(300);
+      await page.mouse.click(pt.x, pt.y); await page.waitForFunction(id => V3.pov === id && !V3.objs.get(id).g.visible, pt.id, { timeout: 5000 }).catch(() => {}); // the next frame drawn
       ok(await page.evaluate(id => V3.preset === 'pov' && V3.pov === id && document.querySelector('#v3bar [data-v=pov]').classList.contains('on'), pt.id), 'tap a player → their eyes');
       ok(await page.evaluate(id => { const e = V3.objs.get(id), c = V3.cam.position; return !e.g.visible && Math.hypot(c.x - e.g.position.x, c.z - e.g.position.z) < 2 && c.y > 4 && c.y < 9; }, pt.id), 'camera at their helmet, their own figure hidden');
       await page.click('#v3bar [data-v=top]');
@@ -737,6 +739,13 @@ for (const dev of DEVICES) {
         const e = V3.objs.get(o.id), got = e && e.lab && e.lab.userData.sub; settings.labelMode = 'role'; V3.sig = ''; V3.tick(); await new Promise(r => setTimeout(r, 300));
         const off = V3.objs.get(o.id).lab.userData.sub; [o.pname, o.jersey, settings.labelMode] = keep; V3.sig = ''; V3.tick(); return got + '|' + (off || ''); });
       ok(subs === 'Sam|', '3D label shows the first name below only when Player labels asks for names: ' + subs);
+      // Settings → Playback → 3D view → Player names: white tag (default) or one-line pill, switched from the real menu
+      const names = await page.evaluate(async () => { const o = G.drill.objects.find(o => o.type === 'player'), keep = [o.pname, o.jersey, settings.labelMode], out = [];
+        const wait = () => new Promise(r => setTimeout(r, 300)), look = () => { V3.tick(); const u = V3.objs.get(o.id).lab.userData; out.push(u.nameStyle + ':' + (u.hk > 1 ? 'two rows' : 'one row')); };
+        o.pname = 'Sam Laroche'; o.jersey = '9'; settings.labelMode = 'jerseyName'; delete settings.name3d; V3.sig = ''; V3.dirty = true; V3.tick(); await wait(); look();
+        ACT.settings(); const s = document.querySelector('#sName3d'); out.push(s.value); s.value = 'pill'; s.dispatchEvent(new Event('change')); await wait(); look(); out.push(settings.name3d);
+        ACT.closeModal(); [o.pname, o.jersey, settings.labelMode] = keep; delete settings.name3d; V3.sig = ''; V3.tick(); return out.join(' '); });
+      ok(names === 'tag:two rows tag pill:one row pill', '3D name style follows Settings: ' + names);
       await page.evaluate(() => { settings.fx3d = false; V3.fxApply(); });
       ok(await page.evaluate(() => !V3.R.shadowMap.enabled && !V3.mirror.visible), 'arena effects off');
       await page.evaluate(() => { delete settings.fx3d; V3.fxApply(); });
@@ -1758,7 +1767,7 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 
-  await test(D, '🗣 Read aloud: off at first, reads name + notes + captions on Play, pause/resume/stop, ♀/♂ voices', async () => {
+  await test(D, '🗣 Read aloud: off at first, reads name + notes + captions on Play, pause/resume/stop, only Kurt’s ♀/♂ voices', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
     // A stand-in voice: the test browser has no real speech, so log what would be said.
     await ctx.addInitScript(() => { window.__say = []; const V = [['Samantha', 'en-US'], ['Daniel', 'en-GB'], ['Alex', 'en-US'], ['Mystery', 'en-US']].map(([n, l]) => ({ name: n, voiceURI: n, lang: l }));
@@ -1774,15 +1783,15 @@ for (const dev of DEVICES) {
       const all = __say.slice(); animReset(); const stopped = __say[__say.length - 1] === 'cancel'; G.speedMul = 1;
       return { off, quiet, first, paused, resumed, all, stopped }; });
     ok(r.off && r.quiet === 0, 'read aloud starts off');
-    ok(r.first[0] === `${await p.evaluate(() => G.drill.name)}. Two lines. Shoot times 3`, 'name + cleaned notes first, inside the Play tap: ' + r.first[0]);
-    ok(r.first.some(s => /^Step 1\. Carry wide/.test(s)), 'step 1 caption: ' + r.first.join(' | '));
+    ok(r.first[0] === `Samantha: ${await p.evaluate(() => G.drill.name)}. Two lines. Shoot times 3`, 'name + cleaned notes first, inside the Play tap: ' + r.first[0]);
+    ok(r.first.some(s => /Step 1\. Carry wide/.test(s)), 'step 1 caption: ' + r.first.join(' | '));
     ok(r.paused && r.resumed, 'pause and resume follow the animation');
-    ok(r.all.some(s => /^Step 2\. Pass across/.test(s)), 'step 2 caption when step 2 starts: ' + r.all.join(' | '));
+    ok(r.all.some(s => /Step 2\. Pass across/.test(s)), 'step 2 caption when step 2 starts: ' + r.all.join(' | '));
     ok(r.stopped, '⏮ stops the voice');
     await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sVoice'), 'Settings → Playback has Read aloud');
     await p.click('#voSex [data-v=m]');
     const m = await p.evaluate(() => ({ opts: [...document.querySelectorAll('#sVoiceName option')].map(o => o.textContent), last: __say[__say.length - 1] }));
-    ok(m.opts.length === 3 && m.opts.slice(1).every(o => o.startsWith('♂')) && /^Daniel: /.test(m.last), '♂ Male lists male voices and picks the best one: ' + m.opts.join(' | ') + ' / ' + m.last);
+    ok(m.opts.length === 1 && m.opts[0].startsWith('♂ Daniel') && /^Daniel: /.test(m.last), '♂ Male lists only Kurt’s male pick (Daniel), Samantha by default: ' + m.opts.join(' | ') + ' / ' + m.last);
     await p.evaluate(() => { G.settings.level = 'rookie'; applyLevel(); }); ok(!(await p.isVisible('#btnVoice')), '🗣 hidden in Rookie');
     await p.evaluate(() => { G.settings.level = 'pro'; applyLevel(); G.settings.voice = false; G.settings.voiceSex = ''; saveSettings(); closeModal(); });
     ok(!p.errors.length, p.errors.join('; '));

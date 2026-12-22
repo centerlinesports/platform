@@ -496,8 +496,8 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
-- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
-- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
@@ -513,6 +513,8 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 | **Lifelike** | A real 3D body with bending joints: jersey with stripes and the player's number on the back (from 👥 Team, or a made-up one), hockey pants, socks, gloves, a helmet with a visor, skates with steel blades, and a taped stick. Goalies get white pads, a catching glove, a blocker and a cage mask; refs wear stripes with orange armbands; coaches have no helmet. It loads a small extra file (about 180 KB) the first time, then works offline. Until it arrives you see the Detailed look. |
 | **Detailed** | The same gear built from simple 3D shapes. Nothing extra to load. |
 | **Simple** | The original block figures. The fastest. |
+
+**🏷 Player names in 3D:** when **Player labels** (⚙︎ Settings → Teams) includes the first name, the 3D view shows it with the number, in dark letters on white so it stands out from the ice. Pick the look in **⚙︎ Settings → Playback → 🧊 3D view → Player names**: **White tag** (the default) puts the name under the number, and **One-line pill** puts it beside the number.
 
 **Moves in Lifelike and Detailed:** players hold the stick with both hands. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. Skating hard without the puck, they let go with the bottom hand and swing that arm with the stride. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
 
@@ -912,6 +914,7 @@ Details:
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
 | **Skating lines** (Playback) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
 | **Highlight** (Playback) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
+| **Player names** (Playback → 🧊 3D view) | How first names look in 3D: **White tag** under the number (default) or **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Plans panel** (Look) | **Button** (default): the panel stays beside the rink until you hide it with the sidebar button or ⌘\\. **Auto-hide**: the panel tucks away and slides out over the rink when you move the mouse to the left edge (or tap the sidebar button at the top left), and goes away again when you move off it. Wide screens only. |
 | **Password lock** | See below |
 

@@ -16,6 +16,8 @@ globalThis.FileReader = class { readAsArrayBuffer(b){ b.arrayBuffer().then(r=>{ 
 
 // Part numbers, kept on every vertex (_PART). The app colors or hides parts by them (athlete3d.js APART).
 export const PART={cloth:0,skin:1,face:2,shoe:3,sole:4,accent:5,sock:6,glove:7,shell:8,mask:9,dark:10,visor:11,white:12,hairShort:13,hairBig:14,hairTail:15,band:16,sleeve:17,leg:18,arm:19,cap:20,headset:21,padcap:22,hairBun:23,hairBraid:24,hairPuff:25,tie:26,pants:27,shorts:28,belt:29};
+// Baseball and softball (make-athlete-baseball.mjs): gloves, catcher's gear, caps and helmets.
+Object.assign(PART,{handL:40,mitt:41,cmitt:42,lace:43,bill:44,button:45,hbill:46,cshell:47,cmask:48,chestpad:49,shin:50,cuff:51,guard:52,visorcap:53,buckle:54,fistL:55,fistR:56,strap:57});
 
 export const THIGH=1.45, SHIN=1.45, FOOT=.22, HIP=THIGH+SHIN+FOOT, UPPER=1.05, FORE=.88;
 export const sm=(a,b,v)=>{ const t=Math.max(0,Math.min(1,(v-a)/(b-a))); return t*t*(3-2*t); };

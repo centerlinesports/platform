@@ -412,7 +412,12 @@ for (const dev of DEVICES) {
     if (!isWebKit && process.env.WEBGL) ok(await page.evaluate(() => cam === '3d'), '3D fell back to Flat: ' + await page.textContent('#toast'));
     if (await page.evaluate(() => cam === '3d')) {
       const s = await page.evaluate(() => ({ bar: document.querySelector('#v3bar').textContent, players: [...V3.objs.values()].filter(e => e.arms).length, ball: [...V3.objs.values()].find(e => e.o.type === 'puck').g.visible }));
-      ok(s.players === 11 && /Catcher/.test(s.bar) && /1B side/.test(s.bar) && !/Lifelike|Goalie/.test(s.bar) && s.ball === false, JSON.stringify(s)); // the ball starts in the pitcher's glove
+      ok(s.players === 11 && /Catcher/.test(s.bar) && /1B side/.test(s.bar) && /Lifelike/.test(s.bar) && !/Goalie/.test(s.bar) && s.ball === false, JSON.stringify(s)); // the ball starts in the pitcher's glove
+      // 🧍 Lifelike: the model loads, every player and the batter's bat are there, and Simple still works
+      await page.waitForFunction(() => V3.ath && [...V3.objs.values()].filter(e => e.ath).length === 11 || V3.athFailed, null, { timeout: 20000 });
+      ok(await page.evaluate(() => !V3.athFailed && [...V3.objs.values()].some(e => e.o.role === 'B' && e.bat && e.bat.visible)), 'Lifelike players');
+      await page.click('#v3bar [data-act=v3look]'); await page.waitForFunction(() => [...V3.objs.values()].filter(e => e.arms).length === 11 && ![...V3.objs.values()].some(e => e.ath));
+      await page.click('#v3bar [data-act=v3look]'); await page.waitForFunction(() => [...V3.objs.values()].filter(e => e.ath).length === 11);
       ok(await page.evaluate(() => !V3.mirror.visible && !V3.fx.visible), 'no ice reflection or arena on grass');
       for (const v of ['end', 'goalie', 'cf', 'tv']) { await page.click(`#v3bar [data-v=${v}]`); ok(await page.evaluate(() => V3.preset) === v, 'camera ' + v); }
       // the ground ball (step 2): off the ground between hops, and lower near the end
