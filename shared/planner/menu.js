@@ -366,6 +366,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.22',items:()=>[
+    '📋 Add plays while you plan: in a practice, ＋ Add a drill → From the Playbook. That practice is already chosen.',
+    '☑️ Select all: tick every play in a category, or your whole Playbook, in one tap.',
+    '⏱ The window says how many reps your plays make and how long each one gets, and offers more minutes when it is tight.']},
   {v:'2026.12.22.18',items:()=>[
     '☰ The Plans panel shows one screen at a time: All plans, then your practice, then one drill, with a back button at the top. No more scrolling past every plan to reach your drills.',
     '› Tap a drill to put it on the '+TERM.surface+', or tap its › for its notes, minutes and settings. The ‹ › buttons at the top go to the next drill.',

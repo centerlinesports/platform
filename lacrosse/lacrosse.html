@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-const APP_VERSION='2026.12.22.18';
+const APP_VERSION='2026.12.22.22';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -3560,6 +3560,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.22',items:()=>[
+    '📋 Add plays while you plan: in a practice, ＋ Add a drill → From the Playbook. That practice is already chosen.',
+    '☑️ Select all: tick every play in a category, or your whole Playbook, in one tap.',
+    '⏱ The window says how many reps your plays make and how long each one gets, and offers more minutes when it is tight.']},
   {v:'2026.12.22.18',items:()=>[
     '☰ The Plans panel shows one screen at a time: All plans, then your practice, then one drill, with a back button at the top. No more scrolling past every plan to reach your drills.',
     '› Tap a drill to put it on the '+TERM.surface+', or tap its › for its notes, minutes and settings. The ‹ › buttons at the top go to the next drill.',
@@ -7376,6 +7380,8 @@ body.book #drawerBody [data-sec="plans"],body.book #drawerBody [data-sec="plan"]
 #pbPlay .row{justify-content:flex-start}
 .pbadge{font:700 10px system-ui,sans-serif;background:#0f172a;color:#fff;border-radius:5px;padding:2px 5px;margin-right:5px;vertical-align:1px}
 .pblink .tag{display:inline-flex;gap:5px;align-items:center}
+.pblink .tagrow{max-height:190px;overflow-y:auto}
+.pbpickh .btn{color:var(--ink,#0f172a)}
 .pblink .tag code{font:700 11px ui-monospace,Menlo,monospace}
 #pbChip{position:absolute;left:10px;top:10px;z-index:6;background:rgba(15,23,42,.86);color:#fff;border-radius:10px;padding:5px 10px;font-size:12.5px;line-height:1.3;pointer-events:none;max-width:60%}
 #pbChip b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -7406,6 +7412,10 @@ body.running #pbChip{display:none}
 .pbpick label{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line);font-size:14px}
 .pbpick label:last-child{border-bottom:0}
 .pbpick .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbpick label[hidden]{display:none}
+.pbpickh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 6px;font-size:13px;color:var(--muted)}
+.pbpace.fast{color:#b45309}
+.pbpace .btn{margin-left:4px}
 .pbsel{display:block;width:100%;margin-top:3px;border:1px solid #cbd5e1;border-radius:9px;padding:8px;font-size:16px;background:#fff}
 .pbnums{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;font-size:14px;margin:4px 0}
 .pbnums input{width:64px;border:1px solid #cbd5e1;border-radius:8px;padding:6px;font-size:16px}
@@ -7433,6 +7443,7 @@ pbBody.insertAdjacentHTML('afterbegin',`<div class="pbtabs" role="tablist" aria-
 <div class="sec" id="pbSec" data-sec="book"><div class="sech"><span>Playbook</span><span class="edit-only"><button class="sm" data-act="pbPrint">🖨 Print</button> <button class="sm" data-act="pbNew">＋ Play</button></span></div>
 <div class="pbtop"><input id="pbQ" type="search" placeholder="Search plays, calls, tags" aria-label="Search plays" autocomplete="off"></div><div class="pbchips" id="pbChips"></div><div id="pbList"></div></div>`);
 $('[data-sec="drill"] .dcard').insertAdjacentHTML('afterend','<div id="pbPlay"></div>');
+$('#addDrillBox [data-act="library"]').insertAdjacentHTML('afterend',`<button data-act="pbAdd">${SPORT.emoji} From the Playbook</button>`);
 $('#stage').insertAdjacentHTML('beforeend','<div id="pbChip" hidden></div>');
 $('#pbQ').addEventListener('input',e=>{ G.pbQ=e.target.value; pbRenderList(); });
 
@@ -7478,7 +7489,7 @@ function pbRenderPanel(){
     pbRenderList(); pbRenderPlayBox(ed);
     chip.hidden=false; chip.innerHTML=`<b>${esc(G.drill.name||'Play')}</b>${G.drill.call?`<code>${esc(G.drill.call)}</code>`:''}${esc([...new Set([G.drill.formation,pbTagsOf(G.drill)[0]].filter(Boolean))].filter((t,i,a)=>!a.some((u,j)=>j!==i&&u.includes(t))).join(' · '))}`; }
   else { pbRenderLinkBox(ed); const ps=linkedPlays(G.drill); chip.hidden=!ps.length;
-    if(ps.length){ const ix=Math.min(+G.drill.playIx||0,ps.length-1); chip.innerHTML=`<b>${ps.length>1?`Play ${ix+1} of ${ps.length}: `:''}${esc(ps[ix].name)}</b>${ps.map(p=>p.call?`<code>${esc(p.call)}</code>`:'').join('')}`; } } }
+    if(ps.length){ const ix=Math.min(+G.drill.playIx||0,ps.length-1); chip.innerHTML=`<b>${ps.length>1?`Play ${ix+1} of ${ps.length}: `:''}${esc(ps[ix].name)}</b>${ps.length>6?'':ps.map(p=>p.call?`<code>${esc(p.call)}</code>`:'').join('')}`; } } }
 
 function pbRenderPlayBox(ed){ const box=$('#pbPlay'), d=G.drill, dis=ed?'':' disabled';
   const k=d.id+':'+ed+':'+pbTagsOf(d).join('|'); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
@@ -7555,27 +7566,53 @@ function pbFlipPlay(){ const d=G.drill, b=G.plan, H=AI_PACK.h; const c=clone(d);
 /* ---------------- add plays to a practice ---------------- */
 // How a period is run; a pack can rename these (PLAYBOOK.how, e.g. hockey's Walk-through).
 const pbHowL=()=>({air:'vs air',scout:'vs scout team',live:'Live',...(PLAYBOOK.how||{})});
+// G.pbPicks: the ticked plays. It outlives the category chips, so plays picked under one category
+// stay picked while another is on show.
+G.pbPicks=new Set(), G.pbPickF='';
+// Opened from a play: that play is ticked. Opened from a practice (＋ Add a drill → From the
+// Playbook): that practice is chosen and nothing is ticked yet.
 function pbOpenAdd(){
-  const b=bookOf(), ps=[...pbPractices()].sort((x,y)=>(y.updated||0)-(x.updated||0)), last=ps.find(p=>p.id===G.pbLastPrac)||ps[0];
-  G.pbHow=G.pbHow||'scout';
-  openModal(`<h3>＋ Add to a practice</h3>
+  const b=bookOf(), inPrac=!isBook(G.plan), ps=[...pbPractices()].sort((x,y)=>(y.updated||0)-(x.updated||0)), last=inPrac?G.plan:ps.find(p=>p.id===G.pbLastPrac)||ps[0], tags=pbAllTags();
+  G.pbHow=G.pbHow||'scout'; G.pbPicks=new Set(inPrac?[]:[G.drill.id]); G.pbPickF='';
+  openModal(`<h3>${inPrac?SPORT.emoji+' Add plays from the Playbook':'＋ Add to a practice'}</h3>
    <label class="fld" style="margin-top:0">Practice plan<select id="pbTo" class="pbsel">${ps.map(p=>`<option value="${p.id}"${p===last?' selected':''}>${esc(p.name||'Practice')}</option>`).join('')}<option value="new">＋ New practice plan</option></select></label>
+   <div class="pbsub">Plays in this period</div>${tags.length?`<div class="pbchips" id="pbPickF">${['',...tags].map(t=>`<button class="tag" data-act="pbPickF" data-v="${esc(t)}">${t?esc(t):'All'}</button>`).join('')}</div>`:''}
+   <div class="pbpickh"><button class="btn sm" id="pbPickAll" data-act="pbPickAll"></button><span id="pbPickN" role="status"></span></div>
+   <div class="pbpick" id="pbPick">${b.drills.map(d=>`<label data-tags="${esc(JSON.stringify(pbTagsOf(d)))}"><input type="checkbox" value="${d.id}"${G.pbPicks.has(d.id)?' checked':''}>${playMini(d,44,30)}<span class="t">${esc(d.name)}</span>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</label>`).join('')}</div>
    <div class="fld" style="margin-bottom:0">How you'll run it</div><div class="pbseg" id="pbHow">${Object.entries(pbHowL()).map(([v,l])=>`<button class="${G.pbHow===v?'on':''}" data-act="pbHow" data-v="${v}">${l}</button>`).join('')}</div>
-   <div class="pbnums"><label>Minutes <input id="pbMin" type="number" min="1" max="90" inputmode="numeric" value="10"></label><label>Reps of each play <input id="pbReps" type="number" min="1" max="30" inputmode="numeric" value="4"></label></div>
-   <div class="pbsub">Plays in this period</div><div class="pbpick" id="pbPick">${b.drills.map(d=>`<label><input type="checkbox" value="${d.id}"${d===G.drill?' checked':''}>${playMini(d,44,30)}<span class="t">${esc(d.name)}</span>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</label>`).join('')}</div>
+   <div class="pbnums"><label>Minutes <input id="pbMin" type="number" min="1" max="180" inputmode="numeric" value="10"></label><label>Reps of each play <input id="pbReps" type="number" min="1" max="30" inputmode="numeric" value="4"></label></div>
+   <p class="note pbpace" id="pbPace"></p>
    <p class="note">The practice gets one drill for the period that links to these plays. Change a play in the Playbook and the practice shows the new version.</p>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="pbAddGo">Add to practice</button></div>`);
-  modal.querySelector('#pbPick input:checked')?.closest('label').scrollIntoView({block:'nearest'}); }
+  $('#pbPick').addEventListener('change',e=>{ G.pbPicks[e.target.checked?'add':'delete'](e.target.value); pbPickShow(); });
+  for(const id of ['#pbMin','#pbReps']) $(id).addEventListener('input',pbPace);
+  pbPickShow(); modal.querySelector('#pbPick input:checked')?.closest('label').scrollIntoView({block:'nearest'}); }
+const pbPickRows=()=>[...document.querySelectorAll('#pbPick label')], pbPickOn=()=>pbPickRows().filter(l=>!l.hidden);
+function pbPickShow(){
+  document.querySelectorAll('#pbPickF .tag').forEach(t=>{ const on=t.dataset.v===G.pbPickF; t.classList.toggle('on',on); t.setAttribute('aria-pressed',String(on)); });
+  for(const l of pbPickRows()){ l.hidden=!!G.pbPickF&&!JSON.parse(l.dataset.tags).includes(G.pbPickF); l.querySelector('input').checked=G.pbPicks.has(l.querySelector('input').value); }
+  const on=pbPickOn(), all=on.length&&on.every(l=>l.querySelector('input').checked);
+  $('#pbPickAll').textContent=`${all?'Clear':'Select all'} ${on.length}${G.pbPickF?' '+G.pbPickF:''}`; $('#pbPickAll').dataset.v=all?'0':'1';
+  $('#pbPickN').textContent=`${G.pbPicks.size} of ${pbPickRows().length} picked`; pbPace(); }
+// Many plays make many reps: say how long each one gets, and offer the minutes that fit.
+const PB_REP=30, PB_FAST=20; // seconds for a rep with the walk back to line up; below PB_FAST it is a rush
+const pbMinReps=()=>[Math.max(1,Math.min(180,+$('#pbMin').value||10)),Math.max(1,Math.min(30,+$('#pbReps').value||4))];
+function pbPace(){ const [min,reps]=pbMinReps(), n=G.pbPicks.size, all=n*reps, sec=all?Math.round(min*60/all):0, need=Math.ceil(all*PB_REP/60), box=$('#pbPace');
+  box.classList.toggle('fast',!!n&&sec<PB_FAST);
+  box.innerHTML=!n?'Pick the plays to run.':`${n} play${n>1?'s':''} × ${reps} = <b>${all} rep${all>1?'s':''}</b> in ${min} min, about ${sec>=90?Math.round(sec/60)+' min':sec+' seconds'} each.${sec>=PB_FAST?'':need>180?' That is too many for one period: pick fewer plays or reps.':` That is fast. <button class="btn sm" data-act="pbFit" data-v="${need}">Make it ${need} min</button>`}`; }
 function pbAddGo0(){
-  const ids=[...document.querySelectorAll('#pbPick input:checked')].map(i=>i.value); if(!ids.length){ toast('Pick at least one play'); return; }
-  const b=bookOf(), plays=ids.map(id=>b.drills.find(d=>d.id===id)).filter(Boolean);
-  let p=G.db.plans.find(x=>x.id===$('#pbTo').value); if(!p){ p=newPlan(); p.drills=[]; G.db.plans.push(p); }
-  const min=Math.max(1,Math.min(90,+$('#pbMin').value||10)), reps=Math.max(1,Math.min(30,+$('#pbReps').value||4)), how=(pbHowL()[G.pbHow]||pbHowL().air).toLowerCase();
-  const d=newDrill('Team: '+(plays.length>2?plays[0].name+` + ${plays.length-1} more`:plays.map(x=>x.name).join(' + ')));
+  const b=bookOf(), plays=b.drills.filter(d=>G.pbPicks.has(d.id)); if(!plays.length){ toast('Pick at least one play'); return; }
+  const here=!isBook(G.plan); let p=G.db.plans.find(x=>x.id===$('#pbTo').value); if(!p){ p=newPlan(); p.drills=[]; G.db.plans.push(p); }
+  const [min,reps]=pbMinReps(), how=(pbHowL()[G.pbHow]||pbHowL().air).toLowerCase(), many=plays.length>10;
+  // Every play of one category, or the whole Playbook, is named for what it is.
+  const tag=many&&pbAllTags().find(t=>{ const of=b.drills.filter(d=>pbTagsOf(d).includes(t)); return of.length===plays.length&&of.every(d=>plays.includes(d)); });
+  const d=newDrill('Team: '+(many&&plays.length===b.drills.length?`whole Playbook (${plays.length} plays)`:tag?`${tag} (${plays.length} plays)`:plays.length>2?plays[0].name+` + ${plays.length-1} more`:plays.map(x=>x.name).join(' + ')));
   d.minutes=min; d.plays=plays.map(x=>x.id); d.playIx=0;
-  d.notes=`Run ${how}, ${reps} rep${reps>1?'s':''} of each play.\n`+plays.map(x=>`${x.call?x.call+' · ':''}${x.name}`).join('\n');
+  // A long list goes on running lines, so the notes and the printed plan stay short.
+  d.notes=`Run ${how}, ${reps} rep${reps>1?'s':''} of each play.\n`+plays.map(x=>`${x.call?x.call+' · ':''}${x.name}`).join(many?', ':'\n');
   syncLinked(d); p.drills.push(d); p.updated=Date.now(); delete p.sample;
-  G.pbLastPrac=p.id; G.pbPracDrill=d.id; saveNow(); closeModal(); renderAll(); toast(`Added to “${p.name}” (${min} min). Open the ${(PLAYBOOK.practiceLabel||'Plans')} tab to see it.`); }
+  G.pbLastPrac=p.id; G.pbPracDrill=d.id; if(here){ G.plan=p; G.drill=d; resetEditor(); }
+  saveNow(); closeModal(); renderAll(); toast(here?`Added ${plays.length} play${plays.length>1?'s':''} to “${p.name}” (${min} min)`:`Added to “${p.name}” (${min} min). Open the ${(PLAYBOOK.practiceLabel||'Plans')} tab to see it.`); }
 
 /* ---------------- print: wristband and call sheet ---------------- */
 function pbOpenPrint(){ const n=pbShown().length, f=G.pbTag||G.pbQ.trim();
@@ -7624,6 +7661,9 @@ Object.assign(ACT,{
   pbTagNew:()=>{ const t=(prompt('New tag (for example Trick play)')||'').trim().slice(0,24); if(!t) return; const d=G.drill; if(!pbTagsOf(d).includes(t)) d.tags=[...pbTagsOf(d),t]; touch(); save(); renderAll(); },
   pbFlip:pbFlipPlay,
   pbAdd:pbOpenAdd, pbAddGo:pbAddGo0,
+  pbPickF:b=>{ G.pbPickF=b.dataset.v; pbPickShow(); $('#pbPick').scrollTop=0; },
+  pbPickAll:b=>{ for(const l of pbPickOn()) G.pbPicks[b.dataset.v==='1'?'add':'delete'](l.querySelector('input').value); pbPickShow(); },
+  pbFit:b=>{ $('#pbMin').value=b.dataset.v; pbPace(); },
   pbHow:b=>{ G.pbHow=b.dataset.v; document.querySelectorAll('#pbHow button').forEach(x=>x.classList.toggle('on',x===b)); },
   pbShow:b=>{ G.drill.playIx=+b.dataset.v; G.drill.playSig=''; resetEditor(); touch(); save(); renderAll(); },
   pbOpenPlay:()=>{ const ps=linkedPlays(G.drill), p=ps[Math.min(+G.drill.playIx||0,ps.length-1)]; if(!p) return; G.pbLastPlay=p.id; pbGoBook(); G.drill=bookOf().drills.find(x=>x.id===p.id)||G.drill; resetEditor(); renderAll(); },
@@ -10404,7 +10444,7 @@ const PRO_TOOLS=SPORT.proTools||[]; // sport.js: line types and people only Pro 
 const FEATURES=[
   {id:'ai',min:'coach',say:'✨ AI tools: describe a drill, change it, plan a practice or a 📅 season, 📷 photo to drill',
    sel:['[data-act=menuSub][data-v=ai]','[data-act^=ai]','[data-act=pbAI]','.stabs [data-v=ai]']},
-  {id:'playbook',min:'coach',say:'Playbook tab',has:()=>G.pbOptional&&!!document.querySelector('.pbtabs'),sel:['body.pbopt .pbtabs']},
+  {id:'playbook',min:'coach',say:'Playbook tab',has:()=>G.pbOptional&&!!document.querySelector('.pbtabs'),sel:['body.pbopt .pbtabs','body.pbopt #addDrillBox [data-act="pbAdd"]']},
   {id:'routes',min:'coach',say:'↗ Route tree and 🧱 blocking calls for the whole line',has:()=>!!ACT.fbRoute,sel:['[data-act=fbRoute]','[data-act=fbBlock]']},
   {id:'stations',min:'coach',say:'Stations and rotations',has:()=>true,sel:['#stnBox']},
   {id:'roster',min:'coach',say:'👥 Team roster, names on players, attendance and groups',has:()=>true,
