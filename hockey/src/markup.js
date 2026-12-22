@@ -5,6 +5,7 @@ import { hlMarkup, stnMarkup } from '../../shared/planner/draw.js';
 import { at, lineGeom } from '../../shared/planner/geometry.js';
 import { VIEWS } from './sport.js';
 import { RG } from './rink.js';
+import { OFF_BOX, officialIcon } from './officon.js';
 import { firstName, innerLabel, playerLabel, rosterOf, showName, teamColor } from '../../shared/planner/state.js';
 import { R1, esc, textOn } from '../../shared/planner/util.js';
 
@@ -209,11 +210,13 @@ export function objMarkup(o,x,y,opt={}){
   else if(o.type==='number'){ rr=2.3*k; const c=o.color||'#0f172a'; s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.4*k)}"/><text${cr} ${FONT} font-size="${R1(2.9*k)}" fill="${textOn(c)}">${o.n??1}</text>`+ring(rr+1*k); }
   else if(o.type==='text'){ const fs=o.size||3, t=o.text||'Text', tw=Math.max(2,t.length*fs*.56);
     s=`<rect x="${R1(-tw/2-.7)}" y="${R1(-fs*.75)}" width="${R1(tw+1.4)}" height="${R1(fs*1.5)}" fill="#000" fill-opacity="0"/>`+(opt.sel?`<rect x="${R1(-tw/2-1)}" y="${R1(-fs*.85)}" width="${R1(tw+2)}" height="${R1(fs*1.7)}" rx=".6" fill="none" stroke="#f59e0b" stroke-width=".4" stroke-dasharray="1.2 .7"/>`:'')+`<text${cr} font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".35em" font-size="${R1(fs)}" fill="${inkFix(o.color||'#111827')}">${esc(t)}</text>`; }
-  else if(o.type==='ref'||o.type==='linesman'){ rr=3*k; s=officialInner(o.type,k,o.id,cr)+ring(rr+1.2*k)+(o.tag?`<g${cr}><text y="${R1(rr+2.5*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" text-anchor="middle" font-size="${R1(2.6*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.6*k)}" paint-order="stroke" stroke-linejoin="round">${esc(o.tag)}</text></g>`:''); } // tag: R1, L2… (🦓 officials.js)
+  else if(o.type==='ref'||o.type==='linesman'){ const L=offLook(), B=OFF_BOX[L]; rr=B?B.r*k:3*k; s=B?`<g${cr}>${officialIcon(o.type,k,String(o.id||o.type).replace(/[^\w]/g,''),L)}${opt.sel&&L==='full'?`<rect x="${R1(-3.7*k)}" y="${R1(-7*k)}" width="${R1(7.4*k)}" height="${R1(14*k)}" rx="${R1(1.4*k)}" fill="none" stroke="#f59e0b" stroke-width="${R1(.5*k)}" stroke-dasharray="${R1(1.2*k)} ${R1(.7*k)}"/>`:''}</g>`+(L==='full'?'':ring(rr+1.2*k)):officialInner(o.type,k,o.id,cr)+ring(rr+1.2*k); s+=(o.tag?`<g${cr}><text y="${R1((B?B.tag*k:rr)+2.5*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" text-anchor="middle" font-size="${R1(2.6*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.6*k)}" paint-order="stroke" stroke-linejoin="round">${esc(o.tag)}</text></g>`:''); } // tag: R1, L2… (🦓 officials.js)
   if(opt.hl&&(o.type==='player'||o.type==='coach')) s=hlMarkup(o.type==='coach'?rr*1.42:rr,k)+s;
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
 }
+// How officials look on the flat rink: 'stripes' (the round marker), 'bust' or 'full' (officon.js).
+export const offLook=()=>G.settings.offLook||'bust';
 // Referee and linesman: a black-and-white striped circle. The referee has the orange armband
 // (as in the NHL), the linesman a white center with an L.
 export function officialInner(type,k=1,id='',cr=''){ const rr=3*k, cid='off'+String(id||type).replace(/[^\w]/g,''); let st='';
@@ -239,7 +242,8 @@ export function resInner(st,withTrail,col){
 export function objIcon(type){
   const o={type,role:G.playerRole,team:G.team,num:0,rot:0};
   if(type==='gear') return `<svg viewBox="-3.4 -3.4 6.8 6.8">${objMarkup({type:G.gearKind},0,0,{k:1,noId:1,noTheme:1})}</svg>`;
-  const vb={ref:'-3.6 -3.6 7.2 7.2',linesman:'-3.6 -3.6 7.2 7.2',player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
+  const ob={bust:'-4 -4.1 8 8.2',full:'-6.9 -6.9 13.8 13.8'}[offLook()]||'-3.6 -3.6 7.2 7.2';
+  const vb={ref:ob,linesman:ob,player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
   if(type==='number') o.n=G.numDigit;
   if(type==='puck') return '<svg viewBox="-3.4 -3.4 6.8 6.8">'+objMarkup({type:'pucks'},0,0,{k:1,noId:1,noTheme:1})+'</svg>';
   if(type==='resurfacer') o.style=G.resStyle;

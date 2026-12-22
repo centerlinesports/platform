@@ -2575,6 +2575,46 @@ function rdp(pts,eps){ if(pts.length<3) return pts; let dm=0, idx=0; const a=pts
   if(dm>eps){ const l=rdp(pts.slice(0,idx+1),eps), r=rdp(pts.slice(idx),eps); return l.slice(0,-1).concat(r); }
   return [a,b]; }
 
+/* ---------- hockey/src/officon.js ---------- */
+// 🦓 Our own referee and linesman, drawn small for the flat rink and the toolbar. Same uniform as the 3D ones
+// (official3d.js): even stripes, black helmet with a clear half shield, orange armbands on the referee only.
+//   bust  head and shoulders, about the size of a player's circle
+//   full  the whole figure, standing on the spot where the official is placed
+// Simplified from the big drawings: thicker lines, no crest, fewer folds, so they still read at 20 to 30 pixels.
+const INK='#0b1220', BLK='#1a1f28', SK={ref:['#f0bf97','#5f87a5'],linesman:['#7a4e35','#2a1a12']};
+const OFF_BOX={bust:{r:3.9,tag:3.6},full:{r:0,tag:6.7,w:6.2,h:13}}; // in marker units (a player's circle has r 3)
+const p=(d,f,w=0,s=INK)=>`<path d="${d}" fill="${f}"${w?` stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`:''}/>`;
+const mir=s=>s+`<g transform="scale(-1 1)">${s}</g>`;
+
+function bust(ref){ const [skin,iris]=SK[ref?'ref':'linesman'], body='M-28.5 31V22C-28.5 12.500 -20 9.500 -9 6H9C20 9.500 28.500 12.500 28.500 22V31Z', dome='M-17.500 -7C-19 -24 -10 -31 0 -31C10 -31 19 -24 17.500 -7L16 4C15.500 7 11.500 7 11.500 4V-12H-11.500V4C-11.500 7 -15.500 7 -16 4Z';
+  return p(body,'#fff',7,'#fff')+p(dome,'#fff',7,'#fff')+p(body,'#fff')
+    +mir(p('M3.600 6H9.600V31H3.600Z',BLK)+p('M15.200 8.300C17.700 9.200 19.700 10 21.400 11.200V31H15.200Z',BLK)+(ref?p('M16.500 10.500L24 12C27.500 15 28.500 18.500 28.500 22V28.500H16.500Z','#f26a1b',1.8):''))+p(body,'none',2.6)
+    +p('M-8 4H8V9C4 11.500 -4 11.500 -8 9Z',BLK)+p('M-11.500 -10V-3C-11.500 4 -6 9 0 9C6 9 11.500 4 11.500 -3V-10Z',skin,2)
+    +mir(`<ellipse cx="5" cy="-5" rx="2.900" ry="2" fill="#fff"/><circle cx="4.800" cy="-5" r="1.700" fill="${iris}"/><circle cx="4.800" cy="-5" r="1" fill="${INK}"/>`+p('M2.200 -8.400L8 -8.600','none',1.500,'#231810'))
+    +p('M-3.500 4.300H3.500','none',1.500,'#4a2618')
+    +p(dome,BLK,2)+p('M-8 -26C-10 -22 -10.500 -18 -10.500 -14L-6 -14C-6 -19 -5.500 -23 -4 -27Z','#4b5666')
+    +p('M-18 -11.500C-8 -13.500 8 -13.500 18 -11.500L18 -1C12 1 -12 1 -18 -1Z','rgba(205,230,247,.32)',1.300,'#8fa5ba')+p('M-19 -11.500C-8 -14 8 -14 19 -11.500','none',3.200); }
+
+function full(ref,id){ const [skin]=SK[ref?'ref':'linesman'], c='ofi'+id, W=26;
+  const leg='M698 1510C676 1600 668 1780 674 1880C692 2000 704 2150 714 2290L716 2396C750 2424 860 2432 895 2404L880 2280C892 2100 884 1900 899 1670L900 1510Z';
+  const tor='M900 640L818 648C780 662 735 672 700 694C684 740 672 800 676 850C694 930 712 1000 716 1100C718 1220 706 1320 697 1400L692 1522H1108L1103 1400C1094 1320 1082 1220 1084 1100C1088 1000 1106 930 1124 850C1128 800 1116 740 1100 694C1065 672 1020 662 982 648Z';
+  const arm=ref?'M704 694C660 706 610 716 588 736C540 770 480 890 456 946C448 966 448 984 458 1002C500 1076 556 1150 606 1222L664 1186C636 1120 592 1040 572 984C600 950 652 890 676 850C680 810 692 780 706 752Z'
+    :'M704 694C664 712 630 730 616 768C600 810 604 860 600 910C586 1040 588 1200 600 1340H672C684 1240 706 1130 708 1040C706 970 694 900 696 850C700 810 706 780 720 752Z';
+  const sl=ref?p('M720 730C640 740 604 756 576 810C540 876 500 926 492 974C500 1010 566 1106 636 1204','none',50,BLK):p('M724 724C670 740 640 770 632 836C622 920 604 1000 606 1080L618 1340M700 960C690 1090 668 1180 660 1340','none',36,BLK);
+  const hand=ref?p('M640 1236C680 1220 730 1240 800 1282C806 1310 770 1320 760 1350C740 1384 700 1376 676 1340Z',skin,W):p('M612 1370C604 1450 620 1530 692 1538C712 1520 712 1460 666 1370Z',skin,W);
+  const hel='M770 520C760 400 820 328 900 328C980 328 1040 400 1030 520L1022 600C1000 616 984 600 984 560V440H816V560C816 600 800 616 778 600Z';
+  const sil=mir2=>p(leg,'#fff',90,'#fff')+p(arm,'#fff',90,'#fff'), M=s=>s+`<g transform="translate(1800 0) scale(-1 1)">${s}</g>`;
+  return `<g transform="scale(.00554) translate(-900 -1450)">`+M(sil())+p(tor,'#fff',90,'#fff')+p(hel,'#fff',90,'#fff')
+    +M(p('M748 2470L856 2430V2514L794 2566H760Z','#dfe6ee',W)+p('M728 2470C720 2430 742 2400 780 2396L852 2430C850 2486 760 2500 728 2470Z',BLK,W)+p(leg,'#2b313b',W))
+    +`<clipPath id="${c}"><path d="${tor}"/></clipPath>`+p(tor,'#fff')+`<g clip-path="url(#${c})">${M(p('M744 600H790C770 800 782 1200 752 1540H704C736 1300 730 800 740 700Z',BLK)+p('M824 600H876C872 900 876 1200 862 1540H800C826 1300 824 900 824 600Z',BLK))}${p('M600 1486H1200V1540H600Z',BLK)}</g>`+p(tor,'none',W)
+    +M(`<clipPath id="${c}a"><path d="${arm}"/></clipPath>`+p(arm,'#fff')+`<g clip-path="url(#${c}a)">${sl}</g>`+p(arm,'none',W)+hand+(ref?p('M560 768C530 804 506 848 484 890C520 920 570 940 622 944C644 916 664 880 678 846C632 834 590 806 560 768Z','#f26a1b',W)+p('M604 1216L668 1182L692 1230L636 1276Z',BLK,W):p('M592 1326H680L672 1380H600Z',BLK,W)))
+    +p('M826 560H974V660H826Z',skin,W)+p('M812 616H988V672C930 690 870 690 812 672Z',BLK)+p('M816 420V520C820 580 860 626 900 626C940 626 980 580 984 520V420Z',skin,W)
+    +p('M850 480H874M926 480H950','none',26)+p('M876 568H924','none',14,'#4a2618')+p(hel,BLK,W)+p('M760 432C800 416 1000 416 1040 432V524C1000 546 800 546 760 524Z','rgba(205,230,247,.3)',12,'#8fa5ba')+p('M758 430C800 412 1000 412 1042 430','none',34)+`</g>`; }
+
+const round=s=>s.replace(/(\.\d*?[1-9])0+(?=\D)/g,'$1');
+function officialIcon(type,k,id,look){ const ref=type==='ref'; return look==='full'?`<g transform="scale(${k})"><rect x="-3.1" y="-6.4" width="6.2" height="12.8" fill="#000" fill-opacity="0"/>${full(ref,id)}</g>`
+  :`<g transform="scale(${+(k*.119).toFixed(4)})">${round(bust(ref))}</g>`; }
+
 /* ---------- hockey/src/markup.js ---------- */
 // SVG markup for the rink, players, gear and lines.
 
@@ -2779,11 +2819,13 @@ function objMarkup(o,x,y,opt={}){
   else if(o.type==='number'){ rr=2.3*k; const c=o.color||'#0f172a'; s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.4*k)}"/><text${cr} ${FONT} font-size="${R1(2.9*k)}" fill="${textOn(c)}">${o.n??1}</text>`+ring(rr+1*k); }
   else if(o.type==='text'){ const fs=o.size||3, t=o.text||'Text', tw=Math.max(2,t.length*fs*.56);
     s=`<rect x="${R1(-tw/2-.7)}" y="${R1(-fs*.75)}" width="${R1(tw+1.4)}" height="${R1(fs*1.5)}" fill="#000" fill-opacity="0"/>`+(opt.sel?`<rect x="${R1(-tw/2-1)}" y="${R1(-fs*.85)}" width="${R1(tw+2)}" height="${R1(fs*1.7)}" rx=".6" fill="none" stroke="#f59e0b" stroke-width=".4" stroke-dasharray="1.2 .7"/>`:'')+`<text${cr} font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".35em" font-size="${R1(fs)}" fill="${inkFix(o.color||'#111827')}">${esc(t)}</text>`; }
-  else if(o.type==='ref'||o.type==='linesman'){ rr=3*k; s=officialInner(o.type,k,o.id,cr)+ring(rr+1.2*k)+(o.tag?`<g${cr}><text y="${R1(rr+2.5*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" text-anchor="middle" font-size="${R1(2.6*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.6*k)}" paint-order="stroke" stroke-linejoin="round">${esc(o.tag)}</text></g>`:''); } // tag: R1, L2… (🦓 officials.js)
+  else if(o.type==='ref'||o.type==='linesman'){ const L=offLook(), B=OFF_BOX[L]; rr=B?B.r*k:3*k; s=B?`<g${cr}>${officialIcon(o.type,k,String(o.id||o.type).replace(/[^\w]/g,''),L)}${opt.sel&&L==='full'?`<rect x="${R1(-3.7*k)}" y="${R1(-7*k)}" width="${R1(7.4*k)}" height="${R1(14*k)}" rx="${R1(1.4*k)}" fill="none" stroke="#f59e0b" stroke-width="${R1(.5*k)}" stroke-dasharray="${R1(1.2*k)} ${R1(.7*k)}"/>`:''}</g>`+(L==='full'?'':ring(rr+1.2*k)):officialInner(o.type,k,o.id,cr)+ring(rr+1.2*k); s+=(o.tag?`<g${cr}><text y="${R1((B?B.tag*k:rr)+2.5*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" text-anchor="middle" font-size="${R1(2.6*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.6*k)}" paint-order="stroke" stroke-linejoin="round">${esc(o.tag)}</text></g>`:''); } // tag: R1, L2… (🦓 officials.js)
   if(opt.hl&&(o.type==='player'||o.type==='coach')) s=hlMarkup(o.type==='coach'?rr*1.42:rr,k)+s;
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
 }
+// How officials look on the flat rink: 'stripes' (the round marker), 'bust' or 'full' (officon.js).
+const offLook=()=>G.settings.offLook||'bust';
 // Referee and linesman: a black-and-white striped circle. The referee has the orange armband
 // (as in the NHL), the linesman a white center with an L.
 function officialInner(type,k=1,id='',cr=''){ const rr=3*k, cid='off'+String(id||type).replace(/[^\w]/g,''); let st='';
@@ -2809,7 +2851,8 @@ function resInner(st,withTrail,col){
 function objIcon(type){
   const o={type,role:G.playerRole,team:G.team,num:0,rot:0};
   if(type==='gear') return `<svg viewBox="-3.4 -3.4 6.8 6.8">${objMarkup({type:G.gearKind},0,0,{k:1,noId:1,noTheme:1})}</svg>`;
-  const vb={ref:'-3.6 -3.6 7.2 7.2',linesman:'-3.6 -3.6 7.2 7.2',player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
+  const ob={bust:'-4 -4.1 8 8.2',full:'-6.9 -6.9 13.8 13.8'}[offLook()]||'-3.6 -3.6 7.2 7.2';
+  const vb={ref:ob,linesman:ob,player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
   if(type==='number') o.n=G.numDigit;
   if(type==='puck') return '<svg viewBox="-3.4 -3.4 6.8 6.8">'+objMarkup({type:'pucks'},0,0,{k:1,noId:1,noTheme:1})+'</svg>';
   if(type==='resurfacer') o.style=G.resStyle;
@@ -13212,6 +13255,26 @@ body.ofplay #ctx,body.ofplay #snapBar,body.ofplay #capView{display:none!importan
 .sgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:4px}.sgc{border:1px solid #cbd5e1;border-radius:12px;padding:8px;text-align:center;background:#f8fafc}.sgc sg-clip{margin-bottom:6px}sg-clip{display:block;position:relative;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:linear-gradient(#1c2b44,#5b7493 62%,#c9d8e8 75%,#eef4fa);cursor:pointer}sg-clip.flat{background:none;cursor:default}sg-clip>*{position:absolute;inset:0;width:100%;height:100%;display:block}sg-clip video{object-fit:cover}sg-clip g path{fill:none;stroke:#f97316;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}sg-clip g .h{fill:#f97316}sg-clip g .o{stroke:#fff;stroke-width:9}.sgc b{display:block;font-size:14px;line-height:1.2}.sgc small{display:block;font-size:12.5px;line-height:1.35;color:#475569;margin-top:3px;text-align:left}
 .sgbig{text-align:center}.sgbig sg-clip{height:min(340px,40vh);margin:0 auto 8px}.sgo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sgo .btn{height:auto;min-height:48px;white-space:normal;font-weight:700}.sgo .sgok{background:#dcfce7;border-color:#16a34a}.sgo .sgno{background:#fee2e2;border-color:#dc2626}.sgr{min-height:96px}.sgr p{font-size:14.5px;line-height:1.4;margin:10px 0 8px}
 @media (max-width:400px){#ofCall{padding:9px 11px}.ofq b{font-size:15.5px;margin-bottom:8px}.ofo button{min-height:44px;font-size:15px;flex-basis:110px}.ofsig{flex-basis:64px}.ofsig sg-clip{width:64px}.oft2 p{font-size:13.5px}.sgg{grid-template-columns:1fr 1fr}}`; document.head.append(ofCss);
+
+/* ---------- hockey/src/officon-mock.js ---------- */
+// MOCKUP ONLY (not for main): a bar to compare the officials' looks, and a drill that has them on the ice.
+
+const NAME='Try the officials';
+function demo(){ const p=tplToPlan({name:NAME,drills:[['Center ice face-off',10,'']]}), d=p.drills[0], O=(type,x,y,o={})=>{ const q={id:uid(),type,x,y,rot:0,...o}; d.objects.push(q); return q; };
+  const pl=(team,role,num,x,y)=>O('player',x,y,{team,role,num}), ln=(actor,kind,step,points)=>d.lines.push({id:uid(),kind,color:'#334155',step,actor:actor.id,delay:0,speed:1,points:points.map(([x,y])=>({x,y}))});
+  pl('A','F',1,95,42.5); pl('A','F',2,93,24); const w=pl('A','F',3,93,61); pl('A','D',1,72,30); pl('A','D',2,72,55);
+  pl('B','F',1,105,42.5); pl('B','F',2,107,24); pl('B','F',3,107,61); pl('B','D',1,128,30); pl('B','D',2,128,55);
+  const r=O('ref',100,33.5), l1=O('linesman',74,8), l2=O('linesman',126,77); O('puck',100,42.5);
+  ln(r,'back',1,[[100,33.5],[112,18],[118,9]]); ln(l1,'skate',1,[[74,8],[60,8]]); ln(l2,'skate',1,[[126,77],[140,77]]); ln(w,'skate',1,[[93,61],[120,66],[140,58]]);
+  if(ofOn()) p.officials=true; G.db.plans.push(p); return p; }
+let bar=null;
+G.hooks.pre.push(()=>{ if(!G.db||!G.plan||navigator.webdriver&&!window.__offDemo) return;
+  if(!bar){ bar=document.createElement('div'); bar.id='offMock'; bar.setAttribute('role','group'); bar.setAttribute('aria-label','Mockup: how officials look'); document.body.appendChild(bar);
+    const st=document.createElement('style'); st.textContent='#offMock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:40;display:flex;gap:4px;align-items:center;background:#0f172a;color:#fff;border-radius:14px;padding:4px;box-shadow:0 6px 20px rgba(15,23,42,.35);font:600 13px -apple-system,Helvetica,Arial,sans-serif;white-space:nowrap}#offMock span{padding:0 6px 0 8px;opacity:.75}#offMock button{min-height:40px;border:0;border-radius:10px;padding:0 11px;background:transparent;color:#fff;font:inherit;cursor:pointer}#offMock button.on{background:#f97316;color:#111}@media print{#offMock{display:none}}@media(max-width:480px){#offMock{bottom:calc(env(safe-area-inset-bottom) + 122px)}#offMock span{display:none}}';
+    document.head.appendChild(st);
+    if(!G.db.plans.some(p=>p.name===NAME)){ const p=demo(); G.plan=p; G.drill=p.drills[0]; resetEditor(); } }
+  bar.innerHTML='<span>Officials</span>'+[['stripes','Today'],['bust','A Head'],['full','B Figure']].map(([v,l])=>`<button class="${offLook()===v?'on':''}" data-act="offLook" data-v="${v}" aria-pressed="${offLook()===v}">${l}</button>`).join(''); });
+ACT.offLook=b=>{ G.settings.offLook=b.dataset.v; saveSettings(); renderAll(); };
 
 /* ---------- shared/planner/tutorials.js ---------- */
 // 🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials opens a window listing short
