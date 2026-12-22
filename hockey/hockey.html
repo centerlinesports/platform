@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.13';
+const APP_VERSION='2026.12.22.14';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -380,7 +380,9 @@ const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDe
   proTools:['lane','onetimer','rebound','ref','linesman','drop']};
 // Words the shared screens use for this sport.
 const TERM={surface:'rink',Surface:'Rink',area:'ice',ball:'puck',Ball:'Puck',center:'center ice',Center:'Center ice',centerTip:'double-tap center ice on the rink',moveLines:'Skating lines'};
-const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},backpuck:{label:'Back + puck',speed:8,ball:true},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
+const KIND={skate:{label:'Skate',speed:14},carry:{label:'With puck',speed:12},back:{label:'Backward',speed:9},
+  // ball: the skater takes the puck along, like With puck (anim.js, constants.js isCarry).
+  backpuck:{label:'Back + puck',speed:8,ball:true},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
   // One-timer and rebound are two-part lines that bend at a middle point (bend: the toolbar icon bends too).
   onetimer:{label:'One-timer',speed:55,bend:true},rebound:{label:'Rebound',speed:50,bend:true},
   // A lane is a shaded wedge (shooting or passing lane), not a movement: still means nothing moves along it
@@ -417,7 +419,7 @@ const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'
 // remembers the last tool used. Ids are PLACE_TOOLS ids and KIND keys.
 const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach','ref','linesman','drop']},
   {id:'gear',label:'Gear',tools:['puck','net','cone','gear']},
-  {id:'skating',label:'Skating',tools:['skate','back','backpuck','carry']},
+  {id:'skating',label:'Skating',tools:['skate','carry','back','backpuck']},
   {id:'passing',label:'Pass & shoot',tools:['pass','bank','shot','onetimer','rebound','lane']},
   {id:'labels',label:'Labels',tools:['text','number']}];
 const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all'};
@@ -434,7 +436,7 @@ A goalie stands in the crease just in front of the net: (185.5,42.5) for the rig
 End-zone faceoff dots: (31,20.5), (31,64.5), (169,20.5), (169,64.5). Corners for lining players up: top-left (12,12), bottom-left (12,73), top-right (188,12), bottom-right (188,73). Benches are along the top boards near center.
 "Down the rink" or "down the ice" means skating the length of the rink toward the far net.`,
   // Photo of a whiteboard sketch: how coaches usually draw this sport.
-  sketch:`X, O or letters (F, D, LW, RW) mark skaters and G the goalie; a small triangle is usually a cone, and C or CO is a coach; R or REF is the referee. A shaded wedge from a player to the net or to a teammate is a shooting or passing lane. A solid line is skating, a wavy (squiggly) line is skating with the puck, a dashed line is a pass, a zigzag line is skating backward, and a line ending in two short bars or a double arrow into the net is a shot. Faceoff circles, the blue lines and the red line show which part of the rink is drawn.`,
+  sketch:`X, O or letters (F, D, LW, RW) mark skaters and G the goalie; a small triangle is usually a cone, and C or CO is a coach; R or REF is the referee. A shaded wedge from a player to the net or to a teammate is a shooting or passing lane. A solid line is skating, a wavy (squiggly) line is skating with the puck, a dashed line is a pass, a chain of short C-shaped arcs (C-cuts) or a zigzag is skating backward (with dots along it, backward with the puck), and a line ending in two short bars or a double arrow into the net is a shot. Faceoff circles, the blue lines and the red line show which part of the rink is drawn.`,
   // Age-group presets for ✨ Plan a practice (shared/planner/ai.js AI_PLAN_AGES): hockey's own rules,
   // in the spirit of USA Hockey's American Development Model (small areas and stations for the young ages).
   ages:{U8:`Ages 8 and under (Mites). Cross-ice and station-based: split the rink into 3 or 4 stations (each end zone cut in half, or cross-ice thirds), groups rotate every 6 to 8 minutes, nobody waits in a long line. Lots of puck touches, edges and balance, agility through cones, tag and races, shooting at an open net. End with a cross-ice 3-on-3 game with small nets. No full-ice rushes, no systems, no long skating without pucks. Practices are usually 45 to 50 minutes.`,
@@ -2735,7 +2737,7 @@ function lineMarkup(l,o={}){
   else if(bk){ const pk=l.kind==='backpuck'?1.3:1, per0=(w*8+1)*pk, n=Math.max(2,Math.round((bodyEnd/per0-.68)*2)+1), per=bodyEnd/((n-1)/2+.68), k0=Math.min(per,per0), len=per*.68;
     let d='', dots=''; for(let i=0;i<n;i++){ const a=[], side=i%2?1:-1; for(let j=0;j<=10;j++){ const p=at(S,Math.min(bodyEnd,i*per/2+len*j/10)), f=side*k0*(.1+.21*Math.sin(Math.PI*j/10)); a.push({x:p.x-p.ty*f,y:p.y+p.tx*f}); } d+=P(a);
       if(l.kind==='backpuck'&&i<n-1){ const e=a[10]; dots+=`<circle cx="${R1(e.x)}" cy="${R1(e.y)}" r="${R1(k0*.19)}" fill="${c}"/>`; } }
-    b+=`<path d="${d}" ${st(k0/pk*.2,'butt')}/>`+dots; }
+    b+=`<path d="${d}" ${st(k0/pk*.12,'butt')}/>`+dots; }
   else if(l.kind==='carry'){ const per=w*5+1.2; b+=`<path d="${P(off(d=>amp*Math.sin(2*Math.PI*d/per)*Math.max(0,Math.min(1,d/1.2,(bodyEnd-d)/1.2)),0.2))}" ${st(w)}/>`; }
   else if(l.kind==='shot'){ const g=w*0.95; b+=`<path d="${P(off(()=>g,0.5))}" ${st(w*0.75)}/><path d="${P(off(()=>-g,0.5))}" ${st(w*0.75)}/>`; }
   else b+=`<path d="${P(off(()=>0,0.5))}" ${st(w)}/>`;
@@ -5022,6 +5024,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.14',items:()=>[
+    ...(SPORT.id==='hockey'?['⛸ Backward skating is now drawn as C-cuts, like on USA Hockey\'s officiating sheets. New: Back + puck, the same line with puck dots, for skating backward with the puck. Your saved drills show the new look by themselves.']:[]),
+    '━ Line width on the line bar: four buttons beside Color, from normal to extra thick, for the next line you draw or the one you selected. On an iPhone they are inside Color.']},
   {v:'2026.12.22.13',items:()=>[
     '🔎 Lots of plans? Past 10, the Plans panel gets a search box (names, dates, drills and notes) and sorts itself: what is coming up first, past practices folded by month.',
     '★ Star the plans you reuse and they stay near the top.',
@@ -5905,7 +5910,7 @@ const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].mod
 /* ================= the prompt ================= */
 // Everything sport-specific comes from the pack: AI_PACK (surface and landmarks), KIND (line
 // kinds), OBJ_NAMES (what can be placed), ROLES, VIEWS and TERM (rink/field, puck/ball).
-const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal',onetimer:'a pass that is shot right away: 3 points, passer → shooter → net',rebound:'a shot that bounces off the goalie: 3 points, shooter → net → where the rebound goes',lane:'a shaded shooting or passing lane, not a movement: 2 points, from the player with the '+TERM.ball+' to the net or to a teammate; use red for a shooting lane and blue for a passing lane',drop:'a faceoff puck drop: 2 points, from a referee or linesman holding the '+TERM.ball+' (put a '+TERM.ball+' on the official) to the faceoff dot between the two centers; it goes in step 1 and the draw comes in step 2'};
+const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,backpuck:'moving backward with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal',onetimer:'a pass that is shot right away: 3 points, passer → shooter → net',rebound:'a shot that bounces off the goalie: 3 points, shooter → net → where the rebound goes',lane:'a shaded shooting or passing lane, not a movement: 2 points, from the player with the '+TERM.ball+' to the net or to a teammate; use red for a shooting lane and blue for a passing lane',drop:'a faceoff puck drop: 2 points, from a referee or linesman holding the '+TERM.ball+' (put a '+TERM.ball+' on the official) to the faceoff dot between the two centers; it goes in step 1 and the draw comes in step 2'};
 function aiSystem(){
   const kinds=Object.entries(KIND).map(([k,v])=>`"${k}" (${v.label}: ${AI_KIND_HELP[k]||v.label})`).join(', ');
   const types=Object.entries(OBJ_NAMES).filter(([k])=>k!=='gear'&&!(AI_PACK.skip||[]).includes(k)).map(([k,v])=>`"${k}" (${v})`).join(', ');
@@ -9100,9 +9105,9 @@ function playMini(d,w=72,h=48,light=false){
   const turn=(x1-x0)<(y1-y0); // turn it so the offense goes up the picture
   const T=turn?(p=>[p.y-y0,x1-p.x]):(p=>[p.x-x0,p.y-y0]), vw=turn?y1-y0:x1-x0, vh=turn?x1-x0:y1-y0;
   const f=n=>Math.round(n*10)/10, ink=light?'#111':(M.ink||'#fff'), k=Math.max(vw,vh)/70;
-  const lines=d.lines.map(l=>{ const dash=l.kind==='pass'?`${f(3*k)} ${f(2.4*k)}`:l.kind==='back'?`${f(1.2*k)} ${f(2*k)}`:'';
+  const lines=d.lines.map(l=>{ const dash=l.kind==='pass'?`${f(3*k)} ${f(2.4*k)}`:l.kind==='back'||l.kind==='backpuck'?`${f(1.2*k)} ${f(2*k)}`:'';
     const c=l.color==='#111827'||(!light&&!M.ink&&l.color==='#ffffff')?ink:l.color;
-    return `<polyline points="${l.points.map(p=>T(p).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${f((l.kind==='carry'?2.6:1.8)*k)}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
+    return `<polyline points="${l.points.map(p=>T(p).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${f((isCarry(l.kind)?2.6:1.8)*k)}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
   const team=t=>(G.settings.teams[t]||G.settings.teams.A).color;
   const objs=d.objects.filter(o=>o.type==='player').map(o=>{ const [x,y]=T(o); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.3*k)}" fill="${team(o.team)}" stroke="${light?'#111':'#fff'}" stroke-width="${f(.7*k)}"/>`; }).join('');
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${f(vw)} ${f(vh)}" preserveAspectRatio="xMidYMid meet" style="background:${bg}" aria-hidden="true">${lines}${objs}</svg>`; }

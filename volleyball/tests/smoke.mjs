@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
+import { lineWidth } from '../../shared/planner/tests/line-width.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the volleyball/ folder
@@ -557,6 +558,11 @@ for (const dev of DEVICES) {
     ok(/Erase everything/.test(asked), 'confirm shown: ' + asked);
     ok(await page.evaluate(() => drill.objects.length + drill.lines.length) > 0, 'Cancel keeps the drawing');
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
+  });
+
+  await test(D, '━ Line width: the next line, a selected line, undo, and the bar still fits', async () => {
+    await lineWidth(page, ok);
+    ok(page.errors.length === 0, page.errors.join('; '));
   });
 
   await test(D, '🔎 Long Plans list: upcoming, stars, months, search, keys; a short list stays plain', async () => {

@@ -352,7 +352,8 @@ These follow the usual volleyball diagram style: solid arrows for moving, dashes
 Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outline, and its settings appear in the options bar.
 
 ### Selected line
-- The options bar shows one button for each setting: **Type ▾** (the line's own icon), **Color ▾**, **Step − / +**, **End ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu; it closes when you pick. **⋯ More** holds Moves, Start, Speed, Copy, Duplicate and Delete, and stays open while you change them. Tap outside it or press **Esc** to close it. On a Mac or iPad, **🗑 Delete** also sits at the end of the bar.
+- The options bar shows one button for each setting: **Type ▾** (the line's own icon), **Color ▾**, the four **line width** buttons, **Step − / +**, **End ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu; it closes when you pick. **⋯ More** holds Moves, Start, Speed, Copy, Duplicate and Delete, and stays open while you change them. Tap outside it or press **Esc** to close it. On a Mac or iPad, **🗑 Delete** also sits at the end of the bar.
+- **Line width:** the four buttons beside Color set how heavy the line is: normal, medium, thick or extra thick. On an iPhone they are inside **Color ▾**. Pick a line tool first and the width you choose is used for the next lines you draw. For sizes in between, use **Transform → ━ Line width**.
 - **Drag the white dots** to reshape the line.
 - **Drag the line itself** to move the whole line.
 - Change its **type** (Move, Shuffle, Approach, Block, Serve, Pass, Set, Attack), **color**, **step**, or **End**.

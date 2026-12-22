@@ -389,6 +389,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.14',items:()=>[
+    ...(SPORT.id==='hockey'?['⛸ Backward skating is now drawn as C-cuts, like on USA Hockey\'s officiating sheets. New: Back + puck, the same line with puck dots, for skating backward with the puck. Your saved drills show the new look by themselves.']:[]),
+    '━ Line width on the line bar: four buttons beside Color, from normal to extra thick, for the next line you draw or the one you selected. On an iPhone they are inside Color.']},
   {v:'2026.12.22.13',items:()=>[
     '🔎 Lots of plans? Past 10, the Plans panel gets a search box (names, dates, drills and notes) and sorts itself: what is coming up first, past practices folded by month.',
     '★ Star the plans you reuse and they stay near the top.',

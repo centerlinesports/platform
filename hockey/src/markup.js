@@ -167,7 +167,7 @@ export function lineMarkup(l,o={}){
   else if(bk){ const pk=l.kind==='backpuck'?1.3:1, per0=(w*8+1)*pk, n=Math.max(2,Math.round((bodyEnd/per0-.68)*2)+1), per=bodyEnd/((n-1)/2+.68), k0=Math.min(per,per0), len=per*.68;
     let d='', dots=''; for(let i=0;i<n;i++){ const a=[], side=i%2?1:-1; for(let j=0;j<=10;j++){ const p=at(S,Math.min(bodyEnd,i*per/2+len*j/10)), f=side*k0*(.1+.21*Math.sin(Math.PI*j/10)); a.push({x:p.x-p.ty*f,y:p.y+p.tx*f}); } d+=P(a);
       if(l.kind==='backpuck'&&i<n-1){ const e=a[10]; dots+=`<circle cx="${R1(e.x)}" cy="${R1(e.y)}" r="${R1(k0*.19)}" fill="${c}"/>`; } }
-    b+=`<path d="${d}" ${st(k0/pk*.2,'butt')}/>`+dots; }
+    b+=`<path d="${d}" ${st(k0/pk*.12,'butt')}/>`+dots; }
   else if(l.kind==='carry'){ const per=w*5+1.2; b+=`<path d="${P(off(d=>amp*Math.sin(2*Math.PI*d/per)*Math.max(0,Math.min(1,d/1.2,(bodyEnd-d)/1.2)),0.2))}" ${st(w)}/>`; }
   else if(l.kind==='shot'){ const g=w*0.95; b+=`<path d="${P(off(()=>g,0.5))}" ${st(w*0.75)}/><path d="${P(off(()=>-g,0.5))}" ${st(w*0.75)}/>`; }
   else b+=`<path d="${P(off(()=>0,0.5))}" ${st(w)}/>`;

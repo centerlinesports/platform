@@ -3,7 +3,7 @@
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-export const APP_VERSION='2026.12.22.13';
+export const APP_VERSION='2026.12.22.14';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -11,7 +11,9 @@ export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',
   proTools:['lane','onetimer','rebound','ref','linesman','drop']};
 // Words the shared screens use for this sport.
 export const TERM={surface:'rink',Surface:'Rink',area:'ice',ball:'puck',Ball:'Puck',center:'center ice',Center:'Center ice',centerTip:'double-tap center ice on the rink',moveLines:'Skating lines'};
-export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},backpuck:{label:'Back + puck',speed:8,ball:true},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
+export const KIND={skate:{label:'Skate',speed:14},carry:{label:'With puck',speed:12},back:{label:'Backward',speed:9},
+  // ball: the skater takes the puck along, like With puck (anim.js, constants.js isCarry).
+  backpuck:{label:'Back + puck',speed:8,ball:true},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
   // One-timer and rebound are two-part lines that bend at a middle point (bend: the toolbar icon bends too).
   onetimer:{label:'One-timer',speed:55,bend:true},rebound:{label:'Rebound',speed:50,bend:true},
   // A lane is a shaded wedge (shooting or passing lane), not a movement: still means nothing moves along it
@@ -48,7 +50,7 @@ export const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'
 // remembers the last tool used. Ids are PLACE_TOOLS ids and KIND keys.
 export const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach','ref','linesman','drop']},
   {id:'gear',label:'Gear',tools:['puck','net','cone','gear']},
-  {id:'skating',label:'Skating',tools:['skate','back','backpuck','carry']},
+  {id:'skating',label:'Skating',tools:['skate','carry','back','backpuck']},
   {id:'passing',label:'Pass & shoot',tools:['pass','bank','shot','onetimer','rebound','lane']},
   {id:'labels',label:'Labels',tools:['text','number']}];
 export const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all'};
@@ -65,7 +67,7 @@ A goalie stands in the crease just in front of the net: (185.5,42.5) for the rig
 End-zone faceoff dots: (31,20.5), (31,64.5), (169,20.5), (169,64.5). Corners for lining players up: top-left (12,12), bottom-left (12,73), top-right (188,12), bottom-right (188,73). Benches are along the top boards near center.
 "Down the rink" or "down the ice" means skating the length of the rink toward the far net.`,
   // Photo of a whiteboard sketch: how coaches usually draw this sport.
-  sketch:`X, O or letters (F, D, LW, RW) mark skaters and G the goalie; a small triangle is usually a cone, and C or CO is a coach; R or REF is the referee. A shaded wedge from a player to the net or to a teammate is a shooting or passing lane. A solid line is skating, a wavy (squiggly) line is skating with the puck, a dashed line is a pass, a zigzag line is skating backward, and a line ending in two short bars or a double arrow into the net is a shot. Faceoff circles, the blue lines and the red line show which part of the rink is drawn.`,
+  sketch:`X, O or letters (F, D, LW, RW) mark skaters and G the goalie; a small triangle is usually a cone, and C or CO is a coach; R or REF is the referee. A shaded wedge from a player to the net or to a teammate is a shooting or passing lane. A solid line is skating, a wavy (squiggly) line is skating with the puck, a dashed line is a pass, a chain of short C-shaped arcs (C-cuts) or a zigzag is skating backward (with dots along it, backward with the puck), and a line ending in two short bars or a double arrow into the net is a shot. Faceoff circles, the blue lines and the red line show which part of the rink is drawn.`,
   // Age-group presets for ✨ Plan a practice (shared/planner/ai.js AI_PLAN_AGES): hockey's own rules,
   // in the spirit of USA Hockey's American Development Model (small areas and stations for the young ages).
   ages:{U8:`Ages 8 and under (Mites). Cross-ice and station-based: split the rink into 3 or 4 stations (each end zone cut in half, or cross-ice thirds), groups rotate every 6 to 8 minutes, nobody waits in a long line. Lots of puck touches, edges and balance, agility through cones, tag and races, shooting at an open net. End with a cross-ice 3-on-3 game with small nets. No full-ice rushes, no systems, no long skating without pucks. Practices are usually 45 to 50 minutes.`,

@@ -40,9 +40,10 @@
 - Players by position (P, C, 1B, 2B, 3B, SS, LF, CF, RF, plus IF, OF, B batter and R runner) on two teams (Defense and Offense to start): one player at a position is just "SS", more get numbers (IF1, R2…); optional roster names and jersey numbers, plus coaches, balls, buckets of balls, cones and markers
 - Baseball lines: run (solid), run with ball (wavy, carries the ball), slide (ends in a zigzag), shuffle (dotted), throw (dashed), pitch (short dashes), ground ball (hops) and fly ball (long dashes to an open circle where it comes down), in six colors; per-line start delay and speed
 - **👥 Team → Lines:** two starting defenses (all nine positions), a pitching staff of four and two catchers, so **Use lines** puts your players' names on a drill
+- Four line width buttons on the line bar, for the next line or a selected one
 - A grouped toolbar (People, Gear, Running, Throw & hit, Labels): each group is one button with a menu, and it keeps the last tool you used, so one tap gets it back
 - Gear: batting tees, loose bases, an L-screen and hitting nets (turn to face home plate), a pitchback, agility ladder and hurdles
-- Text labels on the field, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
+- Text labels on the field, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or fine-tune line width, and copy/paste for any item
 - Double-click or double-tap a text box to edit it right on the drawing
 - Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the ball is highlighted while it plays (Glow, Ring and pass target, Pressure, Spotlight, or Off), and a setting shows all lines, only the current step's lines, or none during playback
 - Camera views for playback: flat, long side (from behind home plate) or short side

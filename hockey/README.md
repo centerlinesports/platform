@@ -37,12 +37,13 @@
 - Six rink styles (Classic, Arena ice, Arena + benches, Arena + detailed benches, Whiteboard, Light gray), chosen by picture, plus a separate print style. The bench styles use your team names and colors.
 - Custom center ice: round crest, shield, star badge, or sticks & ribbon with your team name or initials and your own colors (color palette or full color picker), or your own uploaded logo
 - Players (F, C, LW, RW, W, D, LD, RD, G) on two team colors with automatic numbering (F1, F2…), optional roster names and jersey numbers (labels like 17F or 4D: number + F/D/G from the roster position), plus coaches, pucks, puck piles, cones, and nets (the ice resurfacer left the toolbar in 2026.12.19.6; drills that already have one still show and animate it)
-- Standard line symbols: skate, backward, with puck, pass, board pass, shot, one-timer, rebound, with stop, pivot, or screen ends, plus shaded shooting and passing lanes (drag the ends and a width handle; fade or solid, three strengths), in six colors; per-line start delay and speed for timed routes
+- Standard line symbols: skate, with puck, backward and backward with the puck (C-cuts, like USA Hockey's officiating sheets), pass, board pass, shot, one-timer, rebound, with stop, pivot, or screen ends, plus shaded shooting and passing lanes (drag the ends and a width handle; fade or solid, three strengths), in six colors; per-line start delay and speed for timed routes
+- Four line width buttons on the line bar, for the next line or a selected one
 - A grouped toolbar (People, Gear, Skating, Pass & shoot, Labels): each group is one button with a menu, and it keeps the last tool you used, so one tap gets it back
 - Gear: tires, sticks, and bumpers
 - Referee (striped, orange armband) and Linesman (striped, L) markers that can skate along lines and show in 3D (as real-looking men and women in the 🎮 Game look)
 - 🏒 **Faceoff** line (People group, Pro): the official drops the puck on the dot; in 3D the official leans in, the centers crouch and take the draw, and the camera drops to a low close-up of the dot
-- Text labels on the rink, numbered markers (0–9), a Color tool to repaint any line or object with a tap, and a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
+- Text labels on the rink, numbered markers (0–9), a Color tool to repaint any line or object with a tap, and a Transform tool to move, rotate, scale, or fine-tune line width, and copy/paste for any item
 - Nets facing up, down, left, or right, plus mini nets
 - Double-click or double-tap a text box to edit it right on the drawing
 - Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the puck is highlighted while it plays (Glow, Ring and pass target, Pressure, Spotlight, or Off), and a setting shows all lines, only the current step's lines, or none during playback
