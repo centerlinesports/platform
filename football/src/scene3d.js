@@ -58,7 +58,7 @@ const fb3Flag=()=>fieldKey()==='flag'||fbIsFlag();
 /* ---- the stadium: goalposts, pylons, stands and light towers ---- */
 SCENE3D.scenery=walls=>{ const T=V3.T, g=new T.Group(), f=geom(), F=fb3Style(); walls.add(g);
   // Grass all around the field (the flat drawing covers the field and a few yards past it).
-  const grass=new T.Mesh(new T.PlaneGeometry(1600,1600),v3Mat(F.bg)); grass.rotation.x=-Math.PI/2; grass.position.y=-.3; g.add(grass);
+  const grass=new T.Mesh(new T.PlaneGeometry(1600,1600),v3Mat(F.bg)); grass.rotation.x=-Math.PI/2; grass.position.y=-.3; grass.material=grass.material.clone(); grass.material.depthWrite=false; grass.renderOrder=-1; g.add(grass); // drawn first, under everything (a huge plane can cover the field in software WebGL)
   for(const c of V3.scene.children) if(c.isMesh&&c!==V3.ice&&c.geometry.type==='PlaneGeometry') c.visible=false; // the arena's dark floor (y -.05) showed through at low angles: the grass replaces it
   // A running track around the field, like most high school stadiums.
   const tr=v3RR(f.x0-12,f.y0-12,f.x1+12,f.y1+12,f.h/2+12); tr.holes.push(v3RR(f.x0-6.5,f.y0-6.5,f.x1+6.5,f.y1+6.5,f.h/2+6.5,true));

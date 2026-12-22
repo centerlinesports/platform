@@ -104,7 +104,9 @@ const stageCenter = async page => {
 
 const BROWSER = process.env.BROWSER || 'chromium';
 const isWebKit = BROWSER === 'webkit';
-const browser = await (isWebKit ? webkit : chromium).launch();
+// WEBGL=1 turns on software WebGL in Chromium so the 🧊 3D checks run headless (slow: CI leaves it off,
+// and the 3D test then checks the fallback to Flat when there is no WebGL).
+const browser = await (isWebKit ? webkit : chromium).launch(!isWebKit && process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
 console.log(`Browser: ${BROWSER}`);
 // A new device opens on the Playbook tab. Most tests below are about practice plans, so they
 // start on the Practice tab as a returning coach would; the Playbook tests open it themselves.
@@ -401,6 +403,41 @@ for (const dev of DEVICES) {
     await page.click('#camSeg [data-v=flat]');
   });
 
+  await test(D, '🧊 3D: ballpark per field size, pitch and swing, grounder hops, cameras, men/women/mixed', async () => {
+    await page.evaluate(() => { const x = BS_PACK.find(e => e.id === 'bp-63'), d = JSON.parse(JSON.stringify(x.drill)); d.id = 'b3d'; plan.drills.push(d); openDrill('b3d'); });
+    await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
+    // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
+    await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    // with WEBGL=1 the fallback is a failure: it also hides errors thrown while 3D starts
+    if (!isWebKit && process.env.WEBGL) ok(await page.evaluate(() => cam === '3d'), '3D fell back to Flat: ' + await page.textContent('#toast'));
+    if (await page.evaluate(() => cam === '3d')) {
+      const s = await page.evaluate(() => ({ bar: document.querySelector('#v3bar').textContent, players: [...V3.objs.values()].filter(e => e.arms).length, ball: [...V3.objs.values()].find(e => e.o.type === 'puck').g.visible }));
+      ok(s.players === 11 && /Catcher/.test(s.bar) && /1B side/.test(s.bar) && !/Lifelike|Goalie/.test(s.bar) && s.ball === false, JSON.stringify(s)); // the ball starts in the pitcher's glove
+      ok(await page.evaluate(() => !V3.mirror.visible && !V3.fx.visible), 'no ice reflection or arena on grass');
+      for (const v of ['end', 'goalie', 'cf', 'tv']) { await page.click(`#v3bar [data-v=${v}]`); ok(await page.evaluate(() => V3.preset) === v, 'camera ' + v); }
+      // the ground ball (step 2): off the ground between hops, and lower near the end
+      const h = await page.evaluate(async () => { animInit(); A.playing = false; const b = [...V3.objs.values()].find(e => e.o.type === 'puck'), out = [], wait = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        A.si = 1; const tr = A.steps[1].tracks.find(t => t.l.kind === 'grounder'); for (let i = 1; i < 20; i++) { A.t = .3 + (tr.dur - .3) * i / 20; animDraw(); await wait(); out.push(b.g.visible ? b.g.position.y : -1); } return out; });
+      ok(h.every(y => y >= 0) && Math.max(...h.slice(3, 10)) > .8 && Math.max(...h.slice(-3)) < Math.max(...h.slice(3, 10)), h.map(x => x.toFixed(2)).join());
+      await page.evaluate(() => { settings.diamond = 'sb'; }); await page.waitForFunction(() => V3.shape.includes('sb'));
+      await page.evaluate(() => { settings.diamond = 'll'; }); await page.waitForFunction(() => V3.shape.includes('ll'));
+      // ♂ Men → ♀ Women (softball field, yellow ball) → ⚥ Mixed (keeps the field) → ♂ Men (back to the baseball size)
+      const who = () => page.evaluate(() => { const f = [...V3.objs.values()].filter(e => e.arms && e.o.type === 'player'); return { d: settings.diamond, t: document.querySelector('[data-act=bs3who]').textContent, w: f.filter(e => e.tail).length, n: f.length }; });
+      const pick = async (shape, tails) => { await page.click('#v3bar [data-act=bs3who]'); await page.waitForFunction(([shape, tails]) => { const w = [...V3.objs.values()].filter(e => e.tail && e.o.type === 'player').length; return V3.shape.includes(shape) && (tails === 'some' ? w > 0 && w < 11 : w === tails); }, [shape, tails]); return who(); };
+      await page.evaluate(() => { settings.diamond = 'mid'; }); await page.waitForFunction(() => V3.shape.includes('mid'));
+      let w = await who(); ok(/Men/.test(w.t) && w.w === 0, JSON.stringify(w));
+      w = await pick('sb', 11); ok(/Women/.test(w.t) && w.d === 'sb', JSON.stringify(w));
+      w = await pick('sb', 'some'); ok(/Mixed/.test(w.t) && w.d === 'sb', JSON.stringify(w));
+      w = await pick('mid', 0); ok(/Men/.test(w.t) && w.d === 'mid', JSON.stringify(w));
+      await page.evaluate(() => { settings.diamond = 'll'; }); await page.waitForFunction(() => V3.shape.includes('ll'));
+      await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
+      await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
+      await page.click('#camSeg [data-v=flat]');
+    }
+    ok(await page.evaluate(() => cam === 'flat'), 'back to Flat');
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
   await test(D, 'double-click a text box to type in place', async () => {
     await page.evaluate(() => { const [vx, vy, vw, vh] = board.getAttribute('viewBox').split(' ').map(Number); const o = makeObj('text', { x: vx + vw * .2, y: vy + vh * .12 }); o.text = 'Old'; drill.objects.push(o); G_textId = o.id; refresh(); });
     const box = await page.locator(`#objLayer [data-oid="${await page.evaluate(() => G_textId)}"]`).boundingBox();
@@ -472,7 +509,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sendTeam', 'sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
@@ -764,7 +801,7 @@ for (const dev of DEVICES) {
     const a = await openApp(ctxA);
     // Device A turns sync on with a token from the Settings → Sync tab.
     await a.evaluate(() => openSettings('sync'));
-    await a.fill('#syTok', 'good-token');
+    await a.click('[data-act=swTab][data-v=adv]'); await a.fill('#syTok', 'good-token');
     await a.click('[data-act=syncOn]');
     await a.waitForFunction(() => syncOn() && syncState().last);
     ok(gists.size === 1 && [...gists.values()][0].public === false, 'one secret gist');
@@ -796,7 +833,7 @@ for (const dev of DEVICES) {
     const ctxC = await newCtx(opts); await ctxC.route('https://api.github.com/**', fake);
     const c = await openApp(ctxC);
     await c.evaluate(() => openSettings('sync'));
-    await c.fill('#syLink', 'Here you go: ' + link);
+    await c.click('[data-act=swTab][data-v=adv]'); await c.fill('#syLink', 'Here you go: ' + link);
     await c.click('[data-act=syncUseLink]');
     await c.waitForFunction(() => syncOn() && syncState().last);
     const cN = await c.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));

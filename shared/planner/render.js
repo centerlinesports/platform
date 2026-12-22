@@ -66,6 +66,7 @@ export function renderUI(){
     // A lane's width handle: on the edge of the wide end. Drag it out or in.
     if(K.wide){ const w=wideEdge(L,k); s+=`<g data-handle="${L.id}:w"><circle cx="${R1(w.x)}" cy="${R1(w.y)}" r="${R1(1.5*k)}" fill="#f59e0b" stroke="#fff" stroke-width=".45"/><path d="M${R1(w.x-w.px*.8*k)} ${R1(w.y-w.py*.8*k)}L${R1(w.x+w.px*.8*k)} ${R1(w.y+w.py*.8*k)}" stroke="#fff" stroke-width="${R1(.35*k)}" stroke-linecap="round"/></g>`; } }
   if(G.drag&&G.drag.type==='marq'&&G.drag.cur){ const a=G.drag.start,b=G.drag.cur; s+=`<rect x="${R1(Math.min(a.x,b.x))}" y="${R1(Math.min(a.y,b.y))}" width="${R1(Math.abs(a.x-b.x))}" height="${R1(Math.abs(a.y-b.y))}" fill="#3b82f6" fill-opacity=".08" stroke="#2563eb" stroke-width=".35" stroke-dasharray="1.4 .9"/>`; }
+  for(const f of G.hooks.ui) s+=f(sel);
   uiLayer.innerHTML=s;
 }
 // The far edge of a wide line (a lane): half-width 3 × size × width, as lineMarkup draws it.
@@ -326,6 +327,8 @@ export function refresh(){ if(TH().live&&G.drill) renderRink(); boardLabel(); re
 // drawer after the Plans panel is drawn, settings after Settings opens.
 // frame runs after each animation frame is drawn (sound.js listens); lead() gives seconds of
 // lead-in before a drill starts moving (the whistle), and videoAudio() an audio track for 🎬 Video.
+// ui: functions that add marks to the edit layer for the selection (vary.js: sample looks).
+// vary/newRun: vary.js's per-run paths, used by anim.js.
 // lineCtx: functions that add rows to a selected line's ⋯ More popover (sound.js: the line's sound, 🟣 Pro).
-G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null,lineCtx:[]};
+G.hooks={pre:[],drawer:[],settings:[],frame:[],lead:null,videoAudio:null,lineCtx:[],ui:[],vary:null,newRun:null};
 export function renderAll(){ for(const f of G.hooks.pre) f(); surfFit(G.drill); document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!G.run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); aiRenderDraft(); }
