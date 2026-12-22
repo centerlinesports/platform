@@ -406,7 +406,20 @@ for (const dev of DEVICES) {
     // A crash while 3D opens also falls back to Flat, so with WEBGL=1 landing on Flat is a failure.
     if (process.env.WEBGL) ok(await page.evaluate(() => cam === '3d'), '3D fell back to Flat: ' + await page.textContent('#toast'));
     if (await page.evaluate(() => cam === '3d')) {
-      // 🧍 Lifelike is the default look and loads its model; the button switches to Simple and back.
+      // 🧍 Real is the default look: human men and women, hands on the stick, far players drawn lighter.
+      const real = () => page.waitForFunction(() => { const P = [...V3.objs.values()].filter(e => e.legs); return P.length && P.every(e => e.who); }, null, { timeout: 30000 });
+      const look = async re => { await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click()); ok(re.test(await page.textContent('#v3bar [data-act=v3look]')), 'look button: ' + re); };
+      await real();
+      ok(await page.evaluate(() => /Real/.test(document.querySelector('#v3bar').textContent) && [...V3.objs.values()].filter(e => e.who).every(e => e.who.g === (SCENE3D.gender(e.o) === 'w' ? 'w' : 'm'))), 'real players');
+      ok(await page.evaluate(() => { const L = [...HU.geo].filter(([k]) => /^thin-/.test(k)); return L.length > 1 && L.every(([k, g]) => g.index.count < .6 * HU.geo.get(k.slice(5)).index.count); }), 'far players are lighter');
+      // The hollow of each fist (or glove) against its place on the stick, in feet, whatever the pose.
+      const grip = () => page.evaluate(() => Math.max(...[...V3.objs.values()].filter(e => e.ath).flatMap(e => { e.g.updateMatrixWorld(true); const H = e.hole || LX3_HOLE; return [0, 1].map(i => { const u = e.arms[i].userData, h = u.hand.localToWorld(new V3.T.Vector3(0, H[0], H[1] * u.side)), t = e.st.g.localToWorld(new V3.T.Vector3(0, e.grip.at[i === e.grip.lo ? 0 : 1], 0)); return h.distanceTo(t) / e.g.scale.x; }); })));
+      const hold = async (name, who) => { await page.evaluate(w => { settings.players3d = w; animInit(); A.playing = false; A.si = 1; A.t = A.steps[1].dur * .2; animDraw(); }, who); await real(); await page.waitForTimeout(400); const g = await grip(); ok(g < .06, `${name}: hands on the stick: ${g}`); };
+      await hold('real women', 'w'); await hold('real men', 'm'); await page.evaluate(() => { delete settings.players3d; document.querySelector('[data-act=animReset]').click(); });
+      // Lifelike+ and Lifelike share a model; then Simple, and round again.
+      await look(/Lifelike\+/); await page.waitForFunction(() => [...V3.objs.values()].filter(e => e.legs).every(e => e.ath && !e.who && e.st), null, { timeout: 30000 });
+      ok(await page.evaluate(() => { let n = 0; for (const e of V3.objs.values()) if (e.legs) e.body.traverse(m => { if (m.isSkinnedMesh && m.material.normalMap) n++; }); return n > 0; }), 'Lifelike+ has cloth folds');
+      await look(/Lifelike$/);
       const lifelike = on => page.waitForFunction(on => { const P = [...V3.objs.values()].filter(e => e.legs); return P.length && P.every(e => !!e.ath === on); }, on, { timeout: 30000 });
       await lifelike(true);
       const s = await page.evaluate(() => ({ bar: document.querySelector('#v3bar').textContent, sticks: [...V3.objs.values()].filter(e => e.pk).length, held: lx3Now().held.size, len: [...V3.objs.values()].find(e => e.o && e.o.role === 'D').st.len }));
@@ -424,12 +437,14 @@ for (const dev of DEVICES) {
       ok(b.shown && b.y > 3 && !b.who, 'pass in the air: ' + JSON.stringify(b));
       ok(!c.shown && c.who === 2 && c.pocket, 'caught: ' + JSON.stringify(c));
       ok(n.shown && n.y < .5 && n.x > 172.7, 'in the net: ' + JSON.stringify(n));
-      // Both hands stay on the shaft, whatever the pose: the hollow of each hand against its place on the stick, in feet.
-      const grip = () => page.evaluate(() => Math.max(...[...V3.objs.values()].filter(e => e.ath).flatMap(e => { e.g.updateMatrixWorld(true); return [0, 1].map(i => { const u = e.arms[i].userData, h = u.hand.localToWorld(new V3.T.Vector3(0, -.33, -.125 * u.side)), t = e.st.g.localToWorld(new V3.T.Vector3(0, e.grip.at[i === e.grip.lo ? 0 : 1], 0)); return h.distanceTo(t) / e.g.scale.x; }); })));
+      // Both hands stay on the shaft, whatever the pose.
       for (const [si, k] of [[0, .5], [1, .1], [1, .3], [2, .3], [2, .7]]) { await seek(si, k); const g = await grip(); ok(g < .06, `hands on the stick at step ${si} ${k}: ${g}`); }
+      // The goalie stands set with the stick upright and its head beside the helmet, and comes back to that after a shot.
+      const set = () => page.evaluate(() => { const e = [...V3.objs.values()].find(e => e.goalie); if (!e) return null; e.g.updateMatrixWorld(true); const T = V3.T, S = e.g.scale.x, w = (o, y) => o.localToWorld(new T.Vector3(0, y, 0)), a = w(e.st.g, 0), h = w(e.st.g, e.st.hy); return { up: h.clone().sub(a).normalize().y, over: (h.y - w(e.hd, 0).y) / S }; });
+      for (const [si, k] of [[0, .5], [2, 1]]) { await seek(si, k); await page.waitForFunction(() => { const e = [...V3.objs.values()].find(e => e.goalie), v = new V3.T.Vector3(0, 1, 0).transformDirection(e.st.g.matrixWorld); return v.y > .95; }, null, { timeout: 8000 }).catch(() => {}); const g = await set(); ok(g && g.up > .95 && Math.abs(g.over) < 1.2, `goalie's stick at step ${si} ${k}: ` + JSON.stringify(g)); }
       await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click()); await lifelike(false);
       const sim = await seek(0, .5); ok(/Simple/.test(await page.textContent('#v3bar')) && sim.pocket && sim.who === 1, 'Simple look cradles too: ' + JSON.stringify(sim));
-      await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click()); await lifelike(true);
+      await look(/Real/); await real(); await look(/Lifelike\+/); await look(/Lifelike$/); await lifelike(true);
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       await page.evaluate(() => document.querySelector('#v3bar [data-act=lx3marks]').click()); await page.waitForTimeout(500);
       ok(await page.evaluate(() => settings.marks === 'girls' && /Girls/.test(document.querySelector('#v3bar').textContent) && [...V3.objs.values()].find(e => e.o.role === 'D').st.len < 4), 'girls’ lines show women with short sticks until players are picked');
@@ -1040,6 +1055,10 @@ for (const dev of DEVICES) {
     const three = await p.evaluate(async () => { try { const r = await fetch('../shared/vendor/three/three.min.js'); return r.ok && (await r.text()).length > 100000; } catch (e) { return String(e); } });
     ok(three === true, 'three.js offline: ' + three);
     ok(await p.evaluate(async () => { try { const r = await fetch('../shared/vendor/models/athlete-lacrosse.glb'); return r.ok && (await r.arrayBuffer()).byteLength > 100000; } catch (e) { return false; } }), 'the Lifelike players’ model offline');
+    // The Real players' files are kept once they have been used.
+    const human = () => p.evaluate(() => fetch(new URL('../shared/vendor/models/human/human-lacrosse-w.glb', location.href)).then(r => r.ok, () => false));
+    await ctx.setOffline(false); ok(await human(), 'the Real players load'); await p.waitForTimeout(400); await ctx.setOffline(true);
+    ok(await human(), 'the Real players load offline after their first use');
     await ctx.setOffline(false);
     await ctx.close();
   });

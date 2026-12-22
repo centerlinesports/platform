@@ -44,6 +44,7 @@ import * as send_ from '../../shared/planner/send.js';
 import * as playbook_ from '../../shared/planner/playbook.js';
 import * as view3d_ from '../../shared/planner/view3d.js';
 import * as scene3d_ from './scene3d.js';
+import * as human3d_ from './human3d.js';
 import * as voice_ from '../../shared/planner/voice.js';
 import * as vary_ from '../../shared/planner/vary.js';
 import * as level_ from '../../shared/planner/level.js';

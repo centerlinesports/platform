@@ -170,7 +170,7 @@ SCENE3D.rest=(o,p,F)=>{ if(!o) return 0; if(!F||!G.A) return sc3Place(o.id,p,{x:
 // and long sleeves for the goalkeeper. The pose is soccer's own (sc3Pose).
 SCENE3D.looks=['lifelike','simple']; SCENE3D.load=()=>v3AthLoad('soccer');
 SCENE3D.figure=o=>v3Look()==='lifelike'&&V3.ath?sc3Lifelike(o):sc3Simple(o);
-function sc3Simple(o){ const e=v3FigureCourt(o), coach=o.type==='coach', jersey=o.color||teamColor(o.team), shorts=o.role==='G'?'#111827':textOn(jersey)==='#fff'?'#f8fafc':'#111827';
+export function sc3Simple(o){ const e=v3FigureCourt(o), coach=o.type==='coach', jersey=o.color||teamColor(o.team), shorts=o.role==='G'?'#111827':textOn(jersey)==='#fff'?'#f8fafc':'#111827';
   if(!coach) for(const L of e.legs){ const {knee,ank}=L.userData, skin=L.children.find(c=>c.isMesh&&c.position.y<-.6); L.add(v3Box(.58,.82,.6,shorts,0,-.4,0));
     knee.children[0].material=skin?skin.material:knee.children[0].material; knee.add(v3Box(.43,1.05,.43,jersey,0,-.82,0)); for(const b of ank.children) if(b.isMesh) b.material=v3Mat('#111827'); }
   e.gk=!coach&&o.role==='G';
@@ -259,7 +259,7 @@ SC3_SHAPES.wcoach=(x,y,z,p)=>SC3_SHAPES.w(...SC3_SHAPES.coach(x,y,z,p),p);
 const SC3_GK=['#22c55e','#facc15','#f97316','#a855f7','#22d3ee'], sc3Rgb=c=>{ c=v3Mix(c,c,0); return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); }, sc3Far=(a,b)=>{ const A=sc3Rgb(a), B=sc3Rgb(b); return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]); };
 const sc3GkColor=team=>{ const a=teamColor('A'), b=teamColor('B'), L=SC3_GK.slice().sort((p,q)=>Math.min(sc3Far(q,a),sc3Far(q,b))-Math.min(sc3Far(p,a),sc3Far(p,b))); return L[team==='B'?1:0]; };
 // Shirt, shorts, sock and trim colors for this player.
-function sc3Kit(k,C){ if(k.coach) return {shirt:C.main,trim:C.second,dark:C.third,shorts:'#1b2130',sock:'#1b2130'};
+export function sc3Kit(k,C){ if(k.coach) return {shirt:C.main,trim:C.second,dark:C.third,shorts:'#1b2130',sock:'#1b2130'};
   if(k.gk){ const s=k.gk; return {shirt:s,trim:'#111827',dark:v3Mix(s,'#000000',.45),shorts:'#111827',sock:s}; }
   return {shirt:C.main,trim:C.second,dark:C.third,shorts:C.dark?'#f8fafc':'#141a26',sock:C.main}; }
 // Texture layout: make-athlete-soccer.mjs. 768 px is once around the body, about 220 px a foot.
@@ -287,7 +287,7 @@ function sc3Paint(x,k,C){ const W=768, K=sc3Kit(k,C), women=k.w, band=(y0,y1,c,x
   // Cloth: folds down the sides and legs, and a fine mesh.
   x.save(); for(const [c,w,a,y0,y1] of [[192,70,.14,150,471],[576,70,.14,150,471],[0,60,.12,680,846],[384,60,.12,680,846],[768,60,.12,680,846],[250,40,.08,680,846],[520,40,.08,680,846],[192,60,.12,486,618],[384,40,.1,486,618]]){ const g=x.createLinearGradient(c-w,0,c+w,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.5,`rgba(0,0,0,${a})`); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(c-w,y0,w*2,y1-y0); }
   x.globalAlpha=.05; x.fillStyle='#000'; for(let y=60;y<846;y+=6) for(let i=(y/6%2)*3;i<W;i+=6) x.fillRect(i,y,2,2); x.restore(); }
-const SC3_LIFE={name:'soccer',top:7.05,pose:sc3Pose,life:sc3Life,paint:sc3Paint,key:k=>'sc'+[k.w,k.gk,k.cap],rough:[.58,[[0,0,.75,1,.88]]],scale:k=>k.w?.95:k.coach?.97:1.01,
+export const SC3_LIFE={name:'soccer',top:7.05,pose:sc3Pose,life:sc3Life,paint:sc3Paint,key:k=>'sc'+[k.w,k.gk,k.cap],rough:[.58,[[0,0,.75,1,.88]]],scale:k=>k.w?.95:k.coach?.97:1.01,
   kit:o=>{ const same=G.drill.objects.filter(p=>p.type==='player'&&p.team===o.team), i=Math.max(0,same.findIndex(p=>p.id===o.id)), gk=o.type!=='coach'&&o.role==='G', k=v3AthKit(o,gk?1:[10,7,9,4,8,11,6,2,3,5,14,17,19,20,23][i%15]);
     k.w=SCENE3D.gender(o)==='w'; k.i=i; k.gk=gk?o.color||sc3GkColor(o.team):null; k.cap=!k.coach&&!gk&&same.filter(p=>p.role!=='G')[0]===o; return k; },
   parts:(k,C)=>{ const h=k.h, K=sc3Kit(k,C), shoe=k.coach?'#e5e7eb':['#f8fafc','#14181f','#f43f5e','#22d3ee','#facc15'][(h>>>2)%5], fold=k.gk?['arm','padcap']:k.coach?['glove','dark','padcap']:['glove','dark','sleeve'];
@@ -296,13 +296,13 @@ const SC3_LIFE={name:'soccer',top:7.05,pose:sc3Pose,life:sc3Life,paint:sc3Paint,
     if(!k.w||hair==='hairBun') fold.push('tie'); if(k.coach||!(k.w?h%2:(h>>>3)%5===0)) fold.push('band'); if(!k.coach) fold.push('cap');
     return {pal:{skin:k.skin,arm:k.skin,leg:k.coach?'#1b2130':k.skin,shoe,sole:shoe==='#14181f'?'#e8ecf1':'#1f2937',accent:K.trim,white:shoe==='#f8fafc'?'#cbd5e1':'#f8fafc',glove:'#f1f5f9',dark:k.gk||'#14181f',cap:teamColor('A'),hairShort:k.hair,hairBig:k.hair,hairTail:k.hair,hairBun:k.hair,hairBraid:k.hair,hairPuff:k.hair,tie:K.trim,band:K.trim},
       fold,shape:k.coach?(k.w?SC3_SHAPES.wcoach:SC3_SHAPES.coach):k.w?SC3_SHAPES.w:undefined,shapeKey:(k.coach?'coach':'')+(k.w?'w':''),shZ:k.w?.55:.62}; }};
-function sc3Lifelike(o){ const e=v3AthFigure(o,SC3_LIFE); e.gk=!!e.kit.gk; e.lab.center.set(.5,.1); const t=e.hd.getObjectByName('tail'); if(e.kit.w&&t) e.pony=t; return e; }
+export function sc3Lifelike(o){ const e=v3AthFigure(o,SC3_LIFE); e.gk=!!e.kit.gk; e.lab.center.set(.5,.1); const t=e.hd.getObjectByName('tail'); if(e.kit.w&&t) e.pony=t; return e; }
 // Where a ball is in the scene (its mesh inside its group, see sc3Place).
 const sc3BallAt=g=>{ const m=g.userData.sc3.m.position, p=g.position; return {x:p.x+m.x,y:p.y+m.y,z:p.z+m.z}; };
 const sc3NearBall=e=>{ let b=null, bd=1e9; for(const q of V3.objs.values()) if(q.g.userData.sc3&&q.g.visible){ const w=sc3BallAt(q.g), d=Math.hypot(w.x-e.g.position.x,w.z-e.g.position.z); if(d<bd){ bd=d; b=w; } } return b&&{...b,d:bd}; };
 // After the shared pose: what a real body adds. Hips open and shoulders turn against the kicking leg, the toe
 // points through a shot and the ankle locks for an inside-foot pass; hands go to the ball for throw-ins and saves.
-function sc3Life(e,s){ const a=e.act||{}, mv=s.mv||0, S=e.g.scale.x, ph=(s.ph||0)*2.6; let moving=false;
+export function sc3Life(e,s){ const a=e.act||{}, mv=s.mv||0, S=e.g.scale.x, ph=(s.ph||0)*2.6; let moving=false;
   // Hands: loose fists on the run, relaxed at rest.
   for(const i of [0,1]) e.hands[i].rotation.z=.18+.12*mv;
   if(mv>.05&&!a.k){ e.up.rotation.x+=.035*Math.sin(ph)*mv; e.legs.forEach((L,i)=>{ const c=Math.cos(ph+(i?Math.PI:0)); L.userData.ank.rotation.z-=.45*mv*Math.max(0,-Math.sin(ph+(i?Math.PI:0)))*(c>0?1:.4); }); } // toe-off
