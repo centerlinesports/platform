@@ -495,7 +495,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sendTeam', 'sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
@@ -787,7 +787,7 @@ for (const dev of DEVICES) {
     const a = await openApp(ctxA);
     // Device A turns sync on with a token from the Settings → Sync tab.
     await a.evaluate(() => openSettings('sync'));
-    await a.fill('#syTok', 'good-token');
+    await a.click('[data-act=swTab][data-v=adv]'); await a.fill('#syTok', 'good-token');
     await a.click('[data-act=syncOn]');
     await a.waitForFunction(() => syncOn() && syncState().last);
     ok(gists.size === 1 && [...gists.values()][0].public === false, 'one secret gist');
@@ -819,7 +819,7 @@ for (const dev of DEVICES) {
     const ctxC = await newCtx(opts); await ctxC.route('https://api.github.com/**', fake);
     const c = await openApp(ctxC);
     await c.evaluate(() => openSettings('sync'));
-    await c.fill('#syLink', 'Here you go: ' + link);
+    await c.click('[data-act=swTab][data-v=adv]'); await c.fill('#syLink', 'Here you go: ' + link);
     await c.click('[data-act=syncUseLink]');
     await c.waitForFunction(() => syncOn() && syncState().last);
     const cN = await c.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
@@ -1081,6 +1081,7 @@ for (const dev of DEVICES) {
     if (process.env.WEBGL) {
       await p.evaluate(() => { const e = STARTER_PACK.find(e => e.id === 'fd-flagpull'); G.drill = clone(e.drill); G.plan.drills.push(G.drill); G.settings.players3d = 'm'; renderAll(); document.querySelector('#camSeg [data-v="3d"]').click(); });
       await p.waitForFunction(() => V3.group && V3.objs.size, null, { timeout: 60000 });
+      ok(await p.evaluate(() => cam === '3d'), '3D fell back to Flat (a crash, not missing WebGL)');
       await p.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 60000 }); // Lifelike first, then Simple
       const look = () => p.evaluate(() => [...V3.objs.values()].filter(e => e.legs).map(e => [(e.flags || []).length, !!e.tail]));
       ok((await look()).every(([f, t]) => f === 2 && !t), 'boys with two flags');
@@ -1204,6 +1205,35 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 }
+
+// 🧊 3D view: a pass play opens on the 3D field, the ball leaves the ground on the throw, and the
+// goalposts are there. WEBGL=1 turns on software WebGL (slow, so CI leaves it off). Without WebGL the
+// app must fall back to Flat with its "can't show 3D" message; with WebGL a fall back to Flat is a
+// crash, and fails (a crash and "no WebGL" both land on Flat, so only WEBGL=1 tells them apart).
+await test('Mac', '🧊 3D view: field, goalposts, players, a pass in the air', async () => {
+  appVer = ''; guideEdit = ''; // serve the app as built (an earlier test may have changed it)
+  const b3 = await chromium.launch(process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
+  const ctx = await b3.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' }); // no first-install reload mid-test
+  await ctx.addInitScript(() => { try { localStorage.setItem('footballPlanner.playbook', '1'); } catch (e) {} });
+  const p = await openApp(ctx);
+  await p.evaluate(() => { const e = PLAYBOOK.pack.find(x => x.id === 'pp-slantflat'); const d = clone(e.drill); d.id = 'v3test'; const bk = db.plans.find(q => q.book); if (bk && plan !== bk) G.plan = bk; plan.drills.push(d); openDrill(d.id); });
+  await p.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
+  await p.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 60000 });
+  const s = await p.evaluate(() => ({ cam, toast: document.querySelector('#toast').textContent, err: V3.err }));
+  if (!process.env.WEBGL) { ok(s.cam === '3d' || /can’t show 3D|Could not load/.test(s.toast), JSON.stringify(s)); results.push('  – Mac: 3D checks skipped without WEBGL=1'); await b3.close(); return; }
+  ok(s.cam === '3d', '3D fell back to Flat (a crash, not missing WebGL): ' + JSON.stringify(s) + ' ' + p.errors.join('; '));
+  const g = await p.evaluate(() => { let posts = 0; V3.walls.traverse(m => { if (m.isMesh && m.material && m.material.color && m.material.color.getHexString() === 'facc15') posts++; });
+    const players = [...V3.objs.values()].filter(e => e.legs).length, qb = G.drill.objects.find(o => o.role === 'QB'), e = V3.objs.get(qb.id);
+    return { posts, players, want: G.drill.objects.filter(o => o.type === 'player').length, qbFig: !!(e && e.hd && e.tk) }; });
+  ok(g.posts >= 10 && g.players === g.want && g.qbFig, JSON.stringify(g));
+  // Play to the throw: the ball rises well off the grass.
+  await p.click('[data-act=animPlay]'); let top = 0;
+  for (let i = 0; i < 60; i++) { await p.waitForTimeout(100); const y = await p.evaluate(() => { const b = G.drill.objects.find(o => o.type === 'puck'); const e = V3.objs.get(b.id); return e ? e.g.position.y : 0; }); top = Math.max(top, y); }
+  ok(top > 2, 'ball never left the ground: ' + top);
+  await p.screenshot({ path: path.join(out, 'Mac-3d.png') });
+  ok(!p.errors.length, p.errors.join('; '));
+  await b3.close();
+});
 
 await browser.close();
 server.close();
