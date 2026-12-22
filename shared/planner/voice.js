@@ -141,9 +141,10 @@ G.hooks.drawer.push(voRenderRec);
 //   label     as written (F1)                 labels   the same as the player labels (Settings → Teams)
 //   num       "number 12"                     name     "Jake"
 //   labelName "F1 Jake"                       numName  "12 Jake"
-// A player with no number or name in the roster (or not linked to one) keeps F1. Only labels with a
-// digit are swapped (a lone "G" or "F" is too likely to be a normal letter), and a label two players
-// share (F1 on both teams) is left alone, since we can't tell which one the coach meant.
+// A player with no number or name in the roster (or not linked to one) keeps F1. Labels with a digit
+// (F1) and all-capital labels of 2 to 4 letters (LW, QB, CB) are swapped; a one-letter label (C, G)
+// is left alone, since it's too likely to be an ordinary letter or word. A label two players share
+// (F1 on both teams) is left alone too, since we can't tell which one the coach meant.
 export const VO_SAY=[['label','As written: F1'],['labels','Like player labels'],['num','Number: 17'],['name','Name: Jake'],['labelName','F1 Jake'],['numName','17 Jake']];
 const voSayMode=()=>VO_SAY.some(([k])=>k===G.settings.voiceSay)?G.settings.voiceSay:'label';
 const voFirstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
@@ -158,7 +159,7 @@ function voPlayerWords(o,mode){ const lab=playerLabel(o), r=rosterOf(o), num=r&&
     default: return lab; } }
 export function voPlayers(text,mode=voSayMode()){ if(mode==='label'||!G.drill) return text;
   const map=new Map(), dup=new Set();
-  for(const o of G.drill.objects||[]){ if(o.type!=='player') continue; const lab=playerLabel(o); if(!/\d/.test(lab)) continue; if(map.has(lab)) dup.add(lab); else map.set(lab,o); }
+  for(const o of G.drill.objects||[]){ if(o.type!=='player') continue; const lab=playerLabel(o); if(!/\d/.test(lab)&&!/^[A-Z]{2,4}$/.test(lab)) continue; if(map.has(lab)) dup.add(lab); else map.set(lab,o); }
   for(const d of dup) map.delete(d); if(!map.size) return text;
   const keys=[...map.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   return String(text).replace(new RegExp(`(?<![A-Za-z0-9])(${keys.join('|')})(?![A-Za-z0-9])`,'g'),k=>{ const w=voPlayerWords(map.get(k),mode); return w===k?k:w; }); }
