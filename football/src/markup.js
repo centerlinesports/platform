@@ -61,11 +61,15 @@ export function rinkMarkup(sfx,nets,r=0){
   if(F.grid){ let gr=''; for(let yd=0;yd<=g.len+20;yd++) gr+=`M${R1(X0+yd*YD)} ${Y0}V${Y1}`; for(let y=0;y<=H+.01;y+=YD) gr+=`M${X0} ${R1(Y0+y)}H${X1}`; s+=`<path d="${gr}" stroke="${LC}" stroke-width=".1" opacity=".22"/>`; }
   if(F.chalk) s+=`<defs><filter id="chalk${sfx}" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.8 1.2"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>`;
   s+=`<g${F.lo?` opacity="${F.lo}"`:''}${F.chalk?` filter="url(#chalk${sfx})"`:''}>`;
-  // Flag: the no-run zones (5 yards before each goal line and on each side of midfield), shaded
-  // and marked NO RUN, with the midfield line to gain drawn wider.
-  if(flag){ const z=Y(5), band=(x,wd)=>`<rect x="${R1(x)}" y="${Y0}" width="${R1(wd)}" height="${R1(H)}" fill="${LC}" fill-opacity=".13"/>`;
+  // Flag: the no-run zones (5 yards before each goal line and on each side of midfield): an amber
+  // band with slanted stripes and a solid edge (gray on the black and white scout card), marked
+  // NO RUN near each sideline so the players in the middle don't cover it, and turned to read upright
+  // on a phone and from behind the offense in 3D. The midfield line to
+  // gain is drawn wider.
+  if(flag){ const z=Y(5), NC=F.num?'#64748b':'#f59e0b', band=(x,wd)=>{ let t=''; for(let y=Y0;y<Y1+wd;y+=3.4){ const a=Math.min(wd,Math.max(0,y-Y1)), b=Math.min(wd,y-Y0); if(b>a) t+=`M${R1(x+a)} ${R1(y-a)}L${R1(x+b)} ${R1(y-b)}`; }
+      return `<rect x="${R1(x)}" y="${Y0}" width="${R1(wd)}" height="${R1(H)}" fill="${NC}" fill-opacity=".26"/><path d="${t}" stroke="${NC}" stroke-width=".7" stroke-opacity=".5"/><path d="M${R1(x)} ${Y0}V${Y1}M${R1(x+wd)} ${Y0}V${Y1}" stroke="${NC}" stroke-width="1.1"/>`; };
     s+=band(GLx,z)+band(E-z,z)+band(g.mid-z,2*z);
-    const nr=x=>`<text transform="translate(${R1(x)} ${R1(CY)}) rotate(-90)" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${Y(1.5)}" fill="${LC}" text-anchor="middle" dy=".35em" letter-spacing=".3" opacity=".75">NO RUN</text>`;
+    const nr=x=>[.28,.72].map(k=>`<text transform="translate(${R1(x)} ${R1(Y0+H*k)}) rotate(90)" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${Y(2)}" fill="#fff" stroke="#7c2d12" stroke-width=".8" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" dy=".35em" letter-spacing=".3">NO RUN</text>`).join('');
     s+=nr(GLx+z/2)+nr(E-z/2)+nr(g.mid-z/2)+nr(g.mid+z/2); }
   s+=`<rect x="${X0}" y="${Y0}" width="${R1(g.w)}" height="${R1(H)}" fill="none" stroke="${LC}" stroke-width=".7"/>`;
   // yard lines every 5 yards (the goal lines, and a flag field's midfield, a little wider)

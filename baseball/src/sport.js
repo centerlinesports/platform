@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the baseball-only controls are in ui.js.
 
 /* ================= sport pack: baseball ================= */
-export const APP_VERSION='2026.12.21.5';
+export const APP_VERSION='2026.12.21.19';
 // id names the saved data (IndexedDB 'baseballPlanner', localStorage 'baseballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 //
@@ -105,3 +105,7 @@ A "pass" line is a throw, "pitch" is a pitch to the catcher, "grounder" is a gro
     Adult:`Adult or college club players. A throwing program, infield and outfield practice, batting practice, then live situations or a scrimmage. Mixed skill levels, so keep patterns simple.`},
   // ✨ Plan a practice age chips: baseball says HS for the 15 to 18 group.
   ageLabels:{U16:'HS'}};
+// 🧊 3D view (shared/planner/view3d.js, baseball's ballpark in scene3d.js): the drawing's size in
+// units, no boards or goals, and scale .48 (units per foot of the shared figure × 1/1.25), so
+// players read from the stands at every field size. shine 0: grass is not glossy.
+export const SCENE3D={w:FL,h:FW,corner:0,boards:0,nets:[],scale:.48,shine:0};
