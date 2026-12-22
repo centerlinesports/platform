@@ -117,6 +117,10 @@ On iPhone and an iPad held upright, the panel always slides in from **☰**.
 ### The panel's screens
 The panel shows one screen at a time. It opens on the practice you're working on, and the court never moves.
 
+An 80-second video with a voice shows how the screens fit together, and it's also under **⋯ → Help → 🎬 Video tutorials**:
+
+@video tutorials/plans-panel
+
 | Screen | What's on it | How to leave it |
 |---|---|---|
 | **All plans** | Every practice, as a **☰ List** or a **📅 Calendar**, with **＋ New plan**. The **Playbook** tab is here too. | Tap a plan to open it. |
