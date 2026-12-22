@@ -64,9 +64,9 @@ export const MENU_SUBS={
   dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF'],
     // A phone held sideways hides the Snapshot row (landscape.js), so its Erase drawing moves here.
     ...(G.editMode&&matchMedia(LAND_MQ).matches?[['eraseLines','⌫','Erase drawing','Clear this drill (you can undo)']]:[])]],
-  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent'],['sendHelp','❓','How sending works','Link, team page, PDF or video']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
-  help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide'],['claudeLinks','💬','Drills from the Claude app','Ask Claude, tap its link']]]};
+  help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide'],['guide','📖','How it works','Pictures: sending, backups, sync, no signal'],['claudeLinks','💬','Drills from the Claude app','Ask Claude, tap its link']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
 const menuSubIt=k=>{ const [ic,l]=MENU_SUBS[k]; return `<button role="menuitem" aria-haspopup="menu" data-act="menuSub" data-v="${k}"><span class="mic">${ic}</span>${l}<span class="mchev" aria-hidden="true">›</span></button>`; };
 const menuSubList=k=>MENU_SUBS[k][2]().map(([a,ic,l,s])=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span><span class="msl">${l}${s?`<small>${s}</small>`:''}</span></button>`).join('');
@@ -255,6 +255,9 @@ export function titleTap(){ const now=Date.now(); if(now-G.tapT>1500) G.taps=0; 
 $('#title').addEventListener('click',titleTap); $('#title2').addEventListener('click',titleTap);
 G.lastTab='teams';
 try{ G.lastTab=localStorage.getItem(DBNAME+'.tab')||'teams'; }catch(e){}
+// What each 3D look is called in Settings (rig3d.js v3Looks lists the ones this sport has).
+const V3_LOOK_TEXT={game:'🎮 Game (painted uniforms, game-style skating)',lifelike:'Lifelike (rigged 3D body)',detailed:'Detailed (helmets, numbered jerseys)',simple:'Simple (fastest)',sport:'Lifelike (real build, painted uniforms)'};
+const looks3=()=>window.V3&&V3.looks?V3.looks():[];
 export const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,'Look'],['play','▶️','Playback'],['data','💾','Data & sync'],['ai','✨','AI key'],['lock','🔒','Lock']];
 // Tabs that became sections of another tab (Settings went from 7 tabs to 6 in v2026.12.19.x): tab, then the section to scroll to.
 export const STAB_ALIAS={center:['rink','centerSec'],sync:['data','syncSec']};
@@ -268,7 +271,9 @@ export function openSettings(tab){
   <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default ${TERM.center} color.</p><div class="mgrid">
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
-  </div>
+  </div>${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D jerseys</h4><p class="note" style="margin-top:0">A school or team name across the front of the jersey${SPORT.id==="hockey"?" (also on the 3D scoreboard)":""}. It starts as the team’s name. Pick a second color too, for stripes and numbers.</p><div class="mgrid">
+   <span>Team A</span><input type="text" id="sAw" value="${esc(t.A.word||t.A.name||'Team A')}" maxlength="14" placeholder="e.g. Team A"><input type="color" id="sAc2" value="${t.A.color2||'#ffffff'}">
+   <span>Team B</span><input type="text" id="sBw" value="${esc(t.B.word||t.B.name||'Team B')}" maxlength="14" placeholder="e.g. Team B"><input type="color" id="sBc2" value="${t.B.color2||'#ffffff'}"></div></div>`:''}
   <div data-feat="roster"><h4>Roster</h4><p class="note" style="margin-top:0">${rosterAll().length?`<b>${rosterAll().length}</b> players`:'No players yet'}. Add names, numbers and positions${LINE_SETS.length?', and set your lines,':''} in 👥 Team. Then select a player on the ${TERM.surface} and pick a name, or use <b>Assign roster names</b>${LINE_SETS.length?' or <b>🏒 Use lines</b>':''} in the Plans panel. Names stay on this device; drill links never include them.</p>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn pri" data-act="team" data-v="players">👥 Open Team</button></div>
   <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option><option value="jerseyPos">Number + position (12F)</option><option value="jerseyPosName">Number + position + name</option></select></div></div></div>
@@ -288,9 +293,12 @@ export function openSettings(tab){
   <p class="note" data-feat="hl" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
   <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>
   ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
-   <span>Players</span><select id="sLook3d"><option value="lifelike">Lifelike (rigged 3D body)</option><option value="detailed">Detailed (helmets, numbered jerseys)</option><option value="simple">Simple (fastest)</option></select>
-   <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select></div>
-  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Plain arena or Simple players.</p></div>`:''}</div>
+   ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
+   ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
+   <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
+   <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
+   ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}</div>
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -300,11 +308,15 @@ export function openSettings(tab){
   $('#sLab').value=G.settings.labelMode||'role';
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
-  const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value; G.settings.fx3d=$('#sFx3d').value!=='off'; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+  const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value; if($('#sAw')){ for(const k of ['A','B']){ const w=$('#s'+k+'w').value.trim(); t[k].word=w===t[k].name?'':w; const c2=$('#s'+k+'c2'); if(c2.dataset.set) t[k].color2=c2.value; } }
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value||G.settings.look3d; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value||G.settings.face3d; if($('#sWho3d')) G.settings.players3d=$('#sWho3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); V3.bar&&V3.bar(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
-  if($('#sLook3d')){ $('#sLook3d').value=['lifelike','detailed','simple'].includes(G.settings.look3d)?G.settings.look3d:'lifelike'; $('#sFx3d').value=G.settings.fx3d===false?'off':'on'; for(const id of ['#sLook3d','#sFx3d']) $(id).addEventListener('change',upd); }
+  if($('#sLook3d')){ $('#sLook3d').value=looks3().includes(G.settings.look3d)?G.settings.look3d:looks3()[0]||''; $('#sFx3d').value=G.settings.fx3d===false?'off':'on';
+    $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor';
+    if($('#sWho3d')) $('#sWho3d').value=(V3.who.find(w=>w[0]===G.settings.players3d)||V3.who[0])[0];
+    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sWho3d']) $(id)&&$(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
+  if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
   for(const f of G.hooks.settings) f();
 }
@@ -372,6 +384,50 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.21.28',only:'football',items:()=>[
+    '🧍 Lifelike players in 🧊 3D: helmets, pads, builds and numbers that fit each position, painted uniforms with your team’s name, linemen in a stance, throws with a step and two-handed catches. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
+    '🚩 Flag players and ♂ boys, ♀ girls or ⚥ mixed teams are in the Lifelike look too: shorts, a flag belt and no helmet in flag.']},
+  {v:'2026.12.21.28',only:'basketball',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D court with 10-foot hoops. Players dribble, pass, screen and shoot, and shots arc into the net.',
+    '🧍 Lifelike players in 🧊 3D: jerseys with your team’s name and numbers, hands that grip the ball, dribbles, jump shots and layups. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
+    '♀ Women, men or mixed players in the Lifelike look, with ponytails, buns, braids and more: tap ♂ Men in the 3D bar, or pick it in ⚙︎ Settings → Playback → 🧊 3D view.']},
+  {v:'2026.12.21.24',only:'lacrosse',items:()=>[
+    '♂ Men, ♀ Women or ⚥ Mixed players in the 3D view: tap the button in the camera bar. Men and Women also switch to their own field lines, and in Mixed the even numbers are women. The 🥍 button now changes only the field lines.']},
+  {v:'2026.12.21.23',only:'lacrosse',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with real goals and nets. Players cradle, pass, catch, scoop, dodge and shoot with their sticks, and the ball flies from pocket to pocket. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
+    '🥍 Boys, Girls or Both: tap the button at the end of the camera bar to change the field lines, the gear and the stick lengths together.']},
+  {v:'2026.12.21.22',only:'soccer',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with full-size goals and nets. Passes roll, corners and crosses fly in an arc, and players kick, head, throw in and dive. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
+    '⚥ Mixed, ♀ Women or ♂ Men players in the 3D view: tap the button at the end of the camera bar.']},
+  {v:'2026.12.21.21',only:'football',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any play on a 3D field with real-size goalposts. Players snap, throw, catch, tuck and block, and the ball flies in real arcs. Watch from 📺 TV, End, 🏈 QB, Top or 👁 Player.',
+    '🚩 Flag football: pick ⚙︎ Settings → Look → Field size → 🚩 Flag football. New plays start on the flag field, ＋ Play and 📚 Play pack open on flag, and the 3D players wear flag belts. 38 flag plays for 5v5 and 7v7, playbooks by age, 13 flag drills and three flag practices.',
+    'No-run zones are striped amber. When the ball starts in one, This play → Field says it has to be a pass, and turns red if the play looks like a run.',
+    '♂ Boys, ♀ Girls or ⚥ Mixed players in the 3D view, in flag and tackle: tap the button at the end of the camera bar. In flag, defenders pull the flags.']},
+  {v:'2026.12.21.19',only:'baseball',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play in a ballpark that fits your field size, with a mound, bags, fences with distances, foul poles, dugouts and a scoreboard. Pitchers wind up, batters swing, ground balls hop, fly balls hang and runners slide. Watch from 📺 TV, 1B side, 🧤 Catcher, CF, Top or 👁 Player.',
+    '🥎 Softball in 3D: tap ♂ Men in the 3D camera bar for ♀ Women, who play on the softball field with a yellow ball and windmill pitching, or ⚥ Mixed, which keeps your field.']},
+  {v:'2026.12.21.17',items:()=>[
+    '📖 How it works: ⋯ → 💬 Help → 📖 How it works has short picture guides, one tab each: 📤 sending a practice to your team (link, team page, PDF, video; players need no app or account), 💾 where your plans live and how not to lose them, 🔄 the ways to sync, 📵 what works with no signal at practice, ✨ AI choices and who pays, and 👪 what parents can see. ⋯ → 🔗 Share → How sending works, and “How does sending work?” in the Share plan and Parent & player windows, open the sending page.']},
+  {v:'2026.12.21.16',items:()=>[
+    '🔄 Sync has two tabs in ⚙︎ Settings → 💾 Data & sync. 🟢 Simple needs no account: 🔢 a sync code you type on each device (coming soon), ☁️ save a sync file to iCloud Drive and open it on the other device, or 📁 export and import a file. 🛠 Advanced has GitHub sync, as before.']},
+  {v:'2026.12.21.15',items:()=>[
+    '📤 Send to team (⋯ → 🔗 Share, or ⋯ on This plan): send the practice to your players as a link, the one-page PDF, or one video of every drill playing (a title card, then each drill’s card and the drill moving). Add a message, then tap 📤 Send to pick Messages, Mail or a team chat. On a computer that can’t share files, ⬇︎ Save downloads it and copies the message.']},
+  {v:'2026.12.21.14',only:'hockey',items:()=>[
+    '🦵 New 3D goalie leg pads in the 🎮 Game look: smooth pro-style pads in your team colors that curve over the skates. Goalies also stand in a deeper, knees-bent stance, facing the shooter.']},
+  {v:'2026.12.21.12',only:'hockey',items:()=>[
+    '🪖 New 3D helmets in the 🎮 Game look: a vented helmet with the player’s number on both sides and the back, a clear visor and a chin strap. For youth teams, ⚙︎ Settings → Playback → Face guard puts a full cage on it.',
+    '🥅 New 3D goalie mask: a pro-style shell with a long chin, a cat-eye cage, a strapped backplate and a clear throat guard, painted in your team colors with the goalie’s number.',
+    '🧤 New 3D goalie gloves: the blocker faces the shooter, upright in front of the stick hand, and the catcher is a real trapper with a deep pocket, a laced web you can see through and a wide cuff. Both carry the goalie’s number.',
+    '🔝 In 🧊 3D, the Top view no longer has the hanging lights and scoreboard in front of the players.']},
+  {v:'2026.12.21.10',only:'hockey',items:()=>[
+    '🎮 Game look in 🧊 3D: game-style players with painted uniforms (number, name bar, sleeve numbers), a V-stride with crossovers, hockey stops with ice spray and skate marks, wrist, snap and slap shots and one-timers with a flexing stick, and pass catches. Tap 🧍 to switch looks; set Quality and Face guard (visor, cage, none) in ⚙︎ Settings → Playback.',
+    '🏟 3D scoreboard: the clock starts when the drill plays, and a shot that goes in shows GOAL! and counts for the shooter’s team.',
+    '🧑‍🏫 The coach is on the ice in a track jacket with a clipboard and whistle. Put your school’s name on the jerseys in ⚙︎ Settings → Teams → 🧊 3D jerseys (for example VALOR; it starts as the team name).',
+    '👥 In 🧊 3D, Player labels that include names now show the first name below the label, as on the flat rink.']},
+  {v:'2026.12.21.9',items:()=>[
+    'Safety check for shared links: drill, plan and team links from other people are checked so they can only ever hold a drill, never code. A new test opens booby-trapped links in every planner on every change.',
+  ]},
   {v:'2026.12.21.6',items:()=>[
     '🎲 Vary: a line a player moves along can change a little on each run, so the drill looks less robotic. Select the line, then ⋯ More → 🎲 Vary → Subtle or Lots. The start and end stay put, so passes still connect. 🎲 New look replays it with new paths, and 📌 Keep this look saves one you like. The line you drew never changes (🔵 Coach and 🟣 Pro).']},
   {v:'2026.12.21.5',items:()=>[

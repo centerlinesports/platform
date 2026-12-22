@@ -1,6 +1,7 @@
 name: Old plans import tests
 # Every sport planner must open every plan file, saved plan and share link an earlier version wrote.
-# Imports the frozen files in shared/planner/tests/old-plans/ into every sport (see old-plans.mjs).
+# Imports the frozen files in shared/planner/tests/old-plans/ into every sport (see old-plans.mjs),
+# then opens booby-trapped drill/plan/team links in every sport (link-safety.mjs).
 on:
   pull_request:
     paths: ['shared/**', 'hockey/**', 'soccer/**', 'football/**', 'basketball/**', 'lacrosse/**', 'baseball/**', 'volleyball/**', '.github/workflows/old-plans-tests.yml']
@@ -28,6 +29,12 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node old-plans.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SOURCE: ${{ matrix.source }}
+      - name: Booby-trapped share links run no code (link-safety.mjs)
+        if: always()
+        run: node link-safety.mjs
         env:
           BROWSER: ${{ matrix.browser }}
           SOURCE: ${{ matrix.source }}

@@ -119,7 +119,7 @@ The panel has three sections: **Practice plans**, **This plan** and **This drill
 
 ### Plans
 - **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (90 min high school practice, 60 min youth practice, 45 min flag football), or a **⭐ starter practice by age** (see below).
-- **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **Flag** (45 min fun and fundamentals), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
+- **⭐ Starter practices by age:** nine whole practices made of the starter drill pack, with every drill drawn and animated: **🚩 Flag** for ages 5–8 (45 min), 9–12 (60 min) and 13 and up (90 min), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top, and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
@@ -188,13 +188,13 @@ Pick your field in **⚙︎ Settings → 🏈 Look → Field size** (under the f
 | **College** | Full field, hash marks 60 ft (20 yards) from each sideline, 40 ft apart |
 | **NFL** | Full field, hash marks 70 ft 9 in from each sideline, 18 ft 6 in apart (the width of the goalposts) |
 | **8-man / youth** | 80 yards between the goal lines and 40 yards wide, with 10-yard end zones and hash marks 15 yards in |
-| **Flag** | 70 × 30 yards (a 50-yard field and two 10-yard end zones). The **NO RUN** zones, 5 yards before each goal line and 5 yards on each side of midfield, are shaded. No goalposts or hash marks |
+| **🚩 Flag football** | 70 × 30 yards (a 50-yard field and two 10-yard end zones). The **NO RUN** zones, 5 yards before each goal line and 5 yards on each side of midfield, are striped amber. Also turns on [flag football mode](#flag-football). No goalposts or hash marks |
 
-High school, College and NFL change the hash marks on every full-size play right away. 8-man and Flag set the field that **new blank plays and drills** start on.
+High school, College and NFL change the hash marks on every full-size play right away. 8-man and Flag football set the field that **new blank plays and drills** start on.
 
 **Each play keeps its own size.** To change one play, open it and use **This drill (This play) → Field: Full / 8-man / Flag**. The players and lines move to fit: the ball stays the same distance from the goal line it attacks, and everyone keeps their place across the field, squeezed or stretched to the new width. **Undo** puts it back. Plays you drew before this version stay on the full field.
 
-**Flag plays:** the 11 flag formations in **＋ Play → Flag** and the flag plays in **📚 Play pack** (the Flag 5v5 and 7v7 playbooks) are drawn on the flag field, on the **Full** view so you see the whole field. Routes keep their real depth in yards and stay inside the sidelines.
+**Flag plays:** the 16 flag formations in **＋ Play → Flag** and the flag plays in **📚 Play pack** (the 🚩 playbooks) are drawn on the flag field, on the **Full** view so you see the whole field. Routes keep their real depth in yards and stay inside the sidelines.
 
 Share links and the drill exchange carry each play's field size. ✨ AI drills are drawn on a full field.
 
@@ -451,9 +451,27 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
-| **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the sideline at the 50, like a TV broadcast. **Short side** shows it from behind the right-hand end zone, looking up the field, so an attack comes toward you. |
+| **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the sideline at the 50, like a TV broadcast. **Short side** shows it from behind the right-hand end zone, looking up the field, so an attack comes toward you. **3D** shows the play on a 3D field (see **3D view** below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Half** and **Red zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+
+### 3D view
+
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the play on a 3D field: the field and your lines on the grass (yard lines, numbers and the hash marks for your field size: high school, college, NFL, 8-man or flag), goalposts at their real sizes on the end lines (none on a flag field), orange pylons, a track, stands with a press box and light towers, and players in helmets and pads (flag belts, no helmets or pads, in flag football) in your team colors with their labels (QB, WR1, OL…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+
+- **The ball flies in real arcs.** The snap comes back low (straight up into the hands under center, a short low throw to the shotgun), a handoff stays at belly height, a pitch floats, a pass rises and drops into the receiver's hands (a 40-yard throw peaks around 20 feet), and kicks hang high. A ball nobody catches lands on the grass.
+- **Players play the ball.** Linemen sit in a three-point stance before the snap and fire out after it; the center snaps between his legs; the quarterback waits under center or in the gun, winds up by his ear and throws over the top; handoffs are a reach and a pocket; receivers reach up as the ball arrives; ball carriers tuck it; blockers drive their hands; the kicker swings a leg through.
+- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
+  - **Lifelike** (the default): real builds (big linemen, lean receivers and defensive backs), helmets with face masks and your team's initial, shoulder pads, gloves, striped pants and socks, cleats, and painted uniforms in your team color. The number and last name come from **👥 Team roster**; with no roster, players wear made-up numbers that fit their position (a center in the 50s, receivers in the 80s). Linemen put a hand on the grass, the quarterback steps into the throw, receivers reach for the ball with both hands, and blockers get their hands on the man in front.
+  - **Simple:** the basic figures. The lightest choice for an older phone.
+- **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. It starts as the team's name. Type another (up to 14 letters, like VALOR) and pick a second color for the numbers and stripes.
+- **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low). Auto picks Medium on phones.
+- **♂ Boys / ♀ Girls / ⚥ Mixed:** tap the button at the end of the camera bar to pick who is playing, in flag and tackle, in both looks. This device remembers it. The same choice is in **⚙︎ Settings → Playback → 🧊 3D view → Who is playing**. Girls in helmets have a ponytail or a braid out the back.
+- **Flags:** in flag football a flag hangs from each hip and trails behind on the run. A defender who reaches the ball carrier pulls one and holds it up.
+- **Cameras:** **📺 TV** (from the press box side), **End** (from behind the offense), **🏈 QB** (ride along with the quarterback), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
+- Dummies, bags, sleds, ladders, hurdles, markers, poles and goalposts you place show in 3D too. **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
+
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). The first time you open 3D it loads the 3D engine (about 170 KB) and the player model (about 560 KB), then works offline.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the field to edit automatically resets the animation.
 
@@ -556,7 +574,7 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 The library keeps drills you use again and again, separate from any plan. It also comes with a **⭐ starter pack** of drills.
 
 ### The starter pack
-The app comes with 34 ready-made football drills, all drawn and animated, with coaching points in the notes:
+The app comes with 47 ready-made football drills, all drawn and animated, with coaching points in the notes:
 - **Quarterbacks:** 3- and 5-step drops, shotgun snap-set-throw, rollout throws, play-action fake and boot.
 - **Receivers:** release vs press, route tree on air, sideline toe-tap catches, stalk block, catching gauntlet.
 - **Running backs:** handoff mesh, ball security gauntlet, jump cut, pass protection vs a blitzer.
@@ -566,7 +584,8 @@ The app comes with 34 ready-made football drills, all drawn and animated, with c
 - **Defensive backs:** backpedal and break (W drill), press jam and run, high-point the ball.
 - **Tackling:** form fit, angle tackling to the sideline, a 3-station tackling circuit.
 - **Special teams:** long snap and punt, kickoff coverage lanes, snap-hold-kick, catching punts.
-- **Flag, fun and conditioning:** flag pulling, sharks and minnows with flags, gassers.
+- **🚩 Flag:** break down and pull, pull gauntlet, mirror and pull 1 on 1, chase to the sideline, rush from 7 yards, snap and go for the center, handoff timing, 1 on 1 routes, zone drops, no-run zone 3 on 3, flag tag, sharks and minnows, and a 5v5 drive.
+- **Conditioning:** gassers.
 
 Each is tagged by position, skill and age (U8, U10, U12, U14, High school, Flag). In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap a tag such as **Linebackers** or **U10** to narrow the list. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
@@ -604,7 +623,40 @@ Plans are saved **on the device you're using**, in that browser's database. Your
 To learn which features coaches actually use, the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (for example "run practice" or "bench mode"). Only the feature's name is counted: never your plans, drills, roster, names or anything you type. No cookies, nothing about you is stored, nothing follows you to other sites, and browsers set to **Do Not Track** are never counted. Untick **⚙︎ Settings → 💾 Data & sync → 📊 Count which features are used** to stop it on a device. To turn counts off for every page and app on the site on this device, use the switch on the [Privacy page](https://centerlinesports.app/privacy/#counts).
 
 ### Sync between devices (optional)
-Sync keeps your plans the same on your Mac, iPad and iPhone without exporting files. It uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between. Your plans are **encrypted on the device** before they leave it, so GitHub only ever stores scrambled data.
+Sync keeps your plans the same on your Mac, iPad and iPhone. **⚙︎ Settings → 💾 Data & sync → 🔄 Sync between devices** has two tabs:
+
+| Tab | Way | Automatic? | Account needed |
+| --- | --- | --- | --- |
+| 🟢 **Simple** | 🔢 **Sync code** (recommended) | Yes | None |
+| 🟢 **Simple** | ☁️ **iCloud Drive** | Tap to save | Your Apple ID |
+| 🟢 **Simple** | 📁 **Manual** (export & import) | No | None |
+| 🛠 **Advanced** | 🐙 **GitHub Gist** | Yes | Free GitHub account |
+| 🛠 **Advanced** | **Sync server** address | (for sync codes) | Your own Cloudflare account |
+
+Only one automatic way (sync code or GitHub) can be on at a time. Whichever you use, plans are **encrypted on the device** before they leave it, so the server in between only ever stores scrambled data.
+
+#### 🔢 Sync code (Simple)
+1. On your first device, tap **Start a sync code**. A code like `7KQ2-M9XA-C4B0-TPSH` appears.
+2. On each other device, open the app, go to **⚙︎ Settings → 💾 Data & sync**, tap **I have a code**, type the code and tap **Join**. Capitals, spaces and dashes don't matter.
+3. That's it: plans, library drills and templates now sync by themselves, as GitHub sync does (see the list below). One code works in every Center Line planner.
+
+- **Copy code** shows the code again on any synced device. Keep it to yourself: anyone with the code can see and change your synced plans.
+- A typo says "No synced plans for that code" instead of starting an empty sync.
+- After an edit, a sync code waits about 20 seconds before it sends, so a burst of edits goes up together. Leaving the app sends right away.
+- **Turn off on this device** stops it on that device. **🛠 Advanced → Delete my synced data from the server** removes the synced copy from the server.
+- How it stays private: the code never leaves your device. The app turns it into an encryption key and a separate box number. The sync server only sees the box number and scrambled data, and can't work out the code from them.
+- If the card says **Coming soon**, the sync server isn't switched on yet. Use iCloud Drive, Manual or GitHub until it is.
+
+#### ☁️ iCloud Drive (Simple)
+- **Save to iCloud Drive** saves one sync file (`<sport>-planner-sync.json`, the same as **Export all plans**). On iPhone and iPad tap **Save to Files → iCloud Drive** and replace the old file. On a Mac choose your **iCloud Drive** folder.
+- On the other device, tap **Open from iCloud Drive** and pick that file. New and changed plans come in; plans already there are kept, and the app asks before replacing one that differs.
+- Each save also counts as your backup.
+
+#### 📁 Manual (Simple)
+**Export all plans**, send the file by AirDrop, Messages or email, then **Import plans** on the other device. The file is also your backup.
+
+#### 🐙 GitHub Gist (Advanced)
+GitHub sync uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between.
 
 **Turn it on (first device):**
 1. Sign in at github.com (a free account is fine) and open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
@@ -644,6 +696,21 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 **Old plans always open.** A plan or backup file from any earlier version of the app imports with everything in it. If the app has since dropped something a drawing used (a line type or a piece of gear), that line shows as a plain line and that item as a text label with its old name, so you can see where it was and redraw it. Nothing is deleted.
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
+
+### 📤 Send to team: link, PDF or video
+Send today's practice to your players before they arrive, by text, email or a team chat:
+1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** on **This plan → 📤 Send to team**).
+2. Pick how players get it:
+   - **🔗 Link:** opens in any browser and plays every drill. Nothing to download. (The same link as Share plan link, below.)
+   - **📄 PDF:** the whole plan on one page with diagrams, times and notes (the same file as 📄 Practice as PDF). Easy to print.
+   - **🎬 Video:** every drill playing, one after another, in **one** video: a title card, then for each drill a card with its name, time, minutes and notes, then the drill moving, and a "See you at practice!" card at the end. The window shows about how long it will be.
+3. Change the **Message** if you like. It starts as the sport, date, start time and plan name, and it goes along with the link or file. The app remembers your message for this plan on this device.
+4. Tap **📤 Send link**, **Make PDF** or **Make video**.
+   - A link opens the Share sheet straight away.
+   - A PDF or video is made first, then a **✅ ready** window shows it (you can play the video there). Tap **📤 Send** to open the Share sheet and pick Messages, Mail, AirDrop or a team chat. (iPhone and iPad only open the Share sheet right after a tap, so making the file and sending it are two taps.)
+   - Where the browser can't hand files to other apps (Chrome or Firefox on a computer), you get **⬇︎ Save** instead: it downloads the file and copies your message, ready to paste into an email with the file attached.
+
+Making the video plays each drill once while it records, so it takes about as long as the video runs. Keep the screen open; **Cancel** stops it. It uses the speed set on the play bar (1×, 2×…), and it is an MP4 where the browser can record one (Safari, recent Chrome), otherwise WebM. Drill sounds are not in the whole-practice video. Your roster names, attendance and other plans are never in the link, PDF or video.
 
 ### Share a whole plan by link
 Send a whole practice to another coach, an assistant, or your players, with no file and no account:
@@ -755,7 +822,7 @@ The 🏈 Playbook shows at every level: it is the heart of this app.
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **🏈 Look** | Field style pictures, **Field size** (High school, College or NFL hash marks, 8-man, Flag), item size, print style, field direction, **Plans panel** (Button or Auto-hide), and the **Center logo** logo, team name or initials, colors, your own image |
 | **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
-| **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices**: turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
+| **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices** with 🟢 **Simple** (sync code, iCloud Drive, manual) and 🛠 **Advanced** (GitHub: setup link, Sync now, sync key, change token; your own sync server). See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). 🟣 Pro: or **Claude app: copy and paste, no key**. |
 | **🔒 Lock** | Password lock |
 
@@ -825,7 +892,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **The wrong player moves:** select the line and set **Moves:** to the right player or ball.
 - **A pass doesn't move the ball:** make sure the pass starts where the ball is at that moment (the end of the snap, handoff, or ball carrier line), or set **Moves:** to the ball.
 - **Items too small on iPhone:** turn the phone sideways, use **Half** or **Red zone**, or set **Item size → Large**.
-- **Plans missing on another device:** turn on sync (Settings → 💾 Data & sync), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
+- **Plans missing on another device:** turn on sync with a sync code (Settings → 💾 Data & sync → 🟢 Simple), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
 - **Plans disappeared:** clearing Safari's website data deletes saved plans, and Safari can clear a site's data after 7 days without a visit in a Safari tab. Keep a backup with **Export all plans** (the app reminds you). Using the Home Screen app instead of a Safari tab avoids the 7-day rule.
 - **Screen turns off during practice:** see the note in [Run practice mode](#10-run-practice-mode) about Auto-Lock.
 - **Video button says the browser can't record:** use Safari or Chrome.
@@ -836,6 +903,17 @@ The password is stored only on that device. It keeps out casual edits but is not
 **"Your saved plans didn't open this time."** The browser was slow to open the app's storage. Nothing is lost: tap **Reload**. Until they load, the app is view only and saves and syncs nothing, so it can't write over your plans.
 
 **A private window starts empty.** Safari and Chrome private windows throw away everything the app saved (plans, library, settings, your AI key) when the window closes. Use a normal window or the Home Screen / Dock app for plans you want to keep.
+
+### 📖 How it works (picture guides)
+Choose **⋯ → 💬 Help → 📖 How it works** for short picture pages, one per topic. Tap a tab at the top to switch:
+- **📤 Sending:** the four ways to send a practice to your team (plan link, 👪 team page, PDF, video), what players see, and which work with no signal. Players need no app and no account. **⋯ → 🔗 Share → How sending works** opens this page, and so does **How does sending work?** in the Share plan and Parent & player windows.
+- **💾 Your plans:** where plans are saved (on this device, in this browser), how to back up, and the ways plans get lost (private windows, clearing website data, Safari vs. the Home Screen app).
+- **🔄 Sync:** the ways to keep the same plans on your iPhone, iPad and computer (sync code, iCloud Drive, manual, GitHub).
+- **📵 No signal:** what works with no internet at practice, what needs it, and what to do before you leave home.
+- **✨ AI:** no AI, your own key, or your Claude app: who pays and what each needs.
+- **👪 Parents:** what families can and can't see on a link or the team page.
+
+The pages work offline, and their buttons go straight to the feature (for example **Share plan link** or **Export all plans**).
 
 ### Ask a question (help chat)
 Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Help → Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*
@@ -1029,24 +1107,24 @@ The Playbook starts with a few sample plays (Trips Right 92 Slant, Gun Mesh, I R
    - **Offense** (31 formations): **Shotgun** (2x2, Trips, Trey, Bunch, Twins, Split Backs, Wing), **Pistol** (Pistol, Doubles, Trips, Wing), **I formation** (I-Form, Offset I strong and weak, I Twins, I Tight, Power I), **Singleback** (Singleback, Doubles, Trips, Bunch, Wing), **Empty** (Empty, Quads, Bunch) and **Pro and youth** sets (Pro Set, Wing-T, Flexbone, Double Wing, Wishbone, Goal line Jumbo).
    - **Defense** (13 fronts, each shown against a shotgun offense): 4-3, 4-3 Over, 4-3 Under, 46 Bear, 4-2-5 Nickel, Dime, 3-4, 3-3-5 Stack, 4-4, 5-3, 5-2, 6-2 and Goal line 6-3-2.
    - **Special teams**: Punt, Field goal / PAT, Kickoff, Kick return and Punt return (kickoffs and returns open on the full field).
-   - **Flag**: 5v5 (Spread, Trips, Bunch, Stack, Offset Back and a 1-rush defense) and 7v7 (Doubles, Trips, Bunch, Empty and a Cover 2 defense). See [Flag football](#flag-football).
+   - **Flag**: 5v5 (Spread, Trips, Bunch, Stack, Offset Back, I Back, Tight, and 1-rush, 2-rush and man defenses) and 7v7 (Doubles, Trips, Bunch, Empty, and Cover 2 and man defenses). See [Flag football](#flag-football).
    **Blank field** starts with nothing.
 3. The players line up. Draw the routes, blocks, motion, handoffs and passes with the usual tools (see [7. Drawing lines](#7-drawing-lines)), or use **↗ Route** and **🧱 Blocking** (below). Steps set the order, just like a drill.
 
 You can also tap **✨ Describe or 📷 photo of a play**: type the play in words ("Trips right, Z runs a slant, H to the flat") or take a picture of a whiteboard, and AI draws it as a new play (this needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
 
 ### Play pack and playbooks by age
-**＋ Play → 📚 Play pack** (also at the bottom of the play list) has 68 ready-made plays, each drawn, animated and with coaching notes:
+**＋ Play → 📚 Play pack** (also at the bottom of the play list) has 94 ready-made plays, each drawn, animated and with coaching notes:
 - **Runs:** inside zone (gun, trips, pistol), iso, power, counter, outside zone, toss, dive, QB sneak, QB draw, jet sweep, Wing-T buck sweep and trap, Double Wing power, Flexbone rocket toss.
 - **Passes:** four verticals, smash, slant-flat, curl-flat, mesh, stick, flood, levels, dagger, drive, Y-cross, bunch triangle, quick hitches, quads flood, play-action boot and post, sprint out.
 - **Screens and RPOs:** RB screen, WR tunnel screen, bubble, zone-bubble RPO, zone-glance RPO.
 - **Defense:** Cover 0 blitz, Cover 1, Cover 2, Tampa 2, Cover 3, Cover 4 (quarters), 3-4 fire zone, 3-3-5 stack, 5-2 and 6-2 goal line.
 - **Special teams:** spread punt, kickoff, kick return, field goal and punt return.
-- **Flag:** eleven 5v5 and 7v7 plays and two flag defenses.
+- **🚩 Flag:** 26 plays for 5v5 and 12 for 7v7, including six flag defenses and plays for the no-run zones. See [Flag football](#flag-football).
 
-Search the pack or tap a filter (Run, Pass, Screen, RPO, Play action, Defense, Special teams, Flag), then **＋ Add** to copy a play into your Playbook. A play you already added shows **✓ Added**. Your copy is yours to change; the pack itself never changes your plays.
+Search the pack or tap a filter (Run, Pass, Screen, RPO, Play action, Defense, Special teams, Flag, Flag 5v5, Flag 7v7, No-run zone), then **＋ Add** to copy a play into your Playbook. A play you already added shows **✓ Added**. Your copy is yours to change; the pack itself never changes your plays.
 
-**Playbooks by age** add a whole set in one tap: **Flag (5v5, ages 5–8)**, **8U tackle**, **10U**, **12U**, **14U / middle school**, **High school** (every 11-player play in the pack) and **7v7 passing / flag**. Plays you already have are skipped, so you can start with 10U and add 12U later.
+**Playbooks by age** add a whole set in one tap: **🚩 Flag 5v5, ages 5–8**, **ages 9–12** and **all plays**, **8U tackle**, **10U**, **12U**, **14U / middle school**, **High school** (every 11-player play in the pack) and **🚩 Flag 7v7, girls and boys**. Plays you already have are skipped, so you can start with 10U and add 12U later.
 
 ### Routes from the route tree
 *↗ Route and 🧱 Blocking show at the 🔵 Coach and 🟣 Pro levels. The 📚 Play pack, playbooks by age and the ⭐ starter drill pack show at every level.*
@@ -1068,7 +1146,16 @@ Tap the center, any lineman or a tight end on the line, then **🧱 Blocking**. 
 Their old blocks in that step are replaced. Drag any block afterwards to fine-tune it. Undo takes the whole call back.
 
 ### Flag football
-The **Flag** tab in **＋ Play** has 5v5 (center, QB and three) and 7v7 (center, QB and five) formations, and the play pack has flag plays and defenses, with rushers starting 7 yards back. They use the regular field; flag fields are smaller, so draw near the middle. No blocking is drawn in flag plays. Check your league's rules (no-run zones, rush lines, handoffs) before using a play.
+**Coach a flag team? Turn on flag mode:** **⚙︎ Settings → 🏈 Look → Field size → 🚩 Flag football**. New blank plays start on the flag field, **＋ Play** opens on its **Flag** tab, **📚 Play pack** opens on the flag plays, and the 3D players wear flag belts on every drill. Your tackle plays stay as they are; pick High school, College or NFL to go back.
+
+- **Formations:** 5v5 (center, QB and three) and 7v7 (center, QB and five), with rushers starting 7 yards back.
+- **Plays:** hitches, slants, mesh, flood, smash, levels, deep balls, a wheel and a swing to the back; handoffs up the middle, wide, on a jet and on a reverse; a fake handoff; and defenses with one rusher, two rushers, zone and man. No blocking is drawn.
+- **No-run zones:** striped amber with **NO RUN** on them. When the ball starts in the 5 yards before midfield or the goal line, every play has to be a pass, so **This play → Field** shows a reminder, and turns red if the play looks like a run. The pack has plays made for these spots (filter **No-run zone**).
+- **The center can catch:** on the flag field the center gets **↗ Route** like everyone else.
+- **Practices:** **＋ New plan** has three ⭐ flag practices: ages 5–8 (45 min), 9–12 (60 min) and 13 and up (90 min).
+- **3D:** no helmets or pads, a flag on each hip, and ♂ Boys, ♀ Girls or ⚥ Mixed players.
+
+Leagues differ on no-run zones, how many can rush, handoffs, pitches and screen blocks, so check your league's rules before using a play.
 
 ### This play
 Under the play list, **This play** has:

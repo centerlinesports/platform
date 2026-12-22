@@ -9,7 +9,7 @@ import { FIELD_STYLES, ballMarkup, centerInner, defaultSize, fieldKey, geom, lin
 import { closeModal, colorRowH, openModal } from '../../shared/planner/menu.js';
 import { FP_BLOCKS, FP_ROUTES, fpBlockPlan, fpLinemen, fpLn, fpMap, fpRoutePts } from './plays.js';
 import { applyView, refresh, renderCtx, renderHeader, renderRink, renderTools, segH } from '../../shared/planner/render.js';
-import { FIELD_CHOICES, FIELD_SIZES, FW, GEAR, isGoal, sizeOfChoice } from './sport.js';
+import { FIELD_CHOICES, FIELD_SIZES, FW, GEAR, SCENE3D, YD, isGoal, sizeOfChoice } from './sport.js';
 import { canEdit, getSel } from '../../shared/planner/state.js';
 import { $, R1, esc, toast, uid } from '../../shared/planner/util.js';
 
@@ -23,7 +23,8 @@ export function toolCtxH(sel){
 // Context bar extras for a selected object: after the player controls, then before Copy.
 // Offense players get ↗ Route (moved to the front of the bar by CSS order, so it shows on a phone) (the route tree) and linemen 🧱 Blocking (a call for the whole line).
 export function objCtxTopH(o){ if(o.type!=='player'||o.team==='B') return '';
-  const line=fpLinemen(G.drill.objects).line.includes(o), eligible=o.role!=='C'&&o.role!=='OL';
+  // Flag: everyone may catch a pass, the center too, and there is no line to block.
+  const flag=fieldKey()==='flag', line=!flag&&fpLinemen(G.drill.objects).line.includes(o), eligible=flag||(o.role!=='C'&&o.role!=='OL');
   return (eligible?`<button class="btn fblead" data-act="fbRoute" title="Route tree: give this player a route">↗ Route</button>`:'')+(line?`<button class="btn fblead" data-act="fbBlock" title="Blocking for the whole line">🧱 Blocking</button>`:''); }
 /* ---------------- route tree and blocking presets (plays.js) ---------------- */
 // The step routes and blocks go in: after the snap (a pass in step 1) or step 1.
@@ -47,11 +48,12 @@ function fbOpenBlock(){ G.fbDir=G.fbDir||1;
    <div class="pbseg" id="fbDir"><button class="${G.fbDir<0?'on':''}" data-act="fbDir" data-v="-1">◀ Call left</button><button class="${G.fbDir>0?'on':''}" data-act="fbDir" data-v="1">Call right ▶</button></div>
    <div class="plist">${FP_BLOCKS.map(([k,l,t])=>`<button class="btn" data-act="fbBlockGo" data-v="${k}"><b>${esc(l)}</b><span>${esc(t)}</span></button>`).join('')}</div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
-const fbCss=document.createElement('style'); fbCss.textContent=`#ctx .clab{order:-2} #ctx .fblead{order:-1;flex:0 0 auto;font-weight:700}
+const fbCss=document.createElement('style'); fbCss.textContent=`.pbbooks .btn,.btn.pbpackbtn{height:auto;padding:6px 10px;white-space:normal}
+#ctx .clab{order:-2} #ctx .fblead{order:-1;flex:0 0 auto;font-weight:700}
 .fbmk,#fbSize{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:14px;font-weight:600}
 #fbSize{margin:8px 0 2px}.fbmk .pbseg,#fbSize .pbseg{display:flex;gap:4px;flex-wrap:wrap}
 .fbmk .pbseg button,#fbSize .pbseg button{white-space:nowrap;border:1.5px solid var(--line,#e2e8f0);background:#fff;border-radius:9px;padding:6px 10px;font:inherit;font-size:13.5px;color:inherit;min-height:36px}
-.fbmk .pbseg button.on,#fbSize .pbseg button.on{border-color:#2563eb;background:#eff6ff;color:#1e3a8a}.fbmk small{flex-basis:100%;font-weight:400;font-size:12.5px;opacity:.75}
+.fbmk .pbseg button.on,#fbSize .pbseg button.on{border-color:#2563eb;background:#eff6ff;color:#1e3a8a}.fbnr{flex-basis:100%;font-weight:500;font-size:13px;line-height:1.35;background:#fef3c7;color:#713f12;border-radius:9px;padding:6px 10px}.fbnr.bad{background:#fee2e2;color:#7f1d1d}.fbmk small{flex-basis:100%;font-weight:400;font-size:12.5px;opacity:.75}
 .fbroutes{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:6px 0}
 .fbr{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:6px 4px;font-size:12.5px;color:inherit}
 .fbr b{font:700 13px ui-monospace,Menlo,monospace;color:#b91c1c}`; document.head.append(fbCss);
@@ -77,7 +79,7 @@ export const PACK_ACT={
   rotR:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
   // Settings → Look → Field size (per device): the hash marks on full fields and the size new
   // blank plays start on. An empty play on show changes with it; a drawn one keeps its own size.
-  fbFieldSize:b=>{ const c=b.dataset.v; if(!FIELD_CHOICES.some(([k])=>k===c)) return; G.settings.fieldSize=c; saveSettings();
+  fbFieldSize:b=>{ const c=b.dataset.v; if(!FIELD_CHOICES.some(([k])=>k===c)) return; G.settings.fieldSize=c; saveSettings(); fbFlagMode(true);
     const k=sizeOfChoice(c), d=G.drill, empty=d&&!d.objects.length&&!d.lines.length;
     if(empty&&canEdit()&&fieldKey(d)!==k){ if(k==='full') delete d.fieldSize; else d.fieldSize=k; if(k==='flag') d.view='full'; commit(); }
     G.zoom=null; applyView(); renderHeader(); renderRink(); refresh(); const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); fbRenderSize();
@@ -92,8 +94,25 @@ export const PACK_ACT={
     toast(`${FIELD_SIZES[k].label}: players and lines moved to fit`); },
 };
 // This drill → Field (the box under the goalposts tick box in app.html).
-function fbRenderSize(){ const box=$('#fbSize'); if(!box) return; const k=fieldKey(G.drill), dis=canEdit()?'':' disabled';
-  box.innerHTML=`<span>Field</span><div class="pbseg">${Object.entries(FIELD_SIZES).map(([v,S])=>`<button class="${v===k?'on':''}" data-act="fbDrillSize" data-v="${v}" aria-pressed="${v===k}"${dis}>${S.short}</button>`).join('')}</div>`; }
+function fbRenderSize(){ const box=$('#fbSize'); if(!box) return; const k=fieldKey(G.drill), dis=canEdit()?'':' disabled', nr=fbNoRun(G.drill);
+  box.innerHTML=`<span>Field</span><div class="pbseg">${Object.entries(FIELD_SIZES).map(([v,S])=>`<button class="${v===k?'on':''}" data-act="fbDrillSize" data-v="${v}" aria-pressed="${v===k}"${dis}>${S.short}</button>`).join('')}</div>${nr?`<small class="fbnr${nr.run?' bad':''}">🚫 <b>No-run zone.</b> The ball starts ${nr.yd} yd before ${nr.at}, so this has to be a pass${nr.run?', and this play looks like a run':''}.</small>`:''}`; }
+// Does this play start in a no-run zone (flag: the 5 yards before midfield or the goal line, in the
+// direction the offense is going)? {yd, at, run}: yards to the line, which line, and run:true when
+// someone other than the QB carries the ball and nobody throws it.
+export function fbNoRun(d){ if(!d||fieldKey(d)!=='flag') return null; const b=d.objects.find(o=>o.type==='puck'), off=d.objects.filter(o=>o.type==='player'&&o.team!=='B'); if(!b||!off.length) return null;
+  const g=geom(d), dir=off.reduce((t,o)=>t+o.x,0)/off.length<=b.x?1:-1;
+  for(const [at,x] of [['the goal line',dir>0?g.gr:g.gl],['midfield',g.mid]]){ const yd=(x-b.x)*dir/YD; if(yd<-.01||yd>5.01) continue;
+    const len=l=>Math.hypot(l.points[l.points.length-1].x-l.points[0].x,l.points[l.points.length-1].y-l.points[0].y), qb=off.find(o=>o.role==='QB'), near=l=>qb&&Math.hypot(l.points[0].x-qb.x,l.points[0].y-qb.y)<1.2;
+    const thrown=d.lines.some(l=>l.kind==='pass'&&len(l)>4*YD&&Math.hypot(l.points[0].x-b.x,l.points[0].y-b.y)>2); // longer than a handoff, and not the snap
+    return {yd:Math.round(yd),at,run:!thrown&&d.lines.some(l=>l.kind==='carry'&&!near(l))}; }
+  return null; }
+// 🚩 Flag football mode: Settings → Look → Field size → Flag football. New blank plays start on the
+// flag field, ＋ Play opens on its Flag tab, 📚 Play pack opens on the flag plays, and the 3D players
+// wear flag belts on every drill (scene3d.js; a play on the flag field always shows them).
+export const fbIsFlag=()=>!!G.settings&&G.settings.fieldSize==='flag';
+function fbFlagMode(changed){ const on=fbIsFlag();
+  if(on){ G.pbSide='flag'; G.pbPackF='Flag'; } else if(changed){ if(G.pbSide==='flag') G.pbSide='offense'; if(G.pbPackF==='Flag') G.pbPackF=''; }
+  if(changed&&SCENE3D.redress) SCENE3D.redress(); }
 // A blank new play starts on the field size in Settings.
 G.initBlank=d=>{ const k=defaultSize(); if(k!=='full') d.fieldSize=k; };
 // Settings changes from older versions of this app, before the core checks the values.
@@ -101,6 +120,7 @@ export function migrateSettings(){
   if(G.settings.printWhite){ G.settings.printStyle='white'; } delete G.settings.printWhite;
   if(!['none','crest','shield','image'].includes(G.settings.center.type)) G.settings.center.type='none';
   if(!FIELD_CHOICES.some(([k])=>k===G.settings.fieldSize)) G.settings.fieldSize='hs';
+  fbFlagMode();
   // Runs once at startup, after every module has loaded, so the core's hook lists exist now.
   if(!G.fbHooked&&G.hooks){ G.fbHooked=true; G.hooks.drawer.push(fbRenderSize); }
 }
@@ -115,7 +135,7 @@ export const HELP_TOP=`<li><b>Place:</b> pick Player, Coach, Ball, Cone, Marker,
 export function rinkTilesH(){ const cur=G.settings.field||'stripes', fs=G.settings.fieldSize||'hs'; let h=''; G.fieldOverride='full';
   for(const [k,v] of Object.entries(FIELD_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="-6 -6 212 ${R1(FW+12)}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(/ \(.*\)$/,''))}</button>`; }
   G.themeOverride=null; G.fieldOverride=null;
-  h+=`<div class="fbmk"><span>Field size</span><div class="pbseg">${FIELD_CHOICES.map(([k,l])=>`<button class="${k===fs?'on':''}" data-act="fbFieldSize" data-v="${k}" aria-pressed="${k===fs}">${l}</button>`).join('')}</div><small>High school, College and NFL set the hash marks on full fields. 8-man is 80 × 40 yards, Flag 70 × 30 with no-run zones. New blank plays start on this field; each play keeps its own size (This drill → Field). Flag plays from the play pack are always on the flag field.</small></div>`;
+  h+=`<div class="fbmk"><span>Field size</span><div class="pbseg">${FIELD_CHOICES.map(([k,l])=>`<button class="${k===fs?'on':''}" data-act="fbFieldSize" data-v="${k}" aria-pressed="${k===fs}">${l}</button>`).join('')}</div><small>High school, College and NFL set the hash marks on full fields. 8-man is 80 × 40 yards, 🚩 Flag football is 70 × 30 with no-run zones; it also opens ＋ Play and the play pack on the flag plays and puts flag belts on the 3D players. New blank plays start on this field; each play keeps its own size (This drill → Field).</small></div>`;
   return h; }
 export function centerTilesH(){ const cur=G.settings.center.type||'none';
   const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['image','My image']];
