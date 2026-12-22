@@ -455,7 +455,7 @@ Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 
 - **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low). Auto picks Medium on phones.
 - **Cameras:** **📺 TV** (from the sideline), **End** (behind the offense, looking at the hoop; the first view on an upright phone or tablet), **📷 Baseline** (from the floor behind the hoop; tap again for the other end), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - **Court lines:** high school, college and NBA lines come from **⚙︎ Settings → Look → Court lines**, the same as the flat view.
-- **♀ Women's teams:** tap **♂ Men** in the 3D bar to switch to **♀ Women**, and again for **⚥ Mixed** (also in **⚙︎ Settings → Playback → 🧊 3D view → Men or women**). Women players have their own build and faces, with a ponytail, bun, long braid or natural puff. It remembers your pick on this device and changes the coaches too.
+- **♀ Women's teams:** tap **♂ Men** in the 3D bar to switch to **♀ Women**, and again for **⚥ Mixed** (also in **⚙︎ Settings → Playback → 🧊 3D view → Who is playing**). Women players have their own build and faces, with a ponytail, bun, long braid or natural puff. It remembers your pick on this device and changes the coaches too.
 - **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
 The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). The first time you open 3D it loads the 3D engine (about 170 KB) and the player model (about 400 KB), then works offline.

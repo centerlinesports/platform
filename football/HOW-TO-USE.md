@@ -471,7 +471,7 @@ Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the play on a 3
 - **Cameras:** **📺 TV** (from the press box side), **End** (from behind the offense), **🏈 QB** (ride along with the quarterback), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - Dummies, bags, sleds, ladders, hurdles, markers, poles and goalposts you place show in 3D too. **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
-The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). The first time you open 3D it loads the 3D engine (about 170 KB) and the player model (about 440 KB), then works offline.
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). The first time you open 3D it loads the 3D engine (about 170 KB) and the player model (about 560 KB), then works offline.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the field to edit automatically resets the animation.
 
