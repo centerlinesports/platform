@@ -25,7 +25,7 @@ import { $, esc, textOn, toast } from './util.js';
 import { LOOK3D_NAMES, v3Looks, v3Arena, v3CastAll, v3FigureDetailed, v3FigureLifelike, v3Fx, v3FxApply, v3LoadModel, v3Look, v3Upper } from './rig3d.js';
 import { v3FigureGame, v3GameAfter, v3GameFx, v3GameStops, v3GameStride, v3LoadHd, v3MarksClear, v3Scoreboard, v3CoachUpper } from './game3d.js';
 import { v3Q, v3QApply } from './quality3d.js';
-import { v3FoCam, v3FoCrouch, v3FoFind, v3FoPose, v3FoPuck, v3FoSpot } from './faceoff3d.js';
+import { v3FoCam, v3FoCrouch, v3FoFind, v3FoLeave, v3FoPose, v3FoPuck, v3FoSpot } from './faceoff3d.js';
 
 /* ================= 3D view ================= */
 export const V3={on:false,T:null,dirty:true,raf:0,objs:new Map(),ghosts:[],sig:'',texSig:'',texBusy:false,head:new Map(),prev:new Map(),ballY:new Map(),preset:'',goalEnd:0};
@@ -376,7 +376,7 @@ function v3Sync(){
       e.phase=(e.phase||0)+Math.min(d,3)*.36; }
     if(!F){ V3.head.delete(o.id); h=V3.face.has(o.id)?V3.face.get(o.id):h; if(off) h=off.a; e.phase=0; }
     else if(off&&!(speed>.02)){ h=v3Ang(h,off.a,.12); if(Math.abs(v3Ang(h,off.a,1)-h)>.01) V3.moving=true; }
-    e.fo=fo&&fo.who.get(o.id)||null; if(e.fo){ h=e.fo.h; v3FoSpot(e); } // the official and the two centers face the dot
+    e.fo=fo&&fo.who.get(o.id)||null; if(e.fo){ h=e.fo.h; v3FoSpot(e); } else if(e.foX) v3FoLeave(e,speed); // the official and the two centers face the dot
     V3.head.set(o.id,h); V3.prev.set(o.id,{x:p.x,y:p.y}); e.g.rotation.y=-h;
     // Skating strides while moving; they ease in and out so a stop glides to the ready crouch.
     // A goalie standing in the net turns to face the puck.

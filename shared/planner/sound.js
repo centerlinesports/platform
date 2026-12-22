@@ -20,7 +20,7 @@ import { saveSettings } from './data.js';
 import { ACT } from './actions.js';
 import { commit, pushUndo } from './edit.js';
 import { getSel } from './state.js';
-import { AI_PACK, SPORT } from 'sport/sport.js';
+import { AI_PACK, KIND, SPORT } from 'sport/sport.js';
 import { $, esc, toast } from './util.js';
 
 /* ---------------- the sound map for each sport ---------------- */
@@ -221,12 +221,14 @@ function sndStrides(tr,out,kind){ const d0=tr.delay||0, mv=tr.move||tr.dur, S=tr
 // The role of the player a line starts at, for SND_PACK.from.
 function sndFromRole(st,tr){ const f=SND_PACK.from; if(!f) return null; const p0=tr.l.points[0];
   for(const o of G.drill.objects){ if(o.type!=='player'||!f[o.role]) continue; const q=st.startPos[o.id]||o; if(Math.hypot(q.x-p0.x,q.y-p0.y)<3) return f[o.role][tr.l.kind]||null; } return null; }
+const SND_READY=.13; // how far into a Faceoff line the whistle is at the official's lips (faceoff3d.js foBlow)
 // The moments in one step that make a sound: [{t, name}] in step time, sorted. Names are final.
 export function stepEvents(steps,si){
   const st=steps[si]; if(st._snd) return st._snd; const out=[];
   let endP=steps[si+1]&&steps[si+1].startPos; if(!endP){ endP={...st.startPos}; for(const tr of st.tracks) if(tr.actor){ const e=tr.S.pts[tr.S.pts.length-1]; endP[tr.actor]={x:e.x,y:e.y}; } }
   const add=(t,n)=>{ if(n) out.push({t:t-(SND_PRE[n]||0),name:n}); };
-  for(const tr of st.tracks){ let m=sndFromRole(st,tr)||SND_PACK.lines[tr.l.kind]; if(!m) continue; const d0=tr.delay||0, mv=tr.move||tr.dur;
+  for(const tr of st.tracks){ if((KIND[tr.l.kind]||{}).hold) add((tr.delay||0)+(tr.move||tr.dur)*SND_READY,'refTweet'); // the official's whistle before every puck drop
+    let m=sndFromRole(st,tr)||SND_PACK.lines[tr.l.kind]; if(!m) continue; const d0=tr.delay||0, mv=tr.move||tr.dur;
     // 🟣 Pro: the coach picked this line's sound by hand (l.snd[0] start or strides, l.snd[1] end; '-' is no sound).
     const own=tr.l.snd||{}; if(own[0]!=null||own[1]!=null){ m={...m}; for(const k of [0,1]) if(own[k]!=null){ if(k===0&&m.stride&&!m[0]) m.stride=own[0]==='-'?0:own[0]; else m[k]=own[k]==='-'?null:own[k]; } }
     if(m.mid&&tr.l.points.length>2){ const b=tr.l.points[1]; let bi=0, bd=1e9; tr.S.pts.forEach((q,i)=>{ const dd=Math.hypot(q.x-b.x,q.y-b.y); if(dd<bd){ bd=dd; bi=i; } });
@@ -240,20 +242,22 @@ export function stepEvents(steps,si){
 /* ---------------- following the animation ---------------- */
 let sndLast=null;
 function sndFire(steps,si,from,to){ for(const ev of stepEvents(steps,si)) if(ev.t>from&&ev.t<=to) sndPlay(ev.name); }
-const sndStart=()=>sndPick(SND_PACK.start);
+// A drill that starts with a faceoff starts with the official's own whistle, so it has no start whistle as well.
+const sndDrop=()=>!!G.drill&&G.drill.lines.some(l=>l.step===1&&(KIND[l.kind]||{}).hold);
+const sndStart=()=>sndDrop()?null:sndPick(SND_PACK.start);
 function sndOnFrame(){
   const A=G.A; if(!A){ sndLast=null; return; }
   if(!soundOn()||G.sndQuiet){ sndLast={A,si:A.si,t:A.t,done:A.done}; return; }
   const fresh=!sndLast||sndLast.A!==A, wrap=!fresh&&A.si<sndLast.si;
   if(fresh||wrap||(A.si===sndLast.si&&A.t<sndLast.t-1e-6)){ // a new run, ⟲ Loop starting over, or ⏮ / ◀︎
-    if(A.playing&&A.si===0&&A.t<=0) sndPlay(wrap&&G.loop?SND_PACK.loop:sndStart());
+    if(A.playing&&A.si===0&&A.t<=0) sndPlay(wrap&&G.loop&&!sndDrop()?SND_PACK.loop:sndStart());
     sndLast={A,si:A.si,t:fresh&&A.t>=0?A.t-1e-6:A.t,done:A.done}; if(!fresh||A.t<0) return; }
   for(let s=sndLast.si;s<=A.si;s++){ const st=A.steps[s]; if(!st) break; sndFire(A.steps,s,s===sndLast.si?sndLast.t:-1e9,s===A.si?A.t:st.dur+1); }
   if(A.done&&!sndLast.done) sndPlay(SND_PACK.end);
   sndLast={A,si:A.si,t:A.t,done:A.done}; }
 G.hooks.frame.push(sndOnFrame);
 // Lead-in: the whistle (or "Set… hut!") sounds before the first step moves.
-G.hooks.lead=()=>soundOn()&&sndOn(sndStart())?SND_PACK.lead:0;
+G.hooks.lead=()=>soundOn()&&sndStart()&&sndOn(sndStart())?SND_PACK.lead:0;
 
 /* ---------------- 🎬 video: the same sounds, recorded with the picture ---------------- */
 // video.js and view3d.js give us their timeline (step i runs from bounds[i].start for steps[i].dur,
