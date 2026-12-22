@@ -11,7 +11,7 @@ and Pillow; the results land in `/tmp/hu/out`.
 
 ## Soccer
 
-`human-m.glb` and `human-w.glb` (shirt, shorts, socks, boots, gloves, track pants) come from `make/build.py`, on the skeleton of
+`human-soccer-m.glb` and `human-soccer-w.glb` (shirt, shorts, socks, boots, gloves, track pants) come from `make/build.py`, on the skeleton of
 `athlete-soccer.glb`. `soccer/src/human3d.js` draws them.
 
 ## Lacrosse
