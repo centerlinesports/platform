@@ -12,6 +12,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { longList } from '../../shared/planner/tests/long-list.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the lacrosse/ folder
@@ -571,6 +572,11 @@ for (const dev of DEVICES) {
     ok(/Erase everything/.test(asked), 'confirm shown: ' + asked);
     ok(await page.evaluate(() => drill.objects.length + drill.lines.length) > 0, 'Cancel keeps the drawing');
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
+  });
+
+  await test(D, '🔎 Long Plans list: upcoming, stars, months, search, keys; a short list stays plain', async () => {
+    await longList(page, ok, { touch: D !== 'Mac' });
+    await page.waitForTimeout(400); // let the save finish
   });
 
   await test(D, 'Reset the sample plan', async () => {

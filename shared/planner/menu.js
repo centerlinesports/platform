@@ -387,6 +387,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.12',items:()=>[
+    '🔎 Lots of plans? Past 10, the Plans panel gets a search box (names, dates, drills and notes) and sorts itself: what is coming up first, past practices folded by month.',
+    '★ Star the plans you reuse and they stay near the top.',
+    'On a Mac or PC, press / to search your plans, the arrows to move, and Return to open. A plan with no date now stays that way after a reload.']},
   {v:'2026.12.22.11',only:'hockey',items:()=>[
     '✋ Real officials give the signals. All 28 signals in Hockey Officiating are now clips of a referee or linesman, in the Signals window, the quiz and after a call.',
     '➰ Arrows show where the hands go. Turn them on or off at the top of the Signals window. Tap a signal to pause it.']},
