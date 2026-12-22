@@ -41,6 +41,7 @@ export const ACT={
   numInc:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.min(99,(o.num||0)+1); commit(); } },
   numDec:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.max(0,(o.num||0)-1); commit(); } },
   color:b=>{ const l=selLine(); if(l){ pushUndo(); l.color=b.dataset.v; commit(); } else { G.lineColor=b.dataset.v; if(G.drawing) G.drawing.color=G.lineColor; renderCtx(); renderUI(); } },
+  lineW:b=>{ const v=+b.dataset.v, l=selLine(); if(l){ pushUndo(); if(v===1) delete l.width; else l.width=v; commit(); } else { G.lineWidth=v; if(G.drawing) G.drawing.width=v; renderCtx(); renderUI(); } },
   stepInc:()=>{ const l=selLine(); if(l){ pushUndo(); l.step=Math.min(30,l.step+1); commit(); } else { G.curStep=Math.min(30,G.curStep+1); if(G.drawing) G.drawing.step=G.curStep; renderCtx(); } },
   stepDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.step=Math.max(1,l.step-1); commit(); } else { G.curStep=Math.max(1,G.curStep-1); if(G.drawing) G.drawing.step=G.curStep; renderCtx(); } },
   endMode:b=>{ const v=b.dataset.v, apply=o=>{ o.stop=v==='stop'||v==='screen'; o.end=v==='pivot'||v==='screen'?v:''; }; const l=selLine(); if(l){ pushUndo(); apply(l); commit(); } else { G.stopEnd=v; if(G.drawing) apply(G.drawing); renderCtx(); renderUI(); } },

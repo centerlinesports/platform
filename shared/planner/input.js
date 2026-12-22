@@ -6,7 +6,7 @@ import { attachedPts, commit, finishDrawing, makeObj, pasteAt, pushUndo, snap, s
 import { getView } from 'sport/markup.js';
 import { closeMenu, openSettings } from './menu.js';
 import { applyView, baseVB, refresh, renderCtx, renderLines, renderObjects, renderTools, renderUI } from './render.js';
-import { SPORT, TERM } from 'sport/sport.js';
+import { KIND, SPORT, TERM } from 'sport/sport.js';
 import { board, canEdit, ctxEl, getSel, inMulti, lineById, objById, objLayer, world } from './state.js';
 import { save, touch } from './storage.js';
 import { $, R1, clone, dist, toast } from './util.js';
@@ -49,7 +49,7 @@ board.addEventListener('pointerdown',e=>{
   const p=toWorld(e); try{ board.setPointerCapture(e.pointerId); }catch(_){}
   const tgt=e.target.closest?e.target.closest('[data-handle],[data-oid],[data-lid]'):null;
   if(isLineTool(G.tool)){
-    if(!G.drawing){ G.drawing={kind:G.tool,color:G.lineColor,step:G.curStep,stop:G.stopEnd==='stop'||G.stopEnd==='screen',end:G.stopEnd==='pivot'||G.stopEnd==='screen'?G.stopEnd:'',points:[snapPt(p,null)],cursor:null}; G.drag={type:'draw',start:p,last:p,moved:false,fresh:true}; renderCtx(); }
+    if(!G.drawing){ G.drawing={kind:G.tool,color:G.lineColor,width:KIND[G.tool].wide?1:G.lineWidth,step:G.curStep,stop:G.stopEnd==='stop'||G.stopEnd==='screen',end:G.stopEnd==='pivot'||G.stopEnd==='screen'?G.stopEnd:'',points:[snapPt(p,null)],cursor:null}; G.drag={type:'draw',start:p,last:p,moved:false,fresh:true}; renderCtx(); }
     else G.drag={type:'draw',start:p,last:p,moved:false,fresh:false};
     renderUI(); return;
   }

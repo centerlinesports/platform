@@ -11,7 +11,7 @@ export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',
   proTools:['lane','onetimer','rebound','ref','linesman','drop']};
 // Words the shared screens use for this sport.
 export const TERM={surface:'rink',Surface:'Rink',area:'ice',ball:'puck',Ball:'Puck',center:'center ice',Center:'Center ice',centerTip:'double-tap center ice on the rink',moveLines:'Skating lines'};
-export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
+export const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},backpuck:{label:'Back + puck',speed:8,ball:true},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75},
   // One-timer and rebound are two-part lines that bend at a middle point (bend: the toolbar icon bends too).
   onetimer:{label:'One-timer',speed:55,bend:true},rebound:{label:'Rebound',speed:50,bend:true},
   // A lane is a shaded wedge (shooting or passing lane), not a movement: still means nothing moves along it
@@ -48,13 +48,13 @@ export const PLACE_TOOLS=[{id:'player',label:'Player'},{id:'coach',label:'Coach'
 // remembers the last tool used. Ids are PLACE_TOOLS ids and KIND keys.
 export const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach','ref','linesman','drop']},
   {id:'gear',label:'Gear',tools:['puck','net','cone','gear']},
-  {id:'skating',label:'Skating',tools:['skate','back','carry']},
+  {id:'skating',label:'Skating',tools:['skate','back','backpuck','carry']},
   {id:'passing',label:'Pass & shoot',tools:['pass','bank','shot','onetimer','rebound','lane']},
   {id:'labels',label:'Labels',tools:['text','number']}];
 export const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all'};
 // 🧊 3D view (shared/planner/view3d.js): the rink's shape and gear in feet. Boards 3.5 ft high with
 // glass above, rounded corners (radius 28), and the two nets on the goal lines (rot 0 = opening faces right).
-export const SCENE3D={w:200,h:85,corner:28,boards:3.5,glass:5,kick:'#f2c94c',goal:{w:6,h:4,d:3.4,color:'#c8102e'},nets:[{x:11,y:42.5,rot:0},{x:189,y:42.5,rot:180}]};
+export const SCENE3D={backward:tr=>tr.l.kind==='backpuck',w:200,h:85,corner:28,boards:3.5,glass:5,kick:'#f2c94c',goal:{w:6,h:4,d:3.4,color:'#c8102e'},nets:[{x:11,y:42.5,rot:0},{x:189,y:42.5,rot:180}]};
 // ✨ Describe a drill (shared/planner/ai.js): the rink facts the AI needs to place players
 // and lines. w × h is the drawing area in the same units the drill uses (feet here).
 // skip: object types the AI never adds (the resurfacer left the toolbar; saved drills still show theirs).
