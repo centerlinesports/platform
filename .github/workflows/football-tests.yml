@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths: ['football/**', 'shared/**']
   workflow_dispatch:
+# A newer push to the same branch or PR cancels that branch's older run of this suite, so
+# outdated tests don't hold up the line (website publishes wait in the same one).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   smoke:
     runs-on: ubuntu-latest
