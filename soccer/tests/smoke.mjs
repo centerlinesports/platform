@@ -383,7 +383,12 @@ for (const dev of DEVICES) {
     if (await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))) ok(await page.evaluate(() => cam === '3d'), 'this browser has WebGL, so 3D must open: ' + await page.evaluate(() => document.querySelector('#toast').textContent));
     else ok(!process.env.WEBGL, 'WEBGL=1 but the browser has no WebGL');
     if (await page.evaluate(() => cam === '3d')) {
-      ok(await page.evaluate(() => /Goalie/.test(document.querySelector('#v3bar').textContent) && !/Lifelike/.test(document.querySelector('#v3bar').textContent) && [...V3.objs.values()].filter(e => e.arms).length === drill.objects.filter(o => o.type === 'player').length), 'players and camera bar');
+      ok(await page.evaluate(() => /Goalie/.test(document.querySelector('#v3bar').textContent) && /Lifelike/.test(document.querySelector('#v3bar').textContent) && [...V3.objs.values()].filter(e => e.arms).length === drill.objects.filter(o => o.type === 'player').length), 'players and camera bar');
+      // 🧍 Lifelike players: the model loads, the keeper wears gloves and another shirt color, and Simple is one tap away
+      await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 30000 });
+      ok(await page.evaluate(() => { const L = [...V3.objs.values()].filter(e => e.arms), k = L.find(e => e.gk); return L.every(e => e.ath) && !!k && k.kit.gk !== teamColor('A') && k.kit.gk !== teamColor('B'); }), 'lifelike players, keeper in own color');
+      await page.evaluate(() => ACT.v3look()); await page.waitForFunction(() => { const L = [...V3.objs.values()].filter(e => e.arms); return L.length && L.every(e => !e.ath); }, null, { timeout: 15000 });
+      await page.evaluate(() => ACT.v3look()); await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 15000 });
       const kinds = id => page.evaluate(id => { openDrill('t3-' + id); animInit(); const r = []; A.steps.forEach((s, i) => s.tracks.forEach(t => { if (t.l.kind === 'pass' || t.l.kind === 'shot') { const I = sc3Info(t, i); r.push(I.type + (I.head ? '+' : '') + (I.goal ? ' goal' : '') + (I.wall ? ' wall' : '')); } })); return r.join(); }, id);
       ok(await kinds('sd-pairs') === Array(6).fill('ground').join(), 'partner passes roll');
       ok(await kinds('sd-freekick') === 'shot goal wall', 'free kick goes over the wall');
@@ -1000,6 +1005,7 @@ for (const dev of DEVICES) {
     await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
     // 🧊 3D offline: three.js comes from the service worker's copy (the offline import fails without it)
     ok(await p.evaluate(() => import(new URL('../shared/vendor/three/three.min.js', location.href).href).then(m => !!m.WebGLRenderer, () => false)), 'three.js for the 3D view loads offline');
+    ok(await p.evaluate(() => fetch(new URL('../shared/vendor/models/athlete-soccer.glb', location.href)).then(r => r.ok, () => false)), 'the Lifelike players load offline');
     await ctx.setOffline(false);
     await ctx.close();
   });

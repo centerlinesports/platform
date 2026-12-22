@@ -44,7 +44,7 @@ body u 0–.875 v 0–.6, sleeves v .62–.80, socks v .81–.90, breezers v .91
 right .4375–.875), visor u .885–.985 v .02–.12, helmet shell u .885–.985 v .14–.3, white corner
 (.95, .95). Rebuild: same as above with `make-athlete-hd.mjs`.
 
-## athlete-football.glb and athlete-basketball.glb (Lifelike, football and basketball)
+## athlete-football.glb, athlete-basketball.glb and athlete-soccer.glb (Lifelike, football, basketball and soccer)
 
 Drawn by `shared/planner/athlete3d.js`. Our own models, generated in code (no third-party art, logos or
 likenesses): `athlete-kit.mjs` has the shared body builder, and `make-athlete-football.mjs` /
@@ -54,6 +54,7 @@ likenesses): `athlete-kit.mjs` has the shared body builder, and `make-athlete-fo
 | --- | --- | --- | --- |
 | `athlete-football.glb` | 564 KB | 13,827 | Helmet, face mask, visor, shoulder pads, jersey, pants, socks, gloves, cleats; flag shorts, bare legs and belt; hair, tails and braids (on a `tail` bone that swings); a coach's cap and headset |
 | `athlete-basketball.glb` | 402 KB | 9,726 | Tank jersey, shorts, socks, hoop shoes, wristbands, arm and leg sleeves; several hair shapes for men and women (ponytail, bun, long braid, puff). The women's build is the same mesh, reshaped by `BB3_SHAPES.w` in `basketball/src/scene3d.js` |
+| `athlete-soccer.glb` | 559 KB | 13,612 | Shirt with short or long sleeves, collar, shorts, long socks over shin guards, studded boots, goalkeeper gloves, hair (tail and braid on the `tail` bone), headband, coach's cap. Women's and coach builds: `SC3_SHAPES` in `soccer/src/scene3d.js` |
 
 Same bone names, axes and identity rest pose as `athlete.glb`, with the lengths the football and basketball
 poses use (thigh and shin 1.45, foot .22, upper arm 1.05, forearm .88). Each file holds every piece of gear:
@@ -67,4 +68,5 @@ mkdir /tmp/tb && cd /tmp/tb && npm init -y && npm i three@0.187.0
 cp <repo>/shared/vendor/models/*.mjs .
 node make-athlete-football.mjs <repo>/shared/vendor/models/athlete-football.glb
 node make-athlete-basketball.mjs <repo>/shared/vendor/models/athlete-basketball.glb
+node make-athlete-soccer.mjs <repo>/shared/vendor/models/athlete-soccer.glb
 ```

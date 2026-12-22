@@ -427,7 +427,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 
 ### 3D view
 
-Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D field: your field style and lines on the grass, goals with nets at full size (7.32 × 2.44 m), corner flags, dugouts, a stand and floodlights, and simple players in your team colors with their labels (F1, M2, G…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D field: your field style and lines on the grass, goals with nets at full size (7.32 × 2.44 m), corner flags, dugouts, a stand and floodlights, and lifelike players in your team colors with their labels (F1, M2, G…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
 
 - **The app works out how each ball is played** from where the line starts and ends:
   - **On the ground:** most passes roll to the receiver's feet.
@@ -438,6 +438,10 @@ Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 
 - **Players play the ball.** They turn to where it is going, swing the leg back and through (side foot for a short pass, a full swing for crosses and shots), and put a foot out to receive. The goalkeeper stays on their toes facing the ball and dives for shots. If the keeper has the next pass, they catch the shot instead.
 - **Cameras:** **📺 TV** (from the touchline), **End** (from behind a goal), **🥅 Goalie** (what the goalkeeper sees; tap again for the other goal), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - **⚥ Mixed / ♀ Women / ♂ Men** changes how the players look.
+- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
+  - **Lifelike** (the default): real builds, shirts in your team color with the team name, a crest, the number and last name from **👥 Team roster** (made-up numbers without one), shorts, long socks and boots, and different faces, hair and skin tones. The first field player on each team wears a captain's armband. The goalkeeper wears long sleeves, gloves and a shirt color neither team has; the label above them stays in the team color. Coaches wear a track jacket and a cap.
+  - **Simple:** the basic figures. Pick it if an older phone or tablet feels slow.
+  - The same choices, and **⚙︎ Quality**, are in **Settings → Playback → 🧊 3D view**.
 - Goals, mini goals, cones, markers, poles, hurdles, ladders and mannequins show in 3D too. **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
 The goals and the field are real size. Players and the ball are drawn a little bigger than real so you can see them on a phone. 9 v 9 and 7 v 7 plays are shown on the same full-size field as in the flat view.
