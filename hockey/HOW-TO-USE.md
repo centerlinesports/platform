@@ -33,7 +33,7 @@ A 40-second video with a voice: add a drill, place two skaters, draw a skate and
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
 19. [Playbook](#19-playbook)
-20. [Officials mode (referees and linespersons)](#20-officials-mode-referees-and-linespersons)
+20. [Hockey Officiating (referees and linespersons)](#20-hockey-officiating-referees-and-linespersons)
 
 ---
 
@@ -904,7 +904,6 @@ Details:
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (F1), Jersey number, Number + position (17F, 4D), or any of them with the first name below the player |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
-| **Who is this for?** | **🏒 Teams** (default) or **Officials** (the striped sweater). See [Officials mode](#20-officials-mode-referees-and-linespersons). |
 | **Rink size** | **NHL · 200 × 85 ft** (default) or **International (IIHF) · 60 × 30 m**. Drills stretch to fit. See [Rink size](#rink-size-nhl-or-international). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
 | **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, **Star badge**, **Sticks & ribbon**, or **My image** (upload your own logo), with your own colors. See [Center ice](#center-ice). |
@@ -1234,15 +1233,16 @@ The Playbook saves, syncs between devices, exports and keeps version history lik
 
 ---
 
-## 20. Officials mode (referees and linespersons)
+## 20. Hockey Officiating (referees and linespersons)
 
 The same planner, for people who officiate. The rink, animation, 3D view, Run practice, printing and backups work the same way.
 
-### Turn it on
-**⚙︎ Settings → 🏒 Look → Who is this for? → Officials** (the striped sweater). Or open `centerlinesports.app/hockey/hockey.html?officials`, a handy link to send to an officiating group.
+### Open it
+Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with an **Officials** box: **🙋 Icing calls**, **🙋 Offside calls** and **✋ Signals**.
-- Officials' plans and team plans are listed separately. **🏒 Teams** in that box switches back, and your team plans are where you left them.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **🙋 Icing calls**, **🙋 Offside calls** and **✋ Signals**.
+- It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
+- **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
 
 ### Officiating drills

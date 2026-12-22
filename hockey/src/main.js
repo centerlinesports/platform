@@ -1,7 +1,7 @@
 // Startup for the Hockey Practice Planner. Most of the app is the planner core every sport
 // shares (shared/planner/); this folder holds the hockey pack: sport.js (facts and words),
 // rink.js (NHL or International rink size), markup.js (drawing the rink), ui.js (hockey-only controls) and samples.js (sample plan,
-// templates, tags), with drills.js the starter drill pack. officials.js is 🦓 Officials mode (offdrills.js its drills, signals.js its signals). The imports below are also the order build.mjs joins the files in.
+// templates, tags), with drills.js the starter drill pack. officials.js is 🦓 Hockey Officiating (offdrills.js its drills, signals.js its signals). The imports below are also the order build.mjs joins the files in.
 import './sport.js';
 import './rink.js';
 import '../../shared/planner/constants.js';

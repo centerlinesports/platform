@@ -1,4 +1,4 @@
-// 🦓 Officials mode: the drills, the call-trainer scenarios and the ready-made clinic plans.
+// 🦓 Hockey Officiating: the drills, the call-trainer scenarios and the ready-made clinic plans.
 // officials.js switches the mode on and lists these; coaches never see them in team mode.
 //
 // Rules: checked against the USA Hockey 2025-29 Official Rules and Casebook (youth, girls, high school and adult). Where officials

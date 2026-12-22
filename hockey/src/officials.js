@@ -1,11 +1,12 @@
-// 🦓 Officials mode: the hockey planner for referees and linespersons.
+// 🦓 Hockey Officiating: the hockey planner for referees and linespersons, at hockey.html?officials.
 //
-// Settings → Look → "Who is this for?" turns it on (settings.officials, per device), or a link with
-// ?officials. The rink, 3D view, plans, run mode and printing are the coach's; the mode changes
+// The address decides which one opens, and nothing is saved about it: hockey.html is always the
+// coach's planner. The rink, 3D view, plans, run mode and printing are the coach's; this page changes
 // what is offered: officials' drills in the library, officials' plans in ＋ New plan and the Plans
-// list (plan.officials), no Playbook, and the official and Faceoff tools at every level.
+// list (plan.officials), no Playbook, and the official and Faceoff tools at every level. Each page
+// lists and opens only its own plans. app.html swaps in this page's title, icon and manifest.
 //
-// Two things are new, and work on any drill in either mode:
+// Two things are new, and work on any drill on either page:
 //   🙋 Make the call: drill.calls (see offdrills.js). When the drill finishes step `after` it stops
 //      and asks; the answer shows who was right, the reason and the signal. In a call-trainer plan
 //      (plan.ofTrain) the plays are shuffled and scored.
@@ -27,8 +28,9 @@ import { STARTER_DRILLS } from './drills.js';
 import { STARTER_PACK } from './samples.js';
 import { SIGNALS, signalById, signalSVG } from './signals.js';
 
-/* ---------------- the mode ---------------- */
-export const ofOn=()=>!!(G.settings&&G.settings.officials);
+/* ---------------- the page ---------------- */
+const OF_PAGE=/[?&]officials\b/.test(location.search);
+export const ofOn=()=>OF_PAGE;
 const ofShuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const ofAll=[...OFFICIAL_DRILLS,...CALL_DRILLS];
 const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
@@ -37,22 +39,24 @@ function ofMakePlan(id){ const t=OFFICIAL_PLANS.find(x=>x.id===id); if(!t) retur
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
   G.db.plans.push(p); return p; }
 function ofGo(p){ if(!p) return; G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); }
-// The library's built-in drills follow the mode.
+// The library's built-in drills follow the page.
 function ofPack(){ STARTER_PACK.splice(0,STARTER_PACK.length,...(ofOn()?ofAll:STARTER_DRILLS)); }
-export function setOfficials(on){ if(on===ofOn()) return; G.settings.officials=!!on; saveSettings(); ofPack(); G.libTags=[]; ofClose();
-  const last=G.db.plans.find(p=>p.id===(on?G.settings.ofLast:G.settings.teamLast)&&!p.book&&!!p.officials===!!on);
-  if(!G.plan.book) G.settings[on?'teamLast':'ofLast']=G.plan.id; saveSettings();
-  ofGo(last||G.db.plans.find(p=>!p.book&&!!p.officials===!!on)||(on?ofMakePlan('ofClinic'):G.db.plans.find(p=>!p.officials)));
-  renderAll(); toast(on?'Officials mode is on':'🏒 Back to team practices'); }
 // The Hockey Officiating logo: an official's striped sweater with the referee's orange armbands. The outline takes the text color.
 let ofLogoN=0;
 export function ofLogo(px){ const id='ofl'+(++ofLogoN); return `<svg width="${px}" height="${px}" style="vertical-align:-.25em;flex:none" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="${id}"><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z"/></clipPath><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z" fill="#fff"/><g clip-path="url(#${id})" fill="none"><path d="M20.6 6V57M26.3 6V57M32 6V57M37.7 6V57M43.4 6V57" stroke="#0b1f3a" stroke-width="2.9"/><path d="M4 23.5L19 28M60 23.5L45 28" stroke="#f97316" stroke-width="5.4"/><path d="M0 32.6L17 37.4M64 32.6L47 37.4M0 40L15 44M64 40L49 44" stroke="#0b1f3a" stroke-width="2.6"/></g><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 9Q32 19 41 9" fill="none" stroke="#4fa8d8" stroke-width="3.2" stroke-linecap="round"/></svg>`; }
-let ofBooted=false;
-G.hooks.pre.push(()=>{ const on=ofOn(); document.body.classList.toggle('offmode',on); if(!on||!G.db) return;
-  // Officials have no Playbook, and the referee, linesperson and Faceoff tools are not extras for them.
-  // Turned on by a link: start on an officials' plan (once, so a shared plan can still be opened).
-  if(G.plan&&(G.plan.book||(!ofBooted&&!G.plan.officials))) ofGo(G.db.plans.find(p=>p.officials)||ofMakePlan('ofClinic'));
-  ofBooted=true; const off=G.toolOff; if(off&&!off.ofi){ G.toolOff=t=>!['ref','linesman','drop'].includes(t)&&off(t); G.toolOff.ofi=true; } });
+// Open one of this page's own plans: the last one used here, else any, else a new one.
+const ofLastKey=OF_PAGE?'ofLast':'teamLast', ofMine=p=>!p.book&&!!p.officials===OF_PAGE;
+function ofOwnPlan(){ const ps=G.db.plans.filter(ofMine); let p=ps.find(x=>x.id===G.settings[ofLastKey])||ps[0]; if(p) return p;
+  if(OF_PAGE) return ofMakePlan('ofClinic'); p=tplToPlan({name:'New practice',drills:[['Drill 1',10,'']]}); G.db.plans.push(p); return p; }
+let ofKnown=null;
+G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.db||!G.plan) return; ofKnown=ofKnown||new Set(G.db.plans.map(p=>p.id));
+  const p=G.plan; if(!G.run&&G.db.plans.includes(p)){
+    // A plan that arrived while this page was open (a shared link, AI, an import) belongs to officials.
+    if(OF_PAGE&&!p.book&&!p.officials&&!ofKnown.has(p.id)) p.officials=true;
+    if(OF_PAGE?!ofMine(p):p.officials) ofGo(ofOwnPlan());
+    if(!G.plan.book&&G.settings[ofLastKey]!==G.plan.id){ G.settings[ofLastKey]=G.plan.id; saveSettings(); } }
+  // The referee, linesperson and Faceoff tools are not extras for officials.
+  const off=G.toolOff; if(OF_PAGE&&off&&!off.ofi){ G.toolOff=t=>!['ref','linesman','drop'].includes(t)&&off(t); G.toolOff.ofi=true; } });
 const ofNewPlan0=ACT.newPlanMenu;
 ACT.newPlanMenu=b=>{ if(!ofOn()){ ofNewPlan0(b); return; }
   openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="ofBlank"><b>Blank plan</b><span>One empty drill</span></button>
@@ -60,16 +64,13 @@ ACT.newPlanMenu=b=>{ if(!ofOn()){ ofNewPlan0(b); return; }
    <p class="note">Every drill is drawn and animated. Change anything you like, or add more from the 📚 Library.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); };
 ACT.ofPlan=b=>{ closeModal(); ofGo(ofMakePlan(b.dataset.v)); renderAll(); if(G.plan.ofTrain) ofTrainStart(); };
 ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1',10,'']]}); p.officials=true; G.db.plans.push(p); closeModal(); ofGo(p); renderAll(); };
-ACT.ofMode=b=>{ setOfficials(b.dataset.v==='on'); const s=$('#ofSet'); if(s) s.outerHTML=ofSetH(); };
 
-/* ---------------- panel and settings ---------------- */
-const ofSetH=()=>`<div class="hkrk" id="ofSet"><span>Who is this for?</span><div class="pbseg">${[['off','🏒 Teams'],['on',ofLogo(18)+' Officials']].map(([v,l])=>`<button class="${(v==='on')===ofOn()?'on':''}" data-act="ofMode" data-v="${v}" aria-pressed="${(v==='on')===ofOn()}">${l}</button>`).join('')}</div><small>Officials get their own drills, plans, signals and make-the-call practice. Your team plans stay put and come back when you switch.</small></div>`;
-G.hooks.settings.push(()=>{ const t=$('#rinkTiles'); if(t&&!$('#ofSet')){ (t.closest('.pane').querySelector('.mlab')||t).insertAdjacentHTML('beforebegin',ofSetH()); } });
+/* ---------------- the Plans panel ---------------- */
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
-  bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officials Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Officials mode</b><button class="sm" data-act="ofMode" data-v="off">🏒 Teams</button></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button></div>`;
-  // Each mode lists its own plans.
+  bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button></div>`;
+  // Each page lists its own plans.
   let n=0; document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; if(!hide) n++; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
   const sum=$('#sumPlans'); if(sum&&G.db.plans.some(p=>p.officials)) sum.textContent=n+' plan'+(n===1?'':'s');
@@ -151,11 +152,11 @@ ACT.sgAns=b=>{ const s=sgQ.order[sgQ.i]; if($('#sgR').innerHTML) return; const o
 ACT.sgNext=()=>{ if(++sgQ.i<sgQ.order.length){ sgAsk(); return; } openModal(`<h3>✋ ${sgQ.right} of ${sgQ.order.length} right</h3><div class="row"><button class="btn" data-act="ofSignals">See all signals</button><button class="btn pri" data-act="sgQuiz">Go again</button></div>`); };
 
 /* ---------------- start ---------------- */
-if(/[?&]officials\b/.test(location.search)&&!ofOn()){ G.settings.officials=true; saveSettings(); }
+if(OF_PAGE){ G.linkQ='?officials'; const s=$('#splash .sub'); if(s) s.textContent='Hockey Officiating'; } // shared links open this page too
 ofPack();
 const ofCss=document.createElement('style'); ofCss.textContent=`body.offmode .pbtabs{display:none}#planList .pitem[hidden],#planList .pseason[hidden]{display:none}
 #ofBar{margin:8px 0 4px;padding:9px 10px;border-radius:12px;color:#fff;background:#0f172a}#ofBar[hidden]{display:none}.oft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
-.ofb{display:flex;flex-wrap:wrap;gap:6px}.ofb .btn{flex:1 1 auto;min-height:40px;font-weight:700;font-size:13.5px;padding:4px 8px;white-space:nowrap}#ofBar .btn,#ofBar .sm{color:#0f172a;background:#fff}
+.ofb{display:flex;flex-wrap:wrap;gap:6px}.ofb .btn{flex:1 1 auto;min-height:40px;font-weight:700;font-size:13.5px;padding:4px 8px;white-space:nowrap}#ofBar .btn{color:#0f172a;background:#fff}
 #ofCall{flex:0 0 auto;box-sizing:border-box;width:100%;background:#fff;color:#0f172a;border-top:3px solid #ea580c;padding:10px max(14px,calc(50% - 320px))}
 #ofCall[hidden],body.ofasking #ctx,body.ofasking #snapBar,body.ofasking #capView{display:none!important}
 #mainCol{position:relative}body.oftall #ctx,body.oftall #snapBar{display:flex!important}body.oftall #ofCall:not([hidden]){position:absolute;z-index:8;left:8px;right:8px;width:auto;bottom:calc(112px + env(safe-area-inset-bottom));border:0;border-radius:16px;box-shadow:0 10px 34px rgba(15,23,42,.38)}

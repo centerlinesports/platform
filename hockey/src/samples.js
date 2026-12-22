@@ -41,7 +41,7 @@ export const STARTER_PLANS=[
   pkPlan('sU14','U14','U14 · 75 min team play',[['pk-backcircle',8],['pk-stopstart',6],['pk-dtod',12],['pk-wheel',10],['pk-3on2',12],['pk-netfront',8],['pk-ppumbrella',10],['pk-keepaway',9]]),
   pkPlan('sU16','U16','U16 / HS · 75 min game pace',[['pk-stopstart',6],['pk-2on0',8],['pk-wheel',12],['pk-3on2',12],['pk-pointscreen',10],['pk-netfront',8],['pk-ppumbrella',10],['pk-keepaway',9]]),
   pkPlan('sAdult','Adult','Adult · 60 min drop-in',[['pk-partner',10],['pk-2on0',10],['pk-cornerslot',10],['pk-3on2',12],['pk-pointscreen',8],['pk-goaliepost',10]])];
-// The drill library lists the pack (shared/planner/library.js). A copy, because 🦓 Officials mode
+// The drill library lists the pack (shared/planner/library.js). A copy, because 🦓 Hockey Officiating
 // swaps in its own drills (officials.js).
 export const STARTER_PACK=[...STARTER_DRILLS];
 export const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];

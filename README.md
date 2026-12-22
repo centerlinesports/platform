@@ -6,7 +6,7 @@ Free practice planners, playbooks and stats apps for coaches and players. They r
 
 | App | Open it |
 |---|---|
-| Hockey Practice Planner & Playbook, with Officials mode | https://centerlinesports.app/hockey/ |
+| Hockey Practice Planner & Playbook, and Hockey Officiating | https://centerlinesports.app/hockey/ |
 | Soccer Practice Planner & Playbook | https://centerlinesports.app/soccer/ |
 | Football Playbook & Practice Planner | https://centerlinesports.app/football/ |
 | Basketball Practice Planner & Playbook | https://centerlinesports.app/basketball/ |

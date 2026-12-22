@@ -2833,7 +2833,7 @@ async function linkCode(obj){
 async function readLinkCode(code){
   let bytes=b64u.dec(code.slice(1)); if(code[0]==='z') bytes=await pipeBytes(bytes,new DecompressionStream('deflate-raw'));
   return JSON.parse(new TextDecoder().decode(bytes)); }
-const linkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL;
+const linkBase=()=>(/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL)+(G.linkQ||''); // linkQ: a pack's second page (hockey's ?officials)
 async function drillLink(d){ return linkBase()+'#drill='+await linkCode(packDrill(d)); }
 async function readDrillCode(text){
   const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
@@ -3491,7 +3491,7 @@ function openHelp(){
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
   {v:'2026.12.22.4',only:'hockey',items:()=>[
-    '🦓 Officials mode for referees and linespersons: Settings → Look → Who is this for? It has 13 officiating drills (icing, no icing, offside, face-offs, goal line, penalties, and 2, 3 and 4 officials) and ready-made clinics. Your team plans stay as they are.',
+    '🦓 Hockey Officiating, a separate planner for referees and linespersons. Open it from the Center Line Sports homepage or at centerlinesports.app/hockey/hockey.html?officials. It has 13 officiating drills (icing, no icing, offside, face-offs, goal line, penalties, and 2, 3 and 4 officials) and ready-made clinics. Your team plans stay as they are.',
     '🙋 Make the call: a play runs, then stops and asks you. Icing or no icing? Offside or onside? See the right call, the rule and the signal, and keep score. Add your own questions in This drill.',
     '✋ Signals: 28 USA Hockey signals, drawn and moving, with a quiz. Calls follow the 2025-29 USA Hockey rules.',
     'Officials in the 3D view no longer have a number on the back.']},

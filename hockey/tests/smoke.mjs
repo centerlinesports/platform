@@ -1279,12 +1279,14 @@ for (const dev of DEVICES) {
 // Things that only need one screen size.
 {
   const D = 'Mac';
-  await test(D, '🦓 Officials mode: own plans, every line has an official or player, Make the call asks, scores and keeps team plans', async () => {
+  await test(D, '🦓 Hockey Officiating: a page of its own by its address, own plans, every line has an official or player, Make the call asks, scores and leaves the coach’s planner alone', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' });
     const p = await openApp(ctx);
     const team = await p.evaluate(() => plan.id);
-    await p.evaluate(() => setOfficials(true));
-    ok(await p.evaluate(() => settings.officials && plan.officials && plan.drills.length === 8 && !document.querySelector('#ofBar').hidden), 'officials clinic opens');
+    ok(await p.evaluate(() => document.querySelector('#ofBar').hidden && /Hockey Plans/.test(document.querySelector('#title2').textContent)), 'the usual address is the coach’s planner');
+    await p.goto(APP + '?officials'); await p.waitForFunction(() => typeof plan !== 'undefined' && plan); await p.evaluate(() => document.querySelector('#splash')?.remove());
+    ok(await p.evaluate(() => plan.officials && plan.drills.length === 8 && !document.querySelector('#ofBar').hidden && !/Teams/.test(document.querySelector('#ofBar').textContent)), 'officials clinic opens, no Teams button');
+    ok(await p.evaluate(async () => document.title === 'Hockey Officiating' && (await (await fetch(document.querySelector('link[rel=manifest]').href)).json()).start_url === 'hockey.html?officials' && /\?officials#plan=/.test(await planLink(plan))), 'its own name, Home Screen app and links');
     const bad = await p.evaluate(() => { const out = [], keep = G.drill;
       for (const e of [...OFFICIAL_DRILLS, ...CALL_DRILLS]) { G.drill = clone(e.drill); const steps = buildTimeline(), last = Math.max(...G.drill.lines.map(l => l.step));
         if (steps.some(st => st.tracks.some(t => !t.actor))) out.push(e.id + ' line without a mover');
@@ -1302,8 +1304,11 @@ for (const dev of DEVICES) {
     ok(right.includes(0) && right.includes(1), 'both answers come up');
     await p.evaluate(async () => { closeModal(); await saveNow(); });
     await p.goto(p.url()); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
-    ok(await p.evaluate(() => settings.officials && plan.officials && plan.drills.some(d => (d.calls || []).length)), 'mode and calls are kept after a reload');
-    ok(await p.evaluate(t => { setOfficials(false); return !plan.officials && db.plans.some(x => x.id === t); }, team), 'team plans are still there');
+    ok(await p.evaluate(() => plan.officials && plan.drills.some(d => (d.calls || []).length)), 'calls are kept after a reload');
+    const mine = await p.evaluate(() => { ACT.newPlan(); return plan.id; }); ok(await p.evaluate(() => plan.officials === true), 'a plan made here is an officials’ plan'); await p.evaluate(() => saveNow());
+    await p.goto(APP); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
+    ok(await p.evaluate(t => plan.id === t && document.querySelector('#ofBar').hidden && !document.body.classList.contains('offmode'), team), 'the coach’s address opens the team plan');
+    ok(await p.evaluate(m => { const el = [...document.querySelectorAll('#planList .pitem')].find(e => e.dataset.id === m); return db.plans.some(x => x.id === m) && (!el || el.hidden); }, mine), 'officials’ plans are kept but not listed there');
     ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
   });
 
