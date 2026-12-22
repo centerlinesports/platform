@@ -87,7 +87,7 @@ cats=[
 ('Versions','Go back to any of the last 30 saved versions.',''),
 ('Find a plan','With more than 10 plans: search by name, drill, note or date, star favorites, and see upcoming, season and past groups.',''),
 ('Plans panel','One screen at a time: all your plans, one practice, or one drill.',''),
-('Calendar','With 4 plans or more, see your practices by month and tap a day to open one.',''),
+('Calendar','With 4 plans or more, see your practices by month, and tap a day to see just its practices.',''),
 ]),
 ('Running practice','For the bench or the sideline.',[
 ('Run practice','One drill at a time with a countdown and beeps. The screen stays on where the device allows it.',''),
