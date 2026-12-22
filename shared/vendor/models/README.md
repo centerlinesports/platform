@@ -54,6 +54,7 @@ likenesses): `athlete-kit.mjs` has the shared body builder, and `make-athlete-fo
 | --- | --- | --- | --- |
 | `athlete-football.glb` | 564 KB | 13,827 | Helmet, face mask, visor, shoulder pads, jersey, pants, socks, gloves, cleats; flag shorts, bare legs and belt; hair, tails and braids (on a `tail` bone that swings); a coach's cap and headset |
 | `athlete-basketball.glb` | 402 KB | 9,726 | Tank jersey, shorts, socks, hoop shoes, wristbands, arm and leg sleeves; several hair shapes for men and women (ponytail, bun, long braid, puff). The women's build is the same mesh, reshaped by `BB3_SHAPES.w` in `basketball/src/scene3d.js` |
+| `athlete-baseball.glb` | 994 KB | 24,318 | Button-up jersey, long or knee-high pants, belt, socks, cleats; cap, visor, fielder's glove; helmet, face cage, batting gloves, elbow guard; catcher's mask, chest protector, shin guards, mitt; hair, tails and braids. A player shows about half of it. Women, catchers and coaches are the same mesh, reshaped by `BS3_SHAPES` in `baseball/src/players3d.js` |
 | `athlete-soccer.glb` | 559 KB | 13,612 | Shirt with short or long sleeves, collar, shorts, long socks over shin guards, studded boots, goalkeeper gloves, hair (tail and braid on the `tail` bone), headband, coach's cap. Women's and coach builds: `SC3_SHAPES` in `soccer/src/scene3d.js` |
 | `athlete-lacrosse.glb` | 736 KB | 18,158 | Helmet with a bill, chin guard and wire mask, throat guard, loose jersey, arm pads, padded gloves, shorts, socks, cleats; goggles, kilt, fitted shorts, bare hands, tails, braids and buns; goalie leg pads; a coach's cap. Hands are closed around a shaft. Its own part numbers start at 40 (`LX` in `make-athlete-lacrosse.mjs`, `LX3_PARTS` in `lacrosse/src/scene3d.js`) |
 | `athlete-volleyball.glb` | 487 KB | 11,754 | Short-sleeved jersey over fitted or loose shorts, kneepads (part `padcap`), jersey sleeves (part `glove`), crew socks, court shoes, passing sleeves; hair as in basketball, with tails and braids on the `tail` bone. Women's, men's and coaches' builds are `VB3_SHAPES` in `volleyball/src/life3d.js` |
@@ -70,6 +71,7 @@ mkdir /tmp/tb && cd /tmp/tb && npm init -y && npm i three@0.187.0
 cp <repo>/shared/vendor/models/*.mjs .
 node make-athlete-football.mjs <repo>/shared/vendor/models/athlete-football.glb
 node make-athlete-basketball.mjs <repo>/shared/vendor/models/athlete-basketball.glb
+node make-athlete-baseball.mjs <repo>/shared/vendor/models/athlete-baseball.glb
 node make-athlete-soccer.mjs <repo>/shared/vendor/models/athlete-soccer.glb
 node make-athlete-lacrosse.mjs <repo>/shared/vendor/models/athlete-lacrosse.glb
 ```
