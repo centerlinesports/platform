@@ -19,6 +19,7 @@ import { closeDrawer, openDrawer, resetEditor } from '../../shared/planner/files
 import { openNewPlan, tplToPlan } from '../../shared/planner/history.js';
 import { closeModal, openModal } from '../../shared/planner/menu.js';
 import { renderAll, renderDrawer } from '../../shared/planner/render.js';
+import { SOUND_PACKS, sndPlay } from '../../shared/planner/sound.js';
 import { canEdit, linesLayer, maxStep, modal, stage } from '../../shared/planner/state.js';
 import { saveNow, touch } from '../../shared/planner/storage.js';
 import { $, LAND_MQ, esc, toast, uid } from '../../shared/planner/util.js';
@@ -48,6 +49,11 @@ export function ofLogo(px){ const id='ofl'+(++ofLogoN); return `<svg width="${px
 const ofLastKey=OF_PAGE?'ofLast':'teamLast', ofMine=p=>!p.book&&!!p.officials===OF_PAGE;
 function ofOwnPlan(){ const ps=G.db.plans.filter(ofMine); let p=ps.find(x=>x.id===G.settings[ofLastKey])||ps[0]; if(p) return p;
   if(OF_PAGE) return ofMakePlan('ofClinic'); p=tplToPlan({name:'New practice',drills:[['Drill 1',10,'']]}); G.db.plans.push(p); return p; }
+// Drill sounds: here the whistle is the officials' own, so a run has one at most. A face-off drill has it before
+// the drop, a drill that asks for the call has it with the answer (and none when the call is play on), a line can
+// carry its own (l.snd), and any other drill ends with it. The coach's page keeps its start and end whistles.
+if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], drop=()=>lines().some(l=>l.step===1&&l.kind==='drop'), own=()=>drop()||callsOf(G.drill).length||lines().some(l=>l.snd&&l.snd[1]==='longBlast');
+  const end={get:()=>own()?null:'longBlast'}; Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>drop()?'@whistle':null},end,loop:{get:()=>drop()?'@whistle':end.get()}}); }
 let ofKnown=null;
 G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.db||!G.plan) return; ofKnown=ofKnown||new Set(G.db.plans.map(p=>p.id));
   const p=G.plan; if(!G.run&&G.db.plans.includes(p)){
@@ -97,7 +103,7 @@ function ofHide(cs){ const open=cs.filter((c,j)=>!OFQ.done.has(G.drill.id+j)).ma
 (G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset') ofClose(); });
 function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G.drill.id}; OFQ.t0=performance.now(); document.body.classList.add('ofasking'); document.body.classList.toggle('oftall',!!G.rot);
   ofBox.innerHTML=`<div class="ofq"><small>🙋 Make the call</small><b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
-ACT.ofAns=b=>{ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, k=+b.dataset.v, ok=k===+c.ans, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=k; OFQ.done.add(q.id+q.i);
+ACT.ofAns=b=>{ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, k=+b.dataset.v, ok=k===+c.ans, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=k; OFQ.done.add(q.id+q.i); if(c.stop) sndPlay('longBlast');
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun){ R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); }
   const more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(q.id+j)), sg=c.sig&&signalById(c.sig);
   const last=c.after>=G.A.steps.length, next=more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸'];
@@ -135,7 +141,7 @@ ACT.ofAddCall=()=>{ if(!G.drill.lines.length){ toast('Draw some lines first, the
    <label class="fld">Why <span class="note">(shown after the answer)</span><input id="ofcWhy" maxlength="240"></label>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="ofSaveCall">Add</button></div>`);
   const f=()=>{ $('#ofcAns').innerHTML=OF_KINDS[$('#ofcKind').value][1].map((o,i)=>`<option value="${i}">${o}</option>`).join(''); }; f(); $('#ofcKind').addEventListener('change',f); };
-ACT.ofSaveCall=()=>{ const K=OF_KINDS[$('#ofcKind').value], ans=+$('#ofcAns').value; G.drill.calls=[...callsOf(G.drill),{after:+$('#ofcStep').value,q:$('#ofcQ').value.trim()||K[0],opts:[...K[1]],ans,why:$('#ofcWhy').value.trim(),sig:K[2][ans]}];
+ACT.ofSaveCall=()=>{ const K=OF_KINDS[$('#ofcKind').value], ans=+$('#ofcAns').value; G.drill.calls=[...callsOf(G.drill),{after:+$('#ofcStep').value,q:$('#ofcQ').value.trim()||K[0],opts:[...K[1]],ans,why:$('#ofcWhy').value.trim(),sig:K[2][ans],stop:!ans}];
   touch(); saveNow(); closeModal(); renderDrawer(); toast('Added. Press Play to try it.'); };
 ACT.ofDelCall=b=>{ G.drill.calls=callsOf(G.drill).filter((_,i)=>i!==+b.dataset.v); if(!G.drill.calls.length) delete G.drill.calls; touch(); saveNow(); renderDrawer(); };
 

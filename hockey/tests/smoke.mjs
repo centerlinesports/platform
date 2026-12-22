@@ -1302,6 +1302,14 @@ for (const dev of DEVICES) {
     }
     await p.waitForFunction(() => /8 of 8/.test(document.body.textContent), null, { timeout: 8000 });
     ok(right.includes(0) && right.includes(1), 'both answers come up');
+    // One whistle at most in a run: with the answer when the call stops play, none when it is play on.
+    const wh = await p.evaluate(async () => { closeModal(); G.settings.sound = true; const W = ['refTweet', 'longBlast', 'twoTweets', 'peaTrill'], keep = {}, out = {}; let log = []; for (const k of W) { keep[k] = SOUNDS[k]; SOUNDS[k] = () => log.push(k); }
+      for (const [id, all] of [['oc-ic1', 1], ['oc-ic2', 1], ['oc-of2', 1], ['oc-of8', 1], ['of-goalline'], ['of-3faceoff'], ['of-icing'], ['of-noicing'], ['of-penalty']]) {
+        log = []; animReset(true); G.drill = clone([...OFFICIAL_DRILLS, ...CALL_DRILLS].find(e => e.id === id).drill); resetEditor(); renderAll(); speedMul = 8; animPlay(); const t0 = performance.now();
+        while (performance.now() - t0 < 12000) { await new Promise(r => setTimeout(r, 40)); if (OFQ.cur) { ACT.ofAns({ dataset: { v: String(OFQ.cur.c.ans) } }); const b = document.querySelector('#ofCall .pri').dataset.act; if (b !== 'ofDone') { ACT[b](); continue; } ofClose(); } if (G.A && G.A.done) break; }
+        await new Promise(r => setTimeout(r, 60)); out[id] = log.length; }
+      Object.assign(SOUNDS, keep); G.settings.sound = false; animReset(); return out; });
+    ok(JSON.stringify(wh) === JSON.stringify({ 'oc-ic1': 1, 'oc-ic2': 0, 'oc-of2': 1, 'oc-of8': 0, 'of-goalline': 1, 'of-3faceoff': 1, 'of-icing': 1, 'of-noicing': 0, 'of-penalty': 1 }), 'one whistle: ' + JSON.stringify(wh));
     await p.evaluate(async () => { closeModal(); await saveNow(); });
     await p.goto(p.url()); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
     ok(await p.evaluate(() => plan.officials && plan.drills.some(d => (d.calls || []).length)), 'calls are kept after a reload');

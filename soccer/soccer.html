@@ -9759,7 +9759,7 @@ function sndRenderBtn(){ const b=$('#btnSound'); if(!b) return; const on=soundOn
   const b=document.createElement('button'); b.className='ab'; b.id='btnSound'; b.dataset.act='soundTog'; b.setAttribute('aria-label','Drill sounds');
   if(ref) bar.insertBefore(b,ref); else bar.appendChild(b); sndRenderBtn(); })();
 ACT.soundTog=()=>{ G.settings.sound=!soundOn(); saveSettings(); sndSession(soundOn()); sndRenderBtn(); sndSyncPane();
-  if(soundOn()){ sndUnlock(); const s=sndStart(); sndPlay(s==='hut'?'refTweet':s); toast(`🔊 Sounds on${/iPhone|iPad/.test(navigator.userAgent)?'. No sound? Turn the volume up':''}. Volume and which sounds: ⚙︎ Settings → Playback`); }
+  if(soundOn()){ sndUnlock(); const s=sndStart(); sndPlay(!s||s==='hut'?'refTweet':s); toast(`🔊 Sounds on${/iPhone|iPad/.test(navigator.userAgent)?'. No sound? Turn the volume up':''}. Volume and which sounds: ⚙︎ Settings → Playback`); }
   else { try{ speechSynthesis.cancel(); }catch(e){} toast('🔇 Sounds off'); } };
 
 // The sound board: every sound this sport makes, one ▶︎ each, and ▶︎ Hear them all.

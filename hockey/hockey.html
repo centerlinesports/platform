@@ -816,7 +816,7 @@ const STARTER_DRILLS=PACK.map(([id,name,min,view,tags,notes,objs,lines,extra])=>
 // Manuals (February 2025) and, for four officials, its Four-Official System manual (2011).
 // All wording here is our own. In-app text says "Linesman" and "Linesmen" (Kurt's choice; the 2025-29 rulebook says Linesperson).
 //
-// A drill's `calls` make it stop and ask: [{after: step, q, opts, ans: index, why, sig: signal id}].
+// A drill's `calls` make it stop and ask: [{after: step, q, opts, ans: index, why, sig: signal id, stop: the right call is a whistle}].
 // Same rink and line rules as drills.js: Blue (team A) attacks to the right.
 
 const oP=(role,num,team,x,y)=>({type:'player',role,num,team,x,y});
@@ -879,7 +879,7 @@ const OF_PACK=[
      oLn('skate',3,[[160,7],[178,9],[190,15]],oLin),oLn('skate',3,[[122.5,79.5],[108,74]],oLin,{delay:.6}),
      oLn('back',4,[[108,74],[31,71]],oLin,{speed:2}),oLn('carry',4,[[190,15],[110,34],[38,69]],'#111827',{speed:2}),oLn('skate',4,[[56,75],[28,40],[13,20.5]],oRef)],
     {1:'Blue is under pressure behind the red line.',2:'Shot from behind red: L2 arm up, then up to the blue line. L1 goes in and checks back twice.',3:'L1 whistle and arm up at the goal line. L2 points to the spot, on the side the shot came from, then three strides forward.',4:'L2 turns backward and folds the arms: icing. L1 brings the puck and hands it over.'},
-    [{after:2,q:'The puck just crossed the goal line. No Red player was close. Your call?',opts:OFC_ICE,ans:0,why:'Shot from behind the red line, all the way over the goal line, nobody touched it and no Red skater had a chance to play it (Rule 624(a)). Face-off in Blue’s end, on the side the puck was shot from.',sig:'icing'}]],
+    [{after:2,q:'The puck just crossed the goal line. No Red player was close. Your call?',opts:OFC_ICE,ans:0,why:'Shot from behind the red line, all the way over the goal line, nobody touched it and no Red skater had a chance to play it (Rule 624(a)). Face-off in Blue’s end, on the side the puck was shot from.',sig:'icing',stop:true}]],
 
   ['of-noicing','Calling no icing',6,'full',['Icing'],
     'The wave-off is the front linesman’s call.\nNo icing if a Red skater could have played the puck before the goal line and did not, even with no touch. The goalkeeper does not count.\nSweep both arms out from the chest, palms down, and say “No!” loud enough for the players.\nThen get back to the blue line and release your partner.\nRun it ten times. The Red defender decides each time: race for it, coast, or stop.',
@@ -897,7 +897,7 @@ const OF_PACK=[
     [oR('R',187,20.5),oL('L1',123.2,5.5),oL('L2',112.5,79.5),oP('F',1,'A',160,66),oPuck(162,65.5),oP('D',4,'B',178,54),oP('F',2,'A',150,26),oP('F',3,'B',136,42),oG()],
     [oLn('carry',1,[[160,66],[170,62]],oBlu),oLn('skate',1,[[178,54],[173,60]],oRed),
      oLn('pass',2,[[172,61],[152,27]]),
-     oLn('carry',3,[[150,26],[144,33]],oBlu),oLn('skate',3,[[136,42],[143,37]],oRed),oLn('skate',3,[[187,20.5],[180,46]],oRef,{end:'stop',stop:true}),
+     oLn('carry',3,[[150,26],[144,33]],oBlu),oLn('skate',3,[[136,42],[143,37]],oRed,{snd:{1:'longBlast'}}),oLn('skate',3,[[187,20.5],[180,46]],oRef,{end:'stop',stop:true}),
      oLn('skate',4,[[180,46],[166,56]],oRef),
      oLn('back',5,[[166,56],[106,77]],oRef,{speed:1.7}),oLn('skate',5,[[173,60],[140,76],[110,80]],oRed)],
     {1:'Red 4 trips Blue 1 in the corner.',2:'Blue keeps the puck: arm straight up, no whistle yet.',3:'Red takes it: whistle. Skate toward the player and come to a full stop.',4:'Point, “Red, 4, tripping”, signal. Then three quick strides.',5:'Backward to the penalty bench. Stop, and repeat number, penalty and signal.'},
@@ -964,8 +964,8 @@ const icO=(...x)=>[oL('L1',127,5.5),oL('L2',76,79.5),oG(),...x], icS=(pts,step=2
 const icL=(step=2)=>[oLn('skate',step,[[127,5.5],[160,7]],oLin,{delay:.3}),oLn('skate',step,[[76,79.5],[118,79.5]],oLin,{delay:.2})];
 const pk4=[oP('F',2,'A',70,60),oP('D',3,'A',34,34),oP('D',4,'A',36,56)], pp5=[oP('F',1,'B',54,38),oP('F',2,'B',62,64),oP('F',3,'B',44,46),oP('D',4,'B',88,28),oP('D',5,'B',90,58)];
 const OFC_NOTE='Press Play. It stops when it is time to make the call.';
-const ic=(n,view,objs,lines,q,ans,why)=>['oc-ic'+n,'Icing call '+n,2,view,['Icing','Make the call'],OFC_NOTE,objs,lines,{},[{after:Math.max(...lines.map(l=>l.step)),q,opts:OFC_ICE,ans,why,sig:ans?'washout':'icing'}]];
-const of=(n,objs,lines,q,ans,why,opts=OFC_OFF,more=[])=>['oc-of'+n,'Offside call '+n,2,'half',['Offside','Make the call'],OFC_NOTE,[oL('L1',127,5.5),oL('L2',110,79.5),oG(),...objs],lines,{},[{after:Math.max(...lines.map(l=>l.step)),q,opts,ans,why,sig:ans?'washout':'delayed'},...more]];
+const ic=(n,view,objs,lines,q,ans,why)=>['oc-ic'+n,'Icing call '+n,2,view,['Icing','Make the call'],OFC_NOTE,objs,lines,{},[{after:Math.max(...lines.map(l=>l.step)),q,opts:OFC_ICE,ans,why,sig:ans?'washout':'icing',stop:!ans}]];
+const of=(n,objs,lines,q,ans,why,opts=OFC_OFF,more=[])=>['oc-of'+n,'Offside call '+n,2,'half',['Offside','Make the call'],OFC_NOTE,[oL('L1',127,5.5),oL('L2',110,79.5),oG(),...objs],lines,{},[{after:Math.max(...lines.map(l=>l.step)),q,opts,ans,why,sig:ans?'washout':'delayed',stop:!ans},...more]];
 const OFC_TAG=['Whistle: offside','Arm down: play on'];
 const OFC_SCEN=[
   ic(1,'full',icO(oP('D',1,'A',78,30),oPuck(80,30),oP('F',1,'B',90,38),oP('D',1,'B',112,56),oP('D',2,'B',106,24)),
@@ -10219,7 +10219,7 @@ function sndRenderBtn(){ const b=$('#btnSound'); if(!b) return; const on=soundOn
   const b=document.createElement('button'); b.className='ab'; b.id='btnSound'; b.dataset.act='soundTog'; b.setAttribute('aria-label','Drill sounds');
   if(ref) bar.insertBefore(b,ref); else bar.appendChild(b); sndRenderBtn(); })();
 ACT.soundTog=()=>{ G.settings.sound=!soundOn(); saveSettings(); sndSession(soundOn()); sndRenderBtn(); sndSyncPane();
-  if(soundOn()){ sndUnlock(); const s=sndStart(); sndPlay(s==='hut'?'refTweet':s); toast(`🔊 Sounds on${/iPhone|iPad/.test(navigator.userAgent)?'. No sound? Turn the volume up':''}. Volume and which sounds: ⚙︎ Settings → Playback`); }
+  if(soundOn()){ sndUnlock(); const s=sndStart(); sndPlay(!s||s==='hut'?'refTweet':s); toast(`🔊 Sounds on${/iPhone|iPad/.test(navigator.userAgent)?'. No sound? Turn the volume up':''}. Volume and which sounds: ⚙︎ Settings → Playback`); }
   else { try{ speechSynthesis.cancel(); }catch(e){} toast('🔇 Sounds off'); } };
 
 // The sound board: every sound this sport makes, one ▶︎ each, and ▶︎ Hear them all.
@@ -10789,6 +10789,11 @@ function ofLogo(px){ const id='ofl'+(++ofLogoN); return `<svg width="${px}" heig
 const ofLastKey=OF_PAGE?'ofLast':'teamLast', ofMine=p=>!p.book&&!!p.officials===OF_PAGE;
 function ofOwnPlan(){ const ps=G.db.plans.filter(ofMine); let p=ps.find(x=>x.id===G.settings[ofLastKey])||ps[0]; if(p) return p;
   if(OF_PAGE) return ofMakePlan('ofClinic'); p=tplToPlan({name:'New practice',drills:[['Drill 1',10,'']]}); G.db.plans.push(p); return p; }
+// Drill sounds: here the whistle is the officials' own, so a run has one at most. A face-off drill has it before
+// the drop, a drill that asks for the call has it with the answer (and none when the call is play on), a line can
+// carry its own (l.snd), and any other drill ends with it. The coach's page keeps its start and end whistles.
+if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], drop=()=>lines().some(l=>l.step===1&&l.kind==='drop'), own=()=>drop()||callsOf(G.drill).length||lines().some(l=>l.snd&&l.snd[1]==='longBlast');
+  const end={get:()=>own()?null:'longBlast'}; Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>drop()?'@whistle':null},end,loop:{get:()=>drop()?'@whistle':end.get()}}); }
 let ofKnown=null;
 G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.db||!G.plan) return; ofKnown=ofKnown||new Set(G.db.plans.map(p=>p.id));
   const p=G.plan; if(!G.run&&G.db.plans.includes(p)){
@@ -10838,7 +10843,7 @@ function ofHide(cs){ const open=cs.filter((c,j)=>!OFQ.done.has(G.drill.id+j)).ma
 (G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset') ofClose(); });
 function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G.drill.id}; OFQ.t0=performance.now(); document.body.classList.add('ofasking'); document.body.classList.toggle('oftall',!!G.rot);
   ofBox.innerHTML=`<div class="ofq"><small>🙋 Make the call</small><b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
-ACT.ofAns=b=>{ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, k=+b.dataset.v, ok=k===+c.ans, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=k; OFQ.done.add(q.id+q.i);
+ACT.ofAns=b=>{ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, k=+b.dataset.v, ok=k===+c.ans, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=k; OFQ.done.add(q.id+q.i); if(c.stop) sndPlay('longBlast');
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun){ R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); }
   const more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(q.id+j)), sg=c.sig&&signalById(c.sig);
   const last=c.after>=G.A.steps.length, next=more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸'];
@@ -10876,7 +10881,7 @@ ACT.ofAddCall=()=>{ if(!G.drill.lines.length){ toast('Draw some lines first, the
    <label class="fld">Why <span class="note">(shown after the answer)</span><input id="ofcWhy" maxlength="240"></label>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="ofSaveCall">Add</button></div>`);
   const f=()=>{ $('#ofcAns').innerHTML=OF_KINDS[$('#ofcKind').value][1].map((o,i)=>`<option value="${i}">${o}</option>`).join(''); }; f(); $('#ofcKind').addEventListener('change',f); };
-ACT.ofSaveCall=()=>{ const K=OF_KINDS[$('#ofcKind').value], ans=+$('#ofcAns').value; G.drill.calls=[...callsOf(G.drill),{after:+$('#ofcStep').value,q:$('#ofcQ').value.trim()||K[0],opts:[...K[1]],ans,why:$('#ofcWhy').value.trim(),sig:K[2][ans]}];
+ACT.ofSaveCall=()=>{ const K=OF_KINDS[$('#ofcKind').value], ans=+$('#ofcAns').value; G.drill.calls=[...callsOf(G.drill),{after:+$('#ofcStep').value,q:$('#ofcQ').value.trim()||K[0],opts:[...K[1]],ans,why:$('#ofcWhy').value.trim(),sig:K[2][ans],stop:!ans}];
   touch(); saveNow(); closeModal(); renderDrawer(); toast('Added. Press Play to try it.'); };
 ACT.ofDelCall=b=>{ G.drill.calls=callsOf(G.drill).filter((_,i)=>i!==+b.dataset.v); if(!G.drill.calls.length) delete G.drill.calls; touch(); saveNow(); renderDrawer(); };
 

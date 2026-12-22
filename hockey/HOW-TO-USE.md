@@ -479,7 +479,7 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 
 | Moment | What you hear |
 |---|---|
-| Start and end | A short ref tweet (or the coach's pea whistle, Settings → Playback → Start whistle) before the players move, a long blast when the drill ends, two quick tweets when ⟲ Loop starts it again |
+| Start and end | A short ref tweet (or the coach's pea whistle, Settings → Playback → Start whistle) before the players move, a long blast when the drill ends, two quick tweets when ⟲ Loop starts it again. In [Hockey Officiating](#20-hockey-officiating-referees-and-linesmen) there is one whistle at most: at the call, and none when the right call is play on |
 | Pass | Tape-to-tape. A pass longer than 60 ft is a hard pass, and a pass with a player across its path is a saucer (lift, then a flat landing). A board pass thumps the boards. |
 | Skating | Strides on the straight, quicker crossovers through turns, backward C-cuts, and the puck carrier stickhandling. A line with a stop end sprays snow; a long line without one ends in a glide. |
 | Shot | By distance: under 25 ft a wrist shot, 25 to 45 ft a snap shot, longer a slap shot (wind-up, crack, stick flex). One-timers crack with no wind-up. |
