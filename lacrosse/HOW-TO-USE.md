@@ -867,6 +867,17 @@ The password is stored only on that device. It keeps out casual edits but is not
 
 **A private window starts empty.** Safari and Chrome private windows throw away everything the app saved (plans, library, settings, your AI key) when the window closes. Use a normal window or the Home Screen / Dock app for plans you want to keep.
 
+### 📖 How it works (picture guides)
+Choose **⋯ → 💬 Help → 📖 How it works** for short picture pages, one per topic. Tap a tab at the top to switch:
+- **📤 Sending:** the four ways to send a practice to your team (plan link, 👪 team page, PDF, video), what players see, and which work with no signal. Players need no app and no account. **⋯ → 🔗 Share → How sending works** opens this page, and so does **How does sending work?** in the Share plan and Parent & player windows.
+- **💾 Your plans:** where plans are saved (on this device, in this browser), how to back up, and the ways plans get lost (private windows, clearing website data, Safari vs. the Home Screen app).
+- **🔄 Sync:** the ways to keep the same plans on your iPhone, iPad and computer (sync code, iCloud Drive, manual, GitHub).
+- **📵 No signal:** what works with no internet at practice, what needs it, and what to do before you leave home.
+- **✨ AI:** no AI, your own key, or your Claude app: who pays and what each needs.
+- **👪 Parents:** what families can and can't see on a link or the team page.
+
+The pages work offline, and their buttons go straight to the feature (for example **Share plan link** or **Export all plans**).
+
 ### Ask a question (help chat)
 Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Help → Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*
 - The answer is the matching part of this guide, with the section it comes from and **Open in guide ↗** to read the rest. When other parts match closely, they show under **Also in the guide**.
