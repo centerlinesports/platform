@@ -427,7 +427,7 @@ function lx3PocketMat2(){ if(!V3.lx3Pk2){ V3.lx3Pk2=lx3NetMat().clone(); V3.lx3P
 /* ---- both hands on the shaft ---- */
 // lx3Pose leaves the stick in the body's space and says where each hand holds it (e.grip). Here each arm bends to
 // bring the shaft into the closed hand (through LX3_HOLE of the hand, along its x), thumb toward the head of the stick.
-const LX3_HOLE=[-.33,-.125], LX3_ARM=1.05, LX3_FORE=.88, LX3_WRIST=.95; // the wrist bends up to this far (radians) to follow the shaft
+export const LX3_HOLE=[-.33,-.125], LX3_ARM=1.05, LX3_FORE=.88, LX3_WRIST=.95; // the wrist bends up to this far (radians) to follow the shaft
 let _lxg=null;
 function lx3Life(e){ const T=V3.T, G0=e.grip; if(!G0) return false; _lxg=_lxg||{m:new T.Matrix4(),dn:new T.Vector3(0,-1,0),b:new T.Matrix4()}; e.stiff=lx3Mix(e.stiff||0,0,.2);
   e.up.updateMatrix(); e.chest.updateMatrix(); e.st.g.updateMatrix(); const M=_lxg.m.multiplyMatrices(e.up.matrix,e.chest.matrix).invert().multiply(e.st.g.matrix), d=new T.Vector3(0,1,0).transformDirection(M);
