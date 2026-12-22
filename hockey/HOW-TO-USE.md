@@ -1264,10 +1264,15 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals** and **📖 Rulebook quiz**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **📖 Rulebook quiz** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
+
+### Watch how
+**🎬 Videos** in the Hockey Officiating box plays short videos with a voice and on-screen words: getting started, finding a drill, icing calls, offside calls, Show me the call, adding your own call, 2, 3 and 4 officials, the signals and the rulebook quiz. They are also under **⋯ → Help → 🎬 Video tutorials**, with the coach planner's videos on drawing, printing, sharing and backups, which work the same way here. They stream from the site, so they need internet.
+
+@video tutorials/of-start
 
 ### Officiating drills
 **＋ New plan** has 21 plans: 5 for the ice and 16 for making calls. The **📚 Library** has each drill on its own. The 47 drills for the ice are in these plans:
@@ -1279,6 +1284,8 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 On the rink, **R** is a referee and **L** a linesman, with a number when there are two.
 
 ### Make the call
+@video tutorials/of-icing
+
 191 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
 - **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16).
@@ -1289,6 +1296,8 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 - Questions are saved with your plans and backups. They are not sent in a share link yet.
 
 ### Show me the call
+@video tutorials/of-show
+
 Tap **👁 Show me the call** and the same plays run without a question: the officials make the call.
 
 - **Offside:** the linesman blows the whistle, points to the blue line, then to the face-off spot.
@@ -1299,6 +1308,8 @@ Tap **👁 Show me the call** and the same plays run without a question: the off
 - The voice is your device's own. Turn the sound up, and on an iPhone check the silent switch.
 
 ### Signals
+@video tutorials/of-signals
+
 **✋ Signals** shows a real-looking referee or linesman giving each of the 28 signals, with how to do it.
 
 - **➰ Arrows: On / Off** shows or hides orange arrows that follow the hands. It is remembered on this device.
@@ -1309,6 +1320,8 @@ Tap **👁 Show me the call** and the same plays run without a question: the off
 **🙋 Quiz me** shows ten and asks which is which.
 
 ### Rulebook quiz
+@video tutorials/of-quiz
+
 **📖 Rulebook quiz** has 111 questions in seven parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, and conduct and delay. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
 
 ### Where the rules come from

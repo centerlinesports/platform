@@ -41,7 +41,8 @@ export async function lineShape(page, ok) {
   await page.click('#ctx .lsh [data-v=line]');
   await wobble(0); s = await last(); ok(s.n === n + 2 && s.p === 2, 'Line is straight: ' + JSON.stringify(s));
   await page.mouse.click(x - 45, y + 40); ok((await last()).open, 'first tap starts it'); await page.mouse.click(x + 45, y + 40);
-  s = await last(); ok(s.n === n + 3 && s.p === 2 && !s.open, 'the second tap finishes it: ' + JSON.stringify(s));
+  await page.waitForFunction(n => G.drill.lines.length === n, n + 3, { timeout: 3000 }).catch(() => {}); // Safari can report the tap a moment late
+  s = await last(); ok(s.n === n + 3 && s.p === 2 && !s.open, 'the second tap finishes it: ' + JSON.stringify({ from: n, ...s, ...await page.evaluate(([x, y]) => ({ pts: G.drawing && G.drawing.points, drag: !!G.drag, on: (document.elementFromPoint(x, y) || {}).id }), [x + 45, y + 40]) }));
   ok(await page.evaluate(() => localStorage.getItem(DBNAME + '.lineShape')) === 'line', 'remembered');
   await page.click('#ctx .lsh [data-v=free]');
   await page.evaluate(() => { undo(); undo(); undo(); ACT.tool({ dataset: { v: 'select' } }); });

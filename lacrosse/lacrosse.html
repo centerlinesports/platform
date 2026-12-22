@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-const APP_VERSION='2026.12.22.14';
+const APP_VERSION='2026.12.22.15';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -3569,10 +3569,12 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.22.14',items:()=>[
+  {v:'2026.12.22.15',items:()=>[
     ...(SPORT.id==='hockey'?['⛸ Backward skating is now drawn as C-cuts, like on USA Hockey\'s officiating sheets. New: Back + puck, the same line with puck dots, for skating backward with the puck. Your saved drills show the new look by themselves.']:[]),
     '╱ Line or Free: pick Line at the start of the line bar and your next lines are perfectly straight, or Free to draw them by hand as before. The app remembers your pick.',
     '━ Line width on the line bar: four buttons beside Color, from normal to extra thick, for the next line you draw or the one you selected. On a phone they are inside Color.']},
+  {v:'2026.12.22.14',only:'hockey',items:()=>[
+    '🎬 <b>Officiating videos.</b> Hockey Officiating has its own short videos with a voice: getting started, icing and offside calls, Show me the call, adding your own call, working with 2, 3 and 4 officials, the signals and the rulebook quiz. Tap <b>🎬 Videos</b> in the Hockey Officiating box.']},
   {v:'2026.12.22.13',items:()=>[
     '🔎 Lots of plans? Past 10, the Plans panel gets a search box (names, dates, drills and notes) and sorts itself: what is coming up first, past practices folded by month.',
     '★ Star the plans you reuse and they stay near the top.',
@@ -10531,6 +10533,7 @@ window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,
 
 // Beside the built app it is tutorials/; beside src/app.html (source-module test runs) one folder up.
 const TUT_DIR=/\/src\/app\.html$/.test(location.pathname)?'../tutorials/':'tutorials/';
+// A page with its own videos names its own list (hockey.html?officials: G.tutFile='officials.json').
 let tutList=null;
 // add the row to ⋯ → Help, after "How to use"
 { const base=MENU_SUBS.help[2]; MENU_SUBS.help[2]=()=>{ const l=base(), i=l.findIndex(r=>r[0]==='help'); l.splice(i+1,0,['tutorials','🎬','Video tutorials','Watch how, with a voice']); return l; }; }
@@ -10539,7 +10542,7 @@ const tutDevice=()=>innerWidth<700?'iphone':'mac';
 const tutTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 async function tutLoad(){
   if(tutList) return tutList;
-  const r=await fetch(TUT_DIR+'tutorials.json',{cache:'no-cache'});
+  const r=await fetch(TUT_DIR+(G.tutFile||'tutorials.json'),{cache:'no-cache'});
   if(r.status===404) return tutList=[];          // no videos for this sport yet
   if(!r.ok) throw new Error(r.status);
   return tutList=(await r.json()).tutorials||[];
