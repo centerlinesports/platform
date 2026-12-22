@@ -3549,7 +3549,7 @@ function openHelp(){
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
   {v:'2026.12.22.1',items:()=>[
-    '🗣 Read aloud has a short list of voices now: Samantha, Karen, Moira and Tessa (female) and Daniel (male), all on every iPhone, iPad and Mac. Samantha reads until you pick another in ⚙︎ Settings → Playback. 🎧 Hear every voice on this device lets you listen to all the voices your device has.']},
+    '🗣 Read aloud has a short list of voices now: Samantha, Karen, Moira and Tessa (female) and Daniel and Reed (male), on every iPhone, iPad and Mac, plus Google UK and US voices in Chrome. Samantha reads until you pick another in ⚙︎ Settings → Playback. 🎧 Hear every voice on this device lets you listen to all the voices your device has.']},
   {v:'2026.12.21.21',only:'football',items:()=>[
     '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any play on a 3D field with real-size goalposts. Players snap, throw, catch, tuck and block, and the ball flies in real arcs. Watch from 📺 TV, End, 🏈 QB, Top or 👁 Player.',
     '🚩 Flag football: pick ⚙︎ Settings → Look → Field size → 🚩 Flag football. New plays start on the flag field, ＋ Play and 📚 Play pack open on flag, and the 3D players wear flag belts. 38 flag plays for 5v5 and 7v7, playbooks by age, 13 flag drills and three flag practices.',
@@ -7785,10 +7785,14 @@ const voRate=()=>{ const r=+G.settings.voiceRate; return r>=0.5&&r<=2?r:1; };
 
 /* ---------------- voices ---------------- */
 // The list fills in late on some browsers (Chrome, Android), so we also listen for voiceschanged.
-// Kurt's picks (2026-12-22): only these Apple voices are offered, in this order. They are on every
-// iPhone, iPad and Mac. A device without one of them (Android, Windows, Chrome) gets its own best
-// two female and two male English voices instead, so the ♀ / ♂ choice always works.
-const VO_PICKS=[['Samantha','f','US'],['Karen','f','Australia'],['Moira','f','Ireland'],['Tessa','f','South Africa'],['Daniel','m','UK']];
+// Kurt's picks (2026-12-22, from the 🎧 tryout page on his Mac): only these voices are offered, in
+// this order: [label in the list, sex, matches the voice's name]. The Apple ones (Samantha, Karen,
+// Moira, Tessa, Daniel, Reed) are on every iPhone, iPad and Mac, offline. The Google ones exist only
+// in Chrome (on a Mac, PC or Android) and need internet. A device with no picked voice of one sex
+// gets its own best two of that sex instead, so the ♀ / ♂ choice always works.
+const VO_PICKS=[['Samantha · US','f',/^samantha\b/i],['Karen · Australia','f',/^karen\b/i],['Moira · Ireland','f',/^moira\b/i],['Tessa · South Africa','f',/^tessa\b/i],
+  ['Google UK · Chrome','f',/^google uk english female$/i],['Google US · Chrome','f',/^google us english$/i],
+  ['Daniel · UK','m',/^daniel\b/i],['Reed · US','m',/^reed\b/i],['Google UK · Chrome','m',/^google uk english male$/i]];
 let voList=[], voAll=[];
 const voFirst=v=>String(v.name||'').toLowerCase().replace(/^(microsoft|google|apple)\s+/,'').split(/[\s(,-]/)[0];
 const voRank=v=>(/premium|enhanced|natural|neural/i.test(v.name)?0:/siri|google/i.test(v.name)?1:2);
@@ -7797,11 +7801,12 @@ function voLoad(){ const ss=voSS(); if(!ss) return; const all=ss.getVoices()||[]
   const mine=all.filter(v=>(v.lang||'').toLowerCase().startsWith(lang));
   voAll=(mine.length?mine:all).slice().sort((a,b)=>voRank(a)-voRank(b)||a.name.localeCompare(b.name));
   // One entry per picked name (its Enhanced/Premium copy when the coach downloaded one).
-  const picked=VO_PICKS.map(([n])=>voAll.find(v=>voFirst(v)===n.toLowerCase())).filter(Boolean);
+  // Best copy first (Enhanced/Premium); for Reed, the US English one.
+  const picked=VO_PICKS.map(([,,re])=>{ const vs=voAll.filter(v=>re.test(v.name)); return vs.find(v=>/en[-_]US/i.test(v.lang)&&/reed/i.test(v.name))||vs[0]; }).filter(Boolean);
   for(const sx of ['f','m']) if(!picked.some(v=>voSex(v)===sx)) picked.push(...voAll.filter(v=>voSex(v)===sx&&!/eloquence|novelty|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|bahh|grandma|grandpa|junior|ralph|fred|kathy|rocko|eddy|flo|reed|sandy|shelley/i.test(v.name)).slice(0,2));
   voList=picked.length?picked:voAll.slice(0,4);
   voFillPicker(); }
-const voAccent=v=>{ const p=VO_PICKS.find(([n])=>voFirst(v)===n.toLowerCase()); return p?p[2]:''; };
+const voPick=v=>VO_PICKS.find(([,,re])=>re.test(v.name));
 // Male or female: the Web Speech API doesn't say, so we go by the voice's name. Apple, Google and
 // Microsoft voices are named after people (Samantha, Daniel, Zira…), or say Female / Male outright.
 // A voice we can't place shows under "Any" only.
@@ -7814,8 +7819,11 @@ const voType=()=>['f','m'].includes(G.settings.voiceSex)?G.settings.voiceSex:'';
 const voFits=v=>!voType()||voSex(v)===voType();
 // The chosen voice; with only a type chosen (♀ / ♂), the best voice of that type on this device.
 // No pick yet: the first on the list (Samantha on Apple devices), or the first of the chosen type.
-function voVoice(){ const n=G.settings.voiceName; const v=n?voList.find(v=>v.voiceURI===n||v.name===n):null; if(v&&voFits(v)) return v;
-  return voList.find(voFits)||voList[0]||null; }
+// Offline (at the rink), an online-only voice (Chrome's Google voices) would stay silent, so the
+// first offline voice of the same type reads instead.
+function voVoice(){ const n=G.settings.voiceName; let v=n?voList.find(v=>v.voiceURI===n||v.name===n):null; if(!v||!voFits(v)) v=voList.find(voFits)||voList[0]||null;
+  if(v&&v.localService===false&&navigator.onLine===false){ const sx=voSex(v); v=voList.find(x=>x.localService!==false&&voSex(x)===sx)||voList.find(x=>x.localService!==false)||v; }
+  return v; }
 if(voSS()){ voLoad(); try{ voSS().addEventListener('voiceschanged',voLoad); }catch(e){ voSS().onvoiceschanged=voLoad; } }
 
 /* ---------------- speaking ---------------- */
@@ -7937,10 +7945,10 @@ ACT.voiceTog=()=>{ G.settings.voice=!voiceOn(); saveSettings(); voRenderBtn(); v
 function voSyncPane(){ const c=$('#sVoice'); if(c) c.checked=voiceOn(); }
 const VO_SYM={f:'♀ ',m:'♂ ','':''};
 function voFillPicker(){ const s=$('#sVoiceName'); if(!s) return; const cur=G.settings.voiceName||'', list=voList.filter(voFits), t=voType();
-  const sel=voVoice(); s.innerHTML=list.map(v=>`<option value="${esc(v.voiceURI)}"${sel&&v.voiceURI===sel.voiceURI?' selected':''}>${VO_SYM[voSex(v)]}${esc(v.name.replace(/\s*\(.*?\)\s*$/,''))}${voAccent(v)?` · ${voAccent(v)}`:v.lang?` · ${esc(v.lang)}`:''}</option>`).join('')||'<option value="">This device’s voice</option>';
+  const sel=voVoice(); s.innerHTML=list.map(v=>`<option value="${esc(v.voiceURI)}"${sel&&v.voiceURI===sel.voiceURI?' selected':''}>${VO_SYM[voPick(v)?voPick(v)[1]:voSex(v)]}${voPick(v)?esc(voPick(v)[0]):esc(v.name.replace(/\s*\(.*?\)\s*$/,''))+(v.lang?` · ${esc(v.lang)}`:'')}</option>`).join('')||'<option value="">This device’s voice</option>';
   const seg=document.querySelectorAll('#voSex button'); seg.forEach(b=>{ const on=b.dataset.v===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
-  const miss=VO_PICKS.filter(([n])=>!voAll.some(v=>voFirst(v)===n.toLowerCase())).map(([n])=>n), c=$('#voSexN');
-  if(c) c.textContent=miss.length===VO_PICKS.length?'This device doesn’t have the Apple voices (Samantha, Karen, Moira, Tessa, Daniel), so its own best voices are listed.':miss.length?`Not on this device: ${miss.join(', ')}.`:''; }
+  const any=voAll.some(v=>voPick(v)), google=voList.some(v=>/^google/i.test(v.name)), c=$('#voSexN');
+  if(c) c.textContent=!any?'This device doesn’t have the picked voices, so its own best voices are listed.':google?'Google voices are in Chrome only and need internet; the others work offline.':''; }
 ACT.voiceSex=b=>{ G.settings.voiceSex=b.dataset.v; const v=voList.find(x=>x.voiceURI===G.settings.voiceName); if(v&&!voFits(v)) G.settings.voiceName=''; saveSettings(); voFillPicker(); ACT.voiceHear(); };
 ACT.voiceHear=()=>{ const d=G.drill||{}, cap=Object.values(d.captions||{})[0];
   const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}\n${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
