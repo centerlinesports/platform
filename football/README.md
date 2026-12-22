@@ -144,3 +144,5 @@ npm test
 ```
 
 Screenshots and test files go to `football/tests/out/`.
+
+`WEBGL=1 npm test` also runs the 🧊 3D check with software WebGL (slow, so CI leaves it off). With WebGL on, the 3D view must really open: a fall back to Flat counts as a crash and fails.

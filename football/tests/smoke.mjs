@@ -1137,6 +1137,35 @@ for (const dev of DEVICES) {
   });
 }
 
+// 🧊 3D view: a pass play opens on the 3D field, the ball leaves the ground on the throw, and the
+// goalposts are there. WEBGL=1 turns on software WebGL (slow, so CI leaves it off). Without WebGL the
+// app must fall back to Flat with its "can't show 3D" message; with WebGL a fall back to Flat is a
+// crash, and fails (a crash and "no WebGL" both land on Flat, so only WEBGL=1 tells them apart).
+await test('Mac', '🧊 3D view: field, goalposts, players, a pass in the air', async () => {
+  appVer = ''; guideEdit = ''; // serve the app as built (an earlier test may have changed it)
+  const b3 = await chromium.launch(process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
+  const ctx = await b3.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' }); // no first-install reload mid-test
+  await ctx.addInitScript(() => { try { localStorage.setItem('footballPlanner.playbook', '1'); } catch (e) {} });
+  const p = await openApp(ctx);
+  await p.evaluate(() => { const e = PLAYBOOK.pack.find(x => x.id === 'pp-slantflat'); const d = clone(e.drill); d.id = 'v3test'; const bk = db.plans.find(q => q.book); if (bk && plan !== bk) G.plan = bk; plan.drills.push(d); openDrill(d.id); });
+  await p.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
+  await p.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 60000 });
+  const s = await p.evaluate(() => ({ cam, toast: document.querySelector('#toast').textContent, err: V3.err }));
+  if (!process.env.WEBGL) { ok(s.cam === '3d' || /can’t show 3D|Could not load/.test(s.toast), JSON.stringify(s)); results.push('  – Mac: 3D checks skipped without WEBGL=1'); await b3.close(); return; }
+  ok(s.cam === '3d', '3D fell back to Flat (a crash, not missing WebGL): ' + JSON.stringify(s) + ' ' + p.errors.join('; '));
+  const g = await p.evaluate(() => { let posts = 0; V3.walls.traverse(m => { if (m.isMesh && m.material && m.material.color && m.material.color.getHexString() === 'facc15') posts++; });
+    const players = [...V3.objs.values()].filter(e => e.legs).length, qb = G.drill.objects.find(o => o.role === 'QB'), e = V3.objs.get(qb.id);
+    return { posts, players, want: G.drill.objects.filter(o => o.type === 'player').length, qbFig: !!(e && e.hd && e.tk) }; });
+  ok(g.posts >= 10 && g.players === g.want && g.qbFig, JSON.stringify(g));
+  // Play to the throw: the ball rises well off the grass.
+  await p.click('[data-act=animPlay]'); let top = 0;
+  for (let i = 0; i < 60; i++) { await p.waitForTimeout(100); const y = await p.evaluate(() => { const b = G.drill.objects.find(o => o.type === 'puck'); const e = V3.objs.get(b.id); return e ? e.g.position.y : 0; }); top = Math.max(top, y); }
+  ok(top > 2, 'ball never left the ground: ' + top);
+  await p.screenshot({ path: path.join(out, 'Mac-3d.png') });
+  ok(!p.errors.length, p.errors.join('; '));
+  await b3.close();
+});
+
 await browser.close();
 server.close();
 console.log(results.join('\n'));
