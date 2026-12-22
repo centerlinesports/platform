@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New drill sounds</title>
+<meta name="claude:search" content="A sound board of new practice-drill sounds for basketball, lacrosse, baseball and softball, volleyball, soccer and football. Tap a pad to hear a sound, play a short drill made from them, and mark each one Keep or Change, then copy the picks. Large tappable pads on a colored playing surface for each sport, like a drum machine or sampler.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1626);--ink:light-dark(#10233b,#eef3f8);--mute:light-dark(#4c5d72,#a9b8c9);--pad:light-dark(#fff,#0f2036);--line:light-dark(#d5dde6,#2b415c);--red:#c8102e;--navy:#0b1f3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(30px,5vw,42px)}p{margin:0}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--navy);color:#fff;padding-block:26px 22px}
+header p{margin-top:8px;max-width:62ch;color:#d3deea}
+nav{position:sticky;top:0;z-index:5;background:var(--navy);border-top:1px solid #29415f}
+nav .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:11px 12px;min-height:46px}
+nav a:first-child{margin-left:-12px}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+section{color:#fff;padding-block:28px 34px;position:relative;overflow:hidden;background:var(--c)}
+section>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.34;pointer-events:none}
+section .in{position:relative}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
+button{font:600 16px/1.2 Barlow,system-ui,sans-serif;min-height:44px;border:0;border-radius:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+.big{background:#fff;color:#10233b;padding:10px 16px;text-align:left}
+.big.on{background:var(--red);color:#fff}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.pad{background:var(--pad);color:var(--ink);border-radius:10px;display:grid;grid-template-rows:1fr auto;overflow:hidden}
+.hit{background:none;color:inherit;text-align:left;padding:13px 14px 8px;display:grid;grid-template-rows:auto 1fr 46px;gap:2px;border-radius:10px 10px 0 0}
+.hit b{font-size:18px;font-weight:600}.hit small{font:400 14px/1.35 Barlow,system-ui,sans-serif;color:var(--mute)}
+.hit canvas{width:100%;height:46px;display:block;color:var(--ink)}
+.pad:active{background:light-dark(#eaf0f6,#183253)}
+.vote{display:flex;border-top:1px solid var(--line)}
+.vote button{flex:1;background:none;color:var(--mute);border-radius:0;font-size:15px}
+.vote button+button{border-left:1px solid var(--line)}
+.vote [aria-pressed=true]{color:#fff;background:#1b6b3a}.vote [data-v=change][aria-pressed=true]{background:var(--red)}
+footer{padding-block:26px 34px}footer p+p{margin-top:10px}footer p{max-width:68ch}
+footer .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+footer .row button{background:var(--navy);color:#fff;padding:10px 16px;border:1px solid light-dark(#0b1f3a,#3a5474)}
+.bar{position:fixed;inset:auto 0 0;background:var(--navy);color:#fff;border-top:1px solid #29415f;padding-block:10px max(10px,env(safe-area-inset-bottom,0px));z-index:6}
+.bar .in{display:flex;gap:12px;align-items:center}
+.bar label{display:flex;gap:10px;align-items:center;flex:1;max-width:330px}
+.bar input{flex:1;accent-color:#4fa8d8;height:44px}
+.bar output{margin-left:auto;font-size:15px;color:#d3deea}
+.bar button{background:#fff;color:#10233b;padding:8px 14px;flex:none}
+#txt{width:100%;margin-top:12px;font:16px/1.5 Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--pad);color:var(--ink)}
+@media(max-width:560px){.pads{grid-template-columns:1fr 1fr;gap:8px}.hit{padding:11px 10px 6px}.hit b{font-size:16px;line-height:1.2}.vote button{font-size:14px}.bar label span{display:none}.bar output{display:none}.big{width:100%}}
+</style></head><body>
+<header><div class="in"><h1>New drill sounds</h1>
+<p>Tap a pad to hear it. “Play a drill” runs a sport’s sounds together, the way a drill would. None of these are in the planners yet.</p></div></header>
+<nav aria-label="Sports"><div class="in" id="nav"></div></nav>
+<main id="main"></main>
+<footer class="in"><h2>Shared by every sport</h2>
+<p>The whistles you already approved for hockey will work in all of these sports too.</p>
+<div class="row" id="wh"></div>
+<p style="margin-top:22px">The umpire’s calls use this device’s own voice, so they sound different on each device and can’t be recorded into videos. Every other sound is made in code, works offline, and can be in videos.</p>
+<textarea id="txt" rows="8" readonly hidden aria-label="Your picks"></textarea></footer>
+<div class="bar"><div class="in"><label for="vol"><span>Volume</span><input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume"></label><output id="cnt"></output><button id="copy">Copy my picks</button></div></div>
+<script>
+{
+/*ENGINE*/
+const $=s=>document.querySelector(s), esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COLOR={basketball:'#a85f24',lacrosse:'#1f6a46',baseball:'#9a4a2b',volleyball:'#175c94',soccer:'#2b6b2e',football:'#33553a'};
+// a piece of each sport's own markings behind its pads
+const ART={
+ basketball:'<circle cx="1000" cy="200" r="300"/><path d="M1200 80H880V320H1200M880 80a120 120 0 0 0 0 240"/><circle cx="1140" cy="200" r="16"/><path d="M0 0V400M-150 200a150 150 0 0 0 300 0 150 150 0 0 0-300 0"/>',
+ lacrosse:'<circle cx="980" cy="200" r="110"/><path d="M980 172v56l-50-28zM700-20V420M150-20V420M700 40H1220M700 360H1220"/>',
+ baseball:'<path d="M1010 380L1210 180M1010 380L620-10M985 372h50v22l-25 22-25-22z"/><path d="M930 340h36v76h-36zM1054 340h36v76h-36z"/><path d="M560 380a450 450 0 0 1 900 0"/>',
+ volleyball:'<path d="M80 40H1120V360H80zM600-20V420M430 40V360M770 40V360"/><path d="M590-20V420M610-20V420" stroke-dasharray="6 10"/>',
+ soccer:'<circle cx="600" cy="200" r="130"/><path d="M600-20V420M1220 60H960V340H1220M1220 130H1090V270H1220M960 130a90 90 0 0 0 0 140"/>',
+ football:'<path d="'+[...Array(13)].map((_,i)=>`M${i*100} -10V410`).join('')+'"/><path stroke-dasharray="3 17" d="M0 130H1200M0 270H1200"/>'};
+const KEY='cls.newDrillSounds.v1'; let picks={}; try{ picks=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){}
+const WH=[['Short ref tweet','refTweet'],['Long blast','longBlast'],['Two quick tweets','twoTweets'],['Pea whistle','peaTrill']];
+$('#nav').innerHTML=SPORTS.map(s=>`<a href="#${s.id}">${s.name}</a>`).join('');
+$('#wh').innerHTML=WH.map(([l,n])=>`<button data-wh="${n}">${l}</button>`).join('');
+$('#main').innerHTML=SPORTS.map(s=>`<section id="${s.id}" style="--c:${COLOR[s.id]}"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="5" aria-hidden="true">${ART[s.id]}</svg><div class="in">
+ <div class="top"><h2>${s.name}</h2><button class="big" data-drill="${s.id}">Play a drill: ${s.drillName}</button></div>
+ <div class="pads">${s.pads.map(([id,n,when])=>`<div class="pad"><button class="hit" data-pad="${s.id}.${id}"><b>${esc(n)}</b><small>${esc(when)}</small><canvas></canvas></button>
+ <div class="vote" role="group" aria-label="${esc(n)}"><button data-k="${s.id}.${id}" data-v="keep">Keep</button><button data-k="${s.id}.${id}" data-v="change">Change</button></div></div>`).join('')}</div></div></section>`).join('');
+const PAD={}; SPORTS.forEach(s=>s.pads.forEach(p=>PAD[s.id+'.'+p[0]]={s,p}));
+
+/* playing: everything in one run goes through one gain, so the next tap can cut it off */
+let run=null; const synth=window.speechSynthesis;
+function say(text){ if(!synth) return; const u=new SpeechSynthesisUtterance(text), vs=synth.getVoices(), en=vs.filter(v=>/^en/i.test(v.lang));
+  const v=['Daniel','Reed','Google UK English Male'].map(n=>en.find(x=>x.name.includes(n))).find(Boolean)||en[0]; if(v) u.voice=v; u.lang='en-US'; u.rate=text==='Play ball!'?0.95:1.05; u.pitch=0.75; u.volume=$('#vol').value/100; synth.speak(u); }
+function stop(){ if(!run) return; clearTimeout(run.end); cancelAnimationFrame(run.raf); run.timers.forEach(clearTimeout); if(synth) synth.cancel(); try{ run.bus.gain.setTargetAtTime(0,sndCtx.currentTime,0.015); const b=run.bus; setTimeout(()=>b.disconnect(),200); }catch(e){} run.off(); run=null; }
+const LEN={buzzer:1.7,cheer:3.3,longBlast:1.2,slide:0.8,grounder:0.8,tackle:0.7,floorV:0.8,doink:0.9,postL:0.9,peaTrill:0.7,swishB:0.7};
+const lenOf=seq=>Math.max(...seq.map(([n,d])=>d+(n.startsWith('say:')?0.9:LEN[n]||0.5)));
+function play(seq,{on,off,tick}){
+  stop(); try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  const c=sndAudio(); if(!c){ $('#cnt').textContent='This browser can’t play sound'; return; }
+  const go=()=>{ stop(); const keep=sndMaster, bus=c.createGain(); bus.connect(keep); bus._comp=keep._comp; sndMaster=bus; const t0=c.currentTime+0.03;
+    try{ for(const [n,d] of seq) if(!n.startsWith('say:')) SOUNDS[n](t0+d); }finally{ sndMaster=keep; }
+    const D=lenOf(seq); run={bus,off,timers:seq.filter(([n])=>n.startsWith('say:')).map(([n,d])=>d?setTimeout(say,d*1000,n.slice(4)):(say(n.slice(4)),0)),end:setTimeout(stop,(D+0.35)*1000)}; on();
+    const f=()=>{ if(!run) return; const x=c.currentTime-t0; tick&&tick(x,x/D); run.raf=requestAnimationFrame(f); }; f(); };
+  if(c.state==='running') go(); else c.resume().then(go,go); }
+
+/* each pad shows the shape of its own sound, drawn from the real thing */
+const shape={};
+function draw(k,frac=0){ const cv=document.querySelector(`[data-pad="${k}"] canvas`), w=cv.clientWidth, h=46, r=Math.min(2,devicePixelRatio||1); if(!w) return; if(cv.width!==Math.round(w*r)){ cv.width=Math.round(w*r); cv.height=h*r; }
+  const x=cv.getContext('2d'), n=Math.floor(w/5), a=shape[k]; x.setTransform(r,0,0,r,0,0); x.clearRect(0,0,w,h); const ink=getComputedStyle(cv).color;
+  for(let i=0;i<n;i++){ let v=0; if(a){ const p=Math.floor(i/n*a.length), q=Math.max(p+1,Math.floor((i+1)/n*a.length)); for(let j=p;j<q;j++) v=Math.max(v,a[j]); } else v=k.startsWith('baseball')?0.25+0.6*Math.abs(Math.sin(i*1.7)*Math.sin(i/n*3.14)):0;
+    const H=Math.max(2,v*(h-4)); x.globalAlpha=frac&&i/n<=frac?1:0.42; x.fillStyle=frac&&i/n<=frac?COLOR_HOT:ink; x.fillRect(i*5,(h-H)/2,3,H); } }
+const COLOR_HOT='#e2203f';
+async function shapes(){ const O=window.OfflineAudioContext||window.webkitOfflineAudioContext; if(!O) return;
+  for(const [k,{p}] of Object.entries(PAD)){ if(p[3].every(([n])=>n.startsWith('say:'))){ draw(k); continue; }
+    try{ const b=await render(p[3]), d=b.getChannelData(0), N=240, a=[], z=d.length/N; let m=0; for(let i=0;i<N;i++){ let v=0; for(let j=Math.floor(i*z);j<(i+1)*z;j++) v=Math.max(v,Math.abs(d[j]||0)); a.push(v); m=Math.max(m,v); } shape[k]=a.map(v=>Math.sqrt(v/(m||1))); }catch(e){}
+    draw(k); } }
+function render(seq,sr=44100){ const D=lenOf(seq), O=window.OfflineAudioContext||window.webkitOfflineAudioContext, c=new O(1,Math.ceil(D*sr),sr), save=[sndCtx,sndMaster,sndNoiseBuf];
+  sndCtx=c; sndMaster=c.createGain(); sndMaster.gain.value=0.72; sndMaster.connect(c.destination); sndNoiseBuf=c.createBuffer(1,sr,sr); const n=sndNoiseBuf.getChannelData(0); for(let i=0;i<sr;i++) n[i]=Math.random()*2-1;
+  try{ for(const [s,d] of seq) if(!s.startsWith('say:')) SOUNDS[s](d+0.001); }finally{ [sndCtx,sndMaster,sndNoiseBuf]=save; } return c.startRendering(); }
+
+function marks(){ let k=0,c=0; document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(picks[b.dataset.k]===b.dataset.v))); for(const x in PAD){ if(picks[x]==='keep') k++; if(picks[x]==='change') c++; }
+  $('#cnt').textContent=k||c?`${k} keep, ${c} change`:''; try{ localStorage.setItem(KEY,JSON.stringify(picks)); }catch(e){} }
+function summary(){ return SPORTS.map(s=>{ const by=v=>s.pads.filter(p=>picks[s.id+'.'+p[0]]===v).map(p=>p[1]).join(', '), un=s.pads.filter(p=>!picks[s.id+'.'+p[0]]).map(p=>p[1]).join(', ');
+  return s.name+'\n'+[['Keep',by('keep')],['Change',by('change')],['Not marked',un]].filter(x=>x[1]).map(x=>`  ${x[0]}: ${x[1]}`).join('\n'); }).join('\n'); }
+document.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.pad){ const k=d.pad; play(PAD[k].p[3],{on(){},off(){ draw(k); },tick(x,f){ draw(k,Math.max(0.001,Math.min(1,f))); }}); }
+  else if(d.wh) play([[d.wh,0]],{on(){},off(){}});
+  else if(d.drill){ if(b.classList.contains('on')){ stop(); return; } const s=SPORTS.find(x=>x.id===d.drill), lab=b.textContent;
+    play(s.drill,{on(){ b.classList.add('on'); b.textContent='Stop'; },off(){ b.classList.remove('on'); b.textContent='Play a drill: '+s.drillName; s.pads.forEach(p=>draw(s.id+'.'+p[0])); },
+      tick(x){ s.pads.forEach(p=>{ const main=p[3][p[3].length-1][0], hit=s.drill.some(([n,t])=>n===main&&x>=t&&x<t+0.3); draw(s.id+'.'+p[0],hit?1:0); }); }}); }
+  else if(d.v){ if(picks[d.k]===d.v) delete picks[d.k]; else picks[d.k]=d.v; marks(); }
+  else if(b.id==='copy'){ const t=summary(); try{ await navigator.clipboard.writeText(t); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy my picks',1600); }catch(err){ const x=$('#txt'); x.hidden=false; x.value=t; x.focus(); x.select(); x.scrollIntoView({block:'center'}); } } });
+$('#vol').addEventListener('input',()=>{ if(sndMaster) sndMaster.gain.value=sndVol()*0.9; });
+let rz; new ResizeObserver(()=>{ clearTimeout(rz); rz=setTimeout(()=>Object.keys(PAD).forEach(k=>draw(k)),80); }).observe($('#main'));
+new MutationObserver(()=>Object.keys(PAD).forEach(k=>draw(k))).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(synth) synth.getVoices();
+marks(); shapes(); window.__snd={render,SPORTS,SOUNDS,NEW_SOUNDS};
+}
+</script></body></html>
