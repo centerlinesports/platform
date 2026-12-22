@@ -8,14 +8,15 @@
 //
 // A drill's `calls` make it stop and ask: [{after: step, q, opts, ans: index, why, sig: signal id, stop: the right call is a whistle}].
 // Same rink and line rules as drills.js: Blue (team A) attacks to the right.
-import { newDrill, normDrill } from '../../shared/planner/data.js';
+import { OF_ACTS, OF_SHOWN } from './offshow.js';
+import { normDrill, newDrill } from '../../shared/planner/data.js';
+import { oBlu, oG, oL, oLin, oLn, oP, oPuck, oR, oRed, oRef, oTxt } from './offkit.js';
+import { OF_CALLS, OF_CALL_PLANS } from './offcalls.js';
+import { OF_CALLS4, OF_CALL_PLANS4 } from './offcalls4.js';
+import { OF_CALLS5, OF_CALL_PLANS5, OF_SHOWN5 } from './offcalls5.js';
+import { OF_ICE, OF_ICE_IDS } from './office.js';
+import { OF_SYSTEMS, OF_SYS_IDS } from './offsystems.js';
 
-const oP=(role,num,team,x,y)=>({type:'player',role,num,team,x,y});
-const oR=(tag,x,y)=>({type:'ref',tag,x,y}), oL=(tag,x,y)=>({type:'linesman',tag,x,y});
-const oPuck=(x,y)=>({type:'puck',x,y}), oTxt=(text,x,y,size=2.6)=>({type:'text',text,x,y,size,color:'#475569'});
-const oG=()=>oP('G',1,'B',185.5,42.5);
-const oLn=(kind,step,pts,color='#111827',extra={})=>({kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x,y})),...extra});
-const oBlu='#2563eb', oRed='#dc2626', oRef='#ea580c', oLin='#9333ea';
 const OFC_ICE=['Icing','No icing'], OFC_OFF=['Offside','Onside'];
 const TAGUP='Youth 15-Only and up, Girls 16U and up, high school and adult';
 
@@ -88,7 +89,7 @@ const OF_PACK=[
     [oR('R',187,20.5),oL('L1',123.2,5.5),oL('L2',112.5,79.5),oP('F',1,'A',160,66),oPuck(162,65.5),oP('D',4,'B',178,54),oP('F',2,'A',150,26),oP('F',3,'B',136,42),oG()],
     [oLn('carry',1,[[160,66],[170,62]],oBlu),oLn('skate',1,[[178,54],[173,60]],oRed),
      oLn('pass',2,[[172,61],[152,27]]),
-     oLn('carry',3,[[150,26],[144,33]],oBlu),oLn('skate',3,[[136,42],[143,37]],oRed,{snd:{1:'longBlast'}}),oLn('skate',3,[[187,20.5],[180,46]],oRef,{end:'stop',stop:true}),
+     oLn('carry',3,[[150,26],[144,33]],oBlu),oLn('skate',3,[[136,42],[143,37]],oRed,{snd:{1:'refTweet'}}),oLn('skate',3,[[187,20.5],[180,46]],oRef,{end:'stop',stop:true}),
      oLn('skate',4,[[180,46],[166,56]],oRef),
      oLn('back',5,[[166,56],[106,77]],oRef,{speed:1.7}),oLn('skate',5,[[173,60],[140,76],[110,80]],oRed)],
     {1:'Red 4 trips Blue 1 in the corner.',2:'Blue keeps the puck: arm straight up, no whistle yet.',3:'Red takes it: whistle. Skate toward the player and come to a full stop.',4:'Point, “Red, 4, tripping”, signal. Then three quick strides.',5:'Backward to the penalty bench. Stop, and repeat number, penalty and signal.'},
@@ -160,7 +161,7 @@ const of=(n,objs,lines,q,ans,why,opts=OFC_OFF,more=[])=>['oc-of'+n,'Offside call
 const OFC_TAG=['Whistle: offside','Arm down: play on'];
 const OFC_SCEN=[
   ic(1,'full',icO(oP('D',1,'A',78,30),oPuck(80,30),oP('F',1,'B',90,38),oP('D',1,'B',112,56),oP('D',2,'B',106,24)),
-    [oLn('carry',1,[[78,30],[94,28]],oBlu),oLn('skate',1,[[90,38],[98,34]],oRed),icS([[96,28],[193,18]]),...icL(),oLn('skate',2,[[112,56],[142,50]],oRed,{delay:.5}),oLn('skate',2,[[106,24],[136,24]],oRed,{delay:.5})],
+    [oLn('carry',1,[[78,30],[94,28]],oBlu),oLn('skate',1,[[90,38],[98,34]],oRed),icS([[96,28],[193,66]]),...icL(),oLn('skate',2,[[112,56],[142,50]],oRed,{delay:.5}),oLn('skate',2,[[106,24],[136,24]],oRed,{delay:.5})],
     'Released just before the red line. Nobody is near it.',0,'The puck was still on Blue’s half when it was last touched, and it went over the goal line untouched (Rule 624(a)).'),
   ic(2,'full',icO(oP('D',1,'A',78,54),oPuck(80,54),oP('F',1,'B',90,46),oP('D',1,'B',114,30),oP('D',2,'B',112,62)),
     [oLn('carry',1,[[78,54],[102,58]],oBlu),oLn('skate',1,[[90,46],[104,51]],oRed),icS([[104,58.5],[193,66]]),...icL(),oLn('skate',2,[[112,62],[142,60]],oRed,{delay:.6}),oLn('skate',2,[[114,30],[140,34]],oRed,{delay:.6})],
@@ -211,12 +212,19 @@ const OFC_SCEN=[
     'Red passes it back into Red’s own end. Blue 2 is standing in there.',1,'Red put it back into its own zone, so offside is waived (Rule 630(b)).')
 ];
 
-const ofEntry=([id,name,min,view,tags,notes,objs,lines,caps,calls])=>{ const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs.map(o=>({...o})),lines,captions:caps||{}}); if(calls) d.calls=calls; return {id,tags,starter:true,drill:normDrill(d)}; };
-export const OFFICIAL_DRILLS=OF_PACK.map(ofEntry);
-export const CALL_DRILLS=OFC_SCEN.map(ofEntry);
+const OF_2011='\nThese spots come from USA Hockey’s 2011 four-official manual, the newest there is. Check them with your supervisor.';
+// Every icing play has both referees (four officials), so the play after the whistle can show everyone moving, and the
+// question gives nothing away.
+const ofRefs=(id,objs)=>!(id.startsWith('oc-ic')||id==='oc-of22')||objs.some(o=>o.type==='ref')?objs:[...objs,...(objs.some(o=>o.tag==='L2'&&o.x<40)?[oR('R1',13,20.5),oR('R2',81,64)]:[oR('R1',150,75),oR('R2',28,11)])];
+const ofEntry=([id,name,min,view,tags,notes,objs,lines,caps,calls])=>{ objs=ofRefs(id,objs); if(tags.includes('4 officials')) notes+=OF_2011; const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs.map(o=>({...o})),lines,captions:caps||{}}); if(calls){ const sh=(OF_SHOWN[id]||OF_SHOWN5[id]); d.calls=calls.map((c,i)=>sh&&!i?{...c,...(sh[0]?{show:sh[0]}:{}),...(/^(off|tag)$/.test(sh[0])?{sig:'offline'}:{}),...(sh[1]?{spot:sh[1]}:{})}:c); if(OF_ACTS[id]) d.calls[0]={...d.calls[0],act:OF_ACTS[id]}; } return {id,tags,starter:true,drill:normDrill(d)}; };
+export const OFFICIAL_DRILLS=[...OF_PACK,...OF_ICE,...OF_SYSTEMS].map(ofEntry);
+export const CALL_DRILLS=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5].map(ofEntry);
+const ofcTrain=(id,name,k)=>{ const drills=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5].map(r=>r[0]).filter(x=>x.startsWith(k)); return {id,name,note:drills.length+' plays, shuffled and scored',train:true,drills}; };
 // Ready-made plans. train marks a call-trainer plan (shuffled, scored).
 export const OFFICIAL_PLANS=[
   {id:'ofClinic',name:'Officials clinic',note:'All eight stations: warm-up to penalties',drills:['of-warmup','of-goalline','of-offside','of-faceoff','of-icing','of-noicing','of-3rush','of-penalty']},
-  {id:'ofSystems',name:'Officiating systems',note:'2, 3 and 4 officials: rush and face-off',drills:['of-2rush','of-2faceoff','of-3rush','of-3faceoff','of-4rush','of-4faceoff']},
-  {id:'ofIcing',name:'Make the call: icing',note:'8 plays, shuffled and scored',train:true,drills:OFC_SCEN.map(s=>s[0]).filter(k=>k.startsWith('oc-ic'))},
-  {id:'ofOffside',name:'Make the call: offside',note:'8 plays, shuffled and scored',train:true,drills:OFC_SCEN.map(s=>s[0]).filter(k=>k.startsWith('oc-of'))}];
+  {id:'ofIce',name:'Skating and teamwork',note:'10 drills: stops, turns, hand-offs, line changes',drills:OF_ICE_IDS},
+  ...[2,3,4].map(n=>({id:'ofSys'+n,name:`Working with ${n} officials`,note:'10 drills: face-offs, rush, offside, icing, penalties, goals',drills:OF_SYS_IDS(n)})),
+  ofcTrain('ofIcing','Make the call: icing','oc-ic'),
+  ofcTrain('ofOffside','Make the call: offside','oc-of'),
+  ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5].map(p=>ofcTrain(...p))];

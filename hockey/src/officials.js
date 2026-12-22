@@ -18,7 +18,7 @@ import { saveSettings } from '../../shared/planner/data.js';
 import { closeDrawer, openDrawer, resetEditor } from '../../shared/planner/files.js';
 import { openNewPlan, tplToPlan } from '../../shared/planner/history.js';
 import { closeModal, openModal } from '../../shared/planner/menu.js';
-import { renderAll, renderDrawer } from '../../shared/planner/render.js';
+import { applyView, renderAll, renderDrawer, renderLines, renderObjects, renderRink } from '../../shared/planner/render.js';
 import { SOUND_PACKS, sndPlay } from '../../shared/planner/sound.js';
 import { canEdit, linesLayer, maxStep, modal, stage } from '../../shared/planner/state.js';
 import { saveNow, touch } from '../../shared/planner/storage.js';
@@ -27,8 +27,10 @@ import { V3 } from '../../shared/planner/view3d.js';
 import { CALL_DRILLS, OFFICIAL_DRILLS, OFFICIAL_PLANS } from './offdrills.js';
 import { STARTER_DRILLS } from './drills.js';
 import { STARTER_PACK } from './samples.js';
+import { OFW, ofCanTap, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, ofShowOn, ofShowStop, ofTap } from './showcall.js';
+import { O3, o3View } from './show3d.js';
 import { sgArrows, sgKeep, signalClip } from './sigclips.js';
-import { SIGNALS, signalById } from './signals.js';
+import { SIGNALS, signalById, sigBy } from './signals.js';
 
 /* ---------------- the page ---------------- */
 const OF_PAGE=/[?&]officials\b/.test(location.search);
@@ -51,11 +53,19 @@ const ofLastKey=OF_PAGE?'ofLast':'teamLast', ofMine=p=>!p.book&&!!p.officials===
 G.planShow=ofMine; // the long Plans list (planlist.js) shows this page's plans only
 function ofOwnPlan(){ const ps=G.db.plans.filter(ofMine); let p=ps.find(x=>x.id===G.settings[ofLastKey])||ps[0]; if(p) return p;
   if(OF_PAGE) return ofMakePlan('ofClinic'); p=tplToPlan({name:'New practice',drills:[['Drill 1',10,'']]}); G.db.plans.push(p); return p; }
-// Drill sounds: here the whistle is the officials' own, so a run has one at most. A face-off drill has it before
+// A step's caption sits under the rink here, not over it: officials work right along the bottom boards.
+// Where the rink stands on end (an upright phone) or the phone is sideways, it stays where the coach's page has it.
+const ofLand=matchMedia(LAND_MQ);
+if(OF_PAGE) G.hooks.frame.push(()=>{ const c=$('#capView'), A=G.A, under=!G.rot&&!ofLand.matches&&!V3.rec; if(!c||!A) return;
+  if((c.parentNode!==stage)!==under){ if(under) stage.after(c); else stage.append(c); c.classList.toggle('ofcapb',under); }
+  // Over the rink, it goes to the end the puck is not at when the step finishes.
+  const k=G.drill.id+A.si+!!G.rot; if(under||c.dataset.k===k) return; c.dataset.k=k; const o=G.drill.objects.find(x=>x.type==='puck'), q=o&&((A.steps[A.si+1]||{}).startPos||G.frame.pos)[o.id];
+  c.classList.toggle('ofcapt',!!q&&(G.rot?q.x<70:q.y>52)); });
+// Drill sounds: here the whistle is the officials' own (one short, sharp blast, as the officials manual asks), so a run has one at most. A face-off drill has it before
 // the drop, a drill that asks for the call has it with the answer (and none when the call is play on), a line can
 // carry its own (l.snd), and any other drill ends with it. The coach's page keeps its start and end whistles.
-if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], drop=()=>lines().some(l=>l.step===1&&l.kind==='drop'), own=()=>drop()||callsOf(G.drill).length||lines().some(l=>l.snd&&l.snd[1]==='longBlast');
-  const end={get:()=>own()?null:'longBlast'}; Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>drop()?'@whistle':null},end,loop:{get:()=>drop()?'@whistle':end.get()}}); }
+if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], drop=()=>lines().some(l=>l.step===1&&l.kind==='drop'), own=()=>drop()||callsOf(G.drill).length||lines().some(l=>l.snd&&l.snd[1]==='refTweet');
+  const end={get:()=>own()?null:'refTweet'}; Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>drop()?'refTweet':null},end,loop:{get:()=>drop()?'refTweet':end.get()}}); }
 let ofKnown=null;
 G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.db||!G.plan) return; ofKnown=ofKnown||new Set(G.db.plans.map(p=>p.id));
   const p=G.plan; if(!G.run&&G.db.plans.includes(p)){
@@ -68,7 +78,7 @@ G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.
 const ofNewPlan0=ACT.newPlanMenu;
 ACT.newPlanMenu=b=>{ if(!ofOn()){ ofNewPlan0(b); return; }
   openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="ofBlank"><b>Blank plan</b><span>One empty drill</span></button>
-   ${OFFICIAL_PLANS.map(t=>`<button class="btn" data-act="ofPlan" data-v="${t.id}"><b>${t.train?'🙋':ofLogo(18)} ${esc(t.name)}</b><span>${esc(t.note)} · ${ofMins(t)} min</span></button>`).join('')}</div>
+   ${['On the ice','Make the call'].map(g=>`<div class="mlab">${g}</div>${OFFICIAL_PLANS.filter(t=>!!t.train===(g!=='On the ice')).map(t=>`<button class="btn" data-act="ofPlan" data-v="${t.id}"><b>${t.train?'🙋':ofLogo(18)} ${esc(t.name)}</b><span>${esc(t.note)} · ${ofMins(t)} min</span></button>`).join('')}`).join('')}</div>
    <p class="note">Every drill is drawn and animated. Change anything you like, or add more from the 📚 Library.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); };
 ACT.ofPlan=b=>{ closeModal(); ofGo(ofMakePlan(b.dataset.v)); renderAll(); if(G.plan.ofTrain) ofTrainStart(); };
 ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1',10,'']]}); p.officials=true; G.db.plans.push(p); closeModal(); ofGo(p); renderAll(); };
@@ -77,7 +87,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button></div>`;
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
   // Each page lists its own plans.
   const n=G.db.plans.filter(ofMine).length; document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -91,42 +101,51 @@ const OFQ={done:new Set(),cur:null,t0:0,run:null}; window.OFQ=OFQ; // test hook
 const ofBox=document.createElement('div'); ofBox.id='ofCall'; ofBox.hidden=true; ofBox.setAttribute('role','group'); ofBox.setAttribute('aria-live','polite'); ofBox.setAttribute('aria-label','Make the call'); stage.after(ofBox); // under the rink, so it never covers an official.
 // On an upright phone or iPad the rink stands on end and shrinking the stage would turn it, so there the
 // card lies over the bottom (the end the play came from).
-export function ofClose(){ OFQ.cur=null; ofBox.hidden=true; ofBox.innerHTML=''; document.body.classList.remove('ofasking'); }
+export function ofClose(){ OFQ.cur=null; ofTap(null); ofShowStop(); ofBox.hidden=true; ofBox.innerHTML=''; ofBox.dataset.w=''; document.body.classList.remove('ofasking'); }
+const ofLeave=()=>document.body.classList.remove('ofplay');
 G.hooks.frame.push(()=>{ const A=G.A; if(!A||V3.rec||OFQ.cur) return; const cs=callsOf(G.drill); if(!cs.length) return;
+  const first=OF_PAGE&&!document.body.classList.contains('ofplay'); if(first){ document.body.classList.add('ofplay'); ofBox.hidden=false; applyView(); renderRink(); renderLines(); renderObjects(); ofBox.hidden=true; } // the rink's space just changed: fit it now
+  if(OF_PAGE&&!ofShowOn()){ const w=(G.drill.captions||{})[A.si+1]||'Watch the play. It stops when it is time to make the call.'; if(ofBox.hidden||ofBox.dataset.w!==w){ ofBox.dataset.w=w; ofBox.innerHTML=`${ofModeH()}<div class="ofq"><small>👀 Watch</small><b>${esc(w)}</b></div>`; ofBox.hidden=false; } }
   // Until it is answered, the lines after the question stay hidden: they show what the officials do next.
   cs.forEach((c,i)=>{ if(A.si<c.after-1||(A.si===c.after-1&&A.t<A.steps[A.si].dur*.5)) OFQ.done.delete(G.drill.id+i); });
   const i=cs.findIndex((c,j)=>!OFQ.done.has(G.drill.id+j)&&(A.si===c.after||(A.si===c.after-1&&A.t>=A.steps[A.si].dur-1e-6)));
+  if(OF_PAGE&&ofShowOn()){ const j=cs.findIndex((c,j)=>!OFQ.done.has(G.drill.id+j)); if(j>=0||OFW.s){ const c=j>=0?cs[j]:OFW.s.c; document.body.classList.add('ofasking'); ofShowFrame(c,ofBox,()=>ofNextH(c),()=>OFQ.done.add(G.drill.id+cs.indexOf(c))); } return; }
   ofHide(cs);
   if(i>=0&&(A.playing||A.once||A.done)) { const c=cs[i];
     if(A.si===+c.after){ A.si=c.after-1; A.t=A.steps[A.si].dur; A.once=false; animPause(); animDraw(); } else animPause(); // hold the end of the step, not the start of the next
     ofAsk(i); } });
 function ofHide(cs){ const open=cs.filter((c,j)=>!OFQ.done.has(G.drill.id+j)).map(c=>+c.after), lim=open.length?Math.min(...open):1e9;
   for(const l of G.drill.lines) if(l.step>1) linesLayer.querySelectorAll(`[data-lid="${CSS.escape(l.id)}"]`).forEach(g=>{ g.style.display=l.step>lim?'none':''; }); }
-(G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset') ofClose(); });
-function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G.drill.id}; OFQ.t0=performance.now(); document.body.classList.add('ofasking'); document.body.classList.toggle('oftall',!!G.rot);
-  ofBox.innerHTML=`<div class="ofq"><small>🙋 Make the call</small><b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
-ACT.ofAns=b=>{ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, k=+b.dataset.v, ok=k===+c.ans, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=k; OFQ.done.add(q.id+q.i); if(c.stop) sndPlay('longBlast');
+(G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset'){ ofClose(); ofLeave(); } });
+function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G.drill.id}; OFQ.t0=performance.now(); document.body.classList.add('ofasking');
+  const tap=ofCanTap(c)&&!OFQ.list; OFQ.list=false; if(tap) ofTap(p=>ofAnswer(c.spot.some(q=>q[0]===p[0]&&q[1]===p[1]),p));
+  ofBox.innerHTML=`${OF_PAGE?ofModeH():''}<div class="ofq">${OF_PAGE?'':'<small>🙋 Make the call</small>'}<b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${tap?'<p class="oftap">📍 Tap the face-off spot on the rink.</p><button data-act="ofList">Pick from a list</button>':c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
+ACT.ofAns=b=>{ const q=OFQ.cur; if(q) ofAnswer(+b.dataset.v===+q.c.ans); };
+ACT.ofList=()=>{ const q=OFQ.cur; if(!q) return; const t=OFQ.t0; ofTap(null); OFQ.list=true; ofAsk(q.i); OFQ.t0=t; };
+function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
+function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun){ R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); }
-  const more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(q.id+j)), sg=c.sig&&signalById(c.sig);
-  const last=c.after>=G.A.steps.length, next=more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸'];
-  ofBox.innerHTML=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${ok?'ok':'no'}">${ok?'✓ Right':'✗ Not this time'}: ${esc(c.opts[c.ans])}</b><p>${esc(c.why||'')}</p><small>You called it in ${s} s${inRun?` · ${R.right} of ${R.total} right`:''}</small></div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button><button class="pri" data-act="${next[0]}">${next[1]}</button></div>`; };
+  const line=(G.drill.tags||[]).some(t=>/^(Icing|Offside|Blue line)$/.test(t)), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
+  ofBox.innerHTML=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${ok?'ok':'no'}">${ok?'✓ Right':'✗ Not this time'}: ${esc(c.opts[c.ans])}</b><p>${esc(c.why||'')}</p><small>You called it in ${s} s${inRun?` · ${R.right} of ${R.total} right`:''}</small></div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${ofNextH(c)}</div>`; }
+ACT.ofMode=b=>{ const v=b.dataset.v; if((v==='show')===ofShowOn()) return; G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
 ACT.ofAgain=()=>{ ofClose(); animReset(); animPlay(); };
 ACT.ofGoOn=()=>{ ofClose(); animPlay(); };
-ACT.ofDone=()=>ofClose();
+ACT.ofDone=()=>{ if(OF_PAGE) animReset(); else ofClose(); };
 ACT.ofMore=()=>{ const q=OFQ.cur; if(!q) return; const cs=callsOf(G.drill), j=cs.findIndex((x,k)=>x.after===q.c.after&&!OFQ.done.has(q.id+k)); if(j<0) ofClose(); else ofAsk(j); };
 // Pressing Play or Step while a question is up skips the question.
-for(const a of ['animPlay','animNext','animBack']){ const f=ACT[a]; ACT[a]=b=>{ if(OFQ.cur){ OFQ.done.add(OFQ.cur.id+OFQ.cur.i); ofClose(); } return f(b); }; }
+for(const a of ['animPlay','animNext','animBack']){ const f=ACT[a]; ACT[a]=b=>{ ofPrime(); if(OFQ.cur){ OFQ.done.add(OFQ.cur.id+OFQ.cur.i); ofClose(); } return f(b); }; }
 
 /* ---------------- 🙋 call trainer: shuffled and scored ---------------- */
 ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofMakePlan(id); ofGo(p); renderAll(); ofTrainStart(); };
 export function ofTrainStart(){ const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
-  OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPlayNow(); }
+  OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
 function ofPlayNow(){ const R=OFQ.run, d=G.plan.drills.find(x=>x.id===R.order[R.i]); if(!d){ OFQ.run=null; return; }
   ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
-ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.i<R.order.length-1){ R.i++; ofPlayNow(); return; }
+ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
+  if(ofShowOn()){ ofClose(); OFQ.run=null; openModal(`<h3>👁 That was all ${R.order.length}</h3><p style="margin:4px 0 8px">Now make the calls yourself.</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart" data-v="ask">🙋 Make the call</button></div>`); return; }
   ofClose(); const miss=G.plan.drills.filter(d=>R.miss.includes(d.id)), perfect=R.right===R.total;
   openModal(`<h3>🙋 ${R.right} of ${R.total} right</h3><p style="margin:4px 0 8px">${perfect?'Every call right.':'Look at these again:'}</p>${miss.length?`<div class="plist">${miss.map(d=>`<button class="btn" data-act="ofMissed" data-id="${d.id}"><b>${esc(d.name)}</b><span>${esc(callsOf(d)[0].q)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart">Shuffle and go again</button></div>`); OFQ.run=null; };
-ACT.ofRestart=()=>ofTrainStart();
+ACT.ofRestart=b=>{ if(b&&b.dataset.v==='ask'){ G.settings.ofMode='ask'; saveSettings(); } ofTrainStart(); };
 ACT.ofMissed=b=>{ closeModal(); const d=G.plan.drills.find(x=>x.id===b.dataset.id); if(!d) return; G.drill=d; resetEditor(); renderAll(); animPlay(); };
 
 /* ---------------- 🙋 make the call: adding one to a drill ---------------- */
@@ -168,9 +187,18 @@ const ofCss=document.createElement('style'); ofCss.textContent=`body.offmode .pb
 #ofBar{margin:8px 0 4px;padding:9px 10px;border-radius:12px;color:#fff;background:#0f172a}#ofBar[hidden]{display:none}.oft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
 .ofb{display:flex;flex-wrap:wrap;gap:6px}.ofb .btn{flex:1 1 auto;min-height:40px;font-weight:700;font-size:13.5px;padding:4px 8px;white-space:nowrap}#ofBar .btn{color:#0f172a;background:#fff}
 #ofCall{flex:0 0 auto;box-sizing:border-box;width:100%;background:#fff;color:#0f172a;border-top:3px solid #ea580c;padding:10px max(14px,calc(50% - 320px))}
+#capView.ofcapb{position:static;flex:0 0 auto;transform:none;box-sizing:border-box;width:100%;max-width:none;min-height:56px;border-radius:0;display:flex;align-items:center;justify-content:center;padding:6px 14px}#capView.ofcapb[hidden]{display:none}#capView.ofcapt:not(.ofcapb){bottom:auto;top:10px}
 #ofCall[hidden],body.ofasking #ctx,body.ofasking #snapBar,body.ofasking #capView{display:none!important}
-#mainCol{position:relative}body.oftall #ctx,body.oftall #snapBar{display:flex!important}body.oftall #ofCall:not([hidden]){position:absolute;z-index:8;left:8px;right:8px;width:auto;bottom:calc(112px + env(safe-area-inset-bottom));border:0;border-radius:16px;box-shadow:0 10px 34px rgba(15,23,42,.38)}
-@media ${LAND_MQ}{#mainCol{position:relative}#ofCall{position:absolute;z-index:8;left:8px;right:auto;bottom:54px;width:min(380px,52%);max-height:calc(100% - 100px);overflow:auto;border-radius:14px;padding:9px 11px;box-shadow:0 8px 28px rgba(15,23,42,.35)}}
+body.ofplay #ctx,body.ofplay #snapBar,body.ofplay #capView{display:none!important}
+/* While a play with a call runs, the card is always there at one size, so the rink never jumps or turns, and it never covers the rink. */
+#ofCall:not([hidden]){display:flex;flex-direction:column}body.ofplay #ofCall{height:286px}#ofCall .ofr,#ofCall .ofq{flex:1 1 auto;min-height:0;overflow:auto}#ofCall .ofo{flex:0 0 auto}
+@media (max-width:1100px){body.ofplay #tools{display:none!important}}
+@media (max-width:1100px) and (orientation:portrait){body.ofplay #ofCall{height:min(326px,48vh)}}
+@media ${LAND_MQ}{#mainCol{position:relative}#ofCall,body.ofplay #ofCall{position:absolute;z-index:6;left:0;top:46px;bottom:54px;width:300px;height:auto;padding:8px 10px;border-top:0;border-right:3px solid #ea580c}body.ofplay #stage{margin-left:303px}.ofmode button{font-size:12.5px;min-height:36px}.ofshow .ofsig{flex-basis:76px}.ofshow .ofsig sg-clip{width:76px}.ofshow .oft2>b{font-size:16px}#ofCall .oft2 p{font-size:13.5px}}
+.ofmode{display:flex;gap:3px;background:#e2e8f0;border-radius:11px;padding:3px;margin-bottom:9px;max-width:420px}.ofmode button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;font:700 14px/1.1 inherit;font-family:inherit;color:#334155;padding:4px 6px}.ofmode button[aria-pressed=true]{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.25)}#ofBar .ofmode{margin:8px 0 0;flex-direction:column}
+.oftap{flex:1 1 200px;margin:0;align-self:center;font-weight:700;font-size:16px;color:#1d4ed8}.ofshow{min-height:150px}.ofshow .ofsig{flex-basis:112px}.ofshow .ofsig sg-clip{width:112px}.ofshow .oft2>small{font-weight:700;color:#9a3412;font-size:13px}.ofshow .oft2>b{display:block;font-size:18px;line-height:1.25}.ofwait{height:149px;border-radius:9px;background:#e2e8f0;display:grid;place-items:center;font-size:34px}.ofsay{font-size:17px!important;font-weight:700}
+@keyframes ofPulse{50%{r:6.4px;opacity:.65}}.ofpulse{animation:ofPulse 1.2s infinite}@keyframes ofTweet{0%{opacity:0}30%{opacity:1}100%{opacity:0}}.oftweet{opacity:0;animation:ofTweet .7s 2}@media (prefers-reduced-motion:reduce){.ofpulse,.oftweet{animation:none;opacity:1}}
+#ofBig{position:absolute;inset:0;z-index:7;overflow:hidden;background:linear-gradient(#1c2b44,#5b7493 62%,#c9d8e8 75%,#eef4fa);animation:ofIn .45s ease-out}@keyframes ofIn{from{opacity:0;transform:scale(.6)}}#ofBig sg-clip{position:absolute;height:100%;left:46%;transform:translateX(-62%);border-radius:0}#ofBig .ofbub{position:absolute;left:58%;top:34%;background:#fff;color:#0f172a;border-radius:18px;padding:14px 18px;font:800 clamp(18px,3.2vw,30px)/1.25 inherit;font-family:inherit;max-width:min(40%,360px);box-shadow:0 8px 26px rgba(15,23,42,.35)}#ofBig .ofx{position:absolute;right:10px;top:10px;min-height:44px;border:0;border-radius:11px;background:#fff;font-weight:700;padding:6px 14px;color:#0f172a}#ofBig.d3{inset:auto 0 0 0;overflow:visible;background:none;animation:none;pointer-events:none}#ofBig.d3 .ofbub,#ofBig.d3.tall .ofbub{position:relative;left:auto;right:auto;top:auto;bottom:auto;max-width:560px;margin:0 auto 14px;width:fit-content;text-align:center}#ofBig.d3 .ofx{pointer-events:auto;top:auto;bottom:14px}.ofmrow{display:flex;gap:8px}.ofmrow .ofmode{flex:1 1 260px}.ofmrow .of3v{flex:0 1 170px}#ofBar .of3v{display:none}#ofBar .ofmrow .ofmode{flex:1}body.of3d .ofshow{min-height:0}body.of3d.ofplay #ofCall{height:250px}body.of3d #v3hint,body.of3d.of3close #v3bar{display:none}#ofBig.d3.tall{display:block}#ofBig.d3.tall .ofbub{display:none}#ofBig.d3.tall .ofx{position:absolute}@media (max-width:1100px) and (orientation:portrait){body.of3d.ofplay #ofCall{height:min(262px,42vh)}}@media (max-width:640px){#ofCall .ofmrow .ofmode button{font-size:12.5px}.ofmrow .of3v{flex:0 0 122px}}@media ${LAND_MQ}{body.of3d.ofplay #ofCall{height:auto}#ofCall .ofmrow{flex-direction:column;gap:0}.ofmrow .ofmode,.ofmrow .of3v{flex:none}}#ofBig.tall sg-clip{left:50%;transform:translateX(-50%)}#ofBig.tall .ofbub{left:6%;right:6%;top:auto;bottom:14px;max-width:none;text-align:center}
 .ofq small{display:block;font-weight:700;color:#9a3412;font-size:13px}.ofq b{display:block;font-size:17px;line-height:1.3;margin:2px 0 10px}
 .ofo{display:flex;gap:8px;flex-wrap:wrap}.ofo button{flex:1 1 130px;min-height:48px;border:1.5px solid #cbd5e1;border-radius:12px;background:#f8fafc;font:700 16px/1.2 inherit;font-family:inherit;color:#0f172a;padding:6px 10px}.ofo button.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
 .ofr{display:flex;gap:12px;margin-bottom:10px}.ofsig{flex:0 0 84px;text-align:center}.ofsig sg-clip{width:84px}.ofsig small{font-size:11.5px;font-weight:700;line-height:1.15;display:block}

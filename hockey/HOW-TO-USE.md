@@ -544,9 +544,9 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 
 **Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down, with the hanging lights and scoreboard hidden so nothing covers the players. In **Half** and **Zone** drills the views start on that part of the rink.
 
-**🦓 Referees and linesmen in 3D:** in the 🎮 Game look they are real-looking people, men and women, in a striped sweater, black trousers and a black helmet with a half shield. The referee wears orange armbands; the linesman wears none. Neither has a number. A referee waits with hands on hips, a linesman bends with hands on knees, and both keep their eyes on the puck. Each one keeps the same face every time. The first drill that shows one downloads about 2 to 4 MB, so open it once with internet; after that it works offline. Until then you may see a simpler striped official.
+**🦓 Referees and linesmen in 3D:** in the 🎮 Game look they are real-looking people, men and women, in a striped sweater, black trousers and a black helmet with a half shield. The referee wears orange armbands; the linesman wears none. Neither has a number. They stand and skate upright with their eyes on the puck, and only the one dropping the puck bends. Each one keeps the same face every time. The first drill that shows one downloads about 2 to 4 MB, so open it once with internet; after that it works offline. Until then you may see a simpler striped official.
 
-**🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official leans in and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the referee's hand.
+**🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official gets set and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the official's hand. **⚙︎ Settings → Playback → 🧊 3D view → Faceoff official** picks how they set: **USA Hockey** (both hands on the knees, then drop) or **NHL** (knees bent, the puck shown over the dot).
 
 **👁 A player's eyes:** tap any player (or the coach, ref or linesman) on the 3D ice, or tap **👁 Player** and then a player. The camera rides along at their helmet with a wide lens and looks the way they skate (the way they face on Backward lines), so you see the drill the way that player will: where the pass comes from, where the defender is, where the net is. The button shows who you are riding with (for example **👁 F1**). Drag to look around (over your shoulder, at the puck); double-click or double-tap to look straight ahead again. Tap another player to switch, or **TV**, **End**, **Goalie** or **Top** to leave.
 
@@ -1259,27 +1259,39 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **🙋 Icing calls**, **🙋 Offside calls** and **✋ Signals**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals** and **📖 Rulebook quiz**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
 
 ### Officiating drills
-**＋ New plan** has a one-hour **Officials clinic** and **Officiating systems**. The **📚 Library** has each drill on its own:
+**＋ New plan** has 21 plans: 5 for the ice and 16 for making calls. The **📚 Library** has each drill on its own. The 47 drills for the ice are in these plans:
 
-- **Warm-up and stretch**, **Goal line movement**, **Offside station**, **Face-off station**, **Icing simulation** and **Calling no icing**
-- **Calling and reporting a penalty**
-- **2, 3 and 4 officials**: following the rush, and the end-zone face-off
+- **Officials clinic** (8): warm-up, goal line movement, offside, face-offs, icing, no icing, the rush, and reporting a penalty
+- **Skating and teamwork** (10): stops, turns, the puck hand-off, line changes
+- **Working with 2, 3 or 4 officials** (10 each): face-offs, the rush, offside, icing, delayed penalty, goal, penalty shot and a scrum. The drills for four officials follow an older manual (2011), so check them with your supervisor.
 
 On the rink, **R** is a referee and **L** a linesman, with a number when there are two.
 
 ### Make the call
-Some drills stop and ask: icing or no icing, offside or onside. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
+191 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
-- **🙋 Icing calls** and **🙋 Offside calls** play eight plays each in a new order every time, keep score, and list the ones you missed.
+- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16).
+- Each plan plays in a new order every time, keeps score, and lists the ones you missed. **🙋 Icing calls** and **🙋 Offside calls** in the box start those two right away.
+- **Face-off spots:** tap the spot on the rink, or tap **Pick from a list**.
 - **Add a question to your own drill:** in **This drill**, tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
 - Pressing **▶︎ Play** while a question is up skips it.
 - Questions are saved with your plans and backups. They are not sent in a share link yet.
+
+### Show me the call
+Tap **👁 Show me the call** and the same plays run without a question: the officials make the call.
+
+- **Offside:** the linesman blows the whistle, points to the blue line, then to the face-off spot.
+- **Icing:** one linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
+- **Penalties:** the referee skates to the penalty bench, the view moves in close for the signal, and a voice reads out the call, like "Red, number 24. Two minutes, hooking."
+- **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In ten plays there is nothing to signal, so you just see the answer.
+- **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing.
+- The voice is your device's own. Turn the sound up, and on an iPhone check the silent switch.
 
 ### Signals
 **✋ Signals** shows a real-looking referee or linesman giving each of the 28 signals, with how to do it.
@@ -1290,6 +1302,9 @@ Some drills stop and ask: icing or no icing, offside or onside. Tap your answer 
 - With Low Power Mode or Reduce Motion on, each signal holds its finished pose until you tap it.
 
 **🙋 Quiz me** shows ten and asks which is which.
+
+### Rulebook quiz
+**📖 Rulebook quiz** has 111 questions in seven parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, and conduct and delay. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
 
 ### Where the rules come from
 Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.
