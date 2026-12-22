@@ -413,7 +413,21 @@ for (const dev of DEVICES) {
     if (gl) ok(await page.evaluate(() => cam === '3d'), '3D fell back to Flat: ' + await page.textContent('#toast'));
     if (await page.evaluate(() => cam === '3d')) {
       const s = await page.evaluate(() => ({ hoops: V3.bb3Nets.length, bar: document.querySelector('#v3bar').textContent, players: [...V3.objs.values()].filter(e => e.arms).length }));
-      ok(s.hoops === 2 && s.players === 5 && /Baseline/.test(s.bar) && !/Goalie|Lifelike/.test(s.bar), JSON.stringify(s));
+      ok(s.hoops === 2 && s.players === 5 && /Baseline/.test(s.bar) && !/Goalie/.test(s.bar), JSON.stringify(s));
+      // 🧍 Lifelike is the default look and loads its model; the button switches to Simple and back.
+      await page.waitForFunction(() => V3.ath || V3.athFailed, null, { timeout: 20000 });
+      const look = () => page.evaluate(() => ({ ath: !!V3.ath, body: [...V3.objs.values()].filter(e => e.ath).length, bar: document.querySelector('#v3bar').textContent }));
+      await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 });
+      const l1 = await look(); ok(l1.ath && l1.body >= 5 && /Lifelike/.test(l1.bar), JSON.stringify(l1));
+      await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click());
+      await page.waitForFunction(() => ![...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 }); ok(/Simple/.test((await look()).bar), 'Simple look');
+      await page.evaluate(() => document.querySelector('#v3bar [data-act=v3look]').click());
+      await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 });
+      // ♂ Men → ♀ Women → ⚥ Mixed: the button, the saved setting and a women's build on the figures.
+      const who = async () => { await page.evaluate(() => document.querySelector('#v3bar [data-act=bb3who]').click()); await page.waitForTimeout(700);
+        return page.evaluate(() => ({ set: settings.players3d, bar: document.querySelector('#v3bar [data-act=bb3who]').textContent, sz: [...new Set([...V3.objs.values()].filter(e => e.ath).map(e => e.g.scale.x.toFixed(3)))].length })); };
+      const w1 = await who(), w2 = await who(), w3 = await who();
+      ok(w1.set === 'w' && /Women/.test(w1.bar) && w1.sz === 1 && w2.set === 'x' && w2.sz === 2 && w3.set === 'm', JSON.stringify([w1, w2, w3]));
       // The ball's height in feet at a moment of the play, once the pose has settled.
       const ball = async (si, t) => { await page.evaluate(([si, t]) => { animInit(); A.si = si; A.t = t; A.playing = false; animDraw(); }, [si, t]); await page.waitForTimeout(900);
         return page.evaluate(() => [...V3.objs.values()].find(e => e.o.type === 'puck').g.position.y / FT); };
