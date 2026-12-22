@@ -1,4 +1,4 @@
-// Shared bits for the 🦓 Hockey Officiating tutorials (22-28). They are recorded at hockey.html?officials
+// Shared bits for the 🦓 Hockey Officiating tutorials (22-30). They are recorded at hockey.html?officials
 // and listed only there: publish.mjs writes them to hockey/tutorials/officials.json.
 export const GROUP = 'Officiating';
 export const officials = { sports: ['hockey'], page: 'officials', group: GROUP };

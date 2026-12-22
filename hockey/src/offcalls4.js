@@ -1,0 +1,182 @@
+// 🦓 Hockey Officiating: make-the-call plays, fourth batch. Penalty shots, interference and the crease,
+// line changes, sticks, and the frozen puck. Written like offcalls.js, which has the helpers.
+//
+// Benches are along the top boards: Blue's at x 60 to 95, Red's at x 105 to 140. The penalty benches are along the
+// bottom. A stick that is dropped or thrown is the object 'stk', moved by the brown line (oThr).
+import { oBlu, oG, oL, oLn, oP, oPuck, oR, oRed } from './offkit.js';
+import { occ, occA, occB, occC, occN, occP, occR, occS } from './offcalls.js';
+
+const oStk=(x,y,rot=0)=>({type:'stick',id:'stk',x,y,rot,color:'#92400e'}), oThr=(step,pts,x)=>oLn('skate',step,pts,'#92400e',{actor:'stk',speed:2,...x});
+// Every play starts with a short pause, so nobody misses the start of a quick one.
+const OC_GO=/^(Play on|No penalty, play on|Let |Warn)/; // these answers have no whistle
+const occ4=(...a)=>occ(...a).map(r=>{ r[7].forEach(l=>{ if(l.step===1) l.delay=(l.delay||0)+.8; }); const c=r[9][0]; if(!OC_GO.test(c.opts[c.ans])) c.stop=true; return r; });
+const PS_OPT=['Penalty shot','Minor penalty','Award a goal'], PS_TRY=()=>[oR('R',187.5,24),oL('L1',127,7),oL('L2',103,72),oG(),oP('F',9,'A',92,42.5),oPuck(100,42.5)];
+// The officials with Red's net empty.
+const occE=()=>occR().slice(0,3);
+
+export const OC_PSHOT=occ4('ps','Penalty shot call',['Penalty shot'],[
+  ['full',[...occR(),oP('F',1,'A',110,46),oPuck(112,46),oP('D',4,'B',104,52),oP('D',5,'B',118,20),oP('F',2,'A',92,24)],
+    [occC(1,[[110,46],[156,44]]),occB(1,[[104,52],[152.5,46.5]]),occB(1,[[118,20],[146,26]]),occP(2,[[158,44],[178,56]]),occB(2,[[152.5,46.5],[158,48]])],
+    'Blue 1 is in alone. Red 4 hooks from behind, and the shot never comes.',PS_OPT,0,'In control, past the blue line, only the goalkeeper to beat, fouled from behind, and the chance is gone: penalty shot (Rule 616(a)). Blue may take the minor instead.','penshot'],
+  ['full',[...occR(),oP('F',1,'A',110,40),oPuck(112,40),oP('D',4,'B',104,46),oP('F',2,'A',94,62)],
+    [occC(1,[[110,40],[152,41]]),occB(1,[[104,46],[148.5,43]]),occC(2,[[152,41],[172,40]]),occB(2,[[148.5,43],[156,46]]),occS(3,[[174,40],[184,42]])],
+    'Red 4 hooks Blue 1 from behind on a breakaway. Blue 1 stays with it and takes a clean shot. Saved.',PS_OPT,1,'Blue 1 still had a reasonable chance to score, so nothing was taken away. It is a minor for hooking (Rule 616(a), casebook 616 situation 3).','hooking'],
+  ['full',[...occR(),oP('F',1,'A',112,48),oPuck(114,48),oP('D',4,'B',106,54),oP('D',5,'B',150,42)],
+    [occC(1,[[112,48],[150,52]]),occB(1,[[106,54],[146.5,54.5]]),oLn('back',1,[[150,42],[168,46]],oRed),occP(2,[[152,52],[166,62]])],
+    'Red 4 hooks Blue 1 from behind. Red 5 was still back between Blue 1 and the net.',PS_OPT,1,'It is not a breakaway with a defender between the puck carrier and the goalkeeper, so it is an ordinary minor (Rule 616, Note 2).','hooking'],
+  ['full',[...occN(),oP('F',1,'A',34,46),oPuck(36,46),oP('F',3,'B',28,52),oP('F',2,'B',40,20),oP('D',3,'A',24,30)],
+    [occC(1,[[34,46],[62,45]]),occB(1,[[28,52],[58.5,47.5]]),occB(1,[[40,20],[52,28]]),occP(2,[[64,45],[78,52]])],
+    'Blue 1 has nobody ahead but the goalkeeper. Red 3 trips from behind before Blue 1 gets out of Blue’s own end.',PS_OPT,1,'A breakaway only counts once the puck carrier is beyond the team’s own blue line. This is a minor for tripping (Rule 616, Note 2).','tripping'],
+  ['full',[...occE(),oP('F',1,'A',112,40),oPuck(114,40),oP('D',4,'B',105,45),oP('F',2,'A',90,60)],
+    [occC(1,[[112,40],[158,42]]),occB(1,[[105,45],[154.5,44]]),occP(2,[[160,42],[172,56]])],
+    'Red’s goalkeeper is off for an extra skater. Blue 1 is alone with the empty net and is tripped from behind.',PS_OPT,2,'With the goalkeeper off the ice and a sure goal prevented, you stop play and award the goal (Rule 616(b)).','goal'],
+  ['full',[...occE(),oP('G',1,'B',176,42.5),oP('F',1,'A',128,42),oPuck(130,42),oP('D',4,'B',116,48)],
+    [occC(1,[[128,42],[164,44],[176,52],[181,49]]),occB(1,[[116,48],[158,46]]),occB(1,[[176,42.5],[170,43.5],[177,49]],{delay:.9}),occP(2,[[183,48.5],[193,58]])],
+    'Red’s goalkeeper comes out. Blue 1 gets around, sees the open net, and is pulled down from behind by the goalkeeper.',PS_OPT,0,'Out of the crease is not off the ice. No goal can be awarded, so it is a penalty shot (Rule 616(a), casebook 616 situation 2).','penshot'],
+  ['zone',[...occR(),oP('F',1,'A',160,54),oPuck(162,54),oP('D',4,'B',180,46),oP('F',2,'A',176,30),oP('D',5,'B',172,34)],
+    [occS(1,[[162,54],[182.5,45]]),occB(2,[[180,46],[183,44.8]])],
+    'The shot drops in Red’s crease, behind the goalkeeper. Red 4, a defenseman, closes a hand on it and holds it there.',PS_OPT,0,'A defending player other than the goalkeeper may not hold the puck in the crease or pick it up there (Rule 618(a)).','penshot'],
+  ['half',PS_TRY(),
+    [occA(1,[[92,42.5],[98,42.5]]),occC(2,[[98,42.5],[168,40]]),occS(3,[[170,40],[188.6,39.6]]),occS(4,[[188.6,39.6],[186.6,42]]),occS(5,[[186.6,42],[191,43]])],
+    'Penalty shot. It hits the post, then the back of the goalkeeper, and goes in.',['Goal','No goal'],0,'That is still the same shot. A rebound means the shooter shoots it a second time (Rule 406(c), casebook 406 situation 10).','goal'],
+  ['half',PS_TRY(),
+    [occA(1,[[92,42.5],[98,42.5]]),occC(2,[[98,42.5],[166,44]]),occS(3,[[168,44],[184,43]]),occP(4,[[184,43],[176,46]]),occA(4,[[166,44],[174,46]]),occS(5,[[176,46],[191,45]])],
+    'Penalty shot. The goalkeeper stops it, and the shooter knocks in the rebound.',['Goal','No goal'],1,'One shot only. Once it has been shot, the play is complete, and no goal can come from a rebound (Rule 406(c)).','washout'],
+  ['half',PS_TRY(),
+    [occA(1,[[92,42.5],[98,42.5]]),occC(2,[[98,42.5],[134,42]]),occP(3,[[136,42],[160,48]],{speed:.4}),occA(3,[[134,42],[158,47.5]]),occC(4,[[158,47.5],[170,45]])],
+    'Penalty shot. The shooter loses the puck. It slides on toward the net and the shooter catches up with it.',['Let it go on','Stop it: the shot is over'],0,'The puck never stopped moving toward the goal line, so the attempt is still on (Rule 406(c), casebook 406 situation 12).'],
+  ['half',PS_TRY(),
+    [occB(1,[[185.5,42.5],[177,42.5]]),occA(1,[[92,42.5],[97,42.5]],{delay:1.4}),occC(2,[[97,42.5],[160,43]]),occS(3,[[162,43],[175,42.6]])],
+    'Penalty shot. The goalkeeper left the crease before the shooter touched the puck, then made the save.',['Good save, it is over','A second shot','Award a goal'],1,'The goalkeeper stays in the crease until the puck is touched. Let the shot finish. It failed, so Blue gets another one (Rules 406(c) and 406(d)).','penshot']]);
+
+const IN_NO='Play on', IN_G=['Goal','No goal'];
+export const OC_INTF=occ4('in','Interference and the crease',['Interference','Goal crease'],[
+  ['half',[...occR(),oP('F',1,'A',134,60),oPuck(136,60),oP('D',4,'B',154,58),oP('F',2,'A',146,42),oP('D',5,'B',170,40)],
+    [occC(1,[[134,60],[152,70],[166,68]]),occA(1,[[146,42],[152,54.5]]),occB(1,[[154,58],[153.5,57.5]])],
+    'Blue 2 cuts across, stands in front of Red 4 and blocks the way to the puck carrier.',['Minor on Blue 2',IN_NO],0,'A moving screen that keeps an opponent from getting to the puck carrier is interference (Rule 625(a.1)).','interference'],
+  ['half',[...occR(),oP('F',1,'A',130,64),oPuck(132,64),oP('D',4,'B',152,56),oP('D',5,'B',168,34)],
+    [occC(1,[[130,64],[144,65]]),occS(2,[[146,65],[176,80],[191,68]]),occA(2,[[144,65],[156,64]]),occB(2,[[152,56],[157,61]],{delay:.4})],
+    'Blue 1 chips the puck in and goes after it. Red 4 changes lanes and bumps Blue 1, who no longer has it.',['Minor on Red 4',IN_NO],0,'A defender may hold a skating lane, but may not leave it to play the body of someone without the puck (Rule 625(a.4)).','interference'],
+  ['zone',[...occR(),oP('F',1,'A',158,56),oPuck(160,56),oP('F',2,'A',176,34),oP('D',5,'B',170,46)],
+    [occA(1,[[176,34],[184,39.5]]),occC(1,[[158,56],[164,52]],'A',{delay:.4}),occS(2,[[166,52],[191,44]])],
+    'Blue 2 goes and stands in the crease, with the goalkeeper in it. Blue 1 scores.',IN_G,1,'No goal with an attacker in the crease ahead of the puck. The face-off goes to the nearest neutral zone dot (Rule 625(b)).','washout'],
+  ['zone',[...occR(),oP('F',1,'A',156,56),oPuck(158,56),oP('F',2,'A',176,33),oP('D',5,'B',171,28)],
+    [occB(1,[[171,28],[175,31.5],[181,37]]),occA(1,[[176,33],[184,40]]),occS(2,[[158,56],[191,44.5]])],
+    'Red 5 shoves Blue 2 into the crease. The shot goes in right then.',IN_G,0,'A defender put Blue 2 there, so play goes on and a legal goal counts (Rule 625(b)).','goal'],
+  ['zone',[...occE(),oP('G',1,'B',181,45),oP('F',1,'A',164,66),oPuck(166,66),oP('F',2,'A',172,30),oP('D',5,'B',166,34)],
+    [occB(1,[[181,45],[173,56]]),occC(1,[[164,66],[168,72]]),occA(1,[[172,30],[184,41]],{delay:.6}),occS(2,[[170,72],[191,43]])],
+    'The goalkeeper is all the way out of the crease. Blue 2 is standing in it when Blue 1 scores, and touched nobody.',IN_G,0,'With the goalkeeper completely out of the crease, an attacker may be in it before the puck (Rule 625(b), casebook 625 situation 9).','goal'],
+  ['zone',[...occR(),oP('F',1,'A',160,68),oPuck(162,68),oP('F',2,'A',172,30),oP('D',5,'B',168,38),oP('D',4,'B',170,62)],
+    [occC(1,[[160,68],[176,76]]),occA(1,[[172,30],[183,39],[181,52]])],
+    'The puck is in the corner. Blue 2 cuts through the edge of the crease and is gone, with no contact.',[IN_NO,'Stop play, face-off outside'],0,'Do not stop play for a skate that is in the crease for a moment and bothers nobody. If a goal were scored at that moment, it would not count (Rule 625(b), casebook 625 situation 10).'],
+  ['zone',[...occR(),oP('F',1,'A',162,30),oPuck(164,30),oP('F',2,'A',174,56),oP('D',5,'B',170,40)],
+    [occA(1,[[174,56],[186.5,48.5],[191.6,45]]),occC(1,[[162,30],[168,32]],'A',{delay:.4}),occS(2,[[170,32],[191,40.8]])],
+    'Blue 2 falls and slides right into the net, behind the goal line. Then Blue 1 scores. Nobody touched the goalkeeper.',IN_G,0,'The crease stops at the goal line, so a player inside the net is not in the crease (Casebook 625 situation 13).','goal'],
+  ['full',[...occN(),oP('F',1,'A',88,24),oPuck(90,24),oP('F',9,'B',116,2.5),oP('F',8,'B',122,2.5),oP('D',4,'B',134,30)],
+    [occS(1,[[90,24],[116,6]],{speed:.8}),occP(2,[[116,6],[104,14]])],
+    'Blue’s dump-in slides past Red’s bench. Red 9 leans over the boards and stops it with the stick.',['Minor on Red 9','Bench minor on Red',IN_NO],0,'A player on the bench may not touch the puck or an opponent. The minor goes to that player, not to the bench (Rule 625(a.9), casebook 625 situation 4).','interference'],
+  ['half',[...occR(),oP('F',1,'A',150,50),oP('D',4,'B',156,48),oStk(147,53,20),oPuck(172,70),oP('F',2,'A',166,66),oP('D',5,'B',178,66)],
+    [occA(1,[[150,50],[148.5,51.5]]),occB(1,[[156,48],[150.5,54.5]]),oThr(2,[[147,53],[134,64]]),occB(2,[[150.5,54.5],[152,58]])],
+    'Blue 1 has lost the stick and bends to pick it up. Red 4 kicks it away.',['Minor on Red 4',IN_NO],0,'You may not keep an opponent from picking up a dropped stick or other equipment (Rule 625(a.6)).','interference'],
+  ['full',[...occE(),oStk(184,42.5,90),oP('G',1,'B',150,16),oP('F',1,'A',84,44),oPuck(86,44),oP('D',4,'B',100,52)],
+    [occB(1,[[150,16],[128,4]]),occS(1,[[86,44],[183,42.6]],{speed:.7})],
+    'Red’s goalkeeper heads for the bench and leaves the stick lying in front of the net. Blue’s long shot hits it and stays out.',['Award a goal','Minor on the goalkeeper',IN_NO],0,'The stick kept out a sure goal, so the goal is awarded. If it had not, it would be a minor (Rule 625(c)).','goal']]);
+
+const LC_NO='No penalty, play on', LC_TM='Too many players: bench minor';
+export const OC_LINES=occ4('lc','Line change call',['Line changes'],[
+  ['full',[...occN(),oP('F',1,'A',92,24),oP('F',8,'A',84,2.5),oP('D',3,'A',50,50),oPuck(52,50),oP('F',2,'B',72,46)],
+    [occA(1,[[92,24],[88,4]]),occC(1,[[50,50],[36,54]],'A'),occA(2,[[84,2.5],[96,24]])],
+    'Blue 1 comes off. Blue 8 waits until Blue 1 is at the bench and out of the play, then jumps on.',[LC_NO,LC_TM],0,'The player coming off is at the bench and out of the play before the change is made (Rule 204(b)).'],
+  ['full',[...occN(),oP('F',1,'A',100,30),oP('F',8,'A',84,2.5),oPuck(62,22),oP('F',2,'B',60,40),oP('D',3,'A',44,40)],
+    [occA(1,[[100,30],[93,14]]),occA(1,[[84,2.5],[70,18]]),occP(1,[[62,22],[70,20]],{speed:.5}),occC(2,[[70,18],[84,30]])],
+    'Blue 1 is still on the way to the bench. Blue 8 jumps on and plays the puck.',[LC_TM,LC_NO],0,'The new player played the puck while the other one was still on the ice (Rule 204(b)).'],
+  ['full',[...occN(),oP('F',1,'A',98,18),oP('F',8,'A',84,2.5),oP('D',4,'B',128,22),oPuck(126,22),oP('F',2,'A',110,50)],
+    [occA(1,[[98,18],[92,6]]),occA(1,[[84,2.5],[82,8]],{delay:.4}),occS(1,[[126,22],[93.5,7]],{speed:.7}),occP(2,[[93.5,7],[100,16]])],
+    'Both players are at the change when Red’s clearing pass hits Blue 1 in the skates. Blue 1 does not play it.',[LC_NO,LC_TM],0,'Being hit by accident during a change is nothing, as long as the player makes no try for the puck (Rule 204(b)).'],
+  ['full',[oR('R',58,20.5),oL('L1',87.5,5.5),oL('L2',76.8,79.5),oP('F',1,'A',112,12),oP('F',8,'A',64,2.5),oP('F',1,'B',104,40),oPuck(102,40),oP('F',2,'B',100,62),oP('D',3,'A',72,48),oP('G',1,'A',14.5,42.5)],
+    [occC(1,[[104,40],[78,34]],'B'),occB(1,[[100,62],[74,62]]),occA(1,[[72,48],[58,50]]),occA(1,[[64,2.5],[62,28]]),occA(1,[[112,12],[98,7]])],
+    'Red has two on one. Blue 8 comes on at the near end of the bench and makes it two on two. Blue 1 is still coming off at the far end.',[LC_TM,LC_NO],0,'Nobody touched the puck, but Blue gained an advantage with both players on the ice (Rule 204(b), casebook 204 situation 8).'],
+  ['full',[oR('R',187,20.5),oL('L1',123.2,5.5),oL('L2',84,79.5),oG(),oP('G',1,'A',40,32),oP('F',6,'A',90,2.5),oP('F',1,'A',150,60),oPuck(152,60),oP('D',4,'B',160,64)],
+    [oLn('skate',1,[[40,32],[68,14]],oBlu),occA(1,[[90,2.5],[116,28]],{delay:.3}),occC(1,[[150,60],[146,50]])],
+    'Blue pulls the goalkeeper. The extra attacker goes on early, with the puck in Red’s end.',['Whistle, no penalty, face-off at center','Too many players: bench minor',LC_NO],0,'Changing the goalkeeper too soon has its own rule: no penalty, and the face-off comes back to center ice (Rule 205(a)).'],
+  ['full',[oR('R',98,76),oL('L1',87.5,5.5),oL('L2',60,79.5),oP('G',1,'A',44,28),oP('F',6,'A',84,2.5),oP('F',1,'B',92,50),oPuck(90,50),oP('D',3,'A',70,60)],
+    [oLn('skate',1,[[44,28],[58,16]],oBlu),occA(1,[[84,2.5],[104,22]]),occC(1,[[92,50],[62,46]],'B'),oLn('skate',2,[[58,16],[24,40]],oBlu,{speed:2}),occS(2,[[60,46],[25.5,41]],{delay:1})],
+    'Blue’s extra skater is already on. The goalkeeper turns back and stops Red’s shot.',['Whistle, no penalty','Too many players: bench minor',LC_NO],1,'Once the extra skater is on, the goalkeeper has been replaced. Playing on makes it too many players (Casebook 205 situation 1).'],
+  ['full',[oR('R',100,60),oL('L1',100,37),oL('L2',74,79.5),oPuck(100,42.5),oP('F',1,'A',96.5,42.5),oP('F',1,'B',103.5,42.5),oP('F',2,'A',97,28),oP('F',3,'A',97,58),oP('D',4,'A',82,32),oP('D',5,'A',82,54),oP('F',2,'B',103,28),oP('F',3,'B',103,56),oP('D',4,'B',118,30),oP('D',5,'B',118,54),oP('F',6,'B',112,14),oG()],
+    [occP(1,[[100,42.5],[117,53]])],
+    'The puck was just dropped. Red has six skaters out there.',['Stop play, no penalty','Too many players: bench minor','Play on'],0,'Counting the players before the drop is your job. Stop play at once, fix it, and drop it again (Casebook 204 situation 4).'],
+  ['full',[...occN(),oP('F',7,'A',88,82.5),oP('F',8,'A',84,2.5),oP('F',1,'A',60,40),oPuck(62,40),oP('F',2,'B',80,44)],
+    [occA(1,[[88,82.5],[90,60]]),occC(1,[[60,40],[74,28]]),occA(1,[[84,2.5],[104,22]],{delay:.4}),occP(2,[[76,28],[104,23]])],
+    'Blue 7’s penalty is over. Blue 7 steps on the ice, but Blue 8 jumps on before Blue 7 gets to the players’ bench.',[LC_TM,LC_NO],0,'The player from the penalty bench has to be at the players’ bench before anyone can come on in that place (Rule 204(c)).'],
+  ['full',[...occN(),oP('D',4,'B',112,82.5),oP('F',1,'A',120,40),oPuck(122,40),oP('F',2,'B',136,50)],
+    [occB(1,[[112,82.5],[122,62]]),occC(1,[[120,40],[134,34]]),occB(2,[[136,50],[140,38]]),occP(2,[[136,34],[140,37]])],
+    'Red 4 comes out of the penalty bench with 20 seconds left. It was not the timekeeper’s mistake. Red has just got the puck.',['Whistle: minor on Red 4','Whistle, no extra penalty','Play on'],0,'Leaving early is another minor, and Red 4 still serves the 20 seconds. A timekeeper’s mistake would cost only the time left (Rule 629(b)).']]);
+
+const SK_NO='No penalty, play on', SK_M='Minor penalty', SK_BM='Bench minor';
+export const OC_STICKS=occ4('st','Stick call',['Sticks','Equipment'],[
+  ['half',[...occR(),oStk(152,54,30),oP('F',1,'A',150,52),oP('F',2,'A',150,28),oPuck(152,28),oP('D',4,'B',164,46)],
+    [oThr(1,[[152,54],[153,58]],{speed:.8}),occA(1,[[150,52],[162,58]],{delay:.4}),occC(1,[[150,28],[166,30]])],
+    'Blue 1’s stick breaks. Blue 1 lets go of it at once and keeps skating.',[SK_NO,SK_M],0,'Drop a broken stick and you may play on without one (Rule 605(a)).'],
+  ['half',[...occR(),oP('F',1,'A',148,52),oStk(150.5,53,10),oP('D',4,'B',164,50),oPuck(162,50),oP('F',2,'A',150,26)],
+    [occC(1,[[164,50],[158,56]],'B'),occA(1,[[148,52],[153.5,55.5]]),oThr(1,[[150.5,53],[156,56.5]],{speed:1})],
+    'Blue 1 has half a stick left and pokes at the puck with it.',[SK_M,SK_NO],0,'Taking part in the play with a broken stick is a minor, even if the player had not noticed (Rule 605(a), casebook 605 situation 2).'],
+  ['full',[...occN(),oP('F',1,'A',88,14),oStk(90.5,14,0),oP('D',3,'A',50,60),oPuck(52,60),oP('F',2,'B',66,56)],
+    [occA(1,[[88,14],[84,4]]),oThr(1,[[90.5,14],[86.5,4]],{speed:1}),occC(1,[[50,60],[40,64]])],
+    'Blue 1’s stick breaks right by Blue’s bench. The play is far away. Blue 1 carries it straight to the bench.',[SK_NO,SK_M],0,'Close to the bench, nobody around and out of the play: that is allowed. From across the ice, it has to be dropped (Casebook 605 situation 3).'],
+  ['half',[...occR(),oP('F',1,'A',146,56),oP('F',3,'A',152,44),oStk(154,45,15),oP('F',2,'A',160,24),oPuck(162,24),oP('D',4,'B',168,34)],
+    [occA(1,[[146,56],[150,49]]),oThr(1,[[154,45],[151.5,51]],{speed:.8,delay:.5}),occC(1,[[160,24],[168,20]])],
+    'Blue 1 has no stick. Blue 3 hands one over.',[SK_NO,SK_M],0,'A new stick may come from the players’ bench or from a teammate on the ice (Rule 605(b)).'],
+  ['full',[...occN(),oP('F',1,'A',80,26),oP('F',9,'A',80,2.5),oStk(80,4.5,90),oP('F',2,'A',50,50),oPuck(52,50),oP('F',3,'B',66,48)],
+    [oThr(1,[[80,4.5],[80,22]]),occC(1,[[50,50],[58,62]]),occA(2,[[80,26],[80,23.5]])],
+    'Blue 1 lost a stick. A teammate throws one out from the bench, and Blue 1 picks it up.',[SK_BM,'Minor on Blue 1',SK_NO],0,'Throwing anything on the ice from the bench is a bench minor. Blue 1 gets nothing extra (Rules 601(b.4) and 605(b)).'],
+  ['full',[...occN(),oP('F',1,'A',88,66),oP('F',7,'A',88,83),oStk(90,81,90),oP('F',2,'A',60,30),oPuck(62,30),oP('F',3,'B',74,34)],
+    [occA(1,[[88,66],[88,77.5]]),occC(1,[[60,30],[70,22]]),oThr(2,[[90,81],[90,73]],{speed:.8}),occA(2,[[88,77.5],[88,70]])],
+    'Blue 1 has no stick. A teammate in the penalty bench hands one over.',['Minor on Blue 1',SK_BM,SK_NO],0,'A stick from the penalty bench is not legal. The player who takes it gets the minor (Rule 605(b), casebook 605 situation 8).'],
+  ['half',[...occR(),oP('F',1,'A',148,60),oPuck(150,60),oP('D',4,'B',168,44),oStk(166,46,120),oP('F',2,'A',150,30)],
+    [occC(1,[[148,60],[162,64]]),occB(1,[[168,44],[170,48]]),oThr(2,[[166,46],[165,62]]),occP(2,[[164,64],[176,74]],{delay:.3})],
+    'Red 4 throws the stick and knocks the puck off Blue 1’s stick, in Red’s end. No goal comes of it.',['Penalty shot',SK_M,'Award a goal'],0,'A stick thrown at the puck in the thrower’s own end is a penalty shot, or a minor if Blue prefers it (Rule 637(a)).','penshot'],
+  ['full',[...occN(),oP('F',1,'A',92,54),oPuck(94,54),oP('D',4,'B',122,40),oStk(120,42,150),oP('D',5,'B',136,56)],
+    [occC(1,[[92,54],[108,56]]),occB(1,[[122,40],[122,44]]),oThr(2,[[120,42],[111,55]]),occP(2,[[110,56],[112,70]],{delay:.3})],
+    'Red 4 throws the stick at the puck. The puck is in the neutral zone.',['Penalty shot',SK_M,SK_NO],1,'It is a penalty shot only when the puck is in the thrower’s own end, or when it is thrown at a player on a breakaway (Rules 637(a) and 637(b)).'],
+  ['half',[...occR(),oP('F',1,'A',152,24),oPuck(154,24),oP('F',2,'A',156,62),oP('D',4,'B',168,50),oStk(166,52,150)],
+    [occC(1,[[152,24],[160,18]]),occA(1,[[156,62],[160,63]]),oThr(2,[[166,52],[161.5,61]]),occB(2,[[168,50],[170,54]])],
+    'In Red’s end, Red 4 throws the stick at Blue 2, who does not have the puck.',['Penalty shot','Minor for interference',SK_NO],1,'It was thrown at a player without the puck, not at the puck, so it is interference (Rule 625(a.7), casebook 637 situation 3).','interference'],
+  ['zone',[...occR(),oP('D',5,'B',160,20),oStk(162,21,0),oP('F',1,'A',146,66),oPuck(148,66),oP('D',4,'B',160,62)],
+    [oThr(1,[[162,21],[182,38]],{speed:1.2}),occC(1,[[146,66],[140,60]])],
+    'Red’s goalkeeper broke a stick. Red 5 slides a new one over. The puck is across the ice.',[SK_NO,SK_M],0,'Sliding it to the goalkeeper is fine as long as it is not aimed at the puck and does not distract an opponent (Casebook 605 situation 12).'],
+  ['full',[...occE(),oP('F',1,'A',104,34),oPuck(106,34),oP('D',4,'B',98,44),oP('F',9,'B',138,2.5),oStk(140,4.5,60)],
+    [occC(1,[[104,34],[146,34]]),occB(1,[[98,44],[136,40]]),oThr(1,[[140,4.5],[149,32]],{delay:2.4}),occP(2,[[148,34],[154,52]])],
+    'Red’s net is empty and Blue 1 is alone. A stick comes flying from Red’s bench and knocks the puck away.',['Penalty shot','Award a goal',SK_BM],1,'The goalkeeper was off the ice and a sure goal was prevented, so award it. The bench or the ice makes no difference (Rule 637(b), casebook 637 situation 9).','goal']]);
+
+export const OC_FROZEN=occ4('fz','Frozen puck and delay',['Frozen puck','Delay of game'],[
+  ['zone',[...occR(),oP('F',1,'A',160,68),oPuck(168,80),oP('D',4,'B',178,70)],
+    [occA(1,[[160,68],[165.5,79]]),occB(1,[[178,70],[170.5,79.5]]),occA(2,[[165.5,79],[166.5,79.6]]),occB(2,[[170.5,79.5],[169.6,79.8]])],
+    'The puck is stuck between two players on the boards. Both are digging for it. Nobody else is near.',['Let them play','Whistle, no penalty','Whistle and a minor'],0,'Both are playing the puck and nobody is about to be hit, so let them work (Casebook 610 situation 2).'],
+  ['zone',[...occR(),oP('D',4,'B',170,72),oPuck(172,72),oP('F',1,'A',156,66)],
+    [occC(1,[[170,72],[176,79]],'B'),occA(1,[[156,66],[172,78.5]],{delay:.4})],
+    'Red 4 pins it with a skate. You call “Move it!” Red 4 just waits for a whistle.',['Whistle, no penalty','Whistle: minor on Red 4'],1,'Talk first. If you still have to stop play because a player will not move it, that player gets a minor for delay of game (Casebook 610 situation 1).','delay'],
+  ['zone',[...occR(),oP('F',1,'A',160,70),oPuck(162,70),oP('D',4,'B',178,72),oP('F',2,'A',154,48),oP('D',5,'B',174,50)],
+    [occC(1,[[160,70],[170,78]]),occB(1,[[178,72],[173,77]]),occB(2,[[173,77],[172,78.4]])],
+    'Blue 1 is knocked down along the boards and lands on the puck.',['Whistle, no penalty','Minor on Blue 1','Let them play'],0,'Stop play when a player falls or is knocked down on the puck. It was not on purpose, so there is no penalty (Rule 632(a)).'],
+  ['zone',[...occR(),oPuck(166,52),oP('D',4,'B',172,46),oP('F',1,'A',152,58),oP('F',2,'A',156,38)],
+    [occP(1,[[166,52],[164,54]],{speed:.5}),occB(1,[[172,46],[165,53.5]]),occA(1,[[152,58],[161,55.5]],{delay:.3})],
+    'Loose puck in the slot. Red 4 dives on top of it and stays there to get a whistle.',['Whistle, no penalty','Whistle: minor on Red 4'],1,'Falling on the puck on purpose to stop play is a minor for delay of game (Rule 632(b)).','delay'],
+  ['full',[...occE(),oP('G',1,'B',185.5,42.5),oP('F',1,'A',112,44),oPuck(114,44),oP('D',4,'B',104,52)],
+    [occC(1,[[112,44],[160,43]]),occB(1,[[104,52],[150,50]]),occB(2,[[185.5,42.5],[188,46.5]]),occC(2,[[160,43],[168,42]])],
+    'Blue 1 is on a breakaway. The goalkeeper pushes the net off its pegs on purpose.',['Whistle, face-off, no penalty','Minor on the goalkeeper','Penalty shot'],2,'Play stops at once. On a breakaway, or in the last two minutes, moving the net on purpose is a penalty shot, or a minor if Blue prefers it (Rule 610(d)).','penshot'],
+  ['zone',[...occR(),oP('F',1,'A',160,38),oPuck(162,38),oP('D',4,'B',166,46)],
+    [occS(1,[[162,38],[176,47]]),occA(2,[[160,38],[180,47],[188.5,47]]),occB(2,[[166,46],[182,51.5],[190,52]])],
+    'Blue 1 and Red 4 race for the puck, slide into the post and the net comes off. Nobody meant it.',['Let them play','Whistle, no penalty','Whistle and a minor'],1,'Play always stops when the net is off. It is a minor only when a player moves it on purpose (Rule 610(d)).'],
+  ['full',[...occN(),oP('F',9,'B',120,2.5),oP('D',4,'B',164,50),oPuck(162,50),oP('F',1,'A',140,40),oP('F',2,'A',134,62)],
+    [occB(1,[[120,2.5],[94,18]]),occP(2,[[162,50],[95.5,19]],{speed:1.2}),occB(2,[[94,18],[92,19]])],
+    'Red started play a skater short. Red 9 now comes off the bench late and is the first to play the long pass out of Red’s end.',['Play on','Stop play: last play face-off','Bench minor on Red'],1,'No sleeper plays. The late player may not be the first to touch a puck from that team’s end without going back there first (Rule 629(e)).'],
+  ['half',[...occR(),oP('F',1,'A',140,50),oPuck(142,50),oPuck(150,8),oP('D',4,'B',164,46),oP('F',2,'A',146,30)],
+    [occC(1,[[140,50],[156,44]]),oLn('pass',1,[[150,8],[157,38]],'#111827',{speed:.6})],
+    'Another puck slides out from the boards, right into Blue 1’s path.',['Play on','Stop play'],1,'Stop play when a second puck gets in the way of the game. If it bothers nobody, let play go on (Rule 632(c)).'],
+  ['full',[oR('R',100,62),oL('L1',100,37),oL('L2',74,79.5),oPuck(100,37),oP('F',1,'A',84,20),oP('F',1,'B',116,10),oP('F',2,'B',120,14),oP('F',3,'B',113,15),oP('F',2,'A',86,30),oG()],
+    [occA(1,[[84,20],[96.5,42.5]]),occA(1,[[86,30],[97,58]])],
+    'The whistle to line up has gone. Red is still talking at the bench. It is the first time tonight.',['Warn Red','Bench minor on Red','Drop the puck anyway'],0,'First a warning. The next slow change by the same team in the same game is a minor for delay of game (Rule 204(a)).']]);
+
+export const OF_CALLS4=[...OC_PSHOT,...OC_INTF,...OC_LINES,...OC_STICKS,...OC_FROZEN];
+export const OF_CALL_PLANS4=[['ofPshot','Make the call: penalty shots','oc-ps'],['ofIntf','Make the call: interference and the crease','oc-in'],['ofLines','Make the call: line changes','oc-lc'],
+  ['ofSticks','Make the call: broken and thrown sticks','oc-st'],['ofFrozen','Make the call: frozen puck and delay','oc-fz']];

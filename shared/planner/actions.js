@@ -57,7 +57,7 @@ export const ACT={
   xReset:()=>{ const sel=getSel(); if(!sel) return; pushUndo(); if(G.xMode==='rotate'&&sel.o) sel.o.rot=0; if(G.xMode==='scale'&&sel.o) sel.o.scale=1; if(G.xMode==='width'&&sel.l) sel.l.width=1; commit(); },
   tSize:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.size=Math.min(20,Math.max(1,(sel.o.size||3)+(+b.dataset.v))); commit(); } },
   tColor:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.color=b.dataset.v; commit(); } },
-  cam:b=>{ if(G.cam===b.dataset.v) return; G.cam=b.dataset.v; G.zoom=null; G.selection=null; G.drawing=null; applyView(); renderRink(); refresh(); if(G.cam!=='flat') toast('Press Play to watch the drill from here'); },
+  cam:b=>{ if(G.cam===b.dataset.v) return; G.cam=b.dataset.v; G.zoom=null; G.selection=null; G.drawing=null; applyView(); renderRink(); refresh(); if(G.cam!=='flat'&&!b.quiet) toast('Press Play to watch the drill from here'); },
   copy:copySel,
   numDigit:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='number'){ pushUndo(); s.o.n=+b.dataset.v; commit(); } else { G.numDigit=+b.dataset.v; renderCtx(); renderTools(); } },
   oColor:b=>{ const s=getSel(); if(s&&s.o){ pushUndo(); if(b.dataset.v) s.o.color=b.dataset.v; else delete s.o.color; commit(); } },
@@ -73,7 +73,7 @@ export const ACT={
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
-  dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; delete p.review; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
+  dupPlan:()=>{ const p=freshIds(clone(G.plan)); p.name+=' (copy)'; p.absent=[]; delete p.star; delete p.review; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
   resetSample:()=>{ const fresh=samplePlan(), old=G.db.plans.find(p=>p.sample&&!p.book)||G.db.plans.find(p=>p.name===fresh.name&&!p.book);
     if(old){ if(!confirm(`Put “${old.name}” back to the original sample plan? Changes you made to it will be replaced. Your other plans are not touched.`)) return;
       Object.assign(old,{name:fresh.name,date:fresh.date,drills:fresh.drills,sample:true,startTime:'',absent:[],groups:[]}); }

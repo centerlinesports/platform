@@ -3,7 +3,7 @@ import { officials, keepOrder, openBar, untilAsked, answer, finishQuietly } from
 export default {
   ...officials, id: 'of-icing', order: 3,
   title: 'Practice icing calls',
-  blurb: 'Watch the play, make the call, and see why. Eight plays, scored.',
+  blurb: 'Watch the play, make the call, and see why. Nineteen plays, scored.',
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
@@ -27,7 +27,7 @@ export default {
     await t.say("Get one wrong, and it tells you why. Here, the puck touched a Red player's stick, so the icing is off.");
     await answer(t, 'Icing');
     await t.hold(1);
-    await t.say('Watch again replays it. Then keep going, through all eight plays.');
+    await t.say('Watch again replays it. Then keep going, through all nineteen plays.');
     { const p = await t.at('#ofCall [data-act=ofAgain]'); await t.glide(p.x, p.y, 0.4); await t.hold(0.4); }
     await t.tap('#ofCall [data-act=ofNext]', { after: 0.4 });
     await finishQuietly(t);

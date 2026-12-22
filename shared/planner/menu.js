@@ -8,7 +8,7 @@ import { SURFACE_STYLES } from 'sport/markup.js';
 import { LINE_SETS, rosterAll } from './people.js';
 import { lastTeamLink } from './parents.js';
 import { applyView, refresh, renderAll, renderDrillList, renderHeader, renderRink } from './render.js';
-import { APP_VERSION, SPORT, TERM } from 'sport/sport.js';
+import { APP_VERSION, KIND, SPORT, TERM } from 'sport/sport.js';
 import { canEdit, menu, modal, teamColor } from './state.js';
 import { save, saveNow, store, touch } from './storage.js';
 import { renderSyncBox, syncOn } from './sync.js';
@@ -295,6 +295,7 @@ export function openSettings(tab){
   ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
+   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: hands on knees, then drop</option><option value="nhl">NHL: knees bent, puck shown over the dot</option></select>`:''}
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
@@ -311,13 +312,14 @@ export function openSettings(tab){
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value; if($('#sAw')){ for(const k of ['A','B']){ const w=$('#s'+k+'w').value.trim(); t[k].word=w===t[k].name?'':w; const c2=$('#s'+k+'c2'); if(c2.dataset.set) t[k].color2=c2.value; } }
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value||G.settings.look3d; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value||G.settings.face3d; if($('#sName3d')) G.settings.name3d=$('#sName3d').value; if($('#sWho3d')) G.settings.players3d=$('#sWho3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); V3.bar&&V3.bar(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sFoStance')){ G.settings.foStance=$('#sFoStance').value; V3.dirty=V3.moving=true; } if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value||G.settings.look3d; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value||G.settings.face3d; if($('#sName3d')) G.settings.name3d=$('#sName3d').value; if($('#sWho3d')) G.settings.players3d=$('#sWho3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); V3.bar&&V3.bar(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
   if($('#sLook3d')){ $('#sLook3d').value=looks3().includes(G.settings.look3d)?G.settings.look3d:looks3()[0]||''; $('#sFx3d').value=G.settings.fx3d===false?'off':'on';
     $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor';
+    if($('#sFoStance')) $('#sFoStance').value=G.settings.foStance==='nhl'?'nhl':'usa';
     if($('#sName3d')) $('#sName3d').value=G.settings.name3d==='pill'?'pill':'tag';
     if($('#sWho3d')) $('#sWho3d').value=(V3.who.find(w=>w[0]===G.settings.players3d)||V3.who[0])[0];
-    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sName3d','#sWho3d']) $(id)&&$(id).addEventListener('change',upd); }
+    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sName3d','#sWho3d','#sFoStance']) $(id)&&$(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
@@ -387,8 +389,17 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.14',only:'hockey',items:()=>[
+    '🎬 <b>Officiating videos.</b> Hockey Officiating has its own short videos with a voice: getting started, icing and offside calls, Show me the call, adding your own call, working with 2, 3 and 4 officials, the signals and the rulebook quiz. Tap <b>🎬 Videos</b> in the Hockey Officiating box.']},
+  {v:'2026.12.22.13',items:()=>[
+    '🔎 Lots of plans? Past 10, the Plans panel gets a search box (names, dates, drills and notes) and sorts itself: what is coming up first, past practices folded by month.',
+    '★ Star the plans you reuse and they stay near the top.',
+    'On a Mac or PC, press / to search your plans, the arrows to move, and Return to open. A plan with no date now stays that way after a reload.']},
   {v:'2026.12.22.12',only:'hockey',items:()=>[
-    '🎬 <b>Officiating videos.</b> Hockey Officiating has its own short videos with a voice: getting started, icing and offside calls, adding your own call, 2, 3 and 4 officials, and the signals. Tap <b>🎬 Videos</b> in the Hockey Officiating box.']},
+    '🦓 Hockey Officiating now has 191 plays to call and 47 on-ice drills, in 21 ready-made plans under ＋ New plan: icing, offside, face-off spots, delayed penalties, goal or no goal, hand pass, high stick, penalty shots, line changes, stick and body fouls and more.',
+    '👁 Show me the call: the officials make the call in 3D. The whistle, the arm, the signal and the face-off spot, and on a penalty the referee goes to the penalty bench and a voice reads it out. Switch between it and 🙋 Make the call in ☰ Plans.',
+    '📖 Rulebook quiz: 111 questions, ten at a time, with the reason and the rule number.',
+    '🏒 Officials in 🧊 3D stand upright, and only the one dropping the puck bends. Pick a USA Hockey or NHL faceoff in ⚙︎ Settings → Playback → 3D view.']},
   {v:'2026.12.22.11',only:'hockey',items:()=>[
     '✋ Real officials give the signals. All 28 signals in Hockey Officiating are now clips of a referee or linesman, in the Signals window, the quiz and after a call.',
     '➰ Arrows show where the hands go. Turn them on or off at the top of the Signals window. Tap a signal to pause it.']},

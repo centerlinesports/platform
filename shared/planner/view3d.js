@@ -73,7 +73,7 @@ async function v3Enter(){
   V3.sig=''; V3.texSig=''; V3.head.clear(); V3.prev.clear(); V3.preset='';
   v3Resize(); v3Sync(); v3Preset(v3DefaultPreset(),false);
   const h=$('#v3hint'); h.classList.remove('off'); clearTimeout(V3.hintT); V3.hintT=setTimeout(()=>h.classList.add('off'),4500);
-  toast('3D view: press Play to watch the drill');
+  if(V3.quiet) V3.quiet=false; else toast('3D view: press Play to watch the drill'); // quiet: a page opened it as part of a play
   cancelAnimationFrame(V3.raf); V3.raf=requestAnimationFrame(v3Tick);
 }
 function v3Fail(msg){ v3Exit(); if(G.cam==='3d') v3PrevCam({dataset:{v:'flat'}}); toast(msg); }
@@ -157,7 +157,7 @@ function v3Resize(){ if(!V3.R) return; const r=stage.getBoundingClientRect(); if
 async function v3Texture(){
   const T=TH(), E={x:-6,y:T.benches?-10:-6,w:SCENE3D.w+12,h:SCENE3D.h+(T.benches?20:12)};
   const words=G.drill.objects.filter(o=>o.type==='text'||o.type==='number').map(o=>objMarkup(o,o.x,o.y,{noId:1})).join('');
-  const inner=rinkMarkup('v3',false,0)+stationMarkup(G.drill,0)+linesLayer.innerHTML+words;
+  const inner=rinkMarkup('v3',false,0)+stationMarkup(G.drill,0)+(V3.noLines?'':linesLayer.innerHTML)+words; // noLines: a page acts the play out and wants clean ice
   const sig=E.y+'|'+inner; if(V3.texBusy){ V3.texDirty=true; return; } if(sig===V3.texSig) return; V3.texBusy=true; V3.texSig=sig;
   const max=Math.min(V3.R.capabilities.maxTextureSize,innerWidth>900?3072:2048), W=max, H=Math.round(max*E.h/E.w);
   const floor='#2a3547', svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${E.x} ${E.y} ${E.w} ${E.h}" width="${W}" height="${H}"><rect x="${E.x}" y="${E.y}" width="${E.w}" height="${E.h}" fill="${floor}"/>${inner}</svg>`;
@@ -426,11 +426,12 @@ function v3CamStep(){
     if(k>=1) V3.tw=null; V3.dirty=true; }
   const c=V3.ctl, s=Math.sin(c.phi); V3.cam.position.set(c.t.x+c.r*s*Math.sin(c.theta),c.t.y+c.r*Math.cos(c.phi),c.t.z+c.r*s*Math.cos(c.theta)); V3.cam.lookAt(c.t.x,c.t.y,c.t.z);
   v3FoCam(c.t); // 🏒 a low close-up on the dot for a faceoff, then back
+  if(V3.camMix) V3.camMix(c.t); // a page's own camera on top (Hockey Officiating: show3d.js)
 }
 // Looking down from above the lights (Top, or a steep drag), the light banks and scoreboard would cover the players: hide them.
 function v3Overhead(){ const o=V3.over; if(!o) return; const v=!(V3.preset!=='pov'&&V3.ctl.phi<.75&&V3.cam.position.y>40); if(o.visible!==v){ o.visible=v; V3.dirty=true; } }
 // Hide a figure the camera is inside of (the goalie, in Goalie view), so the view is the goalie's own.
-function v3Near(){ const c=V3.cam.position, pov=V3.preset==='pov'&&V3.pov; for(const e of V3.objs.values()) if(e.legs){ const p=e.g.position, v=pov?e.o.id!==pov:!(c.y<12&&Math.hypot(c.x-p.x,c.z-p.z)<6); if(e.g.visible!==v){ e.g.visible=v; V3.dirty=true; } } }
+function v3Near(){ const c=V3.cam.position, pov=V3.preset==='pov'&&V3.pov; for(const e of V3.objs.values()) if(e.legs){ const p=e.g.position, v=pov?e.o.id!==pov:!(c.y<12&&Math.hypot(c.x-p.x,c.z-p.z)<6)&&!(V3.hide&&V3.hide.has(e.o.id)); if(e.g.visible!==v){ e.g.visible=v; V3.dirty=true; } } }
 function v3Down(e){ e.preventDefault(); V3.R.domElement.setPointerCapture&&V3.R.domElement.setPointerCapture(e.pointerId); V3.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,shift:e.shiftKey,x0:e.clientX,y0:e.clientY,t0:performance.now()}); V3.multi=V3.ptr.size>1; V3.tw=null; V3.pinch=null; $('#v3hint').classList.add('off'); }
 function v3Move(e){ const p=V3.ptr.get(e.pointerId); if(!p) return; const dx=e.clientX-p.x, dy=e.clientY-p.y, c=V3.ctl, H=V3.vh||600;
   if(V3.ptr.size===1&&V3.preset==='pov'){ V3.povYaw+=dx*Math.PI/H; V3.povPitch=v3Clamp(V3.povPitch-dy*Math.PI/H*.7,-.9,.7); }

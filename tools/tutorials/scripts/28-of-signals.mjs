@@ -1,7 +1,7 @@
 import { skipSplash } from './_common.mjs';
 import { officials, keepOrder, openBar } from './_officials.mjs';
 export default {
-  ...officials, id: 'of-signals', order: 7,
+  ...officials, id: 'of-signals', order: 8,
   title: 'Signals and the quiz',
   blurb: 'All 28 signals, given by a real-looking official, and a ten-question quiz.',
   before: keepOrder,

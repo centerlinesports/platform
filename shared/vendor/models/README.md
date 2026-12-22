@@ -76,7 +76,7 @@ node make-athlete-soccer.mjs <repo>/shared/vendor/models/athlete-soccer.glb
 node make-athlete-lacrosse.mjs <repo>/shared/vendor/models/athlete-lacrosse.glb
 ```
 
-## human/ and athlete-official.glb (hockey's referees and linespersons)
+## human/ and athlete-official.glb (hockey's referees and linesmen)
 
 `human/` holds real human bodies (MakeHuman's public-domain data) in our own uniform; see `human/README.md`.
 `athlete-official.glb` (503 KB) is our own drawn official, made by `make-athlete-official.mjs`: the backup when a human

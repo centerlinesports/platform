@@ -14,7 +14,7 @@ export default {
     await t.say('Tap Add to plan, and it goes into the practice you have open.');
     await t.tap('#libList .libitem:has-text("Face-off station") [data-act=libAdd]', { after: 0.8 });
     await closeDrawerIfOpen(t);
-    await t.say('Tap Step to go through it one part at a time. The words on the rink say what to do.');
+    await t.say('Tap Step to go through it one part at a time. The words on each step say what to do.');
     for (let s = 0; s < 4; s++) {
       await t.tap('[data-act=animNext]', { after: 0.2 });
       for (let i = 0; i < 30 * 6 && (await t.js(() => window.A && A.playing)); i++) await t.frame();

@@ -35,7 +35,7 @@ export default {
     await answer(t, 'Arm down: play on');
     await t.hold(1.2);
     await finishRest(t);
-    await t.say('Eight plays, a new order every time, and a score at the end.');
+    await t.say('Twenty-two plays, a new order every time, and a score at the end.');
     await t.tap('#ofCall [data-act=ofNext]', { after: 0.6 });
     await t.hold(1.5);
   },

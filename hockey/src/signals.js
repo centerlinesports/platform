@@ -34,7 +34,16 @@ export const SIGNALS=[
   {id:'misconduct',name:'Misconduct',cat:'Penalties',how:'Both hands on the hips, once.',p:[HANG,[[18,62],[37,74],[82,62],[63,74]]]},
   {id:'match',name:'Match penalty',cat:'Penalties',how:'Tap the top of the head with an open palm.',p:[sgR([24,20],[44,4]),sgR([24,24],[47,10])]},
   {id:'penshot',name:'Penalty shot',cat:'Penalties',how:'Arms crossed above the head, fists closed.',p:[[[30,20],[60,-2],[70,20],[40,-2]]]}];
-export const signalById=id=>SIGNALS.find(s=>s.id===id);
+// Not in the rulebook's list, so not in the signals window or the quiz: what "Show me the call" acts out.
+const SIG_MORE=[{id:'offline',left:true,name:'Whistle, point to the blue line',how:'Whistle, then an open palm to the blue line.',p:[FRONT,sgR([28,58],[30,72])]},
+  {id:'offspot',left:true,name:'Point to the face-off spot',how:'An open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
+  {id:'offside',left:true,name:'Whistle, point to the spot',how:'Whistle, then an open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
+  {id:'stopup',left:true,name:'Whistle, arm up',how:'The arm stays up while the whistle blows.',p:[sgUp]}];
+// Slow whistle, washout and the raised arm belong to the linesmen. These are the same three given by the referee (armbands).
+export const SIG_REF={delayed:'armref',washout:'washref',stopup:'stopref'};
+for(const [a,b] of Object.entries(SIG_REF)) SIG_MORE.push({...(SIGNALS.find(s=>s.id===a)||SIG_MORE.find(s=>s.id===a)),id:b});
+export const sigBy=(id,ref)=>ref&&SIG_REF[id]||id; // the clip for a call, by who makes it
+export const signalById=id=>SIGNALS.find(s=>s.id===id)||SIG_MORE.find(s=>s.id===id);
 
 export function signalSVG(s,still){ const P=s.p, n=P.length, seq=n===1?P:[...P,P[0]], dur=(n>2?1.4:1.7);
   const pts=(q,a)=>a==='r'?`36,42 ${q[0]} ${q[1]}`:`64,42 ${q[2]} ${q[3]}`;

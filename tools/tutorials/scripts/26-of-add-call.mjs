@@ -1,7 +1,7 @@
 import { skipSplash, setupDrill, closeDrawer, choose } from './_common.mjs';
 import { officials, openBar, untilAsked, answer } from './_officials.mjs';
 export default {
-  ...officials, id: 'of-add-call', order: 5,
+  ...officials, id: 'of-add-call', order: 6,
   title: 'Add your own call',
   blurb: 'Draw any play, and have it stop and ask.',
   async run(t) {

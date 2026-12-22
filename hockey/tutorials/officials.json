@@ -13,7 +13,7 @@
      "poster": "of-start-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 43
+     "seconds": 50
     },
     "mac": {
      "mp4": "of-start-mac.mp4",
@@ -21,7 +21,7 @@
      "poster": "of-start-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 43
+     "seconds": 50
     }
    }
   },
@@ -38,7 +38,7 @@
      "poster": "of-drills-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 46
+     "seconds": 45
     },
     "mac": {
      "mp4": "of-drills-mac.mp4",
@@ -46,14 +46,14 @@
      "poster": "of-drills-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 45
+     "seconds": 44
     }
    }
   },
   {
    "id": "of-icing",
    "title": "Practice icing calls",
-   "blurb": "Watch the play, make the call, and see why. Eight plays, scored.",
+   "blurb": "Watch the play, make the call, and see why. Nineteen plays, scored.",
    "order": 3,
    "group": "Officiating",
    "videos": {
@@ -63,7 +63,7 @@
      "poster": "of-icing-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 51
+     "seconds": 50
     },
     "mac": {
      "mp4": "of-icing-mac.mp4",
@@ -71,7 +71,7 @@
      "poster": "of-icing-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 50
+     "seconds": 51
     }
    }
   },
@@ -101,10 +101,35 @@
    }
   },
   {
+   "id": "of-show",
+   "title": "Show me the call",
+   "blurb": "Tap the face-off spot yourself, or watch the officials make the call in 3D.",
+   "order": 5,
+   "group": "Officiating",
+   "videos": {
+    "iphone": {
+     "mp4": "of-show-iphone.mp4",
+     "vtt": "of-show-iphone.vtt",
+     "poster": "of-show-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 60
+    },
+    "mac": {
+     "mp4": "of-show-mac.mp4",
+     "vtt": "of-show-mac.vtt",
+     "poster": "of-show-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 55
+    }
+   }
+  },
+  {
    "id": "of-add-call",
    "title": "Add your own call",
    "blurb": "Draw any play, and have it stop and ask.",
-   "order": 5,
+   "order": 6,
    "group": "Officiating",
    "videos": {
     "iphone": {
@@ -113,7 +138,7 @@
      "poster": "of-add-call-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 38
+     "seconds": 37
     },
     "mac": {
      "mp4": "of-add-call-mac.mp4",
@@ -129,7 +154,7 @@
    "id": "of-systems",
    "title": "Two, three and four officials",
    "blurb": "The same rush with each system, so you can see who covers what.",
-   "order": 6,
+   "order": 7,
    "group": "Officiating",
    "videos": {
     "iphone": {
@@ -138,7 +163,7 @@
      "poster": "of-systems-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 71
+     "seconds": 85
     },
     "mac": {
      "mp4": "of-systems-mac.mp4",
@@ -146,7 +171,7 @@
      "poster": "of-systems-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 67
+     "seconds": 73
     }
    }
   },
@@ -154,7 +179,7 @@
    "id": "of-signals",
    "title": "Signals and the quiz",
    "blurb": "All 28 signals, given by a real-looking official, and a ten-question quiz.",
-   "order": 7,
+   "order": 8,
    "group": "Officiating",
    "videos": {
     "iphone": {
@@ -172,6 +197,31 @@
      "w": 1440,
      "h": 1032,
      "seconds": 34
+    }
+   }
+  },
+  {
+   "id": "of-quiz",
+   "title": "The rulebook quiz",
+   "blurb": "Ten questions at a time, with the reason and the rule number.",
+   "order": 9,
+   "group": "Officiating",
+   "videos": {
+    "iphone": {
+     "mp4": "of-quiz-iphone.mp4",
+     "vtt": "of-quiz-iphone.vtt",
+     "poster": "of-quiz-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 27
+    },
+    "mac": {
+     "mp4": "of-quiz-mac.mp4",
+     "vtt": "of-quiz-mac.vtt",
+     "poster": "of-quiz-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 27
     }
    }
   },
