@@ -10801,7 +10801,7 @@ ACT.ofMode=b=>{ setOfficials(b.dataset.v==='on'); const s=$('#ofSet'); if(s) s.o
 
 /* ---------------- panel and settings ---------------- */
 const ofSetH=()=>`<div class="hkrk" id="ofSet"><span>Who is this for?</span><div class="pbseg">${[['off','🏒 Teams'],['on',ofLogo(18)+' Officials']].map(([v,l])=>`<button class="${(v==='on')===ofOn()?'on':''}" data-act="ofMode" data-v="${v}" aria-pressed="${(v==='on')===ofOn()}">${l}</button>`).join('')}</div><small>Officials get their own drills, plans, signals and make-the-call practice. Your team plans stay put and come back when you switch.</small></div>`;
-G.hooks.settings.push(()=>{ const t=$('#rinkTiles'); if(t&&!$('#ofSet')) t.insertAdjacentHTML('beforebegin',ofSetH()); });
+G.hooks.settings.push(()=>{ const t=$('#rinkTiles'); if(t&&!$('#ofSet')){ (t.closest('.pane').querySelector('.mlab')||t).insertAdjacentHTML('beforebegin',ofSetH()); } });
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officials Plans':'🏒 Hockey Plans'; }
