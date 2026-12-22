@@ -119,7 +119,7 @@ The panel has three sections: **Practice plans**, **This plan** and **This drill
 
 ### Plans
 - **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (90 min high school practice, 60 min youth practice, 45 min flag football), or a **⭐ starter practice by age** (see below).
-- **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **Flag** (45 min fun and fundamentals), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
+- **⭐ Starter practices by age:** nine whole practices made of the starter drill pack, with every drill drawn and animated: **🚩 Flag** for ages 5–8 (45 min), 9–12 (60 min) and 13 and up (90 min), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top, and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
@@ -188,13 +188,13 @@ Pick your field in **⚙︎ Settings → 🏈 Look → Field size** (under the f
 | **College** | Full field, hash marks 60 ft (20 yards) from each sideline, 40 ft apart |
 | **NFL** | Full field, hash marks 70 ft 9 in from each sideline, 18 ft 6 in apart (the width of the goalposts) |
 | **8-man / youth** | 80 yards between the goal lines and 40 yards wide, with 10-yard end zones and hash marks 15 yards in |
-| **Flag** | 70 × 30 yards (a 50-yard field and two 10-yard end zones). The **NO RUN** zones, 5 yards before each goal line and 5 yards on each side of midfield, are shaded. No goalposts or hash marks |
+| **🚩 Flag football** | 70 × 30 yards (a 50-yard field and two 10-yard end zones). The **NO RUN** zones, 5 yards before each goal line and 5 yards on each side of midfield, are striped amber. Also turns on [flag football mode](#flag-football). No goalposts or hash marks |
 
-High school, College and NFL change the hash marks on every full-size play right away. 8-man and Flag set the field that **new blank plays and drills** start on.
+High school, College and NFL change the hash marks on every full-size play right away. 8-man and Flag football set the field that **new blank plays and drills** start on.
 
 **Each play keeps its own size.** To change one play, open it and use **This drill (This play) → Field: Full / 8-man / Flag**. The players and lines move to fit: the ball stays the same distance from the goal line it attacks, and everyone keeps their place across the field, squeezed or stretched to the new width. **Undo** puts it back. Plays you drew before this version stay on the full field.
 
-**Flag plays:** the 11 flag formations in **＋ Play → Flag** and the flag plays in **📚 Play pack** (the Flag 5v5 and 7v7 playbooks) are drawn on the flag field, on the **Full** view so you see the whole field. Routes keep their real depth in yards and stay inside the sidelines.
+**Flag plays:** the 16 flag formations in **＋ Play → Flag** and the flag plays in **📚 Play pack** (the 🚩 playbooks) are drawn on the flag field, on the **Full** view so you see the whole field. Routes keep their real depth in yards and stay inside the sidelines.
 
 Share links and the drill exchange carry each play's field size. ✨ AI drills are drawn on a full field.
 
@@ -457,10 +457,12 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 
 ### 3D view
 
-Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the play on a 3D field: the field and your lines on the grass (yard lines, numbers and the hash marks for your field size: high school, college, NFL, 8-man or flag), goalposts at their real sizes on the end lines (none on a flag field), orange pylons, a track, stands with a press box and light towers, and simple players in helmets and pads in your team colors with their labels (QB, WR1, OL…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the play on a 3D field: the field and your lines on the grass (yard lines, numbers and the hash marks for your field size: high school, college, NFL, 8-man or flag), goalposts at their real sizes on the end lines (none on a flag field), orange pylons, a track, stands with a press box and light towers, and simple players in helmets and pads (flag belts, no helmets or pads, in flag football) in your team colors with their labels (QB, WR1, OL…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
 
 - **The ball flies in real arcs.** The snap comes back low (straight up into the hands under center, a short low throw to the shotgun), a handoff stays at belly height, a pitch floats, a pass rises and drops into the receiver's hands (a 40-yard throw peaks around 20 feet), and kicks hang high. A ball nobody catches lands on the grass.
 - **Players play the ball.** Linemen sit in a three-point stance before the snap and fire out after it; the center snaps between his legs; the quarterback waits under center or in the gun, winds up by his ear and throws over the top; handoffs are a reach and a pocket; receivers reach up as the ball arrives; ball carriers tuck it; blockers drive their hands; the kicker swings a leg through.
+- **♂ Boys / ♀ Girls / ⚥ Mixed:** tap the button at the end of the camera bar to pick who is playing, in flag and tackle. This device remembers it.
+- **Flags:** in flag football a flag hangs from each hip and trails behind on the run. A defender who reaches the ball carrier pulls one and holds it up.
 - **Cameras:** **📺 TV** (from the press box side), **End** (from behind the offense), **🏈 QB** (ride along with the quarterback), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - Dummies, bags, sleds, ladders, hurdles, markers, poles and goalposts you place show in 3D too. **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
@@ -567,7 +569,7 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 The library keeps drills you use again and again, separate from any plan. It also comes with a **⭐ starter pack** of drills.
 
 ### The starter pack
-The app comes with 34 ready-made football drills, all drawn and animated, with coaching points in the notes:
+The app comes with 47 ready-made football drills, all drawn and animated, with coaching points in the notes:
 - **Quarterbacks:** 3- and 5-step drops, shotgun snap-set-throw, rollout throws, play-action fake and boot.
 - **Receivers:** release vs press, route tree on air, sideline toe-tap catches, stalk block, catching gauntlet.
 - **Running backs:** handoff mesh, ball security gauntlet, jump cut, pass protection vs a blitzer.
@@ -577,7 +579,8 @@ The app comes with 34 ready-made football drills, all drawn and animated, with c
 - **Defensive backs:** backpedal and break (W drill), press jam and run, high-point the ball.
 - **Tackling:** form fit, angle tackling to the sideline, a 3-station tackling circuit.
 - **Special teams:** long snap and punt, kickoff coverage lanes, snap-hold-kick, catching punts.
-- **Flag, fun and conditioning:** flag pulling, sharks and minnows with flags, gassers.
+- **🚩 Flag:** break down and pull, pull gauntlet, mirror and pull 1 on 1, chase to the sideline, rush from 7 yards, snap and go for the center, handoff timing, 1 on 1 routes, zone drops, no-run zone 3 on 3, flag tag, sharks and minnows, and a 5v5 drive.
+- **Conditioning:** gassers.
 
 Each is tagged by position, skill and age (U8, U10, U12, U14, High school, Flag). In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap a tag such as **Linebackers** or **U10** to narrow the list. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
@@ -1099,24 +1102,24 @@ The Playbook starts with a few sample plays (Trips Right 92 Slant, Gun Mesh, I R
    - **Offense** (31 formations): **Shotgun** (2x2, Trips, Trey, Bunch, Twins, Split Backs, Wing), **Pistol** (Pistol, Doubles, Trips, Wing), **I formation** (I-Form, Offset I strong and weak, I Twins, I Tight, Power I), **Singleback** (Singleback, Doubles, Trips, Bunch, Wing), **Empty** (Empty, Quads, Bunch) and **Pro and youth** sets (Pro Set, Wing-T, Flexbone, Double Wing, Wishbone, Goal line Jumbo).
    - **Defense** (13 fronts, each shown against a shotgun offense): 4-3, 4-3 Over, 4-3 Under, 46 Bear, 4-2-5 Nickel, Dime, 3-4, 3-3-5 Stack, 4-4, 5-3, 5-2, 6-2 and Goal line 6-3-2.
    - **Special teams**: Punt, Field goal / PAT, Kickoff, Kick return and Punt return (kickoffs and returns open on the full field).
-   - **Flag**: 5v5 (Spread, Trips, Bunch, Stack, Offset Back and a 1-rush defense) and 7v7 (Doubles, Trips, Bunch, Empty and a Cover 2 defense). See [Flag football](#flag-football).
+   - **Flag**: 5v5 (Spread, Trips, Bunch, Stack, Offset Back, I Back, Tight, and 1-rush, 2-rush and man defenses) and 7v7 (Doubles, Trips, Bunch, Empty, and Cover 2 and man defenses). See [Flag football](#flag-football).
    **Blank field** starts with nothing.
 3. The players line up. Draw the routes, blocks, motion, handoffs and passes with the usual tools (see [7. Drawing lines](#7-drawing-lines)), or use **↗ Route** and **🧱 Blocking** (below). Steps set the order, just like a drill.
 
 You can also tap **✨ Describe or 📷 photo of a play**: type the play in words ("Trips right, Z runs a slant, H to the flat") or take a picture of a whiteboard, and AI draws it as a new play (this needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
 
 ### Play pack and playbooks by age
-**＋ Play → 📚 Play pack** (also at the bottom of the play list) has 68 ready-made plays, each drawn, animated and with coaching notes:
+**＋ Play → 📚 Play pack** (also at the bottom of the play list) has 94 ready-made plays, each drawn, animated and with coaching notes:
 - **Runs:** inside zone (gun, trips, pistol), iso, power, counter, outside zone, toss, dive, QB sneak, QB draw, jet sweep, Wing-T buck sweep and trap, Double Wing power, Flexbone rocket toss.
 - **Passes:** four verticals, smash, slant-flat, curl-flat, mesh, stick, flood, levels, dagger, drive, Y-cross, bunch triangle, quick hitches, quads flood, play-action boot and post, sprint out.
 - **Screens and RPOs:** RB screen, WR tunnel screen, bubble, zone-bubble RPO, zone-glance RPO.
 - **Defense:** Cover 0 blitz, Cover 1, Cover 2, Tampa 2, Cover 3, Cover 4 (quarters), 3-4 fire zone, 3-3-5 stack, 5-2 and 6-2 goal line.
 - **Special teams:** spread punt, kickoff, kick return, field goal and punt return.
-- **Flag:** eleven 5v5 and 7v7 plays and two flag defenses.
+- **🚩 Flag:** 26 plays for 5v5 and 12 for 7v7, including six flag defenses and plays for the no-run zones. See [Flag football](#flag-football).
 
-Search the pack or tap a filter (Run, Pass, Screen, RPO, Play action, Defense, Special teams, Flag), then **＋ Add** to copy a play into your Playbook. A play you already added shows **✓ Added**. Your copy is yours to change; the pack itself never changes your plays.
+Search the pack or tap a filter (Run, Pass, Screen, RPO, Play action, Defense, Special teams, Flag, Flag 5v5, Flag 7v7, No-run zone), then **＋ Add** to copy a play into your Playbook. A play you already added shows **✓ Added**. Your copy is yours to change; the pack itself never changes your plays.
 
-**Playbooks by age** add a whole set in one tap: **Flag (5v5, ages 5–8)**, **8U tackle**, **10U**, **12U**, **14U / middle school**, **High school** (every 11-player play in the pack) and **7v7 passing / flag**. Plays you already have are skipped, so you can start with 10U and add 12U later.
+**Playbooks by age** add a whole set in one tap: **🚩 Flag 5v5, ages 5–8**, **ages 9–12** and **all plays**, **8U tackle**, **10U**, **12U**, **14U / middle school**, **High school** (every 11-player play in the pack) and **🚩 Flag 7v7, girls and boys**. Plays you already have are skipped, so you can start with 10U and add 12U later.
 
 ### Routes from the route tree
 *↗ Route and 🧱 Blocking show at the 🔵 Coach and 🟣 Pro levels. The 📚 Play pack, playbooks by age and the ⭐ starter drill pack show at every level.*
@@ -1138,7 +1141,16 @@ Tap the center, any lineman or a tight end on the line, then **🧱 Blocking**. 
 Their old blocks in that step are replaced. Drag any block afterwards to fine-tune it. Undo takes the whole call back.
 
 ### Flag football
-The **Flag** tab in **＋ Play** has 5v5 (center, QB and three) and 7v7 (center, QB and five) formations, and the play pack has flag plays and defenses, with rushers starting 7 yards back. They use the regular field; flag fields are smaller, so draw near the middle. No blocking is drawn in flag plays. Check your league's rules (no-run zones, rush lines, handoffs) before using a play.
+**Coach a flag team? Turn on flag mode:** **⚙︎ Settings → 🏈 Look → Field size → 🚩 Flag football**. New blank plays start on the flag field, **＋ Play** opens on its **Flag** tab, **📚 Play pack** opens on the flag plays, and the 3D players wear flag belts on every drill. Your tackle plays stay as they are; pick High school, College or NFL to go back.
+
+- **Formations:** 5v5 (center, QB and three) and 7v7 (center, QB and five), with rushers starting 7 yards back.
+- **Plays:** hitches, slants, mesh, flood, smash, levels, deep balls, a wheel and a swing to the back; handoffs up the middle, wide, on a jet and on a reverse; a fake handoff; and defenses with one rusher, two rushers, zone and man. No blocking is drawn.
+- **No-run zones:** striped amber with **NO RUN** on them. When the ball starts in the 5 yards before midfield or the goal line, every play has to be a pass, so **This play → Field** shows a reminder, and turns red if the play looks like a run. The pack has plays made for these spots (filter **No-run zone**).
+- **The center can catch:** on the flag field the center gets **↗ Route** like everyone else.
+- **Practices:** **＋ New plan** has three ⭐ flag practices: ages 5–8 (45 min), 9–12 (60 min) and 13 and up (90 min).
+- **3D:** no helmets or pads, a flag on each hip, and ♂ Boys, ♀ Girls or ⚥ Mixed players.
+
+Leagues differ on no-run zones, how many can rush, handoffs, pitches and screen blocks, so check your league's rules before using a play.
 
 ### This play
 Under the play list, **This play** has:
