@@ -35,14 +35,18 @@ export async function lineShape(page, ok) {
   const r = await page.locator('#stage').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
   await clear(page, x, y);
   const wobble = async dy => { await page.mouse.move(x - 45, y + dy); await page.mouse.down(); await page.mouse.move(x - 15, y + dy + 25, { steps: 5 }); await page.mouse.move(x + 15, y + dy - 20, { steps: 5 }); await page.mouse.move(x + 45, y + dy, { steps: 5 }); await page.mouse.up(); };
-  const last = () => page.evaluate(() => ({ n: G.drill.lines.length, p: G.drill.lines[G.drill.lines.length - 1].points.length, open: !!G.drawing }));
+  // Safari can report a tap or a lift a moment late, so wait for each step before reading it. If it never
+  // comes, the message says what was under the pointer.
+  const step = async (k, open, px, py) => {
+    await page.waitForFunction(([k, open]) => G.drill.lines.length === k && !!G.drawing === open, [n + k, open], { timeout: 3000 }).catch(() => {});
+    const s = await page.evaluate(([px, py]) => { const e = document.elementFromPoint(px, py), l = G.drill.lines[G.drill.lines.length - 1]; return { n: G.drill.lines.length, p: l ? l.points.length : 0, open: !!G.drawing, pts: G.drawing && G.drawing.points, drag: !!G.drag, tool: G.tool, on: e && (e.id || e.className.baseVal || e.className || e.tagName) }; }, [px, py]);
+    return { ...s, right: s.n === n + k && s.open === open, say: JSON.stringify({ from: n, ...s }) }; };
   ok(await page.evaluate(() => G.lineShape) === 'free', 'starts on Free');
-  await wobble(-30); let s = await last(); ok(s.n === n + 1 && s.p > 2, 'Free follows the finger: ' + JSON.stringify(s));
+  await wobble(-30); let s = await step(1, false, x + 45, y - 30); ok(s.right && s.p > 2, 'Free follows the finger: ' + s.say);
   await page.click('#ctx .lsh [data-v=line]');
-  await wobble(0); s = await last(); ok(s.n === n + 2 && s.p === 2, 'Line is straight: ' + JSON.stringify(s));
-  await page.mouse.click(x - 45, y + 40); ok((await last()).open, 'first tap starts it'); await page.mouse.click(x + 45, y + 40);
-  await page.waitForFunction(n => G.drill.lines.length === n, n + 3, { timeout: 3000 }).catch(() => {}); // Safari can report the tap a moment late
-  s = await last(); ok(s.n === n + 3 && s.p === 2 && !s.open, 'the second tap finishes it: ' + JSON.stringify({ from: n, ...s, ...await page.evaluate(([x, y]) => ({ pts: G.drawing && G.drawing.points, drag: !!G.drag, on: (document.elementFromPoint(x, y) || {}).id }), [x + 45, y + 40]) }));
+  await wobble(0); s = await step(2, false, x + 45, y); ok(s.right && s.p === 2, 'Line is straight: ' + s.say);
+  await page.mouse.click(x - 45, y + 40); s = await step(2, true, x - 45, y + 40); ok(s.right, 'first tap starts it: ' + s.say);
+  await page.mouse.click(x + 45, y + 40); s = await step(3, false, x + 45, y + 40); ok(s.right && s.p === 2, 'the second tap finishes it: ' + s.say);
   ok(await page.evaluate(() => localStorage.getItem(DBNAME + '.lineShape')) === 'line', 'remembered');
   await page.click('#ctx .lsh [data-v=free]');
   await page.evaluate(() => { undo(); undo(); undo(); ACT.tool({ dataset: { v: 'select' } }); });
