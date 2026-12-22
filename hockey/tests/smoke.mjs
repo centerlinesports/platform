@@ -1899,6 +1899,12 @@ for (const dev of DEVICES) {
     ok(r.paused && r.resumed, 'pause and resume follow the animation');
     ok(r.all.some(s => /Step 2\. Pass across/.test(s)), 'step 2 caption when step 2 starts: ' + r.all.join(' | '));
     ok(r.stopped, '⏮ stops the voice');
+    // Say players as: F1 in the notes becomes the roster number or name; unknown players keep F1.
+    const say = await p.evaluate(() => { const pl = G.drill.objects.filter(o => o.type === 'player'); const keep = JSON.stringify(G.settings.roster || {}), rids = pl.map(o => o.rid);
+      G.settings.roster = { ...(G.settings.roster || {}), A: [{ id: 'rv1', name: 'Jake Smith', num: '17', pos: 'C' }] }; pl[0].team = 'A'; pl[0].rid = 'rv1';
+      const a = playerLabel(pl[0]), t = `${a} shoots. X9 waits.`; const out = { a, name: voPlayers(t, 'name'), num: voPlayers(t, 'num'), both: voPlayers(t, 'numName'), as: voPlayers(t, 'label') };
+      G.settings.roster = JSON.parse(keep); pl.forEach((o, i) => { o.rid = rids[i]; }); return out; });
+    ok(say.name === 'Jake shoots. X9 waits.' && say.num === 'number 17 shoots. X9 waits.' && say.both === '17 Jake shoots. X9 waits.' && say.as === `${say.a} shoots. X9 waits.`, 'say players as name / number / both / as written: ' + JSON.stringify(say));
     await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sVoice'), 'Settings → Playback has Read aloud');
     await p.click('#voSex [data-v=m]');
     const m = await p.evaluate(() => ({ opts: [...document.querySelectorAll('#sVoiceName option')].map(o => o.textContent), last: __say[__say.length - 1] }));
