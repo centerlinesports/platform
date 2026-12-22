@@ -39,7 +39,7 @@ export function v3QApply(){ if(!V3.R) return; const q=v3QV(), fx=G.settings.fx3d
   V3.R.setPixelRatio(Math.min(q.dpr,window.devicePixelRatio||1));
   const sh=V3.sun.shadow, w=innerWidth>900?q.shadow:Math.min(q.shadow,2048); if(sh.mapSize.x!==w){ sh.mapSize.set(w,w/2); if(sh.map){ sh.map.dispose(); sh.map=null; } }
   if(V3.mirror){ if(q.mirror){ const rs=Math.min(2,devicePixelRatio||1)*q.mirror; V3.mirror.getRenderTarget().setSize(Math.round(innerWidth*rs),Math.round(innerHeight*rs)); }
-    V3.mirror.visible=fx&&!!q.mirror; const m=V3.ice.material, see=V3.mirror.visible; if(m.transparent!==see){ m.transparent=see; m.opacity=see?.86:1; m.needsUpdate=true; } }
+    V3.mirror.visible=fx&&!!q.mirror&&(SCENE3D.mirror?SCENE3D.mirror():true); /* a pack can turn the reflection off (grass, sand), as in v3FxApply */ const m=V3.ice.material, see=V3.mirror.visible; if(m.transparent!==see){ m.transparent=see; m.opacity=see?.86:1; m.needsUpdate=true; } }
   if(V3.marks) V3.marks.mesh.visible=!!q.marks;
   V3.dirty=true; }
 

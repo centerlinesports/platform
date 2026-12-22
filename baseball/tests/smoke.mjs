@@ -408,9 +408,12 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
     // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
     await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    // with WEBGL=1 the fallback is a failure: it also hides errors thrown while 3D starts
+    if (!isWebKit && process.env.WEBGL) ok(await page.evaluate(() => cam === '3d'), '3D fell back to Flat: ' + await page.textContent('#toast'));
     if (await page.evaluate(() => cam === '3d')) {
       const s = await page.evaluate(() => ({ bar: document.querySelector('#v3bar').textContent, players: [...V3.objs.values()].filter(e => e.arms).length, ball: [...V3.objs.values()].find(e => e.o.type === 'puck').g.visible }));
       ok(s.players === 11 && /Catcher/.test(s.bar) && /1B side/.test(s.bar) && !/Lifelike|Goalie/.test(s.bar) && s.ball === false, JSON.stringify(s)); // the ball starts in the pitcher's glove
+      ok(await page.evaluate(() => !V3.mirror.visible && !V3.fx.visible), 'no ice reflection or arena on grass');
       for (const v of ['end', 'goalie', 'cf', 'tv']) { await page.click(`#v3bar [data-v=${v}]`); ok(await page.evaluate(() => V3.preset) === v, 'camera ' + v); }
       // the ground ball (step 2): off the ground between hops, and lower near the end
       const h = await page.evaluate(async () => { animInit(); A.playing = false; const b = [...V3.objs.values()].find(e => e.o.type === 'puck'), out = [], wait = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
