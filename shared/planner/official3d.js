@@ -18,14 +18,14 @@ import { GEAR3D } from './gear3d.js';
 import { athBall, v3AthKit, v3PaintFace } from './athlete3d.js';
 
 // w: how many stripes from the middle of the chest to the side seam; sl: pairs of stripes on a sleeve.
-const OFF3D={w:6,sl:4,white:'#f7f8fa',black:'#14161b',band:'#f26a1b'};
+export const OFF3D={w:6,sl:4,white:'#f7f8fa',black:'#14161b',band:'#f26a1b'};
 
 /* ---- loading ---- */
 export function v3OffLoad(){ if(V3.offM||V3.offP||V3.offFailed||!V3.T) return; const T=V3.T, url=new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/models/athlete-official.glb',location.href).href, fail=()=>{ V3.offFailed=true; };
   V3.offP=new Promise(res=>new T.GLTFLoader().load(url,gl=>{ let mesh=null; gl.scene.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; }); if(mesh){ V3.offM={scene:gl.scene,geo:mesh.geometry,variants:new Map()}; V3.sig=''; } else fail(); res(); },undefined,()=>{ fail(); res(); })); }
 
 /* ---- the sweater and trousers, painted (layout: make-athlete-official.mjs) ---- */
-function offPaint(x,k,D){ const F=192, B=576, H=191, B2=D.black;
+export function offPaint(x,k,D){ const F=192, B=576, H=191, B2=D.black;
   const box=(c,x0,y0,x1,y1)=>{ x.fillStyle=c; x.fillRect(x0,y0,x1-x0,y1-y0); };
   box(D.white,0,0,768,768); const w=H/D.w;
   // Stripes, white down the middle.
@@ -44,13 +44,13 @@ function offPaint(x,k,D){ const F=192, B=576, H=191, B2=D.black;
   { const g=x.createLinearGradient(0,0,0,60); g.addColorStop(0,'rgba(20,28,45,.35)'); g.addColorStop(1,'rgba(20,28,45,0)'); x.fillStyle=g; x.fillRect(0,0,768,60); }
   x.globalAlpha=.06; x.fillStyle='#000'; for(let yy=0;yy<742;yy+=5) for(let xx=(yy/5%2)*2.5;xx<768;xx+=5) x.fillRect(xx,yy,1.6,1.6); x.globalAlpha=1;
   v3PaintFace(x,k,{women:k.women,tight:true,beard:!k.women&&k.h%3===0?.32:0}); }
-function offMat(k){ const T=V3.T, S=v3QV().tex*(v3QV().weave?2:1), key=[S,k.ref,k.skin,k.hair,k.women,k.h%15].join('|'); V3.offMats=V3.offMats||new Map(); if(V3.offMats.has(key)) return V3.offMats.get(key);
+export function offMat(k){ const T=V3.T, S=v3QV().tex*(v3QV().weave?2:1), key=[S,k.ref,k.skin,k.hair,k.women,k.h%15].join('|'); V3.offMats=V3.offMats||new Map(); if(V3.offMats.has(key)) return V3.offMats.get(key);
   const cv=document.createElement('canvas'); cv.width=cv.height=S; const x=cv.getContext('2d'); x.scale(S/1024,S/1024); x.fillStyle='#fff'; x.fillRect(0,0,1024,1024); offPaint(x,k,OFF3D);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.flipY=false; t.anisotropy=8;
   const m=new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:1,roughnessMap:v3RoughMap('official',.5,[[0,0,.755,.73,.9],[0,.73,.755,1,.72],[.76,0,1,.36,.62]])}); V3.offMats.set(key,m); return m; }
 
 /* ---- the figure ---- */
-const OP={cloth:0,skin:1,face:2,shoe:3,dark:10,hairShort:13,hairBig:14,hairTail:15,sleeve:17,tie:26,pants:27,steel:70,holder:71,lace:72,crew:73,armband:76,whistle:77,tape:78,guard:79,cuff:80,toe:81};
+export const OP={cloth:0,skin:1,face:2,shoe:3,dark:10,hairShort:13,hairBig:14,hairTail:15,sleeve:17,tie:26,pants:27,steel:70,holder:71,lace:72,crew:73,armband:76,whistle:77,tape:78,guard:79,cuff:80,toe:81};
 const OFF_UP=.26, SHY=.97, sm3=(a,b,v)=>{ const t=v3Clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); };
 const ARMISH=new Set([OP.sleeve,OP.cuff,OP.armband,OP.skin,OP.whistle,OP.tape]);
 // The women's build, from the same model: narrower shoulders, a waist, slimmer sleeves.
@@ -83,7 +83,7 @@ function offReach(e,i,x,y,z,pole=[-.5,-.55,.6],bend=0){ const T=V3.T, a=e.arms[i
 function offLeg(L,low,fx,fz,lift,toe){ const u=L.userData, dy=Math.max(1,2.9-low-lift), b=Math.atan2(fz,dy), l=Math.hypot(dy,fz), D=Math.min(2.895,Math.hypot(l,fx)), al=Math.atan2(fx,l), ga=Math.acos(v3Clamp(D/2.9,-1,1));
   L.rotation.set(-u.side*b,-u.side*toe,al+ga); u.knee.rotation.z=-2*ga; u.ankle.rotation.set(u.side*b*.7,0,ga-al); }
 const mixA=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, ref=e.kit.ref, fo=e.fo, T=V3.T; let moving=false;
+export function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, ref=e.kit.ref, fo=e.fo, T=V3.T; let moving=false;
   const roll=e.roll=(e.roll||0)+(v3Clamp(turn,-.4,.4)*mv-(e.roll||0))*.2, still=1-mv, show=V3.offShow&&V3.offShow[e.o.id];
   // Waiting: a linesman bends with his hands on his thighs, a referee stands tall with hands on hips.
   const st=show||(ref?'hips':'ready'), rd=st==='ready'?still:0, u=((ph/(2*Math.PI))%1+1)%1;
@@ -102,8 +102,8 @@ function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, ref=e.kit.ref, f
   if(e.tail) e.tail.rotation.set(0,0,-.3*mv);
   // Arms. Skating: they swing across from the shoulder, elbows bent.
   const sw=Math.sin(ph)*mv;
-  e.arms.forEach((a,i)=>{ const s=a.s, z=a.sh.position.z, w=s<0?sw:-sw, skate=[.62+w*.8,-.42+Math.abs(w)*.18,z*1.08-s*Math.max(0,w)*.35], by=[.34,-1.03,z+s*.13]; let rest=by, pole=[-.6,-.4,.5], bd=0;
-    if(st==='hips'){ rest=[.2,-.72,z*.9]; pole=[-.55,-.1,1]; bd=.5; }
+  e.arms.forEach((a,i)=>{ const s=a.s, z=a.sh.position.z, w=s<0?sw:-sw, skate=[.62+w*.8,-.42+Math.abs(w)*.18,z*1.08-s*Math.max(0,w)*.35], by=e.real?[.16,-1.05,z+s*.17]:[.34,-1.03,z+s*.13]; let rest=by, pole=[-.6,-.4,.5], bd=0;
+    if(st==='hips'){ rest=e.real?[.04,-.74,z*.93]:[.2,-.72,z*.9]; pole=[-.55,-.1,1]; bd=.5; }
     if(st==='up'&&i===1||st==='both up'){ rest=[.1,3.3,z*1.12]; pole=[-.3,-.2,1]; } else if(st==='wash'){ rest=[.35,1.0,s*2.72]; pole=[-.3,-1,0]; } else if(st==='point'&&i===1){ rest=[2.1,1.02,z*1.0]; pole=[-.1,-1,.3]; } else if(st==='whistle'&&i===0){ rest=[.52,1.28,-.08]; pole=[.1,-1,.6]; }
     if(rd>.5&&!fo){ e.g.updateMatrixWorld(true); const q=e.chest.worldToLocal(e.legs[i].localToWorld(new T.Vector3(.3,-1.02,s*.04))); rest=[q.x,q.y,q.z]; pole=[-.35,-.1,1]; bd=.35; }
     if(fo){ if(i===1){ const {rel}=foT(fo.l), af=fo.w>rel?foEase((fo.w-rel)/.08):0; const h=mixA([1.35+.35*bend,.35+.05*bend,.22],[1.0,.55,.4],af); offReach(e,i,...h,[-.2,-.9,.5],-.35*(1-af)); return; } rest=[-.3,-.75,z*.75]; pole=[-.9,-.1,.7]; } // the other hand behind the back

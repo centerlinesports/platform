@@ -525,7 +525,7 @@ function v3Highlights(F){
 }
 // Spotlight: dim the arena and shine lights on the carrier and the receiver.
 function v3Spot(F){ const T=V3.T, on=!!F; if(!V3.spots){ V3.spots=[0,1].map(()=>{ const s=new T.SpotLight('#fff3d6',0,0,.32,.55,0); s.position.set(0,90,0); V3.scene.add(s); V3.scene.add(s.target); return s; }); }
-  V3.hemi.intensity=on?.55:2.2; V3.sun.intensity=on?.25:1.6;
+  const li=V3.light||[2.2,1.6]; V3.hemi.intensity=on?.55:li[0]; V3.sun.intensity=on?.25:li[1];
   const ids=on?[...F.hl,...hlReceivers(F.hl,G.A)].slice(0,2):[];
   V3.spots.forEach((s,i)=>{ const e=ids[i]&&V3.objs.get(ids[i]); if(!e){ s.intensity=0; return; } const p=e.g.position; s.intensity=i===0?7:4.5; s.position.set(p.x-10,90,p.z+30); s.target.position.set(p.x,0,p.z); s.target.updateMatrixWorld(); }); }
 
