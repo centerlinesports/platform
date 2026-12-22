@@ -1266,4 +1266,4 @@ Some drills stop and ask: icing or no icing, offside or onside. Tap your answer 
 **✋ Signals** shows 28 signals as a moving figure with how to give each one. **🙋 Quiz me** shows ten and asks which is which.
 
 ### Where the rules come from
-Calls follow the **2025-29 USA Hockey** playing rules for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.
+Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.

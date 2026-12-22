@@ -8,11 +8,11 @@ const FRONT=[[31,58],[44,56],[69,58],[56,56]];
 export const SIGNALS=[
   {id:'icing',name:'Icing',cat:'Lines',how:'Both arms folded across the chest. The back linesperson gives it after the whistle.',p:[[[31,60],[60,55],[69,60],[40,57]]]},
   {id:'washout',name:'Washout',cat:'Lines',how:'Both arms sweep out to the sides at shoulder height, palms down. No icing, no offside, no goal: play on.',p:[[[34,54],[52,47],[66,54],[48,47]],[[20,44],[3,43],[80,44],[97,43]]]},
-  {id:'delayed',name:'Slow whistle / delayed penalty',cat:'Lines',how:'Non-whistle arm straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
-  {id:'goal',name:'Goal',cat:'Lines',how:'Point once at the net with the non-whistle hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},
-  {id:'handpass',name:'Hand pass',cat:'Lines',how:'Open non-whistle hand starts down at the side and swings forward and up once.',p:[HANG,sgR([28,58],[34,48])]},
+  {id:'delayed',left:true,name:'Slow whistle / delayed penalty',cat:'Lines',how:'Non-whistle arm straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
+  {id:'goal',left:true,name:'Goal',cat:'Lines',how:'Point once at the net with the non-whistle hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},
+  {id:'handpass',left:true,name:'Hand pass',cat:'Lines',how:'Open non-whistle hand starts down at the side and swings forward and up once.',p:[HANG,sgR([28,58],[34,48])]},
   {id:'boarding',name:'Boarding',cat:'Penalties',how:'Strike a closed fist into the open palm of the other hand, once.',p:[[[26,56],[34,48],[70,60],[54,57]],[[31,60],[50,57],[70,60],[54,57]]]},
-  {id:'bodycheck',name:'Body checking',cat:'Penalties',how:'Palm of the non-whistle hand comes across to the opposite shoulder. For the no-body-checking levels.',p:[HANG,sgR([38,58],[62,42])]},
+  {id:'bodycheck',left:true,name:'Body checking',cat:'Penalties',how:'Palm of the non-whistle hand comes across to the opposite shoulder. For the no-body-checking levels.',p:[HANG,sgR([38,58],[62,42])]},
   {id:'butt',name:'Butt-ending',cat:'Penalties',how:'One forearm, fist closed, slides under the other forearm, which is held palm down.',p:[[[24,64],[40,66],[70,56],[42,56]],[[32,66],[58,64],[70,56],[42,56]]]},
   {id:'charging',name:'Charging',cat:'Penalties',how:'Closed fists rotate around each other in front of the chest.',p:[[[30,60],[48,50],[70,60],[52,62]],[[30,60],[54,56],[70,60],[46,56]],[[30,60],[52,62],[70,60],[48,50]],[[30,60],[46,56],[70,60],[54,56]]]},
   {id:'behind',name:'Checking from behind',cat:'Penalties',back:true,how:'Arm behind the back, elbow bent, forearm level with the ice.',p:[sgR([22,62],[52,64])]},
@@ -50,4 +50,5 @@ export function signalSVG(s,still){ const P=s.p, n=P.length, seq=n===1?P:[...P,P
    <rect x="33" y="35" width="34" height="42" rx="7" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><path d="M39.5 36V76M46.5 36V76M53.5 36V76M60.5 36V76" stroke="#111" stroke-width="3.4"/>`;
   const headS=`<circle cx="50" cy="21" r="9.5" fill="#f2c9a1" stroke="#0f172a" stroke-width="1.2"/><path d="M39.6 20A10.4 10.4 0 0 1 60.4 20Z" fill="#111827"/><path d="M41 21.5H59" stroke="#cbd5e1" stroke-width="2.6" stroke-opacity=".85"/>`;
   const R=arm('r'), L=arm('l');
-  return `<svg class="sgsvg" viewBox="-2 -10 104 142" role="img" aria-label="${s.name} signal">${s.back?R:''}${s.id==='head'?headS+body:body+headS}${s.back?'':R}${L}</svg>`; }
+  // left: the non-whistle (left) hand gives it, as in the rulebook's pictures, so the figure is mirrored.
+  return `<svg class="sgsvg" viewBox="-2 -10 104 142" role="img" aria-label="${s.name} signal">${s.left?'<g transform="translate(100 0) scale(-1 1)">':''}${s.back?R:''}${s.id==='head'?headS+body:body+headS}${s.back?'':R}${L}${s.left?'</g>':''}</svg>`; }

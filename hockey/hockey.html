@@ -807,7 +807,7 @@ const STARTER_DRILLS=PACK.map(([id,name,min,view,tags,notes,objs,lines,extra])=>
 // 🦓 Officials mode: the drills, the call-trainer scenarios and the ready-made clinic plans.
 // officials.js switches the mode on and lists these; coaches never see them in team mode.
 //
-// Rules: USA Hockey 2025-29 Official Rules (youth, girls, high school and adult). Where officials
+// Rules: checked against the USA Hockey 2025-29 Official Rules and Casebook (youth, girls, high school and adult). Where officials
 // stand and skate is not in the rulebook: it follows USA Hockey's Basic and Intermediate Officials
 // Manuals (February 2025) and, for four officials, its Four-Official System manual (2011).
 // All wording here is our own. In-app text says "Linesperson", the 2025-29 rulebook's word.
@@ -869,13 +869,13 @@ const OF_PACK=[
 
   ['of-icing','Icing simulation',8,'full',['Icing'],
     'Two linespersons work the whole call. Shoot from different spots so nobody can guess.\nBack linesperson: arm up the moment the puck leaves from behind the red line, then hustle up to cover the blue line.\nFront linesperson: eye contact, skate in, look back at least twice, and decide.\nIcing: the front whistles as the puck crosses the goal line and the back finishes the signal.\nThe referee does not call it. The referee watches the players.',
-    [oL('L1',127,5.5),oL('L2',76,79.5),oR('R',30,73),oP('D',1,'A',40,30),oPuck(42,30),oP('D',2,'A',46,56),oP('C',3,'A',84,46),oP('F',1,'B',52,42),oP('D',1,'B',108,30),oP('D',2,'B',108,56),oG()],
-    [oLn('carry',1,[[40,30],[60,27]],oBlu),oLn('skate',1,[[52,42],[64,34]],oRed),oLn('back',1,[[76,79.5],[84,79.5]],oLin),
-     oLn('shot',2,[[62,27],[193,16]],'#111827',{speed:.5}),oLn('skate',2,[[84,79.5],[122.5,79.5]],oLin),oLn('skate',2,[[127,5.5],[160,7]],oLin,{delay:.3}),oLn('skate',2,[[108,30],[148,26]],oRed,{delay:.4}),oLn('skate',2,[[108,56],[146,52]],oRed,{delay:.4}),oLn('skate',2,[[30,73],[56,75]],oRef,{delay:.5}),
+    [oL('L1',127,5.5),oL('L2',76,79.5),oR('R',30,73),oP('D',1,'A',40,55),oPuck(42,55),oP('D',2,'A',46,29),oP('C',3,'A',84,30),oP('F',1,'B',52,43),oP('D',1,'B',108,22),oP('D',2,'B',108,62),oG()],
+    [oLn('carry',1,[[40,55],[60,58]],oBlu),oLn('skate',1,[[52,43],[64,50]],oRed),oLn('back',1,[[76,79.5],[84,79.5]],oLin),
+     oLn('shot',2,[[62,58],[193,16]],'#111827',{speed:.5}),oLn('skate',2,[[84,79.5],[122.5,79.5]],oLin),oLn('skate',2,[[127,5.5],[160,7]],oLin,{delay:.3}),oLn('skate',2,[[108,22],[138,14]],oRed,{delay:.4}),oLn('skate',2,[[108,62],[146,56]],oRed,{delay:.4}),oLn('skate',2,[[30,73],[56,75]],oRef,{delay:.5}),
      oLn('skate',3,[[160,7],[178,9],[190,15]],oLin),oLn('skate',3,[[122.5,79.5],[108,74]],oLin,{delay:.6}),
      oLn('back',4,[[108,74],[31,71]],oLin,{speed:2}),oLn('carry',4,[[190,15],[110,34],[38,69]],'#111827',{speed:2}),oLn('skate',4,[[56,75],[28,40],[13,20.5]],oRef)],
-    {1:'Blue is under pressure behind the red line.',2:'Shot from behind red: L2 arm up, then up to the blue line. L1 goes in and checks back twice.',3:'L1 whistle and arm up at the goal line. L2 points to the spot, then three strides forward.',4:'L2 turns backward and folds the arms: icing. L1 brings the puck and hands it over.'},
-    [{after:2,q:'The puck just crossed the goal line. No Red player was close. Your call?',opts:OFC_ICE,ans:0,why:'Shot from behind the red line, all the way over the goal line, nobody touched it and no Red skater had a chance to play it (Rule 624(a)). Face-off in Blue’s end.',sig:'icing'}]],
+    {1:'Blue is under pressure behind the red line.',2:'Shot from behind red: L2 arm up, then up to the blue line. L1 goes in and checks back twice.',3:'L1 whistle and arm up at the goal line. L2 points to the spot, on the side the shot came from, then three strides forward.',4:'L2 turns backward and folds the arms: icing. L1 brings the puck and hands it over.'},
+    [{after:2,q:'The puck just crossed the goal line. No Red player was close. Your call?',opts:OFC_ICE,ans:0,why:'Shot from behind the red line, all the way over the goal line, nobody touched it and no Red skater had a chance to play it (Rule 624(a)). Face-off in Blue’s end, on the side the puck was shot from.',sig:'icing'}]],
 
   ['of-noicing','Calling no icing',6,'full',['Icing'],
     'The wave-off is the front linesperson’s call.\nNo icing if a Red skater could have played the puck before the goal line and did not, even with no touch. The goalkeeper does not count.\nSweep both arms out from the chest, palms down, and say “No!” loud enough for the players.\nThen get back to the blue line and release your partner.\nRun it ten times. The Red defender decides each time: race for it, coast, or stop.',
@@ -885,7 +885,7 @@ const OF_PACK=[
      oLn('back',3,[[160,7],[123.2,5.5]],oLin,{speed:2}),oLn('skate',3,[[178,19],[190,16]],oRed),
      oLn('back',4,[[122.5,79.5],[112.5,79.5]],oLin),oLn('carry',4,[[190,16],[178,14],[166,18]],oRed)],
     {1:'Same start as an icing.',2:'L2 arm up. L1 watches the puck and the Red defender, who eases up.',3:'Washout and “No!” Play is live, so L1 gets straight back to the blue line.',4:'L1 is home: release L2, who backs up toward the red line.'},
-    [{after:2,q:'Red’s defender was right there and let it go over the goal line. Your call?',opts:OFC_ICE,ans:1,why:'A Red skater had the opportunity to play it before the goal line and did not, so the icing is off (Rule 624(b)).',sig:'washout'}]],
+    [{after:2,q:'Red’s defender was right there and let it go over the goal line. Your call?',opts:OFC_ICE,ans:1,why:'A Red skater had the opportunity to play it before the goal line and did not, so the icing is off (Rule 624(b.5)).',sig:'washout'}]],
 
   /* ---- Signals and penalties ---- */
   ['of-penalty','Calling and reporting a penalty',7,'half',['Penalties','Signals'],
@@ -972,22 +972,22 @@ const OFC_SCEN=[
     'Blue carries it, then dumps it in. Nobody is near it.',1,'Blue had gained the red line before the puck left the stick. The rule looks at the point of last contact, and that was past center (Rule 624, Note).'),
   ic(3,'full',icO(oP('D',1,'A',40,30),oPuck(42,30),oP('F',1,'B',56,40),oP('D',1,'B',134,40),oP('D',2,'B',112,60)),
     [oLn('carry',1,[[40,30],[58,28]],oBlu),oLn('skate',1,[[56,40],[62,34]],oRed),icS([[60,28],[150,22]]),...icL(),oLn('skate',2,[[134,40],[150,25]],oRed,{delay:.6}),icS([[150,22],[193,30]],3,.6)],
-    'Red’s defender reaches and gets a stick on it. It still goes in deep.',1,'It touched a Red player before the goal line, so the icing is off (Rule 624(b)).'),
+    'Red’s defender reaches and gets a stick on it. It still goes in deep.',1,'It touched a Red player before the goal line, so the icing is off (Rule 624(b.4)).'),
   ic(4,'full',icO(oP('D',1,'A',40,56),oPuck(42,56),oP('F',1,'B',56,46),oP('D',1,'B',134,58),oP('D',2,'B',112,30)),
     [oLn('carry',1,[[40,56],[58,58]],oBlu),oLn('skate',1,[[56,46],[62,52]],oRed),icS([[60,58],[193,68]]),...icL(),oLn('skate',2,[[134,58],[166,63],[179,64]],oRed)],
-    'Red’s defender skates beside it and lets it slide over the line.',1,'No touch is needed. A Red skater had the chance to play it and did not (Rule 624(b)).'),
+    'Red’s defender skates beside it and lets it slide over the line.',1,'No touch is needed. A Red skater had the chance to play it and did not (Rule 624(b.5)).'),
   ic(5,'full',[oL('L1',127,5.5),oL('L2',31,71),oG(),oPuck(31,71),oP('C',1,'A',28.2,64.5),oP('C',1,'B',33.8,64.5),oP('W',2,'A',28,47.5),oP('W',2,'B',34,47.5),oP('D',4,'B',66,58)],
     [oLn('drop',1,[[31,71],[31,64.5]]),icS([[31,64.5],[194,58]],2,.7),oLn('skate',2,[[127,5.5],[160,7]],oLin,{delay:.3}),oLn('back',2,[[31,71],[40,78]],oLin)],
-    'Straight off the draw in Blue’s end, it goes the length of the ice.',1,'A puck that goes the length of the ice straight from a player taking the face-off is not icing (Rule 624(b)).'),
+    'Straight off the draw in Blue’s end, it goes the length of the ice.',1,'A puck that goes the length of the ice straight from a player taking the face-off is not icing (Rule 624(b.3)).'),
   ic(6,'full',icO(oP('D',1,'A',40,40),oPuck(42,40),oP('F',1,'B',56,50),oP('D',1,'B',108,30),oP('D',2,'B',106,58)),
     [oLn('carry',1,[[40,40],[58,44]],oBlu),oLn('skate',1,[[56,50],[62,48]],oRed),icS([[60,44],[193,54]]),...icL(),oLn('skate',2,[[185.5,42.5],[182,47]],oRed,{delay:1.5}),oLn('skate',2,[[106,58],[140,54]],oRed,{delay:.5})],
-    'Red’s goalie steps out, could reach it, and leaves it alone.',0,'The “could have played it” exception leaves out the goalkeeper. No touch, no skater close: icing (Rule 624(b)).'),
+    'Red’s goalie steps out, could reach it, and leaves it alone.',0,'The “could have played it” exception leaves out the goalkeeper. No touch, no skater close: icing (Rule 624(b.5)).'),
   ic(7,'full',icO(oP('F',1,'A',42,28),oPuck(44,28),...pk4,...pp5),
     [oLn('carry',1,[[42,28],[56,24]],oBlu),icS([[58,24],[193,18]]),...icL(),oLn('skate',2,[[88,28],[128,26]],oRed,{delay:.4})],
-    '12U game. Blue is short-handed, 4 skaters against 5.',0,'Being short-handed does not cancel icing at 12U. Only '+TAGUP+' may ice it while short-handed (Rule 624(b)).'),
+    '12U game. Blue is short-handed, 4 skaters against 5.',0,'Being short-handed does not cancel icing at 12U. Only '+TAGUP+' may ice it while short-handed (Rule 624(b.1)).'),
   ic(8,'full',icO(oP('F',1,'A',42,28),oPuck(44,28),...pk4,...pp5),
     [oLn('carry',1,[[42,28],[56,24]],oBlu),icS([[58,24],[193,18]]),...icL(),oLn('skate',2,[[88,28],[128,26]],oRed,{delay:.4})],
-    'High school game. Blue is short-handed, 4 skaters against 5.',1,TAGUP+' may ice the puck while short-handed (Rule 624(b), changed for 2025-29).'),
+    'High school game. Blue is short-handed, 4 skaters against 5.',1,TAGUP+' may ice the puck while short-handed (Rule 624(b.1), changed for 2025-29).'),
 
   of(1,[oP('F',1,'A',104,30),oPuck(106,30),oP('F',2,'A',102,60)],
     [oLn('carry',1,[[104,30],[142,28]],oBlu),oLn('skate',1,[[102,60],[138,62]],oBlu,{delay:.35})],
@@ -998,7 +998,7 @@ const OFC_SCEN=[
   of(3,[oP('F',1,'A',106,25),oPuck(108,25),oP('F',2,'A',124.5,62)],
     [oLn('pass',1,[[108,25],[146,58]]),oLn('skate',1,[[124.5,62],[146,58]],oBlu)],
     'A long diagonal pass to Blue 2 at the line.',0,'Blue 2 was in the zone before the puck crossed the line (Rule 630(a)).',OFC_OFF,
-    [{after:1,q:'Where is the face-off?',opts:['Nearest spot to where the pass started','Dot beside the blue line, every time','In Blue’s own end'],ans:0,why:'Carried in: nearest neutral zone spot. Passed or shot in: the last-play spot nearest to where the pass came from. Blue’s own end is only for an intentional offside (Rule 630(c)).'}]),
+    [{after:1,q:'Where is the face-off?',opts:['Nearest spot to where the pass started','Dot beside the blue line, every time','In Blue’s own end, every time'],ans:0,why:'Carried in: nearest neutral zone spot. Passed or shot in: the last-play spot nearest to where the pass came from, so a pass from behind Blue’s own blue line goes back to Blue’s end. An intentional offside always does (Rule 630(c)).'}]),
   of(4,[oP('F',1,'A',106,32),oPuck(108,32),oP('F',2,'A',130,60)],
     [oLn('shot',1,[[108,32],[194,24]],'#111827',{speed:.6}),oLn('skate',1,[[106,32],[120,33]],oBlu),oLn('skate',2,[[130,60],[125,60]],oBlu,{end:'stop',stop:true})],
     'High school game. Blue 2 was in early, then came back and touched the blue line. Nobody else is in.',1,TAGUP+' have the delayed offside. Every attacker was clear at the same moment, so the arm comes down and they can go back in (Rule 630(d)).',OFC_TAG),
@@ -1037,11 +1037,11 @@ const FRONT=[[31,58],[44,56],[69,58],[56,56]];
 const SIGNALS=[
   {id:'icing',name:'Icing',cat:'Lines',how:'Both arms folded across the chest. The back linesperson gives it after the whistle.',p:[[[31,60],[60,55],[69,60],[40,57]]]},
   {id:'washout',name:'Washout',cat:'Lines',how:'Both arms sweep out to the sides at shoulder height, palms down. No icing, no offside, no goal: play on.',p:[[[34,54],[52,47],[66,54],[48,47]],[[20,44],[3,43],[80,44],[97,43]]]},
-  {id:'delayed',name:'Slow whistle / delayed penalty',cat:'Lines',how:'Non-whistle arm straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
-  {id:'goal',name:'Goal',cat:'Lines',how:'Point once at the net with the non-whistle hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},
-  {id:'handpass',name:'Hand pass',cat:'Lines',how:'Open non-whistle hand starts down at the side and swings forward and up once.',p:[HANG,sgR([28,58],[34,48])]},
+  {id:'delayed',left:true,name:'Slow whistle / delayed penalty',cat:'Lines',how:'Non-whistle arm straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
+  {id:'goal',left:true,name:'Goal',cat:'Lines',how:'Point once at the net with the non-whistle hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},
+  {id:'handpass',left:true,name:'Hand pass',cat:'Lines',how:'Open non-whistle hand starts down at the side and swings forward and up once.',p:[HANG,sgR([28,58],[34,48])]},
   {id:'boarding',name:'Boarding',cat:'Penalties',how:'Strike a closed fist into the open palm of the other hand, once.',p:[[[26,56],[34,48],[70,60],[54,57]],[[31,60],[50,57],[70,60],[54,57]]]},
-  {id:'bodycheck',name:'Body checking',cat:'Penalties',how:'Palm of the non-whistle hand comes across to the opposite shoulder. For the no-body-checking levels.',p:[HANG,sgR([38,58],[62,42])]},
+  {id:'bodycheck',left:true,name:'Body checking',cat:'Penalties',how:'Palm of the non-whistle hand comes across to the opposite shoulder. For the no-body-checking levels.',p:[HANG,sgR([38,58],[62,42])]},
   {id:'butt',name:'Butt-ending',cat:'Penalties',how:'One forearm, fist closed, slides under the other forearm, which is held palm down.',p:[[[24,64],[40,66],[70,56],[42,56]],[[32,66],[58,64],[70,56],[42,56]]]},
   {id:'charging',name:'Charging',cat:'Penalties',how:'Closed fists rotate around each other in front of the chest.',p:[[[30,60],[48,50],[70,60],[52,62]],[[30,60],[54,56],[70,60],[46,56]],[[30,60],[52,62],[70,60],[48,50]],[[30,60],[46,56],[70,60],[54,56]]]},
   {id:'behind',name:'Checking from behind',cat:'Penalties',back:true,how:'Arm behind the back, elbow bent, forearm level with the ice.',p:[sgR([22,62],[52,64])]},
@@ -1079,7 +1079,8 @@ function signalSVG(s,still){ const P=s.p, n=P.length, seq=n===1?P:[...P,P[0]], d
    <rect x="33" y="35" width="34" height="42" rx="7" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><path d="M39.5 36V76M46.5 36V76M53.5 36V76M60.5 36V76" stroke="#111" stroke-width="3.4"/>`;
   const headS=`<circle cx="50" cy="21" r="9.5" fill="#f2c9a1" stroke="#0f172a" stroke-width="1.2"/><path d="M39.6 20A10.4 10.4 0 0 1 60.4 20Z" fill="#111827"/><path d="M41 21.5H59" stroke="#cbd5e1" stroke-width="2.6" stroke-opacity=".85"/>`;
   const R=arm('r'), L=arm('l');
-  return `<svg class="sgsvg" viewBox="-2 -10 104 142" role="img" aria-label="${s.name} signal">${s.back?R:''}${s.id==='head'?headS+body:body+headS}${s.back?'':R}${L}</svg>`; }
+  // left: the non-whistle (left) hand gives it, as in the rulebook's pictures, so the figure is mirrored.
+  return `<svg class="sgsvg" viewBox="-2 -10 104 142" role="img" aria-label="${s.name} signal">${s.left?'<g transform="translate(100 0) scale(-1 1)">':''}${s.back?R:''}${s.id==='head'?headS+body:body+headS}${s.back?'':R}${L}${s.left?'</g>':''}</svg>`; }
 
 /* ---------- hockey/src/samples.js ---------- */
 // Hockey's starting content: the sample plan, built-in plan templates and library tags.
