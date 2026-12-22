@@ -814,7 +814,7 @@ const STARTER_DRILLS=PACK.map(([id,name,min,view,tags,notes,objs,lines,extra])=>
 // Rules: checked against the USA Hockey 2025-29 Official Rules and Casebook (youth, girls, high school and adult). Where officials
 // stand and skate is not in the rulebook: it follows USA Hockey's Basic and Intermediate Officials
 // Manuals (February 2025) and, for four officials, its Four-Official System manual (2011).
-// All wording here is our own. In-app text says "Linesperson", the 2025-29 rulebook's word.
+// All wording here is our own. In-app text says "Linesman" and "Linesmen" (Kurt's choice; the 2025-29 rulebook says Linesperson).
 //
 // A drill's `calls` make it stop and ask: [{after: step, q, opts, ans: index, why, sig: signal id}].
 // Same rink and line rules as drills.js: Blue (team A) attacks to the right.
@@ -853,7 +853,7 @@ const OF_PACK=[
     {1:'Skate hard past the top of the circles to home base. Do not stop short.',2:'Play is on the far side near the net: step in for a better look at the goal line.',3:'Puck comes around to your side: back up to the end boards and let it go in front of you.',4:'Puck goes high: back to home base.',5:'Wait until the play is clearly leaving, then follow it out.'}],
 
   ['of-offside','Offside station',10,'full',['Offside','Blue line'],
-    'Three players rush at the line again and again. Mix in early, late and dead-even entries.\nBe just inside the blue line when the puck crosses, looking straight along it.\nSkates decide it, not sticks. One skate on or behind the line is onside.\nThen back out to 6 to 18 inches outside the line and hold it.\nSwap the two linespersons every five rushes.',
+    'Three players rush at the line again and again. Mix in early, late and dead-even entries.\nBe just inside the blue line when the puck crosses, looking straight along it.\nSkates decide it, not sticks. One skate on or behind the line is onside.\nThen back out to 6 to 18 inches outside the line and hold it.\nSwap the two linesmen every five rushes.',
     [oL('L1',124,5.5),oL('L2',108,79.5),oP('F',1,'A',104,25),oPuck(106,25),oP('F',2,'A',100,60),oP('F',3,'A',98,42.5),oP('F',4,'A',99,18),oP('F',5,'A',99,68),oG()],
     [oLn('skate',1,[[124,5.5],[127.5,5.5]],oLin),oLn('carry',1,[[104,25],[145,25]],oBlu),oLn('skate',1,[[100,60],[140,62]],oBlu),oLn('skate',1,[[98,42.5],[132,42.5]],oBlu,{delay:.3}),
      oLn('back',2,[[127.5,5.5],[123.2,5.5]],oLin),oLn('skate',2,[[108,79.5],[112.5,79.5]],oLin),oLn('shot',2,[[147,25],[184,41]]),
@@ -872,7 +872,7 @@ const OF_PACK=[
     {1:'Whistle, five seconds, then a flat, firm drop. L2 is just inside the blue line, diagonally across.',2:'Pause and read who won it before you move.',3:'Skate backward to the boards and out to just outside the blue line.',4:'L1 is set and gives the release. L2 backs up to halfway between the blue and red lines.'}],
 
   ['of-icing','Icing simulation',8,'full',['Icing'],
-    'Two linespersons work the whole call. Shoot from different spots so nobody can guess.\nBack linesperson: arm up the moment the puck leaves from behind the red line, then hustle up to cover the blue line.\nFront linesperson: eye contact, skate in, look back at least twice, and decide.\nIcing: the front whistles as the puck crosses the goal line and the back finishes the signal.\nThe referee does not call it. The referee watches the players.',
+    'Two linesmen work the whole call. Shoot from different spots so nobody can guess.\nBack linesman: arm up the moment the puck leaves from behind the red line, then hustle up to cover the blue line.\nFront linesman: eye contact, skate in, look back at least twice, and decide.\nIcing: the front whistles as the puck crosses the goal line and the back finishes the signal.\nThe referee does not call it. The referee watches the players.',
     [oL('L1',127,5.5),oL('L2',76,79.5),oR('R',30,73),oP('D',1,'A',40,55),oPuck(42,55),oP('D',2,'A',46,29),oP('C',3,'A',84,30),oP('F',1,'B',52,43),oP('D',1,'B',108,22),oP('D',2,'B',108,62),oG()],
     [oLn('carry',1,[[40,55],[60,58]],oBlu),oLn('skate',1,[[52,43],[64,50]],oRed),oLn('back',1,[[76,79.5],[84,79.5]],oLin),
      oLn('shot',2,[[62,58],[193,16]],'#111827',{speed:.5}),oLn('skate',2,[[84,79.5],[122.5,79.5]],oLin),oLn('skate',2,[[127,5.5],[160,7]],oLin,{delay:.3}),oLn('skate',2,[[108,22],[138,14]],oRed,{delay:.4}),oLn('skate',2,[[108,62],[146,56]],oRed,{delay:.4}),oLn('skate',2,[[30,73],[56,75]],oRef,{delay:.5}),
@@ -882,7 +882,7 @@ const OF_PACK=[
     [{after:2,q:'The puck just crossed the goal line. No Red player was close. Your call?',opts:OFC_ICE,ans:0,why:'Shot from behind the red line, all the way over the goal line, nobody touched it and no Red skater had a chance to play it (Rule 624(a)). Face-off in Blue’s end, on the side the puck was shot from.',sig:'icing'}]],
 
   ['of-noicing','Calling no icing',6,'full',['Icing'],
-    'The wave-off is the front linesperson’s call.\nNo icing if a Red skater could have played the puck before the goal line and did not, even with no touch. The goalkeeper does not count.\nSweep both arms out from the chest, palms down, and say “No!” loud enough for the players.\nThen get back to the blue line and release your partner.\nRun it ten times. The Red defender decides each time: race for it, coast, or stop.',
+    'The wave-off is the front linesman’s call.\nNo icing if a Red skater could have played the puck before the goal line and did not, even with no touch. The goalkeeper does not count.\nSweep both arms out from the chest, palms down, and say “No!” loud enough for the players.\nThen get back to the blue line and release your partner.\nRun it ten times. The Red defender decides each time: race for it, coast, or stop.',
     [oL('L1',127,5.5),oL('L2',76,79.5),oR('R',30,73),oP('D',1,'A',40,30),oPuck(42,30),oP('D',2,'A',46,56),oP('C',3,'A',84,46),oP('F',1,'B',52,42),oP('D',1,'B',130,30),oP('D',2,'B',112,56),oG()],
     [oLn('carry',1,[[40,30],[60,27]],oBlu),oLn('skate',1,[[52,42],[64,34]],oRed),
      oLn('shot',2,[[62,27],[193,16]],'#111827',{speed:.5}),oLn('skate',2,[[76,79.5],[122.5,79.5]],oLin),oLn('skate',2,[[127,5.5],[160,7]],oLin,{delay:.3}),oLn('skate',2,[[130,30],[164,21],[178,19]],oRed),oLn('skate',2,[[112,56],[146,50]],oRed,{delay:.4}),oLn('skate',2,[[30,73],[60,75]],oRef,{delay:.5}),
@@ -906,7 +906,7 @@ const OF_PACK=[
 
   /* ---- Systems ---- */
   ['of-2rush','2 officials: following the rush',6,'full',['Systems','2 officials'],
-    'Two referees who also share the linesperson work.\nStay diagonally across from each other all the time.\nFront official: makes the line call, then goes deep to the goal line.\nBack official: comes up and takes the blue line.\nWhen play turns around, the jobs swap.',
+    'Two referees who also share the linesman work.\nStay diagonally across from each other all the time.\nFront official: makes the line call, then goes deep to the goal line.\nBack official: comes up and takes the blue line.\nWhen play turns around, the jobs swap.',
     [oR('R1',45,79),oR('R2',124,5.5),oP('F',1,'A',50,36),oPuck(52,36),oP('F',2,'A',46,60),oP('D',1,'B',118,36),oP('D',2,'B',118,54),oG()],
     [oLn('carry',1,[[50,36],[102,30]],oBlu),oLn('skate',1,[[46,60],[98,60]],oBlu),oLn('skate',1,[[45,79],[86,79]],oRef),oLn('back',1,[[118,36],[138,34]],oRed),oLn('back',1,[[118,54],[138,52]],oRed),
      oLn('carry',2,[[102,30],[150,24]],oBlu),oLn('skate',2,[[98,60],[146,60]],oBlu,{delay:.8}),oLn('skate',2,[[124,5.5],[127.5,5.5]],oRef),oLn('skate',2,[[86,79],[122.5,79]],oRef),oLn('back',2,[[138,34],[164,32]],oRed),oLn('back',2,[[138,52],[166,50]],oRed),
@@ -923,7 +923,7 @@ const OF_PACK=[
     {1:'R1 drops. R2 is 10 ft off the boards and 5 ft inside the line.',2:'R1 pauses and backs out. R2 moves to just outside the blue line.',3:'Play stays in: R1 goes to the goal line. If it leaves, R1 follows it out.'}],
 
   ['of-3rush','3 officials: following the rush',6,'full',['Systems','3 officials'],
-    'One referee, two linespersons. USA Hockey’s preferred system.\nReferee follows the play and goes to home base on the goal line.\nFront linesperson takes the line. Back linesperson comes up to halfway between the blue and red lines.\nLinespersons work across from each other.',
+    'One referee, two linesmen. USA Hockey’s preferred system.\nReferee follows the play and goes to home base on the goal line.\nFront linesman takes the line. Back linesman comes up to halfway between the blue and red lines.\nLinesmen work across from each other.',
     [oR('R',40,74),oL('L1',124,5.5),oL('L2',72,79.5),oP('F',1,'A',50,36),oPuck(52,36),oP('F',2,'A',46,58),oP('D',1,'B',118,36),oP('D',2,'B',118,54),oG()],
     [oLn('carry',1,[[50,36],[102,30]],oBlu),oLn('skate',1,[[46,58],[98,58]],oBlu),oLn('skate',1,[[40,74],[82,72]],oRef),oLn('skate',1,[[72,79.5],[92,79.5]],oLin),oLn('back',1,[[118,36],[138,34]],oRed),oLn('back',1,[[118,54],[138,52]],oRed),
      oLn('carry',2,[[102,30],[150,24]],oBlu),oLn('skate',2,[[98,58],[146,58]],oBlu,{delay:.8}),oLn('skate',2,[[124,5.5],[127.5,5.5]],oLin),oLn('skate',2,[[92,79.5],[112.5,79.5]],oLin),oLn('skate',2,[[82,72],[134,75]],oRef),oLn('back',2,[[138,34],[164,32]],oRed),oLn('back',2,[[138,52],[166,50]],oRed),
@@ -932,7 +932,7 @@ const OF_PACK=[
     {1:'The referee trails the play. L1 waits at the far blue line.',2:'L1 is just inside the line for the entry. L2 closes to halfway.',3:'Good entry: L1 backs out to just outside the line. The referee skates hard to home base.',4:'Referee has the net, L1 the line, L2 the next play out.'}],
 
   ['of-3faceoff','3 officials: end-zone face-off',5,'half',['Systems','3 officials','Face-offs'],
-    'Referee: home base on the goal line, on the side away from the face-off.\nOne linesperson drops. The other is diagonally across, just inside the blue line.\nThe linesperson who dropped takes the blue line, then releases the partner.',
+    'Referee: home base on the goal line, on the side away from the face-off.\nOne linesman drops. The other is diagonally across, just inside the blue line.\nThe linesman who dropped takes the blue line, then releases the partner.',
     [oL('L1',169,71),oPuck(169,71),oL('L2',130,8),oR('R',187,20.5),oP('C',1,'A',166.2,64.5),oP('C',1,'B',171.8,64.5),oP('W',2,'A',164,47.5),oP('W',2,'B',171,47.5),oP('D',4,'A',148,58),oP('D',4,'B',182,56),oG()],
     [oLn('drop',1,[[169,71],[169,64.5]]),
      oLn('pass',2,[[169,64.5],[150,58.5]]),oLn('back',2,[[169,71],[162,78]],oLin,{delay:.8}),
@@ -941,7 +941,7 @@ const OF_PACK=[
     {1:'L1 drops, L2 watches the wingers, the referee is at home base.',2:'L1 pauses, reads the play and backs to the boards.',3:'L1 skates backward to just outside the blue line. L2 holds the line until then.',4:'L1 gives the release and L2 backs up to halfway.'}],
 
   ['of-4rush','4 officials: following the rush',6,'full',['Systems','4 officials'],
-    'Two referees, two linespersons. USA Hockey allows it from 14U up.\nThe lead referee skates backward about 15 to 20 feet ahead of the play and goes deep.\nThe other referee follows the play and stops outside the blue line, on the other side.\nLinespersons work the same as with three officials. Stay out of their view of the line.',
+    'Two referees, two linesmen. USA Hockey allows it from 14U up.\nThe lead referee skates backward about 15 to 20 feet ahead of the play and goes deep.\nThe other referee follows the play and stops outside the blue line, on the other side.\nLinesmen work the same as with three officials. Stay out of their view of the line.',
     [oR('R1',30,66),oR('R2',92,20),oL('L1',124,5.5),oL('L2',72,79.5),oP('F',1,'A',50,38),oPuck(52,38),oP('F',2,'A',46,58),oP('D',1,'B',118,38),oP('D',2,'B',118,54),oG()],
     [oLn('carry',1,[[50,38],[102,34]],oBlu),oLn('skate',1,[[46,58],[98,58]],oBlu),oLn('skate',1,[[30,66],[80,68]],oRef),oLn('back',1,[[92,20],[134,17]],oRef),oLn('skate',1,[[72,79.5],[92,79.5]],oLin),oLn('back',1,[[118,38],[138,36]],oRed),oLn('back',1,[[118,54],[138,52]],oRed),
      oLn('carry',2,[[102,34],[150,28]],oBlu),oLn('skate',2,[[98,58],[146,58]],oBlu,{delay:.8}),oLn('back',2,[[134,17],[168,13]],oRef),oLn('skate',2,[[80,68],[112,66]],oRef),oLn('skate',2,[[124,5.5],[127.5,5.5]],oLin),oLn('skate',2,[[92,79.5],[112.5,79.5]],oLin),oLn('back',2,[[138,36],[164,34]],oRed),oLn('back',2,[[138,52],[166,50]],oRed),
@@ -950,7 +950,7 @@ const OF_PACK=[
     {1:'R2 leads, skating backward. R1 follows the play up the ice.',2:'R2 goes deep ahead of the play. L1 has the offside call.',3:'R2 is on the goal line. R1 stops outside the blue line on the other side.',4:'R2 watches the puck and the net. R1 watches everyone behind it.'}],
 
   ['of-4faceoff','4 officials: end-zone face-off',5,'half',['Systems','4 officials','Face-offs'],
-    'Deep referee: goal line, on the side away from the face-off.\nSecond referee: same side as the face-off, just outside the blue line, clear of the linesperson’s view.\nLinespersons: the same as with three officials.',
+    'Deep referee: goal line, on the side away from the face-off.\nSecond referee: same side as the face-off, just outside the blue line, clear of the linesman’s view.\nLinesmen: the same as with three officials.',
     [oL('L1',169,71),oPuck(169,71),oL('L2',130,8),oR('R1',187,20.5),oR('R2',119,66),oP('C',1,'A',166.2,64.5),oP('C',1,'B',171.8,64.5),oP('W',2,'A',164,47.5),oP('W',2,'B',171,47.5),oP('D',4,'A',148,58),oP('D',4,'B',182,56),oG()],
     [oLn('drop',1,[[169,71],[169,64.5]]),
      oLn('pass',2,[[169,64.5],[150,58.5]]),oLn('back',2,[[169,71],[162,78]],oLin,{delay:.8}),
@@ -1039,7 +1039,7 @@ const OFFICIAL_PLANS=[
 const HANG=[[29,60],[31,78],[71,60],[69,78]], sgR=(e,h)=>[e,h,HANG[2],HANG[3]], sgUp=sgR([33,22],[34,3]);
 const FRONT=[[31,58],[44,56],[69,58],[56,56]];
 const SIGNALS=[
-  {id:'icing',name:'Icing',cat:'Lines',how:'Both arms folded across the chest. The back linesperson gives it after the whistle.',p:[[[31,60],[60,55],[69,60],[40,57]]]},
+  {id:'icing',name:'Icing',cat:'Lines',how:'Both arms folded across the chest. The back linesman gives it after the whistle.',p:[[[31,60],[60,55],[69,60],[40,57]]]},
   {id:'washout',name:'Washout',cat:'Lines',how:'Both arms sweep out to the sides at shoulder height, palms down. No icing, no offside, no goal: play on.',p:[[[34,54],[52,47],[66,54],[48,47]],[[20,44],[3,43],[80,44],[97,43]]]},
   {id:'delayed',left:true,name:'Slow whistle / delayed penalty',cat:'Lines',how:'Non-whistle arm straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
   {id:'goal',left:true,name:'Goal',cat:'Lines',how:'Point once at the net with the non-whistle hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},
@@ -3835,7 +3835,7 @@ const CHANGES=[
   {v:'2026.12.22.7',only:'hockey',items:()=>[
     '🎬 <b>Officiating videos.</b> Hockey Officiating has its own short videos with a voice: getting started, icing and offside calls, adding your own call, 2, 3 and 4 officials, and the signals. Tap <b>🎬 Videos</b> in the Hockey Officiating box.']},
   {v:'2026.12.22.4',only:'hockey',items:()=>[
-    '🦓 Hockey Officiating, a separate planner for referees and linespersons. Open it from the Center Line Sports homepage or at centerlinesports.app/hockey/hockey.html?officials. It has 13 officiating drills (icing, no icing, offside, face-offs, goal line, penalties, and 2, 3 and 4 officials) and ready-made clinics. Your team plans stay as they are.',
+    '🦓 Hockey Officiating, a separate planner for referees and linesmen. Open it from the Center Line Sports homepage or at centerlinesports.app/hockey/hockey.html?officials. It has 13 officiating drills (icing, no icing, offside, face-offs, goal line, penalties, and 2, 3 and 4 officials) and ready-made clinics. Your team plans stay as they are.',
     '🙋 Make the call: a play runs, then stops and asks you. Icing or no icing? Offside or onside? See the right call, the rule and the signal, and keep score. Add your own questions in This drill.',
     '✋ Signals: 28 USA Hockey signals, drawn and moving, with a quiz. Calls follow the 2025-29 USA Hockey rules.',
     'Officials in the 3D view no longer have a number on the back.']},
@@ -10757,7 +10757,7 @@ setTimeout(()=>maybeAsk(),2600); // after the splash (2.2 s)
 window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,maybeAsk};
 
 /* ---------- hockey/src/officials.js ---------- */
-// 🦓 Hockey Officiating: the hockey planner for referees and linespersons, at hockey.html?officials.
+// 🦓 Hockey Officiating: the hockey planner for referees and linesmen, at hockey.html?officials.
 //
 // The address decides which one opens, and nothing is saved about it: hockey.html is always the
 // coach's planner. The rink, 3D view, plans, run mode and printing are the coach's; this page changes
@@ -10798,7 +10798,7 @@ G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.
     if(OF_PAGE&&!p.book&&!p.officials&&!ofKnown.has(p.id)) p.officials=true;
     if(OF_PAGE?!ofMine(p):p.officials) ofGo(ofOwnPlan());
     if(!G.plan.book&&G.settings[ofLastKey]!==G.plan.id){ G.settings[ofLastKey]=G.plan.id; saveSettings(); } }
-  // The referee, linesperson and Faceoff tools are not extras for officials.
+  // The referee, linesman and Faceoff tools are not extras for officials.
   const off=G.toolOff; if(OF_PAGE&&off&&!off.ofi){ G.toolOff=t=>!['ref','linesman','drop'].includes(t)&&off(t); G.toolOff.ofi=true; } });
 const ofNewPlan0=ACT.newPlanMenu;
 ACT.newPlanMenu=b=>{ if(!ofOn()){ ofNewPlan0(b); return; }
