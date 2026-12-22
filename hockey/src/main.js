@@ -58,6 +58,8 @@ import '../../shared/planner/gear3d.js';
 import '../../shared/planner/mitts3d.js';
 import '../../shared/planner/pads3d.js';
 import '../../shared/planner/game3d.js';
+import '../../shared/planner/athlete3d.js';
+import '../../shared/planner/official3d.js';
 import '../../shared/planner/sound.js';
 import '../../shared/planner/voice.js';
 import '../../shared/planner/vary.js';

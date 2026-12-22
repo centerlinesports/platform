@@ -16,11 +16,11 @@ import { KIND } from 'sport/sport.js';
 import { V3, v3Clamp, v3Size, v3X, v3Z } from './view3d.js';
 import { v3AimStick, v3Reach } from './rig3d.js';
 
-const foEase=t=>{ t=v3Clamp(t,0,1); return t*t*(3-2*t); };
+export const foEase=t=>{ t=v3Clamp(t,0,1); return t*t*(3-2*t); };
 const foP=(x,y,z)=>new V3.T.Vector3(x,y,z);
 const foK=l=>KIND[l.kind]||{};
 // The moments of a faceoff, as shares of the line's time: release (the puck leaves the hand) and land.
-const foT=l=>{ const K=foK(l), rel=K.hold||.62; return {rel,land:rel+(K.fall||.1)}; };
+export const foT=l=>{ const K=foK(l), rel=K.hold||.62; return {rel,land:rel+(K.fall||.1)}; };
 
 // Who takes part, and where the dot is. fo = {tr, f, key} from v3Sync's tracks (playing or
 // stepped), or null: then the first step's faceoff line, if any, waiting for the whistle.
@@ -49,7 +49,7 @@ export function v3FoSpot(e){ const r=e.fo, S=v3Size()/1.25, d={x:v3X(r.pe.x),z:v
 export function v3FoCrouch(r){ const {land}=foT(r.l), w=r.w;
   if(r.c) return 1-foEase((w-land-.06)/.22);
   return .35*foLean(r); }
-function foLean(r){ const {rel}=foT(r.l), w=r.w; return w<rel+.1?foEase((w-.22)/(rel-.22)):1-foEase((w-rel-.1)/.2); }
+export function foLean(r){ const {rel}=foT(r.l), w=r.w; return w<rel+.1?foEase((w-.22)/(rel-.22)):1-foEase((w-rel-.1)/.2); }
 
 // Arms, stick and lean (after rig3d.js v3Upper has posed the usual stride, so this wins).
 export function v3FoPose(e){ const r=e.fo, w=r.w, {rel,land}=foT(r.l), [L,R]=e.arms;
@@ -74,7 +74,7 @@ export function v3FoPose(e){ const r=e.fo, w=r.w, {rel,land}=foT(r.l), [L,R]=e.a
 export function v3FoPuck(fo){ const l=fo.tr.l, w=fo.f, {rel,land}=foT(l), S=v3Size(), dot={x:v3X(fo.pe.x),z:v3Z(fo.pe.y)};
   const m=fo.key&&V3.objs.has(fo.key)?V3.objs.get(fo.key).g:(typeof fo.key==='string'&&/^g\d+$/.test(fo.key)?V3.ghosts[+fo.key.slice(1)]&&V3.ghosts[+fo.key.slice(1)].g:null);
   if(!m) return; const off=fo.off&&V3.objs.get(fo.off);
-  let hand=null; if(off&&off.rig){ off.g.updateMatrixWorld(true); hand=off.arms[1].hand.getWorldPosition(foP(0,0,0)); hand.y-=.4*S/1.25; }
+  let hand=null; if(off&&off.official){ hand=V3.offPuckAt(off); hand.y-=.08*S/1.25; } else if(off&&off.rig){ off.g.updateMatrixWorld(true); hand=off.arms[1].hand.getWorldPosition(foP(0,0,0)); hand.y-=.4*S/1.25; }
   if(!hand) hand=foP(dot.x,4.4*S/1.25,dot.z);
   if(w<rel){ m.position.copy(hand); m.rotation.set(0,0,0); return; }
   if(w<land){ const u=(w-rel)/(land-rel); m.position.set(hand.x+(dot.x-hand.x)*u,hand.y*(1-u*u),hand.z+(dot.z-hand.z)*u); m.rotation.set(.25*u,0,.15*u); return; }
