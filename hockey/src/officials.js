@@ -48,6 +48,7 @@ let ofLogoN=0;
 export function ofLogo(px){ const id='ofl'+(++ofLogoN); return `<svg width="${px}" height="${px}" style="vertical-align:-.25em;flex:none" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="${id}"><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z"/></clipPath><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z" fill="#fff"/><g clip-path="url(#${id})" fill="none"><path d="M20.6 6V57M26.3 6V57M32 6V57M37.7 6V57M43.4 6V57" stroke="#0b1f3a" stroke-width="2.9"/><path d="M4 23.5L19 28M60 23.5L45 28" stroke="#f97316" stroke-width="5.4"/><path d="M0 32.6L17 37.4M64 32.6L47 37.4M0 40L15 44M64 40L49 44" stroke="#0b1f3a" stroke-width="2.6"/></g><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 9Q32 19 41 9" fill="none" stroke="#4fa8d8" stroke-width="3.2" stroke-linecap="round"/></svg>`; }
 // Open one of this page's own plans: the last one used here, else any, else a new one.
 const ofLastKey=OF_PAGE?'ofLast':'teamLast', ofMine=p=>!p.book&&!!p.officials===OF_PAGE;
+G.planShow=ofMine; // the long Plans list (planlist.js) shows this page's plans only
 function ofOwnPlan(){ const ps=G.db.plans.filter(ofMine); let p=ps.find(x=>x.id===G.settings[ofLastKey])||ps[0]; if(p) return p;
   if(OF_PAGE) return ofMakePlan('ofClinic'); p=tplToPlan({name:'New practice',drills:[['Drill 1',10,'']]}); G.db.plans.push(p); return p; }
 // Drill sounds: here the whistle is the officials' own, so a run has one at most. A face-off drill has it before
@@ -78,7 +79,7 @@ G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
   if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button></div>`;
   // Each page lists its own plans.
-  let n=0; document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; if(!hide) n++; });
+  const n=G.db.plans.filter(ofMine).length; document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
   const sum=$('#sumPlans'); if(sum&&G.db.plans.some(p=>p.officials)) sum.textContent=n+' plan'+(n===1?'':'s');
   ofRenderCalls(); });
