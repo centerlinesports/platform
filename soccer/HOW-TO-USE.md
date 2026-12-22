@@ -421,9 +421,32 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
-| **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the touchline at halfway, like a TV broadcast. **Short side** shows it from behind the right-hand goal, looking up the field, so an attack comes toward you. |
+| **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the touchline at halfway, like a TV broadcast. **Short side** shows it from behind the right-hand goal, looking up the field, so an attack comes toward you. **3D** shows the drill on a 3D field (see **3D view** below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Half** and **Third** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+
+### 3D view
+
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D field: your field style and lines on the grass, goals with nets at full size (7.32 × 2.44 m), corner flags, dugouts, a stand and floodlights, and lifelike players in your team colors with their labels (F1, M2, G…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+
+- **The app works out how each ball is played** from where the line starts and ends:
+  - **On the ground:** most passes roll to the receiver's feet.
+  - **In the air:** corners, crosses from the wing into the box, passes of 28 m or more, and passes of 18 m or more with an opponent standing in the way. The ball climbs and drops in an arc; longer balls go higher.
+  - **Throw-ins:** a pass that starts on a touchline is thrown from over the head.
+  - **Headers:** when a ball in the air reaches a teammate in front of goal and their next line is a shot or a short pass, they jump and head it.
+  - **Shots:** a shot aimed at a goal goes in and drops down the net. With a wall in the way it goes up and over.
+- **Players play the ball.** They turn to where it is going, swing the leg back and through (side foot for a short pass, a full swing for crosses and shots), and put a foot out to receive. The goalkeeper stays on their toes facing the ball and dives for shots. If the keeper has the next pass, they catch the shot instead.
+- **Cameras:** **📺 TV** (from the touchline), **End** (from behind a goal), **🥅 Goalie** (what the goalkeeper sees; tap again for the other goal), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
+- **⚥ Mixed / ♀ Women / ♂ Men** changes how the players look.
+- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
+  - **Lifelike** (the default): real builds, shirts in your team color with the team name, a crest, the number and last name from **👥 Team roster** (made-up numbers without one), shorts, long socks and boots, and different faces, hair and skin tones. The first field player on each team wears a captain's armband. The goalkeeper wears long sleeves, gloves and a shirt color neither team has; the label above them stays in the team color. Coaches wear a track jacket and a cap.
+  - **Simple:** the basic figures. Pick it if an older phone or tablet feels slow.
+  - The same choices, and **⚙︎ Quality**, are in **Settings → Playback → 🧊 3D view**.
+- Goals, mini goals, cones, markers, poles, hurdles, ladders and mannequins show in 3D too. **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
+
+The goals and the field are real size. Players and the ball are drawn a little bigger than real so you can see them on a phone. 9 v 9 and 7 v 7 plays are shown on the same full-size field as in the flat view.
+
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads one extra file the first time, then works offline.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the field to edit automatically resets the animation.
 
