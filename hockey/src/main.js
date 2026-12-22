@@ -16,6 +16,7 @@ import './offcalls5.js';
 import './offcalls6.js';
 import './offlevel.js';
 import './office.js';
+import './offmanual.js';
 import './offshow.js';
 import './offdrills.js';
 import './signals.js';
