@@ -453,15 +453,19 @@ Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 
 - **Ground balls:** the player bends down and scoops the ball up at the end of a **Ground ball** line. For a **faceoff**, two opponents on either side of a ball crouch with their sticks on the ground; for a girls' **draw** they stand with the ball between their sticks.
 - **Cameras:** **📺 TV** (from the sideline), **End** (from up the field, looking at the goal), **🥅 Goalie** (what the goalie sees; tap again for the other goal), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - **♂ Men / ♀ Women / ⚥ Mixed:** tap to change the players. Men wear helmets and gloves, and their defenders (D) and LSMs carry long poles. Women are a little shorter and wear goggles, kilts and ponytails, with short sticks for everyone but the goalie. Mixed is a coed team: even numbers women, odd numbers men. Men or Women also switches to that game's field lines, and to a faceoff on the ground or a standing draw.
-- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
-  - **Lifelike** (the default): real bodies and gear, with both hands closed on the stick. Men wear helmets with wire masks, arm pads, padded gloves and loose shorts. Women wear goggles and pleated kilts, with ponytails, braids and buns. Goalies have a throat guard and a big stick head, and leg pads in the women's game. Team A wears dark shorts and colored helmets, Team B white ones. The number and last name come from **👥 Team roster**; with no roster, players wear made-up numbers.
-  - **Simple:** the basic figures. The lightest choice for an older phone.
+- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between four looks (it remembers your pick):
+  - **Real** (the default): human bodies, faces, hair and hands, for men and women, with folds in the jerseys. Every player is a different person and stays the same person from drill to drill. The first time, the players show as Simple for a moment while the Real ones download (about 3 MB for men or women, up to 6 MB for both).
+  - **Lifelike+:** the Lifelike players with folds in the cloth and warmer sunlight. Nothing more to download.
+  - **Lifelike:** a lighter choice that makes the same moves. Both hands stay closed on the stick, as in every look but Simple.
+  - In Real and both Lifelike looks, men wear helmets with wire masks, arm pads, padded gloves and loose shorts. Women wear goggles and pleated kilts, with ponytails, braids and buns. Goalies have a throat guard and a big stick head, and leg pads in the women's game. Team A wears dark shorts and colored helmets, Team B white ones. The number and last name come from **👥 Team roster**; with no roster, players wear made-up numbers.
+  - **Simple:** the basic figures. The fastest on an older phone.
+  - The same choices are in **⚙︎ Settings → Playback → 🧊 3D view**.
 - **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. It starts as the team's name. Type another (up to 14 letters, like VALOR) and pick a second color for the numbers and stripes.
 - **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low). Auto picks Medium on phones.
 - **🥍 Boys / Girls / Both:** changes only the field lines. It is the same setting as **⚙︎ Settings → Look → Markings**. Until you pick the players yourself, they follow the lines.
 - **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
-Players and goals are drawn a little bigger than real life (1.2 times) so they are easy to see on a phone. The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads two extra files the first time, then works offline.
+Players and goals are drawn a little bigger than real life (1.2 times) so they are easy to see on a phone. The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads extra files the first time, then works offline. Open the 3D view once with internet and leave it open for about a minute, so all the players are saved.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the field to edit automatically resets the animation.
 
