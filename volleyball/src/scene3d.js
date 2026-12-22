@@ -16,11 +16,11 @@ import { vbLibero } from './markup.js';
 
 // Net heights in meters, in the order the 📏 button steps through them.
 const VB3_NETS=[['women',2.24,'Women and girls'],['men',2.43,'Men and boys'],['u12',2.13,'12 and under']];
-const vb3Net=()=>VB3_NETS.find(n=>n[0]===G.settings.netH)||VB3_NETS[0];
+export const vb3Net=()=>VB3_NETS.find(n=>n[0]===G.settings.netH)||VB3_NETS[0];
 const vb3Lines=()=>COURT_LINES[G.settings.lines]||COURT_LINES.indoor;
-const vb3Beach=()=>G.settings.lines==='beach'||G.settings.court==='sand';
+export const vb3Beach=()=>G.settings.lines==='beach'||G.settings.court==='sand';
 // Ball size: a real ball is 21 cm across; drawn a little bigger so it reads from the stands.
-const VB3_R=.16*M;
+export const VB3_R=.16*M;
 
 SCENE3D.figure=v3FigureCourt;
 SCENE3D.jersey=o=>o.role==='L'?vbLibero(o.team):null; // the libero's contrasting jersey, as in the flat view (markup.js)

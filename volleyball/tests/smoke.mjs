@@ -418,7 +418,7 @@ for (const dev of DEVICES) {
     if (await page.evaluate(() => cam === '3d')) {
       const s = await page.evaluate(() => ({ preset: V3.preset, net: !!V3.walls && V3.walls.children.length > 0, bar: document.querySelector('#v3bar').textContent,
         lib: [...V3.objs.values()].filter(e => e.o.role === 'L').map(e => e.lab && e.arms ? 1 : 0).length, players: [...V3.objs.values()].filter(e => e.arms).length }));
-      ok(s.preset === 'end' && s.net && /Passer/.test(s.bar) && /2\.24 m/.test(s.bar) && !/Lifelike/.test(s.bar), JSON.stringify(s));
+      ok(s.preset === 'end' && s.net && /Passer/.test(s.bar) && /2\.24 m/.test(s.bar) && /Lifelike/.test(s.bar), JSON.stringify(s));
       ok(s.players === 14 && s.lib === 2, JSON.stringify(s));
       await page.click('#v3bar [data-act=vb3who]');
       ok(await page.evaluate(() => settings.players3d === 'm' && settings.netH === 'men' && /2\.43/.test(document.querySelector('#v3bar').textContent)), 'Men sets the men’s net');
@@ -430,6 +430,15 @@ for (const dev of DEVICES) {
       const j = await page.evaluate(() => { const b = [...V3.objs.values()].find(e => e.o.type === 'puck'), hit = [...V3.objs.values()].find(e => e.arms && e.body.position.y > 1);
         return { ball: b.g.position.y / M, jumper: !!hit }; });
       ok(j.ball > 2.4 && j.jumper, JSON.stringify(j));
+      // 🧍 Lifelike players (life3d.js): the model loads, the hitter's palm meets the ball above the net, and Simple still works
+      await page.waitForFunction(() => V3.ath && [...V3.objs.values()].some(e => e.ath), null, { timeout: 20000 });
+      const l = await page.evaluate(() => { animInit(); const sh = A.steps[3].tracks.find(t => t.l.kind === 'shot'); A.playing = false; V3.manual = true; V3.clock = 100;
+        for (let i = 0; i < 40; i++) { A.si = 3; A.t = sh.move * .27 - (39 - i) / 60; computeFrame(); V3.clock += 1 / 60; V3.dirty = true; V3.tick(); }
+        const b = [...V3.objs.values()].find(e => e.o.type === 'puck').g.position, hit = [...V3.objs.values()].filter(e => e.ath).sort((a, c) => c.body.position.y - a.body.position.y)[0];
+        const p = hit.hands[1].getWorldPosition(new V3.T.Vector3()), r = { ball: b.y / M, jump: hit.body.position.y, gap: Math.hypot(p.x - b.x, p.y - b.y, p.z - b.z) / M, role: hit.o.role }; V3.manual = false; V3.dirty = true; return r; });
+      ok(l.ball > 2.3 && l.jump > 1 && l.gap < .5 && l.role === 'OH', 'hand on the ball: ' + JSON.stringify(l));
+      await page.evaluate(() => { document.querySelector('[data-act=v3look]').click(); }); await page.waitForFunction(() => [...V3.objs.values()].some(e => e.arms && !e.ath), null, { timeout: 8000 });
+      await page.evaluate(() => { document.querySelector('[data-act=v3look]').click(); }); await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 8000 });
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
       await page.click('#camSeg [data-v=flat]');
