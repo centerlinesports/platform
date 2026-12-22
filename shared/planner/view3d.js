@@ -378,6 +378,7 @@ function v3Sync(){
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
   if(fo) v3FoPuck(fo);
+  if(SCENE3D.frame) SCENE3D.frame(F); // a pack's last word on the frame (baseball places its ball here)
   v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
 }
 
@@ -394,7 +395,8 @@ function v3Preset(name,smooth){
   const b=v3Bounds(), c=V3.cam, vf=c.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*c.aspect); let to;
   if(name==='pov'){ if(!V3.pov||!V3.objs.has(V3.pov)){ V3.preset='pov'; v3BarState(); toast('👁 Tap a player to see the drill through their eyes'); } return; }
   V3.pov=null;
-  if(name==='goalie'){ if(V3.preset==='goalie'&&smooth) V3.goalEnd=-V3.goalEnd; else V3.goalEnd=v3AttackEnd();
+  if(SCENE3D.cams&&SCENE3D.cams[name]) to=SCENE3D.cams[name](b,hf,vf); // a pack's own cameras (baseball's catcher and center field)
+  else if(name==='goalie'){ if(V3.preset==='goalie'&&smooth) V3.goalEnd=-V3.goalEnd; else V3.goalEnd=v3AttackEnd();
     const n=(SCENE3D.nets||[]).slice().sort((a,b2)=>(a.x-b2.x)*V3.goalEnd)[1]||{x:SCENE3D.w*.95,y:SCENE3D.h/2}, dir=n.x>SCENE3D.w/2?-1:1, sc=SCENE3D.scale||1, eye={x:v3X(n.x)+dir*(SCENE3D.goalieBack||3),y:5.2*sc,z:v3Z(n.y)}, look={x:v3X(n.x)+dir*70*sc,y:2.6*sc,z:v3Z(n.y)};
     to=v3FromTo(eye,look); }
   else if(name==='top'){ const r=Math.max((b.w/2)/Math.tan(hf/2),(b.h/2)/Math.tan(vf/2))*1.06; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)},r,phi:.0015,theta:0}; }
