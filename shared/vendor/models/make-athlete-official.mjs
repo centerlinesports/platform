@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { makeBody, PART, HIP, sm, gauss, wrap, around, V } from './athlete-kit.mjs';
 const SHZ=.63, HZ=.3, B=makeBody({shZ:SHZ,hipZ:HZ,tail:true}), {Y}=B, S=z=>z<0?'L':'R', LOW=-.26;
 // Parts only officials have (kept clear of the numbers other sports use).
-const OP={steel:70,holder:71,lace:72,crew:73,zipCollar:74,zip:75,armband:76,whistle:77,tape:78,guard:79,cuff:80,toe:81};
+const OP={steel:70,holder:71,lace:72,crew:73,armband:76,whistle:77,tape:78,guard:79,cuff:80,toe:81};
 
 /* ---- the sweater ---- */
 const T0=2.70, T1=5.30, torsoK=[[2.7,-.01,.45,.56],[2.73,-.01,.505,.615],[2.85,-.01,.505,.612],[3.12,-.005,.475,.565],[3.45,.0,.43,.52],[3.75,.005,.435,.53],[4.05,.01,.455,.57],[4.35,.015,.475,.615],[4.6,.005,.46,.645],[4.8,-.012,.425,.69],[4.96,-.025,.37,.7],[5.07,-.03,.305,.655],[5.16,-.03,.25,.5],[5.24,-.03,.215,.315],[5.30,-.03,.2,.225]];
@@ -69,10 +69,6 @@ for(const z of [-HZ,HZ]){ const W={['ankle'+S(z)]:1}, s=Math.sign(z);
 B.neck(.18);
 const neckW=p=>{ const n=.6*sm(5.14,5.34,p.y); return {chest:1-n,neck:n}; };
 B.tube({part:OP.crew,nu:28,sub:2,keys:[[5.2,-.03,.232,.29],[5.235,-.03,.242,.285],[5.28,-.03,.232,.255],[5.32,-.03,.212,.228],[5.325,-.03,.195,.205]],weight:neckW});
-B.tube({part:OP.zipCollar,nu:32,sub:2,a0:.09,a1:Math.PI*2-.09,keys:[[5.18,-.03,.245,.315],[5.24,-.028,.25,.29],[5.34,-.025,.238,.25],[5.44,-.02,.235,.24],[5.47,-.02,.228,.232],[5.46,-.02,.212,.216],[5.3,-.028,.205,.21]],weight:neckW});
-{ const f=B.rings(torsoK,{bump:folds}), at=yy=>{ let i=0; while(torsoK[i+1][0]<yy) i++; return (i+(yy-torsoK[i][0])/(torsoK[i+1][0]-torsoK[i][0]))/(torsoK.length-1); };
-  const pts=[4.62,4.75,4.88,5.0,5.1,5.18].map(yy=>{ const p=f(0,at(yy)); return [p.x+.004,p.y,0]; }); B.rod(pts,.013,OP.zip,p=>({chest:1}),6,false,14); B.rod([[.222,5.2,0],[.225,5.27,0],[.216,5.36,0],[.216,5.43,0]],.012,OP.zip,p=>({chest:.6,neck:.4}),6,false,6);
-  B.rod([[pts[1][0]+.012,pts[1][1],0],[pts[1][0]+.016,pts[1][1]-.075,0]],.016,OP.zip,()=>({chest:1}),6,false,3); }
 B.tube({part:OP.guard,nu:28,sub:2,keys:[[5.16,-.03,.25,.33],[5.22,-.03,.245,.28],[5.3,-.026,.215,.225],[5.42,-.02,.2,.2],[5.5,-.02,.198,.198],[5.505,-.02,.18,.18]],weight:p=>{ const n=sm(5.15,5.4,p.y); return {chest:1-n,neck:n}; }});
 B.head();
 { const H=B.H0, line=d=>.42-.3*sm(1.0,1.5,d)-.06*sm(1.7,2.4,d); // under a helmet only the sides and nape show

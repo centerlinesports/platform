@@ -3,8 +3,7 @@
 //   Body    - shared/vendor/models/athlete-official.glb, ours, drawn in code by make-athlete-official.mjs: no
 //             pads under the sweater, loose black trousers over the skates, bare hands, a finger whistle.
 //             Until it loads (or if it can't) officials wear the players' striped body, as before.
-//   Uniform - OFF3D below: four designs, all our own, no league or brand art. settings.off3d picks one.
-//             The referee wears armbands, the linesman none. Black helmet with a clear half shield
+//   Uniform - our own Classic design, no league or brand art: even stripes, crew collar, plain back. The referee wears armbands, the linesman none. Black helmet with a clear half shield
 //             (gear3d.js), white laces.
 //   Motion  - offPose: a stride with straight blades and swinging arms, hands on the thighs for a linesman
 //             waiting at the line, hands on the hips or by the side for a referee, eyes on the puck, and
@@ -14,47 +13,30 @@ import { V3, v3Clamp, v3Shadow, v3Size } from './view3d.js';
 import { v3RigLabel } from './rig3d.js';
 import { foEase, foLean, foT } from './faceoff3d.js';
 import { v3QV } from './quality3d.js';
-import { V3_BLOCK, v3Mix, v3PalGeo, v3RoughMap, v3Twill } from './uniform3d.js';
+import { V3_BLOCK, v3PalGeo, v3RoughMap } from './uniform3d.js';
 import { GEAR3D } from './gear3d.js';
 import { athBall, v3AthKit, v3PaintFace } from './athlete3d.js';
 
 // w: how many stripes from the middle of the chest to the side seam; sl: pairs of stripes on a sleeve.
-export const OFF3D={
-  classic:{name:'Classic',w:6,sl:4,white:'#f7f8fa',black:'#14161b',band:'#f26a1b',collar:'crew'},
-  pro:{name:'Pro cut',w:7,sl:4,white:'#fbfcfd',black:'#0d0f14',band:'#f26a1b',collar:'crew',taper:.24,yoke:true,num:'panel',fit:.94},
-  zip:{name:'Quarter-zip',w:5,sl:4,white:'#f7f8fa',black:'#14161b',band:'#d3202e',collar:'zip',name2:true},
-  retro:{name:'Heritage',w:4,sl:3,white:'#f1ead9',black:'#1b1a1a',band:'#c8202c',collar:'crew',num:'patch'} };
-export const OFF3D_IDS=Object.keys(OFF3D);
-export const offLook=()=>OFF3D[G.settings.off3d]?G.settings.off3d:'classic';
+const OFF3D={w:6,sl:4,white:'#f7f8fa',black:'#14161b',band:'#f26a1b'};
 
 /* ---- loading ---- */
 export function v3OffLoad(){ if(V3.offM||V3.offP||V3.offFailed||!V3.T) return; const T=V3.T, url=new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/models/athlete-official.glb',location.href).href, fail=()=>{ V3.offFailed=true; };
   V3.offP=new Promise(res=>new T.GLTFLoader().load(url,gl=>{ let mesh=null; gl.scene.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; }); if(mesh){ V3.offM={scene:gl.scene,geo:mesh.geometry,variants:new Map()}; V3.sig=''; } else fail(); res(); },undefined,()=>{ fail(); res(); })); }
 
 /* ---- the sweater and trousers, painted (layout: make-athlete-official.mjs) ---- */
-const offSans='"Arial Narrow","Helvetica Neue",Helvetica,Arial,sans-serif';
 function offPaint(x,k,D){ const F=192, B=576, H=191, B2=D.black;
   const box=(c,x0,y0,x1,y1)=>{ x.fillStyle=c; x.fillRect(x0,y0,x1-x0,y1-y0); };
   box(D.white,0,0,768,768); const w=H/D.w;
-  // Stripes, white down the middle. taper: they draw in toward the waist, like a fitted sweater's panels.
-  for(const c of [F,B]){ x.save(); x.beginPath(); x.rect(c-192,0,384,516); x.clip(); x.fillStyle=B2;
-    const tp=y=>1-(D.taper||0)*v3Clamp((y-150)/330,0,1), side=(a,b)=>{ x.beginPath(); for(let y=0;y<=516;y+=12) x.lineTo(c+a*tp(y),y); for(let y=516;y>=0;y-=12) x.lineTo(c+b*tp(y),y); x.fill(); };
-    for(let i=0;i<D.w;i++) if(i%2===0) for(const s of [-1,1]) side(s*(i+.5)*w,s*(i+1.5)*w);
-    if(D.taper) for(const s of [-1,1]) side(s*(D.w-1.1)*w,s*H*1.5); // a solid side panel
-    if(D.yoke){ x.beginPath(); x.moveTo(c-192,0); x.lineTo(c+192,0); x.lineTo(c+192,140); x.quadraticCurveTo(c+130,104,c,76); x.quadraticCurveTo(c-130,104,c-192,140); x.fill(); }
-    x.restore(); }
+  // Stripes, white down the middle.
+  for(const c of [F,B]) for(let i=0;i<D.w;i+=2) for(const s of [-1,1]) box(B2,c+(s>0?i+.5:-i-1.5)*w,0,c+(s>0?i+1.5:-i-.5)*w,516);
   const ws=768/(D.sl*2); for(let i=0;i<D.sl;i++) box(B2,(i*2+.5)*ws,528,(i*2+1.5)*ws,742);
-  if(D.yoke){ box(B2,0,528,768,580); }
   // Hem.
   box(B2,0,494,768,520);
   // Our own crest: a shield with a red center line between two blue lines, on the left chest.
-  { const cx=F+84, cy=D.yoke?196:176; x.save(); x.translate(cx,cy); const shield=r=>{ x.beginPath(); x.moveTo(-25*r,-27*r); x.quadraticCurveTo(0,-34*r,25*r,-27*r); x.lineTo(25*r,4*r); x.quadraticCurveTo(22*r,24*r,0,34*r); x.quadraticCurveTo(-22*r,24*r,-25*r,4*r); x.closePath(); };
+  { const cx=F+84, cy=176; x.save(); x.translate(cx,cy); const shield=r=>{ x.beginPath(); x.moveTo(-25*r,-27*r); x.quadraticCurveTo(0,-34*r,25*r,-27*r); x.lineTo(25*r,4*r); x.quadraticCurveTo(22*r,24*r,0,34*r); x.quadraticCurveTo(-22*r,24*r,-25*r,4*r); x.closePath(); };
     shield(1.12); x.fillStyle=B2; x.fill(); shield(1); x.fillStyle='#ffffff'; x.fill(); shield(.9); x.save(); x.clip(); x.fillStyle='#ffffff'; x.fillRect(-30,-36,60,72); x.fillStyle='#c8202c'; x.fillRect(-3,-36,6,72); x.fillStyle='#1d4ed8'; x.fillRect(-15,-36,5,72); x.fillRect(10,-36,5,72); x.fillStyle=B2; x.fillRect(-30,-36,60,23); x.restore();
     x.font=`800 11px ${V3_BLOCK}`; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#fff'; x.fillText(k.ref?'REF':'LINE',0,-20,40); x.restore(); }
-  // The back.
-  if(D.num==='patch'){ const wd=k.num.length>1?172:108; box(D.white,B-wd/2,150,B+wd/2,322); v3Twill(x,k.num,B,238,{size:172,fill:B2,sx:.82,max:200}); }
-  if(D.num==='panel'){ const wd=k.num.length>1?164:104; x.fillStyle=B2; x.beginPath(); x.roundRect(B-wd/2,122,wd,172,14); x.fill(); v3Twill(x,k.num,B,214,{size:140,fill:'#ffffff',sx:.84,max:180}); }
-  if(D.name2){ box(B2,B-134,142,B+134,190); v3Twill(x,k.last||(k.ref?'REFEREE':'LINES'),B,166,{size:35,fill:'#ffffff',font:offSans,weight:800,sx:1.02,max:245}); }
   // Trousers: black twill with a soft sheen down each pressed crease.
   box('#17191f',0,757,768,1024); for(const c of [0,384]) for(const [u,a] of [[4,.13],[192,.06],[380,.13]]){ const g=x.createLinearGradient(c+u-34,0,c+u+34,0); g.addColorStop(0,'rgba(190,200,220,0)'); g.addColorStop(.5,`rgba(190,200,220,${a})`); g.addColorStop(1,'rgba(190,200,220,0)'); x.fillStyle=g; x.fillRect(c+u-34,800,68,190); }
   // Cloth: shade under the arms, along the side seams, under the collar; a faint knit.
@@ -62,26 +44,26 @@ function offPaint(x,k,D){ const F=192, B=576, H=191, B2=D.black;
   { const g=x.createLinearGradient(0,0,0,60); g.addColorStop(0,'rgba(20,28,45,.35)'); g.addColorStop(1,'rgba(20,28,45,0)'); x.fillStyle=g; x.fillRect(0,0,768,60); }
   x.globalAlpha=.06; x.fillStyle='#000'; for(let yy=0;yy<742;yy+=5) for(let xx=(yy/5%2)*2.5;xx<768;xx+=5) x.fillRect(xx,yy,1.6,1.6); x.globalAlpha=1;
   v3PaintFace(x,k,{women:k.women,tight:true,beard:!k.women&&k.h%3===0?.32:0}); }
-function offMat(k,id){ const T=V3.T, S=v3QV().tex*(v3QV().weave?2:1), key=[id,S,k.ref,k.num,k.last,k.skin,k.hair,k.women,k.h%15].join('|'); V3.offMats=V3.offMats||new Map(); if(V3.offMats.has(key)) return V3.offMats.get(key);
-  const cv=document.createElement('canvas'); cv.width=cv.height=S; const x=cv.getContext('2d'); x.scale(S/1024,S/1024); x.fillStyle='#fff'; x.fillRect(0,0,1024,1024); offPaint(x,k,OFF3D[id]);
+function offMat(k){ const T=V3.T, S=v3QV().tex*(v3QV().weave?2:1), key=[S,k.ref,k.skin,k.hair,k.women,k.h%15].join('|'); V3.offMats=V3.offMats||new Map(); if(V3.offMats.has(key)) return V3.offMats.get(key);
+  const cv=document.createElement('canvas'); cv.width=cv.height=S; const x=cv.getContext('2d'); x.scale(S/1024,S/1024); x.fillStyle='#fff'; x.fillRect(0,0,1024,1024); offPaint(x,k,OFF3D);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.flipY=false; t.anisotropy=8;
   const m=new T.MeshStandardMaterial({map:t,vertexColors:true,roughness:1,roughnessMap:v3RoughMap('official',.5,[[0,0,.755,.73,.9],[0,.73,.755,1,.72],[.76,0,1,.36,.62]])}); V3.offMats.set(key,m); return m; }
 
 /* ---- the figure ---- */
-const OP={cloth:0,skin:1,face:2,shoe:3,dark:10,hairShort:13,hairBig:14,hairTail:15,sleeve:17,tie:26,pants:27,steel:70,holder:71,lace:72,crew:73,zipCollar:74,zip:75,armband:76,whistle:77,tape:78,guard:79,cuff:80,toe:81};
+const OP={cloth:0,skin:1,face:2,shoe:3,dark:10,hairShort:13,hairBig:14,hairTail:15,sleeve:17,tie:26,pants:27,steel:70,holder:71,lace:72,crew:73,armband:76,whistle:77,tape:78,guard:79,cuff:80,toe:81};
 const OFF_UP=.26, SHY=.97, sm3=(a,b,v)=>{ const t=v3Clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); };
 const ARMISH=new Set([OP.sleeve,OP.cuff,OP.armband,OP.skin,OP.whistle,OP.tape]);
-// The women's build and a closer fit, from the same model: narrower shoulders, a waist, slimmer sleeves.
-const offShape=(wm,fit)=>(px,y,z,p)=>{ const az=Math.abs(z), s=Math.sign(z), arm=ARMISH.has(p)&&az>.35&&y<5.3, f=wm?.93*fit:fit;
-  if(arm){ const c=.63; return [px*f,y,s*((az-c)*f+c-(wm?.055:0))]; }
-  if(p===OP.cloth){ const up=sm3(4.2,4.8,y), wa=Math.exp(-Math.pow((y-3.62)/.42,2)); const kz=(wm?1-.085*up:1)*(1-(wm?.09:.04*(1-fit)*10)*wa)*(1-(1-fit)*(1-up)), kx=(1-(wm?.07:0)*wa)*(1-(1-fit)*.8*(1-up)); return [px*kx,y,z*kz]; }
-  if(wm&&p===OP.pants) return [px*.97,y,z]; return [px,y,z]; };
-export function v3FigureOfficial(o){ const T=V3.T, id=offLook(), D=OFF3D[id], k=v3AthKit(o), g=new T.Group(), body=new T.Group(), sc=T.cloneSkinned(V3.offM.scene), j={}; let mesh=null;
-  k.women=V3.offWho&&V3.offWho[o.id]!==undefined?V3.offWho[o.id]:(k.h>>>3)%5<2; if(V3.offNum&&V3.offNum[o.id]) k.num=V3.offNum[o.id];
+// The women's build, from the same model: narrower shoulders, a waist, slimmer sleeves.
+const offShape=wm=>wm?(px,y,z,p)=>{ const az=Math.abs(z), s=Math.sign(z);
+  if(ARMISH.has(p)&&az>.35&&y<5.3) return [px*.93,y,s*((az-.63)*.93+.575)];
+  if(p===OP.cloth){ const wa=Math.exp(-Math.pow((y-3.62)/.42,2)); return [px*(1-.07*wa),y,z*(1-.085*sm3(4.2,4.8,y))*(1-.09*wa)]; }
+  return p===OP.pants?[px*.97,y,z]:[px,y,z]; }:null;
+export function v3FigureOfficial(o){ const T=V3.T, D=OFF3D, k=v3AthKit(o), g=new T.Group(), body=new T.Group(), sc=T.cloneSkinned(V3.offM.scene), j={}; let mesh=null;
+  k.women=V3.offWho&&V3.offWho[o.id]!==undefined?V3.offWho[o.id]:(k.h>>>3)%5<2;
   sc.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; if(m.isBone) j[m.name]=m; });
-  const pal={[OP.skin]:k.skin,[OP.shoe]:'#14161b',[OP.toe]:'#23262e',[OP.dark]:'#1b1e25',[OP.steel]:'#c9d2dd',[OP.holder]:'#eef1f5',[OP.lace]:'#ffffff',[OP.crew]:D.black,[OP.zipCollar]:D.black,[OP.zip]:'#aab2bd',[OP.armband]:D.band,[OP.whistle]:'#c3cad4',[OP.tape]:'#ffffff',[OP.guard]:'#101216',[OP.cuff]:D.black,[OP.hairShort]:k.hair,[OP.hairBig]:k.hair,[OP.hairTail]:k.hair,[OP.tie]:'#111318'};
-  const fold=new Set([OP.guard,D.collar==='zip'?OP.crew:OP.zipCollar]); if(D.collar!=='zip') fold.add(OP.zip); if(!k.ref) fold.add(OP.armband); if(k.women) fold.add(OP.hairShort); else for(const p of [OP.hairBig,OP.hairTail,OP.tie]) fold.add(p);
-  mesh.geometry=v3PalGeo(V3.offM,JSON.stringify([pal,[...fold],k.women,D.fit||1]),pal,{fold,at:[0,4.6,0],shape:offShape(k.women,D.fit||1)}); mesh.material=offMat(k,id); mesh.castShadow=true; mesh.receiveShadow=v3QV().shadow>2048; mesh.frustumCulled=false;
+  const pal={[OP.skin]:k.skin,[OP.shoe]:'#14161b',[OP.toe]:'#23262e',[OP.dark]:'#1b1e25',[OP.steel]:'#c9d2dd',[OP.holder]:'#eef1f5',[OP.lace]:'#ffffff',[OP.crew]:D.black,[OP.armband]:D.band,[OP.whistle]:'#c3cad4',[OP.tape]:'#ffffff',[OP.guard]:'#101216',[OP.cuff]:D.black,[OP.hairShort]:k.hair,[OP.hairBig]:k.hair,[OP.hairTail]:k.hair,[OP.tie]:'#111318'};
+  const fold=new Set([OP.guard]); if(!k.ref) fold.add(OP.armband); if(k.women) fold.add(OP.hairShort); else for(const p of [OP.hairBig,OP.hairTail,OP.tie]) fold.add(p);
+  mesh.geometry=v3PalGeo(V3.offM,JSON.stringify([pal,[...fold],k.women]),pal,{fold,at:[0,4.6,0],shape:offShape(k.women)}); mesh.material=offMat(k); mesh.castShadow=true; mesh.receiveShadow=v3QV().shadow>2048; mesh.frustumCulled=false;
   body.add(sc); g.add(body); g.add(v3Shadow(1.4));
   const hel=GEAR3D.make(T,{kind:'helm',id:'vented',face:'visor',eyes:false,num:'',W:v3QV().gear,colors:{shell:'#101217',main:'#101217',second:'#ffffff',third:'#101217',skin:k.skin}}); hel.scale.set(1.0,1.05,.95); hel.position.set(-.01,.035,0); j.head.add(hel);
   const shz=k.women?.575:.63, arms=['L','R'].map((s,i)=>{ const sh=j['sh'+s], sd=i?1:-1; sh.position.z=sd*shz; return {sh,el:j['el'+s],hand:j['hand'+s],s:sd}; });
@@ -130,7 +112,4 @@ function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, ref=e.kit.ref, f
 // Where the puck sits in the dropping hand (faceoff3d.js).
 V3.offPuckAt=e=>{ e.g.updateMatrixWorld(true); return e.arms[1].hand.localToWorld(new V3.T.Vector3(.03,-.5,-.12)); };
 
-/* ---- 🦓 mockup only: a button in the 3D bar that steps through the four designs ---- */
-export function offBar(){ const bar=document.querySelector('#v3bar'); if(!bar||bar.querySelector('#v3off')) return; const b=document.createElement('button'); b.id='v3off'; b.type='button'; b.title='Mockup: try the four referee and linesman designs'; const say=()=>{ b.textContent='🦓 '+(OFF3D_IDS.indexOf(offLook())+1)+' '+OFF3D[offLook()].name; }; say();
-  b.addEventListener('click',()=>{ G.settings.off3d=OFF3D_IDS[(OFF3D_IDS.indexOf(offLook())+1)%OFF3D_IDS.length]; say(); V3.sig=''; V3.lastF=undefined; V3.dirty=true; }); bar.append(b); }
-V3.official=o=>{ offBar(); if(V3.offM) return v3FigureOfficial(o); v3OffLoad(); return null; };
+V3.official=o=>{ if(V3.offM) return v3FigureOfficial(o); v3OffLoad(); return null; };
