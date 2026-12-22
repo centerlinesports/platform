@@ -40,6 +40,7 @@
 - Custom court logo in the middle of each half: a round crest with your team name, a shield with your initials (your own colors), or your own uploaded logo
 - Players by position (S, OH, MB, OPP, L, DS) on two teams (Our team and Opponent to start) with automatic numbering (OH1, OH2…), optional roster names and jersey numbers, plus coaches, balls, a ball cart, cones and spot markers
 - Volleyball diagram lines: move (solid), shuffle (zigzag), approach (ends in a ring where the hitter jumps), block (ends in a T), serve (dash-dot), pass (dashed), set (dotted) and attack (double), with stop, pivot, or screen ends, in six colors; per-line start delay and speed
+- **Line / Free** switch: draw perfectly straight lines or freehand ones
 - Four line width buttons on the line bar, for the next line or a selected one
 - A grouped toolbar (People, Gear, Moving, Ball, Labels): each group is one button with a menu, and it keeps the last tool you used
 - Gear: a coach box, target mats, a block pad, an agility ladder and hurdles, plus a portable net (across or along the court) for side games

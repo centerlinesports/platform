@@ -5,7 +5,7 @@ import { isLineTool } from './constants.js';
 import { attachedPts, commit, finishDrawing, makeObj, pasteAt, pushUndo, snap, snapPt } from './edit.js';
 import { getView } from 'sport/markup.js';
 import { closeMenu, openSettings } from './menu.js';
-import { applyView, baseVB, refresh, renderCtx, renderLines, renderObjects, renderTools, renderUI } from './render.js';
+import { applyView, baseVB, isStraight, refresh, renderCtx, renderLines, renderObjects, renderTools, renderUI } from './render.js';
 import { KIND, SPORT, TERM } from 'sport/sport.js';
 import { board, canEdit, ctxEl, getSel, inMulti, lineById, objById, objLayer, world } from './state.js';
 import { save, touch } from './storage.js';
@@ -95,7 +95,8 @@ board.addEventListener('pointermove',e=>{
   if(!G.drag){ if(G.drawing&&e.pointerType==='mouse'){ G.drawing.cursor=p; renderUI(); } return; }
   if(G.drag.type==='draw'){
     if(!G.drag.moved&&dist(p,G.drag.start)>1.5) G.drag.moved=true;
-    if(G.drag.moved){ if(dist(p,G.drag.last)>=1.2){ G.drawing.points.push({x:p.x,y:p.y}); G.drag.last=p; } G.drawing.cursor=p; }
+    if(G.drag.moved&&isStraight()){ const P=G.drawing.points, n=G.drag.fresh?1:G.drag.n??=P.length; G.drawing.points=[...P.slice(0,n),{x:p.x,y:p.y}]; G.drawing.cursor=p; }
+    else if(G.drag.moved){ if(dist(p,G.drag.last)>=1.2){ G.drawing.points.push({x:p.x,y:p.y}); G.drag.last=p; } G.drawing.cursor=p; }
     renderUI(); return;
   }
   if(G.drag.type==='marq'){ if(dist(p,G.drag.start)>1){ G.drag.moved=true; G.drag.cur=p; renderUI(); } return; }
@@ -122,10 +123,10 @@ export function endDrag(e){
   const p=e.type==='pointercancel'?(d.last||d.start):toWorld(e);
   if(d.type==='draw'){
     if(!G.drawing) return;
-    if(d.moved){ G.drawing.points.push({x:p.x,y:p.y}); finishDrawing(true); return; }
+    if(d.moved){ if(isStraight()){ finishDrawing(false); return; } G.drawing.points.push({x:p.x,y:p.y}); finishDrawing(true); return; }
     if(!d.fresh){ const last=G.drawing.points[G.drawing.points.length-1];
       if(dist(p,last)<1.5){ if(G.drawing.points.length>=2) finishDrawing(false); }
-      else { G.drawing.points.push({x:R1(p.x),y:R1(p.y)}); renderUI(); renderCtx(); } }
+      else { G.drawing.points.push({x:R1(p.x),y:R1(p.y)}); const K=KIND[G.drawing.kind]; if(isStraight()&&G.drawing.points.length>=(K.bend||G.drawing.kind==='bank'?3:2)){ finishDrawing(false); return; } renderUI(); renderCtx(); } }
     return;
   }
   if(d.type==='marq'){

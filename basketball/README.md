@@ -40,6 +40,7 @@
 - Custom center court logo: a round crest with your team name, a shield with your initials (your own colors), or your own uploaded logo
 - Players by position (PG, SG, SF, PF, C, plus G and F) on two teams (Offense and Defense to start) with automatic numbering (G1, G2…), optional roster names and jersey numbers, plus coaches, balls, a ball rack, cones and spot markers
 - Basketball diagram lines: cut (solid), dribble (zigzag), slide (dotted), screen (ends in a T), pass (dashed), handoff (two bars across) and shot (double), with stop, pivot, or screen ends, in six colors; per-line start delay and speed
+- **Line / Free** switch: draw perfectly straight lines or freehand ones
 - Four line width buttons on the line bar, for the next line or a selected one
 - A grouped toolbar (People, Gear, Moving, Pass & shoot, Labels): each group is one button with a menu, and it keeps the last tool you used
 - Gear: chairs (stand-in screeners and defenders), a rebounder, contact pads, an agility ladder and hurdles, plus a hoop to place for side baskets

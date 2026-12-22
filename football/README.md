@@ -45,6 +45,7 @@
 - Custom midfield logo: a round crest with your team name, a shield with your initials (your own colors), or your own uploaded logo
 - Players by position (QB, RB, FB, WR, TE, OL, C, DL, LB, CB, S, K, P) on two teams (Offense and Defense to start) with automatic numbering (WR1, WR2…), optional roster names and jersey numbers, plus coaches, footballs, bags of balls, cones, markers and poles
 - Football play-diagram lines: route (solid), backpedal (dotted), ball carrier (thick), motion (zigzag), block (ends in a T), pass (dashed) and kick (double), with stop, pivot, or screen ends, in six colors; per-line start delay and speed for timed routes. Snaps and handoffs are short passes
+- **Line / Free** switch: draw perfectly straight lines or freehand ones
 - Four line width buttons on the line bar, for the next line or a selected one
 - A grouped toolbar (People, Gear, Running, Pass & kick, Labels): each group is one button with a menu, and it keeps the last tool you used, so one tap gets it back
 - Gear: tackling dummy, agility bag, two-man blocking sled, agility ladder and hurdle, plus a goalpost to place for kicking drills

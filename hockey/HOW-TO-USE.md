@@ -364,10 +364,13 @@ When it plays, the puck waits in the official's hand, then drops onto the dot (a
 ### How to draw
 1. Pick a line tool in the toolbar: **Skating** (Skate, With puck, Backward, Back + puck) or **Pass & shoot** (Pass, Board pass, Shot, One-timer, Rebound, Lane).
 2. In the options bar, tap **Color ▾** to pick a color, use **Step − / +** for the step number (see [Animation](#9-animation)), and tap **End ▾** to pick arrow, stop, pivot, or screen.
-3. Draw the line in one of two ways:
+3. Pick **Line** or **Free** at the start of the options bar (on an iPhone, two small icons). The app remembers your pick.
+   - **Line** draws a straight line. Drag from start to end, or tap both ends. Board pass, One-timer and Rebound take three taps, because they bend in the middle.
+   - **Free** follows your finger, and works in the two ways below.
+4. With **Free**, draw the line in one of two ways:
    - **Drag:** press and drag a curve with your finger, Pencil, or mouse. The line finishes when you let go and is smoothed automatically.
    - **Tap points:** tap where the line starts, then tap each point along the path. Tap **✓ Finish line**, or tap the last point again, to finish. The app draws a smooth curve through the points. Use **✕ Cancel** to throw the line away.
-4. The tool stays selected so you can draw the next line.
+5. The tool stays selected so you can draw the next line.
 
 ### Snapping
 - Start a line on a **player, coach, or puck** and it snaps to that item's center. That links the line to the item for animation.

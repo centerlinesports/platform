@@ -24,3 +24,22 @@ export async function lineWidth(page, ok) {
   await page.evaluate(() => { undo(); undo(); G.lineWidth = 1; G.selection = null; refresh(); });
   ok(await page.evaluate(() => G.drill.lines.length) === n, 'put back');
 }
+
+// ╱ Line / Free (render.js isStraight, input.js): a wobbly drag is straight in Line and curved in Free, two
+// taps draw a straight line, and the pick is remembered. Undoes its lines and goes back to Free.
+export async function lineShape(page, ok) {
+  const n = await page.evaluate(() => { closeDrawer(); G.selection = null; ACT.tool({ dataset: { v: 'skate' } }); return G.drill.lines.length; });
+  const r = await page.locator('#stage').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+  const wobble = async dy => { await page.mouse.move(x - 45, y + dy); await page.mouse.down(); await page.mouse.move(x - 15, y + dy + 25, { steps: 5 }); await page.mouse.move(x + 15, y + dy - 20, { steps: 5 }); await page.mouse.move(x + 45, y + dy, { steps: 5 }); await page.mouse.up(); };
+  const last = () => page.evaluate(() => ({ n: G.drill.lines.length, p: G.drill.lines[G.drill.lines.length - 1].points.length, open: !!G.drawing }));
+  ok(await page.evaluate(() => G.lineShape) === 'free', 'starts on Free');
+  await wobble(-30); let s = await last(); ok(s.n === n + 1 && s.p > 2, 'Free follows the finger: ' + JSON.stringify(s));
+  await page.click('#ctx .lsh [data-v=line]');
+  await wobble(0); s = await last(); ok(s.n === n + 2 && s.p === 2, 'Line is straight: ' + JSON.stringify(s));
+  await page.mouse.click(x - 45, y + 40); ok((await last()).open, 'first tap starts it'); await page.mouse.click(x + 45, y + 40);
+  s = await last(); ok(s.n === n + 3 && s.p === 2 && !s.open, 'the second tap finishes it: ' + JSON.stringify(s));
+  ok(await page.evaluate(() => localStorage.getItem(DBNAME + '.lineShape')) === 'line', 'remembered');
+  await page.click('#ctx .lsh [data-v=free]');
+  await page.evaluate(() => { undo(); undo(); undo(); ACT.tool({ dataset: { v: 'select' } }); });
+  ok(await page.evaluate(() => G.drill.lines.length) === n, 'put back');
+}
