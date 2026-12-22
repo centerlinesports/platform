@@ -740,7 +740,10 @@ for (const dev of DEVICES) {
       ok(Object.values(hands).every(d => d < .2), 'both hands within 0.2 ft of the stick (with the puck, without, backward): ' + JSON.stringify(hands));
       // 🦓 Officials: real human bodies, a man and a woman, armbands on the referee only, and the drawn official when a model can't load
       await page.evaluate(() => { drill.objects.push({ id: 'oft1', type: 'ref', x: 60, y: 30, num: 1 }, { id: 'oft2', type: 'linesman', x: 70, y: 30, num: 7 }); V3.offWho = { oft1: false, oft2: true }; V3.sig = ''; V3.dirty = true; V3.tick(); });
-      await page.waitForFunction(() => { V3.sig = ''; V3.dirty = true; V3.tick(); return ['oft1', 'oft2'].every(id => V3.objs.get(id) && V3.objs.get(id).real); }, null, { timeout: 20000, polling: 300 }).catch(() => {});
+      // Drawing is off while the models load: on a slow machine without a graphics card, each redraw holds up the page and the loading with it.
+      await page.evaluate(() => { V3.testDraw = V3.R.render; V3.R.render = () => {}; });
+      await page.waitForFunction(() => { V3.dirty = true; V3.tick(); return ['oft1', 'oft2'].every(id => V3.objs.get(id) && V3.objs.get(id).real); }, null, { timeout: 60000, polling: 300 }).catch(() => {});
+      await page.evaluate(() => { V3.R.render = V3.testDraw; delete V3.testDraw; });
       const offs = await page.evaluate(() => { const e = V3.objs.get('oft1'), f = V3.objs.get('oft2'), n = q => { let c = 0; q.g.traverse(m => { if (m.name === 'kit') c = m.geometry.index.count; }); return c; }; return [e.real && e.who.g, f.real && f.who.g, n(e) > 0 && n(f) > 0, !e.kit.num && !f.kit.num].join(); });
       ok(offs === 'm,w,true,true', 'officials are real human models, man and woman, no number: ' + offs);
       const drawn = await page.evaluate(async () => { const m = OR.m; OR.m = { failed: true }; for (let i = 0; i < 60; i++) { V3.sig = ''; V3.dirty = true; V3.tick(); const e = V3.objs.get('oft1'); if (e && e.official && !e.real) break; await new Promise(r => setTimeout(r, 200)); }
