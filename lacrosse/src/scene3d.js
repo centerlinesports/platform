@@ -34,7 +34,7 @@ const lx3Girls=()=>{ const w=lx3Who()[0]; return w==='x'?marks()==='girls':w==='
 const lx3Clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lx3Mix=(a,b,k)=>a+(b-a)*lx3Clamp(k,0,1);
 const lx3Turn=(a,b)=>((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; // the short way round from angle a to b
 // The ball is real size next to the players (2.5 in across): radius in feet, then in drill units.
-const LX3_BALLFT=.104, LX3_BALL=LX3_BALLFT*1.25*(SCENE3D.scale||1), LX3_BALLPX=2, LX3_BALLMAX=.3;
+export const LX3_BALLFT=.104, LX3_BALL=LX3_BALLFT*1.25*(SCENE3D.scale||1), LX3_BALLPX=2, LX3_BALLMAX=.3;
 // From far away a real-size ball is smaller than a dot, so it is never drawn smaller than LX3_BALLPX
 // screen pixels in radius (up to LX3_BALLMAX units). m is a ball of radius 1; k makes a trail thinner.
 function lx3BallFit(m,k=1){ m.onBeforeRender=(R,sc,cam)=>{ const T=V3.T, w=m.matrixWorld.elements, c=cam.matrixWorld.elements, pz=R.getSize({set(x,y){ this.y=y; return this; }}).y, d=Math.hypot(w[12]-c[12],w[13]-c[13],w[14]-c[14]);
