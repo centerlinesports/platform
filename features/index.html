@@ -65,6 +65,9 @@
     .shot { margin: 0; }
     .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 16px; background: #eef3f8; box-shadow: 0 14px 36px rgba(11,31,58,.1); }
     .shot figcaption { margin-top: 10px; color: var(--muted); font-size: .86rem; text-align: center; }
+    .shot-pair { display: grid; gap: 28px; }
+    .shot.devices { padding: clamp(18px, 3vw, 28px); border: 1px solid #c3dced; border-radius: 16px; background: linear-gradient(135deg, #e8f3fa, #d7e9f5); }
+    .shot.devices img { max-width: 320px; margin: 0 auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
     .feature .views { grid-column: 1 / -1; order: 3; }
     .views h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.1rem; }
     .feature .views ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -156,6 +159,8 @@
       .feature { grid-template-columns: 1fr; gap: 24px; }
       .feature.flip .copy { order: 0; }
       .feature .shot { order: -1; }
+      .shot-pair { display: contents; }
+      .shot-pair .shot:last-child { order: 1; }
       .free-band, .soon-list { grid-template-columns: 1fr; }
       .feature .views ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -386,7 +391,10 @@
           <li><strong>💬 Ask a question</strong><span class="d">Built-in help that answers from the how-to guide, even offline.</span><span class="tags"><span class="tag t-h">Hockey</span><span class="tag t-s">Soccer</span><span class="tag t-f">Football</span><span class="tag t-b">Basketball</span><span class="tag t-l">Lacrosse</span><span class="tag t-v">Volleyball</span><span class="tag t-r">Baseball</span><span class="tag t-g">Golf</span></span></li>
         </ul>
       </div>
-      <figure class="shot"><img src="../assets/features/everywhere.jpg" alt="The hockey planner on a Mac and on an iPhone showing the same practice plan" width="1200" height="792" loading="lazy"><figcaption>The same plan on a Mac and an iPhone.</figcaption></figure>
+      <div class="shot-pair">
+        <figure class="shot devices"><img src="../assets/devices-tall.svg" alt="The Center Line apps on an iPhone, an Android phone, an iPad and a laptop" width="360" height="576" loading="lazy"><figcaption>Every app, one tap away on your Home Screen.</figcaption></figure>
+        <figure class="shot"><img src="../assets/features/everywhere.jpg" alt="The hockey planner on a Mac and on an iPhone showing the same practice plan" width="1200" height="792" loading="lazy"><figcaption>The same plan on a Mac and an iPhone.</figcaption></figure>
+      </div>
     </section>
     </div>
 
