@@ -247,7 +247,7 @@ for (const dev of DEVICES) {
   await test(D, '🎬 Video tutorials: Help menu lists the hockey videos and plays the right size', async () => {
     await menuPick(page, 'help', 'tutorials');
     await page.waitForSelector('#modal .tutrow');
-    ok(/Create a drill and play it/.test(await page.textContent('#modal .tutlist')), 'tutorial listed');
+    ok(/Create a drill and play it/.test(await page.textContent('#modal .tutlist')) && !(await page.$('#modal [data-v^="of-"]')), 'tutorial listed, no officiating ones');
     await page.click('#modal .tutrow');
     const src = await page.getAttribute('#modal video', 'src');
     ok(src.replace(/^\.\.\//, "") === `tutorials/create-drill-${dev.viewport.width < 700 ? 'iphone' : 'mac'}.mp4`, src);
@@ -1330,6 +1330,10 @@ for (const dev of DEVICES) {
         for (const c of G.drill.calls || []) if (!(c.opts[c.ans] && c.why && c.after <= last && (!c.sig || signalById(c.sig)))) out.push(e.id + ' call'); }
       G.drill = keep; return out; });
     ok(!bad.length, bad.join(', '));
+    await p.click('#ofBar [data-act=tutorials]'); await p.waitForSelector('#modal .tutrow');
+    const tuts = await p.$$eval('#modal .tutrow', r => r.map(x => x.dataset.v));
+    ok(tuts.filter(x => x.startsWith('of-')).length === 9 && tuts[0] === 'of-start' && tuts.includes('create-drill') && !tuts.includes('playbook'), '🎬 officiating videos first, then the coach’s that apply: ' + tuts);
+    await p.click('#modal .tutrow'); ok(/tutorials\/of-start-mac\.mp4$/.test(await p.getAttribute('#modal video', 'src')) && await p.evaluate(async () => (await fetch(document.querySelector('#modal video').src, { method: 'HEAD' })).ok), 'the video is there'); await p.click('#modal .pri');
     await p.evaluate(() => { ACT.ofTrain({ dataset: { v: 'ofIcing' } }); speedMul = 4; });
     const right = [], plays = await p.evaluate(() => plan.drills.length); ok(plays >= 19, 'icing plan holds every icing play');
     for (let i = 0; i < plays; i++) {

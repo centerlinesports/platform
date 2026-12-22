@@ -389,6 +389,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.14',only:'hockey',items:()=>[
+    '🎬 <b>Officiating videos.</b> Hockey Officiating has its own short videos with a voice: getting started, icing and offside calls, Show me the call, adding your own call, working with 2, 3 and 4 officials, the signals and the rulebook quiz. Tap <b>🎬 Videos</b> in the Hockey Officiating box.']},
   {v:'2026.12.22.13',items:()=>[
     '🔎 Lots of plans? Past 10, the Plans panel gets a search box (names, dates, drills and notes) and sorts itself: what is coming up first, past practices folded by month.',
     '★ Star the plans you reuse and they stay near the top.',

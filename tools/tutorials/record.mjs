@@ -51,6 +51,13 @@ const server = http.createServer((req, res) => {
   });
 });
 
+// Playwright's Chromium can't play H.264, so the signal clips are handed over as VP9 (kept in .cache/)
+function vp9(f) {
+  const out = path.join(here, '.cache', 'vp9', path.basename(f, '.mp4') + '-' + Math.round(fs.statSync(f).mtimeMs) + '.webm');
+  if (!fs.existsSync(out)) { fs.mkdirSync(path.dirname(out), { recursive: true }); const tmp = out + '.' + process.pid + '.webm'; execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-c:v', 'libvpx-vp9', '-crf', '18', '-b:v', '0', '-g', '6', '-cpu-used', '5', '-an', tmp]); fs.renameSync(tmp, out); }
+  return out;
+}
+
 // ---------- narration ----------
 // what the voice should say for symbols the captions show
 const sayable = text => text.replace(/[⋯⋮]/g, 'the three dots').replace(/\s*→\s*/g, ', then ').replace(/[＋+](?=\s*\w)/g, 'plus ').replace(/⌘/g, 'Command ')
@@ -80,6 +87,16 @@ class Take {
   }
   // one video frame: advance the app's clock by 1/30 s, then screenshot
   async frame(ms = 1000 / FPS) {
+    // moving pictures the fake clock can't reach (<animate> in an SVG, a looping <video>): put them at this frame's
+    // time, before the app's own frame runs, so what it draws over them (the signals' arrows) matches. Each video starts from 0.
+    this.media = (this.media || 0) + ms / 1000;
+    await this.page.evaluate(async at => {
+      for (const s of document.querySelectorAll('svg')) if (s.querySelector('animate,animateTransform,animateMotion')) { s.pauseAnimations(); s.setCurrentTime(at); }
+      await Promise.all([...document.querySelectorAll('video')].map(v => new Promise(ok => {
+        if (!v.duration) return ok(); v.pause(); v.vtT0 ??= at;
+        v.addEventListener('seeked', ok, { once: true }); v.addEventListener('error', ok, { once: true }); v.currentTime = (at - v.vtT0) % v.duration;
+      })));
+    }, this.media);
     await this.page.clock.runFor(Math.round(ms));
     if (DRY) { this.frames.push({ dur: ms / 1000 }); return; }
     const file = path.join(this.work, `f${String(this.n++).padStart(5, '0')}.jpg`);
@@ -155,6 +172,17 @@ class Take {
       for (let i = 1; i <= n; i++) { const x = s.a.x + (s.b.x - s.a.x) * i / n, y = s.a.y + (s.b.y - s.a.y) * i / n; await this.page.mouse.move(x, y); await this.finger(x, y, { down: true }); await this.frame(); }
     }
     const e = pts[pts.length - 1]; await this.page.mouse.up(); await this.finger(e.x, e.y); await this.wait(0.3);
+  }
+  // scroll whatever box holds it until it is in the middle
+  async scrollTo(sel, sec = 1) {
+    const n = Math.max(2, Math.round(sec * FPS));
+    const [a, b] = await this.page.evaluate(sel => {
+      const e = document.querySelector(sel); let p = e.parentElement;
+      while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+      window.vtScroll = p = p || document.scrollingElement; const r = e.getBoundingClientRect(), q = p.getBoundingClientRect();
+      return [p.scrollTop, Math.max(0, Math.min(p.scrollHeight - p.clientHeight, p.scrollTop + r.top - q.top - (p.clientHeight - r.height) / 2))];
+    }, sel);
+    for (let i = 1; i <= n; i++) { const k = i / n, e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; await this.page.evaluate(y => { window.vtScroll.scrollTop = y; }, a + (b - a) * e); await this.frame(); }
   }
   // tap a field and type into it, a letter at a time
   async type(target, text) {
@@ -239,7 +267,7 @@ Style: Step,Inter,${dev.small},&H00B4A59B,&H00B4A59B,&H00000000,&H00000000,0,0,0
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,${assT(0)},${assT(total)},Head,,0,0,0,,CENTER | LINE SPORTS  ·  ${title.toUpperCase()}
+Dialogue: 0,${assT(0)},${assT(total)},Head,,0,0,0,,${dev.isMobile && title.length > 26 ? '' : 'CENTER | LINE SPORTS  ·  '}${title.toUpperCase()}
 ${scenes.map((s, i) => `Dialogue: 0,${assT(s.start)},${assT(s.end)},Say,,0,0,0,,${s.text}\nDialogue: 0,${assT(s.start)},${assT(s.end)},Step,,0,0,0,,${i + 1} / ${scenes.length}`).join('\n')}
 `;
   return { vtt, ass };
@@ -257,14 +285,16 @@ async function record(browser, script, sport, devName) {
   await ctx.route(`${SITE}/**`, async route => {
     const f = path.join(ROOT, decodeURIComponent(new URL(route.request().url()).pathname));
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });
+    if (/\/signals\/[\w-]+\.mp4$/.test(f)) return route.fulfill({ status: 200, contentType: 'video/mp4', body: fs.readFileSync(vp9(f)) });
     route.fulfill({ status: 200, contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
   const page = await ctx.newPage();
   await page.clock.install({ time: new Date('2026-12-21T16:00:00') });
+  await page.clock.pauseAt(new Date('2026-12-21T16:00:01'));   // only runFor() moves it: otherwise real time leaks in and a slow machine films drills too fast
   page.on('pageerror', e => console.warn('  page error:', e.message));
   page.on('dialog', d => d.accept());
   if (script.before) await script.before(page, devName);   // e.g. addInitScript before the app loads
-  await page.goto(`${SITE}/${sport}/${sport}.html`);
+  await page.goto(`${SITE}/${sport}/${sport}.html${script.page ? '?' + script.page : ''}`);   // page: 'officials' records hockey.html?officials
   let boot = 0; for (; boot < 200 && !(await page.evaluate(() => typeof db !== 'undefined' && db && db.plans.length > 0)); boot++) await page.clock.runFor(20);
   if (process.env.DEBUG) console.log('  booted after', boot * 20, 'ms of app time');
   const take = new Take(page, dev, devName, sport, work);
@@ -272,9 +302,11 @@ async function record(browser, script, sport, devName) {
   console.log(`● ${sport} / ${id}`);
   take.id = script.id; fs.mkdirSync(path.join(here, 'out', 'dry'), { recursive: true });
   if (script.setup) await script.setup(take);
+  const t0 = await page.evaluate(() => Date.now());
   try { await script.run(take, script.words ? script.words(sport) : {}); }
   catch (e) { await page.screenshot({ path: path.join(here, 'out', 'dry', `${sport}-${script.id}-${devName}-ERROR.png`) }).catch(() => {}); await ctx.close(); throw e; }
   await take.closeScene(); await take.hold(0.6);
+  if (process.env.DEBUG) console.log(`  app clock ${((await page.evaluate(() => Date.now())) - t0) / 1000} s, video ${take.t.toFixed(1)} s`);
   await take.shot?.();
   await ctx.close();
   if (DRY) { console.log(`  (dry) ${take.scenes.length} steps, ${take.t.toFixed(1)} s`); return null; }

@@ -46,6 +46,12 @@ just like a test, so a video can never quietly show an old screen.
   sport's own line names (`KIND`). Scripts marked `shared: true` (levels, Home Screen, sync, backups,
   parent page) are app-wide: recorded once in hockey, and `publish.mjs` lists hockey's files in every
   other sport (`../../hockey/tutorials/...`), so the repo keeps one copy.
+- **Hockey Officiating.** Scripts 22-30 (`_officials.mjs`) have `page: 'officials'`: they are recorded at
+  `hockey.html?officials` and listed in `hockey/tutorials/officials.json`, which that page reads instead
+  of `tutorials.json` (`G.tutFile`). `publish.mjs` adds the coach videos that apply to officials too.
+  The call trainer shuffles its plays, so `keepOrder` holds the order while filming.
+- **Moving pictures.** `<animate>` in an SVG and looping `<video>`s don't follow the fake clock, so
+  `frame()` sets each one to the frame's own time.
 - **Publishing.** `node publish.mjs --sport soccer,football` copies what is in `out/<sport>/` into
   `<sport>/tutorials/` and rewrites `tutorials.json`; `record.mjs --publish` calls it after recording.
 
