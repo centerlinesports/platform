@@ -50,6 +50,7 @@ import * as voice_ from '../../shared/planner/voice.js';
 import * as vary_ from '../../shared/planner/vary.js';
 import * as level_ from '../../shared/planner/level.js';
 import * as tutorials_ from '../../shared/planner/tutorials.js';
+import * as sidebar_ from '../../shared/planner/sidebar.js';
 import * as stats_ from '../../shared/planner/stats.js';
 import * as boot_ from '../../shared/planner/boot.js';
-for (const m of [g_, sport_, constants_, util_, data_, plays_, drills_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, installguide_, install_, season_, planlist_, tour_, bench_, landscape_, scene3d_, back_, review_, send_, playbook_, sound_, voice_, vary_, level_, tutorials_, stats_, boot_]) Object.assign(window, m);
+for (const m of [g_, sport_, constants_, util_, data_, plays_, drills_, samples_, storage_, state_, geometry_, markup_, draw_, ui_, highlight_, render_, edit_, input_, anim_, files_, video_, run_, people_, history_, library_, share_, parents_, menu_, ai_, gistsync_, sync_, actions_, installguide_, install_, season_, planlist_, tour_, bench_, landscape_, scene3d_, back_, review_, send_, playbook_, sound_, voice_, vary_, level_, tutorials_, sidebar_, stats_, boot_]) Object.assign(window, m);

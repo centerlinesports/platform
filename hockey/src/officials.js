@@ -87,11 +87,10 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
   // Each page lists its own plans.
-  const n=G.db.plans.filter(ofMine).length; document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
+  document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
-  const sum=$('#sumPlans'); if(sum&&G.db.plans.some(p=>p.officials)) sum.textContent=n+' plan'+(n===1?'':'s');
   ofRenderCalls(); });
 
 /* ---------------- 🙋 make the call: playing ---------------- */

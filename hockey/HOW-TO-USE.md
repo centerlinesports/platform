@@ -122,8 +122,23 @@ Prefer it out of the way all the time? Choose **⚙︎ Settings → Look → Pla
 
 On iPhone and an iPad held upright, the panel always slides in from **☰**.
 
-### Fold up a section
-The panel has three sections: **Practice plans**, **This plan** and **This drill**. Tap a section's name (▾) to fold it up and again to open it. A folded section shows a short summary, such as the plan's name or "2-on-1 rush · 12 min". The app remembers which sections you folded, on each device.
+### The panel's screens
+The panel shows one screen at a time. It opens on the practice you're working on, and the rink never moves.
+
+| Screen | What's on it | How to leave it |
+|---|---|---|
+| **All plans** | Every practice, as a **☰ List** or a **📅 Calendar**, with **＋ New plan**. The **Playbook** tab is here too. | Tap a plan to open it. |
+| **Your practice** | Its name, date and time, the drills in order, **＋ Add a drill**, and **▶︎ Run practice** at the bottom. | **‹ All plans** at the top, or **›** on a drill. |
+| **One drill** | Name, minutes, notes and the drill's settings. | **‹** and the practice's name at the top. The **‹ ›** buttons beside it go to the drill before or after. |
+
+- **Tap a drill's row** to put it on the rink. **Tap its ›** to open its screen as well.
+- **✎** beside the practice's name shows the **Name**, **Date** and **Start time** boxes. Tap it again to fold them away.
+- **Rows on a drill** (Step captions, Stations and setup, Lines and video link, More for this drill) say what is set. Tap a row to open it.
+- **In the Playbook** it works the same way: tap a play to draw it, tap its **›** for its call, formation, tags and notes, and tap **‹ Playbook** to go back to the list.
+- On Android, the Back button goes from a drill to its practice, then closes the panel.
+
+### See your practices on a calendar
+With 4 plans or more, the All plans screen has **☰ List** and **📅 Calendar** buttons. The calendar shows one month: days with a practice are shaded, blue ones are still ahead, and today has a blue outline. Tap a day to see just its practices, or **Whole month** to see them all again. **‹ ›** change the month and **Today** comes back. Plans with no date show only in the list. The app remembers List or Calendar on each device.
 
 ### Find a plan in a long list
 With more than 10 plans (a 📅 season counts as one), the list sorts itself into groups and gets a search box. With 10 or fewer it stays one plain list.
@@ -142,10 +157,10 @@ A starred plan or a season's practice is also under its date. On a Mac or PC, pr
 - **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies), or a **⭐ starter practice by age** (see below).
 - **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (45 min stations), **U10** (60 min skills), **U12** (60 min breakouts and rushes), **U14** (75 min team play), **U16 / HS** (75 min game pace) and **Adult** (60 min drop-in). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top (until the list gets long, see below), and each one shows its date, drill count, and total minutes.
-- **Name** and **Date** fields rename and date the current plan.
+- **✎** beside the practice's name opens its **Name**, **Date** and **Start time**.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
-- The **⋯** button on **This plan** has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
+- The **⋯** button beside the practice's name has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
 - **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
@@ -154,7 +169,7 @@ A starred plan or a season's practice is also under its date. On a Mac or PC, pr
 - **Delete plan** permanently removes it. You'll be asked to confirm.
 
 ### Drills
-- **＋ Drill** adds a new drill at the end of the plan.
+- **＋ Add a drill** opens three choices: **📚 From the library**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
 - **✨ AI** describes a drill in plain words (typed or spoken) and AI draws it. Optional; see [Describe a drill with AI](#18-describe-a-drill-with-ai-optional).
 - **📚 Library** opens your drill library to add a saved drill to the plan (see [Drill library](#11-drill-library)).
 - Tap a drill to open it, or use the drill menu at the top of the screen.
@@ -274,8 +289,8 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 |---|---|---|
 | **Player** | Colored circle with a label (F1, D2, G1…) | Color shows the team. See the next section. |
 | **Coach** | Dark square labeled **CO** | A second coach is CO2, and so on. |
-| **Referee** | Black-and-white striped circle with an orange armband | Like an NHL referee. It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
-| **Linesman** | Striped circle with a white center and **L** | Linesmen wear no armband. It can skate along a line like a player. |
+| **Referee** | Head and shoulders of an official: black helmet, half shield, striped sweater and **orange armbands** | It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
+| **Linesman** | The same, with **no armbands** | It can skate along a line like a player. |
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
 | **Training** (in Gear) | Tire, stick, or bumper | Pick which in the options bar. Turn or resize it with Transform. |
@@ -313,7 +328,7 @@ Open **⋯ → 👥 Team & lines** (or **⚙︎ Settings → 👥 Teams → Open
 3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (F1), Jersey number (17), Number + position (17F, 4D, 30G), or any of these with the first name below. Number + position takes F, D or G from the player's roster position (C, LW and RW count as F; LD and RD as D), or from the drill's role when the roster has none. Players with no roster name keep the plain label (F1).
 4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
-   - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
+   - In the Plans panel, tap the drill's **› → More for this drill → 👥 Assign roster names** to name every unnamed player in the drill, in roster order.
    - Use your lines (below).
 
 Renaming a player in the roster updates them everywhere. Names are kept on this device and in your own full exports; drill and plan links never include them, and parent links only when you turn names on.
@@ -324,10 +339,10 @@ In **👥 Team → Lines**, set up 4 forward lines (LW, C, RW), 3 D pairs (LD, R
 - A yellow note lists anyone in your lines who is marked away for the open practice.
 - **Clear all** empties every line.
 
-**Put a line on a drill:** in the Plans panel under **This drill**, tap **🏒 Use lines**, pick a forward line, a D pair and a goalie, and tap **Use**. Each player in the drill gets a name by the position on it: LW, C and RW from the forward line (players marked F or W take any forward spot), LD and RD (or D) from the D pair, and G from the goalie. The drill remembers which lines it uses, so when you change your lines, its names change too. Run practice **📝 Notes** list who is on each line.
+**Put a line on a drill:** in the Plans panel, tap the drill's **›**, open **Lines and video link**, tap **Use lines**, pick a forward line, a D pair and a goalie, and tap **Use**. Each player in the drill gets a name by the position on it: LW, C and RW from the forward line (players marked F or W take any forward spot), LD and RD (or D) from the D pair, and G from the goalie. The drill remembers which lines it uses, so when you change your lines, its names change too. Run practice **📝 Notes** list who is on each line.
 
 ### Video link
-Under **This drill** in the Plans panel, paste a **Video link** (YouTube or any link that starts with https://). **▶︎ Watch the video** opens it. It also shows in Run practice notes, and it goes along in drill, plan and parent links.
+On the drill's screen (its **›** in the Plans panel), open the row with **Video link** and paste a link (YouTube or any link that starts with https://). **▶︎ Watch the video** opens it. It also shows in Run practice notes, and it goes along in drill, plan and parent links.
 
 ---
 
@@ -438,7 +453,7 @@ With **Select** chosen, press on an empty part of the rink and drag to draw a re
 ### Undo and other tools
 - **Undo / Redo** in the toolbar keep up to 150 changes per drill. Each drill keeps its own history while the app is open, so you can switch drills and still undo. Closing the app clears it.
 - **Delete** in the toolbar removes whatever is selected.
-- **☰ → This drill → 🧹 Clear drill** (or **⌫ Erase drawing** in the snapshot bar) removes everything from the drill. You can undo it.
+- **☰ → the drill's › → More for this drill → 🧹 Clear drill** (or **⌫ Erase drawing** in the snapshot bar) removes everything from the drill. You can undo it.
 
 ---
 
@@ -472,7 +487,7 @@ Set the step for **new lines** with the **Step − / +** control in the options 
 Movement is roughly lifelike. Backward skating is slowest, then carrying the puck, then forward skating; passes are much faster and shots are fastest. Each step lasts as long as its slowest line, including any **Start +** delay. Select a line to give it a delay or make it slower or faster.
 
 ### Captions
-If the drill has step captions (Plans panel → This drill), the caption for the current step shows at the bottom of the rink while the drill plays.
+If the drill has step captions (the drill's **›** → Step captions), the caption for the current step shows at the bottom of the rink while the drill plays.
 
 ### Animation controls
 
@@ -664,14 +679,14 @@ The app comes with 21 ready-made hockey drills, all drawn and animated, with coa
 In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap an age tag such as **U8** to see the drills that suit it. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
 ### Save a drill
-1. Open the drill, then in the Plans panel tap **📚 Save to library**.
+1. Open the drill, then in the Plans panel tap its **› → More for this drill → 📚 Save to library**.
 2. Check the name, and tap tags to describe it (Skating, Breakouts, U12, Half ice…). Type your own tag and tap **Add** for anything else.
 3. Tap **Save**.
 
 If the drill came from the library, you can **Update library copy** or **Save as new**.
 
 ### Use a saved drill
-1. Tap **📚 Library** (next to **＋ Drill** in the Plans panel, or in **⋯**), then the **📚 Library** tab.
+1. Tap **📚 Library** (**＋ Add a drill → 📚 From the library** in the Plans panel, or in **⋯**), then the **📚 Library** tab.
 2. Search by words, or tap tags to narrow the list. Each drill shows a small picture.
 3. Tap **＋ Add to plan**. The drill is copied into the current plan just after the drill you're on, and opens.
 
@@ -691,7 +706,7 @@ The **🌐 Exchange** tab in the library holds drills that coaches everywhere ha
 The exchange needs the internet the first time. After that the last copy you saw opens offline too. **↻ Reload the list** at the bottom fetches the newest drills.
 
 **Share one of yours**
-1. Open the drill, then in the Plans panel (☰ → This drill) tap **🌐 Share to exchange** (or **⋯ → Share a drill → 📤 Share to the exchange**).
+1. Open the drill, then in the Plans panel tap its **› → More for this drill → 🌐 Share to exchange** (or **⋯ → Share a drill → 📤 Share to the exchange**).
 2. Check the name and the notes (what it teaches and how to run it), and tap the age groups and skills it fits.
 3. Add your name and team if you'd like them shown (both optional).
 4. Tick the box to confirm it's your own drill and OK to list for free, then tap **Share**.
@@ -795,7 +810,7 @@ Back up now and then with **Export all plans**, saved to iCloud Drive or your Ma
 
 ### 📤 Send to team: link, PDF or video
 Send today's practice to your players before they arrive, by text, email or a team chat:
-1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** on **This plan → 📤 Send to team**).
+1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** beside the practice's name → **📤 Send to team**).
 2. Pick how players get it:
    - **🔗 Link:** opens in any browser and plays every drill. Nothing to download. (The same link as Share plan link, below.)
    - **📄 PDF:** the whole plan on one page with diagrams, times and notes (the same file as 📄 Practice as PDF). Easy to print.
@@ -810,7 +825,7 @@ Making the video plays each drill once while it records, so it takes about as lo
 
 ### Share a whole plan by link
 Send a whole practice to another coach, an assistant, or your players, with no file and no account:
-1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** on **This plan → 🔗 Share plan link**).
+1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** beside the practice's name → **🔗 Share plan link**).
    - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
    - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
 2. Whoever opens the link sees the practice in any browser (iPhone, iPad, Mac, Android, Windows): the plan name, every drill with a small picture, and the minutes.
@@ -848,7 +863,7 @@ What families see: the team name and your message, then each practice with its d
 
 ### Snapshot bar (PNG, PDF, Erase)
 The bar just above the animation controls holds:
-- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Center Line Sports** logo at the top right, the drill's **name** as the title with a navy rule, the rink drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
+- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Center Line Sports** logo at the top right, the drill's **name** as the title with a navy rule, the rink drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → the drill's › → Stations and setup).
 - **⌫ Erase drawing**: clears the whole drill: players, objects, and lines. It only appears once something is on the rink. It asks before erasing, and **Undo** brings everything back.
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
@@ -1044,12 +1059,12 @@ The drill opens as a **draft** on the rink and plays once so you can watch it. T
 | **↻ Try again** | Asks for a fresh version of the same description. |
 | **Discard** | Removes the draft and goes back to the drill you were on. |
 
-Open it with **⋯ → ✨ AI tools → Describe a drill** or **✨ AI** next to **＋ Drill** in the Plans panel. The new drill goes right after the drill you were on.
+Open it with **⋯ → ✨ AI tools → Describe a drill** or **＋ Add a drill → ✨ Describe it to AI** in the Plans panel. The new drill goes right after the drill you were on.
 
 **Speak instead of typing:** tap **🎤 Speak** and talk; tap **■ Stop** when you're done. On iPhone and iPad you can also tap the 🎙 mic on the keyboard. Say who starts where, where they go, who passes to whom, and who shoots. Tip: on a Mac, ⌘+Return draws it.
 
 ### Change any drill by saying how
-Open any drill, then tap **☰ → This drill → ✨ Change with AI** (or **⋯ → ✨ AI tools → Change this drill**). Say what to change, for example *add a defenseman who gaps up, or make it 3-on-2*, and tap **✨ Change it**. AI changes the drill in place: same spot in the plan, same library link and stations, and players it keeps keep their roster names. A bar then offers:
+Open any drill, then tap **☰ → the drill's › → ✨ Change with AI** (or **⋯ → ✨ AI tools → Change this drill**). Say what to change, for example *add a defenseman who gaps up, or make it 3-on-2*, and tap **✨ Change it**. AI changes the drill in place: same spot in the plan, same library link and stations, and players it keeps keep their roster names. A bar then offers:
 
 | Button | What it does |
 |---|---|
@@ -1116,7 +1131,7 @@ Each practice is a normal plan with its date filled in, so Run practice, print, 
 ### From a photo or screenshot of a drill
 In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take a photo of a whiteboard or paper or pick one (including a screenshot from a book, a video or another app); on a Mac, choose an image file. Add a note if the sketch leaves something out (*the O is a defenseman*, *shoot on the right net*), then tap **✨ Draw it**. AI:
 - **draws it** on the rink as an animated drill (a draft to Keep, Change, Try again or Discard), and
-- **writes what the drill does** in the drill's notes (☰ → This drill → Notes): the setup, who skates where, the passes and the shot, then a few coaching points.
+- **writes what the drill does** in the drill's notes (☰ → the drill's › → Notes): the setup, who skates where, the passes and the shot, then a few coaching points.
 
 It reads the usual symbols: X, O or letters for skaters, G for the goalie, a solid line for skating, a wavy line for skating with the puck, a dashed line for a pass, C-cuts or a zigzag for skating backward (with dots when they carry the puck), and a double arrow for a shot. The photo is shrunk on your device before it's sent (it costs about the same as a typed drill) and is not saved anywhere. If the picture isn't a drill diagram, you'll see a message instead of a drill.
 
@@ -1277,23 +1292,25 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 @video tutorials/of-start
 
 ### Officiating drills
-**＋ New plan** has 21 plans: 5 for the ice and 16 for making calls. The **📚 Library** has each drill on its own. The 47 drills for the ice are in these plans:
+**＋ New plan** has 22 plans: 5 for the ice and 17 for making calls. The **📚 Library** has each drill on its own. The 50 drills for the ice are in these plans:
 
 - **Officials clinic** (8): warm-up, goal line movement, offside, face-offs, icing, no icing, the rush, and reporting a penalty
-- **Skating and teamwork** (10): stops, turns, the puck hand-off, line changes
-- **Working with 2, 3 or 4 officials** (10 each): face-offs, the rush, offside, icing, delayed penalty, goal, penalty shot and a scrum. The drills for four officials follow an older manual (2011), so check them with your supervisor.
+- **Skating and teamwork** (11): stops, turns, the puck hand-off, line changes, face-off line-up and ejection
+- **Working with 2, 3 or 4 officials** (12, 10 and 10): face-offs, the rush, offside, icing, delayed penalty, goal, penalty shot and a scrum. With 2 officials there is also a delayed offside with tag-up and an intentional offside. The drills for four officials follow an older manual (2011), so check them with your supervisor.
+
+**Find drills by manual.** Every drill and play has a tag for the USA Hockey officials manual that teaches it: **Basic manual**, **Intermediate manual**, **Advanced manual** or **Four-official manual**. **Rulebook** means the manuals don't cover it and it comes from the rulebook or casebook. Tap a tag in the 📚 Library to see only those.
 
 On the rink, **R** is a referee and **L** a linesman, with a number when there are two.
 
 ### Make the call
 @video tutorials/of-icing
 
-191 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
+199 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
-- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16).
+- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8).
 - Each plan plays in a new order every time, keeps score, and lists the ones you missed. **🙋 Icing calls** and **🙋 Offside calls** in the box start those two right away.
 - **Face-off spots:** tap the spot on the rink, or tap **Pick from a list**.
-- **Add a question to your own drill:** in **This drill**, tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
+- **Add a question to your own drill:** on the drill's screen (its **›** in the Plans panel), open **Captions and calls** and tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
 - Pressing **▶︎ Play** while a question is up skips it.
 - Questions are saved with your plans and backups.
 - **Sharing:** when you share a drill or plan that has questions, you choose: **🙋 With the questions** or **▶︎ Only the drill**. **📤 Send to team** has a tick box for it. The 🌐 drill exchange does not carry questions.
@@ -1303,18 +1320,27 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 
 Tap **👁 Show me the call** and the same plays run without a question: the officials make the call.
 
-- **Offside:** the linesman blows the whistle, points to the blue line, then to the face-off spot.
+- **Offside:** the linesman blows the whistle and points to the face-off spot. Then one linesman goes to the spot, while the other brings the puck, hands it over and hustles to the blue line.
+- **A center sent out of a face-off:** if the players behind the linesman move too early, the partner blows the whistle and points to the end that team defends. In front, the linesman with the puck points, without a whistle. Then you hear “Blue, you’re out.”
 - **A possible icing:** the back linesman calls “Icing!” and raises an arm, with a short close-up. If the front linesman waves it off (“No!”), the back linesman’s arm comes down and play goes on.
 - **Icing:** the front linesman blows the whistle with an arm up. One linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
 - **Penalties:** the referee skates to the penalty bench, the view moves in close for the signal, and a voice reads out the call, like "Red, number 24. Two minutes, hooking."
-- **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In ten plays there is nothing to signal, so you just see the answer.
+- **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In eleven plays there is nothing to signal, so you just see the answer.
 - **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing.
 - The voice is your device's own. Turn the sound up, and on an iPhone check the silent switch.
+
+### The release signal
+
+After an end-zone face-off, the linesman who dropped the puck pauses to read the play, then skates backward to just outside the blue line. There, one arm goes **out and diagonally down: the arm closest to center ice**. It tells the partner, who has been holding the blue line, that the line is covered. The partner then backs into the neutral zone, halfway to the red line.
+
+- See it in **Face-off station**, **3 officials: end-zone face-off** and **4 officials: end-zone face-off**, and after a waved-off icing in **Calling no icing**.
+- In 🧊 3D the linesman gives the signal. On the flat rink you see an arrow and the word **Release**.
+- **Your own drills get it too.** Draw one linesman backward from the end zone to just outside the blue line, and the other linesman from that blue line toward the red line in the next step. A start delay of 1 second on the partner's line gives time to see the signal.
 
 ### Signals
 @video tutorials/of-signals
 
-**✋ Signals** shows a real-looking referee or linesman giving each of the 28 signals, with how to do it.
+**✋ Signals** shows a real-looking referee or linesman giving each of the 29 signals, with how to do it.
 
 - **➰ Arrows: On / Off** shows or hides orange arrows that follow the hands. It is remembered on this device.
 - **Tap a signal** to pause it, and tap again to play.
@@ -1326,7 +1352,10 @@ Tap **👁 Show me the call** and the same plays run without a question: the off
 ### Rulebook quiz
 @video tutorials/of-quiz
 
-**📖 Rulebook quiz** has 111 questions in seven parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, and conduct and delay. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
+**📖 Rulebook quiz** has 134 questions in nine parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, and face-offs and before the game. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
+
+### Pre-game checklist
+**☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. Your ticks stay on this device until you tap **↺ Start over**.
 
 ### Where the rules come from
 Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.

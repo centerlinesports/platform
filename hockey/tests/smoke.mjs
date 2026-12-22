@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
+import { sidePanel } from '../../shared/planner/tests/side-panel.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -215,6 +216,10 @@ for (const dev of DEVICES) {
     const c = await stageCenter(page);
     const before = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
     for (const [t, dx] of [['ref', -60], ['linesman', -30]]) { await pickTool(page, t); await page.mouse.click(c.x + dx, c.y + 40); }
+    // Each has our own icon, the size of a player: orange armbands on the referee only, upright, with its tag under it.
+    const offs = await page.evaluate(() => { const at = o => document.querySelector(`#stage [data-oid="${o.id}"]`), by = t => drill.objects.find(o => o.type === t), r = at(by('ref')), l = at(by('linesman')), m = objMarkup({ id: 'x', type: 'linesman', tag: 'L1' }, 0, 0, { rot: 90 });
+      return { r: r.innerHTML.includes('#f26a1b'), l: l.innerHTML.includes('#f26a1b'), h: r.getBBox().height, up: /rotate\(-90\).*>L1</.test(m), big: /undefined|NaN/.test(r.outerHTML + l.outerHTML + m) }; });
+    ok(offs.r && !offs.l && offs.h > 5 && offs.h < 11 && offs.up && !offs.big, 'official icons ' + JSON.stringify(offs));
     const drag = async (kind, pts) => { await pickTool(page, kind); await page.mouse.move(c.x + pts[0][0], c.y + pts[0][1]); await page.mouse.down();
       for (let i = 1; i < pts.length; i++) for (let j = 1; j <= 6; j++) await page.mouse.move(c.x + pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * j / 6, c.y + pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * j / 6);
       await page.mouse.up(); };
@@ -858,11 +863,13 @@ for (const dev of DEVICES) {
     ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'data' && !!document.querySelector('.pane.on #syncBox')), 'old Sync tab opens Data & sync');
     await page.evaluate(() => closeModal());
     ok(await page.evaluate(() => !!document.querySelector('#drawer [data-act=clearDrill]')), 'Clear drill in This drill');
-    const dt = await page.evaluate(() => { const r = document.querySelector('#pStart').getBoundingClientRect(), d = document.querySelector('#drawerBody').getBoundingClientRect(); return r.width > 0 ? r.right <= d.right + 1 : true; });
-    ok(dt, 'Start time box is not cut off');
+    const dt = await page.evaluate(() => { sideGo('plan'); planEdit(true); const r = document.querySelector('#pStart').getBoundingClientRect(), d = document.querySelector('#drawerBody').getBoundingClientRect(); return r.width > 0 ? r.right <= d.right + 1 : true; });
+    ok(dt, 'Start time box is not cut off'); await page.evaluate(() => planEdit(false));
   });
 
-  await test(D, 'Plans panel: sections fold, plan ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋', async () => {
+  await test(D, 'Plans panel: one screen at a time, calendar', async () => { await sidePanel(page, ok); });
+
+  await test(D, 'Plans panel: plan ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋', async () => {
     if (!(await page.evaluate(() => matchMedia('(min-width:1100px)').matches || document.querySelector('#drawer').classList.contains('open')))) { await page.click('#btnMenu'); await page.waitForTimeout(350); }
     const names = () => page.evaluate(() => plan.drills.map(d => d.name));
     const start = await names();
@@ -874,19 +881,17 @@ for (const dev of DEVICES) {
     const moved = await names();
     ok(moved[moved.length - 1] === start[0], 'dragged the first drill to the end: ' + moved);
     await page.evaluate(() => { const d = plan.drills.pop(); plan.drills.unshift(d); renderDrillList(); }); // put it back
+    await page.waitForTimeout(450); // the list ignores clicks just after a drag
+    await page.click('#drillList .ditem.on .goin'); // its › opens the drill's screen
     const m0 = await page.evaluate(() => drill.minutes);
     await page.click('#drawer [data-act=minStep][data-v="1"]');
     ok(await page.evaluate(() => drill.minutes) === m0 + 1, 'minutes +1');
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
+    await page.click('#sideNav .bk');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
     ok(JSON.stringify(acts) === JSON.stringify(['sendTeam', 'sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
-    await page.click('#drawer .csh[data-v=plan]');
-    ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
-    ok(await page.isVisible('#sumPlan'), 'folded section shows a summary');
-    await page.click('#drawer .csh[data-v=plan]');
-    ok(await page.isVisible('#pName'), 'and opens again');
     if (await page.isVisible('#btnCloseDrawer')) await page.click('#btnCloseDrawer');
   });
 
@@ -1356,7 +1361,7 @@ for (const dev of DEVICES) {
         for (const c of G.drill.calls || []) if (!(c.opts[c.ans] && c.why && c.after <= last && (!c.sig || signalById(c.sig)))) out.push(e.id + ' call'); }
       G.drill = keep; return out; });
     ok(!bad.length, bad.join(', '));
-    await p.click('#ofBar [data-act=tutorials]'); await p.waitForSelector('#modal .tutrow');
+    await p.evaluate(() => sideGo('plans')); await p.click('#ofBar [data-act=tutorials]'); await p.waitForSelector('#modal .tutrow');
     const tuts = await p.$$eval('#modal .tutrow', r => r.map(x => x.dataset.v));
     ok(tuts.filter(x => x.startsWith('of-')).length === 9 && tuts[0] === 'of-start' && tuts.includes('create-drill') && !tuts.includes('playbook'), '🎬 officiating videos first, then the coach’s that apply: ' + tuts);
     await p.click('#modal .tutrow'); ok(/tutorials\/of-start-mac\.mp4$/.test(await p.getAttribute('#modal video', 'src')) && await p.evaluate(async () => (await fetch(document.querySelector('#modal video').src, { method: 'HEAD' })).ok), 'the video is there'); await p.click('#modal .pri');
@@ -1401,8 +1406,15 @@ for (const dev of DEVICES) {
       const blow = [.13, .4].map(w => foBlow({ w })), wd = [...OFFICIAL_DRILLS, ...CALL_DRILLS].filter(e => e.drill.lines.some(l => l.kind === 'drop')).map(e => { G.drill = clone(e.drill); G.A = null; animInit(); const k = G.A.steps.flatMap((s, i) => stepEvents(G.A.steps, i)).filter(x => x.name === 'refTweet').length; return k === G.drill.lines.filter(l => l.kind === 'drop' || l.snd && l.snd[1] === 'refTweet').length && !G.hooks.lead(); });
       if (blow[0] < .95 || blow[1] > .01 || !wd.length || wd.includes(false)) bad.push('ready whistle ' + JSON.stringify([blow, wd]));
       for (const k of ['stopup', 'delayed', 'armref', 'stopref']) { const q = SG_POSE[k].keys.at(-2)[1]; if (!(q.R.h[1] > 2 && q.L.h[1] < 1.2)) bad.push(k + ' is given with the wrong hand'); }
+      // The release: only where a linesman comes back to the blue line and the partner then leaves it, with the arm closest to center ice.
+      const rel = {}; for (const e of [...OFFICIAL_DRILLS, ...CALL_DRILLS]) { G.drill = clone(e.drill); G.A = null; animInit(); const r = releasesOf(G.A.steps); if (r.length) rel[e.id] = r.map(x => [G.drill.objects.find(o => o.id === x.id).tag, G.drill.objects.find(o => o.id === x.partner).tag, x.step + 1, x.arm]).join(); }
+      if (JSON.stringify(rel) !== JSON.stringify({ 'of-faceoff': 'L1,L2,4,releaseL', 'of-noicing': 'L1,L2,4,release', 'of-3faceoff': 'L1,L2,4,releaseL', 'of-4faceoff': 'L1,L2,4,releaseL', 'of-eject': 'L1,L2,7,releaseL' })) bad.push('release ' + JSON.stringify(rel));
       return { n, bad }; });
-    await q.close(); ok(acts.n === 191 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    await q.close(); ok(acts.n === 199 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    // The USA Hockey manual each drill comes from is one of its tags; the pre-game checklist keeps its ticks; a center sent out of a face-off hears it once.
+    const ex = await p.evaluate(() => { const bad = [], all = [...OFFICIAL_DRILLS, ...CALL_DRILLS]; for (const e of all) if (e.tags.filter(t => OF_LEVELS.includes(t)).length !== 1) bad.push(e.id); for (const l of OF_LEVELS) if (!all.some(e => e.tags.includes(l))) bad.push(l);
+      ACT.pgOpen(); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPregame).join() !== 'kit' || !/^1 of 15/.test(document.querySelector('#pgN').textContent)) bad.push('tick'); ACT.pgOpen(); if (document.querySelector('.pgi').getAttribute('aria-checked') !== 'true') bad.push('kept'); ACT.pgClear(); if (document.querySelector('.pgi[aria-checked=true]')) bad.push('clear'); closeModal();
+      const q = OF_QUIZ.flatMap(x => x[2]); if (OF_QUIZ.some(x => x[2].length < 10) || q.some(x => x.length !== 5 || x[2].includes(x[1])) || new Set(q.map(x => x[0])).size !== q.length) bad.push('quiz'); return bad; }); ok(!ex.length, 'manual tags, checklist, quiz: ' + ex);
     // 🔗 A shared play: the questions go along only when asked for, and somebody else's text comes out clean.
     const sh = await p.evaluate(async () => { const bad = []; for (const e of CALL_DRILLS) { const w = await readDrillCode(await drillLink(e.drill, true)), o = await readDrillCode(await drillLink(e.drill)); if (JSON.stringify(w.calls) !== JSON.stringify(e.drill.calls) || o.calls) bad.push(e.id); }
       const d = clone(CALL_DRILLS[0].drill); d.calls = [{ after: 1, q: '<img src=x>', opts: ['A"', 'B'], ans: 1, why: '', sig: 'x', show: 'pen' }]; const c = (await readDrillCode(await drillLink(d, true))).calls[0]; if (/[<>"]/.test(c.q + c.opts) || c.show || c.sig || c.ans !== 1) bad.push('clean');
@@ -1647,16 +1659,16 @@ for (const dev of DEVICES) {
     // Hockey opens on Plans (PLAYBOOK.first is false); the Playbook is the second tab
     let s = await p.evaluate(() => ({ book: !!plan.book, tabs: [...document.querySelectorAll('.pbtabs button')].map(b => b.textContent.trim()), books: db.plans.filter(x => x.book).length }));
     ok(!s.book && s.books === 1 && /Plans/.test(s.tabs[0]) && /Playbook/.test(s.tabs[1]), JSON.stringify(s));
-    await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
     s = await p.evaluate(() => ({ plays: plan.drills.length, list: document.querySelectorAll('#pbList .pbi').length, calls: plan.drills.map(d => d.call), inPlans: [...document.querySelectorAll('#planList .pitem')].some(e => /Playbook/.test(e.textContent)) }));
     ok(s.plays === 12 && s.list === 12 && s.calls.includes('PP1') && s.calls.includes('PK1') && !s.inPlans, JSON.stringify(s));
     // Tag filter
-    await p.click('#pbChips [data-v="Penalty kill"]');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbChips [data-v="Penalty kill"]');
     const pk = await p.evaluate(() => [...document.querySelectorAll('#pbList .pbi b')].map(b => b.textContent));
     ok(pk.length === 2 && pk.every(n => /Box|Diamond/.test(n)), pk.join(','));
-    await p.click('#pbChips [data-v=""]');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbChips [data-v=""]');
     // New play: sides are 5 on 5 / Power play / Penalty kill
-    await p.click('#pbSec [data-act=pbNew]');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbSec [data-act=pbNew]');
     const sides = await p.evaluate(() => [...document.querySelectorAll('#modal .pbseg button')].map(b => b.textContent));
     ok(sides.join('|') === '5 on 5|Power play|Penalty kill', sides.join('|'));
     await p.click('#modal .pbseg [data-v=special]');
@@ -1666,18 +1678,18 @@ for (const dev of DEVICES) {
     // Flip mirrors top to bottom and swaps Right/Left in the name
     await p.evaluate(() => { drill.name = 'Right side overload'; });
     const before = await p.evaluate(() => ({ y: drill.objects.map(o => o.y), n: plan.drills.length }));
-    await p.click('#pbPlay [data-act=pbFlip]');
+    await p.evaluate(() => sideGo('drill')); await p.click('#pbPlay [data-act=pbFlip]');
     const after = await p.evaluate(() => ({ name: drill.name, y: drill.objects.map(o => o.y), n: plan.drills.length }));
     ok(after.n === before.n + 1 && after.name === 'Left side overload' && after.y.every((y, i) => Math.abs(y - (85 - before.y[i])) < .02), JSON.stringify(after.name));
     // Add a play to a practice: a linked period in Plans
-    await p.click('#pbList .pbi >> nth=0');
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbList .pbi >> nth=0');
     const playId = await p.evaluate(() => drill.id);
-    await p.click('#pbPlay [data-act=pbAdd]'); await p.click('#modal [data-act=pbAddGo]');
-    await p.click('.pbtabs [data-v=prac]');
+    await p.evaluate(() => sideGo('drill')); await p.click('#pbPlay [data-act=pbAdd]'); await p.click('#modal [data-act=pbAddGo]');
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=prac]');
     s = await p.evaluate(() => ({ book: !!plan.book, plays: drill.plays, badge: !!document.querySelector('#drillList .ditem.on .pbadge') }));
     ok(!s.book && s.plays && s.plays[0] === playId && s.badge, JSON.stringify(s));
     // Print
-    await p.click('.pbtabs [data-v=book]');
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=book]');
     await p.evaluate(() => { window.print = () => {}; });
     for (const m of ['band', 'pics', 'sheet']) { await p.evaluate(m => ACT.pbPrintGo({ dataset: { v: m } }), m);
       ok(await p.evaluate(m => document.querySelector(m === 'sheet' ? '#printArea .cs section' : '#printArea .wb') !== null, m), 'print ' + m); }

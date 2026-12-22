@@ -70,6 +70,7 @@ import '../../shared/planner/voice.js';
 import '../../shared/planner/vary.js';
 import '../../shared/planner/level.js';
 import '../../shared/planner/tutorials.js';
+import '../../shared/planner/sidebar.js';
 import '../../shared/planner/stats.js';
 import '../../shared/planner/boot.js';
 import { startPlanner } from '../../shared/planner/boot.js';

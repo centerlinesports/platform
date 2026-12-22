@@ -22,7 +22,7 @@ import { ACT } from './actions.js';
 import { DRILL_KEYS, blankDrill, drillExtra, newDrill, newPlan, saveSettings, setDrillExtra } from './data.js';
 import { closeDrawer, isNarrow, resetEditor } from './files.js';
 import { closeModal, openModal } from './menu.js';
-import { renderAll } from './render.js';
+import { GO_ICON, renderAll } from './render.js';
 import { modal } from './state.js';
 import { save, saveNow, touch } from './storage.js';
 import { AI_PACK, SPORT, TERM } from 'sport/sport.js';
@@ -216,19 +216,17 @@ function pbRenderList(){ const box=$('#pbList'); if(!box||!isBook(G.plan)) retur
   $('#pbChips').innerHTML=['',...tags].map(t=>`<button class="tag ${G.pbTag===t?'on':''}" data-act="pbFilter" data-v="${esc(t)}">${t?esc(t):'All'}</button>`).join('');
   const list=pbShown(), groups=new Map();
   for(const d of list){ const f=(d.formation||'').trim()||'Other'; if(!groups.has(f)) groups.set(f,[]); groups.get(f).push(d); }
-  box.innerHTML=list.length?[...groups].map(([f,ps])=>`<div class="pbg"><h4><span>${esc(f)}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>${ps.map(d=>`<div class="pbi ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="pbOpen" data-id="${d.id}">${playMini(d)}<div class="t"><b>${esc(d.name)}</b><small>${esc(pbTagsOf(d).join(' · ')||'No tags')}</small></div>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</div>`).join('')}</div>`).join('')
+  box.innerHTML=list.length?[...groups].map(([f,ps])=>`<div class="pbg"><h4><span>${esc(f)}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>${ps.map(d=>`<div class="pbi ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="pbOpen" data-id="${d.id}">${playMini(d)}<div class="t"><b>${esc(d.name)}</b><small>${esc(pbTagsOf(d).join(' · ')||'No tags')}</small></div>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}<button class="goin" data-act="drillInfo" data-id="${d.id}" aria-label="Details of ${esc(d.name||'Play')}" title="Call, formation, tags and notes">${GO_ICON}</button></div>`).join('')}</div>`).join('')
     :`<p class="pbempty">No plays match. Clear the search or pick All.</p>`;
   if((PLAYBOOK.pack||[]).length&&!G.pbQ&&!G.pbTag) box.insertAdjacentHTML('beforeend',`<button class="btn pbpackbtn" data-act="pbPack" style="margin-top:10px"><b>📚 Play pack</b><span>${PLAYBOOK.pack.length} ready-made plays and playbooks by age</span></button>`); }
 
 function pbRenderPanel(){
   const book=isBook(G.plan), ed=G.editMode&&!G.run;
   document.querySelectorAll('.pbtabs button').forEach(b=>{ const on=(b.dataset.v==='book')===book; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
-  const lab=document.querySelector('[data-sec="drill"] .csh span:nth-child(2)'); if(lab) lab.textContent=book?'This play':'This drill';
   for(const [act,dr,pl] of [['dupDrill','Duplicate drill','Duplicate play'],['delDrill','Delete drill','Delete play'],['clearDrill','🧹 Clear drill','🧹 Clear play']]){ const b=document.querySelector(`[data-sec="drill"] [data-act="${act}"]`); if(b) b.textContent=book?pl:dr; }
   const chip=$('#pbChip');
   if(book){ $('#title').textContent=SPORT.emoji+' Playbook';
     $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join('');
-    const sum=$('#sumDrill'); if(sum) sum.textContent=G.drill.name||'Play';
     pbRenderList(); pbRenderPlayBox(ed);
     chip.hidden=false; chip.innerHTML=`<b>${esc(G.drill.name||'Play')}</b>${G.drill.call?`<code>${esc(G.drill.call)}</code>`:''}${esc([...new Set([G.drill.formation,pbTagsOf(G.drill)[0]].filter(Boolean))].filter((t,i,a)=>!a.some((u,j)=>j!==i&&u.includes(t))).join(' · '))}`; }
   else { pbRenderLinkBox(ed); const ps=linkedPlays(G.drill); chip.hidden=!ps.length;
@@ -269,7 +267,7 @@ function pbOpenNew(){
   openModal(`<h3>＋ New play</h3>${pack.length?`<button class="btn pbpackbtn" data-act="pbPack"><b>📚 Play pack</b><span>${pack.length} ready-made plays${(PLAYBOOK.books||[]).length?', and playbooks by age':''}. Add one or a whole set.</span></button>`:''}
    ${sides.length>1?`<div class="pbseg">${sides.map(([s,l])=>`<button class="${side===s?'on':''}" data-act="pbSide" data-v="${s}">${l}</button>`).join('')}</div>`:''}
    <div class="pbsub">Start from a formation</div>${grid}<div class="fgrid">${side==='offense'?custom.map((f,i)=>card(f,i,true)).join(''):''}<button class="fcard" data-act="pbForm" data-v="blank" style="min-height:90px">Blank ${TERM.surface}</button></div>
-   ${side==='offense'&&!custom.length?`<p class="note" style="margin-top:0">Your own formations show here too: line players up, then tap <b>💾 Save formation</b> under This play.</p>`:''}
+   ${side==='offense'&&!custom.length?`<p class="note" style="margin-top:0">Your own formations show here too: line players up, then tap <b>💾 Save formation</b> on the play's screen (its ›).</p>`:''}
    <div class="pbsub">Or let AI draw it</div><div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="pbAI">✨ Describe or 📷 photo of a play</button></div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 
@@ -388,4 +386,4 @@ Object.assign(ACT,{
   runStart:(b,e)=>{ if(isBook(G.plan)){ if(pbPracHidden()){ toast(`Show the ${PLAYBOOK.practiceLabel||'Plans'} tab in Settings → Look to run a practice`); return; } pbGoPractice(); renderAll(); } return pbRunStart0(b,e); },
   print:(b,e)=>isBook(G.plan)?pbOpenPrint():pbPrintPlan0(b,e),
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest&&e.target.closest('.pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
