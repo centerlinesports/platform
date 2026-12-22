@@ -38,10 +38,11 @@
   .front .tagline strong { font-weight: 800; font-size: 6.5pt; letter-spacing: 0.08em; color: var(--red); line-height: 1; }
   .front .tagline span { margin-top: 2pt; font-size: 5.6pt; font-weight: 500; color: var(--navy); }
 
-  /* Sport icons, same SVGs as the homepage, in its order: hockey, soccer, then coming soon */
+  /* Sport icons, same SVGs as the homepage. The striped sweater after hockey is the Hockey Officiating logo (ofLogo() in hockey/src/officials.js) */
   .front .sports { position: absolute; left: calc(0.28in + var(--b)); right: calc(0.28in + var(--b)); top: calc(0.83in + var(--b));
-                   display: flex; justify-content: space-between; }
-  .front .sports svg { width: 0.3in; height: 0.3in; }
+                   display: flex; justify-content: space-between; align-items: center; }
+  .front .sports svg { width: 0.285in; height: 0.285in; }
+  .front .sports svg.officials { width: 0.25in; height: 0.25in; }  /* fills its box, so a touch smaller to match the rest */
 
   /* Avery 8371 sheet (Letter, 2 x 5 cards, 0.5in top, 0.75in sides), built by build.mjs */
   .sheet { width: 8.5in; height: 11in; padding: 0.5in 0.75in; display: grid;
@@ -73,9 +74,10 @@
 <section class="card front">
   <div class="stripe"></div>
   <img class="logo" src="logo.png" alt="Centerline Sports">
-  <div class="tagline"><strong>FREE APPS</strong><span>for coaches and players</span></div>
-  <div class="sports" aria-label="Hockey, soccer, football, baseball, basketball, lacrosse, golf, volleyball">
+  <div class="tagline"><strong>FREE APPS</strong><span>for coaches, players and officials</span></div>
+  <div class="sports" aria-label="Hockey, hockey officiating, soccer, football, baseball, basketball, lacrosse, golf, volleyball">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="14" width="54" height="36" rx="14" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M22 15.5 V48.5 M42 15.5 V48.5" stroke="#4fa8d8" stroke-width="2.5"/><circle cx="32" cy="32" r="7" fill="none" stroke="#4fa8d8" stroke-width="1.5"/><path d="M32 15.5 V48.5" stroke="#c8102e" stroke-width="3"/><circle cx="32" cy="32" r="2" fill="#c8102e"/></svg>
+    <svg class="officials" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="ofl"><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z"/></clipPath><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z" fill="#fff"/><g clip-path="url(#ofl)" fill="none"><path d="M20.6 6V57M26.3 6V57M32 6V57M37.7 6V57M43.4 6V57" stroke="#0b1f3a" stroke-width="2.9"/><path d="M4 23.5L19 28M60 23.5L45 28" stroke="#f97316" stroke-width="5.4"/><path d="M0 32.6L17 37.4M64 32.6L47 37.4M0 40L15 44M64 40L49 44" stroke="#0b1f3a" stroke-width="2.6"/></g><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z" fill="none" stroke="#0b1f3a" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 9Q32 19 41 9" fill="none" stroke="#4fa8d8" stroke-width="3.2" stroke-linecap="round"/></svg>
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="12" width="54" height="40" rx="3" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><g stroke="#0b1f3a" stroke-width="1.6" fill="none"><path d="M32 12 V52"/><circle cx="32" cy="32" r="7"/><rect x="5" y="22" width="9" height="20"/><rect x="50" y="22" width="9" height="20"/></g><path d="M5 28 V36 M59 28 V36" stroke="#4fa8d8" stroke-width="4"/><circle cx="32" cy="32" r="2.2" fill="#c8102e"/></svg>
     <svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><ellipse cx="32" cy="32" rx="25" ry="14" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M12 24 Q10 32 12 40 M52 24 Q54 32 52 40" stroke="#4fa8d8" stroke-width="2.5" fill="none"/><path d="M24 32 H40" stroke="#c8102e" stroke-width="2.5" stroke-linecap="round"/><path d="M26 28.5 V35.5 M30 28.5 V35.5 M34 28.5 V35.5 M38 28.5 V35.5" stroke="#c8102e" stroke-width="2" stroke-linecap="round"/></g></svg>
     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="2" fill="none"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="6" fill="none" stroke-dasharray="1.5 4"/></svg>

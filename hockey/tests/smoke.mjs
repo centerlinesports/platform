@@ -1394,6 +1394,14 @@ for (const dev of DEVICES) {
       // Officials never turn their backs: skating away from the players is backward, toward them forward.
       G.A = null; const ref = { x: 100, y: 40 }; G.drill = { objects: [{ id: 'p1', type: 'player', team: 'A', role: 'F', num: 1, x: 20, y: 40 }], lines: [] }; const F = { pos: {}, ghosts: [] };
       const a = V3.offWay({}, { x: 101, y: 40 }, ref, F), b = V3.offWay({}, { x: 99, y: 40 }, ref, F); if (!a.back || b.back || Math.cos(a.a) > -.8 || Math.cos(b.a) > -.8) bad.push('facing');
+      // A faceoff: the NHL way stands a step further back than the USA Hockey way, and both skate backward out of the circle after the drop.
+      const was = G.settings.foStance, far = w => { const p = { x: v3X(100), z: v3Z(30) }, e = { official: true, g: { position: p }, fo: { pe: { x: 100, y: 40 }, l: { kind: 'drop' }, w, off: true } }; v3FoSpot(e); return Math.hypot(p.x - v3X(100), p.z - v3Z(40)) / v3Size(); };
+      const st = ['usa', 'nhl'].map(k => { G.settings.foStance = k; return [far(.3), far(.6), far(1)]; }); G.settings.foStance = was;
+      if (!(st[1][0] > st[0][0] + .8) || st.some(q => Math.abs(q[0] - q[1]) > .01 || q[2] < q[0] + 4)) bad.push('faceoff ' + JSON.stringify(st));
+      // The whistle comes before the drop, once, also when the drill opens with it; and the left hand has it while the right one signals.
+      const blow = [.13, .4].map(w => foBlow({ w })), wd = [...OFFICIAL_DRILLS, ...CALL_DRILLS].filter(e => e.drill.lines.some(l => l.kind === 'drop')).map(e => { G.drill = clone(e.drill); G.A = null; animInit(); const k = G.A.steps.flatMap((s, i) => stepEvents(G.A.steps, i)).filter(x => x.name === 'refTweet').length; return k === G.drill.lines.filter(l => l.kind === 'drop' || l.snd && l.snd[1] === 'refTweet').length && !G.hooks.lead(); });
+      if (blow[0] < .95 || blow[1] > .01 || !wd.length || wd.includes(false)) bad.push('ready whistle ' + JSON.stringify([blow, wd]));
+      for (const k of ['stopup', 'delayed', 'armref', 'stopref']) { const q = SG_POSE[k].keys.at(-2)[1]; if (!(q.R.h[1] > 2 && q.L.h[1] < 1.2)) bad.push(k + ' is given with the wrong hand'); }
       return { n, bad }; });
     await q.close(); ok(acts.n === 191 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
     // 🔗 A shared play: the questions go along only when asked for, and somebody else's text comes out clean.

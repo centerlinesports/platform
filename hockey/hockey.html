@@ -2120,7 +2120,7 @@ const OFFICIAL_PLANS=[
 /* ---------- hockey/src/signals.js ---------- */
 // ✋ Officials' signals, drawn as a moving figure (officials.js shows them on cards, in the quiz and
 // after a call). Based on the Official Signals appendix of the USA Hockey rulebook; words are ours.
-// The figure faces you, so its right arm is on your left. The whistle is in its left hand.
+// The figure faces you, so its right arm is on your left. The whistle is in its left hand and the right one signals.
 //
 // A pose is [right elbow, right hand, left elbow, left hand]; a signal is two to four poses.
 const HANG=[[29,60],[31,78],[71,60],[69,78]], sgR=(e,h)=>[e,h,HANG[2],HANG[3]], sgUp=sgR([33,22],[34,3]);
@@ -2128,37 +2128,37 @@ const FRONT=[[31,58],[44,56],[69,58],[56,56]];
 const SIGNALS=[
   {id:'icing',name:'Icing',cat:'Lines',how:'Both arms folded across the chest. The back linesman gives it after the whistle.',p:[[[31,60],[60,55],[69,60],[40,57]]]},
   {id:'washout',name:'Washout',cat:'Lines',how:'Both arms sweep out to the sides at shoulder height, palms down. No icing, no offside, no goal: play on.',p:[[[34,54],[52,47],[66,54],[48,47]],[[20,44],[3,43],[80,44],[97,43]]]},
-  {id:'delayed',left:true,name:'Slow whistle / delayed penalty',cat:'Lines',how:'Non-whistle arm straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
-  {id:'goal',left:true,name:'Goal',cat:'Lines',how:'Point once at the net with the non-whistle hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},
-  {id:'handpass',left:true,name:'Hand pass',cat:'Lines',how:'Open non-whistle hand starts down at the side and swings forward and up once.',p:[HANG,sgR([28,58],[34,48])]},
+  {id:'delayed',name:'Slow whistle / delayed penalty',cat:'Lines',how:'Right arm (not the whistle hand) straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
+  {id:'goal',name:'Goal',cat:'Lines',how:'Point once at the net with the right hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},
+  {id:'handpass',name:'Hand pass',cat:'Lines',how:'Open right hand starts down at the side and swings forward and up once.',p:[HANG,sgR([28,58],[34,48])]},
   {id:'boarding',name:'Boarding',cat:'Penalties',how:'Strike a closed fist into the open palm of the other hand, once.',p:[[[26,56],[34,48],[70,60],[54,57]],[[31,60],[50,57],[70,60],[54,57]]]},
-  {id:'bodycheck',left:true,name:'Body checking',cat:'Penalties',how:'Palm of the non-whistle hand comes across to the opposite shoulder. For the no-body-checking levels.',p:[HANG,sgR([38,58],[62,42])]},
+  {id:'bodycheck',name:'Body checking',cat:'Penalties',how:'Palm of the right hand comes across to the left shoulder. For the no-body-checking levels.',p:[HANG,sgR([38,58],[62,42])]},
   {id:'butt',name:'Butt-ending',cat:'Penalties',how:'One forearm, fist closed, slides under the other forearm, which is held palm down.',p:[[[24,64],[40,66],[70,56],[42,56]],[[32,66],[58,64],[70,56],[42,56]]]},
   {id:'charging',name:'Charging',cat:'Penalties',how:'Closed fists rotate around each other in front of the chest.',p:[[[30,60],[48,50],[70,60],[52,62]],[[30,60],[54,56],[70,60],[46,56]],[[30,60],[52,62],[70,60],[48,50]],[[30,60],[46,56],[70,60],[54,56]]]},
   {id:'behind',name:'Checking from behind',cat:'Penalties',back:true,how:'Arm behind the back, elbow bent, forearm level with the ice.',p:[sgR([22,62],[52,64])]},
   {id:'cross',name:'Cross-checking',cat:'Penalties',push:true,how:'Both closed fists push straight forward from the chest.',p:[[[28,58],[42,50],[72,58],[58,50]],[[30,56],[41,58],[70,56],[59,58]]]},
-  {id:'delay',left:true,name:'Delay of game',cat:'Penalties',push:true,how:'Open non-whistle hand goes across the chest, then straight out in front.',p:[sgR([32,60],[56,50]),sgR([31,56],[36,52])]},
+  {id:'delay',name:'Delay of game',cat:'Penalties',push:true,how:'Open right hand goes across the chest, then straight out in front.',p:[sgR([32,60],[56,50]),sgR([31,56],[36,52])]},
   {id:'elbowing',name:'Elbowing',cat:'Penalties',how:'Tap one elbow with the other hand.',p:[[[34,60],[56,54],[73,62],[60,74]],[[36,62],[70,61],[73,62],[60,74]]]},
   {id:'roughing',name:'Roughing / fighting',cat:'Penalties',how:'One punch out to the side, arm extended from the shoulder.',p:[sgR([24,54],[34,46]),sgR([20,43],[3,42])]},
-  {id:'head',left:true,name:'Head contact',cat:'Penalties',back:true,how:'Non-whistle palm on the back of the helmet.',p:[HANG,sgR([22,28],[43,17])]},
+  {id:'head',name:'Head contact',cat:'Penalties',back:true,how:'Right palm on the back of the helmet.',p:[HANG,sgR([22,28],[43,17])]},
   {id:'highstick',name:'High-sticking',cat:'Penalties',how:'Both fists closed, one just above the other, at the side of the head.',p:[[[22,40],[33,25],[52,38],[33,16]]]},
-  {id:'holding',name:'Holding',cat:'Penalties',how:'Clasp the wrist of the whistle hand, out in front of the chest.',p:[[[30,60],[42,62],[70,62],[50,50]],[[32,60],[53,54],[70,62],[50,50]]]},
+  {id:'holding',name:'Holding',cat:'Penalties',how:'Clasp the left wrist (the whistle hand) with the right hand, out in front of the chest.',p:[[[30,60],[42,62],[70,62],[50,50]],[[32,60],[53,54],[70,62],[50,50]]]},
   {id:'facemask',name:'Holding the facemask',cat:'Penalties',how:'Closed fist in front of the face, palm in, pulled straight down once.',p:[sgR([28,42],[48,25]),sgR([30,58],[48,46])]},
-  {id:'hooking',name:'Hooking',cat:'Penalties',push:true,how:'Tug both arms in toward the stomach, as if pulling something.',p:[[[30,54],[38,56],[70,54],[62,56]],[[25,62],[43,69],[75,62],[57,69]]]},
+  {id:'hooking',name:'Hooking',cat:'Penalties',push:true,how:'One hand in front of the other, as if holding a rope. Pull both in to the stomach once.',p:[[[30,57],[45,60],[70,50],[53,50]],[[25,62],[43,71],[75,60],[55,63]]]},
   {id:'interference',name:'Interference',cat:'Penalties',how:'Arms crossed and still in front of the chest, fists closed.',p:[[[33,62],[59,45],[67,62],[41,45]]]},
   {id:'kneeing',name:'Kneeing',cat:'Penalties',how:'Reach straight down and tap the right knee once with the right hand. Stay upright, both skates on the ice.',p:[HANG,sgR([30,70],[41,94])]},
   {id:'slashing',name:'Slashing',cat:'Penalties',how:'One chop of the hand across the other, straightened forearm.',p:[[[24,50],[36,40],[62,64],[44,70]],[[30,60],[50,64],[62,64],[44,70]]]},
   {id:'spearing',name:'Spearing',cat:'Penalties',push:true,how:'One jab forward with both hands together, then drop the hands to the sides.',p:[[[30,60],[46,58],[70,60],[52,58]],[[32,56],[47,48],[68,56],[53,48]],HANG]},
-  {id:'tripping',name:'Tripping / clipping',cat:'Penalties',how:'Stay upright and sweep the right hand once from front to back past the side of the knee. Head up, both skates on the ice.',p:[sgR([31,72],[47,98]),sgR([25,68],[28,86])]},
+  {id:'tripping',name:'Tripping / clipping',cat:'Penalties',how:'Stay upright. With the hand flat and in line with the arm, sweep once from front to back past the side of the knee. Head up, both skates on the ice.',p:[sgR([38,70],[42,97]),sgR([28,68],[24,92])]},
   {id:'unsport',name:'Unsportsmanlike / time-out',cat:'Penalties',how:'Make a “T” with both hands.',p:[[[28,58],[50,62],[72,46],[50,46]]]},
   {id:'misconduct',name:'Misconduct',cat:'Penalties',how:'Both hands on the hips, once.',p:[HANG,[[18,62],[37,74],[82,62],[63,74]]]},
   {id:'match',name:'Match penalty',cat:'Penalties',how:'Tap the top of the head with an open palm.',p:[sgR([24,20],[44,4]),sgR([24,24],[47,10])]},
   {id:'penshot',name:'Penalty shot',cat:'Penalties',how:'Arms crossed above the head, fists closed.',p:[[[30,20],[60,-2],[70,20],[40,-2]]]}];
 // Not in the rulebook's list, so not in the signals window or the quiz: what "Show me the call" acts out.
-const SIG_MORE=[{id:'offline',left:true,name:'Whistle, point to the blue line',how:'Whistle, then an open palm to the blue line.',p:[FRONT,sgR([28,58],[30,72])]},
-  {id:'offspot',left:true,name:'Point to the face-off spot',how:'An open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
-  {id:'offside',left:true,name:'Whistle, point to the spot',how:'Whistle, then an open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
-  {id:'stopup',left:true,name:'Whistle, arm up',how:'The arm stays up while the whistle blows.',p:[sgUp]}];
+const SIG_MORE=[{id:'offline',name:'Whistle, point to the blue line',how:'Whistle, then an open palm to the blue line.',p:[FRONT,sgR([28,58],[30,72])]},
+  {id:'offspot',name:'Point to the face-off spot',how:'An open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
+  {id:'offside',name:'Whistle, point to the spot',how:'Whistle, then an open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
+  {id:'stopup',name:'Whistle, arm up',how:'The arm stays up while the whistle blows.',p:[sgUp]}];
 // Slow whistle, washout and the raised arm belong to the linesmen. These are the same three given by the referee (armbands).
 const SIG_REF={delayed:'armref',washout:'washref',stopup:'stopref'};
 for(const [a,b] of Object.entries(SIG_REF)) SIG_MORE.push({...(SIGNALS.find(s=>s.id===a)||SIG_MORE.find(s=>s.id===a)),id:b});
@@ -2179,8 +2179,7 @@ function signalSVG(s,still){ const P=s.p, n=P.length, seq=n===1?P:[...P,P[0]], d
    <rect x="33" y="35" width="34" height="42" rx="7" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><path d="M39.5 36V76M46.5 36V76M53.5 36V76M60.5 36V76" stroke="#111" stroke-width="3.4"/>`;
   const headS=`<circle cx="50" cy="21" r="9.5" fill="#f2c9a1" stroke="#0f172a" stroke-width="1.2"/><path d="M39.6 20A10.4 10.4 0 0 1 60.4 20Z" fill="#111827"/><path d="M41 21.5H59" stroke="#cbd5e1" stroke-width="2.6" stroke-opacity=".85"/>`;
   const R=arm('r'), L=arm('l');
-  // left: the non-whistle (left) hand gives it, as in the rulebook's pictures, so the figure is mirrored.
-  return `<svg class="sgsvg" viewBox="-2 -10 104 142" role="img" aria-label="${s.name} signal">${s.left?'<g transform="translate(100 0) scale(-1 1)">':''}${s.back?R:''}${s.id==='head'?headS+body:body+headS}${s.back?'':R}${L}${s.left?'</g>':''}</svg>`; }
+  return `<svg class="sgsvg" viewBox="-2 -10 104 142" role="img" aria-label="${s.name} signal">${s.back?R:''}${s.id==='head'?headS+body:body+headS}${s.back?'':R}${L}</svg>`; }
 
 /* ---------- hockey/src/sigclips.js ---------- */
 // ✋ The officials' signals as short clips of a real 3D official, with orange arrows that can be turned off.
@@ -2191,37 +2190,37 @@ function signalSVG(s,still){ const P=s.p, n=P.length, seq=n===1?P:[...P,P[0]], d
 // can't load or play, the flat figure (signals.js) shows instead.
 
 const SIG_ARROWS={
- offline:[[0.22,0.38],'175,318 174,318 169,316 162,313 153,310 142,305 129,299 115,293 101,285 86,277 72,268 59,260 52,249 47,240 44,233 42,229 41,227'],
- offspot:[[0.12,0.3],'156,293 158,292 161,290 166,286 173,281 182,275 192,268 203,259 214,250 224,240 235,230 244,220 252,212 258,205 263,199 266,196 268,195'],
- offside:[[0.3,0.46],'156,293 158,292 161,290 166,286 173,281 182,275 192,268 203,259 214,250 224,240 235,230 244,220 252,212 258,205 263,199 266,196 268,195'],
- stopup:[[.02,.16],'195,310 195,297 195,283 195,267 194,249 194,234 201,196 195,143 193,130 193,112 193,96 192,81 192,67 192,57 191,48 191,43 191,41'],
+ offline:[[0.22,0.38],'125,318 126,318 131,316 138,313 147,310 158,305 171,299 185,293 199,285 214,277 228,268 241,260 248,249 253,240 256,233 258,229 259,227'],
+ offspot:[[0.12,0.3],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
+ offside:[[0.3,0.46],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
+ stopup:[[0.02,0.16],'105,324 105,314 105,301 105,286 105,269 106,250 105,234 98,178 107,142 107,124 107,105 108,87 108,72 108,59 109,50 109,43 109,41'],
  icing:[[0.13,0.32],'179,291 174,285 169,278 164,270 159,262 155,255 151,247 148,240 145,233 143,227 141,222 139,217 137,213 136,210 135,208 135,207 135,206','138,289 145,280 152,271 159,261 165,252 171,242 176,233 181,225 185,217 189,210 192,204 195,199 198,195 200,191 202,188 203,187 203,186'],
  washout:[[0.24,0.42],'138,187 139,186 143,185 149,183 158,180 168,177 179,174 194,172 215,170 236,163 248,155 258,150 266,146 273,142 278,140 281,138 283,138','183,186 182,186 177,185 170,183 161,180 151,177 138,174 124,172 101,170 75,163 58,155 45,149 34,144 25,141 19,138 14,136 13,136'],
- delayed:[[0.06,0.3],'195,310 195,297 195,283 195,267 194,249 194,234 201,196 195,143 193,130 193,112 193,96 192,81 192,67 192,57 191,48 191,43 191,41','105,321 107,316 109,310 112,303 116,295 123,285 134,268 136,242 132,226 131,216 130,208 131,201 131,194 132,189 132,186 133,183 133,182'],
- goal:[[0.22,0.36],'105,238 105,238 104,239 102,240 99,242 97,244 93,247 90,249 87,251 83,254 79,256 76,258 73,260 70,262 68,263 68,263 68,263'],
- handpass:[[0.2,0.42],'212,281 211,281 207,279 201,277 193,274 183,270 170,265 154,259 136,248 120,235 107,221 96,210 86,201 78,194 72,189 68,185 66,184'],
+ delayed:[[0.06,0.3],'195,321 193,316 191,310 188,303 184,295 177,285 166,268 164,242 168,226 169,216 170,208 169,201 169,194 168,189 168,186 167,183 167,182','105,310 105,297 105,283 105,267 106,249 106,234 99,196 105,143 107,130 107,112 107,96 108,81 108,67 108,57 109,48 109,43 109,41'],
+ goal:[[0.22,0.36],'195,238 195,238 196,239 198,240 201,242 203,244 207,247 210,249 213,251 217,254 221,256 224,258 227,260 230,262 232,263 232,263 232,263'],
+ handpass:[[0.2,0.42],'88,281 89,281 93,279 99,277 107,274 117,270 130,265 146,259 164,248 180,235 193,221 204,210 214,201 222,194 228,189 232,185 234,184'],
  boarding:[[0.2,0.36],'126,205 127,205 129,205 132,205 136,205 142,205 147,205 153,205 160,206 166,206 172,206 178,206 183,206 187,206 190,206 192,206 193,206'],
- bodycheck:[[0.06,0.3],'196,319 190,312 183,304 175,294 166,283 156,270 147,255 139,240 132,226 126,213 120,202 116,191 112,183 108,176 106,171 104,168 103,167'],
+ bodycheck:[[0.06,0.3],'104,319 110,312 117,304 125,294 134,283 144,270 153,255 161,240 168,226 174,213 180,202 184,191 188,183 192,176 194,171 196,168 197,167'],
  butt:[[0.2,0.36],'125,230 126,230 129,229 132,229 137,229 143,229 149,229 156,229 163,229 170,229 177,229 184,229 189,229 194,229 198,228 200,228 201,228'],
  charging:[[0.3,0.4],'216,183 217,188 218,194 220,200 221,206 221,212 220,218 218,223 216,229 215,234 212,237 208,239 205,240 202,242 198,243 195,240 192,237','177,231 175,225 174,220 173,214 172,208 171,202 173,197 174,191 176,186 178,181 180,178 184,176 187,174 190,172 194,171 197,174 200,177'],
  behind:[[0.06,0.3],'195,318 192,316 188,314 183,311 177,307 172,303 166,298 160,292 156,286 152,280 148,274 146,270 143,266 142,262 140,260 139,259 139,258'],
  cross:[[0.2,0.36],'212,191 213,191 215,191 218,192 221,192 226,193 231,193 236,194 242,195 248,196 253,196 258,197 263,198 267,198 270,198 272,199 273,199','174,193 174,193 176,194 179,194 183,194 188,195 193,196 199,196 205,197 211,198 217,199 223,199 228,200 232,200 235,201 237,201 238,201'],
- delay:[[0.3,0.46],'99,192 95,192 91,192 87,192 83,193 79,193 75,193 72,194 69,194 67,194 65,194 63,195 61,195 60,195 59,195 59,195 58,195'],
- elbowing:[[0.17,0.28],'144,218 144,218 143,218 142,217 141,217 139,216 137,215 135,214 133,213 131,212 129,211 127,210 126,209 124,208 123,208 123,207 122,207'],
+ delay:[[0.3,0.46],'201,192 205,192 209,192 213,192 217,193 221,193 225,193 228,194 231,194 233,194 235,194 237,195 239,195 240,195 241,195 241,195 242,195'],
+ elbowing:[[0.17,0.28],'156,218 156,218 157,218 158,217 159,217 161,216 163,215 165,214 167,213 169,212 171,211 173,210 174,209 176,208 177,208 177,207 178,207'],
  roughing:[[0.2,0.33],'167,156 166,156 161,155 154,153 144,150 131,147 114,145 96,145 79,147 65,149 53,150 43,150 34,150 27,149 22,149 18,148 17,148'],
- head:[[0.06,0.3],'173,332 172,319 171,304 170,288 168,269 166,249 164,227 164,205 166,190 171,168 169,141 166,129 165,117 166,107 166,99 166,94 166,93'],
+ head:[[0.06,0.3],'127,332 128,319 129,304 130,288 132,269 134,249 136,227 136,205 134,190 129,168 131,141 134,129 135,117 134,107 134,99 134,94 134,93'],
  highstick:[[0.13,0.3],'191,257 188,243 186,229 184,214 183,199 182,185 182,171 182,159 182,147 182,136 183,126 183,118 183,111 183,105 184,101 184,98 184,97','147,268 155,256 163,243 171,230 178,217 184,205 190,193 196,181 201,171 205,161 210,153 213,145 216,139 219,134 221,130 222,128 223,127'],
- holding:[[0.22,0.36],'226,239 225,238 224,237 222,236 220,234 217,232 215,230 211,227 208,224 205,222 202,219 199,217 196,214 194,213 192,211 191,210 191,210'],
- facemask:[[0.28,0.46],'104,101 104,102 104,105 105,110 106,116 107,124 107,132 108,141 110,149 111,158 112,167 112,175 113,182 114,188 114,192 115,195 115,196'],
- hooking:[[0.18,0.34],'265,220 264,220 262,221 258,221 254,222 248,223 242,224 236,225 230,227 224,229 218,231 213,233 208,235 204,237 201,238 199,239 199,239','240,223 239,223 236,223 233,224 228,224 222,225 216,227 210,228 203,230 197,232 191,234 186,236 181,238 177,240 174,241 172,242 172,242'],
+ holding:[[0.22,0.36],'74,239 75,238 76,237 78,236 80,234 83,232 85,230 89,227 92,224 95,222 98,219 101,217 104,214 106,213 108,211 109,210 109,210'],
+ facemask:[[0.28,0.46],'196,101 196,102 196,105 195,110 194,116 193,124 193,132 192,141 190,149 189,158 188,167 188,175 187,182 186,188 186,192 185,195 185,196'],
+ hooking:[[0.27,0.45],'277,211 277,212 276,213 274,215 272,219 269,222 264,224 260,227 255,230 250,233 246,236 241,239 238,241 234,243 232,244 230,245 230,246','231,217 230,217 229,218 226,220 223,222 220,224 216,227 211,230 207,233 203,236 199,239 195,241 191,244 188,246 186,247 185,248 184,248'],
  interference:[[0.1,0.3],'189,298 182,290 174,281 166,270 158,256 152,241 149,227 146,215 144,204 142,195 140,188 139,181 137,176 135,171 134,168 134,166 133,165','123,301 131,293 140,283 151,270 160,256 167,240 172,226 176,214 180,203 183,194 187,186 190,180 193,174 195,170 197,166 198,164 198,163'],
  kneeing:[[0.26,0.38],'206,196 200,205 193,214 187,222 181,230 175,238 170,245'],
  slashing:[[0.2,0.36],'192,127 192,127 193,130 194,133 196,137 198,143 200,148 202,155 203,161 205,168 207,174 208,180 210,185 211,190 212,193 212,195 212,196'],
  spearing:[[0.24,0.38],'213,217 214,217 215,217 218,217 222,217 226,216 231,216 236,216 241,215 247,215 252,215 257,214 262,214 265,214 268,213 269,212 269,211','174,223 174,222 176,222 178,222 182,222 186,222 190,221 195,221 200,220 205,220 210,220 215,219 219,219 222,219 225,218 227,218 228,218'],
- tripping:[[0.24,0.52],'215,207 213,208 207,212 200,217 190,222 181,225 173,228 167,229 165,230 162,230 155,230 144,231 132,230 118,227 106,224 98,220 94,219'],
+ tripping:[[0.24,0.52],'213,199 211,200 205,204 197,209 187,215 176,219 167,221 160,223 158,223 155,223 149,224 139,224 127,223 114,220 104,217 97,214 94,213'],
  unsport:[[0.1,0.3],'201,300 198,292 195,283 192,273 189,262 186,251 183,239 181,228 180,217 178,207 178,197 177,189 176,182 176,176 176,172 175,169 175,168','110,320 115,315 120,310 127,304 141,276 138,240 139,231 142,225 146,220 150,215 153,211 157,207 159,203 162,200 163,198 165,197 165,197'],
  misconduct:[[0.06,0.3],'210,323 210,322 209,320 209,318 208,316 207,313 207,311 206,308 205,305 205,302 204,299 204,296 203,294 203,292 203,290 202,289 202,289','94,329 95,328 96,326 98,323 99,321 100,318 102,315 103,312 105,309 106,306 107,303 108,300 109,297 109,295 110,294 110,293 110,292'],
- match:[[0.17,0.28],'165,74 165,74 165,75 165,76 164,78 164,80 163,82 163,84 162,87 161,89 161,92 160,94 160,96 159,97 159,99 159,99 159,100'],
+ match:[[0.17,0.28],'135,74 135,74 135,75 135,76 136,78 136,80 137,82 137,84 138,87 139,89 139,92 140,94 140,96 141,97 141,99 141,99 141,100'],
  penshot:[[0.1,0.3],'182,276 176,263 170,248 162,230 153,211 144,188 147,164 147,146 146,131 144,117 143,105 141,94 140,85 139,77 138,72 137,68 137,67','123,278 129,265 136,249 144,231 153,210 161,187 160,164 161,146 162,130 164,116 165,104 167,93 169,84 170,76 171,71 172,67 172,66']};
 for(const [a,b] of Object.entries(SIG_REF)) SIG_ARROWS[b]=SIG_ARROWS[a]; // the same three by a referee
 const SG_DIR=/\/src\/app\.html$/.test(location.pathname)?'../signals/':'signals/';
@@ -4928,7 +4927,7 @@ function openSettings(tab){
   ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
-   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: back straight, puck by the hip</option><option value="nhl">NHL: knees bent, puck shown over the dot</option></select>`:''}
+   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: chest up, out and down from the hip</option><option value="nhl">NHL: low and wide, arm straight out</option></select>`:''}
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
@@ -5028,6 +5027,11 @@ const CHANGES=[
     '📅 Calendar: on All plans, switch from List to Calendar to see your practices by month. Tap a day to see its practice.',
     '▶︎ Run practice stays at the bottom of the practice. ✎ beside its name changes the name, date and start time, and ＋ Add a drill has the library, AI and a new drawing in one place.',
     ...(document.querySelector('.pbtabs')?['Plays in the Playbook have their own screen too: tap a play’s › for its call, formation, tags and notes.']:[])]},
+  {v:'2026.12.22.17',only:'hockey',items:()=>[
+    '🦓 Referees and linesmen now have the whistle in the left hand and signal with the right, in 🧊 3D and in every signal clip.',
+    '🔊 Before every puck drop the official blows the whistle to tell the players it is coming, then drops the puck.',
+    '🏒 Faceoffs in 🧊 3D: the official lets the puck go from the hip, out and down (USA Hockey), or from a low, wide crouch with the arm straight out (NHL), then skates backward out of the circle. Pick one in ⚙︎ Settings → Playback → Faceoff official.',
+    '✋ Hooking is now one pull with one hand in front of the other, and tripping is one sweep with the hand in line with the arm, in the signal clips and in 3D.']},
   {v:'2026.12.22.16',only:'hockey',items:()=>[
     '🦓 Referees and linesmen in 🧊 3D always face the play: they skate forward toward the players and backward away from them.',
     '✋ Icing in 👁 Show me the call: the back linesman calls “Icing!” with an arm up. If the front linesman waves it off, the arm comes down and play goes on.',
@@ -9947,7 +9951,7 @@ function v3Sync(){
       e.phase=(e.phase||0)+Math.min(d,3)*.36; }
     if(!F){ V3.head.delete(o.id); h=V3.face.has(o.id)?V3.face.get(o.id):h; if(off) h=off.a; e.phase=0; }
     else if(off&&!(speed>.02)){ h=v3Ang(h,off.a,.12); if(Math.abs(v3Ang(h,off.a,1)-h)>.01) V3.moving=true; }
-    e.fo=fo&&fo.who.get(o.id)||null; if(e.fo){ h=e.fo.h; v3FoSpot(e); } // the official and the two centers face the dot
+    e.fo=fo&&fo.who.get(o.id)||null; if(e.fo){ h=e.fo.h; v3FoSpot(e); } else if(e.foX) v3FoLeave(e,speed); // the official and the two centers face the dot
     V3.head.set(o.id,h); V3.prev.set(o.id,{x:p.x,y:p.y}); e.g.rotation.y=-h;
     // Skating strides while moving; they ease in and out so a stop glides to the ready crouch.
     // A goalie standing in the net turns to face the puck.
@@ -10466,8 +10470,8 @@ function v3Crowd(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=
 // A Faceoff line (KIND.drop in hockey/src/sport.js) runs from the official holding the puck to
 // the dot. The flat animation holds the puck for the first part of the line's fixed time, then
 // drops it (anim.js dropF). In 3D the same clock drives:
-//   - the official (referee or linesman nearest the line's start): faces the dot, set the USA Hockey
-//     way or the NHL way (settings.foStance, drawn in official3d.js), lets go, stands up again
+//   - the official (referee or linesman nearest the line's start): faces the dot, blows the whistle to say the drop is coming, set the USA Hockey way or the NHL way
+//     (settings.foStance: FO_USA and FO_NHL here, drawn in official3d.js), lets go, skates backward out of the circle
 //   - the puck: in the official's hand, falls to the dot with a small bounce
 //   - the centers (the two skaters nearest the dot): face it in a low crouch, sticks down, and
 //     swipe for it as it lands; the next step's lines (the win back) carry on from there
@@ -10500,10 +10504,25 @@ function v3FoFind(fo,F){
 
 // The 3D players are drawn bigger than life (v3Size), so in 3D the centers set up a little further
 // from the dot than the flat drawing has them, easing back as they stand up after the draw.
+// The NHL way: a low, wide crouch a step back from the dot, bent at the hips, the arm straight out; once the puck has left the hand
+// the official pushes off and skates backward out of the circle.
+//   low, wide: knee bend and how far out each skate is; hinge: lean from the hips; arm: its angle, 0 is level; spot: feet from the dot; out, n: how far back and in how many pushes
+const FO_NHL={low:1.32,wide:1.08,hinge:.72,arm:-.2,spot:3.37,out:6,n:1};
+// The USA Hockey way: skates shoulder width, knees a little bent, chest up. The puck starts at the hip in the right hand (the whistle is in the left) and goes
+// out and down. hip, to: the hand before and at the release (chest space, z as a share of the shoulder's); dip: how much the knees bend with it.
+const FO_USA={usa:1,low:.32,dip:.3,wide:.45,hinge:.02,hip:[.5,-.8,.72],to:[1.85,-.95,.03],pole:[-.7,.05,.9],spot:2.2,out:6,n:2};
+const foWay=()=>G.settings.foStance==='nhl'?FO_NHL:FO_USA;
+// The whistle that says the drop is coming, up to the lips and down again (as a part of the line's time). Its sound: SND_READY in sound.js.
+const foBlow=r=>foEase((r.w-.01)/.09)*(1-foEase((r.w-.25)/.13));
+const foOut=r=>{ const {rel}=foT(r.l); return v3Clamp((r.w-rel-.02)/(.98-rel),0,1); };
+// A faceoff later in a drill: he comes in and gets set over the first part of the line.
+const foIn=r=>G.A&&G.A.si>0?foEase(r.w/.16):1;
+// After it he starts from where he backed out to, and is on his own line again after a few strides (view3d.js, each frame).
+function v3FoLeave(e,moved){ const x=e.foX, p=e.g.position; if(!G.A||G.A.si===0&&G.A.t<.05){ e.foX=null; return; } const k=1-Math.min(.08,moved*.06); x.x*=k; x.z*=k; if(Math.hypot(x.x,x.z)<.05){ e.foX=null; return; } p.x+=x.x; p.z+=x.z; V3.moving=true; }
 function v3FoSpot(e){ const r=e.fo, S=v3Size()/1.25, d={x:v3X(r.pe.x),z:v3Z(r.pe.y)}, p=e.g.position;
   // The official comes in close enough to reach over the dot, and backs off again once the puck is down.
   const want=(r.c?3.7:2.5)*S, k0=r.c?v3FoCrouch(r):(r.w<foT(r.l).rel?1:foLean(r));
-  let dx=p.x-d.x, dz=p.z-d.z; const n=Math.hypot(dx,dz); if(n<.01) return; const k=(want-n)*k0; if(r.c&&k>0||!r.c){ p.x+=dx/n*k; p.z+=dz/n*k; } }
+  const N=!r.c&&e.official&&foWay(); let dx=p.x-d.x, dz=p.z-d.z; if(N){ const n=Math.hypot(dx,dz); if(n<.01) return; const u=foOut(r), at=(N.spot+N.out*(u*u*(3-2*u)*.45+(1-(1-u)*(1-u))*.55))*S; const k=foIn(r), x=(d.x+dx/n*at-p.x)*k, z=(d.z+dz/n*at-p.z)*k; e.foX={x,z}; p.x+=x; p.z+=z; return; } const n=Math.hypot(dx,dz); if(n<.01) return; const k=(want-n)*k0; if(r.c&&k>0||!r.c){ p.x+=dx/n*k; p.z+=dz/n*k; } }
 // How low each one is: centers stay down until just after the puck lands; the official bends a little with the lean.
 function v3FoCrouch(r){ const {land}=foT(r.l), w=r.w;
   if(r.c) return 1-foEase((w-land-.06)/.22);
@@ -10536,8 +10555,8 @@ function v3FoPuck(fo){ const l=fo.tr.l, w=fo.f, {rel,land}=foT(l), S=v3Size(), d
   let hand=null; if(off&&off.official){ hand=V3.offPuckAt(off); hand.y-=.14*m.scale.y; } else if(off&&off.rig){ off.g.updateMatrixWorld(true); hand=off.arms[1].hand.getWorldPosition(foP(0,0,0)); hand.y-=.4*S/1.25; }
   if(!hand) hand=foP(dot.x,4.4*S/1.25,dot.z);
   if(w<rel){ m.position.copy(hand); m.rotation.set(0,0,0); return; }
-  if(w<land){ const u=(w-rel)/(land-rel); m.position.set(hand.x+(dot.x-hand.x)*u,hand.y*(1-u*u),hand.z+(dot.z-hand.z)*u); m.rotation.set(.25*u,0,.15*u); return; }
-  const b=(w-land)/.07; m.position.set(dot.x,b<1?.45*Math.sin(Math.PI*b):0,dot.z); m.rotation.set(0,0,0);
+  if(w<land){ const u=(w-rel)/(land-rel); m.position.set(hand.x+(dot.x-hand.x)*u,hand.y*(1-u*u),hand.z+(dot.z-hand.z)*u); const N=off&&off.official&&foWay(); N?m.rotation.set(0,u*2.6,0):m.rotation.set(.25*u,0,.15*u); return; }
+  const b=(w-land)/.07; m.position.set(dot.x,b<1?(off&&off.official&&foWay()?.12:.45)*Math.sin(Math.PI*b):0,dot.z); m.rotation.set(0,0,0);
   V3.dirty=true; }
 
 // 🎥 The close-up: eases toward a low camera on the dot while the faceoff plays, then back out.
@@ -11511,27 +11530,29 @@ function offReach(e,i,x,y,z,pole=[-.5,-.55,.6],bend=0){ const T=V3.T, a=e.arms[i
 // A leg by where its skate is: fx ahead of the hip, fz out to the side, lift off the ice, toe turned out.
 function offLeg(L,low,fx,fz,lift,toe){ const u=L.userData, dy=Math.max(1,2.9-low-lift), b=Math.atan2(fz,dy), l=Math.hypot(dy,fz), D=Math.min(2.895,Math.hypot(l,fx)), al=Math.atan2(fx,l), ga=Math.acos(v3Clamp(D/2.9,-1,1));
   L.rotation.set(-u.side*b,-u.side*toe,al+ga); u.knee.rotation.z=-2*ga; u.ankle.rotation.set(u.side*b*.7,0,ga-al); }
+const OFF_LIP=[.62,-.3,-.12]; // where the left hand is, from the head, with the whistle at the lips
 const OFF_SET={w:0,l:{kind:'drop'}}; // set for a faceoff, before anything moves (V3.offShow[id]='drop')
 const mixA=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, show=V3.offShow&&V3.offShow[e.o.id], fo=e.fo||(show==='drop'?OFF_SET:null), T=V3.T; let moving=false;
+  const N=fo?foWay():null, ou=N&&fo!==OFF_SET?foOut(fo):0; if(ou>0){ mv=ou<1?Math.min(1,ou*6)*Math.min(1,(1-ou)*3):0; ph=ou*N.n*2*Math.PI; back=true; turn=0; } else if(N) mv*=fo===OFF_SET?1:1-foIn(fo); // skating backward out of the circle
   const roll=e.roll=(e.roll||0)+(v3Clamp(turn,-.4,.4)*mv-(e.roll||0))*.2, still=1-mv;
   // Officials stand upright, waiting and skating (Kurt, and the USA Hockey manuals). Only the one dropping the puck bends.
   const st=show||(e.kit.ref?'hips':'by'), rd=st==='ready'?still:0, u=((ph/(2*Math.PI))%1+1)%1;
   let low=.1+.14*mv+rd*.5, lean=-.05-.11*mv*(back?.2:1)-rd*.8;
-  // A faceoff. USA Hockey, the way the Basic Officials Manual has it: skates shoulder width, knees slightly bent, back straight,
-  // the puck in the non-whistle (left) hand with that forearm on the hip; the arm goes out and down while the knees bend. NHL: knees
-  // bent and the puck held out over the dot, then it drops. Either way he stands up again once it is on the ice.
-  const nhl=G.settings.foStance==='nhl', rel=fo?foT(fo.l).rel:0, down=fo?1-foEase((fo.w-rel-.1)/.2):0, mo=fo&&!nhl?foEase((fo.w-rel+.16)/.15):0;
-  if(fo){ low=.1+(nhl?.62:.22+.62*mo)*down; lean=-.05-(nhl?.52:.12*mo)*down; }
+  // A faceoff, by the numbers in faceoff3d.js. USA Hockey: knees slightly bent, chest up, the puck in the right hand at the
+  // front of the hip, then out and down. NHL: low and wide, bent at the hips, the arm straight out. Then he skates backward out of the circle.
+  // Either way the whistle, in the left hand, comes first (foBlow): play is about to start.
+  const nhl=G.settings.foStance==='nhl', rel=fo?foT(fo.l).rel:0, down=fo?(1-foEase((fo.w-rel-.06)/.3))*(fo===OFF_SET?1:foIn(fo)):0, mo=fo&&!nhl?foEase((fo.w-rel+.16)/.15):0, blow=fo&&fo!==OFF_SET?foBlow(fo):0;
+  if(fo){ low=.1+.14*mv+(N.low-.1+(N.dip||0)*mo)*down; lean=-.05-(N.hinge+(N.usa?.1*mo:0))*down; }
   const push=k=>{ const x=(u-k*.5+1)%1; return x<.42?Math.sin(Math.PI*x/.42):0; }, rec=k=>{ const x=(u-k*.5+1)%1; return x>=.44&&x<.92?Math.sin(Math.PI*(x-.44)/.48):0; };
   const pu=[push(0)*mv,push(1)*mv], rc=[rec(0)*mv,rec(1)*mv], xo=Math.abs(roll)>.1?Math.min(1,(Math.abs(roll)-.1)*4):0, outL=roll<0;
   e.legs.forEach((L,i)=>{ const p=pu[i], r=rc[i], out=i===0?outL:!outL; let fx,fz,lift,toe;
     if(back){ fx=.12+p*.5; fz=.12+p*.62; lift=0; toe=-.2*p; } else { fx=.1*mv-p*.95+r*.15; fz=.07+p*.72; lift=r*.2; toe=.1+.42*p; if(xo){ if(out) fz-=xo*r*.6; else fz-=xo*p*.75; } }
-    const s0=fo?[.08+.14*down,.12+.12*down,0,.2]:rd?[.08+(i?.1:-.05),.2,0,.2]:[i?.12:-.06,.1,0,.24]; [fx,fz,lift,toe]=mixA([fx,fz,lift,toe],s0,still); offLeg(L,low,fx,fz,lift,toe); });
-  const shift=(pu[1]-pu[0])*.2; e.body.position.set(0,OFF_UP-low,shift); e.body.rotation.x=-roll*.4;
+    const s0=N?[.08+(.3+.35*N.hinge)*down,.12+(N.wide-.12)*down,0,.2+.15*down]:fo?[.08+.14*down,.12+.12*down,0,.2]:rd?[.08+(i?.1:-.05),.2,0,.2]:[i?.12:-.06,.1,0,.24]; [fx,fz,lift,toe]=mixA([fx,fz,lift,toe],s0,N?Math.max(still,down*.8):still); offLeg(L,low,fx,fz,lift,toe); });
+  const shift=(pu[1]-pu[0])*.2; e.body.position.set(N?-(.2+.45*N.hinge)*down:0,OFF_UP-low,shift); e.body.rotation.x=-roll*.4;
   e.up.rotation.set(-roll*.3+(pu[1]-pu[0])*.05,(pu[0]-pu[1])*.1,lean*.6); e.chest.rotation.set(0,(pu[1]-pu[0])*.16,lean*.4);
   // Eyes level, on the puck.
-  e.neck.rotation.set(0,0,v3Clamp(-lean*.5,-.6,.7)); e.head.rotation.set(0,0,v3Clamp(-lean*.42,-.4,.5)); let yaw=0; const b=fo?null:athBall(e);
+  { const tk=nhl?1-.4*down:1; e.neck.rotation.set(0,0,v3Clamp(-lean*.5,-.6,.7)*tk); e.head.rotation.set(0,0,v3Clamp(-lean*.42,-.4,.5)*tk); }  let yaw=0; const b=fo?null:athBall(e);
   if(b){ const dx=b.x-e.g.position.x, dz=b.z-e.g.position.z; if(Math.hypot(dx,dz)>2.5*e.g.scale.x){ const a=Math.atan2(-dz,dx)-e.g.rotation.y; yaw=v3Clamp(((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,-1.35,1.35); } }
   if(V3.offYaw&&V3.offYaw[e.o.id]!==undefined) yaw=V3.offYaw[e.o.id]; P.look=P.look===undefined?yaw:P.look+(yaw-P.look)*.14; if(G.A&&Math.abs(P.look-yaw)>.02) moving=true; e.neck.rotation.y=P.look*.4; e.head.rotation.y=P.look*.55;
   if(e.tail) e.tail.rotation.set(0,0,-.3*mv);
@@ -11543,8 +11564,9 @@ function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, show=V3.offShow&
     const knee=(x,y,z)=>{ e.g.updateMatrixWorld(true); const q=e.chest.worldToLocal(e.legs[i].localToWorld(new T.Vector3(x,y,z))); return [q.x,q.y,q.z]; };
     if(rd>.5&&!fo){ rest=knee(.3,-1.02,s*.04); pole=[-.35,-.1,1]; bd=.35; }
     if(fo){ const hang=e.real?[.16,-1.05,z+s*.17]:[.34,-1.03,z+s*.13], hp=[-.6,-.4,.5];
-      if(!nhl){ if(i===0) offReach(e,i,...mixA(hang,mixA([.5,-.8,z*.72],[1.72,-1.02,-.02],mo),down),mixA(hp,mixA([-.7,.05,.9],[-.3,-.9,.4],mo),down),.1*down); else offReach(e,i,...hang,hp,0); return; }
-      if(i===1){ const let_=fo.w>rel?foEase((fo.w-rel)/.06):0; offReach(e,i,...mixA(hang,[1.95,-.3,-.05],down),mixA(hp,[-.2,-.9,.5],down),-.25*(1-let_)*down); }
+      if(i===0&&blow>0){ e.g.updateMatrixWorld(true); const q=e.chest.worldToLocal(e.head.localToWorld(new T.Vector3(...OFF_LIP))); offReach(e,i,...mixA(nhl?mixA(hang,[-.25,-.75,z*.75],down):hang,[q.x,q.y,q.z],blow),mixA(hp,[.1,-1,.7],blow),0); return; }
+      if(!nhl){ if(i===1) offReach(e,i,...mixA(mixA(hang,skate,mv),mixA([N.hip[0],N.hip[1],z*N.hip[2]],[N.to[0],N.to[1],z*N.to[2]],mo),down),mixA(hp,mixA(N.pole,[-.3,-.9,.4],mo),down),.1*down); else offReach(e,i,...mixA(hang,skate,mv),hp,0); return; }
+      if(i===1){ const let_=fo.w>rel?foEase((fo.w-rel)/.06):0; const al=N.arm-lean, sp=a.sh.position; offReach(e,i,...mixA(mixA(hang,skate,mv),[sp.x+Math.cos(al)*2.13,sp.y+Math.sin(al)*2.13,z*.55],down),mixA(hp,[-.2,-.9,.5],down),(-.04+.3*let_)*down); }
       else offReach(e,i,...mixA(hang,[-.25,-.75,z*.75],down),mixA(hp,[-.9,-.1,.7],down),0); // the other hand behind the back
       return; }
     offReach(e,i,...mixA(rest,skate,mv),mixA(pole,[-.8,-.5,.45],mv),bd*still); });
@@ -11563,7 +11585,7 @@ V3.offWay=(e,p,q,F,fwd)=>{ if(fwd) return null; const D=G.drill.objects, at=o=>F
   const go=Math.atan2(dy,dx), away=Math.abs(offTurn(go,b)), back=e.way&&e.way.back?away>1.35:away>1.75, body=back?go+Math.PI:go; // no flipping back and forth when he crosses the play
   return e.way={a:body+v3Clamp(offTurn(body,b),-.6,.6),back}; };
 // Where the puck sits in the dropping hand (faceoff3d.js).
-V3.offPuckAt=e=>{ e.g.updateMatrixWorld(true); const nhl=G.settings.foStance==='nhl'; return e.arms[nhl?1:0].hand.localToWorld(new V3.T.Vector3(.03,-.5,nhl?-.12:.12)); };
+V3.offPuckAt=e=>{ e.g.updateMatrixWorld(true); return e.arms[1].hand.localToWorld(new V3.T.Vector3(.03,-.5,-.12)); };
 
 V3.official=o=>{ if(V3.offM) return v3FigureOfficial(o); v3OffLoad(); return null; };
 
@@ -11863,12 +11885,14 @@ function sndStrides(tr,out,kind){ const d0=tr.delay||0, mv=tr.move||tr.dur, S=tr
 // The role of the player a line starts at, for SND_PACK.from.
 function sndFromRole(st,tr){ const f=SND_PACK.from; if(!f) return null; const p0=tr.l.points[0];
   for(const o of G.drill.objects){ if(o.type!=='player'||!f[o.role]) continue; const q=st.startPos[o.id]||o; if(Math.hypot(q.x-p0.x,q.y-p0.y)<3) return f[o.role][tr.l.kind]||null; } return null; }
+const SND_READY=.13; // how far into a Faceoff line the whistle is at the official's lips (faceoff3d.js foBlow)
 // The moments in one step that make a sound: [{t, name}] in step time, sorted. Names are final.
 function stepEvents(steps,si){
   const st=steps[si]; if(st._snd) return st._snd; const out=[];
   let endP=steps[si+1]&&steps[si+1].startPos; if(!endP){ endP={...st.startPos}; for(const tr of st.tracks) if(tr.actor){ const e=tr.S.pts[tr.S.pts.length-1]; endP[tr.actor]={x:e.x,y:e.y}; } }
   const add=(t,n)=>{ if(n) out.push({t:t-(SND_PRE[n]||0),name:n}); };
-  for(const tr of st.tracks){ let m=sndFromRole(st,tr)||SND_PACK.lines[tr.l.kind]; if(!m) continue; const d0=tr.delay||0, mv=tr.move||tr.dur;
+  for(const tr of st.tracks){ if((KIND[tr.l.kind]||{}).hold) add((tr.delay||0)+(tr.move||tr.dur)*SND_READY,'refTweet'); // the official's whistle before every puck drop
+    let m=sndFromRole(st,tr)||SND_PACK.lines[tr.l.kind]; if(!m) continue; const d0=tr.delay||0, mv=tr.move||tr.dur;
     // 🟣 Pro: the coach picked this line's sound by hand (l.snd[0] start or strides, l.snd[1] end; '-' is no sound).
     const own=tr.l.snd||{}; if(own[0]!=null||own[1]!=null){ m={...m}; for(const k of [0,1]) if(own[k]!=null){ if(k===0&&m.stride&&!m[0]) m.stride=own[0]==='-'?0:own[0]; else m[k]=own[k]==='-'?null:own[k]; } }
     if(m.mid&&tr.l.points.length>2){ const b=tr.l.points[1]; let bi=0, bd=1e9; tr.S.pts.forEach((q,i)=>{ const dd=Math.hypot(q.x-b.x,q.y-b.y); if(dd<bd){ bd=dd; bi=i; } });
@@ -11882,20 +11906,22 @@ function stepEvents(steps,si){
 /* ---------------- following the animation ---------------- */
 let sndLast=null;
 function sndFire(steps,si,from,to){ for(const ev of stepEvents(steps,si)) if(ev.t>from&&ev.t<=to) sndPlay(ev.name); }
-const sndStart=()=>sndPick(SND_PACK.start);
+// A drill that starts with a faceoff starts with the official's own whistle, so it has no start whistle as well.
+const sndDrop=()=>!!G.drill&&G.drill.lines.some(l=>l.step===1&&(KIND[l.kind]||{}).hold);
+const sndStart=()=>sndDrop()?null:sndPick(SND_PACK.start);
 function sndOnFrame(){
   const A=G.A; if(!A){ sndLast=null; return; }
   if(!soundOn()||G.sndQuiet){ sndLast={A,si:A.si,t:A.t,done:A.done}; return; }
   const fresh=!sndLast||sndLast.A!==A, wrap=!fresh&&A.si<sndLast.si;
   if(fresh||wrap||(A.si===sndLast.si&&A.t<sndLast.t-1e-6)){ // a new run, ⟲ Loop starting over, or ⏮ / ◀︎
-    if(A.playing&&A.si===0&&A.t<=0) sndPlay(wrap&&G.loop?SND_PACK.loop:sndStart());
+    if(A.playing&&A.si===0&&A.t<=0) sndPlay(wrap&&G.loop&&!sndDrop()?SND_PACK.loop:sndStart());
     sndLast={A,si:A.si,t:fresh&&A.t>=0?A.t-1e-6:A.t,done:A.done}; if(!fresh||A.t<0) return; }
   for(let s=sndLast.si;s<=A.si;s++){ const st=A.steps[s]; if(!st) break; sndFire(A.steps,s,s===sndLast.si?sndLast.t:-1e9,s===A.si?A.t:st.dur+1); }
   if(A.done&&!sndLast.done) sndPlay(SND_PACK.end);
   sndLast={A,si:A.si,t:A.t,done:A.done}; }
 G.hooks.frame.push(sndOnFrame);
 // Lead-in: the whistle (or "Set… hut!") sounds before the first step moves.
-G.hooks.lead=()=>soundOn()&&sndOn(sndStart())?SND_PACK.lead:0;
+G.hooks.lead=()=>soundOn()&&sndStart()&&sndOn(sndStart())?SND_PACK.lead:0;
 
 /* ---------------- 🎬 video: the same sounds, recorded with the picture ---------------- */
 // video.js and view3d.js give us their timeline (step i runs from bounds[i].start for steps[i].dur,
@@ -12499,7 +12525,7 @@ window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,
 /* ---------------- the poses ---------------- */
 const SG_POSE=(()=>{ const mir=a=>[a[0],a[1],-a[2]];
 const H=(h,f,n,g=0,pole=[-.5,-.6,.6])=>({h,f,n,g,pole}), ML=o=>({h:mir(o.h),f:mir(o.f),n:mir(o.n),g:o.g,pole:o.pole});
-const both=(o,x={})=>({R:o,L:ML(o),...x}), pair=(R,L,x={})=>({R,L:ML(L),...x}); // L is written as if it were a right arm
+const both=(o,x={})=>({R:o,L:ML(o),...x}), pair=(R,L,x={})=>({R,L:ML(L),...x}); // L is written as if it were a right arm. The whistle is in the left hand; the right one signals.
 const BY=H([.14,-.95,.74],[.12,-1,0],[0,0,-1],.1,[-.8,-.2,.35]);
 const FI=(x,y,z,o={})=>H([x,y,z],o.f||[.25,.1,-1],o.n||[-1,0,-.2],1,o.pole||[-.2,-.6,.8]);
 const chg=a=>{ const r=.2,c=[.92,.3]; const P=(q,s)=>FI(c[0]+Math.cos(q)*r,c[1]+Math.sin(q)*r,.36,{f:[.05,0,-1],n:[-1,0,-.05],pole:[-.1,-.5,1]}); return pair(P(a),P(a+Math.PI)); };
@@ -12508,41 +12534,45 @@ const tap=(p,o={})=>o.p0?[[0,both(BY)],[(o.t0-.05),o.p0],[o.t0,o.p0],[o.t1,p],[.
 const rep=(a,b,n)=>n===1?[[0,both(BY)],[.15,a],[.2,a],[.36,b],[.8,b],[1,both(BY)]]:[[0,both(BY)],[.15,a],[.17,a],[.28,b],[.33,b],[.44,a],[.46,a],[.57,b],[.8,b],[1,both(BY)]];
 const WH=H([.74,.8,.2],[-.2,.85,-.3],[-1,0,-.4],.8,[.1,-1,.7]), PALM=H([.86,.1,.3],[.45,.8,-.05],[0,0,-1],-1,[-.2,-.8,.7]), FORE=H([.84,.34,.02],[0,0,-1],[0,-1,0],-1,[0,-.2,1]), EL=FI(.62,1.3,.78,{f:[-.05,1,-.05],n:[-.3,0,-1],pole:[.6,-1,.1]}), RW=FI(.98,.38,.12,{f:[.15,.8,-.6],n:[-1,.2,-.3],pole:[-.2,-1,.7]}), SL=H([1.5,.3,.3],[1,.0,-.06],[0,-.3,-1],1,[-.3,-1,.3]), SP=(x,y)=>FI(x,y,.24,{f:[1,.08,-.1],n:[0,-.6,-1],pole:[-.6,-.8,.5]});
 const K0={R:H([0,0,0],[.25,-1,-.1],[-1,-.25,0],-.6,[-.8,.1,.8]),L:ML(BY)}, KB={low:.5,lean:-.42};
+// Hooking, like pulling a rope: one hand in front of the other, one pull to the stomach.
+const RP=(x,y,z,pole)=>FI(x,y,z,{f:[1,.1,-.1],n:[0,.25,-1],pole}), RO=[pair(RP(1.12,.02,.12,[-.3,-1,.35]),RP(1.74,.1,.08,[-.3,-1,.35])),pair(RP(.5,-.46,.2,[-1,-.3,.35]),RP(1.04,-.38,.1,[-1,-.3,.35]))];
+// Tripping: the hand flat, on edge and in line with the arm, one sweep from front to back past the knee.
+const TR=(()=>{ const k=(f,kn,pole,lean)=>({R:H([0,0,0],f,[0,0,-1],-1,pole),L:ML(BY),low:.16,lean,kn}), a=k([.62,-1,0],[1.45,.85,.3],[-.5,.1,.9],-.08), b=k([0,-1,0],[.15,.3,.35],[-.6,.1,.9],-.09), c=k([-.62,-1,0],[-1.35,.85,.35],[-.7,.1,.8],-.07); return [[0,both(BY)],[.24,a],[.38,b],[.52,c],[.8,c],[1,both(BY)]]; })();
 const S={
  washout:{a:14,keys:[[0,both(BY)],[.16,both(H([.72,.05,-.16],[.35,-.25,-1],[-.2,-1,0],-1,[-.2,-.8,.8]))],[.24,both(H([.72,.05,-.16],[.35,-.25,-1],[-.2,-1,0],-1,[-.2,-.8,.8]))],[.42,both(H([.12,.93,2.5],[.0,0,1],[0,-1,0],-1,[-.6,-.7,0]))],[.8,both(H([.12,.93,2.5],[.0,0,1],[0,-1,0],-1,[-.6,-.7,0]))],[1,both(BY)]]},
  icing:{a:18,keys:[[0,both(BY)],[.32,pair(H([.76,.42,-.1],[-.3,.28,-1],[-1,0,.2],-.5,[.25,-.8,.7]),H([.6,.24,-.05],[-.35,.1,-1],[-1,0,.2],-.5,[.25,-.8,.7]))],[.82,pair(H([.76,.42,-.1],[-.3,.28,-1],[-1,0,.2],-.5,[.25,-.8,.7]),H([.6,.24,-.05],[-.35,.1,-1],[-1,0,.2],-.5,[.25,-.8,.7]))],[1,both(BY)]]},
- hooking:{a:48,keys:[[0,both(BY)],...[.18,.5].flatMap(t=>[[t,both(FI(1.5,.2,.32,{f:[1,.1,-.15],n:[0,.3,-1],pole:[-.3,-1,.35]}))],[t+.16,both(FI(.55,-.42,.34,{f:[1,.12,-.2],n:[0,.3,-1],pole:[-1,-.3,.3]}))]]),[.8,both(FI(.55,-.42,.34,{f:[1,.12,-.2],n:[0,.3,-1],pole:[-1,-.3,.3]}))],[1,both(BY)]]},
+ hooking:{a:56,keys:[[0,both(BY)],[.18,RO[0]],[.27,RO[0]],[.45,RO[1]],[.82,RO[1]],[1,both(BY)]]},
  charging:{a:32,keys:[[0,both(BY)],...Array.from({length:25},(_,i)=>[.16+i*.68/24,chg(1.57-i*Math.PI/4)]),[1,both(BY)]],lin:[.16,.84]},
- tripping:{a:62,keys:[[0,both(BY)],[.24,{R:H([0,0,0],[.35,-1,.05],[-1,-.3,-.15],-.9,[-.5,.1,.9]),L:ML(BY),low:.26,lean:-.14,kn:[1.3,1.0,.3]}],[.38,{R:H([0,0,0],[.0,-1,-.05],[-1,0,-.2],-.9,[-.6,.1,.9]),L:ML(BY),low:.26,lean:-.16,kn:[.15,.35,.4]}],[.52,{R:H([0,0,0],[-.55,-.9,.05],[-1,.5,-.1],-.9,[-.7,.1,.8]),L:ML(BY),low:.26,lean:-.12,kn:[-1.35,1.05,.4]}],[.78,{R:H([0,0,0],[-.55,-.9,.05],[-1,.5,-.1],-.9,[-.7,.1,.8]),L:ML(BY),low:.26,lean:-.12,kn:[-1.35,1.05,.4]}],[1,both(BY)]]},
+ tripping:{a:62,keys:TR},
  highstick:{a:-14,keys:tap(pair(H([.6,1.2,-.72],[.2,.45,-1],[-1,0,-.2],1,[.7,-1,.3]),FI(.45,1.56,.86,{f:[.25,.35,-1],n:[-1,0,-.2],pole:[-.1,-.3,1]})))},
- offside:{a:-16,keys:[[0,both(BY)],[.14,pair(WH,BY)],[.3,pair(WH,BY)],[.46,pair(WH,H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]))],[.84,pair(BY,H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]))],[1,both(BY)]]},
- stopup:{a:-12,keys:[[0,both(BY)],[.16,pair(BY,H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]))],[.3,pair(WH,H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]))],[.84,pair(WH,H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]))],[1,both(BY)]]},
- delayed:{a:-12,keys:tap(pair(WH,H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1])))},
- goal:{a:-52,keys:tap(pair(WH,H([1.5,-.3,.7],[.85,-.5,.1],[-.2,-.3,-1],-1,[-.5,-.8,.3])),{p0:pair(WH,H([.75,-.1,.6],[.6,-.3,-.2],[0,-.3,-1],0,[-.8,-.5,.5])),t0:.22,t1:.36})},
- handpass:{a:-50,keys:tap(pair(BY,H([1.5,.3,.66],[1,.35,0],[-.35,1,0],-1,[-.6,-.8,.2])),{p0:pair(BY,H([-.35,-.8,.72],[-.35,-1,0],[1,-.3,0],-1,[-1,.1,.2])),t0:.2,t1:.42})},
+ offside:{a:16,keys:[[0,both(BY)],[.14,pair(BY,WH)],[.3,pair(BY,WH)],[.46,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),WH)],[.84,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[1,both(BY)]]},
+ stopup:{a:12,keys:[[0,both(BY)],[.16,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),BY)],[.3,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[.84,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[1,both(BY)]]},
+ delayed:{a:12,keys:tap(pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH))},
+ goal:{a:52,keys:tap(pair(H([1.5,-.3,.7],[.85,-.5,.1],[-.2,-.3,-1],-1,[-.5,-.8,.3]),WH),{p0:pair(H([.75,-.1,.6],[.6,-.3,-.2],[0,-.3,-1],0,[-.8,-.5,.5]),WH),t0:.22,t1:.36})},
+ handpass:{a:50,keys:tap(pair(H([1.5,.3,.66],[1,.35,0],[-.35,1,0],-1,[-.6,-.8,.2]),BY),{p0:pair(H([-.35,-.8,.72],[-.35,-1,0],[1,-.3,0],-1,[-1,.1,.2]),BY),t0:.2,t1:.42})},
  boarding:{a:22,keys:rep(pair(H([.7,.32,.95],[.25,0,-1],[-1,0,-.2],1,[-.3,-.6,.8]),PALM),pair(H([.88,.32,.2],[.15,0,-1],[-1,0,-.2],1,[-.1,-.6,.9]),PALM),1)},
- bodycheck:{a:-14,keys:tap(pair(BY,H([.6,.62,-.12],[-.35,.35,-1],[-1,-.2,.3],-1,[.4,-1,.5])))},
+ bodycheck:{a:14,keys:tap(pair(H([.6,.62,-.12],[-.35,.35,-1],[-1,-.2,.3],-1,[.4,-1,.5]),BY))},
  butt:{a:18,keys:rep(pair(H([.62,.02,.85],[.15,0,-1],[0,-1,0],1,[-.4,-.3,1]),FORE),pair(H([.8,.04,.0],[.1,0,-1],[0,-1,0],1,[-.1,-.4,1]),FORE),1)},
  behind:{a:200,keys:tap(pair(H([-.62,-.42,-.02],[0,.05,-1],[-1,0,0],.2,[-.5,-.5,1]),BY))},
  cross:{a:48,keys:rep(both(FI(.62,.3,.42,{f:[1,.1,-.1],n:[0,-1,0],pole:[-.6,-.6,.8]})),both(FI(1.6,.32,.38,{f:[1,0,-.05],n:[0,-1,0],pole:[-.2,-.8,.8]})),1)},
- delay:{a:-46,keys:tap(pair(BY,H([1.8,.5,.35],[1,.05,-.05],[-.1,0,-1],-1,[-.2,-1,.3])),{p0:pair(BY,H([.66,.36,-.1],[-.1,.1,-1],[-1,0,0],-1,[.1,-.6,1])),t0:.24,t1:.46})},
- elbowing:{a:16,keys:rep(pair(EL,H([.98,.12,-.02],[-.1,.2,-1],[-1,.1,-.2],-.6,[.3,-1,.4])),pair(EL,H([.78,.22,-.22],[-.25,.2,-1],[-1,.1,-.2],-.6,[.3,-1,.4])),2)},
+ delay:{a:46,keys:tap(pair(H([1.8,.5,.35],[1,.05,-.05],[-.1,0,-1],-1,[-.2,-1,.3]),BY),{p0:pair(H([.66,.36,-.1],[-.1,.1,-1],[-1,0,0],-1,[.1,-.6,1]),BY),t0:.24,t1:.46})},
+ elbowing:{a:-16,keys:rep(pair(H([.98,.12,-.02],[-.1,.2,-1],[-1,.1,-.2],-.6,[.3,-1,.4]),EL),pair(H([.78,.22,-.22],[-.25,.2,-1],[-1,.1,-.2],-.6,[.3,-1,.4]),EL),2)},
  roughing:{a:8,keys:tap(pair(FI(.08,.95,2.5,{f:[0,0,1],n:[0,-1,0],pole:[-.6,-.7,0]}),BY),{p0:pair(FI(.5,.6,.75,{f:[.2,.5,-.4],n:[-.6,0,-1],pole:[-.6,-.7,.5]}),BY),t0:.2,t1:.33})},
- head:{a:-58,keys:tap(pair(BY,H([-.3,1.62,.4],[-.05,.4,-1],[1,.1,-.1],-.6,[.2,.2,1])))},
- holding:{a:24,keys:tap(pair(RW,H([1.0,.16,.36],[-.05,.35,-1],[-1,0,.1],.55,[.1,-.8,.7])),{p0:pair(RW,H([1.05,-.15,.75],[.2,.3,-1],[-1,0,.1],0,[-.2,-.8,.7])),t0:.22,t1:.36})},
- facemask:{a:-34,keys:tap(pair(BY,FI(.88,.18,.2,{f:[.1,1,-.1],n:[-1,.1,0],pole:[-.4,-1,.6]})),{p0:pair(BY,FI(.98,1.25,.16,{f:[0,1,-.1],n:[-1,0,0],pole:[.3,-1,.6]})),t0:.28,t1:.46})},
+ head:{a:58,keys:tap(pair(H([-.3,1.62,.4],[-.05,.4,-1],[1,.1,-.1],-.6,[.2,.2,1]),BY))},
+ holding:{a:-24,keys:tap(pair(H([1.0,.16,.36],[-.05,.35,-1],[-1,0,.1],.55,[.1,-.8,.7]),RW),{p0:pair(H([1.05,-.15,.75],[.2,.3,-1],[-1,0,.1],0,[-.2,-.8,.7]),RW),t0:.22,t1:.36})},
+ facemask:{a:34,keys:tap(pair(FI(.88,.18,.2,{f:[.1,1,-.1],n:[-1,.1,0],pole:[-.4,-1,.6]}),BY),{p0:pair(FI(.98,1.25,.16,{f:[0,1,-.1],n:[-1,0,0],pole:[.3,-1,.6]}),BY),t0:.28,t1:.46})},
  interference:{a:14,keys:tap(pair(H([.78,.55,-.12],[-.1,.7,-.75],[-1,0,.1],1,[.1,-1,.6]),H([.62,.52,-.12],[-.1,.7,-.75],[-1,0,.1],1,[.1,-1,.6])))},
  kneeing:{a:34,keys:tap({...K0,kn:[.36,.36,.06],...KB},{p0:{...pair(H([1.0,-.5,.5],[.25,-1,-.1],[-1,-.25,0],-.6,[-.8,.1,.8]),BY),...KB},t0:.26,t1:.38,o:.7})},
  slashing:{a:34,keys:rep(pair(H([.9,1.1,.45],[.5,.5,-.8],[-.8,.2,-.6],-1,[-.4,-.7,.8]),SL),pair(H([1.08,.47,.27],[.3,-.05,-1],[-1,0,-.3],-1,[-.2,-.7,.8]),SL),1)},
  spearing:{a:48,keys:[[0,both(BY)],[.18,pair(SP(.5,-.2),SP(.8,-.12))],[.24,pair(SP(.5,-.2),SP(.8,-.12))],[.38,pair(SP(1.35,-.05),SP(1.7,.02))],[.5,pair(SP(1.35,-.05),SP(1.7,.02))],[.72,both(BY)],[1,both(BY)]]},
  unsport:{a:12,keys:tap(pair(H([.86,.17,.02],[0,1,-.04],[-.4,0,-1],-1,[-.1,-.7,.8]),H([.86,.84,.42],[0,0,-1],[0,-1,0],-1,[-.1,-.1,1])))},
  misconduct:{a:14,keys:tap(both(H([.08,-.6,.68],[.75,-.5,-.35],[-.3,-.2,-1],0,[-.5,-.1,1])))},
- match:{a:-14,keys:rep(pair(BY,H([.05,2.3,.6],[0,.15,-1],[0,-1,-.1],-1,[0,.1,1])),pair(BY,H([.05,1.96,.5],[0,.12,-1],[0,-1,-.1],-1,[0,.1,1])),2)},
+ match:{a:14,keys:rep(pair(H([.05,2.3,.6],[0,.15,-1],[0,-1,-.1],-1,[0,.1,1]),BY),pair(H([.05,1.96,.5],[0,.12,-1],[0,-1,-.1],-1,[0,.1,1]),BY),2)},
  penshot:{a:12,keys:tap(pair(H([.2,2.42,-.05],[0,.8,-.6],[1,0,0],1,[.1,.1,1]),H([.02,2.4,-.05],[0,.8,-.6],[1,0,0],1,[.1,.1,1])))}
 };
 // Offside in two parts, the hand-off, and the referee's names for three of them (the clips differ, not the move).
-S.offline={keys:[[0,both(BY)],[.12,pair(WH,BY)],[.22,pair(WH,BY)],[.38,pair(WH,H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]))],[.84,pair(WH,H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]))],[1,both(BY)]]};
-S.offspot={keys:[[0,both(BY)],[.12,both(BY)],[.3,pair(BY,H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]))],[.84,pair(BY,H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]))],[1,both(BY)]]};
+S.offline={keys:[[0,both(BY)],[.12,pair(BY,WH)],[.22,pair(BY,WH)],[.38,pair(H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]),WH)],[.84,pair(H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]),WH)],[1,both(BY)]]};
+S.offspot={keys:[[0,both(BY)],[.12,both(BY)],[.3,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[.84,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[1,both(BY)]]};
 S.give={keys:[[0,both(BY)],[.18,pair(H([1.62,-.12,.3],[1,-.05,-.1],[0,.2,-1],.35,[-.4,-1,.3]),BY)],[.84,pair(H([1.62,-.12,.3],[1,-.05,-.1],[0,.2,-1],.35,[-.4,-1,.3]),BY)],[1,both(BY)]]};
 S.say={keys:[[0,both(BY)],[1,both(BY)]]}; // no signal: turn to someone and speak
 S.armref=S.delayed; S.washref=S.washout; S.stopref=S.stopup;
@@ -12556,14 +12586,9 @@ function sgHandsLoad(){ if(SGH.on) return; SGH.on=true; const dec=(s,C)=>new C(U
 function sgCurl(e,side,g){ if(!SGH.d||Math.abs(e.sgC[side]-g)<.004) return; e.sgC[side]=g; const D=SGH.d[e.who.g], q=e.sgSkin.geometry.attributes, P=q.position, N=q.normal, B=e.sgBase, a=Math.abs(g), A=g<0?D.flat:D.fist, M=g<0?D.flatN:D.fistN;
   for(let k=0;k<D.i.length;k++){ if((D.i[k]&1)!==side) continue; const v=D.i[k]>>1, j=k*3, x=v*3; P.setXYZ(v,B.p[x]+a*A[j]/32767,B.p[x+1]+a*A[j+1]/32767,B.p[x+2]+a*A[j+2]/32767); N.setXYZ(v,B.n[x]*(1-a)+a*M[j]/127,B.n[x+1]*(1-a)+a*M[j+1]/127,B.n[x+2]*(1-a)+a*M[j+2]/127); }
   P.needsUpdate=N.needsUpdate=true; }
-// The whistle goes on the right hand: the rulebook's one-arm signals use the other one.
-const sgKits=new Map();
-function sgSetup(e){ if(e.sgBase) return; sgHandsLoad(); let skin=null, kit=null; e.g.traverse(m=>{ if(m.isSkinnedMesh&&m.name==='skin') skin=m; if(m.isSkinnedMesh&&m.name==='kit') kit=m; });
+function sgSetup(e){ if(e.sgBase) return; sgHandsLoad(); let skin=null; e.g.traverse(m=>{ if(m.isSkinnedMesh&&m.name==='skin') skin=m; });
   const at=skin.geometry.attributes, c=at.position.count, p=new Float32Array(c*3), n=new Float32Array(c*3); for(let i=0;i<c;i++){ p[i*3]=at.position.getX(i); p[i*3+1]=at.position.getY(i); p[i*3+2]=at.position.getZ(i); n[i*3]=at.normal.getX(i); n[i*3+1]=at.normal.getY(i); n[i*3+2]=at.normal.getZ(i); }
-  const T=V3.T; e.sgSkin=skin; e.sgBase={p,n}; e.sgC=[0,0]; skin.geometry.setAttribute('position',new T.BufferAttribute(p.slice(),3)); skin.geometry.setAttribute('normal',new T.BufferAttribute(n.slice(),3));
-  let k=sgKits.get(kit.geometry); if(!k){ k=kit.geometry.clone(); const pt=window.OR[e.who.g].M.kit.attributes._part, P=k.attributes.position, N=k.attributes.normal, J=k.attributes.skinIndex, b=kit.skeleton.bones.map(b=>b.name), hl=b.indexOf('handL'), hr=b.indexOf('handR');
-    for(let i=0;i<pt.count;i++){ if(![10,77,78].includes(pt.getX(i))) continue; let hd=false; for(let q=0;q<4;q++) if(J.getComponent(i,q)===hl) hd=true; if(!hd) continue; P.setZ(i,-P.getZ(i)); N.setZ(i,-N.getZ(i)); for(let q=0;q<4;q++) if(J.getComponent(i,q)===hl) J.setComponent(i,q,hr); } sgKits.set(kit.geometry,k); }
-  kit.geometry=k; }
+  const T=V3.T; e.sgSkin=skin; e.sgBase={p,n}; e.sgC=[0,0]; skin.geometry.setAttribute('position',new T.BufferAttribute(p.slice(),3)); skin.geometry.setAttribute('normal',new T.BufferAttribute(n.slice(),3)); }
 
 /* ---------------- posing ---------------- */
 const sgMix=(a,b,t)=>a+(b-a)*t, sgM3=(a,b,t)=>a.map((v,i)=>sgMix(v,b[i],t)), sgEz=t=>t*t*(3-2*t), sgV=a=>new V3.T.Vector3(...a);
@@ -12595,9 +12620,9 @@ const sgSide=k=>(SG_POSE[k]&&SG_POSE[k].a||0)*Math.PI/180;
 function sgStop(){ for(const s of SGL.values()) s.out=true; V3.moving=V3.dirty=true; }
 const sgBones=(e,body)=>[...e.arms.flatMap(a=>[a.sh,a.el,a.hand]),...(body?[e.up,e.chest,e.neck,e.head,...e.legs.flatMap(L=>[L,L.userData.knee,L.userData.ankle])]:[])];
 { const make=V3.official; V3.official=o=>{ const e=make(o); if(!e||!e.real) return e; const pose=e.pose;
-    e.pose=(e,a)=>{ const s=SGL.get(e.o.id); if(s) sgSetup(e);
+    e.pose=(e,a)=>{ const s=SGL.get(e.o.id), bl=!s&&e.fo&&e.fo.off?foBlow(e.fo):0; if(s||bl) sgSetup(e); // bl: the whistle before a puck drop, in a closed left hand
       if(s&&s.head!==undefined){ const h=-e.g.rotation.y; let d=((s.head-h+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; e.g.rotation.y=-(h+d*sgEz(s.w)*(1-Math.min(1,a.mv||0))); }
-      const mv=pose(e,a); if(!s){ if(e.sgC){ sgCurl(e,0,0); sgCurl(e,1,0); } return mv; }
+      const mv=pose(e,a); if(!s){ if(e.sgC){ sgCurl(e,0,bl*.8); sgCurl(e,1,0); } return mv; }
       const now=sgNow(), dt=Math.min(.1,Math.max(0,now-(s.tk??now))); s.tk=now; s.w=Math.max(0,Math.min(1,s.w+(s.out?-dt/.35:dt/.25)));
       if(s.out&&!s.w){ SGL.delete(e.o.id); return true; }
       const body=(a.mv||0)<.25, bs=sgBones(e,body), was=bs.map(b=>b.quaternion.clone()), py=e.body.position.clone(), rx=e.body.rotation.x; let u=(now-s.t0)/SG_SEC; u=s.loop?u%1:Math.min(.78,u);
@@ -12631,17 +12656,17 @@ function o3Stop(){ V3.offShow=null; o3Lines(true); O3.ev=null; O3.shot=null; O3.
 function o3Event(e,spots){ V3.offShow=e.drop?{[e.drop.id]:'drop'}:null; /* the one with the puck gets set for the face-off */ O3.ev=e; O3.spots=spots; O3.t0=sgNow(); V3.dirty=V3.moving=true; const o=e.o; if(!o){ sgStop(); O3.shot=e.wide&&(e.also||[]).length?{e,o:e.also[0]}:null; V3.hide=null; return; }
   const all=G.drill.objects.filter(x=>x.type==='ref'||x.type==='linesman'), sg=e.sig, spot=e.to||spots[0]; let head;
   if(sg==='offline') head=Math.atan2(v3Z(42.5)-oxPos(o).z,v3X(125)-oxPos(o).x); // along the blue line, across the ice
-  else if((sg==='offspot'||sg==='offside')&&spot) head=oxDir(o,spot)+75*Math.PI/180; // the left arm points out to the side
-  else if(e.to) head=oxDir(o,e.to)+(sg==='goal'?.42:0); else if(e.big) head=Math.PI/2; else if(e.mark&&e.hold){ const m=oxPos(e.mark), q=oxPos(o); head=Math.atan2(m.z-q.z,m.x-q.x); }
+  else if((sg==='offspot'||sg==='offside')&&spot) head=oxDir(o,spot)-75*Math.PI/180; // the right arm points out to the side
+  else if(e.to) head=oxDir(o,e.to)+(sg==='goal'?-.42:0); else if(e.big) head=Math.PI/2; else if(e.mark&&e.hold){ const m=oxPos(e.mark), q=oxPos(o); head=Math.atan2(m.z-q.z,m.x-q.x); }
   if(/washref|washout|offline|offside|offspot|^goal$/.test(sg||'')&&!e.keep) for(const x of all) if(x!==o) sgGive(x.id,null); // the call is made: the other arm comes down (keep: at its own moment)
   if(e.give) for(const x of [o,...(e.also||[])]) sgGive(x.id,'give',{loop:false}); else if(!e.same) sgGive(o.id,sg||null,{loop:!!(e.big||e.hold&&!e.peek||e.loop),head}); // same: the arm is up already
   O3.shot=!(e.stop||e.w||e.hold||e.loop||e.cam||e.big||e.wide||sg==='offspot'||sg==='say'||e.give)?null:{e,o,head}; O3.cut=!!O3.shot; if(!O3.shot) V3.hide=null; }
 
 /* ---------------- the camera ---------------- */
 // What to look at and from which side, worked out again on every frame because the official may be skating.
-function oxShot(s){ const e=s.e, low=/kneeing|tripping/.test(e.sig||''), p=oxPos(s.o), h=s.head??oxHead(s.o), pts=[p]; let az=h+.45, phi=1.32;
+function oxShot(s){ const e=s.e, low=/kneeing|tripping/.test(e.sig||''), p=oxPos(s.o), h=s.head??oxHead(s.o), pts=[p]; let az=h-.45, phi=1.32;
   const at=e.to||O3.spots[0];
-  if(e.sig==='offspot'&&at){ const q={x:v3X(at[0]),z:v3Z(at[1])}, d=Math.hypot(q.x-p.x,q.z-p.z); if(d<75){ pts.push(q); phi=1.12; const a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; az=Math.sin(a)>0?a:a+Math.PI; } else { const b=V3.objs.get(s.o.id); az=(b?-b.g.rotation.y:h)+.35; } } // far away: from the front, so the arm shows
+  if(e.sig==='offspot'&&at){ const q={x:v3X(at[0]),z:v3Z(at[1])}, d=Math.hypot(q.x-p.x,q.z-p.z); if(d<75){ pts.push(q); phi=1.12; const a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; az=Math.sin(a)>0?a:a+Math.PI; } else { const b=V3.objs.get(s.o.id); az=(b?-b.g.rotation.y:h)-.35; } } // far away: from the front, so the arm shows
   else if(e.wide){ az=Math.PI/2; phi=1; for(const x of e.also||[]) pts.push(oxPos(x)); for(const q of O3.spots.slice(0,1)) pts.push({x:v3X(q[0]),z:v3Z(q[1])}); }
   else if(e.big){ az=h+sgSide(e.sig)*.8; phi=1.42; } else if(e.follow){ az=Math.PI/2; phi=1.2; }
   else if(e.hold&&e.mark){ const q=oxPos(e.mark), a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; pts.push(q); phi=1.25; az=Math.sin(a)>0?a:a+Math.PI; }
@@ -13050,11 +13075,11 @@ if(OF_PAGE) G.hooks.frame.push(()=>{ const c=$('#capView'), A=G.A, under=!G.rot&
   // Over the rink, it goes to the end the puck is not at when the step finishes.
   const k=G.drill.id+A.si+!!G.rot; if(under||c.dataset.k===k) return; c.dataset.k=k; const o=G.drill.objects.find(x=>x.type==='puck'), q=o&&((A.steps[A.si+1]||{}).startPos||G.frame.pos)[o.id];
   c.classList.toggle('ofcapt',!!q&&(G.rot?q.x<70:q.y>52)); });
-// Drill sounds: here the whistle is the officials' own (one short, sharp blast, as the officials manual asks), so a run has one at most. A face-off drill has it before
-// the drop, a drill that asks for the call has it with the answer (and none when the call is play on), a line can
-// carry its own (l.snd), and any other drill ends with it. The coach's page keeps its start and end whistles.
-if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], drop=()=>lines().some(l=>l.step===1&&l.kind==='drop'), own=()=>drop()||callsOf(G.drill).length||lines().some(l=>l.snd&&l.snd[1]==='refTweet');
-  const end={get:()=>own()?null:'refTweet'}; Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>drop()?'refTweet':null},end,loop:{get:()=>drop()?'refTweet':end.get()}}); }
+// Drill sounds: here the whistle is the officials' own (one short, sharp blast, as the officials manual asks), so a run stops play with one at most.
+// A drill that asks for the call has it with the answer (and none when the call is play on), a line can carry its own (l.snd), and any other
+// drill ends with it. The whistle before a puck drop is a separate one, in every drill (sound.js). The coach's page keeps its start and end whistles.
+if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], own=()=>callsOf(G.drill).length||lines().some(l=>l.kind==='drop'||l.snd&&l.snd[1]==='refTweet'), end={get:()=>own()?null:'refTweet'};
+  Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>null},end,loop:end}); }
 let ofKnown=null;
 G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.db||!G.plan) return; ofKnown=ofKnown||new Set(G.db.plans.map(p=>p.id));
   const p=G.plan; if(!G.run&&G.db.plans.includes(p)){
