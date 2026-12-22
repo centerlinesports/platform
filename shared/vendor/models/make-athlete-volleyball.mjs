@@ -59,6 +59,6 @@ B.hair(PART.hairBig,(d,h)=>.022+.1*sm(.3,.72,h)*(1-.25*sm(2,2.8,d))+.01*Math.sin
   B.ball(-.36,H+.64,0,.085,.125,.125,PART.tie,HW,12,8); }
 { const keys=[[.57,-.025,.344,.288],[.58,-.025,.354,.298],[.63,-.034,.35,.296],[.64,-.035,.332,.28]].map(q=>[H0+q[0],...q.slice(1)]); B.tube({keys,nu:28,sub:1,part:PART.band,weight:()=>HW}); }
 // Passing sleeves on both forearms: worn by some players.
-for(const z of [-.61,.61]) B.tube({cz:z,part:PART.sleeve,nu:14,sub:1,keys:[[Y.hand+.05,0,.1,.085],[Y.hand+.06,0,.118,.1],[Y.hand+.22,0,.13,.115],[Y.hand+.45,.01,.164,.154],[Y.el-.2,.015,.192,.183],[Y.el,0,.18,.174],[Y.el+.2,.01,.196,.182],[Y.el+.21,.01,.165,.15]],
+for(const z of [-.61,.61]) B.tube({cz:z,part:PART.sleeve,nu:14,sub:1,keys:[[Y.hand+.05,0,.1,.085],[Y.hand+.06,0,.118,.1],[Y.hand+.22,0,.13,.115],[Y.hand+.45,.01,.164,.154],[Y.el-.2,.015,.19,.181],[Y.el-.1,.01,.184,.176],[Y.el-.09,.01,.155,.15]],
   bump:(a,y)=>.024*gauss(Math.abs(a),Math.PI,.6)*gauss(y,Y.el+.62,.2),weight:p=>{ const e=1-sm(Y.el-.12,Y.el+.12,p.y); return {['el'+S(z)]:e,['sh'+S(z)]:1-e}; }});
 B.save(process.argv[2]||'athlete-volleyball.glb','athlete-volleyball');

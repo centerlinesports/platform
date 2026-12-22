@@ -54,6 +54,7 @@ likenesses): `athlete-kit.mjs` has the shared body builder, and `make-athlete-fo
 | --- | --- | --- | --- |
 | `athlete-football.glb` | 564 KB | 13,827 | Helmet, face mask, visor, shoulder pads, jersey, pants, socks, gloves, cleats; flag shorts, bare legs and belt; hair, tails and braids (on a `tail` bone that swings); a coach's cap and headset |
 | `athlete-basketball.glb` | 402 KB | 9,726 | Tank jersey, shorts, socks, hoop shoes, wristbands, arm and leg sleeves; several hair shapes for men and women (ponytail, bun, long braid, puff). The women's build is the same mesh, reshaped by `BB3_SHAPES.w` in `basketball/src/scene3d.js` |
+| `athlete-volleyball.glb` | 487 KB | 11,754 | Short-sleeved jersey over fitted or loose shorts, kneepads (part `padcap`), jersey sleeves (part `glove`), crew socks, court shoes, passing sleeves; hair as in basketball, with tails and braids on the `tail` bone. Women's, men's and coaches' builds are `VB3_SHAPES` in `volleyball/src/life3d.js` |
 
 Same bone names, axes and identity rest pose as `athlete.glb`, with the lengths the football and basketball
 poses use (thigh and shin 1.45, foot .22, upper arm 1.05, forearm .88). Each file holds every piece of gear:

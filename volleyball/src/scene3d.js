@@ -30,7 +30,7 @@ SCENE3D.goalieBtn='<button data-act="v3preset" data-v="goalie" title="What our p
 SCENE3D.goalieBack=-.8*M;
 SCENE3D.preset='end'; SCENE3D.endZoom=.66; SCENE3D.scoreboard=false; SCENE3D.lamps=false; // no center scoreboard or light rig: they hang in the End camera's line over the net // open looking down the court, so the net is seen face on (from the side it is edge-on)
 SCENE3D.barHtml='<button data-act="vb3who" title="Players: women, men or mixed (coed)">♀ Women</button><button data-act="vb3net" title="Net height: women, men or 12 and under">📏 2.24 m</button>';
-SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="vb3net"]'); if(b) b.textContent='📏 '+vb3Net()[1].toFixed(2)+' m'; const w=$('#v3bar [data-act="vb3who"]'); if(w) w.textContent=vb3Who()[1]; };
+SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="vb3net"]'); const tiny=innerWidth<360; /* fewer buttons over the far court on a small phone */ if(b) b.textContent='📏 '+vb3Net()[1].toFixed(2)+' m'; const w=$('#v3bar [data-act="vb3who"]'); if(w) w.textContent=tiny?vb3Who()[1].split(' ')[0]:vb3Who()[1]; };
 // 🧍 Women, men or mixed players (settings.players3d). Picking Women or Men also sets that net height
 // (📏 can still change it after, say for 12U girls); Mixed is a coed team: even numbers women, odd men.
 const VB3_WHO=[['w','♀ Women','Women'],['m','♂ Men','Men'],['x','⚥ Mixed','Mixed (coed)']];

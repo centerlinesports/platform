@@ -85,7 +85,7 @@ three.js file (and `vendor/models/athlete.glb`) in its `sw.js` list, and imports
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
 
-**🧍 Lifelike players for any sport (`planner/athlete3d.js`).** Football and basketball use it. It loads a rigged
+**🧍 Lifelike players for any sport (`planner/athlete3d.js`).** Football, basketball and volleyball use it. It loads a rigged
 model (`vendor/models/athlete-<sport>.glb`), clones it per player, paints the uniform on a canvas texture
 (`planner/uniform3d.js`: arched team name, numbers, last name, team colors, face) and poses the bones. Materials
 are cached by uniform, so two players share one unless their number or face differs. A pack imports
