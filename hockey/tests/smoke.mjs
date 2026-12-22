@@ -728,6 +728,15 @@ for (const dev of DEVICES) {
         const f = dir(e.g), s = e.g.scale.x, r = [dir(e.blocker).dot(f), dir(e.catcher).dot(f), at(e.blocker).distanceTo(at(e.arms[1].hand)) / s, at(e.catcher).distanceTo(at(e.arms[0].hand)) / s, ...e.legs.map(l => { const m = l.getObjectByName('pad'); return m ? dir(m).dot(f) : 0; })].map(v => +v.toFixed(2));
         if (added) { drill.objects = drill.objects.filter(o => o.id !== 'gtest'); V3.sig = ''; V3.tick(); } return r; });
       ok(mitts[0] > .95 && mitts[1] > .95 && mitts[2] < 1 && mitts[3] < 1 && mitts[4] > .8 && mitts[5] > .8, 'the blocker, catcher and leg pads face the shooter: ' + mitts.join());
+      // 🏒 Both hands stay on the stick, puck or not: skating forward, backward and through the stop at the end
+      const hands = await page.evaluate(async () => { const keep = [drill.objects, drill.lines, V3.manual], P = (id, y) => ({ id, type: 'player', team: 'A', role: 'F', num: 1, x: 40, y }), Ln = (kind, by, y) => ({ id: 'l' + by, kind, by, step: 1, color: '#111', points: [{ x: 40, y }, { x: 80, y: y + 4 }, { x: 120, y }] });
+        drill.objects = [P('h1', 20), { id: 'hp', type: 'puck', x: 42, y: 20 }, P('h2', 42), P('h3', 62)]; drill.lines = [Ln('carry', 'h1', 20), Ln('skate', 'h2', 42), Ln('back', 'h3', 62)];
+        const T = V3.T, draw = V3.R.render, worst = { h1: 0, h2: 0, h3: 0 }; V3.manual = true; cancelAnimationFrame(V3.raf); V3.clock = 1; V3.sig = ''; V3.R.render = () => {}; animInit(); A.playing = false; A.si = 0;
+        for (let t = 0; t < A.steps[0].dur; t += 1 / 20) { A.t = t; animDraw(); V3.clock += 1 / 20; V3.dirty = true; V3.tick();
+          for (const id in worst) { const e = V3.objs.get(id); e.g.updateMatrixWorld(true); const a = e.stick.localToWorld(new T.Vector3(0, 0, 0)), ax = e.stick.localToWorld(new T.Vector3(0, e.stick.userData.L, 0)).sub(a);
+            e.arms.forEach((m, i) => { const h = m.hand.localToWorld(new T.Vector3(0, i ? -.25 : 0, 0)), u = Math.max(0, Math.min(1, h.clone().sub(a).dot(ax) / ax.lengthSq())); worst[id] = Math.max(worst[id], a.clone().addScaledVector(ax, u).distanceTo(h) / e.g.scale.x); }); } }
+        V3.R.render = draw; [drill.objects, drill.lines, V3.manual] = keep; V3.sig = ''; document.querySelector('[data-act=animReset]').click(); V3.tick(); return worst; });
+      ok(Object.values(hands).every(d => d < .2), 'both hands within 0.2 ft of the stick (with the puck, without, backward): ' + JSON.stringify(hands));
       // 🦓 Officials: real human bodies, a man and a woman, armbands on the referee only, and the drawn official when a model can't load
       await page.evaluate(() => { drill.objects.push({ id: 'oft1', type: 'ref', x: 60, y: 30, num: 1 }, { id: 'oft2', type: 'linesman', x: 70, y: 30, num: 7 }); V3.offWho = { oft1: false, oft2: true }; V3.sig = ''; V3.dirty = true; V3.tick(); });
       await page.waitForFunction(() => { V3.sig = ''; V3.dirty = true; V3.tick(); return ['oft1', 'oft2'].every(id => V3.objs.get(id) && V3.objs.get(id).real); }, null, { timeout: 20000, polling: 300 }).catch(() => {});
