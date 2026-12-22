@@ -389,6 +389,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.13',items:()=>[
+    '🔎 Lots of plans? Past 10, the Plans panel gets a search box (names, dates, drills and notes) and sorts itself: what is coming up first, past practices folded by month.',
+    '★ Star the plans you reuse and they stay near the top.',
+    'On a Mac or PC, press / to search your plans, the arrows to move, and Return to open. A plan with no date now stays that way after a reload.']},
   {v:'2026.12.22.12',only:'hockey',items:()=>[
     '🦓 Hockey Officiating now has 191 plays to call and 47 on-ice drills, in 21 ready-made plans under ＋ New plan: icing, offside, face-off spots, delayed penalties, goal or no goal, hand pass, high stick, penalty shots, line changes, stick and body fouls and more.',
     '👁 Show me the call: the officials make the call in 3D. The whistle, the arm, the signal and the face-off spot, and on a penalty the referee goes to the penalty bench and a voice reads it out. Switch between it and 🙋 Make the call in ☰ Plans.',

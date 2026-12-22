@@ -75,6 +75,8 @@ module also does ✨ Change this drill (with Easier, Harder, Age group), ✨ Pla
 
 **📅 Plan a season (`planner/season.js`).** AI plans 6 to 20 practices at once (no drill repeats), as normal plans tagged `p.season`, drawn on demand (`d.todo` holds an undrawn drill's setup), with ✨ Re-plan the rest using practice reviews (`G.review` or `plan.review`). Every pack imports it right after `actions.js`. Its actions start with `ai`, so 🟢 Rookie hides it with the other AI tools.
 
+**🔎 Long Plans list (`planner/planlist.js`).** Past `PL_LONG` (10) rows, `renderPlanList` hands over to `G.longPlans`: search, Upcoming, ★ Starred (`p.star`), Seasons, No date and Past practices by month. Every pack imports it right after `season.js`. A pack narrows the list with `G.planShow(p)` (hockey: the officials' page). Its test, `planner/tests/long-list.mjs`, runs in every sport's smoke test.
+
 **🧊 3D view (`planner/view3d.js`).** Plays the drill on a 3D surface with three.js, which is
 loaded on demand from `vendor/three/three.min.js` (see the README there). It reads the animation
 frame the core already computes (`G.frame`) and uses the flat drawing as the ice or grass texture.
