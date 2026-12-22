@@ -3527,6 +3527,7 @@ function openSettings(tab){
   ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
+   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: hands on knees, then drop</option><option value="nhl">NHL: knees bent, puck shown over the dot</option></select>`:''}
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
@@ -3543,13 +3544,14 @@ function openSettings(tab){
   $('#sLab').addEventListener('change',()=>{ G.settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
   $('#sSize').value=String(G.settings.size); $('#sOr').value=G.settings.orient; $('#sPStyle').value=G.settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value; if($('#sAw')){ for(const k of ['A','B']){ const w=$('#s'+k+'w').value.trim(); t[k].word=w===t[k].name?'':w; const c2=$('#s'+k+'c2'); if(c2.dataset.set) t[k].color2=c2.value; } }
-    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value||G.settings.look3d; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value||G.settings.face3d; if($('#sName3d')) G.settings.name3d=$('#sName3d').value; if($('#sWho3d')) G.settings.players3d=$('#sWho3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); V3.bar&&V3.bar(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
+    G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; G.settings.animLines=$('#sALines').value; G.settings.hlStyle=$('#sHlStyle').value; delete G.settings.hlPuck; if($('#sFoStance')){ G.settings.foStance=$('#sFoStance').value; V3.dirty=V3.moving=true; } if($('#sLook3d')){ G.settings.look3d=$('#sLook3d').value||G.settings.look3d; G.settings.fx3d=$('#sFx3d').value!=='off'; G.settings.q3d=$('#sQ3d').value; G.settings.face3d=$('#sFace3d').value||G.settings.face3d; if($('#sName3d')) G.settings.name3d=$('#sName3d').value; if($('#sWho3d')) G.settings.players3d=$('#sWho3d').value; if(window.V3&&V3.R){ V3.sig=''; V3.fxApply&&V3.fxApply(); V3.bar&&V3.bar(); } } G.settings.plansPanel=$('#sPanel').value; saveSettings(); applyPanel(); applyView(); renderRink(); if(G.A) computeFrame(); refresh(); };
   $('#sALines').value=G.settings.animLines||'all'; $('#sPanel').value=G.settings.plansPanel==='auto'?'auto':'button';
   if($('#sLook3d')){ $('#sLook3d').value=looks3().includes(G.settings.look3d)?G.settings.look3d:looks3()[0]||''; $('#sFx3d').value=G.settings.fx3d===false?'off':'on';
     $('#sQ3d').value=['high','medium','low'].includes(G.settings.q3d)?G.settings.q3d:'auto'; $('#sFace3d').value=['cage','none'].includes(G.settings.face3d)?G.settings.face3d:'visor';
+    if($('#sFoStance')) $('#sFoStance').value=G.settings.foStance==='nhl'?'nhl':'usa';
     if($('#sName3d')) $('#sName3d').value=G.settings.name3d==='pill'?'pill':'tag';
     if($('#sWho3d')) $('#sWho3d').value=(V3.who.find(w=>w[0]===G.settings.players3d)||V3.who[0])[0];
-    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sName3d','#sWho3d']) $(id)&&$(id).addEventListener('change',upd); }
+    for(const id of ['#sLook3d','#sFx3d','#sQ3d','#sFace3d','#sName3d','#sWho3d','#sFoStance']) $(id)&&$(id).addEventListener('change',upd); }
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle','#sALines','#sHlStyle','#sPanel'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
@@ -3619,6 +3621,11 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.12',only:'hockey',items:()=>[
+    '🦓 Hockey Officiating now has 191 plays to call and 47 on-ice drills, in 21 ready-made plans under ＋ New plan: icing, offside, face-off spots, delayed penalties, goal or no goal, hand pass, high stick, penalty shots, line changes, stick and body fouls and more.',
+    '👁 Show me the call: the officials make the call in 3D. The whistle, the arm, the signal and the face-off spot, and on a penalty the referee goes to the penalty bench and a voice reads it out. Switch between it and 🙋 Make the call in ☰ Plans.',
+    '📖 Rulebook quiz: 111 questions, ten at a time, with the reason and the rule number.',
+    '🏒 Officials in 🧊 3D stand upright, and only the one dropping the puck bends. Pick a USA Hockey or NHL faceoff in ⚙︎ Settings → Playback → 3D view.']},
   {v:'2026.12.22.11',only:'hockey',items:()=>[
     '✋ Real officials give the signals. All 28 signals in Hockey Officiating are now clips of a referee or linesman, in the Signals window, the quiz and after a call.',
     '➰ Arrows show where the hands go. Turn them on or off at the top of the Signals window. Tap a signal to pause it.']},
@@ -5533,7 +5540,7 @@ const ACT={
   xReset:()=>{ const sel=getSel(); if(!sel) return; pushUndo(); if(G.xMode==='rotate'&&sel.o) sel.o.rot=0; if(G.xMode==='scale'&&sel.o) sel.o.scale=1; if(G.xMode==='width'&&sel.l) sel.l.width=1; commit(); },
   tSize:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.size=Math.min(20,Math.max(1,(sel.o.size||3)+(+b.dataset.v))); commit(); } },
   tColor:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.color=b.dataset.v; commit(); } },
-  cam:b=>{ if(G.cam===b.dataset.v) return; G.cam=b.dataset.v; G.zoom=null; G.selection=null; G.drawing=null; applyView(); renderRink(); refresh(); if(G.cam!=='flat') toast('Press Play to watch the drill from here'); },
+  cam:b=>{ if(G.cam===b.dataset.v) return; G.cam=b.dataset.v; G.zoom=null; G.selection=null; G.drawing=null; applyView(); renderRink(); refresh(); if(G.cam!=='flat'&&!b.quiet) toast('Press Play to watch the drill from here'); },
   copy:copySel,
   numDigit:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='number'){ pushUndo(); s.o.n=+b.dataset.v; commit(); } else { G.numDigit=+b.dataset.v; renderCtx(); renderTools(); } },
   oColor:b=>{ const s=getSel(); if(s&&s.o){ pushUndo(); if(b.dataset.v) s.o.color=b.dataset.v; else delete s.o.color; commit(); } },
@@ -7595,7 +7602,7 @@ async function v3Enter(){
   V3.sig=''; V3.texSig=''; V3.head.clear(); V3.prev.clear(); V3.preset='';
   v3Resize(); v3Sync(); v3Preset(v3DefaultPreset(),false);
   const h=$('#v3hint'); h.classList.remove('off'); clearTimeout(V3.hintT); V3.hintT=setTimeout(()=>h.classList.add('off'),4500);
-  toast('3D view: press Play to watch the drill');
+  if(V3.quiet) V3.quiet=false; else toast('3D view: press Play to watch the drill'); // quiet: a page opened it as part of a play
   cancelAnimationFrame(V3.raf); V3.raf=requestAnimationFrame(v3Tick);
 }
 function v3Fail(msg){ v3Exit(); if(G.cam==='3d') v3PrevCam({dataset:{v:'flat'}}); toast(msg); }
@@ -7679,7 +7686,7 @@ function v3Resize(){ if(!V3.R) return; const r=stage.getBoundingClientRect(); if
 async function v3Texture(){
   const T=TH(), E={x:-6,y:T.benches?-10:-6,w:SCENE3D.w+12,h:SCENE3D.h+(T.benches?20:12)};
   const words=G.drill.objects.filter(o=>o.type==='text'||o.type==='number').map(o=>objMarkup(o,o.x,o.y,{noId:1})).join('');
-  const inner=rinkMarkup('v3',false,0)+stationMarkup(G.drill,0)+linesLayer.innerHTML+words;
+  const inner=rinkMarkup('v3',false,0)+stationMarkup(G.drill,0)+(V3.noLines?'':linesLayer.innerHTML)+words; // noLines: a page acts the play out and wants clean ice
   const sig=E.y+'|'+inner; if(V3.texBusy){ V3.texDirty=true; return; } if(sig===V3.texSig) return; V3.texBusy=true; V3.texSig=sig;
   const max=Math.min(V3.R.capabilities.maxTextureSize,innerWidth>900?3072:2048), W=max, H=Math.round(max*E.h/E.w);
   const floor='#2a3547', svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${E.x} ${E.y} ${E.w} ${E.h}" width="${W}" height="${H}"><rect x="${E.x}" y="${E.y}" width="${E.w}" height="${E.h}" fill="${floor}"/>${inner}</svg>`;
@@ -7948,11 +7955,12 @@ function v3CamStep(){
     if(k>=1) V3.tw=null; V3.dirty=true; }
   const c=V3.ctl, s=Math.sin(c.phi); V3.cam.position.set(c.t.x+c.r*s*Math.sin(c.theta),c.t.y+c.r*Math.cos(c.phi),c.t.z+c.r*s*Math.cos(c.theta)); V3.cam.lookAt(c.t.x,c.t.y,c.t.z);
   v3FoCam(c.t); // 🏒 a low close-up on the dot for a faceoff, then back
+  if(V3.camMix) V3.camMix(c.t); // a page's own camera on top (Hockey Officiating: show3d.js)
 }
 // Looking down from above the lights (Top, or a steep drag), the light banks and scoreboard would cover the players: hide them.
 function v3Overhead(){ const o=V3.over; if(!o) return; const v=!(V3.preset!=='pov'&&V3.ctl.phi<.75&&V3.cam.position.y>40); if(o.visible!==v){ o.visible=v; V3.dirty=true; } }
 // Hide a figure the camera is inside of (the goalie, in Goalie view), so the view is the goalie's own.
-function v3Near(){ const c=V3.cam.position, pov=V3.preset==='pov'&&V3.pov; for(const e of V3.objs.values()) if(e.legs){ const p=e.g.position, v=pov?e.o.id!==pov:!(c.y<12&&Math.hypot(c.x-p.x,c.z-p.z)<6); if(e.g.visible!==v){ e.g.visible=v; V3.dirty=true; } } }
+function v3Near(){ const c=V3.cam.position, pov=V3.preset==='pov'&&V3.pov; for(const e of V3.objs.values()) if(e.legs){ const p=e.g.position, v=pov?e.o.id!==pov:!(c.y<12&&Math.hypot(c.x-p.x,c.z-p.z)<6)&&!(V3.hide&&V3.hide.has(e.o.id)); if(e.g.visible!==v){ e.g.visible=v; V3.dirty=true; } } }
 function v3Down(e){ e.preventDefault(); V3.R.domElement.setPointerCapture&&V3.R.domElement.setPointerCapture(e.pointerId); V3.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,shift:e.shiftKey,x0:e.clientX,y0:e.clientY,t0:performance.now()}); V3.multi=V3.ptr.size>1; V3.tw=null; V3.pinch=null; $('#v3hint').classList.add('off'); }
 function v3Move(e){ const p=V3.ptr.get(e.pointerId); if(!p) return; const dx=e.clientX-p.x, dy=e.clientY-p.y, c=V3.ctl, H=V3.vh||600;
   if(V3.ptr.size===1&&V3.preset==='pov'){ V3.povYaw+=dx*Math.PI/H; V3.povPitch=v3Clamp(V3.povPitch-dy*Math.PI/H*.7,-.9,.7); }
@@ -8408,8 +8416,8 @@ function v3Crowd(){ const T=V3.T, cv=document.createElement('canvas'); cv.width=
 // A Faceoff line (KIND.drop in hockey/src/sport.js) runs from the official holding the puck to
 // the dot. The flat animation holds the puck for the first part of the line's fixed time, then
 // drops it (anim.js dropF). In 3D the same clock drives:
-//   - the official (referee or linesman nearest the line's start): faces the dot, holds the puck
-//     at chest height, leans in over the dot, lets go, straightens up
+//   - the official (referee or linesman nearest the line's start): faces the dot, set the USA Hockey
+//     way or the NHL way (settings.foStance, drawn in official3d.js), lets go, stands up again
 //   - the puck: in the official's hand, falls to the dot with a small bounce
 //   - the centers (the two skaters nearest the dot): face it in a low crouch, sticks down, and
 //     swipe for it as it lands; the next step's lines (the win back) carry on from there
@@ -8444,7 +8452,7 @@ function v3FoFind(fo,F){
 // from the dot than the flat drawing has them, easing back as they stand up after the draw.
 function v3FoSpot(e){ const r=e.fo, S=v3Size()/1.25, d={x:v3X(r.pe.x),z:v3Z(r.pe.y)}, p=e.g.position;
   // The official comes in close enough to reach over the dot, and backs off again once the puck is down.
-  const want=(r.c?3.7:3.3)*S, k0=r.c?v3FoCrouch(r):(r.w<foT(r.l).rel?1:foLean(r));
+  const want=(r.c?3.7:2.5)*S, k0=r.c?v3FoCrouch(r):(r.w<foT(r.l).rel?1:foLean(r));
   let dx=p.x-d.x, dz=p.z-d.z; const n=Math.hypot(dx,dz); if(n<.01) return; const k=(want-n)*k0; if(r.c&&k>0||!r.c){ p.x+=dx/n*k; p.z+=dz/n*k; } }
 // How low each one is: centers stay down until just after the puck lands; the official bends a little with the lean.
 function v3FoCrouch(r){ const {land}=foT(r.l), w=r.w;

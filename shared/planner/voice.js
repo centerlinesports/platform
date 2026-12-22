@@ -76,7 +76,7 @@ export function voClean(s){ return String(s||'')
   .replace(/\b[xX](\d+)\b/g,'times $1').replace(/\b(\d+)\s*[xX]\b/g,'$1 times')
   .replace(/^\s*(?:[-*•·]|\d+[.)])\s+/gm,'').replace(/\s*\n+\s*/g,'. ').replace(/\.{2,}/g,'.').replace(/([.!?])\s*\./g,'$1')
   .replace(/\s{2,}/g,' ').trim(); }
-function voSay(text,{flush=false}={}){ const ss=voSS(); text=voClean(text); if(!ss||!text) return;
+export function voSay(text,{flush=false}={}){ const ss=voSS(); text=voClean(text); if(!ss||!text) return;
   if(flush) ss.cancel();
   // Long notes go in sentence-sized pieces: Safari and Chrome can stop a long utterance part way.
   const parts=text.match(/[^.!?]+[.!?]*\s*/g)||[text]; let buf='';
