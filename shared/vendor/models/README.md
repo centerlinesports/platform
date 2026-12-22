@@ -43,3 +43,28 @@ a wrap-around visor. Every cloth part is UV-mapped onto one texture the app pain
 body u 0–.875 v 0–.6, sleeves v .62–.80, socks v .81–.90, breezers v .91–.995 (left leg u 0–.4375,
 right .4375–.875), visor u .885–.985 v .02–.12, helmet shell u .885–.985 v .14–.3, white corner
 (.95, .95). Rebuild: same as above with `make-athlete-hd.mjs`.
+
+## athlete-football.glb and athlete-basketball.glb (Lifelike, football and basketball)
+
+Drawn by `shared/planner/athlete3d.js`. Our own models, generated in code (no third-party art, logos or
+likenesses): `athlete-kit.mjs` has the shared body builder, and `make-athlete-football.mjs` /
+`make-athlete-basketball.mjs` add each sport's clothes and gear.
+
+| File | Size | Vertices | What it wears |
+| --- | --- | --- | --- |
+| `athlete-football.glb` | 564 KB | 13,827 | Helmet, face mask, visor, shoulder pads, jersey, pants, socks, gloves, cleats; flag shorts, bare legs and belt; hair, tails and braids (on a `tail` bone that swings); a coach's cap and headset |
+| `athlete-basketball.glb` | 402 KB | 9,726 | Tank jersey, shorts, socks, hoop shoes, wristbands, arm and leg sleeves; several hair shapes for men and women (ponytail, bun, long braid, puff). The women's build is the same mesh, reshaped by `BB3_SHAPES.w` in `basketball/src/scene3d.js` |
+
+Same bone names, axes and identity rest pose as `athlete.glb`, with the lengths the football and basketball
+poses use (thigh and shin 1.45, foot .22, upper arm 1.05, forearm .88). Each file holds every piece of gear:
+`_PART` numbers (`APART` in `athlete3d.js`) mark them, and the app folds away what a player does not wear and
+scales builds (lineman, receiver, coach) from the same mesh. Numbers are quantized
+(`KHR_mesh_quantization`) to keep the files small. The texture layout is described at the top of each
+`make-` file.
+
+```
+mkdir /tmp/tb && cd /tmp/tb && npm init -y && npm i three@0.187.0
+cp <repo>/shared/vendor/models/*.mjs .
+node make-athlete-football.mjs <repo>/shared/vendor/models/athlete-football.glb
+node make-athlete-basketball.mjs <repo>/shared/vendor/models/athlete-basketball.glb
+```

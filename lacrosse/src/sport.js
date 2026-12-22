@@ -93,3 +93,8 @@ A "carry" line is cradling (running with the ball), "dodge" is a ball carrier's 
     Adult:`Adult or college club players. A short warm-up and line drills, shooting with the goalie, fast breaks, 6v6 offense and defense, then a long scrimmage. Mixed skill levels, so keep patterns simple.`},
   // ✨ Plan a practice age chips: lacrosse says HS for the 15 to 18 group.
   ageLabels:{U16:'HS'}};
+// 🧊 3D view (shared/planner/view3d.js, lacrosse's scene in scene3d.js): the drawing's size in units,
+// no boards, the two goals (rot 0 opens to the right), and scale: drill units per foot of the shared
+// figure (1 foot is 0.606 units; .58 draws players 1.2 times real size so they read on a phone).
+// shine: how glossy the grass looks.
+export const SCENE3D={w:FL,h:FW,corner:0,boards:0,nets:[{x:GL,y:CY,rot:0},{x:FL-GL,y:CY,rot:180}],scale:.58,shine:4};
