@@ -389,6 +389,14 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.18',only:'hockey',items:()=>[
+    '🫱 The release signal. After an end-zone face-off the linesman skates backward to just outside the blue line, then one arm goes out and diagonally down, the one closest to center ice. The partner sees it and backs into the neutral zone. It plays in 🧊 3D and on the flat rink, also in your own drills, and it is the 29th signal in ✋ Signals.',
+    '✋ On an offside the linesman blows the whistle and points straight to the face-off spot, the way the USA Hockey officials manual shows it. Then the two linesmen set up the face-off: one takes the spot, the other brings the puck and hands it over.',
+    '✋ Tripping and slow whistle follow the manual too: strike the side of the knee, follow through once, head up. On a slow whistle the whistle hand waits in front of the chest.',
+    '⏺ Face-off line-up and ejection: a drill and eight plays about who moves too early, who sends the center out, and when it is a penalty.',
+    '🦓 Two more drills for two officials: delayed offside with tag-up, and intentional offside.',
+    '☑ Pre-game checklist to tick off at the rink, and 23 more quiz questions about equipment, face-offs and getting ready.',
+    '🏷 Every officiating drill has a tag for the USA Hockey manual it comes from: Basic, Intermediate, Advanced or Four-official. Tap one in the 📚 Library.']},
   {v:'2026.12.22.17',only:'hockey',items:()=>[
     '🦓 Referees and linesmen now have the whistle in the left hand and signal with the right, in 🧊 3D and in every signal clip.',
     '🔊 Before every puck drop the official blows the whistle to tell the players it is coming, then drops the puck.',

@@ -1,5 +1,5 @@
 // ✋ Officials' signals, drawn as a moving figure (officials.js shows them on cards, in the quiz and
-// after a call). Based on the Official Signals appendix of the USA Hockey rulebook; words are ours.
+// after a call). Based on the Official Signals appendix of the USA Hockey rulebook, and on the Basic Officials Manual for the release; words are ours.
 // The figure faces you, so its right arm is on your left. The whistle is in its left hand and the right one signals.
 //
 // A pose is [right elbow, right hand, left elbow, left hand]; a signal is two to four poses.
@@ -8,7 +8,8 @@ const FRONT=[[31,58],[44,56],[69,58],[56,56]];
 export const SIGNALS=[
   {id:'icing',name:'Icing',cat:'Lines',how:'Both arms folded across the chest. The back linesman gives it after the whistle.',p:[[[31,60],[60,55],[69,60],[40,57]]]},
   {id:'washout',name:'Washout',cat:'Lines',how:'Both arms sweep out to the sides at shoulder height, palms down. No icing, no offside, no goal: play on.',p:[[[34,54],[52,47],[66,54],[48,47]],[[20,44],[3,43],[80,44],[97,43]]]},
-  {id:'delayed',name:'Slow whistle / delayed penalty',cat:'Lines',how:'Right arm (not the whistle hand) straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
+  {id:'release',name:'Release',cat:'Lines',how:'One motion out to the side and diagonally down, with the arm closest to center ice. A linesman back outside the blue line tells the partner that the line is covered.',p:[[[30,56],[45,55],[71,60],[69,78]],sgR([19,53],[4,66])]},
+  {id:'delayed',name:'Slow whistle / delayed penalty',cat:'Lines',how:'Right arm straight up, palm flat. The whistle waits in the other hand in front of the chest, not in the mouth, until you are ready to blow. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
   {id:'goal',name:'Goal',cat:'Lines',how:'Point once at the net with the right hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},
   {id:'handpass',name:'Hand pass',cat:'Lines',how:'Open right hand starts down at the side and swings forward and up once.',p:[HANG,sgR([28,58],[34,48])]},
   {id:'boarding',name:'Boarding',cat:'Penalties',how:'Strike a closed fist into the open palm of the other hand, once.',p:[[[26,56],[34,48],[70,60],[54,57]],[[31,60],[50,57],[70,60],[54,57]]]},
@@ -29,14 +30,13 @@ export const SIGNALS=[
   {id:'kneeing',name:'Kneeing',cat:'Penalties',how:'Reach straight down and tap the right knee once with the right hand. Stay upright, both skates on the ice.',p:[HANG,sgR([30,70],[41,94])]},
   {id:'slashing',name:'Slashing',cat:'Penalties',how:'One chop of the hand across the other, straightened forearm.',p:[[[24,50],[36,40],[62,64],[44,70]],[[30,60],[50,64],[62,64],[44,70]]]},
   {id:'spearing',name:'Spearing',cat:'Penalties',push:true,how:'One jab forward with both hands together, then drop the hands to the sides.',p:[[[30,60],[46,58],[70,60],[52,58]],[[32,56],[47,48],[68,56],[53,48]],HANG]},
-  {id:'tripping',name:'Tripping / clipping',cat:'Penalties',how:'Stay upright. With the hand flat and in line with the arm, sweep once from front to back past the side of the knee. Head up, both skates on the ice.',p:[sgR([38,70],[42,97]),sgR([28,68],[24,92])]},
+  {id:'tripping',name:'Tripping / clipping',cat:'Penalties',how:'Bend at the knees and waist, strike the side of the knee with a flat hand and follow through once. Head up, both skates on the ice.',p:[sgR([38,70],[42,97]),sgR([28,68],[24,92])]},
   {id:'unsport',name:'Unsportsmanlike / time-out',cat:'Penalties',how:'Make a “T” with both hands.',p:[[[28,58],[50,62],[72,46],[50,46]]]},
   {id:'misconduct',name:'Misconduct',cat:'Penalties',how:'Both hands on the hips, once.',p:[HANG,[[18,62],[37,74],[82,62],[63,74]]]},
   {id:'match',name:'Match penalty',cat:'Penalties',how:'Tap the top of the head with an open palm.',p:[sgR([24,20],[44,4]),sgR([24,24],[47,10])]},
   {id:'penshot',name:'Penalty shot',cat:'Penalties',how:'Arms crossed above the head, fists closed.',p:[[[30,20],[60,-2],[70,20],[40,-2]]]}];
 // Not in the rulebook's list, so not in the signals window or the quiz: what "Show me the call" acts out.
-const SIG_MORE=[{id:'offline',name:'Whistle, point to the blue line',how:'Whistle, then an open palm to the blue line.',p:[FRONT,sgR([28,58],[30,72])]},
-  {id:'offspot',name:'Point to the face-off spot',how:'An open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
+const SIG_MORE=[{id:'offspot',name:'Point to the face-off spot',how:'An open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
   {id:'offside',name:'Whistle, point to the spot',how:'Whistle, then an open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
   {id:'stopup',name:'Whistle, arm up',how:'The arm stays up while the whistle blows.',p:[sgUp]}];
 // Slow whistle, washout and the raised arm belong to the linesmen. These are the same three given by the referee (armbands).
