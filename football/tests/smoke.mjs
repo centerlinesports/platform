@@ -1212,7 +1212,8 @@ for (const dev of DEVICES) {
 // crash, and fails (a crash and "no WebGL" both land on Flat, so only WEBGL=1 tells them apart).
 await test('Mac', '🧊 3D view: field, goalposts, players, a pass in the air', async () => {
   appVer = ''; guideEdit = ''; // serve the app as built (an earlier test may have changed it)
-  const b3 = await chromium.launch(process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
+  // The job's own engine (a WebKit run installs only WebKit, so it tests 3D in Safari's engine too).
+  const b3 = await (isWebKit ? webkit : chromium).launch(!isWebKit && process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
   const ctx = await b3.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' }); // no first-install reload mid-test
   await ctx.addInitScript(() => { try { localStorage.setItem('footballPlanner.playbook', '1'); } catch (e) {} });
   const p = await openApp(ctx);
@@ -1220,8 +1221,9 @@ await test('Mac', '🧊 3D view: field, goalposts, players, a pass in the air', 
   await p.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
   await p.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 60000 });
   const s = await p.evaluate(() => ({ cam, toast: document.querySelector('#toast').textContent, err: V3.err }));
-  if (!process.env.WEBGL) { ok(s.cam === '3d' || /can’t show 3D|Could not load/.test(s.toast), JSON.stringify(s)); results.push('  – Mac: 3D checks skipped without WEBGL=1'); await b3.close(); return; }
-  ok(s.cam === '3d', '3D fell back to Flat (a crash, not missing WebGL): ' + JSON.stringify(s) + ' ' + p.errors.join('; '));
+  // Fell back to Flat: fine where WebGL may be missing (no WEBGL=1, or WebKit), a crash where it is on.
+  if (s.cam !== '3d') { ok(!process.env.WEBGL || isWebKit, '3D fell back to Flat (a crash, not missing WebGL): ' + JSON.stringify(s) + ' ' + p.errors.join('; '));
+    ok(/can’t show 3D|Could not load/.test(s.toast), JSON.stringify(s)); results.push(`  – Mac: 3D checks skipped (no WebGL in ${BROWSER}; WEBGL=1 turns it on in Chromium)`); await b3.close(); return; }
   const g = await p.evaluate(() => { let posts = 0; V3.walls.traverse(m => { if (m.isMesh && m.material && m.material.color && m.material.color.getHexString() === 'facc15') posts++; });
     const players = [...V3.objs.values()].filter(e => e.legs).length, qb = G.drill.objects.find(o => o.role === 'QB'), e = V3.objs.get(qb.id);
     return { posts, players, want: G.drill.objects.filter(o => o.type === 'player').length, qbFig: !!(e && e.hd && e.tk) }; });
