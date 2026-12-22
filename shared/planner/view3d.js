@@ -14,7 +14,7 @@ import { animDraw, animInit, animReset, buildTimeline } from './anim.js';
 import { saveSettings } from './data.js';
 import { hlPressers, hlReceivers, hlStyle } from './highlight.js';
 import { at, lineGeom } from './geometry.js';
-import { isSkate } from './constants.js';
+import { isCarry, isSkate } from './constants.js';
 import { shareOrDownload, slug, svgImg, wrapText } from './files.js';
 import { closeModal, openModal } from './menu.js';
 import { videoMime } from './video.js';
@@ -258,7 +258,7 @@ function v3LabelScale(){ for(const e of V3.objs.values()) if(e.lab) v3LabelOne(e
 function v3Puck(){ if(SCENE3D.ball) return SCENE3D.ball({type:'puck'}); const m=v3Cyl(.5,.5,.28,'#0b0f17',18); m.position.y=.14; const g=new V3.T.Group(); g.add(m); return g; }
 // A hockey net (or a goal, from SCENE3D.goal), opening facing +X: posts and crossbar in front,
 // netting going back and down.
-function v3Net(scale=1){ const T=V3.T, n=SCENE3D.goal||{w:6,h:4,d:3.4,color:'#c8102e'}, g=new T.Group(), hw=n.w/2, H=n.h, D=n.d, top=D*.42, c=n.color||'#c8102e';
+export function v3Net(scale=1,n=SCENE3D.goal||{w:6,h:4,d:3.4,color:'#c8102e'}){ if(SCENE3D.net) return SCENE3D.net(scale); /* a pack's own goal (lacrosse) */ const T=V3.T, g=new T.Group(), hw=n.w/2, H=n.h, D=n.d, top=D*.42, c=n.color||'#c8102e';
   if(!V3.netMat){ const cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d'); x.strokeStyle='#ffffff'; x.lineWidth=3; for(let i=0;i<=64;i+=8){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,64); x.moveTo(0,i); x.lineTo(64,i); x.stroke(); }
     const t=new T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; t.repeat.set(.75,.75); /* 1000 = RepeatWrapping; texture coordinates are in feet */ V3.netMat=new T.MeshLambertMaterial({map:t,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false,alphaTest:.05}); V3.netMat.color.set('#f1f5f9'); }
   const side=new T.Shape(); side.moveTo(0,0); side.lineTo(-D,0); side.lineTo(-D,H*.25); side.lineTo(-top,H); side.lineTo(0,H); side.closePath();
@@ -329,22 +329,23 @@ function v3Sync(){
     if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); if(v3Backs(tr)) backs.add(tr.actor); } else gk.push(k);
     const key=tr.actor||'g'+(gk.length-1);
     if(KIND[k]&&KIND[k].hold&&F){ fo={tr,f,key}; continue; } // 🏒 faceoff: faceoff3d.js places the puck
-    if(k==='carry'&&!tr.puck) gk.push('puck');
+    if(isCarry(k)&&!tr.puck) gk.push('puck');
     // 🏒 Shots and passes: the player at the start of the line winds up and follows through. In 3D
     // a shot's puck waits on the blade for the wind-up, then flies the rest of the line faster.
     // 🎮 The Game look tells shots apart (wrist under 50 ft, slap beyond, snap on a rebound, a
     // one-timer wound up before its pass arrives) and has the player a pass goes to cushion it.
-    const game=v3Look()==='game', ot=game&&k==='onetimer', shot=k==='shot'||k==='rebound', pass=!ot&&(k==='pass'||k==='bank'||k==='onetimer'), ak=SCENE3D.acts?SCENE3D.acts[k]:shot?'shot':pass?'pass':null, hk=shot||!!(SCENE3D.hold&&SCENE3D.hold[k]); // hk: the ball waits for the wind-up (a pack's SCENE3D.hold adds kinds, like volleyball's serve)
-    const near=(p,not)=>{ let who=null, bd=6*Math.max(1,G.settings.size); for(const o of G.drill.objects) if((o.type==='player'||o.type==='coach')&&o.id!==not){ const q=F.pos[o.id]||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; who=o.id; } } return who; };
-    // SCENE3D.lift(kind, f, track): a pack's ball height along a line (volleyball's arcs), in drill units.
+    const game=v3Look()==='game', ot=game&&k==='onetimer', shot=k==='shot'||k==='rebound', pass=!ot&&(k==='pass'||k==='bank'||k==='onetimer');
+    const ak=SCENE3D.acts?SCENE3D.acts[k]:null, hk=shot||!!(SCENE3D.hold&&SCENE3D.hold[k]); // ak: a pack's own touch kinds (volleyball's pass, set, serve); hk: the ball waits for the wind-up
+    // SCENE3D.lift(kind, f, track, raw): a pack's ball height along a line (volleyball's arcs), in drill units.
     const lf=SCENE3D.lift&&!isSkate(k)?((x,raw)=>{ const y=SCENE3D.lift(k,x,tr,raw); if(y!=null){ lift.set(key,y); V3.ballY.set(key,y); } }):null;
+    const near=(p,not)=>{ let who=null, bd=6*Math.max(1,G.settings.size); for(const o of G.drill.objects) if((o.type==='player'||o.type==='coach')&&o.id!==not){ const q=F.pos[o.id]||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; who=o.id; } } return who; };
     if(ot&&F&&t<(tr.delay||0)&&t>(tr.delay||0)-.7){ const who=near(tr.l.points[0]); if(who&&!acts.has(who)) acts.set(who,{kind:'shot',style:'onetimer',w:0,pre:1-((tr.delay||0)-t)/.7}); }
     if(k==='onetimer'&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]), wo=who&&G.drill.objects.find(o=>o.id===who); if(wo&&wo.team){ V3.shotTeam=V3.shotTeam||new Map(); V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); } }
     if(ot&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]); if(who) acts.set(who,{kind:'shot',style:'onetimer',w:f}); }
     if(game&&pass&&F&&f>.72&&f<1){ const pe=tr.l.points[tr.l.points.length-1], rcv=near(pe,near(tr.l.points[0])); if(rcv&&!acts.has(rcv)) acts.set(rcv,{kind:'recv',w:(f-.72)/.28}); }
-    if(ak&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0], who=near(p0);
+    if((shot||pass||ak)&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0], who=near(p0);
       if(who&&shot){ const wo=G.drill.objects.find(o=>o.id===who); V3.shotTeam=V3.shotTeam||new Map(); if(wo&&wo.team) V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); }
-      if(who) acts.set(who,{kind:ak,w:f,style:game&&shot?(k==='rebound'?'snap':tr.S.len>50?'slap':'wrist'):undefined});
+      if(who) acts.set(who,ak?{kind:ak,w:f}:{kind:shot?'shot':'pass',w:f,style:game&&shot?(k==='rebound'?'snap':tr.S.len>50?'slap':'wrist'):undefined});
       if(hk&&who&&f<V3_HOLD){ hold.set(key,{x:p0.x,y:p0.y}); if(lf) lf(0,f); continue; } }
     const fs=hk?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;
     if(hk&&fs!==f&&f<1){ const q=at(tr.S,fs*tr.S.len); hold.set(key,{x:q.x,y:q.y}); }
@@ -384,6 +385,7 @@ function v3Sync(){
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
   if(fo) v3FoPuck(fo);
+  if(SCENE3D.frame) SCENE3D.frame(F); // a pack's last word on the frame (baseball places its ball here)
   v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
 }
 
@@ -400,7 +402,8 @@ function v3Preset(name,smooth){
   const b=v3Bounds(), c=V3.cam, vf=c.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*c.aspect); let to;
   if(name==='pov'){ if(!V3.pov||!V3.objs.has(V3.pov)){ V3.preset='pov'; v3BarState(); toast('👁 Tap a player to see the drill through their eyes'); } return; }
   V3.pov=null;
-  if(name==='goalie'){ if(V3.preset==='goalie'&&smooth) V3.goalEnd=-V3.goalEnd; else V3.goalEnd=v3AttackEnd();
+  if(SCENE3D.cams&&SCENE3D.cams[name]) to=SCENE3D.cams[name](b,hf,vf); // a pack's own cameras (baseball's catcher and center field)
+  else if(name==='goalie'){ if(V3.preset==='goalie'&&smooth) V3.goalEnd=-V3.goalEnd; else V3.goalEnd=v3AttackEnd();
     const n=(SCENE3D.nets||[]).slice().sort((a,b2)=>(a.x-b2.x)*V3.goalEnd)[1]||{x:SCENE3D.w*.95,y:SCENE3D.h/2}, dir=n.x>SCENE3D.w/2?-1:1, sc=SCENE3D.scale||1, eye={x:v3X(n.x)+dir*(SCENE3D.goalieBack||3),y:5.2*sc,z:v3Z(n.y)}, look={x:v3X(n.x)+dir*70*sc,y:2.6*sc,z:v3Z(n.y)};
     to=v3FromTo(eye,look); }
   else if(name==='top'){ const r=Math.max((b.w/2)/Math.tan(hf/2),(b.h/2)/Math.tan(vf/2))*1.06; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)},r,phi:.0015,theta:0}; }
