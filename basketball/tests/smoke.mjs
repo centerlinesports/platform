@@ -407,8 +407,10 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
     // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
     await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
-    // With WebGL on, falling back to Flat means 3D crashed, not that the browser lacks it.
-    if (process.env.WEBGL && !isWebKit) ok(await page.evaluate(() => cam === '3d'), '3D opened: ' + await page.evaluate(() => document.querySelector('#toast').textContent));
+    // With WEBGL=1 (or any browser that has WebGL) 3D must really open: a crash also falls back to Flat, and that is a failure.
+    const gl = await page.evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } });
+    if (process.env.WEBGL && !isWebKit) ok(gl, 'WEBGL=1 but the browser has no WebGL');
+    if (gl) ok(await page.evaluate(() => cam === '3d'), '3D fell back to Flat: ' + await page.textContent('#toast'));
     if (await page.evaluate(() => cam === '3d')) {
       const s = await page.evaluate(() => ({ hoops: V3.bb3Nets.length, bar: document.querySelector('#v3bar').textContent, players: [...V3.objs.values()].filter(e => e.arms).length }));
       ok(s.hoops === 2 && s.players === 5 && /Baseline/.test(s.bar) && !/Goalie/.test(s.bar), JSON.stringify(s));
@@ -515,7 +517,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sendTeam', 'sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
@@ -807,7 +809,7 @@ for (const dev of DEVICES) {
     const a = await openApp(ctxA);
     // Device A turns sync on with a token from the Settings → Sync tab.
     await a.evaluate(() => openSettings('sync'));
-    await a.fill('#syTok', 'good-token');
+    await a.click('[data-act=swTab][data-v=adv]'); await a.fill('#syTok', 'good-token');
     await a.click('[data-act=syncOn]');
     await a.waitForFunction(() => syncOn() && syncState().last);
     ok(gists.size === 1 && [...gists.values()][0].public === false, 'one secret gist');
@@ -839,7 +841,7 @@ for (const dev of DEVICES) {
     const ctxC = await newCtx(opts); await ctxC.route('https://api.github.com/**', fake);
     const c = await openApp(ctxC);
     await c.evaluate(() => openSettings('sync'));
-    await c.fill('#syLink', 'Here you go: ' + link);
+    await c.click('[data-act=swTab][data-v=adv]'); await c.fill('#syLink', 'Here you go: ' + link);
     await c.click('[data-act=syncUseLink]');
     await c.waitForFunction(() => syncOn() && syncState().last);
     const cN = await c.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));

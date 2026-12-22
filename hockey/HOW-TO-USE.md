@@ -495,8 +495,8 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
-- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
-- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
@@ -694,7 +694,40 @@ Plans are saved **on the device you're using**, in that browser's database. Your
 To learn which features coaches actually use, the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (for example "run practice" or "bench mode"). Only the feature's name is counted: never your plans, drills, roster, names or anything you type. No cookies, nothing about you is stored, nothing follows you to other sites, and browsers set to **Do Not Track** are never counted. Untick **⚙︎ Settings → 💾 Data & sync → 📊 Count which features are used** to stop it on a device. To turn counts off for every page and app on the site on this device, use the switch on the [Privacy page](https://centerlinesports.app/privacy/#counts).
 
 ### Sync between devices (optional)
-Sync keeps your plans the same on your Mac, iPad and iPhone without exporting files. It uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between. Your plans are **encrypted on the device** before they leave it, so GitHub only ever stores scrambled data.
+Sync keeps your plans the same on your Mac, iPad and iPhone. **⚙︎ Settings → 💾 Data & sync → 🔄 Sync between devices** has two tabs:
+
+| Tab | Way | Automatic? | Account needed |
+| --- | --- | --- | --- |
+| 🟢 **Simple** | 🔢 **Sync code** (recommended) | Yes | None |
+| 🟢 **Simple** | ☁️ **iCloud Drive** | Tap to save | Your Apple ID |
+| 🟢 **Simple** | 📁 **Manual** (export & import) | No | None |
+| 🛠 **Advanced** | 🐙 **GitHub Gist** | Yes | Free GitHub account |
+| 🛠 **Advanced** | **Sync server** address | (for sync codes) | Your own Cloudflare account |
+
+Only one automatic way (sync code or GitHub) can be on at a time. Whichever you use, plans are **encrypted on the device** before they leave it, so the server in between only ever stores scrambled data.
+
+#### 🔢 Sync code (Simple)
+1. On your first device, tap **Start a sync code**. A code like `7KQ2-M9XA-C4B0-TPSH` appears.
+2. On each other device, open the app, go to **⚙︎ Settings → 💾 Data & sync**, tap **I have a code**, type the code and tap **Join**. Capitals, spaces and dashes don't matter.
+3. That's it: plans, library drills and templates now sync by themselves, as GitHub sync does (see the list below). One code works in every Center Line planner.
+
+- **Copy code** shows the code again on any synced device. Keep it to yourself: anyone with the code can see and change your synced plans.
+- A typo says "No synced plans for that code" instead of starting an empty sync.
+- After an edit, a sync code waits about 20 seconds before it sends, so a burst of edits goes up together. Leaving the app sends right away.
+- **Turn off on this device** stops it on that device. **🛠 Advanced → Delete my synced data from the server** removes the synced copy from the server.
+- How it stays private: the code never leaves your device. The app turns it into an encryption key and a separate box number. The sync server only sees the box number and scrambled data, and can't work out the code from them.
+- If the card says **Coming soon**, the sync server isn't switched on yet. Use iCloud Drive, Manual or GitHub until it is.
+
+#### ☁️ iCloud Drive (Simple)
+- **Save to iCloud Drive** saves one sync file (`<sport>-planner-sync.json`, the same as **Export all plans**). On iPhone and iPad tap **Save to Files → iCloud Drive** and replace the old file. On a Mac choose your **iCloud Drive** folder.
+- On the other device, tap **Open from iCloud Drive** and pick that file. New and changed plans come in; plans already there are kept, and the app asks before replacing one that differs.
+- Each save also counts as your backup.
+
+#### 📁 Manual (Simple)
+**Export all plans**, send the file by AirDrop, Messages or email, then **Import plans** on the other device. The file is also your backup.
+
+#### 🐙 GitHub Gist (Advanced)
+GitHub sync uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between.
 
 **Turn it on (first device):**
 1. Sign in at github.com (a free account is fine) and open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
@@ -734,6 +767,21 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 **Old plans always open.** A plan or backup file from any earlier version of the app imports with everything in it. If the app has since dropped something a drawing used (a line type or a piece of gear), that line shows as a plain line and that item as a text label with its old name, so you can see where it was and redraw it. Nothing is deleted.
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
+
+### 📤 Send to team: link, PDF or video
+Send today's practice to your players before they arrive, by text, email or a team chat:
+1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** on **This plan → 📤 Send to team**).
+2. Pick how players get it:
+   - **🔗 Link:** opens in any browser and plays every drill. Nothing to download. (The same link as Share plan link, below.)
+   - **📄 PDF:** the whole plan on one page with diagrams, times and notes (the same file as 📄 Practice as PDF). Easy to print.
+   - **🎬 Video:** every drill playing, one after another, in **one** video: a title card, then for each drill a card with its name, time, minutes and notes, then the drill moving, and a "See you at practice!" card at the end. The window shows about how long it will be.
+3. Change the **Message** if you like. It starts as the sport, date, start time and plan name, and it goes along with the link or file. The app remembers your message for this plan on this device.
+4. Tap **📤 Send link**, **Make PDF** or **Make video**.
+   - A link opens the Share sheet straight away.
+   - A PDF or video is made first, then a **✅ ready** window shows it (you can play the video there). Tap **📤 Send** to open the Share sheet and pick Messages, Mail, AirDrop or a team chat. (iPhone and iPad only open the Share sheet right after a tap, so making the file and sending it are two taps.)
+   - Where the browser can't hand files to other apps (Chrome or Firefox on a computer), you get **⬇︎ Save** instead: it downloads the file and copies your message, ready to paste into an email with the file attached.
+
+Making the video plays each drill once while it records, so it takes about as long as the video runs. Keep the screen open; **Cancel** stops it. It uses the speed set on the play bar (1×, 2×…), and it is an MP4 where the browser can record one (Safari, recent Chrome), otherwise WebM. Drill sounds are not in the whole-practice video. Your roster names, attendance and other plans are never in the link, PDF or video.
 
 ### Share a whole plan by link
 Send a whole practice to another coach, an assistant, or your players, with no file and no account:
@@ -843,7 +891,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **🏒 Look** | Rink style pictures, rink size (NHL or International), item size, print style, rink direction, **Plans panel** (Button or Auto-hide), and the **Center ice** logo, team name or initials, colors, your own image |
 | **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
-| **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices**: turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
+| **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices** with 🟢 **Simple** (sync code, iCloud Drive, manual) and 🛠 **Advanced** (GitHub: setup link, Sync now, sync key, change token; your own sync server). See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). 🟣 Pro: or **Claude app: copy and paste, no key**. |
 | **🔒 Lock** | Password lock |
 
@@ -914,7 +962,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **The wrong player moves:** select the line and set **Moves:** to the right player or puck.
 - **A pass doesn't move the puck:** make sure the pass starts where the puck is at that moment (the end of the carry or previous pass), or set **Moves:** to the puck.
 - **Items too small on iPhone:** turn the phone sideways, use **Half** or **Zone**, or set **Item size → Large**.
-- **Plans missing on another device:** turn on sync (Settings → 💾 Data & sync), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
+- **Plans missing on another device:** turn on sync with a sync code (Settings → 💾 Data & sync → 🟢 Simple), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
 - **Plans disappeared:** clearing Safari's website data deletes saved plans, and Safari can clear a site's data after 7 days without a visit in a Safari tab. Keep a backup with **Export all plans** (the app reminds you). Using the Home Screen app instead of a Safari tab avoids the 7-day rule.
 - **Screen turns off during practice:** see the note in [Run practice mode](#10-run-practice-mode) about Auto-Lock.
 - **Video button says the browser can't record:** use Safari or Chrome.
@@ -925,6 +973,17 @@ The password is stored only on that device. It keeps out casual edits but is not
 **"Your saved plans didn't open this time."** The browser was slow to open the app's storage. Nothing is lost: tap **Reload**. Until they load, the app is view only and saves and syncs nothing, so it can't write over your plans.
 
 **A private window starts empty.** Safari and Chrome private windows throw away everything the app saved (plans, library, settings, your AI key) when the window closes. Use a normal window or the Home Screen / Dock app for plans you want to keep.
+
+### 📖 How it works (picture guides)
+Choose **⋯ → 💬 Help → 📖 How it works** for short picture pages, one per topic. Tap a tab at the top to switch:
+- **📤 Sending:** the four ways to send a practice to your team (plan link, 👪 team page, PDF, video), what players see, and which work with no signal. Players need no app and no account. **⋯ → 🔗 Share → How sending works** opens this page, and so does **How does sending work?** in the Share plan and Parent & player windows.
+- **💾 Your plans:** where plans are saved (on this device, in this browser), how to back up, and the ways plans get lost (private windows, clearing website data, Safari vs. the Home Screen app).
+- **🔄 Sync:** the ways to keep the same plans on your iPhone, iPad and computer (sync code, iCloud Drive, manual, GitHub).
+- **📵 No signal:** what works with no internet at practice, what needs it, and what to do before you leave home.
+- **✨ AI:** no AI, your own key, or your Claude app: who pays and what each needs.
+- **👪 Parents:** what families can and can't see on a link or the team page.
+
+The pages work offline, and their buttons go straight to the feature (for example **Share plan link** or **Export all plans**).
 
 ### Ask a question (help chat)
 Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Help → Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*

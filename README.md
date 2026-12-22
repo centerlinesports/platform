@@ -2,7 +2,7 @@
 
 **Live site:** https://centerlinesports.app
 
-Free practice planners, playbooks and stats apps for coaches and players. They run in the browser on Mac, iPad, iPhone and Android, work offline once opened, and keep each coach's plans on their own device (with export and import).
+Free practice planners, playbooks and stats apps for coaches and players. They run in the browser on iPhone, iPad, Android, Mac and Windows PC, work offline once opened, and keep each coach's plans on their own device (with export and import).
 
 | App | Open it |
 |---|---|
@@ -12,7 +12,7 @@ Free practice planners, playbooks and stats apps for coaches and players. They r
 | Basketball Practice Planner & Playbook | https://centerlinesports.app/basketball/ |
 | Lacrosse Practice Planner & Playbook | https://centerlinesports.app/lacrosse/ |
 | Volleyball Practice Planner & Playbook | https://centerlinesports.app/volleyball/ |
-| Baseball Practice Planner & Playbook | https://centerlinesports.app/baseball/ |
+| Baseball & Softball Practice Planner and Playbook | https://centerlinesports.app/baseball/ |
 | Golf Stats | https://centerlinesports.app/golf/ |
 | Zamboni Race (party game) | https://centerlinesports.app/zamboni-race/ |
 

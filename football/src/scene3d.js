@@ -63,7 +63,7 @@ const fb3Flag=()=>fieldKey()==='flag'||fbIsFlag();
 /* ---- the stadium: goalposts, pylons, stands and light towers ---- */
 SCENE3D.scenery=walls=>{ const T=V3.T, g=new T.Group(), f=geom(), F=fb3Style(); walls.add(g);
   // Grass all around the field (the flat drawing covers the field and a few yards past it).
-  const grass=new T.Mesh(new T.PlaneGeometry(1600,1600),v3Mat(F.bg)); grass.rotation.x=-Math.PI/2; grass.position.y=-.3; g.add(grass);
+  const grass=new T.Mesh(new T.PlaneGeometry(1600,1600),v3Mat(F.bg)); grass.rotation.x=-Math.PI/2; grass.position.y=-.3; grass.material=grass.material.clone(); grass.material.depthWrite=false; grass.renderOrder=-1; g.add(grass); // drawn first, under everything (a huge plane can cover the field in software WebGL)
   for(const c of V3.scene.children) if(c.isMesh&&c!==V3.ice&&c.geometry.type==='PlaneGeometry') c.visible=false; // the arena's dark floor (y -.05) showed through at low angles: the grass replaces it
   // A running track around the field, like most high school stadiums.
   const tr=v3RR(f.x0-12,f.y0-12,f.x1+12,f.y1+12,f.h/2+12); tr.holes.push(v3RR(f.x0-6.5,f.y0-6.5,f.x1+6.5,f.y1+6.5,f.h/2+6.5,true));
@@ -308,7 +308,7 @@ const FB3_SHAPES={
   lean:(x,y,z,p)=>{ const s=Math.sign(z); if(p===0&&y>3) return fb3Fat(x,y,z,0,0,.92,y>4.2?.93:.92); if(p===0) return fb3Fat(x,y,z,0,s*.31*fb3Sm(3,2.5,y),.93); if(p===10&&y>2.95&&y<3.2) return fb3Fat(x,y,z,0,0,.94); if(p===19) return fb3Fat(x,y,z,0,s*.74,.9); if(p===22) return fb3Fat(x,y,z,0,s*.76,.92); return [x,y,z]; },
   coach:(x,y,z,p)=>{ const s=Math.sign(z), t=fb3Sm(4,4.7,y); if(p===0&&y>3) return fb3Fat(x,y,z,-.02*t,0,1-.27*t,1-.27*t); if(p===22) return [x*.76,y-.05*fb3Sm(4.8,5.2,y),s*.72+(z-s*.76)*.74]; if(p===19) return fb3Fat(x,y,z,0,s*.74,1.12); if(p===0) return fb3Fat(x,y,z,0,s*.31*fb3Sm(3,2.5,y),y<1.6?1.12:1.02); return [x,y,z]; }};
 // Flag: the jersey without pads, the coach's way, on an athletic build.
-FB3_SHAPES.flag=(x,y,z,p)=>{ const s=Math.sign(z); if(p===0&&y>3){ const t=fb3Sm(3.9,4.7,y); return fb3Fat(x,y,z,-.02*t,0,1-.27*t,1-.27*t); } return p===22?[x*.72,y-.07*fb3Sm(4.8,5.2,y),s*.71+(z-s*.76)*.68]:p===19?fb3Fat(x,y,z,0,s*.74,1.02):[x,y,z]; };
+FB3_SHAPES.flag=(x,y,z,p)=>{ const s=Math.sign(z); if(p===0&&y>3){ const t=fb3Sm(3.9,4.7,y); return fb3Fat(x,y,z,-.02*t,0,1-.27*t,1-.27*t); } return p===22?[x*.72,y-.07*fb3Sm(4.8,5.2,y),s*.71+(z-s*.76)*.68]:p===19?fb3Fat(x,y,z,0,s*.74,1.02-.34*fb3Sm(4,4.26,y)):[x,y,z]; }; // slim under the sleeve, so the arm stays inside it
 // Girls: on top of the build, narrower through the waist, shoulders, arms and legs, with a finer face.
 const fb3Bell=(v,m,w)=>Math.exp(-Math.pow((v-m)/w,2)/2);
 const fb3Girl=(f,flag)=>(x0,y0,z0,p)=>{ let [x,y,z]=f(x0,y0,z0,p); const s=Math.sign(z);
@@ -349,7 +349,7 @@ const FB3_LIFE={name:'football',top:7.35,pose:fb3Pose,life:fb3Life,key:(k,o)=>'f
     if(k.coach) return {pal:{skin:k.skin,arm:C.main,glove:k.skin,shoe:'#e9edf2',sole:'#cbd5e1',cap:C.main,hairShort:k.hair,headset:'#111827'},fold:['shell','mask','visor','dark','white','accent','band','leg','shorts','belt',...hairs],shape:FB3_SHAPES.coach,shapeKey:'coach',shZ:.6};
     // Girls: a ponytail or a braid; under a helmet it comes out at the neck. In flag also a bun.
     const style=k.w?['hairTail','hairBraid',k.flag?'hairBun':'hairTail','hairTail'][h%4]:k.flag&&['hairBig','','',''][(h>>>4)%4], off=hairs.filter(n=>n!==style&&!(n==='tie'&&k.w&&k.flag&&style!=='hairBun')), shape=k.w?fb3Girl(FB3_SHAPES[b]||((...q)=>q.slice(0,3)),k.flag):FB3_SHAPES[b], shapeKey=b+(k.w?'w':'');
-    if(k.flag) return {pal:{skin:k.skin,arm:k.skin,leg:k.skin,glove:h%3?gl:k.skin,shoe,sole:shoe==='#f8fafc'?'#dfe5ec':'#2a303a',hairShort:k.hair,belt:fb3Contrast(C.main),band:C.second,...hc},fold:['cap','headset','shell','mask','visor','dark','white','accent','pants',...(h%3?['band']:[]),...off],shape,shapeKey,shZ:k.w?.56:.6};
+    if(k.flag) return {pal:{skin:k.skin,arm:k.skin,leg:k.skin,glove:h%3?gl:k.skin,shoe,sole:shoe==='#f8fafc'?'#dfe5ec':'#2a303a',hairShort:k.hair,belt:fb3Contrast(C.main),band:C.second,...hc},fold:['cap','headset','shell','mask','visor','dark','white','accent','pants','band',...off],shape,shapeKey,shZ:k.w?.56:.6};
     const fold=['cap','headset','hairShort','leg','shorts','belt',...off]; if(!(skill&&o.role!=='QB'&&h%4===1)) fold.push('visor'); if(h%3!==0) fold.push('band');
     return {pal:{skin:k.skin,arm:h%4===2?(C.dark?C.second:'#12161d'):k.skin,glove:o.role==='QB'?k.skin:gl,shoe,sole:shoe==='#f8fafc'?'#dfe5ec':'#2a303a',accent:C.second,mask:h%2&&C.second!=='#ffffff'?C.second:'#8b929d',dark:'#14171c',visor:'#0a0f18',band:['#f8fafc','#12161d'][(h>>>1)%2],...hc},fold,shape,shapeKey,shZ:b==='big'?.8:b==='lean'?.7:.74}; }};
 function fb3Lifelike(o){ const T=V3.T, e=v3AthFigure({...o},FB3_LIFE); e.o=o;
