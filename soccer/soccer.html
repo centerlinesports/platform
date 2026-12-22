@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.21.9';
+const APP_VERSION='2026.12.21.17';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -2343,24 +2343,33 @@ async function savePDF(){
 /* ---- video of the animation (MP4 where the browser can record it, otherwise WebM) ---- */
 G.recCancel=false;
 function videoMime(){ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return null; return ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })||null; }
-async function recordVideo(){
-  const mime=videoMime(), probe=document.createElement('canvas');
-  if(!mime||!probe.captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return; }
-  if(!G.drill.lines.length){ toast('Draw some lines first'); return; }
-  animReset(); const d=G.drill, b=getView(d.view), W=1280, RH=Math.round(W*b.h/b.w/2)*2, TOP=84, CAPH=Object.keys(d.captions||{}).length?96:0, H=TOP+RH+CAPH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
-  const steps=buildTimeline(), n=steps.length, show=G.settings.showSteps&&n>1, HOLD0=1, GAP=.4, HOLD1=1.6, speed=G.speedMul||1, lm=G.settings.animLines||'all';
+// One drill's animation as a scene that can draw any moment of itself on a canvas: the header bar,
+// the surface, the moving players and the step caption. recordVideo films one scene; 📤 Send to
+// team (send.js) films every drill of the plan into one video. G.drill is swapped in only while the
+// timeline and each frame are worked out, so the drill on screen is left alone.
+async function drillScene(d,W=1280){
+  const b=getView(d.view), RH=Math.round(W*b.h/b.w/2)*2, TOP=84, CAPH=Object.keys(d.captions||{}).length?96:0, H=TOP+RH+CAPH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
+  const withDrill=f=>{ const sD=G.drill; G.drill=d; try{ return f(); } finally{ G.drill=sD; } };
+  const steps=withDrill(buildTimeline), n=steps.length, show=G.settings.showSteps&&n>1, HOLD0=1, GAP=.4, HOLD1=1.6, lm=G.settings.animLines||'all';
   const bounds=[]; let T=HOLD0; steps.forEach((st,i)=>{ bounds.push({i,start:T,end:T+st.dur}); T+=st.dur+(i<n-1?GAP:0); }); const total=T+HOLD1;
   const at=t=>{ if(t<HOLD0) return {si:0,t:0}; for(const x of bounds){ if(t<x.start) return {si:x.i,t:0}; if(t<=x.end) return {si:x.i,t:t-x.start}; } return {si:n-1,t:steps[n-1].dur}; };
   const svgWrap=(inner,sfx)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" width="${W}" height="${RH}"><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><g clip-path="url(#vc${sfx})">${inner}</g></svg>`;
   const bgs=[]; for(let i=0;i<n;i++) bgs.push(await svgImg(svgWrap(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/>`+rinkMarkup('vb'+i,d.nets!==false)+stationMarkup(d)+d.lines.filter(l=>lm==='all'||(lm==='current'&&l.step===i+1)).map(l=>lineMarkup(l,{showSteps:show,op:n>1&&l.step!==i+1?.22:1})).join(''),'b'+i)));
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
-  const frameAt=(si,t)=>{ const sA=G.A, sF=G.frame; G.A={steps,si,t}; computeFrame(); const f=G.frame; f.HL=hlLayers(f,G.A); G.A=sA; G.frame=sF; return f; };
+  const frameAt=(si,t)=>withDrill(()=>{ const sA=G.A, sF=G.frame; G.A={steps,si,t}; computeFrame(); const f=G.frame; f.HL=hlLayers(f,G.A); G.A=sA; G.frame=sF; return f; });
   const overlay=f=>svgWrap(f.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+(f.HL?f.HL.under:'')+objs.map(o=>{ const q=f.pos[o.id]||o, m=objMarkup(o,q.x,q.y,{noId:1,heading:q.rot,anim:1,hl:hlStyle()==='glow'&&f.hl&&f.hl.has(o.id)}); return f.HL&&f.HL.dim&&f.HL.dim.has(o.id)?`<g opacity=".3">${m}</g>`:m; }).join('')+(f.HL?f.HL.over:'')+f.ghosts.map(ghostMarkup).join(''),'o');
-  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
-  const header=si=>{ g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,TOP); g.fillStyle='#fff'; g.font=`700 38px ${FONTV}`; g.textBaseline='middle';
-    const nm=(d.name||'Drill'); g.fillText(nm.length>48?nm.slice(0,47)+'…':nm,28,TOP/2); if(n>1){ const st=`Step ${si+1} of ${n}`; g.font=`600 30px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(st,W-28-g.measureText(st).width,TOP/2); } };
-  const draw=async t=>{ const p=at(t), img=await svgImg(overlay(frameAt(p.si,p.t))); g.fillStyle='#fff'; g.fillRect(0,0,W,H); header(p.si); g.drawImage(bgs[p.si],0,TOP,W,RH); g.drawImage(img,0,TOP,W,RH);
+  const header=(g,si,label)=>{ g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,TOP); g.fillStyle='#fff'; g.font=`700 38px ${FONTV}`; g.textBaseline='middle';
+    const nm=(label||'')+(d.name||'Drill'); g.fillText(nm.length>48?nm.slice(0,47)+'…':nm,28,TOP/2); if(n>1){ const st=`Step ${si+1} of ${n}`; g.font=`600 30px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(st,W-28-g.measureText(st).width,TOP/2); } };
+  // draw(g, t): the moment t seconds in; label goes in front of the drill name (the plan video's "2. ").
+  const draw=async(g,t,label)=>{ const p=at(t), img=await svgImg(overlay(frameAt(p.si,p.t))); g.fillStyle='#fff'; g.fillRect(0,0,W,H); header(g,p.si,label); g.drawImage(bgs[p.si],0,TOP,W,RH); g.drawImage(img,0,TOP,W,RH);
     if(CAPH){ g.fillStyle='#0b1f3a'; g.fillRect(0,TOP+RH,W,CAPH); const c=d.captions[p.si+1]; if(c){ g.fillStyle='#fff'; g.font=`600 32px ${FONTV}`; g.textBaseline='middle'; const ls=wrapText(g,c,W-56).slice(0,2); ls.forEach((l,i)=>g.fillText(l,28,TOP+RH+CAPH/2+(i-(ls.length-1)/2)*38)); } } };
+  return {W,H,steps,bounds,HOLD0,total,draw}; }
+async function recordVideo(){
+  const mime=videoMime(), probe=document.createElement('canvas');
+  if(!mime||!probe.captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return; }
+  if(!G.drill.lines.length){ toast('Draw some lines first'); return; }
+  animReset(); const d=G.drill, sc=await drillScene(d), {W,H,steps,bounds,HOLD0,total}=sc, speed=G.speedMul||1;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), draw=t=>sc.draw(g,t);
   await draw(0);
   G.recCancel=false;
   openModal(`<h3>🎬 Making a video</h3><p>Recording “${esc(d.name)}” at ${speed}× speed. Keep this screen open.</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
@@ -2906,7 +2915,7 @@ function shareModal(url,title,what){
 function shareBox(url,what){
   openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">${what==='plan'?'Anyone who opens this link sees the whole practice, can play every drill in any browser, and can save a copy to their own plans. No account needed. It holds the drills, minutes and notes only, not your roster names, attendance, logo or other plans.':'Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.'}</p>
    <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
-   <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them, so send it by text or email if it doesn’t open':''}</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
+   <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them, so send it by text or email if it doesn’t open':''}</p>${what==='plan'?`<p style="margin:0 0 4px">${sendHelpLink()}</p>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
   $('#shareUrl').select(); }
 async function shareDrill(){
   let url; try{ url=await drillLink(G.drill); }catch(e){ toast('Could not make a link'); return; }
@@ -3070,6 +3079,7 @@ function openParentShare(){ const o=pvOpts(), soon=addDays(today(),7), from=addD
    ${kind==='live'?(syncOk?`<p class="note" style="margin-top:2px">One link for the whole season. It updates itself when you sync after changing a ticked practice. It is kept encrypted in a secret gist on your GitHub (the Sync token), so only people with the link can read it.</p>${live?`<p class="pvlive">● Team page is on${G.settings.teamPage.at?` · updated ${esc(new Date(G.settings.teamPage.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}`:''} <button class="sm" data-act="pvStop">Turn off</button></p>`:''}`
      :`<p class="note" style="margin-top:2px">A team page needs <b>🔄 Sync</b> turned on (it uses the same GitHub token). Or send a snapshot link instead.</p><div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn" data-act="pvSyncSetup">Set up Sync</button></div>`)
      :`<p class="note" style="margin-top:2px">The practices go inside the link itself. Send a new link after you change them.</p>`}
+   <p style="margin:2px 0 0">${sendHelpLink()}</p>
    <p class="note" id="pvSt" aria-live="polite"></p>
    <div class="row"><button class="btn" data-act="closeModal">Close</button>${kind==='live'&&!syncOk?'':`<button class="btn" data-act="pvPreview">👁 Preview</button><button class="btn pri" data-act="pvGo">${kind==='live'?(live?'Update &amp; copy link':'Make team page'):'Copy link'}</button>`}</div>`);
   modal.querySelector('.mcard').classList.add('teamcard');
@@ -3223,9 +3233,9 @@ const MENU_SUBS={
   dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF'],
     // A phone held sideways hides the Snapshot row (landscape.js), so its Erase drawing moves here.
     ...(G.editMode&&matchMedia(LAND_MQ).matches?[['eraseLines','⌫','Erase drawing','Clear this drill (you can undo)']]:[])]],
-  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent'],['sendHelp','❓','How sending works','Link, team page, PDF or video']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
-  help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide'],['claudeLinks','💬','Drills from the Claude app','Ask Claude, tap its link']]]};
+  help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide'],['guide','📖','How it works','Pictures: sending, backups, sync, no signal'],['claudeLinks','💬','Drills from the Claude app','Ask Claude, tap its link']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
 const menuSubIt=k=>{ const [ic,l]=MENU_SUBS[k]; return `<button role="menuitem" aria-haspopup="menu" data-act="menuSub" data-v="${k}"><span class="mic">${ic}</span>${l}<span class="mchev" aria-hidden="true">›</span></button>`; };
 const menuSubList=k=>MENU_SUBS[k][2]().map(([a,ic,l,s])=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span><span class="msl">${l}${s?`<small>${s}</small>`:''}</span></button>`).join('');
@@ -3538,6 +3548,14 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.17',items:()=>[
+    '📖 How it works: ⋯ → 💬 Help → 📖 How it works has short picture guides, one tab each: 📤 sending a practice to your team (link, team page, PDF, video; players need no app or account), 💾 where your plans live and how not to lose them, 🔄 the ways to sync, 📵 what works with no signal at practice, ✨ AI choices and who pays, and 👪 what parents can see. ⋯ → 🔗 Share → How sending works, and “How does sending work?” in the Share plan and Parent & player windows, open the sending page.']},
+  {v:'2026.12.21.16',items:()=>[
+    '🔄 Sync has two tabs in ⚙︎ Settings → 💾 Data & sync. 🟢 Simple needs no account: 🔢 a sync code you type on each device (coming soon), ☁️ save a sync file to iCloud Drive and open it on the other device, or 📁 export and import a file. 🛠 Advanced has GitHub sync, as before.']},
+  {v:'2026.12.21.15',items:()=>[
+    '📤 Send to team (⋯ → 🔗 Share, or ⋯ on This plan): send the practice to your players as a link, the one-page PDF, or one video of every drill playing (a title card, then each drill’s card and the drill moving). Add a message, then tap 📤 Send to pick Messages, Mail or a team chat. On a computer that can’t share files, ⬇︎ Save downloads it and copies the message.']},
+  {v:'2026.12.21.14',only:'hockey',items:()=>[
+    '🦵 New 3D goalie leg pads in the 🎮 Game look: smooth pro-style pads in your team colors that curve over the skates. Goalies also stand in a deeper, knees-bent stance, facing the shooter.']},
   {v:'2026.12.21.12',only:'hockey',items:()=>[
     '🪖 New 3D helmets in the 🎮 Game look: a vented helmet with the player’s number on both sides and the back, a clear visor and a chin strap. For youth teams, ⚙︎ Settings → Playback → Face guard puts a full cage on it.',
     '🥅 New 3D goalie mask: a pro-style shell with a long chin, a cat-eye cage, a strapped backplate and a clear throat guard, painted in your team colors with the goalie’s number.',
@@ -3775,6 +3793,129 @@ function openWhatsNew(){
     CHANGES.filter(c=>verCmp(c.v,APP_VERSION)<=0&&(!SPORT.since||verCmp(c.v,SPORT.since)>=0)&&(!c.only||c.only===SPORT.id)&&c.items().length).map(c=>`<h4>${c.v}</h4><ul>${c.items().map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')+
     `<div class="row"><a class="btn" href="${GUIDE}" target="_blank" rel="noopener" style="text-decoration:none">📖 Full guide</a><button class="btn pri" data-act="closeModal">Done</button></div>`);
 }
+
+/* ---------- shared/planner/guides.js ---------- */
+// 📖 How it works: short picture guides for coaches, one window with a page per topic.
+//   send    📤 Sending a practice to your team (link, team page, PDF, video)
+//   plans   💾 Where your plans live, and how not to lose them
+//   sync    🔄 Sync on all your devices
+//   rink    📵 At the rink with no signal
+//   ai      ✨ AI: three ways, who pays
+//   parents 👪 What parents and players can see
+// Opened from ⋯ → Help → 📖 How it works, ⋯ → 🔗 Share → How sending works, and the
+// "How does sending work?" link in the Share plan and Parent & player windows.
+// Text and inline pictures only, no network: every page works offline.
+
+/* ================= little pictures (inline SVG) ================= */
+const GC='#334155';
+const gPhone=(x,y=14)=>`<rect x="${x}" y="${y}" width="22" height="40" rx="5" fill="${GC}"/><rect x="${x+2.5}" y="${y+5}" width="17" height="30" rx="1.5" fill="#fff"/>`;
+const gTablet=(x,y=12)=>`<rect x="${x}" y="${y}" width="34" height="44" rx="4" fill="${GC}"/><rect x="${x+3}" y="${y+3.5}" width="28" height="37" rx="1.5" fill="#fff"/>`;
+const gLaptop=(x,y=16)=>`<rect x="${x+4}" y="${y}" width="40" height="27" rx="3" fill="${GC}"/><rect x="${x+7}" y="${y+3}" width="34" height="21" rx="1" fill="#fff"/><path d="M${x} ${y+30}h48l-3 4H${x+3}z" fill="${GC}"/>`;
+const gCoach=(x,y=8)=>`<rect x="${x}" y="${y}" width="30" height="54" rx="6" fill="#0b1f3a"/><rect x="${x+3.5}" y="${y+6}" width="23" height="42" rx="2" fill="#f8fbff"/><path d="M${x+15} ${y+6}v42" stroke="#c8102e" stroke-width="1.6"/><path d="M${x+3.5} ${y+20}h23M${x+3.5} ${y+34}h23" stroke="#4fa8d8" stroke-width="1.2"/>`;
+const gArrow=(x1,x2,y=35,c='#64748b')=>`<path d="M${x1} ${y}h${x2-x1-8}" stroke="${c}" stroke-width="2.2" stroke-dasharray="5 4"/><path d="M${x2-8} ${y-6}l8 6-8 6z" fill="${c}"/>`;
+const gTwo=(x1,x2,y=35,c='#64748b')=>`<path d="M${x1+8} ${y}h${x2-x1-16}" stroke="${c}" stroke-width="2.2" stroke-dasharray="5 4"/><path d="M${x2-8} ${y-6}l8 6-8 6zM${x1+8} ${y-6}l-8 6 8 6z" fill="${c}"/>`;
+const gCloud=(x,y=12,lock=true)=>`<path d="M${x+14} ${y+42}a12 12 0 0 1-1-24 17 17 0 0 1 32-4 13 13 0 0 1 16 14 10 10 0 0 1-3 14z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>${lock?`<rect x="${x+24}" y="${y+24}" width="16" height="12" rx="2" fill="#c8102e"/><path d="M${x+27} ${y+24}v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#c8102e" stroke-width="2"/>`:''}`;
+const gDoc=(x,y,c,t)=>`<path d="M${x} ${y}h20l8 8v30a2 2 0 0 1-2 2H${x}a2 2 0 0 1-2-2V${y+2}a2 2 0 0 1 2-2z" fill="${c}"/><text x="${x+13}" y="${y+28}" font-size="8" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">${t}</text>`;
+const gNoSig=(x,y)=>`<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="#15803d" stroke-width="2"/><path d="M${x-9} ${y-2}a13 13 0 0 1 18 0M${x-5.5} ${y+2.5}a7.5 7.5 0 0 1 11 0" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" opacity=".45"/><circle cx="${x}" cy="${y+7}" r="1.8" fill="#15803d"/><path d="M${x-10} ${y-10}l20 20" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>`;
+const gRink=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h*.3}" fill="#f8fbff" stroke="#94a3b8" stroke-width="1.5"/><path d="M${x+w/2} ${y}v${h}" stroke="#c8102e" stroke-width="2"/><path d="M${x+w*.33} ${y}v${h}M${x+w*.67} ${y}v${h}" stroke="#4fa8d8" stroke-width="1.6"/><path d="M${x+w*.18} ${y+h*.7}C${x+w*.35} ${y+h*.15} ${x+w*.55} ${y+h*.2} ${x+w*.78} ${y+h*.45}" stroke="#1d4ed8" stroke-width="1.8" fill="none"/><circle cx="${x+w*.18}" cy="${y+h*.7}" r="3.5" fill="#1d4ed8"/><circle cx="${x+w*.78}" cy="${y+h*.45}" r="3.5" fill="#c8102e"/>`;
+const gEye=(x,y)=>`<path d="M${x-14} ${y}q14-13 28 0q-14 13-28 0z" fill="#fff" stroke="${GC}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4.5" fill="${GC}"/>`;
+const pic=(label,body)=>`<svg class="gdpic" viewBox="0 0 330 68" role="img" aria-label="${esc(label)}">${body}</svg>`;
+
+/* ================= the pages ================= */
+const ON='<span class="gdb on">📶 Needs signal</span>', OFF='<span class="gdb off">✈︎ Works with no signal</span>';
+// Each card: ic, t (title), rows [[label, text]...], net (badges html), note, act/btn (a button to the feature).
+const PAGES=()=>[
+ {id:'send',ic:'📤',tab:'Sending',title:'Sending a practice to your team',
+  pic:pic("The coach's phone sends to players' phones, tablets and computers",gCoach(4)+gArrow(42,100)+gPhone(112)+gPhone(146)+gTablet(182)+gLaptop(228)+gLaptop(282)),
+  lead:'<b>Players need nothing extra.</b> No app to install and no account. It opens on any iPhone, iPad, Android, Mac or PC, in the browser they already have.',
+  cards:[
+   {ic:'🔗',t:'Plan link',rows:[['Best for','One practice, sent in a text or email.'],['Players see',`Every drill drawn and playing on the ${TERM.surface}. They can keep a copy.`]],net:`${ON} the first time ${OFF} after that`,act:'sharePlan',btn:'Share plan link'},
+   {ic:'👪',t:'Team page',rows:[['Best for','The whole season, with one link families can bookmark.'],['Players see','The practices you tick, plus your message. It updates itself when you sync.']],net:`${ON} for new practices ${OFF} shows the last one`,note:'Needs 🐙 GitHub sync (Settings → Data & sync → Advanced).',act:'parentLink',edit:1,btn:'Parent & player link'},
+   {ic:'📄',t:'PDF',rows:[['Best for','Printing, or families who like paper.'],['Players see','Every drill as a picture, with your notes. It does not move.']],net:`${OFF} once they have it`,act:'sendTeam',v:'pdf',btn:'Send as PDF'},
+   {ic:'🎬',t:'Video',rows:[['Best for','Showing the whole practice in motion.'],['Players see','One video: a title card, then each drill’s name and the drill playing. It plays in Photos or any video app.']],net:`${OFF} once they have it`,act:'sendTeam',v:'video',btn:'Send as video'}],
+  soon:'<b>📤 Send to team</b> (⋯ → 🔗 Share → Send to team) does Link, PDF or Video in one window, then opens your phone’s share sheet.',soonAct:'sendTeam',soonBtn:'📤 Send to team',
+  tip:`<b>No signal at the ${esc(TERM.surface)}?</b> Ask players to open the link once at home on Wi‑Fi. After that the app and the practice open without internet. Sending a text or email needs signal; AirDrop works without it.`},
+ {id:'plans',ic:'💾',tab:'Your plans',title:'Where your plans live, and how not to lose them',
+  pic:pic('Plans stay on your device, with a backup file and sync to your own account',gCoach(10)+gArrow(48,98)+gDoc(108,14,'#475569','JSON')+`<text x="122" y="64" font-size="9" fill="#475569" text-anchor="middle" font-family="system-ui,sans-serif">Backup</text>`+gTwo(150,196)+gCloud(200)+`<text x="232" y="64" font-size="9" fill="#475569" text-anchor="middle" font-family="system-ui,sans-serif">Sync</text>`+gPhone(282)),
+  lead:'<b>Your plans are saved on this device, in this browser.</b> There is no Center Line Sports server holding them, so a backup or Sync is what keeps them safe.',
+  cards:[
+   {ic:'⬆︎',t:'Back up',rows:[['How','⋯ → Backup & import → Export all plans. It saves one file you can keep anywhere.'],['Reminder','Every 7 days (change it in Settings). On a Mac or PC it can save the backup by itself.']],net:OFF,act:'exportAll',edit:1,btn:'Export all plans'},
+   {ic:'🔄',t:'Sync',rows:[['What','The same plans on your iPhone, iPad and computer. Easiest: a 🔢 sync code, no account.'],['Safe','Encrypted on your device before it leaves.']],net:ON,act:'guide',v:'sync',btn:'How Sync works'},
+   {ic:'⚠️',t:'Ways plans get lost',rows:[['Private window','A private or incognito window forgets everything when it closes.'],['Clearing data','Clearing history or website data removes them. So does a new phone, until you import or sync.']]},
+   {ic:'📱',t:'iPhone and iPad',rows:[['Two places','Safari and the Home Screen app keep separate plans.'],['Move them','Export in Safari, then import in the Home Screen app. Or turn on Sync in both.']]}],
+  tip:'<b>Habit that saves a season:</b> export a backup after each big planning session, and keep the file in iCloud Drive, Google Drive or email.'},
+ {id:'sync',ic:'🔄',tab:'Sync',title:'Sync on all your devices',
+  pic:pic('Your phone, tablet and computer share the same plans, encrypted',gPhone(8)+gTwo(36,104)+gCloud(112)+gTwo(180,236)+gTablet(244)+gLaptop(282,20)),
+  lead:'<b>Sync keeps the same plans on every device you coach from.</b> Pick a way in ⚙︎ Settings → 💾 Data & sync. Plans are encrypted on your device before they leave it.',
+  cards:[
+   {ic:'🔢',t:'Sync code (easiest)',rows:[['How','Tap Start a sync code on your first device. On the others, tap I have a code and type it.'],['Good to know','Automatic, no account. One code works in every Center Line planner. If it says Coming soon, use iCloud Drive or Manual for now.']],net:`${ON} to sync ${OFF} to plan`,act:'openSync',edit:1,btn:'Open Data & sync'},
+   {ic:'☁️',t:'iCloud Drive',rows:[['How','Save to iCloud Drive on one device, then Open from iCloud Drive on the other.'],['Good to know','You tap to save. Each save is also a backup.']],net:ON},
+   {ic:'📁',t:'Manual',rows:[['How','Export all plans, AirDrop or email the file, then Import plans on the other device.'],['Good to know','No account. AirDrop works with no signal.']],net:OFF},
+   {ic:'🐙',t:'GitHub (Advanced)',rows:[['How','Automatic, with a free GitHub account of your own.'],['Good to know','Needed for the 👪 team page, which updates after each sync.']],net:ON}],
+  tip:'<b>Keep your sync code to yourself:</b> anyone with it can see and change your synced plans. Changes made with no signal sync the next time you’re online.'},
+ {id:'rink',ic:'📵',tab:'No signal',title:`At the ${TERM.surface} with no signal`,
+  pic:pic(`The planner works on the ${TERM.surface} with no signal`,gCoach(10)+gRink(70,10,180,50)+gNoSig(290,34)),
+  lead:'<b>After the first visit, the planner opens with no internet.</b> Open it once on Wi‑Fi (and once after each update) and it is ready wherever you are.',
+  cards:[
+   {ic:'✅',t:'Works with no signal',rows:[['Plans','Open, edit and build plans and drills.'],['Practice',`▶︎ Run practice, 🏟 Bench mode, play drills on the ${TERM.surface}${SPORT.id==='hockey'?', 🧊 3D view':''}.`],['Help','💬 Ask a question (the offline answers), PDF and video.']],net:OFF},
+   {ic:'📶',t:'Needs signal',rows:[['Online','✨ AI tools, 🔄 Sync, sending links, team page updates, the drill exchange.']],net:ON},
+   {ic:'🧭',t:'Before you leave home',rows:[['Checklist','Open today’s plan, let it sync, and save a PDF if you like paper on the bench.']]},
+   {ic:'👟',t:'Your players',rows:[['Tip','Players who open your link once at home on Wi‑Fi can watch the drills at the rink with no signal.']]}]},
+ {id:'ai',ic:'✨',tab:'AI',title:'AI: three ways, who pays',
+  pic:pic('Three ways to use AI: none, your own key, or your Claude app',`<rect x="6" y="12" width="92" height="46" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/><text x="52" y="40" font-size="13" font-weight="700" fill="#334155" text-anchor="middle" font-family="system-ui,sans-serif">No AI</text><rect x="118" y="12" width="92" height="46" rx="10" fill="#e8effd" stroke="#93c5fd"/><text x="164" y="33" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle" font-family="system-ui,sans-serif">Your key</text><text x="164" y="49" font-size="10" fill="#1d4ed8" text-anchor="middle" font-family="system-ui,sans-serif">🔵 Coach</text><rect x="230" y="12" width="92" height="46" rx="10" fill="#f3e8ff" stroke="#c4b5fd"/><text x="276" y="33" font-size="13" font-weight="700" fill="#6d28d9" text-anchor="middle" font-family="system-ui,sans-serif">Claude app</text><text x="276" y="49" font-size="10" fill="#6d28d9" text-anchor="middle" font-family="system-ui,sans-serif">🟣 Pro</text>`),
+  lead:'<b>AI is optional.</b> The planner is free and has no server, so AI runs on your own account and you pay the AI company directly, if anything.',
+  cards:[
+   {ic:'⚪',t:'No AI',rows:[['Cost','Free.'],['You get','Everything else: drawing, plans, playbook, sharing, PDF, video.']],net:OFF},
+   {ic:'🔑',t:'Your own key',rows:[['Who','Claude, ChatGPT or Gemini. 🔵 Coach level and up.'],['Cost','About 1¢ to 5¢ a drill. Gemini has a free tier. Setup takes about 2 minutes.']],net:ON,act:'aiSettings',edit:1,btn:'AI settings'},
+   {ic:'🟣',t:'Your Claude app',rows:[['Who','🟣 Pro level. No key: copy the request, paste Claude’s answer.'],['Cost','Uses the Claude plan you already have.']],net:ON},
+   {ic:'💬',t:'Links from Claude',rows:[['How','Add the free Center Line skill to Claude. Ask for a drill in any chat and tap its ▶︎ link.'],['Cost','Your Claude plan. Nothing to set up in the planner.']],net:ON,act:'claudeLinks',btn:'From the Claude app'}],
+  tip:'<b>Your key stays on this device.</b> It is sent only to the AI company you picked, never to Center Line Sports.'},
+ {id:'parents',ic:'👪',tab:'Parents',title:'What parents and players can see',
+  pic:pic('Families see only what you choose, read-only',gCoach(10)+gArrow(48,112)+gCloud(118)+gArrow(186,236)+gPhone(244)+gEye(300,34)),
+  lead:'<b>Families see only what you choose, and they can’t change anything.</b> Links and the team page are read-only.',
+  cards:[
+   {ic:'📋',t:'What’s in it',rows:[['Practices','Only the ones you tick, with each drill, its notes (you can turn notes off), video links and your message.']]},
+   {ic:'🏷',t:'Names',rows:[['Off by default','Players show as positions, like F1 and D2.'],['If you turn them on','First names and numbers only.']]},
+   {ic:'🚫',t:'Never in it',rows:[['Kept on your device','Attendance, last names, groups, your other plans and your AI key.']]},
+   {ic:'🔒',t:'Private and temporary',rows:[['Team page','Encrypted. Only people with the link can read it.'],['Clean-up','Practices drop off a week after their date. Turn the page off any time.']],act:'parentLink',edit:1,btn:'Parent & player link'}]}];
+
+/* ================= the window ================= */
+G.guideId='send';
+function openGuides(id){ closeMenu(); const all=PAGES(), p=all.find(x=>x.id===id)||all.find(x=>x.id===G.guideId)||all[0]; G.guideId=p.id;
+  const card=c=>`<section class="gdway"><h4><span class="gdic">${c.ic}</span>${esc(c.t)}</h4>${c.rows.map(([l,t])=>`<p><b>${esc(l)}</b> ${esc(t)}</p>`).join('')}
+    ${c.net?`<p class="gdnet">${c.net}</p>`:''}${c.note?`<p class="gdnote">${esc(c.note)}</p>`:''}
+    ${c.act&&(!c.edit||G.editMode)?`<button class="btn sm" data-act="${c.act}"${c.v?` data-v="${c.v}"`:''}>${esc(c.btn)}</button>`:''}</section>`;
+  openModal(`<div class="gdtabs" role="tablist">${all.map(x=>`<button role="tab" aria-selected="${x===p}" class="${x===p?'on':''}" data-act="guide" data-v="${x.id}">${x.ic} ${esc(x.tab)}</button>`).join('')}</div>
+   <h3>${p.ic} ${esc(p.title)}</h3>${p.pic}<p class="gdok">${p.lead}</p>
+   <div class="gdgrid">${p.cards.map(card).join('')}</div>
+   ${p.soon?`<div class="gdsoon">${p.soon}${p.soonAct&&G.editMode?`<br><button class="btn sm pri" data-act="${p.soonAct}">${esc(p.soonBtn)}</button>`:''}</div>`:''}${p.tip?`<p class="note">${p.tip}</p>`:''}
+   <div class="row"><button class="btn pri" data-act="closeModal">Got it</button></div>`);
+  const m=modal.querySelector('.mcard'); m.classList.add('wide','guides'); m.scrollTop=0;
+  const on=m.querySelector('.gdtabs .on'); if(on) on.scrollIntoView({block:'nearest',inline:'center'}); }
+const openSendHelp=()=>openGuides('send');
+const guideAct=b=>openGuides(b&&b.dataset?b.dataset.v:'');
+
+// The "How does sending work?" link that other windows put beside their buttons.
+const sendHelpLink=()=>`<button class="gdlink" data-act="sendHelp">How does sending work?</button>`;
+
+(()=>{ const st=document.createElement('style'); st.textContent=`.mcard.guides{max-width:760px}
+.gdtabs{display:flex;gap:6px;overflow-x:auto;margin:-4px -4px 10px;padding:4px;scrollbar-width:thin}
+.gdtabs button{flex:none;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;color:#334155;cursor:pointer;min-height:36px}
+.gdtabs button.on{background:#0b1f3a;border-color:#0b1f3a;color:#fff}
+.gdpic{display:block;width:100%;max-width:330px;height:auto;margin:0 auto 6px}
+.gdok{margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:#e6f4ea;color:#14532d;border:1px solid #bbe3c6}
+.gdgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gdway{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:3px}
+.mcard .gdway h4{margin:0 0 2px;font-size:16px;text-transform:none;letter-spacing:0;color:#0f172a;display:flex;gap:6px;align-items:center}
+.gdic{min-width:24px;height:24px;border-radius:7px;background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#0b1f3a}
+.gdway p{margin:0;font-size:13.5px;line-height:1.4}.gdway p b{display:block;font-size:11.5px;color:#64748b;font-weight:700}
+.gdnet{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:4px!important;font-size:12.5px!important;color:#475569}
+.gdb{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.gdb.on{background:#e8effd;color:#1d4ed8}.gdb.off{background:#e6f4ea;color:#15803d}
+.gdnote{color:#92400e}.gdway .btn.sm{margin-top:auto;align-self:flex-start;font-size:13px;padding:6px 10px}.gdway p+.btn.sm{margin-top:8px}
+.gdsoon{margin:10px 0 4px;padding:10px 12px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;font-size:13.5px}.gdsoon .btn{margin-top:8px}
+.gdlink{border:0;background:none;padding:2px 0;color:#1d4ed8;font-weight:600;font-size:13.5px;text-decoration:underline;cursor:pointer}
+@media (max-width:560px){.gdgrid{grid-template-columns:minmax(0,1fr)}}`; document.head.append(st); })();
 
 /* ---------- shared/help-chat.js ---------- */
 // 💬 Ask a question: the help chat every Center Line Sports app shares. It answers
@@ -4861,6 +5002,12 @@ const AI_CSS=`.aicard{max-width:560px}
 // writes it; its --check fails otherwise). It has no imports and every top-level
 // name starts with gs/GS, so it fits in one shared script scope.
 //
+// Two ways to store the encrypted file, chosen when sync is turned on (state.via):
+//   GitHub Gist (Advanced): a secret gist in the coach's own GitHub account, with their token.
+//   Sync code   (Simple):   a short code typed on each device; the file sits on the Center Line
+//                           sync server (workers/sync-code, a Cloudflare Worker) under a box id
+//                           derived from the code. No account. Same encryption, same merge.
+//
 // Usage: const sync = createGistSync({ ...see GS_DOC below... }); sync.boot();
 
 const GS_API='https://api.github.com';
@@ -4878,7 +5025,8 @@ const GS_TOMB_DAYS=180;
    cfg.joinDrop(data) optional: on a device that joins existing sync, drop throwaway items (untouched sample)
    cfg.status(msg) show a lasting problem ('' clears it)
    cfg.done({conflicts,changedLocal,quiet}) after a good sync (toasts)
-   cfg.render()   redraw the Sync settings box */
+   cfg.render()   redraw the Sync settings box
+   cfg.codeApi()  optional: the sync server's address for sync codes ('demo' = this browser only, for previews) */
 
 /* ---- bytes, hashing, encryption ---- */
 const gsB64={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
@@ -4913,6 +5061,46 @@ function gsParseSetup(text){
   if(!code) return null;
   try{ const v=JSON.parse(new TextDecoder().decode(gsB64.dec(code))); return v&&v.t&&v.k?v:null; }catch(e){ return null; }
 }
+
+/* ---- sync code: a short code instead of a GitHub account ---- */
+// The code (16 letters and digits, 80 random bits) never leaves the device. PBKDF2 stretches it into
+// two unrelated 256-bit values: the AES-GCM key (state.k, the same kind of key the gist uses) and a
+// secret that, hashed with the app id, names this app's box on the sync server. So one code works in
+// every planner, and the server only ever sees a box id and ciphertext: it can't read the plans or
+// work the code out. A small "marker" box (app '*') proves a code was really started, so a typo
+// on a joining device says "no plans for that code" instead of quietly starting a new, empty sync.
+const GS_ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ', GS_PBKDF2=210000; // Crockford base32: no I, L, O or U
+const gsFmtCode=c=>c.match(/.{4}/g).join('-');
+function gsNewCode(){ const b=crypto.getRandomValues(new Uint8Array(16)); let c=''; for(const x of b) c+=GS_ABC[x&31]; return gsFmtCode(c); }
+// Forgiving about case, spaces, dashes and look-alikes (O→0, I/L→1). Returns 16 characters or ''.
+function gsNormCode(t){ const c=String(t||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,''); return /^[0-9A-HJKMNP-TV-Z]{16}$/.test(c)?c:''; }
+async function gsCodeKeys(code,app){
+  const c=gsNormCode(code); if(!c) throw gsErr('badcode','That code should be 16 letters and numbers');
+  const te=new TextEncoder(), pw=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('centerline-sync-code-v1'),iterations:GS_PBKDF2},pw,512));
+  const boxOf=async a=>gsB64.enc(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...bits.subarray(32),...te.encode('|'+a)]))));
+  return {code:gsFmtCode(c),k:gsB64.enc(bits.subarray(0,32)),box:await boxOf(app),mark:await boxOf('*')};
+}
+// Stand-in for the Worker until it is deployed (codeApi 'demo'): boxes live in this browser's localStorage.
+function gsDemoBox(box,opt){
+  const k='centerlineSyncDemo.'+box, h=opt.headers||{}, m=opt.method||'GET'; let cur=null; try{ cur=JSON.parse(localStorage.getItem(k)); }catch(e){}
+  const res=(st,body,et)=>new Response(body,{status:st,headers:et?{ETag:et}:{}});
+  if(m==='GET') return !cur?res(404,'{}'):h['If-None-Match']===cur.e?res(304,null,cur.e):res(200,cur.text,cur.e);
+  if(m==='DELETE'){ localStorage.removeItem(k); return res(200,'{"ok":true}'); }
+  if(h['If-None-Match']==='*'&&cur) return res(412,'{}');
+  const e='"'+Date.now().toString(36)+'"'; localStorage.setItem(k,JSON.stringify({text:opt.body,e})); return res(200,'{"ok":true}',e);
+}
+async function gsBox(s,box,opt={}){
+  const r=s.api==='demo'?gsDemoBox(box,opt):await fetch(s.api.replace(/\/+$/,'')+'/v1/box/'+box,{...opt,cache:'no-store'});
+  if(r.status===429) throw gsErr('rate');
+  if(r.status===404) throw gsErr('missing');
+  if(r.status===412) throw gsErr('exists');
+  if(r.status===413) throw gsErr('big','There is too much to sync with a sync code');
+  if(r.status!==304&&!r.ok) throw gsErr('http','Sync server error '+r.status);
+  return r;
+}
+async function gsBoxRead(s,box=s.box){ const r=await gsBox(s,box,{headers:s.etag&&box===s.box?{'If-None-Match':s.etag}:{}}); return r.status===304?null:{etag:r.headers.get('etag')||'',text:await r.text()}; }
+async function gsBoxWrite(s,text,create,box=s.box){ const r=await gsBox(s,box,{method:'PUT',body:text,headers:{'Content-Type':'application/json',...(create?{'If-None-Match':'*'}:{})}}); return r.headers.get('etag')||''; }
 
 /* ---- GitHub ---- */
 async function gsGh(token,path,opt={}){
@@ -4972,7 +5160,10 @@ function createGistSync(cfg){
   const clean=cfg.clean||(x=>x), cols=cfg.collections;
   const state=()=>{ try{ return JSON.parse(localStorage.getItem(cfg.key))||null; }catch(e){ return null; } };
   const setState=s=>{ if(s) localStorage.setItem(cfg.key,JSON.stringify(s)); else localStorage.removeItem(cfg.key); };
-  const on=()=>{ const s=state(); return !!(s&&s.token&&s.gist&&s.k); };
+  const on=()=>{ const s=state(); return !!(s&&s.k&&(s.via==='code'?s.box&&s.api:s.token&&s.gist)); };
+  const via=()=>{ const s=on()&&state(); return s?(s.via==='code'?'code':'gist'):''; };
+  const read=s=>s.via==='code'?gsBoxRead(s):gsRead(s,cfg.file);
+  const emptyFile=k=>gsSeal({...Object.fromEntries(cols.map(c=>[c.name,[]])),deleted:{},saved:Date.now()},k,cfg.app);
   const emptyBase=()=>Object.fromEntries(cols.map(c=>[c.kind,{}]));
   // Local items go through the same clean-up and normalising as remote ones, so an item that only
   // gained default fields still hashes the same on both sides.
@@ -4980,7 +5171,7 @@ function createGistSync(cfg){
   const localData=()=>{ const d=cfg.local(); return Object.fromEntries(cols.map(c=>[c.name,(d[c.name]||[]).map(x=>prep(c,x)).filter(Boolean)])); };
   const hashData=(d,del)=>gsHash({...Object.fromEntries(cols.map(c=>[c.kind,d[c.name]||[]])),...(del?{d:del}:{})});
   let running=null, queued=null, timer=0, poll=0, msg='';
-  const api={ state, on, get msg(){ return msg; }, applying:false };
+  const api={ state, on, via, get msg(){ return msg; }, applying:false };
 
   function merge(local,remote,s){
     const tomb={...(s.tomb||{}),...(remote.deleted||{})}, base=s.base||emptyBase(), conflicts=[], data={};
@@ -4993,7 +5184,8 @@ function createGistSync(cfg){
     data.deleted=tomb; return {data,base:nb,conflicts};
   }
   function setMsg(m){ if(msg!==m){ msg=m; cfg.status(m); } }
-  function schedule(ms=6000){ if(!on()||api.applying) return; clearTimeout(timer); timer=setTimeout(()=>{ timer=0; now(); },ms); }
+  // After an edit: 6 s for a gist; a sync code waits 20 s so a burst of edits is one server write.
+  function schedule(ms){ if(!on()||api.applying) return; if(ms==null) ms=via()==='code'?20000:6000; clearTimeout(timer); timer=setTimeout(()=>{ timer=0; now(); },ms); }
   function now(quiet=true){
     if(!on()) return Promise.resolve(false);
     // Asked while one runs: wait for it, then run once more so it sees the latest edits.
@@ -5006,11 +5198,11 @@ function createGistSync(cfg){
     try{
       if(cfg.ready&&!(await cfg.ready())){ schedule(3000); return false; }
       let local=localData(); const localJ=hashData(local);
-      let got=await gsRead(s,cfg.file);                            // null: unchanged since we last read it (304)
+      let got=await read(s);                                       // null: unchanged since we last read it (304)
       if(!got){
         if(s.lastLocal===localJ){ s.last=Date.now(); setState(s); setMsg(''); return true; } // nothing new on either side
         const copy=localStorage.getItem(cfg.key+'.copy');
-        got=copy?{etag:s.etag,text:copy}:await gsRead({...s,etag:''},cfg.file);
+        got=copy?{etag:s.etag,text:copy}:await read({...s,etag:''});
       }
       const remote=await gsUnseal(got.text,s.k); let joined=false;
       if(s.join){ delete s.join; if(cols.some(c=>(remote[c.name]||[]).length)&&cfg.joinDrop){ const kept=cfg.joinDrop(local); if(hashData(kept)!==localJ){ local=kept; joined=true; } } }
@@ -5019,7 +5211,9 @@ function createGistSync(cfg){
       const changedLocal=joined||hashData(m.data)!==localJ;
       if(changedLocal){ api.applying=true; try{ cfg.apply(m.data,{joined}); }finally{ setTimeout(()=>{ api.applying=false; },0); } }
       let etag=got.etag, copy=got.text;
-      if(hashData(m.data,m.data.deleted)!==before){ copy=await gsSeal({...m.data,saved:Date.now()},s.k,cfg.app); await gsWrite(s,cfg.file,copy); etag=''; } // the next read fetches the new ETag
+      if(hashData(m.data,m.data.deleted)!==before){ copy=await gsSeal({...m.data,saved:Date.now()},s.k,cfg.app);
+        if(s.via==='code') etag=await gsBoxWrite(s,copy);            // the server's new ETag is for exactly this copy
+        else { await gsWrite(s,cfg.file,copy); etag=''; } }          // the next read fetches the gist's new ETag
       try{ localStorage.setItem(cfg.key+'.copy',copy); }catch(e){}
       // lastLocal is what this sync saw, so an edit made while it ran still counts as new next time.
       // tomb keeps our deletions here too, so a write from another device that raced ours can't bring them back.
@@ -5027,14 +5221,18 @@ function createGistSync(cfg){
       setMsg(''); cfg.done&&cfg.done({conflicts:m.conflicts,changedLocal,quiet}); return true;
     }catch(e){
       console.warn('sync',e);
-      const t=e.code==='auth'?'Sync stopped: GitHub turned down the token (it may have expired). Add a new one in Settings → Sync.'
+      const code=s&&s.via==='code';
+      const t=code&&e.code==='missing'?'Sync stopped: the sync server no longer has data for this sync code. Turn the code off and start it again in Settings → Sync.'
+        :code&&e.code==='rate'?'The sync server is busy; sync will try again in a few minutes.'
+        :e.code==='big'?'Sync stopped: '+e.message+'. Use GitHub sync (Settings → Sync → Advanced) instead.'
+        :e.code==='auth'?'Sync stopped: GitHub turned down the token (it may have expired). Add a new one in Settings → Sync.'
         :e.code==='key'?'Sync stopped: the sync key on this device does not match. Check it in Settings → Sync.'
         :e.code==='missing'?'Sync stopped: the sync gist is gone. Turn sync off and on again in Settings → Sync.'
         :e.code==='old'?'Sync stopped: '+e.message+'.'
         :e.code==='rate'?'GitHub asked the app to slow down; sync will try again in a few minutes.'
         :navigator.onLine===false?'':'Sync failed this time; it will try again.';
       // Passing problems don't need a lasting notice; ones the user must fix do.
-      setMsg(['auth','key','missing','old'].includes(e.code)?t:''); if(!quiet&&t) cfg.toast&&cfg.toast(t); return false;
+      setMsg(['auth','key','missing','old','big'].includes(e.code)?t:''); if(!quiet&&t) cfg.toast&&cfg.toast(t); return false;
     }finally{ cfg.render(); }
   }
   async function setup(token,key){
@@ -5052,9 +5250,26 @@ function createGistSync(cfg){
     localStorage.removeItem(cfg.key+'.copy');
     loop(); await now(false); return true;
   }
+  // Sync code. fresh: start a new code on this device; otherwise join a code started on another device.
+  async function setupCode(code,fresh){
+    const a=cfg.codeApi&&cfg.codeApi(); if(!a) throw gsErr('noapi','There is no sync server yet');
+    const x=await gsCodeKeys(code,cfg.app), s={via:'code',api:a,code:x.code,box:x.box,k:x.k,base:emptyBase()};
+    const has=async box=>{ try{ return await gsBoxRead(s,box); }catch(e){ if(e.code==='missing') return null; throw e; } };
+    let got=await has(x.box);
+    if(got){ await gsUnseal(got.text,x.k); s.join=1; }              // checks the key
+    else {
+      if(!fresh&&!(await has(x.mark))) throw gsErr('nocode','No synced plans for that code. Check it for typos.');
+      if(fresh) await gsBoxWrite(s,await gsSeal({started:Date.now()},x.k,'*'),true,x.mark);
+      await gsBoxWrite(s,await emptyFile(x.k),true); if(!fresh) s.join=1;
+    }
+    setState(s); localStorage.removeItem(cfg.key+'.copy');
+    loop(); await now(false); return x.code;
+  }
+  // Remove this app's synced copy from the sync server (other devices then stop with a notice).
+  async function wipe(){ const s=state(); if(!s||s.via!=='code') return false; try{ await gsBox(s,s.box,{method:'DELETE'}); }catch(e){ if(e.code!=='missing') throw e; } off(); return true; }
   function off(){ setState(null); try{ localStorage.removeItem(cfg.key+'.copy'); }catch(e){} clearInterval(poll); clearTimeout(timer); setMsg(''); cfg.render(); }
   async function setToken(t){ const s=state(); t=String(t||'').trim(); if(!s||!t) return false; s.token=t; setState(s); setMsg(''); return now(false); }
-  function link(){ const s=state(); return s?location.href.split('#')[0]+'#sync='+gsSetupCode(s.token,s.k):''; }
+  function link(){ const s=state(); return s&&s.via!=='code'?location.href.split('#')[0]+'#sync='+gsSetupCode(s.token,s.k):''; }
   function loop(){ clearInterval(poll); if(!on()) return; poll=setInterval(()=>{ if(document.visibilityState==='visible') now(); },120e3); }
   // Opened from a setup link (…#sync=…): take it out of the address at once, then offer to turn sync on.
   async function checkLink(){
@@ -5072,7 +5287,7 @@ function createGistSync(cfg){
     addEventListener('online',()=>schedule(800));
     checkLink().then(done=>{ if(!done&&on()){ loop(); schedule(1200); } });
   }
-  Object.assign(api,{schedule,now,setup,off,setToken,link,checkLink,boot,loop});
+  Object.assign(api,{schedule,now,setup,setupCode,wipe,off,setToken,link,checkLink,boot,loop});
   return api;
 }
 
@@ -5081,6 +5296,14 @@ function createGistSync(cfg){
 // It says what to sync (plans, the drill library, templates), how to apply a merged
 // result to the open editor, and draws Settings → Data & sync (sync part). Settings, roster and version
 // history stay on each device.
+
+// The sync server for sync codes (workers/sync-code/README.md). Empty until Kurt deploys the Worker:
+// then put its https://….workers.dev address here. While it is empty, the live site shows the sync
+// code as "Coming soon" and previews (any other host) use 'demo', which keeps codes in this browser only.
+// Advanced → Sync server can point one device at another copy (localStorage centerlineSyncApi, all planners).
+const SYNC_CODE_API='';
+const syncCodeApi=()=>{ let v=''; try{ v=localStorage.getItem('centerlineSyncApi')||''; }catch(e){}
+  return v||SYNC_CODE_API||(location.hostname==='centerlinesports.app'?'':'demo'); };
 
 const syncStrip=p=>{ const q=clone(p); delete q.rev; return q; };
 const syncHash=p=>gsHash(normPlan(syncStrip(p))); // as the engine hashes it
@@ -5103,11 +5326,13 @@ const sync=createGistSync({
     else if(!quiet) toast(changedLocal?'Synced: updated from your other devices':'Synced'); },
   toast,
   render:()=>renderSyncBox(),
+  codeApi:syncCodeApi,
 });
 G.syncMsg='';
 const syncState=sync.state, syncOn=sync.on;
 const syncNow=q=>sync.now(q), scheduleSync=ms=>sync.schedule(ms), syncOff=()=>sync.off(), setupLink=()=>sync.link(), bootSync=()=>sync.boot();
 const syncSetup=(t,k)=>sync.setup(t,k), syncSetToken=t=>sync.setToken(t);
+const syncVia=()=>sync.via(), syncSetupCode=(c,fresh)=>sync.setupCode(c,fresh), syncWipe=()=>sync.wipe();
 async function syncUseLink(text){ const v=gsParseSetup(text); if(!v){ const e=new Error('That is not a setup link. Copy it again on your other device (Settings → Data & sync → Copy setup link).'); e.code='link'; throw e; } return sync.setup(v.t,v.k); }
 
 function syncApply(d,{joined}){
@@ -5122,11 +5347,13 @@ function syncApply(d,{joined}){
   saveNow(); renderAll();
 }
 
-/* ---- Settings → Data & sync: sync ---- */
+/* ---- Settings → Data & sync: sync (the Simple/Advanced chooser is syncways.js; the GitHub part is here) ---- */
 const syncAgo=t=>{ if(!t) return 'never'; const s=Math.round((Date.now()-t)/1000); return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString(); };
-function renderSyncBox(){
-  const box=$('#syncBox'); if(!box) return; const s=syncState();
-  if(!syncOn()){ box.innerHTML=`<p class="note" style="margin-top:0">Keep plans, the drill library and templates the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and the roster stay on each device.</p>
+// syncways.js sets G.syncWays (it can't be imported here: it imports actions.js, which imports this file).
+function renderSyncBox(){ const box=$('#syncBox'); if(box&&G.syncWays) G.syncWays(box); }
+function gistSyncHtml(){
+  const s=syncState();
+  if(!syncOn()){ return `<p class="note" style="margin-top:0">Keep plans, the drill library and templates the same on your iPhone, iPad and Mac. They are stored, encrypted, in a secret gist on your own free GitHub account. Settings and the roster stay on each device.</p>
     <h4 class="syh">Already syncing on another device?</h4>
     <p class="note">On that device tap <b>Copy setup link</b> (Settings → 💾 Data & sync), send it to yourself (Notes, Messages, AirDrop), copy it here and paste it below. On iPhone and iPad this is the way to set up the Home Screen app, because it doesn't open links.</p>
     <label class="fld">Setup link<input id="syLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#sync=…"></label>
@@ -5135,8 +5362,8 @@ function renderSyncBox(){
     <ol class="note"><li>On GitHub, create a token: Settings → Developer settings → Fine-grained tokens → <b>Generate new token</b>, with <b>Account permissions → Gists: Read and write</b> (nothing else). A classic token with only the <b>gist</b> scope works too.</li><li>Paste it below and tap <b>Turn on sync</b>.</li></ol>
     <label class="fld">GitHub token<input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
     <label class="fld" id="syKeyRow" hidden>Sync key (from your other device)<input id="syKey" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="syncOn">Turn on sync</button></div><p class="note" id="syMsg" role="status"></p>`; return; }
-  box.innerHTML=`<p class="note" style="margin-top:0">✅ Sync is on. Last synced <b>${syncAgo(s.last)}</b>.${G.syncMsg?`<br><b style="color:#b91c1c">${esc(G.syncMsg)}</b>`:''}</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="syncOn">Turn on sync</button></div><p class="note" id="syMsg" role="status"></p>`; }
+  return `<p class="note" style="margin-top:0">✅ GitHub sync is on. Last synced <b>${syncAgo(s.last)}</b>.${G.syncMsg?`<br><b style="color:#b91c1c">${esc(G.syncMsg)}</b>`:''}</p>
    <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="syncLink">Copy setup link</button><button class="btn" data-act="syncKey">Show sync key</button><button class="btn" data-act="syncToken">Change token</button><button class="btn danger" data-act="syncOff">Turn off on this device</button></div>
    <p class="note">To add a device, tap <b>Copy setup link</b>, send it to yourself (AirDrop, Notes, Messages), then open the app on the other device and paste it in Settings → 💾 Data & sync → <b>Setup link</b>. The link holds your token and sync key, so keep it to yourself. Plans sync when the app opens, a few seconds after a change, when you leave the app, and every 2 minutes while it's open.</p><div id="syExtra"></div>`;
 }
@@ -5242,6 +5469,7 @@ const ACT={
   linesFill:()=>{ const n=fillLines(); teamSaved(); openTeam(); toast(n?`Filled ${n} spot${n>1?'s':''}`:'No one left to fill empty spots (absent players are skipped)'); },
   linesClear:()=>{ if(!confirm('Clear every line, pair and goalie?')) return; const L=linesData(); for(const s of LINE_SETS) L[s.id]=[]; teamSaved(); openTeam(); },
   useLines:openUseLines, useLinesGo,
+  sendHelp:openSendHelp, guide:guideAct, // 📖 How it works pages (guides.js)
   parentLink:openParentShare, pvKind:b=>{ G.pvKind=b.dataset.v; openParentShare(); }, pvGo, pvPreview, pvStop, pvShare, pvSyncSetup, pvWatch, pvBack, pvClose, openLastTeam,
   mkGroups:b=>makeGroups(+b.dataset.v,!!b.dataset.shuffle), clrGroups:()=>{ G.plan.groups=[]; touch(); save(); openAttend(); },
   newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.id), saveTpl:saveTemplate,
@@ -5353,6 +5581,113 @@ document.addEventListener('keydown',e=>{
 addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
 new ResizeObserver(()=>{ if(!G.drill) return; const old=G.rot; applyView(); if(G.rot!==old){ renderRink(); renderLines(); renderObjects(); renderUI(); } }).observe(stage);
+
+/* ---------- shared/planner/syncways.js ---------- */
+// 🔄 Sync between devices, Settings → Data & sync: the ways to keep plans the same on several
+// devices, in two groups so a new coach isn't faced with GitHub tokens.
+//   Simple:   🔢 Sync code (automatic, no account), ☁️ iCloud Drive (save the backup file to Files,
+//             open it on the other device), 📁 Manual (export a file, AirDrop/email it, import it).
+//   Advanced: 🐙 GitHub Gist (automatic, your own GitHub account; sync.js draws it) and
+//             🛠 Sync server (point sync codes at your own copy of workers/sync-code).
+// Only one automatic way (sync code or GitHub) can be on at a time: both use the one sync state.
+
+G.syncWays=box=>renderSyncWays(box); // called by renderSyncBox (sync.js)
+G.syncTab=null; // 'simple' | 'adv'; first shown: Advanced when GitHub sync is on, else Simple
+const SW_TOUCH=()=>matchMedia('(pointer:coarse)').matches;
+const swCard=(cls,icon,title,tag,body)=>`<div class="swCard ${cls}"><div class="swHead"><span class="swIcon">${icon}</span><b>${title}</b><span class="swTag">${tag}</span></div>${body}</div>`;
+
+function renderSyncWays(box){
+  const via=syncVia(); if(!G.syncTab) G.syncTab=via==='gist'?'adv':'simple';
+  const tab=G.syncTab, on=via?`<p class="swOn">✅ ${via==='code'?'Sync code':'GitHub sync'} is on · last synced <b>${syncAgo((syncState()||{}).last)}</b></p>`:'';
+  box.innerHTML=`${on}<div class="swSeg" role="tablist"><button role="tab" data-act="swTab" data-v="simple" class="${tab==='simple'?'on':''}" aria-selected="${tab==='simple'}">🟢 Simple</button><button role="tab" data-act="swTab" data-v="adv" class="${tab==='adv'?'on':''}" aria-selected="${tab==='adv'}">🛠 Advanced</button></div>
+  <p class="note swLead">${tab==='simple'?'No accounts or tokens. Pick one.':'For coaches comfortable with GitHub or running their own server.'}</p>
+  ${tab==='simple'?simpleHtml(via):advHtml(via)}`;
+}
+
+function simpleHtml(via){
+  const api=syncCodeApi(), demo=api==='demo', soon=!api&&via!=='code', s=syncState();
+  const code=via==='code'?`<p class="note">Type this code on your other iPhone, iPad or Mac: Settings → 💾 Data & sync → <b>Sync code</b> → <b>I have a code</b>. It works in every Center Line planner.</p>
+    <div class="swCode" aria-label="Your sync code">${esc(s.code)}</div>${G.syncMsg?`<p class="note"><b style="color:#b91c1c">${esc(G.syncMsg)}</b></p>`:''}
+    <div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="swCopyCode">Copy code</button><button class="btn danger" data-act="swCodeOff">Turn off on this device</button></div>
+    <p class="note">Keep the code to yourself: anyone with it can see and change your synced plans.</p>`
+   :via==='gist'?`<p class="note">GitHub sync is on (🛠 Advanced). Turn it off there to use a sync code instead.</p>`
+   :soon?`<p class="note">One short code will link your devices, with no account. <b>Coming soon:</b> the sync server is being set up. Until then, use iCloud Drive or Manual below, or GitHub in 🛠 Advanced.</p>`
+   :`<p class="note">One short code links your devices. Plans, the drill library and templates then stay the same on all of them, by themselves.</p>
+    <div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="swCodeStart">Start a sync code</button><button class="btn" data-act="swCodeHave">I have a code</button></div>
+    <div id="scExtra"></div><p class="note" id="scMsg" role="status"></p>`;
+  const cloudAt=G.settings.cloudSaved;
+  return swCard('swCodeCard','🔢','Sync code',soon?'Coming soon':'Automatic · Recommended',code
+      +`<p class="note swFine">Locked on this device before it's sent (AES-256), so the sync server only stores scrambled data it can't read.${demo?'<br>🧪 <b>Preview:</b> the sync server isn’t live yet, so a code only works in this browser. You can try Start and Join, but it can’t reach your other devices until the server is live.':''}</p>`)
+    +swCard('','☁️','iCloud Drive','Tap to save · Apple devices',`<p class="note">Save one sync file to iCloud Drive, then open it on your other device. Plans already there are kept; only new and changed ones come in.</p>
+      <div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="swCloudSave">☁️ Save to iCloud Drive</button><button class="btn" data-act="importPlans">Open from iCloud Drive</button></div>
+      <p class="note swFine">${SW_TOUCH()?'Save: tap <b>Save to Files</b> → <b>iCloud Drive</b>, and replace the old file. Open: pick it under <b>Recents</b> or <b>iCloud Drive</b>.':'Save: choose your <b>iCloud Drive</b> folder (in Finder’s sidebar) and replace the old file. Open: pick the same file.'}${cloudAt?` Last saved here: <b>${syncAgo(cloudAt)}</b>.`:''}</p>`)
+    +swCard('','📁','Manual','Export & import a file',`<p class="note">Export a file, send it by AirDrop, Messages or email, and import it on the other device. Also your backup.</p>
+      <div class="row swRow" style="justify-content:flex-start"><button class="btn" data-act="exportAll">⬆︎ Export all plans</button><button class="btn" data-act="importPlans">⬇︎ Import plans</button></div>`)
+    +`<details class="swWhich"><summary>Which one should I use?</summary><table><tr><th></th><th>Automatic</th><th>Account</th></tr>
+      <tr><td>🔢 Sync code</td><td>Yes</td><td>None</td></tr><tr><td>☁️ iCloud Drive</td><td>Tap to save</td><td>Apple ID</td></tr>
+      <tr><td>📁 Manual</td><td>No</td><td>None</td></tr><tr><td>🐙 GitHub <small>(Advanced)</small></td><td>Yes</td><td>GitHub</td></tr></table></details>`;
+}
+
+function advHtml(via){
+  let mine=''; try{ mine=localStorage.getItem('centerlineSyncApi')||''; }catch(e){}
+  return swCard('','🐙','GitHub Gist','Automatic · your GitHub',via==='code'?'<p class="note">A sync code is on (🟢 Simple). Turn it off there to use GitHub instead.</p>':gistSyncHtml())
+    +swCard('','🛠','Sync server','For sync codes',`<p class="note">Sync codes use the Center Line sync server. To keep your data on your own Cloudflare account, deploy a copy of <b>workers/sync-code</b> and put its address here (this device, all planners).</p>
+      <label class="fld">Server address<input id="scApi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sync-code.example.workers.dev" value="${esc(mine)}"></label>
+      <div class="row swRow" style="justify-content:flex-start"><button class="btn" data-act="swApiSave">Save address</button>${mine?'<button class="btn" data-act="swApiReset">Use Center Line’s</button>':''}</div>
+      ${via==='code'?'<p class="note">Change it with the sync code turned off.</p><div class="row swRow" style="justify-content:flex-start"><button class="btn danger" data-act="swWipe">Delete my synced data from the server</button></div>':''}`);
+}
+
+function swFileBlob(){ // the same file as ⬆︎ Export all plans (files.js exportPlans)
+  const data={app:APP_NAME,version:FILE_VERSION,exported:new Date().toISOString(),plans:G.db.plans.map(p=>{ const q=clone(p); delete q.rev; return q; }),
+    templates:clone(G.db.templates||[]),library:clone(G.db.library||[]),roster:clone(G.settings.roster||{A:[],B:[]})};
+  if(G.settings.lines) data.lines=clone(G.settings.lines);
+  return new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+}
+const swCodeErr=e=>e.code==='nocode'||e.code==='badcode'?e.message:e.code==='rate'?'The sync server is busy. Try again in a minute.':e.code==='key'?'That code does not match the synced plans.':navigator.onLine===false?'You are offline. Try again when you have a connection.':'Could not turn on the sync code: '+(e.message||e);
+
+Object.assign(ACT,{
+  swTab:b=>{ G.syncTab=b.dataset.v; renderSyncBox(); },
+  swCodeStart:async b=>{ const msg=$('#scMsg'); b.disabled=true; msg.textContent='Starting…';
+    try{ await syncSetupCode(gsNewCode(),true); toast('Sync code is on'); }catch(e){ b.disabled=false; msg.textContent=swCodeErr(e); } },
+  swCodeHave:()=>{ $('#scExtra').innerHTML=`<label class="fld">Sync code from your other device<input id="scIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24"></label><div class="row swRow" style="justify-content:flex-start"><button class="btn pri" data-act="swCodeJoin">Join</button></div>`; $('#scIn').focus(); },
+  swCodeJoin:async b=>{ const msg=$('#scMsg'); b.disabled=true; msg.textContent='Checking the code…';
+    try{ await syncSetupCode($('#scIn').value,false); toast('Sync code is on'); }catch(e){ b.disabled=false; msg.textContent=swCodeErr(e); } },
+  swCopyCode:async()=>{ const c=(syncState()||{}).code||''; try{ await navigator.clipboard.writeText(c); toast('Code copied'); }catch(e){ toast(c); } },
+  swCodeOff:()=>{ if(confirm('Turn off the sync code on this device? Plans here stay as they are, and your other devices keep syncing.')) syncOff(); },
+  swWipe:async()=>{ if(!confirm('Delete your synced plans from the sync server? Plans on your devices stay, but they stop syncing until you start a new code.')) return;
+    try{ await syncWipe(); toast('Deleted from the sync server'); }catch(e){ toast('Could not delete: '+(e.message||e)); } },
+  swApiSave:()=>{ const v=$('#scApi').value.trim(); if(syncVia()==='code'){ toast('Turn the sync code off first'); return; }
+    if(v&&!/^https:\/\/[\w.-]+(:\d+)?(\/[\w./-]*)?$/.test(v)){ toast('That should be an https:// address'); return; }
+    try{ v?localStorage.setItem('centerlineSyncApi',v.replace(/\/+$/,'')):localStorage.removeItem('centerlineSyncApi'); }catch(e){} renderSyncBox(); toast(v?'Sync server saved':'Using the Center Line sync server'); },
+  swApiReset:()=>{ if(syncVia()==='code'){ toast('Turn the sync code off first'); return; } try{ localStorage.removeItem('centerlineSyncApi'); }catch(e){} renderSyncBox(); toast('Using the Center Line sync server'); },
+  // ☁️ Save to iCloud Drive: one fixed file name, so each save replaces the last one.
+  // iPhone/iPad: the Share sheet (Save to Files). Mac: a Save dialog where the browser has one
+  // (Chrome, Edge), otherwise a download (Safari asks where to save if set to).
+  swCloudSave:async()=>{ const name=`${SPORT.id}-planner-sync.json`, blob=swFileBlob(); let ok=false;
+    if(!SW_TOUCH()&&window.showSaveFilePicker){
+      try{ const h=await showSaveFilePicker({suggestedName:name,types:[{description:'Plans file',accept:{'application/json':['.json']}}]}); const w=await h.createWritable(); await w.write(blob); await w.close(); ok=true; }
+      catch(e){ if(e&&e.name==='AbortError') return; ok=await shareOrDownload(blob,name,'application/json'); } }
+    else ok=await shareOrDownload(blob,name,'application/json');
+    if(!ok) return; G.settings.cloudSaved=G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderDataBox(); renderSyncBox(); toast('Saved. Open it on your other device with “Open from iCloud Drive”.'); },
+});
+
+(()=>{ const st=document.createElement('style'); st.id='swCss'; st.textContent=`
+.swOn{margin:0 0 8px;font-size:13px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:6px 9px}
+.swSeg{display:flex;background:#e2e8f0;border-radius:10px;padding:3px;gap:3px}
+.swSeg button{flex:1 1 0;border:0;background:none;border-radius:8px;height:34px;font-weight:700;font-size:14px;color:#475569}
+.swSeg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.swLead{margin:6px 2px 8px}
+.swCard{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}
+.swCodeCard{border-color:#93c5fd;background:#f8fbff}
+.swHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.swHead b{font-size:15px}
+.swIcon{font-size:18px}.swTag{margin-left:auto;font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;border-radius:99px;padding:2px 8px}
+.swCodeCard .swTag{color:#1d4ed8;background:#dbeafe}
+.swCard .note{margin:6px 0}.swFine{font-size:12px;color:#64748b}
+.swRow{justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:6px 0}
+.swCode{font:700 22px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;background:#fff;border:2px dashed #93c5fd;border-radius:10px;padding:10px 4px;margin:8px 0;user-select:all;-webkit-user-select:all}
+.swWhich{font-size:13px;color:#475569;margin:2px 2px 6px}.swWhich summary{cursor:pointer;font-weight:600}
+.swWhich table{border-collapse:collapse;margin-top:6px;width:100%}.swWhich td,.swWhich th{border-bottom:1px solid #e2e8f0;padding:4px 6px;text-align:left;font-size:12px}
+@media (max-width:380px){.swCode{font-size:16px;letter-spacing:0}.swTag{margin-left:0}}`; document.head.appendChild(st); })();
 
 /* ---------- shared/install-guide.js ---------- */
 // 📲 Add to Home Screen: a button that puts the app on the Home Screen, or shows exactly how.
@@ -6549,6 +6884,146 @@ Object.assign(ACT,{
 .revsum{display:flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:4px 10px;font:inherit;font-size:13px;color:#334155;cursor:pointer}
 .revuse{display:flex;align-items:flex-start;gap:8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;margin:2px 0 8px;font-size:13.5px;color:#14532d}.revuse input{margin-top:2px}.revuse small{display:block;color:#166534}
 @media (max-width:520px){.revlist{max-height:none;overflow:visible}.revrow{flex-wrap:wrap;padding:7px 8px}.revn{flex:1 1 100%}.revbtns{flex:1 1 100%}.revbtns .revc{flex:1;min-width:0}.revc.t{font-size:12px;padding:0 4px}.revbig{min-height:58px;font-size:14px}}`; document.head.append(st); })();
+
+/* ---------- shared/planner/send.js ---------- */
+// 📤 Send to team: one window where the coach picks how players get today's practice, then sends
+// it from the phone's own Share sheet (Messages, Mail, WhatsApp, AirDrop…):
+//   🔗 Link   the #plan= link (share.js): every drill plays in any browser, nothing to download.
+//   📄 PDF    the one-page Practice PDF (video.js planPDFCanvases): prints, opens offline.
+//   🎬 Video  every drill of the plan playing, one after another, in ONE MP4 (or WebM where the
+//             browser can't record MP4), with a title card before each drill.
+// The coach's message (editable, kept per device) rides along as the share text.
+//
+// Why two taps for PDF and video (Make, then 📤 Send): iPhone Safari only opens the Share sheet
+// straight from a tap, and making a file (seconds for a PDF, real time for a video) uses that tap
+// up. So the file is made first, then the ready window's Send button shares it from its own tap.
+// Where a browser can't share files (most desktop Chrome/Firefox), ⬇︎ Download saves it and the
+// message is copied, ready to paste into an email.
+//
+// Every sport opts in by importing this module after review.js. It adds itself to ⋯ → Share
+// (MENU_SUBS.share) and the plan ⋯ menu, so menu.js needs no change. No data or file-format change.
+
+const SEND_KEY='cls.sendTeam.v1';
+const sendPrefs=()=>{ try{ return JSON.parse(localStorage.getItem(SEND_KEY)||'{}')||{}; }catch(e){ return {}; } };
+const sendSave=o=>{ try{ localStorage.setItem(SEND_KEY,JSON.stringify({...sendPrefs(),...o})); }catch(e){} };
+const SFONT='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
+const VW=1280, VH=720, CARD0=2.6, CARD=2.2, CARD9=2.4, STILL=3; // video size and card / still-drill seconds
+
+function sendWhen(p){ return [fmtDate(p.date),p.startTime?clockAt(p.startTime,0):''].filter(Boolean).join(' at '); }
+function sendDefaultMsg(p){ const w=sendWhen(p); return `${SPORT.name} practice${w?' '+w:''}: ${p.name}. Please look it over before practice.`; }
+const fmtLen=s=>{ s=Math.round(s); return s<60?`${s} sec`:`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} sec`; };
+const fmtSize=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
+
+// How long the plan video runs: a title card, then per drill a card and its animation, then an end card.
+function drillSecs(d){ if(!d.lines.length) return STILL; const sD=G.drill; G.drill=d; try{ const st=buildTimeline(); return 1+st.reduce((a,s)=>a+s.dur,0)+.4*(st.length-1)+1.6; } catch(e){ return STILL; } finally{ G.drill=sD; } }
+function planVideoSecs(p,speed){ return CARD0+CARD9+p.drills.reduce((a,d)=>a+CARD+(d.lines.length?drillSecs(d)/speed:STILL),0); }
+
+/* ---- the Send to team window ---- */
+G.send=null; // {kind, blob, name, mime, msg} while the window is open
+function openSendTeam(kind){
+  closeMenu(); const p=G.plan, pr=sendPrefs(); kind=kind||pr.kind||'link';
+  const can=!!(videoMime()&&document.createElement('canvas').captureStream), speed=G.speedMul||1;
+  const opt=(k,ic,t,s)=>`<button class="btn sendopt${k===kind?' on':''}" data-act="sendPick" data-v="${k}" aria-pressed="${k===kind}"${k==='video'&&!can?' disabled':''}><b>${ic} ${t}</b><span>${s}</span></button>`;
+  const msg=pr.msg&&pr.msgFor===p.id?pr.msg:sendDefaultMsg(p);
+  G.send={kind};
+  openModal(`<h3>📤 Send to team</h3><p class="note" style="margin-top:0">“${esc(p.name)}” · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min. Pick how players get it, then choose Messages, Mail or any app.</p>
+   <style>.sendopt.on{border-color:var(--accent,#2563eb);box-shadow:0 0 0 2px var(--accent,#2563eb) inset}.sendopt[disabled]{opacity:.5}</style>
+   <div class="plist" role="radiogroup" aria-label="Send as">
+    ${opt('link','🔗','Link','Opens in any browser and plays every drill. Nothing to download.')}
+    ${opt('pdf','📄','PDF','The whole plan on one page with diagrams and notes. Easy to print.')}
+    ${opt('video','🎬','Video',can?`Every drill playing, one after another, in one video (about ${fmtLen(planVideoSecs(p,speed))}${speed!==1?` at ${speed}×`:''}).`:'This browser can’t record video. Try Safari or Chrome.')}
+   </div>
+   <label class="fld">Message<textarea id="sendMsg" rows="3" style="width:100%;font-size:16px;font-weight:400;line-height:1.35">${esc(msg)}</textarea></label>
+   <p class="note" id="sendHint">${kind==='video'?'Making the video plays each drill once, so keep this screen open.':'Your roster names, attendance and other plans are never included.'}</p>
+   <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="sendGo">${kind==='link'?'📤 Send link':kind==='pdf'?'Make PDF':'Make video'}</button></div>`); }
+function sendPick(b){ const k=b.dataset.v; if(!G.send) return; G.send.kind=k; sendSave({kind:k});
+  document.querySelectorAll('.sendopt').forEach(x=>{ const on=x.dataset.v===k; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); });
+  const go=document.querySelector('[data-act="sendGo"]'); if(go) go.textContent=k==='link'?'📤 Send link':k==='pdf'?'Make PDF':'Make video';
+  const h=$('#sendHint'); if(h) h.textContent=k==='video'?'Making the video plays each drill once, so keep this screen open.':'Your roster names, attendance and other plans are never included.'; }
+async function sendGo(){
+  const msgEl=$('#sendMsg'), msg=(msgEl?msgEl.value:'').trim(), p=G.plan, kind=G.send&&G.send.kind||'link';
+  sendSave({msg,msgFor:p.id,kind});
+  if(kind==='link'){ let url; try{ url=await planLink(p); }catch(e){ toast('Could not make a link'); return; }
+    if(navigator.share){ try{ await navigator.share({title:p.name,text:msg,url}); closeModal(); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+    return sendReady({kind,msg,url}); }
+  if(kind==='pdf'){ openModal(`<h3>📄 Making the PDF…</h3><p class="note">A moment.</p>`);
+    try{ const cv=await planPDFCanvases(); return sendReady({kind,msg,blob:pdfFromCanvases(cv),name:`${slug(p.name)}.pdf`,mime:'application/pdf'}); }
+    catch(e){ closeModal(); toast('Could not make the PDF'); return; } }
+  const v=await recordPlanVideo(p); if(v) sendReady({kind,msg,...v}); }
+
+// The ready window: 📤 Send shares the file from its own tap (see the note at the top).
+function sendReady(o){ G.send=o; const isFile=!!o.blob;
+  const file=isFile?new File([o.blob],o.name,{type:o.mime}):null, canFile=!!(file&&navigator.canShare&&(()=>{ try{ return navigator.canShare({files:[file]}); }catch(e){ return false; } })());
+  o.file=file;
+  openModal(`<h3>✅ ${o.kind==='link'?'Link ready':o.kind==='pdf'?'PDF ready':'Video ready'}</h3>
+   ${isFile?`<p style="margin:0 0 6px"><b>${esc(o.name)}</b> <span class="note">${fmtSize(o.blob.size)}${o.secs?' · '+fmtLen(o.secs):''}</span></p>`:''}
+   ${o.kind==='video'&&o.url0?`<video src="${o.url0}" controls playsinline muted style="width:100%;border-radius:8px;background:#0b1f3a;max-height:38vh"></video>`:''}
+   <textarea id="sendText" readonly rows="${isFile?3:5}" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(o.msg+(o.url?'\n'+o.url:''))}</textarea>
+   <p class="note">${canFile?'📤 Send opens the Share sheet: pick Messages, Mail or a team chat.':isFile?'This browser can’t hand files to other apps. ⬇︎ Save downloads it and copies the message, ready to attach to an email or team chat.':'Copy the message and link, then paste it into a text, email or team chat.'}${o.kind==='video'&&!/mp4/.test(o.mime||'')?' Saved as WebM: this browser can’t record MP4.':''}</p>
+   <div class="row"><button class="btn" data-act="sendClose">Close</button>${isFile?`<button class="btn${canFile?'':' pri'}" data-act="sendDl">⬇︎ Save</button>`:`<button class="btn pri" data-act="sendCopy">Copy</button>`}${canFile?`<button class="btn pri" data-act="sendShare">📤 Send</button>`:''}</div>`); }
+async function sendCopy(){ const t=$('#sendText'); if(!t) return; try{ await navigator.clipboard.writeText(t.value); toast('Copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Copied'); } }
+function sendShare(){ const o=G.send; if(!o||!o.file) return;
+  navigator.share({files:[o.file],title:o.name,text:o.msg}).then(()=>{ toast('Sent'); sendClose(); }).catch(e=>{ if(!e||e.name!=='AbortError') toast('Could not share: try ⬇︎ Save'); }); }
+function sendDl(){ const o=G.send; if(!o||!o.blob) return; const a=document.createElement('a'); a.href=URL.createObjectURL(o.blob); a.download=o.name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  if(o.msg) navigator.clipboard&&navigator.clipboard.writeText(o.msg).then(()=>toast('Saved. The message is copied too.'),()=>toast('Saved')); else toast('Saved'); }
+function sendClose(){ const o=G.send; if(o&&o.url0) URL.revokeObjectURL(o.url0); G.send=null; closeModal(); }
+
+/* ---- 🎬 the whole plan as one video ----
+   One 1280×720 canvas is filmed in real time (MediaRecorder on canvas.captureStream). Each drill's
+   scene (video.js drillScene, the same drawing as 🎬 Animation video) is drawn on its own canvas and
+   fitted into the frame; navy title cards go between drills. Drills with no lines show still for 3 s. */
+function fitText(g,t,w){ t=String(t||''); if(g.measureText(t).width<=w) return t; while(t.length>1&&g.measureText(t+'…').width>w) t=t.slice(0,-1); return t+'…'; }
+function cardBg(g,logo){ g.fillStyle='#0b1f3a'; g.fillRect(0,0,VW,VH); g.fillStyle='#c8102e'; g.fillRect(0,VH-10,VW,10); const lh=64; g.drawImage(logo,VW-60-logo.width*lh/logo.height,44,logo.width*lh/logo.height,lh); g.textBaseline='alphabetic'; g.textAlign='left'; }
+function titleCard(g,logo,p){ cardBg(g,logo);
+  g.fillStyle='#9fd3f0'; g.font=`600 34px ${SFONT}`; g.fillText(`${SPORT.emoji||''} ${SPORT.name} practice`.trim(),80,250);
+  g.fillStyle='#fff'; g.font=`800 76px ${SFONT}`; g.fillText(fitText(g,p.name||'Practice',VW-160),80,350);
+  g.fillStyle='#bcd0ea'; g.font=`500 36px ${SFONT}`; g.fillText(fitText(g,[sendWhen(p),`${p.drills.length} drill${p.drills.length===1?'':'s'}`,`${sumMin(p)} min`].filter(Boolean).join(' · '),VW-160),80,420); }
+function drillCard(g,logo,p,d,i){ cardBg(g,logo);
+  g.fillStyle='#9fd3f0'; g.font=`700 34px ${SFONT}`; g.fillText(`Drill ${i+1} of ${p.drills.length}`,80,230);
+  g.fillStyle='#fff'; g.font=`800 70px ${SFONT}`; g.fillText(fitText(g,d.name||'Drill',VW-160),80,320);
+  g.fillStyle='#bcd0ea'; g.font=`500 34px ${SFONT}`; g.fillText([p.startTime?drillClock(p,i):'',`${+d.minutes||0} min`].filter(Boolean).join(' · '),80,380);
+  const notes=(d.notes||'').trim(); if(notes){ g.fillStyle='#e2e8f0'; g.font=`400 30px ${SFONT}`; wrapText(g,notes.replace(/\s*\n\s*/g,'  '),VW-160).slice(0,4).forEach((l,k)=>g.fillText(l,80,450+k*42)); } }
+function endCard(g,logo,p){ cardBg(g,logo); g.textAlign='center';
+  g.fillStyle='#fff'; g.font=`800 64px ${SFONT}`; g.fillText('See you at practice!',VW/2,340);
+  g.fillStyle='#bcd0ea'; g.font=`500 32px ${SFONT}`; g.fillText(fitText(g,[p.name,sendWhen(p)].filter(Boolean).join(' · '),VW-160),VW/2,400);
+  g.fillStyle='#94a3b8'; g.font=`400 24px ${SFONT}`; g.fillText('Made with Center Line Sports · centerlinesports.app',VW/2,VH-50); g.textAlign='left'; }
+function fitInto(g,src,sw,sh){ const s=Math.min(VW/sw,VH/sh), w=sw*s, h=sh*s; g.fillStyle='#0b1f3a'; g.fillRect(0,0,VW,VH); g.drawImage(src,(VW-w)/2,(VH-h)/2,w,h); }
+
+async function recordPlanVideo(p){
+  const mime=videoMime(); if(!mime||!document.createElement('canvas').captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return null; }
+  G.recCancel=false; const speed=G.speedMul||1, logo=await svgImg(logoSVG(true,120));
+  openModal(`<h3>🎬 Making the practice video</h3><p id="pvWhat">Getting the drills ready…</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><p class="note">Each drill plays once while it records${speed!==1?` (${speed}× speed)`:''}. Keep this screen open.</p><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
+  // the segments, in order; scene = drillScene() for a drill with lines, still = its picture
+  const segs=[{k:'title',dur:CARD0}];
+  for(let i=0;i<p.drills.length;i++){ const d=p.drills[i]; segs.push({k:'card',i,dur:CARD});
+    if(d.lines.length){ const sc=await drillScene(d); const c=document.createElement('canvas'); c.width=sc.W; c.height=sc.H; segs.push({k:'scene',i,sc,c,g:c.getContext('2d'),dur:sc.total/speed}); }
+    else { const im=await svgImg(drillSVG(d,'pv'+i,8)); segs.push({k:'still',i,im,dur:STILL}); }
+    if(G.recCancel) break; }
+  segs.push({k:'end',dur:CARD9});
+  const total=segs.reduce((a,s)=>a+s.dur,0);
+  const cv=document.createElement('canvas'); cv.width=VW; cv.height=VH; const g=cv.getContext('2d');
+  const draw=async t=>{ let a=0, s=segs[segs.length-1], lt=0; for(const x of segs){ if(t<a+x.dur){ s=x; lt=t-a; break; } a+=x.dur; }
+    if(s.k==='title') titleCard(g,logo,p); else if(s.k==='end') endCard(g,logo,p); else if(s.k==='card') drillCard(g,logo,p,p.drills[s.i],s.i);
+    else if(s.k==='still'){ g.fillStyle='#fff'; g.fillRect(0,0,VW,VH); fitInto(g,s.im,s.im.width,s.im.height); }
+    else { await s.sc.draw(s.g,Math.min(lt*speed,s.sc.total),`${s.i+1}. `); fitInto(g,s.c,s.sc.W,s.sc.H); }
+    const w=$('#pvWhat'); if(w) w.textContent=s.k==='title'?'Title':s.k==='end'?'Finishing':`Drill ${s.i+1} of ${p.drills.length}: ${p.drills[s.i].name}`; return s; };
+  await draw(0);
+  if(G.recCancel){ toast('Video cancelled'); return null; }
+  const stream=cv.captureStream(30), rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5e6}), chunks=[];
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  const stopped=new Promise(r=>rec.onstop=r); rec.start(250); const t0=performance.now();
+  await new Promise(res=>{ const loop=async()=>{ if(G.recCancel) return res(); const t=(performance.now()-t0)/1000; await draw(Math.min(t,total)); const bar=$('#recBar'); if(bar) bar.style.width=Math.min(100,t/total*100).toFixed(1)+'%'; if(t>=total) return res(); requestAnimationFrame(loop); }; loop(); });
+  rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop());
+  if(G.recCancel){ toast('Video cancelled'); return null; }
+  const type=mime.split(';')[0], blob=new Blob(chunks,{type});
+  return {blob,name:`${slug(p.name)}-video.${type==='video/mp4'?'mp4':'webm'}`,mime:type,secs:total,url0:URL.createObjectURL(blob)}; }
+
+/* ---- wiring: actions and menus ---- */
+Object.assign(ACT,{ sendTeam:b=>openSendTeam(b&&b.dataset&&b.dataset.v), sendPick, sendGo, sendShare, sendDl, sendCopy, sendClose });
+{ const sub=MENU_SUBS.share[2]; MENU_SUBS.share[2]=()=>[['sendTeam','📤','Send to team','Link, PDF or video, by text or email'],...sub()]; }
+// The plan ⋯ menu (menu.js openPlanMenu) builds its rows inline, so add ours after it opens.
+{ const open=ACT.planMenu; ACT.planMenu=(...a)=>{ open(...a); const m=$('#menu'), f=m&&m.classList.contains('show')&&m.querySelector('[data-act="sharePlan"]');
+    if(f&&!m.querySelector('[data-act="sendTeam"]')) f.insertAdjacentHTML('beforebegin','<button role="menuitem" data-act="sendTeam"><span class="mic">📤</span>Send to team</button>'); }; }
 
 /* ---------- shared/planner/playbook.js ---------- */
 // Playbook: the plays a coach calls in games, kept beside the practice plans (football first).
