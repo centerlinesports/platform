@@ -441,7 +441,7 @@ function v3Tap(x,y){ const r=V3.R.domElement.getBoundingClientRect(), T=V3.T, v=
   for(const e of V3.objs.values()){ if(!e.legs||!e.g.visible) continue; for(const h of [2.5,5]){ v.set(e.g.position.x,h*v3Size()/1.25,e.g.position.z).project(V3.cam); if(v.z>1) continue;
     const d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y); if(d<bd){ bd=d; best=e; } } }
   if(best) v3Pov(best.o.id); else if(V3.preset==='pov') toast('Tap a player to ride along with them'); }
-function v3Pov(id){ $('#v3hint').classList.add('off'); V3.pov=id; V3.povYaw=0; V3.povPitch=0; V3.povH=undefined; V3.tw=null; V3.preset='pov'; v3BarState(); V3.dirty=true;
+export function v3Pov(id){ $('#v3hint').classList.add('off'); V3.pov=id; V3.povYaw=0; V3.povPitch=0; V3.povH=undefined; V3.tw=null; V3.preset='pov'; v3BarState(); V3.dirty=true;
   const e=V3.objs.get(id); toast(`👁 Seeing what ${e?v3Name(e.o):'the player'} sees. Tap TV, End, Goalie or Top to leave`); }
 const v3Name=o=>o.type==='ref'?'the referee':o.type==='linesman'?'the linesman':o.type==='coach'?'the coach':innerLabel(o);
 function v3PovCam(){ const e=V3.objs.get(V3.pov); if(!e){ V3.pov=null; v3Preset('tv',true); return; }

@@ -19,6 +19,7 @@
 
 ## Features
 
+- **🧊 3D view (🟣 Pro, mockup):** the play on a 3D field with the play's own field size (HS, college or NFL hashes, 8-man, flag), real-size goalposts, pylons, a track, stands and light towers. Basic players in helmets and pads take a three-point stance, snap, take the snap under center or in the gun, hand off, throw over the top, catch, tuck and block; the kicker swings through. The ball flies in real arcs (low snap, flat handoff, a pass that peaks around 15% of its length, high kicks). Cameras: TV, End, 🏈 QB, Top, 👁 Player. Built on the shared `view3d.js` with `src/scene3d.js` (field, goalposts, ball, arcs, players and poses).
 - **📱 Phone held sideways:** a field-first layout. The toolbar becomes a two-across rail beside the field, the top and play bars slim down, the options bar floats over the field only while something is selected, and ⤢ hides the bars for the biggest field. Before, a phone in landscape (320 points tall with iPhone Display Zoom) left the field about 60 points tall.
 - **🔊 Drill sounds:** off until you tap 🔇 Sound on the play bar. “Set… hut!”, throw and catch, pads on blocks, kicks and the whistle; volume and a sound board in Settings → Playback; 🟣 Pro can pick each line's sound. In 🎬 videos too.
 - **🎓 Guided first drill:** a 60-second tour, offered once on a new device and any time from ⋯ → Help → 🎓 Take the tour. It has the coach place two players, drag one, draw a pass and press Play, on a new "My first drill" they keep or remove.
@@ -143,3 +144,5 @@ npm test
 ```
 
 Screenshots and test files go to `football/tests/out/`.
+
+`WEBGL=1 npm test` also runs the 🧊 3D check with software WebGL (slow, so CI leaves it off). With WebGL on, the 3D view must really open: a fall back to Flat counts as a crash and fails.
