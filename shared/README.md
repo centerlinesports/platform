@@ -85,7 +85,7 @@ three.js file (and `vendor/models/athlete.glb`) in its `sw.js` list, and imports
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
 
-**🧍 Lifelike players for any sport (`planner/athlete3d.js`).** Football, basketball and baseball use it. It loads a rigged
+**🧍 Lifelike players for any sport (`planner/athlete3d.js`).** Football, basketball, soccer, lacrosse, volleyball and baseball use it. It loads a rigged
 model (`vendor/models/athlete-<sport>.glb`), clones it per player, paints the uniform on a canvas texture
 (`planner/uniform3d.js`: arched team name, numbers, last name, team colors, face) and poses the bones. Materials
 are cached by uniform, so two players share one unless their number or face differs. A pack imports
@@ -120,7 +120,7 @@ feature, add its selectors to `FEATURES` (Coach or Pro) so Rookie stays short. A
 
 **🎲 Vary (`planner/vary.js`).** Lets a line a player moves along change a little on each run. The line saves `l.vary` (`'sub'` or `'lots'`) and, once a look is kept, `l.seed`; its points never change. `anim.js` asks `G.hooks.vary(l)` for each line's geometry and speed factor while it builds the timeline, and calls `G.hooks.newRun` when a run starts from the top (Play after the end, a ⟲ Loop lap, ⏭ past the last step) so the next run gets new paths. The path is the drawn curve pushed sideways along its normal by a sum of three sine terms that are zero at both ends, so the start and end never move. Controls are in the line's ⋯ More (`G.hooks.lineCtx`); the selected line's widest and narrowest bends are drawn through `G.hooks.ui`. Every planner imports it after `actions.js` (before `level.js`).
 
-**🗣 Read aloud (`planner/voice.js`).** The device's own voice (Web Speech API `speechSynthesis`: offline, no key) reads the drill's name and `notes` when ▶︎ Play starts, then `captions[step]` as each step starts. Every sport imports it before `level.js`. It listens on `G.hooks.frame` after `sound.js`, so its first words are spoken inside the Play tap (iOS speaks only from a tap) and queue after the whistle or football's "Set… hut!". `anim.js` calls `G.hooks.stop('pause'|'reset')` from `animPause` and `animReset`, which pauses, resumes or cancels speech. Long notes are split into ~220-character pieces (Safari and Chrome can cut a long utterance short). ♀ / ♂ voice type is guessed from the voice's name (`voSex`), since the API has no gender. 🎙 A coach's own recording per drill (`MediaRecorder`: mp4 audio on Safari, webm/opus on Chrome) is kept in its own IndexedDB `cls.voice.<sport>` keyed by drill id, played by one shared `<audio>` instead of speech, and is not in exports, links or sync. Settings: `voice`, `voiceWhat`, `voiceSex`, `voiceName`, `voiceRate`. `level.js` feature `voice` is 🔵 Coach.
+**🗣 Read aloud (`planner/voice.js`).** The device's own voice (Web Speech API `speechSynthesis`: offline, no key) reads the drill's name and `notes` when ▶︎ Play starts, then `captions[step]` as each step starts. Every sport imports it before `level.js`. It listens on `G.hooks.frame` after `sound.js`, so its first words are spoken inside the Play tap (iOS speaks only from a tap) and queue after the whistle or football's "Set… hut!". `anim.js` calls `G.hooks.stop('pause'|'reset')` from `animPause` and `animReset`, which pauses, resumes or cancels speech. Long notes are split into ~220-character pieces (Safari and Chrome can cut a long utterance short). ♀ / ♂ voice type is guessed from the voice's name (`voSex`), since the API has no gender. Only the voices in `VO_PICKS` are offered (Kurt's picks, 2026-12-22: Samantha, Karen, Moira, Tessa, Google UK English Female, Google US English; Daniel, Reed, Google UK English Male), matched by name and using the Enhanced or Premium copy when the device has one. Google voices are Chrome-only and online (`localService:false`); when `navigator.onLine` is false, the first offline voice of the same sex reads instead. If a device has no picked voice of one sex, its two best English voices of that sex are offered instead. `/tools/voices/` is a stand-alone page that plays every voice on a device and copies the coach's ⭐ picks. 🎙 A coach's own recording per drill (`MediaRecorder`: mp4 audio on Safari, webm/opus on Chrome) is kept in its own IndexedDB `cls.voice.<sport>` keyed by drill id, played by one shared `<audio>` instead of speech, and is not in exports, links or sync. Settings: `voice`, `voiceWhat`, `voiceSex`, `voiceName`, `voiceRate`. `level.js` feature `voice` is 🔵 Coach.
 
 **Player highlights (`planner/highlight.js`).** The look of the player with the puck or ball while a
 drill plays: Settings `hlStyle` = `off`, `glow`, `ring`, `pressure` or `focus` (read it through
@@ -155,8 +155,9 @@ how to add a class: `vendor/three/README.md`.
 
 `athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
 It is our own model, generated in code by `make-athlete.mjs` (no outside art or license).
-`athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (564 KB), `athlete-basketball.glb` (402 KB) and
-`athlete-baseball.glb` (994 KB, men's and women's builds plus all the gear) are the football, basketball and baseball/softball Lifelike players, each downloaded only by its own planner. How to
+`athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (564 KB), `athlete-basketball.glb` (402 KB),
+`athlete-soccer.glb` (559 KB), `athlete-lacrosse.glb` (736 KB), `athlete-volleyball.glb` (487 KB) and
+`athlete-baseball.glb` (994 KB, men's and women's builds plus all the gear) are the other planners' Lifelike players, each downloaded only by its own planner. How to
 rebuild it: `vendor/models/README.md`.
 
 ## gist-sync.js: sync between devices

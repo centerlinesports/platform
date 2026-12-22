@@ -16,11 +16,11 @@ import { vbLibero } from './markup.js';
 
 // Net heights in meters, in the order the 📏 button steps through them.
 const VB3_NETS=[['women',2.24,'Women and girls'],['men',2.43,'Men and boys'],['u12',2.13,'12 and under']];
-const vb3Net=()=>VB3_NETS.find(n=>n[0]===G.settings.netH)||VB3_NETS[0];
+export const vb3Net=()=>VB3_NETS.find(n=>n[0]===G.settings.netH)||VB3_NETS[0];
 const vb3Lines=()=>COURT_LINES[G.settings.lines]||COURT_LINES.indoor;
-const vb3Beach=()=>G.settings.lines==='beach'||G.settings.court==='sand';
-// Ball size: a real ball is 21 cm across; drawn a little bigger so it reads from the stands.
-const VB3_R=.16*M;
+export const vb3Beach=()=>G.settings.lines==='beach'||G.settings.court==='sand';
+// Ball size: a real ball is 65 to 67 cm around, 21 cm across, so its radius is 10.5 cm (as true to scale as the net and players).
+export const VB3_R=.105*M;
 
 SCENE3D.figure=v3FigureCourt;
 SCENE3D.jersey=o=>o.role==='L'?vbLibero(o.team):null; // the libero's contrasting jersey, as in the flat view (markup.js)
@@ -30,7 +30,7 @@ SCENE3D.goalieBtn='<button data-act="v3preset" data-v="goalie" title="What our p
 SCENE3D.goalieBack=-.8*M;
 SCENE3D.preset='end'; SCENE3D.endZoom=.66; SCENE3D.scoreboard=false; SCENE3D.lamps=false; // no center scoreboard or light rig: they hang in the End camera's line over the net // open looking down the court, so the net is seen face on (from the side it is edge-on)
 SCENE3D.barHtml='<button data-act="vb3who" title="Players: women, men or mixed (coed)">♀ Women</button><button data-act="vb3net" title="Net height: women, men or 12 and under">📏 2.24 m</button>';
-SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="vb3net"]'); if(b) b.textContent='📏 '+vb3Net()[1].toFixed(2)+' m'; const w=$('#v3bar [data-act="vb3who"]'); if(w) w.textContent=vb3Who()[1]; };
+SCENE3D.barState=()=>{ const b=$('#v3bar [data-act="vb3net"]'); const tiny=innerWidth<360; /* fewer buttons over the far court on a small phone */ if(b) b.textContent='📏 '+vb3Net()[1].toFixed(2)+' m'; const w=$('#v3bar [data-act="vb3who"]'); if(w) w.textContent=tiny?vb3Who()[1].split(' ')[0]:vb3Who()[1]; };
 // 🧍 Women, men or mixed players (settings.players3d). Picking Women or Men also sets that net height
 // (📏 can still change it after, say for 12U girls); Mixed is a coed team: even numbers women, odd men.
 const VB3_WHO=[['w','♀ Women','Women'],['m','♂ Men','Men'],['x','⚥ Mixed','Mixed (coed)']];
@@ -84,7 +84,7 @@ SCENE3D.ball=o=>{ const T=V3.T, g=new T.Group();
     const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; V3.vbBallMat=new T.MeshLambertMaterial({map:t}); }
   if(o&&o.type==='pucks'){ // a ball cart: a frame with a few balls in it
     g.add(v3Box(1.2*M,.05*M,.7*M,'#64748b',0,.9*M,0)); for(const [a,b] of [[-.55,-.3],[.55,-.3],[-.55,.3],[.55,.3]]) g.add(v3Rod([a*M,0,b*M],[a*M,.9*M,b*M],.02*M,'#64748b'));
-    for(const [a,b,c] of [[-.3,-.12,0],[0,.14,0],[.3,-.1,0],[-.15,.05,1],[.17,-.05,1]]){ const m=new T.Mesh(new T.SphereGeometry(VB3_R*.8,18,12),V3.vbBallMat); m.position.set(a*M,1.05*M+c*VB3_R*1.2,b*M); g.add(m); }
+    for(const [a,b,c] of [[-.3,-.12,0],[0,.14,0],[.3,-.1,0],[-.15,.05,1],[.17,-.05,1]]){ const m=new T.Mesh(new T.SphereGeometry(VB3_R,18,12),V3.vbBallMat); m.position.set(a*M,.92*M+VB3_R+c*VB3_R*1.5,b*M); g.add(m); }
     return g; }
   const m=new T.Mesh(new T.SphereGeometry(VB3_R,24,16),V3.vbBallMat); m.position.y=VB3_R; m.rotation.set(.4,.2,.7); g.add(m); g.userData.spin=m; return g; };
 

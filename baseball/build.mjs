@@ -8,4 +8,4 @@
 import { buildPlanner } from '../shared/planner/build.mjs';
 import { howtoPage } from './howto.mjs';
 
-buildPlanner({ sport: 'baseball', title: 'Baseball Plans: How to use', accent: '#991b1b', howtoPage });
+buildPlanner({ sport: 'baseball', title: 'Baseball & Softball Plans: How to use', accent: '#991b1b', howtoPage });

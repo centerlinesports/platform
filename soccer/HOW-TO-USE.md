@@ -427,7 +427,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 
 ### 3D view
 
-Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D field: your field style and lines on the grass, goals with nets at full size (7.32 × 2.44 m), corner flags, dugouts, a stand and floodlights, and simple players in your team colors with their labels (F1, M2, G…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D field: your field style and lines on the grass, goals with nets at full size (7.32 × 2.44 m), corner flags, dugouts, a stand and floodlights, and lifelike players in your team colors with their labels (F1, M2, G…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
 
 - **The app works out how each ball is played** from where the line starts and ends:
   - **On the ground:** most passes roll to the receiver's feet.
@@ -438,6 +438,10 @@ Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 
 - **Players play the ball.** They turn to where it is going, swing the leg back and through (side foot for a short pass, a full swing for crosses and shots), and put a foot out to receive. The goalkeeper stays on their toes facing the ball and dives for shots. If the keeper has the next pass, they catch the shot instead.
 - **Cameras:** **📺 TV** (from the touchline), **End** (from behind a goal), **🥅 Goalie** (what the goalkeeper sees; tap again for the other goal), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - **⚥ Mixed / ♀ Women / ♂ Men** changes how the players look.
+- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
+  - **Lifelike** (the default): real builds, shirts in your team color with the team name, a crest, the number and last name from **👥 Team roster** (made-up numbers without one), shorts, long socks and boots, and different faces, hair and skin tones. The first field player on each team wears a captain's armband. The goalkeeper wears long sleeves, gloves and a shirt color neither team has; the label above them stays in the team color. Coaches wear a track jacket and a cap.
+  - **Simple:** the basic figures. Pick it if an older phone or tablet feels slow.
+  - The same choices, and **⚙︎ Quality**, are in **Settings → Playback → 🧊 3D view**.
 - Goals, mini goals, cones, markers, poles, hurdles, ladders and mannequins show in 3D too. **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
 The goals and the field are real size. Players and the ball are drawn a little bigger than real so you can see them on a phone. 9 v 9 and 7 v 7 plays are shown on the same full-size field as in the flat view.
@@ -499,8 +503,8 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
-- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
-- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
@@ -801,6 +805,7 @@ Details:
 | **Team A / Team B** | Team names and colors |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (F1), Jersey number, Number + position (10M), or any of them with the first name below the player |
+| **Player names** (Playback → 🧊 3D view) | How first names look on Lifelike players in 3D: a **White tag** under the number (default) or a **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Field style** | Tap a picture: **Striped grass**, **Stadium checkerboard**, **Horizontal stripes**, **Classic coaching board**, or **Whiteboard**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |
