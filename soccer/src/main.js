@@ -60,6 +60,7 @@ import '../../shared/planner/game3d.js';
 import '../../shared/planner/athlete3d.js';
 import '../../shared/planner/court3d.js';
 import './scene3d.js';
+import './human3d.js';
 import '../../shared/planner/sound.js';
 import '../../shared/planner/voice.js';
 import '../../shared/planner/vary.js';
