@@ -387,6 +387,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.7',only:'hockey',items:()=>[
+    '🦓 Real referees and linesmen in 🧊 3D (🎮 Game look): human bodies and faces, men and women, in a striped sweater, black trousers, helmet with a half shield and a finger whistle. The referee wears orange armbands. They skate, wait at the line with hands on knees, watch the puck and drop it for faceoffs.']},
   {v:'2026.12.22.6',only:'hockey',items:()=>[
     '🦓 Hockey Officiating, a separate planner for referees and linesmen. Open it from the Center Line Sports homepage or at centerlinesports.app/hockey/hockey.html?officials. It has 13 officiating drills (icing, no icing, offside, face-offs, goal line, penalties, and 2, 3 and 4 officials) and ready-made clinics. Your team plans stay as they are.',
     '🙋 Make the call: a play runs, then stops and asks you. Icing or no icing? Offside or onside? See the right call, the rule and the signal, and keep score. Add your own questions in This drill.',

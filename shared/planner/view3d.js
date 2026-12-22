@@ -284,6 +284,7 @@ function v3Thing(o){ const T=V3.T;
   if(SCENE3D.ball&&(o.type==='puck'||o.type==='pucks')) return {g:SCENE3D.ball(o)};
   if(SCENE3D.thing){ const r=SCENE3D.thing(o); if(r!==undefined) return r; } // a pack's own gear (football's goalposts, dummies, sleds), placed by the pack; null: not drawn
   if(o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='linesman'){ const look=v3Look();
+    if(look==='game'&&(o.type==='ref'||o.type==='linesman')&&V3.official){ const e=V3.official(o); if(e) return e; } // 🦓 official3d.js
     if(look==='game'&&V3.hd) return v3FigureGame(o); if(look==='game'){ v3LoadHd(); if(V3.model) return v3FigureLifelike(o); }
     if(look==='lifelike'&&V3.model) return v3FigureLifelike(o); if(look==='lifelike') v3LoadModel();
     return look==='simple'?v3Figure(o):v3FigureDetailed(o); }

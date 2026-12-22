@@ -728,6 +728,14 @@ for (const dev of DEVICES) {
         const f = dir(e.g), s = e.g.scale.x, r = [dir(e.blocker).dot(f), dir(e.catcher).dot(f), at(e.blocker).distanceTo(at(e.arms[1].hand)) / s, at(e.catcher).distanceTo(at(e.arms[0].hand)) / s, ...e.legs.map(l => { const m = l.getObjectByName('pad'); return m ? dir(m).dot(f) : 0; })].map(v => +v.toFixed(2));
         if (added) { drill.objects = drill.objects.filter(o => o.id !== 'gtest'); V3.sig = ''; V3.tick(); } return r; });
       ok(mitts[0] > .95 && mitts[1] > .95 && mitts[2] < 1 && mitts[3] < 1 && mitts[4] > .8 && mitts[5] > .8, 'the blocker, catcher and leg pads face the shooter: ' + mitts.join());
+      // 🦓 Officials: real human bodies, a man and a woman, armbands on the referee only, and the drawn official when a model can't load
+      await page.evaluate(() => { drill.objects.push({ id: 'oft1', type: 'ref', x: 60, y: 30, num: 1 }, { id: 'oft2', type: 'linesman', x: 70, y: 30, num: 7 }); V3.offWho = { oft1: false, oft2: true }; V3.sig = ''; V3.dirty = true; V3.tick(); });
+      await page.waitForFunction(() => { V3.sig = ''; V3.dirty = true; V3.tick(); return ['oft1', 'oft2'].every(id => V3.objs.get(id) && V3.objs.get(id).real); }, null, { timeout: 20000, polling: 300 }).catch(() => {});
+      const offs = await page.evaluate(() => { const e = V3.objs.get('oft1'), f = V3.objs.get('oft2'), n = q => { let c = 0; q.g.traverse(m => { if (m.name === 'kit') c = m.geometry.index.count; }); return c; }; return [e.real && e.who.g, f.real && f.who.g, n(e) > 0 && n(f) > 0, !e.kit.num && !f.kit.num].join(); });
+      ok(offs === 'm,w,true,true', 'officials are real human models, man and woman, no number: ' + offs);
+      const drawn = await page.evaluate(async () => { const m = OR.m; OR.m = { failed: true }; for (let i = 0; i < 60; i++) { V3.sig = ''; V3.dirty = true; V3.tick(); const e = V3.objs.get('oft1'); if (e && e.official && !e.real) break; await new Promise(r => setTimeout(r, 200)); }
+        const e = V3.objs.get('oft1'), r = !!(e.official && !e.real); OR.m = m; drill.objects = drill.objects.filter(o => !/^oft/.test(o.id)); delete V3.offWho; V3.sig = ''; V3.tick(); return r; });
+      ok(drawn, 'the drawn official stands in when the human model cannot load');
       const looks = [];
       for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
       ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());
@@ -1618,10 +1626,12 @@ for (const dev of DEVICES) {
     const p = await openApp(ctx, BASE);
     await p.evaluate(() => navigator.serviceWorker.ready);
     await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await p.evaluate(() => fetch('../shared/vendor/models/human/lashes.png').then(r => r.blob()));
     await ctx.setOffline(true);
     await p.reload();
     await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
     ok(await p.evaluate(() => caches.match('../shared/vendor/three/three.min.js').then(r => !!r)), 'three.js for the 3D view is saved for offline');
+    ok(await p.evaluate(() => fetch('../shared/vendor/models/human/lashes.png').then(r => r.ok && r.blob()).then(b => !!b && b.size > 1000).catch(() => false)), 'the real officials\' files, once seen, open offline');
     await ctx.setOffline(false);
     await ctx.close();
   });

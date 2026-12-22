@@ -261,7 +261,7 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 |---|---|---|
 | **Player** | Colored circle with a label (F1, D2, G1…) | Color shows the team. See the next section. |
 | **Coach** | Dark square labeled **CO** | A second coach is CO2, and so on. |
-| **Referee** | Black-and-white striped circle with an orange armband | Like an NHL referee. It can skate along a line like a player. In 🧊 3D it's a striped official labeled REF. |
+| **Referee** | Black-and-white striped circle with an orange armband | Like an NHL referee. It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
 | **Linesman** | Striped circle with a white center and **L** | Linesmen wear no armband. It can skate along a line like a player. |
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
@@ -530,6 +530,8 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 | Back to the camera button's view | Double-click, or tap the button again | Tap the camera button again |
 
 **Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down, with the hanging lights and scoreboard hidden so nothing covers the players. In **Half** and **Zone** drills the views start on that part of the rink.
+
+**🦓 Referees and linesmen in 3D:** in the 🎮 Game look they are real-looking people, men and women, in a striped sweater, black trousers and a black helmet with a half shield. The referee wears orange armbands; the linesman wears none. Neither has a number. A referee waits with hands on hips, a linesman bends with hands on knees, and both keep their eyes on the puck. Each one keeps the same face every time. The first drill that shows one downloads about 2 to 4 MB, so open it once with internet; after that it works offline. Until then you may see a simpler striped official.
 
 **🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official leans in and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the referee's hand.
 
