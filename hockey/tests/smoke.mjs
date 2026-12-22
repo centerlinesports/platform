@@ -1279,6 +1279,34 @@ for (const dev of DEVICES) {
 // Things that only need one screen size.
 {
   const D = 'Mac';
+  await test(D, '🦓 Officials mode: own plans, every line has an official or player, Make the call asks, scores and keeps team plans', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' });
+    const p = await openApp(ctx);
+    const team = await p.evaluate(() => plan.id);
+    await p.evaluate(() => setOfficials(true));
+    ok(await p.evaluate(() => settings.officials && plan.officials && plan.drills.length === 8 && !document.querySelector('#ofBar').hidden), 'officials clinic opens');
+    const bad = await p.evaluate(() => { const out = [], keep = G.drill;
+      for (const e of [...OFFICIAL_DRILLS, ...CALL_DRILLS]) { G.drill = clone(e.drill); const steps = buildTimeline(), last = Math.max(...G.drill.lines.map(l => l.step));
+        if (steps.some(st => st.tracks.some(t => !t.actor))) out.push(e.id + ' line without a mover');
+        for (const c of G.drill.calls || []) if (!(c.opts[c.ans] && c.why && c.after <= last && (!c.sig || signalById(c.sig)))) out.push(e.id + ' call'); }
+      G.drill = keep; return out; });
+    ok(!bad.length, bad.join(', '));
+    await p.evaluate(() => { ACT.ofTrain({ dataset: { v: 'ofIcing' } }); speedMul = 4; });
+    const right = [];
+    for (let i = 0; i < 8; i++) {
+      await p.waitForSelector('#ofCall:not([hidden]) [data-act=ofAns]', { timeout: 20000 });
+      const a = await p.evaluate(() => G.drill.calls[0].ans); right.push(a);
+      await p.click(`#ofCall [data-act=ofAns][data-v="${a}"]`); await p.click('#ofCall .pri');
+    }
+    await p.waitForFunction(() => /8 of 8/.test(document.body.textContent), null, { timeout: 8000 });
+    ok(right.includes(0) && right.includes(1), 'both answers come up');
+    await p.evaluate(async () => { closeModal(); await saveNow(); });
+    await p.goto(p.url()); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
+    ok(await p.evaluate(() => settings.officials && plan.officials && plan.drills.some(d => (d.calls || []).length)), 'mode and calls are kept after a reload');
+    ok(await p.evaluate(t => { setOfficials(false); return !plan.officials && db.plans.some(x => x.id === t); }, team), 'team plans are still there');
+    ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
+  });
+
   await test(D, '👪 Team page: encrypted secret gist, families read it without a token, it follows the coach’s changes', async () => {
     const gists = new Map(); let n = 0;
     const fake = async route => {
