@@ -2760,7 +2760,7 @@ async function linkCode(obj){
 async function readLinkCode(code){
   let bytes=b64u.dec(code.slice(1)); if(code[0]==='z') bytes=await pipeBytes(bytes,new DecompressionStream('deflate-raw'));
   return JSON.parse(new TextDecoder().decode(bytes)); }
-const linkBase=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL;
+const linkBase=()=>(/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL)+(G.linkQ||''); // linkQ: a pack's second page (hockey's ?officials)
 async function drillLink(d){ return linkBase()+'#drill='+await linkCode(packDrill(d)); }
 async function readDrillCode(text){
   const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
@@ -3420,6 +3420,11 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.6',only:'hockey',items:()=>[
+    '🦓 Hockey Officiating, a separate planner for referees and linesmen. Open it from the Center Line Sports homepage or at centerlinesports.app/hockey/hockey.html?officials. It has 13 officiating drills (icing, no icing, offside, face-offs, goal line, penalties, and 2, 3 and 4 officials) and ready-made clinics. Your team plans stay as they are.',
+    '🙋 Make the call: a play runs, then stops and asks you. Icing or no icing? Offside or onside? See the right call, the rule and the signal, and keep score. Add your own questions in This drill.',
+    '✋ Signals: 28 USA Hockey signals, drawn and moving, with a quiz. Calls follow the 2025-29 USA Hockey rules.',
+    'Officials in the 3D view no longer have a number on the back.']},
   {v:'2026.12.22.6',only:'baseball',items:()=>[
     '🧍 Lifelike baseball and softball players in the 3D view (🟣 Pro): real builds and faces, button-front jerseys with the number and name from your roster, batting helmets, gloves, bats and full catcher\'s gear. Tap 🧍 in the 3D bar for the Simple look.',
     '👕 Put your team or school name on the jerseys: ⚙︎ Settings → Teams → 🧊 3D jerseys.']},
@@ -7924,7 +7929,7 @@ function v3RodM(A,B,r,mat){ const T=V3.T, m=new T.Mesh(new T.CylinderGeometry(r,
 // Who wears what: team colors, a number from the roster (or a made-up one), and the kind of person.
 function v3Kit(o){ const off=o.type==='ref'||o.type==='linesman', coach=o.type==='coach', goalie=o.type==='player'&&o.role==='G';
   const jersey=off?'#f8fafc':coach?(o.color||'#334155'):(o.color||teamColor(o.team)), dark=textOn(jersey)==='#fff', trim=off?'#111827':dark?'#ffffff':'#0f172a';
-  const r=rosterOf&&rosterOf(o), num=off?String(((o.num||1)*11+(o.type==='ref'?4:50))%99):coach?'':String(r&&r.num?r.num:(o.num?((o.role==='D'?2:goalie?30:10)+o.num*7)%99||9:9));
+  const r=rosterOf&&rosterOf(o), num=off||coach?'':String(r&&r.num?r.num:(o.num?((o.role==='D'?2:goalie?30:10)+o.num*7)%99||9:9));
   const h=hash(o.id||o.num||'x');
   return {off,coach,goalie,ref:o.type==='ref',jersey,dark,trim,num,skin:SKINS[h%SKINS.length],hair:HAIR[(h>>>3)%HAIR.length],
     pants:off?'#0b0f17':coach?'#1f2937':'#121826', sock:off?'#0b0f17':coach?'#1f2937':jersey, helmet:off?'#111827':coach?HAIR[(h>>>3)%HAIR.length]:goalie?'#f8fafc':(dark?jersey:'#0f172a'),

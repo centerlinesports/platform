@@ -10,7 +10,7 @@ const APP = 'hockey.html';
 const THREE = '../shared/vendor/three/three.min.js';
 // The Lifelike 3D players' model (rig3d.js), beside it.
 const MODEL = '../shared/vendor/models/athlete.glb', MODEL_HD = '../shared/vendor/models/athlete-hd.glb';
-const FILES = ['./', 'index.html', 'hockey.html', 'how-to.html', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png', THREE, MODEL, MODEL_HD];
+const FILES = ['./', 'index.html', 'hockey.html', 'how-to.html', 'manifest.webmanifest', 'officials.webmanifest', 'officials-180.png', 'officials-192.png', 'icon.png', 'apple-touch-icon.png', THREE, MODEL, MODEL_HD];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

@@ -1288,6 +1288,47 @@ for (const dev of DEVICES) {
 // Things that only need one screen size.
 {
   const D = 'Mac';
+  await test(D, '🦓 Hockey Officiating: a page of its own by its address, own plans, every line has an official or player, Make the call asks, scores and leaves the coach’s planner alone', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' });
+    const p = await openApp(ctx);
+    const team = await p.evaluate(() => plan.id);
+    ok(await p.evaluate(() => document.querySelector('#ofBar').hidden && /Hockey Plans/.test(document.querySelector('#title2').textContent)), 'the usual address is the coach’s planner');
+    await p.goto(APP + '?officials'); await p.waitForFunction(() => typeof plan !== 'undefined' && plan); await p.evaluate(() => document.querySelector('#splash')?.remove());
+    ok(await p.evaluate(() => plan.officials && plan.drills.length === 8 && !document.querySelector('#ofBar').hidden && !/Teams/.test(document.querySelector('#ofBar').textContent)), 'officials clinic opens, no Teams button');
+    ok(await p.evaluate(async () => document.title === 'Hockey Officiating' && (await (await fetch(document.querySelector('link[rel=manifest]').href)).json()).start_url === 'hockey.html?officials' && /\?officials#plan=/.test(await planLink(plan))), 'its own name, Home Screen app and links');
+    const bad = await p.evaluate(() => { const out = [], keep = G.drill;
+      for (const e of [...OFFICIAL_DRILLS, ...CALL_DRILLS]) { G.drill = clone(e.drill); const steps = buildTimeline(), last = Math.max(...G.drill.lines.map(l => l.step));
+        if (steps.some(st => st.tracks.some(t => !t.actor))) out.push(e.id + ' line without a mover');
+        for (const c of G.drill.calls || []) if (!(c.opts[c.ans] && c.why && c.after <= last && (!c.sig || signalById(c.sig)))) out.push(e.id + ' call'); }
+      G.drill = keep; return out; });
+    ok(!bad.length, bad.join(', '));
+    await p.evaluate(() => { ACT.ofTrain({ dataset: { v: 'ofIcing' } }); speedMul = 4; });
+    const right = [];
+    for (let i = 0; i < 8; i++) {
+      await p.waitForSelector('#ofCall:not([hidden]) [data-act=ofAns]', { timeout: 20000 });
+      const a = await p.evaluate(() => G.drill.calls[0].ans); right.push(a);
+      await p.click(`#ofCall [data-act=ofAns][data-v="${a}"]`); await p.click('#ofCall .pri');
+    }
+    await p.waitForFunction(() => /8 of 8/.test(document.body.textContent), null, { timeout: 8000 });
+    ok(right.includes(0) && right.includes(1), 'both answers come up');
+    // One whistle at most in a run: with the answer when the call stops play, none when it is play on.
+    const wh = await p.evaluate(async () => { closeModal(); G.settings.sound = true; const W = ['refTweet', 'longBlast', 'twoTweets', 'peaTrill'], keep = {}, out = {}; let log = []; for (const k of W) { keep[k] = SOUNDS[k]; SOUNDS[k] = () => log.push(k); }
+      for (const [id, all] of [['oc-ic1', 1], ['oc-ic2', 1], ['oc-of2', 1], ['oc-of8', 1], ['of-goalline'], ['of-3faceoff'], ['of-icing'], ['of-noicing'], ['of-penalty']]) {
+        log = []; animReset(true); G.drill = clone([...OFFICIAL_DRILLS, ...CALL_DRILLS].find(e => e.id === id).drill); resetEditor(); renderAll(); speedMul = 8; animPlay(); const t0 = performance.now();
+        while (performance.now() - t0 < 12000) { await new Promise(r => setTimeout(r, 40)); if (OFQ.cur) { ACT.ofAns({ dataset: { v: String(OFQ.cur.c.ans) } }); const b = document.querySelector('#ofCall .pri').dataset.act; if (b !== 'ofDone') { ACT[b](); continue; } ofClose(); } if (G.A && G.A.done) break; }
+        await new Promise(r => setTimeout(r, 60)); out[id] = log.length; }
+      Object.assign(SOUNDS, keep); G.settings.sound = false; animReset(); return out; });
+    ok(JSON.stringify(wh) === JSON.stringify({ 'oc-ic1': 1, 'oc-ic2': 0, 'oc-of2': 1, 'oc-of8': 0, 'of-goalline': 1, 'of-3faceoff': 1, 'of-icing': 1, 'of-noicing': 0, 'of-penalty': 1 }), 'one whistle: ' + JSON.stringify(wh));
+    await p.evaluate(async () => { closeModal(); await saveNow(); });
+    await p.goto(p.url()); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
+    ok(await p.evaluate(() => plan.officials && plan.drills.some(d => (d.calls || []).length)), 'calls are kept after a reload');
+    const mine = await p.evaluate(() => { ACT.newPlan(); return plan.id; }); ok(await p.evaluate(() => plan.officials === true), 'a plan made here is an officials’ plan'); await p.evaluate(() => saveNow());
+    await p.goto(APP); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
+    ok(await p.evaluate(t => plan.id === t && document.querySelector('#ofBar').hidden && !document.body.classList.contains('offmode'), team), 'the coach’s address opens the team plan');
+    ok(await p.evaluate(m => { const el = [...document.querySelectorAll('#planList .pitem')].find(e => e.dataset.id === m); return db.plans.some(x => x.id === m) && (!el || el.hidden); }, mine), 'officials’ plans are kept but not listed there');
+    ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
+  });
+
   await test(D, '👪 Team page: encrypted secret gist, families read it without a token, it follows the coach’s changes', async () => {
     const gists = new Map(); let n = 0;
     const fake = async route => {

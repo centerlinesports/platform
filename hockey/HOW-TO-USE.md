@@ -33,6 +33,7 @@ A 40-second video with a voice: add a drill, place two skaters, draw a skate and
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
 19. [Playbook](#19-playbook)
+20. [Hockey Officiating (referees and linesmen)](#20-hockey-officiating-referees-and-linesmen)
 
 ---
 
@@ -478,7 +479,7 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 
 | Moment | What you hear |
 |---|---|
-| Start and end | A short ref tweet (or the coach's pea whistle, Settings → Playback → Start whistle) before the players move, a long blast when the drill ends, two quick tweets when ⟲ Loop starts it again |
+| Start and end | A short ref tweet (or the coach's pea whistle, Settings → Playback → Start whistle) before the players move, a long blast when the drill ends, two quick tweets when ⟲ Loop starts it again. In [Hockey Officiating](#20-hockey-officiating-referees-and-linesmen) there is one whistle at most: at the call, and none when the right call is play on |
 | Pass | Tape-to-tape. A pass longer than 60 ft is a hard pass, and a pass with a player across its path is a saucer (lift, then a flat landing). A board pass thumps the boards. |
 | Skating | Strides on the straight, quicker crossovers through turns, backward C-cuts, and the puck carrier stickhandling. A line with a stop end sprays snow; a long line without one ends in a glide. |
 | Shot | By distance: under 25 ft a wrist shot, 25 to 45 ft a snap shot, longer a slap shot (wind-up, crack, stick flex). One-timers crack with no wind-up. |
@@ -1232,3 +1233,40 @@ Tap **🖨 Print** at the top of the Playbook. It prints the plays shown in the 
 
 ### Saving, sync and backup
 The Playbook saves, syncs between devices, exports and keeps version history like a practice plan. If two devices change it before they sync, the app keeps the plays from both. It doesn't count as a plan in the Plans list, and Reset sample plan leaves it alone.
+
+---
+
+## 20. Hockey Officiating (referees and linesmen)
+
+The same planner, for people who officiate. The rink, animation, 3D view, Run practice, printing and backups work the same way.
+
+### Open it
+Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
+
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **🙋 Icing calls**, **🙋 Offside calls** and **✋ Signals**.
+- It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
+- **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
+- The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
+
+### Officiating drills
+**＋ New plan** has a one-hour **Officials clinic** and **Officiating systems**. The **📚 Library** has each drill on its own:
+
+- **Warm-up and stretch**, **Goal line movement**, **Offside station**, **Face-off station**, **Icing simulation** and **Calling no icing**
+- **Calling and reporting a penalty**
+- **2, 3 and 4 officials**: following the rush, and the end-zone face-off
+
+On the rink, **R** is a referee and **L** a linesman, with a number when there are two.
+
+### Make the call
+Some drills stop and ask: icing or no icing, offside or onside. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
+
+- **🙋 Icing calls** and **🙋 Offside calls** play eight plays each in a new order every time, keep score, and list the ones you missed.
+- **Add a question to your own drill:** in **This drill**, tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
+- Pressing **▶︎ Play** while a question is up skips it.
+- Questions are saved with your plans and backups. They are not sent in a share link yet.
+
+### Signals
+**✋ Signals** shows 28 signals as a moving figure with how to give each one. **🙋 Quiz me** shows ten and asks which is which.
+
+### Where the rules come from
+Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.
