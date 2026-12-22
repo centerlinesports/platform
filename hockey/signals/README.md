@@ -4,7 +4,7 @@ One MP4 per signal in `src/signals.js` (H.264, 360 x 480, 24 fps, 3.2 s loop, no
 them and draws the arrows; the arrows are not in the clips.
 
 The official is ours: the Real 3D official (MakeHuman CC0 body in our Classic uniform). Poses were matched by hand to the
-Official Signals pages of the 2025-29 USA Hockey rulebook. The whistle is in the left hand and one-arm signals use the right. No rulebook picture is used.
+Official Signals pages of the 2025-29 USA Hockey rulebook. The release signal follows the Basic Officials Manual (2025), page 37. The whistle is in the left hand and one-arm signals use the right. No rulebook picture is used.
 
 ## Making them again
 

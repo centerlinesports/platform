@@ -133,8 +133,8 @@ G.reviewPrompt=()=>{ const cb=$('#aiRevUse'), l=G.revChip||[]; if(!cb||!cb.check
   return `\n\nWHAT THE COACH LEARNED FROM RECENT PRACTICES (newest first). Use it: keep drills that worked (the same drill or one like it), do not repeat drills that did not work, make too-easy drills harder and too-hard drills easier, and give time to what the coach wants to work on next.\n- `+l.map(revSummary).join('\n- '); };
 
 /* ---------------- Plans panel row and menus ---------------- */
-// Under This plan's total: the review, or a button to add one once the practice was run.
-G.hooks.drawer.push(()=>{ const tm=$('#totalMin'); if(!tm||!G.plan) return; let el=$('#revRow'); if(!el){ el=document.createElement('div'); el.id='revRow'; tm.after(el); }
+// Under the practice's total: the review, or a button to add one once the practice was run.
+G.hooks.drawer.push(()=>{ const tm=$('#totalMin'); if(!tm||!G.plan) return; let el=$('#revRow'); if(!el){ el=document.createElement('div'); el.id='revRow'; tm.parentNode.after(el); }
   const p=G.plan, r=p.review, c=revCounts(r), ov=r&&ovOf(r.overall);
   el.hidden=!(r||(p.ranAt&&canEdit()));
   el.innerHTML=r?`<button class="revsum" data-act="revOpen" title="Edit the review"><span aria-hidden="true">📝</span><span>${ov?ov[1]+' '+ov[2]:'Reviewed'}${c.up?' · '+c.up+' 👍':''}${c.down?' · '+c.down+' 👎':''}${c.easy+c.hard?' · '+(c.easy+c.hard)+' to adjust':''}</span></button>${canEdit()?'<button class="sm" data-act="revNext" title="A copy that keeps what worked and fixes the rest">📄 Next practice</button>':''}`

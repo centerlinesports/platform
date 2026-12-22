@@ -139,9 +139,9 @@ export function openUseLines(){ if(!LINE_SETS.length) return; const L=linesData(
 export function useLinesGo(){ const u={}; modal.querySelectorAll('[data-ul]').forEach(s=>{ if(+s.value) u[s.dataset.ul]=+s.value; });
   pushUndo(); if(Object.keys(u).length){ G.drill.useLines=u; applyLines(G.drill); } else delete G.drill.useLines; commit(); closeModal(); renderTeamBox();
   toast(Object.keys(u).length?'Lines on this drill: '+useLinesText(G.drill):'This drill no longer follows your lines'); }
-/* This drill: lines row (hockey) and a video link, under Notes */
-export function renderTeamBox(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; let box=$('#teamBox');
-  if(!box){ notes.closest('label').insertAdjacentHTML('afterend','<div id="teamBox"></div>'); box=$('#teamBox');
+/* The drill's Lines (hockey) and video link row */
+export function renderTeamBox(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; const box=$('#teamBox');
+  if(!box.dataset.on){ box.dataset.on='1';
     box.addEventListener('change',e=>{ if(e.target.id!=='dVideo') return; const v=e.target.value.trim(); if(v&&!/^https:\/\/\S+$/i.test(v)){ toast('Use a link that starts with https://'); e.target.value=G.drill.video||''; return; } if(v) G.drill.video=v.slice(0,400); else delete G.drill.video; touch(); save(); renderTeamBox(); }); }
   if(box.contains(document.activeElement)&&box.dataset.k===G.drill.id) return; box.dataset.k=G.drill.id; const ed=canEdit(), ut=useLinesText(G.drill);
   box.innerHTML=(LINE_SETS.length?`<div class="tlrow"><span>🏒 Lines</span><b>${ut?esc(ut):'<span class="note">not used</span>'}</b>${ed?`<button class="sm" data-act="useLines">${ut?'Change':'Use lines'}</button>`:''}</div>`:'')

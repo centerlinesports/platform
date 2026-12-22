@@ -90,5 +90,16 @@ export const OF_ICE=[
      bl('carry',2,[[36,66],[56,70]]),rd('skate',2,[[98,62],[118,22]],{delay:.4}),rd('skate',2,[[124,2.5],[96,40]]),rd('skate',2,[[84,48],[66,62]]),
      ln('back',3,[[76,79.5],[84,79.5]]),bl('carry',3,[[56,70],[62,74]])],
     {1:'A clean change: one off, then one on.',2:'Now two are out for one job. Did you see it?',3:'Six skaters, and Red gained from it: too many players, a bench minor.'},
-    [{after:2,q:'How many Red skaters are on the ice, without the goalkeeper?',opts:['Five','Six'],ans:1,why:'Red 7 joined the play while Red 3 was still well short of the bench. If Red plays the puck or gains from it, it is a bench minor for too many players (Rule 204(b)).'}]]];
+    [{after:2,q:'How many Red skaters are on the ice, without the goalkeeper?',opts:['Five','Six'],ans:1,why:'Red 7 joined the play while Red 3 was still well short of the bench. If Red plays the puck or gains from it, it is a bench minor for too many players (Rule 204(b)).'}]],
+
+  ['of-eject','Face-off line-up and ejection',8,'half',['Face-offs','Encroachment'],
+    'Players crowd the face-off on purpose. The linesmen keep it fair.\nSpeak first, step by step: “Blue, stick on the white. Red, square around.” Keep the stance, no hand signs.\nWatch your half: the one with the puck has both centers and the wingers in front. The partner has the wingers behind.\nBehind: the partner whistles and points toward the end that team defends. In front: point, no whistle.\nThe one with the puck sends the center out: “Red, you’re out.” Once, calmly, no thumb.\nSame team again on the same face-off: two minutes for delay of game (Rule 613(d)). Swap jobs every five.',
+    [oL('L1',169,71),oPuck(169,71),oL('L2',130,8),oR('R',187,20.5),oP('C',1,'A',163,62),oP('C',1,'B',176,62),oP('W',2,'A',164,47.5),oP('W',2,'B',171,47.5),oP('W',3,'A',165,81.5),oP('W',3,'B',173,81.5),oP('D',4,'A',148,58),oP('D',4,'B',182,54),oG()],
+    [bl('skate',1,[[163,62],[166.2,64.5]],STOP),rd('skate',1,[[176,62],[171.8,64.5]],{...STOP,delay:.6}),
+     rd('skate',2,[[173,81.5],[172,75]],{...STOP,snd:{1:'refTweet'}}),
+     rd('skate',3,[[171.8,64.5],[180,74]],{delay:.8}),rd('back',3,[[172,75],[173,81.5]]),
+     rd('skate',4,[[182,54],[171.8,64.5]],STOP),rd('skate',4,[[180,74],[182,58]]),
+     oLn('drop',5,[[169,71],[169,64.5]]),oLn('pass',6,[[169,64.5],[150,58.5]]),ln('back',6,[[169,71],[160,79],[123.2,79.5]],{delay:.8}),ln('back',7,[[130,8],[112.5,6]],{delay:1})],
+    {1:'“Blue, stick on the white. Red, square around.” Attacking player’s stick first.',2:'Red 3 creeps into the circle behind L1. L2 sees it: whistle, and point toward Red’s end.',3:'L1: “Red, you’re out.” Red’s center leaves, and Red 3 goes back outside the circle.',4:'A teammate already on the ice comes in. No new five seconds.',5:'Everyone is square and still. Drop it.',6:'L1 pauses, then backs out to just outside the blue line.',7:'L1 gives the release and L2 backs up.'},
+    [{after:2,q:'Red 3 is in the circle behind the one with the puck. Who has to leave the face-off?',opts:['Red 3','Red’s center','Nobody, it is a minor'],ans:1,why:'A teammate’s early move costs the center the face-off. It is a minor only when the same team does it again on the same face-off (Rule 613(d)).'}]]];
 export const OF_ICE_IDS=OF_ICE.map(r=>r[0]);

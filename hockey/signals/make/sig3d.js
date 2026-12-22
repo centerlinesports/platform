@@ -8,22 +8,23 @@ const chg=a=>{ const r=.2,c=[.92,.3]; const P=(q,s)=>FI(c[0]+Math.cos(q)*r,c[1]+
 // tap: a pose held (from p0 at t0 to it at t1). rep: a to b, n times.
 const tap=(p,o={})=>o.p0?[[0,both(BY)],[(o.t0-.05),o.p0],[o.t0,o.p0],[o.t1,p],[.8,p],[1,both(BY)]]:[[0,both(BY)],[.3,p],[.8,p],[1,both(BY)]];
 const rep=(a,b,n)=>n===1?[[0,both(BY)],[.15,a],[.2,a],[.36,b],[.8,b],[1,both(BY)]]:[[0,both(BY)],[.15,a],[.17,a],[.28,b],[.33,b],[.44,a],[.46,a],[.57,b],[.8,b],[1,both(BY)]];
-const WH=H([.74,.8,.2],[-.2,.85,-.3],[-1,0,-.4],.8,[.1,-1,.7]), PALM=H([.86,.1,.3],[.45,.8,-.05],[0,0,-1],-1,[-.2,-.8,.7]), FORE=H([.84,.34,.02],[0,0,-1],[0,-1,0],-1,[0,-.2,1]), EL=FI(.62,1.3,.78,{f:[-.05,1,-.05],n:[-.3,0,-1],pole:[.6,-1,.1]}), RW=FI(.98,.38,.12,{f:[.15,.8,-.6],n:[-1,.2,-.3],pole:[-.2,-1,.7]}), SL=H([1.5,.3,.3],[1,.0,-.06],[0,-.3,-1],1,[-.3,-1,.3]), SP=(x,y)=>FI(x,y,.24,{f:[1,.08,-.1],n:[0,-.6,-1],pole:[-.6,-.8,.5]});
+// RY: the whistle in the hand, ready in front of the chest. WH: at the mouth, to blow it.
+const RY=H([.76,.22,.2],[-.1,.8,-.6],[-1,0,-.4],.8,[.1,-1,.7]), WH=H([.74,.8,.2],[-.2,.85,-.3],[-1,0,-.4],.8,[.1,-1,.7]), PALM=H([.86,.1,.3],[.45,.8,-.05],[0,0,-1],-1,[-.2,-.8,.7]), FORE=H([.84,.34,.02],[0,0,-1],[0,-1,0],-1,[0,-.2,1]), EL=FI(.62,1.3,.78,{f:[-.05,1,-.05],n:[-.3,0,-1],pole:[.6,-1,.1]}), RW=FI(.98,.38,.12,{f:[.15,.8,-.6],n:[-1,.2,-.3],pole:[-.2,-1,.7]}), SL=H([1.5,.3,.3],[1,.0,-.06],[0,-.3,-1],1,[-.3,-1,.3]), SP=(x,y)=>FI(x,y,.24,{f:[1,.08,-.1],n:[0,-.6,-1],pole:[-.6,-.8,.5]});
 const K0={R:H([0,0,0],[.25,-1,-.1],[-1,-.25,0],-.6,[-.8,.1,.8]),L:ML(BY)}, KB={low:.5,lean:-.42};
 // Hooking, like pulling a rope: one hand in front of the other, one pull to the stomach.
 const RP=(x,y,z,pole)=>FI(x,y,z,{f:[1,.1,-.1],n:[0,.25,-1],pole}), RO=[pair(RP(1.12,.02,.12,[-.3,-1,.35]),RP(1.74,.1,.08,[-.3,-1,.35])),pair(RP(.5,-.46,.2,[-1,-.3,.35]),RP(1.04,-.38,.1,[-1,-.3,.35]))];
-// Tripping: the hand flat, on edge and in line with the arm, one sweep from front to back past the knee.
-const TR=(()=>{ const k=(f,kn,pole,lean)=>({R:H([0,0,0],f,[0,0,-1],-1,pole),L:ML(BY),low:.16,lean,kn}), a=k([.62,-1,0],[1.45,.85,.3],[-.5,.1,.9],-.08), b=k([0,-1,0],[.15,.3,.35],[-.6,.1,.9],-.09), c=k([-.62,-1,0],[-1.35,.85,.35],[-.7,.1,.8],-.07); return [[0,both(BY)],[.24,a],[.38,b],[.52,c],[.8,c],[1,both(BY)]]; })();
+// Tripping: the flat hand comes in from the front, strikes the side of the knee and follows through once.
+const TR=(()=>{ const k=(f,kn,pole,lean)=>({R:H([0,0,0],f,[0,0,-1],-1,pole),L:ML(BY),low:.34,lean,kn}), a=k([.5,-1,-.1],[.85,.5,.6],[-.5,.1,.9],-1), b=k([.1,-1,-.12],[.08,.05,.2],[-.6,.1,.9],-1.08), c=k([-.55,-1,0],[-.85,.3,.34],[-.7,.1,.8],-1); return [[0,both(BY)],[.22,a],[.28,a],[.4,b],[.54,c],[.8,c],[1,both(BY)]]; })();
 const S=window.SIG={
  washout:{who:'lin',d:19.4,y:3.9,cam:[14,.35],keys:[[0,both(BY)],[.16,both(H([.72,.05,-.16],[.35,-.25,-1],[-.2,-1,0],-1,[-.2,-.8,.8]))],[.24,both(H([.72,.05,-.16],[.35,-.25,-1],[-.2,-1,0],-1,[-.2,-.8,.8]))],[.42,both(H([.12,.93,2.5],[.0,0,1],[0,-1,0],-1,[-.6,-.7,0]))],[.8,both(H([.12,.93,2.5],[.0,0,1],[0,-1,0],-1,[-.6,-.7,0]))],[1,both(BY)]],trail:[.24,.42]},
  icing:{who:'lin',cam:[18,.3],keys:[[0,both(BY)],[.32,pair(H([.76,.42,-.1],[-.3,.28,-1],[-1,0,.2],-.5,[.25,-.8,.7]),H([.6,.24,-.05],[-.35,.1,-1],[-1,0,.2],-.5,[.25,-.8,.7]))],[.82,pair(H([.76,.42,-.1],[-.3,.28,-1],[-1,0,.2],-.5,[.25,-.8,.7]),H([.6,.24,-.05],[-.35,.1,-1],[-1,0,.2],-.5,[.25,-.8,.7]))],[1,both(BY)]],trail:[.13,.32]},
  hooking:{who:'ref',d:12.8,y:4.4,look:-.3,cam:[56,.3],keys:[[0,both(BY)],[.18,RO[0]],[.27,RO[0]],[.45,RO[1]],[.82,RO[1]],[1,both(BY)]],trail:[.27,.45]},
  charging:{who:'ref',cam:[32,.3],keys:[[0,both(BY)],...Array.from({length:25},(_,i)=>[.16+i*.68/24,chg(1.57-i*Math.PI/4)]),[1,both(BY)]],lin:[.16,.84],trail:[.3,.4],big:2.1},
- tripping:{who:'ref',d:16.5,y:3.3,cam:[62,0],knee:true,keys:TR,trail:[.24,.52]},
+ tripping:{who:'ref',d:16.5,y:3.3,cam:[62,0],knee:true,keys:TR,trail:[.28,.54]},
  highstick:{who:'ref',cam:[-14,-.55],y:4.7,keys:tap(pair(H([.6,1.2,-.72],[.2,.45,-1],[-1,0,-.2],1,[.7,-1,.3]),FI(.45,1.56,.86,{f:[.25,.35,-1],n:[-1,0,-.2],pole:[-.1,-.3,1]}))),trail:[.13,.3]},
  offside:{who:'lin',d:15.6,y:4.5,look:.6,cam:[16,0],keys:[[0,both(BY)],[.14,pair(BY,WH)],[.3,pair(BY,WH)],[.46,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),WH)],[.84,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[1,both(BY)]],trail:[.3,.46]},
  stopup:{who:'lin',d:14.6,y:5.05,cam:[12,0],keys:[[0,both(BY)],[.16,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),BY)],[.3,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[.84,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[1,both(BY)]],trail:[.02,.16]},
- delayed:{who:'lin',d:14.6,y:5.05,cam:[12,0],keys:tap(pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)),trail:[.06,.3]},
+ delayed:{who:'lin',d:14.6,y:5.05,cam:[12,0],keys:tap(pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),RY)),trail:[.06,.3]},
  goal:{who:'ref',d:13,y:4.4,look:.1,cam:[52,0],keys:tap(pair(H([1.5,-.3,.7],[.85,-.5,.1],[-.2,-.3,-1],-1,[-.5,-.8,.3]),WH),{p0:pair(H([.75,-.1,.6],[.6,-.3,-.2],[0,-.3,-1],0,[-.8,-.5,.5]),WH),t0:.22,t1:.36}),trail:[.22,.36]},
  handpass:{who:'lin',d:13,y:4.3,cam:[50,0],keys:tap(pair(H([1.5,.3,.66],[1,.35,0],[-.35,1,0],-1,[-.6,-.8,.2]),BY),{p0:pair(H([-.35,-.8,.72],[-.35,-1,0],[1,-.3,0],-1,[-1,.1,.2]),BY),t0:.2,t1:.42}),trail:[.2,.42]},
  boarding:{who:'ref',cam:[22,0],keys:rep(pair(H([.7,.32,.95],[.25,0,-1],[-1,0,-.2],1,[-.3,-.6,.8]),PALM),pair(H([.88,.32,.2],[.15,0,-1],[-1,0,-.2],1,[-.1,-.6,.9]),PALM),1),trail:[.2,.36]},
@@ -82,10 +83,11 @@ function pose(e,sg,u){ const K=sg.keys; let i=0; while(i<K.length-2&&u>K[i+1][0]
   const kneeAt=o=>{ const w=e.legs[1].userData.knee.localToWorld(V([.05,.05,0])); w.add(V(o)); return e.chest.worldToLocal(w).toArray(); };
   const fix=(q)=>q.kn?{...q.R,h:kneeAt(q.kn),f:e.chest.worldToLocal(e.chest.localToWorld(V([0,0,0])).add(V(q.R.f))).toArray(),n:e.chest.worldToLocal(e.chest.localToWorld(V([0,0,0])).add(V(q.R.n))).toArray()}:q.R;
   arm(e,1,lerpA(fix(a),fix(b),t)); arm(e,0,lerpA(a.L,b.L,t)); e.g.updateMatrixWorld(true); }
-// Offside in two parts: whistle and point to the blue line, then point to the face-off spot.
-{ const LINE=H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]), SPOT=H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]);
-  S.offline={who:'lin',d:13.6,y:4.6,look:0,cam:[52,0],keys:[[0,both(BY)],[.12,pair(BY,WH)],[.22,pair(BY,WH)],[.38,pair(LINE,WH)],[.84,pair(LINE,WH)],[1,both(BY)]],trail:[.22,.38]};
+// Pointing to the face-off spot without a whistle.
+{ const SPOT=H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]);
   S.offspot={...S.offside,keys:[[0,both(BY)],[.12,both(BY)],[.3,pair(SPOT,BY)],[.84,pair(SPOT,BY)],[1,both(BY)]],trail:[.12,.3]}; }
+// The release: a linesman tells the partner that the blue line is covered.
+S.release={who:'lin',d:15.6,y:4.3,look:.5,cam:[12,0],keys:[[0,both(BY)],[.1,pair(H([.8,.22,.32],[.1,-.15,-1],[-.3,-1,0],-1,[-.2,-.8,.7]),BY)],[.13,pair(H([.8,.22,.32],[.1,-.15,-1],[-.3,-1,0],-1,[-.2,-.8,.7]),BY)],[.3,pair(H([.3,.02,2.2],[.12,-.5,.86],[.1,-.86,-.5],-1,[-.6,-.7,0]),BY)],[.8,pair(H([.3,.02,2.2],[.12,-.5,.86],[.1,-.86,-.5],-1,[-.6,-.7,0]),BY)],[1,both(BY)]],trail:[.13,.3]};
 // The same moves by a referee (orange armbands), for a delayed penalty, no goal and a penalty whistle.
 for(const [a,b] of [['armref','delayed'],['washref','washout'],['stopref','stopup']]) S[a]={...S[b],who:'ref'};
 window.sigFrame=(id,u,mode)=>{ const sg=S[id], e=figs[sg.who]; for(const k in figs) figs[k].g.visible=figs[k]===e; pose(e,sg,u);

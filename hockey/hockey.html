@@ -271,37 +271,37 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 <div id="app">
  <aside id="drawer">
   <div class="dhead"><div id="title2" class="brand">🏒 Hockey Plans</div><button class="hb" id="btnSide" data-act="plansToggle" aria-label="Hide plans" title="Hide plans"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button class="hb" id="btnCloseDrawer" data-act="drawerClose" aria-label="Close">✕</button></div>
+  <div id="sideNav" hidden></div>
   <div id="drawerBody">
-   <div class="sec cs" data-sec="plans">
-    <div class="sech"><button class="csh" data-act="secToggle" data-v="plans" aria-expanded="true"><span class="car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span>Practice plans</span><small class="cssum" id="sumPlans"></small></button><span class="edit-only"><button class="sm" data-act="newPlanMenu">＋ New plan</button></span></div>
-    <div class="csb"><div id="planList"></div></div>
+   <div class="sec" data-sec="plans">
+    <div class="sech"><span>Practice plans <small id="sumPlans"></small></span><span class="edit-only"><button class="sm" data-act="newPlanMenu">＋ New plan</button></span></div>
+    <div id="planSeg" role="group" aria-label="How to show the plans" hidden><button data-act="planView" data-v="list">☰ List</button><button data-act="planView" data-v="cal">📅 Calendar</button></div>
+    <div id="planList"></div>
+    <div id="planCal" hidden></div>
    </div>
-   <div class="sec cs" data-sec="plan">
-    <div class="sech"><button class="csh" data-act="secToggle" data-v="plan" aria-expanded="true"><span class="car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span>This plan</span><small class="cssum" id="sumPlan"></small></button><span class="edit-only"><button class="sm dots" id="btnPlanMenu" data-act="planMenu" aria-label="Plan actions" aria-haspopup="menu" title="Duplicate, template, versions, delete">⋯</button></span></div>
-    <div class="csb">
-    <label class="fld">Name<input id="pName" maxlength="80"></label>
-    <div class="g2"><label class="fld">Date<input id="pDate" type="date"></label><label class="fld">Start time<input id="pStart" type="time"></label></div>
-    <div class="runrow"><button class="btn pri" data-act="runStart">▶︎ Run practice</button><button class="btn" data-act="attend" title="Attendance &amp; groups">👥 Groups</button></div>
-    <div class="sech dhd"><span>Drills</span><span class="edit-only"><button class="sm" data-act="library">📚 Library</button> <button class="sm" data-act="addDrill">＋ Drill</button></span></div>
-    <div class="dtot" id="totalMin"></div>
+   <div class="sec" data-sec="plan">
+    <div class="phd"><div><b id="pHead"></b><small id="pWhen"></small></div><button class="sm edit-only" id="btnPlanEdit" data-act="planEdit" aria-expanded="false" aria-controls="planFields" aria-label="Edit name, date and start time" title="Edit name, date and start time">✎</button><span class="edit-only"><button class="sm dots" id="btnPlanMenu" data-act="planMenu" aria-label="Plan actions" aria-haspopup="menu" title="Duplicate, template, versions, delete">⋯</button></span></div>
+    <div id="planFields" hidden>
+     <label class="fld">Name<input id="pName" maxlength="80"></label>
+     <div class="g2"><label class="fld">Date<input id="pDate" type="date"></label><label class="fld">Start time<input id="pStart" type="time"></label></div>
+    </div>
+    <div class="dhd"><b id="drillCount"></b><span id="totalMin"></span></div>
     <div id="drillList"></div>
-    </div>
+    <details class="addd edit-only" id="addDrillBox"><summary>＋ Add a drill</summary><div class="blist"><button data-act="library">📚 From the library</button><button data-act="addDrill">✏️ Draw a new one</button></div></details>
    </div>
-   <div class="sec cs" data-sec="drill" style="border-bottom:0">
-    <div class="sech"><button class="csh" data-act="secToggle" data-v="drill" aria-expanded="true"><span class="car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span>This drill</span><small class="cssum" id="sumDrill"></small></button></div>
-    <div class="csb">
+   <div class="sec" data-sec="drill">
     <div class="dcard">
-     <label class="fld" style="margin-top:0">Name<input id="dName" maxlength="80"></label>
+     <label class="fld">Name<input id="dName" maxlength="80"></label>
      <div class="mrow"><span class="lbl" id="dMinL">Minutes</span><span class="step"><button class="edit-only" data-act="minStep" data-v="-1" aria-label="One minute less">−</button><input id="dMin" type="number" min="0" max="180" inputmode="numeric" aria-labelledby="dMinL"><button class="edit-only" data-act="minStep" data-v="1" aria-label="One minute more">＋</button></span></div>
-     <div id="stnBox"></div>
-     <label class="chk"><input id="dNets" type="checkbox"> Nets in normal position</label>
     </div>
-    <div id="capBox"></div>
-    <label class="fld">Notes<textarea id="dNotes" rows="6" placeholder="Setup, coaching points, progressions…"></textarea></label>
-    <div class="row edit-only"><button class="sm" data-act="assignRoster">👥 Assign roster names</button><button class="sm" data-act="libSave">📚 Save to library</button><button class="sm" data-act="dupDrill">Duplicate drill</button><button class="sm" data-act="clearDrill">🧹 Clear drill</button><button class="sm danger" data-act="delDrill">Delete drill</button></div>
-    </div>
+    <label class="fld">Notes<textarea id="dNotes" rows="4" placeholder="Setup, coaching points, progressions…"></textarea></label>
+    <details class="drow" data-row="cap"><summary><span>Step captions</span><small></small></summary><div id="capBox"></div></details>
+    <details class="drow" data-row="setup"><summary><span>Stations and setup</span><small></small></summary><div id="stnBox"></div><label class="chk"><input id="dNets" type="checkbox"> Nets in normal position</label></details>
+    <details class="drow" data-row="team" data-feat="roster"><summary><span>Video link</span><small></small></summary><div id="teamBox"></div></details>
+    <details class="drow edit-only" data-row="more"><summary><span>More for this drill</span><small></small></summary><div class="blist"><button data-act="assignRoster">👥 Assign roster names</button><button data-act="libSave">📚 Save to library</button><button data-act="dupDrill">Duplicate drill</button><button data-act="clearDrill">🧹 Clear drill</button><button class="danger" data-act="delDrill">Delete drill</button></div></details>
    </div>
   </div>
+  <div id="sideFoot"><button class="btn pri" data-act="runStart">▶︎ Run practice</button><button class="btn" data-act="attend" title="Attendance &amp; groups">👥 Groups</button></div>
  </aside>
  <div id="mainCol">
   <header>
@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.19';
+const APP_VERSION='2026.12.22.20';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -900,7 +900,7 @@ const OS_PLAYS=[
          osR('skate',3,[[164,8],[190,15]]),osR('skate',3,[[122.5,79.5],[108,74]],{delay:.6}),
          osR('back',4,[[108,74],[31,71]],{speed:1.6}),oLn('carry',4,[[190,15],[110,34],[34,71]],'#111827',{speed:2.2}),
          osR('skate',5,[[34,71],[43,66],[56,30],[69,10]])],
-        {1:'Blue is under pressure behind the red line.',2:'R1 puts the arm up, then hustles to the blue line. R2 goes in and checks back twice.',3:'R2 decides at the goal line: whistle, arm up. R1 points to the other end, then three strides forward.',4:'R1 turns backward, folds the arms for icing and keeps skating to the dot. R2 brings the puck.',5:'R2 hands it over and goes to the far side of the ice, 5 feet inside the blue line.',6:'R1 drops. The dot is on the side the puck was shot from.'},
+        {1:'Blue is under pressure behind the red line.',2:'R1 calls “Icing!” with an arm up, then hustles to the blue line. R2 goes in and checks back twice.',3:'R2 decides at the goal line: whistle, arm up. R1 points to the other end, then three strides forward.',4:'R1 turns backward, folds the arms for icing and keeps skating to the dot. R2 brings the puck.',5:'R2 hands it over and goes to the far side of the ice, 5 feet inside the blue line.',6:'R1 drops. The dot is on the side the puck was shot from.'},
         'Back official: starts the icing, covers the blue line, then takes the face-off.\nFront official: decides it, blows it, and brings the puck back.\nIf it is waved off, R2 keeps going to the goal line and play goes on.\nFace-off in Blue’s end, on the side the puck was shot from (Rule 624).'],
       3:[[oL('L1',127,5.5),oL('L2',76,79.5),oR('R',30,73)],
         [osL('back',1,[[76,79.5],[84,79.5]]),
@@ -908,7 +908,7 @@ const OS_PLAYS=[
          osL('skate',3,[[164,8],[190,15]]),osL('skate',3,[[122.5,79.5],[108,74]],{delay:.6}),
          osL('back',4,[[108,74],[31,71]],{speed:1.6}),oLn('carry',4,[[190,15],[110,34],[34,71]],'#111827',{speed:2.2}),osR('skate',4,[[60,74],[42,42],[13,20.5]]),
          osL('skate',5,[[34,71],[43,66],[56,30],[68,14]])],
-        {1:'Blue is under pressure behind the red line.',2:'L2 puts the arm up and gets to the blue line. L1 goes in and checks back twice. The referee watches the players.',3:'L1 whistles at the goal line, arm up. L2 points to the other end.',4:'L2 skates backward to the dot with the icing signal. L1 brings the puck. The referee goes to home base.',5:'L1 hands it over and lines up across the ice, 5 to 8 feet inside the blue line.',6:'L2 drops. Referee on the goal line, away from the face-off side.'},
+        {1:'Blue is under pressure behind the red line.',2:'L2 calls “Icing!”, arm up, and gets to the blue line. L1 goes in and checks back twice. The referee watches the players.',3:'L1 whistles at the goal line, arm up. L2 points to the other end.',4:'L2 skates backward to the dot with the icing signal. L1 brings the puck. The referee goes to home base.',5:'L1 hands it over and lines up across the ice, 5 to 8 feet inside the blue line.',6:'L2 drops. Referee on the goal line, away from the face-off side.'},
         'The two linesmen make the whole call. The referee has no part in it.\nThe referee goes about as deep as the deepest attacker, then turns back for the face-off.\nIf it is waved off, L1 returns to the blue line and releases L2.\nFace-off in Blue’s end, on the side the puck was shot from (Rule 624).'],
       4:[[oL('L1',127,5.5),oL('L2',76,79.5),oR('R1',118,27),oR('R2',30,73)],
         [osL('back',1,[[76,79.5],[84,79.5]]),
@@ -916,7 +916,7 @@ const OS_PLAYS=[
          osL('skate',3,[[164,6],[190,15]]),osL('skate',3,[[122.5,79.5],[108,74]],{delay:.6}),
          osL('back',4,[[108,74],[31,71]],{speed:1.6}),oLn('carry',4,[[190,15],[110,34],[34,71]],'#111827',{speed:2.2}),osR('skate',4,[[172,26],[90,12],[13,20.5]],{speed:1.8}),osR('skate',4,[[52,74],[96,48]]),
          osL('skate',5,[[34,71],[43,66],[56,30],[68,14]]),osR('back',5,[[96,48],[81,64]])],
-        {1:'R1 is ahead of the play. R2 trails it.',2:'R1 skates backward into the end. R2 stays back a little to keep the players in front. L1 and L2 work the icing.',3:'L1 whistles. L2 points to the other end.',4:'R1 skates the full length to the other goal line. R2 goes to center ice and runs the line change.',5:'R2 moves to just outside the blue line on the face-off side. L1 is across the ice.',6:'L2 drops. The referees have switched ends, and R1 is still the deep referee.'},
+        {1:'R1 is ahead of the play. R2 trails it.',2:'R1 skates backward into the end. R2 stays back a little to keep the players in front. L2 calls “Icing!”, arm up.',3:'L1 whistles. L2 points to the other end.',4:'R1 skates the full length to the other goal line. R2 goes to center ice and runs the line change.',5:'R2 moves to just outside the blue line on the face-off side. L1 is across the ice.',6:'L2 drops. The referees have switched ends, and R1 is still the deep referee.'},
         'The linesmen do the same as with three officials.\nThe deep referee stays the deep referee, so R1 skates end to end.\nR2 runs the line change from the middle, then takes the spot outside the blue line.\nFace-off in Blue’s end, on the side the puck was shot from (Rule 624).']}},
 
   {k:'offside',n:'offside at the blue line',min:5,view:'full',tags:['Offside','Face-offs'],
@@ -1063,7 +1063,7 @@ const OS_PLAYS=[
 const osRow=(s,n)=>{ const [objs,lines,caps,notes]=s.crew[n]; return [`os${n}-${s.k}`,`${n} officials: ${s.n}`,s.min,s.view,['Systems',`${n} officials`,...s.tags],notes,[...objs,...s.play[0]],[...s.play[1],...lines],caps]; };
 // The rows OF_PACK uses, and each system's drill ids in the order they are taught.
 const OF_SYSTEMS=[2,3,4].flatMap(n=>OS_PLAYS.map(s=>osRow(s,n)));
-const OF_SYS_IDS=n=>[`os${n}-center`,`os${n}-neutral`,`of-${n}faceoff`,`of-${n}rush`,...['offside','icing','delayed','goal','pshot','scrum'].map(k=>`os${n}-${k}`)];
+const OF_SYS_IDS=n=>[`os${n}-center`,`os${n}-neutral`,`of-${n}faceoff`,`of-${n}rush`,...['offside','icing','delayed','goal','pshot','scrum'].map(k=>`os${n}-${k}`),...(n===2?['of-2tagup','of-2intent']:[])];
 
 /* ---------- hockey/src/offcalls.js ---------- */
 // 🦓 Hockey Officiating: more make-the-call plays, by rule. Each one stops at the call and asks.
@@ -1708,6 +1708,53 @@ const OF_CALL_PLANS5=[['ofPens','Make the call: stick fouls','oc-pn'],['ofBody',
 // How "Show me the call" acts them out (see offshow.js): the face-off goes to the end of the team that goes short.
 const OF_SHOWN5=Object.fromEntries(OF_CALLS5.filter(r=>r[9][0].pen).map(r=>[r[0],['pen',(r[9][0].pen.team==='A'?[31]:[169]).flatMap(x=>[[x,20.5],[x,64.5]])]]));
 
+/* ---------- hockey/src/offcalls6.js ---------- */
+// 🦓 Hockey Officiating: make-the-call plays, sixth batch: the players at a face-off. Who lines up where, who puts the
+// stick down first, and when a center is sent out. Written like offcalls.js.
+//
+// Rule 613, and the face-off chapters of USA Hockey's Intermediate and Advanced Officials Manuals (2025). All of them are at the
+// dot at the bottom of Red's end. Linesman 1 drops the puck and faces the wingers on the far side; Linesman 2 watches those behind.
+
+const faO=()=>[oR('R',187,20.5),oL('L1',169,71),oL('L2',130,8),oPuck(169,71),oG(),oP('C',1,'A',166.2,64.5),oP('C',1,'B',171.8,64.5),oP('W',2,'A',164,47.5),oP('W',2,'B',171,47.5),oP('W',3,'A',165,81.5),oP('W',3,'B',173,81.5),oP('D',4,'A',146,58),oP('D',5,'A',146,36),oP('D',4,'B',182,56),oP('D',5,'B',180,42)];
+const FA=occ('fa','Face-off line-up',['Face-offs','Encroachment'],[
+  ['half',faO(),[occA(1,[[165,81.5],[166.6,75]])],
+    'Before the drop, Blue 3 slides into the circle behind Linesman 1. First time on this face-off. What happens?',['Blue’s center is out','Two minutes for Blue 3','Drop it anyway','Blue 3 is out'],0,'When a teammate comes in too early, the center pays for it (Rule 613(d)). Linesman 2 watches the players Linesman 1 can’t see, so Linesman 2 blows it.'],
+  ['half',faO(),[occB(1,[[171,47.5],[170.4,53.5]])],
+    'Red 2 steps over the hash mark right in front of Linesman 1. What does Linesman 1 do?',['Points toward Red’s end and sends Red’s center out','Sends Red 2 out','Waits for Linesman 2 to blow it','Calls a minor'],0,'In front is Linesman 1’s to see: point toward the end that team defends, then say it (Rule 613(d)). The officials manual has no whistle here, because play has not started.'],
+  ['half',faO(),[occA(1,[[165,81.5],[166.6,75]])],
+    'Blue’s center was just sent out of this face-off. Now Blue 3 is in the circle again. What happens?',['A minor on Blue 3 for delay of game','The new center is out too','A bench minor on Blue','A warning'],0,'The second violation by the same team on the same face-off is two minutes for delay of game. It goes to the player who did it (Rule 613(d)).'],
+  ['half',faO(),[occA(1,[[166.2,64.5],[169.4,64]])],
+    'Before the drop, Blue’s center drives a shoulder into Red’s center. What is it?',['A minor for interference','Blue’s center is out','Play on','A minor for roughing'],0,'A player taking the face-off may not touch the opponent’s body, with body or stick, until the draw is done (Rule 613(e)).','interference'],
+  ['half',faO(),[occB(1,[[171.8,64.5],[173.6,67]])],
+    'Red’s center stands turned sideways. You say “Square around,” then say it once more. Nothing changes. Now what?',['Send Red’s center out','Ask a third time','Drop the puck','A minor for delay of game'],0,'Told once and reminded once is enough. Any teammate on the ice takes the center’s place, and nobody gets a new five seconds (Rule 613(d)).'],
+  ['half',faO(),[occA(1,[[163,66],[166.2,64.5]]),occB(1,[[176,66],[171.8,64.5]])],
+    'Face-off in Red’s end. Whose stick goes down first?',['Blue’s, the attacking team','Red’s, the defending team','The visiting team’s'],0,'The attacking player goes first. At center ice it is the visiting team’s player (Rule 613(a)).'],
+  ['half',faO(),[oLn('drop',1,[[169,71],[169,65.5]]),occP(2,[[169,65.5],[175,69]]),occB(2,[[182,56],[180,60]])],
+    'You drop the puck. It lands on the shaft of Red’s stick and hops away. Neither center did anything wrong. What now?',['Stop play and drop it again, same centers','Play on','Send Red’s center out','Face-off outside the zone'],0,'It was not a fair drop, so play never really started. Do it again, with no time off the clock and nobody sent out (casebook 613 situation 4).'],
+  ['half',faO(),[oLn('drop',1,[[169,71],[169,66.5]]),occP(2,[[169,66.5],[148,58]]),occA(2,[[146,58],[147,58]])],
+    'Blue’s center knocks the puck out of the air, just before it lands. What now?',['Play on','Stop play and drop it again','Blue’s center is out','A minor for delay of game'],0,'The puck was dropped, and the center made a fair try to win it. Play goes on (casebook 613 situation 4).']]);
+FA[5][7].forEach((l,i)=>{ const o=FA[5][6].find(o=>o.role==='C'&&o.team==='AB'[i]); [o.x,o.y]=[l.points[0].x,l.points[0].y]; });
+const OF_CALLS6=FA;
+const OF_CALL_PLANS6=[['ofAlign','Make the call: face-off line-up','oc-fa']];
+
+/* ---------- hockey/src/offlevel.js ---------- */
+// 🦓 Hockey Officiating: which USA Hockey officials manual a drill or play comes from. The library shows it as a tag, so
+// one tap lists everything at that level. The word "manual" keeps it apart from the planner's own Rookie, Coach and Pro.
+//
+// The first manual that teaches it counts. "Rulebook" means none of the four manuals covers the situation: it comes from
+// the 2025-29 rulebook or casebook. Manuals: Basic, Intermediate and Advanced (2025), Four-Official System (2011).
+const OF_LEVELS=['Basic manual','Intermediate manual','Advanced manual','Four-official manual','Rulebook'];
+const n=(k,...r)=>r.flatMap(x=>Array.isArray(x)?Array.from({length:x[1]-x[0]+1},(_,i)=>`oc-${k}${x[0]+i}`):`oc-${k}${x}`), d=s=>s.split(' ').map(x=>'of-'+x);
+const LV={
+  'Basic manual':[...d('warmup goalline offside faceoff icing noicing penalty handoff tagup relay count 2tagup'),
+    ...n('of',[1,6],8,13,17),...n('ic',[1,4],6,[9,11],13),...n('fo',1,3,5,6,15,16),...n('dp',[1,3]),...n('go',1,2,4,6,8),...n('ps',[1,4]),...n('lc',[1,3],5,8),...n('fa',6)],
+  'Intermediate manual':[...d('stops change boards cover eject 2intent'),'os3-pshot',
+    ...n('of',7,[9,12],14,15,[18,21]),...n('ic',12,[15,18]),...n('fo',2,[7,13]),...n('go',7),...n('hp',[1,3],7,8),...n('hs',1,2,7),...n('cv',4,6,7,8),...n('op',1,2,8),...n('ps',7,11),...n('in',[1,3]),...n('lc',4,6),...n('fz',[1,5]),...n('pn',[1,40]),...n('pb',[1,12],[16,40]),...n('fa',1,2,3,5)],
+  'Advanced manual':[...d('pivots scramble'),...n('fa',7,8)]};
+const LVM=new Map(Object.entries(LV).flatMap(([k,ids])=>ids.map(id=>[id,k])));
+function ofLevel(id){ const s=/^o[fs]-?(\d)/.exec(id); // a drill for a crew of 2, 3 or 4
+  return LVM.get(id)||(s?s[1]==='4'?'Four-official manual':'Basic manual':'Rulebook'); }
+
 /* ---------- hockey/src/office.js ---------- */
 // 🦓 Hockey Officiating: ten more drills for the ice: skating, the puck hand-off, line changes, and staying with the play.
 // Rows are written like OF_PACK in offdrills.js. Mechanics: USA Hockey's Basic and Intermediate Officials Manuals (2025).
@@ -1800,7 +1847,18 @@ const OF_ICE=[
      bl('carry',2,[[36,66],[56,70]]),rd('skate',2,[[98,62],[118,22]],{delay:.4}),rd('skate',2,[[124,2.5],[96,40]]),rd('skate',2,[[84,48],[66,62]]),
      ln('back',3,[[76,79.5],[84,79.5]]),bl('carry',3,[[56,70],[62,74]])],
     {1:'A clean change: one off, then one on.',2:'Now two are out for one job. Did you see it?',3:'Six skaters, and Red gained from it: too many players, a bench minor.'},
-    [{after:2,q:'How many Red skaters are on the ice, without the goalkeeper?',opts:['Five','Six'],ans:1,why:'Red 7 joined the play while Red 3 was still well short of the bench. If Red plays the puck or gains from it, it is a bench minor for too many players (Rule 204(b)).'}]]];
+    [{after:2,q:'How many Red skaters are on the ice, without the goalkeeper?',opts:['Five','Six'],ans:1,why:'Red 7 joined the play while Red 3 was still well short of the bench. If Red plays the puck or gains from it, it is a bench minor for too many players (Rule 204(b)).'}]],
+
+  ['of-eject','Face-off line-up and ejection',8,'half',['Face-offs','Encroachment'],
+    'Players crowd the face-off on purpose. The linesmen keep it fair.\nSpeak first, step by step: “Blue, stick on the white. Red, square around.” Keep the stance, no hand signs.\nWatch your half: the one with the puck has both centers and the wingers in front. The partner has the wingers behind.\nBehind: the partner whistles and points toward the end that team defends. In front: point, no whistle.\nThe one with the puck sends the center out: “Red, you’re out.” Once, calmly, no thumb.\nSame team again on the same face-off: two minutes for delay of game (Rule 613(d)). Swap jobs every five.',
+    [oL('L1',169,71),oPuck(169,71),oL('L2',130,8),oR('R',187,20.5),oP('C',1,'A',163,62),oP('C',1,'B',176,62),oP('W',2,'A',164,47.5),oP('W',2,'B',171,47.5),oP('W',3,'A',165,81.5),oP('W',3,'B',173,81.5),oP('D',4,'A',148,58),oP('D',4,'B',182,54),oG()],
+    [bl('skate',1,[[163,62],[166.2,64.5]],STOP),rd('skate',1,[[176,62],[171.8,64.5]],{...STOP,delay:.6}),
+     rd('skate',2,[[173,81.5],[172,75]],{...STOP,snd:{1:'refTweet'}}),
+     rd('skate',3,[[171.8,64.5],[180,74]],{delay:.8}),rd('back',3,[[172,75],[173,81.5]]),
+     rd('skate',4,[[182,54],[171.8,64.5]],STOP),rd('skate',4,[[180,74],[182,58]]),
+     oLn('drop',5,[[169,71],[169,64.5]]),oLn('pass',6,[[169,64.5],[150,58.5]]),ln('back',6,[[169,71],[160,79],[123.2,79.5]],{delay:.8}),ln('back',7,[[130,8],[112.5,6]],{delay:1})],
+    {1:'“Blue, stick on the white. Red, square around.” Attacking player’s stick first.',2:'Red 3 creeps into the circle behind L1. L2 sees it: whistle, and point toward Red’s end.',3:'L1: “Red, you’re out.” Red’s center leaves, and Red 3 goes back outside the circle.',4:'A teammate already on the ice comes in. No new five seconds.',5:'Everyone is square and still. Drop it.',6:'L1 pauses, then backs out to just outside the blue line.',7:'L1 gives the release and L2 backs up.'},
+    [{after:2,q:'Red 3 is in the circle behind the one with the puck. Who has to leave the face-off?',opts:['Red 3','Red’s center','Nobody, it is a minor'],ans:1,why:'A teammate’s early move costs the center the face-off. It is a minor only when the same team does it again on the same face-off (Rule 613(d)).'}]]];
 const OF_ICE_IDS=OF_ICE.map(r=>r[0]);
 
 /* ---------- hockey/src/offshow.js ---------- */
@@ -1808,8 +1866,7 @@ const OF_ICE_IDS=OF_ICE.map(r=>r[0]);
 //
 // OF_SHOWN: play id -> [how, face-off spots]. The moments come from the play itself (showcall.js), for example the
 // instant the puck crosses the blue line. Mechanics follow USA Hockey's Basic Officials Manual (February 2025):
-//   off     offside: whistle and point to the blue line, then point to the face-off spot (Kurt's order; the manual goes
-//           straight from the whistle to the spot, and has no raised arm here)
+//   off     offside: whistle and point to the face-off spot, in one motion (no raised arm, manual p. 33)
 //   on      onside: washout as the puck crosses
 //   tag     tag-up ages: arm up as the puck crosses, whistle at the end        tagdown / tagstay: the arm comes down / stays up
 //   ice     icing: back linesman's arm up at the shot, front linesman whistles at the goal line, back linesman folds the arms
@@ -1890,6 +1947,14 @@ const OF_ACTS={
   'oc-fz5':aShot(['B','G',1],'moving the net'),'oc-fz6':aStop('L1',[osRED[1]],'The net is off its pegs.'),'oc-fz7':aStop('L1',[osMID[0]],'Red 9 came on late and played it first.'),'oc-fz8':aStop('L2',[osRED[1]],'The second puck is in the way.'),
   'oc-fz9':{do:'warn',by:'R',voice:'Red, that is your warning. Next time it is a minor.',to:[122,3]},
   'oc-pn7':aWash('A clean poke check. “No!”','R'),'oc-pn13':aWash('A legal stick lift. “No!”','R'),'oc-pn14':aWash('Both are working for position at the puck. “No!”','R'),'oc-pb3':aWash('Blue 1 tried a gap that was too small. “No!”','R')};
+// The players at a face-off (offcalls6.js). eject: the center is sent out of the face-off, in words, by the official who drops the puck.
+//   by       who saw it: L2 (behind the one with the puck) blows the whistle and points to the end that team defends; L1 only points
+const aOut=(team,say,by)=>({do:'eject',team,say,by});
+Object.assign(OF_ACTS,{
+  'oc-fa1':aOut('A','Blue 3 came into the circle behind Linesman 1, so Linesman 2 calls it.','L2'),'oc-fa2':aOut('B','Red 2 is over the hash mark, in front of Linesman 1.','L1'),
+  'oc-fa3':aFoul(['A','W',3],DLY,{by:'L2',say:'The second time on the same face-off. Linesman 2 stops it and tells the referee.'}),'oc-fa4':aFoul(['A','C',1],'interference',{by:'L1',say:'Blue’s center hits Red’s center before the drop. Linesman 1 tells the referee.'}),
+  'oc-fa5':aOut('B'),'oc-fa6':{do:'warn',by:'L1',voice:'Blue, stick down.',head:'Say whose stick goes first',to:[166.2,64.5]},
+  'oc-fa7':aStop('L1',[osRED[1]],'The puck landed on a stick, so it was not a fair drop.'),'oc-fa8':aNone('Blue’s center played a live puck. The officials move with the play.')});
 const OF_NETS=osNets;
 const OF_DOTS=[...osBLU,...osMID,[100,42.5],...osNEU,...osRED];
 
@@ -1942,33 +2007,33 @@ const OF_PACK=[
     [{after:1,q:'Puck and three attackers just crossed. What do you have?',opts:OFC_OFF,ans:1,why:'Both wingers still had a skate on or behind the line when the whole puck had crossed it (Rule 630(a)).',sig:'washout'}]],
 
   ['of-faceoff','Face-off station',10,'half',['Face-offs'],
-    'Set your own feet before the players come in: skates shoulder width, knees bent, back straight.\nBlow the whistle: players have five seconds to line up.\nAttacking player puts the stick down first (visiting player at center ice).\nArm out and down, release at full reach, so the puck lands flat. Do not throw it or bend at the waist.\nPause, read the play, then back out to the boards. Never turn your back on the puck.\nTen drops each, then rotate. Next pair waits outside the blue line.',
+    'Set your own feet before the players come in: skates shoulder width, knees bent, back straight.\nBlow the whistle: players have five seconds to line up.\nAttacking player puts the stick down first (visiting player at center ice).\nArm out and down, release at full reach, so the puck lands flat. Do not throw it or bend at the waist.\nPause, read the play, then back out to the boards. Never turn your back on the puck.\nSet outside the blue line? Release your partner: one motion out and diagonally down, with the arm closest to center ice.\nTen drops each, then rotate. Next pair waits outside the blue line.',
     [oL('L1',169,71),oPuck(169,71),oP('C',1,'A',166.2,64.5),oP('C',1,'B',171.8,64.5),oP('W',2,'A',164,47.5),oP('W',2,'B',171,47.5),oP('W',3,'A',165,81.5),oP('W',3,'B',173,81),oP('D',4,'A',148,58),oP('D',4,'B',182,56),oG(),
      oR('R',187,20.5),oL('L2',130,8),oL('L3',110,50),oL('L4',110,60)],
     [oLn('drop',1,[[169,71],[169,64.5]]),
      oLn('pass',2,[[169,64.5],[150,58.5]]),oLn('back',2,[[169,71],[166,76.5]],oLin,{delay:.8}),oLn('skate',2,[[171.8,64.5],[160,62]],oRed,{delay:.3}),
      oLn('carry',3,[[148,58],[140,42]],oBlu),oLn('back',3,[[166,76.5],[150,79.5],[123.2,79.5]],oLin),
-     oLn('back',4,[[130,8],[112.5,6]],oLin)],
-    {1:'Whistle, five seconds, then a flat, firm drop. L2 is just inside the blue line, diagonally across.',2:'Pause and read who won it before you move.',3:'Skate backward to the boards and out to just outside the blue line.',4:'L1 is set and gives the release. L2 backs up to halfway between the blue and red lines.'}],
+     oLn('back',4,[[130,8],[112.5,6]],oLin,{delay:1})],
+    {1:'Whistle, five seconds, then a flat, firm drop. L2 is just inside the blue line, diagonally across.',2:'Pause and read who won it before you move.',3:'Skate backward to the boards and out to just outside the blue line.',4:'L1 is set and gives the release: one arm out and down toward center ice. L2 backs up to halfway between the lines.'}],
 
   ['of-icing','Icing simulation',8,'full',['Icing'],
-    'Two linesmen work the whole call. Shoot from different spots so nobody can guess.\nBack linesman: arm up the moment the puck leaves from behind the red line, then hustle up to cover the blue line.\nFront linesman: eye contact, skate in, look back at least twice, and decide.\nIcing: the front whistles as the puck crosses the goal line and the back finishes the signal.\nThe referee does not call it. The referee watches the players.',
+    'Two linesmen work the whole call. Shoot from different spots so nobody can guess.\nBack linesman: call “Icing!” with an arm up the moment the puck leaves from behind the red line, then hustle up to cover the blue line.\nFront linesman: eye contact, skate in, look back at least twice, and decide.\nIcing: the front whistles as the puck crosses the goal line and the back finishes the signal.\nThe referee does not call it. The referee watches the players.',
     [oL('L1',127,5.5),oL('L2',76,79.5),oR('R',30,73),oP('D',1,'A',40,55),oPuck(42,55),oP('D',2,'A',46,29),oP('C',3,'A',84,30),oP('F',1,'B',52,43),oP('D',1,'B',108,22),oP('D',2,'B',108,62),oG()],
     [oLn('carry',1,[[40,55],[60,58]],oBlu),oLn('skate',1,[[52,43],[64,50]],oRed),oLn('back',1,[[76,79.5],[84,79.5]],oLin),
      oLn('shot',2,[[62,58],[193,16]],'#111827',{speed:.5}),oLn('skate',2,[[84,79.5],[122.5,79.5]],oLin),oLn('skate',2,[[127,5.5],[160,7]],oLin,{delay:.3}),oLn('skate',2,[[108,22],[138,14]],oRed,{delay:.4}),oLn('skate',2,[[108,62],[146,56]],oRed,{delay:.4}),oLn('skate',2,[[30,73],[56,75]],oRef,{delay:.5}),
      oLn('skate',3,[[160,7],[178,9],[190,15]],oLin),oLn('skate',3,[[122.5,79.5],[108,74]],oLin,{delay:.6}),
      oLn('back',4,[[108,74],[31,71]],oLin,{speed:2}),oLn('carry',4,[[190,15],[110,34],[38,69]],'#111827',{speed:2}),oLn('skate',4,[[56,75],[28,40],[13,20.5]],oRef)],
-    {1:'Blue is under pressure behind the red line.',2:'Shot from behind red: L2 arm up, then up to the blue line. L1 goes in and checks back twice.',3:'L1 whistle and arm up at the goal line. L2 points to the spot, on the side the shot came from, then three strides forward.',4:'L2 turns backward and folds the arms: icing. L1 brings the puck and hands it over.'},
+    {1:'Blue is under pressure behind the red line.',2:'Shot from behind red: L2 calls “Icing!”, arm up, then goes to the blue line. L1 goes in and checks back twice.',3:'L1 whistle and arm up at the goal line. L2 points to the spot, on the side the shot came from, then three strides forward.',4:'L2 turns backward and folds the arms: icing. L1 brings the puck and hands it over.'},
     [{after:2,q:'The puck just crossed the goal line. No Red player was close. Your call?',opts:OFC_ICE,ans:0,why:'Shot from behind the red line, all the way over the goal line, nobody touched it and no Red skater had a chance to play it (Rule 624(a)). Face-off in Blue’s end, on the side the puck was shot from.',sig:'icing',stop:true}]],
 
   ['of-noicing','Calling no icing',6,'full',['Icing'],
-    'The wave-off is the front linesman’s call.\nNo icing if a Red skater could have played the puck before the goal line and did not, even with no touch. The goalkeeper does not count.\nSweep both arms out from the chest, palms down, and say “No!” loud enough for the players.\nThen get back to the blue line and release your partner.\nRun it ten times. The Red defender decides each time: race for it, coast, or stop.',
+    'The wave-off is the front linesman’s call.\nNo icing if a Red skater could have played the puck before the goal line and did not, even with no touch. The goalkeeper does not count.\nSweep both arms out from the chest, palms down, and say “No!” loud enough for the players.\nThen get back to the blue line and release your partner: arm closest to center ice, out and diagonally down.\nRun it ten times. The Red defender decides each time: race for it, coast, or stop.',
     [oL('L1',127,5.5),oL('L2',76,79.5),oR('R',30,73),oP('D',1,'A',40,30),oPuck(42,30),oP('D',2,'A',46,56),oP('C',3,'A',84,46),oP('F',1,'B',52,42),oP('D',1,'B',130,30),oP('D',2,'B',112,56),oG()],
     [oLn('carry',1,[[40,30],[60,27]],oBlu),oLn('skate',1,[[52,42],[64,34]],oRed),
      oLn('shot',2,[[62,27],[193,16]],'#111827',{speed:.5}),oLn('skate',2,[[76,79.5],[122.5,79.5]],oLin),oLn('skate',2,[[127,5.5],[160,7]],oLin,{delay:.3}),oLn('skate',2,[[130,30],[164,21],[178,19]],oRed),oLn('skate',2,[[112,56],[146,50]],oRed,{delay:.4}),oLn('skate',2,[[30,73],[60,75]],oRef,{delay:.5}),
      oLn('back',3,[[160,7],[123.2,5.5]],oLin,{speed:2}),oLn('skate',3,[[178,19],[190,16]],oRed),
-     oLn('back',4,[[122.5,79.5],[112.5,79.5]],oLin),oLn('carry',4,[[190,16],[178,14],[166,18]],oRed)],
-    {1:'Same start as an icing.',2:'L2 arm up. L1 watches the puck and the Red defender, who eases up.',3:'Washout and “No!” Play is live, so L1 gets straight back to the blue line.',4:'L1 is home: release L2, who backs up toward the red line.'},
+     oLn('back',4,[[122.5,79.5],[112.5,79.5]],oLin,{delay:1}),oLn('carry',4,[[190,16],[178,14],[166,18]],oRed)],
+    {1:'Same start as an icing.',2:'L2 calls “Icing!”, arm up. L1 watches the puck and the Red defender, who eases up.',3:'Washout and “No!” Play is live, so L1 gets straight back to the blue line.',4:'L1 is home and gives the release: one arm out and down toward center ice. L2 backs up toward the red line.'},
     [{after:2,q:'Red’s defender was right there and let it go over the goal line. Your call?',opts:OFC_ICE,ans:1,why:'A Red skater had the opportunity to play it before the goal line and did not, so the icing is off (Rule 624(b.5)).',sig:'washout'}]],
 
   /* ---- Signals and penalties ---- */
@@ -2002,6 +2067,30 @@ const OF_PACK=[
      oLn('carry',3,[[148,58],[142,40]],oBlu),oLn('skate',3,[[172,78],[182,73],[187,64.5]],oRef)],
     {1:'R1 drops. R2 is 10 ft off the boards and 5 ft inside the line.',2:'R1 pauses and backs out. R2 moves to just outside the blue line.',3:'Play stays in: R1 goes to the goal line. If it leaves, R1 follows it out.'}],
 
+  ['of-2tagup','2 officials: delayed offside',6,'full',['Systems','2 officials','Offside'],
+    'For the ages with tag-up: Youth 15-Only and up, Girls 16U and up, high school and adult (Rule 630(d)).\nThe official on the line raises an arm and lets it play. The partner keeps the center line covered.\nWhistle when an attacker who has not cleared goes for the puck. Then point to the face-off spot.\nThe one who blew it goes to the spot. The partner gets the puck, hands it over and hustles across.\nEverybody clears in time? Arm down, no washout, play on. The attackers decide each time.',
+    [oR('R1',72,79),oR('R2',124,5.5),oP('F',1,'A',100,32),oPuck(102,32),oP('F',2,'A',131,58),oP('F',3,'A',98,52),oP('D',1,'B',150,40),oP('D',2,'B',146,58),oG()],
+    [oLn('shot',1,[[102,32],[180,24]],'#111827',{speed:.7}),oLn('skate',1,[[124,5.5],[127.5,5.5]],oRef),oLn('skate',1,[[72,79],[98,79]],oRef),oLn('skate',1,[[150,40],[178,26]],oRed,{delay:.3}),
+     oLn('skate',2,[[131,58],[160,42],[173,28]],oBlu,{snd:{1:'refTweet'}}),
+     oLn('skate',3,[[127.5,5.5],[120,14]],oRef),oLn('skate',3,[[98,79],[140,60],[176,27]],oRef,{speed:1.6}),oLn('skate',3,[[173,28],[117.2,20.5]],oBlu,{delay:.4,speed:1.3}),oLn('skate',3,[[178,26],[140,24]],oRed,{delay:.4}),oLn('skate',3,[[146,58],[122.8,20.5]],oRed,{delay:.6}),
+     oLn('carry',4,[[178,25],[150,9],[123,13.6]],oRef,{speed:1.5}),
+     oLn('skate',5,[[123,13.6],[131,26],[128,50],[120,78]],oRef,{speed:1.7}),
+     oLn('drop',6,[[120,14],[120,20.5]])],
+    {1:'Blue 2 is in early and Blue 1 shoots it in. R2’s arm goes up. R1 comes up to the red line.',2:'Blue 2 has not cleared and goes after the puck: whistle, and R2 points to the spot.',3:'R2 goes to the dot nearest to where the puck was shot from. R1 gets the puck. Both watch the players.',4:'R1 brings it back and hands it over like a handshake.',5:'R1 hustles across and lines up straight across from the dot.',6:'Whistle, then R2 drops.'},
+    [{after:1,q:'High school game. Blue 2 is over the line and the puck has been shot in. R2, what do you do?',opts:['Whistle right away','Arm up, let it play'],ans:1,why:'With tag-up the attackers get the chance to clear the zone (Rule 630(d)).',sig:'delayed'}]],
+
+  ['of-2intent','2 officials: intentional offside',6,'full',['Systems','2 officials','Offside'],
+    'An attacker with teammates in the zone puts the puck in just to get a whistle. No tag-up, and no gain.\nWhistle, then point all the way back to the end that team defends (Rule 630(c)).\nThe one who blew it skates backward to the dot there, watching the players.\nThe partner gets the puck, hands it over, then takes the far side, just inside the blue line.\nIf the player tried to keep it in or make a real play, it is an ordinary offside. Mix both and decide.',
+    [oR('R1',78,79),oR('R2',124,5.5),oP('D',4,'A',108,34),oPuck(110,34),oP('F',2,'A',160,30),oP('F',3,'A',154,58),oP('D',1,'B',112,48),oP('D',2,'B',164,44),oG(),oP('G',1,'A',14.5,42.5)],
+    [oLn('skate',1,[[112,48],[111,38]],oRed),oLn('skate',1,[[78,79],[98,79]],oRef),
+     oLn('shot',2,[[110,34],[182,40]],'#111827',{speed:.8,snd:{1:'refTweet'}}),oLn('skate',2,[[124,5.5],[127,5.5]],oRef),
+     oLn('back',3,[[127,5.5],[80,10],[31,14]],oRef,{speed:2}),oLn('skate',3,[[98,79],[140,60],[180,42]],oRef,{speed:1.6}),oLn('skate',3,[[160,30],[60,28],[28.2,20.5]],oBlu,{delay:.5,speed:1.5}),oLn('skate',3,[[111,38],[60,34],[33.8,20.5]],oRed,{delay:.8}),oLn('skate',3,[[108,34],[17,28]],oBlu,{delay:.6,speed:1.2}),oLn('skate',3,[[154,58],[28,37]],oBlu,{delay:.8,speed:1.5}),oLn('skate',3,[[164,44],[34.5,37]],oRed,{delay:.8,speed:1.5}),
+     oLn('carry',4,[[182,40],[120,24],[34,13.6]],oRef,{speed:2}),
+     oLn('skate',5,[[34,13.6],[44,30],[56,60],[70,75]],oRef,{speed:1.6}),
+     oLn('drop',6,[[31,14],[31,20.5]])],
+    {1:'The puck has come out. Two Blue players are still deep, and Red is closing in.',2:'Blue 4 has no play and shoots it in anyway. Whistle, and R2 points to Blue’s end.',3:'R2 skates backward to the dot in Blue’s end. R1 gets the puck. Watch the players first.',4:'R1 brings the puck down the ice and hands it over.',5:'R1 goes to the far side: about 10 feet off the boards and 5 feet inside the blue line.',6:'Whistle, then R2 drops.'},
+    [{after:2,q:'Blue 4 shot it in with two teammates deep and no play on it. Where is the face-off?',opts:['The nearest neutral zone dot','A dot in Blue’s end','Center ice'],ans:1,why:'On an intentional offside the face-off goes to an end zone dot of the team that did it (Rule 630(c)).',sig:'offside',stop:true}]],
+
   ['of-3rush','3 officials: following the rush',6,'full',['Systems','3 officials'],
     'One referee, two linesmen. USA Hockey’s preferred system.\nReferee follows the play and goes to home base on the goal line.\nFront linesman takes the line. Back linesman comes up to halfway between the blue and red lines.\nLinesmen work across from each other.',
     [oR('R',40,74),oL('L1',124,5.5),oL('L2',72,79.5),oP('F',1,'A',50,36),oPuck(52,36),oP('F',2,'A',46,58),oP('D',1,'B',118,36),oP('D',2,'B',118,54),oG()],
@@ -2012,13 +2101,13 @@ const OF_PACK=[
     {1:'The referee trails the play. L1 waits at the far blue line.',2:'L1 is just inside the line for the entry. L2 closes to halfway.',3:'Good entry: L1 backs out to just outside the line. The referee skates hard to home base.',4:'Referee has the net, L1 the line, L2 the next play out.'}],
 
   ['of-3faceoff','3 officials: end-zone face-off',5,'half',['Systems','3 officials','Face-offs'],
-    'Referee: home base on the goal line, on the side away from the face-off.\nOne linesman drops. The other is diagonally across, just inside the blue line.\nThe linesman who dropped takes the blue line, then releases the partner.',
+    'Referee: home base on the goal line, on the side away from the face-off.\nOne linesman drops. The other is diagonally across, just inside the blue line.\nThe linesman who dropped pauses, backs out to just outside the blue line, then gives the release signal.\nThe release: one motion out and diagonally down, with the arm closest to center ice. It says “I have the line.”\nThe partner holds the blue line until then, and backs into the neutral zone on the signal.',
     [oL('L1',169,71),oPuck(169,71),oL('L2',130,8),oR('R',187,20.5),oP('C',1,'A',166.2,64.5),oP('C',1,'B',171.8,64.5),oP('W',2,'A',164,47.5),oP('W',2,'B',171,47.5),oP('D',4,'A',148,58),oP('D',4,'B',182,56),oG()],
     [oLn('drop',1,[[169,71],[169,64.5]]),
      oLn('pass',2,[[169,64.5],[150,58.5]]),oLn('back',2,[[169,71],[162,78]],oLin,{delay:.8}),
      oLn('carry',3,[[148,58],[142,40]],oBlu),oLn('back',3,[[162,78],[123.2,79.5]],oLin,{speed:1.3}),
-     oLn('back',4,[[130,8],[112.5,6]],oLin)],
-    {1:'L1 drops, L2 watches the wingers, the referee is at home base.',2:'L1 pauses, reads the play and backs to the boards.',3:'L1 skates backward to just outside the blue line. L2 holds the line until then.',4:'L1 gives the release and L2 backs up to halfway.'}],
+     oLn('back',4,[[130,8],[112.5,6]],oLin,{delay:1})],
+    {1:'L1 drops, L2 watches the wingers, the referee is at home base.',2:'L1 pauses, reads the play and backs to the boards.',3:'L1 skates backward to just outside the blue line. L2 holds the line until then.',4:'L1 gives the release: one arm out and down toward center ice. L2 sees it and backs up to halfway.'}],
 
   ['of-4rush','4 officials: following the rush',6,'full',['Systems','4 officials'],
     'Two referees, two linesmen. USA Hockey allows it from 14U up.\nThe lead referee skates backward about 15 to 20 feet ahead of the play and goes deep.\nThe other referee follows the play and stops outside the blue line, on the other side.\nLinesmen work the same as with three officials. Stay out of their view of the line.',
@@ -2030,13 +2119,13 @@ const OF_PACK=[
     {1:'R2 leads, skating backward. R1 follows the play up the ice.',2:'R2 goes deep ahead of the play. L1 has the offside call.',3:'R2 is on the goal line. R1 stops outside the blue line on the other side.',4:'R2 watches the puck and the net. R1 watches everyone behind it.'}],
 
   ['of-4faceoff','4 officials: end-zone face-off',5,'half',['Systems','4 officials','Face-offs'],
-    'Deep referee: goal line, on the side away from the face-off.\nSecond referee: same side as the face-off, just outside the blue line, clear of the linesman’s view.\nLinesmen: the same as with three officials.',
+    'Deep referee: goal line, on the side away from the face-off.\nSecond referee: same side as the face-off, just outside the blue line, clear of the linesman’s view.\nLinesmen: the same as with three officials, with the release signal at the blue line.',
     [oL('L1',169,71),oPuck(169,71),oL('L2',130,8),oR('R1',187,20.5),oR('R2',119,66),oP('C',1,'A',166.2,64.5),oP('C',1,'B',171.8,64.5),oP('W',2,'A',164,47.5),oP('W',2,'B',171,47.5),oP('D',4,'A',148,58),oP('D',4,'B',182,56),oG()],
     [oLn('drop',1,[[169,71],[169,64.5]]),
      oLn('pass',2,[[169,64.5],[150,58.5]]),oLn('back',2,[[169,71],[162,78]],oLin,{delay:.8}),
      oLn('carry',3,[[148,58],[142,40]],oBlu),oLn('back',3,[[162,78],[123.2,79.5]],oLin,{speed:1.3}),oLn('back',3,[[119,66],[116,58]],oRef),
-     oLn('back',4,[[130,8],[112.5,6]],oLin)],
-    {1:'R1 deep, R2 outside the line on the face-off side, L2 across at the blue line.',2:'L1 pauses, reads the play and backs to the boards.',3:'L1 takes the blue line. R2 slides over to stay out of the way.',4:'L1 releases L2, who backs up to halfway.'}]
+     oLn('back',4,[[130,8],[112.5,6]],oLin,{delay:1})],
+    {1:'R1 deep, R2 outside the line on the face-off side, L2 across at the blue line.',2:'L1 pauses, reads the play and backs to the boards.',3:'L1 takes the blue line. R2 slides over to stay out of the way.',4:'L1 gives the release: one arm out and down toward center ice. L2 sees it and backs up to halfway.'}]
 ];
 
 /* ---- Call-trainer scenarios: short, no hints in the name, and they stop at the call ---- */
@@ -2104,22 +2193,22 @@ const OF_2011='\nThese spots come from USA Hockey’s 2011 four-official manual,
 // Every icing play has both referees (four officials), so the play after the whistle can show everyone moving, and the
 // question gives nothing away.
 const ofRefs=(id,objs)=>!(id.startsWith('oc-ic')||id==='oc-of22')||objs.some(o=>o.type==='ref')?objs:[...objs,...(objs.some(o=>o.tag==='L2'&&o.x<40)?[oR('R1',13,20.5),oR('R2',81,64)]:[oR('R1',150,75),oR('R2',28,11)])];
-const ofEntry=([id,name,min,view,tags,notes,objs,lines,caps,calls])=>{ objs=ofRefs(id,objs); if(tags.includes('4 officials')) notes+=OF_2011; const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs.map(o=>({...o})),lines,captions:caps||{}}); if(calls){ const sh=(OF_SHOWN[id]||OF_SHOWN5[id]); d.calls=calls.map((c,i)=>sh&&!i?{...c,...(sh[0]?{show:sh[0]}:{}),...(/^(off|tag)$/.test(sh[0])?{sig:'offline'}:{}),...(sh[1]?{spot:sh[1]}:{})}:c); if(OF_ACTS[id]) d.calls[0]={...d.calls[0],act:OF_ACTS[id]}; } return {id,tags,starter:true,drill:normDrill(d)}; };
+const ofEntry=([id,name,min,view,tags,notes,objs,lines,caps,calls])=>{ objs=ofRefs(id,objs); if(tags.includes('4 officials')) notes+=OF_2011; const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs.map(o=>({...o})),lines,captions:caps||{}}); if(calls){ const sh=(OF_SHOWN[id]||OF_SHOWN5[id]); d.calls=calls.map((c,i)=>sh&&!i?{...c,...(sh[0]?{show:sh[0]}:{}),...(/^(off|tag)$/.test(sh[0])?{sig:'offside'}:{}),...(sh[1]?{spot:sh[1]}:{})}:c); if(OF_ACTS[id]) d.calls[0]={...d.calls[0],act:OF_ACTS[id]}; } return {id,tags:[...tags,ofLevel(id)],starter:true,drill:normDrill(d)}; };
 const OFFICIAL_DRILLS=[...OF_PACK,...OF_ICE,...OF_SYSTEMS].map(ofEntry);
-const CALL_DRILLS=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5].map(ofEntry);
-const ofcTrain=(id,name,k)=>{ const drills=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5].map(r=>r[0]).filter(x=>x.startsWith(k)); return {id,name,note:drills.length+' plays, shuffled and scored',train:true,drills}; };
+const CALL_DRILLS=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6].map(ofEntry);
+const ofcTrain=(id,name,k)=>{ const drills=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6].map(r=>r[0]).filter(x=>x.startsWith(k)); return {id,name,note:drills.length+' plays, shuffled and scored',train:true,drills}; };
 // Ready-made plans. train marks a call-trainer plan (shuffled, scored).
 const OFFICIAL_PLANS=[
   {id:'ofClinic',name:'Officials clinic',note:'All eight stations: warm-up to penalties',drills:['of-warmup','of-goalline','of-offside','of-faceoff','of-icing','of-noicing','of-3rush','of-penalty']},
-  {id:'ofIce',name:'Skating and teamwork',note:'10 drills: stops, turns, hand-offs, line changes',drills:OF_ICE_IDS},
-  ...[2,3,4].map(n=>({id:'ofSys'+n,name:`Working with ${n} officials`,note:'10 drills: face-offs, rush, offside, icing, penalties, goals',drills:OF_SYS_IDS(n)})),
+  {id:'ofIce',name:'Skating and teamwork',note:OF_ICE_IDS.length+' drills: stops, turns, hand-offs, line changes, face-off ejections',drills:OF_ICE_IDS},
+  ...[2,3,4].map(n=>({id:'ofSys'+n,name:`Working with ${n} officials`,note:OF_SYS_IDS(n).length+' drills: face-offs, rush, offside, icing, penalties, goals',drills:OF_SYS_IDS(n)})),
   ofcTrain('ofIcing','Make the call: icing','oc-ic'),
   ofcTrain('ofOffside','Make the call: offside','oc-of'),
-  ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5].map(p=>ofcTrain(...p))];
+  ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5,...OF_CALL_PLANS6].map(p=>ofcTrain(...p))];
 
 /* ---------- hockey/src/signals.js ---------- */
 // ✋ Officials' signals, drawn as a moving figure (officials.js shows them on cards, in the quiz and
-// after a call). Based on the Official Signals appendix of the USA Hockey rulebook; words are ours.
+// after a call). Based on the Official Signals appendix of the USA Hockey rulebook, and on the Basic Officials Manual for the release; words are ours.
 // The figure faces you, so its right arm is on your left. The whistle is in its left hand and the right one signals.
 //
 // A pose is [right elbow, right hand, left elbow, left hand]; a signal is two to four poses.
@@ -2128,7 +2217,8 @@ const FRONT=[[31,58],[44,56],[69,58],[56,56]];
 const SIGNALS=[
   {id:'icing',name:'Icing',cat:'Lines',how:'Both arms folded across the chest. The back linesman gives it after the whistle.',p:[[[31,60],[60,55],[69,60],[40,57]]]},
   {id:'washout',name:'Washout',cat:'Lines',how:'Both arms sweep out to the sides at shoulder height, palms down. No icing, no offside, no goal: play on.',p:[[[34,54],[52,47],[66,54],[48,47]],[[20,44],[3,43],[80,44],[97,43]]]},
-  {id:'delayed',name:'Slow whistle / delayed penalty',cat:'Lines',how:'Right arm (not the whistle hand) straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
+  {id:'release',name:'Release',cat:'Lines',how:'One motion out to the side and diagonally down, with the arm closest to center ice. A linesman back outside the blue line tells the partner that the line is covered.',p:[[[30,56],[45,55],[71,60],[69,78]],sgR([19,53],[4,66])]},
+  {id:'delayed',name:'Slow whistle / delayed penalty',cat:'Lines',how:'Right arm straight up, palm flat. The whistle waits in the other hand in front of the chest, not in the mouth, until you are ready to blow. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
   {id:'goal',name:'Goal',cat:'Lines',how:'Point once at the net with the right hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},
   {id:'handpass',name:'Hand pass',cat:'Lines',how:'Open right hand starts down at the side and swings forward and up once.',p:[HANG,sgR([28,58],[34,48])]},
   {id:'boarding',name:'Boarding',cat:'Penalties',how:'Strike a closed fist into the open palm of the other hand, once.',p:[[[26,56],[34,48],[70,60],[54,57]],[[31,60],[50,57],[70,60],[54,57]]]},
@@ -2149,14 +2239,13 @@ const SIGNALS=[
   {id:'kneeing',name:'Kneeing',cat:'Penalties',how:'Reach straight down and tap the right knee once with the right hand. Stay upright, both skates on the ice.',p:[HANG,sgR([30,70],[41,94])]},
   {id:'slashing',name:'Slashing',cat:'Penalties',how:'One chop of the hand across the other, straightened forearm.',p:[[[24,50],[36,40],[62,64],[44,70]],[[30,60],[50,64],[62,64],[44,70]]]},
   {id:'spearing',name:'Spearing',cat:'Penalties',push:true,how:'One jab forward with both hands together, then drop the hands to the sides.',p:[[[30,60],[46,58],[70,60],[52,58]],[[32,56],[47,48],[68,56],[53,48]],HANG]},
-  {id:'tripping',name:'Tripping / clipping',cat:'Penalties',how:'Stay upright. With the hand flat and in line with the arm, sweep once from front to back past the side of the knee. Head up, both skates on the ice.',p:[sgR([38,70],[42,97]),sgR([28,68],[24,92])]},
+  {id:'tripping',name:'Tripping / clipping',cat:'Penalties',how:'Bend at the knees and waist, strike the side of the knee with a flat hand and follow through once. Head up, both skates on the ice.',p:[sgR([38,70],[42,97]),sgR([28,68],[24,92])]},
   {id:'unsport',name:'Unsportsmanlike / time-out',cat:'Penalties',how:'Make a “T” with both hands.',p:[[[28,58],[50,62],[72,46],[50,46]]]},
   {id:'misconduct',name:'Misconduct',cat:'Penalties',how:'Both hands on the hips, once.',p:[HANG,[[18,62],[37,74],[82,62],[63,74]]]},
   {id:'match',name:'Match penalty',cat:'Penalties',how:'Tap the top of the head with an open palm.',p:[sgR([24,20],[44,4]),sgR([24,24],[47,10])]},
   {id:'penshot',name:'Penalty shot',cat:'Penalties',how:'Arms crossed above the head, fists closed.',p:[[[30,20],[60,-2],[70,20],[40,-2]]]}];
 // Not in the rulebook's list, so not in the signals window or the quiz: what "Show me the call" acts out.
-const SIG_MORE=[{id:'offline',name:'Whistle, point to the blue line',how:'Whistle, then an open palm to the blue line.',p:[FRONT,sgR([28,58],[30,72])]},
-  {id:'offspot',name:'Point to the face-off spot',how:'An open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
+const SIG_MORE=[{id:'offspot',name:'Point to the face-off spot',how:'An open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
   {id:'offside',name:'Whistle, point to the spot',how:'Whistle, then an open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
   {id:'stopup',name:'Whistle, arm up',how:'The arm stays up while the whistle blows.',p:[sgUp]}];
 // Slow whistle, washout and the raised arm belong to the linesmen. These are the same three given by the referee (armbands).
@@ -2190,13 +2279,13 @@ function signalSVG(s,still){ const P=s.p, n=P.length, seq=n===1?P:[...P,P[0]], d
 // can't load or play, the flat figure (signals.js) shows instead.
 
 const SIG_ARROWS={
- offline:[[0.22,0.38],'125,318 126,318 131,316 138,313 147,310 158,305 171,299 185,293 199,285 214,277 228,268 241,260 248,249 253,240 256,233 258,229 259,227'],
  offspot:[[0.12,0.3],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
  offside:[[0.3,0.46],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
  stopup:[[0.02,0.16],'105,324 105,314 105,301 105,286 105,269 106,250 105,234 98,178 107,142 107,124 107,105 108,87 108,72 108,59 109,50 109,43 109,41'],
  icing:[[0.13,0.32],'179,291 174,285 169,278 164,270 159,262 155,255 151,247 148,240 145,233 143,227 141,222 139,217 137,213 136,210 135,208 135,207 135,206','138,289 145,280 152,271 159,261 165,252 171,242 176,233 181,225 185,217 189,210 192,204 195,199 198,195 200,191 202,188 203,187 203,186'],
  washout:[[0.24,0.42],'138,187 139,186 143,185 149,183 158,180 168,177 179,174 194,172 215,170 236,163 248,155 258,150 266,146 273,142 278,140 281,138 283,138','183,186 182,186 177,185 170,183 161,180 151,177 138,174 124,172 101,170 75,163 58,155 45,149 34,144 25,141 19,138 14,136 13,136'],
- delayed:[[0.06,0.3],'195,321 193,316 191,310 188,303 184,295 177,285 166,268 164,242 168,226 169,216 170,208 169,201 169,194 168,189 168,186 167,183 167,182','105,310 105,297 105,283 105,267 106,249 106,234 99,196 105,143 107,130 107,112 107,96 108,81 108,67 108,57 109,48 109,43 109,41'],
+ release:[[0.13,0.3],'192,196 190,196 186,197 180,199 172,201 162,204 150,208 135,214 114,219 93,220 75,218 62,216 51,215 42,215 36,214 32,214 30,214'],
+ delayed:[[0.06,0.3],'105,310 105,297 105,283 105,267 106,249 106,234 99,196 105,143 107,130 107,112 107,96 108,81 108,67 108,57 109,48 109,43 109,41'],
  goal:[[0.22,0.36],'195,238 195,238 196,239 198,240 201,242 203,244 207,247 210,249 213,251 217,254 221,256 224,258 227,260 230,262 232,263 232,263 232,263'],
  handpass:[[0.2,0.42],'88,281 89,281 93,279 99,277 107,274 117,270 130,265 146,259 164,248 180,235 193,221 204,210 214,201 222,194 228,189 232,185 234,184'],
  boarding:[[0.2,0.36],'126,205 127,205 129,205 132,205 136,205 142,205 147,205 153,205 160,206 166,206 172,206 178,206 183,206 187,206 190,206 192,206 193,206'],
@@ -2217,7 +2306,7 @@ const SIG_ARROWS={
  kneeing:[[0.26,0.38],'206,196 200,205 193,214 187,222 181,230 175,238 170,245'],
  slashing:[[0.2,0.36],'192,127 192,127 193,130 194,133 196,137 198,143 200,148 202,155 203,161 205,168 207,174 208,180 210,185 211,190 212,193 212,195 212,196'],
  spearing:[[0.24,0.38],'213,217 214,217 215,217 218,217 222,217 226,216 231,216 236,216 241,215 247,215 252,215 257,214 262,214 265,214 268,213 269,212 269,211','174,223 174,222 176,222 178,222 182,222 186,222 190,221 195,221 200,220 205,220 210,220 215,219 219,219 222,219 225,218 227,218 228,218'],
- tripping:[[0.24,0.52],'213,199 211,200 205,204 197,209 187,215 176,219 167,221 160,223 158,223 155,223 149,224 139,224 127,223 114,220 104,217 97,214 94,213'],
+ tripping:[[0.28,0.54],'222,273 220,274 215,276 209,277 203,277 197,277 193,276 190,276 189,276 185,274 178,272 170,268 161,264 153,260 147,255 142,253 141,251'],
  unsport:[[0.1,0.3],'201,300 198,292 195,283 192,273 189,262 186,251 183,239 181,228 180,217 178,207 178,197 177,189 176,182 176,176 176,172 175,169 175,168','110,320 115,315 120,310 127,304 141,276 138,240 139,231 142,225 146,220 150,215 153,211 157,207 159,203 162,200 163,198 165,197 165,197'],
  misconduct:[[0.06,0.3],'210,323 210,322 209,320 209,318 208,316 207,313 207,311 206,308 205,305 205,302 204,299 204,296 203,294 203,292 203,290 202,289 202,289','94,329 95,328 96,326 98,323 99,321 100,318 102,315 103,312 105,309 106,306 107,303 108,300 109,297 109,295 110,294 110,293 110,292'],
  match:[[0.17,0.28],'135,74 135,74 135,75 135,76 136,78 136,80 137,82 137,84 138,87 139,89 139,92 140,94 140,96 141,97 141,99 141,99 141,100'],
@@ -3357,7 +3446,10 @@ function renderHeader(){
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(G.drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(G.drill.view)?'left':'right')+' end. Switch ends.');
 }
 function renderPlanList(){
-  if(G.longPlans&&G.longPlans()) return; // more than a few plans: planlist.js draws them, with search
+  if(!(G.longPlans&&G.longPlans())) plainPlanList(); // more than a few plans: planlist.js draws them, with search
+  renderSums(); if(G.planCal){ G.planCal(); G.planHead(); } // sidebar.js: List / Calendar, and the heading
+}
+function plainPlanList(){
   const item=(p,cls='')=>`<div class="pitem${cls} ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`;
   // A season's practices (p.season, season.js) sit together under one heading that opens and
   // closes, placed where its most recently changed practice would be. It is open when it holds
@@ -3369,18 +3461,16 @@ function renderPlanList(){
     const ps=r.ps.sort((a,b)=>a.season.i-b.season.i), ss=ps[0].season, open=!(G.seasonShut&&G.seasonShut.has(ss.id))&&(G.seasonOpen===ss.id||ps.includes(G.plan)), done=ps.filter(p=>p.ranAt).length;
     return `<button class="pseason" data-act="seasonFold" data-id="${esc(ss.id)}" aria-expanded="${open}"><span class="chev" aria-hidden="true">›</span><b>📅 ${esc(ss.name||'Season')}</b><small>${done?done+' of ':''}${ps.length} practices</small></button>`+(open?ps.map(p=>item(p,' inseason')).join(''):''); }).join('');
 }
+const GO_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function renderDrillList(){
-  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${Array.isArray(d.plays)&&d.plays.length?'<span class="pbadge">PLAY</span>':''}${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
-  $('#totalMin').textContent=sumMin(G.plan)+' min total'+(G.plan.startTime?' · ends at '+clockAt(G.plan.startTime,sumMin(G.plan)):'')+(canEdit()&&G.plan.drills.length>1?' · drag ⋮⋮ to move':'');
-  renderSecSums();
+  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${Array.isArray(d.plays)&&d.plays.length?'<span class="pbadge">PLAY</span>':''}${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span><button class="goin" data-act="drillInfo" data-id="${d.id}" aria-label="Details of ${esc(d.name||'Drill')}" title="Notes, minutes and more">${GO_ICON}</button></div>`).join('');
+  const n=G.plan.drills.length; $('#drillCount').textContent=n+(n===1?' drill':' drills'); $('#totalMin').textContent=sumMin(G.plan)+' min'; if(G.planHead) G.planHead();
 }
-// Plans panel sections fold up (▾ / ▸); a folded one shows a summary in its header.
-function renderSecSums(){ const n=G.db.plans.filter(p=>!p.book).length, put=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
-  put('#sumPlans',n+' plan'+(n===1?'':'s')); put('#sumPlan',G.plan.name||'Untitled'); put('#sumDrill',(G.drill.name||'Drill')+' · '+(+G.drill.minutes||0)+' min'); }
+function renderSums(){ const n=G.db.plans.filter(p=>!p.book&&(!G.planShow||G.planShow(p))).length; $('#sumPlans').textContent=n>1?n:''; }
 function renderCaptions(){ const box=$('#capBox'); if(!box) return; const n=G.drill.lines.length?maxStep():0;
-  if(!n){ box.innerHTML=''; return; } const caps=G.drill.captions||{};
+  if(!n){ box.dataset.k=''; box.innerHTML='<p class="note">Draw some lines first. Each step can then have a caption.</p>'; return; } const caps=G.drill.captions||{};
   if(box.dataset.k===G.drill.id+':'+n+':'+canEdit()&&box.contains(document.activeElement)) return; box.dataset.k=G.drill.id+':'+n+':'+canEdit();
-  box.innerHTML=`<div class="fld" style="margin-bottom:2px">Step captions <span class="note">(shown while the drill plays, and on snapshots and video)</span></div>`+[...Array(n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-cap="${i+1}" maxlength="140" placeholder="Step ${i+1}: what to watch for" value="${esc(caps[i+1]||'')}"${canEdit()?'':' disabled'}></label>`).join(''); }
+  box.innerHTML=`<p class="note" style="margin:0 0 6px">Shown while the drill plays, and on snapshots and video.</p>`+[...Array(n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-cap="${i+1}" maxlength="140" placeholder="Step ${i+1}: what to watch for" value="${esc(caps[i+1]||'')}"${canEdit()?'':' disabled'}></label>`).join(''); }
 function renderStations(){ const box=$('#stnBox'); if(!box) return; const st=G.drill.stations, dis=canEdit()?'':' disabled';
   const k=G.drill.id+':'+st.n+':'+canEdit(); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
   box.innerHTML=`<div class="fld" style="margin-bottom:4px">Stations <span class="note">(split the ${TERM.area} and rotate groups)</span></div><div class="cseg" style="display:inline-flex">${[[0,'None'],[2,'2'],[3,'3'],[4,'4']].map(([v,l])=>`<button class="${st.n===v?'on':''}" data-act="stnN" data-v="${v}"${dis}>${l}</button>`).join('')}</div>`+
@@ -3723,7 +3813,8 @@ function resetEditor(){ G.selection=null; G.drawing=null; G.drag=null; G.zoom=nu
   if(G.histDrill!==G.drill){ const h=G.drill&&histories.get(G.drill.id); G.undoStack=h?h.u:[]; G.redoStack=h?h.r:[]; G.histDrill=G.drill; }
   animReset(true); }
 function openPlan(id){ const p=G.db.plans.find(x=>x.id===id); if(!p) return; if(G.run&&p!==G.plan) runStop(); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); }
-function openDrill(id){ const d=G.plan.drills.find(x=>x.id===id); if(!d) return; G.drill=d; resetEditor(); if(G.run&&G.run.drillId!==d.id){ G.run.drillId=d.id; G.run.start=Date.now(); if(G.run.paused) G.run.paused=G.run.start; G.run.beeped=false; G.run.rot=0; G.run.warn=0; runSave(); } G.stnRot=0; saveNow(); renderAll(); closeDrawer(); }
+function openDrill(id,stay){ // stay: leave the panel open (its own drill screen)
+  const d=G.plan.drills.find(x=>x.id===id); if(!d) return; G.drill=d; resetEditor(); if(G.run&&G.run.drillId!==d.id){ G.run.drillId=d.id; G.run.start=Date.now(); if(G.run.paused) G.run.paused=G.run.start; G.run.beeped=false; G.run.rot=0; G.run.warn=0; runSave(); } G.stnRot=0; saveNow(); renderAll(); if(!stay) closeDrawer(); }
 function isNarrow(){ return innerWidth<1100; }
 function openDrawer(){ $('#drawer').classList.add('open'); $('#scrim').classList.add('show'); }
 function closeDrawer(){ $('#drawer').classList.remove('open'); $('#scrim').classList.remove('show'); }
@@ -4216,9 +4307,9 @@ function openUseLines(){ if(!LINE_SETS.length) return; const L=linesData(), u=G.
 function useLinesGo(){ const u={}; modal.querySelectorAll('[data-ul]').forEach(s=>{ if(+s.value) u[s.dataset.ul]=+s.value; });
   pushUndo(); if(Object.keys(u).length){ G.drill.useLines=u; applyLines(G.drill); } else delete G.drill.useLines; commit(); closeModal(); renderTeamBox();
   toast(Object.keys(u).length?'Lines on this drill: '+useLinesText(G.drill):'This drill no longer follows your lines'); }
-/* This drill: lines row (hockey) and a video link, under Notes */
-function renderTeamBox(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; let box=$('#teamBox');
-  if(!box){ notes.closest('label').insertAdjacentHTML('afterend','<div id="teamBox"></div>'); box=$('#teamBox');
+/* The drill's Lines (hockey) and video link row */
+function renderTeamBox(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; const box=$('#teamBox');
+  if(!box.dataset.on){ box.dataset.on='1';
     box.addEventListener('change',e=>{ if(e.target.id!=='dVideo') return; const v=e.target.value.trim(); if(v&&!/^https:\/\/\S+$/i.test(v)){ toast('Use a link that starts with https://'); e.target.value=G.drill.video||''; return; } if(v) G.drill.video=v.slice(0,400); else delete G.drill.video; touch(); save(); renderTeamBox(); }); }
   if(box.contains(document.activeElement)&&box.dataset.k===G.drill.id) return; box.dataset.k=G.drill.id; const ed=canEdit(), ut=useLinesText(G.drill);
   box.innerHTML=(LINE_SETS.length?`<div class="tlrow"><span>🏒 Lines</span><b>${ut?esc(ut):'<span class="note">not used</span>'}</b>${ed?`<button class="sm" data-act="useLines">${ut?'Change':'Use lines'}</button>`:''}</div>`:'')
@@ -4321,7 +4412,7 @@ function renderLibList(){ const box=$('#libList'); if(!box) return;
   $('#libTagRow').innerHTML=all.map(t=>`<button class="tag ${G.libTags.includes(t)?'on':''}" data-act="libFilter" data-v="${esc(t)}">${esc(t)}</button>`).join('');
   const q=G.libQuery.trim().toLowerCase();
   const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='rated'?(a,b)=>((b.up||0)-(b.down||0))-((a.up||0)-(a.down||0))||a.drill.name.localeCompare(b.drill.name):G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
-  if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
+  if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> (☰ → the drill’s › → More for this drill).</p>`; return; }
   box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.up||x.down?`<span class="librate" title="From your practice reviews">${x.up?'👍'+x.up:''}${x.up&&x.down?' ':''}${x.down?'👎'+x.down:''}</span> · `:''}${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${(SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
 function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id; d.objects.forEach(o=>o.id=uid());
   // keep line actors pointing at the copied objects
@@ -4822,16 +4913,9 @@ function togglePlans(){
 })();
 
 
-/* ================= Plans panel sections ================= */
-/* Practice plans, This plan and This drill fold up with their ▾ headers; which are
-   folded is kept per device. Plan actions sit in a ⋯ menu on This plan, and drills
-   are put in order by dragging ⋮⋮ (or Alt+↑ / Alt+↓ on a focused drill). */
-const SECS_KEY=DBNAME+'.secsClosed';
-function applySecs(){ let closed=[]; try{ closed=JSON.parse(localStorage.getItem(SECS_KEY)||'[]'); }catch(e){}
-  document.querySelectorAll('#drawer .cs').forEach(c=>{ const shut=closed.includes(c.dataset.sec); c.classList.toggle('closed',shut); const h=c.querySelector('.csh'); if(h) h.setAttribute('aria-expanded',String(!shut)); }); }
-function toggleSec(id){ let closed=[]; try{ closed=JSON.parse(localStorage.getItem(SECS_KEY)||'[]'); }catch(e){}
-  closed=closed.includes(id)?closed.filter(x=>x!==id):[...closed,id]; try{ localStorage.setItem(SECS_KEY,JSON.stringify(closed)); }catch(e){} applySecs(); }
-applySecs();
+/* ================= This plan: ⋯ menu and drill order ================= */
+/* Plan actions sit in a ⋯ menu on the practice, and drills are put in order by dragging
+   ⋮⋮ (or Alt+↑ / Alt+↓ on a focused drill). The panel's screens are in sidebar.js. */
 function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
@@ -4882,28 +4966,12 @@ function openPlanMenu(){
  body.plansAuto #plansEdge{display:block}
 }
 #menu button.mdanger{color:#b91c1c}
-#drawer .sech .csh{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0 8px 0 4px;margin:0 0 0 -4px;min-height:44px;border-radius:9px;font:inherit;font-size:13px;color:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;flex:1;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-@media (hover:hover){#drawer .sech .csh:hover{background:#f1f5f9}}#drawer .sech .csh:active{background:#e2e8f0}
-#drawer .sech .csh:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
-#drawer .csh .car{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 auto;border-radius:6px;background:#e2e8f0;color:#334155;transition:transform .15s}
-#drawer .csh .car svg{width:16px;height:16px}
-#drawer .cs.closed .csh .car{transform:rotate(-90deg)}
-#drawer .cs.closed .csb{display:none}
-#drawer .cs.closed{padding-bottom:6px}
-#drawer .cssum{display:none;font-weight:600;text-transform:none;letter-spacing:0;color:#1e3a8a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
-#drawer .cs.closed .cssum{display:block}
-#drawer .cs.closed [data-act=newPlanMenu]{display:none}
 #drawer .sm.dots{font-size:17px;line-height:1;padding:3px 10px;letter-spacing:1px}
 #drawer .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #drawer .g2 .fld input{min-width:0;padding:7px 6px}
-#drawer .runrow{display:flex;gap:8px;margin:4px 0 2px}#drawer .runrow .btn.pri{flex:1;justify-content:center;font-size:15px}
-#drawer .dhd{margin-top:12px}
-#drawer .dtot{font-size:12px;color:#64748b;margin:-4px 0 4px}
 #drawer .grip{color:#94a3b8;cursor:grab;letter-spacing:-2px;font-size:14px;padding:6px 4px 6px 0;margin:-6px 0;touch-action:none;user-select:none;-webkit-user-select:none}
 #drawer .ditem.dragging{background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.22);border-color:#93c5fd;position:relative;z-index:2}
 #drawer .ditem.dragging .grip{cursor:grabbing}
-#drawer .dcard{border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8fafc;margin-top:4px}
-#drawer .dcard .fld{margin:6px 0}#drawer .dcard .chk{margin:8px 0 2px}
 #drawer .mrow{display:flex;align-items:center;gap:10px;margin:8px 0}
 #drawer .mrow .lbl{font-size:12px;font-weight:600;color:#475569}
 #drawer .step{display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;background:#fff}
@@ -5079,8 +5147,22 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.22.19',only:'hockey',items:()=>[
+  {v:'2026.12.22.20',only:'hockey',items:()=>[
     '🦓 The Referee and Linesman have new icons under People and on the flat rink: a helmet, a half shield and stripes, with orange armbands on the referee. Drills you already saved show them by themselves.']},
+  {v:'2026.12.22.19',only:'hockey',items:()=>[
+    '🫱 The release signal. After an end-zone face-off the linesman skates backward to just outside the blue line, then one arm goes out and diagonally down, the one closest to center ice. The partner sees it and backs into the neutral zone. It plays in 🧊 3D and on the flat rink, also in your own drills, and it is the 29th signal in ✋ Signals.',
+    '✋ On an offside the linesman blows the whistle and points straight to the face-off spot, the way the USA Hockey officials manual shows it. Then the two linesmen set up the face-off: one takes the spot, the other brings the puck and hands it over.',
+    '✋ Tripping and slow whistle follow the manual too: strike the side of the knee, follow through once, head up. On a slow whistle the whistle hand waits in front of the chest.',
+    '⏺ Face-off line-up and ejection: a drill and eight plays about who moves too early, who sends the center out, and when it is a penalty.',
+    '🦓 Two more drills for two officials: delayed offside with tag-up, and intentional offside.',
+    '☑ Pre-game checklist to tick off at the rink, and 23 more quiz questions about equipment, face-offs and getting ready.',
+    '🏷 Every officiating drill has a tag for the USA Hockey manual it comes from: Basic, Intermediate, Advanced or Four-official. Tap one in the 📚 Library.']},
+  {v:'2026.12.22.18',items:()=>[
+    '☰ The Plans panel shows one screen at a time: All plans, then your practice, then one drill, with a back button at the top. No more scrolling past every plan to reach your drills.',
+    '› Tap a drill to put it on the '+TERM.surface+', or tap its › for its notes, minutes and settings. The ‹ › buttons at the top go to the next drill.',
+    '📅 Calendar: on All plans, switch from List to Calendar to see your practices by month. Tap a day to see its practice.',
+    '▶︎ Run practice stays at the bottom of the practice. ✎ beside its name changes the name, date and start time, and ＋ Add a drill has the library, AI and a new drawing in one place.',
+    ...(document.querySelector('.pbtabs')?['Plays in the Playbook have their own screen too: tap a play’s › for its call, formation, tags and notes.']:[])]},
   {v:'2026.12.22.17',only:'hockey',items:()=>[
     '🦓 Referees and linesmen now have the whistle in the left hand and signal with the right, in 🧊 3D and in every signal clip.',
     '🔊 Before every puck drop the official blows the whistle to tell the players it is coming, then drops the puck.',
@@ -6600,9 +6682,9 @@ const AI_CSS=`.aicard{max-width:560px}
 @media (max-width:360px){#aiRelay .arcard{padding:12px}.arrow .btn{font-size:14px;padding:0 4px}}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
 (()=>{ const st=document.createElement('style'); st.id='aiCss'; st.textContent=AI_CSS; document.head.appendChild(st);
-  const add=document.querySelector('[data-act="addDrill"]'); if(add&&!document.querySelector('.sech [data-act="aiOpen"]')) add.insertAdjacentHTML('beforebegin',`<button class="sm" data-act="aiOpen" title="Describe a drill and AI draws it" aria-label="Describe a drill with AI">✨ AI</button> `);
-  // ✨ Change with AI in the This drill buttons, first in the row.
-  const lib=document.querySelector('#drawer [data-act="libSave"]'); if(lib&&!document.querySelector('#drawer [data-act="aiChange"]')) lib.parentNode.insertAdjacentHTML('afterbegin',`<button class="sm" data-act="aiChange" title="Change this drill by saying how: easier, harder, an age group, or anything else">✨ Change with AI</button>`); })();
+  const add=document.querySelector('[data-act="addDrill"]'); if(add&&!document.querySelector('#addDrillBox [data-act="aiOpen"]')) add.insertAdjacentHTML('beforebegin',`<button data-act="aiOpen">✨ Describe it to AI</button>`);
+  // ✨ Change with AI on the drill's screen, above the rows that fold.
+  const cap=document.querySelector('#drawer [data-row="cap"]'); if(cap&&!document.querySelector('#drawer [data-act="aiChange"]')) cap.insertAdjacentHTML('beforebegin',`<button class="btn dai edit-only" data-act="aiChange" title="Change this drill by saying how: easier, harder, an age group, or anything else">✨ Change with AI</button>`); })();
 
 /* ---------- shared/gist-sync.js ---------- */
 // Gist sync engine for the Center Line Sports apps.
@@ -7034,7 +7116,7 @@ const ACT={
   view:b=>{ if(!b.dataset.flip&&b.dataset.v!=='full'&&isLeftView(G.drill.view)&&!b.dataset.v.endsWith('L')) b={dataset:{v:b.dataset.v+'L'}}; if(G.drill.view===b.dataset.v) return; G.zoom=null; if(G.editMode) pushUndo(); G.drill.view=b.dataset.v; animReset(true); touch(); save(); applyView(); renderHeader(); refresh(); },
   menu:()=>{ menu.classList.contains('show')?closeMenu():openMenu(); },
   menuSub:b=>openMenu(b.dataset.v), menuBack:()=>openMenu(), plansToggle:()=>togglePlans(),
-  secToggle:b=>toggleSec(b.dataset.v), planMenu:()=>openPlanMenu(),
+  planMenu:()=>openPlanMenu(),
   minStep:b=>{ if(!canEdit()) return; G.drill.minutes=Math.min(180,Math.max(0,(+G.drill.minutes||0)+(+b.dataset.v))); $('#dMin').value=G.drill.minutes; stnFit(); touch(); save(); renderDrillList(); renderPlanList(); },
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
@@ -8066,7 +8148,7 @@ G.longPlans=()=>{
   const list=$('#planList'), plans=G.db.plans.filter(p=>!p.book&&(!G.planShow||G.planShow(p)));
   const one=new Set(plans.map(p=>p.season&&p.season.id||p.id)); let box=$('#planFind');
   if(one.size<=PL_LONG){ if(box) box.remove(); plState.q=''; return false; }
-  if(!box){ box=document.createElement('div'); box.id='planFind'; box.innerHTML=`<span aria-hidden="true">🔎</span><input id="planQ" type="search" placeholder="Find a plan or drill" aria-label="Find a plan by name, date, drill or notes" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button data-act="plClear" aria-label="Clear search" hidden>✕</button><kbd title="Press / to search">/</kbd>`; list.before(box);
+  if(!box){ box=document.createElement('div'); box.id='planFind'; box.innerHTML=`<span aria-hidden="true">🔎</span><input id="planQ" type="search" placeholder="Find a plan or drill" aria-label="Find a plan by name, date, drill or notes" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button data-act="plClear" aria-label="Clear search" hidden>✕</button><kbd title="Press / to search">/</kbd>`; ($('#planSeg')||list).before(box);
     const q=box.querySelector('input'); q.addEventListener('input',()=>{ plState.q=q.value.trim(); renderPlanList(); });
     q.addEventListener('keydown',e=>{ if(e.key==='Escape'&&q.value){ e.stopPropagation(); ACT.plClear(); } else if(e.key==='Enter'){ const r=list.querySelector('.pitem'); if(!r) return; if(matchMedia('(hover:hover)').matches){ e.preventDefault(); e.stopPropagation(); ACT.openPlan(r); } q.blur(); } }); }
   box.querySelector('button').hidden=!plState.q;
@@ -8079,7 +8161,7 @@ G.longPlans=()=>{
 /* ---- keyboard (Mac, PC, iPad with a keyboard): / goes to search, ↑ ↓ walk the list, Enter opens ---- */
 // On the way down (capture), so the arrows don't also nudge a player on the rink.
 document.addEventListener('keydown',e=>{ const q=$('#planQ'), t=e.target; if(!q||e.metaKey||e.ctrlKey||e.altKey) return;
-  if(e.key==='/'&&!t.closest('input,textarea,select,[contenteditable]')&&q.offsetParent&&!document.querySelector('.modal.show,#modal.show')){ e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
+  if(e.key==='/'&&!t.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('.modal.show,#modal.show')&&(q.offsetParent||G.sideFind&&G.sideFind())){ e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
   if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;
   const list=$('#planList'), it=t.closest('#planList .pitem,#planList .plfold,#planList .pseason,#planList .plmore'); if(t!==q&&!it) return;
   const all=[q,...list.querySelectorAll('.pitem,.plfold,.pseason,.plmore')], n=all[all.indexOf(it||q)+(e.key==='ArrowDown'?1:-1)];
@@ -8654,6 +8736,7 @@ const BACK_LAYERS=[
   [()=>!!G.fly, closeFly],
   [()=>modal.classList.contains('show'), closeModal],
   [menuIsOpen, closeMenu],
+  [()=>$('#drawer').classList.contains('open')&&!!G.sideUp&&G.sideUp(true), ()=>G.sideUp()], // a drill's screen goes back to its practice first
   [()=>{ const d=$('#drawer'); return !!d&&d.classList.contains('open'); }, closeDrawer],
   [benchOn, benchExit],
 ];
@@ -8804,8 +8887,8 @@ G.reviewPrompt=()=>{ const cb=$('#aiRevUse'), l=G.revChip||[]; if(!cb||!cb.check
   return `\n\nWHAT THE COACH LEARNED FROM RECENT PRACTICES (newest first). Use it: keep drills that worked (the same drill or one like it), do not repeat drills that did not work, make too-easy drills harder and too-hard drills easier, and give time to what the coach wants to work on next.\n- `+l.map(revSummary).join('\n- '); };
 
 /* ---------------- Plans panel row and menus ---------------- */
-// Under This plan's total: the review, or a button to add one once the practice was run.
-G.hooks.drawer.push(()=>{ const tm=$('#totalMin'); if(!tm||!G.plan) return; let el=$('#revRow'); if(!el){ el=document.createElement('div'); el.id='revRow'; tm.after(el); }
+// Under the practice's total: the review, or a button to add one once the practice was run.
+G.hooks.drawer.push(()=>{ const tm=$('#totalMin'); if(!tm||!G.plan) return; let el=$('#revRow'); if(!el){ el=document.createElement('div'); el.id='revRow'; tm.parentNode.after(el); }
   const p=G.plan, r=p.review, c=revCounts(r), ov=r&&ovOf(r.overall);
   el.hidden=!(r||(p.ranAt&&canEdit()));
   el.innerHTML=r?`<button class="revsum" data-act="revOpen" title="Edit the review"><span aria-hidden="true">📝</span><span>${ov?ov[1]+' '+ov[2]:'Reviewed'}${c.up?' · '+c.up+' 👍':''}${c.down?' · '+c.down+' 👎':''}${c.easy+c.hard?' · '+(c.easy+c.hard)+' to adjust':''}</span></button>${canEdit()?'<button class="sm" data-act="revNext" title="A copy that keeps what worked and fixes the rest">📄 Next practice</button>':''}`
@@ -9191,19 +9274,17 @@ function pbRenderList(){ const box=$('#pbList'); if(!box||!isBook(G.plan)) retur
   $('#pbChips').innerHTML=['',...tags].map(t=>`<button class="tag ${G.pbTag===t?'on':''}" data-act="pbFilter" data-v="${esc(t)}">${t?esc(t):'All'}</button>`).join('');
   const list=pbShown(), groups=new Map();
   for(const d of list){ const f=(d.formation||'').trim()||'Other'; if(!groups.has(f)) groups.set(f,[]); groups.get(f).push(d); }
-  box.innerHTML=list.length?[...groups].map(([f,ps])=>`<div class="pbg"><h4><span>${esc(f)}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>${ps.map(d=>`<div class="pbi ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="pbOpen" data-id="${d.id}">${playMini(d)}<div class="t"><b>${esc(d.name)}</b><small>${esc(pbTagsOf(d).join(' · ')||'No tags')}</small></div>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</div>`).join('')}</div>`).join('')
+  box.innerHTML=list.length?[...groups].map(([f,ps])=>`<div class="pbg"><h4><span>${esc(f)}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>${ps.map(d=>`<div class="pbi ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="pbOpen" data-id="${d.id}">${playMini(d)}<div class="t"><b>${esc(d.name)}</b><small>${esc(pbTagsOf(d).join(' · ')||'No tags')}</small></div>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}<button class="goin" data-act="drillInfo" data-id="${d.id}" aria-label="Details of ${esc(d.name||'Play')}" title="Call, formation, tags and notes">${GO_ICON}</button></div>`).join('')}</div>`).join('')
     :`<p class="pbempty">No plays match. Clear the search or pick All.</p>`;
   if((PLAYBOOK.pack||[]).length&&!G.pbQ&&!G.pbTag) box.insertAdjacentHTML('beforeend',`<button class="btn pbpackbtn" data-act="pbPack" style="margin-top:10px"><b>📚 Play pack</b><span>${PLAYBOOK.pack.length} ready-made plays and playbooks by age</span></button>`); }
 
 function pbRenderPanel(){
   const book=isBook(G.plan), ed=G.editMode&&!G.run;
   document.querySelectorAll('.pbtabs button').forEach(b=>{ const on=(b.dataset.v==='book')===book; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
-  const lab=document.querySelector('[data-sec="drill"] .csh span:nth-child(2)'); if(lab) lab.textContent=book?'This play':'This drill';
   for(const [act,dr,pl] of [['dupDrill','Duplicate drill','Duplicate play'],['delDrill','Delete drill','Delete play'],['clearDrill','🧹 Clear drill','🧹 Clear play']]){ const b=document.querySelector(`[data-sec="drill"] [data-act="${act}"]`); if(b) b.textContent=book?pl:dr; }
   const chip=$('#pbChip');
   if(book){ $('#title').textContent=SPORT.emoji+' Playbook';
     $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join('');
-    const sum=$('#sumDrill'); if(sum) sum.textContent=G.drill.name||'Play';
     pbRenderList(); pbRenderPlayBox(ed);
     chip.hidden=false; chip.innerHTML=`<b>${esc(G.drill.name||'Play')}</b>${G.drill.call?`<code>${esc(G.drill.call)}</code>`:''}${esc([...new Set([G.drill.formation,pbTagsOf(G.drill)[0]].filter(Boolean))].filter((t,i,a)=>!a.some((u,j)=>j!==i&&u.includes(t))).join(' · '))}`; }
   else { pbRenderLinkBox(ed); const ps=linkedPlays(G.drill); chip.hidden=!ps.length;
@@ -9244,7 +9325,7 @@ function pbOpenNew(){
   openModal(`<h3>＋ New play</h3>${pack.length?`<button class="btn pbpackbtn" data-act="pbPack"><b>📚 Play pack</b><span>${pack.length} ready-made plays${(PLAYBOOK.books||[]).length?', and playbooks by age':''}. Add one or a whole set.</span></button>`:''}
    ${sides.length>1?`<div class="pbseg">${sides.map(([s,l])=>`<button class="${side===s?'on':''}" data-act="pbSide" data-v="${s}">${l}</button>`).join('')}</div>`:''}
    <div class="pbsub">Start from a formation</div>${grid}<div class="fgrid">${side==='offense'?custom.map((f,i)=>card(f,i,true)).join(''):''}<button class="fcard" data-act="pbForm" data-v="blank" style="min-height:90px">Blank ${TERM.surface}</button></div>
-   ${side==='offense'&&!custom.length?`<p class="note" style="margin-top:0">Your own formations show here too: line players up, then tap <b>💾 Save formation</b> under This play.</p>`:''}
+   ${side==='offense'&&!custom.length?`<p class="note" style="margin-top:0">Your own formations show here too: line players up, then tap <b>💾 Save formation</b> on the play's screen (its ›).</p>`:''}
    <div class="pbsub">Or let AI draw it</div><div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="pbAI">✨ Describe or 📷 photo of a play</button></div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 
@@ -9363,7 +9444,7 @@ Object.assign(ACT,{
   runStart:(b,e)=>{ if(isBook(G.plan)){ if(pbPracHidden()){ toast(`Show the ${PLAYBOOK.practiceLabel||'Plans'} tab in Settings → Look to run a practice`); return; } pbGoPractice(); renderAll(); } return pbRunStart0(b,e); },
   print:(b,e)=>isBook(G.plan)?pbOpenPrint():pbPrintPlan0(b,e),
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest&&e.target.closest('.pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
 
 /* ---------- shared/planner/exchange.js ---------- */
 // 🌐 Drill exchange: coaches share drills with every coach and copy drills others shared.
@@ -9443,7 +9524,7 @@ function exRenderList(failed){ const box=$('#exList'); if(!box) return; const f=
   const c=$('#exCount');
   if(!EXS.list&&!all.length){ c.textContent=''; box.innerHTML=`<p class="note">${failed?'The exchange could not load. Check the internet connection and tap ↻ Reload.':'Loading the exchange…'}</p>`; return; }
   c.textContent=`${all.length} drill${all.length===1?'':'s'}${EXS.list&&EXS.list.updated?' · updated '+fmtDate(EXS.list.updated.slice(0,10)):''}${failed?' · offline copy':''}`;
-  if(!all.length){ box.innerHTML=`<div class="exEmpty"><b>No drills yet.</b><br>Be the first: open a drill you like, then ☰ → This drill → 🌐 Share to exchange.</div>`; return; }
+  if(!all.length){ box.innerHTML=`<div class="exEmpty"><b>No drills yet.</b><br>Be the first: open a drill you like, then ☰ → the drill’s › → More → 🌐 Share to exchange.</div>`; return; }
   if(!xs.length){ box.innerHTML=`<p class="note">No drills match. Try another age or skill.</p>`; return; }
   box.innerHTML=`<div class="exGrid">${xs.slice(0,EXS.shown).map(x=>`<button class="exCard" data-act="exView" data-id="${esc(x.id)}">${exSvg(x)}<span class="ci"><b>${esc(x.d.n)}${x.pick?'<span class="exPick">⭐ Pick</span>':''}${mine.has(x.id)?'<span class="exPick exYours">Yours</span>':''}</b><small>${+x.d.m||0} min · ${EX_AREA[x.d.v]||''} · ${exAges(x)}</small><small>${exBy(x)}</small><span class="tagrow">${(x.tags||[]).map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</span></span></button>`).join('')}</div>`
    +(xs.length>EXS.shown?`<div class="row" style="justify-content:center"><button class="btn" data-act="exMore">Show more (${xs.length-EXS.shown})</button></div>`:''); }
@@ -9586,7 +9667,7 @@ function exAdmSet(kind,id){ const a=EXS.adm; if(!a) return;
   else if(kind==='pick'){ const x=EXS.list.drills.find(e=>e.id===id); const now=a.pick[id]??!!(x&&x.pick); a.pick[id]=!now; if(x&&!!x.pick===a.pick[id]) delete a.pick[id]; }
   const sc=$('.mcard')?$('.mcard').scrollTop:0; exAdmin(); const mc=$('.mcard'); if(mc) mc.scrollTop=sc; }
 
-/* ---- wiring: actions, the library button, ⋯ → Share a drill, ☰ → This drill ---- */
+/* ---- wiring: actions, the library button, ⋯ → Share a drill, the drill's screen ---- */
 Object.assign(ACT,{
   library:()=>exMineTab(),
   exTab:b=>b.dataset.v==='mine'?exMineTab():exBrowse(),
@@ -12568,7 +12649,7 @@ setTimeout(()=>maybeAsk(),2600); // after the splash (2.2 s)
 window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,maybeAsk};
 
 /* ---------- hockey/src/signal3d.js ---------- */
-// 🦓 The officials' signals on the 3D ice: the real referees and linesmen (official-real3d.js) give all 28 signals with their own
+// 🦓 The officials' signals on the 3D ice: the real referees and linesmen (official-real3d.js) give all 29 signals with their own
 // arms, wrists and hands, standing or skating. "Show me the call" uses it (show3d.js); so can any code, with sgGive(id, signal).
 //
 // SG_POSE holds each signal as key frames over one second-ish clip (u 0 to 1): where each hand is, where its fingers (f) and
@@ -12587,12 +12668,13 @@ const chg=a=>{ const r=.2,c=[.92,.3]; const P=(q,s)=>FI(c[0]+Math.cos(q)*r,c[1]+
 // tap: a pose held (from p0 at t0 to it at t1). rep: a to b, n times.
 const tap=(p,o={})=>o.p0?[[0,both(BY)],[(o.t0-.05),o.p0],[o.t0,o.p0],[o.t1,p],[.8,p],[1,both(BY)]]:[[0,both(BY)],[.3,p],[.8,p],[1,both(BY)]];
 const rep=(a,b,n)=>n===1?[[0,both(BY)],[.15,a],[.2,a],[.36,b],[.8,b],[1,both(BY)]]:[[0,both(BY)],[.15,a],[.17,a],[.28,b],[.33,b],[.44,a],[.46,a],[.57,b],[.8,b],[1,both(BY)]];
-const WH=H([.74,.8,.2],[-.2,.85,-.3],[-1,0,-.4],.8,[.1,-1,.7]), PALM=H([.86,.1,.3],[.45,.8,-.05],[0,0,-1],-1,[-.2,-.8,.7]), FORE=H([.84,.34,.02],[0,0,-1],[0,-1,0],-1,[0,-.2,1]), EL=FI(.62,1.3,.78,{f:[-.05,1,-.05],n:[-.3,0,-1],pole:[.6,-1,.1]}), RW=FI(.98,.38,.12,{f:[.15,.8,-.6],n:[-1,.2,-.3],pole:[-.2,-1,.7]}), SL=H([1.5,.3,.3],[1,.0,-.06],[0,-.3,-1],1,[-.3,-1,.3]), SP=(x,y)=>FI(x,y,.24,{f:[1,.08,-.1],n:[0,-.6,-1],pole:[-.6,-.8,.5]});
+// RY: the whistle in the hand, ready in front of the chest. WH: at the mouth, to blow it.
+const RY=H([.76,.22,.2],[-.1,.8,-.6],[-1,0,-.4],.8,[.1,-1,.7]), WH=H([.74,.8,.2],[-.2,.85,-.3],[-1,0,-.4],.8,[.1,-1,.7]), PALM=H([.86,.1,.3],[.45,.8,-.05],[0,0,-1],-1,[-.2,-.8,.7]), FORE=H([.84,.34,.02],[0,0,-1],[0,-1,0],-1,[0,-.2,1]), EL=FI(.62,1.3,.78,{f:[-.05,1,-.05],n:[-.3,0,-1],pole:[.6,-1,.1]}), RW=FI(.98,.38,.12,{f:[.15,.8,-.6],n:[-1,.2,-.3],pole:[-.2,-1,.7]}), SL=H([1.5,.3,.3],[1,.0,-.06],[0,-.3,-1],1,[-.3,-1,.3]), SP=(x,y)=>FI(x,y,.24,{f:[1,.08,-.1],n:[0,-.6,-1],pole:[-.6,-.8,.5]});
 const K0={R:H([0,0,0],[.25,-1,-.1],[-1,-.25,0],-.6,[-.8,.1,.8]),L:ML(BY)}, KB={low:.5,lean:-.42};
 // Hooking, like pulling a rope: one hand in front of the other, one pull to the stomach.
 const RP=(x,y,z,pole)=>FI(x,y,z,{f:[1,.1,-.1],n:[0,.25,-1],pole}), RO=[pair(RP(1.12,.02,.12,[-.3,-1,.35]),RP(1.74,.1,.08,[-.3,-1,.35])),pair(RP(.5,-.46,.2,[-1,-.3,.35]),RP(1.04,-.38,.1,[-1,-.3,.35]))];
-// Tripping: the hand flat, on edge and in line with the arm, one sweep from front to back past the knee.
-const TR=(()=>{ const k=(f,kn,pole,lean)=>({R:H([0,0,0],f,[0,0,-1],-1,pole),L:ML(BY),low:.16,lean,kn}), a=k([.62,-1,0],[1.45,.85,.3],[-.5,.1,.9],-.08), b=k([0,-1,0],[.15,.3,.35],[-.6,.1,.9],-.09), c=k([-.62,-1,0],[-1.35,.85,.35],[-.7,.1,.8],-.07); return [[0,both(BY)],[.24,a],[.38,b],[.52,c],[.8,c],[1,both(BY)]]; })();
+// Tripping: the flat hand comes in from the front, strikes the side of the knee and follows through once.
+const TR=(()=>{ const k=(f,kn,pole,lean)=>({R:H([0,0,0],f,[0,0,-1],-1,pole),L:ML(BY),low:.34,lean,kn}), a=k([.5,-1,-.1],[.85,.5,.6],[-.5,.1,.9],-1), b=k([.1,-1,-.12],[.08,.05,.2],[-.6,.1,.9],-1.08), c=k([-.55,-1,0],[-.85,.3,.34],[-.7,.1,.8],-1); return [[0,both(BY)],[.22,a],[.28,a],[.4,b],[.54,c],[.8,c],[1,both(BY)]]; })();
 const S={
  washout:{a:14,keys:[[0,both(BY)],[.16,both(H([.72,.05,-.16],[.35,-.25,-1],[-.2,-1,0],-1,[-.2,-.8,.8]))],[.24,both(H([.72,.05,-.16],[.35,-.25,-1],[-.2,-1,0],-1,[-.2,-.8,.8]))],[.42,both(H([.12,.93,2.5],[.0,0,1],[0,-1,0],-1,[-.6,-.7,0]))],[.8,both(H([.12,.93,2.5],[.0,0,1],[0,-1,0],-1,[-.6,-.7,0]))],[1,both(BY)]]},
  icing:{a:18,keys:[[0,both(BY)],[.32,pair(H([.76,.42,-.1],[-.3,.28,-1],[-1,0,.2],-.5,[.25,-.8,.7]),H([.6,.24,-.05],[-.35,.1,-1],[-1,0,.2],-.5,[.25,-.8,.7]))],[.82,pair(H([.76,.42,-.1],[-.3,.28,-1],[-1,0,.2],-.5,[.25,-.8,.7]),H([.6,.24,-.05],[-.35,.1,-1],[-1,0,.2],-.5,[.25,-.8,.7]))],[1,both(BY)]]},
@@ -12602,7 +12684,7 @@ const S={
  highstick:{a:-14,keys:tap(pair(H([.6,1.2,-.72],[.2,.45,-1],[-1,0,-.2],1,[.7,-1,.3]),FI(.45,1.56,.86,{f:[.25,.35,-1],n:[-1,0,-.2],pole:[-.1,-.3,1]})))},
  offside:{a:16,keys:[[0,both(BY)],[.14,pair(BY,WH)],[.3,pair(BY,WH)],[.46,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),WH)],[.84,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[1,both(BY)]]},
  stopup:{a:12,keys:[[0,both(BY)],[.16,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),BY)],[.3,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[.84,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[1,both(BY)]]},
- delayed:{a:12,keys:tap(pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH))},
+ delayed:{a:12,keys:tap(pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),RY))},
  goal:{a:52,keys:tap(pair(H([1.5,-.3,.7],[.85,-.5,.1],[-.2,-.3,-1],-1,[-.5,-.8,.3]),WH),{p0:pair(H([.75,-.1,.6],[.6,-.3,-.2],[0,-.3,-1],0,[-.8,-.5,.5]),WH),t0:.22,t1:.36})},
  handpass:{a:50,keys:tap(pair(H([1.5,.3,.66],[1,.35,0],[-.35,1,0],-1,[-.6,-.8,.2]),BY),{p0:pair(H([-.35,-.8,.72],[-.35,-1,0],[1,-.3,0],-1,[-1,.1,.2]),BY),t0:.2,t1:.42})},
  boarding:{a:22,keys:rep(pair(H([.7,.32,.95],[.25,0,-1],[-1,0,-.2],1,[-.3,-.6,.8]),PALM),pair(H([.88,.32,.2],[.15,0,-1],[-1,0,-.2],1,[-.1,-.6,.9]),PALM),1)},
@@ -12626,9 +12708,10 @@ const S={
  penshot:{a:12,keys:tap(pair(H([.2,2.42,-.05],[0,.8,-.6],[1,0,0],1,[.1,.1,1]),H([.02,2.4,-.05],[0,.8,-.6],[1,0,0],1,[.1,.1,1])))}
 };
 // Offside in two parts, the hand-off, and the referee's names for three of them (the clips differ, not the move).
-S.offline={keys:[[0,both(BY)],[.12,pair(BY,WH)],[.22,pair(BY,WH)],[.38,pair(H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]),WH)],[.84,pair(H([2.05,.12,.5],[1,-.12,.05],[-.1,-.4,-1],-1,[-.5,-.8,.3]),WH)],[1,both(BY)]]};
 S.offspot={keys:[[0,both(BY)],[.12,both(BY)],[.3,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[.84,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[1,both(BY)]]};
 S.give={keys:[[0,both(BY)],[.18,pair(H([1.62,-.12,.3],[1,-.05,-.1],[0,.2,-1],.35,[-.4,-1,.3]),BY)],[.84,pair(H([1.62,-.12,.3],[1,-.05,-.1],[0,.2,-1],.35,[-.4,-1,.3]),BY)],[1,both(BY)]]};
+// The release: out to the side and diagonally down. It is given with the arm closest to center ice, so there is one for each arm (release.js).
+S.release={keys:[[0,both(BY)],[.1,pair(H([.8,.22,.32],[.1,-.15,-1],[-.3,-1,0],-1,[-.2,-.8,.7]),BY)],[.13,pair(H([.8,.22,.32],[.1,-.15,-1],[-.3,-1,0],-1,[-.2,-.8,.7]),BY)],[.3,pair(H([.3,.02,2.2],[.12,-.5,.86],[.1,-.86,-.5],-1,[-.6,-.7,0]),BY)],[.8,pair(H([.3,.02,2.2],[.12,-.5,.86],[.1,-.86,-.5],-1,[-.6,-.7,0]),BY)],[1,both(BY)]]}; S.releaseL={keys:S.release.keys.map(([t,p])=>[t,{R:ML(p.L),L:ML(p.R)}])};
 S.say={keys:[[0,both(BY)],[1,both(BY)]]}; // no signal: turn to someone and speak
 S.armref=S.delayed; S.washref=S.washout; S.stopref=S.stopup;
 return S; })();
@@ -12710,10 +12793,9 @@ function o3Lines(on){ if(!!V3.noLines!==!on){ V3.noLines=!on; V3.texDirty=V3.dir
 function o3Stop(){ V3.offShow=null; o3Lines(true); O3.ev=null; O3.shot=null; O3.hand=null; O3.free=false; V3.hide=null; sgStop(); V3.dirty=V3.moving=true; }
 function o3Event(e,spots){ V3.offShow=e.drop?{[e.drop.id]:'drop'}:null; /* the one with the puck gets set for the face-off */ O3.ev=e; O3.spots=spots; O3.t0=sgNow(); V3.dirty=V3.moving=true; const o=e.o; if(!o){ sgStop(); O3.shot=e.wide&&(e.also||[]).length?{e,o:e.also[0]}:null; V3.hide=null; return; }
   const all=G.drill.objects.filter(x=>x.type==='ref'||x.type==='linesman'), sg=e.sig, spot=e.to||spots[0]; let head;
-  if(sg==='offline') head=Math.atan2(v3Z(42.5)-oxPos(o).z,v3X(125)-oxPos(o).x); // along the blue line, across the ice
-  else if((sg==='offspot'||sg==='offside')&&spot) head=oxDir(o,spot)-75*Math.PI/180; // the right arm points out to the side
+  if((sg==='offspot'||sg==='offside')&&spot) head=oxDir(o,spot)-75*Math.PI/180; // the right arm points out to the side
   else if(e.to) head=oxDir(o,e.to)+(sg==='goal'?-.42:0); else if(e.big) head=Math.PI/2; else if(e.mark&&e.hold){ const m=oxPos(e.mark), q=oxPos(o); head=Math.atan2(m.z-q.z,m.x-q.x); }
-  if(/washref|washout|offline|offside|offspot|^goal$/.test(sg||'')&&!e.keep) for(const x of all) if(x!==o) sgGive(x.id,null); // the call is made: the other arm comes down (keep: at its own moment)
+  if(/washref|washout|offside|offspot|^goal$/.test(sg||'')&&!e.keep) for(const x of all) if(x!==o) sgGive(x.id,null); // the call is made: the other arm comes down (keep: at its own moment)
   if(e.give) for(const x of [o,...(e.also||[])]) sgGive(x.id,'give',{loop:false}); else if(!e.same) sgGive(o.id,sg||null,{loop:!!(e.big||e.hold&&!e.peek||e.loop),head}); // same: the arm is up already
   O3.shot=!(e.stop||e.w||e.hold||e.loop||e.cam||e.big||e.wide||sg==='offspot'||sg==='say'||e.give)?null:{e,o,head}; O3.cut=!!O3.shot; if(!O3.shot) V3.hide=null; }
 
@@ -12721,13 +12803,13 @@ function o3Event(e,spots){ V3.offShow=e.drop?{[e.drop.id]:'drop'}:null; /* the o
 // What to look at and from which side, worked out again on every frame because the official may be skating.
 function oxShot(s){ const e=s.e, low=/kneeing|tripping/.test(e.sig||''), p=oxPos(s.o), h=s.head??oxHead(s.o), pts=[p]; let az=h-.45, phi=1.32;
   const at=e.to||O3.spots[0];
-  if(e.sig==='offspot'&&at){ const q={x:v3X(at[0]),z:v3Z(at[1])}, d=Math.hypot(q.x-p.x,q.z-p.z); if(d<75){ pts.push(q); phi=1.12; const a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; az=Math.sin(a)>0?a:a+Math.PI; } else { const b=V3.objs.get(s.o.id); az=(b?-b.g.rotation.y:h)-.35; } } // far away: from the front, so the arm shows
+  if(/^off(spot|side)$/.test(e.sig||'')&&at){ const q={x:v3X(at[0]),z:v3Z(at[1])}, d=Math.hypot(q.x-p.x,q.z-p.z); if(d<75){ pts.push(q); phi=1.12; const a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; az=Math.sin(a)>0?a:a+Math.PI; } else { const b=V3.objs.get(s.o.id); az=(b?-b.g.rotation.y:h)-.35; } } // far away: from the front, so the arm shows
   else if(e.wide){ az=Math.PI/2; phi=1; for(const x of e.also||[]) pts.push(oxPos(x)); for(const q of O3.spots.slice(0,1)) pts.push({x:v3X(q[0]),z:v3Z(q[1])}); }
   else if(e.big){ az=h+sgSide(e.sig)*.8; phi=1.42; } else if(e.follow){ az=Math.PI/2; phi=1.2; }
   else if(e.hold&&e.mark){ const q=oxPos(e.mark), a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; pts.push(q); phi=1.25; az=Math.sin(a)>0?a:a+Math.PI; }
   else if(e.give||e.pair){ for(const x of e.also||[]){ const q=oxPos(x); if(Math.hypot(q.x-p.x,q.z-p.z)<34) pts.push(q); } az=pts.length>1?Math.PI/2:Math.atan2(Math.sin(h)+1,Math.cos(h)); phi=1.25; } // alone: partly from the front, to see the arms
   const xs=pts.map(q=>q.x), zs=pts.map(q=>q.z), c={x:(Math.min(...xs)+Math.max(...xs))/2,y:e.big?(low?3.5:5.1):4.5,z:(Math.min(...zs)+Math.max(...zs))/2}, sx=-Math.sin(az), sz=Math.cos(az); let W=0, D=0; for(const q of pts){ const dx=q.x-c.x, dz=q.z-c.z; W=Math.max(W,Math.abs(dx*sx+dz*sz)); D=Math.max(D,dx*Math.cos(az)+dz*Math.sin(az)); }
-  const vf=V3.cam.fov*Math.PI/360, hf=Math.atan(Math.tan(vf)*V3.cam.aspect), r=Math.max((e.big?(low?4.1:3):4.6)/Math.tan(vf),(W+3.4)/Math.tan(hf))+D*(e.wide?1.7:1), ph=Math.sin(phi), eye={x:c.x+r*ph*Math.cos(az),y:c.y+r*Math.cos(phi),z:c.z+r*ph*Math.sin(az)};
+  const vf=V3.cam.fov*Math.PI/360, hf=Math.atan(Math.tan(vf)*V3.cam.aspect), r=Math.max((e.big?(low?4.1:3):4.6)/Math.tan(vf),(W+3.4)/Math.tan(hf))+D*(e.wide?(e.far||1.7):1), ph=Math.sin(phi), eye={x:c.x+r*ph*Math.cos(az),y:c.y+r*Math.cos(phi),z:c.z+r*ph*Math.sin(az)};
   if(V3.cam.aspect>.8&&!e.wide){ eye.x=Math.max(-97,Math.min(97,eye.x)); eye.z=Math.max(-41,Math.min(41,eye.z)); /* inside the glass */ }
   return {eye,aim:c}; }
 // A close shot hides whoever stands between the camera and the officials it shows.
@@ -12746,13 +12828,12 @@ ACT.ofWide=o3Wide;
 /* ---------------- on the ice ---------------- */
 function oxMat(c){ return new V3.T.MeshBasicMaterial({color:c,transparent:true,opacity:.8,depthWrite:false,side:2}); }
 function oxMarks(){ const T=V3.T; if(O3.mk&&O3.mk.g.parent) return O3.mk; const g=new T.Group(), flat=(geo,c,y)=>{ const m=new T.Mesh(geo,oxMat(c)); m.rotation.x=-Math.PI/2; m.position.y=y; m.visible=false; m.renderOrder=2; g.add(m); return m; };
-  const M={g,line:flat(new T.PlaneGeometry(2.6,83),'#f97316',.07),who:flat(new T.RingGeometry(2.3,2.75,48),'#f97316',.08),also:[0,1,2].map(()=>flat(new T.RingGeometry(2.3,2.6,48),'#f97316',.08)),foul:flat(new T.RingGeometry(2.4,3,48),'#dc2626',.08),
+  const M={g,who:flat(new T.RingGeometry(2.3,2.75,48),'#f97316',.08),also:[0,1,2].map(()=>flat(new T.RingGeometry(2.3,2.6,48),'#f97316',.08)),foul:flat(new T.RingGeometry(2.4,3,48),'#dc2626',.08),
     spots:[0,1].map(()=>[flat(new T.CircleGeometry(4.2,48),'#16a34a',.075),flat(new T.RingGeometry(4,4.8,48),'#16a34a',.085)]),dash:Array.from({length:14},()=>flat(new T.PlaneGeometry(2.4,.55),'#f97316',.08)),waves:[0,1,2].map(()=>flat(new T.RingGeometry(.94,1,48),'#f97316',.09))};
   M.spots.forEach(q=>q[0].material.opacity=.3); V3.scene.add(g); return O3.mk=M; }
 const oxPut=(m,p,on=true)=>{ m.visible=!!(on&&p); if(p) { m.position.x=p.x; m.position.z=p.z; } };
 function oxFrame(F){ if(!O3.ev&&!O3.mk) return; const M=oxMarks(), e=O3.ev, now=sgNow(), pulse=.55+.3*Math.sin(now*4.5); M.g.visible=!!(e&&F); if(!M.g.visible) return;
   oxPut(M.who,e.o&&oxPos(e.o)); M.also.forEach((m,i)=>oxPut(m,e.also&&e.also[i]&&oxPos(e.also[i]))); oxPut(M.foul,e.mark&&oxPos(e.mark));
-  M.line.visible=!!e.line; M.line.position.x=v3X(125); M.line.material.opacity=pulse*.75;
   M.spots.forEach((q,i)=>{ const p=e.spot&&O3.spots[i], w=p&&{x:v3X(p[0]),z:v3Z(p[1])}; oxPut(q[0],w); oxPut(q[1],w); q[1].material.opacity=pulse+.1; });
   { const p=e.point&&(e.to||O3.spots[0]), a=e.o&&oxPos(e.o), b=p&&{x:v3X(p[0]),z:v3Z(p[1])}, L=p?Math.hypot(b.x-a.x,b.z-a.z):0, n=p?Math.min(M.dash.length,Math.floor((L-9)/4)):0; M.dash.forEach((m,i)=>{ m.visible=i<n; if(i<n){ const k=(3.6+i*4)/L; m.position.x=a.x+(b.x-a.x)*k; m.position.z=a.z+(b.z-a.z)*k; m.rotation.z=-Math.atan2(b.z-a.z,b.x-a.x); m.material.opacity=.45+.4*Math.max(0,Math.sin(now*5-i*.7)); } }); }
   { const t=now-O3.t0; M.waves.forEach((m,i)=>{ const k=(t-i*.16)/.8, on=e.w&&k>0&&k<1; oxPut(m,e.o&&oxPos(e.o),on); if(on){ const r=3+k*7; m.scale.set(r,r,1); m.material.opacity=.8*(1-k); } }); }
@@ -12760,6 +12841,42 @@ function oxFrame(F){ if(!O3.ev&&!O3.mk) return; const M=oxMarks(), e=O3.ev, now=
   if(O3.hand&&G.A){ const h=O3.hand(G.A), pk=h&&V3.objs.get(h.puck), a=h&&V3.objs.get(h.a), b=h&&h.b&&V3.objs.get(h.b); if(pk&&a&&a.arms){ const q=V3.offPuckAt(a); if(b&&b.arms) q.lerp(V3.offPuckAt(b),h.k); pk.g.position.set(q.x,q.y-.14*pk.g.scale.y,q.z); } }
   V3.moving=true; }
 { const was=SCENE3D.frame; SCENE3D.frame=F=>{ if(was) was(F); oxFrame(F); }; }
+
+/* ---------- hockey/src/release.js ---------- */
+// 🫱 The release signal (USA Hockey Basic Officials Manual 2025, pages 24 and 37). The linesman who dropped the puck in an end zone,
+// or waved off an icing, skates backward to just outside the blue line. Once there: one motion out to the side and diagonally down,
+// with the arm closest to center ice. It tells the partner that the line is covered, and the partner backs into the neutral zone.
+//
+// Nothing is saved for it. It is read from how the linesmen move, so a drill of your own gets it too: one linesman comes from deep in
+// the zone to just outside the blue line, and in the next step the other one leaves that blue line toward the red line.
+
+const RL_EARLY=.35, RL_HOLD=1.9; // seconds: it starts just before the linesman is there, and lasts this far into the next step
+// Where each linesman is as a step starts: d is the distance from the red line, side the end of the rink.
+const rlAt=(st,id)=>{ const p=st&&st.startPos[id]; return p&&{x:p.x,y:p.y,d:Math.abs(p.x-100),side:Math.sign(p.x-100)}; };
+// [{id, partner, step (the partner's), arm, y}] for a built timeline.
+function releasesOf(steps){ const lin=G.drill.objects.filter(o=>o.type==='linesman'), out=[]; if(lin.length<2) return out;
+  for(let k=1;k<steps.length;k++) for(const a of lin){ const p=rlAt(steps[k],a.id), was=[rlAt(steps[k-1],a.id),rlAt(steps[k-2],a.id)];
+    if(!p||p.d<20||p.d>25||Math.min(p.y,85-p.y)>12||!was.some(q=>q&&q.side===p.side&&q.d>45)||!(was[0].d>p.d+8)) continue; // set, just outside the line, from deep
+    for(const b of lin){ if(b===a) continue; const q=rlAt(steps[k],b.id), tr=steps[k].tracks.find(t=>t.actor===b.id), e=tr&&tr.S.pts[tr.S.pts.length-1]; // the partner has held the line until now
+      if(!q||q.side!==p.side||q.d<20||q.d>34||!e||Math.abs(e.x-100)>q.d-6||(e.x-100)*p.side<-2) continue;
+      // He faces across the ice from his boards, so center ice is on his right or on his left.
+      out.push({id:a.id,partner:b.id,step:k,y:p.y,arm:(p.y<42.5)===(p.side>0)?'release':'releaseL'}); break; } }
+  return out; }
+
+const rlG=document.createElementNS('http://www.w3.org/2000/svg','g'); rlG.id='ofRelease'; rlG.setAttribute('pointer-events','none'); world.append(rlG);
+let rlFor=null, rlList=[], rlOn=null;
+const rlOff=()=>{ if(rlOn){ sgGive(rlOn.id,null); rlOn=null; } if(rlG.firstChild) rlG.innerHTML=''; };
+// On the flat rink: a ring around him, an arrow toward center ice, and the word.
+function rlDraw(r){ const p=G.frame.pos[r.id]; if(!p) return; const s=p.x>100?-1:1, up=p.y<42.5?1:-1,
+    at=G.rot?`${p.x-s*7.5} ${p.y+up*4}`:`${p.x} ${p.y+up*8}`; // a tall phone turns the rink: the word goes behind him, clear of the caption
+  rlG.innerHTML=`<circle cx="${p.x}" cy="${p.y}" r="4.1" fill="none" stroke="#f97316" stroke-width="1.2"/><path d="M${p.x+s*4.8} ${p.y}h${s*6}m${-s*2.4} -2.2l${s*2.4} 2.2l${-s*2.4} 2.2" fill="none" stroke="#f97316" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(${at}) rotate(${-G.rot||0})"><text text-anchor="middle" dominant-baseline="central" font-size="4.2" font-weight="800" fill="#c2410c" stroke="#fff" stroke-width="1" paint-order="stroke">Release</text></g>`; }
+G.hooks.frame.push(()=>{ const A=G.A; if(!A||!A.steps){ rlFor=null; return rlOff(); }
+  if(rlFor!==A.steps){ rlOff(); rlFor=A.steps; rlList=releasesOf(A.steps); }
+  const now=rlList.find(r=>{ if(A.si===r.step) return A.t<RL_HOLD; if(A.si!==r.step-1) return false; const tr=A.steps[A.si].tracks.find(t=>t.actor===r.id); return !!tr&&A.t>tr.dur-RL_EARLY; });
+  if(!now) return rlOff();
+  if(o3On()||G.cam==='3d'){ if(rlG.firstChild) rlG.innerHTML=''; if(rlOn!==now){ rlOff(); rlOn=now; sgGive(now.id,now.arm,{head:now.y<42.5?Math.PI/2:-Math.PI/2}); } }
+  else rlDraw(now); });
+(G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset'){ rlFor=null; rlOff(); } }); // stopped, or another drill
 
 /* ---------- hockey/src/showcall.js ---------- */
 // 👁 Show me the call, the second way to use a make-the-call play: nothing is asked. The play runs, the right official
@@ -12778,12 +12895,11 @@ const ofClear=()=>{ ofLay.innerHTML=''; };
 const ofSpotH=(p,c='#16a34a')=>`<circle class="ofpulse" cx="${p[0]}" cy="${p[1]}" r="5" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="1.3"/><circle cx="${p[0]}" cy="${p[1]}" r="1.5" fill="${c}"/>`;
 function ofDrawSpots(right,wrong){ ofLay.innerHTML=(right||[]).map(p=>ofSpotH(p)).join('')+(wrong?`<path d="M${wrong[0]-2.6} ${wrong[1]-2.6}l5.2 5.2m0 -5.2l-5.2 5.2" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/>`:''); }
 function ofMark(ev,spots){ const p=ev.o&&G.frame&&G.frame.pos[ev.o.id]; let h='';
-  if(ev.line) h+=`<path class="ofpulse" d="M125 1.5V83.5" stroke="#f97316" stroke-width="3.4" stroke-opacity=".55" stroke-linecap="round"/>`;
   for(const o of ev.also||[]){ const q=o&&G.frame&&G.frame.pos[o.id]; if(q) h+=`<circle cx="${q.x}" cy="${q.y}" r="4.1" fill="none" stroke="#f97316" stroke-width="1.2"/>`; }
   if(p){ if(ev.point) for(const s of ev.to?[ev.to]:spots.slice(0,1)){ const dx=s[0]-p.x, dy=s[1]-p.y, L=Math.hypot(dx,dy)||1; if(L>20) h+=`<path d="M${p.x+dx/L*12} ${p.y+dy/L*12}L${s[0]-dx/L*6.5} ${s[1]-dy/L*6.5}" stroke="#f97316" stroke-width="1.1" stroke-dasharray="2.4 1.8" stroke-linecap="round" fill="none"/>`; }
     h+=`<circle cx="${p.x}" cy="${p.y}" r="4.1" fill="none" stroke="#f97316" stroke-width="1.2"/>`;
     if(ev.w) h+=[6,8.4,10.8].map((r,i)=>`<circle class="oftweet" style="animation-delay:${i*.14}s" cx="${p.x}" cy="${p.y}" r="${r}" fill="none" stroke="#f97316" stroke-width="1"/>`).join('');
-    const to=ev.line?[125,42.5]:ev.icon==='🫱'&&(ev.to||ev.point&&spots[0]);
+    const to=ev.icon==='🫱'&&(ev.to||ev.point&&spots[0]);
     if(to){ const an=Math.atan2(to[1]-p.y,to[0]-p.x); h+=`<g transform="translate(${p.x+Math.cos(an)*8.4} ${p.y+Math.sin(an)*8.4}) rotate(${an*180/Math.PI}) scale(1 ${Math.cos(an)<0?-1:1})"><text text-anchor="middle" dominant-baseline="central" font-size="6.4">${ev.icon}</text></g>`; }
     else { const top=G.rot?0:(p.y<42?1:-1); h+=ofUp(p.x,p.y+(G.rot?0:top*8.2),`<text ${G.rot?'x="8.5"':''} text-anchor="middle" dominant-baseline="central" font-size="6.4">${ev.icon}</text>`); } }
   const m=ev.mark&&G.frame&&G.frame.pos[ev.mark.id]; if(m) h+=`<circle cx="${m.x}" cy="${m.y}" r="4.3" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="2 1.2"/>`+ofUp(m.x,m.y,`<g transform="translate(${G.rot?9:0} ${G.rot?0:7.6})"><rect x="-4" y="-2.6" width="8" height="5.2" rx="1.6" fill="#dc2626"/><text text-anchor="middle" dominant-baseline="central" font-size="4" font-weight="800" fill="#fff">${esc(ev.no||"")}</text></g>`);
@@ -12811,11 +12927,9 @@ function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesm
         {at:E(c.after+1),o:R,sig:c.sig,icon:'🫱',hold:4.2,mark:p,no,head:'Stop, point, say it, signal it',voice:`${col}, ${no}, ${q.name}.`,say:''},
         {at:[Math.min(c.after+1,steps.length-1),.05],o:R,icon:'',cam:1,follow:1,head:'To the penalty bench',say:'Three quick strides forward, then turn and skate backward, eyes on the players.'},
         {at:E(steps.length),o:R,sig:c.sig,icon:'🗣',stop:1,big:1,spot:1,head:'At the penalty bench: say it and signal it again',voice:`${col}, number ${no}. ${q.mins}, ${q.name}.`,say:''}]; }
-    case 'off': return [{at:line(),o:L1,sig:'offline',icon:'🫱',w:1,stop:1,line:1,head:'Whistle, and point to the blue line',say:'Offside. Linesman 1 blows it and points to the blue line.'},
-      {wait:3.2,o:L1,sig:'offspot',icon:'🫱',point:1,spot:1,head:'Then, point to the face-off spot',say:'Linesman 1 points to where the puck will be dropped.'}];
+    case 'off': return [{at:line(),o:L1,sig:'offside',icon:'🫱',w:1,stop:1,point:1,spot:1,then:ofOffed,head:'Whistle, and point to the face-off spot',say:'Offside. Linesman 1 blows it and points to where the puck will be dropped.'}];
     case 'on': return [{at:line(),o:L1,sig:'washout',icon:'👐',stop:1,head:'Washout: onside',say:'No whistle. Both arms sweep out, and play goes on.'}];
-    case 'tag': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:'offline',icon:'🫱',w:1,stop:1,line:1,head:'Whistle, and point to the blue line',say:'Offside. The arm that was up comes down and points to the blue line.'},
-      {wait:3.2,o:L1,sig:'offspot',icon:'🫱',point:1,spot:1,head:'Then, point to the face-off spot',say:'Linesman 1 points to where the puck will be dropped.'}];
+    case 'tag': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:'offside',icon:'🫱',w:1,stop:1,point:1,spot:1,then:ofOffed,head:'Whistle, and point to the face-off spot',say:'Offside. The arm that was up comes down and points to where the puck will be dropped.'}];
     case 'tagdown': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:null,pic:'👍',icon:'👍',stop:1,head:'Arm down: play on',say:'Everyone cleared at the same moment, so there is no whistle.'}];
     case 'tagstay': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:'delayed',icon:'✋',stop:1,head:'Arm stays up: play on',say:'No whistle yet. Linesman 1 keeps watching the line.'}];
     case 'ice': return [icing(),{at:late(ofWhen(steps,OF_GL)),o:L1,sig:'stopup',icon:'✋',w:1,stop:1,then:ofIced,head:'Whistle: icing',say:'The front linesman blows it as the puck crosses the goal line.'}];
@@ -12838,7 +12952,10 @@ function ofActs(c,steps,{L,end,up,shot,late,icing}){ const a=c.act, R=G.drill.ob
     case 'nogoal': return [...evs,{...w,...(a.play?{w:0}:{}),sig:a.sig||'washout',icon:a.sig?'🙅':'👐',head:a.head2?'Whistle: '+a.head2.toLowerCase():a.play?'Washout: no goal, play on':'Whistle and washout: no goal',say:a.say},...(a.spots===null||a.play?[]:[spot])];
     case 'wash': return [...evs,{at:end,o,sig:'washout',icon:'👐',stop:1,head:'Washout: play on',say:a.say}];
     case 'hold': return [...evs,{at:end,o,sig:'delayed',icon:'✋',stop:1,head:'Arm stays up: play on',say:a.say}];
-    case 'warn': return [{at:end,o,sig:'say',to:a.to,stop:1,hold:0,icon:'🗣',pic:'🗣',head:'Warn the bench',voice:a.voice,say:''}];
+    case 'eject': { const col=ofCol(a.team), C=G.drill.objects.find(p=>p.role==='C'&&p.team===a.team), l1=L('L1'), far=a.by==='L2'; // the center goes out: words only, no thumb
+      const out={o:l1,sig:'say',to:[C.x,C.y],stop:1,icon:'🗣',pic:'🗣',head:'Send the center out',voice:`${col}, you’re out.`,say:'Said once, without pointing at the player. Any teammate on the ice comes in.'};
+      return a.by?[{at:end,o:by(a.by),sig:far?'offside':'offspot',icon:'🫱',w:far?1:0,stop:1,point:1,to:a.team==='A'?OF_NETS.A:OF_NETS.B,head:`${far?'Whistle, and point':'Point, no whistle'}: ${col}’s end`,say:a.say},{...out,wait:3.2}]:[{...out,at:end}]; }
+    case 'warn': return [{at:end,o,sig:'say',to:a.to,stop:1,hold:0,icon:'🗣',pic:'🗣',head:a.head||'Warn the bench',voice:a.voice,say:''}];
     case 'foul': return [...evs,...(a.first?[{at:[end[0],Math.max(0,end[1]-1.4)],o:R,sig:'say',to:[q.o.x,q.o.y],icon:'🗣',pic:'🗣',mark:q.o,no:q.no,head:'Talk first',voice:a.first,say:'Give the player a chance to keep the puck moving.'}]:[]),
       {...w,sig:'stopup',icon:'✋',...(q?{mark:q.o,no:q.no}:{}),then:ofReport,head:a.arm&&!a.after?'One whistle':'Whistle, arm up',say:a.say||(a.soon?`${q?q.col+' '+q.no:ofCol(a.bench)} breaks the rule while ${ofCol((a.bench||a.who[0])==='A'?'B':'A')} has the puck, so the arm goes up and play goes on until ${ofCol(a.bench||a.who[0])} touches it. This play skips ahead to the whistle.`:a.bench?`${tag(o)} stops play and tells the referee, who gives the penalty.`:a.arm?`Play is over, so ${q.col} ${q.no}’s penalty is called now.`:`${q.col} ${q.no} fouls, so play stops now.`)}]; }
   return [{at:end,o:null,sig:'',icon:'',pic:'👀',stop:1,head:'No whistle, no signal: '+(/play on|let/i.test(c.opts[c.ans])?'play on':'wait'),say:a.say}]; }
@@ -12880,6 +12997,27 @@ function ofIced(s){ const A=s.A, dot=(s.c.spot||[[31,64.5]])[0], my=y=>dot[1]>42
     {at:[n+2,.05],o:L1,sig:'',give:1,icon:'🤝',pic:'🤝',spot:1,also:[L2],head:'Hand off the puck',say:'Like a handshake, right hand to right hand or left to left.'},
     {at:[n+2,1.6],o:L1,sig:'',wide:1,icon:'',pic:'⛸️',spot:1,head:'Behind the net, up to the blue line',say:`Linesman 1 keeps going and takes the far side.${two?' The second referee backs up to the blue line.':''}`},
     {at:end,o:null,drop:L2,sig:'',icon:'',pic:'✅',spot:1,stop:1,wide:1,also:crew,head:'Everyone is in position',say:`Linesman 2 has the puck. Linesman 1 is just inside the blue line on the far side.${two?' One referee is on the goal line, the other just outside the blue line.':R1?' The referee is on the goal line.':''}`});
+  animPlay(); }
+
+// After an offside whistle, the same way: one official goes to the spot and the other brings the puck. The one who blew it
+// takes the spot (officials manuals), but with three or four officials each linesman takes the face-offs in their own half,
+// so a face-off all the way back in Blue's end is Linesman 2's. Points are written for a bottom dot and flipped for a top one.
+function ofOffed(s){ const A=s.A, dot=(s.c.spot||[[120,64.5]])[0], my=y=>dot[1]>42.5?y:85-y, all=G.drill.objects, pos=G.frame.pos, lines=[], at=o=>[pos[o.id].x,pos[o.id].y], back=dot[0]<75;
+  const go=(o,step,kind,pts,sec,delay=0,x={})=>{ if(!o||lineGeom(pts.map(([x,y])=>({x,y}))).len<1) return; const l={id:'ofo'+lines.length,kind,color:'#111827',step,actor:o.id,delay,points:pts.map(([x,y])=>({x,y})),...x}; l.speed=lineGeom(l.points).len/(KIND[kind].speed*sec); lines.push(l); };
+  const L=t=>all.find(o=>o.type==='linesman'&&o.tag===t), T=L(back?'L2':'L1'), P=L(back?'L1':'L2'), R=all.find(o=>o.type==='ref'), puck=all.find(o=>o.type==='puck'), pk=at(puck), side=pk[0]<dot[0]?-1:1, hand=[dot[0]+5.2*side,my(71.5)], far=Math.hypot(pk[0]-dot[0],pk[1]-dot[1]), tn='Linesman '+T.tag.slice(1), pn='Linesman '+P.tag.slice(1);
+  if(pk[0]>189||pk[0]<11) pk[1]=Math.max(8,Math.min(77,pk[1]));
+  go(P,1,'skate',[at(P),pk],2.6,.3,{fwd:1}); go(T,1,back?'back':'skate',[at(T),[(at(T)[0]+dot[0])/2,(at(T)[1]+my(71))/2]],2.4,.3);
+  go(P,2,'carry',[pk,...(far>40?[[(pk[0]+dot[0])/2,my(76)]]:[]),hand],Math.max(2.6,Math.min(6,far/17))); go(T,2,back?'back':'skate',[[(at(T)[0]+dot[0])/2,(at(T)[1]+my(71))/2],[dot[0],my(71)]],2.4);
+  if(R) go(R,1,'skate',[at(R),back?[13,my(20.5)]:[148,my(15)]],5);
+  go(P,3,'skate',[hand,[hand[0]+6*side,my(60)],back?[70,my(8)]:[127,my(5.5)]],3.4,1.2);
+  lines.push({id:'ofop',kind:'pass',color:'#111827',step:3,actor:puck.id,delay:.1,speed:.5,points:[{x:hand[0]-2*side,y:hand[1]},{x:dot[0]+.6*side,y:my(71)}]});
+  const W=back?{A:[[28.2,64.5],[27.5,48],[27.5,81],[17,58],[18,47]],B:[[33.8,64.5],[34.5,48],[34.5,81],[66,66],[66,46]]}:{A:[[117.2,64.5],[117,47],[110,78],[100,58],[101,38]],B:[[122.8,64.5],[123,47],[130,78],[140,58],[139,38]]};
+  for(const t of ['A','B']) all.filter(o=>o.type==='player'&&o.team===t&&o.role!=='G').slice(0,5).forEach((o,i)=>{ const w=W[t][i]; go(o,1,'skate',[at(o),[w[0],my(w[1])]],5,.4+i*.25); });
+  const {n,more}=ofAdd(s,lines), end=[n+2,more[2].dur];
+  O3.hand=A=>A.si===n+1?{puck:puck.id,a:P.id}:A.si===n+2?{puck:puck.id,a:P.id,b:T.id,k:Math.max(0,Math.min(1,(A.t-.45)/.5))}:null;
+  s.evs.push({at:[n,.05],o:P,sig:'',wide:1,icon:'',pic:'⛸️',spot:1,also:[T],head:`${pn} gets the puck`,say:back?`The face-off is in ${tn}’s half, so ${tn} takes it. Both keep the players in view.`:`${tn} blew it, so ${tn} goes to the spot. Both keep the players in view.`},
+    {at:[n+2,.05],o:P,sig:'',give:1,icon:'🤝',pic:'🤝',spot:1,also:[T],head:'Hand off the puck',say:'Like a handshake, right hand to right hand or left to left.'},
+    {at:end,o:null,drop:T,sig:'',icon:'',pic:'✅',spot:1,stop:1,wide:1,far:2.3,also:[T,P,R].filter(Boolean),head:'Everyone is in position',say:`${tn} has the puck. ${pn} hustled across the ice, just inside the nearest blue line.`});
   animPlay(); }
 
 /* ---------------- running it ---------------- */
@@ -13062,12 +13200,40 @@ const OF_QUIZ=[
   ['A second puck lands on the ice, away from the play. What do you do?','Play on until it interferes',['Stop play right away','A bench minor','Stop play when Blue has the puck'],'It only stops play when it gets in the way.','632(c)'],
   ['A player drives the puck by kicking the shaft and blade of the stick. What do you do?','Stop play, no goal, face-off',['Play on','A minor','A misconduct'],'The kick shot is dangerous and never allowed.','627(c)'],
 ]],
+['Equipment','🪖',[
+  ['A skater’s helmet comes off during play. What do you do?','Stop play right away',['Play on until that team has the puck','Play on, but the skater goes to the bench','A minor penalty'],'The skater stays off until the next face-off is done.','304(e)'],
+  ['The goalkeeper’s mask comes off during play. What happens?','Stop play; the goalkeeper stays in',['Stop play; the goalkeeper must leave','Play on','A minor penalty'],'Unlike a skater, the goalkeeper does not have to leave before the face-off.','304(e)'],
+  ['The goalkeeper takes the mask off on purpose to stop play. What is it?','A minor for delay of game',['Nothing, just a face-off','A misconduct','A penalty shot'],'The same goes for a skater who does it.','304(e)'],
+  ['A 14U player has no mouthpiece in. First time for that team. What do you do?','Player off the ice, team warning',['A minor','A misconduct right away','Nothing, it is only recommended'],'The next one on that team is a misconduct.','304(b), 304(f)'],
+  ['Which youth age groups must wear a mouthpiece?','12U through 18U',['Every youth age group','14U and up only','None, it is recommended'],'High school too, and Girls 12U through 19U. It must be colored, not clear.','304(f)'],
+  ['Who must wear a neck protector?','Every player except Adults',['Goalkeepers only','12U and up only','Nobody, it is recommended'],'It is strongly recommended for Adults.','304(g)'],
+  ['The certification sticker on a 16U helmet has expired. Can the player wear it?','No',['Yes, if it fits','Yes, with a warning','Yes, for one game'],'Past the date on the sticker, the helmet no longer counts as certified.','304(c)'],
+  ['A player sits on the bench without a helmet. What do you do?','Warn, then a misconduct the next time',['Nothing, benches do not count','A bench minor right away','A minor'],'Helmets stay on at the team benches and the penalty benches.','304(c)'],
+  ['A player’s glove has the palm cut out. What is it?','A misconduct',['A minor','A warning only','Nothing'],'A bare hand inside the glove can hold on without being seen.','305(b)'],
+  ['A captain asks you to measure a stick, and it is legal. What happens?','A bench minor on the team that asked',['Nothing','A minor on the captain','They lose their timeout'],'If the stick is illegal, its user gets a minor.','301(c)'],
+  ['How many times can a team ask for a measurement during one stoppage?','Once',['Twice','As often as it likes','Never, only the referee may ask'],'One request for each team at each stoppage.','307(a)'],
+  ['A player won’t hand over the stick to be measured. What is it?','A minor plus a misconduct',['A bench minor','A minor only','A match penalty'],'The minor is for unsportsmanlike conduct.','301(d)'],
+]],
+['Face-offs and before the game','⏺',[
+  ['How close may other players stand to the two centers?','Outside the circle, 15 feet away',['Inside the circle, a stick length away','10 feet away','Anywhere on their own side'],'They also stay behind the hash marks, or about a stick length from their opponent.','613(b)'],
+  ['You blow the whistle after the line change. How long do the teams have to line up?','Five seconds',['Three seconds','Ten seconds','Until both centers are ready'],'You drop the puck before the five seconds are up.','613(c)'],
+  ['A wing comes into the circle too early. Who leaves the face-off?','That team’s center',['The wing','Both centers','Nobody'],'Any teammate on the ice can take the center’s place.','613(d)'],
+  ['The same team does it a second time on the same face-off. What is it?','A minor for delay of game',['A second warning','The new center is out','A bench minor'],'It goes to the player who did it the second time.','613(d)'],
+  ['Face-off at center ice. Whose stick goes down first?','The visiting team’s',['The home team’s','Both at the same time','The team that was scored on'],'Everywhere else it is the attacking player’s.','613(a)'],
+  ['End zone face-off: where do the centers’ stick blades go?','On the white part of the spot',['On the red part of the spot','Anywhere in the circle','In the air until the drop'],'Touching the nearest white area, clear of the red middle.','613(a)'],
+  ['A center hits the other center’s body with the stick before the drop. What is it?','A minor for interference',['The center is out','A minor for slashing','Nothing'],'No contact with the opponent’s body until the face-off is done.','613(e)'],
+  ['The puck lands on a center’s stick on the way down and jumps away. What do you do?','Stop play and drop it again',['Play on','Send that center out','Face-off outside the zone'],'It was not a fair drop, and nobody did anything wrong.','613, casebook 4'],
+  ['A center will not listen, and you send them out. How do you do it?','Say it once, calmly',['Point your thumb at the bench','Skate them to the bench','Blow the whistle twice'],'“Red, you’re out.” Keep your stance and hold on to the puck.','Intermediate manual'],
+  ['How early should officials be at the rink?','At least 30 minutes before the game',['Ten minutes before the game','When the teams go on the ice','Two hours before the game'],'Time to change, stretch and talk with your partners and the off-ice crew.','Basic manual'],
+  ['When do officials go on the ice?','Before the teams',['With the home team','After the warm-up','Just before the first face-off'],'Three to five minutes, to check the ice, boards, nets and clock.','Basic manual'],
+]],
 ];
 
 /* ---------- hockey/src/quiz.js ---------- */
 // 🦓 Hockey Officiating: the rulebook quiz (questions in quizdata.js). Ten at a time, from one part of the rulebook or all
 // of it. The ones you miss come back at the end, and the best score of each part is kept on this device.
 
+const rqSrc=s=>/^\d/.test(s)?'Rule '+s:s; // a rule number, or the officials manual it comes from
 let rq=null; // {part, qs, i, right, miss}
 const rqMix=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const rqAll=()=>OF_QUIZ.flatMap(([, ,q])=>q), rqBest=()=>G.settings.ofQuiz||{};
@@ -13079,12 +13245,47 @@ function rqAsk(){ const q=rq.qs[rq.i]; rq.done=false; rq.opts=rqMix([q[1],...q[2
   openModal(`<div class="shead"><h3>📖 ${rq.i+1} of ${rq.qs.length}</h3><button class="btn" data-act="closeModal">Close</button></div><p class="rqq">${esc(q[0])}</p><div class="sgo rqo">${rq.opts.map((o,k)=>`<button class="btn" data-act="rqAns" data-v="${k}">${esc(o)}</button>`).join('')}</div><div id="rqR" class="sgr" aria-live="polite"></div>`); }
 ACT.rqAns=b=>{ if(!rq||rq.done) return; const q=rq.qs[rq.i], ok=rq.opts[+b.dataset.v]===q[1]; rq.done=true; if(ok) rq.right++; else rq.miss.push(q);
   document.querySelectorAll('.rqo .btn').forEach((x,k)=>{ if(rq.opts[k]===q[1]) x.classList.add('sgok'); else if(x===b) x.classList.add('sgno'); });
-  document.getElementById('rqR').innerHTML=`<p><b>${ok?'✓ Right':'✗ Not this time'}.</b> ${esc(q[3])} <small>Rule ${esc(q[4])}</small></p><button class="btn pri" data-act="rqNext">${rq.i<rq.qs.length-1?'Next ▸':'See my score ▸'}</button>`; };
+  document.getElementById('rqR').innerHTML=`<p><b>${ok?'✓ Right':'✗ Not this time'}.</b> ${esc(q[3])} <small>${esc(rqSrc(q[4]))}</small></p><button class="btn pri" data-act="rqNext">${rq.i<rq.qs.length-1?'Next ▸':'See my score ▸'}</button>`; };
 ACT.rqNext=()=>{ if(!rq||!rq.done) return; if(++rq.i<rq.qs.length){ rqAsk(); return; } const {right,qs,miss,part,v}=rq;
   if(v!=='miss'&&qs.length===10&&!(rqBest()[part]>=right)){ G.settings.ofQuiz={...rqBest(),[part]:right}; saveSettings(); } rq.last=miss;
-  openModal(`<h3>📖 ${right} of ${qs.length} right</h3>${miss.length?`<p style="margin:4px 0 6px">Look at these again:</p><div class="rqm">${miss.map(q=>`<p><b>${esc(q[0])}</b><br>${esc(q[1])}. <small>Rule ${esc(q[4])}</small></p>`).join('')}</div>`:'<p style="margin:4px 0 8px">Every one right.</p>'}<div class="row"><button class="btn" data-act="rqOpen">All parts</button>${miss.length?'<button class="btn" data-act="rqMiss">Only the ones I missed</button>':''}${v!=='miss'?`<button class="btn pri" data-act="rqGo" data-v="${v}">Go again</button>`:''}</div>`); };
+  openModal(`<h3>📖 ${right} of ${qs.length} right</h3>${miss.length?`<p style="margin:4px 0 6px">Look at these again:</p><div class="rqm">${miss.map(q=>`<p><b>${esc(q[0])}</b><br>${esc(q[1])}. <small>${esc(rqSrc(q[4]))}</small></p>`).join('')}</div>`:'<p style="margin:4px 0 8px">Every one right.</p>'}<div class="row"><button class="btn" data-act="rqOpen">All parts</button>${miss.length?'<button class="btn" data-act="rqMiss">Only the ones I missed</button>':''}${v!=='miss'?`<button class="btn pri" data-act="rqGo" data-v="${v}">Go again</button>`:''}</div>`); };
 ACT.rqMiss=()=>{ if(!rq||!rq.last||!rq.last.length) return; rq={v:'miss',part:'',qs:rqMix(rq.last),i:0,right:0,miss:[]}; rqAsk(); };
 const rqCss=document.createElement('style'); rqCss.textContent='.rqq{font-size:18px;font-weight:700;line-height:1.35;margin:6px 0 12px}.rqo .btn{font-size:15px;padding:8px 10px;line-height:1.25}.rqm{max-height:46vh;overflow:auto;margin-bottom:8px}.rqm p{margin:0 0 9px;font-size:14.5px;line-height:1.4}.rqm small,.sgr small{color:#475569;white-space:nowrap}@media (max-width:420px){.rqo{grid-template-columns:1fr}}'; document.head.append(rqCss);
+
+/* ---------- hockey/src/pregame.js ---------- */
+// 🦓 Hockey Officiating: the pre-game checklist, to tick off at the rink. The ticks stay on this device until Start over.
+//
+// From the pre-game chapters of USA Hockey's Basic, Intermediate and Advanced Officials Manuals (2025), in our own words.
+// [group, icon, [[id, what to do, detail?]…]]. Ids are saved, so keep them when the words change.
+
+const OF_PREGAME=[
+  ['At home','🎒',[
+    ['kit','Everything is in the bag','Black helmet and half shield, sweater, armbands, skates, two whistles, laces, tape measure.'],
+    ['rules','League and age-group rules read again','Period length, penalty times, tag-up, body checking.'],
+    ['mind','A quiet moment to picture a few plays','See yourself in position for an icing, a rush and a scramble.']]],
+  ['At the rink','🏟',[
+    ['early','Arrived at least 30 minutes early'],
+    ['crew','Talked it through with your partners','Hand pass and high stick, puck out of play, covering for each other, late changes, a net off its posts, intentional offside, trouble after the whistle.'],
+    ['table','Met the off-ice officials','Clock and lights, how penalties go up and stack, suspended players, who watches the goal line and who decides.'],
+    ['stretch','Stretched, off the ice']]],
+  ['On the ice, 3 to 5 minutes before the teams','⛸',[
+    ['ice','Ice, boards and glass','Nothing sticking out, no cracks or deep ruts, doors latch. If it isn’t safe, the game waits.'],
+    ['nets','Both nets','No holes, posts pinned, frame straight. Look again before each period.'],
+    ['clock','Clock, penalty benches and timekeeper ready'],
+    ['laps','Warmed up in your own lanes','Turns, stops, starts and crossunders.']]],
+  ['While the teams warm up','👀',[
+    ['line','One of you watches the center red line','Teams stay on their own side.'],
+    ['gear','Player equipment','Chin straps, facemasks, mouthpieces and neck protectors.'],
+    ['card','Starting line-ups checked','Each linesman takes one team.'],
+    ['anthem','Everyone knows where to stand for the anthem','Referee on the center dot, linesmen where the red line meets the circle, helmets off.']]]];
+const pgOn=()=>G.settings.ofPregame||{}, pgAll=()=>OF_PREGAME.flatMap(g=>g[2]), pgHead=()=>{ const on=pgOn(), n=pgAll().filter(i=>on[i[0]]).length, all=pgAll().length; return n===all?`All ${all} done. Have a good game.`:`${n} of ${all} done`; };
+ACT.pgOpen=()=>{ closeDrawer(); const on=pgOn(); openModal(`<div class="shead" style="margin-bottom:4px"><h3>☑ Pre-game checklist</h3><button class="btn" data-act="closeModal">Close</button></div><p class="note" id="pgN" aria-live="polite" style="margin:0 0 6px">${pgHead()}</p><div class="pgl">${OF_PREGAME.map(([name,icon,items])=>`<h4>${icon} ${esc(name)}</h4>${items.map(([id,t,d])=>`<button class="pgi" role="checkbox" aria-checked="${!!on[id]}" data-act="pgTick" data-v="${id}"><i aria-hidden="true"></i><span><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:''}</span></button>`).join('')}`).join('')}</div><div class="row"><button class="btn" data-act="pgClear">↺ Start over</button></div>`); };
+ACT.pgTick=b=>{ const id=b.dataset.v, on={...pgOn()}; if(on[id]) delete on[id]; else on[id]=1; G.settings.ofPregame=on; saveSettings(); b.setAttribute('aria-checked',String(!!on[id])); document.getElementById('pgN').textContent=pgHead(); };
+ACT.pgClear=()=>{ G.settings.ofPregame={}; saveSettings(); ACT.pgOpen(); };
+const pgCss=document.createElement('style'); pgCss.textContent=`.pgl h4{margin:12px 0 4px;font-size:14px;color:#475569}
+.pgi{display:flex;gap:11px;align-items:flex-start;width:100%;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid #e2e8f0;background:none;color:#0f172a;text-align:left;font:inherit;cursor:pointer}
+.pgi i{flex:none;width:24px;height:24px;border:2px solid #94a3b8;border-radius:7px;box-sizing:border-box}.pgi[aria-checked=true] i{border-color:#15803d;background:#15803d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center/20px}
+.pgi b{display:block;font-size:15px;line-height:1.35}.pgi small{display:block;margin-top:1px;color:#475569;font-size:13px;line-height:1.35}.pgi[aria-checked=true] b{color:#475569}`; document.head.append(pgCss);
 
 /* ---------- hockey/src/officials.js ---------- */
 // 🦓 Hockey Officiating: the hockey planner for referees and linesmen, at hockey.html?officials.
@@ -13156,11 +13357,10 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
   // Each page lists its own plans.
-  const n=G.db.plans.filter(ofMine).length; document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
+  document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
-  const sum=$('#sumPlans'); if(sum&&G.db.plans.some(p=>p.officials)) sum.textContent=n+' plan'+(n===1?'':'s');
   ofRenderCalls(); });
 
 /* ---------------- 🙋 make the call: playing ---------------- */
@@ -13338,6 +13538,178 @@ ACT.tutPlay=(el)=>tutPlay(el&&el.dataset?el.dataset.v:el);
 .mcard:has(.tutvid:not(.tall)){width:min(94vw,1000px);max-width:none}
 @media (max-width:420px){.tutimg{width:64px;height:44px}.tutimg+.tutplay{left:27px;width:26px;height:26px}}
 .tutvid{display:block;width:100%;max-height:70vh;border-radius:10px;background:#0b1f3a;margin:6px 0}.tutvid.tall{width:auto;margin:6px auto;max-height:66vh;max-width:100%}`;
+  document.head.appendChild(st); })();
+
+/* ---------- shared/planner/sidebar.js ---------- */
+// The Plans panel, one screen at a time:
+//   All plans (list or 📅 calendar)  ›  your practice  ›  one drill
+//   🏈 Playbook (the list of plays)  ›  one play
+// #drawer[data-scr] says which screen shows (plans, plan or drill) and the CSS below does the
+// rest. The rink never moves: tapping a drill's row draws it, its › opens the drill's screen.
+//
+// app.html has the markup of every screen; the other modules keep filling their own boxes in
+// it (#planList, #drillList, #capBox, #stnBox, #teamBox…), whether or not they are showing.
+// This module only decides what shows, and draws the back bar, the headings, the one-line
+// summaries on the drill's rows and the calendar. Nothing here is saved with a plan.
+//
+// Import it after planlist.js, playbook.js and level.js, so its drawer hook runs last.
+
+const sbDrawer=$('#drawer'), sbNav=$('#sideNav'), sbBody=$('#drawerBody'), sbRow=k=>$(`#drawer [data-row="${k}"]`);
+const SB={prac:'plan',book:'plans',plan:'',top:{}}; // each tab's screen, the plan on screen, where each screen was scrolled to
+const sbInBook=()=>!!(G.plan&&G.plan.book);
+const sideScreen=()=>sbInBook()?SB.book:SB.prac;
+
+// Go to a screen. Going back keeps the list where it was; a screen further in starts at its top.
+function sideGo(scr){
+  const was=sideScreen(), order=['plans','plan','drill'], back=order.indexOf(scr)<order.indexOf(was);
+  SB.top[(sbInBook()?'b:':'')+was]=sbBody.scrollTop;
+  if(sbInBook()) SB.book=scr==='plan'?'plans':scr; else SB.prac=scr;
+  sbShow(); sbBody.scrollTop=back?SB.top[(sbInBook()?'b:':'')+sideScreen()]||0:0; }
+// One screen back (the Back button, and Android's Back). test: only say whether there is one.
+G.sideUp=test=>{ const can=sideScreen()==='drill'; if(!test&&can) sideGo(sbInBook()?'plans':'plan'); return can; };
+// planlist.js: the / key looks for a plan from any screen, as long as the panel is showing.
+G.sideFind=()=>{ if(sbInBook()||!sbDrawer.getClientRects().length||sbDrawer.getBoundingClientRect().right<=0) return false; sideGo('plans'); return true; };
+
+/* ---------------- drawing ---------------- */
+function sbShow(){
+  const scr=sideScreen(), book=sbInBook(); sbDrawer.dataset.scr=scr; sbDrawer.classList.toggle('inbook',book);
+  let h='';
+  if(scr==='plan') h='<button class="bk" data-act="sideBack">‹ All plans</button>';
+  if(scr==='drill'){ const ids=sbOrder(), i=ids.indexOf(G.drill.id), n=ids.length, what=book?'Play':'Drill';
+    h=`<button class="bk" data-act="sideBack">‹ ${book?'Playbook':esc(G.plan.name||'Untitled')}</button><button class="st" data-act="sideStep" data-v="-1" aria-label="${what} before"${i>0?'':' disabled'}>‹</button><span>${i<0?'':i+1+' of '}${n}</span><button class="st" data-act="sideStep" data-v="1" aria-label="Next ${what.toLowerCase()}"${i<n-1?'':' disabled'}>›</button>`; }
+  // Only when it changed: a redraw must not take the keyboard's place or drop a tap.
+  if(sbNav.dataset.h!==h){ const f=sbNav.contains(document.activeElement)?document.activeElement.dataset:null; sbNav.dataset.h=h; sbNav.innerHTML=h;
+    if(f&&h){ const el=[...sbNav.querySelectorAll('button')].find(b=>b.dataset.act===f.act&&b.dataset.v===f.v&&!b.disabled)||sbNav.querySelector('.bk'); el.focus({preventScroll:true}); } }
+  sbNav.hidden=!h; G.planHead(); sbSums(); }
+// The drills ‹ › walks through: the plan's order, or the plays as the Playbook lists them now.
+const sbOrder=()=>{ if(!sbInBook()) return G.plan.drills.map(d=>d.id); const ids=[...document.querySelectorAll('#pbList .pbi')].map(e=>e.dataset.id); return ids.includes(G.drill.id)?ids:G.plan.drills.map(d=>d.id); };
+
+const sbDate=(o,d)=>new Intl.DateTimeFormat(undefined,o).format(d), sbNoon=s=>new Date(s+'T12:00');
+// The practice's heading: its name, and "Today, 5:30 to 6:14 PM".
+G.planHead=()=>{ const p=G.plan, now=today(); $('#pHead').textContent=p.name||'Untitled';
+  let t=!p.date?'No date':p.date===now?'Today':sbDate({weekday:'short',month:'short',day:'numeric',...(p.date.slice(0,4)===now.slice(0,4)?{}:{year:'numeric'})},sbNoon(p.date));
+  if(p.startTime){ const a=clockAt(p.startTime,0), b=clockAt(p.startTime,sumMin(p)); t+=', '+((a.slice(-2)===b.slice(-2)?a.replace(/\s?[AP]M$/i,''):a)+' to '+b).replace(/ (?=\S*$| to |to )/g,'\u00a0'); }
+  $('#pWhen').textContent=t; };
+function planEdit(on){ $('#planFields').hidden=!on; $('#btnPlanEdit').setAttribute('aria-expanded',String(on)); }
+
+// What each folded row holds, so a coach only opens the ones that matter.
+function sbSums(){ const d=G.drill, book=sbInBook(), put=(k,name,v)=>{ const s=sbRow(k).querySelector('summary'); s.children[0].textContent=name; s.children[1].textContent=v; };
+  const n=d.lines.length?maxStep():0, c=Object.keys(d.captions||{}).filter(k=>+k<=n&&d.captions[k]).length, calls=Array.isArray(d.calls)?d.calls.length:0, box=$('#ofCallBox');
+  put('cap',box&&!box.hidden?'Captions and calls':'Step captions',[c?`${c} of ${n}`:'',calls?calls+(calls===1?' call':' calls'):''].filter(Boolean).join(' · ')||'None');
+  const st=d.stations&&d.stations.n, can=!book&&getComputedStyle($('#stnBox')).display!=='none';
+  put('setup',can?'Stations and setup':'Setup',can&&st?st+' stations':d.nets===false?'Changed':'Standard');
+  const ln=LINE_SETS.length&&d.useLines&&Object.keys(d.useLines).length;
+  put('team',LINE_SETS.length?'Lines and video link':'Video link',[ln?'Lines on':'',d.video?'Video':''].filter(Boolean).join(' · ')||'None');
+  put('more',book?'More for this play':'More for this drill',''); }
+{ const drill=$('#drawer [data-sec="drill"]'); for(const ev of ['input','change','click']) drill.addEventListener(ev,()=>setTimeout(()=>{ if(G.drill) sbSums(); },0)); }
+
+/* ---------------- 📅 calendar: the plans by day ---------------- */
+const CAL={m:'',day:''}, SB_LISTMAX=3; // with 3 plans or fewer there is only the list
+// The first day of the week where the coach is (Sunday in the US, Monday in most of Europe).
+const sbWeek0=(()=>{ try{ const l=new Intl.Locale(navigator.language), w=l.getWeekInfo?l.getWeekInfo():l.weekInfo; return (w&&w.firstDay||7)%7; }catch(e){ return 0; } })();
+const sbIso=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+G.planCal=()=>{
+  const all=G.db.plans.filter(p=>!p.book&&(!G.planShow||G.planShow(p))), seg=$('#planSeg'), box=$('#planCal'), q=$('#planQ');
+  const can=all.length>SB_LISTMAX, cal=can&&G.settings.plansView==='cal', on=cal&&!(q&&q.value.trim()); // a search shows its matches as a list
+  seg.hidden=!can; seg.querySelectorAll('button').forEach(b=>{ const x=(b.dataset.v==='cal')===cal; b.classList.toggle('on',x); b.setAttribute('aria-pressed',String(x)); });
+  $('#planList').hidden=on; box.hidden=!on; if(!on) return;
+  const now=today(); if(!CAL.m) CAL.m=(G.plan.book||!G.plan.date?now:G.plan.date).slice(0,7);
+  const [y,m]=CAL.m.split('-').map(Number), n=new Date(y,m,0).getDate(), lead=(new Date(y,m-1,1).getDay()-sbWeek0+7)%7;
+  const ps=all.filter(p=>(p.date||'').startsWith(CAL.m)).sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'').localeCompare(b.startTime||'')), has=new Set(ps.map(p=>p.date)), show=CAL.day?ps.filter(p=>p.date===CAL.day):ps;
+  const f=box.contains(document.activeElement)?document.activeElement.dataset:null, key=f&&[f.act,f.v||f.id];
+  box.innerHTML=`<div class="calh"><button data-act="calMonth" data-v="-1" aria-label="Month before">‹</button><b aria-live="polite">${esc(sbDate({month:'long',year:'numeric'},new Date(y,m-1,1)))}</b><button data-act="calMonth" data-v="1" aria-label="Next month">›</button></div>
+   <div class="calg">${[...Array(7)].map((_,i)=>`<i aria-hidden="true">${esc(sbDate({weekday:'narrow'},new Date(2023,0,1+(i+sbWeek0)%7)))}</i>`).join('')}${'<span></span>'.repeat(lead)}${[...Array(n)].map((_,i)=>{ const d=sbIso(y,m,i+1), h=has.has(d);
+     return `<button data-act="calDay" data-v="${d}" class="${h?'has':''}${h&&d>=now?' up':''}${d===now?' now':''}${d===CAL.day?' sel':''}"${d===now?' aria-current="date"':''} aria-pressed="${d===CAL.day}" aria-label="${esc(sbDate({weekday:'long',month:'long',day:'numeric'},sbNoon(d)))}${h?', practice':''}">${i+1}</button>`; }).join('')}</div>
+   <div class="calt"><span role="status">${CAL.day?esc(sbDate({weekday:'long',month:'short',day:'numeric'},sbNoon(CAL.day))):`${ps.length} practice${ps.length===1?'':'s'} this month`}</span>${CAL.day?'<button data-act="calDay" data-v="">Whole month</button>':CAL.m!==now.slice(0,7)?'<button data-act="calNow">Today</button>':''}</div>
+   ${show.map(p=>plRow(p,now)).join('')||(CAL.day?'<p class="note">No practice on this day.</p>':'')}`;
+  if(key){ const el=[...box.querySelectorAll('[data-act]')].find(e=>e.dataset.act===key[0]&&(e.dataset.v||e.dataset.id)===key[1]); if(el) el.focus({preventScroll:true}); } };
+
+/* ---------------- actions ---------------- */
+// Pressed with a key (not a tap or click): move the keyboard's place to the screen that opened.
+const sbKey=(e,to)=>{ if(!e||e.detail||e.pointerType) return; const el=to(); if(el) el.focus(); };
+Object.assign(ACT,{
+  sideBack:(b,e)=>{ const from=sideScreen(); if(!G.sideUp()&&from==='plan') sideGo('plans');
+    sbKey(e,()=>from==='drill'?$(sbInBook()?'#pbList .pbi.on':'#drillList .ditem.on'):$('#planList .pitem.on')||$('#planQ')); },
+  sideStep:b=>{ const ids=sbOrder(), id=ids[ids.indexOf(G.drill.id)+ +b.dataset.v]; if(id) openDrill(id,true); },
+  drillInfo:(b,e)=>{ openDrill(b.dataset.id,true); sideGo('drill'); sbKey(e,()=>sbNav.querySelector('.bk')); },
+  planEdit:()=>{ const on=$('#planFields').hidden; planEdit(on); if(on&&matchMedia('(hover:hover)').matches) $('#pName').focus(); },
+  planView:b=>{ G.settings.plansView=b.dataset.v; saveSettings(); CAL.m=CAL.day=''; const q=$('#planQ'); if(b.dataset.v==='cal'&&q&&q.value) ACT.plClear(); else renderPlanList(); },
+  calMonth:b=>{ const [y,m]=CAL.m.split('-').map(Number), d=new Date(y,m-1+ +b.dataset.v,1); CAL.m=sbIso(d.getFullYear(),d.getMonth()+1,1).slice(0,7); CAL.day=''; G.planCal(); },
+  calDay:b=>{ CAL.day=b.dataset.v===CAL.day?'':b.dataset.v; G.planCal(); },
+  calNow:()=>{ CAL.m=today().slice(0,7); CAL.day=''; G.planCal(); } });
+// Actions that belong on another screen once they are done.
+const sbAfter=(act,f)=>{ const a=ACT[act]; if(a) ACT[act]=(b,e)=>{ const was={plan:G.plan,drill:G.drill}, r=a(b,e); f(was); return r; }; };
+sbAfter('openPlan',()=>sideGo('plan'));                                        // also when it was the open plan
+sbAfter('pbTab',()=>sideGo('plans'));                                          // the tabs sit on the first screen
+sbAfter('delPlan',w=>{ if(G.plan!==w.plan) sideGo('plans'); });
+sbAfter('delDrill',w=>{ if(G.drill!==w.drill) sideGo(sbInBook()?'plans':'plan'); });
+sbAfter('addDrill',()=>sideGo('drill'));                                       // a new drill needs a name and notes
+sbAfter('pbForm',w=>{ if(G.drill!==w.drill) sideGo('drill'); });
+sbAfter('pbOpenPlay',()=>sideGo('drill'));
+for(const a of ['newPlan','newFromTpl']) sbAfter(a,w=>{ if(G.plan!==w.plan) planEdit(true); }); // they put the cursor in Name
+$('#addDrillBox').addEventListener('click',e=>{ if(e.target.closest('[data-act]')) $('#addDrillBox').open=false; });
+
+G.hooks.drawer.push(()=>{
+  // Another practice on screen (picked, made, shared or synced): show it, with its fields folded away.
+  if(!sbInBook()&&SB.plan!==G.plan.id){ if(SB.plan){ SB.prac='plan'; SB.top={plans:SB.top.plans}; sbBody.scrollTop=0; } SB.plan=G.plan.id; planEdit(false); }
+  sbShow(); });
+
+/* ---------------- styles ---------------- */
+(()=>{ const st=document.createElement('style'); st.id='sideCss'; st.textContent=`
+#drawer:not([data-scr=plans]) [data-sec=plans],#drawer:not([data-scr=plans]) #pbSec,#drawer:not([data-scr=plans]) .pbtabs,#drawer:not([data-scr=plan]) [data-sec=plan],#drawer:not([data-scr=drill]) [data-sec=drill],#drawer[data-scr=drill] #ofBar,#drawer[data-scr=plan] #ofBar>:not(#ofModeBox),#drawer:not([data-scr=plan]) #sideFoot,#drawer.inbook #sideFoot{display:none!important}
+#drawer .sec{border-bottom:0;padding:4px 0 10px}#drawerBody{padding-bottom:16px}
+#planList[hidden],#planCal[hidden],#planSeg[hidden],#planFields[hidden],#sideNav[hidden]{display:none}
+#sumPlans{margin-left:3px}
+/* back bar */
+#sideNav{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:3px 8px;border-bottom:1px solid var(--line);background:#fff}
+#sideNav .bk{flex:1;min-width:0;min-height:44px;border:0;background:none;text-align:left;color:#1d4ed8;font-weight:700;font-size:15px;padding:0 6px;border-radius:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sideNav .st{width:42px;height:40px;border:0;border-radius:9px;background:#f1f5f9;color:#0f172a;font-size:20px;line-height:1}
+#sideNav span{padding:0 3px;font-size:13px;font-weight:700;color:#334155;white-space:nowrap}
+/* list or calendar */
+#planSeg{display:flex;margin:6px 0 4px;padding:3px;border-radius:9px;background:#f1f5f9}
+#planSeg button{flex:1;min-height:36px;border:0;border-radius:7px;background:none;font-weight:700;font-size:13px;color:#475569}
+#planSeg button.on{background:#fff;color:#1e3a8a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.calh{display:flex;align-items:center;margin:8px 0 2px}.calh b{flex:1;text-align:center;font-size:15px}
+.calh button{width:44px;height:42px;border:0;border-radius:9px;background:none;font-size:22px;color:#334155}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.calg i{padding:4px 0;text-align:center;font-style:normal;font-size:11.5px;font-weight:700;color:#64748b}
+.calg button{height:40px;padding:0;border:0;border-radius:9px;background:none;font-size:14px;color:#64748b;font-variant-numeric:tabular-nums}
+.calg .has{background:#e2e8f0;color:#0f172a;font-weight:700}.calg .up{background:#dbeafe;color:#1e3a8a}
+.calg .now{box-shadow:inset 0 0 0 2px #2563eb;color:#1e3a8a;font-weight:800}.calg .sel{background:#2563eb;color:#fff}
+.calt{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin:10px 2px 0;font-size:12px;font-weight:800;color:#334155}
+.calt button{border:0;background:none;min-height:34px;color:#1d4ed8;font-weight:700;font-size:13px}
+/* the practice */
+.phd{display:flex;align-items:flex-start;gap:6px;padding:8px 0 6px}.phd>div{flex:1;min-width:0;padding:2px}
+.phd b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.phd small{display:block;margin-top:3px;font-size:13px;color:#475569}
+#drawer .phd .sm{min-width:42px;height:40px;font-size:16px}#btnPlanEdit[aria-expanded=true]{background:var(--accentBg);border-color:#60a5fa}
+#planFields{margin-bottom:8px;padding:2px 10px 6px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+@media (max-width:360px){#planFields{padding:0;border:0;background:none}}
+.dhd{display:flex;align-items:baseline;justify-content:space-between;margin:8px 2px 2px;font-size:13px;color:#334155}#totalMin{font-weight:600;font-size:12.5px;color:#475569}
+#drawer .ditem{display:grid;grid-template-columns:22px 20px auto minmax(0,1fr) 44px;column-gap:4px;row-gap:1px;align-items:center;margin:1px 0;padding:6px 0 6px 6px}
+#drawer .ditem .grip{grid-area:1/1/3/2;margin:0;padding:12px 4px 12px 0;overflow:hidden;font-size:12px;white-space:nowrap}
+#drawer .ditem .dn{grid-area:1/2/3/3;width:auto;font-weight:700}
+#drawer .ditem .dt{grid-area:1/3/2/5;font-weight:600;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#drawer .ditem .dc{grid-area:2/3;font-weight:600;color:#475569}#drawer .ditem .dm{grid-area:2/3/3/5;color:#475569}
+#drawer .ditem .dc~.dm{grid-area:2/4}#drawer .ditem .dc~.dm::before{content:'· '}
+.goin{flex:0 0 40px;width:44px;height:44px;padding:0;border:0;border-radius:9px;background:none;color:#475569;display:flex;align-items:center;justify-content:center}.goin svg{width:18px;height:18px}
+#drawer .ditem .goin{grid-area:1/5/3/6}#pbList .goin{margin:-4px -5px -4px -6px;flex-basis:36px;width:36px}#pbList .goin svg{border:0;border-radius:0}
+.addd{margin:6px 0 2px}.addd>summary{display:flex;align-items:center;justify-content:center;min-height:44px;border:1.5px dashed #94a3b8;border-radius:10px;font-weight:700;font-size:14px;color:#1d4ed8;cursor:pointer;list-style:none}
+.addd>summary::-webkit-details-marker,.drow>summary::-webkit-details-marker{display:none}
+.blist{display:flex;flex-direction:column;gap:3px;padding:5px 0 2px}.blist button{min-height:42px;padding:0 12px;border:0;border-radius:9px;background:#f1f5f9;text-align:left;font-size:14px;font-weight:600}.blist .danger{color:#b91c1c}
+#sideFoot{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+#sideFoot .btn{height:42px}#sideFoot .pri{flex:1;font-size:15px}
+/* one drill */
+#pbList .pbi b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+#drawer .dcard .fld{margin:6px 0}
+#dNotes{field-sizing:content;min-height:92px;max-height:260px;line-height:1.4}
+.dai{display:block;width:100%;height:42px!important;margin:8px 0 10px}
+.drow{border-top:1px solid var(--line)}.drow>summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;list-style:none;font-size:14px;font-weight:600}
+.drow>summary small{flex:1;min-width:0;text-align:right;font-size:13px;font-weight:500;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow>summary::after{content:'›';width:12px;text-align:center;font-size:19px;color:#64748b;transition:transform .15s}.drow[open]>summary::after{transform:rotate(90deg)}.drow[open]{padding-bottom:10px}
+#sideNav button:focus-visible,#planSeg button:focus-visible,#planCal button:focus-visible,.goin:focus-visible,.addd>summary:focus-visible,.drow>summary:focus-visible,.blist button:focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:-2px}
+@media (hover:hover){#drawer .ditem:not(.on):hover,.pbi:not(.on):hover,#sideNav .bk:hover,.calh button:hover,.calg button:not(.has):hover{background:#f1f5f9}.goin:hover{background:rgba(15,23,42,.09)}.addd>summary:hover{background:#eff6ff}.blist button:hover{background:#e2e8f0}}
+/* a phone held sideways: slimmer bars above and below */
+@media (max-height:480px){#sideNav .bk{min-height:38px}#sideNav .st{height:34px}#sideFoot{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}#sideFoot .btn{height:36px}}`;
   document.head.appendChild(st); })();
 
 /* ---------- shared/planner/stats.js ---------- */
