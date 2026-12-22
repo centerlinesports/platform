@@ -278,6 +278,7 @@ export function renderHeader(){
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(G.drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(G.drill.view)?'left':'right')+' end. Switch ends.');
 }
 export function renderPlanList(){
+  if(G.longPlans&&G.longPlans()) return; // more than a few plans: planlist.js draws them, with search
   const item=(p,cls='')=>`<div class="pitem${cls} ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`;
   // A season's practices (p.season, season.js) sit together under one heading that opens and
   // closes, placed where its most recently changed practice would be. It is open when it holds

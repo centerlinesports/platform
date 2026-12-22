@@ -125,10 +125,23 @@ On iPhone and an iPad held upright, the panel always slides in from **☰**.
 ### Fold up a section
 The panel has three sections: **Practice plans**, **This plan** and **This drill**. Tap a section's name (▾) to fold it up and again to open it. A folded section shows a short summary, such as the plan's name or "2-on-1 rush · 12 min". The app remembers which sections you folded, on each device.
 
+### Find a plan in a long list
+With more than 10 plans (a 📅 season counts as one), the list sorts itself into groups and gets a search box. With 10 or fewer it stays one plain list.
+
+- **🔎 Find a plan or drill:** type part of a plan's name, a drill's name, a word from the notes, or a date such as *oct 14* or *tuesday*. Every word has to match. When the match is inside the plan, the row shows where, for example the drill's name. **✕** clears the search.
+- **Upcoming:** practices dated today or later, soonest first. The next 3 show; tap **Show more** for the rest.
+- **★ Starred:** tap **☆** beside a plan you reuse and it stays near the top. Tap **★** to take the star off. Stars sync and back up with the plan.
+- **Seasons:** each 📅 season folds into one row.
+- **No date:** plans with an empty Date, such as a backup practice.
+- **Past practices:** one fold per month, newest first. **Show earlier months** lists the rest.
+- **Open now:** when the plan on the screen sits in a folded group, it is also listed at the top.
+
+A starred plan or a season's practice is also under its date. On a Mac or PC, press **/** to search, **↑ ↓** to move through the list, and **Return** (Enter) to open.
+
 ### Plans
 - **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies), or a **⭐ starter practice by age** (see below).
 - **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (45 min stations), **U10** (60 min skills), **U12** (60 min breakouts and rushes), **U14** (75 min team play), **U16 / HS** (75 min game pace) and **Adult** (60 min drop-in). Tap one and it opens as a new plan you can rename and change.
-- Tap a plan in the list to open it. The newest-edited plans are at the top, and each one shows its date, drill count, and total minutes.
+- Tap a plan in the list to open it. The newest-edited plans are at the top (until the list gets long, see below), and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
@@ -954,6 +967,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 | **0** | Fit the whole rink again |
 | **← / →** | Previous / next drill in Run practice mode |
 | **Tab, then Return** | Move to a plan or drill in the Plans panel and open it |
+| **/** | Search your plans (when the list has the search box); **↑ ↓** move through it, **Return** opens |
 | **Alt+↑ / Alt+↓** | Move the selected drill up or down in the plan |
 | **⌘\\** (Ctrl+\\) | Hide or show the Plans panel |
 | **Esc** | Close the ⋯ menu |
