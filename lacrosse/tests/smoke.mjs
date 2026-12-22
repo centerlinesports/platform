@@ -104,7 +104,9 @@ const stageCenter = async page => {
 
 const BROWSER = process.env.BROWSER || 'chromium';
 const isWebKit = BROWSER === 'webkit';
-const browser = await (isWebKit ? webkit : chromium).launch();
+// WEBGL=1 turns on software WebGL in Chromium so the 🧊 3D checks run headless (slow: CI leaves it off,
+// and the 3D test then checks the fallback to Flat when there is no WebGL).
+const browser = await (isWebKit ? webkit : chromium).launch(!isWebKit && process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
 console.log(`Browser: ${BROWSER}`);
 // A new device opens on the Playbook tab. Most tests below are about practice plans, so they
 // start on the Practice tab as a returning coach would; the Playbook tests open it themselves.
@@ -394,6 +396,40 @@ for (const dev of DEVICES) {
       ok(f.inside && Math.max(f.w, f.h) > 0.85, `${v}: ${JSON.stringify(f)}`);
     }
     await page.click('#camSeg [data-v=flat]');
+  });
+
+  await test(D, '🧊 3D: goals, sticks, the ball in the pocket, a pass from stick to stick, a shot into the net', async () => {
+    await page.evaluate(() => { const x = STARTER_PACK.find(e => e.id === 'lx-2v1'), d = JSON.parse(JSON.stringify(x.drill)); d.id = 'w3d'; plan.drills.push(d); openDrill('w3d'); });
+    await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
+    // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
+    await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    // A crash while 3D opens also falls back to Flat, so with WEBGL=1 landing on Flat is a failure.
+    if (process.env.WEBGL) ok(await page.evaluate(() => cam === '3d'), '3D fell back to Flat: ' + await page.textContent('#toast'));
+    if (await page.evaluate(() => cam === '3d')) {
+      const s = await page.evaluate(() => ({ bar: document.querySelector('#v3bar').textContent, sticks: [...V3.objs.values()].filter(e => e.pk).length, held: lx3Now().held.size, len: [...V3.objs.values()].find(e => e.o && e.o.role === 'D').st.len }));
+      ok(/Goalie/.test(s.bar) && /Boys/.test(s.bar) && !/Lifelike/.test(s.bar) && s.sticks === 4 && s.held === 1 && s.len === 6, JSON.stringify(s));
+      const seek = async (si, k) => { await page.evaluate(([si, k]) => { animInit(); A.si = si; A.t = A.steps[si].dur * k; A.playing = false; animDraw(); }, [si, k]); await page.waitForTimeout(500);
+        return page.evaluate(() => { const b = [...V3.objs.values()].find(e => e.o.type === 'puck').g, m = b.userData.lx3.m, id = [...lx3Now().held.keys()][0]; return { shown: m.visible, y: m.position.y, x: b.position.x + m.position.x + SCENE3D.w / 2, who: id && drill.objects.find(o => o.id === id).num, pocket: id && V3.objs.get(id).st.ball.visible }; }); };
+      const a = await seek(0, .5), b = await seek(1, .6), c = await seek(2, .02), n = await seek(2, 1);
+      ok(!a.shown && a.who === 1 && a.pocket, 'cradling: ' + JSON.stringify(a));
+      ok(b.shown && b.y > 3 && !b.who, 'pass in the air: ' + JSON.stringify(b));
+      ok(!c.shown && c.who === 2 && c.pocket, 'caught: ' + JSON.stringify(c));
+      ok(n.shown && n.y < .5 && n.x > 172.7, 'in the net: ' + JSON.stringify(n));
+      await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
+      await page.evaluate(() => document.querySelector('#v3bar [data-act=lx3marks]').click()); await page.waitForTimeout(500);
+      ok(await page.evaluate(() => settings.marks === 'girls' && /Girls/.test(document.querySelector('#v3bar').textContent) && [...V3.objs.values()].find(e => e.o.role === 'D').st.len < 4), 'girls’ lines show women with short sticks until players are picked');
+      const who = async () => { await page.click('#v3bar [data-act=lx3who]'); await page.waitForTimeout(400);
+        return page.evaluate(() => ({ w: settings.players3d, marks: settings.marks, bar: document.querySelector('#v3bar [data-act=lx3who]').textContent, tails: [...V3.objs.values()].filter(e => e.legs).map(e => (e.o.num % 2 ? 'm' : 'w') + (e.tail ? 1 : 0)) })); };
+      const x = await who(), men = await who(), wom = await who();
+      ok(x.w === 'x' && /Mixed/.test(x.bar) && x.marks === 'girls' && x.tails.includes('w1') && x.tails.includes('m0') && !x.tails.includes('m1'), 'mixed: ' + JSON.stringify(x));
+      ok(men.w === 'm' && men.marks === 'boys' && men.tails.every(t => t[1] === '0'), 'men: ' + JSON.stringify(men));
+      ok(wom.w === 'w' && wom.marks === 'girls' && wom.tails.every(t => t[1] === '1'), 'women: ' + JSON.stringify(wom));
+      await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
+      await page.evaluate(() => { delete settings.players3d; ACT.laxMarks({ dataset: { v: 'boys' } }); });
+      await page.click('#camSeg [data-v=flat]');
+    }
+    ok(await page.evaluate(() => cam === 'flat'), 'back to Flat');
+    ok(page.errors.length === 0, page.errors.join('; '));
   });
 
   await test(D, 'double-click a text box to type in place', async () => {
@@ -985,6 +1021,9 @@ for (const dev of DEVICES) {
     await ctx.setOffline(true);
     await p.reload();
     await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
+    // 🧊 the shared 3D engine (outside lacrosse/) comes from the cache too, so 3D works offline
+    const three = await p.evaluate(async () => { try { const r = await fetch('../shared/vendor/three/three.min.js'); return r.ok && (await r.text()).length > 100000; } catch (e) { return String(e); } });
+    ok(three === true, 'three.js offline: ' + three);
     await ctx.setOffline(false);
     await ctx.close();
   });

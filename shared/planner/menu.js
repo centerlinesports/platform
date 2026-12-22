@@ -387,6 +387,26 @@ export const CHANGES=[
   {v:'2026.12.22.1',only:'volleyball',items:()=>[
     '🧍 Lifelike players in 3D: numbered jerseys, kneepads and real builds for women, men and mixed teams, plus the libero and beach players. They pass off the forearms, set, serve, run a full approach and spike, and block above the net. Tap 🧍 in the 3D bar for the Simple look.',
     '🏐 The ball in 3D is now the size of a real volleyball (21 cm), and it flies from hand to hand without stopping between steps.']},
+  {v:'2026.12.21.28',only:'football',items:()=>[
+    '🧍 Lifelike players in 🧊 3D: helmets, pads, builds and numbers that fit each position, painted uniforms with your team’s name, linemen in a stance, throws with a step and two-handed catches. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
+    '🚩 Flag players and ♂ boys, ♀ girls or ⚥ mixed teams are in the Lifelike look too: shorts, a flag belt and no helmet in flag.']},
+  {v:'2026.12.21.28',only:'basketball',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D court with 10-foot hoops. Players dribble, pass, screen and shoot, and shots arc into the net.',
+    '🧍 Lifelike players in 🧊 3D: jerseys with your team’s name and numbers, hands that grip the ball, dribbles, jump shots and layups. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
+    '♀ Women, men or mixed players in the Lifelike look, with ponytails, buns, braids and more: tap ♂ Men in the 3D bar, or pick it in ⚙︎ Settings → Playback → 🧊 3D view.']},
+  {v:'2026.12.21.24',only:'lacrosse',items:()=>[
+    '♂ Men, ♀ Women or ⚥ Mixed players in the 3D view: tap the button in the camera bar. Men and Women also switch to their own field lines, and in Mixed the even numbers are women. The 🥍 button now changes only the field lines.']},
+  {v:'2026.12.21.23',only:'lacrosse',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with real goals and nets. Players cradle, pass, catch, scoop, dodge and shoot with their sticks, and the ball flies from pocket to pocket. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
+    '🥍 Boys, Girls or Both: tap the button at the end of the camera bar to change the field lines, the gear and the stick lengths together.']},
+  {v:'2026.12.21.22',only:'soccer',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with full-size goals and nets. Passes roll, corners and crosses fly in an arc, and players kick, head, throw in and dive. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
+    '⚥ Mixed, ♀ Women or ♂ Men players in the 3D view: tap the button at the end of the camera bar.']},
+  {v:'2026.12.21.21',only:'football',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any play on a 3D field with real-size goalposts. Players snap, throw, catch, tuck and block, and the ball flies in real arcs. Watch from 📺 TV, End, 🏈 QB, Top or 👁 Player.',
+    '🚩 Flag football: pick ⚙︎ Settings → Look → Field size → 🚩 Flag football. New plays start on the flag field, ＋ Play and 📚 Play pack open on flag, and the 3D players wear flag belts. 38 flag plays for 5v5 and 7v7, playbooks by age, 13 flag drills and three flag practices.',
+    'No-run zones are striped amber. When the ball starts in one, This play → Field says it has to be a pass, and turns red if the play looks like a run.',
+    '♂ Boys, ♀ Girls or ⚥ Mixed players in the 3D view, in flag and tackle: tap the button at the end of the camera bar. In flag, defenders pull the flags.']},
   {v:'2026.12.21.19',only:'baseball',items:()=>[
     '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play in a ballpark that fits your field size, with a mound, bags, fences with distances, foul poles, dugouts and a scoreboard. Pitchers wind up, batters swing, ground balls hop, fly balls hang and runners slide. Watch from 📺 TV, 1B side, 🧤 Catcher, CF, Top or 👁 Player.',
     '🥎 Softball in 3D: tap ♂ Men in the 3D camera bar for ♀ Women, who play on the softball field with a yellow ball and windmill pitching, or ⚥ Mixed, which keeps your field.']},
@@ -408,15 +428,6 @@ export const CHANGES=[
     '🏟 3D scoreboard: the clock starts when the drill plays, and a shot that goes in shows GOAL! and counts for the shooter’s team.',
     '🧑‍🏫 The coach is on the ice in a track jacket with a clipboard and whistle. Put your school’s name on the jerseys in ⚙︎ Settings → Teams → 🧊 3D jerseys (for example VALOR; it starts as the team name).',
     '👥 In 🧊 3D, Player labels that include names now show the first name below the label, as on the flat rink.']},
-  {v:'2026.12.21.12',only:'football',items:()=>[
-    '🧍 Lifelike players in 🧊 3D: helmets, pads, builds and numbers that fit each position, painted uniforms with your team’s name, linemen in a stance, throws with a step and two-handed catches. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.']},
-  {v:'2026.12.21.7',only:'football',items:()=>[
-    '🚩 Flag football: pick ⚙︎ Settings → Look → Field size → 🚩 Flag football. New plays start on the flag field, ＋ Play and 📚 Play pack open on flag, and the 3D players wear flag belts. 38 flag plays for 5v5 and 7v7, playbooks by age, 13 flag drills and three flag practices.',
-    'No-run zones are striped amber. When the ball starts in one, This play → Field says it has to be a pass, and turns red if the play looks like a run.',
-    '♂ Boys, ♀ Girls or ⚥ Mixed players in the 3D view, in flag and tackle, Lifelike or Simple: tap the button at the end of the camera bar. In flag, defenders pull the flags.']},
-  {v:'2026.12.21.12',only:'basketball',items:()=>[
-    '🧍 Lifelike players in 🧊 3D: jerseys with your team’s name and numbers, hands that grip the ball, dribbles, jump shots and layups. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
-    '♀ Women, men or mixed players in the Lifelike look, with ponytails, buns, braids and more: tap ♂ Men in the 3D bar, or pick it in ⚙︎ Settings → Playback → 🧊 3D view.']},
   {v:'2026.12.21.9',items:()=>[
     'Safety check for shared links: drill, plan and team links from other people are checked so they can only ever hold a drill, never code. A new test opens booby-trapped links in every planner on every change.',
   ]},
