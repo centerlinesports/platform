@@ -440,9 +440,22 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
-| **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the sideline at the 50, like a TV broadcast. **Short side** shows it from behind the right-hand end zone, looking up the field, so an attack comes toward you. |
+| **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the sideline at the 50, like a TV broadcast. **Short side** shows it from behind the right-hand end zone, looking up the field, so an attack comes toward you. **3D** shows the drill on a 3D field (see **3D view** below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Half** and **Red zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+
+### 3D view
+
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D field: the grass, lines and your drawing on the ground, 6 × 6 ft goals with pointed nets and the crease around them, and simple player figures in your team colors with their labels (A, M, D, G…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+
+- **The ball rides in the stick.** A player with the ball cradles it as they run on a **Cradle** or **Dodge** line. On a **Dodge** the stick crosses the face to the other hand.
+- **Passes and shots fly from stick to stick.** The passer winds up, the ball leaves the pocket, arcs over (long passes hang more, a feed from X goes over the crossbar) and drops into the catcher's stick. Shots go high, low or bounce, then drop down the net. A ball nobody catches lands on the grass.
+- **Ground balls:** the player bends down and scoops the ball up at the end of a **Ground ball** line. For a **faceoff**, two opponents on either side of a ball crouch with their sticks on the ground; for a girls' **draw** they stand with the ball between their sticks.
+- **Cameras:** **📺 TV** (from the sideline), **End** (from up the field, looking at the goal), **🥅 Goalie** (what the goalie sees; tap again for the other goal), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
+- **🥍 Boys / Girls / Both lines:** changes the field markings and the players' gear together: helmets, gloves and long poles for defenders (D) and LSMs, or goggles, kilts and the 8-meter arc. It is the same setting as **⚙︎ Settings → Look → Markings**.
+- **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
+
+Players and goals are drawn a little bigger than real life (1.2 times) so they are easy to see on a phone. The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads one extra file the first time, then works offline.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the field to edit automatically resets the animation.
 

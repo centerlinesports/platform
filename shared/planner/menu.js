@@ -387,6 +387,9 @@ export const CHANGES=[
   {v:'2026.12.22.3',only:'baseball',items:()=>[
     '🧍 Lifelike baseball and softball players in the 3D view (🟣 Pro): real builds and faces, button-front jerseys with the number and name from your roster, batting helmets, gloves, bats and full catcher\'s gear. Tap 🧍 in the 3D bar for the Simple look.',
     '👕 Put your team or school name on the jerseys: ⚙︎ Settings → Teams → 🧊 3D jerseys.']},
+  {v:'2026.12.21.23',only:'lacrosse',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with real goals and nets. Players cradle, pass, catch, scoop, dodge and shoot with their sticks, and the ball flies from pocket to pocket. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
+    '🥍 Boys, Girls or Both: tap the button at the end of the camera bar to change the field lines, the gear and the stick lengths together.']},
   {v:'2026.12.21.22',only:'soccer',items:()=>[
     '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with full-size goals and nets. Passes roll, corners and crosses fly in an arc, and players kick, head, throw in and dive. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
     '⚥ Mixed, ♀ Women or ♂ Men players in the 3D view: tap the button at the end of the camera bar.']},
