@@ -68,3 +68,9 @@ cp <repo>/shared/vendor/models/*.mjs .
 node make-athlete-football.mjs <repo>/shared/vendor/models/athlete-football.glb
 node make-athlete-basketball.mjs <repo>/shared/vendor/models/athlete-basketball.glb
 ```
+
+## human/ and athlete-official.glb (hockey's referees and linespersons)
+
+`human/` holds real human bodies (MakeHuman's public-domain data) in our own uniform; see `human/README.md`.
+`athlete-official.glb` (503 KB) is our own drawn official, made by `make-athlete-official.mjs`: the backup when a human
+model can't load, and the source of the skates and the whistle. Both share one skeleton and one texture layout.

@@ -64,9 +64,9 @@ export const MENU_SUBS={
   dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF'],
     // A phone held sideways hides the Snapshot row (landscape.js), so its Erase drawing moves here.
     ...(G.editMode&&matchMedia(LAND_MQ).matches?[['eraseLines','⌫','Erase drawing','Clear this drill (you can undo)']]:[])]],
-  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent'],['sendHelp','❓','How sending works','Link, team page, PDF or video']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
-  help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide'],['claudeLinks','💬','Drills from the Claude app','Ask Claude, tap its link']]]};
+  help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide'],['guide','📖','How it works','Pictures: sending, backups, sync, no signal'],['claudeLinks','💬','Drills from the Claude app','Ask Claude, tap its link']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
 const menuSubIt=k=>{ const [ic,l]=MENU_SUBS[k]; return `<button role="menuitem" aria-haspopup="menu" data-act="menuSub" data-v="${k}"><span class="mic">${ic}</span>${l}<span class="mchev" aria-hidden="true">›</span></button>`; };
 const menuSubList=k=>MENU_SUBS[k][2]().map(([a,ic,l,s])=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span><span class="msl">${l}${s?`<small>${s}</small>`:''}</span></button>`).join('');
@@ -384,6 +384,37 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.5',only:'hockey',items:()=>[
+    '🦓 Real referees and linespersons in 🧊 3D (🎮 Game look): human bodies and faces, men and women, in a striped sweater, black trousers, helmet with a half shield and a finger whistle. The referee wears orange armbands. They skate, wait at the line with hands on knees, watch the puck and drop it for faceoffs.']},
+  {v:'2026.12.21.28',only:'football',items:()=>[
+    '🧍 Lifelike players in 🧊 3D: helmets, pads, builds and numbers that fit each position, painted uniforms with your team’s name, linemen in a stance, throws with a step and two-handed catches. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
+    '🚩 Flag players and ♂ boys, ♀ girls or ⚥ mixed teams are in the Lifelike look too: shorts, a flag belt and no helmet in flag.']},
+  {v:'2026.12.21.28',only:'basketball',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D court with 10-foot hoops. Players dribble, pass, screen and shoot, and shots arc into the net.',
+    '🧍 Lifelike players in 🧊 3D: jerseys with your team’s name and numbers, hands that grip the ball, dribbles, jump shots and layups. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
+    '♀ Women, men or mixed players in the Lifelike look, with ponytails, buns, braids and more: tap ♂ Men in the 3D bar, or pick it in ⚙︎ Settings → Playback → 🧊 3D view.']},
+  {v:'2026.12.21.24',only:'lacrosse',items:()=>[
+    '♂ Men, ♀ Women or ⚥ Mixed players in the 3D view: tap the button in the camera bar. Men and Women also switch to their own field lines, and in Mixed the even numbers are women. The 🥍 button now changes only the field lines.']},
+  {v:'2026.12.21.23',only:'lacrosse',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with real goals and nets. Players cradle, pass, catch, scoop, dodge and shoot with their sticks, and the ball flies from pocket to pocket. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
+    '🥍 Boys, Girls or Both: tap the button at the end of the camera bar to change the field lines, the gear and the stick lengths together.']},
+  {v:'2026.12.21.22',only:'soccer',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D field with full-size goals and nets. Passes roll, corners and crosses fly in an arc, and players kick, head, throw in and dive. Watch from 📺 TV, End, 🥅 Goalie, Top or 👁 Player.',
+    '⚥ Mixed, ♀ Women or ♂ Men players in the 3D view: tap the button at the end of the camera bar.']},
+  {v:'2026.12.21.21',only:'football',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any play on a 3D field with real-size goalposts. Players snap, throw, catch, tuck and block, and the ball flies in real arcs. Watch from 📺 TV, End, 🏈 QB, Top or 👁 Player.',
+    '🚩 Flag football: pick ⚙︎ Settings → Look → Field size → 🚩 Flag football. New plays start on the flag field, ＋ Play and 📚 Play pack open on flag, and the 3D players wear flag belts. 38 flag plays for 5v5 and 7v7, playbooks by age, 13 flag drills and three flag practices.',
+    'No-run zones are striped amber. When the ball starts in one, This play → Field says it has to be a pass, and turns red if the play looks like a run.',
+    '♂ Boys, ♀ Girls or ⚥ Mixed players in the 3D view, in flag and tackle: tap the button at the end of the camera bar. In flag, defenders pull the flags.']},
+  {v:'2026.12.21.19',only:'baseball',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play in a ballpark that fits your field size, with a mound, bags, fences with distances, foul poles, dugouts and a scoreboard. Pitchers wind up, batters swing, ground balls hop, fly balls hang and runners slide. Watch from 📺 TV, 1B side, 🧤 Catcher, CF, Top or 👁 Player.',
+    '🥎 Softball in 3D: tap ♂ Men in the 3D camera bar for ♀ Women, who play on the softball field with a yellow ball and windmill pitching, or ⚥ Mixed, which keeps your field.']},
+  {v:'2026.12.21.17',items:()=>[
+    '📖 How it works: ⋯ → 💬 Help → 📖 How it works has short picture guides, one tab each: 📤 sending a practice to your team (link, team page, PDF, video; players need no app or account), 💾 where your plans live and how not to lose them, 🔄 the ways to sync, 📵 what works with no signal at practice, ✨ AI choices and who pays, and 👪 what parents can see. ⋯ → 🔗 Share → How sending works, and “How does sending work?” in the Share plan and Parent & player windows, open the sending page.']},
+  {v:'2026.12.21.16',items:()=>[
+    '🔄 Sync has two tabs in ⚙︎ Settings → 💾 Data & sync. 🟢 Simple needs no account: 🔢 a sync code you type on each device (coming soon), ☁️ save a sync file to iCloud Drive and open it on the other device, or 📁 export and import a file. 🛠 Advanced has GitHub sync, as before.']},
+  {v:'2026.12.21.15',items:()=>[
+    '📤 Send to team (⋯ → 🔗 Share, or ⋯ on This plan): send the practice to your players as a link, the one-page PDF, or one video of every drill playing (a title card, then each drill’s card and the drill moving). Add a message, then tap 📤 Send to pick Messages, Mail or a team chat. On a computer that can’t share files, ⬇︎ Save downloads it and copies the message.']},
   {v:'2026.12.21.14',only:'hockey',items:()=>[
     '🦵 New 3D goalie leg pads in the 🎮 Game look: smooth pro-style pads in your team colors that curve over the skates. Goalies also stand in a deeper, knees-bent stance, facing the shooter.']},
   {v:'2026.12.21.12',only:'hockey',items:()=>[
@@ -396,15 +427,6 @@ export const CHANGES=[
     '🏟 3D scoreboard: the clock starts when the drill plays, and a shot that goes in shows GOAL! and counts for the shooter’s team.',
     '🧑‍🏫 The coach is on the ice in a track jacket with a clipboard and whistle. Put your school’s name on the jerseys in ⚙︎ Settings → Teams → 🧊 3D jerseys (for example VALOR; it starts as the team name).',
     '👥 In 🧊 3D, Player labels that include names now show the first name below the label, as on the flat rink.']},
-  {v:'2026.12.21.12',only:'football',items:()=>[
-    '🧍 Lifelike players in 🧊 3D: helmets, pads, builds and numbers that fit each position, painted uniforms with your team’s name, linemen in a stance, throws with a step and two-handed catches. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.']},
-  {v:'2026.12.21.7',only:'football',items:()=>[
-    '🚩 Flag football: pick ⚙︎ Settings → Look → Field size → 🚩 Flag football. New plays start on the flag field, ＋ Play and 📚 Play pack open on flag, and the 3D players wear flag belts. 38 flag plays for 5v5 and 7v7, playbooks by age, 13 flag drills and three flag practices.',
-    'No-run zones are striped amber. When the ball starts in one, This play → Field says it has to be a pass, and turns red if the play looks like a run.',
-    '♂ Boys, ♀ Girls or ⚥ Mixed players in the 3D view, in flag and tackle, Lifelike or Simple: tap the button at the end of the camera bar. In flag, defenders pull the flags.']},
-  {v:'2026.12.21.12',only:'basketball',items:()=>[
-    '🧍 Lifelike players in 🧊 3D: jerseys with your team’s name and numbers, hands that grip the ball, dribbles, jump shots and layups. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
-    '♀ Women, men or mixed players in the Lifelike look, with ponytails, buns, braids and more: tap ♂ Men in the 3D bar, or pick it in ⚙︎ Settings → Playback → 🧊 3D view.']},
   {v:'2026.12.21.9',items:()=>[
     'Safety check for shared links: drill, plan and team links from other people are checked so they can only ever hold a drill, never code. A new test opens booby-trapped links in every planner on every change.',
   ]},

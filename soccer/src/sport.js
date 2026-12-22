@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-export const APP_VERSION='2026.12.21.9';
+export const APP_VERSION='2026.12.21.22';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -46,3 +46,7 @@ A goalkeeper stands just in front of the goal: (196,${CY}) right, (4,${CY}) left
 "Down the field" means toward the far goal. The "puck" object type is the ball and "pucks" is a pile of balls.`,
   // Photo of a whiteboard sketch: how coaches usually draw this sport.
   sketch:`X, O or numbers mark players and GK the goalkeeper; a small triangle or dot is usually a cone, and C is a coach. A solid line is a run without the ball, a wavy (squiggly) line is dribbling, a dashed line is a pass, and a double or thick arrow is a shot. The penalty box, the halfway line and the center circle show which part of the field is drawn.`};
+// 🧊 3D view (shared/planner/view3d.js, soccer's scene in scene3d.js): the drawing's size in units, no
+// boards, the two goals (7.32 × 2.44 m inside the posts) and scale: drill units per foot of the shared
+// figure. .52 draws players about 1.2 times real size so they read on a phone. shine: grass, so none.
+export const SCENE3D={w:FL,h:FW,corner:0,boards:0,nets:[{x:0,y:CY,rot:0},{x:FL,y:CY,rot:180}],goal:{w:2*GOAL.net.h,h:2.44*MU,d:GOAL.net.d,color:'#ffffff'},scale:.52,shine:0};

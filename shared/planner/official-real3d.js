@@ -1,13 +1,12 @@
-// 🦓 How real the referees and linesmen look in hockey's 🧊 3D view: MOCKUP of three choices, all in the Classic uniform.
+// 🦓 Real referees and linespersons for hockey's 🧊 3D view (the Game look): human bodies, faces and hands, men and women,
+// from MakeHuman's public-domain (CC0) data, in our own Classic uniform: shared/vendor/models/human/ (human-official-m.glb
+// and -w.glb, skin, eyes and hair pictures).
 //
-//   a  Drawn  - the official on the Classic branch, as it is (official3d.js).
-//   b  Drawn+ - the same model, nothing more to download: folds in the cloth and arena light on it.
-//   c  Real   - human bodies, faces and hands, men and women, from MakeHuman's public-domain (CC0) data, in our own
-//               uniform: shared/vendor/models/human/ (human-official-m.glb and -w.glb, skin, eyes and hair pictures).
-//               Same bones, so every pose and signal is the same (offPose).
-//
-// Each real official gets one of six skins, a face blended from three, hair and eye colors from their id, so they are
-// the same person every time.
+//   Motion  - the same bones as the drawn official (official3d.js), so every pose and signal is the same (offPose).
+//   Who     - each one gets one of six skins, a face blended from three, hair and eye colors from their id, so they are
+//             the same person every time. About 2 in 5 are women.
+//   Loading - only when a drill shows an official: a model per sex, then pictures. Until then officials wear the players'
+//             striped body; if a model can't load (offline and never seen before) the drawn official takes over.
 import { V3, v3Shadow, v3Size } from './view3d.js';
 import { v3RigLabel } from './rig3d.js';
 import { v3Q, v3QV } from './quality3d.js';
@@ -16,7 +15,6 @@ import { v3AthKit } from './athlete3d.js';
 import { OFF3D, OP, offMat, offPose } from './official3d.js';
 
 const OR={m:null,w:null,tex:new Map(),mats:new Map(),geo:new Map(),left:0}; window.OR=OR; // test hook
-V3.offReal='c';
 const orUrl=f=>new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/models/human/'+f,location.href).href;
 
 /* ---- loading: a model per sex the drill uses, pictures as they are needed ---- */
@@ -81,4 +79,5 @@ function orFigure(o){ const T=V3.T, D=OFF3D, k=v3AthKit(o); k.women=V3.offWho&&V
   const e={g,body,root:j.root,legs,arms,up:j.spine,chest:j.chest,neck:j.neck,head:j.head,tail:/pony|braid/.test(w.hair)?j.tail:null,lab,kit:k,off:true,official:true,real:true,mv:0,roll:0,o,pose:offPose,P:{},who:w};
   offPose(e,{ph:0,mv:0}); return e; }
 
-{ const drawn=V3.official; V3.official=o=>{ const l=V3.offReal; V3.light=l==='a'?null:[1.45,2.15]; if(l==='c'){ const e=orFigure(o); if(e) return e; } const e=drawn(o); if(e&&l==='b') e.body.traverse(m=>{ if(m.isSkinnedMesh) m.material=orCloth(m.material); }); return e; }; }
+// Real first; the drawn official only if a model failed to load.
+{ const drawn=V3.official; V3.official=o=>orFigure(o)||(OR.m&&OR.m.failed||OR.w&&OR.w.failed?drawn(o):null); }
