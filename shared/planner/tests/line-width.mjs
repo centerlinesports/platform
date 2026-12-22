@@ -2,6 +2,8 @@
 // every sport's smoke test:
 //   import { lineWidth } from '../../shared/planner/tests/line-width.mjs';
 // Sets the width of the next line and of a selected one, checks the bar still fits, then undoes it all.
+// On a phone the Plans panel may still be sliding shut from the test before: wait until the drawing is on top.
+const clear = (page, x, y) => page.waitForFunction(([x, y]) => [-45, 0, 45].every(d => { const e = document.elementFromPoint(x + d, y); return e && e.closest('#stage'); }), [x, y]);
 export async function lineWidth(page, ok) {
   const narrow = await page.evaluate(() => innerWidth <= 600);
   const set = async v => { // on the bar, behind the ━ button (up to 760px) or in Color (up to 600px)
@@ -13,6 +15,7 @@ export async function lineWidth(page, ok) {
   await set(2);
   ok(await page.evaluate(() => G.lineWidth) === 2, 'the next line is thick');
   const r = await page.locator('#stage').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+  await clear(page, x, y);
   await page.mouse.move(x - 40, y); await page.mouse.down(); await page.mouse.move(x, y + 25, { steps: 5 }); await page.mouse.move(x + 40, y, { steps: 5 }); await page.mouse.up();
   const w = () => page.evaluate(() => G.drill.lines[G.drill.lines.length - 1].width);
   ok(await page.evaluate(() => G.drill.lines.length) === n + 1 && await w() === 2, 'drawn thick: ' + await w());
@@ -30,6 +33,7 @@ export async function lineWidth(page, ok) {
 export async function lineShape(page, ok) {
   const n = await page.evaluate(() => { closeDrawer(); G.selection = null; ACT.tool({ dataset: { v: 'skate' } }); return G.drill.lines.length; });
   const r = await page.locator('#stage').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+  await clear(page, x, y);
   const wobble = async dy => { await page.mouse.move(x - 45, y + dy); await page.mouse.down(); await page.mouse.move(x - 15, y + dy + 25, { steps: 5 }); await page.mouse.move(x + 15, y + dy - 20, { steps: 5 }); await page.mouse.move(x + 45, y + dy, { steps: 5 }); await page.mouse.up(); };
   const last = () => page.evaluate(() => ({ n: G.drill.lines.length, p: G.drill.lines[G.drill.lines.length - 1].points.length, open: !!G.drawing }));
   ok(await page.evaluate(() => G.lineShape) === 'free', 'starts on Free');
