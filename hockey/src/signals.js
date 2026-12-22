@@ -6,7 +6,7 @@
 const HANG=[[29,60],[31,78],[71,60],[69,78]], sgR=(e,h)=>[e,h,HANG[2],HANG[3]], sgUp=sgR([33,22],[34,3]);
 const FRONT=[[31,58],[44,56],[69,58],[56,56]];
 export const SIGNALS=[
-  {id:'icing',name:'Icing',cat:'Lines',how:'Both arms folded across the chest. The back linesperson gives it after the whistle.',p:[[[31,60],[60,55],[69,60],[40,57]]]},
+  {id:'icing',name:'Icing',cat:'Lines',how:'Both arms folded across the chest. The back linesman gives it after the whistle.',p:[[[31,60],[60,55],[69,60],[40,57]]]},
   {id:'washout',name:'Washout',cat:'Lines',how:'Both arms sweep out to the sides at shoulder height, palms down. No icing, no offside, no goal: play on.',p:[[[34,54],[52,47],[66,54],[48,47]],[[20,44],[3,43],[80,44],[97,43]]]},
   {id:'delayed',left:true,name:'Slow whistle / delayed penalty',cat:'Lines',how:'Non-whistle arm straight up. Used for a possible icing, a delayed offside and a delayed penalty.',p:[sgUp]},
   {id:'goal',left:true,name:'Goal',cat:'Lines',how:'Point once at the net with the non-whistle hand while blowing the whistle.',p:[FRONT,sgR([20,54],[4,64])]},

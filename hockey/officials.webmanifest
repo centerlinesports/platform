@@ -2,7 +2,7 @@
   "id": "hockey.html?officials",
   "name": "Hockey Officiating",
   "short_name": "Officiating",
-  "description": "Practice drills, calls and signals for hockey referees and linespersons.",
+  "description": "Practice drills, calls and signals for hockey referees and linesmen.",
   "start_url": "hockey.html?officials",
   "scope": "./",
   "display": "standalone",

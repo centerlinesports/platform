@@ -33,7 +33,7 @@ A 40-second video with a voice: add a drill, place two skaters, draw a skate and
 17. [Tips and troubleshooting](#17-tips-and-troubleshooting)
 18. [Describe a drill with AI (optional)](#18-describe-a-drill-with-ai-optional)
 19. [Playbook](#19-playbook)
-20. [Hockey Officiating (referees and linespersons)](#20-hockey-officiating-referees-and-linespersons)
+20. [Hockey Officiating (referees and linesmen)](#20-hockey-officiating-referees-and-linesmen)
 
 ---
 
@@ -1233,7 +1233,7 @@ The Playbook saves, syncs between devices, exports and keeps version history lik
 
 ---
 
-## 20. Hockey Officiating (referees and linespersons)
+## 20. Hockey Officiating (referees and linesmen)
 
 The same planner, for people who officiate. The rink, animation, 3D view, Run practice, printing and backups work the same way.
 
@@ -1252,7 +1252,7 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 - **Calling and reporting a penalty**
 - **2, 3 and 4 officials**: following the rush, and the end-zone face-off
 
-On the rink, **R** is a referee and **L** a linesperson, with a number when there are two.
+On the rink, **R** is a referee and **L** a linesman, with a number when there are two.
 
 ### Make the call
 Some drills stop and ask: icing or no icing, offside or onside. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.

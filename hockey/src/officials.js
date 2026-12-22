@@ -1,4 +1,4 @@
-// 🦓 Hockey Officiating: the hockey planner for referees and linespersons, at hockey.html?officials.
+// 🦓 Hockey Officiating: the hockey planner for referees and linesmen, at hockey.html?officials.
 //
 // The address decides which one opens, and nothing is saved about it: hockey.html is always the
 // coach's planner. The rink, 3D view, plans, run mode and printing are the coach's; this page changes
@@ -55,7 +55,7 @@ G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.
     if(OF_PAGE&&!p.book&&!p.officials&&!ofKnown.has(p.id)) p.officials=true;
     if(OF_PAGE?!ofMine(p):p.officials) ofGo(ofOwnPlan());
     if(!G.plan.book&&G.settings[ofLastKey]!==G.plan.id){ G.settings[ofLastKey]=G.plan.id; saveSettings(); } }
-  // The referee, linesperson and Faceoff tools are not extras for officials.
+  // The referee, linesman and Faceoff tools are not extras for officials.
   const off=G.toolOff; if(OF_PAGE&&off&&!off.ofi){ G.toolOff=t=>!['ref','linesman','drop'].includes(t)&&off(t); G.toolOff.ofi=true; } });
 const ofNewPlan0=ACT.newPlanMenu;
 ACT.newPlanMenu=b=>{ if(!ofOn()){ ofNewPlan0(b); return; }
