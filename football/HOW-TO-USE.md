@@ -451,22 +451,27 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
-| **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the sideline at the 50, like a TV broadcast. **Short side** shows it from behind the right-hand end zone, looking up the field, so an attack comes toward you **3D** shows the play on a 3D field (see **3D view** below). |
+| **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the sideline at the 50, like a TV broadcast. **Short side** shows it from behind the right-hand end zone, looking up the field, so an attack comes toward you. **3D** shows the play on a 3D field (see **3D view** below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Half** and **Red zone** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
 
 ### 3D view
 
-Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the play on a 3D field: the field and your lines on the grass (yard lines, numbers and the hash marks for your field size: high school, college, NFL, 8-man or flag), goalposts at their real sizes on the end lines (none on a flag field), orange pylons, a track, stands with a press box and light towers, and simple players in helmets and pads (flag belts, no helmets or pads, in flag football) in your team colors with their labels (QB, WR1, OL…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the play on a 3D field: the field and your lines on the grass (yard lines, numbers and the hash marks for your field size: high school, college, NFL, 8-man or flag), goalposts at their real sizes on the end lines (none on a flag field), orange pylons, a track, stands with a press box and light towers, and players in helmets and pads (flag belts, no helmets or pads, in flag football) in your team colors with their labels (QB, WR1, OL…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
 
 - **The ball flies in real arcs.** The snap comes back low (straight up into the hands under center, a short low throw to the shotgun), a handoff stays at belly height, a pitch floats, a pass rises and drops into the receiver's hands (a 40-yard throw peaks around 20 feet), and kicks hang high. A ball nobody catches lands on the grass.
 - **Players play the ball.** Linemen sit in a three-point stance before the snap and fire out after it; the center snaps between his legs; the quarterback waits under center or in the gun, winds up by his ear and throws over the top; handoffs are a reach and a pocket; receivers reach up as the ball arrives; ball carriers tuck it; blockers drive their hands; the kicker swings a leg through.
-- **♂ Boys / ♀ Girls / ⚥ Mixed:** tap the button at the end of the camera bar to pick who is playing, in flag and tackle. This device remembers it.
+- **🧍 How the players look:** tap **🧍** in the 3D bar to switch between two looks (it remembers your pick):
+  - **Lifelike** (the default): real builds (big linemen, lean receivers and defensive backs), helmets with face masks and your team's initial, shoulder pads, gloves, striped pants and socks, cleats, and painted uniforms in your team color. The number and last name come from **👥 Team roster**; with no roster, players wear made-up numbers that fit their position (a center in the 50s, receivers in the 80s). Linemen put a hand on the grass, the quarterback steps into the throw, receivers reach for the ball with both hands, and blockers get their hands on the man in front.
+  - **Simple:** the basic figures. The lightest choice for an older phone.
+- **Team or school name on the jersey:** **⚙︎ Settings → Teams → 🧊 3D jerseys**. It starts as the team's name. Type another (up to 14 letters, like VALOR) and pick a second color for the numbers and stripes.
+- **If 3D feels slow:** **⚙︎ Settings → Playback → 🧊 3D view → Quality** (Auto, High, Medium, Low). Auto picks Medium on phones.
+- **♂ Boys / ♀ Girls / ⚥ Mixed:** tap the button at the end of the camera bar to pick who is playing, in flag and tackle, in both looks. This device remembers it. The same choice is in **⚙︎ Settings → Playback → 🧊 3D view → Who is playing**. Girls in helmets have a ponytail or a braid out the back.
 - **Flags:** in flag football a flag hangs from each hip and trails behind on the run. A defender who reaches the ball carrier pulls one and holds it up.
 - **Cameras:** **📺 TV** (from the press box side), **End** (from behind the offense), **🏈 QB** (ride along with the quarterback), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
 - Dummies, bags, sleds, ladders, hurdles, markers, poles and goalposts you place show in 3D too. **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
 
-The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads one extra file the first time, then works offline.
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). The first time you open 3D it loads the 3D engine (about 170 KB) and the player model (about 560 KB), then works offline.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the field to edit automatically resets the animation.
 
@@ -523,8 +528,8 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
-- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
-- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 
@@ -828,6 +833,7 @@ Details:
 | **Team A / Team B** | Team names and colors (Offense and Defense to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (WR1), Jersey number, Number + position (7WR), or any of them with the first name below the player |
+| **Player names** (Playback → 🧊 3D view) | How first names look on Lifelike players in 3D: a **White tag** under the number (default) or a **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Field style** | Tap a picture: **Striped grass**, **Stadium**, **Turf**, **Whiteboard**, **Scout card**, **Chalkboard**, **Coach depth grid**, or **Blueprint**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |
