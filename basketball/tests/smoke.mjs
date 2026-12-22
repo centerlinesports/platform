@@ -407,6 +407,8 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
     // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
     await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    // With WebGL on, falling back to Flat means 3D crashed, not that the browser lacks it.
+    if (process.env.WEBGL && !isWebKit) ok(await page.evaluate(() => cam === '3d'), '3D opened: ' + await page.evaluate(() => document.querySelector('#toast').textContent));
     if (await page.evaluate(() => cam === '3d')) {
       const s = await page.evaluate(() => ({ hoops: V3.bb3Nets.length, bar: document.querySelector('#v3bar').textContent, players: [...V3.objs.values()].filter(e => e.arms).length }));
       ok(s.hoops === 2 && s.players === 5 && /Baseline/.test(s.bar) && !/Goalie/.test(s.bar), JSON.stringify(s));
