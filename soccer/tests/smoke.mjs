@@ -379,6 +379,9 @@ for (const dev of DEVICES) {
     await page.evaluate(() => document.querySelector('#camSeg [data-v="3d"]').click());
     // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
     await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    // A crash also falls back to Flat, so only a browser that really has no WebGL may skip the checks below.
+    if (await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))) ok(await page.evaluate(() => cam === '3d'), 'this browser has WebGL, so 3D must open: ' + await page.evaluate(() => document.querySelector('#toast').textContent));
+    else ok(!process.env.WEBGL, 'WEBGL=1 but the browser has no WebGL');
     if (await page.evaluate(() => cam === '3d')) {
       ok(await page.evaluate(() => /Goalie/.test(document.querySelector('#v3bar').textContent) && !/Lifelike/.test(document.querySelector('#v3bar').textContent) && [...V3.objs.values()].filter(e => e.arms).length === drill.objects.filter(o => o.type === 'player').length), 'players and camera bar');
       const kinds = id => page.evaluate(id => { openDrill('t3-' + id); animInit(); const r = []; A.steps.forEach((s, i) => s.tracks.forEach(t => { if (t.l.kind === 'pass' || t.l.kind === 'shot') { const I = sc3Info(t, i); r.push(I.type + (I.head ? '+' : '') + (I.goal ? ' goal' : '') + (I.wall ? ' wall' : '')); } })); return r.join(); }, id);
