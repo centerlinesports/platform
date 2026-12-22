@@ -327,6 +327,7 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Start + 0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed routes, such as a player who leaves after a pass.
 - **⋯ More → Speed (Slow / Normal / Fast):** how quickly the player or ball travels along this line.
 - **⋯ More → Moves:** choose who travels along the line during animation. **Auto** (the default) picks the nearest player for runs and dribbles, or the nearest ball for passes and shots. You can pick a specific player or ball instead.
+- **⋯ More → 🎲 Vary (Off / Subtle / Lots)** (🔵 Coach and 🟣 Pro, lines a player moves along): the line you drew is the base pattern, and each run of the drill bends it a little, so the player swings a bit wider or cuts a bit earlier and is a touch faster or slower. The start and end never move, so passes still meet the player. With the line selected you see the widest and narrowest it can bend as faint dotted lines; while the drill plays, this run's path is dotted. **🎲 New look** plays it again with new paths. **📌 Keep this look** saves the path you just saw so every run repeats it (tap **📌 Kept ✕** to let it vary again). The line you drew is never changed.
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
@@ -420,9 +421,28 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
-| **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the touchline at halfway, like a TV broadcast. **Short side** shows it from behind the right-hand goal, looking up the field, so an attack comes toward you. |
+| **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the touchline at halfway, like a TV broadcast. **Short side** shows it from behind the right-hand goal, looking up the field, so an attack comes toward you. **3D** shows the drill on a 3D field (see **3D view** below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Half** and **Third** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
+
+### 3D view
+
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill on a 3D field: your field style and lines on the grass, goals with nets at full size (7.32 × 2.44 m), corner flags, dugouts, a stand and floodlights, and simple players in your team colors with their labels (F1, M2, G…) above them. Press **▶︎ Play** or **Step ▸** as usual: everyone moves on the same routes, steps and speeds as the flat view.
+
+- **The app works out how each ball is played** from where the line starts and ends:
+  - **On the ground:** most passes roll to the receiver's feet.
+  - **In the air:** corners, crosses from the wing into the box, passes of 28 m or more, and passes of 18 m or more with an opponent standing in the way. The ball climbs and drops in an arc; longer balls go higher.
+  - **Throw-ins:** a pass that starts on a touchline is thrown from over the head.
+  - **Headers:** when a ball in the air reaches a teammate in front of goal and their next line is a shot or a short pass, they jump and head it.
+  - **Shots:** a shot aimed at a goal goes in and drops down the net. With a wall in the way it goes up and over.
+- **Players play the ball.** They turn to where it is going, swing the leg back and through (side foot for a short pass, a full swing for crosses and shots), and put a foot out to receive. The goalkeeper stays on their toes facing the ball and dives for shots. If the keeper has the next pass, they catch the shot instead.
+- **Cameras:** **📺 TV** (from the touchline), **End** (from behind a goal), **🥅 Goalie** (what the goalkeeper sees; tap again for the other goal), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
+- **⚥ Mixed / ♀ Women / ♂ Men** changes how the players look.
+- Goals, mini goals, cones, markers, poles, hurdles, ladders and mannequins show in 3D too. **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
+
+The goals and the field are real size. Players and the ball are drawn a little bigger than real so you can see them on a phone. 9 v 9 and 7 v 7 plays are shown on the same full-size field as in the flat view.
+
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads one extra file the first time, then works offline.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the field to edit automatically resets the animation.
 
@@ -571,7 +591,40 @@ Plans are saved **on the device you're using**, in that browser's database. Your
 To learn which features coaches actually use, the app counts, with GoatCounter, when it opens and the first time in a visit that a feature is used (for example "run practice" or "bench mode"). Only the feature's name is counted: never your plans, drills, roster, names or anything you type. No cookies, nothing about you is stored, nothing follows you to other sites, and browsers set to **Do Not Track** are never counted. Untick **⚙︎ Settings → 💾 Data & sync → 📊 Count which features are used** to stop it on a device. To turn counts off for every page and app on the site on this device, use the switch on the [Privacy page](https://centerlinesports.app/privacy/#counts).
 
 ### Sync between devices (optional)
-Sync keeps your plans the same on your Mac, iPad and iPhone without exporting files. It uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between. Your plans are **encrypted on the device** before they leave it, so GitHub only ever stores scrambled data.
+Sync keeps your plans the same on your Mac, iPad and iPhone. **⚙︎ Settings → 💾 Data & sync → 🔄 Sync between devices** has two tabs:
+
+| Tab | Way | Automatic? | Account needed |
+| --- | --- | --- | --- |
+| 🟢 **Simple** | 🔢 **Sync code** (recommended) | Yes | None |
+| 🟢 **Simple** | ☁️ **iCloud Drive** | Tap to save | Your Apple ID |
+| 🟢 **Simple** | 📁 **Manual** (export & import) | No | None |
+| 🛠 **Advanced** | 🐙 **GitHub Gist** | Yes | Free GitHub account |
+| 🛠 **Advanced** | **Sync server** address | (for sync codes) | Your own Cloudflare account |
+
+Only one automatic way (sync code or GitHub) can be on at a time. Whichever you use, plans are **encrypted on the device** before they leave it, so the server in between only ever stores scrambled data.
+
+#### 🔢 Sync code (Simple)
+1. On your first device, tap **Start a sync code**. A code like `7KQ2-M9XA-C4B0-TPSH` appears.
+2. On each other device, open the app, go to **⚙︎ Settings → 💾 Data & sync**, tap **I have a code**, type the code and tap **Join**. Capitals, spaces and dashes don't matter.
+3. That's it: plans, library drills and templates now sync by themselves, as GitHub sync does (see the list below). One code works in every Center Line planner.
+
+- **Copy code** shows the code again on any synced device. Keep it to yourself: anyone with the code can see and change your synced plans.
+- A typo says "No synced plans for that code" instead of starting an empty sync.
+- After an edit, a sync code waits about 20 seconds before it sends, so a burst of edits goes up together. Leaving the app sends right away.
+- **Turn off on this device** stops it on that device. **🛠 Advanced → Delete my synced data from the server** removes the synced copy from the server.
+- How it stays private: the code never leaves your device. The app turns it into an encryption key and a separate box number. The sync server only sees the box number and scrambled data, and can't work out the code from them.
+- If the card says **Coming soon**, the sync server isn't switched on yet. Use iCloud Drive, Manual or GitHub until it is.
+
+#### ☁️ iCloud Drive (Simple)
+- **Save to iCloud Drive** saves one sync file (`<sport>-planner-sync.json`, the same as **Export all plans**). On iPhone and iPad tap **Save to Files → iCloud Drive** and replace the old file. On a Mac choose your **iCloud Drive** folder.
+- On the other device, tap **Open from iCloud Drive** and pick that file. New and changed plans come in; plans already there are kept, and the app asks before replacing one that differs.
+- Each save also counts as your backup.
+
+#### 📁 Manual (Simple)
+**Export all plans**, send the file by AirDrop, Messages or email, then **Import plans** on the other device. The file is also your backup.
+
+#### 🐙 GitHub Gist (Advanced)
+GitHub sync uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between.
 
 **Turn it on (first device):**
 1. Sign in at github.com (a free account is fine) and open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
@@ -611,6 +664,21 @@ If a file was made by a newer version of the app, you'll be asked to reopen the 
 **Old plans always open.** A plan or backup file from any earlier version of the app imports with everything in it. If the app has since dropped something a drawing used (a line type or a piece of gear), that line shows as a plain line and that item as a text label with its old name, so you can see where it was and redraw it. Nothing is deleted.
 
 Back up now and then with **Export all plans**, saved to iCloud Drive or your Mac.
+
+### 📤 Send to team: link, PDF or video
+Send today's practice to your players before they arrive, by text, email or a team chat:
+1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** on **This plan → 📤 Send to team**).
+2. Pick how players get it:
+   - **🔗 Link:** opens in any browser and plays every drill. Nothing to download. (The same link as Share plan link, below.)
+   - **📄 PDF:** the whole plan on one page with diagrams, times and notes (the same file as 📄 Practice as PDF). Easy to print.
+   - **🎬 Video:** every drill playing, one after another, in **one** video: a title card, then for each drill a card with its name, time, minutes and notes, then the drill moving, and a "See you at practice!" card at the end. The window shows about how long it will be.
+3. Change the **Message** if you like. It starts as the sport, date, start time and plan name, and it goes along with the link or file. The app remembers your message for this plan on this device.
+4. Tap **📤 Send link**, **Make PDF** or **Make video**.
+   - A link opens the Share sheet straight away.
+   - A PDF or video is made first, then a **✅ ready** window shows it (you can play the video there). Tap **📤 Send** to open the Share sheet and pick Messages, Mail, AirDrop or a team chat. (iPhone and iPad only open the Share sheet right after a tap, so making the file and sending it are two taps.)
+   - Where the browser can't hand files to other apps (Chrome or Firefox on a computer), you get **⬇︎ Save** instead: it downloads the file and copies your message, ready to paste into an email with the file attached.
+
+Making the video plays each drill once while it records, so it takes about as long as the video runs. Keep the screen open; **Cancel** stops it. It uses the speed set on the play bar (1×, 2×…), and it is an MP4 where the browser can record one (Safari, recent Chrome), otherwise WebM. Drill sounds are not in the whole-practice video. Your roster names, attendance and other plans are never in the link, PDF or video.
 
 ### Share a whole plan by link
 Send a whole practice to another coach, an assistant, or your players, with no file and no account:
@@ -722,7 +790,7 @@ Practice comes first in soccer, so 🟢 Rookie hides the Playbook tab; 🔵 Coac
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **⚽ Look** | Field style pictures, item size, print style, field direction, **Plans panel** (Button or Auto-hide), and the **Center logo** logo, team name or initials, colors, your own image |
 | **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
-| **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices**: turn sync on or off, paste a setup link, Sync now, copy the setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
+| **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices** with 🟢 **Simple** (sync code, iCloud Drive, manual) and 🛠 **Advanced** (GitHub: setup link, Sync now, sync key, change token; your own sync server). See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). 🟣 Pro: or **Claude app: copy and paste, no key**. |
 | **🔒 Lock** | Password lock |
 
@@ -792,7 +860,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **The wrong player moves:** select the line and set **Moves:** to the right player or ball.
 - **A pass doesn't move the ball:** make sure the pass starts where the ball is at that moment (the end of the dribble or previous pass), or set **Moves:** to the ball.
 - **Items too small on iPhone:** turn the phone sideways, use **Half** or **Third**, or set **Item size → Large**.
-- **Plans missing on another device:** turn on sync (Settings → 💾 Data & sync), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
+- **Plans missing on another device:** turn on sync with a sync code (Settings → 💾 Data & sync → 🟢 Simple), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
 - **Plans disappeared:** clearing Safari's website data deletes saved plans, and Safari can clear a site's data after 7 days without a visit in a Safari tab. Keep a backup with **Export all plans** (the app reminds you). Using the Home Screen app instead of a Safari tab avoids the 7-day rule.
 - **Screen turns off during practice:** see the note in [Run practice mode](#10-run-practice-mode) about Auto-Lock.
 - **Video button says the browser can't record:** use Safari or Chrome.
@@ -803,6 +871,17 @@ The password is stored only on that device. It keeps out casual edits but is not
 **"Your saved plans didn't open this time."** The browser was slow to open the app's storage. Nothing is lost: tap **Reload**. Until they load, the app is view only and saves and syncs nothing, so it can't write over your plans.
 
 **A private window starts empty.** Safari and Chrome private windows throw away everything the app saved (plans, library, settings, your AI key) when the window closes. Use a normal window or the Home Screen / Dock app for plans you want to keep.
+
+### 📖 How it works (picture guides)
+Choose **⋯ → 💬 Help → 📖 How it works** for short picture pages, one per topic. Tap a tab at the top to switch:
+- **📤 Sending:** the four ways to send a practice to your team (plan link, 👪 team page, PDF, video), what players see, and which work with no signal. Players need no app and no account. **⋯ → 🔗 Share → How sending works** opens this page, and so does **How does sending work?** in the Share plan and Parent & player windows.
+- **💾 Your plans:** where plans are saved (on this device, in this browser), how to back up, and the ways plans get lost (private windows, clearing website data, Safari vs. the Home Screen app).
+- **🔄 Sync:** the ways to keep the same plans on your iPhone, iPad and computer (sync code, iCloud Drive, manual, GitHub).
+- **📵 No signal:** what works with no internet at practice, what needs it, and what to do before you leave home.
+- **✨ AI:** no AI, your own key, or your Claude app: who pays and what each needs.
+- **👪 Parents:** what families can and can't see on a link or the team page.
+
+The pages work offline, and their buttons go straight to the feature (for example **Share plan link** or **Export all plans**).
 
 ### Ask a question (help chat)
 Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Help → Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*

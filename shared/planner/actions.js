@@ -24,6 +24,7 @@ import { setupLink, syncNow, syncOff, syncSetToken, syncSetup, syncState, syncUs
 import { PACK_ACT, centerTilesH, renderCenterBox, rinkTilesH } from 'sport/ui.js';
 import { $, clone, esc, toast, uid } from './util.js';
 import { choosePrint, doPrint, recordVideo, savePlanPDF } from './video.js';
+import { guideAct, openSendHelp } from './guides.js';
 
 /* ================= actions ================= */
 export const selPlayer=()=>{ const s=getSel(); return s&&s.kind==='obj'&&s.o.type==='player'?s.o:null; };
@@ -123,6 +124,7 @@ export const ACT={
   linesFill:()=>{ const n=fillLines(); teamSaved(); openTeam(); toast(n?`Filled ${n} spot${n>1?'s':''}`:'No one left to fill empty spots (absent players are skipped)'); },
   linesClear:()=>{ if(!confirm('Clear every line, pair and goalie?')) return; const L=linesData(); for(const s of LINE_SETS) L[s.id]=[]; teamSaved(); openTeam(); },
   useLines:openUseLines, useLinesGo,
+  sendHelp:openSendHelp, guide:guideAct, // 📖 How it works pages (guides.js)
   parentLink:openParentShare, pvKind:b=>{ G.pvKind=b.dataset.v; openParentShare(); }, pvGo, pvPreview, pvStop, pvShare, pvSyncSetup, pvWatch, pvBack, pvClose, openLastTeam,
   mkGroups:b=>makeGroups(+b.dataset.v,!!b.dataset.shuffle), clrGroups:()=>{ G.plan.groups=[]; touch(); save(); openAttend(); },
   newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.id), saveTpl:saveTemplate,

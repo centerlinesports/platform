@@ -15,24 +15,33 @@ import { hlLayers, hlStyle } from './highlight.js';
 /* ---- video of the animation (MP4 where the browser can record it, otherwise WebM) ---- */
 G.recCancel=false;
 export function videoMime(){ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return null; return ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })||null; }
-export async function recordVideo(){
-  const mime=videoMime(), probe=document.createElement('canvas');
-  if(!mime||!probe.captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return; }
-  if(!G.drill.lines.length){ toast('Draw some lines first'); return; }
-  animReset(); const d=G.drill, b=getView(d.view), W=1280, RH=Math.round(W*b.h/b.w/2)*2, TOP=84, CAPH=Object.keys(d.captions||{}).length?96:0, H=TOP+RH+CAPH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
-  const steps=buildTimeline(), n=steps.length, show=G.settings.showSteps&&n>1, HOLD0=1, GAP=.4, HOLD1=1.6, speed=G.speedMul||1, lm=G.settings.animLines||'all';
+// One drill's animation as a scene that can draw any moment of itself on a canvas: the header bar,
+// the surface, the moving players and the step caption. recordVideo films one scene; 📤 Send to
+// team (send.js) films every drill of the plan into one video. G.drill is swapped in only while the
+// timeline and each frame are worked out, so the drill on screen is left alone.
+export async function drillScene(d,W=1280){
+  const b=getView(d.view), RH=Math.round(W*b.h/b.w/2)*2, TOP=84, CAPH=Object.keys(d.captions||{}).length?96:0, H=TOP+RH+CAPH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
+  const withDrill=f=>{ const sD=G.drill; G.drill=d; try{ return f(); } finally{ G.drill=sD; } };
+  const steps=withDrill(buildTimeline), n=steps.length, show=G.settings.showSteps&&n>1, HOLD0=1, GAP=.4, HOLD1=1.6, lm=G.settings.animLines||'all';
   const bounds=[]; let T=HOLD0; steps.forEach((st,i)=>{ bounds.push({i,start:T,end:T+st.dur}); T+=st.dur+(i<n-1?GAP:0); }); const total=T+HOLD1;
   const at=t=>{ if(t<HOLD0) return {si:0,t:0}; for(const x of bounds){ if(t<x.start) return {si:x.i,t:0}; if(t<=x.end) return {si:x.i,t:t-x.start}; } return {si:n-1,t:steps[n-1].dur}; };
   const svgWrap=(inner,sfx)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" width="${W}" height="${RH}"><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><g clip-path="url(#vc${sfx})">${inner}</g></svg>`;
   const bgs=[]; for(let i=0;i<n;i++) bgs.push(await svgImg(svgWrap(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/>`+rinkMarkup('vb'+i,d.nets!==false)+stationMarkup(d)+d.lines.filter(l=>lm==='all'||(lm==='current'&&l.step===i+1)).map(l=>lineMarkup(l,{showSteps:show,op:n>1&&l.step!==i+1?.22:1})).join(''),'b'+i)));
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
-  const frameAt=(si,t)=>{ const sA=G.A, sF=G.frame; G.A={steps,si,t}; computeFrame(); const f=G.frame; f.HL=hlLayers(f,G.A); G.A=sA; G.frame=sF; return f; };
+  const frameAt=(si,t)=>withDrill(()=>{ const sA=G.A, sF=G.frame; G.A={steps,si,t}; computeFrame(); const f=G.frame; f.HL=hlLayers(f,G.A); G.A=sA; G.frame=sF; return f; });
   const overlay=f=>svgWrap(f.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+(f.HL?f.HL.under:'')+objs.map(o=>{ const q=f.pos[o.id]||o, m=objMarkup(o,q.x,q.y,{noId:1,heading:q.rot,anim:1,hl:hlStyle()==='glow'&&f.hl&&f.hl.has(o.id)}); return f.HL&&f.HL.dim&&f.HL.dim.has(o.id)?`<g opacity=".3">${m}</g>`:m; }).join('')+(f.HL?f.HL.over:'')+f.ghosts.map(ghostMarkup).join(''),'o');
-  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
-  const header=si=>{ g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,TOP); g.fillStyle='#fff'; g.font=`700 38px ${FONTV}`; g.textBaseline='middle';
-    const nm=(d.name||'Drill'); g.fillText(nm.length>48?nm.slice(0,47)+'…':nm,28,TOP/2); if(n>1){ const st=`Step ${si+1} of ${n}`; g.font=`600 30px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(st,W-28-g.measureText(st).width,TOP/2); } };
-  const draw=async t=>{ const p=at(t), img=await svgImg(overlay(frameAt(p.si,p.t))); g.fillStyle='#fff'; g.fillRect(0,0,W,H); header(p.si); g.drawImage(bgs[p.si],0,TOP,W,RH); g.drawImage(img,0,TOP,W,RH);
+  const header=(g,si,label)=>{ g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,TOP); g.fillStyle='#fff'; g.font=`700 38px ${FONTV}`; g.textBaseline='middle';
+    const nm=(label||'')+(d.name||'Drill'); g.fillText(nm.length>48?nm.slice(0,47)+'…':nm,28,TOP/2); if(n>1){ const st=`Step ${si+1} of ${n}`; g.font=`600 30px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(st,W-28-g.measureText(st).width,TOP/2); } };
+  // draw(g, t): the moment t seconds in; label goes in front of the drill name (the plan video's "2. ").
+  const draw=async(g,t,label)=>{ const p=at(t), img=await svgImg(overlay(frameAt(p.si,p.t))); g.fillStyle='#fff'; g.fillRect(0,0,W,H); header(g,p.si,label); g.drawImage(bgs[p.si],0,TOP,W,RH); g.drawImage(img,0,TOP,W,RH);
     if(CAPH){ g.fillStyle='#0b1f3a'; g.fillRect(0,TOP+RH,W,CAPH); const c=d.captions[p.si+1]; if(c){ g.fillStyle='#fff'; g.font=`600 32px ${FONTV}`; g.textBaseline='middle'; const ls=wrapText(g,c,W-56).slice(0,2); ls.forEach((l,i)=>g.fillText(l,28,TOP+RH+CAPH/2+(i-(ls.length-1)/2)*38)); } } };
+  return {W,H,steps,bounds,HOLD0,total,draw}; }
+export async function recordVideo(){
+  const mime=videoMime(), probe=document.createElement('canvas');
+  if(!mime||!probe.captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return; }
+  if(!G.drill.lines.length){ toast('Draw some lines first'); return; }
+  animReset(); const d=G.drill, sc=await drillScene(d), {W,H,steps,bounds,HOLD0,total}=sc, speed=G.speedMul||1;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), draw=t=>sc.draw(g,t);
   await draw(0);
   G.recCancel=false;
   openModal(`<h3>🎬 Making a video</h3><p>Recording “${esc(d.name)}” at ${speed}× speed. Keep this screen open.</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
