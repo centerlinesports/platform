@@ -1,0 +1,26 @@
+import { start } from './_common.mjs';
+import { officials, openBar, play } from './_officials.mjs';
+export default {
+  ...officials, id: 'of-start', order: 1,
+  title: 'Get started with officiating',
+  blurb: 'What is here, a ready-made clinic, and your first drill.',
+  async run(t) {
+    await t.say('Hockey Officiating is a practice planner for referees and linesmen. Tap to start.');
+    await start(t);
+    await t.say(t.phone ? 'Open your plans. A one-hour officials clinic is ready for you.' : 'Your plans are on the left. A one-hour officials clinic is ready for you.');
+    await openBar(t);
+    await t.hold(0.6);
+    await t.say('This box is for practicing calls: icing, offside, and the signals.');
+    for (const s of ['[data-v=ofIcing]', '[data-v=ofOffside]', '[data-act=ofSignals]']) { const p = await t.at(`#ofBar ${s}`); await t.glide(p.x, p.y, 0.5); await t.hold(0.3); }
+    await t.say('Below it are the drills. Tap one to open it. This is goal line movement.');
+    await t.tap('#drillList .ditem:has-text("Goal line movement"), #drawer [data-act=openDrill]:has-text("Goal line movement")', { after: 0.6 });
+    if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await (await import('./_common.mjs')).closeDrawer(t);
+    await t.say('On the ice, R is a referee, and L is a linesman. Tap Play to watch where they skate.');
+    await play(t);
+    await t.say('For more, open your plans and tap plus New plan. The clinic, the officiating systems, and both call trainers are there.');
+    await openBar(t);
+    await t.tap('#drawer [data-act=newPlanMenu]', { after: 1 });
+    await t.hold(1.5);
+    await t.tap('#modal [data-act=closeModal]', { after: 0.4 });
+  },
+};

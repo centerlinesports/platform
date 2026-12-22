@@ -69,7 +69,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button></div>`;
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="tutorials">🎬 Videos</button></div>`;
   // Each page lists its own plans.
   let n=0; document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; if(!hide) n++; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -152,7 +152,7 @@ ACT.sgAns=b=>{ const s=sgQ.order[sgQ.i]; if($('#sgR').innerHTML) return; const o
 ACT.sgNext=()=>{ if(++sgQ.i<sgQ.order.length){ sgAsk(); return; } openModal(`<h3>✋ ${sgQ.right} of ${sgQ.order.length} right</h3><div class="row"><button class="btn" data-act="ofSignals">See all signals</button><button class="btn pri" data-act="sgQuiz">Go again</button></div>`); };
 
 /* ---------------- start ---------------- */
-if(OF_PAGE){ G.linkQ='?officials'; const s=$('#splash .sub'); if(s) s.textContent='Hockey Officiating'; } // shared links open this page too
+if(OF_PAGE){ G.linkQ='?officials'; G.tutFile='officials.json'; const s=$('#splash .sub'); if(s) s.textContent='Hockey Officiating'; } // shared links open this page too
 ofPack();
 const ofCss=document.createElement('style'); ofCss.textContent=`body.offmode .pbtabs{display:none}#planList .pitem[hidden],#planList .pseason[hidden]{display:none}
 #ofBar{margin:8px 0 4px;padding:9px 10px;border-radius:12px;color:#fff;background:#0f172a}#ofBar[hidden]{display:none}.oft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}

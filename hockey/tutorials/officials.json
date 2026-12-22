@@ -1,0 +1,380 @@
+{
+ "tutorials": [
+  {
+   "id": "of-start",
+   "title": "Get started with officiating",
+   "blurb": "What is here, a ready-made clinic, and your first drill.",
+   "order": 1,
+   "group": "Officiating",
+   "videos": {
+    "iphone": {
+     "mp4": "of-start-iphone.mp4",
+     "vtt": "of-start-iphone.vtt",
+     "poster": "of-start-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 43
+    },
+    "mac": {
+     "mp4": "of-start-mac.mp4",
+     "vtt": "of-start-mac.vtt",
+     "poster": "of-start-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 43
+    }
+   }
+  },
+  {
+   "id": "of-drills",
+   "title": "Find a drill and run practice",
+   "blurb": "The officiating library, one step at a time, and the practice timer.",
+   "order": 2,
+   "group": "Officiating",
+   "videos": {
+    "iphone": {
+     "mp4": "of-drills-iphone.mp4",
+     "vtt": "of-drills-iphone.vtt",
+     "poster": "of-drills-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 46
+    },
+    "mac": {
+     "mp4": "of-drills-mac.mp4",
+     "vtt": "of-drills-mac.vtt",
+     "poster": "of-drills-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 45
+    }
+   }
+  },
+  {
+   "id": "of-icing",
+   "title": "Practice icing calls",
+   "blurb": "Watch the play, make the call, and see why. Eight plays, scored.",
+   "order": 3,
+   "group": "Officiating",
+   "videos": {
+    "iphone": {
+     "mp4": "of-icing-iphone.mp4",
+     "vtt": "of-icing-iphone.vtt",
+     "poster": "of-icing-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 50
+    },
+    "mac": {
+     "mp4": "of-icing-mac.mp4",
+     "vtt": "of-icing-mac.vtt",
+     "poster": "of-icing-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 51
+    }
+   }
+  },
+  {
+   "id": "of-offside",
+   "title": "Practice offside calls",
+   "blurb": "Early, late, or the tag-up: call it at the blue line.",
+   "order": 4,
+   "group": "Officiating",
+   "videos": {
+    "iphone": {
+     "mp4": "of-offside-iphone.mp4",
+     "vtt": "of-offside-iphone.vtt",
+     "poster": "of-offside-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 36
+    },
+    "mac": {
+     "mp4": "of-offside-mac.mp4",
+     "vtt": "of-offside-mac.vtt",
+     "poster": "of-offside-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 36
+    }
+   }
+  },
+  {
+   "id": "of-add-call",
+   "title": "Add your own call",
+   "blurb": "Draw any play, and have it stop and ask.",
+   "order": 5,
+   "group": "Officiating",
+   "videos": {
+    "iphone": {
+     "mp4": "of-add-call-iphone.mp4",
+     "vtt": "of-add-call-iphone.vtt",
+     "poster": "of-add-call-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 37
+    },
+    "mac": {
+     "mp4": "of-add-call-mac.mp4",
+     "vtt": "of-add-call-mac.vtt",
+     "poster": "of-add-call-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 35
+    }
+   }
+  },
+  {
+   "id": "of-systems",
+   "title": "Two, three and four officials",
+   "blurb": "The same rush with each system, so you can see who covers what.",
+   "order": 6,
+   "group": "Officiating",
+   "videos": {
+    "iphone": {
+     "mp4": "of-systems-iphone.mp4",
+     "vtt": "of-systems-iphone.vtt",
+     "poster": "of-systems-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 71
+    },
+    "mac": {
+     "mp4": "of-systems-mac.mp4",
+     "vtt": "of-systems-mac.vtt",
+     "poster": "of-systems-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 67
+    }
+   }
+  },
+  {
+   "id": "of-signals",
+   "title": "Signals and the quiz",
+   "blurb": "All 28 signals, moving, and a ten-question quiz.",
+   "order": 7,
+   "group": "Officiating",
+   "videos": {
+    "iphone": {
+     "mp4": "of-signals-iphone.mp4",
+     "vtt": "of-signals-iphone.vtt",
+     "poster": "of-signals-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 30
+    },
+    "mac": {
+     "mp4": "of-signals-mac.mp4",
+     "vtt": "of-signals-mac.vtt",
+     "poster": "of-signals-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 29
+    }
+   }
+  },
+  {
+   "id": "create-drill",
+   "title": "Create a drill and play it",
+   "blurb": "Add a drill, place players, draw a skate and a pass, then press Play.",
+   "videos": {
+    "mac": {
+     "mp4": "create-drill-mac.mp4",
+     "vtt": "create-drill-mac.vtt",
+     "poster": "create-drill-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 36
+    },
+    "iphone": {
+     "mp4": "create-drill-iphone.mp4",
+     "vtt": "create-drill-iphone.vtt",
+     "poster": "create-drill-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 41
+    }
+   },
+   "order": 1,
+   "group": "Drawing and plans (shown in the coach planner)"
+  },
+  {
+   "id": "lines",
+   "title": "Draw skates, passes and shots",
+   "blurb": "The line tools, then change, reshape or delete a line.",
+   "order": 5,
+   "group": "Drawing and plans (shown in the coach planner)",
+   "videos": {
+    "mac": {
+     "mp4": "lines-mac.mp4",
+     "vtt": "lines-mac.vtt",
+     "poster": "lines-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 49
+    },
+    "iphone": {
+     "mp4": "lines-iphone.mp4",
+     "vtt": "lines-iphone.vtt",
+     "poster": "lines-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 50
+    }
+   }
+  },
+  {
+   "id": "steps",
+   "title": "Steps and captions",
+   "blurb": "Make things happen in order, and add a line of coaching for each step.",
+   "order": 6,
+   "group": "Drawing and plans (shown in the coach planner)",
+   "videos": {
+    "mac": {
+     "mp4": "steps-mac.mp4",
+     "vtt": "steps-mac.vtt",
+     "poster": "steps-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 46
+    },
+    "iphone": {
+     "mp4": "steps-iphone.mp4",
+     "vtt": "steps-iphone.vtt",
+     "poster": "steps-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 48
+    }
+   }
+  },
+  {
+   "id": "views",
+   "title": "Rink views, rink size and 3D",
+   "blurb": "Full, half or zone, the rink look and size, and the camera views.",
+   "order": 7,
+   "group": "Drawing and plans (shown in the coach planner)",
+   "videos": {
+    "mac": {
+     "mp4": "views-mac.mp4",
+     "vtt": "views-mac.vtt",
+     "poster": "views-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 32
+    },
+    "iphone": {
+     "mp4": "views-iphone.mp4",
+     "vtt": "views-iphone.vtt",
+     "poster": "views-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 32
+    }
+   }
+  },
+  {
+   "id": "stations-pdf",
+   "title": "Stations, printing and PDF",
+   "blurb": "Split the ice into stations that rotate, then print the plan or save a PDF.",
+   "order": 10,
+   "group": "Drawing and plans (shown in the coach planner)",
+   "videos": {
+    "mac": {
+     "mp4": "stations-pdf-mac.mp4",
+     "vtt": "stations-pdf-mac.vtt",
+     "poster": "stations-pdf-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 39
+    },
+    "iphone": {
+     "mp4": "stations-pdf-iphone.mp4",
+     "vtt": "stations-pdf-iphone.vtt",
+     "poster": "stations-pdf-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 40
+    }
+   }
+  },
+  {
+   "id": "share",
+   "title": "Share a drill or a whole plan",
+   "blurb": "Send a link: it opens and plays in any browser, no account.",
+   "order": 15,
+   "group": "Drawing and plans (shown in the coach planner)",
+   "videos": {
+    "mac": {
+     "mp4": "share-mac.mp4",
+     "vtt": "share-mac.vtt",
+     "poster": "share-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 33
+    },
+    "iphone": {
+     "mp4": "share-iphone.mp4",
+     "vtt": "share-iphone.vtt",
+     "poster": "share-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 32
+    }
+   }
+  },
+  {
+   "id": "sync",
+   "title": "Sync between your devices",
+   "blurb": "Keep plans the same on iPhone, iPad and Mac with a free GitHub gist.",
+   "order": 18,
+   "group": "Drawing and plans (shown in the coach planner)",
+   "videos": {
+    "mac": {
+     "mp4": "sync-mac.mp4",
+     "vtt": "sync-mac.vtt",
+     "poster": "sync-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 45
+    },
+    "iphone": {
+     "mp4": "sync-iphone.mp4",
+     "vtt": "sync-iphone.vtt",
+     "poster": "sync-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 45
+    }
+   }
+  },
+  {
+   "id": "backup",
+   "title": "Export, import and backups",
+   "blurb": "Save a backup file, get plans back from it, and set the reminder.",
+   "order": 19,
+   "group": "Drawing and plans (shown in the coach planner)",
+   "videos": {
+    "mac": {
+     "mp4": "backup-mac.mp4",
+     "vtt": "backup-mac.vtt",
+     "poster": "backup-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 47
+    },
+    "iphone": {
+     "mp4": "backup-iphone.mp4",
+     "vtt": "backup-iphone.vtt",
+     "poster": "backup-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 48
+    }
+   }
+  }
+ ],
+ "recorded": "2026-12-22"
+}

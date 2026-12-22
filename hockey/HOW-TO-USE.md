@@ -1240,10 +1240,15 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **🙋 Icing calls**, **🙋 Offside calls** and **✋ Signals**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals** and **🎬 Videos**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
+
+### Watch how
+**🎬 Videos** in the Hockey Officiating box plays short videos with a voice and on-screen words: getting started, finding a drill, icing calls, offside calls, adding your own call, 2, 3 and 4 officials, and the signals. They are also under **⋯ → Help → 🎬 Video tutorials**, with the coach planner's videos on drawing, printing, sharing and backups, which work the same way here. They stream from the site, so they need internet.
+
+@video tutorials/of-start
 
 ### Officiating drills
 **＋ New plan** has a one-hour **Officials clinic** and **Officiating systems**. The **📚 Library** has each drill on its own:
@@ -1255,6 +1260,8 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 On the rink, **R** is a referee and **L** a linesperson, with a number when there are two.
 
 ### Make the call
+@video tutorials/of-icing
+
 Some drills stop and ask: icing or no icing, offside or onside. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
 - **🙋 Icing calls** and **🙋 Offside calls** play eight plays each in a new order every time, keep score, and list the ones you missed.
@@ -1263,6 +1270,8 @@ Some drills stop and ask: icing or no icing, offside or onside. Tap your answer 
 - Questions are saved with your plans and backups. They are not sent in a share link yet.
 
 ### Signals
+@video tutorials/of-signals
+
 **✋ Signals** shows 28 signals as a moving figure with how to give each one. **🙋 Quiz me** shows ten and asks which is which.
 
 ### Where the rules come from

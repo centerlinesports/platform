@@ -7,6 +7,7 @@
 // video (portrait), wider screens the Mac one. Videos stream from the site and are not in the
 // service worker's cache (they would bloat the offline copy), so offline shows a short note.
 // A pack opts in by importing this module before stats.js.
+import { G } from './g.js';
 import { ACT } from './actions.js';
 import { MENU_SUBS, closeMenu, openModal } from './menu.js';
 import { esc } from './util.js';
@@ -14,6 +15,7 @@ import { SPORT } from 'sport/sport.js';
 
 // Beside the built app it is tutorials/; beside src/app.html (source-module test runs) one folder up.
 const TUT_DIR=/\/src\/app\.html$/.test(location.pathname)?'../tutorials/':'tutorials/';
+// A page with its own videos names its own list (hockey.html?officials: G.tutFile='officials.json').
 let tutList=null;
 // add the row to ⋯ → Help, after "How to use"
 { const base=MENU_SUBS.help[2]; MENU_SUBS.help[2]=()=>{ const l=base(), i=l.findIndex(r=>r[0]==='help'); l.splice(i+1,0,['tutorials','🎬','Video tutorials','Watch how, with a voice']); return l; }; }
@@ -22,7 +24,7 @@ const tutDevice=()=>innerWidth<700?'iphone':'mac';
 const tutTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 async function tutLoad(){
   if(tutList) return tutList;
-  const r=await fetch(TUT_DIR+'tutorials.json',{cache:'no-cache'});
+  const r=await fetch(TUT_DIR+(G.tutFile||'tutorials.json'),{cache:'no-cache'});
   if(r.status===404) return tutList=[];          // no videos for this sport yet
   if(!r.ok) throw new Error(r.status);
   return tutList=(await r.json()).tutorials||[];

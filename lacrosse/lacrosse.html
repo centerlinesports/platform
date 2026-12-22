@@ -3546,6 +3546,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.7',only:'hockey',items:()=>[
+    '🎬 <b>Officiating videos.</b> Hockey Officiating has its own short videos with a voice: getting started, icing and offside calls, adding your own call, 2, 3 and 4 officials, and the signals. Tap <b>🎬 Videos</b> in the Hockey Officiating box.']},
   {v:'2026.12.22.4',only:'hockey',items:()=>[
     '🦓 Hockey Officiating, a separate planner for referees and linespersons. Open it from the Center Line Sports homepage or at centerlinesports.app/hockey/hockey.html?officials. It has 13 officiating drills (icing, no icing, offside, face-offs, goal line, penalties, and 2, 3 and 4 officials) and ready-made clinics. Your team plans stay as they are.',
     '🙋 Make the call: a play runs, then stops and asks you. Icing or no icing? Offside or onside? See the right call, the rule and the signal, and keep score. Add your own questions in This drill.',
@@ -9954,6 +9956,7 @@ window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,
 
 // Beside the built app it is tutorials/; beside src/app.html (source-module test runs) one folder up.
 const TUT_DIR=/\/src\/app\.html$/.test(location.pathname)?'../tutorials/':'tutorials/';
+// A page with its own videos names its own list (hockey.html?officials: G.tutFile='officials.json').
 let tutList=null;
 // add the row to ⋯ → Help, after "How to use"
 { const base=MENU_SUBS.help[2]; MENU_SUBS.help[2]=()=>{ const l=base(), i=l.findIndex(r=>r[0]==='help'); l.splice(i+1,0,['tutorials','🎬','Video tutorials','Watch how, with a voice']); return l; }; }
@@ -9962,7 +9965,7 @@ const tutDevice=()=>innerWidth<700?'iphone':'mac';
 const tutTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 async function tutLoad(){
   if(tutList) return tutList;
-  const r=await fetch(TUT_DIR+'tutorials.json',{cache:'no-cache'});
+  const r=await fetch(TUT_DIR+(G.tutFile||'tutorials.json'),{cache:'no-cache'});
   if(r.status===404) return tutList=[];          // no videos for this sport yet
   if(!r.ok) throw new Error(r.status);
   return tutList=(await r.json()).tutorials||[];
