@@ -1,45 +1,57 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.518
+00:00:00.000 --> 00:00:04.486
 Lines show where players go. Skating lines are under Skating.
 
 2
-00:00:04.518 --> 00:00:10.220
-Skate is a solid line, Backward zig-zags, and With puck is wavy. Pick With puck.
+00:00:04.486 --> 00:00:12.204
+Skate is a solid line, and With puck is wavy. Backward is drawn as C-cuts, and Back plus puck adds a dot for the puck.
 
 3
-00:00:10.220 --> 00:00:13.576
-Drag from the first skater to where they carry the puck.
+00:00:12.204 --> 00:00:18.140
+Pick With puck. Line draws it straight, and Free follows your finger. Keep Free.
 
 4
-00:00:13.576 --> 00:00:17.926
-Now pick Skate, and drag the second skater to the net.
+00:00:18.140 --> 00:00:21.544
+Drag from the first skater to where they carry the puck.
 
 5
-00:00:17.926 --> 00:00:22.546
-Under Pass and shoot, draw a pass from the puck carrier to the other skater.
+00:00:21.544 --> 00:00:25.894
+Now pick Skate, and drag the second skater to the net.
 
 6
-00:00:22.546 --> 00:00:26.596
-Then pick Shot, and drag from the skater to the net.
+00:00:25.894 --> 00:00:31.932
+Pick Backward for the defender, and drag toward the net. The C-cuts draw themselves.
 
 7
-00:00:26.596 --> 00:00:30.048
-To change a line, pick Select, and tap the line.
+00:00:31.932 --> 00:00:36.536
+Under Pass and shoot, draw a pass from the puck carrier to the other skater.
 
 8
-00:00:30.048 --> 00:00:34.198
-The bar on top changes it. Tap the color, and pick red.
+00:00:36.536 --> 00:00:40.586
+Then pick Shot, and drag from the skater to the net.
 
 9
-00:00:34.198 --> 00:00:38.284
-The dots on a line reshape it. Drag one to bend the line.
+00:00:40.586 --> 00:00:44.166
+To change a line, pick Select, and tap the line.
 
 10
-00:00:38.284 --> 00:00:44.108
-Delete removes the selected line. Changed your mind? Undo brings it back.
+00:00:44.166 --> 00:00:48.460
+The bar on top changes it. Tap the color, and pick red.
 
 11
-00:00:44.108 --> 00:00:47.912
+00:00:48.460 --> 00:00:52.930
+The four buttons beside it set the line width. Tap a thicker one.
+
+12
+00:00:52.930 --> 00:00:56.968
+The dots on a line reshape it. Drag one to bend the line.
+
+13
+00:00:56.968 --> 00:01:02.584
+Delete removes the selected line. Changed your mind? Undo brings it back.
+
+14
+00:01:02.584 --> 00:01:06.768
 Press Play to see the skates, pass and shot in order.

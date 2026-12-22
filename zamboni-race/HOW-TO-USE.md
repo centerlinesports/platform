@@ -44,7 +44,7 @@ Version: see `src/version.js` (shown in the bottom-right corner of the big scree
 3. Type your name, tap **Join**, then pick your Zamboni number (1 to 8).
 4. On the big screen, set the laps and tap **Start race**.
 
-If you put **centerlinesports.app** itself on your Home Screen, it opens as a folder of every Center Line app. Open Zamboni Race from there and an **Apps** button at the top left of the start screen takes you back to the folder. If the icon shows the main page instead (you chose **Full website**), the button says **Home** and goes back to the main page.
+If you put **centerlinesports.app** itself on your Home Screen, it opens as a folder of the Center Line sports apps. Zamboni Race isn't in that folder: tap **Full website** under it, then open the game from **Games**. A **Home** button at the top left of the start screen then takes you back to the main page.
 
 ## The big screen
 
