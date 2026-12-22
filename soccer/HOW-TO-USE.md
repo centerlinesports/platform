@@ -805,6 +805,7 @@ Details:
 | **Team A / Team B** | Team names and colors |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (F1), Jersey number, Number + position (10M), or any of them with the first name below the player |
+| **Player names** (Playback → 🧊 3D view) | How first names look on Lifelike players in 3D: a **White tag** under the number (default) or a **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Field style** | Tap a picture: **Striped grass**, **Stadium checkerboard**, **Horizontal stripes**, **Classic coaching board**, or **Whiteboard**. See [Field styles](#field-styles). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |

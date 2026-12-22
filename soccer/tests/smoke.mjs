@@ -387,6 +387,13 @@ for (const dev of DEVICES) {
       // 🧍 Lifelike players: the model loads, the keeper wears gloves and another shirt color, and Simple is one tap away
       await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 30000 });
       ok(await page.evaluate(() => { const L = [...V3.objs.values()].filter(e => e.arms), k = L.find(e => e.gk); return L.every(e => e.ath) && !!k && k.kit.gk !== teamColor('A') && k.kit.gk !== teamColor('B'); }), 'lifelike players, keeper in own color');
+      // Settings → Playback → 3D view → Player names: white tag (default) or one-line pill
+      const names = await page.evaluate(async () => { const o = drill.objects.find(o => o.type === 'player'), keep = [o.pname, o.jersey, settings.labelMode], out = [];
+        const until = async want => { const t0 = Date.now(); let u; do { await new Promise(r => setTimeout(r, 100)); u = (V3.objs.get(o.id) || {}).lab; u = u && u.userData; } while (!(u && u.nameStyle === want) && Date.now() - t0 < 15000); out.push(u && u.nameStyle + (u.hk > 1 ? '2' : '1')); };
+        o.pname = 'Sam Laroche'; o.jersey = '9'; settings.labelMode = 'jerseyName'; V3.sig = ''; V3.dirty = true; await until('tag');
+        ACT.settings(); const s = document.querySelector('#sName3d'); s.value = 'pill'; s.dispatchEvent(new Event('change')); await until('pill');
+        ACT.closeModal(); [o.pname, o.jersey, settings.labelMode] = keep; delete settings.name3d; V3.sig = ''; V3.dirty = true; await until(''); return out.join(); });
+      ok(names === 'tag2,pill1,1', '3D name style follows Settings: ' + names);
       await page.evaluate(() => ACT.v3look()); await page.waitForFunction(() => { const L = [...V3.objs.values()].filter(e => e.arms); return L.length && L.every(e => !e.ath); }, null, { timeout: 15000 });
       await page.evaluate(() => ACT.v3look()); await page.waitForFunction(() => [...V3.objs.values()].some(e => e.ath), null, { timeout: 15000 });
       const kinds = id => page.evaluate(id => { openDrill('t3-' + id); animInit(); const r = []; A.steps.forEach((s, i) => s.tracks.forEach(t => { if (t.l.kind === 'pass' || t.l.kind === 'shot') { const I = sc3Info(t, i); r.push(I.type + (I.head ? '+' : '') + (I.goal ? ' goal' : '') + (I.wall ? ' wall' : '')); } })); return r.join(); }, id);

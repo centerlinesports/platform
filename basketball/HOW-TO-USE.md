@@ -833,6 +833,7 @@ Details:
 | **Team A / Team B** | Team names and colors (Offense and Defense to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (PG, G1), Jersey number, Number + position (10PG), or any of them with the first name below the player |
+| **Player names** (Playback → 🧊 3D view) | How first names look on Lifelike players in 3D: a **White tag** under the number (default) or a **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Court style** | Tap a picture: **Hardwood**, **Arena**, **Whiteboard**, **Clipboard**, **Chalkboard**, or **Blueprint**. See [Court styles](#court-styles). |
 | **Court lines** | **High school**, **College** or **NBA**: the 3-point line, lane width and restricted area. See [Court lines](#court-lines-high-school-college-or-nba). |
 | **Print style** | Dropdown: the court style used when printing or saving a PDF. **Same as court style**, or pick one, for example plan on Hardwood but print on Whiteboard to save ink. |

@@ -837,6 +837,7 @@ Details:
 | **Team A / Team B** | Team names and colors (Our team and Opponent to start) |
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (S, OH1), Jersey number, Number + position (5OH), or any of them with the first name below the player |
+| **Player names** (Playback → 🧊 3D view) | How first names look on Lifelike players in 3D: a **White tag** under the number (default) or a **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Court style** | Tap a picture: **Hardwood**, **Arena**, **Whiteboard**, **Clipboard**, **Chalkboard**, or **Blueprint**. See [Court styles](#court-styles). |
 | **Court lines** | **Indoor** (18 × 9 m with attack lines) or **Beach** (16 × 8 m). See [Court lines](#court-lines-indoor-or-beach). |
 | **Print style** | Dropdown: the court style used when printing or saving a PDF. **Same as court style**, or pick one, for example plan on Hardwood but print on Whiteboard to save ink. |
