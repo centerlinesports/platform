@@ -9878,7 +9878,7 @@ function orLoad(s){ if(OR[s]) return OR[s].scene?OR[s]:null; OR[s]={}; OR.left++
   new V3.T.GLTFLoader().load(orUrl(`human-official-${s}.glb`),gl=>{ const M={}; gl.scene.traverse(m=>{ if(m.isSkinnedMesh) M[m.name]=m.geometry; }); OR[s]={scene:gl.scene,M}; done(); },undefined,()=>{ OR[s]={failed:true}; done(); }); return null; }
 function orTex(f){ let t=OR.tex.get(f); if(t) return t; const T=V3.T, cv=document.createElement('canvas'); cv.width=cv.height=4; const x=cv.getContext('2d'); if(/skin|eyes/.test(f)){ x.fillStyle=/skin/.test(f)?'#b98a68':'#20180f'; x.fillRect(0,0,4,4); }
   t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.flipY=false; t.anisotropy=8; OR.tex.set(f,t); OR.left++;
-  const im=new Image(); im.onload=()=>{ t.dispose(); t.image=im; t.needsUpdate=true; OR.left--; V3.dirty=true; }; im.onerror=()=>{ OR.left--; }; im.src=orUrl(f); return t; }
+  const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ t.dispose(); t.image=im; t.needsUpdate=true; OR.left--; V3.dirty=true; }; im.onerror=()=>{ OR.left--; }; im.src=orUrl(f); return t; }
 
 /* ---- light: rows of rink lamps above, dark seats around, white ice below ---- */
 function orSky(){ if(OR.sky) return OR.sky; const cv=document.createElement('canvas'); cv.width=256; cv.height=128; const x=cv.getContext('2d'), g=x.createLinearGradient(0,0,0,128);
