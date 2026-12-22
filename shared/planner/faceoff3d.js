@@ -3,8 +3,8 @@
 // A Faceoff line (KIND.drop in hockey/src/sport.js) runs from the official holding the puck to
 // the dot. The flat animation holds the puck for the first part of the line's fixed time, then
 // drops it (anim.js dropF). In 3D the same clock drives:
-//   - the official (referee or linesman nearest the line's start): faces the dot, holds the puck
-//     at chest height, leans in over the dot, lets go, straightens up
+//   - the official (referee or linesman nearest the line's start): faces the dot, set the USA Hockey
+//     way or the NHL way (settings.foStance, drawn in official3d.js), lets go, stands up again
 //   - the puck: in the official's hand, falls to the dot with a small bounce
 //   - the centers (the two skaters nearest the dot): face it in a low crouch, sticks down, and
 //     swipe for it as it lands; the next step's lines (the win back) carry on from there
@@ -43,7 +43,7 @@ export function v3FoFind(fo,F){
 // from the dot than the flat drawing has them, easing back as they stand up after the draw.
 export function v3FoSpot(e){ const r=e.fo, S=v3Size()/1.25, d={x:v3X(r.pe.x),z:v3Z(r.pe.y)}, p=e.g.position;
   // The official comes in close enough to reach over the dot, and backs off again once the puck is down.
-  const want=(r.c?3.7:3.3)*S, k0=r.c?v3FoCrouch(r):(r.w<foT(r.l).rel?1:foLean(r));
+  const want=(r.c?3.7:2.5)*S, k0=r.c?v3FoCrouch(r):(r.w<foT(r.l).rel?1:foLean(r));
   let dx=p.x-d.x, dz=p.z-d.z; const n=Math.hypot(dx,dz); if(n<.01) return; const k=(want-n)*k0; if(r.c&&k>0||!r.c){ p.x+=dx/n*k; p.z+=dz/n*k; } }
 // How low each one is: centers stay down until just after the puck lands; the official bends a little with the lean.
 export function v3FoCrouch(r){ const {land}=foT(r.l), w=r.w;

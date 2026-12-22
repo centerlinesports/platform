@@ -739,7 +739,10 @@ for (const dev of DEVICES) {
       ok(Object.values(hands).every(d => d < .2), 'both hands within 0.2 ft of the stick (with the puck, without, backward): ' + JSON.stringify(hands));
       // 🦓 Officials: real human bodies, a man and a woman, armbands on the referee only, and the drawn official when a model can't load
       await page.evaluate(() => { drill.objects.push({ id: 'oft1', type: 'ref', x: 60, y: 30, num: 1 }, { id: 'oft2', type: 'linesman', x: 70, y: 30, num: 7 }); V3.offWho = { oft1: false, oft2: true }; V3.sig = ''; V3.dirty = true; V3.tick(); });
-      await page.waitForFunction(() => { V3.sig = ''; V3.dirty = true; V3.tick(); return ['oft1', 'oft2'].every(id => V3.objs.get(id) && V3.objs.get(id).real); }, null, { timeout: 20000, polling: 300 }).catch(() => {});
+      // Nothing is drawn while the two models load: on a slow test machine a tablet-size software 3D picture takes seconds, and the second model never arrived in time.
+      await page.evaluate(() => { V3.__draw = V3.R.render; V3.R.render = () => {}; });
+      await page.waitForFunction(() => { V3.sig = ''; V3.dirty = true; V3.tick(); return ['oft1', 'oft2'].every(id => V3.objs.get(id) && V3.objs.get(id).real); }, null, { timeout: 60000, polling: 300 }).catch(() => {});
+      await page.evaluate(() => { V3.R.render = V3.__draw; delete V3.__draw; });
       const offs = await page.evaluate(() => { const e = V3.objs.get('oft1'), f = V3.objs.get('oft2'), n = q => { let c = 0; q.g.traverse(m => { if (m.name === 'kit') c = m.geometry.index.count; }); return c; }; return [e.real && e.who.g, f.real && f.who.g, n(e) > 0 && n(f) > 0, !e.kit.num && !f.kit.num].join(); });
       ok(offs === 'm,w,true,true', 'officials are real human models, man and woman, no number: ' + offs);
       const drawn = await page.evaluate(async () => { const m = OR.m; OR.m = { failed: true }; for (let i = 0; i < 60; i++) { V3.sig = ''; V3.dirty = true; V3.tick(); const e = V3.objs.get('oft1'); if (e && e.official && !e.real) break; await new Promise(r => setTimeout(r, 200)); }
@@ -786,6 +789,8 @@ for (const dev of DEVICES) {
     await page.evaluate(() => document.querySelector('#camSeg [data-v="flat"]').click());
     ok(await page.evaluate(() => cam === 'flat' && document.querySelector('#v3').hidden && getComputedStyle(document.querySelector('#board')).visibility === 'visible'), 'back to Flat');
   });
+  // If that failed part way, leave 3D, or its drawing slows every later test on this device until they time out.
+  await page.evaluate(() => { if (G.cam === '3d') document.querySelector('#camSeg [data-v="flat"]').click(); });
 
   await test(D, '🟢 Rookie / 🔵 Coach / 🟣 Pro: first-run picker, hidden features, Show everything, Settings', async () => {
     const c2 = await browser.newContext(dev);
@@ -1320,13 +1325,13 @@ for (const dev of DEVICES) {
       G.drill = keep; return out; });
     ok(!bad.length, bad.join(', '));
     await p.evaluate(() => { ACT.ofTrain({ dataset: { v: 'ofIcing' } }); speedMul = 4; });
-    const right = [];
-    for (let i = 0; i < 8; i++) {
+    const right = [], plays = await p.evaluate(() => plan.drills.length); ok(plays >= 19, 'icing plan holds every icing play');
+    for (let i = 0; i < plays; i++) {
       await p.waitForSelector('#ofCall:not([hidden]) [data-act=ofAns]', { timeout: 20000 });
       const a = await p.evaluate(() => G.drill.calls[0].ans); right.push(a);
       await p.click(`#ofCall [data-act=ofAns][data-v="${a}"]`); await p.click('#ofCall .pri');
     }
-    await p.waitForFunction(() => /8 of 8/.test(document.body.textContent), null, { timeout: 8000 });
+    await p.waitForFunction(n => document.body.textContent.includes(`${n} of ${n}`), plays, { timeout: 8000 });
     ok(right.includes(0) && right.includes(1), 'both answers come up');
     // One whistle at most in a run: with the answer when the call stops play, none when it is play on.
     const wh = await p.evaluate(async () => { closeModal(); G.settings.sound = true; const W = ['refTweet', 'longBlast', 'twoTweets', 'peaTrill'], keep = {}, out = {}; let log = []; for (const k of W) { keep[k] = SOUNDS[k]; SOUNDS[k] = () => log.push(k); }
@@ -1336,6 +1341,17 @@ for (const dev of DEVICES) {
         await new Promise(r => setTimeout(r, 60)); out[id] = log.length; }
       Object.assign(SOUNDS, keep); G.settings.sound = false; animReset(); return out; });
     ok(JSON.stringify(wh) === JSON.stringify({ 'oc-ic1': 1, 'oc-ic2': 0, 'oc-of2': 1, 'oc-of8': 0, 'of-goalline': 1, 'of-3faceoff': 1, 'of-icing': 1, 'of-noicing': 0, 'of-penalty': 1 }), 'one whistle: ' + JSON.stringify(wh));
+    // 👁 Show me the call: every play the officials act out runs to its end with one whistle at most. A made-up clock, so it takes seconds.
+    const q = await p.context().newPage(), qe = []; q.on('pageerror', e => qe.push(e.message)); await q.goto(APP + '?officials'); await q.waitForFunction(() => typeof plan !== 'undefined' && plan);
+    const acts = await q.evaluate(() => { document.querySelector('#splash')?.remove(); Object.assign(G.settings, { ofMode: 'show', ofView: 'flat', sound: false });
+      let now = performance.now(), raf = [], id = 1e6; const T = []; performance.now = () => now; window.requestAnimationFrame = f => raf.push(f);
+      window.setTimeout = (f, ms = 0) => { T.push({ f, at: now + ms, id: ++id }); return id; }; window.clearTimeout = i => { const k = T.findIndex(x => x.id === i); if (k >= 0) T.splice(k, 1); };
+      const step = () => { now += 40; for (const d of T.filter(x => x.at <= now)) { T.splice(T.indexOf(d), 1); d.f(); } const r = raf; raf = []; for (const f of r) f(now); };
+      let n = 0; const bad = [];
+      for (const e of CALL_DRILLS.filter(e => e.drill.calls[0].act)) { ofShowStop(); G.drill = clone(e.drill); resetEditor(); renderAll(); animReset(true); animPlay(); n++;
+        let i = 0; while (i++ < 2400 && !(OFW.s && OFW.s.end)) step(); if (!OFW.s || !OFW.s.end) bad.push(e.id + ' never ends'); else if (OFW.s.evs.filter(x => x.w).length > 1) bad.push(e.id + ' whistles'); }
+      return { n, bad }; });
+    await q.close(); ok(acts.n > 100 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
     await p.evaluate(async () => { closeModal(); await saveNow(); });
     await p.goto(p.url()); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
     ok(await p.evaluate(() => plan.officials && plan.drills.some(d => (d.calls || []).length)), 'calls are kept after a reload');
