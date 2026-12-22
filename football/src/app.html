@@ -261,38 +261,38 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 <div id="app">
  <aside id="drawer">
   <div class="dhead"><div id="title2" class="brand">🏈 Football Playbook</div><button class="hb" id="btnSide" data-act="plansToggle" aria-label="Hide plans" title="Hide plans"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button class="hb" id="btnCloseDrawer" data-act="drawerClose" aria-label="Close">✕</button></div>
+  <div id="sideNav" hidden></div>
   <div id="drawerBody">
-   <div class="sec cs" data-sec="plans">
-    <div class="sech"><button class="csh" data-act="secToggle" data-v="plans" aria-expanded="true"><span class="car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span>Practice plans</span><small class="cssum" id="sumPlans"></small></button><span class="edit-only"><button class="sm" data-act="newPlanMenu">＋ New plan</button></span></div>
-    <div class="csb"><div id="planList"></div></div>
+   <div class="sec" data-sec="plans">
+    <div class="sech"><span>Practice plans <small id="sumPlans"></small></span><span class="edit-only"><button class="sm" data-act="newPlanMenu">＋ New plan</button></span></div>
+    <div id="planSeg" role="group" aria-label="How to show the plans" hidden><button data-act="planView" data-v="list">☰ List</button><button data-act="planView" data-v="cal">📅 Calendar</button></div>
+    <div id="planList"></div>
+    <div id="planCal" hidden></div>
    </div>
-   <div class="sec cs" data-sec="plan">
-    <div class="sech"><button class="csh" data-act="secToggle" data-v="plan" aria-expanded="true"><span class="car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span>This plan</span><small class="cssum" id="sumPlan"></small></button><span class="edit-only"><button class="sm dots" id="btnPlanMenu" data-act="planMenu" aria-label="Plan actions" aria-haspopup="menu" title="Duplicate, template, versions, delete">⋯</button></span></div>
-    <div class="csb">
-    <label class="fld">Name<input id="pName" maxlength="80"></label>
-    <div class="g2"><label class="fld">Date<input id="pDate" type="date"></label><label class="fld">Start time<input id="pStart" type="time"></label></div>
-    <div class="runrow"><button class="btn pri" data-act="runStart">▶︎ Run practice</button><button class="btn" data-act="attend" title="Attendance &amp; groups">👥 Groups</button></div>
-    <div class="sech dhd"><span>Drills</span><span class="edit-only"><button class="sm" data-act="library">📚 Library</button> <button class="sm" data-act="addDrill">＋ Drill</button></span></div>
-    <div class="dtot" id="totalMin"></div>
-    <div id="drillList"></div>
+   <div class="sec" data-sec="plan">
+    <div class="phd"><div><b id="pHead"></b><small id="pWhen"></small></div><button class="sm edit-only" id="btnPlanEdit" data-act="planEdit" aria-expanded="false" aria-controls="planFields" aria-label="Edit name, date and start time" title="Edit name, date and start time">✎</button><span class="edit-only"><button class="sm dots" id="btnPlanMenu" data-act="planMenu" aria-label="Plan actions" aria-haspopup="menu" title="Duplicate, template, versions, delete">⋯</button></span></div>
+    <div id="planFields" hidden>
+     <label class="fld">Name<input id="pName" maxlength="80"></label>
+     <div class="g2"><label class="fld">Date<input id="pDate" type="date"></label><label class="fld">Start time<input id="pStart" type="time"></label></div>
     </div>
+    <div class="dhd"><b id="drillCount"></b><span id="totalMin"></span></div>
+    <div id="drillList"></div>
+    <details class="addd edit-only" id="addDrillBox"><summary>＋ Add a drill</summary><div class="blist"><button data-act="library">📚 From the library</button><button data-act="addDrill">✏️ Draw a new one</button></div></details>
    </div>
-   <div class="sec cs" data-sec="drill" style="border-bottom:0">
-    <div class="sech"><button class="csh" data-act="secToggle" data-v="drill" aria-expanded="true"><span class="car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span>This drill</span><small class="cssum" id="sumDrill"></small></button></div>
-    <div class="csb">
+   <div class="sec" data-sec="drill">
     <div class="dcard">
-     <label class="fld" style="margin-top:0">Name<input id="dName" maxlength="80"></label>
+     <label class="fld">Name<input id="dName" maxlength="80"></label>
      <div class="mrow"><span class="lbl" id="dMinL">Minutes</span><span class="step"><button class="edit-only" data-act="minStep" data-v="-1" aria-label="One minute less">−</button><input id="dMin" type="number" min="0" max="180" inputmode="numeric" aria-labelledby="dMinL"><button class="edit-only" data-act="minStep" data-v="1" aria-label="One minute more">＋</button></span></div>
-     <div id="stnBox"></div>
-     <label class="chk"><input id="dNets" type="checkbox"> Goalposts in normal position</label>
      <div id="fbSize"></div>
     </div>
-    <div id="capBox"></div>
-    <label class="fld">Notes<textarea id="dNotes" rows="6" placeholder="Setup, coaching points, progressions…"></textarea></label>
-    <div class="row edit-only"><button class="sm" data-act="assignRoster">👥 Assign roster names</button><button class="sm" data-act="libSave">📚 Save to library</button><button class="sm" data-act="dupDrill">Duplicate drill</button><button class="sm" data-act="clearDrill">🧹 Clear drill</button><button class="sm danger" data-act="delDrill">Delete drill</button></div>
-    </div>
+    <label class="fld">Notes<textarea id="dNotes" rows="4" placeholder="Setup, coaching points, progressions…"></textarea></label>
+    <details class="drow" data-row="cap"><summary><span>Step captions</span><small></small></summary><div id="capBox"></div></details>
+    <details class="drow" data-row="setup"><summary><span>Stations and setup</span><small></small></summary><div id="stnBox"></div><label class="chk"><input id="dNets" type="checkbox"> Goalposts in normal position</label></details>
+    <details class="drow" data-row="team" data-feat="roster"><summary><span>Video link</span><small></small></summary><div id="teamBox"></div></details>
+    <details class="drow edit-only" data-row="more"><summary><span>More for this drill</span><small></small></summary><div class="blist"><button data-act="assignRoster">👥 Assign roster names</button><button data-act="libSave">📚 Save to library</button><button data-act="dupDrill">Duplicate drill</button><button data-act="clearDrill">🧹 Clear drill</button><button class="danger" data-act="delDrill">Delete drill</button></div></details>
    </div>
   </div>
+  <div id="sideFoot"><button class="btn pri" data-act="runStart">▶︎ Run practice</button><button class="btn" data-act="attend" title="Attendance &amp; groups">👥 Groups</button></div>
  </aside>
  <div id="mainCol">
   <header>

@@ -21,6 +21,7 @@ const BACK_LAYERS=[
   [()=>!!G.fly, closeFly],
   [()=>modal.classList.contains('show'), closeModal],
   [menuIsOpen, closeMenu],
+  [()=>$('#drawer').classList.contains('open')&&!!G.sideUp&&G.sideUp(true), ()=>G.sideUp()], // a drill's screen goes back to its practice first
   [()=>{ const d=$('#drawer'); return !!d&&d.classList.contains('open'); }, closeDrawer],
   [benchOn, benchExit],
 ];

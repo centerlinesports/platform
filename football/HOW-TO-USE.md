@@ -114,8 +114,23 @@ Prefer it out of the way all the time? Choose **⚙︎ Settings → Look → Pla
 
 On iPhone and an iPad held upright, the panel always slides in from **☰**.
 
-### Fold up a section
-The panel has three sections: **Practice plans**, **This plan** and **This drill**. Tap a section's name (▾) to fold it up and again to open it. A folded section shows a short summary, such as the plan's name or "2-on-1 rush · 12 min". The app remembers which sections you folded, on each device.
+### The panel's screens
+The panel shows one screen at a time. It opens on the practice you're working on, and the field never moves.
+
+| Screen | What's on it | How to leave it |
+|---|---|---|
+| **All plans** | Every practice, as a **☰ List** or a **📅 Calendar**, with **＋ New plan**. The **Playbook** tab is here too. | Tap a plan to open it. |
+| **Your practice** | Its name, date and time, the drills in order, **＋ Add a drill**, and **▶︎ Run practice** at the bottom. | **‹ All plans** at the top, or **›** on a drill. |
+| **One drill** | Name, minutes, notes and the drill's settings. | **‹** and the practice's name at the top. The **‹ ›** buttons beside it go to the drill before or after. |
+
+- **Tap a drill's row** to put it on the field. **Tap its ›** to open its screen as well.
+- **✎** beside the practice's name shows the **Name**, **Date** and **Start time** boxes. Tap it again to fold them away.
+- **Rows on a drill** (Step captions, Stations and setup, Video link, More for this drill) say what is set. Tap a row to open it.
+- **In the Playbook** it works the same way: tap a play to draw it, tap its **›** for its call, formation, tags and notes, and tap **‹ Playbook** to go back to the list.
+- On Android, the Back button goes from a drill to its practice, then closes the panel.
+
+### See your practices on a calendar
+With 4 plans or more, the All plans screen has **☰ List** and **📅 Calendar** buttons. The calendar shows one month: days with a practice are shaded, blue ones are still ahead, and today has a blue outline. Tap a day to see just its practices, or **Whole month** to see them all again. **‹ ›** change the month and **Today** comes back. Plans with no date show only in the list. The app remembers List or Calendar on each device.
 
 ### Find a plan in a long list
 With more than 10 plans (a 📅 season counts as one), the list sorts itself into groups and gets a search box. With 10 or fewer it stays one plain list.
@@ -134,10 +149,10 @@ A starred plan or a season's practice is also under its date. On a Mac or PC, pr
 - **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (90 min high school practice, 60 min youth practice, 45 min flag football), or a **⭐ starter practice by age** (see below).
 - **⭐ Starter practices by age:** nine whole practices made of the starter drill pack, with every drill drawn and animated: **🚩 Flag** for ages 5–8 (45 min), 9–12 (60 min) and 13 and up (90 min), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top (until the list gets long, see below), and each one shows its date, drill count, and total minutes.
-- **Name** and **Date** fields rename and date the current plan.
+- **✎** beside the practice's name opens its **Name**, **Date** and **Start time**.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
-- The **⋯** button on **This plan** has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
+- The **⋯** button beside the practice's name has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
 - **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
@@ -146,7 +161,7 @@ A starred plan or a season's practice is also under its date. On a Mac or PC, pr
 - **Delete plan** permanently removes it. You'll be asked to confirm.
 
 ### Drills
-- **＋ Drill** adds a new drill at the end of the plan.
+- **＋ Add a drill** opens three choices: **📚 From the library**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
 - **✨ AI** describes a drill in plain words (typed or spoken) and AI draws it. Optional; see [Describe a drill with AI](#18-describe-a-drill-with-ai-optional).
 - **📚 Library** opens your drill library to add a saved drill to the plan (see [Drill library](#11-drill-library)).
 - Tap a drill to open it, or use the drill menu at the top of the screen.
@@ -205,7 +220,7 @@ Pick your field in **⚙︎ Settings → 🏈 Look → Field size** (under the f
 
 High school, College and NFL change the hash marks on every full-size play right away. 8-man and Flag football set the field that **new blank plays and drills** start on.
 
-**Each play keeps its own size.** To change one play, open it and use **This drill (This play) → Field: Full / 8-man / Flag**. The players and lines move to fit: the ball stays the same distance from the goal line it attacks, and everyone keeps their place across the field, squeezed or stretched to the new width. **Undo** puts it back. Plays you drew before this version stay on the full field.
+**Each play keeps its own size.** To change one play, open it and use **☰ → the play's › → Field: Full / 8-man / Flag**. The players and lines move to fit: the ball stays the same distance from the goal line it attacks, and everyone keeps their place across the field, squeezed or stretched to the new width. **Undo** puts it back. Plays you drew before this version stay on the full field.
 
 **Flag plays:** the 16 flag formations in **＋ Play → Flag** and the flag plays in **📚 Play pack** (the 🚩 playbooks) are drawn on the flag field, on the **Full** view so you see the whole field. Routes keep their real depth in yards and stay inside the sidelines.
 
@@ -281,7 +296,7 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 | **Marker** | Flat disc | Flat marker for grids, landmarks and splits. Recolor it with the Color tool. |
 | **Pole** | Red-topped pole (seen from above) | Agility or bag-drill pole. |
 | **Training** (in Gear) | Tackling dummy, agility bag, two-man blocking sled, ladder, or hurdle | Pick which in the options bar. Turn or resize it with Transform. The sled's pads face down when placed; turn it to face your blockers. |
-| **Goalpost** | Yellow goalpost seen from above | For kicking drills on a practice field (the field already has one on each end line; ☰ → This drill → **Goalposts in normal position** hides those). Tap a picture to choose which way kicks go through it: **Auto** (away from the middle), up, left, right, or down. Change it later by selecting it, and rotate it in 45° steps. |
+| **Goalpost** | Yellow goalpost seen from above | For kicking drills on a practice field (the field already has one on each end line; ☰ → the drill's › → Stations and setup → **Goalposts in normal position** hides those). Tap a picture to choose which way kicks go through it: **Auto** (away from the middle), up, left, right, or down. Change it later by selecting it, and rotate it in 45° steps. |
 | **Number** | Circled number 0–9 | Pick a starting number, then tap the field. Each tap places the next number (3, 4, 5…). Great for stations or order of play. Select a number to change it. |
 | **Text** | Words on the field | Tap the field, then type. To change the words later, **double-click** (Mac) or **double-tap** (iPhone/iPad) the text and type right on the field; **Enter** or tapping away keeps it, **Esc** cancels. **Size − / +** and color are in the options bar. |
 
@@ -313,12 +328,12 @@ Open **⋯ → 👥 Team roster** (or **⚙︎ Settings → 👥 Teams → Open 
 3. Choose **Player labels** in ⚙︎ Settings → Teams: Position (WR1), Jersey number (10), Number + position (7WR: the roster position, cut to 2 letters, or the drill's role if the roster has none), or any of these with the first name below. Players with no roster number keep the plain label.
 4. Put names on players in any of these ways:
    - Select a player and pick a name in the **Name** menu in the options bar.
-   - In the Plans panel, tap **👥 Assign roster names** to name every unnamed player in the drill, in roster order.
+   - In the Plans panel, tap the drill's **› → More for this drill → 👥 Assign roster names** to name every unnamed player in the drill, in roster order.
 
 Renaming a player in the roster updates them everywhere. Names are kept on this device and in your own full exports; drill and plan links never include them, and parent links only when you turn names on.
 
 ### Video link
-Under **This drill** in the Plans panel, paste a **Video link** (YouTube or any link that starts with https://). **▶︎ Watch the video** opens it. It also shows in Run practice notes, and it goes along in drill, plan and parent links.
+On the drill's screen (its **›** in the Plans panel), open the row with **Video link** and paste a link (YouTube or any link that starts with https://). **▶︎ Watch the video** opens it. It also shows in Run practice notes, and it goes along in drill, plan and parent links.
 
 ---
 
@@ -419,7 +434,7 @@ With **Select** chosen, press on an empty part of the field and drag to draw a r
 ### Undo and other tools
 - **Undo / Redo** in the toolbar keep up to 150 changes per drill. Each drill keeps its own history while the app is open, so you can switch drills and still undo. Closing the app clears it.
 - **Delete** in the toolbar removes whatever is selected.
-- **☰ → This drill → 🧹 Clear drill** (or **⌫ Erase drawing** in the snapshot bar) removes everything from the drill. You can undo it.
+- **☰ → the drill's › → More for this drill → 🧹 Clear drill** (or **⌫ Erase drawing** in the snapshot bar) removes everything from the drill. You can undo it.
 
 ---
 
@@ -453,7 +468,7 @@ Set the step for **new lines** with the **Step − / +** control in the options 
 Movement is roughly lifelike. Blocks are slowest (a short punch), then motion and backpedaling, then routes and ball carriers; passes are much faster and kicks are fastest. Each step lasts as long as its slowest line, including any **Start +** delay. Select a line to give it a delay or make it slower or faster.
 
 ### Captions
-If the drill has step captions (Plans panel → This drill), the caption for the current step shows at the bottom of the field while the drill plays.
+If the drill has step captions (the drill's **›** → Step captions), the caption for the current step shows at the bottom of the field while the drill plays.
 
 ### Animation controls
 
@@ -607,14 +622,14 @@ The app comes with 47 ready-made football drills, all drawn and animated, with c
 Each is tagged by position, skill and age (U8, U10, U12, U14, High school, Flag). In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap a tag such as **Linebackers** or **U10** to narrow the list. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
 ### Save a drill
-1. Open the drill, then in the Plans panel tap **📚 Save to library**.
+1. Open the drill, then in the Plans panel tap its **› → More for this drill → 📚 Save to library**.
 2. Check the name, and tap tags to describe it (Passing, Rondos, U12, Half field…). Type your own tag and tap **Add** for anything else.
 3. Tap **Save**.
 
 If the drill came from the library, you can **Update library copy** or **Save as new**.
 
 ### Use a saved drill
-1. Tap **📚 Library** (next to **＋ Drill** in the Plans panel, or in **⋯**).
+1. Tap **📚 Library** (**＋ Add a drill → 📚 From the library** in the Plans panel, or in **⋯**).
 2. Search by words, or tap tags to narrow the list. Each drill shows a small picture.
 3. Tap **＋ Add to plan**. The drill is copied into the current plan just after the drill you're on, and opens.
 
@@ -716,7 +731,7 @@ Back up now and then with **Export all plans**, saved to iCloud Drive or your Ma
 
 ### 📤 Send to team: link, PDF or video
 Send today's practice to your players before they arrive, by text, email or a team chat:
-1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** on **This plan → 📤 Send to team**).
+1. Choose **⋯ → 🔗 Share → 📤 Send to team** (or **⋯** beside the practice's name → **📤 Send to team**).
 2. Pick how players get it:
    - **🔗 Link:** opens in any browser and plays every drill. Nothing to download. (The same link as Share plan link, below.)
    - **📄 PDF:** the whole plan on one page with diagrams, times and notes (the same file as 📄 Practice as PDF). Easy to print.
@@ -731,7 +746,7 @@ Making the video plays each drill once while it records, so it takes about as lo
 
 ### Share a whole plan by link
 Send a whole practice to another coach, an assistant, or your players, with no file and no account:
-1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** on **This plan → 🔗 Share plan link**).
+1. Open the plan and choose **⋯ → 🔗 Share → Share plan link** (or **⋯** beside the practice's name → **🔗 Share plan link**).
    - On iPhone/iPad the Share sheet opens (Messages, Mail, AirDrop…).
    - On a Mac, a box shows the link. Tap **Copy link** and paste it anywhere.
 2. Whoever opens the link sees the practice in any browser (iPhone, iPad, Mac, Android, Windows): the plan name, every drill with a small picture, and the minutes.
@@ -769,7 +784,7 @@ What families see: the team name and your message, then each practice with its d
 
 ### Snapshot bar (PNG, PDF, Erase)
 The bar just above the animation controls holds:
-- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Football Playbook & Practice** logo at the top right, the drill's **name** as the title with a navy rule, the field drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
+- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Football Playbook & Practice** logo at the top right, the drill's **name** as the title with a navy rule, the field drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → the drill's › → Stations and setup).
 - **⌫ Erase drawing**: clears the whole drill: players, objects, and lines. It only appears once something is on the field. It asks before erasing, and **Undo** brings everything back.
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
@@ -966,12 +981,12 @@ The drill opens as a **draft** on the field and plays once so you can watch it. 
 | **↻ Try again** | Asks for a fresh version of the same description. |
 | **Discard** | Removes the draft and goes back to the drill you were on. |
 
-Open it with **⋯ → ✨ AI tools → Describe a drill** or **✨ AI** next to **＋ Drill** in the Plans panel. The new drill goes right after the drill you were on.
+Open it with **⋯ → ✨ AI tools → Describe a drill** or **＋ Add a drill → ✨ Describe it to AI** in the Plans panel. The new drill goes right after the drill you were on.
 
 **Speak instead of typing:** tap **🎤 Speak** and talk; tap **■ Stop** when you're done. On iPhone and iPad you can also tap the 🎙 mic on the keyboard. Say who starts where, where they go, who passes to whom, and who shoots. Tip: on a Mac, ⌘+Return draws it.
 
 ### Change any drill by saying how
-Open any drill, then tap **☰ → This drill → ✨ Change with AI** (or **⋯ → ✨ AI tools → Change this drill**). Say what to change, for example *add a linebacker and a corner, or make it a run play*, and tap **✨ Change it**. AI changes the drill in place: same spot in the plan, same library link and stations, and players it keeps keep their roster names. A bar then offers:
+Open any drill, then tap **☰ → the drill's › → ✨ Change with AI** (or **⋯ → ✨ AI tools → Change this drill**). Say what to change, for example *add a linebacker and a corner, or make it a run play*, and tap **✨ Change it**. AI changes the drill in place: same spot in the plan, same library link and stations, and players it keeps keep their roster names. A bar then offers:
 
 | Button | What it does |
 |---|---|
@@ -1026,7 +1041,7 @@ Each practice is a normal plan with its date filled in, so Run practice, print, 
 ### From a photo or screenshot of a drill
 In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take a photo of a whiteboard or paper or pick one (including a screenshot from a book, a video or another app); on a Mac, choose an image file. Add a note if the sketch leaves something out (*the X is a linebacker*, *the offense goes right*), then tap **✨ Draw it**. AI:
 - **draws it** on the field as an animated drill (a draft to Keep, Change, Try again or Discard), and
-- **writes what the drill does** in the drill's notes (☰ → This drill → Notes): the setup, who runs where, the passes and handoffs, then a few coaching points.
+- **writes what the drill does** in the drill's notes (☰ → the drill's › → Notes): the setup, who runs where, the passes and handoffs, then a few coaching points.
 
 It reads the usual symbols: O for offense, X or V for defense, letters such as QB or WR, a solid line for a route, a T for a block, a zigzag for motion, a thick line for the ball carrier, and a dashed line for a pass. The photo is shrunk on your device before it's sent (it costs about the same as a typed drill) and is not saved anywhere. If the picture isn't a drill diagram, you'll see a message instead of a drill.
 
