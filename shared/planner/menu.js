@@ -295,7 +295,7 @@ export function openSettings(tab){
   ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
-   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: back straight, puck by the hip</option><option value="nhl">NHL: knees bent, puck shown over the dot</option></select>`:''}
+   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: chest up, out and down from the hip</option><option value="nhl">NHL: low and wide, arm straight out</option></select>`:''}
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
@@ -389,6 +389,11 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.17',only:'hockey',items:()=>[
+    '🦓 Referees and linesmen now have the whistle in the left hand and signal with the right, in 🧊 3D and in every signal clip.',
+    '🔊 Before every puck drop the official blows the whistle to tell the players it is coming, then drops the puck.',
+    '🏒 Faceoffs in 🧊 3D: the official lets the puck go from the hip, out and down (USA Hockey), or from a low, wide crouch with the arm straight out (NHL), then skates backward out of the circle. Pick one in ⚙︎ Settings → Playback → Faceoff official.',
+    '✋ Hooking is now one pull with one hand in front of the other, and tripping is one sweep with the hand in line with the arm, in the signal clips and in 3D.']},
   {v:'2026.12.22.16',only:'hockey',items:()=>[
     '🦓 Referees and linesmen in 🧊 3D always face the play: they skate forward toward the players and backward away from them.',
     '✋ Icing in 👁 Show me the call: the back linesman calls “Icing!” with an arm up. If the front linesman waves it off, the arm comes down and play goes on.',

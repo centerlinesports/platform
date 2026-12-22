@@ -61,11 +61,11 @@ if(OF_PAGE) G.hooks.frame.push(()=>{ const c=$('#capView'), A=G.A, under=!G.rot&
   // Over the rink, it goes to the end the puck is not at when the step finishes.
   const k=G.drill.id+A.si+!!G.rot; if(under||c.dataset.k===k) return; c.dataset.k=k; const o=G.drill.objects.find(x=>x.type==='puck'), q=o&&((A.steps[A.si+1]||{}).startPos||G.frame.pos)[o.id];
   c.classList.toggle('ofcapt',!!q&&(G.rot?q.x<70:q.y>52)); });
-// Drill sounds: here the whistle is the officials' own (one short, sharp blast, as the officials manual asks), so a run has one at most. A face-off drill has it before
-// the drop, a drill that asks for the call has it with the answer (and none when the call is play on), a line can
-// carry its own (l.snd), and any other drill ends with it. The coach's page keeps its start and end whistles.
-if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], drop=()=>lines().some(l=>l.step===1&&l.kind==='drop'), own=()=>drop()||callsOf(G.drill).length||lines().some(l=>l.snd&&l.snd[1]==='refTweet');
-  const end={get:()=>own()?null:'refTweet'}; Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>drop()?'refTweet':null},end,loop:{get:()=>drop()?'refTweet':end.get()}}); }
+// Drill sounds: here the whistle is the officials' own (one short, sharp blast, as the officials manual asks), so a run stops play with one at most.
+// A drill that asks for the call has it with the answer (and none when the call is play on), a line can carry its own (l.snd), and any other
+// drill ends with it. The whistle before a puck drop is a separate one, in every drill (sound.js). The coach's page keeps its start and end whistles.
+if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], own=()=>callsOf(G.drill).length||lines().some(l=>l.kind==='drop'||l.snd&&l.snd[1]==='refTweet'), end={get:()=>own()?null:'refTweet'};
+  Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>null},end,loop:end}); }
 let ofKnown=null;
 G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.db||!G.plan) return; ofKnown=ofKnown||new Set(G.db.plans.map(p=>p.id));
   const p=G.plan; if(!G.run&&G.db.plans.includes(p)){

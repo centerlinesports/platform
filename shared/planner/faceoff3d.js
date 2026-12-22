@@ -3,8 +3,8 @@
 // A Faceoff line (KIND.drop in hockey/src/sport.js) runs from the official holding the puck to
 // the dot. The flat animation holds the puck for the first part of the line's fixed time, then
 // drops it (anim.js dropF). In 3D the same clock drives:
-//   - the official (referee or linesman nearest the line's start): faces the dot, set the USA Hockey
-//     way or the NHL way (settings.foStance, drawn in official3d.js), lets go, stands up again
+//   - the official (referee or linesman nearest the line's start): faces the dot, blows the whistle to say the drop is coming, set the USA Hockey way or the NHL way
+//     (settings.foStance: FO_USA and FO_NHL here, drawn in official3d.js), lets go, skates backward out of the circle
 //   - the puck: in the official's hand, falls to the dot with a small bounce
 //   - the centers (the two skaters nearest the dot): face it in a low crouch, sticks down, and
 //     swipe for it as it lands; the next step's lines (the win back) carry on from there
@@ -41,10 +41,25 @@ export function v3FoFind(fo,F){
 
 // The 3D players are drawn bigger than life (v3Size), so in 3D the centers set up a little further
 // from the dot than the flat drawing has them, easing back as they stand up after the draw.
+// The NHL way: a low, wide crouch a step back from the dot, bent at the hips, the arm straight out; once the puck has left the hand
+// the official pushes off and skates backward out of the circle.
+//   low, wide: knee bend and how far out each skate is; hinge: lean from the hips; arm: its angle, 0 is level; spot: feet from the dot; out, n: how far back and in how many pushes
+export const FO_NHL={low:1.32,wide:1.08,hinge:.72,arm:-.2,spot:3.37,out:6,n:1};
+// The USA Hockey way: skates shoulder width, knees a little bent, chest up. The puck starts at the hip in the right hand (the whistle is in the left) and goes
+// out and down. hip, to: the hand before and at the release (chest space, z as a share of the shoulder's); dip: how much the knees bend with it.
+export const FO_USA={usa:1,low:.32,dip:.3,wide:.45,hinge:.02,hip:[.5,-.8,.72],to:[1.85,-.95,.03],pole:[-.7,.05,.9],spot:2.2,out:6,n:2};
+export const foWay=()=>G.settings.foStance==='nhl'?FO_NHL:FO_USA;
+// The whistle that says the drop is coming, up to the lips and down again (as a part of the line's time). Its sound: SND_READY in sound.js.
+export const foBlow=r=>foEase((r.w-.01)/.09)*(1-foEase((r.w-.25)/.13));
+export const foOut=r=>{ const {rel}=foT(r.l); return v3Clamp((r.w-rel-.02)/(.98-rel),0,1); };
+// A faceoff later in a drill: he comes in and gets set over the first part of the line.
+export const foIn=r=>G.A&&G.A.si>0?foEase(r.w/.16):1;
+// After it he starts from where he backed out to, and is on his own line again after a few strides (view3d.js, each frame).
+export function v3FoLeave(e,moved){ const x=e.foX, p=e.g.position; if(!G.A||G.A.si===0&&G.A.t<.05){ e.foX=null; return; } const k=1-Math.min(.08,moved*.06); x.x*=k; x.z*=k; if(Math.hypot(x.x,x.z)<.05){ e.foX=null; return; } p.x+=x.x; p.z+=x.z; V3.moving=true; }
 export function v3FoSpot(e){ const r=e.fo, S=v3Size()/1.25, d={x:v3X(r.pe.x),z:v3Z(r.pe.y)}, p=e.g.position;
   // The official comes in close enough to reach over the dot, and backs off again once the puck is down.
   const want=(r.c?3.7:2.5)*S, k0=r.c?v3FoCrouch(r):(r.w<foT(r.l).rel?1:foLean(r));
-  let dx=p.x-d.x, dz=p.z-d.z; const n=Math.hypot(dx,dz); if(n<.01) return; const k=(want-n)*k0; if(r.c&&k>0||!r.c){ p.x+=dx/n*k; p.z+=dz/n*k; } }
+  const N=!r.c&&e.official&&foWay(); let dx=p.x-d.x, dz=p.z-d.z; if(N){ const n=Math.hypot(dx,dz); if(n<.01) return; const u=foOut(r), at=(N.spot+N.out*(u*u*(3-2*u)*.45+(1-(1-u)*(1-u))*.55))*S; const k=foIn(r), x=(d.x+dx/n*at-p.x)*k, z=(d.z+dz/n*at-p.z)*k; e.foX={x,z}; p.x+=x; p.z+=z; return; } const n=Math.hypot(dx,dz); if(n<.01) return; const k=(want-n)*k0; if(r.c&&k>0||!r.c){ p.x+=dx/n*k; p.z+=dz/n*k; } }
 // How low each one is: centers stay down until just after the puck lands; the official bends a little with the lean.
 export function v3FoCrouch(r){ const {land}=foT(r.l), w=r.w;
   if(r.c) return 1-foEase((w-land-.06)/.22);
@@ -77,8 +92,8 @@ export function v3FoPuck(fo){ const l=fo.tr.l, w=fo.f, {rel,land}=foT(l), S=v3Si
   let hand=null; if(off&&off.official){ hand=V3.offPuckAt(off); hand.y-=.14*m.scale.y; } else if(off&&off.rig){ off.g.updateMatrixWorld(true); hand=off.arms[1].hand.getWorldPosition(foP(0,0,0)); hand.y-=.4*S/1.25; }
   if(!hand) hand=foP(dot.x,4.4*S/1.25,dot.z);
   if(w<rel){ m.position.copy(hand); m.rotation.set(0,0,0); return; }
-  if(w<land){ const u=(w-rel)/(land-rel); m.position.set(hand.x+(dot.x-hand.x)*u,hand.y*(1-u*u),hand.z+(dot.z-hand.z)*u); m.rotation.set(.25*u,0,.15*u); return; }
-  const b=(w-land)/.07; m.position.set(dot.x,b<1?.45*Math.sin(Math.PI*b):0,dot.z); m.rotation.set(0,0,0);
+  if(w<land){ const u=(w-rel)/(land-rel); m.position.set(hand.x+(dot.x-hand.x)*u,hand.y*(1-u*u),hand.z+(dot.z-hand.z)*u); const N=off&&off.official&&foWay(); N?m.rotation.set(0,u*2.6,0):m.rotation.set(.25*u,0,.15*u); return; }
+  const b=(w-land)/.07; m.position.set(dot.x,b<1?(off&&off.official&&foWay()?.12:.45)*Math.sin(Math.PI*b):0,dot.z); m.rotation.set(0,0,0);
   V3.dirty=true; }
 
 // 🎥 The close-up: eases toward a low camera on the dot while the faceoff plays, then back out.
