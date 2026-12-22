@@ -153,7 +153,7 @@ how to add a class: `vendor/three/README.md`.
 
 `athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
 It is our own model, generated in code by `make-athlete.mjs` (no outside art or license).
-`athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (437 KB) and `athlete-basketball.glb` (402 KB)
+`athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (564 KB) and `athlete-basketball.glb` (402 KB)
 are the football and basketball Lifelike players, each downloaded only by its own planner. How to
 rebuild it: `vendor/models/README.md`.
 
