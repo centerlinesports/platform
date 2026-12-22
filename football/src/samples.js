@@ -91,8 +91,9 @@ function samplePlays(){ const W=pbW, C=pbC; return [
 // pack: the starter play pack and books: age-level sets of it (plays.js), listed in ＋ Play → 📚 Play pack.
 export const PLAYBOOK={view:'half',first:true,practiceLabel:'Practice',formations:PB_FORMS,samples:samplePlays,pack:FP_PACK,books:FP_BOOKS,
   hint:'Tap a player: ↗ Route gives receivers a route from the route tree; 🧱 Blocking on a lineman draws a blocking call for the whole line.',
+  packFilters:['Run','Pass','Screen','RPO','Play action','Defense','Special teams','Flag','Flag 5v5','Flag 7v7','No-run zone'],
   sides:[['offense','Offense'],['defense','Defense'],['special','Special teams'],['flag','Flag']],
-  tags:['Run','Pass','RPO','Quick','Play action','Screen','1st & 10','3rd down','Short yardage','Red zone','Goal line','2-minute','Defense','Special teams','Flag'],
+  tags:['Run','Pass','RPO','Quick','Play action','Screen','1st & 10','3rd down','Short yardage','Red zone','Goal line','2-minute','No-run zone','Defense','Special teams','Flag'],
   // How a play is flipped: Right ↔ Left in its name, and the field mirrored top to bottom.
   flipWords:[['Right','Left'],['Rt','Lt']]};
 
@@ -101,7 +102,9 @@ export const PLAYBOOK={view:'half',first:true,practiceLabel:'Practice',formation
 export const STARTER_PACK=FD_DRILLS;
 const fdPlan=(id,age,name,list)=>({id,age,name,drills:list.map(([k,m])=>{ const e=FD_DRILLS.find(x=>x.id===k); if(!e) throw new Error('no drill '+k); const d=clone(e.drill); d.minutes=m; return d; })});
 export const STARTER_PLANS=[
-  fdPlan('sFlag','Flag','Flag · 45 min fun and fundamentals',[['fd-sharks',7],['fd-flagpull',8],['fd-wrtree',12],['fd-wrgauntlet',10],['fd-rbmesh',8]]),
+  fdPlan('sFlag','Flag','🚩 Flag, ages 5–8 · 45 min fun and fundamentals',[['fd-sharks',7],['fd-flagpull',8],['ff-jet',8],['ff-center',10],['ff-tag',12]]),
+  fdPlan('sFlag12','Flag','🚩 Flag, ages 9–12 · 60 min skills and a drive',[['ff-tag',6],['ff-mirror',8],['ff-jet',8],['ff-1v1',10],['ff-rush',8],['ff-norun',8],['ff-script',12]]),
+  fdPlan('sFlagHS','Flag','🚩 Flag, 13 and up · 90 min girls or boys',[['ff-mirror',8],['ff-gauntlet',8],['ff-angle',8],['ff-1v1',12],['ff-zone',10],['ff-rush',10],['ff-norun',14],['ff-script',20]]),
   fdPlan('s8U','8U','8U tackle · 60 min fundamentals',[['fd-olstance',8],['fd-rbmesh',8],['fd-tkfit',10],['fd-rbgauntlet',8],['fd-tkangle',8],['fd-wrtree',8],['fd-qbdrops',5],['fd-gassers',5]]),
   fdPlan('s10U','10U','10U · 75 min positions and tackling',[['fd-olstance',6],['fd-qbdrops',8],['fd-rbmesh',8],['fd-wrrelease',8],['fd-tkfit',10],['fd-tkangle',8],['fd-olsled',8],['fd-dbw',8],['fd-stko',6],['fd-gassers',5]]),
   fdPlan('s12U','12U','12U · 90 min individual and special teams',[['fd-tkcircuit',12],['fd-qbgun',8],['fd-wrtree',10],['fd-rbcut',8],['fd-olkick',8],['fd-dlgetoff',8],['fd-lbshuffle',8],['fd-dbpress',8],['fd-stsnap',8],['fd-stfg',7],['fd-gassers',5]]),

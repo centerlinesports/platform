@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-export const APP_VERSION='2026.12.21.17';
+export const APP_VERSION='2026.12.21.21';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -27,7 +27,7 @@ export const FIELD_SIZES={full:{label:'Full field (100 yd)',short:'Full',len:100
 // (40 ft apart), NFL 70 ft 9 in (18 ft 6 in apart, the width of the goalposts).
 export const HASHES={hs:{label:'High school',hash:160/9},college:{label:'College',hash:20},nfl:{label:'NFL',hash:70.75/3}};
 // Settings → Look → Field size: the five choices, in order.
-export const FIELD_CHOICES=[['hs','High school'],['college','College'],['nfl','NFL'],['eight','8-man / youth'],['flag','Flag']];
+export const FIELD_CHOICES=[['hs','High school'],['college','College'],['nfl','NFL'],['eight','8-man / youth'],['flag','🚩 Flag football']];
 export const sizeOfChoice=c=>c==='eight'||c==='flag'?c:'full';
 // Where everything is on a field of size k ('full', 'eight', 'flag') with hash marks hk.
 // x0..x1 and y0..y1: the end lines and sidelines; gl, gr: the goal lines; hash: units in from
@@ -96,3 +96,8 @@ A snap is a short "pass" from the center to the QB. A handoff is a short "pass" 
   sketch:`O marks offensive players (often a square or a circle with a line for the center), X or V marks defenders, and letters (QB, RB, WR, TE, C) may label them. A solid line with an arrow is a route or run, a line ending in a short perpendicular bar (a T) is a block, a zigzag line before the snap is motion, a dashed line is a pass, and a thick line is the ball carrier's path. Yard lines and hash marks show which part of the field is drawn.`,
   // ✨ Plan a practice age chips: football says HS for the 15 to 18 group.
   ageLabels:{U16:'HS'}};
+// 🧊 3D view (shared/planner/view3d.js, football's scene in scene3d.js): the drawing's size in units,
+// no boards and no hockey nets (scene3d.js builds the goalposts), and scale: drill units per foot of the
+// shared figure (1 foot is 0.556 units; .58 draws players 1.3 times real size so they read on a phone).
+// shine: how glossy the grass looks.
+export const SCENE3D={w:FL,h:FW,corner:0,boards:0,nets:[],scale:.58,shine:4};
