@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.15';
+const APP_VERSION='2026.12.22.16';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -4350,16 +4350,18 @@ const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fr
 async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 // The sport pack's own drill keys (football: fieldSize), only the ones that are set.
 const packExtra=d=>{ const x=Object.fromEntries(Object.entries(drillExtra(d)).filter(([,v])=>v!=null)); return Object.keys(x).length?x:undefined; };
-function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
+// withCalls: the drill's make-the-call questions ride along too (Hockey Officiating; the pack has the hooks packCalls and unpackCalls).
+function packDrill(d,withCalls){ const qs=withCalls===true&&G.hooks.packCalls&&G.hooks.packCalls(d)||undefined; // short keys keep the link small; ids are rebuilt on open
   d=surfBase(d); // always in the sport's standard surface size (data.js), so any device can fit it
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
-  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
+  return {...(qs?{qs}:{}),n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,vu:d.video||undefined,st:d.stations&&d.stations.n?d.stations:undefined,x:packExtra(d),
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
     l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.snd) q.sn=l.snd; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; if(l.solid) q.solid=true; if(+l.op) q.op=+l.op; return q; })}; }
 // Drills from links and the exchange come from other people: cleanPacked keeps only safe values.
 function unpackDrill(raw){ const p=cleanPacked(raw); if(!p) throw new Error('not a drill'); const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{}; d.stations=p.st||{n:0}; setDrillExtra(d,p.x); if(typeof raw.vu==='string'&&/^https:\/\/[^\s<>"'`]+$/.test(raw.vu)) d.video=raw.vu.slice(0,500);
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
   d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,...(q.solid?{solid:true}:{}),...(q.op?{op:q.op}:{}),...(q.sn?{snd:q.sn}:{}),actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
+  if(raw.qs&&G.hooks.unpackCalls){ const c=G.hooks.unpackCalls(raw.qs,d); if(c.length) d.calls=c; }
   return normDrill(d); }
 // Pack a value into a link code: 'z' + deflate-raw + base64url, or 'j' + plain JSON where
 // the browser has no CompressionStream (Safari before 16.4).
@@ -4370,32 +4372,42 @@ async function readLinkCode(code){
   let bytes=b64u.dec(code.slice(1)); if(code[0]==='z') bytes=await pipeBytes(bytes,new DecompressionStream('deflate-raw'));
   return JSON.parse(new TextDecoder().decode(bytes)); }
 const linkBase=()=>(/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL)+(G.linkQ||''); // linkQ: a pack's second page (hockey's ?officials)
-async function drillLink(d){ return linkBase()+'#drill='+await linkCode(packDrill(d)); }
+async function drillLink(d,withCalls){ return linkBase()+'#drill='+await linkCode(packDrill(d,withCalls)); }
 async function readDrillCode(text){
   const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
   return unpackDrill(await readLinkCode(m[1])); }
 // A plan link: the plan's name and its drills (each packed as in a drill link). It leaves out
 // the date, start time, attendance, groups, roster names and logo: those stay on this device.
-const packPlan=p=>({n:p.name,d:p.drills.map(packDrill)});
+const packPlan=(p,withCalls)=>({n:p.name,d:p.drills.map(d=>packDrill(d,withCalls))});
 function unpackPlan(q){ const p=newPlan(String(q.n||'Shared practice').slice(0,80)); p.drills=(Array.isArray(q.d)?q.d:[]).slice(0,40).map(unpackDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
-async function planLink(p){ return linkBase()+'#plan='+await linkCode(packPlan(p)); }
+async function planLink(p,withCalls){ return linkBase()+'#plan='+await linkCode(packPlan(p,withCalls)); }
 async function readPlanCode(text){
   const m=/plan=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null;
   return unpackPlan(await readLinkCode(m[1])); }
-function shareModal(url,title,what){
-  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ navigator.share({title,text:title,url}).catch(e=>{ if(!e||e.name!=='AbortError') shareBox(url,what); }); return; }
-  shareBox(url,what); }
-function shareBox(url,what){
-  openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">${what==='plan'?'Anyone who opens this link sees the whole practice, can play every drill in any browser, and can save a copy to their own plans. No account needed. It holds the drills, minutes and notes only, not your roster names, attendance, logo or other plans.':'Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.'}</p>
+function shareModal(url,title,what,withCalls){
+  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ navigator.share({title,text:title,url}).catch(e=>{ if(!e||e.name!=='AbortError') shareBox(url,what,withCalls); }); return; }
+  shareBox(url,what,withCalls); }
+function shareBox(url,what,withCalls){
+  openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">${what==='plan'?'Anyone who opens this link sees the whole practice, can play every drill in any browser, and can save a copy to their own plans. No account needed. It holds the drills, minutes and notes only, not your roster names, attendance, logo or other plans.':'Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.'}${withCalls?' The 🙋 Make the call questions go with it.':''}</p>
    <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
    <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them, so send it by text or email if it doesn’t open':''}</p>${what==='plan'?`<p style="margin:0 0 4px">${sendHelpLink()}</p>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
   $('#shareUrl').select(); }
 async function shareDrill(){
-  let url; try{ url=await drillLink(G.drill); }catch(e){ toast('Could not make a link'); return; }
-  shareModal(url,`${SPORT.name} drill: ${G.drill.name}`,'drill'); }
+  if(hasCalls([G.drill])){ askCalls('drill'); return; }
+  shareNow('drill',false); }
+async function shareNow(what,withCalls){ const d=G.drill, p=G.plan;
+  if(what==='plan'){ let url; try{ url=await planLink(p,withCalls); }catch(e){ toast('Could not make a link'); return; } shareModal(url,`${SPORT.name} practice: ${p.name}`,'plan',withCalls); return; }
+  let url; try{ url=await drillLink(d,withCalls); }catch(e){ toast('Could not make a link'); return; }
+  shareModal(url,`${SPORT.name} drill: ${d.name}`,'drill',withCalls); }
 async function sharePlan(){
-  let url; try{ url=await planLink(G.plan); }catch(e){ toast('Could not make a link'); return; }
-  shareModal(url,`${SPORT.name} practice: ${G.plan.name}`,'plan'); }
+  if(hasCalls(G.plan.drills)){ askCalls('plan'); return; }
+  shareNow('plan',false); }
+// Drills with make-the-call questions: whether they go along is asked each time.
+const hasCalls=ds=>!!G.hooks.packCalls&&ds.some(d=>G.hooks.packCalls(d));
+function askCalls(what){ closeMenu(); openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">Send the 🙋 Make the call questions with it?</p><div class="plist">
+   <button class="btn" data-act="shareCalls" data-v="1" data-what="${what}"><b>🙋 With the questions</b><span>It stops and asks for the call, and 👁 Show me the call works.</span></button>
+   <button class="btn" data-act="shareCalls" data-v="0" data-what="${what}"><b>▶︎ Only the ${what}</b><span>It plays through without asking.</span></button></div><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
+function shareCalls(b){ closeModal(); shareNow(b.dataset.what,b.dataset.v==='1'); }
 async function showSharedDrill(d){
   G.pendingShared=d;
   openModal(`<h3>Shared drill</h3><div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px">${drillSVG(d,'share',0)}</div>
@@ -4937,7 +4949,7 @@ function openSettings(tab){
   ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
-   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: hands on knees, then drop</option><option value="nhl">NHL: knees bent, puck shown over the dot</option></select>`:''}
+   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: back straight, puck by the hip</option><option value="nhl">NHL: knees bent, puck shown over the dot</option></select>`:''}
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
@@ -5031,6 +5043,12 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.16',only:'hockey',items:()=>[
+    '🦓 Referees and linesmen in 🧊 3D always face the play: they skate forward toward the players and backward away from them.',
+    '✋ Icing in 👁 Show me the call: the back linesman calls “Icing!” with an arm up. If the front linesman waves it off, the arm comes down and play goes on.',
+    '🏒 Faceoffs in 🧊 3D, USA Hockey: the official sets up the way the officials manual shows it, back straight, knees slightly bent and the puck in the left hand by the hip, then the arm goes out and down.',
+    '🔗 Sharing a drill or plan with 🙋 Make the call questions? Choose if the questions go along.',
+    '🏒 The puck in 🧊 3D is its real size up close.']},
   {v:'2026.12.22.15',items:()=>[
     ...(SPORT.id==='hockey'?['⛸ Backward skating is now drawn as C-cuts, like on USA Hockey\'s officiating sheets. New: Back + puck, the same line with small puck dots, for skating backward with the puck. Your saved drills show the new look by themselves.']:[]),
     '╱ Line or Free: pick Line at the start of the line bar and your next lines are perfectly straight, or Free to draw them by hand as before. The app remembers your pick.',
@@ -7010,7 +7028,7 @@ const ACT={
   libFilter:b=>{ const t=b.dataset.v; G.libTags=G.libTags.includes(t)?G.libTags.filter(x=>x!==t):[...G.libTags,t]; renderLibList(); },
   libAdd:b=>libAdd(b.dataset.id),
   libDel:b=>{ const x=G.db.library.find(e=>e.id===b.dataset.id); if(!x||!confirm(`Delete “${x.drill.name}” from the library? Drills already in plans are not affected.`)) return; G.db.library=G.db.library.filter(e=>e!==x); saveNow(); renderLibList(); },
-  shareDrill, sharePlan, openLink:openPasteLink, claudeLinks:openClaudeLinks, sharedPlanOpen, sharedPlanKeep, sharedPlanRemove,
+  shareDrill, sharePlan, shareCalls, openLink:openPasteLink, claudeLinks:openClaudeLinks, sharedPlanOpen, sharedPlanKeep, sharedPlanRemove,
   copyShare:async()=>{ const t=$('#shareUrl'); try{ await navigator.clipboard.writeText(t.value); toast('Link copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Link copied'); } },
   pasteGo:pasteLinkGo,
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
@@ -8830,16 +8848,18 @@ function openSendTeam(kind){
     ${opt('video','🎬','Video',can?`Every drill playing, one after another, in one video (about ${fmtLen(planVideoSecs(p,speed))}${speed!==1?` at ${speed}×`:''}).`:'This browser can’t record video. Try Safari or Chrome.')}
    </div>
    <label class="fld">Message<textarea id="sendMsg" rows="3" style="width:100%;font-size:16px;font-weight:400;line-height:1.35">${esc(msg)}</textarea></label>
+   ${hasCalls(p.drills)?`<label id="sendCallsRow" style="display:${kind==='link'?'flex':'none'};gap:8px;align-items:center;margin:8px 0;font-size:15px"><input type="checkbox" id="sendCalls" checked style="width:20px;height:20px"> Send the 🙋 Make the call questions too</label>`:''}
    <p class="note" id="sendHint">${kind==='video'?'Making the video plays each drill once, so keep this screen open.':'Your roster names, attendance and other plans are never included.'}</p>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="sendGo">${kind==='link'?'📤 Send link':kind==='pdf'?'Make PDF':'Make video'}</button></div>`); }
 function sendPick(b){ const k=b.dataset.v; if(!G.send) return; G.send.kind=k; sendSave({kind:k});
   document.querySelectorAll('.sendopt').forEach(x=>{ const on=x.dataset.v===k; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); });
   const go=document.querySelector('[data-act="sendGo"]'); if(go) go.textContent=k==='link'?'📤 Send link':k==='pdf'?'Make PDF':'Make video';
+  const cr=$('#sendCallsRow'); if(cr) cr.style.display=k==='link'?'flex':'none';
   const h=$('#sendHint'); if(h) h.textContent=k==='video'?'Making the video plays each drill once, so keep this screen open.':'Your roster names, attendance and other plans are never included.'; }
 async function sendGo(){
-  const msgEl=$('#sendMsg'), msg=(msgEl?msgEl.value:'').trim(), p=G.plan, kind=G.send&&G.send.kind||'link';
+  const msgEl=$('#sendMsg'), callsEl=$('#sendCalls'), msg=(msgEl?msgEl.value:'').trim(), p=G.plan, kind=G.send&&G.send.kind||'link';
   sendSave({msg,msgFor:p.id,kind});
-  if(kind==='link'){ let url; try{ url=await planLink(p); }catch(e){ toast('Could not make a link'); return; }
+  if(kind==='link'){ let url; try{ url=await planLink(p,!!(callsEl&&callsEl.checked)); }catch(e){ toast('Could not make a link'); return; }
     if(navigator.share){ try{ await navigator.share({title:p.name,text:msg,url}); closeModal(); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
     return sendReady({kind,msg,url}); }
   if(kind==='pdf'){ openModal(`<h3>📄 Making the PDF…</h3><p class="note">A moment.</p>`);
@@ -9650,7 +9670,7 @@ function v3Tick(){
   if(!V3.manual) V3.raf=requestAnimationFrame(v3Tick); // V3.manual: a test or recorder calls V3.tick() itself, with V3.clock in seconds
   if(document.hidden||!V3.R) return;
   if(v3Shape()!==V3.shape){ v3Walls(); V3.texSig=''; v3Preset(V3.preset&&V3.preset!=='pov'?V3.preset:v3DefaultPreset(),false); } // the rink changed size
-  v3Sync(); v3CamStep(); v3Near(); v3Overhead();
+  v3Sync(); v3CamStep(); v3PuckSize(); v3Near(); v3Overhead();
   if(v3Scoreboard()) V3.dirty=true; // 🏒 goals on the scoreboard (GOAL! flashes for a moment)
   { const now=V3.manual?V3.clock*1000:performance.now(), dt=Math.min(.05,(now-(V3.fxT||now))/1000); V3.fxT=now; if(v3GameFx(dt)) V3.dirty=true; } // 🎮 ice spray, skate marks
   if(V3.dirty||V3.rec){ V3.dirty=false; V3.R.render(V3.scene,V3.cam); if(V3.rec) V3.rec(); }
@@ -9825,6 +9845,12 @@ const v3SubName=o=>o&&o.type==='player'&&showName()?firstName((rosterOf(o)||{}).
 // Labels keep the same size on screen (about 20 px tall) however far the camera is.
 function v3LabelOne(sp){ const P=1/Math.tan(V3.cam.fov*Math.PI/360), h=Math.max(16,Math.min(22,(V3.vh||600)/28)), s=(2*h/(V3.vh||600))/P*sp.userData.inv; sp.scale.set(s*sp.userData.aspect,s*(sp.userData.hk||1),1); }
 function v3LabelScale(){ for(const e of V3.objs.values()) if(e.lab) v3LabelOne(e.lab); }
+// Hockey's puck is drawn half a foot in radius (easy to follow from the stands), four times life size next to a player. So close
+// up it shrinks to its real size, 3 inches across at the players' scale, and never gets smaller than a few dots on the screen.
+const V3_PUCKR=.125, V3_PUCKPX=3;
+function v3PuckSize(){ if(SCENE3D.ball||!V3.cam) return; const c=V3.cam.position, min=V3_PUCKR*v3Size()/.5, px=V3_PUCKPX*2*Math.tan(V3.cam.fov*Math.PI/360)/(V3.vh||600)/.5;
+  const fit=g=>{ const k=Math.min(.85,Math.max(min,px*Math.hypot(c.x-g.position.x,c.y-g.position.y,c.z-g.position.z))); if(Math.abs(g.scale.x-k)>.004){ g.scale.setScalar(k); V3.dirty=true; } };
+  for(const e of V3.objs.values()) if(e.o.type==='puck') fit(e.g); for(const e of V3.ghosts) if(e.puck) fit(e.g); }
 function v3Puck(){ if(SCENE3D.ball) return SCENE3D.ball({type:'puck'}); const m=v3Cyl(.5,.5,.28,'#0b0f17',18); m.position.y=.14; const g=new V3.T.Group(); g.add(m); return g; }
 // A hockey net (or a goal, from SCENE3D.goal), opening facing +X: posts and crossbar in front,
 // netting going back and down.
@@ -9893,11 +9919,11 @@ function v3Sync(){
   if(sig!==V3.sig){ V3.sig=sig; V3.texDirty=true; v3Rebuild(); }
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
-  const st=G.A&&G.A.steps[G.A.si], prog=new Map(), kind=new Map(), backs=new Set(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
+  const st=G.A&&G.A.steps[G.A.si], prog=new Map(), kind=new Map(), backs=new Set(), fwd=new Set(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
   let fo=null;
   V3.acts=acts; // test hook
   if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), k=tr.l.kind;
-    if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); if(v3Backs(tr)) backs.add(tr.actor); } else gk.push(k);
+    if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); if(v3Backs(tr)) backs.add(tr.actor); if(tr.l.fwd) fwd.add(tr.actor); } else gk.push(k);
     const key=tr.actor||'g'+(gk.length-1);
     if(KIND[k]&&KIND[k].hold&&F){ fo={tr,f,key}; continue; } // 🏒 faceoff: faceoff3d.js places the puck
     if(isCarry(k)&&!tr.puck) gk.push('puck');
@@ -9931,10 +9957,12 @@ function v3Sync(){
     if(o.type==='resurfacer'){ e.g.rotation.y=-((p.rot??o.rot)||0)*Math.PI/180; continue; }
     if(!e.legs) continue;
     const q=V3.prev.get(o.id); let h=V3.head.get(o.id); if(h===undefined) h=V3.face.has(o.id)?V3.face.get(o.id):(o.role==='G'?(o.x>SCENE3D.w/2?Math.PI:0):(o.type==='coach'||o.type==='ref'||o.type==='linesman')?Math.atan2(SCENE3D.h/2-o.y,SCENE3D.w/2-o.x):(o.team==='B'?Math.PI:0));
-    let speed=0, turn=0; const h0=h;
-    if(q&&F){ const dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); speed=d; if(d>.02){ let a=Math.atan2(dy,dx); if(backs.has(o.id)) a+=Math.PI; h=v3Ang(h,a,.35); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; turn=(v3Ang(h0,a,1)-h0)/Math.max(d,.3)*2.2; }
+    let speed=0, turn=0, bk=backs.has(o.id); const h0=h;
+    const off=V3.offWay&&(o.type==='ref'||o.type==='linesman')?V3.offWay(e,p,q,F,fwd.has(o.id)):null; // 🦓 officials keep facing the play (official3d.js)
+    if(q&&F){ const dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); speed=d; if(d>.02){ let a=Math.atan2(dy,dx); if(off){ a=off.a; bk=off.back; } else if(bk) a+=Math.PI; h=v3Ang(h,a,.35); if(Math.abs(v3Ang(h,a,1)-h)>.01) V3.moving=true; turn=(v3Ang(h0,a,1)-h0)/Math.max(d,.3)*2.2; }
       e.phase=(e.phase||0)+Math.min(d,3)*.36; }
-    if(!F){ V3.head.delete(o.id); h=V3.face.has(o.id)?V3.face.get(o.id):h; e.phase=0; }
+    if(!F){ V3.head.delete(o.id); h=V3.face.has(o.id)?V3.face.get(o.id):h; if(off) h=off.a; e.phase=0; }
+    else if(off&&!(speed>.02)){ h=v3Ang(h,off.a,.12); if(Math.abs(v3Ang(h,off.a,1)-h)>.01) V3.moving=true; }
     e.fo=fo&&fo.who.get(o.id)||null; if(e.fo){ h=e.fo.h; v3FoSpot(e); } // the official and the two centers face the dot
     V3.head.set(o.id,h); V3.prev.set(o.id,{x:p.x,y:p.y}); e.g.rotation.y=-h;
     // Skating strides while moving; they ease in and out so a stop glides to the ready crouch.
@@ -9945,9 +9973,9 @@ function v3Sync(){
     e.crouch=e.fo?v3FoCrouch(e.fo):0;
     if(fresh||!(G.A&&G.A.playing)) e.mvT=speed>.02&&!e.goalie?1:0; /* a repeated frame is not a stop */ e.mv+=((e.mvT||0)-e.mv)*.15; if(e.mv>.01||Math.abs(e.roll)>.01) V3.moving=true; if(e.game){ if(fresh) e.spd=(e.spd||0)+(v3Clamp(speed/V3.gdt/20,0,1)-(e.spd||0))*.2; e.mvPeak=Math.max(e.mv,(e.mvPeak||0)*.97);
       const sk=stops&&stops.get(o.id)||0; e.stopK=(e.stopK||0)+(sk-(e.stopK||0))*(sk>(e.stopK||0)?.3:.08); if(e.stopK>.003) V3.moving=true;
-      v3GameStride(e,e.phase||0,e.mv,backs.has(o.id),turn); }
-    else if(e.pose){ if(e.pose(e,{ph:e.phase||0,mv:e.mv,back:backs.has(o.id),turn,act:acts.get(o.id),kind:kind.get(o.id),f:prog.get(o.id)||0})) V3.moving=true; }
-    else v3Stride(e,e.phase||0,e.mv,backs.has(o.id),turn);
+      v3GameStride(e,e.phase||0,e.mv,bk,turn); }
+    else if(e.pose){ if(e.pose(e,{ph:e.phase||0,mv:e.mv,back:bk,turn,act:acts.get(o.id),kind:kind.get(o.id),f:prog.get(o.id)||0})) V3.moving=true; }
+    else v3Stride(e,e.phase||0,e.mv,bk,turn);
     if(e.coachG){ const pk=G.drill.objects.find(q=>q.type==='puck'), gp=F&&F.ghosts.find(g=>g.puck), pp=gp||(pk&&(hold.get(pk.id)||(F&&F.pos[pk.id])||pk)); v3CoachUpper(e,{t:G.A?G.A.t:0,playing:!!(G.A&&G.A.playing),puck:pp&&{x:v3X(pp.x),z:v3Z(pp.y)}}); if(G.A&&G.A.playing) V3.moving=true; }
     else if(e.rig){ const has=!!(F&&F.hl&&F.hl.has(o.id)), act=acts.get(o.id); v3Upper(e,{has,act,t:clock,ph:e.phase||0}); if(has||act) V3.moving=true; }
     if(e.game) v3GameAfter(e);
@@ -10521,7 +10549,7 @@ function v3FoPose(e){ const r=e.fo, w=r.w, {rel,land}=foT(r.l), [L,R]=e.arms;
 function v3FoPuck(fo){ const l=fo.tr.l, w=fo.f, {rel,land}=foT(l), S=v3Size(), dot={x:v3X(fo.pe.x),z:v3Z(fo.pe.y)};
   const m=fo.key&&V3.objs.has(fo.key)?V3.objs.get(fo.key).g:(typeof fo.key==='string'&&/^g\d+$/.test(fo.key)?V3.ghosts[+fo.key.slice(1)]&&V3.ghosts[+fo.key.slice(1)].g:null);
   if(!m) return; const off=fo.off&&V3.objs.get(fo.off);
-  let hand=null; if(off&&off.official){ hand=V3.offPuckAt(off); hand.y-=.08*S/1.25; } else if(off&&off.rig){ off.g.updateMatrixWorld(true); hand=off.arms[1].hand.getWorldPosition(foP(0,0,0)); hand.y-=.4*S/1.25; }
+  let hand=null; if(off&&off.official){ hand=V3.offPuckAt(off); hand.y-=.14*m.scale.y; } else if(off&&off.rig){ off.g.updateMatrixWorld(true); hand=off.arms[1].hand.getWorldPosition(foP(0,0,0)); hand.y-=.4*S/1.25; }
   if(!hand) hand=foP(dot.x,4.4*S/1.25,dot.z);
   if(w<rel){ m.position.copy(hand); m.rotation.set(0,0,0); return; }
   if(w<land){ const u=(w-rel)/(land-rel); m.position.set(hand.x+(dot.x-hand.x)*u,hand.y*(1-u*u),hand.z+(dot.z-hand.z)*u); m.rotation.set(.25*u,0,.15*u); return; }
@@ -11506,10 +11534,11 @@ function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, show=V3.offShow&
   // Officials stand upright, waiting and skating (Kurt, and the USA Hockey manuals). Only the one dropping the puck bends.
   const st=show||(e.kit.ref?'hips':'by'), rd=st==='ready'?still:0, u=((ph/(2*Math.PI))%1+1)%1;
   let low=.1+.14*mv+rd*.5, lean=-.05-.11*mv*(back?.2:1)-rd*.8;
-  // A faceoff. USA Hockey: both hands on the knees, the puck in the right one, then the arm goes out and down. NHL: knees
+  // A faceoff. USA Hockey, the way the Basic Officials Manual has it: skates shoulder width, knees slightly bent, back straight,
+  // the puck in the non-whistle (left) hand with that forearm on the hip; the arm goes out and down while the knees bend. NHL: knees
   // bent and the puck held out over the dot, then it drops. Either way he stands up again once it is on the ice.
-  const nhl=G.settings.foStance==='nhl', rel=fo?foT(fo.l).rel:0, down=fo?1-foEase((fo.w-rel-.1)/.2):0, out=fo?(nhl?1:foEase((fo.w-rel+.13)/.12)):0;
-  if(fo){ low=.1+(nhl?.62:.62+.1*out)*down; lean=-.05-(nhl?.52:.84)*down; }
+  const nhl=G.settings.foStance==='nhl', rel=fo?foT(fo.l).rel:0, down=fo?1-foEase((fo.w-rel-.1)/.2):0, mo=fo&&!nhl?foEase((fo.w-rel+.16)/.15):0;
+  if(fo){ low=.1+(nhl?.62:.22+.62*mo)*down; lean=-.05-(nhl?.52:.12*mo)*down; }
   const push=k=>{ const x=(u-k*.5+1)%1; return x<.42?Math.sin(Math.PI*x/.42):0; }, rec=k=>{ const x=(u-k*.5+1)%1; return x>=.44&&x<.92?Math.sin(Math.PI*(x-.44)/.48):0; };
   const pu=[push(0)*mv,push(1)*mv], rc=[rec(0)*mv,rec(1)*mv], xo=Math.abs(roll)>.1?Math.min(1,(Math.abs(roll)-.1)*4):0, outL=roll<0;
   e.legs.forEach((L,i)=>{ const p=pu[i], r=rc[i], out=i===0?outL:!outL; let fx,fz,lift,toe;
@@ -11529,14 +11558,28 @@ function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, show=V3.offShow&
     if(st==='up'&&i===1||st==='both up'){ rest=[.1,3.3,z*1.12]; pole=[-.3,-.2,1]; } else if(st==='wash'){ rest=[.35,1.0,s*2.72]; pole=[-.3,-1,0]; } else if(st==='point'&&i===1){ rest=[2.1,1.02,z*1.0]; pole=[-.1,-1,.3]; } else if(st==='whistle'&&i===0){ rest=[.52,1.28,-.08]; pole=[.1,-1,.6]; }
     const knee=(x,y,z)=>{ e.g.updateMatrixWorld(true); const q=e.chest.worldToLocal(e.legs[i].localToWorld(new T.Vector3(x,y,z))); return [q.x,q.y,q.z]; };
     if(rd>.5&&!fo){ rest=knee(.3,-1.02,s*.04); pole=[-.35,-.1,1]; bd=.35; }
-    if(fo){ const on=knee(.34,-1.2,s*.03), hang=e.real?[.16,-1.05,z+s*.17]:[.34,-1.03,z+s*.13];
-      if(i===1){ const over=nhl?[1.95,-.3,-.05]:[1.9,1.1,-.1], let_=fo.w>rel?foEase((fo.w-rel)/.06):0; offReach(e,i,...mixA(hang,mixA(on,over,out),down),mixA([-.6,-.4,.5],mixA([-.4,-.1,.9],[-.2,-.9,.5],out),down),(.3*(1-out)-.25*out*(1-let_))*down); }
-      else offReach(e,i,...mixA(hang,nhl?[-.25,-.75,z*.75]:on,down),mixA([-.6,-.4,.5],nhl?[-.9,-.1,.7]:[-.4,-.1,.9],down),nhl?0:.3*down); // NHL: the other hand behind the back
+    if(fo){ const hang=e.real?[.16,-1.05,z+s*.17]:[.34,-1.03,z+s*.13], hp=[-.6,-.4,.5];
+      if(!nhl){ if(i===0) offReach(e,i,...mixA(hang,mixA([.5,-.8,z*.72],[1.72,-1.02,-.02],mo),down),mixA(hp,mixA([-.7,.05,.9],[-.3,-.9,.4],mo),down),.1*down); else offReach(e,i,...hang,hp,0); return; }
+      if(i===1){ const let_=fo.w>rel?foEase((fo.w-rel)/.06):0; offReach(e,i,...mixA(hang,[1.95,-.3,-.05],down),mixA(hp,[-.2,-.9,.5],down),-.25*(1-let_)*down); }
+      else offReach(e,i,...mixA(hang,[-.25,-.75,z*.75],down),mixA(hp,[-.9,-.1,.7],down),0); // the other hand behind the back
       return; }
     offReach(e,i,...mixA(rest,skate,mv),mixA(pole,[-.8,-.5,.45],mv),bd*still); });
   if(fo&&G.A&&G.A.playing) moving=true; return moving; }
+// Which way an official faces: always toward the play, never with his back to the players. Skating toward it (or across
+// it) he goes forward, turned a little to it; skating away from it he goes backward. The play is the puck while a player is near it,
+// and otherwise the middle of the players: after a whistle, or when this official has the puck. A line marked fwd (picking up the
+// puck in the corner) goes forward. No players on the rink (skating drills): as the lines say.
+const offTurn=(a,b)=>((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+V3.offWay=(e,p,q,F,fwd)=>{ if(fwd) return null; const D=G.drill.objects, at=o=>F&&F.pos[o.id]||o; let ps=D.filter(o=>o.type==='player'&&o.role!=='G'); if(!ps.length) ps=D.filter(o=>o.type==='player'); if(!ps.length) return null; ps=ps.map(at);
+  const pk=D.filter(o=>o.type==='puck').map(at).concat(F?F.ghosts.filter(g=>g.puck):[]), near=(c,l)=>Math.min(...l.map(o=>Math.hypot(o.x-c.x,o.y-c.y))); let to=null, bd=1e9;
+  for(const c of pk){ const d=Math.hypot(c.x-p.x,c.y-p.y); if(d>10&&d<bd&&near(c,ps)<30){ bd=d; to=c; } }
+  if(!to) to={x:ps.reduce((a,o)=>a+o.x,0)/ps.length,y:ps.reduce((a,o)=>a+o.y,0)/ps.length};
+  if(Math.hypot(to.x-p.x,to.y-p.y)<5) return e.way||null; const b=Math.atan2(to.y-p.y,to.x-p.x), dx=q?p.x-q.x:0, dy=q?p.y-q.y:0;
+  if(!F||Math.hypot(dx,dy)<=.02) return e.way={a:b,back:!!(e.way&&e.way.back)};
+  const go=Math.atan2(dy,dx), away=Math.abs(offTurn(go,b)), back=e.way&&e.way.back?away>1.35:away>1.75, body=back?go+Math.PI:go; // no flipping back and forth when he crosses the play
+  return e.way={a:body+v3Clamp(offTurn(body,b),-.6,.6),back}; };
 // Where the puck sits in the dropping hand (faceoff3d.js).
-V3.offPuckAt=e=>{ e.g.updateMatrixWorld(true); return e.arms[1].hand.localToWorld(new V3.T.Vector3(.03,-.5,-.12)); };
+V3.offPuckAt=e=>{ e.g.updateMatrixWorld(true); const nhl=G.settings.foStance==='nhl'; return e.arms[nhl?1:0].hand.localToWorld(new V3.T.Vector3(.03,-.5,nhl?-.12:.12)); };
 
 V3.official=o=>{ if(V3.offM) return v3FigureOfficial(o); v3OffLoad(); return null; };
 
@@ -12606,15 +12649,15 @@ function o3Event(e,spots){ V3.offShow=e.drop?{[e.drop.id]:'drop'}:null; /* the o
   if(sg==='offline') head=Math.atan2(v3Z(42.5)-oxPos(o).z,v3X(125)-oxPos(o).x); // along the blue line, across the ice
   else if((sg==='offspot'||sg==='offside')&&spot) head=oxDir(o,spot)+75*Math.PI/180; // the left arm points out to the side
   else if(e.to) head=oxDir(o,e.to)+(sg==='goal'?.42:0); else if(e.big) head=Math.PI/2; else if(e.mark&&e.hold){ const m=oxPos(e.mark), q=oxPos(o); head=Math.atan2(m.z-q.z,m.x-q.x); }
-  if(/washref|washout|offline|offside|offspot|^goal$/.test(sg||'')) for(const x of all) if(x!==o) sgGive(x.id,null); // the call is made: the other arm comes down
-  if(e.give) for(const x of [o,...(e.also||[])]) sgGive(x.id,'give',{loop:false}); else sgGive(o.id,sg||null,{loop:!!(e.big||e.hold||e.loop),head});
+  if(/washref|washout|offline|offside|offspot|^goal$/.test(sg||'')&&!e.keep) for(const x of all) if(x!==o) sgGive(x.id,null); // the call is made: the other arm comes down (keep: at its own moment)
+  if(e.give) for(const x of [o,...(e.also||[])]) sgGive(x.id,'give',{loop:false}); else if(!e.same) sgGive(o.id,sg||null,{loop:!!(e.big||e.hold&&!e.peek||e.loop),head}); // same: the arm is up already
   O3.shot=!(e.stop||e.w||e.hold||e.loop||e.cam||e.big||e.wide||sg==='offspot'||sg==='say'||e.give)?null:{e,o,head}; O3.cut=!!O3.shot; if(!O3.shot) V3.hide=null; }
 
 /* ---------------- the camera ---------------- */
 // What to look at and from which side, worked out again on every frame because the official may be skating.
 function oxShot(s){ const e=s.e, low=/kneeing|tripping/.test(e.sig||''), p=oxPos(s.o), h=s.head??oxHead(s.o), pts=[p]; let az=h+.45, phi=1.32;
   const at=e.to||O3.spots[0];
-  if(e.sig==='offspot'&&at){ const q={x:v3X(at[0]),z:v3Z(at[1])}, d=Math.hypot(q.x-p.x,q.z-p.z); if(d<75){ pts.push(q); phi=1.12; const a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; az=Math.sin(a)>0?a:a+Math.PI; } else { const b=Math.atan2(p.z-q.z,p.x-q.x); phi=1.2; az=b+(p.z*Math.cos(b)>0?-.45:.45); } } // far away: over the shoulder, toward the spot
+  if(e.sig==='offspot'&&at){ const q={x:v3X(at[0]),z:v3Z(at[1])}, d=Math.hypot(q.x-p.x,q.z-p.z); if(d<75){ pts.push(q); phi=1.12; const a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; az=Math.sin(a)>0?a:a+Math.PI; } else { const b=V3.objs.get(s.o.id); az=(b?-b.g.rotation.y:h)+.35; } } // far away: from the front, so the arm shows
   else if(e.wide){ az=Math.PI/2; phi=1; for(const x of e.also||[]) pts.push(oxPos(x)); for(const q of O3.spots.slice(0,1)) pts.push({x:v3X(q[0]),z:v3Z(q[1])}); }
   else if(e.big){ az=h+sgSide(e.sig)*.8; phi=1.42; } else if(e.follow){ az=Math.PI/2; phi=1.2; }
   else if(e.hold&&e.mark){ const q=oxPos(e.mark), a=Math.atan2(q.z-p.z,q.x-p.x)+Math.PI/2; pts.push(q); phi=1.25; az=Math.sin(a)>0?a:a+Math.PI; }
@@ -12632,7 +12675,9 @@ V3.camMix=look=>{ const now=sgNow(), dt=Math.min(.1,Math.max(0,now-O3.t)); O3.t=
     if(O3.k<=0||!O3.eye||(O3.cut&&O3.k>.6&&Math.hypot(O3.aim.x-g.aim.x,O3.aim.z-g.aim.z)>45)){ O3.eye=g.eye; O3.aim=g.aim; } else { const q=1-Math.exp(-dt*(O3.shot.e.follow||O3.shot.e.cam?9:4.5)); O3.eye=oxTo(O3.eye,g.eye,q); O3.aim=oxTo(O3.aim,g.aim,q); } O3.cut=false; oxClear(O3.shot); if(Math.hypot(O3.eye.x-g.eye.x,O3.eye.z-g.eye.z)>.02) V3.moving=true; }
   O3.k=Math.max(0,Math.min(1,O3.k+(on?dt/1.1:-dt/1.1))); document.body.classList.toggle('of3close',O3.k>.5); if(O3.k<=0) return; if(O3.k<1){ V3.moving=true; }
   const k=oxEase(O3.k), c=V3.cam.position, eye=oxTo(c,O3.eye,k), aim=oxTo(look,O3.aim,k); O3.now={eye,aim}; c.set(eye.x,eye.y,eye.z); V3.cam.lookAt(aim.x,aim.y,aim.z); V3.dirty=true; };
-ACT.ofWide=()=>{ O3.shot=null; V3.hide=null; V3.dirty=V3.moving=true; };
+// Back to the whole rink: the button, and after a short look at one official (peek).
+function o3Wide(){ O3.shot=null; V3.hide=null; V3.dirty=V3.moving=true; }
+ACT.ofWide=o3Wide;
 
 /* ---------------- on the ice ---------------- */
 function oxMat(c){ return new V3.T.MeshBasicMaterial({color:c,transparent:true,opacity:.8,depthWrite:false,side:2}); }
@@ -12648,7 +12693,7 @@ function oxFrame(F){ if(!O3.ev&&!O3.mk) return; const M=oxMarks(), e=O3.ev, now=
   { const p=e.point&&(e.to||O3.spots[0]), a=e.o&&oxPos(e.o), b=p&&{x:v3X(p[0]),z:v3Z(p[1])}, L=p?Math.hypot(b.x-a.x,b.z-a.z):0, n=p?Math.min(M.dash.length,Math.floor((L-9)/4)):0; M.dash.forEach((m,i)=>{ m.visible=i<n; if(i<n){ const k=(3.6+i*4)/L; m.position.x=a.x+(b.x-a.x)*k; m.position.z=a.z+(b.z-a.z)*k; m.rotation.z=-Math.atan2(b.z-a.z,b.x-a.x); m.material.opacity=.45+.4*Math.max(0,Math.sin(now*5-i*.7)); } }); }
   { const t=now-O3.t0; M.waves.forEach((m,i)=>{ const k=(t-i*.16)/.8, on=e.w&&k>0&&k<1; oxPut(m,e.o&&oxPos(e.o),on); if(on){ const r=3+k*7; m.scale.set(r,r,1); m.material.opacity=.8*(1-k); } }); }
   // The puck is in a linesman's hand while they bring it to the face-off, not on the ice.
-  if(O3.hand&&G.A){ const h=O3.hand(G.A), pk=h&&V3.objs.get(h.puck), a=h&&V3.objs.get(h.a), b=h&&h.b&&V3.objs.get(h.b); if(pk&&a&&a.arms){ const q=V3.offPuckAt(a); if(b&&b.arms) q.lerp(V3.offPuckAt(b),h.k); pk.g.position.set(q.x,q.y-.14,q.z); } }
+  if(O3.hand&&G.A){ const h=O3.hand(G.A), pk=h&&V3.objs.get(h.puck), a=h&&V3.objs.get(h.a), b=h&&h.b&&V3.objs.get(h.b); if(pk&&a&&a.arms){ const q=V3.offPuckAt(a); if(b&&b.arms) q.lerp(V3.offPuckAt(b),h.k); pk.g.position.set(q.x,q.y-.14*pk.g.scale.y,q.z); } }
   V3.moving=true; }
 { const was=SCENE3D.frame; SCENE3D.frame=F=>{ if(was) was(F); oxFrame(F); }; }
 
@@ -12686,9 +12731,12 @@ function ofWhen(steps,x){ const pk=G.drill.objects.find(o=>o.type==='puck'), kee
   steps.forEach((st,si)=>{ for(let t=0;t<=st.dur;t+=.04){ G.A={...keep,steps,si,t}; computeFrame(); const q=G.frame.pos[pk.id]; if(!q) break; if(was!=null&&was<=x&&q.x>x) hit=[si,t]; was=q.x; } }); G.A=keep; G.frame=kf; return hit; }
 const OF_IN=126.4, OF_GL=190.2;
 function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesman'&&o.tag===t), n=Math.min(c.after,steps.length)-1, end=[n,steps[n].dur], late=(m,s=.18)=>m?[m[0],Math.min(steps[m[0]].dur,m[1]+s)]:end;
-  const shot=()=>{ const l=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x)[0]; return [(l?l.step:1)-1,.3]; }, line=()=>late(ofWhen(steps,OF_IN)), L1=L('L1'), L2=L('L2');
+  // When the puck is sent down the ice: the last pass or shot from behind the red line to past it (not a touch on the way).
+  const shot=()=>{ const all=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x), l=all.find(l=>l.points[0].x<100.5&&l.points[l.points.length-1].x>100)||all[0]; return [(l?l.step:1)-1,(l&&+l.delay||0)+.3]; }, line=()=>late(ofWhen(steps,OF_IN)), L1=L('L1'), L2=L('L2');
   const up=(o,at,say)=>({at,o,sig:'delayed',icon:'✋',head:'Arm up',say});
-  if(c.act&&!c.show) return ofActs(c,steps,{L,end,up,shot,late});
+  // A possible icing: the back linesman calls it out loud with the arm up. The front linesman decides. Waved off, the arm comes down.
+  const icing=(say='Shot from behind the red line, so it can be icing. The back linesman calls it and raises an arm.')=>({...up(L2,shot(),say),voice:'Icing!',hold:2.2,peek:1,head:'Call “Icing!”, arm up'});
+  if(c.act&&!c.show) return ofActs(c,steps,{L,end,up,shot,late,icing});
   switch(c.show){
     // A penalty (c.pen: who, the words, the minutes). The manual's order: arm up, whistle when that team has the puck, stop,
     // point, say color, number and penalty, signal; then to the penalty bench, stop, and say and signal it again. The
@@ -12706,19 +12754,19 @@ function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesm
       {wait:3.2,o:L1,sig:'offspot',icon:'🫱',point:1,spot:1,head:'Then, point to the face-off spot',say:'Linesman 1 points to where the puck will be dropped.'}];
     case 'tagdown': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:null,pic:'👍',icon:'👍',stop:1,head:'Arm down: play on',say:'Everyone cleared at the same moment, so there is no whistle.'}];
     case 'tagstay': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:'delayed',icon:'✋',stop:1,head:'Arm stays up: play on',say:'No whistle yet. Linesman 1 keeps watching the line.'}];
-    case 'ice': return [up(L2,shot(),'Possible icing. The back linesman marks it as the puck leaves the stick.'),{at:late(ofWhen(steps,OF_GL)),o:L1,sig:'stopup',icon:'✋',w:1,stop:1,then:ofIced,head:'Whistle: icing',say:'The front linesman blows it as the puck crosses the goal line.'}];
-    case 'noice': return [up(L2,shot(),'Possible icing. The back linesman marks it as the puck leaves the stick.'),{at:end,o:L1,sig:'washout',icon:'👐',stop:1,head:'Washout: no icing',say:'The front linesman waves it off and calls “No!”. Play goes on.'}];
+    case 'ice': return [icing(),{at:late(ofWhen(steps,OF_GL)),o:L1,sig:'stopup',icon:'✋',w:1,stop:1,then:ofIced,head:'Whistle: icing',say:'The front linesman blows it as the puck crosses the goal line.'}];
+    case 'noice': return [icing(),{at:end,o:L1,sig:'washout',icon:'👐',stop:1,keep:1,head:'Washout: no icing',voice:'No!',say:'The front linesman waves it off.'},{wait:2.6,o:L2,sig:'delayed',same:1,cam:1,icon:'✋',head:'Arm down: play on',say:'The back linesman sees the washout and drops the arm. Play goes on.'},{wait:1.2,o:L2,sig:null,cam:1,pic:'👇',icon:'👇',head:'Arm down: play on',say:'No whistle.'}];
     case 'nowait': return [{at:end,o:L1,sig:'washout',icon:'👐',stop:1,head:'No icing: play on',say:'It was never a possible icing, so nobody’s arm goes up. A washout tells everyone.'}];
     case 'short': return [{at:end,o:L2,sig:'washout',icon:'👐',stop:1,head:'Washout: no icing',say:'The back linesman sees the team is short-handed and waves it off.'}];
-    case 'goal': return [up(L2,shot(),'Possible icing, until it goes in the net.'),{at:end,o:L1,sig:'offside',icon:'🫱',w:1,stop:1,spot:1,head:'Whistle: goal',say:'It went straight in, so it is a goal, not icing.'}];
+    case 'goal': return [icing('It can be icing, until it goes in the net.'),{at:end,o:L1,sig:'offside',icon:'🫱',w:1,stop:1,spot:1,head:'Whistle: goal',say:'It went straight in, so it is a goal, not icing.'}];
   }
   return [{at:end,o:null,sig:c.sig,icon:'',w:c.stop?1:0,stop:1,spot:1,head:String(c.opts[c.ans]),say:''}]; }
 
 /* ---------------- every other call (offshow.js, OF_ACTS) ---------------- */
 const ofCol=t=>t==='A'?'Blue':'Red', ofWho=([team,role,num])=>{ const o=G.drill.objects.find(o=>o.type==='player'&&o.team===team&&o.role===role&&o.num===num), r=rosterOf(o); return {o,no:r&&r.num||num,col:ofCol(team)}; };
-function ofActs(c,steps,{L,end,up,shot,late}){ const a=c.act, R=G.drill.objects.find(o=>o.type==='ref'), by=k=>L(k)||R, o=by(a.by), E=i=>[i-1,steps[i-1].dur], q=a.who&&ofWho(a.who), ref=o===R, evs=[], tag=x=>x===R?'The referee':'Linesman '+x.tag.slice(1), bench=a.bench&&[a.bench==='A'?77.5:122.5,2];
+function ofActs(c,steps,{L,end,up,shot,late,icing}){ const a=c.act, R=G.drill.objects.find(o=>o.type==='ref'), by=k=>L(k)||R, o=by(a.by), E=i=>[i-1,steps[i-1].dur], q=a.who&&ofWho(a.who), ref=o===R, evs=[], tag=x=>x===R?'The referee':'Linesman '+x.tag.slice(1), bench=a.bench&&[a.bench==='A'?77.5:122.5,2];
   if(a.arm) evs.push({...up(R,E(a.arm[0]),a.arm[1]),...(q?{mark:q.o,no:q.no}:{})});
-  if(a.armIce) evs.push(up(L('L2'),shot(),'Possible icing. The back linesman marks it as the puck leaves the stick.'));
+  if(a.armIce) evs.push(icing());
   const at=a.at?E(a.at):a.armIce?late(ofWhen(steps,OF_GL)):end, w={at,o,w:1,stop:1}, spot={wait:3.2,o:by(a.by2||a.by),sig:'offspot',icon:'🫱',point:1,spot:1,head:'Point to the face-off spot',say:a.say2||`${tag(by(a.by2||a.by))} points to where the puck will be dropped.`};
   switch(a.do){
     case 'stop': return [...evs,{...w,sig:'stopup',icon:'✋',...(q?{mark:q.o,no:q.no}:{}),...(a.at?{stop:0}:{}),head:a.arm&&a.by==='R'?'One whistle':'Whistle, arm up',say:a.say},...(a.sig?[{wait:2.4,o:by(a.by2||a.by),sig:a.sig,icon:'🫱',loop:1,head:'Signal: '+a.head2.toLowerCase(),say:'So everyone knows why play stopped.'}]:[]),a.at?{...spot,wait:0,at:end,stop:1}:a.sig?{...spot,wait:3.8}:spot];
@@ -12748,10 +12796,10 @@ function ofReport(s){ const a=s.c.act, all=G.drill.objects, pos=G.frame.pos, R=a
 // take their places. Order and places: the officials manuals. The front linesman's way round the nets: Kurt.
 // These steps are added to the run, not to the drill, so a question never shows them early. Points are written for a
 // face-off at the bottom dot (31, 64.5) and flipped for the top one.
-function ofIced(s){ const A=s.A, dot=(s.c.spot||[[31,64.5]])[0], my=y=>dot[1]>42.5?y:85-y, all=G.drill.objects, pos=G.frame.pos, lines=[], go=(o,step,kind,pts,sec,delay=0)=>{ if(!o) return; const l={id:'ofi'+lines.length,kind,color:'#111827',step,actor:o.id,delay,points:pts.map(([x,y])=>({x,y}))}; l.speed=lineGeom(l.points).len/(KIND[kind].speed*sec); lines.push(l); };
+function ofIced(s){ const A=s.A, dot=(s.c.spot||[[31,64.5]])[0], my=y=>dot[1]>42.5?y:85-y, all=G.drill.objects, pos=G.frame.pos, lines=[], go=(o,step,kind,pts,sec,delay=0,x={})=>{ if(!o) return; const l={id:'ofi'+lines.length,kind,color:'#111827',step,actor:o.id,delay,points:pts.map(([x,y])=>({x,y})),...x}; l.speed=lineGeom(l.points).len/(KIND[kind].speed*sec); lines.push(l); };
   const L=t=>all.find(o=>o.type==='linesman'&&o.tag===t), L1=L('L1'), L2=L('L2'), refs=all.filter(o=>o.type==='ref').sort((a,b)=>pos[b.id].x-pos[a.id].x), [R1,R2]=refs, puck=all.find(o=>o.type==='puck'), at=o=>[pos[o.id].x,pos[o.id].y], P=at(puck), far=my(P[1])<50;
   const l2=at(L2), dd=Math.hypot(31-l2[0],my(71)-l2[1]), k=Math.min(.5,14/dd), start=[l2[0]+(31-l2[0])*k,l2[1]+(my(71)-l2[1])*k], hand=[36.2,my(71.5)];
-  go(L1,1,'skate',[at(L1),P],2.4); go(L2,1,'skate',[l2,start],2.2,.2);
+  go(L1,1,'skate',[at(L1),P],2.4,0,{fwd:1}); go(L2,1,'skate',[l2,start],2.2,.2);
   go(L1,2,'carry',[P,...(far?[[196,my(34)],[196,my(50)],[188,my(66)]]:[]),[168,my(74)],[100,my(75)],hand],7.6); go(L2,2,'back',[start,[31,my(71)]],5.2);
   if(R1){ const q=at(R1), q2=[q[0]-8,q[1]]; go(R1,1,'skate',[q,q2],1.6,.8); go(R1,2,'skate',[q2,[100,my(12)],[13,my(20.5)]],7.2); }
   if(R2){ go(R2,2,'skate',[at(R2),[90,42.5]],3.6,.4); go(R2,3,'back',[[90,42.5],[81,my(64)]],2.6,.6); }
@@ -12790,7 +12838,7 @@ function ofGate(s){ if(!o3Want()&&G.cam!=='3d'||!window.WebGLRenderingContext) r
   animPause(); setTimeout(()=>{ if(!on()) return; if(o3Want()&&G.cam!=='3d'){ O3.auto=true; o3View('3d'); ofCard(s,null); } const wait=()=>{ if(!on()) return; if(G.cam==='3d'&&!o3Ready()&&performance.now()-t0<12000){ if(performance.now()-t0>500&&!s.said){ s.said=true; ofCard(s,{head:'Getting the 3D officials ready…',say:'The first time takes a few seconds.',pic:'🧊'}); } s.tm=setTimeout(wait,150); return; } s.gate=false; if(G.cam==='3d') o3Lines(false); ofCard(s,null); animPlay(); }; wait(); },0); }
 function ofFire(s,e){ s.k++; s.now=e; if(o3On()) o3Event(e,s.c.spot||[]); if(e.w) sndPlay('refTweet'); ofMark(e,s.c.spot||[]); const nx=s.evs[s.k], last=!nx&&!e.then; if(last){ s.end=true; s.done(); }
   if(e.voice&&soundOn()) voSay(e.voice,{flush:true}); if(e.big) ofBigOn(e);
-  if(e.hold){ animPause(); s.tm=setTimeout(()=>{ if(OFW.s===s&&G.A===s.A&&!s.A.playing) animPlay(); },e.hold*1000); }
+  if(e.hold){ animPause(); s.tm=setTimeout(()=>{ if(OFW.s===s&&G.A===s.A&&!s.A.playing){ if(e.peek) o3Wide(); animPlay(); } },e.hold*1000); }
   if(e.stop) ofCoast(s,e); ofCard(s,e,last); if(nx&&nx.wait) s.tm=setTimeout(()=>{ if(OFW.s===s) ofFire(s,nx); },nx.wait*1000); }
 // After the call everyone glides to a stop, instead of freezing.
 function ofCoast(s,e){ const A=s.A; animPause(); s.coast=true; let k=1, was=performance.now(); const f=now=>{ if(OFW.s!==s||G.A!==A) return; const dt=Math.min(.05,(now-was)/1000); was=now; k-=dt/.9; const d=A.steps[A.si].dur; if(k<=0||A.t>=d){ if(e.then) s.tm=setTimeout(()=>{ if(OFW.s===s&&G.A===A) e.then(s); },o3On()?2600:900); return; } A.t=Math.min(d,A.t+dt*k*(G.speedMul||1)); animDraw(); ofMark(s.now,s.c.spot||[]); s.raf=requestAnimationFrame(f); }; s.raf=requestAnimationFrame(f); }
@@ -12804,6 +12852,22 @@ const ofCanTap=c=>Array.isArray(c.spot)&&!c.show&&(!G.cam||G.cam==='flat');
 function ofTap(fn){ ofTapFn=fn; ofLay.innerHTML=fn?OF_DOTS.map(p=>ofSpotH(p,'#1d4ed8')).join(''):''; board.style.cursor=fn?'pointer':''; }
 board.addEventListener('pointerdown',e=>{ if(!ofTapFn) return; e.stopPropagation(); e.preventDefault(); const q=toWorld(e); let b=null, bd=15; for(const p of OF_DOTS){ const d=Math.hypot(p[0]-q.x,p[1]-q.y); if(d<bd){ bd=d; b=p; } } if(b){ const f=ofTapFn; ofTapFn=null; board.style.cursor=''; f(b); } },true);
 ACT.ofSound=b=>{ ACT.soundTog(); ofPrime(); b.remove(); };
+
+/* ---------- hockey/src/offshare.js ---------- */
+// 🙋 Make-the-call questions in shared links (share.js asks each time whether they go along).
+// One of the app's own plays sends only its id: the opened link takes the question, and how the officials show the call,
+// from the app itself. A question someone wrote goes as text, and is cleaned here when the link is opened.
+
+const osSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// Who is on the ice, so a play's own way of showing the call is only used on that play.
+const osCrew=d=>d.objects.map(o=>[o.type,o.team||'',o.role||'',o.num||'',o.tag||''].join()).sort();
+const osKeep=c=>({after:+c.after,q:c.q,opts:c.opts,ans:+c.ans,why:c.why,sig:c.sig||'',stop:c.stop?1:0,...(Array.isArray(c.spot)?{spot:c.spot}:{})});
+const osText=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/'/g,'’').replace(/[<>"`\\]/g,'').slice(0,n);
+const osXY=(v,m)=>Math.min(m,Math.max(0,+v||0));
+G.hooks.packCalls=d=>{ const cs=callsOf(d); if(!cs.length) return null; const e=CALL_DRILLS.find(e=>osSame(e.drill.calls,d.calls)&&osSame(osCrew(e.drill),osCrew(d))); return e?{id:e.id}:cs.slice(0,8).map(osKeep); };
+G.hooks.unpackCalls=(q,d)=>{ if(q&&typeof q.id==='string'){ const e=CALL_DRILLS.find(e=>e.id===q.id); if(!e) return []; const cs=JSON.parse(JSON.stringify(e.drill.calls)); return osSame(osCrew(e.drill),osCrew(d))?cs:cs.map(osKeep); }
+  if(!Array.isArray(q)) return []; return q.slice(0,8).filter(c=>c&&typeof c==='object'&&Array.isArray(c.opts)).map(c=>{ const opts=c.opts.slice(0,4).map(o=>osText(o,80)), spot=Array.isArray(c.spot)?c.spot.slice(0,4).filter(Array.isArray).map(p=>[osXY(p[0],200),osXY(p[1],85)]):null;
+    return {after:Math.min(60,Math.max(1,Math.round(+c.after)||1)),q:osText(c.q,240),opts,ans:Math.round(+c.ans)||0,why:osText(c.why,400),sig:signalById(c.sig)?c.sig:'',stop:!!c.stop,...(spot&&spot.length?{spot}:{})}; }).filter(c=>c.opts.length>1&&c.opts[c.ans]!=null); };
 
 /* ---------- hockey/src/quizdata.js ---------- */
 // 🦓 Hockey Officiating: the rulebook quiz. 2025-29 USA Hockey Official Rules, in our own words, with the rule number.

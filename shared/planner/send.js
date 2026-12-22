@@ -20,7 +20,7 @@ import { buildTimeline } from './anim.js';
 import { drillSVG } from './draw.js';
 import { pdfFromCanvases, slug, svgImg, wrapText } from './files.js';
 import { MENU_SUBS, closeMenu, closeModal, openModal } from './menu.js';
-import { planLink } from './share.js';
+import { hasCalls, planLink } from './share.js';
 import { drillScene, planPDFCanvases, videoMime } from './video.js';
 import { SPORT } from 'sport/sport.js';
 import { logoSVG } from 'sport/ui.js';
@@ -57,16 +57,18 @@ export function openSendTeam(kind){
     ${opt('video','🎬','Video',can?`Every drill playing, one after another, in one video (about ${fmtLen(planVideoSecs(p,speed))}${speed!==1?` at ${speed}×`:''}).`:'This browser can’t record video. Try Safari or Chrome.')}
    </div>
    <label class="fld">Message<textarea id="sendMsg" rows="3" style="width:100%;font-size:16px;font-weight:400;line-height:1.35">${esc(msg)}</textarea></label>
+   ${hasCalls(p.drills)?`<label id="sendCallsRow" style="display:${kind==='link'?'flex':'none'};gap:8px;align-items:center;margin:8px 0;font-size:15px"><input type="checkbox" id="sendCalls" checked style="width:20px;height:20px"> Send the 🙋 Make the call questions too</label>`:''}
    <p class="note" id="sendHint">${kind==='video'?'Making the video plays each drill once, so keep this screen open.':'Your roster names, attendance and other plans are never included.'}</p>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="sendGo">${kind==='link'?'📤 Send link':kind==='pdf'?'Make PDF':'Make video'}</button></div>`); }
 function sendPick(b){ const k=b.dataset.v; if(!G.send) return; G.send.kind=k; sendSave({kind:k});
   document.querySelectorAll('.sendopt').forEach(x=>{ const on=x.dataset.v===k; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); });
   const go=document.querySelector('[data-act="sendGo"]'); if(go) go.textContent=k==='link'?'📤 Send link':k==='pdf'?'Make PDF':'Make video';
+  const cr=$('#sendCallsRow'); if(cr) cr.style.display=k==='link'?'flex':'none';
   const h=$('#sendHint'); if(h) h.textContent=k==='video'?'Making the video plays each drill once, so keep this screen open.':'Your roster names, attendance and other plans are never included.'; }
 async function sendGo(){
-  const msgEl=$('#sendMsg'), msg=(msgEl?msgEl.value:'').trim(), p=G.plan, kind=G.send&&G.send.kind||'link';
+  const msgEl=$('#sendMsg'), callsEl=$('#sendCalls'), msg=(msgEl?msgEl.value:'').trim(), p=G.plan, kind=G.send&&G.send.kind||'link';
   sendSave({msg,msgFor:p.id,kind});
-  if(kind==='link'){ let url; try{ url=await planLink(p); }catch(e){ toast('Could not make a link'); return; }
+  if(kind==='link'){ let url; try{ url=await planLink(p,!!(callsEl&&callsEl.checked)); }catch(e){ toast('Could not make a link'); return; }
     if(navigator.share){ try{ await navigator.share({title:p.name,text:msg,url}); closeModal(); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
     return sendReady({kind,msg,url}); }
   if(kind==='pdf'){ openModal(`<h3>📄 Making the PDF…</h3><p class="note">A moment.</p>`);

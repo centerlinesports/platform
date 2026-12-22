@@ -89,10 +89,11 @@ export function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, show=V3.o
   // Officials stand upright, waiting and skating (Kurt, and the USA Hockey manuals). Only the one dropping the puck bends.
   const st=show||(e.kit.ref?'hips':'by'), rd=st==='ready'?still:0, u=((ph/(2*Math.PI))%1+1)%1;
   let low=.1+.14*mv+rd*.5, lean=-.05-.11*mv*(back?.2:1)-rd*.8;
-  // A faceoff. USA Hockey: both hands on the knees, the puck in the right one, then the arm goes out and down. NHL: knees
+  // A faceoff. USA Hockey, the way the Basic Officials Manual has it: skates shoulder width, knees slightly bent, back straight,
+  // the puck in the non-whistle (left) hand with that forearm on the hip; the arm goes out and down while the knees bend. NHL: knees
   // bent and the puck held out over the dot, then it drops. Either way he stands up again once it is on the ice.
-  const nhl=G.settings.foStance==='nhl', rel=fo?foT(fo.l).rel:0, down=fo?1-foEase((fo.w-rel-.1)/.2):0, out=fo?(nhl?1:foEase((fo.w-rel+.13)/.12)):0;
-  if(fo){ low=.1+(nhl?.62:.62+.1*out)*down; lean=-.05-(nhl?.52:.84)*down; }
+  const nhl=G.settings.foStance==='nhl', rel=fo?foT(fo.l).rel:0, down=fo?1-foEase((fo.w-rel-.1)/.2):0, mo=fo&&!nhl?foEase((fo.w-rel+.16)/.15):0;
+  if(fo){ low=.1+(nhl?.62:.22+.62*mo)*down; lean=-.05-(nhl?.52:.12*mo)*down; }
   const push=k=>{ const x=(u-k*.5+1)%1; return x<.42?Math.sin(Math.PI*x/.42):0; }, rec=k=>{ const x=(u-k*.5+1)%1; return x>=.44&&x<.92?Math.sin(Math.PI*(x-.44)/.48):0; };
   const pu=[push(0)*mv,push(1)*mv], rc=[rec(0)*mv,rec(1)*mv], xo=Math.abs(roll)>.1?Math.min(1,(Math.abs(roll)-.1)*4):0, outL=roll<0;
   e.legs.forEach((L,i)=>{ const p=pu[i], r=rc[i], out=i===0?outL:!outL; let fx,fz,lift,toe;
@@ -112,13 +113,27 @@ export function offPose(e,{ph=0,mv=0,back=false,turn=0}){ const P=e.P, show=V3.o
     if(st==='up'&&i===1||st==='both up'){ rest=[.1,3.3,z*1.12]; pole=[-.3,-.2,1]; } else if(st==='wash'){ rest=[.35,1.0,s*2.72]; pole=[-.3,-1,0]; } else if(st==='point'&&i===1){ rest=[2.1,1.02,z*1.0]; pole=[-.1,-1,.3]; } else if(st==='whistle'&&i===0){ rest=[.52,1.28,-.08]; pole=[.1,-1,.6]; }
     const knee=(x,y,z)=>{ e.g.updateMatrixWorld(true); const q=e.chest.worldToLocal(e.legs[i].localToWorld(new T.Vector3(x,y,z))); return [q.x,q.y,q.z]; };
     if(rd>.5&&!fo){ rest=knee(.3,-1.02,s*.04); pole=[-.35,-.1,1]; bd=.35; }
-    if(fo){ const on=knee(.34,-1.2,s*.03), hang=e.real?[.16,-1.05,z+s*.17]:[.34,-1.03,z+s*.13];
-      if(i===1){ const over=nhl?[1.95,-.3,-.05]:[1.9,1.1,-.1], let_=fo.w>rel?foEase((fo.w-rel)/.06):0; offReach(e,i,...mixA(hang,mixA(on,over,out),down),mixA([-.6,-.4,.5],mixA([-.4,-.1,.9],[-.2,-.9,.5],out),down),(.3*(1-out)-.25*out*(1-let_))*down); }
-      else offReach(e,i,...mixA(hang,nhl?[-.25,-.75,z*.75]:on,down),mixA([-.6,-.4,.5],nhl?[-.9,-.1,.7]:[-.4,-.1,.9],down),nhl?0:.3*down); // NHL: the other hand behind the back
+    if(fo){ const hang=e.real?[.16,-1.05,z+s*.17]:[.34,-1.03,z+s*.13], hp=[-.6,-.4,.5];
+      if(!nhl){ if(i===0) offReach(e,i,...mixA(hang,mixA([.5,-.8,z*.72],[1.72,-1.02,-.02],mo),down),mixA(hp,mixA([-.7,.05,.9],[-.3,-.9,.4],mo),down),.1*down); else offReach(e,i,...hang,hp,0); return; }
+      if(i===1){ const let_=fo.w>rel?foEase((fo.w-rel)/.06):0; offReach(e,i,...mixA(hang,[1.95,-.3,-.05],down),mixA(hp,[-.2,-.9,.5],down),-.25*(1-let_)*down); }
+      else offReach(e,i,...mixA(hang,[-.25,-.75,z*.75],down),mixA(hp,[-.9,-.1,.7],down),0); // the other hand behind the back
       return; }
     offReach(e,i,...mixA(rest,skate,mv),mixA(pole,[-.8,-.5,.45],mv),bd*still); });
   if(fo&&G.A&&G.A.playing) moving=true; return moving; }
+// Which way an official faces: always toward the play, never with his back to the players. Skating toward it (or across
+// it) he goes forward, turned a little to it; skating away from it he goes backward. The play is the puck while a player is near it,
+// and otherwise the middle of the players: after a whistle, or when this official has the puck. A line marked fwd (picking up the
+// puck in the corner) goes forward. No players on the rink (skating drills): as the lines say.
+const offTurn=(a,b)=>((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+V3.offWay=(e,p,q,F,fwd)=>{ if(fwd) return null; const D=G.drill.objects, at=o=>F&&F.pos[o.id]||o; let ps=D.filter(o=>o.type==='player'&&o.role!=='G'); if(!ps.length) ps=D.filter(o=>o.type==='player'); if(!ps.length) return null; ps=ps.map(at);
+  const pk=D.filter(o=>o.type==='puck').map(at).concat(F?F.ghosts.filter(g=>g.puck):[]), near=(c,l)=>Math.min(...l.map(o=>Math.hypot(o.x-c.x,o.y-c.y))); let to=null, bd=1e9;
+  for(const c of pk){ const d=Math.hypot(c.x-p.x,c.y-p.y); if(d>10&&d<bd&&near(c,ps)<30){ bd=d; to=c; } }
+  if(!to) to={x:ps.reduce((a,o)=>a+o.x,0)/ps.length,y:ps.reduce((a,o)=>a+o.y,0)/ps.length};
+  if(Math.hypot(to.x-p.x,to.y-p.y)<5) return e.way||null; const b=Math.atan2(to.y-p.y,to.x-p.x), dx=q?p.x-q.x:0, dy=q?p.y-q.y:0;
+  if(!F||Math.hypot(dx,dy)<=.02) return e.way={a:b,back:!!(e.way&&e.way.back)};
+  const go=Math.atan2(dy,dx), away=Math.abs(offTurn(go,b)), back=e.way&&e.way.back?away>1.35:away>1.75, body=back?go+Math.PI:go; // no flipping back and forth when he crosses the play
+  return e.way={a:body+v3Clamp(offTurn(body,b),-.6,.6),back}; };
 // Where the puck sits in the dropping hand (faceoff3d.js).
-V3.offPuckAt=e=>{ e.g.updateMatrixWorld(true); return e.arms[1].hand.localToWorld(new V3.T.Vector3(.03,-.5,-.12)); };
+V3.offPuckAt=e=>{ e.g.updateMatrixWorld(true); const nhl=G.settings.foStance==='nhl'; return e.arms[nhl?1:0].hand.localToWorld(new V3.T.Vector3(.03,-.5,nhl?-.12:.12)); };
 
 V3.official=o=>{ if(V3.offM) return v3FigureOfficial(o); v3OffLoad(); return null; };

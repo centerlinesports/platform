@@ -13,7 +13,7 @@ import { sndPlay, soundOn } from '../../shared/planner/sound.js';
 import { board, rosterOf, stage, world } from '../../shared/planner/state.js';
 import { esc } from '../../shared/planner/util.js';
 import { voSay } from '../../shared/planner/voice.js';
-import { O3, o3Event, o3Lines, o3On, o3Ready, o3Stop, o3View, o3Want } from './show3d.js';
+import { O3, o3Event, o3Wide, o3Lines, o3On, o3Ready, o3Stop, o3View, o3Want } from './show3d.js';
 import { pnRoute } from './offcalls5.js';
 import { OF_DOTS, OF_NETS } from './offshow.js';
 import { signalClip } from './sigclips.js';
@@ -46,9 +46,12 @@ function ofWhen(steps,x){ const pk=G.drill.objects.find(o=>o.type==='puck'), kee
   steps.forEach((st,si)=>{ for(let t=0;t<=st.dur;t+=.04){ G.A={...keep,steps,si,t}; computeFrame(); const q=G.frame.pos[pk.id]; if(!q) break; if(was!=null&&was<=x&&q.x>x) hit=[si,t]; was=q.x; } }); G.A=keep; G.frame=kf; return hit; }
 const OF_IN=126.4, OF_GL=190.2;
 function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesman'&&o.tag===t), n=Math.min(c.after,steps.length)-1, end=[n,steps[n].dur], late=(m,s=.18)=>m?[m[0],Math.min(steps[m[0]].dur,m[1]+s)]:end;
-  const shot=()=>{ const l=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x)[0]; return [(l?l.step:1)-1,.3]; }, line=()=>late(ofWhen(steps,OF_IN)), L1=L('L1'), L2=L('L2');
+  // When the puck is sent down the ice: the last pass or shot from behind the red line to past it (not a touch on the way).
+  const shot=()=>{ const all=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x), l=all.find(l=>l.points[0].x<100.5&&l.points[l.points.length-1].x>100)||all[0]; return [(l?l.step:1)-1,(l&&+l.delay||0)+.3]; }, line=()=>late(ofWhen(steps,OF_IN)), L1=L('L1'), L2=L('L2');
   const up=(o,at,say)=>({at,o,sig:'delayed',icon:'✋',head:'Arm up',say});
-  if(c.act&&!c.show) return ofActs(c,steps,{L,end,up,shot,late});
+  // A possible icing: the back linesman calls it out loud with the arm up. The front linesman decides. Waved off, the arm comes down.
+  const icing=(say='Shot from behind the red line, so it can be icing. The back linesman calls it and raises an arm.')=>({...up(L2,shot(),say),voice:'Icing!',hold:2.2,peek:1,head:'Call “Icing!”, arm up'});
+  if(c.act&&!c.show) return ofActs(c,steps,{L,end,up,shot,late,icing});
   switch(c.show){
     // A penalty (c.pen: who, the words, the minutes). The manual's order: arm up, whistle when that team has the puck, stop,
     // point, say color, number and penalty, signal; then to the penalty bench, stop, and say and signal it again. The
@@ -66,19 +69,19 @@ function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesm
       {wait:3.2,o:L1,sig:'offspot',icon:'🫱',point:1,spot:1,head:'Then, point to the face-off spot',say:'Linesman 1 points to where the puck will be dropped.'}];
     case 'tagdown': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:null,pic:'👍',icon:'👍',stop:1,head:'Arm down: play on',say:'Everyone cleared at the same moment, so there is no whistle.'}];
     case 'tagstay': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:'delayed',icon:'✋',stop:1,head:'Arm stays up: play on',say:'No whistle yet. Linesman 1 keeps watching the line.'}];
-    case 'ice': return [up(L2,shot(),'Possible icing. The back linesman marks it as the puck leaves the stick.'),{at:late(ofWhen(steps,OF_GL)),o:L1,sig:'stopup',icon:'✋',w:1,stop:1,then:ofIced,head:'Whistle: icing',say:'The front linesman blows it as the puck crosses the goal line.'}];
-    case 'noice': return [up(L2,shot(),'Possible icing. The back linesman marks it as the puck leaves the stick.'),{at:end,o:L1,sig:'washout',icon:'👐',stop:1,head:'Washout: no icing',say:'The front linesman waves it off and calls “No!”. Play goes on.'}];
+    case 'ice': return [icing(),{at:late(ofWhen(steps,OF_GL)),o:L1,sig:'stopup',icon:'✋',w:1,stop:1,then:ofIced,head:'Whistle: icing',say:'The front linesman blows it as the puck crosses the goal line.'}];
+    case 'noice': return [icing(),{at:end,o:L1,sig:'washout',icon:'👐',stop:1,keep:1,head:'Washout: no icing',voice:'No!',say:'The front linesman waves it off.'},{wait:2.6,o:L2,sig:'delayed',same:1,cam:1,icon:'✋',head:'Arm down: play on',say:'The back linesman sees the washout and drops the arm. Play goes on.'},{wait:1.2,o:L2,sig:null,cam:1,pic:'👇',icon:'👇',head:'Arm down: play on',say:'No whistle.'}];
     case 'nowait': return [{at:end,o:L1,sig:'washout',icon:'👐',stop:1,head:'No icing: play on',say:'It was never a possible icing, so nobody’s arm goes up. A washout tells everyone.'}];
     case 'short': return [{at:end,o:L2,sig:'washout',icon:'👐',stop:1,head:'Washout: no icing',say:'The back linesman sees the team is short-handed and waves it off.'}];
-    case 'goal': return [up(L2,shot(),'Possible icing, until it goes in the net.'),{at:end,o:L1,sig:'offside',icon:'🫱',w:1,stop:1,spot:1,head:'Whistle: goal',say:'It went straight in, so it is a goal, not icing.'}];
+    case 'goal': return [icing('It can be icing, until it goes in the net.'),{at:end,o:L1,sig:'offside',icon:'🫱',w:1,stop:1,spot:1,head:'Whistle: goal',say:'It went straight in, so it is a goal, not icing.'}];
   }
   return [{at:end,o:null,sig:c.sig,icon:'',w:c.stop?1:0,stop:1,spot:1,head:String(c.opts[c.ans]),say:''}]; }
 
 /* ---------------- every other call (offshow.js, OF_ACTS) ---------------- */
 const ofCol=t=>t==='A'?'Blue':'Red', ofWho=([team,role,num])=>{ const o=G.drill.objects.find(o=>o.type==='player'&&o.team===team&&o.role===role&&o.num===num), r=rosterOf(o); return {o,no:r&&r.num||num,col:ofCol(team)}; };
-function ofActs(c,steps,{L,end,up,shot,late}){ const a=c.act, R=G.drill.objects.find(o=>o.type==='ref'), by=k=>L(k)||R, o=by(a.by), E=i=>[i-1,steps[i-1].dur], q=a.who&&ofWho(a.who), ref=o===R, evs=[], tag=x=>x===R?'The referee':'Linesman '+x.tag.slice(1), bench=a.bench&&[a.bench==='A'?77.5:122.5,2];
+function ofActs(c,steps,{L,end,up,shot,late,icing}){ const a=c.act, R=G.drill.objects.find(o=>o.type==='ref'), by=k=>L(k)||R, o=by(a.by), E=i=>[i-1,steps[i-1].dur], q=a.who&&ofWho(a.who), ref=o===R, evs=[], tag=x=>x===R?'The referee':'Linesman '+x.tag.slice(1), bench=a.bench&&[a.bench==='A'?77.5:122.5,2];
   if(a.arm) evs.push({...up(R,E(a.arm[0]),a.arm[1]),...(q?{mark:q.o,no:q.no}:{})});
-  if(a.armIce) evs.push(up(L('L2'),shot(),'Possible icing. The back linesman marks it as the puck leaves the stick.'));
+  if(a.armIce) evs.push(icing());
   const at=a.at?E(a.at):a.armIce?late(ofWhen(steps,OF_GL)):end, w={at,o,w:1,stop:1}, spot={wait:3.2,o:by(a.by2||a.by),sig:'offspot',icon:'🫱',point:1,spot:1,head:'Point to the face-off spot',say:a.say2||`${tag(by(a.by2||a.by))} points to where the puck will be dropped.`};
   switch(a.do){
     case 'stop': return [...evs,{...w,sig:'stopup',icon:'✋',...(q?{mark:q.o,no:q.no}:{}),...(a.at?{stop:0}:{}),head:a.arm&&a.by==='R'?'One whistle':'Whistle, arm up',say:a.say},...(a.sig?[{wait:2.4,o:by(a.by2||a.by),sig:a.sig,icon:'🫱',loop:1,head:'Signal: '+a.head2.toLowerCase(),say:'So everyone knows why play stopped.'}]:[]),a.at?{...spot,wait:0,at:end,stop:1}:a.sig?{...spot,wait:3.8}:spot];
@@ -108,10 +111,10 @@ function ofReport(s){ const a=s.c.act, all=G.drill.objects, pos=G.frame.pos, R=a
 // take their places. Order and places: the officials manuals. The front linesman's way round the nets: Kurt.
 // These steps are added to the run, not to the drill, so a question never shows them early. Points are written for a
 // face-off at the bottom dot (31, 64.5) and flipped for the top one.
-function ofIced(s){ const A=s.A, dot=(s.c.spot||[[31,64.5]])[0], my=y=>dot[1]>42.5?y:85-y, all=G.drill.objects, pos=G.frame.pos, lines=[], go=(o,step,kind,pts,sec,delay=0)=>{ if(!o) return; const l={id:'ofi'+lines.length,kind,color:'#111827',step,actor:o.id,delay,points:pts.map(([x,y])=>({x,y}))}; l.speed=lineGeom(l.points).len/(KIND[kind].speed*sec); lines.push(l); };
+function ofIced(s){ const A=s.A, dot=(s.c.spot||[[31,64.5]])[0], my=y=>dot[1]>42.5?y:85-y, all=G.drill.objects, pos=G.frame.pos, lines=[], go=(o,step,kind,pts,sec,delay=0,x={})=>{ if(!o) return; const l={id:'ofi'+lines.length,kind,color:'#111827',step,actor:o.id,delay,points:pts.map(([x,y])=>({x,y})),...x}; l.speed=lineGeom(l.points).len/(KIND[kind].speed*sec); lines.push(l); };
   const L=t=>all.find(o=>o.type==='linesman'&&o.tag===t), L1=L('L1'), L2=L('L2'), refs=all.filter(o=>o.type==='ref').sort((a,b)=>pos[b.id].x-pos[a.id].x), [R1,R2]=refs, puck=all.find(o=>o.type==='puck'), at=o=>[pos[o.id].x,pos[o.id].y], P=at(puck), far=my(P[1])<50;
   const l2=at(L2), dd=Math.hypot(31-l2[0],my(71)-l2[1]), k=Math.min(.5,14/dd), start=[l2[0]+(31-l2[0])*k,l2[1]+(my(71)-l2[1])*k], hand=[36.2,my(71.5)];
-  go(L1,1,'skate',[at(L1),P],2.4); go(L2,1,'skate',[l2,start],2.2,.2);
+  go(L1,1,'skate',[at(L1),P],2.4,0,{fwd:1}); go(L2,1,'skate',[l2,start],2.2,.2);
   go(L1,2,'carry',[P,...(far?[[196,my(34)],[196,my(50)],[188,my(66)]]:[]),[168,my(74)],[100,my(75)],hand],7.6); go(L2,2,'back',[start,[31,my(71)]],5.2);
   if(R1){ const q=at(R1), q2=[q[0]-8,q[1]]; go(R1,1,'skate',[q,q2],1.6,.8); go(R1,2,'skate',[q2,[100,my(12)],[13,my(20.5)]],7.2); }
   if(R2){ go(R2,2,'skate',[at(R2),[90,42.5]],3.6,.4); go(R2,3,'back',[[90,42.5],[81,my(64)]],2.6,.6); }
@@ -150,7 +153,7 @@ function ofGate(s){ if(!o3Want()&&G.cam!=='3d'||!window.WebGLRenderingContext) r
   animPause(); setTimeout(()=>{ if(!on()) return; if(o3Want()&&G.cam!=='3d'){ O3.auto=true; o3View('3d'); ofCard(s,null); } const wait=()=>{ if(!on()) return; if(G.cam==='3d'&&!o3Ready()&&performance.now()-t0<12000){ if(performance.now()-t0>500&&!s.said){ s.said=true; ofCard(s,{head:'Getting the 3D officials ready…',say:'The first time takes a few seconds.',pic:'🧊'}); } s.tm=setTimeout(wait,150); return; } s.gate=false; if(G.cam==='3d') o3Lines(false); ofCard(s,null); animPlay(); }; wait(); },0); }
 function ofFire(s,e){ s.k++; s.now=e; if(o3On()) o3Event(e,s.c.spot||[]); if(e.w) sndPlay('refTweet'); ofMark(e,s.c.spot||[]); const nx=s.evs[s.k], last=!nx&&!e.then; if(last){ s.end=true; s.done(); }
   if(e.voice&&soundOn()) voSay(e.voice,{flush:true}); if(e.big) ofBigOn(e);
-  if(e.hold){ animPause(); s.tm=setTimeout(()=>{ if(OFW.s===s&&G.A===s.A&&!s.A.playing) animPlay(); },e.hold*1000); }
+  if(e.hold){ animPause(); s.tm=setTimeout(()=>{ if(OFW.s===s&&G.A===s.A&&!s.A.playing){ if(e.peek) o3Wide(); animPlay(); } },e.hold*1000); }
   if(e.stop) ofCoast(s,e); ofCard(s,e,last); if(nx&&nx.wait) s.tm=setTimeout(()=>{ if(OFW.s===s) ofFire(s,nx); },nx.wait*1000); }
 // After the call everyone glides to a stop, instead of freezing.
 function ofCoast(s,e){ const A=s.A; animPause(); s.coast=true; let k=1, was=performance.now(); const f=now=>{ if(OFW.s!==s||G.A!==A) return; const dt=Math.min(.05,(now-was)/1000); was=now; k-=dt/.9; const d=A.steps[A.si].dur; if(k<=0||A.t>=d){ if(e.then) s.tm=setTimeout(()=>{ if(OFW.s===s&&G.A===A) e.then(s); },o3On()?2600:900); return; } A.t=Math.min(d,A.t+dt*k*(G.speedMul||1)); animDraw(); ofMark(s.now,s.c.spot||[]); s.raf=requestAnimationFrame(f); }; s.raf=requestAnimationFrame(f); }
