@@ -215,6 +215,10 @@ for (const dev of DEVICES) {
     const c = await stageCenter(page);
     const before = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
     for (const [t, dx] of [['ref', -60], ['linesman', -30]]) { await pickTool(page, t); await page.mouse.click(c.x + dx, c.y + 40); }
+    // Each has our own icon, the size of a player: orange armbands on the referee only, upright, with its tag under it.
+    const offs = await page.evaluate(() => { const at = o => document.querySelector(`#stage [data-oid="${o.id}"]`), by = t => drill.objects.find(o => o.type === t), r = at(by('ref')), l = at(by('linesman')), m = objMarkup({ id: 'x', type: 'linesman', tag: 'L1' }, 0, 0, { rot: 90 });
+      return { r: r.innerHTML.includes('#f26a1b'), l: l.innerHTML.includes('#f26a1b'), h: r.getBBox().height, up: /rotate\(-90\).*>L1</.test(m), big: /undefined|NaN/.test(r.outerHTML + l.outerHTML + m) }; });
+    ok(offs.r && !offs.l && offs.h > 5 && offs.h < 11 && offs.up && !offs.big, 'official icons ' + JSON.stringify(offs));
     const drag = async (kind, pts) => { await pickTool(page, kind); await page.mouse.move(c.x + pts[0][0], c.y + pts[0][1]); await page.mouse.down();
       for (let i = 1; i < pts.length; i++) for (let j = 1; j <= 6; j++) await page.mouse.move(c.x + pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * j / 6, c.y + pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * j / 6);
       await page.mouse.up(); };

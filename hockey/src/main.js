@@ -87,7 +87,6 @@ import './offshare.js';
 import './quizdata.js';
 import './quiz.js';
 import './officials.js';
-import './officon-mock.js';
 import '../../shared/planner/tutorials.js';
 import '../../shared/planner/stats.js';
 import '../../shared/planner/boot.js';

@@ -210,20 +210,12 @@ export function objMarkup(o,x,y,opt={}){
   else if(o.type==='number'){ rr=2.3*k; const c=o.color||'#0f172a'; s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.4*k)}"/><text${cr} ${FONT} font-size="${R1(2.9*k)}" fill="${textOn(c)}">${o.n??1}</text>`+ring(rr+1*k); }
   else if(o.type==='text'){ const fs=o.size||3, t=o.text||'Text', tw=Math.max(2,t.length*fs*.56);
     s=`<rect x="${R1(-tw/2-.7)}" y="${R1(-fs*.75)}" width="${R1(tw+1.4)}" height="${R1(fs*1.5)}" fill="#000" fill-opacity="0"/>`+(opt.sel?`<rect x="${R1(-tw/2-1)}" y="${R1(-fs*.85)}" width="${R1(tw+2)}" height="${R1(fs*1.7)}" rx=".6" fill="none" stroke="#f59e0b" stroke-width=".4" stroke-dasharray="1.2 .7"/>`:'')+`<text${cr} font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".35em" font-size="${R1(fs)}" fill="${inkFix(o.color||'#111827')}">${esc(t)}</text>`; }
-  else if(o.type==='ref'||o.type==='linesman'){ const L=offLook(), B=OFF_BOX[L]; rr=B?B.r*k:3*k; s=B?`<g${cr}>${officialIcon(o.type,k,String(o.id||o.type).replace(/[^\w]/g,''),L)}${opt.sel&&L==='full'?`<rect x="${R1(-3.7*k)}" y="${R1(-7*k)}" width="${R1(7.4*k)}" height="${R1(14*k)}" rx="${R1(1.4*k)}" fill="none" stroke="#f59e0b" stroke-width="${R1(.5*k)}" stroke-dasharray="${R1(1.2*k)} ${R1(.7*k)}"/>`:''}</g>`+(L==='full'?'':ring(rr+1.2*k)):officialInner(o.type,k,o.id,cr)+ring(rr+1.2*k); s+=(o.tag?`<g${cr}><text y="${R1((B?B.tag*k:rr)+2.5*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" text-anchor="middle" font-size="${R1(2.6*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.6*k)}" paint-order="stroke" stroke-linejoin="round">${esc(o.tag)}</text></g>`:''); } // tag: R1, L2… (🦓 officials.js)
+  else if(o.type==='ref'||o.type==='linesman'){ rr=OFF_BOX.r*k; const w=OFF_BOX.w*k, h=OFF_BOX.h*k; // 🦓 officon.js
+    s=`<g${cr}>${officialIcon(o.type,k,String(o.id||o.type).replace(/[^\w]/g,''))}${opt.sel&&w?`<rect x="${R1(-w/2)}" y="${R1(-h/2)}" width="${R1(w)}" height="${R1(h)}" rx="${R1(1.4*k)}" fill="none" stroke="#f59e0b" stroke-width="${R1(.5*k)}" stroke-dasharray="${R1(1.2*k)} ${R1(.7*k)}"/>`:''}${o.tag?`<text y="${R1((OFF_BOX.tag+2.5)*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="800" text-anchor="middle" font-size="${R1(2.6*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.6*k)}" paint-order="stroke" stroke-linejoin="round">${esc(o.tag)}</text>`:''}</g>`+(w?'':ring(rr+1.2*k)); } // tag: R1, L2… (officials.js)
   if(opt.hl&&(o.type==='player'||o.type==='coach')) s=hlMarkup(o.type==='coach'?rr*1.42:rr,k)+s;
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
 }
-// How officials look on the flat rink: 'stripes' (the round marker), 'bust' or 'full' (officon.js).
-export const offLook=()=>G.settings.offLook||'bust';
-// Referee and linesman: a black-and-white striped circle. The referee has the orange armband
-// (as in the NHL), the linesman a white center with an L.
-export function officialInner(type,k=1,id='',cr=''){ const rr=3*k, cid='off'+String(id||type).replace(/[^\w]/g,''); let st='';
-  for(let i=-4;i<4;i++) st+=`<rect x="${R1(i*.75*k)}" y="${R1(-rr)}" width="${R1(.75*k)}" height="${R1(2*rr)}" fill="${i%2?'#fff':'#111'}"/>`;
-  let s=`<clipPath id="${cid}"><circle r="${R1(rr)}"/></clipPath><g clip-path="url(#${cid})">${st}${type==='ref'?`<rect x="${R1(-rr)}" y="${R1(-.75*k)}" width="${R1(2*rr)}" height="${R1(1.5*k)}" fill="#f97316"/>`:''}</g><circle r="${R1(rr)}" fill="none" stroke="#0f172a" stroke-width="${R1(.35*k)}"/>`;
-  if(type==='linesman') s+=`<circle r="${R1(1.7*k)}" fill="#fff" stroke="#111" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1(2.3*k)}" fill="#111">L</text>`;
-  return s; }
 export function ghostMarkup(g){ const k=G.settings.size; return g.puck?`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(1.1*k)}" fill="${inkFix('#111')}" opacity=".85"/>`:`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(2.4*k)}" fill="none" stroke="${TH().dark?'#cbd5e1':'#475569'}" stroke-width=".4" stroke-dasharray="1 .7"/>`; }
 export function resInner(st,withTrail,col){
   const tyres='<g fill="#111"><rect x="3.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="3.8" y="3.5" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="3.5" width="2.2" height=".7" rx=".3"/></g>';
@@ -242,8 +234,7 @@ export function resInner(st,withTrail,col){
 export function objIcon(type){
   const o={type,role:G.playerRole,team:G.team,num:0,rot:0};
   if(type==='gear') return `<svg viewBox="-3.4 -3.4 6.8 6.8">${objMarkup({type:G.gearKind},0,0,{k:1,noId:1,noTheme:1})}</svg>`;
-  const ob={bust:'-4 -4.1 8 8.2',full:'-6.9 -6.9 13.8 13.8'}[offLook()]||'-3.6 -3.6 7.2 7.2';
-  const vb={ref:ob,linesman:ob,player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
+  const vb={ref:OFF_BOX.vb,linesman:OFF_BOX.vb,player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
   if(type==='number') o.n=G.numDigit;
   if(type==='puck') return '<svg viewBox="-3.4 -3.4 6.8 6.8">'+objMarkup({type:'pucks'},0,0,{k:1,noId:1,noTheme:1})+'</svg>';
   if(type==='resurfacer') o.style=G.resStyle;

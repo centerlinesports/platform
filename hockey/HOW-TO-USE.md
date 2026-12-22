@@ -274,8 +274,8 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 |---|---|---|
 | **Player** | Colored circle with a label (F1, D2, G1…) | Color shows the team. See the next section. |
 | **Coach** | Dark square labeled **CO** | A second coach is CO2, and so on. |
-| **Referee** | Black-and-white striped circle with an orange armband | Like an NHL referee. It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
-| **Linesman** | Striped circle with a white center and **L** | Linesmen wear no armband. It can skate along a line like a player. |
+| **Referee** | Head and shoulders of an official: black helmet, half shield, striped sweater and **orange armbands** | It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
+| **Linesman** | The same, with **no armbands** | It can skate along a line like a player. |
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
 | **Training** (in Gear) | Tire, stick, or bumper | Pick which in the options bar. Turn or resize it with Transform. |
