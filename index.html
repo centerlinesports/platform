@@ -120,6 +120,9 @@
     @media (min-width: 700px) { .all-features.officials { flex-wrap: nowrap; } }
     .all-features.officials strong { color: var(--navy); }
     .all-features .pill { padding: 10px 18px; border-radius: 999px; background: var(--red); color: white; font-weight: 700; white-space: nowrap; }
+    /* phones: the button fills the card, its words centered; the longest one still fits at 320px (iPhone Display Zoom) */
+    @media (max-width: 699px) { .all-features .pill { flex: 1 1 100%; box-sizing: border-box; padding: 10px 6px; text-align: center; white-space: normal; } }
+    @media (max-width: 359px) { .all-features .pill { font-size: .92rem; } }
     /* App view banner: the apps on every device (tools/devices/build.py), then the words, then the pill. */
     .app-view { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 20px; margin-top: 18px; padding: clamp(16px, 3vw, 30px); border-radius: 24px; background: linear-gradient(135deg, #e8f3fa, #d7e9f5); border: 1px solid #c3dced; color: var(--muted); text-decoration: none; transition: transform .16s ease, box-shadow .16s ease; }
     .app-view:hover, .app-view:focus-visible { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(11,31,58,.12); }
