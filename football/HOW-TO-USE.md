@@ -132,7 +132,7 @@ A starred plan or a season's practice is also under its date. On a Mac or PC, pr
 
 ### Plans
 - **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (90 min high school practice, 60 min youth practice, 45 min flag football), or a **⭐ starter practice by age** (see below).
-- **⭐ Starter practices by age:** nine whole practices made of the starter drill pack, with every drill drawn and animated: **🚩 Flag** for ages 5–8 (45 min), 9–12 (60 min) and 13 and up (90 min), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
+- **⭐ Starter practices by age:** eight whole practices made of the starter drill pack, with every drill drawn and animated: **🚩 Flag** for ages 5–8 (45 min), 9–12 (60 min) and 13 and up (90 min), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top (until the list gets long, see below), and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
