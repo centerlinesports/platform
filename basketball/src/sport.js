@@ -3,7 +3,7 @@
 // The court drawing is in markup.js and the basketball-only controls are in ui.js.
 
 /* ================= sport pack: basketball ================= */
-export const APP_VERSION='2026.12.21.17';
+export const APP_VERSION='2026.12.21.27';
 // id names the saved data (IndexedDB 'basketballPlanner', localStorage 'basketballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Court: 94 × 50 feet drawn 200 units long (the length every planner uses), so FT units per foot.
@@ -72,3 +72,7 @@ Line kinds: "skate" is a cut without the ball, "carry" is a dribble, "back" is a
 "Down the court" means toward the right basket. The "puck" object type is the basketball and "pucks" is a ball rack.`,
   // Photo of a whiteboard sketch: how coaches usually draw this sport.
   sketch:`Offensive players are numbers 1 to 5 (sometimes in circles) and defenders are X or X1 to X5. A solid line with an arrow is a cut, a zigzag (wavy) line is a dribble, a dashed line is a pass, a line ending in a short perpendicular bar (a T) is a screen, and a line to the basket marked "shot" or with a double line is a shot. Two short parallel bars across a line can mean a handoff. The lane, free-throw circle and 3-point arc show which part of the court is drawn.`};
+// 🧊 3D view (shared/planner/view3d.js, basketball's scene in scene3d.js): the drawing's size in
+// units, no boards or goals (scene3d.js builds the hoops), and scale 1.7 (units per foot of the shared
+// figure: players stand about 6 ft 3 in, a real size beside a 10 ft rim). shine: how glossy the floor is.
+export const SCENE3D={w:FL,h:CW,corner:0,boards:0,nets:[],scale:1.7,shine:60};
