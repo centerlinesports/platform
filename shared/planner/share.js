@@ -14,6 +14,7 @@ import { SPORT } from 'sport/sport.js';
 import { saveNow, touch } from './storage.js';
 import { $, R1, clone, esc, sumMin, toast, uid } from './util.js';
 import { animPlay } from './anim.js';
+import { sendHelpLink } from './guides.js';
 
 /* ================= share a drill by link ================= */
 export const LIVE_URL=`https://centerlinesports.app/${SPORT.id}/${SPORT.id}.html`;
@@ -60,7 +61,7 @@ function shareModal(url,title,what){
 function shareBox(url,what){
   openModal(`<h3>🔗 Share this ${what}</h3><p class="note" style="margin-top:0">${what==='plan'?'Anyone who opens this link sees the whole practice, can play every drill in any browser, and can save a copy to their own plans. No account needed. It holds the drills, minutes and notes only, not your roster names, attendance, logo or other plans.':'Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.'}</p>
    <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
-   <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them, so send it by text or email if it doesn’t open':''}</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
+   <p class="note">${url.length.toLocaleString()} characters${url.length>8000?'. Long links work in texts and email; a few chat apps cut them, so send it by text or email if it doesn’t open':''}</p>${what==='plan'?`<p style="margin:0 0 4px">${sendHelpLink()}</p>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
   $('#shareUrl').select(); }
 export async function shareDrill(){
   let url; try{ url=await drillLink(G.drill); }catch(e){ toast('Could not make a link'); return; }

@@ -6,7 +6,11 @@
    announcing it made the popup appear right after updating (opening the guide). */
 const CACHE = 'baseball-planner-v1';
 const APP = 'baseball.html';
-const FILES = ['./', 'index.html', 'baseball.html', 'how-to.html', 'manifest.webmanifest', 'icon-rounded-512.png', 'apple-touch-icon.png'];
+// three.js for the 🧊 3D view lives in /shared/ so every planner can use the same copy.
+const THREE = '../shared/vendor/three/three.min.js';
+// The Lifelike 3D players' model (shared/planner/athlete3d.js), beside it.
+const MODEL = '../shared/vendor/models/athlete-baseball.glb';
+const FILES = ['./', 'index.html', 'baseball.html', 'how-to.html', 'manifest.webmanifest', 'icon-rounded-512.png', 'apple-touch-icon.png', THREE, MODEL];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -25,7 +29,9 @@ self.addEventListener('message', e => {
   if (e.data === 'hello' && pendingUpdate && e.source) e.source.postMessage({ type: 'update-ready' });
 });
 
-const isApp = url => url.origin === location.origin && url.pathname.startsWith(new URL('./', location).pathname);
+// The shared 3D engine and model sit outside this folder, so they are named here to be served from the cache offline.
+const SHARED = [THREE, MODEL].map(f => new URL(f, location).pathname);
+const isApp = url => url.origin === location.origin && (url.pathname.startsWith(new URL('./', location).pathname) || SHARED.includes(url.pathname));
 
 async function refresh(req, cached) {
   try {

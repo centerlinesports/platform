@@ -54,6 +54,7 @@ likenesses): `athlete-kit.mjs` has the shared body builder, and `make-athlete-fo
 | --- | --- | --- | --- |
 | `athlete-football.glb` | 564 KB | 13,827 | Helmet, face mask, visor, shoulder pads, jersey, pants, socks, gloves, cleats; flag shorts, bare legs and belt; hair, tails and braids (on a `tail` bone that swings); a coach's cap and headset |
 | `athlete-basketball.glb` | 402 KB | 9,726 | Tank jersey, shorts, socks, hoop shoes, wristbands, arm and leg sleeves; several hair shapes for men and women (ponytail, bun, long braid, puff). The women's build is the same mesh, reshaped by `BB3_SHAPES.w` in `basketball/src/scene3d.js` |
+| `athlete-baseball.glb` | 994 KB | 24,318 | Button-up jersey, long or knee-high pants, belt, socks, cleats; cap, visor, fielder's glove; helmet, face cage, batting gloves, elbow guard; catcher's mask, chest protector, shin guards, mitt; hair, tails and braids. A player shows about half of it. Women, catchers and coaches are the same mesh, reshaped by `BS3_SHAPES` in `baseball/src/players3d.js` |
 
 Same bone names, axes and identity rest pose as `athlete.glb`, with the lengths the football and basketball
 poses use (thigh and shin 1.45, foot .22, upper arm 1.05, forearm .88). Each file holds every piece of gear:
@@ -67,4 +68,5 @@ mkdir /tmp/tb && cd /tmp/tb && npm init -y && npm i three@0.187.0
 cp <repo>/shared/vendor/models/*.mjs .
 node make-athlete-football.mjs <repo>/shared/vendor/models/athlete-football.glb
 node make-athlete-basketball.mjs <repo>/shared/vendor/models/athlete-basketball.glb
+node make-athlete-baseball.mjs <repo>/shared/vendor/models/athlete-baseball.glb
 ```
