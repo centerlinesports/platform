@@ -14,7 +14,7 @@ import { animDraw, animInit, animReset, buildTimeline } from './anim.js';
 import { saveSettings } from './data.js';
 import { hlPressers, hlReceivers, hlStyle } from './highlight.js';
 import { at, lineGeom } from './geometry.js';
-import { isSkate } from './constants.js';
+import { isCarry, isSkate } from './constants.js';
 import { shareOrDownload, slug, svgImg, wrapText } from './files.js';
 import { closeModal, openModal } from './menu.js';
 import { videoMime } from './video.js';
@@ -258,7 +258,7 @@ function v3LabelScale(){ for(const e of V3.objs.values()) if(e.lab) v3LabelOne(e
 function v3Puck(){ if(SCENE3D.ball) return SCENE3D.ball({type:'puck'}); const m=v3Cyl(.5,.5,.28,'#0b0f17',18); m.position.y=.14; const g=new V3.T.Group(); g.add(m); return g; }
 // A hockey net (or a goal, from SCENE3D.goal), opening facing +X: posts and crossbar in front,
 // netting going back and down.
-function v3Net(scale=1){ const T=V3.T, n=SCENE3D.goal||{w:6,h:4,d:3.4,color:'#c8102e'}, g=new T.Group(), hw=n.w/2, H=n.h, D=n.d, top=D*.42, c=n.color||'#c8102e';
+function v3Net(scale=1){ if(SCENE3D.net) return SCENE3D.net(scale); /* a pack's own goal (lacrosse) */ const T=V3.T, n=SCENE3D.goal||{w:6,h:4,d:3.4,color:'#c8102e'}, g=new T.Group(), hw=n.w/2, H=n.h, D=n.d, top=D*.42, c=n.color||'#c8102e';
   if(!V3.netMat){ const cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d'); x.strokeStyle='#ffffff'; x.lineWidth=3; for(let i=0;i<=64;i+=8){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,64); x.moveTo(0,i); x.lineTo(64,i); x.stroke(); }
     const t=new T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; t.repeat.set(.75,.75); /* 1000 = RepeatWrapping; texture coordinates are in feet */ V3.netMat=new T.MeshLambertMaterial({map:t,transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false,alphaTest:.05}); V3.netMat.color.set('#f1f5f9'); }
   const side=new T.Shape(); side.moveTo(0,0); side.lineTo(-D,0); side.lineTo(-D,H*.25); side.lineTo(-top,H); side.lineTo(0,H); side.closePath();
@@ -329,7 +329,7 @@ function v3Sync(){
     if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); if(v3Backs(tr)) backs.add(tr.actor); } else gk.push(k);
     const key=tr.actor||'g'+(gk.length-1);
     if(KIND[k]&&KIND[k].hold&&F){ fo={tr,f,key}; continue; } // 🏒 faceoff: faceoff3d.js places the puck
-    if(k==='carry'&&!tr.puck) gk.push('puck');
+    if(isCarry(k)&&!tr.puck) gk.push('puck');
     // 🏒 Shots and passes: the player at the start of the line winds up and follows through. In 3D
     // a shot's puck waits on the blade for the wind-up, then flies the rest of the line faster.
     // 🎮 The Game look tells shots apart (wrist under 50 ft, slap beyond, snap on a rebound, a

@@ -64,9 +64,9 @@ export const MENU_SUBS={
   dl:['⬇︎','Download & print',()=>[['planPdf','📄','Practice as PDF','Whole plan on one page, with diagrams'],['img','🖼','Drill as PNG','Picture of this drill'],['pdf','📄','Drill as PDF','One drill on a page, with notes'],['video','🎬','Animation video','The drill playing'],['print','🖨','Print whole plan','Or save it as a PDF'],
     // A phone held sideways hides the Snapshot row (landscape.js), so its Erase drawing moves here.
     ...(G.editMode&&matchMedia(LAND_MQ).matches?[['eraseLines','⌫','Erase drawing','Clear this drill (you can undo)']]:[])]],
-  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent']]],
+  share:['🔗','Share',()=>[['sharePlan','🔗','Share plan link','The whole practice, plays in any browser'],...(G.editMode?[['parentLink','👪','Parent & player link','Read-only page for families']]:[]),...(lastTeamLink()?[['openLastTeam','👪','Team page','The last one you opened']]:[]),['shareDrill','🔗','Share drill link','Just this drill'],['openLink','📥','Open a shared link…','Paste a link someone sent'],['sendHelp','❓','How sending works','Link, team page, PDF or video']]],
   backup:['💾','Backup & import',()=>[['exportPlan','⬆︎','Export this plan',''],...(G.editMode?[['exportAll','⬆︎','Export all plans','Full backup file']]:[]),['importPlans','⬇︎','Import plans','From a backup file']]],
-  help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide'],['claudeLinks','💬','Drills from the Claude app','Ask Claude, tap its link']]]};
+  help:['💬','Help',()=>[['ask','💬','Ask a question','Instant answers, works offline'],['help','❓','How to use','The full guide'],['guide','📖','How it works','Pictures: sending, backups, sync, no signal'],['claudeLinks','💬','Drills from the Claude app','Ask Claude, tap its link']]]};
 const menuIt=(a,ic,l)=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span>${l}</button>`;
 const menuSubIt=k=>{ const [ic,l]=MENU_SUBS[k]; return `<button role="menuitem" aria-haspopup="menu" data-act="menuSub" data-v="${k}"><span class="mic">${ic}</span>${l}<span class="mchev" aria-hidden="true">›</span></button>`; };
 const menuSubList=k=>MENU_SUBS[k][2]().map(([a,ic,l,s])=>`<button role="menuitem" data-act="${a}"><span class="mic">${ic}</span><span class="msl">${l}${s?`<small>${s}</small>`:''}</span></button>`).join('');
@@ -384,6 +384,12 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.21.17',items:()=>[
+    '📖 How it works: ⋯ → 💬 Help → 📖 How it works has short picture guides, one tab each: 📤 sending a practice to your team (link, team page, PDF, video; players need no app or account), 💾 where your plans live and how not to lose them, 🔄 the ways to sync, 📵 what works with no signal at practice, ✨ AI choices and who pays, and 👪 what parents can see. ⋯ → 🔗 Share → How sending works, and “How does sending work?” in the Share plan and Parent & player windows, open the sending page.']},
+  {v:'2026.12.21.16',items:()=>[
+    '🔄 Sync has two tabs in ⚙︎ Settings → 💾 Data & sync. 🟢 Simple needs no account: 🔢 a sync code you type on each device (coming soon), ☁️ save a sync file to iCloud Drive and open it on the other device, or 📁 export and import a file. 🛠 Advanced has GitHub sync, as before.']},
+  {v:'2026.12.21.15',items:()=>[
+    '📤 Send to team (⋯ → 🔗 Share, or ⋯ on This plan): send the practice to your players as a link, the one-page PDF, or one video of every drill playing (a title card, then each drill’s card and the drill moving). Add a message, then tap 📤 Send to pick Messages, Mail or a team chat. On a computer that can’t share files, ⬇︎ Save downloads it and copies the message.']},
   {v:'2026.12.21.14',only:'hockey',items:()=>[
     '🦵 New 3D goalie leg pads in the 🎮 Game look: smooth pro-style pads in your team colors that curve over the skates. Goalies also stand in a deeper, knees-bent stance, facing the shooter.']},
   {v:'2026.12.21.12',only:'hockey',items:()=>[
