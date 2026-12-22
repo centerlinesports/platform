@@ -384,6 +384,12 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.2',only:'soccer',items:()=>[
+    '🧍 Lifelike players in the 🧊 3D view: real builds, faces and hair, shirts with your team name, crest, number and last name, long socks and boots. The boot meets the ball on passes and kicks, players head it and throw it in with both hands, and the keeper dives and catches.',
+    '🧤 The goalkeeper wears gloves and a shirt color neither team has; the label above them stays in the team color. Tap 🧍 in the 3D bar for the Simple players.',
+    '⚥ Mixed, ♀ Women or ♂ Men players: also in ⚙︎ Settings → Playback now.']},
+  {v:'2026.12.22.1',items:()=>[
+    '🗣 Read aloud has a short list of voices now: Samantha, Karen, Moira and Tessa (female) and Daniel and Reed (male), on every iPhone, iPad and Mac, plus Google UK and US voices in Chrome. Samantha reads until you pick another in ⚙︎ Settings → Playback. 🎧 Hear every voice on this device lets you listen to all the voices your device has.']},
   {v:'2026.12.21.28',only:'football',items:()=>[
     '🧍 Lifelike players in 🧊 3D: helmets, pads, builds and numbers that fit each position, painted uniforms with your team’s name, linemen in a stance, throws with a step and two-handed catches. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
     '🚩 Flag players and ♂ boys, ♀ girls or ⚥ mixed teams are in the Lifelike look too: shorts, a flag belt and no helmet in flag.']},
@@ -391,10 +397,6 @@ export const CHANGES=[
     '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play on a 3D court with 10-foot hoops. Players dribble, pass, screen and shoot, and shots arc into the net.',
     '🧍 Lifelike players in 🧊 3D: jerseys with your team’s name and numbers, hands that grip the ball, dribbles, jump shots and layups. Tap 🧍 in the 3D bar for the Simple look, and set Quality in ⚙︎ Settings → Playback.',
     '♀ Women, men or mixed players in the Lifelike look, with ponytails, buns, braids and more: tap ♂ Men in the 3D bar, or pick it in ⚙︎ Settings → Playback → 🧊 3D view.']},
-  {v:'2026.12.21.26',only:'soccer',items:()=>[
-    '🧍 Lifelike players in the 🧊 3D view: real builds, faces and hair, shirts with your team name, crest, number and last name, long socks and boots. The boot meets the ball on passes and kicks, players head it and throw it in with both hands, and the keeper dives and catches.',
-    '🧤 The goalkeeper wears gloves and a shirt color neither team has; the label above them stays in the team color. Tap 🧍 in the 3D bar for the Simple players.',
-    '⚥ Mixed, ♀ Women or ♂ Men players: also in ⚙︎ Settings → Playback now.']},
   {v:'2026.12.21.24',only:'lacrosse',items:()=>[
     '♂ Men, ♀ Women or ⚥ Mixed players in the 3D view: tap the button in the camera bar. Men and Women also switch to their own field lines, and in Mixed the even numbers are women. The 🥍 button now changes only the field lines.']},
   {v:'2026.12.21.23',only:'lacrosse',items:()=>[

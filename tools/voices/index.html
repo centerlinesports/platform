@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Voice tryout · Center Line Sports</title>
+<style>
+:root{--blue:#1d4ed8;--line:#e2e8f0;--mute:#64748b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#0f172a;background:#f8fafc}
+header{background:#0f172a;color:#fff;padding:14px max(16px,env(safe-area-inset-left));position:sticky;top:0;z-index:2}
+header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#cbd5e1;font-size:13.5px}
+main{max-width:760px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) 120px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+textarea{width:100%;font:inherit;font-size:15px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row label{display:flex;gap:6px;align-items:center;font-size:14px}
+input[type=range]{flex:1;min-width:120px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:#334155;margin:18px 4px 6px}
+ul{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+li{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-top:1px solid #eef2f7}li:first-child{border-top:0}
+li.on{background:#e0f2fe}li .nm{flex:1;min-width:0}li .nm b{display:block;font-size:15.5px}li .nm small{color:var(--mute);font-size:12.5px}
+.play{border:0;background:#eff6ff;color:var(--blue);border-radius:10px;min-width:44px;height:44px;font-size:18px}
+.keep{display:flex;align-items:center;gap:5px;font-size:13.5px;color:#334155;white-space:nowrap}.keep input{width:20px;height:20px}
+.tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}.tag.now{background:#dcfce7;color:#166534}.tag.hq{background:#fef3c7;color:#92400e}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;z-index:3}
+.bar span{flex:1;font-size:13.5px;color:#334155;min-width:0}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;min-height:42px;padding:0 14px;font:inherit;font-size:15px;font-weight:600}.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.note{color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>🗣 Voice tryout</h1><p>Every voice this device has. Tap ▶︎ to hear one, tick ⭐ the ones the planners should offer, then 📋 Copy my picks.</p></header>
+<main>
+ <div class="card">
+  <textarea id="txt" rows="3">2-on-1 rush. F1 carries wide, F2 drives the middle lane. D1 skates backward and takes away the pass. Shoot far side, then go to the net.</textarea>
+  <div class="row" style="margin-top:6px"><span>Speed</span><input type="range" id="rate" min="0.6" max="1.6" step="0.1" value="1"><output id="rateOut">1.0×</output></div>
+  <div class="row"><label><input type="checkbox" id="allLang"> Show every language</label></div>
+ </div>
+ <div id="lists"><p class="note">Loading this device’s voices…</p></div>
+ <p class="note">Voices come from your device, so an iPhone, a Mac and an Android phone each show different ones. Ones marked <span class="tag hq">Enhanced</span> or <span class="tag hq">Premium</span> sound clearer; download more on iPhone and iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content → System voice → Manage Voices. Then reopen this page. <span class="tag now">In the app</span> marks the five the planners offer now.</p>
+</main>
+<div class="bar"><span id="count"></span><button class="btn" id="stop">■ Stop</button><button class="btn pri" id="copy">📋 Copy my picks</button></div>
+<div id="toast"></div>
+<script>
+// Same male/female guess as shared/planner/voice.js (the Web Speech API doesn't say).
+const NOW=['samantha','karen','moira','tessa','daniel'];
+const F=new Set('samantha karen moira tessa fiona victoria allison ava susan zoe kate serena nicky martha catherine veena sangeeta nora joana paulina monica amelie amélie anna alice ellen kyoko sara milena zuzana ioana mariska melina laura luciana carmit lekha damayanti yelda ewa satu kanya zira hazel heera aria jenny michelle sonia libby natasha clara emma isabella linda flo sandy shelley grandma kathy princess vicki agnes'.split(' '));
+const M=new Set('alex daniel fred tom aaron arthur gordon rishi oliver lee thomas jorge diego juan luca xander yuri maged tarik rocko eddy reed grandpa ralph albert bruce junior david mark guy george ryan james william liam eric christopher roger brian evan nathan'.split(' '));
+const first=v=>String(v.name).toLowerCase().replace(/^(microsoft|google|apple)\s+/,'').split(/[\s(,-]/)[0];
+const sex=v=>{ const n=String(v.name).toLowerCase(); if(/\bfemale\b/.test(n)) return 'f'; if(/\bmale\b/.test(n)) return 'm'; if(n==='google us english') return 'f'; const w=first(v); return F.has(w)?'f':M.has(w)?'m':''; };
+const ss=window.speechSynthesis, $=s=>document.querySelector(s);
+const KEY='cls.voicePicks'; let picks=new Set(JSON.parse(localStorage.getItem(KEY)||'null')||[]), voices=[];
+function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),2200); }
+function load(){ if(!ss){ $('#lists').innerHTML='<p class="note">This browser has no speech voices.</p>'; return; }
+  const all=ss.getVoices()||[]; if(!all.length) return; const lang=(navigator.language||'en').slice(0,2).toLowerCase();
+  voices=($('#allLang').checked?all:all.filter(v=>(v.lang||'').toLowerCase().startsWith(lang))).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  if(!picks.size&&!localStorage.getItem(KEY)) NOW.forEach(n=>{ const vs=voices.filter(v=>first(v)===n); const v=vs.find(x=>/enhanced|premium/i.test(x.name))||vs[0]; if(v) picks.add(v.name); });
+  const groups=[['f','♀ Female'],['m','♂ Male'],['','Other (can’t tell)']];
+  $('#lists').innerHTML=groups.map(([g,h])=>{ const vs=voices.filter(v=>sex(v)===g); if(!vs.length) return '';
+    return `<h2>${h} · ${vs.length}</h2><ul>`+vs.map(v=>{ const i=voices.indexOf(v), hq=(v.name.match(/enhanced|premium/i)||[])[0];
+      return `<li data-i="${i}"><button class="play" data-i="${i}" aria-label="Play ${v.name}">▶︎</button><span class="nm"><b>${v.name.replace(/\s*\((enhanced|premium)\)/i,'')}${hq?`<span class="tag hq">${hq}</span>`:''}${NOW.includes(first(v))?'<span class="tag now">In the app</span>':''}</b><small>${v.lang}${v.localService===false?' · needs internet':''}</small></span><label class="keep"><input type="checkbox" data-n="${v.name.replace(/"/g,'&quot;')}"${picks.has(v.name)?' checked':''}>⭐ Keep</label></li>`; }).join('')+'</ul>'; }).join('');
+  count(); }
+function count(){ const f=[...picks].filter(n=>voices.some(v=>v.name===n&&sex(v)==='f')).length, m=[...picks].filter(n=>voices.some(v=>v.name===n&&sex(v)==='m')).length; $('#count').textContent=`⭐ ${f} ♀ · ${m} ♂`; }
+function play(i){ const v=voices[i]; if(!v) return; ss.cancel(); const u=new SpeechSynthesisUtterance($('#txt').value); u.voice=v; u.lang=v.lang; u.rate=+$('#rate').value;
+  document.querySelectorAll('li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i)); u.onend=()=>document.querySelectorAll('li').forEach(li=>li.classList.remove('on')); ss.speak(u); }
+document.addEventListener('click',e=>{ const b=e.target.closest('.play'); if(b) play(+b.dataset.i); });
+document.addEventListener('change',e=>{ const c=e.target; if(c.dataset&&c.dataset.n){ if(c.checked) picks.add(c.dataset.n); else picks.delete(c.dataset.n); localStorage.setItem(KEY,JSON.stringify([...picks])); count(); } });
+$('#allLang').addEventListener('change',load);
+$('#rate').addEventListener('input',e=>$('#rateOut').textContent=(+e.target.value).toFixed(1)+'×');
+$('#stop').addEventListener('click',()=>{ ss&&ss.cancel(); document.querySelectorAll('li').forEach(li=>li.classList.remove('on')); });
+$('#copy').addEventListener('click',async()=>{ const by=g=>[...picks].filter(n=>voices.some(v=>v.name===n&&sex(v)===g));
+  const t=`Voice picks (${/iPhone|iPad/.test(navigator.userAgent)?'iPhone/iPad':/Mac/.test(navigator.userAgent)?'Mac':'this device'}):\nFemale: ${by('f').join(', ')||'none'}\nMale: ${by('m').join(', ')||'none'}${by('').length?`\nOther: ${by('').join(', ')}`:''}`;
+  try{ await navigator.clipboard.writeText(t); toast('Copied. Paste it to Claude.'); }catch(err){ prompt('Copy this:',t); } });
+if(ss){ load(); ss.addEventListener?ss.addEventListener('voiceschanged',load):(ss.onvoiceschanged=load); setTimeout(load,600); }
+</script>
+</body>
+</html>
