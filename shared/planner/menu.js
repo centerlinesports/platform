@@ -295,7 +295,7 @@ export function openSettings(tab){
   ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
-   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: hands on knees, then drop</option><option value="nhl">NHL: knees bent, puck shown over the dot</option></select>`:''}
+   ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: back straight, puck by the hip</option><option value="nhl">NHL: knees bent, puck shown over the dot</option></select>`:''}
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
@@ -389,6 +389,12 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.16',only:'hockey',items:()=>[
+    '🦓 Referees and linesmen in 🧊 3D always face the play: they skate forward toward the players and backward away from them.',
+    '✋ Icing in 👁 Show me the call: the back linesman calls “Icing!” with an arm up. If the front linesman waves it off, the arm comes down and play goes on.',
+    '🏒 Faceoffs in 🧊 3D, USA Hockey: the official sets up the way the officials manual shows it, back straight, knees slightly bent and the puck in the left hand by the hip, then the arm goes out and down.',
+    '🔗 Sharing a drill or plan with 🙋 Make the call questions? Choose if the questions go along.',
+    '🏒 The puck in 🧊 3D is its real size up close.']},
   {v:'2026.12.22.15',items:()=>[
     ...(SPORT.id==='hockey'?['⛸ Backward skating is now drawn as C-cuts, like on USA Hockey\'s officiating sheets. New: Back + puck, the same line with small puck dots, for skating backward with the puck. Your saved drills show the new look by themselves.']:[]),
     '╱ Line or Free: pick Line at the start of the line bar and your next lines are perfectly straight, or Free to draw them by hand as before. The app remembers your pick.',
