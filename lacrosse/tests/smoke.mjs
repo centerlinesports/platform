@@ -424,7 +424,9 @@ for (const dev of DEVICES) {
       await lifelike(true);
       const s = await page.evaluate(() => ({ bar: document.querySelector('#v3bar').textContent, sticks: [...V3.objs.values()].filter(e => e.pk).length, held: lx3Now().held.size, len: [...V3.objs.values()].find(e => e.o && e.o.role === 'D').st.len }));
       ok(/Goalie/.test(s.bar) && /Boys/.test(s.bar) && /Lifelike/.test(s.bar) && s.sticks === 4 && s.held === 1 && s.len === 6, JSON.stringify(s));
-      const seek = async (si, k) => { await page.evaluate(([si, k]) => { animInit(); A.si = si; A.t = A.steps[si].dur * k; A.playing = false; animDraw(); }, [si, k]); await page.waitForTimeout(500);
+      const seek = async (si, k) => { await page.evaluate(([si, k]) => { animInit(); A.si = si; A.t = A.steps[si].dur * k; A.playing = false; animDraw(); }, [si, k]);
+        // The first 3D frames can take seconds on a slow CI machine (WebKit draws on the CPU): wait for drawn frames, not only for time.
+        await page.evaluate(() => new Promise(r => { let n = 3; const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); })); await page.waitForTimeout(400);
         return page.evaluate(() => { const b = [...V3.objs.values()].find(e => e.o.type === 'puck').g, m = b.userData.lx3.m, id = [...lx3Now().held.keys()][0]; return { shown: m.visible, y: m.position.y, x: b.position.x + m.position.x + SCENE3D.w / 2, who: id && drill.objects.find(o => o.id === id).num, pocket: id && V3.objs.get(id).st.ball.visible }; }); };
       // The ball is real size close up, and never smaller than a dot from far away.
       const ballR = await page.evaluate(() => { const T = V3.T, sc = new T.Scene(), b = SCENE3D.ball({ type: 'puck' }), m = b.userData.lx3.m, c = V3.cam.clone(); sc.add(b); m.position.set(0, LX3_BALL, 0);

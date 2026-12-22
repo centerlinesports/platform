@@ -1,4 +1,4 @@
-# Baseball Practice Planner & Playbook — How to Use
+# Baseball & Softball Practice Planner and Playbook — How to Use
 
 Plan baseball practices with drills that move: draw them on a real diamond (Little League, 50/70, high school or softball), press Play, and run the practice from the dugout. A Playbook tab keeps your bunt defenses, first-and-third plays, pickoffs, cutoffs and relays, and the offense's plays. Works on Mac, iPad, and iPhone.
 
@@ -439,7 +439,7 @@ If the drill has step captions (Plans panel → This drill), the caption for the
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
 | **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
-| **Flat / Long side / Short side** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from behind home plate, looking out to center field. **Short side** turns the field and shows it from down the foul line. |
+| **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from behind home plate, looking out to center field. **Short side** turns the field and shows it from down the foul line. **3D** shows the drill in a 3D ballpark (see **3D view** below). |
 
 **Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. The tilted field fills the screen: in **Infield** and **Plate** views it zooms to just the part on show, and on an upright iPhone or iPad Short side tilts a little less so the field stands taller. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
 
@@ -460,6 +460,21 @@ The same look is used for 🎬 Video.
 To send the animation to players, use **🎬 Video** (see [Printing, images, and video](#13-printing-images-and-video)).
 
 ---
+
+### 3D view
+
+Tap **3D** in the camera buttons at the bottom (🟣 Pro) to see the drill in a 3D ballpark: your field and lines on the ground, a raised mound, bags, the outfield fence with its distances, foul poles, backstop, dugouts, stands and a scoreboard with your team names. Press **▶︎ Play** or **Step ▸** as usual: everyone runs the same routes and steps as the flat view.
+
+- **The park fits your field size.** ⚙︎ Settings → Look → Field size (Little League, 50/70, high school or softball) moves the rubber, the grass line and the fences. Softball has a flat pitching circle and an all-dirt infield.
+- **The ball flies for real.** A **Pitch** comes out of the hand to the plate, a **Ground ball** hops and gets lower, a **Fly ball** goes up in a high arc and comes down into the glove, and a **Throw** goes on a line.
+- **Players play the ball.** Pitchers wind up and kick (softball pitchers use a windmill), batters swing as the pitch arrives, infielders get low for grounders, fielders reach up for fly balls, throwers step and throw, catchers squat, and runners slide feet first on a **Slide** line. Coaches with a ground ball or fly ball line toss the ball up and hit it. A batter on the first-base side of the plate bats left-handed.
+- **Men, women or mixed.** Tap **♂ Men** in the camera bar to change the players. **♀ Women** play softball: the field changes to the softball field, with a yellow softball and windmill pitching. **⚥ Mixed** has both and stays on the field you have. The next tap goes back to **♂ Men** and your baseball field size. It works the other way too: picking Softball in ⚙︎ Settings → Look → Field size gives you women, and a baseball size gives you men (unless you picked Mixed). The field size is one setting for this device, so the flat drawing changes with it.
+- **Cameras:** **📺 TV** (high behind home plate), **1B side**, **🧤 Catcher** (from behind the plate), **CF** (from center field over the pitcher, like a TV broadcast), **Top**, and **👁 Player** (tap a player to see through their eyes). Drag to turn, pinch to zoom, two fingers to move.
+- **✨ Glow** steps through the same highlights as the flat view. **🎬 Video** records the 3D view from the camera you picked.
+
+In a full Play, a pitch that gets hit in the next step takes a little longer to leave the hand than in the flat view, so there is time for the wind-up and the bat meets the ball.
+
+The 3D view needs WebGL (every recent iPhone, iPad, Mac and Android has it). It loads one extra file the first time, then works offline.
 
 ## 10. Run practice mode
 
@@ -492,8 +507,8 @@ Use this on the bench during practice. It shows one drill at a time with a count
 Tap **🗣 Read** on the play bar (next to **Step ▸**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
-- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the exact voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**.
-- It uses the voices already on your device, so it works offline with no key and no cost. For nicer voices, download them on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices, or on a Mac in System Settings → Accessibility → Spoken Content.
+- **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
 

@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the baseball-only controls are in ui.js.
 
 /* ================= sport pack: baseball ================= */
-export const APP_VERSION='2026.12.21.17';
+export const APP_VERSION='2026.12.22.1';
 // id names the saved data (IndexedDB 'baseballPlanner', localStorage 'baseballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 //
@@ -22,7 +22,7 @@ export const DIAMONDS={
   mid:{label:'13U 50/70 (70 ft)',base:70,mound:50,line:250,cf:300,grass:75,moundR:8,back:40,track:10},
   ll:{label:'Little League (60 ft)',base:60,mound:46,line:200,cf:215,grass:50,moundR:5,back:25,track:8},
   sb:{label:'Softball (60 ft)',base:60,mound:43,line:200,cf:220,grass:60,circle:8,back:25,track:8}};
-export const SPORT={id:'baseball',name:'Baseball',title:'Baseball Plans',emoji:'⚾',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:95,r:15},since:'2026.12.19.23',
+export const SPORT={id:'baseball',name:'Baseball',title:'Baseball & Softball Plans',emoji:'⚾',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:95,r:15},since:'2026.12.19.23',
   // Names of the views in the drill library and the exchange (the core says Half field and Zone).
   viewNames:{full:'Full field',half:'Infield',zone:'Plate',halfL:'Infield',zoneL:'Plate'},
   // ⇄ Flip in the Playbook mirrors top and bottom, which a diamond does not have.
@@ -105,3 +105,7 @@ A "pass" line is a throw, "pitch" is a pitch to the catcher, "grounder" is a gro
     Adult:`Adult or college club players. A throwing program, infield and outfield practice, batting practice, then live situations or a scrimmage. Mixed skill levels, so keep patterns simple.`},
   // ✨ Plan a practice age chips: baseball says HS for the 15 to 18 group.
   ageLabels:{U16:'HS'}};
+// 🧊 3D view (shared/planner/view3d.js, baseball's ballpark in scene3d.js): the drawing's size in
+// units, no boards or goals, and scale .48 (units per foot of the shared figure × 1/1.25), so
+// players read from the stands at every field size. shine 0: grass is not glossy.
+export const SCENE3D={w:FL,h:FW,corner:0,boards:0,nets:[],scale:.48,shine:0};
