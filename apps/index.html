@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Center Line Sports</title>
-  <meta name="description" content="All the Center Line Sports apps in one place.">
+  <meta name="description" content="All the Center Line sports apps in one place.">
   <link rel="canonical" href="https://centerlinesports.app/">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -15,7 +15,8 @@
   <meta name="apple-mobile-web-app-title" content="Center Line">
   <meta name="theme-color" content="#0b1f3a">
   <style>
-    /* App view: an iOS-style folder of every Center Line app. Opens instead of the
+    /* App view: an iOS-style folder of the Center Line sports apps (Zamboni Race, a game,
+       is left out on purpose). Opens instead of the
        marketing homepage when the site was added to the Home Screen (see index.html). */
     :root {
       color-scheme: dark;
@@ -234,16 +235,8 @@
       .folder, .editing .icon { animation: none; }
       .launch { transition: none; }
     }
-    /* Ten apps: two rows of five where there is room for them. */
-    @media (min-width: 740px) { :root { --cols: 5; } }
-    /* Short phones: the four rows still fit with the title and the button. */
-    @media (max-width: 599px) and (max-height: 640px) and (orientation: portrait) {
-      :root { --icon: 50px; }
-      h1 { margin-bottom: 10px; }
-      .grid { gap: 10px 4px; }
-      .folder { padding: 14px 12px 12px; }
-      .foot { margin-top: 10px; }
-    }
+    /* Wide but short windows (a laptop browser): five across, so nothing is cut off. */
+    @media (min-width: 740px) and (max-height: 720px) { :root { --cols: 5; } }
     @media (max-height: 520px) and (orientation: landscape) {
       :root { --cols: 5; --icon: 54px; }
       h1 { font-size: 26px; margin-bottom: 10px; }
@@ -290,8 +283,7 @@
         { id: "lacrosse", name: "Lacrosse", href: "../lacrosse/lacrosse.html", icon: "../lacrosse/apple-touch-icon.png", updated: "2026-12-20" },
         { id: "baseball", name: "Baseball", href: "../baseball/baseball.html", icon: "../baseball/apple-touch-icon.png", updated: "2026-12-20" },
         { id: "volleyball", name: "Volleyball", href: "../volleyball/volleyball.html", icon: "../volleyball/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "golf", name: "Golf", href: "../golf/", icon: "../golf/apple-touch-icon.png", updated: "2026-12-20" },
-        { id: "zamboni", name: "Zamboni", full: "Zamboni Race", href: "../zamboni-race/app/", icon: "../zamboni-race/app/icons/icon-180.png", updated: "2026-12-16" }
+        { id: "golf", name: "Golf", href: "../golf/", icon: "../golf/apple-touch-icon.png", updated: "2026-12-20" }
       ];
       var KEY = "cls.apps.v1";
       var store = {};
