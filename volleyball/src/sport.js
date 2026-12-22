@@ -3,7 +3,7 @@
 // The court drawing is in markup.js and the volleyball-only controls are in ui.js.
 
 /* ================= sport pack: volleyball ================= */
-export const APP_VERSION='2026.12.21.6';
+export const APP_VERSION='2026.12.21.19';
 // id names the saved data (IndexedDB 'volleyballPlanner', localStorage 'volleyballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // The drawing is 24 × 13 meters, 200 units long (the length every planner uses), so M units per
@@ -88,3 +88,7 @@ A rally usually goes serve → pass → set → attack, with each line starting 
     Adult:`Adult or college club players. A short dynamic warm-up and pepper, serving and passing, hitting lines with blockers, team defense, then 6v6 or queen of the court. Mixed skill levels, so keep systems simple.`},
   // ✨ Plan a practice age chips: volleyball says HS for the 15 to 18 group.
   ageLabels:{U16:'HS'}};
+// 🧊 3D view (shared/planner/view3d.js, volleyball's scene in scene3d.js): the drawing's size in
+// units, no boards or goals, and scale 2 (units per foot of the shared figure, so players stand
+// about 1.85 m tall; 1 m is 8.33 units). shine: how glossy the floor looks.
+export const SCENE3D={w:FL,h:FW,corner:0,boards:0,nets:[],scale:2,shine:40};

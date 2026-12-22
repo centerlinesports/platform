@@ -21,6 +21,7 @@ import { SPORT, TERM } from 'sport/sport.js';
 import { firstName, modal, rosterOf } from './state.js';
 import { save, touch } from './storage.js';
 import { $, esc, toast, today } from './util.js';
+import { sendHelpLink } from './guides.js';
 
 /* ================= what goes on the page ================= */
 export const PV_FILE=SPORT.id+'-team-page.json', PV_API='https://api.github.com';
@@ -103,6 +104,7 @@ export function openParentShare(){ const o=pvOpts(), soon=addDays(today(),7), fr
    ${kind==='live'?(syncOk?`<p class="note" style="margin-top:2px">One link for the whole season. It updates itself when you sync after changing a ticked practice. It is kept encrypted in a secret gist on your GitHub (the Sync token), so only people with the link can read it.</p>${live?`<p class="pvlive">● Team page is on${G.settings.teamPage.at?` · updated ${esc(new Date(G.settings.teamPage.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}`:''} <button class="sm" data-act="pvStop">Turn off</button></p>`:''}`
      :`<p class="note" style="margin-top:2px">A team page needs <b>🔄 Sync</b> turned on (it uses the same GitHub token). Or send a snapshot link instead.</p><div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn" data-act="pvSyncSetup">Set up Sync</button></div>`)
      :`<p class="note" style="margin-top:2px">The practices go inside the link itself. Send a new link after you change them.</p>`}
+   <p style="margin:2px 0 0">${sendHelpLink()}</p>
    <p class="note" id="pvSt" aria-live="polite"></p>
    <div class="row"><button class="btn" data-act="closeModal">Close</button>${kind==='live'&&!syncOk?'':`<button class="btn" data-act="pvPreview">👁 Preview</button><button class="btn pri" data-act="pvGo">${kind==='live'?(live?'Update &amp; copy link':'Make team page'):'Copy link'}</button>`}</div>`);
   modal.querySelector('.mcard').classList.add('teamcard');

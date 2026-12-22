@@ -102,7 +102,9 @@ const stageCenter = async page => {
 
 const BROWSER = process.env.BROWSER || 'chromium';
 const isWebKit = BROWSER === 'webkit';
-const browser = await (isWebKit ? webkit : chromium).launch();
+// WEBGL=1 turns on software WebGL in Chromium so the 🧊 3D checks run headless (slow: CI leaves it off,
+// and the 3D test then checks the fallback to Flat when there is no WebGL).
+const browser = await (isWebKit ? webkit : chromium).launch(!isWebKit && process.env.WEBGL ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : {});
 console.log(`Browser: ${BROWSER}`);
 // A new device opens on the Playbook tab. Most tests below are about practice plans, so they
 // start on the Practice tab as a returning coach would; the Playbook tests open it themselves.
@@ -399,6 +401,43 @@ for (const dev of DEVICES) {
     await page.click('#camSeg [data-v=flat]');
   });
 
+  await test(D, '🟡 the libero (L) wears a contrasting color, with a ring in the team color', async () => {
+    const r = await page.evaluate(() => { const o = makeObj('player', { x: 150, y: 50 }); o.role = 'L'; o.team = 'A'; const m = objMarkup(o, 150, 50, { noId: 1 }), t = teamColor('A'), lib = vbLibero('A');
+      return { lib, t, fill: m.includes(`fill="${lib}"`), ring: m.includes(`stroke="${t}"`), B: vbLibero('B') }; });
+    ok(r.lib !== r.t && r.fill && r.ring, JSON.stringify(r));
+    ok(['#facc15', '#f97316', '#22c55e', '#f8fafc'].includes(r.B), 'opponent libero ' + r.B);
+  });
+
+  await test(D, '🧊 3D: net, posts, court players that jump, women/men and the libero', async () => {
+    await page.evaluate(() => { const x = STARTER_PACK.find(e => e.id === 'vd-wash'), d = JSON.parse(JSON.stringify(x.drill)); d.id = 'w3d'; plan.drills.push(d); openDrill('w3d'); });
+    await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
+    // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
+    await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    // with WEBGL=1 the fallback is a failure: it also hides errors thrown while 3D starts
+    if (!isWebKit && process.env.WEBGL) ok(await page.evaluate(() => cam === '3d'), '3D fell back to Flat: ' + await page.textContent('#toast'));
+    if (await page.evaluate(() => cam === '3d')) {
+      const s = await page.evaluate(() => ({ preset: V3.preset, net: !!V3.walls && V3.walls.children.length > 0, bar: document.querySelector('#v3bar').textContent,
+        lib: [...V3.objs.values()].filter(e => e.o.role === 'L').map(e => e.lab && e.arms ? 1 : 0).length, players: [...V3.objs.values()].filter(e => e.arms).length }));
+      ok(s.preset === 'end' && s.net && /Passer/.test(s.bar) && /2\.24 m/.test(s.bar) && !/Lifelike/.test(s.bar), JSON.stringify(s));
+      ok(s.players === 14 && s.lib === 2, JSON.stringify(s));
+      await page.click('#v3bar [data-act=vb3who]');
+      ok(await page.evaluate(() => settings.players3d === 'm' && settings.netH === 'men' && /2\.43/.test(document.querySelector('#v3bar').textContent)), 'Men sets the men’s net');
+      await page.click('#v3bar [data-act=vb3who]'); await page.click('#v3bar [data-act=vb3who]');
+      ok(await page.evaluate(() => settings.players3d === 'w' && settings.netH === 'women'), 'back to Women');
+      // Step 4 (the attack): the ball waits at the hitter's hand high above the floor while the hitter jumps
+      await page.evaluate(() => { animInit(); A.si = 3; A.t = A.steps[3].dur * .2; A.playing = false; animDraw(); });
+      await page.waitForTimeout(700);
+      const j = await page.evaluate(() => { const b = [...V3.objs.values()].find(e => e.o.type === 'puck'), hit = [...V3.objs.values()].find(e => e.arms && e.body.position.y > 1);
+        return { ball: b.g.position.y / M, jumper: !!hit }; });
+      ok(j.ball > 2.4 && j.jumper, JSON.stringify(j));
+      await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
+      await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
+      await page.click('#camSeg [data-v=flat]');
+    }
+    ok(await page.evaluate(() => cam === 'flat'), 'back to Flat');
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
   await test(D, 'double-click a text box to type in place', async () => {
     await page.evaluate(() => { const o = makeObj('text', { x: 150, y: 20 }); o.text = 'Old'; drill.objects.push(o); G_textId = o.id; refresh(); });
     const box = await page.locator(`#objLayer [data-oid="${await page.evaluate(() => G_textId)}"]`).boundingBox();
@@ -470,7 +509,7 @@ for (const dev of DEVICES) {
     await page.click('#drawer [data-act=minStep][data-v="-1"]');
     await page.click('#btnPlanMenu');
     const acts = await page.$$eval('#menu [data-act]', bs => bs.map(b => b.dataset.act));
-    ok(JSON.stringify(acts) === JSON.stringify(['sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
+    ok(JSON.stringify(acts) === JSON.stringify(['sendTeam', 'sharePlan', 'dupPlan', 'saveTpl', 'history', 'revOpen', 'delPlan']), 'plan menu: ' + acts);
     await page.click('#btnPlanMenu'); ok(!(await page.$eval('#menu', m => m.classList.contains('show'))), 'tap ⋯ again closes it');
     await page.click('#drawer .csh[data-v=plan]');
     ok(await page.evaluate(() => document.querySelector('[data-sec=plan]').classList.contains('closed') && !document.querySelector('#pName').offsetParent), 'This plan folds');
@@ -762,7 +801,7 @@ for (const dev of DEVICES) {
     const a = await openApp(ctxA);
     // Device A turns sync on with a token from the Settings → Sync tab.
     await a.evaluate(() => openSettings('sync'));
-    await a.fill('#syTok', 'good-token');
+    await a.click('[data-act=swTab][data-v=adv]'); await a.fill('#syTok', 'good-token');
     await a.click('[data-act=syncOn]');
     await a.waitForFunction(() => syncOn() && syncState().last);
     ok(gists.size === 1 && [...gists.values()][0].public === false, 'one secret gist');
@@ -794,7 +833,7 @@ for (const dev of DEVICES) {
     const ctxC = await newCtx(opts); await ctxC.route('https://api.github.com/**', fake);
     const c = await openApp(ctxC);
     await c.evaluate(() => openSettings('sync'));
-    await c.fill('#syLink', 'Here you go: ' + link);
+    await c.click('[data-act=swTab][data-v=adv]'); await c.fill('#syLink', 'Here you go: ' + link);
     await c.click('[data-act=syncUseLink]');
     await c.waitForFunction(() => syncOn() && syncState().last);
     const cN = await c.evaluate(() => db.plans.filter(p => !p.book).map(p => p.name).sort().join('|'));
@@ -980,6 +1019,9 @@ for (const dev of DEVICES) {
     await ctx.setOffline(true);
     await p.reload();
     await p.waitForFunction(() => typeof db !== 'undefined' && db && db.plans.length > 0);
+    // 🧊 the shared 3D engine (outside volleyball/) comes from the cache too, so 3D works offline
+    const three = await p.evaluate(async () => { try { const r = await fetch('../shared/vendor/three/three.min.js'); return r.ok && (await r.text()).length > 100000; } catch (e) { return String(e); } });
+    ok(three === true, 'three.js offline: ' + three);
     await ctx.setOffline(false);
     await ctx.close();
   });

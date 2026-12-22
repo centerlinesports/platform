@@ -81,9 +81,20 @@ frame the core already computes (`G.frame`) and uses the flat drawing as the ice
 A pack opts in with three things: `import '../../shared/planner/view3d.js'` after `actions.js` in
 `main.js`, a `data-v="3d"` button in `#camSeg` in `app.html`, and `SCENE3D` in `sport.js` (surface
 size, corner radius, boards and glass height, goal size and where the goals stand), plus the
-three.js file (and `vendor/models/athlete.glb`) in its `sw.js` list, and imports `rig3d.js` after `view3d.js` (the realistic players, their motion and the arena). Hockey has it today. Inside the 3D view: camera presets, 👁 a player's
+three.js file (and `vendor/models/athlete.glb`) in its `sw.js` list, and imports `rig3d.js` after `view3d.js` (the realistic players, their motion and the arena). Inside the 3D view: camera presets, 👁 a player's
 eyes (tap a figure), ✨ highlight styles from `G.settings.hlStyle`, and 🎬 Video (it wraps `ACT.video`
 and records the 3D canvas while 3D is open).
+
+**🧍 Lifelike players for any sport (`planner/athlete3d.js`).** Football and basketball use it. It loads a rigged
+model (`vendor/models/athlete-<sport>.glb`), clones it per player, paints the uniform on a canvas texture
+(`planner/uniform3d.js`: arched team name, numbers, last name, team colors, face) and poses the bones. Materials
+are cached by uniform, so two players share one unless their number or face differs. A pack imports
+`quality3d.js`, `uniform3d.js`, `game3d.js` and `athlete3d.js` in its `main.js` and gives `SCENE3D`:
+`looks` (`['lifelike','simple']`), `load` (fetches the model; if that fails the pack falls back to Simple), `figure(o)`
+(returns `v3AthFigure(o, spec)`), and optionally `face(o)` (which way a player starts) and `backward(track)`.
+The `spec` holds the sport's own parts: `paint` (texture), `parts` (colors, gear on or off, body shape), `pose`
+(the same pose function the Simple figures use) and `life` (hands on the ball through `v3AthReach`, a two-bone
+inverse-kinematics reach). `quality3d.js` is the ⚙︎ Quality setting for every 3D sport.
 
 **🟢 Rookie / 🔵 Coach / 🟣 Pro (`planner/level.js`).** How much of the app shows, per device (`G.settings.level`, plus
 `showAll` for ⋯ → 👁 Show everything). A display setting only: nothing is locked or removed from saved data. `FEATURES` lists each
@@ -92,6 +103,8 @@ generated style sheet hides them. A pack opts in by importing it after `actions.
 list Pro-only toolbar tools in `SPORT.proTools`. Settings markup tags sections with `data-feat="roster|hl|looks"`. When you add a
 feature, add its selectors to `FEATURES` (Coach or Pro) so Rookie stays short. A sport whose Playbook is not its main tab
 (`PLAYBOOK.first:false`) lets Rookie hide the Playbook tabs.
+
+**📖 How it works (`planner/guides.js`).** Picture guides for coaches in one window with tabs: sending a practice (link, team page, PDF, video), where plans live and backups, Sync, no signal at practice, AI choices, and what parents see. Inline SVG and text only, so it works offline; buttons on each card run the feature's own action. Opened by ACT `guide` (`data-v` = page id) and `sendHelp`; `sendHelpLink()` puts "How does sending work?" in the Share plan and Parent & player windows. Every pack imports it right after `menu.js` (before `share.js`/`actions.js` use it at load).
 
 **🌐 Drill exchange (`planner/exchange.js`).** Coaches copy drills others shared and share their own, no account. The list is `/exchange/<sport>.json`; sharing posts to the list's `api`, a Cloudflare Worker (`/workers/drill-exchange/`) that commits to the repo. A pack opts in by importing it after `actions.js` in `main.js` (hockey, basketball and volleyball today; lacrosse and baseball have their list file and Worker entry but don't import it yet; soccer and football are in the Worker's `SPORTS` but have no list file or import yet), adding `exchange/<sport>.json` and its sport to the Worker's `SPORTS`. `planner/drillclean.js` cleans every drill from a link or the exchange before it is drawn; every pack imports it before `share.js`.
 
@@ -122,6 +135,7 @@ the ids to fade. `hlReceivers` and `hlPressers` find the pass target and the nea
 - **Removing** one: nothing to do. An unknown line kind draws as `skate` with the old kind in `line.was`; an unknown object type becomes a `text` label with its old name and `obj.was`. If the kind or type exists again later, `was` restores it.
 - **Changing the file layout:** bump `FILE_VERSION` in `files.js` and add a step to `FILE_STEPS` (format n → n+1). Never edit an old step.
 - **Tests:** `planner/tests/old-plans.mjs` imports every file in `planner/tests/old-plans/` into all seven planners: dated "Back up everything" files and `#plan=` links frozen by `make-old-plans.mjs` (every object type, line kind and option), plus hand-written `legacy/` files (format 1, a bare plan, removed features, a newer app). It checks nothing was dropped, every key survived, unknown kinds fell back, then reloads, draws every drill and re-imports the export. CI: `old-plans-tests.yml` (Chromium and WebKit, built and src). When the plan format changes, run `node make-old-plans.mjs <date>` to add a new snapshot; never regenerate an old one.
+- **Link safety:** drill, plan and team links (`#drill=`, `#plan=`, `#team=`) are written by other people, so they are untrusted. `drillclean.js` `cleanPacked()` keeps only numbers, short labels with `< > " ' ` \` stripped, `#hex` colors and known words; plan names, team-page text and roster labels are passed through `esc()` wherever they are drawn; video links must be `https://`. `planner/tests/link-safety.mjs` opens booby-trapped links (HTML and script tricks in every field) in all seven planners, clicks through preview, add, open and play, library, Run practice and the family's team page, and fails if any trick runs or plants an `on…=` handler, `<script>`, `<iframe>` or `javascript:` link. Runs in `old-plans-tests.yml`. Any new text that arrives from a link or the exchange must go through `esc()` (or `textContent`) when drawn.
 
 **After a change** to anything in `planner/`, rebuild every planner and commit the results:
 
@@ -140,14 +154,23 @@ how to add a class: `vendor/three/README.md`.
 ## vendor/models/: the Lifelike 3D player
 
 `athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
-It is our own model, generated in code by `make-athlete.mjs` (no outside art or license). How to
+It is our own model, generated in code by `make-athlete.mjs` (no outside art or license).
+`athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (564 KB) and `athlete-basketball.glb` (402 KB)
+are the football and basketball Lifelike players, each downloaded only by its own planner. How to
 rebuild it: `vendor/models/README.md`.
 
 ## gist-sync.js: sync between devices
 
 Keeps an app's records the same on a user's iPhone, iPad and Mac through one
-secret GitHub Gist in their own account, encrypted on the device. No server,
-no account with us. Used by Hockey, Soccer and Golf.
+secret GitHub Gist in their own account, or (planners) through a **sync code**
+and the Center Line sync server (`workers/sync-code`), encrypted on the device
+either way. Used by every planner and Golf (Golf: GitHub only).
+
+**Sync codes:** `sync.setupCode(code, fresh)` starts (`fresh`, with `gsNewCode()`)
+or joins a code; `cfg.codeApi()` gives the server address (`'demo'` keeps boxes in
+this browser's localStorage for previews). `gsCodeKeys()` derives the AES key and
+box id with PBKDF2; the server only sees the box id and ciphertext. Same merge,
+same sealed file format as the gist. `sync.wipe()` deletes the box.
 
 **Editing:** the planners import this file directly (through
 `planner/sync.js`) and their builds inline it. Golf keeps a byte-for-byte copy,
