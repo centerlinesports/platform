@@ -2,8 +2,9 @@
 // every sport's smoke test:
 //   import { lineWidth } from '../../shared/planner/tests/line-width.mjs';
 // Sets the width of the next line and of a selected one, checks the bar still fits, then undoes it all.
-// On a phone the Plans panel may still be sliding shut from the test before: wait until the drawing is on top.
-const clear = (page, x, y) => page.waitForFunction(([x, y]) => [-45, 0, 45].every(d => { const e = document.elementFromPoint(x + d, y); return e && e.closest('#stage'); }), [x, y]);
+// On a phone the Plans panel may still be sliding shut from the test before, and takes the tap. Wait until the
+// slide is over, not only until the drawing is on top: Safari can say it is while the panel still covers it.
+const clear = (page, x, y) => page.waitForFunction(([x, y]) => !document.querySelector('#drawer').getAnimations().length && [-45, 0, 45].every(d => { const e = document.elementFromPoint(x + d, y); return e && e.closest('#stage'); }), [x, y]);
 export async function lineWidth(page, ok) {
   const narrow = await page.evaluate(() => innerWidth <= 600);
   const set = async v => { // on the bar, behind the ━ button (up to 760px) or in Color (up to 600px)
@@ -35,8 +36,7 @@ export async function lineShape(page, ok) {
   const r = await page.locator('#stage').boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2;
   await clear(page, x, y);
   const wobble = async dy => { await page.mouse.move(x - 45, y + dy); await page.mouse.down(); await page.mouse.move(x - 15, y + dy + 25, { steps: 5 }); await page.mouse.move(x + 15, y + dy - 20, { steps: 5 }); await page.mouse.move(x + 45, y + dy, { steps: 5 }); await page.mouse.up(); };
-  // Safari can report a tap or a lift a moment late, so wait for each step before reading it. If it never
-  // comes, the message says what was under the pointer.
+  // Wait for each step before reading it. If it never comes, the message says what was under the pointer.
   const step = async (k, open, px, py) => {
     await page.waitForFunction(([k, open]) => G.drill.lines.length === k && !!G.drawing === open, [n + k, open], { timeout: 3000 }).catch(() => {});
     const s = await page.evaluate(([px, py]) => { const e = document.elementFromPoint(px, py), l = G.drill.lines[G.drill.lines.length - 1]; return { n: G.drill.lines.length, p: l ? l.points.length : 0, open: !!G.drawing, pts: G.drawing && G.drawing.points, drag: !!G.drag, tool: G.tool, on: e && (e.id || e.className.baseVal || e.className || e.tagName) }; }, [px, py]);
