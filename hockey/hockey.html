@@ -3543,6 +3543,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.19',only:'baseball',items:()=>[
+    '🧊 3D view (🟣 Pro): tap 3D in the camera buttons to see any drill or play in a ballpark that fits your field size, with a mound, bags, fences with distances, foul poles, dugouts and a scoreboard. Pitchers wind up, batters swing, ground balls hop, fly balls hang and runners slide. Watch from 📺 TV, 1B side, 🧤 Catcher, CF, Top or 👁 Player.',
+    '🥎 Softball in 3D: tap ♂ Men in the 3D camera bar for ♀ Women, who play on the softball field with a yellow ball and windmill pitching, or ⚥ Mixed, which keeps your field.']},
   {v:'2026.12.21.17',items:()=>[
     '📖 How it works: ⋯ → 💬 Help → 📖 How it works has short picture guides, one tab each: 📤 sending a practice to your team (link, team page, PDF, video; players need no app or account), 💾 where your plans live and how not to lose them, 🔄 the ways to sync, 📵 what works with no signal at practice, ✨ AI choices and who pays, and 👪 what parents can see. ⋯ → 🔗 Share → How sending works, and “How does sending work?” in the Share plan and Parent & player windows, open the sending page.']},
   {v:'2026.12.21.16',items:()=>[
@@ -8155,6 +8158,7 @@ function v3Resurfacer(o){ const T=V3.T, g=new T.Group(), st=o.style||'classic', 
 function v3Thing(o){ const T=V3.T;
   if(SCENE3D.figure&&(o.type==='player'||o.type==='coach')) return SCENE3D.figure(o); // court sports: court3d.js
   if(SCENE3D.ball&&(o.type==='puck'||o.type==='pucks')) return {g:SCENE3D.ball(o)};
+  if(SCENE3D.thing){ const r=SCENE3D.thing(o); if(r!==undefined) return r; } // a pack's own gear (football's goalposts, dummies, sleds), placed by the pack; null: not drawn
   if(o.type==='player'||o.type==='coach'||o.type==='ref'||o.type==='linesman'){ const look=v3Look();
     if(look==='game'&&V3.hd) return v3FigureGame(o); if(look==='game'){ v3LoadHd(); if(V3.model) return v3FigureLifelike(o); }
     if(look==='lifelike'&&V3.model) return v3FigureLifelike(o); if(look==='lifelike') v3LoadModel();
@@ -8256,6 +8260,7 @@ function v3Sync(){
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
   if(fo) v3FoPuck(fo);
+  if(SCENE3D.frame) SCENE3D.frame(F); // a pack's last word on the frame (baseball places its ball here)
   v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
 }
 
@@ -8272,7 +8277,8 @@ function v3Preset(name,smooth){
   const b=v3Bounds(), c=V3.cam, vf=c.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*c.aspect); let to;
   if(name==='pov'){ if(!V3.pov||!V3.objs.has(V3.pov)){ V3.preset='pov'; v3BarState(); toast('👁 Tap a player to see the drill through their eyes'); } return; }
   V3.pov=null;
-  if(name==='goalie'){ if(V3.preset==='goalie'&&smooth) V3.goalEnd=-V3.goalEnd; else V3.goalEnd=v3AttackEnd();
+  if(SCENE3D.cams&&SCENE3D.cams[name]) to=SCENE3D.cams[name](b,hf,vf); // a pack's own cameras (baseball's catcher and center field)
+  else if(name==='goalie'){ if(V3.preset==='goalie'&&smooth) V3.goalEnd=-V3.goalEnd; else V3.goalEnd=v3AttackEnd();
     const n=(SCENE3D.nets||[]).slice().sort((a,b2)=>(a.x-b2.x)*V3.goalEnd)[1]||{x:SCENE3D.w*.95,y:SCENE3D.h/2}, dir=n.x>SCENE3D.w/2?-1:1, sc=SCENE3D.scale||1, eye={x:v3X(n.x)+dir*(SCENE3D.goalieBack||3),y:5.2*sc,z:v3Z(n.y)}, look={x:v3X(n.x)+dir*70*sc,y:2.6*sc,z:v3Z(n.y)};
     to=v3FromTo(eye,look); }
   else if(name==='top'){ const r=Math.max((b.w/2)/Math.tan(hf/2),(b.h/2)/Math.tan(vf/2))*1.06; to={t:{x:v3X(b.cx),y:0,z:v3Z(b.cy)},r,phi:.0015,theta:0}; }
@@ -9296,7 +9302,7 @@ function v3QApply(){ if(!V3.R) return; const q=v3QV(), fx=G.settings.fx3d!==fals
   V3.R.setPixelRatio(Math.min(q.dpr,window.devicePixelRatio||1));
   const sh=V3.sun.shadow, w=innerWidth>900?q.shadow:Math.min(q.shadow,2048); if(sh.mapSize.x!==w){ sh.mapSize.set(w,w/2); if(sh.map){ sh.map.dispose(); sh.map=null; } }
   if(V3.mirror){ if(q.mirror){ const rs=Math.min(2,devicePixelRatio||1)*q.mirror; V3.mirror.getRenderTarget().setSize(Math.round(innerWidth*rs),Math.round(innerHeight*rs)); }
-    V3.mirror.visible=fx&&!!q.mirror; const m=V3.ice.material, see=V3.mirror.visible; if(m.transparent!==see){ m.transparent=see; m.opacity=see?.86:1; m.needsUpdate=true; } }
+    V3.mirror.visible=fx&&!!q.mirror&&(SCENE3D.mirror?SCENE3D.mirror():true); /* a pack can turn the reflection off (grass, sand), as in v3FxApply */ const m=V3.ice.material, see=V3.mirror.visible; if(m.transparent!==see){ m.transparent=see; m.opacity=see?.86:1; m.needsUpdate=true; } }
   if(V3.marks) V3.marks.mesh.visible=!!q.marks;
   V3.dirty=true; }
 

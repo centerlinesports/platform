@@ -413,6 +413,8 @@ for (const dev of DEVICES) {
     await page.evaluate(() => { const b = document.querySelector('#camSeg [data-v="3d"]'); b.scrollIntoView(); b.click(); });
     // three.js loads on demand; a browser with no WebGL falls back to Flat with a message
     await page.waitForFunction(() => (cam === '3d' && window.V3 && V3.R && V3.objs.size) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 20000 });
+    // with WEBGL=1 the fallback is a failure: it also hides errors thrown while 3D starts
+    if (!isWebKit && process.env.WEBGL) ok(await page.evaluate(() => cam === '3d'), '3D fell back to Flat: ' + await page.textContent('#toast'));
     if (await page.evaluate(() => cam === '3d')) {
       const s = await page.evaluate(() => ({ preset: V3.preset, net: !!V3.walls && V3.walls.children.length > 0, bar: document.querySelector('#v3bar').textContent,
         lib: [...V3.objs.values()].filter(e => e.o.role === 'L').map(e => e.lab && e.arms ? 1 : 0).length, players: [...V3.objs.values()].filter(e => e.arms).length }));
