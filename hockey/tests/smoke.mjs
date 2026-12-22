@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
+import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the hockey/ folder
@@ -917,6 +918,31 @@ for (const dev of DEVICES) {
     ok(/Erase everything/.test(asked), 'confirm shown: ' + asked);
     ok(await page.evaluate(() => drill.objects.length + drill.lines.length) > 0, 'Cancel keeps the drawing');
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
+  });
+
+  await test(D, '╱ Line / Free: straight by drag or two taps, freehand as before', async () => {
+    await lineShape(page, ok);
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
+  await test(D, '━ Line width: the next line, a selected line, undo, and the bar still fits', async () => {
+    await lineWidth(page, ok);
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
+  await test(D, '⛸ Backward C-cuts, and Back + puck takes the puck along', async () => {
+    const r = await page.evaluate(() => { const count = (kind, pts, x = {}) => { const h = lineMarkup({ id: 'q', kind, color: '#111827', points: pts, ...x }); return { arcs: (h.match(/stroke-linecap="butt"/g) || []).length && h.match(/<path d="([^"]*)"[^>]*linecap="butt"/)[1].split('M').length - 1, dots: (h.match(/<circle/g) || []).length, bad: /NaN|undefined/.test(h) }; };
+      const line = [{ x: 20, y: 20 }, { x: 80, y: 20 }], tight = [{ x: 20, y: 20 }, { x: 32, y: 22 }, { x: 28, y: 38 }], tiny = [{ x: 20, y: 20 }, { x: 21.6, y: 20 }];
+      const o = { back: count('back', line), puck: count('backpuck', line), rough: [tight, tiny].flatMap(p => [1, 2.5, 4].flatMap(w => ['back', 'backpuck'].map(k => count(k, p, { width: w })))) };
+      const was = G.drill, d = newDrill('C-cuts'); d.objects = [{ id: 'f', type: 'player', role: 'F', num: 1, team: 'A', x: 20, y: 20 }, { id: 'k', type: 'puck', x: 22, y: 20 }];
+      d.lines = [{ id: 'l', kind: 'backpuck', color: '#111827', step: 1, points: line }]; G.drill = d;
+      G.A = { steps: buildTimeline(), si: 0, t: 99 }; computeFrame(); o.f = G.frame.pos.f; o.k = G.frame.pos.k; G.A = null; G.frame = null; G.drill = was; refresh();
+      o.tools = TOOL_GROUPS.find(g => g.id === 'skating').tools.join(); return o; });
+    ok(r.back.arcs > 10 && r.back.dots === 0, 'arcs, no dots: ' + JSON.stringify(r.back));
+    ok(r.puck.arcs === r.back.arcs && r.puck.dots === Math.floor((r.puck.arcs - 1) / 2), 'the same arcs, a puck dot in every other one: ' + JSON.stringify(r.puck));
+    ok(r.rough.every((q, i) => q.arcs >= 2 && !q.bad && (i % 2 ? q.dots >= 1 : !q.dots)), 'tight and tiny lines draw: ' + JSON.stringify(r.rough));
+    ok(r.f.x > 79 && r.k.x > 79, 'the puck goes with the skater: ' + JSON.stringify([r.f, r.k]));
+    ok(r.tools === 'skate,carry,back,backpuck', 'menu order: ' + r.tools);
   });
 
   await test(D, '🔎 Long Plans list: upcoming, stars, months, search, keys; a short list stays plain', async () => {

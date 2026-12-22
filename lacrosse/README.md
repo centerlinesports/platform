@@ -40,9 +40,11 @@
 - Players by position (A attack, M midfield, D defense, G goalie, FOGO, LSM, SSDM) on two teams (Offense and Defense to start) with automatic numbering (A1, M2…), optional roster names and jersey numbers, plus coaches, balls, buckets of balls, cones, markers and poles
 - Lacrosse lines: run (solid), backpedal (dotted), cradle (wavy, carries the ball), dodge (wavy with a double arrowhead, carries the ball), ground ball (ends in an open circle), pick (ends in a T), pass (dashed) and shot (double), in six colors; per-line start delay and speed for timed cuts
 - **👥 Team → Lines:** three midfield lines, attack, close defense, specialists (FOGO and LSM) and goalies, so **Use lines** fills a drill with the right shift
+- **Line / Free** switch: draw perfectly straight lines or freehand ones
+- Four line width buttons on the line bar, for the next line or a selected one
 - A grouped toolbar (People, Gear, Running, Pass & shoot, Labels): each group is one button with a menu, and it keeps the last tool you used, so one tap gets it back
 - Gear: rebounder, agility ladder, hurdle and defender dummy, plus full-size goals (6 × 6 ft) and pug goals for small-sided games
-- Text labels on the field, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
+- Text labels on the field, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or fine-tune line width, and copy/paste for any item
 - Double-click or double-tap a text box to edit it right on the drawing
 - Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the ball is highlighted while it plays (Glow, Ring and pass target, Pressure, Spotlight, or Off), and a setting shows all lines, only the current step's lines, or none during playback
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the end line)

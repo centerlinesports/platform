@@ -332,10 +332,13 @@ These follow the usual basketball diagram style: solid lines for cuts, a zigzag 
 ### How to draw
 1. Pick a line tool in the toolbar: **Moving** (Cut, Dribble, Slide, Screen) or **Pass & shoot** (Pass, Handoff, Shot).
 2. In the options bar, tap **Color ▾** to pick a color, use **Step − / +** for the step number (see [Animation](#9-animation)), and tap **End ▾** to pick arrow, stop, pivot, or screen.
-3. Draw the line in one of two ways:
+3. Pick **Line** or **Free** at the start of the options bar (on a phone, two small icons). The app remembers your pick.
+   - **Line** draws a straight line. Drag from start to end, or tap both ends.
+   - **Free** follows your finger, and works in the two ways below.
+4. With **Free**, draw the line in one of two ways:
    - **Drag:** press and drag a curve with your finger, Pencil, or mouse. The line finishes when you let go and is smoothed automatically.
    - **Tap points:** tap where the line starts, then tap each point along the path. Tap **✓ Finish line**, or tap the last point again, to finish. The app draws a smooth curve through the points. Use **✕ Cancel** to throw the line away.
-4. The tool stays selected so you can draw the next line.
+5. The tool stays selected so you can draw the next line.
 
 **A pick and roll** is three lines: a **Screen** from the big to the ball handler (step 1), a **Dribble** off the screen and a **Cut** for the roll (step 2), then a **Pass** to the roller (step 3).
 
@@ -350,7 +353,8 @@ These follow the usual basketball diagram style: solid lines for cuts, a zigzag 
 Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outline, and its settings appear in the options bar.
 
 ### Selected line
-- The options bar shows one button for each setting: **Type ▾** (the line's own icon), **Color ▾**, **Step − / +**, **End ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu; it closes when you pick. **⋯ More** holds Moves, Start, Speed, Copy, Duplicate and Delete, and stays open while you change them. Tap outside it or press **Esc** to close it. On a Mac or iPad, **🗑 Delete** also sits at the end of the bar.
+- The options bar shows one button for each setting: **Type ▾** (the line's own icon), **Color ▾**, the four **line width** buttons, **Step − / +**, **End ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu; it closes when you pick. **⋯ More** holds Moves, Start, Speed, Copy, Duplicate and Delete, and stays open while you change them. Tap outside it or press **Esc** to close it. On a Mac or iPad, **🗑 Delete** also sits at the end of the bar.
+- **Line width:** the four buttons beside Color set how heavy the line is: normal, medium, thick or extra thick. On a phone they are inside **Color ▾**. Pick a line tool first and the width you choose is used for the next lines you draw. For sizes in between, use **Transform → ━ Line width**.
 - **Drag the white dots** to reshape the line.
 - **Drag the line itself** to move the whole line.
 - Change its **type** (Cut, Dribble, Slide, Screen, Pass, Handoff, Shot), **color**, **step**, or **End**.

@@ -41,7 +41,7 @@ export function finishDrawing(free){
   pts=pts.filter((q,i,arr)=>i===0||dist(q,arr[i-1])>0.3);
   if(pts.length>=2){
     pts[pts.length-1]=snapPt(pts[pts.length-1],null);
-    if(lineGeom(pts).len>1.5){ pushUndo(); const nl={id:uid(),kind:G.drawing.kind,color:G.drawing.color,step:G.drawing.step,stop:G.drawing.stop,end:G.drawing.end||'',actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))};
+    if(lineGeom(pts).len>1.5){ pushUndo(); const nl={id:uid(),kind:G.drawing.kind,color:G.drawing.color,step:G.drawing.step,stop:G.drawing.stop,end:G.drawing.end||'',actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))}; if((G.drawing.width||1)!==1) nl.width=G.drawing.width;
       if(KIND[nl.kind].wide){ if(G.laneLook.solid) nl.solid=true; if(G.laneLook.op!==.45) nl.op=G.laneLook.op; }
       G.drill.lines.push(nl); }
   }

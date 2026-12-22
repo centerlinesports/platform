@@ -40,10 +40,12 @@
 - Custom court logo in the middle of each half: a round crest with your team name, a shield with your initials (your own colors), or your own uploaded logo
 - Players by position (S, OH, MB, OPP, L, DS) on two teams (Our team and Opponent to start) with automatic numbering (OH1, OH2…), optional roster names and jersey numbers, plus coaches, balls, a ball cart, cones and spot markers
 - Volleyball diagram lines: move (solid), shuffle (zigzag), approach (ends in a ring where the hitter jumps), block (ends in a T), serve (dash-dot), pass (dashed), set (dotted) and attack (double), with stop, pivot, or screen ends, in six colors; per-line start delay and speed
+- **Line / Free** switch: draw perfectly straight lines or freehand ones
+- Four line width buttons on the line bar, for the next line or a selected one
 - A grouped toolbar (People, Gear, Moving, Ball, Labels): each group is one button with a menu, and it keeps the last tool you used
 - Gear: a coach box, target mats, a block pad, an agility ladder and hurdles, plus a portable net (across or along the court) for side games
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the end line)
-- Text labels on the court, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
+- Text labels on the court, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or fine-tune line width, and copy/paste for any item
 - Double-click or double-tap a text box to edit it right on the drawing
 - Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the ball is highlighted while it plays (Glow, Ring and pass target, Pressure, Spotlight, or Off), and a setting shows all lines, only the current step's lines, or none during playback
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time

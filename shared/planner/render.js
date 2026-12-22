@@ -169,9 +169,9 @@ export function renderCtx(){
     if(end) h+=`<span class="cxn cxw">${end}</span>`;
     h+=pickH('more',`⋯<span class="cxn"> More</span>`,'More for this '+OBJ_NAMES[o.type].toLowerCase(),false,true)+`<button class="btn danger cxn" data-act="del">🗑 Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l, k=KIND[l.kind]; // compact: Type ▾ Color ▾ Step End ▾ ⋯ More (cpopH below)
-    h=`<span class="clab cxn">Line</span>`+pickH('kind',lineIcon(l.kind,'#fff'),'Line type: '+k.label,true)+pickH('color',`<i class="cdot" style="background:${l.color}"></i>`,'Color: '+cname(l.color))+stepH(l.step)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(endOf(l)),'End: '+endName(endOf(l))))+pickH('more',`⋯<span class="cxn"> More</span>`,'More for this line',false,true)+`<button class="btn danger cxn" data-act="del">🗑 Delete</button>`; }
+    h=`<span class="clab cxn">Line</span>`+pickH('kind',lineIcon(l.kind,'#fff'),'Line type: '+k.label,true)+pickH('color',`<i class="cdot" style="background:${l.color}"></i>`,'Color: '+cname(l.color))+(k.wide?'':widthH(l.width||1))+stepH(l.step)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(endOf(l)),'End: '+endName(endOf(l))))+pickH('more',`⋯<span class="cxn"> More</span>`,'More for this line',false,true)+`<button class="btn danger cxn" data-act="del">🗑 Delete</button>`; }
   else if(G.tool==='player') h=`<span class="clab">New player</span>`+pickH('role',`<b class="crole">${esc(G.playerRole)}</b>`,'Position: '+G.playerRole,true)+teamPickH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
-  else if(isLineTool(G.tool)){ const k=KIND[G.tool], e=G.stopEnd===true?'stop':G.stopEnd||'arrow'; h=`<span class="clab">${k.label}</span>`+pickH('color',`<i class="cdot" style="background:${G.lineColor}"></i>`,'Color: '+cname(G.lineColor))+stepH(G.curStep)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(e),'End: '+endName(e)))+(k.wide?pickH('more',`⋯<span class="cxn"> Shade</span>`,'Shade',false,true):'')+`<span class="hint">${k.still?'Drag from the player to the net or a teammate':'Drag to draw, or tap points then Finish'}</span>`; }
+  else if(isLineTool(G.tool)){ const k=KIND[G.tool], e=G.stopEnd===true?'stop':G.stopEnd||'arrow'; h=`<span class="clab">${k.label}</span>`+(k.still||k.hold?'':shapeH())+pickH('color',`<i class="cdot" style="background:${G.lineColor}"></i>`,'Color: '+cname(G.lineColor))+(k.wide?'':widthH(G.lineWidth))+stepH(G.curStep)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(e),'End: '+endName(e)))+(k.wide?pickH('more',`⋯<span class="cxn"> Shade</span>`,'Shade',false,true):'')+`<span class="hint">${k.still?'Drag from the player to the net or a teammate':isStraight()?'Drag from start to end, or tap both ends':'Drag to draw, or tap points then Finish'}</span>`; }
   else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
   else if(G.tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(G.numDigit),'numDigit')+`<span class="hint">Tap the ${TERM.surface} to place · goes up by 1 each time</span>`;
   else if(G.tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the ${TERM.surface} to paste ${G.clip?esc(G.clip.label):''} · tap again for more · Select when done</span>`;
@@ -192,6 +192,18 @@ export function renderCtx(){
 export const endIc=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[1];
 export const endName=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[2];
 export const pickH=(v,inner,title,solid,noCaret)=>`<button class="mk${solid?' mki':''}${G.ctxPop===v?' open':''}" data-act="ctxPop" data-v="${v}" title="${esc(title)}" aria-label="${esc(title)}" aria-haspopup="true" aria-expanded="${G.ctxPop===v}">${inner}${noCaret?'':'<span class="cv" aria-hidden="true">▾</span>'}</button>`;
+// ━ Line width: four sizes on the line bar. On a narrow window they sit behind one button (popover 'width'),
+// and on phones (600px or less) in the Color popover, so the bar still fits.
+// The Transform slider sets anything in between (l.width, 1 = normal). Lanes have their own width handle.
+export const LINE_WIDTHS=[[1,'Normal'],[1.5,'Medium'],[2,'Thick'],[2.5,'Extra thick']];
+const wIc=v=>`<i class="wbar" style="height:${Math.round(v*4-1.5)}px"></i>`;
+const lwBtns=cur=>LINE_WIDTHS.map(([v,t])=>`<button class="${v===cur?'on':''}" data-act="lineW" data-v="${v}" title="${t} line" aria-label="${t} line" aria-pressed="${v===cur}">${wIc(v)}</button>`).join('');
+const widthH=cur=>`<div class="cseg lws" role="group" aria-label="Line width">${lwBtns(cur)}</div>`+pickH('width',wIc(Math.min(2.5,cur)),'Line width').replace('class="mk','class="mk lwp');
+// Line (straight from start to end) or Free (follows the finger): how the next line is drawn. Remembered on this device.
+try{ if(localStorage.getItem(DBNAME+'.lineShape')==='line') G.lineShape='line'; }catch(e){}
+export const isStraight=()=>G.lineShape==='line';
+const SHI=d=>`<svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const shapeH=()=>segH([['line',SHI('M2 12L18 2')+'<span class="cxn"> Line</span>','Line: straight from start to end'],['free',SHI('M2 11C6-2 11 16 18 3')+'<span class="cxn"> Free</span>','Free: follows your finger']],G.lineShape,'lineShape').replace('class="cseg"','class="cseg lsh"');
 export const teamPickH=t=>pickH('team',`<i class="cdot" style="background:${teamColor(t)}"></i><span class="ctn">${esc(G.settings.teams[t].name)}</span><b class="cta">${t}</b>`,'Team: '+G.settings.teams[t].name);
 export const ctxPopEl=document.createElement('div'); ctxPopEl.id='ctxPop'; ctxPopEl.setAttribute('role','group'); ctxPopEl.hidden=true; document.body.append(ctxPopEl);
 export function closePop(){ G.ctxPop=null; ctxPopEl.hidden=true; ctxPopEl.innerHTML=''; ctxEl.querySelectorAll('[data-act=ctxPop]').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); }); }
@@ -199,7 +211,8 @@ const row=(lab,html)=>`<div class="cpr"><b>${lab}</b><div class="cpv">${html}</d
 function popH(v,sel){ const o=sel&&sel.kind==='obj'?sel.o:null; if(o||v==='role'||v==='team'||v==='digit') return objPopH(v,o);
   const l=sel&&sel.kind==='line'?sel.l:null; // null while a line tool is picked (then it sets the next line)
   if(v==='kind') return `<div class="cph">Line type</div><div class="cpgrid">${LINE_KINDS.map(k=>`<button class="${k===l.kind?'on':''}" data-act="kind" data-v="${k}" aria-pressed="${k===l.kind}">${lineIcon(k,k===l.kind?'#fff':'#334155')}<span>${esc(KIND[k].label)}</span></button>`).join('')}</div>`;
-  if(v==='color') return `<div class="cph">Color</div>`+colorsH(l?l.color:G.lineColor);
+  if(v==='width') return `<div class="cph">Line width</div><div class="cseg lwbig">${lwBtns(l?l.width||1:G.lineWidth)}</div>`;
+  if(v==='color') return `<div class="cph">Color</div>`+colorsH(l?l.color:G.lineColor)+(KIND[l?l.kind:G.tool].wide?'':`<div class="cpnarrow cplw"><div class="cph">Line width</div><div class="cseg lwbig">${lwBtns(l?l.width||1:G.lineWidth)}</div></div>`);
   if(v==='end'){ const cur=l?endOf(l):G.stopEnd===true?'stop':G.stopEnd||'arrow'; return `<div class="cph">End of the line</div><div class="cplist">${ENDS.map(([e,ic,t])=>`<button class="${e===cur?'on':''}" data-act="endMode" data-v="${e}" aria-pressed="${e===cur}"><i>${ic}</i><span>${esc(t)}</span></button>`).join('')}</div>`; }
   if(v==='more'){ if(!l) return `<div class="cph">Shade</div>`+laneSegH(G.laneLook);
     const k=KIND[l.kind]; let h=`<div class="cph">More for this line</div>`;
@@ -237,6 +250,8 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctx .mk{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-width:40px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:#0f172a;white-space:nowrap;flex:0 0 auto;cursor:pointer}
 #ctx .mk svg{width:34px;height:14px}#ctx .mk .cv{font-size:10px;color:#64748b;margin-left:1px}
 #ctx .mk.mki{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff}#ctx .mk.mki .cv{color:#dbeafe}
+#ctx .wbar,#ctxPop .wbar{display:block;width:16px;border-radius:2px;background:currentColor}#ctx .lws{flex:0 0 auto}#ctx .lsh{flex:0 0 auto}#ctx .lsh button{gap:4px;white-space:nowrap}#ctx .lsh svg{flex:0 0 auto}#ctx .lws button{min-width:36px}#ctx .lwp{display:none}#ctxPop .lwbig button{min-width:52px;min-height:44px}#ctx .lws button,#ctxPop .lwbig button{display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:760px){#ctx .lws{display:none}#ctx .lwp{display:inline-flex}}
 #ctx .mk.open{box-shadow:0 0 0 2px #93c5fd}
 #ctx .cdot{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #94a3b8}
 #ctxPop{position:fixed;z-index:60;width:max-content;max-width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.25);padding:10px 12px 12px;font-size:14px}
@@ -254,7 +269,8 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctxPop .cpacts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:10px}
 #ctx .cta{display:none;font-weight:800}#ctx .cpal{font-size:17px;line-height:1}#ctx .crole{font-weight:800;min-width:14px;text-align:center}#ctx .ctn{max-width:110px;overflow:hidden;text-overflow:ellipsis}#ctx .cxw{display:contents}#ctx #ctxText{max-width:200px;font-size:16px}
 #ctxPop .cproles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;min-width:min(260px,calc(100vw - 40px))}#ctxPop .cproles button{min-height:40px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;font:inherit;font-weight:700;font-size:14px;color:inherit;cursor:pointer}#ctxPop .cproles button.on{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff}#ctxPop .cpnarrow{display:none}#ctxPop .cdot{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #94a3b8}
-@media (max-width:400px){#ctxPop .cpnarrow{display:flex}#ctx .ctn{display:none}#ctx .cta{display:inline}#ctx #ctxText{max-width:110px}#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
+@media (max-width:600px){#ctx .lwp{display:none}#ctxPop .cplw{display:block;margin-top:12px}#ctx .cxn:not(.cxw){display:none}}
+@media (max-width:400px){#ctxPop .cpnarrow:not(.cplw){display:flex}#ctx .ctn{display:none}#ctx .cta{display:inline}#ctx #ctxText{max-width:110px}#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
 document.head.append(cpCss);
 export function objColorsH(o){ return `<div class="swatches">${PAINT.map(c=>`<button class="sw ${o.color===c?'on':''}" data-act="oColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw" title="Any color" style="width:28px;height:28px"><input type="color" id="oPick" value="${o.color||'#1d4ed8'}"></label><button class="chip" data-act="oColor" data-v="" title="Back to the normal color">↺</button></div>`; }
 export function bindXSlider(){ ctxEl.querySelectorAll('.xr').forEach(r=>{ let pushed=false;

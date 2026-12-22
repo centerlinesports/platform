@@ -17,7 +17,7 @@
 // print, video, share) works unchanged; the copy is refreshed whenever the play changes
 // (drill.playSig is the play's drawing hash when it was copied).
 import { G } from './g.js';
-import { DBNAME } from './constants.js';
+import { DBNAME, isCarry } from './constants.js';
 import { ACT } from './actions.js';
 import { DRILL_KEYS, blankDrill, drillExtra, newDrill, newPlan, saveSettings, setDrillExtra } from './data.js';
 import { closeDrawer, isNarrow, resetEditor } from './files.js';
@@ -204,9 +204,9 @@ export function playMini(d,w=72,h=48,light=false){
   const turn=(x1-x0)<(y1-y0); // turn it so the offense goes up the picture
   const T=turn?(p=>[p.y-y0,x1-p.x]):(p=>[p.x-x0,p.y-y0]), vw=turn?y1-y0:x1-x0, vh=turn?x1-x0:y1-y0;
   const f=n=>Math.round(n*10)/10, ink=light?'#111':(M.ink||'#fff'), k=Math.max(vw,vh)/70;
-  const lines=d.lines.map(l=>{ const dash=l.kind==='pass'?`${f(3*k)} ${f(2.4*k)}`:l.kind==='back'?`${f(1.2*k)} ${f(2*k)}`:'';
+  const lines=d.lines.map(l=>{ const dash=l.kind==='pass'?`${f(3*k)} ${f(2.4*k)}`:l.kind==='back'||l.kind==='backpuck'?`${f(1.2*k)} ${f(2*k)}`:'';
     const c=l.color==='#111827'||(!light&&!M.ink&&l.color==='#ffffff')?ink:l.color;
-    return `<polyline points="${l.points.map(p=>T(p).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${f((l.kind==='carry'?2.6:1.8)*k)}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
+    return `<polyline points="${l.points.map(p=>T(p).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${f((isCarry(l.kind)?2.6:1.8)*k)}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
   const team=t=>(G.settings.teams[t]||G.settings.teams.A).color;
   const objs=d.objects.filter(o=>o.type==='player').map(o=>{ const [x,y]=T(o); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.3*k)}" fill="${team(o.team)}" stroke="${light?'#111':'#fff'}" stroke-width="${f(.7*k)}"/>`; }).join('');
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${f(vw)} ${f(vh)}" preserveAspectRatio="xMidYMid meet" style="background:${bg}" aria-hidden="true">${lines}${objs}</svg>`; }

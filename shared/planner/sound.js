@@ -32,7 +32,7 @@ export const SOUND_PACKS={
     whistles:[['tweet','Short ref tweet'],['pea','Coach’s pea whistle']],
     lines:{pass:{0:'@pass',1:'@recv'},bank:{0:'@pass',mid:'boards',1:'receive'},shot:{0:'@shot',1:'@net'},
       onetimer:{0:'@pass',mid:'oneTimer',1:'@net'},rebound:{0:'@shot',mid:'@deflect',1:'@after'},
-      carry:{every:[0.38,'tick'],stride:1},skate:{stride:1,1:'@end'},back:{stride:'back'}},
+      carry:{every:[0.38,'tick'],stride:1},skate:{stride:1,1:'@end'},back:{stride:'back'},backpuck:{every:[0.38,'tick'],stride:'back'}},
     demo:[['Short ref tweet (start a drill)',[['refTweet',0]]],['Long blast (stop play)',[['longBlast',0]]],['Two quick tweets (change drills, ⟲ Loop)',[['twoTweets',0]]],
       ['Pea whistle trill (coach’s whistle)',[['peaTrill',0]]],
       ['Tape-to-tape pass',[['pass',0],['receive',0.35]]],['Hard pass (long)',[['passHard',0],['receive',0.3]]],['Saucer pass (over a stick)',[['saucer',0],['saucerLand',0.42]]],
