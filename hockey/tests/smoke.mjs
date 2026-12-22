@@ -1346,6 +1346,26 @@ for (const dev of DEVICES) {
     ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
   });
 
+  await test(D, '✋ Signals: a clip for each, arrows on and off, the flat figure when a clip is missing, all of them offline', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const p = await openApp(ctx, APP + '?officials');
+    ok(await p.evaluate(async () => (await Promise.all(SIGNALS.map(s => fetch(sgUrl(s.id))))).every(r => r.ok)), 'a clip for every signal');
+    await p.evaluate(() => ACT.ofSignals());
+    ok(await p.evaluate(() => document.querySelectorAll('sg-clip').length === SIGNALS.length), 'all listed');
+    const state = await p.waitForFunction(() => { const e = document.querySelector('sg-clip'); return e.classList.contains('flat') ? 'flat' : e.v && e.v.currentTime > 1.2 && +e.lastChild.style.opacity === 1 ? 'arrows' : ''; }).then(h => h.jsonValue());
+    if (state === 'arrows') { // a browser without H.264 shows the flat figure
+      await p.click('[data-act=sgArrows]'); await p.waitForFunction(() => +document.querySelector('sg-clip').lastChild.style.opacity === 0);
+      ok(await p.evaluate(() => settings.sigArrows === false && /Off/.test(document.querySelector('[data-act=sgArrows]').textContent)), 'arrows off is remembered');
+      await p.click('sg-clip'); ok(await p.evaluate(() => document.querySelector('sg-clip').v.paused), 'a tap pauses');
+    }
+    await p.evaluate(() => { document.querySelector('sg-clip').v?.onerror(); }); ok(await p.evaluate(() => !!document.querySelector('sg-clip.flat .sgsvg')), 'flat figure when a clip fails');
+    if (!SOURCE) { // the unbuilt modules have no offline worker
+      ok(await p.evaluate(async () => { for (let i = 0; i < 60; i++) { if ((await Promise.all(SIGNALS.map(s => caches.match(sgUrl(s.id))))).every(Boolean)) return true; await new Promise(r => setTimeout(r, 500)); } }), 'all clips are kept');
+      await ctx.setOffline(true); await p.reload(); await p.waitForFunction(() => typeof plan !== 'undefined' && plan && navigator.serviceWorker.controller);
+      const off = await p.evaluate(async () => [document.title, await sgLoad('match').then(u => u.slice(0, 5))]); ok(off.join() === 'Hockey Officiating,blob:', 'opens and has the clips offline: ' + off);
+    }
+    ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
+  });
+
   await test(D, '👪 Team page: encrypted secret gist, families read it without a token, it follows the coach’s changes', async () => {
     const gists = new Map(); let n = 0;
     const fake = async route => {
