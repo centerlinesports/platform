@@ -19,8 +19,8 @@ const VB3_NETS=[['women',2.24,'Women and girls'],['men',2.43,'Men and boys'],['u
 export const vb3Net=()=>VB3_NETS.find(n=>n[0]===G.settings.netH)||VB3_NETS[0];
 const vb3Lines=()=>COURT_LINES[G.settings.lines]||COURT_LINES.indoor;
 export const vb3Beach=()=>G.settings.lines==='beach'||G.settings.court==='sand';
-// Ball size: a real ball is 21 cm across; drawn a little bigger so it reads from the stands.
-export const VB3_R=.16*M;
+// Ball size: a real ball is 65 to 67 cm around, 21 cm across, so its radius is 10.5 cm (as true to scale as the net and players).
+export const VB3_R=.105*M;
 
 SCENE3D.figure=v3FigureCourt;
 SCENE3D.jersey=o=>o.role==='L'?vbLibero(o.team):null; // the libero's contrasting jersey, as in the flat view (markup.js)
@@ -84,7 +84,7 @@ SCENE3D.ball=o=>{ const T=V3.T, g=new T.Group();
     const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; V3.vbBallMat=new T.MeshLambertMaterial({map:t}); }
   if(o&&o.type==='pucks'){ // a ball cart: a frame with a few balls in it
     g.add(v3Box(1.2*M,.05*M,.7*M,'#64748b',0,.9*M,0)); for(const [a,b] of [[-.55,-.3],[.55,-.3],[-.55,.3],[.55,.3]]) g.add(v3Rod([a*M,0,b*M],[a*M,.9*M,b*M],.02*M,'#64748b'));
-    for(const [a,b,c] of [[-.3,-.12,0],[0,.14,0],[.3,-.1,0],[-.15,.05,1],[.17,-.05,1]]){ const m=new T.Mesh(new T.SphereGeometry(VB3_R*.8,18,12),V3.vbBallMat); m.position.set(a*M,1.05*M+c*VB3_R*1.2,b*M); g.add(m); }
+    for(const [a,b,c] of [[-.3,-.12,0],[0,.14,0],[.3,-.1,0],[-.15,.05,1],[.17,-.05,1]]){ const m=new T.Mesh(new T.SphereGeometry(VB3_R,18,12),V3.vbBallMat); m.position.set(a*M,.92*M+VB3_R+c*VB3_R*1.5,b*M); g.add(m); }
     return g; }
   const m=new T.Mesh(new T.SphereGeometry(VB3_R,24,16),V3.vbBallMat); m.position.y=VB3_R; m.rotation.set(.4,.2,.7); g.add(m); g.userData.spin=m; return g; };
 

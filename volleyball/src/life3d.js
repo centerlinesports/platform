@@ -39,7 +39,7 @@ const vb3Keys=(u,rows)=>{ if(u<=rows[0][0]) return rows[0][1]; for(let i=1;i<row
 const VB3_PRE={shot:.8,serve:.8,pass:.55,set:.6,toss:.45,catch:.55,block:.7}, VB3_POST={shot:.75,serve:.8,pass:.45,set:.5,toss:.45,catch:1e9,block:.75};
 const vb3Scale=o=>v3Size()*(o.type==='coach'?.99:SCENE3D.gender(o)==='w'?.96:1.04);
 // Where the ball is met, for a player at p facing h: fwd and side in figure units, height in drill units.
-function vb3Contact(o,p,h,k){ const s=vb3Scale(o), coach=o.type==='coach', [f,r,y]={pass:[2.2,0,3.7],set:[.42,0,6.85],shot:[.8,.42,0],serve:[.85,.42,0],toss:[1.5,0,4.1],catch:[1.3,0,4.35]}[k];
+function vb3Contact(o,p,h,k){ const s=vb3Scale(o), coach=o.type==='coach', [f,r,y]={pass:[2.12,0,3.5],set:[.42,0,6.85],shot:[.8,.42,0],serve:[.85,.42,0],toss:[1.5,0,4.1],catch:[1.3,0,4.35]}[k];
   const hgt=k==='shot'?Math.max(7.15*s,coach&&Math.abs(p.x-VB3_NETX)>4*M?0:(vb3Net()[1]+(SCENE3D.gender(o)==='w'?.48:.58))*M):k==='serve'?7.15*s+(coach?0:.24*M):y*s;
   return {x:p.x+(Math.cos(h)*f-Math.sin(h)*r)*s,y:p.y+(Math.sin(h)*f+Math.cos(h)*r)*s,h:hgt}; }
 let vb3P=null;
@@ -167,9 +167,9 @@ function vb3Hands(e){ const q=e.P.act, u=e.P.u, S=e.g.scale.x, T=V3.T, h=e.P.h, 
   const carry=(c,w)=>{ for(const i of [0,1]) v3AthReach(e,i,pt(c,-.12*S,-.35*R,(i?1:-1)*R*.98),w,[-.35,-.8,.7]); };
   if(!q){ if(e.P.held) carry(vb3Contact(e.o,e.o,h,'toss'),1); }
   else if(q.k==='pass'){ // forearms together under the ball, hands past it
-    const w=vb3Sm(-.36,-.12,u)*(1-vb3Sm(.16,.38,u)), up=.5*vb3Sm(-.04,.14,u)-.35*(1-vb3Sm(-.2,0,u)); for(const i of [0,1]){ v3AthReach(e,i,pt(q.C,.12*S,(-1.38+up)*S,(i?.1:-.1)*S),w,[-.1,-1,.15]); wrist(i,-.35*w); e.hands[i].rotation.y=(i?-1:1)*.9*w; } }
+    const w=vb3Sm(-.36,-.12,u)*(1-vb3Sm(.16,.38,u)), up=.5*vb3Sm(-.04,.14,u)-.35*(1-vb3Sm(-.2,0,u)); for(const i of [0,1]){ v3AthReach(e,i,pt(q.C,.2*S,(-1.18+up)*S,(i?.1:-.1)*S),w,[-.1,-1,.15]); wrist(i,-.35*w); e.hands[i].rotation.y=(i?-1:1)*.9*w; } }
   else if(q.k==='set'){ // both hands at the ball, elbows out, then a full extension the way it goes
-    const w=vb3Sm(-.42,-.16,u)*(1-vb3Sm(.24,.46,u)), a=vb3Sm(0,.13,u), f=q.e.back?-.5:.35, wait=vb3Sm(-.12,-.3,u); for(const i of [0,1]){ const s=i?1:-1; v3AthReach(e,i,pt(q.C,-.3*R+f*a*S,(-.45*R)-.12*S*wait+.42*a*S,s*(R*.93+.08*a*S)),w,[.45,-.55,.95]); wrist(i,(-.75+1.0*a)*w); e.hands[i].rotation.x=(i?-1:1)*-.15*w; } e.neck.rotation.z+=.25*w; }
+    const w=vb3Sm(-.42,-.16,u)*(1-vb3Sm(.24,.46,u)), a=vb3Sm(0,.13,u), f=q.e.back?-.5:.35, wait=vb3Sm(-.12,-.3,u); for(const i of [0,1]){ const s=i?1:-1; v3AthReach(e,i,pt(q.C,-.3*R+f*a*S,(-.45*R)-.12*S*wait+.42*a*S,s*(R*.84+.08*a*S)),w,[.45,-.55,.95]); wrist(i,(-.75+1.0*a)*w); e.hands[i].rotation.x=(i?-1:1)*-.15*w; } e.neck.rotation.z+=.25*w; }
   else if(q.k==='shot'||q.k==='serve'){ // the hitting arm: hand back by the ear, elbow high, then through the top of the ball
     const load=vb3Sm(q.k==='shot'?-.32:-.5,q.k==='shot'?-.17:-.25,u)*(1-vb3Sm(-.09,-.03,u)); if(load>.01){ const c=chest(-.62,1.5,.95); v3AthReach(e,1,c,load,[-.25,.5,1]); wrist(1,.5*load); }
     const hit=vb3Sm(-.09,-.015,u)*(1-vb3Sm(.02,.1,u)); if(hit>.01) v3AthReach(e,1,pt(q.C,-.8*R,.35*R,0),hit,[-.2,.4,1]); if(u>-.05) wrist(1,-1.0*vb3Sm(-.02,.07,u)*(1-vb3Sm(.2,.4,u)));
