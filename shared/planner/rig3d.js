@@ -24,7 +24,11 @@ import { V3, v3Clamp, v3Label, v3Mat, v3RR, v3Shadow, v3Size, v3SubName, v3X, v3
 
 export const LOOKS3D=['game','lifelike','detailed','simple'], LOOK3D_NAMES={game:'Game',lifelike:'Lifelike',detailed:'Detailed',simple:'Simple'};
 // 🎮 Game is the default (mockup); it falls back to Lifelike if its model can't load, Lifelike to Detailed.
-export const v3Look=()=>{ let l=G.settings.look3d; if(!LOOKS3D.includes(l)) l='game'; if(l==='game'&&V3.hdFailed) l='lifelike'; if(l==='lifelike'&&V3.modelFailed) l='detailed'; return l; };
+// A pack with its own figures (SCENE3D.figure) lists its looks in SCENE3D.looks: football and basketball
+// have ['lifelike','simple'] (athlete3d.js); one with none only has its simple figure.
+export const v3Looks=()=>SCENE3D.looks||(SCENE3D.figure?['simple']:LOOKS3D);
+export const v3Look=()=>{ const L=v3Looks(); let l=G.settings.look3d; if(!L.includes(l)) l=L[0]; if(SCENE3D.figure) return l==='lifelike'&&V3.athFailed?'simple':l;
+  if(l==='game'&&V3.hdFailed) l='lifelike'; if(l==='lifelike'&&V3.modelFailed) l='detailed'; return l; };
 export const v3Fx=()=>G.settings.fx3d!==false;
 // The model file sits beside three.js in /shared/vendor/.
 const v3ModelUrl=()=>new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/models/athlete.glb',location.href).href;

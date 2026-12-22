@@ -43,7 +43,10 @@ export function setOfficials(on){ if(on===ofOn()) return; G.settings.officials=!
   const last=G.db.plans.find(p=>p.id===(on?G.settings.ofLast:G.settings.teamLast)&&!p.book&&!!p.officials===!!on);
   if(!G.plan.book) G.settings[on?'teamLast':'ofLast']=G.plan.id; saveSettings();
   ofGo(last||G.db.plans.find(p=>!p.book&&!!p.officials===!!on)||(on?ofMakePlan('ofClinic'):G.db.plans.find(p=>!p.officials)));
-  renderAll(); toast(on?'🦓 Officials mode is on':'🏒 Back to team practices'); }
+  renderAll(); toast(on?'Officials mode is on':'🏒 Back to team practices'); }
+// The Hockey Officiating logo: an official's striped sweater with the referee's orange armbands. The outline takes the text color.
+let ofLogoN=0;
+export function ofLogo(px){ const id='ofl'+(++ofLogoN); return `<svg width="${px}" height="${px}" style="vertical-align:-.25em;flex:none" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="${id}"><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z"/></clipPath><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z" fill="#fff"/><g clip-path="url(#${id})" fill="none"><path d="M20.6 6V57M26.3 6V57M32 6V57M37.7 6V57M43.4 6V57" stroke="#0b1f3a" stroke-width="2.9"/><path d="M4 23.5L19 28M60 23.5L45 28" stroke="#f97316" stroke-width="5.4"/><path d="M0 32.6L17 37.4M64 32.6L47 37.4M0 40L15 44M64 40L49 44" stroke="#0b1f3a" stroke-width="2.6"/></g><path d="M23 9L14 12.5Q11 14 10 17L3.5 43L13 46L18.5 27V55H45.5V27L51 46L60.5 43L54 17Q53 14 50 12.5L41 9Q32 16 23 9Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 9Q32 19 41 9" fill="none" stroke="#4fa8d8" stroke-width="3.2" stroke-linecap="round"/></svg>`; }
 let ofBooted=false;
 G.hooks.pre.push(()=>{ const on=ofOn(); document.body.classList.toggle('offmode',on); if(!on||!G.db) return;
   // Officials have no Playbook, and the referee, linesperson and Faceoff tools are not extras for them.
@@ -53,19 +56,19 @@ G.hooks.pre.push(()=>{ const on=ofOn(); document.body.classList.toggle('offmode'
 const ofNewPlan0=ACT.newPlanMenu;
 ACT.newPlanMenu=b=>{ if(!ofOn()){ ofNewPlan0(b); return; }
   openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="ofBlank"><b>Blank plan</b><span>One empty drill</span></button>
-   ${OFFICIAL_PLANS.map(t=>`<button class="btn" data-act="ofPlan" data-v="${t.id}"><b>${t.train?'🙋':'🦓'} ${esc(t.name)}</b><span>${esc(t.note)} · ${ofMins(t)} min</span></button>`).join('')}</div>
+   ${OFFICIAL_PLANS.map(t=>`<button class="btn" data-act="ofPlan" data-v="${t.id}"><b>${t.train?'🙋':ofLogo(18)} ${esc(t.name)}</b><span>${esc(t.note)} · ${ofMins(t)} min</span></button>`).join('')}</div>
    <p class="note">Every drill is drawn and animated. Change anything you like, or add more from the 📚 Library.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); };
 ACT.ofPlan=b=>{ closeModal(); ofGo(ofMakePlan(b.dataset.v)); renderAll(); if(G.plan.ofTrain) ofTrainStart(); };
 ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1',10,'']]}); p.officials=true; G.db.plans.push(p); closeModal(); ofGo(p); renderAll(); };
 ACT.ofMode=b=>{ setOfficials(b.dataset.v==='on'); const s=$('#ofSet'); if(s) s.outerHTML=ofSetH(); };
 
 /* ---------------- panel and settings ---------------- */
-const ofSetH=()=>`<div class="hkrk" id="ofSet"><span>Who is this for?</span><div class="pbseg">${[['off','🏒 Teams'],['on','🦓 Officials']].map(([v,l])=>`<button class="${(v==='on')===ofOn()?'on':''}" data-act="ofMode" data-v="${v}" aria-pressed="${(v==='on')===ofOn()}">${l}</button>`).join('')}</div><small>Officials get their own drills, plans, signals and make-the-call practice. Your team plans stay put and come back when you switch.</small></div>`;
+const ofSetH=()=>`<div class="hkrk" id="ofSet"><span>Who is this for?</span><div class="pbseg">${[['off','🏒 Teams'],['on',ofLogo(18)+' Officials']].map(([v,l])=>`<button class="${(v==='on')===ofOn()?'on':''}" data-act="ofMode" data-v="${v}" aria-pressed="${(v==='on')===ofOn()}">${l}</button>`).join('')}</div><small>Officials get their own drills, plans, signals and make-the-call practice. Your team plans stay put and come back when you switch.</small></div>`;
 G.hooks.settings.push(()=>{ const t=$('#rinkTiles'); if(t&&!$('#ofSet')) t.insertAdjacentHTML('beforebegin',ofSetH()); });
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
-  bar.hidden=!ofOn(); $('#title2').textContent=ofOn()?'🦓 Officials Plans':'🏒 Hockey Plans';
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>🦓 Officials mode</b><button class="sm" data-act="ofMode" data-v="off">🏒 Teams</button></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button></div>`;
+  bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officials Plans':'🏒 Hockey Plans'; }
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Officials mode</b><button class="sm" data-act="ofMode" data-v="off">🏒 Teams</button></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button></div>`;
   // Each mode lists its own plans.
   let n=0; document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; if(!hide) n++; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);

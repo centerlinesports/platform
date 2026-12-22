@@ -14,34 +14,18 @@
 //   Sticks    - a two-part stick whose lower shaft flexes on slap shots and one-timers; wrist,
 //               snap and slap shots and one-timers each have their own motion (rig3d.js v3Upper),
 //               and the player a pass goes to reaches out and cushions it.
-//   Quality   - settings.q3d auto/high/medium/low: pixel ratio, shadow map, ice mirror, texture
-//               size, skate marks and spray. Auto picks Medium on phones.
+//   The painter's pieces are shared with the other sports (uniform3d.js), and so is Quality (quality3d.js).
 import { G } from './g.js';
 import { at } from './geometry.js';
 import { SCENE3D } from 'sport/sport.js';
 import { rosterOf } from './state.js';
-import { textOn } from './util.js';
 import { GEAR3D } from './gear3d.js';
 import { MITTS3D } from './mitts3d.js';
 import { PADS3D } from './pads3d.js';
 import { V3, v3Clamp, v3Shadow, v3Stride } from './view3d.js';
+import { v3QV } from './quality3d.js';
+import { v3Arch, v3Colors, v3RoughMap, v3Weave } from './uniform3d.js';
 import { PART, hash, v3Kit, v3Part, v3Reach, v3RigEntry, v3RigLabel, v3ScoreDraw, v3Std } from './rig3d.js';
-
-/* ---- ⚙︎ Quality ---- */
-export const Q3D=['auto','high','medium','low'], Q3D_NAMES={auto:'Auto',high:'High',medium:'Medium',low:'Low'};
-const QV={high:{dpr:2,shadow:4096,mirror:.5,tex:1024,gear:1024,marks:8,every:2,spray:1,weave:true},
-  medium:{dpr:1.5,shadow:2048,mirror:.35,tex:1024,gear:512,marks:5,every:4,spray:.7,weave:false},
-  low:{dpr:1,shadow:1024,mirror:0,tex:512,gear:512,marks:0,every:0,spray:.4,weave:false}};
-export function v3Q(){ const q=G.settings.q3d; if(QV[q]) return q; return Math.min(screen.width||innerWidth,screen.height||innerHeight)<600?'medium':'high'; }
-export const v3QV=()=>QV[v3Q()];
-// Apply the quality to the renderer, the sun's shadow map and the ice mirror (after v3FxApply).
-export function v3QApply(){ if(!V3.R) return; const q=v3QV(), fx=G.settings.fx3d!==false;
-  V3.R.setPixelRatio(Math.min(q.dpr,window.devicePixelRatio||1));
-  const sh=V3.sun.shadow, w=innerWidth>900?q.shadow:Math.min(q.shadow,2048); if(sh.mapSize.x!==w){ sh.mapSize.set(w,w/2); if(sh.map){ sh.map.dispose(); sh.map=null; } }
-  if(V3.mirror){ if(q.mirror){ const rs=Math.min(2,devicePixelRatio||1)*q.mirror; V3.mirror.getRenderTarget().setSize(Math.round(innerWidth*rs),Math.round(innerHeight*rs)); }
-    V3.mirror.visible=fx&&!!q.mirror&&(SCENE3D.mirror?SCENE3D.mirror():true); /* a pack can turn the reflection off (grass, sand), as in v3FxApply */ const m=V3.ice.material, see=V3.mirror.visible; if(m.transparent!==see){ m.transparent=see; m.opacity=see?.86:1; m.needsUpdate=true; } }
-  if(V3.marks) V3.marks.mesh.visible=!!q.marks;
-  V3.dirty=true; }
 
 /* ---- the model ---- */
 const hdUrl=()=>new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/models/athlete-hd.glb',location.href).href;
@@ -68,13 +52,7 @@ function v3HdGeo(k,face,bare){ const T=V3.T, M=V3.hd, key=[k.skin,k.helmet,k.glo
 
 // The visor, and with bare the shell, its vents and its chin strap (and the block eyes: gear3d.js draws better ones).
 const v3OldLid=(q,x,y,bare)=>q===PART.visor||(bare&&(q===PART.helmet||(q===PART.dark&&y>5.2&&(x<.28||y>5.5))));
-/* ---- uniform colors and the painted texture ---- */
-const hex=c=>{ c=String(c||'#888888').replace('#',''); if(c.length===3) c=c.split('').map(x=>x+x).join(''); const n=parseInt(c,16)||0; return [n>>16&255,n>>8&255,n&255]; };
-const mix=(a,b,t)=>{ const A=hex(a), B=hex(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); };
-export function v3Colors(k,o){ const t=(G.settings.teams||{})[o.team]||{}, main=k.jersey, dark=textOn(main)==='#fff';
-  const second=t.color2||(dark?'#ffffff':'#0f172a'), third=mix(main,'#000000',dark?.45:.62);
-  const home=(G.settings.teams||{}).A||{};
-  return {main,second,third,pants:dark?mix(main,'#000000',.62):'#141a26',name:second,team:(t.name||'C').trim(),word:String((k.coach?home.word||home.name:t.word||t.name)||'').trim().toUpperCase().slice(0,14)}; }
+/* ---- the painted texture ---- */
 // Texture layout (make-athlete-hd.mjs): body u 0-.875 v 0-.6 (front seam at u 0, the back's middle
 // at .4375), sleeves v .62-.80, socks v .81-.90, breezers v .91-.995 (left leg u 0-.4375, right
 // .4375-.875), visor u .885-.985 v .02-.12, helmet shell u .885-.985 v .14-.3. Drawn on a 1024
@@ -105,12 +83,7 @@ function v3GameTex(k,o,C,S){ const T=V3.T, cv=document.createElement('canvas'); 
     x.save(); x.beginPath(); x.rect(0,0,W,614); x.clip();
     // 🏫 A school or team name across the chest (Settings → Teams → 3D jerseys), else the crest.
     if(C.word){ const n=C.word.length, fs=n<=5?92:n<=8?76:n<=11?62:52;
-      for(const cx of [0,W]){ x.save(); x.translate(cx,132); x.scale(.65,1); x.font=`900 ${fs}px "Arial Black",Impact,Helvetica,Arial,sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.lineJoin='round';
-        // a gentle arch: each letter set on a wide circle
-        const tw=Math.min(x.measureText(C.word).width,620), R=900; let a0=-tw/2/R; const ws=[...C.word].map(ch=>x.measureText(ch).width), sum=ws.reduce((p,q)=>p+q,0), k2=tw/sum;
-        x.lineWidth=18; for(const pass of [0,1]){ let a=a0; [...C.word].forEach((ch,i)=>{ const w=ws[i]*k2, m=a+w/2/R; x.save(); x.translate(Math.sin(m)*R,R-Math.cos(m)*R); x.rotate(m); x.scale(k2,1);
-          if(pass===0){ x.strokeStyle=C.third; x.strokeText(ch,0,0); } else { x.fillStyle=C.second; x.fillText(ch,0,0); } x.restore(); a+=w/R; }); }
-        x.restore(); } }
+      for(const cx of [0,W]) v3Arch(x,C.word,cx,132,{size:fs,fill:C.second,edge:C.third,sx:.65}); }
     else for(const cx of [0,W]){ x.save(); x.translate(cx,282); x.scale(.65,1); x.fillStyle=C.second; x.beginPath(); x.arc(0,0,92,0,7); x.fill(); x.fillStyle=C.third; x.beginPath(); x.arc(0,0,80,0,7); x.fill();
       x.fillStyle=C.main; x.beginPath(); x.arc(0,0,70,0,7); x.fill(); x.fillStyle=C.second; x.font='900 104px "Arial Black",Impact,Helvetica,Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText((C.team[0]||'C').toUpperCase(),0,8); x.restore(); }
     x.restore(); }
@@ -131,13 +104,7 @@ function v3GameTex(k,o,C,S){ const T=V3.T, cv=document.createElement('canvas'); 
   const vg=x.createLinearGradient(0,20,0,123); vg.addColorStop(0,'#0b1220'); vg.addColorStop(.42,'#334155'); vg.addColorStop(.52,'#a5b4c8'); vg.addColorStop(.6,'#1e293b'); vg.addColorStop(1,'#0b1220'); x.fillStyle=vg; x.fillRect(900,14,116,116);
   const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.flipY=false; t.anisotropy=4; return t; }
 // Shared maps: roughness per region (cloth matte, helmet glossy, visor glassy) and a knit normal map.
-function v3RoughTex(){ if(V3.roughT) return V3.roughT; const cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d');
-  const g=v=>`rgb(0,${Math.round(v*255)},0)`; x.fillStyle=g(.55); x.fillRect(0,0,64,64); x.fillStyle=g(.86); x.fillRect(0,0,56,64); x.fillStyle=g(.08); x.fillRect(56,0,8,8); x.fillStyle=g(.28); x.fillRect(57,9,7,11);
-  const t=new V3.T.CanvasTexture(cv); t.flipY=false; return V3.roughT=t; }
-function v3Weave(){ if(V3.weave) return V3.weave; const N=64, cv=document.createElement('canvas'); cv.width=cv.height=N; const x=cv.getContext('2d'), d=x.createImageData(N,N), w=Math.PI*2*4/N;
-  for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const dx=Math.cos(i*w)*Math.sin(j*w)*1.2, dy=Math.sin(i*w)*Math.cos(j*w)*1.2, l=Math.hypot(dx,dy,1), o=(j*N+i)*4;
-    d.data[o]=(-dx/l*.5+.5)*255; d.data[o+1]=(-dy/l*.5+.5)*255; d.data[o+2]=(1/l*.5+.5)*255; d.data[o+3]=255; }
-  x.putImageData(d,0,0); const t=new V3.T.CanvasTexture(cv); t.wrapS=t.wrapT=1000; t.repeat.set(70,70); t.channel=1; return V3.weave=t; }
+const v3RoughTex=()=>v3RoughMap('hockey',.55,[[0,0,.875,1,.86],[.875,0,1,.125,.08],[.89,.14,1,.313,.28]]);
 function v3GameMat(k,o,C){ const T=V3.T, q=v3QV(), m=new T.MeshStandardMaterial({map:v3GameTex(k,o,C,q.tex),vertexColors:true,roughness:1,roughnessMap:v3RoughTex()});
   if(q.weave){ m.normalMap=v3Weave(); m.normalScale.set(.35,.35); }
   return m; }

@@ -904,7 +904,7 @@ Details:
 | **Roster** | One player per line, jersey number first (`17 Jake Smith`) |
 | **Player labels** | Position (F1), Jersey number, Number + position (17F, 4D), or any of them with the first name below the player |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
-| **Who is this for?** | **🏒 Teams** (default) or **🦓 Officials**. See [Officials mode](#20-officials-mode-referees-and-linespersons). |
+| **Who is this for?** | **🏒 Teams** (default) or **Officials** (the striped sweater). See [Officials mode](#20-officials-mode-referees-and-linespersons). |
 | **Rink size** | **NHL · 200 × 85 ft** (default) or **International (IIHF) · 60 × 30 m**. Drills stretch to fit. See [Rink size](#rink-size-nhl-or-international). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
 | **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, **Star badge**, **Sticks & ribbon**, or **My image** (upload your own logo), with your own colors. See [Center ice](#center-ice). |
@@ -1239,7 +1239,7 @@ The Playbook saves, syncs between devices, exports and keeps version history lik
 The same planner, for people who officiate. The rink, animation, 3D view, Run practice, printing and backups work the same way.
 
 ### Turn it on
-**⚙︎ Settings → 🏒 Look → Who is this for? → 🦓 Officials**. Or open `centerlinesports.app/hockey/hockey.html?officials`, a handy link to send to an officiating group.
+**⚙︎ Settings → 🏒 Look → Who is this for? → Officials** (the striped sweater). Or open `centerlinesports.app/hockey/hockey.html?officials`, a handy link to send to an officiating group.
 
 - The **☰ Plans** panel starts with an **Officials** box: **🙋 Icing calls**, **🙋 Offside calls** and **✋ Signals**.
 - Officials' plans and team plans are listed separately. **🏒 Teams** in that box switches back, and your team plans are where you left them.
