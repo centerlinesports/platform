@@ -362,7 +362,7 @@ const G = {};
 // The court drawing is in markup.js and the volleyball-only controls are in ui.js.
 
 /* ================= sport pack: volleyball ================= */
-const APP_VERSION='2026.12.21.16';
+const APP_VERSION='2026.12.21.17';
 // id names the saved data (IndexedDB 'volleyballPlanner', localStorage 'volleyballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // The drawing is 24 × 13 meters, 200 units long (the length every planner uses), so M units per
@@ -3475,6 +3475,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.21.17',items:()=>[
+    '📖 How it works: ⋯ → 💬 Help → 📖 How it works has short picture guides, one tab each: 📤 sending a practice to your team (link, team page, PDF, video; players need no app or account), 💾 where your plans live and how not to lose them, 🔄 the ways to sync, 📵 what works with no signal at practice, ✨ AI choices and who pays, and 👪 what parents can see. ⋯ → 🔗 Share → How sending works, and “How does sending work?” in the Share plan and Parent & player windows, open the sending page.']},
   {v:'2026.12.21.16',items:()=>[
     '🔄 Sync has two tabs in ⚙︎ Settings → 💾 Data & sync. 🟢 Simple needs no account: 🔢 a sync code you type on each device (coming soon), ☁️ save a sync file to iCloud Drive and open it on the other device, or 📁 export and import a file. 🛠 Advanced has GitHub sync, as before.']},
   {v:'2026.12.21.15',items:()=>[
@@ -3755,7 +3757,7 @@ const PAGES=()=>[
   lead:'<b>Players need nothing extra.</b> No app to install and no account. It opens on any iPhone, iPad, Android, Mac or PC, in the browser they already have.',
   cards:[
    {ic:'🔗',t:'Plan link',rows:[['Best for','One practice, sent in a text or email.'],['Players see',`Every drill drawn and playing on the ${TERM.surface}. They can keep a copy.`]],net:`${ON} the first time ${OFF} after that`,act:'sharePlan',btn:'Share plan link'},
-   {ic:'👪',t:'Team page',rows:[['Best for','The whole season, with one link families can bookmark.'],['Players see','The practices you tick, plus your message. It updates itself when you sync.']],net:`${ON} for new practices ${OFF} shows the last one`,note:'Needs 🔄 Sync turned on.',act:'parentLink',edit:1,btn:'Parent & player link'},
+   {ic:'👪',t:'Team page',rows:[['Best for','The whole season, with one link families can bookmark.'],['Players see','The practices you tick, plus your message. It updates itself when you sync.']],net:`${ON} for new practices ${OFF} shows the last one`,note:'Needs 🐙 GitHub sync (Settings → Data & sync → Advanced).',act:'parentLink',edit:1,btn:'Parent & player link'},
    {ic:'📄',t:'PDF',rows:[['Best for','Printing, or families who like paper.'],['Players see','Every drill as a picture, with your notes. It does not move.']],net:`${OFF} once they have it`,act:'sendTeam',v:'pdf',btn:'Send as PDF'},
    {ic:'🎬',t:'Video',rows:[['Best for','Showing the whole practice in motion.'],['Players see','One video: a title card, then each drill’s name and the drill playing. It plays in Photos or any video app.']],net:`${OFF} once they have it`,act:'sendTeam',v:'video',btn:'Send as video'}],
   soon:'<b>📤 Send to team</b> (⋯ → 🔗 Share → Send to team) does Link, PDF or Video in one window, then opens your phone’s share sheet.',soonAct:'sendTeam',soonBtn:'📤 Send to team',
@@ -3765,19 +3767,19 @@ const PAGES=()=>[
   lead:'<b>Your plans are saved on this device, in this browser.</b> There is no Center Line Sports server holding them, so a backup or Sync is what keeps them safe.',
   cards:[
    {ic:'⬆︎',t:'Back up',rows:[['How','⋯ → Backup & import → Export all plans. It saves one file you can keep anywhere.'],['Reminder','Every 7 days (change it in Settings). On a Mac or PC it can save the backup by itself.']],net:OFF,act:'exportAll',edit:1,btn:'Export all plans'},
-   {ic:'🔄',t:'Sync',rows:[['What','The same plans on your iPhone, iPad and computer, through your own free GitHub account.'],['Safe','Encrypted. Only your devices have the key.']],net:ON,act:'guide',v:'sync',btn:'How Sync works'},
+   {ic:'🔄',t:'Sync',rows:[['What','The same plans on your iPhone, iPad and computer. Easiest: a 🔢 sync code, no account.'],['Safe','Encrypted on your device before it leaves.']],net:ON,act:'guide',v:'sync',btn:'How Sync works'},
    {ic:'⚠️',t:'Ways plans get lost',rows:[['Private window','A private or incognito window forgets everything when it closes.'],['Clearing data','Clearing history or website data removes them. So does a new phone, until you import or sync.']]},
    {ic:'📱',t:'iPhone and iPad',rows:[['Two places','Safari and the Home Screen app keep separate plans.'],['Move them','Export in Safari, then import in the Home Screen app. Or turn on Sync in both.']]}],
   tip:'<b>Habit that saves a season:</b> export a backup after each big planning session, and keep the file in iCloud Drive, Google Drive or email.'},
  {id:'sync',ic:'🔄',tab:'Sync',title:'Sync on all your devices',
-  pic:pic('Your phone, tablet and computer sync through an encrypted file on your own GitHub',gPhone(8)+gTwo(36,104)+gCloud(112)+gTwo(180,236)+gTablet(244)+gLaptop(282,20)),
-  lead:'<b>Sync keeps the same plans on every device you coach from.</b> It uses a free GitHub account of your own. Plans are encrypted, and only your devices have the key.',
+  pic:pic('Your phone, tablet and computer share the same plans, encrypted',gPhone(8)+gTwo(36,104)+gCloud(112)+gTwo(180,236)+gTablet(244)+gLaptop(282,20)),
+  lead:'<b>Sync keeps the same plans on every device you coach from.</b> Pick a way in ⚙︎ Settings → 💾 Data & sync. Plans are encrypted on your device before they leave it.',
   cards:[
-   {ic:'1',t:'Make a GitHub token',rows:[['Where','Settings → Data & sync. Tap Generate new token on GitHub.'],['Allow','Account permissions → Gists: Read and write. Copy the token.']],net:ON},
-   {ic:'2',t:'Turn on sync',rows:[['Here','Paste the token and tap Turn on sync. Your plans upload, encrypted.']],net:ON,act:'openSync',edit:1,btn:'Open Data & sync'},
-   {ic:'3',t:'Add your other devices',rows:[['Setup link','Tap Copy setup link and open it on your iPad or computer (AirDrop, Notes or email to yourself).'],['Keep it private','The link is your key: don’t post it.']]},
-   {ic:'4',t:'Then it runs by itself',rows:[['When','After you change a plan, and when the app opens.'],['No signal','Keep working. Changes sync the next time you’re online.']],net:`${ON} to sync ${OFF} to plan`}],
-  tip:'<b>Sync also powers the 👪 team page:</b> it updates after each sync, so families always see your latest practices.'},
+   {ic:'🔢',t:'Sync code (easiest)',rows:[['How','Tap Start a sync code on your first device. On the others, tap I have a code and type it.'],['Good to know','Automatic, no account. One code works in every Center Line planner. If it says Coming soon, use iCloud Drive or Manual for now.']],net:`${ON} to sync ${OFF} to plan`,act:'openSync',edit:1,btn:'Open Data & sync'},
+   {ic:'☁️',t:'iCloud Drive',rows:[['How','Save to iCloud Drive on one device, then Open from iCloud Drive on the other.'],['Good to know','You tap to save. Each save is also a backup.']],net:ON},
+   {ic:'📁',t:'Manual',rows:[['How','Export all plans, AirDrop or email the file, then Import plans on the other device.'],['Good to know','No account. AirDrop works with no signal.']],net:OFF},
+   {ic:'🐙',t:'GitHub (Advanced)',rows:[['How','Automatic, with a free GitHub account of your own.'],['Good to know','Needed for the 👪 team page, which updates after each sync.']],net:ON}],
+  tip:'<b>Keep your sync code to yourself:</b> anyone with it can see and change your synced plans. Changes made with no signal sync the next time you’re online.'},
  {id:'rink',ic:'📵',tab:'No signal',title:`At the ${TERM.surface} with no signal`,
   pic:pic(`The planner works on the ${TERM.surface} with no signal`,gCoach(10)+gRink(70,10,180,50)+gNoSig(290,34)),
   lead:'<b>After the first visit, the planner opens with no internet.</b> Open it once on Wi‑Fi (and once after each update) and it is ready wherever you are.',
