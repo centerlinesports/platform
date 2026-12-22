@@ -389,6 +389,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.15',items:()=>[
+    ...(SPORT.id==='hockey'?['⛸ Backward skating is now drawn as C-cuts, like on USA Hockey\'s officiating sheets. New: Back + puck, the same line with small puck dots, for skating backward with the puck. Your saved drills show the new look by themselves.']:[]),
+    '╱ Line or Free: pick Line at the start of the line bar and your next lines are perfectly straight, or Free to draw them by hand as before. The app remembers your pick.',
+    '━ Line width on the line bar: four buttons beside Color, from normal to extra thick, for the next line you draw or the one you selected. On a phone they are inside Color.']},
   {v:'2026.12.22.14',only:'hockey',items:()=>[
     '🎬 <b>Officiating videos.</b> Hockey Officiating has its own short videos with a voice: getting started, icing and offside calls, Show me the call, adding your own call, working with 2, 3 and 4 officials, the signals and the rulebook quiz. Tap <b>🎬 Videos</b> in the Hockey Officiating box.']},
   {v:'2026.12.22.13',items:()=>[

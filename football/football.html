@@ -363,7 +363,7 @@ const G = {};
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-const APP_VERSION='2026.12.22.13';
+const APP_VERSION='2026.12.22.15';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -1514,7 +1514,7 @@ G.settings=loadSettings();
 G.db=null, G.plan=null, G.drill=null;
 G.editMode=!G.settings.pwHash, G.run=null;
 const canEdit=()=>G.editMode&&!G.run;
-G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind=GEAR[0][0], G.playerRole=ROLES[0], G.team='A', G.lineColor='#111827', G.curStep=1, G.stopEnd='arrow', G.laneLook={solid:false,op:.45};
+G.numDigit=1, G.netDir='auto', G.netMini=false, G.clip=null, G.puckKind='puck', G.paintColor='#dc2626', G.xMode='rotate', G.tool='select', G.gearKind=GEAR[0][0], G.playerRole=ROLES[0], G.team='A', G.lineColor='#111827', G.lineWidth=1, G.lineShape='free', G.curStep=1, G.stopEnd='arrow', G.laneLook={solid:false,op:.45};
 G.selection=null, G.drawing=null, G.drag=null, G.lastCenterTap=null;
 G.undoStack=[], G.redoStack=[];
 G.rot=0, G.cam='flat', G.zoom=null;
@@ -2268,9 +2268,9 @@ function renderCtx(){
     if(end) h+=`<span class="cxn cxw">${end}</span>`;
     h+=pickH('more',`⋯<span class="cxn"> More</span>`,'More for this '+OBJ_NAMES[o.type].toLowerCase(),false,true)+`<button class="btn danger cxn" data-act="del">🗑 Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l, k=KIND[l.kind]; // compact: Type ▾ Color ▾ Step End ▾ ⋯ More (cpopH below)
-    h=`<span class="clab cxn">Line</span>`+pickH('kind',lineIcon(l.kind,'#fff'),'Line type: '+k.label,true)+pickH('color',`<i class="cdot" style="background:${l.color}"></i>`,'Color: '+cname(l.color))+stepH(l.step)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(endOf(l)),'End: '+endName(endOf(l))))+pickH('more',`⋯<span class="cxn"> More</span>`,'More for this line',false,true)+`<button class="btn danger cxn" data-act="del">🗑 Delete</button>`; }
+    h=`<span class="clab cxn">Line</span>`+pickH('kind',lineIcon(l.kind,'#fff'),'Line type: '+k.label,true)+pickH('color',`<i class="cdot" style="background:${l.color}"></i>`,'Color: '+cname(l.color))+(k.wide?'':widthH(l.width||1))+stepH(l.step)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(endOf(l)),'End: '+endName(endOf(l))))+pickH('more',`⋯<span class="cxn"> More</span>`,'More for this line',false,true)+`<button class="btn danger cxn" data-act="del">🗑 Delete</button>`; }
   else if(G.tool==='player') h=`<span class="clab">New player</span>`+pickH('role',`<b class="crole">${esc(G.playerRole)}</b>`,'Position: '+G.playerRole,true)+teamPickH(G.team)+`<span class="hint">Tap the ${TERM.surface} to place</span>`;
-  else if(isLineTool(G.tool)){ const k=KIND[G.tool], e=G.stopEnd===true?'stop':G.stopEnd||'arrow'; h=`<span class="clab">${k.label}</span>`+pickH('color',`<i class="cdot" style="background:${G.lineColor}"></i>`,'Color: '+cname(G.lineColor))+stepH(G.curStep)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(e),'End: '+endName(e)))+(k.wide?pickH('more',`⋯<span class="cxn"> Shade</span>`,'Shade',false,true):'')+`<span class="hint">${k.still?'Drag from the player to the net or a teammate':'Drag to draw, or tap points then Finish'}</span>`; }
+  else if(isLineTool(G.tool)){ const k=KIND[G.tool], e=G.stopEnd===true?'stop':G.stopEnd||'arrow'; h=`<span class="clab">${k.label}</span>`+(k.still||k.hold?'':shapeH())+pickH('color',`<i class="cdot" style="background:${G.lineColor}"></i>`,'Color: '+cname(G.lineColor))+(k.wide?'':widthH(G.lineWidth))+stepH(G.curStep)+(k.still?'':pickH('end',`<span class="cxn">End </span>`+endIc(e),'End: '+endName(e)))+(k.wide?pickH('more',`⋯<span class="cxn"> Shade</span>`,'Shade',false,true):'')+`<span class="hint">${k.still?'Drag from the player to the net or a teammate':isStraight()?'Drag from start to end, or tap both ends':'Drag to draw, or tap points then Finish'}</span>`; }
   else if((x=toolCtxH(sel))!=null) h=x; // the sport pack's own tools (ui.js)
   else if(G.tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(G.numDigit),'numDigit')+`<span class="hint">Tap the ${TERM.surface} to place · goes up by 1 each time</span>`;
   else if(G.tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the ${TERM.surface} to paste ${G.clip?esc(G.clip.label):''} · tap again for more · Select when done</span>`;
@@ -2291,6 +2291,18 @@ function renderCtx(){
 const endIc=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[1];
 const endName=v=>(ENDS.find(e=>e[0]===v)||ENDS[0])[2];
 const pickH=(v,inner,title,solid,noCaret)=>`<button class="mk${solid?' mki':''}${G.ctxPop===v?' open':''}" data-act="ctxPop" data-v="${v}" title="${esc(title)}" aria-label="${esc(title)}" aria-haspopup="true" aria-expanded="${G.ctxPop===v}">${inner}${noCaret?'':'<span class="cv" aria-hidden="true">▾</span>'}</button>`;
+// ━ Line width: four sizes on the line bar. On a narrow window they sit behind one button (popover 'width'),
+// and on phones (600px or less) in the Color popover, so the bar still fits.
+// The Transform slider sets anything in between (l.width, 1 = normal). Lanes have their own width handle.
+const LINE_WIDTHS=[[1,'Normal'],[1.5,'Medium'],[2,'Thick'],[2.5,'Extra thick']];
+const wIc=v=>`<i class="wbar" style="height:${Math.round(v*4-1.5)}px"></i>`;
+const lwBtns=cur=>LINE_WIDTHS.map(([v,t])=>`<button class="${v===cur?'on':''}" data-act="lineW" data-v="${v}" title="${t} line" aria-label="${t} line" aria-pressed="${v===cur}">${wIc(v)}</button>`).join('');
+const widthH=cur=>`<div class="cseg lws" role="group" aria-label="Line width">${lwBtns(cur)}</div>`+pickH('width',wIc(Math.min(2.5,cur)),'Line width').replace('class="mk','class="mk lwp');
+// Line (straight from start to end) or Free (follows the finger): how the next line is drawn. Remembered on this device.
+try{ if(localStorage.getItem(DBNAME+'.lineShape')==='line') G.lineShape='line'; }catch(e){}
+const isStraight=()=>G.lineShape==='line';
+const SHI=d=>`<svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const shapeH=()=>segH([['line',SHI('M2 12L18 2')+'<span class="cxn"> Line</span>','Line: straight from start to end'],['free',SHI('M2 11C6-2 11 16 18 3')+'<span class="cxn"> Free</span>','Free: follows your finger']],G.lineShape,'lineShape').replace('class="cseg"','class="cseg lsh"');
 const teamPickH=t=>pickH('team',`<i class="cdot" style="background:${teamColor(t)}"></i><span class="ctn">${esc(G.settings.teams[t].name)}</span><b class="cta">${t}</b>`,'Team: '+G.settings.teams[t].name);
 const ctxPopEl=document.createElement('div'); ctxPopEl.id='ctxPop'; ctxPopEl.setAttribute('role','group'); ctxPopEl.hidden=true; document.body.append(ctxPopEl);
 function closePop(){ G.ctxPop=null; ctxPopEl.hidden=true; ctxPopEl.innerHTML=''; ctxEl.querySelectorAll('[data-act=ctxPop]').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); }); }
@@ -2298,7 +2310,8 @@ const row=(lab,html)=>`<div class="cpr"><b>${lab}</b><div class="cpv">${html}</d
 function popH(v,sel){ const o=sel&&sel.kind==='obj'?sel.o:null; if(o||v==='role'||v==='team'||v==='digit') return objPopH(v,o);
   const l=sel&&sel.kind==='line'?sel.l:null; // null while a line tool is picked (then it sets the next line)
   if(v==='kind') return `<div class="cph">Line type</div><div class="cpgrid">${LINE_KINDS.map(k=>`<button class="${k===l.kind?'on':''}" data-act="kind" data-v="${k}" aria-pressed="${k===l.kind}">${lineIcon(k,k===l.kind?'#fff':'#334155')}<span>${esc(KIND[k].label)}</span></button>`).join('')}</div>`;
-  if(v==='color') return `<div class="cph">Color</div>`+colorsH(l?l.color:G.lineColor);
+  if(v==='width') return `<div class="cph">Line width</div><div class="cseg lwbig">${lwBtns(l?l.width||1:G.lineWidth)}</div>`;
+  if(v==='color') return `<div class="cph">Color</div>`+colorsH(l?l.color:G.lineColor)+(KIND[l?l.kind:G.tool].wide?'':`<div class="cpnarrow cplw"><div class="cph">Line width</div><div class="cseg lwbig">${lwBtns(l?l.width||1:G.lineWidth)}</div></div>`);
   if(v==='end'){ const cur=l?endOf(l):G.stopEnd===true?'stop':G.stopEnd||'arrow'; return `<div class="cph">End of the line</div><div class="cplist">${ENDS.map(([e,ic,t])=>`<button class="${e===cur?'on':''}" data-act="endMode" data-v="${e}" aria-pressed="${e===cur}"><i>${ic}</i><span>${esc(t)}</span></button>`).join('')}</div>`; }
   if(v==='more'){ if(!l) return `<div class="cph">Shade</div>`+laneSegH(G.laneLook);
     const k=KIND[l.kind]; let h=`<div class="cph">More for this line</div>`;
@@ -2336,6 +2349,8 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctx .mk{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-width:40px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:#0f172a;white-space:nowrap;flex:0 0 auto;cursor:pointer}
 #ctx .mk svg{width:34px;height:14px}#ctx .mk .cv{font-size:10px;color:#64748b;margin-left:1px}
 #ctx .mk.mki{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff}#ctx .mk.mki .cv{color:#dbeafe}
+#ctx .wbar,#ctxPop .wbar{display:block;width:16px;border-radius:2px;background:currentColor}#ctx .lws{flex:0 0 auto}#ctx .lsh{flex:0 0 auto}#ctx .lsh button{gap:4px;white-space:nowrap}#ctx .lsh svg{flex:0 0 auto}#ctx .lws button{min-width:36px}#ctx .lwp{display:none}#ctxPop .lwbig button{min-width:52px;min-height:44px}#ctx .lws button,#ctxPop .lwbig button{display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:760px){#ctx .lws{display:none}#ctx .lwp{display:inline-flex}}
 #ctx .mk.open{box-shadow:0 0 0 2px #93c5fd}
 #ctx .cdot{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #94a3b8}
 #ctxPop{position:fixed;z-index:60;width:max-content;max-width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.25);padding:10px 12px 12px;font-size:14px}
@@ -2353,7 +2368,8 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctxPop .cpacts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:10px}
 #ctx .cta{display:none;font-weight:800}#ctx .cpal{font-size:17px;line-height:1}#ctx .crole{font-weight:800;min-width:14px;text-align:center}#ctx .ctn{max-width:110px;overflow:hidden;text-overflow:ellipsis}#ctx .cxw{display:contents}#ctx #ctxText{max-width:200px;font-size:16px}
 #ctxPop .cproles{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;min-width:min(260px,calc(100vw - 40px))}#ctxPop .cproles button{min-height:40px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;font:inherit;font-weight:700;font-size:14px;color:inherit;cursor:pointer}#ctxPop .cproles button.on{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff}#ctxPop .cpnarrow{display:none}#ctxPop .cdot{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #94a3b8}
-@media (max-width:400px){#ctxPop .cpnarrow{display:flex}#ctx .ctn{display:none}#ctx .cta{display:inline}#ctx #ctxText{max-width:110px}#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
+@media (max-width:600px){#ctx .lwp{display:none}#ctxPop .cplw{display:block;margin-top:12px}#ctx .cxn:not(.cxw){display:none}}
+@media (max-width:400px){#ctxPop .cpnarrow:not(.cplw){display:flex}#ctx .ctn{display:none}#ctx .cta{display:inline}#ctx #ctxText{max-width:110px}#ctx .cxn{display:none}#ctx{gap:4px!important}#ctx .mk{padding:0 6px;min-width:36px}#ctx .mk svg{width:30px}}`;
 document.head.append(cpCss);
 function objColorsH(o){ return `<div class="swatches">${PAINT.map(c=>`<button class="sw ${o.color===c?'on':''}" data-act="oColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw" title="Any color" style="width:28px;height:28px"><input type="color" id="oPick" value="${o.color||'#1d4ed8'}"></label><button class="chip" data-act="oColor" data-v="" title="Back to the normal color">↺</button></div>`; }
 function bindXSlider(){ ctxEl.querySelectorAll('.xr').forEach(r=>{ let pushed=false;
@@ -2466,7 +2482,7 @@ function finishDrawing(free){
   pts=pts.filter((q,i,arr)=>i===0||dist(q,arr[i-1])>0.3);
   if(pts.length>=2){
     pts[pts.length-1]=snapPt(pts[pts.length-1],null);
-    if(lineGeom(pts).len>1.5){ pushUndo(); const nl={id:uid(),kind:G.drawing.kind,color:G.drawing.color,step:G.drawing.step,stop:G.drawing.stop,end:G.drawing.end||'',actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))};
+    if(lineGeom(pts).len>1.5){ pushUndo(); const nl={id:uid(),kind:G.drawing.kind,color:G.drawing.color,step:G.drawing.step,stop:G.drawing.stop,end:G.drawing.end||'',actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))}; if((G.drawing.width||1)!==1) nl.width=G.drawing.width;
       if(KIND[nl.kind].wide){ if(G.laneLook.solid) nl.solid=true; if(G.laneLook.op!==.45) nl.op=G.laneLook.op; }
       G.drill.lines.push(nl); }
   }
@@ -2534,7 +2550,7 @@ board.addEventListener('pointerdown',e=>{
   const p=toWorld(e); try{ board.setPointerCapture(e.pointerId); }catch(_){}
   const tgt=e.target.closest?e.target.closest('[data-handle],[data-oid],[data-lid]'):null;
   if(isLineTool(G.tool)){
-    if(!G.drawing){ G.drawing={kind:G.tool,color:G.lineColor,step:G.curStep,stop:G.stopEnd==='stop'||G.stopEnd==='screen',end:G.stopEnd==='pivot'||G.stopEnd==='screen'?G.stopEnd:'',points:[snapPt(p,null)],cursor:null}; G.drag={type:'draw',start:p,last:p,moved:false,fresh:true}; renderCtx(); }
+    if(!G.drawing){ G.drawing={kind:G.tool,color:G.lineColor,width:KIND[G.tool].wide?1:G.lineWidth,step:G.curStep,stop:G.stopEnd==='stop'||G.stopEnd==='screen',end:G.stopEnd==='pivot'||G.stopEnd==='screen'?G.stopEnd:'',points:[snapPt(p,null)],cursor:null}; G.drag={type:'draw',start:p,last:p,moved:false,fresh:true}; renderCtx(); }
     else G.drag={type:'draw',start:p,last:p,moved:false,fresh:false};
     renderUI(); return;
   }
@@ -2580,7 +2596,8 @@ board.addEventListener('pointermove',e=>{
   if(!G.drag){ if(G.drawing&&e.pointerType==='mouse'){ G.drawing.cursor=p; renderUI(); } return; }
   if(G.drag.type==='draw'){
     if(!G.drag.moved&&dist(p,G.drag.start)>1.5) G.drag.moved=true;
-    if(G.drag.moved){ if(dist(p,G.drag.last)>=1.2){ G.drawing.points.push({x:p.x,y:p.y}); G.drag.last=p; } G.drawing.cursor=p; }
+    if(G.drag.moved&&isStraight()){ const P=G.drawing.points, n=G.drag.fresh?1:G.drag.n??=P.length; G.drawing.points=[...P.slice(0,n),{x:p.x,y:p.y}]; G.drawing.cursor=p; }
+    else if(G.drag.moved){ if(dist(p,G.drag.last)>=1.2){ G.drawing.points.push({x:p.x,y:p.y}); G.drag.last=p; } G.drawing.cursor=p; }
     renderUI(); return;
   }
   if(G.drag.type==='marq'){ if(dist(p,G.drag.start)>1){ G.drag.moved=true; G.drag.cur=p; renderUI(); } return; }
@@ -2607,10 +2624,10 @@ function endDrag(e){
   const p=e.type==='pointercancel'?(d.last||d.start):toWorld(e);
   if(d.type==='draw'){
     if(!G.drawing) return;
-    if(d.moved){ G.drawing.points.push({x:p.x,y:p.y}); finishDrawing(true); return; }
+    if(d.moved){ if(isStraight()){ finishDrawing(false); return; } G.drawing.points.push({x:p.x,y:p.y}); finishDrawing(true); return; }
     if(!d.fresh){ const last=G.drawing.points[G.drawing.points.length-1];
       if(dist(p,last)<1.5){ if(G.drawing.points.length>=2) finishDrawing(false); }
-      else { G.drawing.points.push({x:R1(p.x),y:R1(p.y)}); renderUI(); renderCtx(); } }
+      else { G.drawing.points.push({x:R1(p.x),y:R1(p.y)}); const K=KIND[G.drawing.kind]; if(isStraight()&&G.drawing.points.length>=(K.bend||G.drawing.kind==='bank'?3:2)){ finishDrawing(false); return; } renderUI(); renderCtx(); } }
     return;
   }
   if(d.type==='marq'){
@@ -4076,6 +4093,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.15',items:()=>[
+    ...(SPORT.id==='hockey'?['⛸ Backward skating is now drawn as C-cuts, like on USA Hockey\'s officiating sheets. New: Back + puck, the same line with small puck dots, for skating backward with the puck. Your saved drills show the new look by themselves.']:[]),
+    '╱ Line or Free: pick Line at the start of the line bar and your next lines are perfectly straight, or Free to draw them by hand as before. The app remembers your pick.',
+    '━ Line width on the line bar: four buttons beside Color, from normal to extra thick, for the next line you draw or the one you selected. On a phone they are inside Color.']},
   {v:'2026.12.22.14',only:'hockey',items:()=>[
     '🎬 <b>Officiating videos.</b> Hockey Officiating has its own short videos with a voice: getting started, icing and offside calls, Show me the call, adding your own call, working with 2, 3 and 4 officials, the signals and the rulebook quiz. Tap <b>🎬 Videos</b> in the Hockey Officiating box.']},
   {v:'2026.12.22.13',items:()=>[
@@ -4961,7 +4982,7 @@ const aiModel=s=>(s.models[s.provider]||'').trim()||AI_PROVIDERS[s.provider].mod
 /* ================= the prompt ================= */
 // Everything sport-specific comes from the pack: AI_PACK (surface and landmarks), KIND (line
 // kinds), OBJ_NAMES (what can be placed), ROLES, VIEWS and TERM (rink/field, puck/ball).
-const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal',onetimer:'a pass that is shot right away: 3 points, passer → shooter → net',rebound:'a shot that bounces off the goalie: 3 points, shooter → net → where the rebound goes',lane:'a shaded shooting or passing lane, not a movement: 2 points, from the player with the '+TERM.ball+' to the net or to a teammate; use red for a shooting lane and blue for a passing lane',drop:'a faceoff puck drop: 2 points, from a referee or linesman holding the '+TERM.ball+' (put a '+TERM.ball+' on the official) to the faceoff dot between the two centers; it goes in step 1 and the draw comes in step 2'};
+const AI_KIND_HELP={skate:'moving forward without the '+TERM.ball,back:'moving backward (defenders facing the play)',carry:'moving with the '+TERM.ball,backpuck:'moving backward with the '+TERM.ball,pass:'a pass from one player to another',bank:'a pass off the boards: points go passer → a point on the boards → receiver',shot:'a shot on goal',onetimer:'a pass that is shot right away: 3 points, passer → shooter → net',rebound:'a shot that bounces off the goalie: 3 points, shooter → net → where the rebound goes',lane:'a shaded shooting or passing lane, not a movement: 2 points, from the player with the '+TERM.ball+' to the net or to a teammate; use red for a shooting lane and blue for a passing lane',drop:'a faceoff puck drop: 2 points, from a referee or linesman holding the '+TERM.ball+' (put a '+TERM.ball+' on the official) to the faceoff dot between the two centers; it goes in step 1 and the draw comes in step 2'};
 function aiSystem(){
   const kinds=Object.entries(KIND).map(([k,v])=>`"${k}" (${v.label}: ${AI_KIND_HELP[k]||v.label})`).join(', ');
   const types=Object.entries(OBJ_NAMES).filter(([k])=>k!=='gear'&&!(AI_PACK.skip||[]).includes(k)).map(([k,v])=>`"${k}" (${v})`).join(', ');
@@ -5985,6 +6006,8 @@ const ACT={
   numInc:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.min(99,(o.num||0)+1); commit(); } },
   numDec:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.max(0,(o.num||0)-1); commit(); } },
   color:b=>{ const l=selLine(); if(l){ pushUndo(); l.color=b.dataset.v; commit(); } else { G.lineColor=b.dataset.v; if(G.drawing) G.drawing.color=G.lineColor; renderCtx(); renderUI(); } },
+  lineShape:b=>{ G.lineShape=b.dataset.v; try{ localStorage.setItem(DBNAME+'.lineShape',G.lineShape); }catch(e){} renderCtx(); },
+  lineW:b=>{ const v=+b.dataset.v, l=selLine(); if(l){ pushUndo(); if(v===1) delete l.width; else l.width=v; commit(); } else { G.lineWidth=v; if(G.drawing) G.drawing.width=v; renderCtx(); renderUI(); } },
   stepInc:()=>{ const l=selLine(); if(l){ pushUndo(); l.step=Math.min(30,l.step+1); commit(); } else { G.curStep=Math.min(30,G.curStep+1); if(G.drawing) G.drawing.step=G.curStep; renderCtx(); } },
   stepDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.step=Math.max(1,l.step-1); commit(); } else { G.curStep=Math.max(1,G.curStep-1); if(G.drawing) G.drawing.step=G.curStep; renderCtx(); } },
   endMode:b=>{ const v=b.dataset.v, apply=o=>{ o.stop=v==='stop'||v==='screen'; o.end=v==='pivot'||v==='screen'?v:''; }; const l=selLine(); if(l){ pushUndo(); apply(l); commit(); } else { G.stopEnd=v; if(G.drawing) apply(G.drawing); renderCtx(); renderUI(); } },
@@ -7942,9 +7965,9 @@ function playMini(d,w=72,h=48,light=false){
   const turn=(x1-x0)<(y1-y0); // turn it so the offense goes up the picture
   const T=turn?(p=>[p.y-y0,x1-p.x]):(p=>[p.x-x0,p.y-y0]), vw=turn?y1-y0:x1-x0, vh=turn?x1-x0:y1-y0;
   const f=n=>Math.round(n*10)/10, ink=light?'#111':(M.ink||'#fff'), k=Math.max(vw,vh)/70;
-  const lines=d.lines.map(l=>{ const dash=l.kind==='pass'?`${f(3*k)} ${f(2.4*k)}`:l.kind==='back'?`${f(1.2*k)} ${f(2*k)}`:'';
+  const lines=d.lines.map(l=>{ const dash=l.kind==='pass'?`${f(3*k)} ${f(2.4*k)}`:l.kind==='back'||l.kind==='backpuck'?`${f(1.2*k)} ${f(2*k)}`:'';
     const c=l.color==='#111827'||(!light&&!M.ink&&l.color==='#ffffff')?ink:l.color;
-    return `<polyline points="${l.points.map(p=>T(p).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${f((l.kind==='carry'?2.6:1.8)*k)}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
+    return `<polyline points="${l.points.map(p=>T(p).map(f).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${f((isCarry(l.kind)?2.6:1.8)*k)}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
   const team=t=>(G.settings.teams[t]||G.settings.teams.A).color;
   const objs=d.objects.filter(o=>o.type==='player').map(o=>{ const [x,y]=T(o); return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.3*k)}" fill="${team(o.team)}" stroke="${light?'#111':'#fff'}" stroke-width="${f(.7*k)}"/>`; }).join('');
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${f(vw)} ${f(vh)}" preserveAspectRatio="xMidYMid meet" style="background:${bg}" aria-hidden="true">${lines}${objs}</svg>`; }
@@ -10377,7 +10400,7 @@ const SOUND_PACKS={
     whistles:[['tweet','Short ref tweet'],['pea','Coach’s pea whistle']],
     lines:{pass:{0:'@pass',1:'@recv'},bank:{0:'@pass',mid:'boards',1:'receive'},shot:{0:'@shot',1:'@net'},
       onetimer:{0:'@pass',mid:'oneTimer',1:'@net'},rebound:{0:'@shot',mid:'@deflect',1:'@after'},
-      carry:{every:[0.38,'tick'],stride:1},skate:{stride:1,1:'@end'},back:{stride:'back'}},
+      carry:{every:[0.38,'tick'],stride:1},skate:{stride:1,1:'@end'},back:{stride:'back'},backpuck:{every:[0.38,'tick'],stride:'back'}},
     demo:[['Short ref tweet (start a drill)',[['refTweet',0]]],['Long blast (stop play)',[['longBlast',0]]],['Two quick tweets (change drills, ⟲ Loop)',[['twoTweets',0]]],
       ['Pea whistle trill (coach’s whistle)',[['peaTrill',0]]],
       ['Tape-to-tape pass',[['pass',0],['receive',0.35]]],['Hard pass (long)',[['passHard',0],['receive',0.3]]],['Saucer pass (over a stick)',[['saucer',0],['saucerLand',0.42]]],

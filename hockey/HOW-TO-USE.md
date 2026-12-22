@@ -254,7 +254,7 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 |---|---|
 | **People** | Player, Coach, Referee, Linesman, Faceoff |
 | **Gear** | Puck, Net, Cone, Training (tire, stick, bumper) |
-| **Skating** | Skate, Backward, With puck |
+| **Skating** | Skate, With puck, Backward, Back + puck |
 | **Pass & shoot** | Pass, Board pass, Shot, One-timer, Rebound, Lane |
 | **Labels** | Text, Number |
 
@@ -338,8 +338,9 @@ Under **This drill** in the Plans panel, paste a **Video link** (YouTube or any 
 | Tool | Symbol | Meaning |
 |---|---|---|
 | **Skate** | Solid line with arrow | Skate forward without the puck |
-| **Backward** | Zigzag line with arrow | Skate backward |
 | **With puck** | Wavy line with arrow | Skate carrying the puck |
+| **Backward** | C-cuts: short curved strokes that take turns on each side, with arrow | Skate backward |
+| **Back + puck** | The same C-cuts with a small puck dot in the middle of every other one | Skate backward carrying the puck |
 | **Pass** | Dashed line with arrow | Pass |
 | **Board pass** | Dash-dot line with a small ring where it hits the boards | Pass off the boards. Tap a point on the boards between the start and end. |
 | **Shot** | Double line with arrow | Shot |
@@ -361,12 +362,15 @@ Under **This drill** in the Plans panel, paste a **Video link** (YouTube or any 
 When it plays, the puck waits in the official's hand, then drops onto the dot (a Faceoff always takes 2.6 seconds, whatever its length). In 🧊 **3D**, the official faces the dot and leans in, the centers crouch with their sticks down and swipe as the puck lands, and on the TV, End and Top cameras the view eases down to a low close-up of the dot and back out. Dragging the view or picking a camera stops the close-up. The Playbook has an example: **F3 Center ice: win back to D**.
 
 ### How to draw
-1. Pick a line tool in the toolbar: **Skating** (Skate, Backward, With puck) or **Pass & shoot** (Pass, Board pass, Shot, One-timer, Rebound, Lane).
+1. Pick a line tool in the toolbar: **Skating** (Skate, With puck, Backward, Back + puck) or **Pass & shoot** (Pass, Board pass, Shot, One-timer, Rebound, Lane).
 2. In the options bar, tap **Color ▾** to pick a color, use **Step − / +** for the step number (see [Animation](#9-animation)), and tap **End ▾** to pick arrow, stop, pivot, or screen.
-3. Draw the line in one of two ways:
+3. Pick **Line** or **Free** at the start of the options bar (on a phone, two small icons). The app remembers your pick.
+   - **Line** draws a straight line. Drag from start to end, or tap both ends. Board pass, One-timer and Rebound take three taps, because they bend in the middle.
+   - **Free** follows your finger, and works in the two ways below.
+4. With **Free**, draw the line in one of two ways:
    - **Drag:** press and drag a curve with your finger, Pencil, or mouse. The line finishes when you let go and is smoothed automatically.
    - **Tap points:** tap where the line starts, then tap each point along the path. Tap **✓ Finish line**, or tap the last point again, to finish. The app draws a smooth curve through the points. Use **✕ Cancel** to throw the line away.
-4. The tool stays selected so you can draw the next line.
+5. The tool stays selected so you can draw the next line.
 
 ### Snapping
 - Start a line on a **player, coach, or puck** and it snaps to that item's center. That links the line to the item for animation.
@@ -379,10 +383,11 @@ When it plays, the puck waits in the official's hand, then drops onto the dot (a
 Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outline, and its settings appear in the options bar.
 
 ### Selected line
-- The options bar shows one button for each setting: **Type ▾** (the line's own icon), **Color ▾**, **Step − / +**, **End ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu; it closes when you pick. **⋯ More** holds Moves, Start, Speed, Shade, Copy, Duplicate and Delete, and stays open while you change them. Tap outside it or press **Esc** to close it. On a Mac or iPad, **🗑 Delete** also sits at the end of the bar.
+- The options bar shows one button for each setting: **Type ▾** (the line's own icon), **Color ▾**, the four **line width** buttons, **Step − / +**, **End ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu; it closes when you pick. **⋯ More** holds Moves, Start, Speed, Shade, Copy, Duplicate and Delete, and stays open while you change them. Tap outside it or press **Esc** to close it. On a Mac or iPad, **🗑 Delete** also sits at the end of the bar.
+- **Line width:** the four buttons beside Color set how heavy the line is: normal, medium, thick or extra thick. On a phone they are inside **Color ▾**. Pick a line tool first and the width you choose is used for the next lines you draw. A Lane has its own width handle instead. For sizes in between, use **Transform → ━ Line width**.
 - **Drag the white dots** to reshape the line.
 - **Drag the line itself** to move the whole line.
-- Change its **type** (Skate, Backward, With puck, Pass, Board pass, Shot, One-timer, Rebound, Lane), **color**, **step**, or **End** (a Lane has no End, timing or Moves).
+- Change its **type** (Skate, With puck, Backward, Back + puck, Pass, Board pass, Shot, One-timer, Rebound, Lane), **color**, **step**, or **End** (a Lane has no End, timing or Moves).
 - **Lane:** drag either white dot to move an end. Drag the **orange dot** on the edge of the wide end to make the lane wider or narrower. Under **⋯ More → Shade**, pick **Fade** (fades toward the target) or **Solid**, and **Light**, **Medium** or **Strong**. The look you pick is used for the next lane you draw, too.
 - **⋯ More → Start + 0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed routes, such as a player who leaves after a pass.
 - **⋯ More → Speed (Slow / Normal / Fast):** how quickly the player or puck travels along this line.
@@ -455,7 +460,7 @@ Every line has a **step number** (1, 2, 3…).
 Set the step for **new lines** with the **Step − / +** control in the options bar before you draw. To change an existing line, select it and use the same control.
 
 ### Who moves
-- **Skate / Backward / With puck** lines move the **player, coach, or resurfacer** at the start of the line.
+- **Skate / With puck / Backward / Back + puck** lines move the **player, coach, or resurfacer** at the start of the line.
 - A **resurfacer** drives at a slow, realistic speed and turns to face the way it's going. The **Wet-ice trail** resurfacer paints a flooded strip of ice along its whole path as it drives. To show it cleaning the ice, place it and draw a Skate line starting on it around the rink.
 - **With puck** lines also carry the **puck** at the start of the line, keeping it just in front of the player.
 - **Pass / Shot** lines move the **puck** at the start of the line.
@@ -1111,7 +1116,7 @@ In **✨ Describe a drill**, tap **📷 Photo**. On iPhone and iPad you can take
 - **draws it** on the rink as an animated drill (a draft to Keep, Change, Try again or Discard), and
 - **writes what the drill does** in the drill's notes (☰ → This drill → Notes): the setup, who skates where, the passes and the shot, then a few coaching points.
 
-It reads the usual symbols: X, O or letters for skaters, G for the goalie, a solid line for skating, a wavy line for skating with the puck, a dashed line for a pass, a zigzag for skating backward, and a double arrow for a shot. The photo is shrunk on your device before it's sent (it costs about the same as a typed drill) and is not saved anywhere. If the picture isn't a drill diagram, you'll see a message instead of a drill.
+It reads the usual symbols: X, O or letters for skaters, G for the goalie, a solid line for skating, a wavy line for skating with the puck, a dashed line for a pass, C-cuts or a zigzag for skating backward (with dots when they carry the puck), and a double arrow for a shot. The photo is shrunk on your device before it's sent (it costs about the same as a typed drill) and is not saved anywhere. If the picture isn't a drill diagram, you'll see a message instead of a drill.
 
 ### 🎥 Practice from video
 Film your drills at the rink with your iPhone, and AI turns the clips into a practice plan. **⋯ → ✨ AI tools → 🎥 Practice from video**, then tap **🎥 Add video clips** and pick clips from Photos or Files (or take a video right then). Add a note if you like (*U12, working on 2-on-1s*), then tap **✨ Make the practice**.

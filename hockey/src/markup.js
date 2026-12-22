@@ -103,7 +103,7 @@ export function getView(v){ const b={...(VIEWS[v]||VIEWS.full)}; if(TH().benches
 export function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';
   const S=lineGeom(l.points); if(S.len<0.3) return '';
-  const k=G.settings.size, w=o.w||0.5*k*(l.width||1), c=o.w?(l.color||'#111827'):inkFix(l.color||'#111827');
+  const k=G.settings.size, bk=l.kind==='back'||l.kind==='backpuck', w0=o.w||0.5*k*(l.width||1), w=bk?Math.min(w0,S.len/13):w0, c=o.w?(l.color||'#111827'):inkFix(l.color||'#111827');
   const ah=w*5.2, aw=w*2.4;
   const end=S.pts[S.pts.length-1], pb=at(S,Math.max(0,S.len-Math.max(1,ah)));
   let ux=end.x-pb.x, uy=end.y-pb.y; const ul=Math.hypot(ux,uy)||1; ux/=ul; uy/=ul;
@@ -160,15 +160,22 @@ export function lineMarkup(l,o={}){
   if(o.sel) b+=`<path d="${P(S.pts)}" fill="none" stroke="#fbbf24" stroke-opacity=".55" stroke-width="${R1(w+2.2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   if(l.kind==='pass') b+=`<path d="${P(off(()=>0,0.5))}" ${st(w,'butt')} stroke-dasharray="${R1(w*3.2)} ${R1(w*2.6)}"/>`;
   else if(l.kind==='bank') b+=`<path d="${P(off(()=>0,0.5))}" ${st(w,'butt')} stroke-dasharray="${R1(w*5)} ${R1(w*1.6)} ${R1(w*1.1)} ${R1(w*1.6)}"/>`+l.points.slice(1,-1).map(q=>`<circle cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(w*1.3)}" fill="none" stroke="${c}" stroke-width="${R1(w*.6)}"/>`).join('');
-  else if(l.kind==='back'){ const half=(w*3.6+0.8)/2, a=[]; let k2=0; for(let d=0;d<bodyEnd;d+=half,k2++){ const p=at(S,d), f=k2===0?0:(k2%2?amp:-amp); a.push({x:p.x-p.ty*f,y:p.y+p.tx*f}); } const pe=at(S,bodyEnd); a.push({x:pe.x,y:pe.y}); b+=`<path d="${P(a)}" ${st(w)}/>`; }
+  // Backward: C-cuts, the mark on USA Hockey's officiating sheets. Separate flat-ended arcs take turns
+  // on each side of the path, half a step (per) apart. A whole number of arcs is fitted to the line, and
+  // a short line thins out so the arrowhead doesn't cover it. With the puck, every other arc has a small
+  // puck dot under it, on the path itself; the last arc has none (the arrowhead is there).
+  else if(bk){ const per0=w*8+1, n=Math.max(2,Math.round((bodyEnd/per0-.68)*2)+1), per=bodyEnd/((n-1)/2+.68), k0=Math.min(per,per0), len=per*.68;
+    let d='', dots=''; for(let i=0;i<n;i++){ const a=[], side=i%2?1:-1; for(let j=0;j<=10;j++){ const p=at(S,Math.min(bodyEnd,i*per/2+len*j/10)), f=side*k0*(.1+.21*Math.sin(Math.PI*j/10)); a.push({x:p.x-p.ty*f,y:p.y+p.tx*f}); } d+=P(a);
+      if(l.kind==='backpuck'&&(n<3?!i:i%2&&i<n-1)){ const e=at(S,i*per/2+len/2); dots+=`<circle cx="${R1(e.x)}" cy="${R1(e.y)}" r="${R1(k0*.125)}" fill="${c}"/>`; } }
+    b+=`<path d="${d}" ${st(k0*.12,'butt')}/>`+dots; }
   else if(l.kind==='carry'){ const per=w*5+1.2; b+=`<path d="${P(off(d=>amp*Math.sin(2*Math.PI*d/per)*Math.max(0,Math.min(1,d/1.2,(bodyEnd-d)/1.2)),0.2))}" ${st(w)}/>`; }
   else if(l.kind==='shot'){ const g=w*0.95; b+=`<path d="${P(off(()=>g,0.5))}" ${st(w*0.75)}/><path d="${P(off(()=>-g,0.5))}" ${st(w*0.75)}/>`; }
   else b+=`<path d="${P(off(()=>0,0.5))}" ${st(w)}/>`;
   if(l._noHead){}
   else if(l.end==='screen'){ const h=aw*2.2; b+=`<path d="M${R1(end.x+nx*h)} ${R1(end.y+ny*h)}L${R1(end.x-nx*h)} ${R1(end.y-ny*h)}" ${st(w*2.2,'butt')}/>`; }
-  else if(l.stop){ for(const dd of [0,w*1.8]){ const qx=end.x-ux*dd, qy=end.y-uy*dd, h=aw*1.4; b+=`<path d="M${R1(qx+nx*h)} ${R1(qy+ny*h)}L${R1(qx-nx*h)} ${R1(qy-ny*h)}" ${st(w)}/>`; } }
+  else if(l.stop){ for(const dd of [0,w*1.8]){ const qx=end.x-ux*dd, qy=end.y-uy*dd, h=aw*(bk?1.9:1.4); b+=`<path d="M${R1(qx+nx*h)} ${R1(qy+ny*h)}L${R1(qx-nx*h)} ${R1(qy-ny*h)}" ${st(w)}/>`; } }
   else { if(l.end==='pivot'){ const r=aw*1.5, cx=end.x-ux*(ah+r)+nx*r, cy=end.y-uy*(ah+r)+ny*r; b+=`<circle cx="${R1(cx)}" cy="${R1(cy)}" r="${R1(r)}" fill="none" stroke="${c}" stroke-width="${R1(w)}"/>`; }
-    const bw=l.kind==='shot'?aw*1.35:aw, bx=end.x-ux*ah, by=end.y-uy*ah; b+=`<path d="M${R1(end.x)} ${R1(end.y)}L${R1(bx+nx*bw)} ${R1(by+ny*bw)}L${R1(bx-nx*bw)} ${R1(by-ny*bw)}Z" fill="${c}"/>`; }
+    const bw=l.kind==='shot'||bk?aw*1.35:aw, bx=end.x-ux*ah, by=end.y-uy*ah; b+=`<path d="M${R1(end.x)} ${R1(end.y)}L${R1(bx+nx*bw)} ${R1(by+ny*bw)}L${R1(bx-nx*bw)} ${R1(by-ny*bw)}Z" fill="${c}"/>`; }
   if(o.showSteps){ const p=at(S,Math.min(2.5,S.len*0.35)), bx=p.x-p.ty*2.6*k, by=p.y+p.tx*2.6*k, cr=o.rot?` transform="rotate(${-o.rot})"`:'';
     b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
   if(o.hit) b+=`<path d="${P(S.pts)}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="4.5"/>`;
