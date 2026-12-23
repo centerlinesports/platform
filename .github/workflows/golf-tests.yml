@@ -1,10 +1,10 @@
 name: Golf smoke tests
 on:
   pull_request:
-    paths: ['golf/**', 'hockey/howto.mjs', 'shared/gist-sync.js', 'shared/help-chat.js', '.github/workflows/golf-tests.yml']
+    paths: ['golf/**', '!golf/README.md', 'hockey/howto.mjs', 'shared/gist-sync.js', 'shared/help-chat.js', 'shared/install-guide.js', 'shared/apps-home.js', '.github/scripts/install-browser.sh', '.github/workflows/golf-tests.yml']
   push:
     branches: [main]
-    paths: ['golf/**', 'shared/gist-sync.js', 'shared/help-chat.js']
+    paths: ['golf/**', '!golf/README.md', 'hockey/howto.mjs', 'shared/gist-sync.js', 'shared/help-chat.js', 'shared/install-guide.js', 'shared/apps-home.js', '.github/scripts/install-browser.sh', '.github/workflows/golf-tests.yml']
   workflow_dispatch:
 # A newer push to the same branch or PR cancels that branch's older run of this suite, so
 # outdated tests don't hold up the line (website publishes wait in the same one).
@@ -14,6 +14,7 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -34,7 +35,9 @@ jobs:
       - name: how-to.html and gistsync.js are up to date
         run: node ../build.mjs --check
       - run: npm install
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        timeout-minutes: 5
+      - name: Install ${{ matrix.browser }} (time limit, then retry)
+        run: ../../.github/scripts/install-browser.sh ${{ matrix.browser }}
       - run: node smoke.mjs
         env:
           BROWSER: ${{ matrix.browser }}
