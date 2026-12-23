@@ -20,7 +20,7 @@ const GL_MARK=[['good','👍','Good'],['ok','👌','OK'],['work','🎯','Work on
 const glT=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').slice(0,n);
 const glNorm=g=>{ if(!g||typeof g!=='object'||!g.id) return null; const m={}; for(const [k] of GL_ASK) if(g.marks&&GL_MARK.some(x=>x[0]===g.marks[k])) m[k]=g.marks[k];
   return {id:glT(g.id,24),date:/^\d{4}-\d\d-\d\d$/.test(g.date)?g.date:today(),level:glT(g.level,40),role:GL_ROLES.includes(g.role)?g.role:'',crew:GL_CREW.includes(String(g.crew))?String(g.crew):'',partners:glT(g.partners,120),game:glT(g.game,120),marks:m,well:glT(g.well,1000),work:glT(g.work,1000),focus:(Array.isArray(g.focus)?g.focus:[]).filter(x=>ofSubjName(x)).slice(0,3),updated:+g.updated||0}; };
-const GLS=ofKeep({kind:'g',name:'ofGames',norm:glNorm,time:x=>x.updated,word:n=>n+(n===1?' game added':' games added')});
+export const GLS=ofKeep({kind:'g',name:'ofGames',norm:glNorm,time:x=>x.updated,word:n=>n+(n===1?' game added':' games added')});
 export const glAll=()=>GLS.all().sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated);
 // Subjects picked in the last five games.
 OFP.flags=()=>{ const o={}; for(const g of glAll().slice(0,5)) for(const f of g.focus) o[f]=(o[f]||0)+1; return o; };

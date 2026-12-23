@@ -1,7 +1,6 @@
 // 🧊 3D players and arena, the realistic side of the 3D view (view3d.js draws the drill itself).
 //
-// Three looks for the people on the ice, picked with 🧍 in the 3D bar (settings.look3d):
-//   simple   - the original block figures (view3d.js v3Figure)
+// Hockey's people have one look, Game (game3d.js). Two simpler bodies here stand in while its model loads, or if it can't:
 //   detailed - built from three.js shapes: numbered jersey, breezers, socks, gloves, helmet and
 //              visor, skates with steel, a taped stick (code only, nothing to download)
 //   lifelike - a rigged, skinned body: shared/vendor/models/athlete.glb (about 180 KB, ours, made
@@ -18,18 +17,20 @@
 // glass with stanchions, and a crowd in the seats.
 import { G } from './g.js';
 import { SCENE3D } from 'sport/sport.js';
+import { v3QAuto } from './quality3d.js';
 import { innerLabel, rosterOf, teamColor } from './state.js';
 import { textOn } from './util.js';
 import { V3, v3Clamp, v3Label, v3Mat, v3RR, v3Shadow, v3Size, v3SubName, v3X, v3Z } from './view3d.js';
 
-export const LOOKS3D=['game','lifelike','detailed','simple'], LOOK3D_NAMES={game:'Game',lifelike:'Lifelike',detailed:'Detailed',simple:'Simple'};
-// 🎮 Game is the default (mockup); it falls back to Lifelike if its model can't load, Lifelike to Detailed.
+export const LOOKS3D=['game'], LOOK3D_NAMES={game:'Game',lifelike:'Lifelike',detailed:'Detailed',simple:'Simple'};
+// Hockey has one look, 🎮 Game (an older saved look shows as Game too). If its model can't load, players are drawn
+// with the lifelike body, and without that one with the detailed shapes: stand-ins, not looks to pick.
 // A pack with its own figures (SCENE3D.figure) lists its looks in SCENE3D.looks: football and basketball
 // have ['lifelike','simple'] (athlete3d.js); one with none only has its simple figure.
 export const v3Looks=()=>SCENE3D.looks||(SCENE3D.figure?['simple']:LOOKS3D);
 export const v3Look=()=>{ const L=v3Looks(); let l=G.settings.look3d; if(!L.includes(l)) l=L[0]; if(SCENE3D.figure) return l==='lifelike'&&V3.athFailed?'simple':l;
   if(l==='game'&&V3.hdFailed) l='lifelike'; if(l==='lifelike'&&V3.modelFailed) l='detailed'; return l; };
-export const v3Fx=()=>G.settings.fx3d!==false;
+export const v3Fx=()=>G.settings.fx3d!==false&&!(V3.slow>1&&v3QAuto()); // Auto quality takes the arena effects off on a very slow device
 // The model file sits beside three.js in /shared/vendor/.
 const v3ModelUrl=()=>new URL((/\/src\/app\.html$/.test(location.pathname)?'../../':'../')+'shared/vendor/models/athlete.glb',location.href).href;
 // Start loading the model with three.js; the 3D view opens with the detailed look until it arrives.

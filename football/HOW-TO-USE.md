@@ -150,15 +150,15 @@ With more than 10 plans (a 📅 season counts as one), the list sorts itself int
 A starred plan or a season's practice is also under its date. On a Mac or PC, press **/** to search, **↑ ↓** to move through the list, and **Return** (Enter) to open.
 
 ### Plans
-- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (90 min high school practice, 60 min youth practice, 45 min flag football), or a **⭐ starter practice by age** (see below).
-- **⭐ Starter practices by age:** eight whole practices made of the starter drill pack, with every drill drawn and animated: **🚩 Flag** for ages 5–8 (45 min), 9–12 (60 min) and 13 and up (90 min), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
+- **＋ New plan** opens a window with everything you can start from. Tap one and you get your own copy to change; **Blank plan** starts an empty one. **My templates** are the ones you saved, with 🗑 to delete one. **Starter practices** have a color card for each age group: 10 and under, 11 to 14, high school, and flag football. **Outlines** are drill names and minutes only (90 min high school practice, 60 min youth practice, 45 min flag football). Tap a title to fold or open it, and the window remembers. **✨ AI practice** and **📅 AI season** are at the top.
+- **⭐ Starter practices:** eight whole practices made of the starter drill pack, with every drill drawn and animated: **🚩 Flag** for ages 5–8 (45 min), 9–12 (60 min) and 13 and up (90 min), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top (until the list gets long, see below), and each one shows its date, drill count, and total minutes.
 - **✎** beside the practice's name opens its **Name**, **Date** and **Start time**.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
 - The **⋯** button beside the practice's name has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
-- **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
+- **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan window.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
 - **👥 Groups** (Attendance & groups): see [Attendance and groups](#attendance-and-groups).
 - A plan you finished in Run practice mode shows **✓ run** in the list.
@@ -556,7 +556,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 
 ### 🔊 Drill sounds
 
-Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), pads popping on blocks, the boot on kicks, and the whistle when the play ends.
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), running steps, pads popping on blocks, a tackle when the ball carrier's line ends at a defender (not in flag), the boot on kicks and a clang when a kick ends at an upright, and the whistle when the play ends.
 
 **⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play (switch off the snap count if you like), and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound). On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except “Set… hut!”, which the device speaks.
 
@@ -1012,7 +1012,7 @@ The Change window has three one-tap buttons above the text box:
 Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
 
 ### Plan a whole practice
-**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**. **Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length unless you tap another, a line under the chips says what that age's practice looks like, and the AI follows that age's rules (stations and small games for the youngest, game speed and team play for the oldest). With an age picked, the text box is optional; the app remembers your last choice. Or skip the chips and say how long, the age group or level, how many players, and what to work on, for example:
+**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ AI practice**. **Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length unless you tap another, a line under the chips says what that age's practice looks like, and the AI follows that age's rules (stations and small games for the youngest, game speed and team play for the oldest). With an age picked, the text box is optional; the app remembers your last choice. Or skip the chips and say how long, the age group or level, how many players, and what to work on, for example:
 
 > *90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.*
 
@@ -1022,7 +1022,7 @@ A plan is one AI call to plan it plus one per drill, so it costs about as much a
 
 
 ### 📅 Plan a season
-**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 Plan a season with AI**. It uses the same AI key.
+**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 AI season**. It uses the same AI key.
 
 Pick:
 - **Age group** (as in Plan a practice: the AI follows that age's rules).
