@@ -198,6 +198,7 @@ Tap **⋯** (top right) for everything else, grouped like iPhone Settings:
 - **Course list admin** (only on a device set up to keep the course list, section 12): **Edit the shared course list**.
 - **Backup:** **Export backup** (shows when you last backed up) and **Import backup**. If you have real rounds and haven't backed up in a month, a yellow note at the top reminds you.
 - **Load sample rounds** / **Remove sample rounds**, then **Done**.
+- At the bottom: the handicap is an estimate, not an official Handicap Index, and Golf Stats is not affiliated with the USGA or any golf course.
 
 ## 8. Settings
 

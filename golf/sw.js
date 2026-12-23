@@ -6,7 +6,7 @@
    the guide that 💬 Ask a question reads, are updated quietly: a change there is
    not a new app version, and announcing it showed the popup on the current
    version. Same rule as the hockey and soccer planners. */
-const CACHE = 'golf-stats-v28';
+const CACHE = 'golf-stats-v30';
 const APP_FILES = ['./', 'index.html', 'golf.js', 'courselist.js', 'installguide.js', 'appshome.js'];
 const FILES = ['./', 'index.html', 'how-to.html', 'golf.js', 'courselist.js', 'gistsync.js', 'helpchat.js', 'installguide.js', 'appshome.js', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png'];
 
