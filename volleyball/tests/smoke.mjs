@@ -17,6 +17,7 @@ import { sidePanel, playsFromPractice } from '../../shared/planner/tests/side-pa
 import { drillSounds } from '../../shared/planner/tests/drill-sounds.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
 import { playerMore } from '../../shared/planner/tests/player-more.mjs';
+import { playbackFolds } from '../../shared/planner/tests/playback-folds.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the volleyball/ folder
@@ -508,7 +509,7 @@ for (const dev of DEVICES) {
     const tabs = await page.$$eval('.stabs button', bs => bs.map(b => b.dataset.v));
     ok(JSON.stringify(tabs) === JSON.stringify(['teams', 'rink', 'play', 'data', 'ai', 'lock']), 'tabs ' + tabs);
     ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'rink' && !!document.querySelector('.pane.on #centerTiles')), 'old Center tab opens Look');
-    await page.click('.stabs [data-v=play]'); ok(await page.isVisible('#sALines') && await page.isVisible('#sSteps'), 'Playback tab');
+    await playbackFolds(page, ok);
     await page.evaluate(() => { closeModal(); openSettings('sync'); });
     ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'data' && !!document.querySelector('.pane.on #syncBox')), 'old Sync tab opens Data & sync');
     await page.evaluate(() => closeModal());

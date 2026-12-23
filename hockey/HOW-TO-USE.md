@@ -524,7 +524,7 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 | Shot | By distance: under 25 ft a wrist shot, 25 to 45 ft a snap shot, longer a slap shot (wind-up, crack, stick flex). One-timers crack with no wind-up. |
 | At the net | A shot that ends at a post pings it, then off the boards. A goalie where the shot ends makes a save: stick, pad, glove, or blocker out to the boards (each shot always gets the same one). No goalie: the net ripples and the horn sounds. A **Rebound** line hits the goalie at its bend, and bangs the boards if it ends there. |
 
-**⚙ Settings → Playback → 🔊 Sounds:** turn sounds on or off, set the volume, switch groups off (whistles, puck, goalie and net, skates), and see the list of every sound with **▶︎** to hear one, or **▶︎ Hear them all**.
+**⚙ Settings → Playback → 🔊 Sounds:** turn sounds on or off, set the volume, switch groups off (whistles, puck, goalie and net, skates), and **▶︎ Hear them all**. **Listen to each sound** opens the numbered list, with **▶︎** to hear one.
 
 **🟣 Pro: pick a line's sound.** Tap a line, then **🔊 Sound**: **Start** (or **Strides** on a skating line) and **End**. Each is **Auto** (picked from the drill, as above), **None**, or any sound. Picking one plays it. The choice stays with the drill and in its share link.
 
@@ -944,7 +944,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 |---|---|
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **🏒 Look** | Rink style pictures, rink size (NHL or International), item size, print style, rink direction, **Plans panel** (Button or Auto-hide), and the **Center ice** logo, team name or initials, colors, your own image |
-| **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
+| **▶️ Playback** | What shows and plays during a drill (in Run practice and 🎬 Video): **〰️ Lines and highlight**, **🧊 3D view**, **🔊 Sounds** and **🗣 Read aloud**. Each is one line with its current choice on it (like *Sounds: On · 70%*); tap it to open it |
 | **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices** with 🟢 **Simple** (sync code, iCloud Drive, manual) and 🛠 **Advanced** (GitHub: setup link, Sync now, sync key, change token; your own sync server). See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). 🟣 Pro: or **Claude app: copy and paste, no key**. |
 | **🔒 Lock** | Password lock |
@@ -962,9 +962,9 @@ Details:
 | **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, **Star badge**, **Sticks & ribbon**, or **My image** (upload your own logo), with your own colors. See [Center ice](#center-ice). |
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
 | **Rink direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
-| **Show step numbers on lines** | Turns the circled step numbers on or off |
-| **Skating lines** (Playback) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
-| **Highlight** (Playback) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
+| **Show step numbers on lines** (Playback → 〰️ Lines and highlight) | Turns the circled step numbers on or off |
+| **Skating lines** (Playback → 〰️ Lines and highlight) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
+| **Highlight** (Playback → 〰️ Lines and highlight) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
 | **Player names** (Playback → 🧊 3D view) | How first names look in 3D: **White tag** under the number (default) or **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Plans panel** (Look) | **Button** (default): the panel stays beside the rink until you hide it with the sidebar button or ⌘\\. **Auto-hide**: the panel tucks away and slides out over the rink when you move the mouse to the left edge (or tap the sidebar button at the top left), and goes away again when you move off it. Wide screens only. |
 | **Password lock** | See below |
