@@ -141,7 +141,7 @@ export const OF_MAN=[
     [mR('skate',1,[[116,64],[138,44]],{speed:1.3}),mL('skate',1,[[112.5,79.5],[150,70],[181,47]],{speed:1.3}),mR('skate',1,[[187,20.5],[182,30]]),
      mR('back',2,[[138,44],[100,44]]),mB('skate',2,[[174,50],[120,24],[88,4]],{speed:1.2}),mB('skate',2,[[168,34],[118,16],[94,4]],{speed:1.2}),mB('skate',2,[[84,3],[126,30],[158,58]],{delay:.6}),mB('skate',2,[[92,3],[128,24],[160,48]],{delay:.6}),
      mD('skate',3,[[170,54],[142,26],[114,4]],{speed:1.2}),mD('skate',3,[[160,40],[142,18],[120,4]],{speed:1.2}),mD('skate',3,[[110,3],[140,30],[176,58]],{delay:.6}),mD('skate',3,[[118,3],[144,28],[176,48]],{delay:.6}),
-     mR('skate',4,[[100,44],[119,66]]),oLn('carry',4,[[181,47],[169,71]],oLin),mL('skate',4,[[123.2,5.5],[130,8]]),mR('back',4,[[182,30],[187,20.5]])],
+     mR('skate',4,[[100,44],[119,66]],{arms:[3,3]}),oLn('carry',4,[[181,47],[169,71]],oLin),mL('skate',4,[[123.2,5.5],[130,8]]),mR('back',4,[[182,30],[187,20.5]])],
     {1:'The goalie covers it. R2 moves in and makes sure the players separate.',2:'R2 goes to the middle of the neutral zone. The visitors change: five seconds.',3:'R2’s arm goes up: Blue is done. Now Red has five seconds.',4:'Arm down: no more changes. R2 goes to the spot outside the blue line.'},
     [{after:2,q:'The visitors have had their five seconds. R2, what now?',opts:['Arm up: only the home team may change','Whistle for the face-off','Arm down: no more changes'],ans:0,why:'Arm up stops the visitors and starts the home team’s five seconds. When it comes down, both are done.'}]],
 
@@ -151,7 +151,7 @@ export const OF_MAN=[
     [mB('carry',1,[[142,46],[158,42]]),mD('skate',1,[[166,46],[160.5,43]]),
      oLn('pass',2,[[158,42],[158,64]]),mB('skate',2,[[156,64],[157,64]]),mD('skate',2,[[160.5,43],[164,48]],{speed:.6}),mD('skate',2,[[176,56],[166,62]]),
      mD('skate',3,[[166,62],[159,64]]),mD('skate',3,[[150,30],[150,44]]),
-     mR('skate',4,[[187,20.5],[178,34],[170,42]],HOLD),mR('skate',4,[[117,66],[138,54],[146,50]],HOLD),mL('skate',4,[[123.2,5.5],[150,8],[169,14]]),mL('skate',4,[[112.5,79.5],[134,72],[156,66]]),
+     mR('skate',4,[[187,20.5],[178,34],[170,42]],{...HOLD,arms:[2,3]}),mR('skate',4,[[117,66],[138,54],[146,50]],{...HOLD,arms:[2,3]}),mL('skate',4,[[123.2,5.5],[150,8],[169,14]]),mL('skate',4,[[112.5,79.5],[134,72],[156,66]]),
      mR('back',5,[[170,42],[106,76]],{speed:1.7}),mR('back',5,[[146,50],[102,43]],{delay:.5}),oLn('carry',5,[[156,66],[160,30],[167,16]],oLin),mD('skate',5,[[164,48],[134,72],[114,82]],{speed:1.2}),
      mR('skate',6,[[106,76],[160,76],[187,64.5]],{speed:1.5}),mR('skate',6,[[102,43],[118,19]]),mL('skate',6,[[167,16],[155,13],[144,46],[131,74]])],
     {1:'Red 4 trips Blue 1 in the middle. R1 sees it. So does R2.',2:'Both arms up, and both stay up. Blue still has the puck.',3:'Red takes control. Whistle, in the end zone.',4:'Eyes on each other: same foul, same player? Then R1, the lead, signals it.',5:'R1 reports it. R2 watches the players and runs the line change.',6:'R1 reported, so R1 is the lead for the face-off. R2 goes outside the blue line.'},
