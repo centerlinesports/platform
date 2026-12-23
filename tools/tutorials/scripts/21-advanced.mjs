@@ -1,4 +1,4 @@
-import { skipSplash, openDrawer, closeDrawer, setStep, words } from './_common.mjs';
+import { skipSplash, toDrill, openRow, closeDrawer, setStep, words } from './_common.mjs';
 import { GEO, geoAt, kindName } from './_geo.mjs';
 // An advanced drill from start to finish: several players, three steps, timing (start later,
 // speed), captions, notes, read aloud, and (hockey) the 3D view. Every sport, from _geo.mjs.
@@ -59,8 +59,8 @@ export default {
     await t.tap('#ctxPop [data-act=lspeed][data-v="1.5"]', { after: 0.6 });
     await t.tap(await t.board(0.03, 0.97), { after: 0.3 });
 
-    await t.say(t.phone ? 'Open the menu for captions and notes. A caption for each step says what to watch for.' : 'On the left, a caption for each step says what to watch for.');
-    await openDrawer(t);
+    await t.say(t.phone ? 'Open the menu, and tap the arrow on the drill for captions and notes. A caption for each step says what to watch for.' : 'Tap the arrow on the drill for captions and notes. A caption for each step says what to watch for.');
+    await toDrill(t); await openRow(t, 'cap');
     const caps = def ? ['Wide lanes, carry with speed', 'Pass as the defender commits', g.goal ? 'Finish fast, follow the shot' : 'Hit the runner in stride']
       : ['Move to your spot early', `${w.ball[0].toUpperCase() + w.ball.slice(1)} on time, to the target`, 'Finish strong'];
     for (let i = 1; i <= 3; i++) await t.type(`#capBox [data-cap="${i}"]`, caps[i - 1]);

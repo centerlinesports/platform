@@ -165,7 +165,7 @@ A starred plan or a season's practice is also under its date. On a Mac or PC, pr
 - **Delete plan** permanently removes it. You'll be asked to confirm.
 
 ### Drills
-- **＋ Add a drill** opens three choices: **📚 From the library**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
+- **＋ Add a drill** opens four choices: **📚 From the library**, **⚾ From the Playbook**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
 - **✨ AI** describes a drill in plain words (typed or spoken) and AI draws it. Optional; see [Describe a drill with AI](#18-describe-a-drill-with-ai-optional).
 - **📚 Library** opens your drill library to add a saved drill to the plan (see [Drill library](#11-drill-library)).
 - Tap a drill to open it, or use the drill menu at the top of the screen.
@@ -385,7 +385,8 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
-- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, the **Number** (type it, or use − / +), **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- **Faster: double-click a player** (Mac) or **double-tap** (iPhone/iPad) to open **⋯ More** right away and pick the name or type the number. It works with **Select**, and with the **Player** tool on a player you just placed.
 - Player: role, team, number
 - L-screen or hitting net: which way it faces, **⟲ / ⟳ Rotate** (45° steps), and **Hitting net** to switch between the two
 - All objects: **Duplicate**, **Delete**
@@ -474,6 +475,7 @@ If the drill has step captions (the drill's **›** → Step captions), the capt
 | **0.5× – 2×** | Playback speed |
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
+| **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
 | **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from behind home plate, looking out to center field. **Short side** turns the field and shows it from down the foul line. **3D** shows the drill in a 3D ballpark (see **3D view** below). |
 
@@ -543,9 +545,24 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the field show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
 
+### 🔊 Drill sounds
+
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear the umpire's **“Play ball!”** in your device's own voice, then each line picks its own sound, with two tweets at the end:
+
+| Line | What you hear |
+|---|---|
+| Pitch, Throw | The throw, and the ball popping into the glove if somebody is there |
+| Ground ball, Fly ball | The bat, when the ball starts at home plate, then the hops on dirt or the catch. From a coach anywhere else it's a throw |
+| Run | Footsteps on dirt |
+| Slide | The slide, then **“Safe!”** or **“Out!”** |
+
+**Safe or out:** when a runner and a throw end at the same base in the same step, whoever gets there first decides it. A tie is an out, and so is a base the fielder throws on from (turning two). A slide with no throw is safe.
+
+**⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, **Bat** (metal ping or wood crack), which groups play, and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound); the choice stays with the drill. On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except the umpire, whose calls use the device's voice.
+
 ### 🗣 Read aloud
 
-Tap **🗣 Read** on the play bar (next to **Step ▸**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
+Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
 - **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
@@ -1154,6 +1171,16 @@ Under **This play** in the Plans panel:
 
 ### Plays in a practice
 The practice gets one drill for the period, marked **PLAY** in its drill list. Open it on the **Plans** tab. **Plays in this period** lists the plays, so tap one to show it. The period follows the Playbook: change the play there and the practice shows the new version. **Unlink** keeps the drawing and stops following.
+
+### Add many plays at once
+There are two ways to add plays to a practice, and both open the same window:
+- **From a practice:** **＋ Add a drill → ⚾ From the Playbook**. That practice is already chosen.
+- **From a play:** **＋ Add to practice** on the play's screen. That play is already ticked.
+
+In the window:
+- Tap a **category** (the tags on your plays) to show only those plays, or **All**.
+- **Select all** ticks every play on show: one category, or the whole Playbook under **All**. Tap it again (**Clear**) to untick them. Plays you ticked under another category stay ticked.
+- Under **Minutes** and **Reps of each play**, the app says how many reps that makes and how long each one gets. If it's under 20 seconds, tap **Make it … min** for about 30 seconds each.
 
 ### Print the Playbook
 Tap **🖨 Print** at the top of the Playbook (or ⋯ → Download & print → Print while you're on the Playbook). It prints the plays shown in the list, so pick a tag first to print only those:

@@ -1,4 +1,4 @@
-import { skipSplash, quickDrill, openDrawer, closeDrawer, closeModal } from './_common.mjs';
+import { skipSplash, quickDrill, addMenu, closeDrawer, closeModal } from './_common.mjs';
 // The real exchange list (exchange/hockey.json) is empty for now, so the video shows a demo
 // list made from the starter drills, under made-up coach names. Sharing is answered here too,
 // so nothing reaches the real relay.
@@ -24,9 +24,8 @@ export default {
     await t.js(() => { EXS.list = null; EXS.fetched = 0; });
 
     await t.say('The drill exchange is a shared shelf of drills from other coaches. Copy any of them, free.');
-    await openDrawer(t);
-    await t.tap('[data-act=library]:visible', { after: 0.6 });
-    await t.say('In the Library, tap the Exchange tab.');
+    await t.say('Tap Add a drill, then From the library. In the Library, tap the Exchange tab.');
+    await addMenu(t, 'library');
     await t.tap('#modal [data-act=exTab][data-v=ex]', { after: 1 });
     await t.until(() => document.querySelectorAll('#exList .exCard').length > 3, 10);
     await t.hold(1);
