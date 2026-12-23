@@ -48,7 +48,7 @@ cats=[
 ]),
 ('Read aloud and your voice','The planner talks while the drill plays. In all seven sports.',[
 ('Reads the drill','Says the drill’s name and notes, then each step caption as that step starts.',C),
-('Says players by number or name','F1 can be read as “F1”, “number 17”, “Jake”, “F1 Jake” or “17 Jake”, taken from your roster. Today it reads what you typed, such as F1.',N+C),
+('Says players by number or name','F1 can be read as “F1”, “number 17”, “Jake”, “F1 Jake” or “17 Jake”, taken from your roster.',C),
 ('Choose what it reads','Notes and captions, notes only, or captions only.',C),
 ('Choose the voice','Female or male, six Apple voices with US, UK, Australian, Irish and South African accents, three Google voices in Chrome, and 0.6× to 1.6× speed.',C),
 ('Record your own voice','Up to 2 minutes a drill. It plays in place of the device voice. The recording stays on that device.',C),
@@ -157,7 +157,7 @@ cats=[
 ('Release signal','After an end-zone faceoff the linesman signals that the blue line is covered. Drills you draw get it too.',''),
 ('Drills by manual','Tags for the USA Hockey basic, intermediate, advanced and four-official manuals.',''),
 ('Pre-game checklist','Tick off your bag, partners, ice, nets and player equipment at the rink.',''),
-('New referee and linesman icons','Drawn officials in place of the striped circles, here and in the hockey planner.',N),
+('Referee and linesman icons','Drawn officials on the flat rink, with orange armbands on the referee. In the hockey planner too.',''),
 ]),
 ('Golf Stats','A score and stats tracker for iPhone, iPad, Android and Mac.',[
 ('Score a round','Score, fairway, putts, penalties and bunkers. Greens in regulation are worked out for you.',''),
@@ -214,6 +214,7 @@ watch('3D view','hockey/views','Watch the drill in 3D')
 watch('Drill library','hockey/practice-plan','Starter drills','Your own library')
 watch('Drill library','hockey/exchange','Drill exchange')
 watch('Practice plans','hockey/practice-plan','New plan','Times','Reorder and duplicate')
+watch('Practice plans','hockey/plans-panel','Find a plan','Plans panel','Calendar')
 watch('Practice plans','hockey/advanced','Drill details')
 watch('Running practice','hockey/run-practice','Run practice','Bench mode','Practice review')
 watch('Team and roster','hockey/roster','Roster','Player labels','Names on a drill','Lines and lineups')
