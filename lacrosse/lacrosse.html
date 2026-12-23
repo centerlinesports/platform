@@ -262,37 +262,37 @@ input.tedit{position:fixed;z-index:60;transform:translate(-50%,-50%);border:2px 
 <div id="app">
  <aside id="drawer">
   <div class="dhead"><div id="title2" class="brand">🥍 Lacrosse Plans</div><button class="hb" id="btnSide" data-act="plansToggle" aria-label="Hide plans" title="Hide plans"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button class="hb" id="btnCloseDrawer" data-act="drawerClose" aria-label="Close">✕</button></div>
+  <div id="sideNav" hidden></div>
   <div id="drawerBody">
-   <div class="sec cs" data-sec="plans">
-    <div class="sech"><button class="csh" data-act="secToggle" data-v="plans" aria-expanded="true"><span class="car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span>Practice plans</span><small class="cssum" id="sumPlans"></small></button><span class="edit-only"><button class="sm" data-act="newPlanMenu">＋ New plan</button></span></div>
-    <div class="csb"><div id="planList"></div></div>
+   <div class="sec" data-sec="plans">
+    <div class="sech"><span>Practice plans <small id="sumPlans"></small></span><span class="edit-only"><button class="sm" data-act="newPlanMenu">＋ New plan</button></span></div>
+    <div id="planSeg" role="group" aria-label="How to show the plans" hidden><button data-act="planView" data-v="list">☰ List</button><button data-act="planView" data-v="cal">📅 Calendar</button></div>
+    <div id="planList"></div>
+    <div id="planCal" hidden></div>
    </div>
-   <div class="sec cs" data-sec="plan">
-    <div class="sech"><button class="csh" data-act="secToggle" data-v="plan" aria-expanded="true"><span class="car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span>This plan</span><small class="cssum" id="sumPlan"></small></button><span class="edit-only"><button class="sm dots" id="btnPlanMenu" data-act="planMenu" aria-label="Plan actions" aria-haspopup="menu" title="Duplicate, template, versions, delete">⋯</button></span></div>
-    <div class="csb">
-    <label class="fld">Name<input id="pName" maxlength="80"></label>
-    <div class="g2"><label class="fld">Date<input id="pDate" type="date"></label><label class="fld">Start time<input id="pStart" type="time"></label></div>
-    <div class="runrow"><button class="btn pri" data-act="runStart">▶︎ Run practice</button><button class="btn" data-act="attend" title="Attendance &amp; groups">👥 Groups</button></div>
-    <div class="sech dhd"><span>Drills</span><span class="edit-only"><button class="sm" data-act="library">📚 Library</button> <button class="sm" data-act="addDrill">＋ Drill</button></span></div>
-    <div class="dtot" id="totalMin"></div>
+   <div class="sec" data-sec="plan">
+    <div class="phd"><div><b id="pHead"></b><small id="pWhen"></small></div><button class="sm edit-only" id="btnPlanEdit" data-act="planEdit" aria-expanded="false" aria-controls="planFields" aria-label="Edit name, date and start time" title="Edit name, date and start time">✎</button><span class="edit-only"><button class="sm dots" id="btnPlanMenu" data-act="planMenu" aria-label="Plan actions" aria-haspopup="menu" title="Duplicate, template, versions, delete">⋯</button></span></div>
+    <div id="planFields" hidden>
+     <label class="fld">Name<input id="pName" maxlength="80"></label>
+     <div class="g2"><label class="fld">Date<input id="pDate" type="date"></label><label class="fld">Start time<input id="pStart" type="time"></label></div>
+    </div>
+    <div class="dhd"><b id="drillCount"></b><span id="totalMin"></span></div>
     <div id="drillList"></div>
-    </div>
+    <details class="addd edit-only" id="addDrillBox"><summary>＋ Add a drill</summary><div class="blist"><button data-act="library">📚 From the library</button><button data-act="addDrill">✏️ Draw a new one</button></div></details>
    </div>
-   <div class="sec cs" data-sec="drill" style="border-bottom:0">
-    <div class="sech"><button class="csh" data-act="secToggle" data-v="drill" aria-expanded="true"><span class="car" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><span>This drill</span><small class="cssum" id="sumDrill"></small></button></div>
-    <div class="csb">
+   <div class="sec" data-sec="drill">
     <div class="dcard">
-     <label class="fld" style="margin-top:0">Name<input id="dName" maxlength="80"></label>
+     <label class="fld">Name<input id="dName" maxlength="80"></label>
      <div class="mrow"><span class="lbl" id="dMinL">Minutes</span><span class="step"><button class="edit-only" data-act="minStep" data-v="-1" aria-label="One minute less">−</button><input id="dMin" type="number" min="0" max="180" inputmode="numeric" aria-labelledby="dMinL"><button class="edit-only" data-act="minStep" data-v="1" aria-label="One minute more">＋</button></span></div>
-     <div id="stnBox"></div>
-     <label class="chk"><input id="dNets" type="checkbox"> Goals in normal position</label>
     </div>
-    <div id="capBox"></div>
-    <label class="fld">Notes<textarea id="dNotes" rows="6" placeholder="Setup, coaching points, progressions…"></textarea></label>
-    <div class="row edit-only"><button class="sm" data-act="assignRoster">👥 Assign roster names</button><button class="sm" data-act="libSave">📚 Save to library</button><button class="sm" data-act="dupDrill">Duplicate drill</button><button class="sm" data-act="clearDrill">🧹 Clear drill</button><button class="sm danger" data-act="delDrill">Delete drill</button></div>
-    </div>
+    <label class="fld">Notes<textarea id="dNotes" rows="4" placeholder="Setup, coaching points, progressions…"></textarea></label>
+    <details class="drow" data-row="cap"><summary><span>Step captions</span><small></small></summary><div id="capBox"></div></details>
+    <details class="drow" data-row="setup"><summary><span>Stations and setup</span><small></small></summary><div id="stnBox"></div><label class="chk"><input id="dNets" type="checkbox"> Goals in normal position</label></details>
+    <details class="drow" data-row="team" data-feat="roster"><summary><span>Video link</span><small></small></summary><div id="teamBox"></div></details>
+    <details class="drow edit-only" data-row="more"><summary><span>More for this drill</span><small></small></summary><div class="blist"><button data-act="assignRoster">👥 Assign roster names</button><button data-act="libSave">📚 Save to library</button><button data-act="dupDrill">Duplicate drill</button><button data-act="clearDrill">🧹 Clear drill</button><button class="danger" data-act="delDrill">Delete drill</button></div></details>
    </div>
   </div>
+  <div id="sideFoot"><button class="btn pri" data-act="runStart">▶︎ Run practice</button><button class="btn" data-act="attend" title="Attendance &amp; groups">👥 Groups</button></div>
  </aside>
  <div id="mainCol">
   <header>
@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-const APP_VERSION='2026.12.22.15';
+const APP_VERSION='2026.12.22.21';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -1859,7 +1859,10 @@ function renderHeader(){
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(G.drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(G.drill.view)?'left':'right')+' end. Switch ends.');
 }
 function renderPlanList(){
-  if(G.longPlans&&G.longPlans()) return; // more than a few plans: planlist.js draws them, with search
+  if(!(G.longPlans&&G.longPlans())) plainPlanList(); // more than a few plans: planlist.js draws them, with search
+  renderSums(); if(G.planCal){ G.planCal(); G.planHead(); } // sidebar.js: List / Calendar, and the heading
+}
+function plainPlanList(){
   const item=(p,cls='')=>`<div class="pitem${cls} ${p===G.plan?'on':''}" role="button" tabindex="0" aria-current="${p===G.plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`;
   // A season's practices (p.season, season.js) sit together under one heading that opens and
   // closes, placed where its most recently changed practice would be. It is open when it holds
@@ -1871,18 +1874,16 @@ function renderPlanList(){
     const ps=r.ps.sort((a,b)=>a.season.i-b.season.i), ss=ps[0].season, open=!(G.seasonShut&&G.seasonShut.has(ss.id))&&(G.seasonOpen===ss.id||ps.includes(G.plan)), done=ps.filter(p=>p.ranAt).length;
     return `<button class="pseason" data-act="seasonFold" data-id="${esc(ss.id)}" aria-expanded="${open}"><span class="chev" aria-hidden="true">›</span><b>📅 ${esc(ss.name||'Season')}</b><small>${done?done+' of ':''}${ps.length} practices</small></button>`+(open?ps.map(p=>item(p,' inseason')).join(''):''); }).join('');
 }
+const GO_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function renderDrillList(){
-  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${Array.isArray(d.plays)&&d.plays.length?'<span class="pbadge">PLAY</span>':''}${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span></div>`).join('');
-  $('#totalMin').textContent=sumMin(G.plan)+' min total'+(G.plan.startTime?' · ends at '+clockAt(G.plan.startTime,sumMin(G.plan)):'')+(canEdit()&&G.plan.drills.length>1?' · drag ⋮⋮ to move':'');
-  renderSecSums();
+  $('#drillList').innerHTML=G.plan.drills.map((d,i)=>`<div class="ditem ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="openDrill" data-id="${d.id}"><span class="grip edit-only" title="Drag to reorder (or Alt+↑ / Alt+↓)" aria-hidden="true">⋮⋮</span><span class="dn">${i+1}.</span>${G.plan.startTime?`<span class="dc">${drillClock(G.plan,i)}</span>`:''}<span class="dt">${Array.isArray(d.plays)&&d.plays.length?'<span class="pbadge">PLAY</span>':''}${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span><button class="goin" data-act="drillInfo" data-id="${d.id}" aria-label="Details of ${esc(d.name||'Drill')}" title="Notes, minutes and more">${GO_ICON}</button></div>`).join('');
+  const n=G.plan.drills.length; $('#drillCount').textContent=n+(n===1?' drill':' drills'); $('#totalMin').textContent=sumMin(G.plan)+' min'; if(G.planHead) G.planHead();
 }
-// Plans panel sections fold up (▾ / ▸); a folded one shows a summary in its header.
-function renderSecSums(){ const n=G.db.plans.filter(p=>!p.book).length, put=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
-  put('#sumPlans',n+' plan'+(n===1?'':'s')); put('#sumPlan',G.plan.name||'Untitled'); put('#sumDrill',(G.drill.name||'Drill')+' · '+(+G.drill.minutes||0)+' min'); }
+function renderSums(){ const n=G.db.plans.filter(p=>!p.book&&(!G.planShow||G.planShow(p))).length; $('#sumPlans').textContent=n>1?n:''; }
 function renderCaptions(){ const box=$('#capBox'); if(!box) return; const n=G.drill.lines.length?maxStep():0;
-  if(!n){ box.innerHTML=''; return; } const caps=G.drill.captions||{};
+  if(!n){ box.dataset.k=''; box.innerHTML='<p class="note">Draw some lines first. Each step can then have a caption.</p>'; return; } const caps=G.drill.captions||{};
   if(box.dataset.k===G.drill.id+':'+n+':'+canEdit()&&box.contains(document.activeElement)) return; box.dataset.k=G.drill.id+':'+n+':'+canEdit();
-  box.innerHTML=`<div class="fld" style="margin-bottom:2px">Step captions <span class="note">(shown while the drill plays, and on snapshots and video)</span></div>`+[...Array(n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-cap="${i+1}" maxlength="140" placeholder="Step ${i+1}: what to watch for" value="${esc(caps[i+1]||'')}"${canEdit()?'':' disabled'}></label>`).join(''); }
+  box.innerHTML=`<p class="note" style="margin:0 0 6px">Shown while the drill plays, and on snapshots and video.</p>`+[...Array(n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-cap="${i+1}" maxlength="140" placeholder="Step ${i+1}: what to watch for" value="${esc(caps[i+1]||'')}"${canEdit()?'':' disabled'}></label>`).join(''); }
 function renderStations(){ const box=$('#stnBox'); if(!box) return; const st=G.drill.stations, dis=canEdit()?'':' disabled';
   const k=G.drill.id+':'+st.n+':'+canEdit(); if(box.dataset.k===k&&box.contains(document.activeElement)) return; box.dataset.k=k;
   box.innerHTML=`<div class="fld" style="margin-bottom:4px">Stations <span class="note">(split the ${TERM.area} and rotate groups)</span></div><div class="cseg" style="display:inline-flex">${[[0,'None'],[2,'2'],[3,'3'],[4,'4']].map(([v,l])=>`<button class="${st.n===v?'on':''}" data-act="stnN" data-v="${v}"${dis}>${l}</button>`).join('')}</div>`+
@@ -2225,7 +2226,8 @@ function resetEditor(){ G.selection=null; G.drawing=null; G.drag=null; G.zoom=nu
   if(G.histDrill!==G.drill){ const h=G.drill&&histories.get(G.drill.id); G.undoStack=h?h.u:[]; G.redoStack=h?h.r:[]; G.histDrill=G.drill; }
   animReset(true); }
 function openPlan(id){ const p=G.db.plans.find(x=>x.id===id); if(!p) return; if(G.run&&p!==G.plan) runStop(); G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); }
-function openDrill(id){ const d=G.plan.drills.find(x=>x.id===id); if(!d) return; G.drill=d; resetEditor(); if(G.run&&G.run.drillId!==d.id){ G.run.drillId=d.id; G.run.start=Date.now(); if(G.run.paused) G.run.paused=G.run.start; G.run.beeped=false; G.run.rot=0; G.run.warn=0; runSave(); } G.stnRot=0; saveNow(); renderAll(); closeDrawer(); }
+function openDrill(id,stay){ // stay: leave the panel open (its own drill screen)
+  const d=G.plan.drills.find(x=>x.id===id); if(!d) return; G.drill=d; resetEditor(); if(G.run&&G.run.drillId!==d.id){ G.run.drillId=d.id; G.run.start=Date.now(); if(G.run.paused) G.run.paused=G.run.start; G.run.beeped=false; G.run.rot=0; G.run.warn=0; runSave(); } G.stnRot=0; saveNow(); renderAll(); if(!stay) closeDrawer(); }
 function isNarrow(){ return innerWidth<1100; }
 function openDrawer(){ $('#drawer').classList.add('open'); $('#scrim').classList.add('show'); }
 function closeDrawer(){ $('#drawer').classList.remove('open'); $('#scrim').classList.remove('show'); }
@@ -2718,9 +2720,9 @@ function openUseLines(){ if(!LINE_SETS.length) return; const L=linesData(), u=G.
 function useLinesGo(){ const u={}; modal.querySelectorAll('[data-ul]').forEach(s=>{ if(+s.value) u[s.dataset.ul]=+s.value; });
   pushUndo(); if(Object.keys(u).length){ G.drill.useLines=u; applyLines(G.drill); } else delete G.drill.useLines; commit(); closeModal(); renderTeamBox();
   toast(Object.keys(u).length?'Lines on this drill: '+useLinesText(G.drill):'This drill no longer follows your lines'); }
-/* This drill: lines row (hockey) and a video link, under Notes */
-function renderTeamBox(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; let box=$('#teamBox');
-  if(!box){ notes.closest('label').insertAdjacentHTML('afterend','<div id="teamBox"></div>'); box=$('#teamBox');
+/* The drill's Lines (hockey) and video link row */
+function renderTeamBox(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; const box=$('#teamBox');
+  if(!box.dataset.on){ box.dataset.on='1';
     box.addEventListener('change',e=>{ if(e.target.id!=='dVideo') return; const v=e.target.value.trim(); if(v&&!/^https:\/\/\S+$/i.test(v)){ toast('Use a link that starts with https://'); e.target.value=G.drill.video||''; return; } if(v) G.drill.video=v.slice(0,400); else delete G.drill.video; touch(); save(); renderTeamBox(); }); }
   if(box.contains(document.activeElement)&&box.dataset.k===G.drill.id) return; box.dataset.k=G.drill.id; const ed=canEdit(), ut=useLinesText(G.drill);
   box.innerHTML=(LINE_SETS.length?`<div class="tlrow"><span>🏒 Lines</span><b>${ut?esc(ut):'<span class="note">not used</span>'}</b>${ed?`<button class="sm" data-act="useLines">${ut?'Change':'Use lines'}</button>`:''}</div>`:'')
@@ -2823,7 +2825,7 @@ function renderLibList(){ const box=$('#libList'); if(!box) return;
   $('#libTagRow').innerHTML=all.map(t=>`<button class="tag ${G.libTags.includes(t)?'on':''}" data-act="libFilter" data-v="${esc(t)}">${esc(t)}</button>`).join('');
   const q=G.libQuery.trim().toLowerCase();
   const items=pool.filter(x=>G.libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(G.libSort==='rated'?(a,b)=>((b.up||0)-(b.down||0))-((a.up||0)-(a.down||0))||a.drill.name.localeCompare(b.drill.name):G.libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
-  if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
+  if(!pool.length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> (☰ → the drill’s › → More for this drill).</p>`; return; }
   box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.up||x.down?`<span class="librate" title="From your practice reviews">${x.up?'👍'+x.up:''}${x.up&&x.down?' ':''}${x.down?'👎'+x.down:''}</span> · `:''}${x.starter?'<span class="libstar">⭐ Starter pack</span> · ':x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${(SPORT.viewNames||{full:'Full '+TERM.area,half:'Half '+TERM.area,zone:'Zone',halfL:'Half '+TERM.area,zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div>${x.starter&&x.drill.notes?`<small class="libnote">${esc(x.drill.notes.split('\n')[0])}</small>`:''}</div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button>${x.starter?'':`<button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button>`}</div></div>`).join(''):`<p class="note">No drills match.</p>`; }
 function libAdd(id){ const x=G.db.library.find(e=>e.id===id)||STARTER_PACK.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id; d.objects.forEach(o=>o.id=uid());
   // keep line actors pointing at the copied objects
@@ -3324,16 +3326,9 @@ function togglePlans(){
 })();
 
 
-/* ================= Plans panel sections ================= */
-/* Practice plans, This plan and This drill fold up with their ▾ headers; which are
-   folded is kept per device. Plan actions sit in a ⋯ menu on This plan, and drills
-   are put in order by dragging ⋮⋮ (or Alt+↑ / Alt+↓ on a focused drill). */
-const SECS_KEY=DBNAME+'.secsClosed';
-function applySecs(){ let closed=[]; try{ closed=JSON.parse(localStorage.getItem(SECS_KEY)||'[]'); }catch(e){}
-  document.querySelectorAll('#drawer .cs').forEach(c=>{ const shut=closed.includes(c.dataset.sec); c.classList.toggle('closed',shut); const h=c.querySelector('.csh'); if(h) h.setAttribute('aria-expanded',String(!shut)); }); }
-function toggleSec(id){ let closed=[]; try{ closed=JSON.parse(localStorage.getItem(SECS_KEY)||'[]'); }catch(e){}
-  closed=closed.includes(id)?closed.filter(x=>x!==id):[...closed,id]; try{ localStorage.setItem(SECS_KEY,JSON.stringify(closed)); }catch(e){} applySecs(); }
-applySecs();
+/* ================= This plan: ⋯ menu and drill order ================= */
+/* Plan actions sit in a ⋯ menu on the practice, and drills are put in order by dragging
+   ⋮⋮ (or Alt+↑ / Alt+↓ on a focused drill). The panel's screens are in sidebar.js. */
 function openPlanMenu(){
   if(G.menuWas==='plan'&&Date.now()-G.menuShut<300) return; // the same ⋯ tapped again closes it
   closeMenu(); const it=(a,ic,l,c)=>`<button role="menuitem" data-act="${a}"${c?` class="${c}"`:''}><span class="mic">${ic}</span>${l}</button>`;
@@ -3384,28 +3379,12 @@ function openPlanMenu(){
  body.plansAuto #plansEdge{display:block}
 }
 #menu button.mdanger{color:#b91c1c}
-#drawer .sech .csh{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0 8px 0 4px;margin:0 0 0 -4px;min-height:44px;border-radius:9px;font:inherit;font-size:13px;color:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;flex:1;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-@media (hover:hover){#drawer .sech .csh:hover{background:#f1f5f9}}#drawer .sech .csh:active{background:#e2e8f0}
-#drawer .sech .csh:focus-visible{outline:2px solid #2563eb;outline-offset:1px}
-#drawer .csh .car{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 auto;border-radius:6px;background:#e2e8f0;color:#334155;transition:transform .15s}
-#drawer .csh .car svg{width:16px;height:16px}
-#drawer .cs.closed .csh .car{transform:rotate(-90deg)}
-#drawer .cs.closed .csb{display:none}
-#drawer .cs.closed{padding-bottom:6px}
-#drawer .cssum{display:none;font-weight:600;text-transform:none;letter-spacing:0;color:#1e3a8a;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
-#drawer .cs.closed .cssum{display:block}
-#drawer .cs.closed [data-act=newPlanMenu]{display:none}
 #drawer .sm.dots{font-size:17px;line-height:1;padding:3px 10px;letter-spacing:1px}
 #drawer .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #drawer .g2 .fld input{min-width:0;padding:7px 6px}
-#drawer .runrow{display:flex;gap:8px;margin:4px 0 2px}#drawer .runrow .btn.pri{flex:1;justify-content:center;font-size:15px}
-#drawer .dhd{margin-top:12px}
-#drawer .dtot{font-size:12px;color:#64748b;margin:-4px 0 4px}
 #drawer .grip{color:#94a3b8;cursor:grab;letter-spacing:-2px;font-size:14px;padding:6px 4px 6px 0;margin:-6px 0;touch-action:none;user-select:none;-webkit-user-select:none}
 #drawer .ditem.dragging{background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.22);border-color:#93c5fd;position:relative;z-index:2}
 #drawer .ditem.dragging .grip{cursor:grabbing}
-#drawer .dcard{border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8fafc;margin-top:4px}
-#drawer .dcard .fld{margin:6px 0}#drawer .dcard .chk{margin:8px 0 2px}
 #drawer .mrow{display:flex;align-items:center;gap:10px;margin:8px 0}
 #drawer .mrow .lbl{font-size:12px;font-weight:600;color:#475569}
 #drawer .step{display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;background:#fff}
@@ -3581,6 +3560,28 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.23',only:'hockey',items:()=>[
+    '🦓 Four ready-made practices that follow USA Hockey’s Basic officials manual: skating and face-offs, positioning, offside and icing, and penalties and player safety. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
+    '⛸ Three new drills: Stride and ready position, Injured player, and End of the game (the handshake line and getting both teams off the ice).',
+    '🙋 Make the call: Basic manual. The 42 plays the Basic manual covers, shuffled and scored.']},
+  {v:'2026.12.22.21',items:()=>[
+    '🗣 Read aloud can say players by jersey number or name: ⚙︎ Settings → Playback → Players. When the notes say F1, the voice can say “number 17”, “Jake”, “F1 Jake”, “17 Jake”, or whatever your player labels show, from the roster. A player with no number or name still reads as F1.']},
+  {v:'2026.12.22.20',only:'hockey',items:()=>[
+    '🦓 The Referee and Linesman have new icons under People and on the flat rink: a helmet, a half shield and stripes, with orange armbands on the referee. Drills you already saved show them by themselves.']},
+  {v:'2026.12.22.19',only:'hockey',items:()=>[
+    '🫱 The release signal. After an end-zone face-off the linesman skates backward to just outside the blue line, then one arm goes out and diagonally down, the one closest to center ice. The partner sees it and backs into the neutral zone. It plays in 🧊 3D and on the flat rink, also in your own drills, and it is the 29th signal in ✋ Signals.',
+    '✋ On an offside the linesman blows the whistle and points straight to the face-off spot, the way the USA Hockey officials manual shows it. Then the two linesmen set up the face-off: one takes the spot, the other brings the puck and hands it over.',
+    '✋ Tripping and slow whistle follow the manual too: strike the side of the knee, follow through once, head up. On a slow whistle the whistle hand waits in front of the chest.',
+    '⏺ Face-off line-up and ejection: a drill and eight plays about who moves too early, who sends the center out, and when it is a penalty.',
+    '🦓 Two more drills for two officials: delayed offside with tag-up, and intentional offside.',
+    '☑ Pre-game checklist to tick off at the rink, and 23 more quiz questions about equipment, face-offs and getting ready.',
+    '🏷 Every officiating drill has a tag for the USA Hockey manual it comes from: Basic, Intermediate, Advanced or Four-official. Tap one in the 📚 Library.']},
+  {v:'2026.12.22.18',items:()=>[
+    '☰ The Plans panel shows one screen at a time: All plans, then your practice, then one drill, with a back button at the top. No more scrolling past every plan to reach your drills.',
+    '› Tap a drill to put it on the '+TERM.surface+', or tap its › for its notes, minutes and settings. The ‹ › buttons at the top go to the next drill.',
+    '📅 Calendar: on All plans, switch from List to Calendar to see your practices by month. Tap a day to see its practice.',
+    '▶︎ Run practice stays at the bottom of the practice. ✎ beside its name changes the name, date and start time, and ＋ Add a drill has the library, AI and a new drawing in one place.',
+    ...(document.querySelector('.pbtabs')?['Plays in the Playbook have their own screen too: tap a play’s › for its call, formation, tags and notes.']:[])]},
   {v:'2026.12.22.17',only:'hockey',items:()=>[
     '🦓 Referees and linesmen now have the whistle in the left hand and signal with the right, in 🧊 3D and in every signal clip.',
     '🔊 Before every puck drop the official blows the whistle to tell the players it is coming, then drops the puck.',
@@ -5100,9 +5101,9 @@ const AI_CSS=`.aicard{max-width:560px}
 @media (max-width:360px){#aiRelay .arcard{padding:12px}.arrow .btn{font-size:14px;padding:0 4px}}
 .aipic img{width:72px;height:72px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#fff}.aipic div{flex:1;min-width:0;font-size:13px;line-height:1.3}.aipic b{display:block;font-size:14px}`;
 (()=>{ const st=document.createElement('style'); st.id='aiCss'; st.textContent=AI_CSS; document.head.appendChild(st);
-  const add=document.querySelector('[data-act="addDrill"]'); if(add&&!document.querySelector('.sech [data-act="aiOpen"]')) add.insertAdjacentHTML('beforebegin',`<button class="sm" data-act="aiOpen" title="Describe a drill and AI draws it" aria-label="Describe a drill with AI">✨ AI</button> `);
-  // ✨ Change with AI in the This drill buttons, first in the row.
-  const lib=document.querySelector('#drawer [data-act="libSave"]'); if(lib&&!document.querySelector('#drawer [data-act="aiChange"]')) lib.parentNode.insertAdjacentHTML('afterbegin',`<button class="sm" data-act="aiChange" title="Change this drill by saying how: easier, harder, an age group, or anything else">✨ Change with AI</button>`); })();
+  const add=document.querySelector('[data-act="addDrill"]'); if(add&&!document.querySelector('#addDrillBox [data-act="aiOpen"]')) add.insertAdjacentHTML('beforebegin',`<button data-act="aiOpen">✨ Describe it to AI</button>`);
+  // ✨ Change with AI on the drill's screen, above the rows that fold.
+  const cap=document.querySelector('#drawer [data-row="cap"]'); if(cap&&!document.querySelector('#drawer [data-act="aiChange"]')) cap.insertAdjacentHTML('beforebegin',`<button class="btn dai edit-only" data-act="aiChange" title="Change this drill by saying how: easier, harder, an age group, or anything else">✨ Change with AI</button>`); })();
 
 /* ---------- shared/gist-sync.js ---------- */
 // Gist sync engine for the Center Line Sports apps.
@@ -5534,7 +5535,7 @@ const ACT={
   view:b=>{ if(!b.dataset.flip&&b.dataset.v!=='full'&&isLeftView(G.drill.view)&&!b.dataset.v.endsWith('L')) b={dataset:{v:b.dataset.v+'L'}}; if(G.drill.view===b.dataset.v) return; G.zoom=null; if(G.editMode) pushUndo(); G.drill.view=b.dataset.v; animReset(true); touch(); save(); applyView(); renderHeader(); refresh(); },
   menu:()=>{ menu.classList.contains('show')?closeMenu():openMenu(); },
   menuSub:b=>openMenu(b.dataset.v), menuBack:()=>openMenu(), plansToggle:()=>togglePlans(),
-  secToggle:b=>toggleSec(b.dataset.v), planMenu:()=>openPlanMenu(),
+  planMenu:()=>openPlanMenu(),
   minStep:b=>{ if(!canEdit()) return; G.drill.minutes=Math.min(180,Math.max(0,(+G.drill.minutes||0)+(+b.dataset.v))); $('#dMin').value=G.drill.minutes; stnFit(); touch(); save(); renderDrillList(); renderPlanList(); },
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
@@ -6566,7 +6567,7 @@ G.longPlans=()=>{
   const list=$('#planList'), plans=G.db.plans.filter(p=>!p.book&&(!G.planShow||G.planShow(p)));
   const one=new Set(plans.map(p=>p.season&&p.season.id||p.id)); let box=$('#planFind');
   if(one.size<=PL_LONG){ if(box) box.remove(); plState.q=''; return false; }
-  if(!box){ box=document.createElement('div'); box.id='planFind'; box.innerHTML=`<span aria-hidden="true">🔎</span><input id="planQ" type="search" placeholder="Find a plan or drill" aria-label="Find a plan by name, date, drill or notes" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button data-act="plClear" aria-label="Clear search" hidden>✕</button><kbd title="Press / to search">/</kbd>`; list.before(box);
+  if(!box){ box=document.createElement('div'); box.id='planFind'; box.innerHTML=`<span aria-hidden="true">🔎</span><input id="planQ" type="search" placeholder="Find a plan or drill" aria-label="Find a plan by name, date, drill or notes" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button data-act="plClear" aria-label="Clear search" hidden>✕</button><kbd title="Press / to search">/</kbd>`; ($('#planSeg')||list).before(box);
     const q=box.querySelector('input'); q.addEventListener('input',()=>{ plState.q=q.value.trim(); renderPlanList(); });
     q.addEventListener('keydown',e=>{ if(e.key==='Escape'&&q.value){ e.stopPropagation(); ACT.plClear(); } else if(e.key==='Enter'){ const r=list.querySelector('.pitem'); if(!r) return; if(matchMedia('(hover:hover)').matches){ e.preventDefault(); e.stopPropagation(); ACT.openPlan(r); } q.blur(); } }); }
   box.querySelector('button').hidden=!plState.q;
@@ -6579,7 +6580,7 @@ G.longPlans=()=>{
 /* ---- keyboard (Mac, PC, iPad with a keyboard): / goes to search, ↑ ↓ walk the list, Enter opens ---- */
 // On the way down (capture), so the arrows don't also nudge a player on the rink.
 document.addEventListener('keydown',e=>{ const q=$('#planQ'), t=e.target; if(!q||e.metaKey||e.ctrlKey||e.altKey) return;
-  if(e.key==='/'&&!t.closest('input,textarea,select,[contenteditable]')&&q.offsetParent&&!document.querySelector('.modal.show,#modal.show')){ e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
+  if(e.key==='/'&&!t.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('.modal.show,#modal.show')&&(q.offsetParent||G.sideFind&&G.sideFind())){ e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
   if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;
   const list=$('#planList'), it=t.closest('#planList .pitem,#planList .plfold,#planList .pseason,#planList .plmore'); if(t!==q&&!it) return;
   const all=[q,...list.querySelectorAll('.pitem,.plfold,.pseason,.plmore')], n=all[all.indexOf(it||q)+(e.key==='ArrowDown'?1:-1)];
@@ -6941,6 +6942,7 @@ const BACK_LAYERS=[
   [()=>!!G.fly, closeFly],
   [()=>modal.classList.contains('show'), closeModal],
   [menuIsOpen, closeMenu],
+  [()=>$('#drawer').classList.contains('open')&&!!G.sideUp&&G.sideUp(true), ()=>G.sideUp()], // a drill's screen goes back to its practice first
   [()=>{ const d=$('#drawer'); return !!d&&d.classList.contains('open'); }, closeDrawer],
   [benchOn, benchExit],
 ];
@@ -7091,8 +7093,8 @@ G.reviewPrompt=()=>{ const cb=$('#aiRevUse'), l=G.revChip||[]; if(!cb||!cb.check
   return `\n\nWHAT THE COACH LEARNED FROM RECENT PRACTICES (newest first). Use it: keep drills that worked (the same drill or one like it), do not repeat drills that did not work, make too-easy drills harder and too-hard drills easier, and give time to what the coach wants to work on next.\n- `+l.map(revSummary).join('\n- '); };
 
 /* ---------------- Plans panel row and menus ---------------- */
-// Under This plan's total: the review, or a button to add one once the practice was run.
-G.hooks.drawer.push(()=>{ const tm=$('#totalMin'); if(!tm||!G.plan) return; let el=$('#revRow'); if(!el){ el=document.createElement('div'); el.id='revRow'; tm.after(el); }
+// Under the practice's total: the review, or a button to add one once the practice was run.
+G.hooks.drawer.push(()=>{ const tm=$('#totalMin'); if(!tm||!G.plan) return; let el=$('#revRow'); if(!el){ el=document.createElement('div'); el.id='revRow'; tm.parentNode.after(el); }
   const p=G.plan, r=p.review, c=revCounts(r), ov=r&&ovOf(r.overall);
   el.hidden=!(r||(p.ranAt&&canEdit()));
   el.innerHTML=r?`<button class="revsum" data-act="revOpen" title="Edit the review"><span aria-hidden="true">📝</span><span>${ov?ov[1]+' '+ov[2]:'Reviewed'}${c.up?' · '+c.up+' 👍':''}${c.down?' · '+c.down+' 👎':''}${c.easy+c.hard?' · '+(c.easy+c.hard)+' to adjust':''}</span></button>${canEdit()?'<button class="sm" data-act="revNext" title="A copy that keeps what worked and fixes the rest">📄 Next practice</button>':''}`
@@ -7478,19 +7480,17 @@ function pbRenderList(){ const box=$('#pbList'); if(!box||!isBook(G.plan)) retur
   $('#pbChips').innerHTML=['',...tags].map(t=>`<button class="tag ${G.pbTag===t?'on':''}" data-act="pbFilter" data-v="${esc(t)}">${t?esc(t):'All'}</button>`).join('');
   const list=pbShown(), groups=new Map();
   for(const d of list){ const f=(d.formation||'').trim()||'Other'; if(!groups.has(f)) groups.set(f,[]); groups.get(f).push(d); }
-  box.innerHTML=list.length?[...groups].map(([f,ps])=>`<div class="pbg"><h4><span>${esc(f)}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>${ps.map(d=>`<div class="pbi ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="pbOpen" data-id="${d.id}">${playMini(d)}<div class="t"><b>${esc(d.name)}</b><small>${esc(pbTagsOf(d).join(' · ')||'No tags')}</small></div>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}</div>`).join('')}</div>`).join('')
+  box.innerHTML=list.length?[...groups].map(([f,ps])=>`<div class="pbg"><h4><span>${esc(f)}</span><small>${ps.length} play${ps.length>1?'s':''}</small></h4>${ps.map(d=>`<div class="pbi ${d===G.drill?'on':''}" role="button" tabindex="0" aria-current="${d===G.drill}" data-act="pbOpen" data-id="${d.id}">${playMini(d)}<div class="t"><b>${esc(d.name)}</b><small>${esc(pbTagsOf(d).join(' · ')||'No tags')}</small></div>${d.call?`<span class="pbcall">${esc(d.call)}</span>`:''}<button class="goin" data-act="drillInfo" data-id="${d.id}" aria-label="Details of ${esc(d.name||'Play')}" title="Call, formation, tags and notes">${GO_ICON}</button></div>`).join('')}</div>`).join('')
     :`<p class="pbempty">No plays match. Clear the search or pick All.</p>`;
   if((PLAYBOOK.pack||[]).length&&!G.pbQ&&!G.pbTag) box.insertAdjacentHTML('beforeend',`<button class="btn pbpackbtn" data-act="pbPack" style="margin-top:10px"><b>📚 Play pack</b><span>${PLAYBOOK.pack.length} ready-made plays and playbooks by age</span></button>`); }
 
 function pbRenderPanel(){
   const book=isBook(G.plan), ed=G.editMode&&!G.run;
   document.querySelectorAll('.pbtabs button').forEach(b=>{ const on=(b.dataset.v==='book')===book; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
-  const lab=document.querySelector('[data-sec="drill"] .csh span:nth-child(2)'); if(lab) lab.textContent=book?'This play':'This drill';
   for(const [act,dr,pl] of [['dupDrill','Duplicate drill','Duplicate play'],['delDrill','Delete drill','Delete play'],['clearDrill','🧹 Clear drill','🧹 Clear play']]){ const b=document.querySelector(`[data-sec="drill"] [data-act="${act}"]`); if(b) b.textContent=book?pl:dr; }
   const chip=$('#pbChip');
   if(book){ $('#title').textContent=SPORT.emoji+' Playbook';
     $('#drillSel').innerHTML=G.plan.drills.map(d=>`<option value="${d.id}"${d===G.drill?' selected':''}>${d.call?esc(d.call)+' · ':''}${esc(d.name||'Play')}</option>`).join('');
-    const sum=$('#sumDrill'); if(sum) sum.textContent=G.drill.name||'Play';
     pbRenderList(); pbRenderPlayBox(ed);
     chip.hidden=false; chip.innerHTML=`<b>${esc(G.drill.name||'Play')}</b>${G.drill.call?`<code>${esc(G.drill.call)}</code>`:''}${esc([...new Set([G.drill.formation,pbTagsOf(G.drill)[0]].filter(Boolean))].filter((t,i,a)=>!a.some((u,j)=>j!==i&&u.includes(t))).join(' · '))}`; }
   else { pbRenderLinkBox(ed); const ps=linkedPlays(G.drill); chip.hidden=!ps.length;
@@ -7531,7 +7531,7 @@ function pbOpenNew(){
   openModal(`<h3>＋ New play</h3>${pack.length?`<button class="btn pbpackbtn" data-act="pbPack"><b>📚 Play pack</b><span>${pack.length} ready-made plays${(PLAYBOOK.books||[]).length?', and playbooks by age':''}. Add one or a whole set.</span></button>`:''}
    ${sides.length>1?`<div class="pbseg">${sides.map(([s,l])=>`<button class="${side===s?'on':''}" data-act="pbSide" data-v="${s}">${l}</button>`).join('')}</div>`:''}
    <div class="pbsub">Start from a formation</div>${grid}<div class="fgrid">${side==='offense'?custom.map((f,i)=>card(f,i,true)).join(''):''}<button class="fcard" data-act="pbForm" data-v="blank" style="min-height:90px">Blank ${TERM.surface}</button></div>
-   ${side==='offense'&&!custom.length?`<p class="note" style="margin-top:0">Your own formations show here too: line players up, then tap <b>💾 Save formation</b> under This play.</p>`:''}
+   ${side==='offense'&&!custom.length?`<p class="note" style="margin-top:0">Your own formations show here too: line players up, then tap <b>💾 Save formation</b> on the play's screen (its ›).</p>`:''}
    <div class="pbsub">Or let AI draw it</div><div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="pbAI">✨ Describe or 📷 photo of a play</button></div>
    <div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
 
@@ -7650,7 +7650,7 @@ Object.assign(ACT,{
   runStart:(b,e)=>{ if(isBook(G.plan)){ if(pbPracHidden()){ toast(`Show the ${PLAYBOOK.practiceLabel||'Plans'} tab in Settings → Look to run a practice`); return; } pbGoPractice(); renderAll(); } return pbRunStart0(b,e); },
   print:(b,e)=>isBook(G.plan)?pbOpenPrint():pbPrintPlan0(b,e),
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest&&e.target.closest('.pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('pbi')){ e.preventDefault(); ACT.pbOpen(e.target.closest('.pbi')); } });
 
 /* ---------- shared/planner/view3d.js ---------- */
 // 🧊 3D view: the drill on a 3D rink (or field), with simple player figures, played by the same
@@ -10205,6 +10205,35 @@ function voRenderRec(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; l
     :`<div class="vorec"><button class="sm edit-only" data-act="voRec">🎙 Record the description in your voice</button></div>`; }
 G.hooks.drawer.push(voRenderRec);
 
+/* ---------------- saying players: F1, a number or a name ---------------- */
+// Notes and captions name players the way they're drawn (F1, D2, X3). Settings → Playback → Say
+// players as swaps each of those for what the roster knows about that player on this drill:
+//   label     as written (F1)                 labels   the same as the player labels (Settings → Teams)
+//   num       "number 12"                     name     "Jake"
+//   labelName "F1 Jake"                       numName  "12 Jake"
+// A player with no number or name in the roster (or not linked to one) keeps F1. Labels with a digit
+// (F1) and all-capital labels of 2 to 4 letters (LW, QB, CB) are swapped; a one-letter label (C, G)
+// is left alone, since it's too likely to be an ordinary letter or word. A label two players share
+// (F1 on both teams) is left alone too, since we can't tell which one the coach meant.
+const VO_SAY=[['label','As written: F1'],['labels','Like player labels'],['num','Number: 17'],['name','Name: Jake'],['labelName','F1 Jake'],['numName','17 Jake']];
+const voSayMode=()=>VO_SAY.some(([k])=>k===G.settings.voiceSay)?G.settings.voiceSay:'label';
+const voFirstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const voSpaced=t=>String(t).replace(/(\d)([A-Za-z])/g,'$1 $2').replace(/([A-Za-z])(\d)/g,'$1 $2');
+function voPlayerWords(o,mode){ const lab=playerLabel(o), r=rosterOf(o), num=r&&r.num?String(r.num):'', nm=voFirstName(r&&r.name);
+  switch(mode){
+    case 'labels': { const il=innerLabel(o); return (il===lab?lab:(num&&il===num?'number '+num:voSpaced(il)))+(showName()&&nm?' '+nm:''); }
+    case 'num': return num?'number '+num:lab;
+    case 'name': return nm||lab;
+    case 'labelName': return nm?`${lab} ${nm}`:lab;
+    case 'numName': return num&&nm?`${num} ${nm}`:num?'number '+num:nm||lab;
+    default: return lab; } }
+function voPlayers(text,mode=voSayMode()){ if(mode==='label'||!G.drill) return text;
+  const map=new Map(), dup=new Set();
+  for(const o of G.drill.objects||[]){ if(o.type!=='player') continue; const lab=playerLabel(o); if(!/\d/.test(lab)&&!/^[A-Z]{2,4}$/.test(lab)) continue; if(map.has(lab)) dup.add(lab); else map.set(lab,o); }
+  for(const d of dup) map.delete(d); if(!map.size) return text;
+  const keys=[...map.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  return String(text).replace(new RegExp(`(?<![A-Za-z0-9])(${keys.join('|')})(?![A-Za-z0-9])`,'g'),k=>{ const w=voPlayerWords(map.get(k),mode); return w===k?k:w; }); }
+
 /* ---------------- following the animation ---------------- */
 // voRun: the run being read (G.A object) and which steps' captions were already said in it,
 // so ⟲ Loop doesn't read them again. ⏮ (animReset) makes a fresh G.A, so Play reads from the top.
@@ -10219,9 +10248,9 @@ function voOnFrame(){
     if(voMine()){ voRun.mine=true; voPlayMine(); return; } // 🎙 the coach's own recording instead of the device voice
     const w=voWhat(); let t='';
     if(w!=='steps'){ const notes=String(G.drill.notes||'').trim(); t=(G.drill.name||'')+'\n'+notes; }
-    voSay(t||' '); } // ' ' still opens speech on iOS when there is nothing to read yet
+    voSay(voPlayers(t)||' '); } // ' ' still opens speech on iOS when there is nothing to read yet
   if(voRun.mine) return;
-  if(A.si!==voLastSi){ voLastSi=A.si; if(voWhat()!=='notes'&&!voRun.said.has(A.si)){ voRun.said.add(A.si); const c=voStepText(A,A.si); if(c) voSay((A.steps.length>1?`Step ${A.si+1}. `:'')+c); } }
+  if(A.si!==voLastSi){ voLastSi=A.si; if(voWhat()!=='notes'&&!voRun.said.has(A.si)){ voRun.said.add(A.si); const c=voStepText(A,A.si); if(c) voSay((A.steps.length>1?`Step ${A.si+1}. `:'')+voPlayers(c)); } }
 }
 G.hooks.frame.push(voOnFrame);
 // anim.js calls these: pause holds the voice where it is, ⏮ / a new drill stops it.
@@ -10264,23 +10293,26 @@ function voFillPicker(){ const s=$('#sVoiceName'); if(!s) return; const cur=G.se
 ACT.voiceSex=b=>{ G.settings.voiceSex=b.dataset.v; const v=voList.find(x=>x.voiceURI===G.settings.voiceName); if(v&&!voFits(v)) G.settings.voiceName=''; saveSettings(); voFillPicker(); ACT.voiceHear(); };
 ACT.voiceHear=()=>{ const d=G.drill||{}, cap=Object.values(d.captions||{})[0];
   const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}\n${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
-  voSay(t.length>260?t.slice(0,t.lastIndexOf(' ',260))+'.':t,{flush:true}); };
+  const t2=voPlayers(t); voSay(t2.length>260?t2.slice(0,t2.lastIndexOf(' ',260))+'.':t2,{flush:true}); };
 G.hooks.settings.push(()=>{
   const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sVoice')||!voSS()) return;
   const html=`<div data-feat="voice" id="voPane"><h4>🗣 Read aloud</h4>
   <label class="chk"><input type="checkbox" id="sVoice"> Read the drill aloud when it plays</label>
   <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Read</span><select id="sVoiceWhat"><option value="both">Notes + step captions</option><option value="notes">Notes only</option><option value="steps">Step captions only</option></select>
+   <span>Players</span><select id="sVoiceSay" aria-label="Say players as">${VO_SAY.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select>
    <div class="voseg" id="voSex" role="group" aria-label="Voice type"><button data-act="voiceSex" data-v="">Any voice</button><button data-act="voiceSex" data-v="f">♀ Female</button><button data-act="voiceSex" data-v="m">♂ Male</button></div>
    <span>Voice</span><select id="sVoiceName"></select></div>
   <div class="vorow"><span>Speed</span><input type="range" id="sVoiceRate" min="0.6" max="1.6" step="0.1" aria-label="Speaking speed"><output id="sVoiceRateOut"></output></div>
   <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="voiceHear">▶︎ Hear it</button></div><p class="note" id="voSexN" style="margin:2px 0 0"></p>
   <p class="note" style="margin-top:4px"><a href="/tools/voices/" target="_blank" rel="noopener">🎧 Hear every voice on this device</a> and pick more for this list.</p>
+  <p class="note" style="margin-top:6px">Players: notes and captions that say F1 or D2 read that player’s jersey number or name from your roster instead (⚙︎ Settings → Teams). A player with no number or name keeps F1.</p>
   <p class="note" style="margin-top:6px">🎙 Your own voice: open a drill and tap 🎙 Record under its Notes. That drill then plays your recording instead.</p>
   <p class="note" style="margin-top:4px">Uses this device’s own voices: no internet, no key, no cost. ⏸ Pause pauses it, ⏮ stops it. ⟲ Loop reads it once, not every time round. Clearer copies: download the Enhanced version of a voice on iPhone and iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content; it is used here automatically. Not in 🎬 videos.</p></div>`;
   const snd=$('#sSnd'); const anchor=snd&&snd.closest('[data-feat="sound"]'); if(anchor) anchor.insertAdjacentHTML('afterend',html); else p.insertAdjacentHTML('beforeend',html);
   voFillPicker(); voSyncPane();
   const w=$('#sVoiceWhat'), r=$('#sVoiceRate'), ro=$('#sVoiceRateOut'), n=$('#sVoiceName');
+  const sy=$('#sVoiceSay'); sy.value=voSayMode(); sy.addEventListener('change',()=>{ G.settings.voiceSay=sy.value; saveSettings(); ACT.voiceHear(); });
   w.value=voWhat(); r.value=String(voRate()); ro.textContent=voRate().toFixed(1)+'×';
   $('#sVoice').addEventListener('change',e=>{ if(!!e.target.checked!==voiceOn()) ACT.voiceTog(); });
   w.addEventListener('change',()=>{ G.settings.voiceWhat=w.value; saveSettings(); });
@@ -10629,6 +10661,178 @@ ACT.tutPlay=(el)=>tutPlay(el&&el.dataset?el.dataset.v:el);
 .mcard:has(.tutvid:not(.tall)){width:min(94vw,1000px);max-width:none}
 @media (max-width:420px){.tutimg{width:64px;height:44px}.tutimg+.tutplay{left:27px;width:26px;height:26px}}
 .tutvid{display:block;width:100%;max-height:70vh;border-radius:10px;background:#0b1f3a;margin:6px 0}.tutvid.tall{width:auto;margin:6px auto;max-height:66vh;max-width:100%}`;
+  document.head.appendChild(st); })();
+
+/* ---------- shared/planner/sidebar.js ---------- */
+// The Plans panel, one screen at a time:
+//   All plans (list or 📅 calendar)  ›  your practice  ›  one drill
+//   🏈 Playbook (the list of plays)  ›  one play
+// #drawer[data-scr] says which screen shows (plans, plan or drill) and the CSS below does the
+// rest. The rink never moves: tapping a drill's row draws it, its › opens the drill's screen.
+//
+// app.html has the markup of every screen; the other modules keep filling their own boxes in
+// it (#planList, #drillList, #capBox, #stnBox, #teamBox…), whether or not they are showing.
+// This module only decides what shows, and draws the back bar, the headings, the one-line
+// summaries on the drill's rows and the calendar. Nothing here is saved with a plan.
+//
+// Import it after planlist.js, playbook.js and level.js, so its drawer hook runs last.
+
+const sbDrawer=$('#drawer'), sbNav=$('#sideNav'), sbBody=$('#drawerBody'), sbRow=k=>$(`#drawer [data-row="${k}"]`);
+const SB={prac:'plan',book:'plans',plan:'',top:{}}; // each tab's screen, the plan on screen, where each screen was scrolled to
+const sbInBook=()=>!!(G.plan&&G.plan.book);
+const sideScreen=()=>sbInBook()?SB.book:SB.prac;
+
+// Go to a screen. Going back keeps the list where it was; a screen further in starts at its top.
+function sideGo(scr){
+  const was=sideScreen(), order=['plans','plan','drill'], back=order.indexOf(scr)<order.indexOf(was);
+  SB.top[(sbInBook()?'b:':'')+was]=sbBody.scrollTop;
+  if(sbInBook()) SB.book=scr==='plan'?'plans':scr; else SB.prac=scr;
+  sbShow(); sbBody.scrollTop=back?SB.top[(sbInBook()?'b:':'')+sideScreen()]||0:0; }
+// One screen back (the Back button, and Android's Back). test: only say whether there is one.
+G.sideUp=test=>{ const can=sideScreen()==='drill'; if(!test&&can) sideGo(sbInBook()?'plans':'plan'); return can; };
+// planlist.js: the / key looks for a plan from any screen, as long as the panel is showing.
+G.sideFind=()=>{ if(sbInBook()||!sbDrawer.getClientRects().length||sbDrawer.getBoundingClientRect().right<=0) return false; sideGo('plans'); return true; };
+
+/* ---------------- drawing ---------------- */
+function sbShow(){
+  const scr=sideScreen(), book=sbInBook(); sbDrawer.dataset.scr=scr; sbDrawer.classList.toggle('inbook',book);
+  let h='';
+  if(scr==='plan') h='<button class="bk" data-act="sideBack">‹ All plans</button>';
+  if(scr==='drill'){ const ids=sbOrder(), i=ids.indexOf(G.drill.id), n=ids.length, what=book?'Play':'Drill';
+    h=`<button class="bk" data-act="sideBack">‹ ${book?'Playbook':esc(G.plan.name||'Untitled')}</button><button class="st" data-act="sideStep" data-v="-1" aria-label="${what} before"${i>0?'':' disabled'}>‹</button><span>${i<0?'':i+1+' of '}${n}</span><button class="st" data-act="sideStep" data-v="1" aria-label="Next ${what.toLowerCase()}"${i<n-1?'':' disabled'}>›</button>`; }
+  // Only when it changed: a redraw must not take the keyboard's place or drop a tap.
+  if(sbNav.dataset.h!==h){ const f=sbNav.contains(document.activeElement)?document.activeElement.dataset:null; sbNav.dataset.h=h; sbNav.innerHTML=h;
+    if(f&&h){ const el=[...sbNav.querySelectorAll('button')].find(b=>b.dataset.act===f.act&&b.dataset.v===f.v&&!b.disabled)||sbNav.querySelector('.bk'); el.focus({preventScroll:true}); } }
+  sbNav.hidden=!h; G.planHead(); sbSums(); }
+// The drills ‹ › walks through: the plan's order, or the plays as the Playbook lists them now.
+const sbOrder=()=>{ if(!sbInBook()) return G.plan.drills.map(d=>d.id); const ids=[...document.querySelectorAll('#pbList .pbi')].map(e=>e.dataset.id); return ids.includes(G.drill.id)?ids:G.plan.drills.map(d=>d.id); };
+
+const sbDate=(o,d)=>new Intl.DateTimeFormat(undefined,o).format(d), sbNoon=s=>new Date(s+'T12:00');
+// The practice's heading: its name, and "Today, 5:30 to 6:14 PM".
+G.planHead=()=>{ const p=G.plan, now=today(); $('#pHead').textContent=p.name||'Untitled';
+  let t=!p.date?'No date':p.date===now?'Today':sbDate({weekday:'short',month:'short',day:'numeric',...(p.date.slice(0,4)===now.slice(0,4)?{}:{year:'numeric'})},sbNoon(p.date));
+  if(p.startTime){ const a=clockAt(p.startTime,0), b=clockAt(p.startTime,sumMin(p)); t+=', '+((a.slice(-2)===b.slice(-2)?a.replace(/\s?[AP]M$/i,''):a)+' to '+b).replace(/ (?=\S*$| to |to )/g,'\u00a0'); }
+  $('#pWhen').textContent=t; };
+function planEdit(on){ $('#planFields').hidden=!on; $('#btnPlanEdit').setAttribute('aria-expanded',String(on)); }
+
+// What each folded row holds, so a coach only opens the ones that matter.
+function sbSums(){ const d=G.drill, book=sbInBook(), put=(k,name,v)=>{ const s=sbRow(k).querySelector('summary'); s.children[0].textContent=name; s.children[1].textContent=v; };
+  const n=d.lines.length?maxStep():0, c=Object.keys(d.captions||{}).filter(k=>+k<=n&&d.captions[k]).length, calls=Array.isArray(d.calls)?d.calls.length:0, box=$('#ofCallBox');
+  put('cap',box&&!box.hidden?'Captions and calls':'Step captions',[c?`${c} of ${n}`:'',calls?calls+(calls===1?' call':' calls'):''].filter(Boolean).join(' · ')||'None');
+  const st=d.stations&&d.stations.n, can=!book&&getComputedStyle($('#stnBox')).display!=='none';
+  put('setup',can?'Stations and setup':'Setup',can&&st?st+' stations':d.nets===false?'Changed':'Standard');
+  const ln=LINE_SETS.length&&d.useLines&&Object.keys(d.useLines).length;
+  put('team',LINE_SETS.length?'Lines and video link':'Video link',[ln?'Lines on':'',d.video?'Video':''].filter(Boolean).join(' · ')||'None');
+  put('more',book?'More for this play':'More for this drill',''); }
+{ const drill=$('#drawer [data-sec="drill"]'); for(const ev of ['input','change','click']) drill.addEventListener(ev,()=>setTimeout(()=>{ if(G.drill) sbSums(); },0)); }
+
+/* ---------------- 📅 calendar: the plans by day ---------------- */
+const CAL={m:'',day:''}, SB_LISTMAX=3; // with 3 plans or fewer there is only the list
+// The first day of the week where the coach is (Sunday in the US, Monday in most of Europe).
+const sbWeek0=(()=>{ try{ const l=new Intl.Locale(navigator.language), w=l.getWeekInfo?l.getWeekInfo():l.weekInfo; return (w&&w.firstDay||7)%7; }catch(e){ return 0; } })();
+const sbIso=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+G.planCal=()=>{
+  const all=G.db.plans.filter(p=>!p.book&&(!G.planShow||G.planShow(p))), seg=$('#planSeg'), box=$('#planCal'), q=$('#planQ');
+  const can=all.length>SB_LISTMAX, cal=can&&G.settings.plansView==='cal', on=cal&&!(q&&q.value.trim()); // a search shows its matches as a list
+  seg.hidden=!can; seg.querySelectorAll('button').forEach(b=>{ const x=(b.dataset.v==='cal')===cal; b.classList.toggle('on',x); b.setAttribute('aria-pressed',String(x)); });
+  $('#planList').hidden=on; box.hidden=!on; if(!on) return;
+  const now=today(); if(!CAL.m) CAL.m=(G.plan.book||!G.plan.date?now:G.plan.date).slice(0,7);
+  const [y,m]=CAL.m.split('-').map(Number), n=new Date(y,m,0).getDate(), lead=(new Date(y,m-1,1).getDay()-sbWeek0+7)%7;
+  const ps=all.filter(p=>(p.date||'').startsWith(CAL.m)).sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'').localeCompare(b.startTime||'')), has=new Set(ps.map(p=>p.date)), show=CAL.day?ps.filter(p=>p.date===CAL.day):ps;
+  const f=box.contains(document.activeElement)?document.activeElement.dataset:null, key=f&&[f.act,f.v||f.id];
+  box.innerHTML=`<div class="calh"><button data-act="calMonth" data-v="-1" aria-label="Month before">‹</button><b aria-live="polite">${esc(sbDate({month:'long',year:'numeric'},new Date(y,m-1,1)))}</b><button data-act="calMonth" data-v="1" aria-label="Next month">›</button></div>
+   <div class="calg">${[...Array(7)].map((_,i)=>`<i aria-hidden="true">${esc(sbDate({weekday:'narrow'},new Date(2023,0,1+(i+sbWeek0)%7)))}</i>`).join('')}${'<span></span>'.repeat(lead)}${[...Array(n)].map((_,i)=>{ const d=sbIso(y,m,i+1), h=has.has(d);
+     return `<button data-act="calDay" data-v="${d}" class="${h?'has':''}${h&&d>=now?' up':''}${d===now?' now':''}${d===CAL.day?' sel':''}"${d===now?' aria-current="date"':''} aria-pressed="${d===CAL.day}" aria-label="${esc(sbDate({weekday:'long',month:'long',day:'numeric'},sbNoon(d)))}${h?', practice':''}">${i+1}</button>`; }).join('')}</div>
+   <div class="calt"><span role="status">${CAL.day?esc(sbDate({weekday:'long',month:'short',day:'numeric'},sbNoon(CAL.day))):`${ps.length} practice${ps.length===1?'':'s'} this month`}</span>${CAL.day?'<button data-act="calDay" data-v="">Whole month</button>':CAL.m!==now.slice(0,7)?'<button data-act="calNow">Today</button>':''}</div>
+   ${show.map(p=>plRow(p,now)).join('')||(CAL.day?'<p class="note">No practice on this day.</p>':'')}`;
+  if(key){ const el=[...box.querySelectorAll('[data-act]')].find(e=>e.dataset.act===key[0]&&(e.dataset.v||e.dataset.id)===key[1]); if(el) el.focus({preventScroll:true}); } };
+
+/* ---------------- actions ---------------- */
+// Pressed with a key (not a tap or click): move the keyboard's place to the screen that opened.
+const sbKey=(e,to)=>{ if(!e||e.detail||e.pointerType) return; const el=to(); if(el) el.focus(); };
+Object.assign(ACT,{
+  sideBack:(b,e)=>{ const from=sideScreen(); if(!G.sideUp()&&from==='plan') sideGo('plans');
+    sbKey(e,()=>from==='drill'?$(sbInBook()?'#pbList .pbi.on':'#drillList .ditem.on'):$('#planList .pitem.on')||$('#planQ')); },
+  sideStep:b=>{ const ids=sbOrder(), id=ids[ids.indexOf(G.drill.id)+ +b.dataset.v]; if(id) openDrill(id,true); },
+  drillInfo:(b,e)=>{ openDrill(b.dataset.id,true); sideGo('drill'); sbKey(e,()=>sbNav.querySelector('.bk')); },
+  planEdit:()=>{ const on=$('#planFields').hidden; planEdit(on); if(on&&matchMedia('(hover:hover)').matches) $('#pName').focus(); },
+  planView:b=>{ G.settings.plansView=b.dataset.v; saveSettings(); CAL.m=CAL.day=''; const q=$('#planQ'); if(b.dataset.v==='cal'&&q&&q.value) ACT.plClear(); else renderPlanList(); },
+  calMonth:b=>{ const [y,m]=CAL.m.split('-').map(Number), d=new Date(y,m-1+ +b.dataset.v,1); CAL.m=sbIso(d.getFullYear(),d.getMonth()+1,1).slice(0,7); CAL.day=''; G.planCal(); },
+  calDay:b=>{ CAL.day=b.dataset.v===CAL.day?'':b.dataset.v; G.planCal(); },
+  calNow:()=>{ CAL.m=today().slice(0,7); CAL.day=''; G.planCal(); } });
+// Actions that belong on another screen once they are done.
+const sbAfter=(act,f)=>{ const a=ACT[act]; if(a) ACT[act]=(b,e)=>{ const was={plan:G.plan,drill:G.drill}, r=a(b,e); f(was); return r; }; };
+sbAfter('openPlan',()=>sideGo('plan'));                                        // also when it was the open plan
+sbAfter('pbTab',()=>sideGo('plans'));                                          // the tabs sit on the first screen
+sbAfter('delPlan',w=>{ if(G.plan!==w.plan) sideGo('plans'); });
+sbAfter('delDrill',w=>{ if(G.drill!==w.drill) sideGo(sbInBook()?'plans':'plan'); });
+sbAfter('addDrill',()=>sideGo('drill'));                                       // a new drill needs a name and notes
+sbAfter('pbForm',w=>{ if(G.drill!==w.drill) sideGo('drill'); });
+sbAfter('pbOpenPlay',()=>sideGo('drill'));
+for(const a of ['newPlan','newFromTpl']) sbAfter(a,w=>{ if(G.plan!==w.plan) planEdit(true); }); // they put the cursor in Name
+$('#addDrillBox').addEventListener('click',e=>{ if(e.target.closest('[data-act]')) $('#addDrillBox').open=false; });
+
+G.hooks.drawer.push(()=>{
+  // Another practice on screen (picked, made, shared or synced): show it, with its fields folded away.
+  if(!sbInBook()&&SB.plan!==G.plan.id){ if(SB.plan){ SB.prac='plan'; SB.top={plans:SB.top.plans}; sbBody.scrollTop=0; } SB.plan=G.plan.id; planEdit(false); }
+  sbShow(); });
+
+/* ---------------- styles ---------------- */
+(()=>{ const st=document.createElement('style'); st.id='sideCss'; st.textContent=`
+#drawer:not([data-scr=plans]) [data-sec=plans],#drawer:not([data-scr=plans]) #pbSec,#drawer:not([data-scr=plans]) .pbtabs,#drawer:not([data-scr=plan]) [data-sec=plan],#drawer:not([data-scr=drill]) [data-sec=drill],#drawer[data-scr=drill] #ofBar,#drawer[data-scr=plan] #ofBar>:not(#ofModeBox),#drawer:not([data-scr=plan]) #sideFoot,#drawer.inbook #sideFoot{display:none!important}
+#drawer .sec{border-bottom:0;padding:4px 0 10px}#drawerBody{padding-bottom:16px}
+#planList[hidden],#planCal[hidden],#planSeg[hidden],#planFields[hidden],#sideNav[hidden]{display:none}
+#sumPlans{margin-left:3px}
+/* back bar */
+#sideNav{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:3px 8px;border-bottom:1px solid var(--line);background:#fff}
+#sideNav .bk{flex:1;min-width:0;min-height:44px;border:0;background:none;text-align:left;color:#1d4ed8;font-weight:700;font-size:15px;padding:0 6px;border-radius:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sideNav .st{width:42px;height:40px;border:0;border-radius:9px;background:#f1f5f9;color:#0f172a;font-size:20px;line-height:1}
+#sideNav span{padding:0 3px;font-size:13px;font-weight:700;color:#334155;white-space:nowrap}
+/* list or calendar */
+#planSeg{display:flex;margin:6px 0 4px;padding:3px;border-radius:9px;background:#f1f5f9}
+#planSeg button{flex:1;min-height:36px;border:0;border-radius:7px;background:none;font-weight:700;font-size:13px;color:#475569}
+#planSeg button.on{background:#fff;color:#1e3a8a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.calh{display:flex;align-items:center;margin:8px 0 2px}.calh b{flex:1;text-align:center;font-size:15px}
+.calh button{width:44px;height:42px;border:0;border-radius:9px;background:none;font-size:22px;color:#334155}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.calg i{padding:4px 0;text-align:center;font-style:normal;font-size:11.5px;font-weight:700;color:#64748b}
+.calg button{height:40px;padding:0;border:0;border-radius:9px;background:none;font-size:14px;color:#64748b;font-variant-numeric:tabular-nums}
+.calg .has{background:#e2e8f0;color:#0f172a;font-weight:700}.calg .up{background:#dbeafe;color:#1e3a8a}
+.calg .now{box-shadow:inset 0 0 0 2px #2563eb;color:#1e3a8a;font-weight:800}.calg .sel{background:#2563eb;color:#fff}
+.calt{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin:10px 2px 0;font-size:12px;font-weight:800;color:#334155}
+.calt button{border:0;background:none;min-height:34px;color:#1d4ed8;font-weight:700;font-size:13px}
+/* the practice */
+.phd{display:flex;align-items:flex-start;gap:6px;padding:8px 0 6px}.phd>div{flex:1;min-width:0;padding:2px}
+.phd b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.phd small{display:block;margin-top:3px;font-size:13px;color:#475569}
+#drawer .phd .sm{min-width:42px;height:40px;font-size:16px}#btnPlanEdit[aria-expanded=true]{background:var(--accentBg);border-color:#60a5fa}
+#planFields{margin-bottom:8px;padding:2px 10px 6px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}
+@media (max-width:360px){#planFields{padding:0;border:0;background:none}}
+.dhd{display:flex;align-items:baseline;justify-content:space-between;margin:8px 2px 2px;font-size:13px;color:#334155}#totalMin{font-weight:600;font-size:12.5px;color:#475569}
+#drawer .ditem{display:grid;grid-template-columns:22px 20px auto minmax(0,1fr) 44px;column-gap:4px;row-gap:1px;align-items:center;margin:1px 0;padding:6px 0 6px 6px}
+#drawer .ditem .grip{grid-area:1/1/3/2;margin:0;padding:12px 4px 12px 0;overflow:hidden;font-size:12px;white-space:nowrap}
+#drawer .ditem .dn{grid-area:1/2/3/3;width:auto;font-weight:700}
+#drawer .ditem .dt{grid-area:1/3/2/5;font-weight:600;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#drawer .ditem .dc{grid-area:2/3;font-weight:600;color:#475569}#drawer .ditem .dm{grid-area:2/3/3/5;color:#475569}
+#drawer .ditem .dc~.dm{grid-area:2/4}#drawer .ditem .dc~.dm::before{content:'· '}
+.goin{flex:0 0 40px;width:44px;height:44px;padding:0;border:0;border-radius:9px;background:none;color:#475569;display:flex;align-items:center;justify-content:center}.goin svg{width:18px;height:18px}
+#drawer .ditem .goin{grid-area:1/5/3/6}#pbList .goin{margin:-4px -5px -4px -6px;flex-basis:36px;width:36px}#pbList .goin svg{border:0;border-radius:0}
+.addd{margin:6px 0 2px}.addd>summary{display:flex;align-items:center;justify-content:center;min-height:44px;border:1.5px dashed #94a3b8;border-radius:10px;font-weight:700;font-size:14px;color:#1d4ed8;cursor:pointer;list-style:none}
+.addd>summary::-webkit-details-marker,.drow>summary::-webkit-details-marker{display:none}
+.blist{display:flex;flex-direction:column;gap:3px;padding:5px 0 2px}.blist button{min-height:42px;padding:0 12px;border:0;border-radius:9px;background:#f1f5f9;text-align:left;font-size:14px;font-weight:600}.blist .danger{color:#b91c1c}
+#sideFoot{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+#sideFoot .btn{height:42px}#sideFoot .pri{flex:1;font-size:15px}
+/* one drill */
+#pbList .pbi b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+#drawer .dcard .fld{margin:6px 0}
+#dNotes{field-sizing:content;min-height:92px;max-height:260px;line-height:1.4}
+.dai{display:block;width:100%;height:42px!important;margin:8px 0 10px}
+.drow{border-top:1px solid var(--line)}.drow>summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;list-style:none;font-size:14px;font-weight:600}
+.drow>summary small{flex:1;min-width:0;text-align:right;font-size:13px;font-weight:500;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow>summary::after{content:'›';width:12px;text-align:center;font-size:19px;color:#64748b;transition:transform .15s}.drow[open]>summary::after{transform:rotate(90deg)}.drow[open]{padding-bottom:10px}
+#sideNav button:focus-visible,#planSeg button:focus-visible,#planCal button:focus-visible,.goin:focus-visible,.addd>summary:focus-visible,.drow>summary:focus-visible,.blist button:focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:-2px}
+@media (hover:hover){#drawer .ditem:not(.on):hover,.pbi:not(.on):hover,#sideNav .bk:hover,.calh button:hover,.calg button:not(.has):hover{background:#f1f5f9}.goin:hover{background:rgba(15,23,42,.09)}.addd>summary:hover{background:#eff6ff}.blist button:hover{background:#e2e8f0}}
+/* a phone held sideways: slimmer bars above and below */
+@media (max-height:480px){#sideNav .bk{min-height:38px}#sideNav .st{height:34px}#sideFoot{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}#sideFoot .btn{height:36px}}`;
   document.head.appendChild(st); })();
 
 /* ---------- shared/planner/stats.js ---------- */
