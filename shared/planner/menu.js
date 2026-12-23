@@ -370,6 +370,10 @@ export const CHANGES=[
     '🦓 Four ready-made practices that follow USA Hockey’s Basic officials manual: skating and face-offs, positioning, offside and icing, and penalties and player safety. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
     '⛸ Three new drills: Stride and ready position, Injured player, and End of the game (the handshake line and getting both teams off the ice).',
     '🙋 Make the call: Basic manual. The 42 plays the Basic manual covers, shuffled and scored.']},
+  {v:'2026.12.22.21',items:()=>[
+    '🗣 Read aloud can say players by jersey number or name: ⚙︎ Settings → Playback → Players. When the notes say F1, the voice can say “number 17”, “Jake”, “F1 Jake”, “17 Jake”, or whatever your player labels show, from the roster. A player with no number or name still reads as F1.']},
+  {v:'2026.12.22.20',only:'hockey',items:()=>[
+    '🦓 The Referee and Linesman have new icons under People and on the flat rink: a helmet, a half shield and stripes, with orange armbands on the referee. Drills you already saved show them by themselves.']},
   {v:'2026.12.22.19',only:'hockey',items:()=>[
     '🫱 The release signal. After an end-zone face-off the linesman skates backward to just outside the blue line, then one arm goes out and diagonally down, the one closest to center ice. The partner sees it and backs into the neutral zone. It plays in 🧊 3D and on the flat rink, also in your own drills, and it is the 29th signal in ✋ Signals.',
     '✋ On an offside the linesman blows the whistle and points straight to the face-off spot, the way the USA Hockey officials manual shows it. Then the two linesmen set up the face-off: one takes the spot, the other brings the puck and hands it over.',

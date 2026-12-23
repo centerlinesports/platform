@@ -216,6 +216,10 @@ for (const dev of DEVICES) {
     const c = await stageCenter(page);
     const before = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
     for (const [t, dx] of [['ref', -60], ['linesman', -30]]) { await pickTool(page, t); await page.mouse.click(c.x + dx, c.y + 40); }
+    // Each has our own icon, the size of a player: orange armbands on the referee only, upright, with its tag under it.
+    const offs = await page.evaluate(() => { const at = o => document.querySelector(`#stage [data-oid="${o.id}"]`), by = t => drill.objects.find(o => o.type === t), r = at(by('ref')), l = at(by('linesman')), m = objMarkup({ id: 'x', type: 'linesman', tag: 'L1' }, 0, 0, { rot: 90 });
+      return { r: r.innerHTML.includes('#f26a1b'), l: l.innerHTML.includes('#f26a1b'), h: r.getBBox().height, up: /rotate\(-90\).*>L1</.test(m), big: /undefined|NaN/.test(r.outerHTML + l.outerHTML + m) }; });
+    ok(offs.r && !offs.l && offs.h > 5 && offs.h < 11 && offs.up && !offs.big, 'official icons ' + JSON.stringify(offs));
     const drag = async (kind, pts) => { await pickTool(page, kind); await page.mouse.move(c.x + pts[0][0], c.y + pts[0][1]); await page.mouse.down();
       for (let i = 1; i < pts.length; i++) for (let j = 1; j <= 6; j++) await page.mouse.move(c.x + pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * j / 6, c.y + pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * j / 6);
       await page.mouse.up(); };
@@ -1913,6 +1917,12 @@ for (const dev of DEVICES) {
     ok(r.paused && r.resumed, 'pause and resume follow the animation');
     ok(r.all.some(s => /Step 2\. Pass across/.test(s)), 'step 2 caption when step 2 starts: ' + r.all.join(' | '));
     ok(r.stopped, '⏮ stops the voice');
+    // Say players as: F1 in the notes becomes the roster number or name; unknown players keep F1.
+    const say = await p.evaluate(() => { const pl = G.drill.objects.filter(o => o.type === 'player'); const keep = JSON.stringify(G.settings.roster || {}), rids = pl.map(o => o.rid);
+      G.settings.roster = { ...(G.settings.roster || {}), A: [{ id: 'rv1', name: 'Jake Smith', num: '17', pos: 'C' }] }; pl[0].team = 'A'; pl[0].rid = 'rv1';
+      const a = playerLabel(pl[0]), t = `${a} shoots. X9 waits.`; const out = { a, name: voPlayers(t, 'name'), num: voPlayers(t, 'num'), both: voPlayers(t, 'numName'), as: voPlayers(t, 'label') };
+      G.settings.roster = JSON.parse(keep); pl.forEach((o, i) => { o.rid = rids[i]; }); return out; });
+    ok(say.name === 'Jake shoots. X9 waits.' && say.num === 'number 17 shoots. X9 waits.' && say.both === '17 Jake shoots. X9 waits.' && say.as === `${say.a} shoots. X9 waits.`, 'say players as name / number / both / as written: ' + JSON.stringify(say));
     await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sVoice'), 'Settings → Playback has Read aloud');
     await p.click('#voSex [data-v=m]');
     const m = await p.evaluate(() => ({ opts: [...document.querySelectorAll('#sVoiceName option')].map(o => o.textContent), last: __say[__say.length - 1] }));

@@ -25,6 +25,7 @@ import './samples.js';
 import '../../shared/planner/storage.js';
 import '../../shared/planner/state.js';
 import '../../shared/planner/geometry.js';
+import './officon.js';
 import './markup.js';
 import '../../shared/planner/draw.js';
 import './ui.js';
