@@ -65,7 +65,7 @@ export function v3FigureOfficial(o){ const T=V3.T, D=OFF3D, k=v3AthKit(o), g=new
   const fold=new Set([OP.guard]); if(!k.ref) fold.add(OP.armband); if(k.women) fold.add(OP.hairShort); else for(const p of [OP.hairBig,OP.hairTail,OP.tie]) fold.add(p);
   mesh.geometry=v3PalGeo(V3.offM,JSON.stringify([pal,[...fold],k.women]),pal,{fold,at:[0,4.6,0],shape:offShape(k.women)}); mesh.material=offMat(k); mesh.castShadow=true; mesh.receiveShadow=v3QV().shadow>2048; mesh.frustumCulled=false;
   body.add(sc); g.add(body); g.add(v3Shadow(1.4));
-  const hel=GEAR3D.make(T,{kind:'helm',id:'vented',face:'visor',eyes:false,num:'',W:v3QV().gear,colors:{shell:'#101217',main:'#101217',second:'#ffffff',third:'#101217',skin:k.skin}}); hel.scale.set(1.0,1.05,.95); hel.position.set(-.01,.035,0); j.head.add(hel);
+  const hel=GEAR3D.make(T,{kind:'helm',id:'vented',face:'visor',eyes:false,num:'',W:v3QV().gear,lite:v3QV().lite,colors:{shell:'#101217',main:'#101217',second:'#ffffff',third:'#101217',skin:k.skin}}); hel.scale.set(1.0,1.05,.95); hel.position.set(-.01,.035,0); j.head.add(hel);
   const shz=k.women?.575:.63, arms=['L','R'].map((s,i)=>{ const sh=j['sh'+s], sd=i?1:-1; sh.position.z=sd*shz; return {sh,el:j['el'+s],hand:j['hand'+s],s:sd}; });
   const legs=['L','R'].map((s,i)=>{ const h=j['hip'+s]; h.rotation.order='XZY'; h.userData={knee:j['knee'+s],ankle:j['ankle'+s],side:i?1:-1}; return h; });
   const lab=v3RigLabel(g,o,k), S=k.women?.85:.895; g.scale.setScalar(v3Size()*S);

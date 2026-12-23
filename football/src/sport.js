@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the football-only controls are in ui.js.
 
 /* ================= sport pack: football ================= */
-export const APP_VERSION='2026.12.22.27';
+export const APP_VERSION='2026.12.22.35';
 // What's new starts here: older entries in the shared CHANGES list are other sports' history.
 // id names the saved data (IndexedDB 'footballPlanner', localStorage 'footballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
@@ -38,7 +38,9 @@ export function fieldGeom(k,hk){ const S=FIELD_SIZES[k]||FIELD_SIZES.full, L=(S.
 export const SPORT={id:'football',name:'Football',title:'Football Playbook',emoji:'🏈',styleKey:'field',styleDefault:'stripes',centerSpot:{x:100,y:CY,r:15},since:'2026.12.19.10',
   // Extra drill keys that travel with a drill (undo, links, the exchange, linked team periods,
   // saved formations), each with the values it may have. fieldSize: see FIELD_SIZES.
-  drillKeys:{fieldSize:['eight','flag']}};
+  drillKeys:{fieldSize:['eight','flag']},
+  // Where the drawn goalposts stand on a drill's field, for the 🔊 upright sound (none on a flag field).
+  goalposts:d=>{ if(d.fieldSize==='flag') return []; const g=fieldGeom(d.fieldSize||'full'); return [{x:g.x0,y:CY,rot:0,hw:GOAL.net.h},{x:g.x1,y:CY,rot:180,hw:GOAL.net.h}]; }};
 // Words the shared screens use for this sport.
 export const TERM={surface:'field',Surface:'Field',area:'field',ball:'ball',Ball:'Ball',center:'midfield logo',Center:'Midfield logo',centerTip:'double-tap the 50-yard line on the field',moveLines:'Running lines'};
 // skate/back/carry are the core's movement kinds; move:true makes Block and Motion move a player too.

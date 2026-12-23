@@ -26,18 +26,18 @@ export default {
     await t.hold(1.8);
     await pick(t, true);
     await t.say('It tells you right away, and reminds you how to give it.');
-    await t.tap('#modal [data-act=sgNext]', { after: 1.5 });
+    await t.tap('#modal [data-act=qzNext]', { after: 1.5 });
     await pick(t, false);
     await t.say('Miss one, and it shows you the right one. There are ten questions, then your score.');
     await t.hold(1);
-    await t.tap('#modal [data-act=sgNext]', { after: 0.5 });
-    for (let i = 2; i < 10; i++) await t.js(() => { document.querySelector(`#modal [data-act=sgAns][data-v="${sgQ.order[sgQ.i].id}"]`).click(); document.querySelector('#modal [data-act=sgNext]').click(); });
+    await t.tap('#modal [data-act=qzNext]', { after: 0.5 });
+    for (let i = 2; i < 10; i++) await t.js(() => { document.querySelector(`#modal [data-act=qzPick][data-v="${QZ.s.qs[QZ.s.i].ans}"]`).click(); document.querySelector('#modal [data-act=qzNext]').click(); });
     await t.hold(2);
   },
 };
-const right = () => sgQ.order[sgQ.i].id;
+const right = () => QZ.s.qs[QZ.s.i].ans;
 // tap the right answer, or the first wrong one
 async function pick(t, ok) {
-  const id = await t.js(right), sel = ok ? `#modal [data-act=sgAns][data-v="${id}"]` : `#modal [data-act=sgAns]:not([data-v="${id}"])`;
+  const id = await t.js(right), sel = ok ? `#modal [data-act=qzPick][data-v="${id}"]` : `#modal [data-act=qzPick]:not([data-v="${id}"])`;
   await t.tap(sel, { after: 0.8 });
 }

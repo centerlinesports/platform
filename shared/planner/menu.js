@@ -25,7 +25,8 @@ export const backupDays=()=>{ const v=G.settings&&G.settings.backupEvery; return
 // Due when plans changed since the last backup and the interval has passed (counted from the first open on a new device).
 export function backupDue(force){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0, days=backupDays(); if(!days||(!force&&now<(G.db.snooze||0))) return false;
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
-  return edited&&now-Math.max(last,G.db.created||now)>days*DAY; }
+  const more=(G.hooks.edited||[]).some(f=>f()>last); // a pack's own lists
+  return (edited||more)&&now-Math.max(last,G.db.created||now)>days*DAY; }
 export function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
 G.updateReady=false; G.updateLater=false;
 /* New-version popup: the service worker has already saved the new copy, so
@@ -235,6 +236,7 @@ try{ G.lastTab=localStorage.getItem(DBNAME+'.tab')||'teams'; }catch(e){}
 // What each 3D look is called in Settings (rig3d.js v3Looks lists the ones this sport has).
 const V3_LOOK_TEXT={real:'Real (human bodies and faces)',plus:'Lifelike+ (cloth folds, sunlight)',game:'🎮 Game (painted uniforms, game-style skating)',lifelike:'Lifelike (rigged 3D body)',detailed:'Detailed (helmets, numbered jerseys)',simple:'Simple (fastest)',sport:'Lifelike (real build, painted uniforms)'};
 const looks3=()=>window.V3&&V3.looks?V3.looks():[];
+const names3=()=>looks3().length>1||looks3().length===1&&!V3.ownFigure; // 3D views that show players' names
 export const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,'Look'],['play','▶️','Playback'],['data','💾','Data & sync'],['ai','✨','AI key'],['lock','🔒','Lock']];
 // Tabs that became sections of another tab (Settings went from 7 tabs to 6 in v2026.12.19.x): tab, then the section to scroll to.
 export const STAB_ALIAS={center:['rink','centerSec'],sync:['data','syncSec']};
@@ -276,9 +278,9 @@ export function openSettings(tab){
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
-   ${looks3().length>1?`<span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select>`:''}</div>
-  ${looks3().length>1?'<p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>':''}
-  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p></div>`:''}</div>
+   ${names3()?`<span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select>`:''}</div>
+  ${names3()?'<p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>':''}
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, ${V3.ownFigure?'pick Low quality, Plain arena or Simple players.':'pick Low quality and a Plain arena. On Auto, a drill that plays slowly gets a lighter picture by itself.'}</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -366,9 +368,54 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.22.34',only:'hockey',items:()=>[
+  {v:'2026.12.22.36',only:'hockey',items:()=>[
     '⭐ 31 more starter drills, 52 in all: 10 small-area games, 11 checking and angling drills, and 10 skating drills by age. In 📚 Library, set Show to ⭐ Starter pack.',
     '🛡 Two of them teach body checking. They are tagged Body checking, are for U14 and up, and are never added to a practice by themselves (USA Hockey does not allow body checking at 12U and below, in girls’ and women’s hockey, or in non-check adult leagues).']},
+  {v:'2026.12.22.35',items:()=>[
+    ...(SPORT.id==='hockey'?[
+      '📚 Play pack: 62 hockey plays you can run and change. Breakouts, forechecks, neutral zone, defensive zone, power play, penalty kill and faceoffs. Open the Playbook and tap ＋ Play.',
+      '🏒 Playbooks by age: 10U, 12U, 14U, high school and adult. One tap adds a set of plays that fits.',
+      '📋 34 more formations to start your own play from, 46 in all. Plays you already have stay as they are.']:[]),
+    '👆 In the Play pack window, the buttons for playbooks by age are no longer cut off.']},
+  {v:'2026.12.22.34',only:'hockey',items:()=>[
+    '🎲 Hockey Officiating has a Mixed game: every kind of call in random order with a period clock, so you never know what is coming. Your score by subject comes at the end.',
+    '🗣 Tough moments: 33 situations with coaches, captains, players and parents. Pick what you would say or do, and see why.',
+    '⏱ Penalty clock: coincidental, stacked and delayed penalties on a running scoreboard. Who sits, who comes out, and when?']},
+  {v:'2026.12.22.33',only:'hockey',items:()=>[
+    '📈 Hockey Officiating: My progress shows your score in each subject, from both quizzes and the plays you call, and starts a run of just the ones you missed.',
+    '📓 Hockey Officiating: the Game log keeps each game you work, with your partners, what went well and what to work on. Both go into backups and Sync.']},
+  {v:'2026.12.22.32',only:'hockey',items:()=>[
+    '🔤 Hockey Officiating quizzes have lettered choices. The rulebook quiz and the signals quiz show A, B, C and D, one to a line, and the answer names the letter.',
+    '📝 Test mode: answer all ten first, then see your score, the answers and the reasons. Switch it on at the top of 📖 Rulebook quiz, or tap Test me in ✋ Signals.',
+    '⌨️ On a keyboard, press A to D to choose and Return to go on.']},
+  {v:'2026.12.22.31',items:()=>[
+    '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
+    ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',
+    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.',
+    '🙋 Hockey Officiating: 14 new plays in three subjects. A player is hurt: stop play now or wait? A goal goes in: which penalty ends? And who gets the goal and the assists?',
+    '📖 Three new parts in the Rulebook quiz: talking with players and coaches, judgment, and off-ice officials with goals and assists. That makes 166 questions.',
+    '🙅 Offside: the whistle is now blown the moment the puck is over the blue line, in every drill and play, and the linesman points straight to the face-off spot. Make the call stops for your answer at that same moment.',
+    '🧊 In Show me the call, the 3D / Flat switch over the play and the view buttons at the bottom now always agree, whichever one you tap.',
+    '☑ After the game, a new checklist: the handshake line, the scoresheet, the game report and your room.',
+    '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
+    '⚡ 3D runs lighter on older phones and tablets. With Quality on Auto, a drill that plays slowly gets a simpler picture by itself. You can also pick Low quality and a Plain arena in ⚙ Settings → Playback → 🧊 3D view.',
+    '🧹 3D no longer uses more and more memory as you go from drill to drill.']:[])]},
+  {v:'2026.12.22.30',only:'hockey',items:()=>[
+    '🦓 Two ready-made practices that follow USA Hockey’s Four-Official manual: positions, and stoppages and calls. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual. The manual is from 2011, so check them with your supervisor.',
+    '⛸ Three new drills for four officials: lead and trail trade places, who runs the line change, and both referees’ arms up.',
+    '✋ On a delayed penalty in a practice drill, the referee’s arm now goes up, in flat and 3D.']},
+  {v:'2026.12.22.29',only:'hockey',items:()=>[
+    '🦓 Two ready-made practices that follow USA Hockey’s Advanced officials manual: skating at game speed, and reading the play. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
+    '⛸ Five new drills: Backward starts with V and T stops, Crossunders and control turns, Interval skating, Stay or go at the blue line, and When to leave the goal line.']},
+  {v:'2026.12.22.28',items:()=>{ const own={
+    basketball:'Whistle, dribbles on hardwood, chest passes and catches, the swish, rim or backboard by where the shot ends, sneaker squeaks on cuts and stops, and the buzzer to end. Write “bounce” in a step’s caption and its pass hits the floor.',
+    lacrosse:'Whistle, the cradle rattle, passes and catches, ground ball scoops, a stick check when you dodge past a defender, shots, goalie saves, the post and the net.',
+    baseball:'“Play ball!”, the bat, throws, the ball popping into the glove, grounders, footsteps and slides, then “Safe!” or “Out!” by who gets to the base first. Pick a metal or wood bat in ⚙︎ Settings → Playback. The umpire is your device’s voice, so the calls are not in 🎬 videos.',
+    volleyball:'Whistle, serve, bump, set, spike, block, the net and the floor, with sneaker squeaks. On the beach court the ball lands on sand.'}[SPORT.id];
+    return own?['🔊 Drill sounds are here: tap 🔇 Sound on the play bar (next to Step ▸) and drills play with sound. Off at first on every device; ⚙︎ Settings → Playback → 🔊 Sounds has the volume, which groups play, and every sound to hear one at a time or all together.',own,
+      'In 🟣 Pro you can pick a line’s sound yourself: tap a line, then 🔊 Sound → Start and End. 🎬 Videos include the sounds.']
+    :SPORT.id==='soccer'?['🔊 More drill sounds: a side-foot tap on short passes, headers, a driven shot from distance, and the crowd cheering a goal.']
+    :SPORT.id==='football'?['🔊 More drill sounds: running steps, a tackle when the ball carrier ends at a defender, and a clang when a kick hits the upright.']:[]; }},
   {v:'2026.12.22.27',items:()=>[
     `👆 Double-click a player (double-tap on iPhone and iPad) to open ⋯ More right away, to pick the name from your roster or change the number. You can now type the number there too.`]},
   {v:'2026.12.22.26',items:()=>[
@@ -449,7 +496,7 @@ export const CHANGES=[
   {v:'2026.12.22.6',only:'baseball',items:()=>[
     '🧍 Lifelike baseball and softball players in the 3D view (🟣 Pro): real builds and faces, button-front jerseys with the number and name from your roster, batting helmets, gloves, bats and full catcher\'s gear. Tap 🧍 in the 3D bar for the Simple look.',
     '👕 Put your team or school name on the jerseys: ⚙︎ Settings → Teams → 🧊 3D jerseys.']},
-  {v:'2026.12.22.5',items:()=>looks3().length<2?[]:[ // planners whose 3D view shows names
+  {v:'2026.12.22.5',items:()=>!names3()?[]:[ // planners whose 3D view shows names
     '🧊 Player names in the 3D view are easier to read: dark letters on white, and a little bigger. Pick the look in ⚙︎ Settings → Playback → 3D view → Player names: White tag (under the number) or One-line pill (beside the number).']},
   {v:'2026.12.22.4',only:'volleyball',items:()=>[
     '🧍 Lifelike players in 3D: numbered jerseys, kneepads and real builds for women, men and mixed teams, plus the libero and beach players. They pass off the forearms, set, serve, run a full approach and spike, and block above the net. Tap 🧍 in the 3D bar for the Simple look.',

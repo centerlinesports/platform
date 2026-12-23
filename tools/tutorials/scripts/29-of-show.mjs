@@ -1,5 +1,5 @@
 import { skipSplash } from './_common.mjs';
-import { officials, keepOrder, openBar } from './_officials.mjs';
+import { officials, keepOrder, openBar, showPlan } from './_officials.mjs';
 export default {
   ...officials, id: 'of-show', order: 5,
   title: 'Show me the call',
@@ -7,7 +7,7 @@ export default {
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
-    const plan = async id => { await openBar(t); await t.tap('#drawer [data-act=newPlanMenu]', { after: 0.6 }); await t.scrollTo(`#modal [data-act=ofPlan][data-v=${id}]`, 0.8); await t.js(() => { window.__keepOrder = true; }); await t.tap(`#modal [data-act=ofPlan][data-v=${id}]`, { after: 0.1 }); };
+    const plan = async id => { await openBar(t); await t.tap('#drawer [data-act=newPlanMenu]', { after: 0.6 }); await showPlan(t, id); await t.scrollTo(`#modal [data-act=ofPlan][data-v=${id}]`, 0.8); await t.js(() => { window.__keepOrder = true; }); await t.tap(`#modal [data-act=ofPlan][data-v=${id}]`, { after: 0.1 }); };
     await t.say('There are two ways to use a play. The first is Make the call. Here is one about face-off spots.');
     await plan('ofSpots');
     await until(t, () => !!document.querySelector('#ofCall .oftap'));

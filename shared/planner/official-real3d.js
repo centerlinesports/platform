@@ -79,5 +79,5 @@ function orFigure(o){ const T=V3.T, D=OFF3D, k=v3AthKit(o); k.women=V3.offWho&&V
   const e={g,body,root:j.root,legs,arms,up:j.spine,chest:j.chest,neck:j.neck,head:j.head,tail:/pony|braid/.test(w.hair)?j.tail:null,lab,kit:k,off:true,official:true,real:true,mv:0,roll:0,o,pose:offPose,P:{},who:w};
   offPose(e,{ph:0,mv:0}); return e; }
 
-// Real first; the drawn official only if a model failed to load.
-{ const drawn=V3.official; V3.official=o=>orFigure(o)||(OR.m&&OR.m.failed||OR.w&&OR.w.failed?drawn(o):null); }
+// Real first; the drawn official at Low quality (half the triangles), or if a model failed to load.
+{ const drawn=V3.official; V3.official=o=>v3QV().lite&&drawn(o)||orFigure(o)||(OR.m&&OR.m.failed||OR.w&&OR.w.failed?drawn(o):null); }
