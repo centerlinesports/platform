@@ -419,7 +419,7 @@ for (const dev of DEVICES) {
     const plans = await page.evaluate(() => db.plans.length);
     await page.evaluate(() => openNewPlan());
     await page.screenshot({ path: path.join(out, `${D}-new-plan-starters.png`) });
-    await page.click('.stplans [data-id=sU10]');
+    await page.click('#pp-starter [data-v=sU10]');
     const sp = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, d: plan.drills.length, drawn: plan.drills.every(d => d.lines.length > 0), min: sumMin(plan) }));
     ok(sp.n === plans + 1 && sp.d === 6 && sp.drawn && sp.min === 60, JSON.stringify(sp));
     await page.evaluate(w => { const p = plan; db.plans = db.plans.filter(x => x !== p); openPlan(w.plan); openDrill(w.drill); closeDrawer(); }, was);
