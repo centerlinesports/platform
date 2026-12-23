@@ -1300,7 +1300,7 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 **＋ New plan** has 31 plans: 12 for the ice and 19 for making calls. Each is a template: tap one and you get your own copy to change. They are in three sections; tap a section's title to fold or open it, and the window remembers it:
 
 - **Practices:** the officials clinic, skating and teamwork, and 2, 3 or 4 officials
-- **By USA Hockey manual:** the practices for each manual, numbered in order. **📘 Practices by manual** in the Hockey Officiating box opens the window here
+- **By USA Hockey manual:** the practices for each manual on its own color card, numbered in order: green for Basic, blue for Intermediate, amber for Advanced, red for Four-Official. **📘 Practices by manual** in the Hockey Officiating box opens the window here
 - **Make the call:** the plays by subject, folded at first because it is the longest
 
 **Blank plan** at the top starts an empty one.

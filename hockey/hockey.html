@@ -5327,7 +5327,7 @@ function openHelp(){
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
   {v:'2026.12.22.27',only:'hockey',items:()=>[
-    '🗂 Hockey Officiating: ＋ New plan is easier to find your way in. Small buttons under three titles you can fold: Practices, By USA Hockey manual and Make the call.',
+    '🗂 Hockey Officiating: ＋ New plan is easier to find your way in. Three titles you can fold (Practices, By USA Hockey manual, Make the call), with a color card for each manual and subject.',
     '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']},
   {v:'2026.12.22.26',only:'hockey',items:()=>[
     '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
@@ -13695,46 +13695,52 @@ body.ofplay #ctx,body.ofplay #snapBar,body.ofplay #capView{display:none!importan
 @media (max-width:400px){#ofCall{padding:9px 11px}.ofq b{font-size:15.5px;margin-bottom:8px}.ofo button{min-height:44px;font-size:15px;flex-basis:110px}.ofsig{flex-basis:64px}.ofsig sg-clip{width:64px}.oft2 p{font-size:13.5px}.sgg{grid-template-columns:1fr 1fr}}`; document.head.append(ofCss);
 
 /* ---------- shared/planner/planpick.js ---------- */
-// ＋ New plan as sections: small buttons, two across (three on a wide screen), under titles that fold.
+// ＋ New plan as sections: titles that fold, a card with a color bar for each group, and one row per plan inside.
 //
 // Nothing here knows a sport. The page says what there is:
 //   openPlanPick({key, sections, note, blank, at})
 //     key       names this window in settings.planFold, where the folded sections are remembered
-//     sections  [{id, name, shut, groups:[{name, items:[{act, v, name, small}]}]}]; shut: folded until somebody opens it. A group
-//               without a name has no small title. An empty group or section is left out.
+//     sections  [{id, name, shut, groups:[{name, tone, items:[{act, v, n, name, small}]}]}]; shut: folded until somebody opens
+//               it. tone: a key of PP_TONES (gray if left out). n: a number for the badge. A group without a name has no
+//               title on its card. An empty group or section is left out.
 //     note      a line under the title;  blank  the action of the Blank plan button;  at  a section id to open and scroll to
-// A button does ACT[act] with its v in dataset.v. First used by Hockey Officiating (hockey/src/offpick.js).
+// A row does ACT[act] with its v in dataset.v. First used by Hockey Officiating (hockey/src/offpick.js).
 
 const ppFolds=key=>((G.settings.planFold||{})[key])||{};
 const ppSet=(key,id,shut)=>{ G.settings.planFold={...G.settings.planFold,[key]:{...ppFolds(key),[id]:shut}}; saveSettings(); };
-const ppBtn=i=>`<button class="btn" data-act="${esc(i.act)}" data-v="${esc(i.v)}"><b>${esc(i.name)}</b>${i.small?`<small>${esc(i.small)}</small>`:''}</button>`;
+// Dark enough to read as text on the card (4.5 to 1 or better).
+const PP_TONES={gray:'#475569',green:'#166534',blue:'#1d4ed8',amber:'#b45309',red:'#b91c1c',teal:'#0f766e',violet:'#6d28d9',pink:'#be185d'};
+const ppRow=i=>`<button data-act="${esc(i.act)}" data-v="${esc(i.v)}">${i.n?`<i>${esc(String(i.n))}</i>`:''}<b>${esc(i.name)}</b>${i.small?`<small>${esc(i.small)}</small>`:''}</button>`;
 function ppSec(s,key){ const gs=s.groups.filter(g=>g.items.length), n=gs.reduce((a,g)=>a+g.items.length,0), f=ppFolds(key), shut=s.id in f?f[s.id]:!!s.shut; if(!n) return '';
-  return `<section id="pp-${esc(s.id)}"><h4><button data-act="planFold" data-v="${esc(s.id)}" aria-expanded="${!shut}"><span>${esc(s.name)}</span><small>${n} ${n===1?'plan':'plans'}</small><i aria-hidden="true">▾</i></button></h4><div${shut?' hidden':''}>${gs.map(g=>`${g.name?`<h5>${esc(g.name)}</h5>`:''}<div class="ppg">${g.items.map(ppBtn).join('')}</div>`).join('')}</div></section>`; }
+  return `<section id="pp-${esc(s.id)}"><h4><button data-act="planFold" data-v="${esc(s.id)}" aria-expanded="${!shut}"><span>${esc(s.name)}</span><small aria-label="${n} ${n===1?'plan':'plans'}">${n}</small><i aria-hidden="true">▾</i></button></h4><div${shut?' hidden':''}>${gs.map(g=>`<div class="ppc" style="--t:${PP_TONES[g.tone]||PP_TONES.gray}">${g.name?`<h5>${esc(g.name)}</h5>`:''}${g.items.map(ppRow).join('')}</div>`).join('')}</div></section>`; }
 function openPlanPick({key,sections,note,blank,at}){ if(at) ppSet(key,at,false);
-  openModal(`<div class="shead" style="margin-bottom:4px"><h3>＋ New plan</h3><div class="pph">${blank?`<button class="btn" data-act="${esc(blank)}">Blank plan</button>`:''}<button class="btn" data-act="closeModal" aria-label="Close">✕</button></div></div>${note?`<p class="note" style="margin:0 0 4px">${esc(note)}</p>`:''}<div class="pp" data-key="${esc(key)}">${sections.map(s=>ppSec(s,key)).join('')}</div>`);
+  openModal(`<div class="shead" style="margin-bottom:4px"><h3 style="font-size:17px">＋ New plan</h3><div class="pph">${blank?`<button class="btn" data-act="${esc(blank)}">Blank plan</button>`:''}<button class="btn" data-act="closeModal" aria-label="Close">✕</button></div></div>${note?`<p class="note" style="margin:0 0 4px">${esc(note)}</p>`:''}<div class="pp" data-key="${esc(key)}">${sections.map(s=>ppSec(s,key)).join('')}</div>`);
   const e=at&&$('#pp-'+at); if(e) e.scrollIntoView({block:'start'}); }
 ACT.planFold=b=>{ const shut=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',!shut); b.closest('section').lastElementChild.hidden=shut; ppSet(b.closest('.pp').dataset.key,b.dataset.v,shut); };
 
-const ppCss=document.createElement('style'); ppCss.textContent=`.pph{display:flex;gap:6px}.pp section{border-top:1px solid #e2e8f0}.pp section:first-child{border-top:0}.pp h4{margin:0}.pp h4 button{display:flex;align-items:center;gap:7px;width:100%;min-height:46px;padding:8px 0;border:0;background:none;color:#0f172a;font-family:inherit;font-size:15px;line-height:1.25;font-weight:800;text-align:left;cursor:pointer}.pp h4 span{flex:1}.pp h4 small{white-space:nowrap;color:#475569;font-size:13px;font-weight:500}.pp h4 i{font-style:normal;color:#475569;transition:transform .15s}.pp h4 [aria-expanded=false] i{transform:rotate(-90deg)}
-.pp h5{margin:8px 0 5px;color:#475569;font-size:13px;font-weight:700}.pp h5:first-child{margin-top:0}.ppg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}.ppg .btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;height:auto;min-width:0;min-height:54px;padding:7px 10px;text-align:left;white-space:normal}.ppg b{font-size:14px;line-height:1.2;overflow-wrap:anywhere}.ppg small{color:#475569;font-size:13px;font-weight:500}@media(min-width:700px){.ppg{grid-template-columns:1fr 1fr 1fr}}`; document.head.append(ppCss);
+const ppCss=document.createElement('style'); ppCss.textContent=`.pph{display:flex;gap:6px}.pp h4{margin:0}.pp h4 button{display:flex;align-items:center;gap:7px;width:100%;min-height:40px;padding:6px 0;border:0;background:none;color:#0f172a;font:700 14px/1.25 inherit;font-family:inherit;text-align:left;cursor:pointer}.pp h4 span{flex:1}.pp h4 small{color:#475569;font-size:12px;font-weight:500}.pp h4 i{font-style:normal;color:#475569;transition:transform .15s}.pp h4 [aria-expanded=false] i{transform:rotate(-90deg)}
+.ppc{margin:0 0 8px;padding:5px 6px 5px 8px;border-left:4px solid var(--t);border-radius:8px;background:#f1f5f9}.ppc h5{margin:3px 4px 2px;color:var(--t);font-size:12px;font-weight:700}.ppc button{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:5px 4px;border:0;border-radius:6px;background:none;color:#0f172a;font-family:inherit;text-align:left;cursor:pointer}.ppc i{flex:none;display:grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--t);border-radius:50%;background:#fff;color:var(--t);font-size:11px;font-style:normal;font-weight:700}.ppc b{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}.ppc small{flex:none;color:#475569;font-size:12px;font-variant-numeric:tabular-nums}
+@media(hover:hover){.ppc button:hover{background:#e2e8f0}}@media(pointer:coarse){.ppc button{min-height:40px}.pp h4 button{min-height:44px}}`; document.head.append(ppCss);
 
 /* ---------- hockey/src/offpick.js ---------- */
 // ＋ New plan in Hockey Officiating: what is in the window. The window itself is shared: shared/planner/planpick.js.
 //
 //   Practices               the clinic, skating, and working with 2, 3 or 4 officials
-//   By USA Hockey manual    a small title for each manual that has practices (offmanual.js), numbered in the manual's order
-//   Make the call           small titles by subject; folded at first, because this is the longest section
+//   By USA Hockey manual    a card for each manual that has practices (offmanual.js), in the manual's color and order
+//   Make the call           a card for each subject; folded at first, because this is the longest section
 //
 // A new plan shows up by itself: a practice with a manual under that manual, a "Make the call" plan with no group below under
 // Puck and goals. The coach planner keeps its own ＋ New plan window.
 
+// The card colors. The four manuals' colors mean the manual, so the subjects use others.
+const OPK_TONES={'Basic manual':'green','Intermediate manual':'blue','Advanced manual':'amber','Four-official manual':'red','Lines and spots':'teal','Penalties':'violet','Puck and goals':'pink'};
 const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[]};
 const opkSec=t=>t.train?'call':t.manual?'man':'ice';
 const opkGroup=t=>t.train?/ manual$/.test(t.name)?'By manual':Object.keys(OPK_CALLS).find(g=>OPK_CALLS[g].includes(t.id))||'Puck and goals':t.manual||'';
 const opkCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-// Under its title a plan needs less of a name: "1. Skating and face-offs" under Basic manual, "Icing" under Make the call.
-const opkName=t=>opkCap(t.train?t.name.replace(/^Make the call: /,''):t.name.replace(/^Working with /,'').replace(/^\D*(\d+): (.*)$/,(m,n,r)=>`${n}. ${opkCap(r)}`));
-const opkGroups=(sec,names)=>names.map(name=>({name,items:OFFICIAL_PLANS.filter(t=>opkSec(t)===sec&&opkGroup(t)===name).map(t=>({act:'ofPlan',v:t.id,name:opkName(t),small:t.train?`${t.drills.length} plays`:`${ofMins(t)} min`}))}));
+// On its card a plan needs less of a name: badge 1 and "Skating and face-offs" under Basic manual, "Icing" under Make the call.
+const opkName=t=>{ const m=t.manual&&t.name.match(/^\D*(\d+): (.*)$/); return m?{n:m[1],name:opkCap(m[2])}:{name:opkCap(t.name.replace(t.train?/^Make the call: /:/^Working with /,''))}; };
+const opkGroups=(sec,names)=>names.map(name=>({name,tone:OPK_TONES[name],items:OFFICIAL_PLANS.filter(t=>opkSec(t)===sec&&opkGroup(t)===name).map(t=>({act:'ofPlan',v:t.id,...opkName(t),small:t.train?`${t.drills.length} plays`:`${ofMins(t)} min`}))}));
 const ofPick=at=>openPlanPick({key:'officials',at,blank:'ofBlank',note:'Pick a template. You get your own copy to change.',sections:[
   {id:'ice',name:'Practices',groups:opkGroups('ice',[''])},
   {id:'man',name:'By USA Hockey manual',groups:opkGroups('man',OF_LEVELS)},

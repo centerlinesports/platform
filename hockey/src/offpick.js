@@ -1,8 +1,8 @@
 // ＋ New plan in Hockey Officiating: what is in the window. The window itself is shared: shared/planner/planpick.js.
 //
 //   Practices               the clinic, skating, and working with 2, 3 or 4 officials
-//   By USA Hockey manual    a small title for each manual that has practices (offmanual.js), numbered in the manual's order
-//   Make the call           small titles by subject; folded at first, because this is the longest section
+//   By USA Hockey manual    a card for each manual that has practices (offmanual.js), in the manual's color and order
+//   Make the call           a card for each subject; folded at first, because this is the longest section
 //
 // A new plan shows up by itself: a practice with a manual under that manual, a "Make the call" plan with no group below under
 // Puck and goals. The coach planner keeps its own ＋ New plan window.
@@ -13,13 +13,15 @@ import { OFFICIAL_PLANS } from './offdrills.js';
 import { OF_LEVELS } from './offlevel.js';
 import { ofMins, ofOn } from './officials.js';
 
+// The card colors. The four manuals' colors mean the manual, so the subjects use others.
+const OPK_TONES={'Basic manual':'green','Intermediate manual':'blue','Advanced manual':'amber','Four-official manual':'red','Lines and spots':'teal','Penalties':'violet','Puck and goals':'pink'};
 const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[]};
 export const opkSec=t=>t.train?'call':t.manual?'man':'ice';
 const opkGroup=t=>t.train?/ manual$/.test(t.name)?'By manual':Object.keys(OPK_CALLS).find(g=>OPK_CALLS[g].includes(t.id))||'Puck and goals':t.manual||'';
 const opkCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-// Under its title a plan needs less of a name: "1. Skating and face-offs" under Basic manual, "Icing" under Make the call.
-const opkName=t=>opkCap(t.train?t.name.replace(/^Make the call: /,''):t.name.replace(/^Working with /,'').replace(/^\D*(\d+): (.*)$/,(m,n,r)=>`${n}. ${opkCap(r)}`));
-const opkGroups=(sec,names)=>names.map(name=>({name,items:OFFICIAL_PLANS.filter(t=>opkSec(t)===sec&&opkGroup(t)===name).map(t=>({act:'ofPlan',v:t.id,name:opkName(t),small:t.train?`${t.drills.length} plays`:`${ofMins(t)} min`}))}));
+// On its card a plan needs less of a name: badge 1 and "Skating and face-offs" under Basic manual, "Icing" under Make the call.
+const opkName=t=>{ const m=t.manual&&t.name.match(/^\D*(\d+): (.*)$/); return m?{n:m[1],name:opkCap(m[2])}:{name:opkCap(t.name.replace(t.train?/^Make the call: /:/^Working with /,''))}; };
+const opkGroups=(sec,names)=>names.map(name=>({name,tone:OPK_TONES[name],items:OFFICIAL_PLANS.filter(t=>opkSec(t)===sec&&opkGroup(t)===name).map(t=>({act:'ofPlan',v:t.id,...opkName(t),small:t.train?`${t.drills.length} plays`:`${ofMins(t)} min`}))}));
 export const ofPick=at=>openPlanPick({key:'officials',at,blank:'ofBlank',note:'Pick a template. You get your own copy to change.',sections:[
   {id:'ice',name:'Practices',groups:opkGroups('ice',[''])},
   {id:'man',name:'By USA Hockey manual',groups:opkGroups('man',OF_LEVELS)},

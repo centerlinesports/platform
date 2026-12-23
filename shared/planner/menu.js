@@ -368,7 +368,7 @@ export function openHelp(){
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
   {v:'2026.12.22.27',only:'hockey',items:()=>[
-    '🗂 Hockey Officiating: ＋ New plan is easier to find your way in. Small buttons under three titles you can fold: Practices, By USA Hockey manual and Make the call.',
+    '🗂 Hockey Officiating: ＋ New plan is easier to find your way in. Three titles you can fold (Practices, By USA Hockey manual, Make the call), with a color card for each manual and subject.',
     '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']},
   {v:'2026.12.22.26',only:'hockey',items:()=>[
     '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
