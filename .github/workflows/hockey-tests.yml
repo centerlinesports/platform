@@ -1,52 +1,21 @@
 name: Hockey smoke tests
 on:
   pull_request:
-    paths: ['hockey/**', 'shared/**', 'workers/**', '.github/workflows/hockey-tests.yml']
+    paths: ['hockey/**', 'shared/**', 'workers/**', '.github/scripts/**', '.github/workflows/planner-tests.yml', '.github/workflows/hockey-tests.yml']
   push:
     branches: [main]
-    paths: ['hockey/**', 'shared/**']
+    paths: ['hockey/**', 'shared/**', 'workers/**', '.github/scripts/**', '.github/workflows/planner-tests.yml', '.github/workflows/hockey-tests.yml']
   workflow_dispatch:
 # A newer push to the same branch or PR cancels that branch's older run of this suite, so
 # outdated tests don't hold up the line (website publishes wait in the same one).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read # to find the last commit on main that passed
 jobs:
-  smoke:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, webkit]
-        source: ['', '1']
-        android: ['']
-        include:
-          - browser: chromium
-            source: ''
-            android: '1'
-    name: smoke (${{ matrix.browser }}${{ matrix.source && ', src modules' || '' }}${{ matrix.android && ', Android phones + tablet' || '' }})
-    defaults:
-      run:
-        working-directory: hockey/tests
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: hockey.html matches src/
-        run: node ../build.mjs --check
-      - name: drill exchange Worker tests
-        run: node ../../workers/drill-exchange/test.mjs
-      - run: npm install
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: node smoke.mjs
-        env:
-          BROWSER: ${{ matrix.browser }}
-          SOURCE: ${{ matrix.source }}
-          ANDROID: ${{ matrix.android }}
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots-${{ matrix.browser }}${{ matrix.source && '-src' || '' }}${{ matrix.android && '-android' || '' }}
-          path: hockey/tests/out/
-          if-no-files-found: ignore
+  hockey:
+    uses: ./.github/workflows/planner-tests.yml
+    with:
+      sport: hockey

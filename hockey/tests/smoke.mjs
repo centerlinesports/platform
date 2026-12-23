@@ -64,6 +64,12 @@ const DEVICES = ANDROID ? [
   { name: 'Mac', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 ];
 
+// PART runs some of the tests, so CI can share the slow Safari run between machines: a device's name
+// (iPhone, iPad, Mac), Once (what needs only one screen size), or several with commas. Not set: everything.
+const PARTS = process.env.PART ? process.env.PART.split(',') : null;
+for (const p of PARTS || []) if (![...DEVICES.map(d => d.name), 'Once'].includes(p)) throw new Error('PART: no part named ' + p);
+const inPart = name => !PARTS || PARTS.includes(name);
+
 let passed = 0, failed = 0;
 const results = [];
 // ONLY=regex runs just the tests whose names match (handy while working on one feature).
@@ -117,6 +123,7 @@ console.log(`Browser: ${BROWSER}`);
 
 for (const dev of DEVICES) {
   const D = dev.name;
+  if (!inPart(D)) continue;
   const ctx = await browser.newContext({ ...dev, acceptDownloads: true });
   const page = await openApp(ctx);
 
@@ -1407,7 +1414,7 @@ for (const dev of DEVICES) {
 }
 
 // Things that only need one screen size.
-{
+if (inPart('Once')) {
   const D = 'Mac';
   await test(D, '🦓 Hockey Officiating: a page of its own by its address, own plans, every line has an official or player, Make the call asks, scores and leaves the coach’s planner alone', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' });

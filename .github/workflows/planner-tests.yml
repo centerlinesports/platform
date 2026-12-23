@@ -1,0 +1,81 @@
+name: Planner tests (called by each sport)
+# One sport's smoke tests. Each sport's own workflow (hockey-tests.yml, ...) calls this one, so the
+# steps are written once. See "What CI runs" in shared/README.md.
+on:
+  workflow_call:
+    inputs:
+      sport: { type: string, required: true }
+jobs:
+  # A quick look first: is the build up to date, and which tests can this change affect?
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      jobs: ${{ steps.affected.outputs.jobs }}
+    steps:
+      # Only the files these checks read; the site's videos and 3D models are not downloaded.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            /shared/
+            !/shared/vendor/
+            !/shared/planner/tests/old-plans/
+            /workers/
+            /hockey/tests/smoke.mjs
+            /${{ inputs.sport }}/
+            !/${{ inputs.sport }}/tutorials/
+            !/${{ inputs.sport }}/signals/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ${{ inputs.sport }}.html matches src/
+        run: node ${{ inputs.sport }}/build.mjs --check
+      - name: every tutorial video is there
+        run: node .github/scripts/tutorials.mjs ${{ inputs.sport }}
+      - name: Worker tests (drill exchange, sync code)
+        if: inputs.sport == 'hockey'
+        run: node workers/drill-exchange/test.mjs && node workers/sync-code/test.mjs
+      - name: Which tests can this change affect?
+        id: affected
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node .github/scripts/affected.test.mjs
+          node .github/scripts/affected.mjs ${{ inputs.sport }} $(.github/scripts/base.sh)
+  smoke:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.sport == 'hockey' && 90 || 45 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    name: smoke (${{ matrix.browser }}${{ matrix.part && format(', {0}', matrix.part == 'Once' && 'one-size tests' || matrix.part) || '' }}${{ matrix.source && ', src modules' || '' }}${{ matrix.android && ', Android phones + tablet' || '' }})
+    defaults:
+      run:
+        working-directory: ${{ inputs.sport }}/tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+        timeout-minutes: 5
+      - name: Install ${{ matrix.browser }} (time limit, then retry)
+        run: ../../.github/scripts/install-browser.sh ${{ matrix.browser }}
+      - run: node smoke.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SOURCE: ${{ matrix.source }}
+          ANDROID: ${{ matrix.android }}
+          PART: ${{ matrix.part }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.browser }}${{ matrix.part && format('-{0}', matrix.part) || '' }}${{ matrix.source && '-src' || '' }}${{ matrix.android && '-android' || '' }}
+          path: ${{ inputs.sport }}/tests/out/
+          if-no-files-found: ignore
