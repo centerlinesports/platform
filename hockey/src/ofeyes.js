@@ -4,13 +4,17 @@
 // and lines are gone, and play does not stop to ask. The two buttons are live from the start: call it before it happens and
 // it is too early, wait past the clock and it is too late. Then the same moment is played again slowly from straight above.
 //
+// Offside is different (oeRead: the plays whose moment is the blue line). The whistle does not wait for anyone: the instant the
+// puck is in, it blows, everybody stops and the linesman points to the face-off spot. So the call has to be made before the puck
+// gets to the line, with no clock, and it can be changed until then. When it is onside there is no whistle and play carries on.
+//
 // The plays, and what drill.eyes can say, are in eyeplays.js.
 // officials.js calls oeFrame on every frame of a play in this mode; the 3D view's camera calls oeStep.
 import { G } from '../../shared/planner/g.js';
 import { ACT } from '../../shared/planner/actions.js';
 import { animDraw, animPause, animPlay } from '../../shared/planner/anim.js';
 import { saveSettings } from '../../shared/planner/data.js';
-import { sndPlay } from '../../shared/planner/sound.js';
+import { sndPlay, sndUnlock } from '../../shared/planner/sound.js';
 import { rosterOf, stage } from '../../shared/planner/state.js';
 import { esc } from '../../shared/planner/util.js';
 import { V3, v3Size, v3X, v3Z } from '../../shared/planner/view3d.js';
@@ -38,13 +42,19 @@ const oeTitle=o=>o.type==='ref'?'the referee':'Linesman '+o.tag.slice(1);
 const oeBar=()=>{ let b=document.getElementById('oeClock'); if(!b){ b=document.createElement('div'); b.id='oeClock'; b.innerHTML='<i></i><b></b>'; b.setAttribute('aria-hidden','true'); stage.append(b); } return b; };
 function oeKey(E,steps){ const x=E.k==='line'?126.4:E.k&&+E.k.x; if(x){ const w=ofWhen(steps,x); if(w) return w; } if(E.k==='shot'){ const l=G.drill.lines.find(l=>l.kind==='shot'), si=l?l.step-1:0; return [si,.27*steps[si].tracks.find(t=>t.l===l).move+.03]; } const [st,f]=Array.isArray(E.k)?E.k:[steps.length,1]; return [st-1,steps[st-1].dur*f]; }
 
+// The whistle is part of these plays, so it is heard even where the planner's drill sounds are off (they start off). 🔊 on the card turns it off.
+const oeLoud=()=>G.settings.eyeSnd!==false;
+function oeAloud(go){ if(!oeLoud()) return; const S=G.settings, was=S.sound, mute=S.soundMute; S.sound=true; S.soundMute={}; try{ go(); }finally{ S.sound=was; S.soundMute=mute; } }
+const oeTweet=()=>oeAloud(()=>sndPlay('refTweet'));
+ACT.oeSnd=()=>{ G.settings.eyeSnd=!oeLoud(); saveSettings(); oeAloud(()=>{ sndUnlock(); sndPlay('refTweet'); }); if(OE.s) oeCard(OE.s); };
+const oeRead=s=>s.E.k==='line';
 // Called from officials.js on every frame of the play. fin(ok, seconds): the score. next(): the button after the answer, as html.
-export function oeFrame(c,box,next,fin,again){ const A=G.A, s=OE.s; if(s&&s.A===A&&s.drill===G.drill){ if(A.si>0&&A.t<0) A.t=0; if(s.st==='play') oeWatch(s); return; }
+export function oeFrame(c,box,next,fin,again){ const A=G.A, s=OE.s; if(s&&s.A===A&&s.drill===G.drill){ if(A.si>0&&A.t<0) A.t=0; if(s.st==='play'||s.st==='on') oeWatch(s); return; }
   oeStop(); const me=oeMe(), n=OE.s={A,c,box,next,fin,drill:G.drill,me,E:G.drill.eyes,st:'load',t0:performance.now(),hot:null}; n.key=oeKey(n.E,A.steps); n.last=[A.steps.length-1,A.steps[A.steps.length-1].dur];
   animPause(); document.body.classList.add('of3d','oeon'); oeCard(n);
   setTimeout(()=>{ if(OE.s!==n) return; if(G.cam!=='3d'){ OE.auto=true; o3View('3d'); } const wait=()=>{ if(OE.s!==n) return; if(G.cam!=='3d'&&performance.now()-n.t0>1500){ G.settings.ofMode='ask'; oeStop(); again(); return; } // no 3D here: the flat question instead
     if(G.cam==='3d') o3Lines(false); if((!o3Ready()||V3.texDirty||V3.texBusy)&&performance.now()-n.t0<15000){ n.tm=setTimeout(wait,120); return; } oeEyes(n); n.st='ready'; oeCard(n); if(OE.run){ n.tm=setTimeout(()=>{ if(OE.s===n&&n.st==='ready') oeStart(n); },2600); } }; wait(); },0); }
-function oeStart(n){ clearTimeout(n.tm); OE.run=true; n.st='play'; n.A.si=0; n.A.t=0; n.A.done=false; V3.prev.clear(); oeCard(n); if(!V3.manual) animPlay(); }
+function oeStart(n){ clearTimeout(n.tm); oeAloud(sndUnlock); OE.run=true; n.st='play'; n.pick=null; n.A.si=0; n.A.t=0; n.A.done=false; V3.prev.clear(); oeCard(n); if(!V3.manual) animPlay(); }
 ACT.oeStart=()=>{ if(OE.s&&OE.s.st==='ready') oeStart(OE.s); };
 export function oeStop(){ const s=OE.s; if(!s) return; oeUncall(); clearTimeout(s.tm); OE.s=null; document.body.classList.remove('oeon','of3d'); oeBar().hidden=true; oeNaked(false); for(const e of V3.objs.values()) if(e.oeFell) oeUp(e); V3.povCam=null; V3.povFov=0; V3.noTap=false; if(/^(pov|above)$/.test(V3.preset)){ V3.preset='tv'; V3.pov=null; if(V3.on) ACT.v3preset({dataset:{v:'tv'}}); } o3Lines(true); }
 export const oeEnd=()=>{ OE.run=false; oeStop(); if(OE.auto){ OE.auto=false; o3View('flat'); } };
@@ -78,29 +88,35 @@ function oeStick(e,t,keys){ const end=keys[keys.length-1]; if(!e.stick||!e.arms|
 
 /* ---------------- the clock ---------------- */
 const oePast=(A,k)=>A.si>k[0]||A.si===k[0]&&A.t>=k[1]-1e-6;
-function oeWatch(s){ const A=s.A; if(!s.hot&&oePast(A,s.key)) s.hot=sgNow(); if(oePast(A,s.last)&&A.playing) animPause(); }
+function oeWatch(s){ const A=s.A; if(oeRead(s)){ if(s.st==='play'&&oePast(A,s.key)) oeLine(s); else if(s.st==='on'&&oePast(A,s.last)&&A.playing){ animPause(); s.tm=setTimeout(()=>{ if(OE.s===s&&s.st==='on') oeAbove(s); },V3.manual?0:900); } return; } if(!s.hot&&oePast(A,s.key)) s.hot=sgNow(); if(oePast(A,s.last)&&A.playing) animPause(); }
 export function oeStep(){ const s=OE.s; if(!s) return; if(s.rep) oeReplay(s); if(s.st==='above'&&s.E.tilt) for(const e of V3.objs.values()) if(e.ring&&e.ring.visible){ e.ring.visible=false; V3.dirty=true; } // the ring would cover the goal line
   const b=oeBar(), on=s.st==='play'&&s.hot!=null; b.hidden=!on; if(!on) return; const lim=oeLimit(), left=lim-(sgNow()-s.hot); if(left<=0){ oeAnswer(null); return; }
   b.firstChild.style.transform=`scaleX(${left/lim})`; b.classList.toggle('low',left<lim*.4); b.lastChild.textContent=Math.ceil(left); }
-ACT.oeAns=b=>oeAnswer(+b.dataset.v);
+// The puck is over the blue line. Offside: whistle, stop and point, all in this one frame. Onside: the game goes on.
+function oeLine(s){ const c=s.c, A=s.A; s.hot=sgNow(); s.sec=null; s.ok=s.pick===+c.ans; s.how=s.pick==null?'none':s.ok?'ok':'no'; s.fin(s.ok,null); // scored first: the card's last button depends on it
+  if(c.sig==='offside'){ animPause(); A.si=s.key[0]; A.t=s.key[1]; oeAbove(s,true); } else { s.st='on'; oeCard(s); } }
+ACT.oeAns=b=>{ const s=OE.s; if(!s||!oeRead(s)){ oeAnswer(+b.dataset.v); return; } if(s.st!=='play') return; s.pick=+b.dataset.v; s.box.querySelectorAll('.oebt button').forEach((x,k)=>x.setAttribute('aria-pressed',k===s.pick)); };
 ACT.oeClock=b=>{ G.settings.ofEyeT=+b.dataset.v; saveSettings(); if(OE.s) oeCard(OE.s); };
 function oeAnswer(pick){ const s=OE.s; if(!s||s.st!=='play') return; const c=s.c, early=pick!=null&&s.hot==null, late=pick==null; s.sec=s.hot==null?null:sgNow()-s.hot; s.ok=!early&&!late&&pick===+c.ans; s.how=early?'early':late?'late':s.ok?'ok':'no'; s.st='done';
-  if(s.A.playing) animPause(); if(c.stop&&!late&&(c.sig!=='offside'||s.ok)) sndPlay('refTweet'); s.fin(s.ok,s.sec); oeBar().hidden=true; oeCard(s);
+  if(s.A.playing) animPause(); if(c.stop&&!late) oeTweet(); s.fin(s.ok,s.sec); oeBar().hidden=true; oeCard(s);
   s.tm=setTimeout(()=>{ if(OE.s===s) oeAbove(s); },V3.manual?0:1100); }
 
 /* ---------------- the replay from above ---------------- */
-function oeAbove(s){ oeUncall(); const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
+function oeAbove(s,live){ oeUncall(); clearTimeout(s.tm); if(s.A.playing) animPause(); const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
   V3.povCam=null; V3.povFov=0; V3.pov=null; V3.noTap=false; V3.preset='above'; oeNaked(!!s.E.tilt); V3.lastF=undefined; const from={t:{...aim},r:R,phi:Math.acos(dy/R),theta:Math.atan2(dx,dz)}, to={t:{...aim},r,phi:s.E.tilt||.0015,theta:s.E.tilt?Math.PI/2:0}; V3.ctl=V3.manual?to:from; V3.tw=V3.manual?null:{from,to,t0:performance.now(),dur:900};
+  if(live){ s.rep=null; s.st='above'; oeCall(s); oeCard(s); return; } // no replay first: this is the moment itself
   let si=s.key[0], t=s.key[1]-.8; while(t<0&&si>0){ si--; t+=A.steps[si].dur; } s.rep={si,t:Math.max(0,t),was:sgNow()}; V3.prev.clear(); s.st='above'; oeCard(s); }
 function oeReplay(s){ const A=s.A, R=s.rep, now=sgNow(), dt=Math.min(.1,now-R.was); R.was=now; R.t+=dt*.4; if(R.t>=A.steps[R.si].dur&&R.si<s.key[0]){ R.t-=A.steps[R.si].dur; R.si++; } if(R.si>=s.key[0]&&R.t>=s.key[1]){ R.si=s.key[0]; R.t=s.key[1]; s.rep=null; oeCall(s); }
   A.si=R.si; A.t=R.t; A.playing=false; animDraw(); V3.moving=V3.dirty=true; }
 { const was=V3.camMix; V3.camMix=look=>{ if(was) was(look); if(OE.s) oeStep(); }; }
 // Offside: the instant the puck is in, the linesman blows the whistle and points to the face-off spot, in one motion. The view
 // leans down to show the linesman's arm and the spot together.
-function oeCall(s){ const c=s.c; if(c.sig!=='offside'||!c.spot) return; sndPlay('refTweet'); o3Event({o:s.me,sig:'offside',w:1,stop:1,point:1,spot:1},c.spot); const sp=c.spot[0], a=V3.objs.get(s.me.id).g.position, b={x:v3X(sp[0]),z:v3Z(sp[1])}, t=Math.tan(V3.cam.fov*Math.PI/360), r=Math.max(34,(Math.abs(a.z-b.z)/2+7)/(t*V3.cam.aspect)+6), from={...V3.ctl,t:{...V3.ctl.t}}, to={...from,t:{x:(a.x+b.x)/2,y:0,z:(a.z+b.z)/2},r,phi:.98,theta:Math.PI/2};
+function oeCall(s){ const c=s.c; if(c.sig!=='offside'||!c.spot) return; oeTweet(); o3Event({o:s.me,sig:'offside',w:1,stop:1,point:1,spot:1},c.spot); const sp=c.spot[0], a=V3.objs.get(s.me.id).g.position, b={x:v3X(sp[0]),z:v3Z(sp[1])}, t=Math.tan(V3.cam.fov*Math.PI/360), r=Math.max(34,(Math.abs(a.z-b.z)/2+7)/(t*V3.cam.aspect)+6), from={...V3.ctl,t:{...V3.ctl.t}}, to={...from,t:{x:(a.x+b.x)/2,y:0,z:(a.z+b.z)/2},r,phi:.98,theta:Math.PI/2};
+  // A narrow screen would show the linesman tiny that way: look over the linesman's shoulder instead, along the arm to the spot.
+  if(r>60){ const dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx,dz)||1, at=19; to.t={x:a.x+dx/d*at,y:3,z:a.z+dz/d*at}; to.r=60; to.phi=.86; to.theta=Math.atan2(-dx,-dz)-.3; }
   if(V3.manual) V3.ctl=to; else V3.tw={from,to,t0:performance.now(),dur:700}; V3.moving=V3.dirty=true; }
 function oeUncall(){ if(!O3.ev) return; O3.ev=O3.shot=null; V3.offShow=null; sgStop(); }
-ACT.oeAbove=()=>{ if(OE.s&&OE.s.st==='above') oeAbove(OE.s); };
+ACT.oeAbove=()=>{ if(OE.s&&/^(above|on)$/.test(OE.s.st)) oeAbove(OE.s); };
 ACT.oeAgain=()=>{ const s=OE.s; if(!s) return; oeUncall(); s.rep=null; clearTimeout(s.tm); s.hot=null; s.again=true; oeEyes(s); oeStart(s); };
 
 // {A1} in a play's words is that player, by the number on the sweater.
@@ -109,15 +125,15 @@ const oeSay=t=>String(t||'').replace(/\{([AB]\d+)\}/g,(m,k)=>{ const o=oeWho(k),
 /* ---------------- the card ---------------- */
 function oeCard(s){ const c=s.c, who=oeTitle(s.me), x=s.box; let h;
   if(s.st==='load') h=`<div class="ofq"><small>🦓 Official’s eyes</small><b>Getting on the ice…</b></div>`;
-  else if(s.st==='ready') h=`<div class="ofq"><small>🦓 You are ${esc(who)}</small><b>${esc(s.E.watch||'')}</b></div><div class="oeck"><span>Clock</span>${OE_CLOCK.map(n=>`<button data-act="oeClock" data-v="${n}" aria-pressed="${n===oeLimit()}">${n} s</button>`).join('')}</div><div class="ofo"><button class="pri" data-act="oeStart">Start ▸</button></div>`;
+  else if(s.st==='ready') h=`<div class="ofq"><small>🦓 You are ${esc(who)}</small><b>${esc(s.E.watch||'')}</b></div>${oeRead(s)?`<div class="oetip">Make your call before the puck gets to the line. If it’s offside, the whistle goes at once.</div>`:`<div class="oeck"><span>Clock</span>${OE_CLOCK.map(n=>`<button data-act="oeClock" data-v="${n}" aria-pressed="${n===oeLimit()}">${n} s</button>`).join('')}</div>`}<div class="ofo"><button class="oesnd" data-act="oeSnd" aria-pressed="${oeLoud()}" aria-label="Whistle sound">${oeLoud()?'🔊':'🔇'}</button><button class="pri" data-act="oeStart">Start ▸</button></div>`;
   else if(s.st==='play') h=`<div class="ofq oeq"><small>🦓 You are ${esc(who)}</small><b>${esc(c.q)}</b></div><div class="oebt">${c.opts.map((o,k)=>`<button data-act="oeAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`;
-  else { const sg=c.sig&&signalById(sigBy(c.sig,s.me.type==='ref')), t={ok:'✓ Right',no:'✗ Not this time',early:'✗ Too early',late:'✗ Too late'}[s.how], lead=s.how==='early'?'You called it before it happened. ':s.how==='late'?'The clock ran out. ':'';
+  else { const sg=c.sig&&signalById(sigBy(c.sig,s.me.type==='ref')), t={ok:'✓ Right',no:'✗ Not this time',early:'✗ Too early',late:'✗ Too late',none:c.sig==='offside'?'✗ The whistle beat you':'✗ No call made'}[s.how], lead=s.how==='early'?'You called it before it happened. ':s.how==='late'?'The clock ran out. ':'';
     h=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(s.E.sign||sg.name)}</small></div>`:''}<div class="oft2"><b class="${s.ok?'ok':'no'}">${t}: ${esc(c.opts[c.ans])}</b><p>${esc(lead+oeSay(c.why))}</p><small>${s.sec!=null&&s.how!=='late'?`You took ${s.sec.toFixed(1)} s`:''}</small></div></div><div class="ofo"><button data-act="oeAgain">🦓 My eyes again</button><button data-act="oeAbove">⤒ From above</button>${s.next()}</div>`; }
   x.innerHTML=h; x.hidden=false; }
 
 const oeCss=document.createElement('style'); oeCss.textContent=`#oeClock{position:absolute;z-index:6;left:0;right:0;top:0;height:12px;background:rgba(15,23,42,.55);pointer-events:none}#oeClock[hidden]{display:none}#oeClock i{position:absolute;inset:0;background:#22c55e;transform-origin:left}#oeClock b{position:absolute;top:18px;left:50%;transform:translateX(-50%);min-width:52px;text-align:center;border-radius:26px;padding:4px 0;font:800 32px/44px -apple-system,Helvetica,Arial,sans-serif;color:#fff;background:rgba(15,23,42,.72)}#oeClock.low i{background:#ef4444}#oeClock.low b{background:#dc2626}
 body.oeon #v3bar,body.oeon #v3hint,body.oeon #tools,body.oeon #animBar{display:none!important}body.oeon.ofplay #ofCall{height:216px}
 .oebt{display:flex;gap:10px;flex:1 1 auto}.oebt button{flex:1;min-height:76px;border:2px solid #0f172a;border-radius:16px;background:#0f172a;color:#fff;font:800 21px/1.15 -apple-system,Helvetica,Arial,sans-serif;padding:8px 10px;touch-action:manipulation}.oebt button:active{background:#ea580c;border-color:#ea580c}
-#ofCall .oeq{flex:0 0 auto;margin-bottom:8px}.oeck{display:flex;align-items:center;gap:8px;font-weight:700;margin:4px 0 8px}.oeck button{min-height:42px;min-width:56px;border:2px solid #cbd5e1;border-radius:11px;background:#fff;color:#0f172a;font:700 15px -apple-system,Helvetica,Arial,sans-serif}.oeck button[aria-pressed=true]{border-color:#ea580c;background:#fff7ed}
+#ofCall .ofo .oesnd{flex:0 0 58px}.oetip{font-size:14.5px;line-height:1.35;margin:4px 0 8px;color:#334155}.oebt button[aria-pressed=true]{background:#ea580c;border-color:#ea580c}#ofCall .oeq{flex:0 0 auto;margin-bottom:8px}.oeck{display:flex;align-items:center;gap:8px;font-weight:700;margin:4px 0 8px}.oeck button{min-height:42px;min-width:56px;border:2px solid #cbd5e1;border-radius:11px;background:#fff;color:#0f172a;font:700 15px -apple-system,Helvetica,Arial,sans-serif}.oeck button[aria-pressed=true]{border-color:#ea580c;background:#fff7ed}
 @media (max-width:1100px) and (orientation:portrait){body.oeon.ofplay #ofCall{height:min(204px,40vh)}}@media (max-width:640px){.oebt button{font-size:18px}#ofCall .ofo button{padding-left:8px;padding-right:8px}}
 @media (orientation:landscape) and (max-height:500px){body.oeon.ofplay #ofCall{height:auto}.oebt{flex-direction:column}}`; document.head.append(oeCss);

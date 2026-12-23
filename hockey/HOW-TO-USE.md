@@ -1357,13 +1357,17 @@ Tap **🦓 Official’s eyes** in the Hockey Officiating box to make the call in
 
 1. The card says who you are (**Linesman 1**, **Linesman 2** or **the referee**) and what to watch. Pick the clock, **5**, **3** or **2 seconds**, and tap **Start ▸**.
 2. Two big buttons are there from the start, such as **Offside** and **Onside**. The clock starts when it happens. Answer before that and it is too early. Let the clock run out and it is too late.
-3. The same moment then plays again slowly from above, with the rule, the signal and how long you took. On an offside, the linesman blows the whistle the moment the puck is in and points straight to the face-off spot, marked in green. **🦓 My eyes again** shows it from the ice once more, and **⤒ From above** repeats the slow one. Neither changes your score.
+3. The same moment then plays again slowly from above, with the rule, the signal and how long you took. **🦓 My eyes again** shows it from the ice once more, and **⤒ From above** repeats the slow one. Neither changes your score.
 4. **Next play ▸** goes on. Your score is at the end.
 
 There are 29 plays, in a new order every time. **＋ New plan → Make the call** has all of them, or only one job:
 
 - **Official’s eyes: linesman** (11 plays): offside, a puck back to the point, attackers clearing the zone, and icing from both ends
 - **Official’s eyes: referee** (18 plays): goals, the crease, a puck under the goalkeeper, tripping, hooking, slashing, interference away from the puck, and checking from behind
+
+**Offside has no clock, because the whistle doesn't wait.** Make your call, **Offside** or **Onside**, while the puck is on its way to the blue line. You can change it until the puck gets there. If it's offside, the whistle blows at once, everyone stops, and the linesman points straight to the face-off spot, marked in green. If it's onside there is no whistle and play carries on. No call before the line counts as a miss. You hear the whistle even when the planner's drill sounds are off; **🔊** beside **Start ▸** turns it off.
+
+**Send one play.** Add `&eyes=` and the play's name, in small letters with dashes, to the address: `centerlinesports.app/hockey/hockey.html?officials&eyes=rush-over-the-line-1`. The link opens that play on its own.
 
 Many plays come in pairs that start the same and end differently, so watch until it happens. It needs the 3D view. On a device without it, the plays ask the question on the flat rink.
 

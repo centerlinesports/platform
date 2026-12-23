@@ -13368,7 +13368,8 @@ ACT.ofSound=b=>{ ACT.soundTog(); ofPrime(); b.remove(); };
 // call and Show me the call can use it too, and drill.eyes says how it is seen:
 //
 //   as      the tag of the official whose eyes these are (L1, L2, R)
-//   k       the moment the clock starts: 'line' (the puck crosses the blue line), 'shot' (it leaves the stick), {x} (the puck
+//   k       the moment that is called: 'line' (the puck crosses the blue line: called before it gets there, and the whistle
+//           for an offside goes at once), or the moment the clock starts: 'shot' (it leaves the stick), {x} (the puck
 //           passes that point going right) or [step, share]
 //   focus   where the replay looks, [x, y]; up: how high it is, in feet
 //   tilt    the replay looks from above and behind the net, leaning this far (from straight above, the crossbar hides the goal line)
@@ -13410,7 +13411,7 @@ const oeTrip={objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('
 // The puck comes back to the point. It slides all the way out, or stops on the line.
 const oePoint=out=>{ const x=out?122.7:125.2; return {objs:[oL('L1',127.5,5.5),oL('L2',74,79.5),oR('R',187,20.5),oP('G',1,'B',185.5,43),oP('F',1,'A',166,64),oPuck(168,64),oP('F',2,'A',176,36),oP('F',3,'A',160,30),oP('D',4,'A',out?117:119.5,40),oP('F',3,'B',150,47),oP('D',4,'B',178,46),oP('D',5,'B',170,34),oP('F',2,'B',142,24)],
   lines:[oeGo('skate',1,[[166,64],[168,58]],1.4,.4,oeA),oeGo('pass',1,[[168,64],[146,51],[x,36]],2,.3),oeGo('skate',1,[[out?117:119.5,40],[out?119.5:122,37]],1.8,.4,oeA),oeGo('skate',1,[[150,47],[134,40],[130.5,38.5]],2.1,.25,oeB),oeGo('skate',1,[[142,24],[133,27.5]],2,.2,oeB),oeGo('skate',1,[[176,36],[170,42]],2,.2,oeA),oeGo('skate',1,[[160,30],[152,31]],1.8,.2,oeA),oeGo('back',1,[[178,46],[176,43]],1.6,.2,oeB),oeGo('skate',1,[[170,34],[160,35]],1.8,.3,oeB),oeGo('skate',1,[[74,79.5],[100,79.5]],2,0,oeL),
-    oeGo('pass',2,[[x,36],[151.5,30]],.8,.25),oeGo('skate',2,[[130.5,38.5],[127,35]],.8,.1,oeB),oeGo('skate',2,[[152,31],[158,33]],1.4,1,oeA)]}; };
+    oeGo('pass',2,[[x,36],[151.5,30]],.8,.8),oeGo('skate',2,[[130.5,38.5],[127,35]],1.1,.3,oeB),oeGo('skate',2,[[152,31],[158,33]],1.4,1,oeA)]}; };
 // Blue shoots it in with two teammates still in the zone. Both get out, or one goes back in too soon.
 const oeTagup=clear=>({objs:[oL('L1',125.6,5.5),oL('L2',74,79.5),oR('R',150,75),oP('G',1,'B',185.5,42.5),oP('F',1,'A',106,48),oPuck(108,48),oP('F',2,'A',141,30),oP('F',3,'A',140,58),oP('D',4,'B',160,36),oP('D',5,'B',158,56),oP('F',3,'B',118,38),oP('D',4,'A',84,30)],
   lines:[oeGo('carry',1,[[106,48],[116,47]],.8,0,oeA),oeGo('skate',1,[[141,30],[136,27]],1,0,oeA),oeGo('skate',1,[[140,58],[137,60]],1,0,oeA),oeGo('skate',1,[[118,38],[116.5,43]],.8,0,oeB),oeGo('back',1,[[160,36],[166,38]],.9,0,oeB),oeGo('back',1,[[158,56],[164,58]],.9,0,oeB),oeGo('skate',1,[[84,30],[92,30]],.9,0,oeA),
@@ -13466,8 +13467,9 @@ const oeW1='Watch the skates and the puck at the blue line.', oeW2='Where is the
 const oeW4='12U, so no tag-up. The puck comes back to the point. Does all of it leave the zone?', oeW5='Ages with tag-up. Your arm is up: is every attacker clear at the same moment?', oeW6='Your partner’s arm is up. Is it icing when it gets to your end?', oeW7='Watch the attacker’s skates and the crease before the puck gets there.', oeW8='The goalkeeper goes down. Can you see the puck?', oeW9='Watch the sticks and skates behind the puck.', oeW10='Look past the puck carrier. Who gets in whose way?', oeW11='Body checking is allowed. Watch where the contact comes from.';
 const oeOut=['Offside','Play on'], oeTag=['Arm down: all clear','Arm stays up'], oeIc=['Icing','No icing'], oeBlow=['Blow the whistle','Let it play'], oePen=n=>[n,'No penalty'];
 const oeAtNet={focus:[187.6,41],up:21,tilt:.55}, oeAtCrease={focus:[186,40],up:24};
+const EYE_V=2; // one higher whenever a play changes: saved Official's eyes plans then get today's plays
 const EYE_PLAYS=[
-  oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there (Rule 630(a)).','offside'),
+  oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there, so the whistle goes at once (Rule 630(a)).','offside'),
   oeD('oe-2','Rush over the line 2',oeRush(false),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,1,'The near winger was still behind the blue line when the puck crossed it (Rule 630(a)).','washout'),
   oeD('oe-3','Long shot down the ice 1',oeDump(true),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2,sign:'Arm up'},['Icing'],'Can it be icing?',oeIce,0,'It left the stick on Blue’s side of the red line, so it can be icing. Call “Icing!” and put the arm up. The front linesman takes it from there (Rule 624(a)).','delayed'),
   oeD('oe-4','Long shot down the ice 2',oeDump(false),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2},['Icing'],'Can it be icing?',oeIce,1,'Blue had the red line before the puck left the stick, so it was never icing and the arm stays down (Rule 624, Note).','washout'),
@@ -13504,6 +13506,10 @@ const EYE_PLAYS=[
 // and lines are gone, and play does not stop to ask. The two buttons are live from the start: call it before it happens and
 // it is too early, wait past the clock and it is too late. Then the same moment is played again slowly from straight above.
 //
+// Offside is different (oeRead: the plays whose moment is the blue line). The whistle does not wait for anyone: the instant the
+// puck is in, it blows, everybody stops and the linesman points to the face-off spot. So the call has to be made before the puck
+// gets to the line, with no clock, and it can be changed until then. When it is onside there is no whistle and play carries on.
+//
 // The plays, and what drill.eyes can say, are in eyeplays.js.
 // officials.js calls oeFrame on every frame of a play in this mode; the 3D view's camera calls oeStep.
 
@@ -13522,13 +13528,19 @@ const oeTitle=o=>o.type==='ref'?'the referee':'Linesman '+o.tag.slice(1);
 const oeBar=()=>{ let b=document.getElementById('oeClock'); if(!b){ b=document.createElement('div'); b.id='oeClock'; b.innerHTML='<i></i><b></b>'; b.setAttribute('aria-hidden','true'); stage.append(b); } return b; };
 function oeKey(E,steps){ const x=E.k==='line'?126.4:E.k&&+E.k.x; if(x){ const w=ofWhen(steps,x); if(w) return w; } if(E.k==='shot'){ const l=G.drill.lines.find(l=>l.kind==='shot'), si=l?l.step-1:0; return [si,.27*steps[si].tracks.find(t=>t.l===l).move+.03]; } const [st,f]=Array.isArray(E.k)?E.k:[steps.length,1]; return [st-1,steps[st-1].dur*f]; }
 
+// The whistle is part of these plays, so it is heard even where the planner's drill sounds are off (they start off). 🔊 on the card turns it off.
+const oeLoud=()=>G.settings.eyeSnd!==false;
+function oeAloud(go){ if(!oeLoud()) return; const S=G.settings, was=S.sound, mute=S.soundMute; S.sound=true; S.soundMute={}; try{ go(); }finally{ S.sound=was; S.soundMute=mute; } }
+const oeTweet=()=>oeAloud(()=>sndPlay('refTweet'));
+ACT.oeSnd=()=>{ G.settings.eyeSnd=!oeLoud(); saveSettings(); oeAloud(()=>{ sndUnlock(); sndPlay('refTweet'); }); if(OE.s) oeCard(OE.s); };
+const oeRead=s=>s.E.k==='line';
 // Called from officials.js on every frame of the play. fin(ok, seconds): the score. next(): the button after the answer, as html.
-function oeFrame(c,box,next,fin,again){ const A=G.A, s=OE.s; if(s&&s.A===A&&s.drill===G.drill){ if(A.si>0&&A.t<0) A.t=0; if(s.st==='play') oeWatch(s); return; }
+function oeFrame(c,box,next,fin,again){ const A=G.A, s=OE.s; if(s&&s.A===A&&s.drill===G.drill){ if(A.si>0&&A.t<0) A.t=0; if(s.st==='play'||s.st==='on') oeWatch(s); return; }
   oeStop(); const me=oeMe(), n=OE.s={A,c,box,next,fin,drill:G.drill,me,E:G.drill.eyes,st:'load',t0:performance.now(),hot:null}; n.key=oeKey(n.E,A.steps); n.last=[A.steps.length-1,A.steps[A.steps.length-1].dur];
   animPause(); document.body.classList.add('of3d','oeon'); oeCard(n);
   setTimeout(()=>{ if(OE.s!==n) return; if(G.cam!=='3d'){ OE.auto=true; o3View('3d'); } const wait=()=>{ if(OE.s!==n) return; if(G.cam!=='3d'&&performance.now()-n.t0>1500){ G.settings.ofMode='ask'; oeStop(); again(); return; } // no 3D here: the flat question instead
     if(G.cam==='3d') o3Lines(false); if((!o3Ready()||V3.texDirty||V3.texBusy)&&performance.now()-n.t0<15000){ n.tm=setTimeout(wait,120); return; } oeEyes(n); n.st='ready'; oeCard(n); if(OE.run){ n.tm=setTimeout(()=>{ if(OE.s===n&&n.st==='ready') oeStart(n); },2600); } }; wait(); },0); }
-function oeStart(n){ clearTimeout(n.tm); OE.run=true; n.st='play'; n.A.si=0; n.A.t=0; n.A.done=false; V3.prev.clear(); oeCard(n); if(!V3.manual) animPlay(); }
+function oeStart(n){ clearTimeout(n.tm); oeAloud(sndUnlock); OE.run=true; n.st='play'; n.pick=null; n.A.si=0; n.A.t=0; n.A.done=false; V3.prev.clear(); oeCard(n); if(!V3.manual) animPlay(); }
 ACT.oeStart=()=>{ if(OE.s&&OE.s.st==='ready') oeStart(OE.s); };
 function oeStop(){ const s=OE.s; if(!s) return; oeUncall(); clearTimeout(s.tm); OE.s=null; document.body.classList.remove('oeon','of3d'); oeBar().hidden=true; oeNaked(false); for(const e of V3.objs.values()) if(e.oeFell) oeUp(e); V3.povCam=null; V3.povFov=0; V3.noTap=false; if(/^(pov|above)$/.test(V3.preset)){ V3.preset='tv'; V3.pov=null; if(V3.on) ACT.v3preset({dataset:{v:'tv'}}); } o3Lines(true); }
 const oeEnd=()=>{ OE.run=false; oeStop(); if(OE.auto){ OE.auto=false; o3View('flat'); } };
@@ -13562,29 +13574,35 @@ function oeStick(e,t,keys){ const end=keys[keys.length-1]; if(!e.stick||!e.arms|
 
 /* ---------------- the clock ---------------- */
 const oePast=(A,k)=>A.si>k[0]||A.si===k[0]&&A.t>=k[1]-1e-6;
-function oeWatch(s){ const A=s.A; if(!s.hot&&oePast(A,s.key)) s.hot=sgNow(); if(oePast(A,s.last)&&A.playing) animPause(); }
+function oeWatch(s){ const A=s.A; if(oeRead(s)){ if(s.st==='play'&&oePast(A,s.key)) oeLine(s); else if(s.st==='on'&&oePast(A,s.last)&&A.playing){ animPause(); s.tm=setTimeout(()=>{ if(OE.s===s&&s.st==='on') oeAbove(s); },V3.manual?0:900); } return; } if(!s.hot&&oePast(A,s.key)) s.hot=sgNow(); if(oePast(A,s.last)&&A.playing) animPause(); }
 function oeStep(){ const s=OE.s; if(!s) return; if(s.rep) oeReplay(s); if(s.st==='above'&&s.E.tilt) for(const e of V3.objs.values()) if(e.ring&&e.ring.visible){ e.ring.visible=false; V3.dirty=true; } // the ring would cover the goal line
   const b=oeBar(), on=s.st==='play'&&s.hot!=null; b.hidden=!on; if(!on) return; const lim=oeLimit(), left=lim-(sgNow()-s.hot); if(left<=0){ oeAnswer(null); return; }
   b.firstChild.style.transform=`scaleX(${left/lim})`; b.classList.toggle('low',left<lim*.4); b.lastChild.textContent=Math.ceil(left); }
-ACT.oeAns=b=>oeAnswer(+b.dataset.v);
+// The puck is over the blue line. Offside: whistle, stop and point, all in this one frame. Onside: the game goes on.
+function oeLine(s){ const c=s.c, A=s.A; s.hot=sgNow(); s.sec=null; s.ok=s.pick===+c.ans; s.how=s.pick==null?'none':s.ok?'ok':'no'; s.fin(s.ok,null); // scored first: the card's last button depends on it
+  if(c.sig==='offside'){ animPause(); A.si=s.key[0]; A.t=s.key[1]; oeAbove(s,true); } else { s.st='on'; oeCard(s); } }
+ACT.oeAns=b=>{ const s=OE.s; if(!s||!oeRead(s)){ oeAnswer(+b.dataset.v); return; } if(s.st!=='play') return; s.pick=+b.dataset.v; s.box.querySelectorAll('.oebt button').forEach((x,k)=>x.setAttribute('aria-pressed',k===s.pick)); };
 ACT.oeClock=b=>{ G.settings.ofEyeT=+b.dataset.v; saveSettings(); if(OE.s) oeCard(OE.s); };
 function oeAnswer(pick){ const s=OE.s; if(!s||s.st!=='play') return; const c=s.c, early=pick!=null&&s.hot==null, late=pick==null; s.sec=s.hot==null?null:sgNow()-s.hot; s.ok=!early&&!late&&pick===+c.ans; s.how=early?'early':late?'late':s.ok?'ok':'no'; s.st='done';
-  if(s.A.playing) animPause(); if(c.stop&&!late&&(c.sig!=='offside'||s.ok)) sndPlay('refTweet'); s.fin(s.ok,s.sec); oeBar().hidden=true; oeCard(s);
+  if(s.A.playing) animPause(); if(c.stop&&!late) oeTweet(); s.fin(s.ok,s.sec); oeBar().hidden=true; oeCard(s);
   s.tm=setTimeout(()=>{ if(OE.s===s) oeAbove(s); },V3.manual?0:1100); }
 
 /* ---------------- the replay from above ---------------- */
-function oeAbove(s){ oeUncall(); const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
+function oeAbove(s,live){ oeUncall(); clearTimeout(s.tm); if(s.A.playing) animPause(); const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
   V3.povCam=null; V3.povFov=0; V3.pov=null; V3.noTap=false; V3.preset='above'; oeNaked(!!s.E.tilt); V3.lastF=undefined; const from={t:{...aim},r:R,phi:Math.acos(dy/R),theta:Math.atan2(dx,dz)}, to={t:{...aim},r,phi:s.E.tilt||.0015,theta:s.E.tilt?Math.PI/2:0}; V3.ctl=V3.manual?to:from; V3.tw=V3.manual?null:{from,to,t0:performance.now(),dur:900};
+  if(live){ s.rep=null; s.st='above'; oeCall(s); oeCard(s); return; } // no replay first: this is the moment itself
   let si=s.key[0], t=s.key[1]-.8; while(t<0&&si>0){ si--; t+=A.steps[si].dur; } s.rep={si,t:Math.max(0,t),was:sgNow()}; V3.prev.clear(); s.st='above'; oeCard(s); }
 function oeReplay(s){ const A=s.A, R=s.rep, now=sgNow(), dt=Math.min(.1,now-R.was); R.was=now; R.t+=dt*.4; if(R.t>=A.steps[R.si].dur&&R.si<s.key[0]){ R.t-=A.steps[R.si].dur; R.si++; } if(R.si>=s.key[0]&&R.t>=s.key[1]){ R.si=s.key[0]; R.t=s.key[1]; s.rep=null; oeCall(s); }
   A.si=R.si; A.t=R.t; A.playing=false; animDraw(); V3.moving=V3.dirty=true; }
 { const was=V3.camMix; V3.camMix=look=>{ if(was) was(look); if(OE.s) oeStep(); }; }
 // Offside: the instant the puck is in, the linesman blows the whistle and points to the face-off spot, in one motion. The view
 // leans down to show the linesman's arm and the spot together.
-function oeCall(s){ const c=s.c; if(c.sig!=='offside'||!c.spot) return; sndPlay('refTweet'); o3Event({o:s.me,sig:'offside',w:1,stop:1,point:1,spot:1},c.spot); const sp=c.spot[0], a=V3.objs.get(s.me.id).g.position, b={x:v3X(sp[0]),z:v3Z(sp[1])}, t=Math.tan(V3.cam.fov*Math.PI/360), r=Math.max(34,(Math.abs(a.z-b.z)/2+7)/(t*V3.cam.aspect)+6), from={...V3.ctl,t:{...V3.ctl.t}}, to={...from,t:{x:(a.x+b.x)/2,y:0,z:(a.z+b.z)/2},r,phi:.98,theta:Math.PI/2};
+function oeCall(s){ const c=s.c; if(c.sig!=='offside'||!c.spot) return; oeTweet(); o3Event({o:s.me,sig:'offside',w:1,stop:1,point:1,spot:1},c.spot); const sp=c.spot[0], a=V3.objs.get(s.me.id).g.position, b={x:v3X(sp[0]),z:v3Z(sp[1])}, t=Math.tan(V3.cam.fov*Math.PI/360), r=Math.max(34,(Math.abs(a.z-b.z)/2+7)/(t*V3.cam.aspect)+6), from={...V3.ctl,t:{...V3.ctl.t}}, to={...from,t:{x:(a.x+b.x)/2,y:0,z:(a.z+b.z)/2},r,phi:.98,theta:Math.PI/2};
+  // A narrow screen would show the linesman tiny that way: look over the linesman's shoulder instead, along the arm to the spot.
+  if(r>60){ const dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx,dz)||1, at=19; to.t={x:a.x+dx/d*at,y:3,z:a.z+dz/d*at}; to.r=60; to.phi=.86; to.theta=Math.atan2(-dx,-dz)-.3; }
   if(V3.manual) V3.ctl=to; else V3.tw={from,to,t0:performance.now(),dur:700}; V3.moving=V3.dirty=true; }
 function oeUncall(){ if(!O3.ev) return; O3.ev=O3.shot=null; V3.offShow=null; sgStop(); }
-ACT.oeAbove=()=>{ if(OE.s&&OE.s.st==='above') oeAbove(OE.s); };
+ACT.oeAbove=()=>{ if(OE.s&&/^(above|on)$/.test(OE.s.st)) oeAbove(OE.s); };
 ACT.oeAgain=()=>{ const s=OE.s; if(!s) return; oeUncall(); s.rep=null; clearTimeout(s.tm); s.hot=null; s.again=true; oeEyes(s); oeStart(s); };
 
 // {A1} in a play's words is that player, by the number on the sweater.
@@ -13593,16 +13611,16 @@ const oeSay=t=>String(t||'').replace(/\{([AB]\d+)\}/g,(m,k)=>{ const o=oeWho(k),
 /* ---------------- the card ---------------- */
 function oeCard(s){ const c=s.c, who=oeTitle(s.me), x=s.box; let h;
   if(s.st==='load') h=`<div class="ofq"><small>🦓 Official’s eyes</small><b>Getting on the ice…</b></div>`;
-  else if(s.st==='ready') h=`<div class="ofq"><small>🦓 You are ${esc(who)}</small><b>${esc(s.E.watch||'')}</b></div><div class="oeck"><span>Clock</span>${OE_CLOCK.map(n=>`<button data-act="oeClock" data-v="${n}" aria-pressed="${n===oeLimit()}">${n} s</button>`).join('')}</div><div class="ofo"><button class="pri" data-act="oeStart">Start ▸</button></div>`;
+  else if(s.st==='ready') h=`<div class="ofq"><small>🦓 You are ${esc(who)}</small><b>${esc(s.E.watch||'')}</b></div>${oeRead(s)?`<div class="oetip">Make your call before the puck gets to the line. If it’s offside, the whistle goes at once.</div>`:`<div class="oeck"><span>Clock</span>${OE_CLOCK.map(n=>`<button data-act="oeClock" data-v="${n}" aria-pressed="${n===oeLimit()}">${n} s</button>`).join('')}</div>`}<div class="ofo"><button class="oesnd" data-act="oeSnd" aria-pressed="${oeLoud()}" aria-label="Whistle sound">${oeLoud()?'🔊':'🔇'}</button><button class="pri" data-act="oeStart">Start ▸</button></div>`;
   else if(s.st==='play') h=`<div class="ofq oeq"><small>🦓 You are ${esc(who)}</small><b>${esc(c.q)}</b></div><div class="oebt">${c.opts.map((o,k)=>`<button data-act="oeAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`;
-  else { const sg=c.sig&&signalById(sigBy(c.sig,s.me.type==='ref')), t={ok:'✓ Right',no:'✗ Not this time',early:'✗ Too early',late:'✗ Too late'}[s.how], lead=s.how==='early'?'You called it before it happened. ':s.how==='late'?'The clock ran out. ':'';
+  else { const sg=c.sig&&signalById(sigBy(c.sig,s.me.type==='ref')), t={ok:'✓ Right',no:'✗ Not this time',early:'✗ Too early',late:'✗ Too late',none:c.sig==='offside'?'✗ The whistle beat you':'✗ No call made'}[s.how], lead=s.how==='early'?'You called it before it happened. ':s.how==='late'?'The clock ran out. ':'';
     h=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(s.E.sign||sg.name)}</small></div>`:''}<div class="oft2"><b class="${s.ok?'ok':'no'}">${t}: ${esc(c.opts[c.ans])}</b><p>${esc(lead+oeSay(c.why))}</p><small>${s.sec!=null&&s.how!=='late'?`You took ${s.sec.toFixed(1)} s`:''}</small></div></div><div class="ofo"><button data-act="oeAgain">🦓 My eyes again</button><button data-act="oeAbove">⤒ From above</button>${s.next()}</div>`; }
   x.innerHTML=h; x.hidden=false; }
 
 const oeCss=document.createElement('style'); oeCss.textContent=`#oeClock{position:absolute;z-index:6;left:0;right:0;top:0;height:12px;background:rgba(15,23,42,.55);pointer-events:none}#oeClock[hidden]{display:none}#oeClock i{position:absolute;inset:0;background:#22c55e;transform-origin:left}#oeClock b{position:absolute;top:18px;left:50%;transform:translateX(-50%);min-width:52px;text-align:center;border-radius:26px;padding:4px 0;font:800 32px/44px -apple-system,Helvetica,Arial,sans-serif;color:#fff;background:rgba(15,23,42,.72)}#oeClock.low i{background:#ef4444}#oeClock.low b{background:#dc2626}
 body.oeon #v3bar,body.oeon #v3hint,body.oeon #tools,body.oeon #animBar{display:none!important}body.oeon.ofplay #ofCall{height:216px}
 .oebt{display:flex;gap:10px;flex:1 1 auto}.oebt button{flex:1;min-height:76px;border:2px solid #0f172a;border-radius:16px;background:#0f172a;color:#fff;font:800 21px/1.15 -apple-system,Helvetica,Arial,sans-serif;padding:8px 10px;touch-action:manipulation}.oebt button:active{background:#ea580c;border-color:#ea580c}
-#ofCall .oeq{flex:0 0 auto;margin-bottom:8px}.oeck{display:flex;align-items:center;gap:8px;font-weight:700;margin:4px 0 8px}.oeck button{min-height:42px;min-width:56px;border:2px solid #cbd5e1;border-radius:11px;background:#fff;color:#0f172a;font:700 15px -apple-system,Helvetica,Arial,sans-serif}.oeck button[aria-pressed=true]{border-color:#ea580c;background:#fff7ed}
+#ofCall .ofo .oesnd{flex:0 0 58px}.oetip{font-size:14.5px;line-height:1.35;margin:4px 0 8px;color:#334155}.oebt button[aria-pressed=true]{background:#ea580c;border-color:#ea580c}#ofCall .oeq{flex:0 0 auto;margin-bottom:8px}.oeck{display:flex;align-items:center;gap:8px;font-weight:700;margin:4px 0 8px}.oeck button{min-height:42px;min-width:56px;border:2px solid #cbd5e1;border-radius:11px;background:#fff;color:#0f172a;font:700 15px -apple-system,Helvetica,Arial,sans-serif}.oeck button[aria-pressed=true]{border-color:#ea580c;background:#fff7ed}
 @media (max-width:1100px) and (orientation:portrait){body.oeon.ofplay #ofCall{height:min(204px,40vh)}}@media (max-width:640px){.oebt button{font-size:18px}#ofCall .ofo button{padding-left:8px;padding-right:8px}}
 @media (orientation:landscape) and (max-height:500px){body.oeon.ofplay #ofCall{height:auto}.oebt{flex-direction:column}}`; document.head.append(oeCss);
 
@@ -13860,7 +13878,7 @@ const ofShuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor
 const ofAll=[...OFFICIAL_DRILLS,...CALL_DRILLS];
 const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
 function ofMakePlan(id){ const t=OFFICIAL_PLANS.find(x=>x.id===id); if(!t) return null;
-  const p=tplToPlan({name:t.name,drills:t.drills.map(k=>ofAll.find(e=>e.id===k).drill)}); p.officials=true; if(t.train) p.ofTrain=id;
+  const p=tplToPlan({name:t.name,drills:t.drills.map(k=>ofAll.find(e=>e.id===k).drill)}); p.officials=true; if(t.train) p.ofTrain=id; if(oePlanOn(id)) p.ofV=EYE_V;
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
   G.db.plans.push(p); return p; }
 function ofGo(p){ if(!p) return; G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); }
@@ -13938,7 +13956,7 @@ function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G
   ofBox.innerHTML=`${OF_PAGE?ofModeH():''}<div class="ofq">${OF_PAGE?'':'<small>🙋 Make the call</small>'}<b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${tap?'<p class="oftap">📍 Tap the face-off spot on the rink.</p><button data-act="ofList">Pick from a list</button>':c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
 ACT.ofAns=b=>{ const q=OFQ.cur; if(q) ofAnswer(+b.dataset.v===+q.c.ans); };
 ACT.ofList=()=>{ const q=OFQ.cur; if(!q) return; const t=OFQ.t0; ofTap(null); OFQ.list=true; ofAsk(q.i); OFQ.t0=t; };
-function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
+function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.one?'All the plays ▸':R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
 function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun){ R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); }
   const line=(G.drill.tags||[]).some(t=>/^(Icing|Offside|Blue line)$/.test(t)), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
@@ -13952,12 +13970,21 @@ ACT.ofMore=()=>{ const q=OFQ.cur; if(!q) return; const cs=callsOf(G.drill), j=cs
 for(const a of ['animPlay','animNext','animBack']){ const f=ACT[a]; ACT[a]=b=>{ ofPrime(); if(OFQ.cur){ OFQ.done.add(OFQ.cur.id+OFQ.cur.i); ofClose(); } return f(b); }; }
 
 /* ---------------- 🙋 call trainer: shuffled and scored ---------------- */
-ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofMakePlan(id); ofGo(p); renderAll(); ofTrainStart(); };
-function ofTrainStart(){ if(oePlanOn(G.plan.ofTrain)) G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
-  OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
+// Official's eyes plays change as they get better: a saved plan with older ones gets today's (drills of your own stay).
+function ofTrainPlan(id){ let p=G.db.plans.find(x=>x.ofTrain===id); if(!p) return ofMakePlan(id); if(oePlanOn(id)&&p.ofV!==EYE_V){ const q=ofMakePlan(id); G.db.plans.splice(G.db.plans.indexOf(q),1); p.drills=[...q.drills,...p.drills.filter(d=>!d.eyes)]; p.ofV=EYE_V; } return p; }
+ACT.ofTrain=b=>{ ofGo(ofTrainPlan(b.dataset.v)); renderAll(); ofTrainStart(); };
+// A link to one play: hockey.html?officials&eyes=rush-over-the-line-1 (its name, with dashes) opens it alone, ready to start.
+const ofEyesQ=(/[?&]eyes=([\w-]+)/.exec(location.search)||[])[1]||'', ofSlug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+function ofOnePlay(tries=0){ if(!G.db||!G.plan||$('#splash')){ const s=$('#splash'); if(s&&G.db) s.remove(); if(tries<200) setTimeout(()=>ofOnePlay(tries+1),50); return; }
+  const id=EYE_PLAYS.find(e=>ofSlug(e.drill.name)===ofEyesQ.toLowerCase()); if(!id){ toast('That play isn’t here. Tap 🦓 Official’s eyes for all of them'); return; }
+  const p=ofTrainPlan('ofEyes'), d=p.drills.find(d=>d.eyes&&d.name===id.drill.name); ofGo(p); renderAll(); if(d) ofTrainStart(d); }
+if(OF_PAGE&&ofEyesQ){ if(location.hash.length<2) history.replaceState(null,'',location.pathname+location.search+'#play'); ofOnePlay(); } // with a # the first-visit cards (level, tour) wait
+
+function ofTrainStart(one){ if(oePlanOn(G.plan.ofTrain)) G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
+  OFQ.run={plan:G.plan.id,order:one?[one.id]:ofShuffle(ds.map(d=>d.id)),one:!!one,i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
 function ofPlayNow(){ const R=OFQ.run, d=G.plan.drills.find(x=>x.id===R.order[R.i]); if(!d){ OFQ.run=null; return; }
   ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
-ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
+ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.one){ ofTrainStart(); return; } if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
   if(ofShowOn()){ ofClose(); OFQ.run=null; openModal(`<h3>👁 That was all ${R.order.length}</h3><p style="margin:4px 0 8px">Now make the calls yourself.</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart" data-v="ask">🙋 Make the call</button></div>`); return; }
   ofClose(); const miss=G.plan.drills.filter(d=>R.miss.includes(d.id)), perfect=R.right===R.total;
   openModal(`<h3>🙋 ${R.right} of ${R.total} right</h3><p style="margin:4px 0 8px">${perfect?'Every call right.':'Look at these again:'}</p>${miss.length?`<div class="plist">${miss.map(d=>`<button class="btn" data-act="ofMissed" data-id="${d.id}"><b>${esc(d.name)}</b><span>${esc(callsOf(d)[0].q)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart">Shuffle and go again</button></div>`); OFQ.run=null; };

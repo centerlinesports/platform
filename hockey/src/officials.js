@@ -29,6 +29,7 @@ import { STARTER_DRILLS } from './drills.js';
 import { STARTER_PACK } from './samples.js';
 import { OFW, ofCanTap, ofModeNow, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, ofShowOn, ofShowStop, ofTap } from './showcall.js';
 import { O3, o3View } from './show3d.js';
+import { EYE_PLAYS, EYE_V } from './eyeplays.js';
 import { OE, oeEnd, oeFrame, oeOf, oeOn, oePlanOn, oeStop } from './ofeyes.js';
 import { sgArrows, sgKeep, signalClip } from './sigclips.js';
 import { SIGNALS, signalById, sigBy } from './signals.js';
@@ -40,7 +41,7 @@ const ofShuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor
 const ofAll=[...OFFICIAL_DRILLS,...CALL_DRILLS];
 export const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
 function ofMakePlan(id){ const t=OFFICIAL_PLANS.find(x=>x.id===id); if(!t) return null;
-  const p=tplToPlan({name:t.name,drills:t.drills.map(k=>ofAll.find(e=>e.id===k).drill)}); p.officials=true; if(t.train) p.ofTrain=id;
+  const p=tplToPlan({name:t.name,drills:t.drills.map(k=>ofAll.find(e=>e.id===k).drill)}); p.officials=true; if(t.train) p.ofTrain=id; if(oePlanOn(id)) p.ofV=EYE_V;
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
   G.db.plans.push(p); return p; }
 function ofGo(p){ if(!p) return; G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); }
@@ -118,7 +119,7 @@ function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G
   ofBox.innerHTML=`${OF_PAGE?ofModeH():''}<div class="ofq">${OF_PAGE?'':'<small>🙋 Make the call</small>'}<b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${tap?'<p class="oftap">📍 Tap the face-off spot on the rink.</p><button data-act="ofList">Pick from a list</button>':c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
 ACT.ofAns=b=>{ const q=OFQ.cur; if(q) ofAnswer(+b.dataset.v===+q.c.ans); };
 ACT.ofList=()=>{ const q=OFQ.cur; if(!q) return; const t=OFQ.t0; ofTap(null); OFQ.list=true; ofAsk(q.i); OFQ.t0=t; };
-function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
+function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.one?'All the plays ▸':R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
 function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun){ R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); }
   const line=(G.drill.tags||[]).some(t=>/^(Icing|Offside|Blue line)$/.test(t)), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
@@ -132,12 +133,21 @@ ACT.ofMore=()=>{ const q=OFQ.cur; if(!q) return; const cs=callsOf(G.drill), j=cs
 for(const a of ['animPlay','animNext','animBack']){ const f=ACT[a]; ACT[a]=b=>{ ofPrime(); if(OFQ.cur){ OFQ.done.add(OFQ.cur.id+OFQ.cur.i); ofClose(); } return f(b); }; }
 
 /* ---------------- 🙋 call trainer: shuffled and scored ---------------- */
-ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofMakePlan(id); ofGo(p); renderAll(); ofTrainStart(); };
-export function ofTrainStart(){ if(oePlanOn(G.plan.ofTrain)) G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
-  OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
+// Official's eyes plays change as they get better: a saved plan with older ones gets today's (drills of your own stay).
+function ofTrainPlan(id){ let p=G.db.plans.find(x=>x.ofTrain===id); if(!p) return ofMakePlan(id); if(oePlanOn(id)&&p.ofV!==EYE_V){ const q=ofMakePlan(id); G.db.plans.splice(G.db.plans.indexOf(q),1); p.drills=[...q.drills,...p.drills.filter(d=>!d.eyes)]; p.ofV=EYE_V; } return p; }
+ACT.ofTrain=b=>{ ofGo(ofTrainPlan(b.dataset.v)); renderAll(); ofTrainStart(); };
+// A link to one play: hockey.html?officials&eyes=rush-over-the-line-1 (its name, with dashes) opens it alone, ready to start.
+export const ofEyesQ=(/[?&]eyes=([\w-]+)/.exec(location.search)||[])[1]||'', ofSlug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+function ofOnePlay(tries=0){ if(!G.db||!G.plan||$('#splash')){ const s=$('#splash'); if(s&&G.db) s.remove(); if(tries<200) setTimeout(()=>ofOnePlay(tries+1),50); return; }
+  const id=EYE_PLAYS.find(e=>ofSlug(e.drill.name)===ofEyesQ.toLowerCase()); if(!id){ toast('That play isn’t here. Tap 🦓 Official’s eyes for all of them'); return; }
+  const p=ofTrainPlan('ofEyes'), d=p.drills.find(d=>d.eyes&&d.name===id.drill.name); ofGo(p); renderAll(); if(d) ofTrainStart(d); }
+if(OF_PAGE&&ofEyesQ){ if(location.hash.length<2) history.replaceState(null,'',location.pathname+location.search+'#play'); ofOnePlay(); } // with a # the first-visit cards (level, tour) wait
+
+export function ofTrainStart(one){ if(oePlanOn(G.plan.ofTrain)) G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
+  OFQ.run={plan:G.plan.id,order:one?[one.id]:ofShuffle(ds.map(d=>d.id)),one:!!one,i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
 function ofPlayNow(){ const R=OFQ.run, d=G.plan.drills.find(x=>x.id===R.order[R.i]); if(!d){ OFQ.run=null; return; }
   ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
-ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
+ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.one){ ofTrainStart(); return; } if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
   if(ofShowOn()){ ofClose(); OFQ.run=null; openModal(`<h3>👁 That was all ${R.order.length}</h3><p style="margin:4px 0 8px">Now make the calls yourself.</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart" data-v="ask">🙋 Make the call</button></div>`); return; }
   ofClose(); const miss=G.plan.drills.filter(d=>R.miss.includes(d.id)), perfect=R.right===R.total;
   openModal(`<h3>🙋 ${R.right} of ${R.total} right</h3><p style="margin:4px 0 8px">${perfect?'Every call right.':'Look at these again:'}</p>${miss.length?`<div class="plist">${miss.map(d=>`<button class="btn" data-act="ofMissed" data-id="${d.id}"><b>${esc(d.name)}</b><span>${esc(callsOf(d)[0].q)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart">Shuffle and go again</button></div>`); OFQ.run=null; };

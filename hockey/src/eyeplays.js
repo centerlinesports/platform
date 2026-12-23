@@ -2,7 +2,8 @@
 // call and Show me the call can use it too, and drill.eyes says how it is seen:
 //
 //   as      the tag of the official whose eyes these are (L1, L2, R)
-//   k       the moment the clock starts: 'line' (the puck crosses the blue line), 'shot' (it leaves the stick), {x} (the puck
+//   k       the moment that is called: 'line' (the puck crosses the blue line: called before it gets there, and the whistle
+//           for an offside goes at once), or the moment the clock starts: 'shot' (it leaves the stick), {x} (the puck
 //           passes that point going right) or [step, share]
 //   focus   where the replay looks, [x, y]; up: how high it is, in feet
 //   tilt    the replay looks from above and behind the net, leaning this far (from straight above, the crossbar hides the goal line)
@@ -49,7 +50,7 @@ const oeTrip={objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('
 // The puck comes back to the point. It slides all the way out, or stops on the line.
 const oePoint=out=>{ const x=out?122.7:125.2; return {objs:[oL('L1',127.5,5.5),oL('L2',74,79.5),oR('R',187,20.5),oP('G',1,'B',185.5,43),oP('F',1,'A',166,64),oPuck(168,64),oP('F',2,'A',176,36),oP('F',3,'A',160,30),oP('D',4,'A',out?117:119.5,40),oP('F',3,'B',150,47),oP('D',4,'B',178,46),oP('D',5,'B',170,34),oP('F',2,'B',142,24)],
   lines:[oeGo('skate',1,[[166,64],[168,58]],1.4,.4,oeA),oeGo('pass',1,[[168,64],[146,51],[x,36]],2,.3),oeGo('skate',1,[[out?117:119.5,40],[out?119.5:122,37]],1.8,.4,oeA),oeGo('skate',1,[[150,47],[134,40],[130.5,38.5]],2.1,.25,oeB),oeGo('skate',1,[[142,24],[133,27.5]],2,.2,oeB),oeGo('skate',1,[[176,36],[170,42]],2,.2,oeA),oeGo('skate',1,[[160,30],[152,31]],1.8,.2,oeA),oeGo('back',1,[[178,46],[176,43]],1.6,.2,oeB),oeGo('skate',1,[[170,34],[160,35]],1.8,.3,oeB),oeGo('skate',1,[[74,79.5],[100,79.5]],2,0,oeL),
-    oeGo('pass',2,[[x,36],[151.5,30]],.8,.25),oeGo('skate',2,[[130.5,38.5],[127,35]],.8,.1,oeB),oeGo('skate',2,[[152,31],[158,33]],1.4,1,oeA)]}; };
+    oeGo('pass',2,[[x,36],[151.5,30]],.8,.8),oeGo('skate',2,[[130.5,38.5],[127,35]],1.1,.3,oeB),oeGo('skate',2,[[152,31],[158,33]],1.4,1,oeA)]}; };
 // Blue shoots it in with two teammates still in the zone. Both get out, or one goes back in too soon.
 const oeTagup=clear=>({objs:[oL('L1',125.6,5.5),oL('L2',74,79.5),oR('R',150,75),oP('G',1,'B',185.5,42.5),oP('F',1,'A',106,48),oPuck(108,48),oP('F',2,'A',141,30),oP('F',3,'A',140,58),oP('D',4,'B',160,36),oP('D',5,'B',158,56),oP('F',3,'B',118,38),oP('D',4,'A',84,30)],
   lines:[oeGo('carry',1,[[106,48],[116,47]],.8,0,oeA),oeGo('skate',1,[[141,30],[136,27]],1,0,oeA),oeGo('skate',1,[[140,58],[137,60]],1,0,oeA),oeGo('skate',1,[[118,38],[116.5,43]],.8,0,oeB),oeGo('back',1,[[160,36],[166,38]],.9,0,oeB),oeGo('back',1,[[158,56],[164,58]],.9,0,oeB),oeGo('skate',1,[[84,30],[92,30]],.9,0,oeA),
@@ -105,8 +106,9 @@ const oeW1='Watch the skates and the puck at the blue line.', oeW2='Where is the
 const oeW4='12U, so no tag-up. The puck comes back to the point. Does all of it leave the zone?', oeW5='Ages with tag-up. Your arm is up: is every attacker clear at the same moment?', oeW6='Your partner’s arm is up. Is it icing when it gets to your end?', oeW7='Watch the attacker’s skates and the crease before the puck gets there.', oeW8='The goalkeeper goes down. Can you see the puck?', oeW9='Watch the sticks and skates behind the puck.', oeW10='Look past the puck carrier. Who gets in whose way?', oeW11='Body checking is allowed. Watch where the contact comes from.';
 const oeOut=['Offside','Play on'], oeTag=['Arm down: all clear','Arm stays up'], oeIc=['Icing','No icing'], oeBlow=['Blow the whistle','Let it play'], oePen=n=>[n,'No penalty'];
 const oeAtNet={focus:[187.6,41],up:21,tilt:.55}, oeAtCrease={focus:[186,40],up:24};
+export const EYE_V=2; // one higher whenever a play changes: saved Official's eyes plans then get today's plays
 export const EYE_PLAYS=[
-  oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there (Rule 630(a)).','offside'),
+  oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there, so the whistle goes at once (Rule 630(a)).','offside'),
   oeD('oe-2','Rush over the line 2',oeRush(false),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,1,'The near winger was still behind the blue line when the puck crossed it (Rule 630(a)).','washout'),
   oeD('oe-3','Long shot down the ice 1',oeDump(true),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2,sign:'Arm up'},['Icing'],'Can it be icing?',oeIce,0,'It left the stick on Blue’s side of the red line, so it can be icing. Call “Icing!” and put the arm up. The front linesman takes it from there (Rule 624(a)).','delayed'),
   oeD('oe-4','Long shot down the ice 2',oeDump(false),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2},['Icing'],'Can it be icing?',oeIce,1,'Blue had the red line before the puck left the stick, so it was never icing and the arm stays down (Rule 624, Note).','washout'),

@@ -1438,8 +1438,21 @@ for (const dev of DEVICES) {
     const off = await q.evaluate(() => { const bad = [], K = SG_POSE.offside.keys; if (!(K[1][0] <= .06 && K[3][0] <= .22)) bad.push('slow signal'); for (const e of [...EYE_PLAYS, ...CALL_DRILLS]) { const c = e.drill.calls && e.drill.calls[0]; if (!c || c.show !== 'off') continue; if (!c.spot || c.sig !== 'offside') bad.push(e.id + ' spot'); G.drill = clone(e.drill); G.A = null; animInit(); const S = G.A.steps, w = ofWhen(S, 126.4), m = ofMoments(c, S)[0]; if (w && !(m.at[0] === w[0] && m.at[1] - w[1] < .05 && m.w && m.point)) bad.push(e.id + ' late'); }
       for (const e of EYE_PLAYS) if (e.drill.calls[0].sig === 'offside' && e.drill.eyes.k !== 'line') bad.push(e.id + ' clock'); return bad; });
     ok(!off.length, 'offside at once: ' + off);
+    // The play itself, first time through (no 3D here, so the mode is set up by hand): the frame the puck is in, an offside stops, whistles and points; an onside goes on.
+    const live = await q.evaluate(() => { const out = [], N = OscillatorNode.prototype, was = N.start; let snd = 0; N.start = function () { snd++; return was.apply(this, arguments); }; const keep = G.settings.sound; G.settings.sound = undefined;
+      for (const id of ['oe-1', 'oe-2', 'oe-8', 'oe-9']) for (const pick of [0, 1, null]) { G.drill = clone(EYE_PLAYS.find(e => e.id === id).drill); G.A = null; animInit(); const S = G.A.steps, E = G.drill.eyes, k = oeKey(E, S), s = OE.s = { A: G.A, c: G.drill.calls[0], box: document.createElement('div'), next: () => '', fin: ok => { s.fin1 = ok; }, drill: G.drill, me: oeMe(), E, st: 'play', hot: null, pick: null, key: k, last: [S.length - 1, S[S.length - 1].dur] };
+        const said = []; G.A.si = k[0]; G.A.t = k[1] - .05; oeWatch(s); if (pick != null) ACT.oeAns({ dataset: { v: pick } }); said.push(s.st, s.fin1 === undefined); G.A.t = k[1] + .01; G.A.playing = true; snd = 0; try { oeWatch(s); } catch (e) { said.push('3D'); } said.push(G.A.playing, G.A.t === k[1], s.fin1, s.how); G.A.playing = false; OE.s = null; out.push(id + ' ' + said.filter(x => x !== '3D').join()); }
+      N.start = was; G.settings.sound = keep; return out; });
+    const want = ['oe-1', 'oe-2', 'oe-8', 'oe-9'].flatMap((id, i) => [0, 1, null].map(p => `${id} play,true,${i % 2 ? 'true,false' : 'false,true'},${p === i % 2},${p == null ? 'none' : p === i % 2 ? 'ok' : 'no'}`));
+    ok(live.join() === want.join(), 'offside stops the play: ' + live.filter((x, i) => x !== want[i]).join(' | '));
     ok(eyes.n === 29 && eyes.sum === 0 && !eyes.bad.length, 'official’s eyes: ' + JSON.stringify(eyes));
     await q.close(); ok(acts.n === 228 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    // A link to one Official's eyes play opens that play alone, brings a plan saved with older plays up to date, and an unknown name still opens the page.
+    const lk = await browser.newContext(), lp = await lk.newPage(), one = []; for (const [i, k] of ['rush-over-the-line-1', 'race-to-the-net-4', 'no-such-play'].entries()) {
+      await lp.goto(p.url().split('?')[0].split('#')[0] + '?officials&eyes=' + k); await lp.waitForFunction(i => window.OFQ && (i > 1 ? document.querySelector('#toast')?.textContent.includes('isn') : OFQ.run?.one), i, { timeout: 15000 }).catch(() => {});
+      one.push(await lp.evaluate(() => [OFQ.run ? drill.name : '-', OFQ.run ? OFQ.run.order.length : 0, G.db.plans.filter(x => x.ofTrain === 'ofEyes').length, plan.drills.length].join())); if (!i) await lp.evaluate(() => { plan.drills.splice(0, 5); plan.ofV = 1; return saveNow(); }); if (!i) await lp.waitForTimeout(800); }
+    await lk.close(); const slugs = await p.evaluate(() => new Set(EYE_PLAYS.map(e => ofSlug(e.drill.name))).size);
+    ok(slugs === 29 && one[0] === 'Rush over the line 1,1,1,29' && one[1] === 'Race to the net 4,1,1,29' && one[2].startsWith('-,0,1,'), 'link to one play: ' + one.join(' | ') + ' ' + slugs);
     // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
     const man = await p.evaluate(() => { const all = [...OFFICIAL_DRILLS, ...CALL_DRILLS], bad = [];
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }
