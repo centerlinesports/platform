@@ -46,7 +46,7 @@
 - Gear: hurdles, agility ladders, and mannequins
 - Text labels on the field, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or fine-tune line width, and copy/paste for any item
 - Goals facing up, down, left, or right, plus mini goals
-- Double-click or double-tap a text box to edit it right on the drawing
+- Double-click or double-tap a text box to edit it right on the drawing, or a player to open ⋯ More (roster name, number)
 - Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the ball is highlighted while it plays (Glow, Ring and pass target, Pressure, Spotlight, or Off), and a setting shows all lines, only the current step's lines, or none during playback
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the goal)
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time
