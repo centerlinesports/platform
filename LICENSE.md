@@ -3,7 +3,7 @@ Copyright (c) 2026 Kurt Crockett, doing business as Center Line Sports
 
 This repository and the website it serves (https://centerlinesports.app),
 including the practice planners (hockey, soccer, football, basketball,
-lacrosse, volleyball, baseball), Golf Stats, Zamboni Race, their source code,
+lacrosse, volleyball, baseball), Golf Stats, Rink Rally, their source code,
 built files, drill libraries, playbooks, text, graphics, logos, icons,
 screenshots and documentation (together, the "Software"), are proprietary to
 Center Line Sports.

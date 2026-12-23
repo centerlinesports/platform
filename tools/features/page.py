@@ -15,7 +15,7 @@ groups=[
 ('share','📤','Share and save',['Sharing, printing and video','Saving, sync and backup']),
 ('help','💬','Help and settings',['Help and videos','Settings and devices']),
 ('officials','🙋','Officiating',['Hockey Officiating']),
-('more','⛳','Golf and more',['Golf Stats','Zamboni Race','The website']),
+('more','⛳','Golf and more',['Golf Stats','Rink Rally','The website']),
 ]
 assert sorted(sum((g[3] for g in groups),[]))==sorted(by)
 total=sum(len(c[2]) for c in cats)

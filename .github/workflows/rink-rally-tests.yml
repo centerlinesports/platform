@@ -1,0 +1,31 @@
+name: Rink Rally tests
+on:
+  pull_request:
+    paths: ['rink-rally/**', '.github/workflows/rink-rally-tests.yml']
+  push:
+    branches: [main]
+    paths: ['rink-rally/**']
+  workflow_dispatch:
+# A newer push to the same branch or PR cancels that branch's older run of this suite, so
+# outdated tests don't hold up the line (website publishes wait in the same one).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rink-rally
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: app/ matches the source
+        run: |
+          npm run build:web app
+          git diff --exit-code -- app
+          test -z "$(git status --porcelain -- app)"

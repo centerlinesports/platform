@@ -302,5 +302,5 @@ A way back to the Center Line app folder (`/apps/`, see the main README section 
 - `appsHomeButton(cls)`: an `<a class="apps-home …">` to `/apps/` (four squares, Apps) or `/?site` (house, Home), or `null`.
 - **Planners:** `planner/appshome.js` puts it first in the top bar as an `.hb` button, icon only under 600px wide. Each sport's `main.js` imports `../../shared/apps-home.js` then `planner/appshome.js`.
 - **Golf:** `golf/appshome.js` (copy made by `golf/build.mjs`, in `APP_FILES`), a round `.iconbtn` before the brand.
-- **Zamboni Race:** `zamboni-race/public/appshome.js` (copy; `test/appshome.test.js` checks it), a pill at the top left of the start screen.
+- **Rink Rally:** `rink-rally/public/appshome.js` (copy; `test/appshome.test.js` checks it), a pill at the top left of the start screen.
 - A planner added to the Home Screen on its own keeps its own storage on iOS, never sees `cls.view`, and shows no button.

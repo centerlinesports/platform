@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- © 2026 Center Line Sports. All rights reserved. Proprietary software: copying, re-hosting or modifying it without written permission is not allowed. See https://centerlinesports.app/license/ -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" data-prelaunch>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0b1f3a" />
+    <title>Rink Rally · Controller</title>
+    <link rel="manifest" href="play.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Rally Pad" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="play">
+    <section id="join-screen" class="screen">
+      <form id="join-form" class="join-form">
+        <h1>RINK RALLY</h1>
+        <div>Type the code on the big screen.</div>
+        <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" />
+        <input id="name" maxlength="14" autocomplete="nickname" placeholder="Your name" />
+        <button class="primary" type="submit">Join</button>
+        <div class="error" id="join-error"></div>
+        <div class="join-foot"><button type="button" class="help-link" data-help>? Help</button><span class="version-tag" data-version></span></div>
+      </form>
+    </section>
+
+    <section id="lobby-screen" class="screen hidden">
+      <div class="my-ride">
+        <span class="badge" id="my-badge">1</span>
+        <div class="who" id="my-name">Resurfacer #1</div>
+      </div>
+      <div style="text-align: center; margin-bottom: 0.6rem">Pick your resurfacer number</div>
+      <div class="number-picker" id="picker"></div>
+      <div class="my-look">
+        <div>Your driver's hat</div>
+        <div class="hat-picker" id="hat-picker" role="group" aria-label="Driver's hat"></div>
+        <label class="check"><input type="checkbox" id="decal" checked /> My name on my resurfacer</label>
+      </div>
+      <div class="waiting" id="waiting">Waiting for the big screen to start the race…</div>
+      <button class="settings-btn lobby-settings" type="button" data-open-settings>⚙︎ Controls: <span class="mode-name">Buttons</span></button>
+      <button type="button" class="help-link lobby-help" data-help>? Help · <span data-version></span></button>
+    </section>
+
+    <section id="race-screen" class="screen race-screen hidden">
+      <div class="race-status">
+        <span class="badge" id="race-badge">1</span>
+        <span class="place" id="race-place">P1</span>
+        <span id="race-lap">Lap 1/3</span>
+        <span id="race-boost" class="boost hidden">⚡ TURBO</span>
+        <span id="race-assist" class="hidden" title="Kid assist is on">🧒</span>
+        <button class="settings-btn gear" type="button" data-open-settings aria-label="Controls settings">⚙︎</button>
+      </div>
+      <div class="controls" id="controls">
+        <div class="tilt-panel">
+          <div class="tilt-gauge" aria-hidden="true">
+            <span class="g-label g-gas">GAS</span><span class="g-label g-brake">BRAKE</span>
+            <span class="g-label g-left">◀</span><span class="g-label g-right">▶</span>
+            <div class="g-dot"></div>
+          </div>
+          <div class="tilt-hint" id="tilt-hint"></div>
+          <button class="tilt-enable hidden" type="button" data-tilt-enable>Tap to turn on tilt</button>
+          <button class="tilt-recal" type="button" data-recal>Recalibrate</button>
+        </div>
+        <div class="side steer">
+          <div class="pad" data-key="left">◀</div>
+          <div class="pad" data-key="right">▶</div>
+        </div>
+        <div class="side pedals">
+          <div class="pad gas" data-key="gas">GAS</div>
+          <div class="pad rev" data-key="rev">BRAKE / REVERSE</div>
+        </div>
+      </div>
+      <div class="big-count hidden" id="count"></div>
+    </section>
+
+    <section id="result-screen" class="screen result-screen hidden">
+      <span class="badge" id="result-badge" style="font-size: 2.4rem; margin: 0 auto">1</span>
+      <div class="big" id="result-place">1st!</div>
+      <div id="result-detail"></div>
+      <div id="result-season" class="season-line"></div>
+      <div id="result-team" class="season-line"></div>
+      <button type="button" id="share-mine" class="share-mine hidden">📤 Share my result</button>
+      <div id="result-wait" class="waiting" style="margin: 0">Waiting for the next race…</div>
+    </section>
+
+    <div id="settings" class="settings hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-card">
+        <h2 id="settings-title">Controls</h2>
+        <div class="settings-label">Drive with</div>
+        <div class="seg" role="group" aria-label="Control style">
+          <button type="button" data-mode="buttons">Buttons</button>
+          <button type="button" data-mode="tilt">Tilt the phone</button>
+        </div>
+        <div class="settings-note" id="tilt-unsupported"></div>
+        <div class="settings-label">Driving view</div>
+        <div class="seg" role="group" aria-label="Driving view">
+          <button type="button" data-view="auto">Auto</button>
+          <button type="button" data-view="portrait">Upright</button>
+          <button type="button" data-view="landscape">Sideways</button>
+        </div>
+        <div class="settings-note" id="view-note"></div>
+        <div id="tilt-options">
+          <label class="check"><input type="checkbox" id="tilt-pedals" /> Tilt for gas and brake too</label>
+          <div class="settings-note">Forward is gas, back is brake. Turn this off to tilt only for steering and keep the GAS and BRAKE buttons.</div>
+          <label class="row">Sensitivity
+            <select id="tilt-sens">
+              <option value="low">Low</option>
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <div class="tilt-panel in-settings">
+            <div class="tilt-gauge" aria-hidden="true">
+              <span class="g-label g-gas">GAS</span><span class="g-label g-brake">BRAKE</span>
+              <span class="g-label g-left">◀</span><span class="g-label g-right">▶</span>
+              <div class="g-dot"></div>
+            </div>
+            <button class="tilt-enable hidden" type="button" data-tilt-enable>Tap to turn on tilt</button>
+            <button class="tilt-recal" type="button" data-recal>Recalibrate</button>
+          </div>
+          <div class="settings-note">Hold the phone however is comfortable and tap Recalibrate. That pose means straight and coasting. It also resets at every countdown.</div>
+        </div>
+        <div class="settings-label">Display</div>
+        <div id="display-options"></div>
+        <label class="check"><input type="checkbox" id="assist" /> 🧒 Kid assist</label>
+        <div class="settings-note">The gas stays on (tap BRAKE to slow), steering is gentler, and the resurfacer steers itself around the rink when you let go. A bit slower on top.</div>
+        <label class="check"><input type="checkbox" id="haptics" checked /> Buzz on bumps, turbos and the finish</label>
+        <div class="settings-note">Android phones buzz. iPhones with iOS 18 or later give a light tap when Safari allows it.</div>
+        <div class="error" id="tilt-error"></div>
+        <div class="settings-foot">
+          <button type="button" class="help-link" data-help="phone">? Help</button>
+          <button class="primary" type="button" id="settings-done">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="offline" class="offline hidden">Reconnecting…</div>
+    <script type="module" src="play.js"></script>
+  </body>
+</html>
