@@ -13,7 +13,7 @@
      "poster": "of-start-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 54
+     "seconds": 58
     },
     "mac": {
      "mp4": "of-start-mac.mp4",
@@ -21,7 +21,7 @@
      "poster": "of-start-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 53
+     "seconds": 58
     }
    }
   },
@@ -88,7 +88,7 @@
      "poster": "of-offside-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 36
+     "seconds": 35
     },
     "mac": {
      "mp4": "of-offside-mac.mp4",
@@ -96,7 +96,7 @@
      "poster": "of-offside-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 36
+     "seconds": 35
     }
    }
   },
@@ -113,7 +113,7 @@
      "poster": "of-show-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 62
+     "seconds": 66
     },
     "mac": {
      "mp4": "of-show-mac.mp4",
@@ -121,7 +121,7 @@
      "poster": "of-show-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 57
+     "seconds": 62
     }
    }
   },
@@ -171,7 +171,7 @@
      "poster": "of-systems-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 77
+     "seconds": 76
     }
    }
   },
@@ -188,7 +188,7 @@
      "poster": "of-signals-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 37
+     "seconds": 39
     },
     "mac": {
      "mp4": "of-signals-mac.mp4",
@@ -196,7 +196,7 @@
      "poster": "of-signals-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 36
+     "seconds": 38
     }
    }
   },
@@ -213,7 +213,7 @@
      "poster": "of-quiz-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 27
+     "seconds": 29
     },
     "mac": {
      "mp4": "of-quiz-mac.mp4",
@@ -221,7 +221,7 @@
      "poster": "of-quiz-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 27
+     "seconds": 28
     }
    }
   },

@@ -19,7 +19,7 @@ export default {
     if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await (await import('./_common.mjs')).closeDrawer(t);
     await t.say('On the ice, a referee has orange armbands and an R. A linesman has an L. Tap Play to watch where they skate.');
     await play(t);
-    await t.say('For more, go back to All plans and tap plus New plan. There are more than thirty ready-made plans. Practices are drills for the ice, and By USA Hockey manual has the ones that follow USA Hockey’s manuals.');
+    await t.say('For more, go back to All plans and tap plus New plan. There are about forty ready-made plans. Practices are drills for the ice, and By USA Hockey manual has the ones that follow USA Hockey’s manuals.');
     await openBar(t);
     await t.tap('#drawer [data-act=newPlanMenu]', { after: 1 });
     await t.hold(0.8);
