@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
-import { sidePanel } from '../../shared/planner/tests/side-panel.mjs';
+import { sidePanel, playsFromPractice } from '../../shared/planner/tests/side-panel.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -886,6 +886,7 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'Plans panel: one screen at a time, calendar', async () => { await sidePanel(page, ok); });
+  await test(D, 'Playbook plays from a practice: From the Playbook, categories, Select all, pace', async () => { await playsFromPractice(page, ok); });
 
   await test(D, 'Plans panel: plan ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋', async () => {
     if (!(await page.evaluate(() => matchMedia('(min-width:1100px)').matches || document.querySelector('#drawer').classList.contains('open')))) { await page.click('#btnMenu'); await page.waitForTimeout(350); }

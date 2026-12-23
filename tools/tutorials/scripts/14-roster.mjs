@@ -1,4 +1,4 @@
-import { skipSplash, openSample, openDrawer, closeDrawer, openSettings, closeModal, choose } from './_common.mjs';
+import { skipSplash, openSample, toDrill, openRow, closeDrawer, openSettings, closeModal, choose } from './_common.mjs';
 const LIST = ['12 Sam Lee F', '7 Max Chen F', '19 Liam Ross F', '22 Noah Kim F', '9 Eli Ford F', '15 Ben Ortiz F', '4 Ava Diaz D', '5 Mia Stone D', '2 Leo Gray D', '8 Zoe Hart D', '30 Jo Park G'];
 export default {
   id: 'roster', order: 14, group: 'Team and sharing',
@@ -21,8 +21,8 @@ export default {
     await t.tap('#modal [data-act=teamTab][data-v=lines]', { after: 0.5 });
     await t.tap('#modal [data-act=linesFill]', { after: 1 });
     await t.tap('#modal [data-act=closeModal]', { after: 0.5 });
-    await t.say(t.phone ? 'Now open a drill, and in the menu under This drill, tap Use lines.' : 'Now, on any drill, tap Use lines, under This drill.');
-    await openDrawer(t);
+    await t.say(t.phone ? 'Now open the menu, tap the arrow on a drill, then Lines and video link, and tap Use lines.' : 'Now tap the arrow on any drill, then Lines and video link, and tap Use lines.');
+    await toDrill(t); await openRow(t, 'team');
     await t.tap('#drawer [data-act=useLines]', { after: 0.6 });
     await t.say('Pick which line goes out. The players on the rink get those names.');
     const sels = t.page.locator('#modal select[data-ul]');

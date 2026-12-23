@@ -1,41 +1,49 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.550
+00:00:00.000 --> 00:00:04.710
 Lines show where players go. Movement lines are under Running.
 
 2
-00:00:04.550 --> 00:00:09.660
-Dribble is the player with the ball. Drag from the first player to where they take it.
+00:00:04.710 --> 00:00:09.148
+Line draws it straight, and Free follows your finger. Keep Free.
 
 3
-00:00:09.660 --> 00:00:14.010
-Now pick Run, and drag the second player to a new spot.
+00:00:09.148 --> 00:00:14.130
+Dribble is the player with the ball. Drag from the first player to where they take it.
 
 4
-00:00:14.010 --> 00:00:19.158
-Under Pass & shoot, pick Pass, and drag from the player with the ball to the other one.
+00:00:14.130 --> 00:00:18.480
+Now pick Run, and drag the second player to a new spot.
 
 5
-00:00:19.158 --> 00:00:23.208
-Then pick Shot, and drag to the goal.
+00:00:18.480 --> 00:00:23.628
+Under Pass & shoot, pick Pass, and drag from the player with the ball to the other one.
 
 6
-00:00:23.208 --> 00:00:26.772
-To change a line, pick Select, and tap the line.
+00:00:23.628 --> 00:00:27.678
+Then pick Shot, and drag to the goal.
 
 7
-00:00:26.772 --> 00:00:30.746
-The bar on top changes it. Tap the color, and pick red.
+00:00:27.678 --> 00:00:30.970
+To change a line, pick Select, and tap the line.
 
 8
-00:00:30.746 --> 00:00:34.960
-The dots on a line reshape it. Drag one to bend the line.
+00:00:30.970 --> 00:00:35.184
+The bar on top changes it. Tap the color, and pick red.
 
 9
-00:00:34.960 --> 00:00:40.928
-Delete removes the selected line. Changed your mind? Undo brings it back.
+00:00:35.184 --> 00:00:39.558
+The four buttons beside it set the line width. Tap a thicker one.
 
 10
-00:00:40.928 --> 00:00:43.724
+00:00:39.558 --> 00:00:43.660
+The dots on a line reshape it. Drag one to bend the line.
+
+11
+00:00:43.660 --> 00:00:49.356
+Delete removes the selected line. Changed your mind? Undo brings it back.
+
+12
+00:00:49.356 --> 00:00:53.840
 Press Play to see it all happen in order.

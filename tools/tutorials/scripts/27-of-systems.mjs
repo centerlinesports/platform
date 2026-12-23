@@ -1,4 +1,4 @@
-import { skipSplash, closeDrawer } from './_common.mjs';
+import { skipSplash, openDrawer, closeDrawer } from './_common.mjs';
 import { officials, openBar, play, showPlan } from './_officials.mjs';
 export default {
   ...officials, id: 'of-systems', order: 7,
@@ -6,7 +6,7 @@ export default {
   blurb: 'The same rush with each system, so you can see who covers what.',
   async run(t) {
     await skipSplash(t);
-    const open = async name => { await openBar(t); await t.tap(`#drillList .ditem:has-text("${name}"), #drawer [data-act=openDrill]:has-text("${name}")`, { after: 0.5 }); if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await closeDrawer(t); };
+    const open = async name => { await openDrawer(t); await t.tap(`#drillList .ditem:has-text("${name}")`, { after: 0.5 }); if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await closeDrawer(t); };
     const plan = async id => { await openBar(t); await t.tap('#drawer [data-act=newPlanMenu]', { after: 0.6 }); await showPlan(t, id); await t.tap(`#modal [data-act=ofPlan][data-v=${id}]`, { after: 0.6 }); if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await closeDrawer(t); };
     await t.say('Where do you go when the play heads up the ice? Tap plus New plan, then Working with 2 officials.');
     await plan('ofSys2');
@@ -15,7 +15,7 @@ export default {
     await play(t);
     await plan('ofSys3');
     await open('3 officials: following the rush');
-    await t.say('Three officials have the same ten drills. The referee follows the play to the goal line. The linesmen look after the lines.');
+    await t.say('With three officials, the drills are the same kind. The referee follows the play to the goal line. The linesmen look after the lines.');
     await play(t);
     await plan('ofSys4');
     await open('4 officials: following the rush');

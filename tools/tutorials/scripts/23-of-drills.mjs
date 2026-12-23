@@ -1,14 +1,14 @@
-import { skipSplash, closeDrawer } from './_common.mjs';
-import { officials, openBar } from './_officials.mjs';
+import { skipSplash, closeDrawer, openDrawer, addMenu } from './_common.mjs';
+import { officials } from './_officials.mjs';
 export default {
   ...officials, id: 'of-drills', order: 2,
   title: 'Find a drill and run practice',
   blurb: 'The officiating library, one step at a time, and the practice timer.',
   async run(t) {
     await skipSplash(t);
-    await t.say('Every officiating drill is in the Library. Open your plans, and tap Library.');
-    await openBar(t);
-    await t.tap('#drawer [data-act=library]', { after: 0.7 });
+    await t.say('Every officiating drill is in the Library. Tap Add a drill, then From the library.');
+    await openDrawer(t);
+    await addMenu(t, 'library');
     await t.say('Tap a tag to narrow it down. Here are the face-off drills.');
     await t.tap('#libTagRow [data-v="Face-offs"]', { after: 0.8 });
     await t.say('Tap Add to plan, and it goes into the practice you have open.');

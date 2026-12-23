@@ -1,5 +1,6 @@
 // Shared bits for the 🦓 Hockey Officiating tutorials (22-30). They are recorded at hockey.html?officials
 // and listed only there: publish.mjs writes them to hockey/tutorials/officials.json.
+import { toPlans } from './_common.mjs';
 export const GROUP = 'Officiating';
 export const officials = { sports: ['hockey'], page: 'officials', group: GROUP };
 // The call trainer shuffles its plays. Filming needs the same plays every time, so while the page's
@@ -11,7 +12,8 @@ export const showPlan = async (t, id) => { const s = await t.js(id => opkSec(OFF
 export const keepOrder = page => page.addInitScript(() => {
   let n = 0, s = 7; Math.random = () => window.__keepOrder ? 0.99 + (n++ % 1e5) * 1e-8 : ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 });
-export async function openBar(t) { if (t.phone && !(await t.js(() => document.querySelector('#drawer').classList.contains('open')))) await t.tap('[data-act=drawerOpen]', { after: 0.5 }); }
+// the officiating box and ＋ New plan are on the All plans screen of the Plans panel
+export const openBar = toPlans;
 // film until the drill stops and asks
 export async function untilAsked(t, max = 20) {
   for (let i = 0; i < 30 * max; i++) { if (await t.js(() => !!document.querySelector('#ofCall:not([hidden]) [data-act=ofAns]'))) return; await t.frame(); }
