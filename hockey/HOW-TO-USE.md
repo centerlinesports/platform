@@ -1323,7 +1323,7 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
 - The **☰ Plans** panel starts with four color cards. Tap one to see what is in it:
-  - **🙋 Make the call:** **🎲 Mixed game**, **Official’s eyes**, and the plays for each subject, such as icing, offside and face-off spots.
+  - **🙋 Make the call:** **🎲 Mixed game**, **👥 Class on phones**, **Official’s eyes**, and the plays for each subject, such as icing, offside and face-off spots.
   - **📖 Learn:** **✋ Signals**, **📖 Rulebook quiz**, **🗣 Tough moments** and **⏱ Penalty clock**.
   - **🏒 Game day:** **☑ Pre-game checklist**, **☑ After the game** and **📓 Game log**.
   - **📈 My progress:** the card itself says what to work on next.
@@ -1455,6 +1455,22 @@ After an end-zone face-off, the linesman who dropped the puck pauses to read the
 - Every play has a time on the game clock and stops for your call. The plays are only called Play 1, Play 2 and so on until the end.
 - At the end you see your score by subject, how fast you called, and the plays you missed. Tap one to watch it again, then **Done** to get back to your score. After a full period you can go on with the next one.
 - **End game** stops early and scores what you have called so far. Your own plan is open again afterwards, and nothing is added to it. Your best score stays on this device.
+
+### Class on phones
+**👥 Class on phones**, in the **🙋 Make the call** card, is for a clinic or seminar. The play runs on your big screen, it stops, and everyone makes the call on their own phone. Nobody needs an app or an account.
+
+1. Pick the plays, how many, and the time to answer: 5, 10 or 15 seconds, or no clock. It starts at 10. Tap **Get a code**.
+2. Students point their phone's camera at the QR code, or go to **centerlinesports.app/class** and type the four letters. They add a first name and tap **Join**. You see the names come in. Tap a name to take it out.
+3. Tap **Start the plays**. When the play stops, the choices show up on every phone. Students can change their answer until the time is up. The screen says how many have answered, but not who, and not what they picked. It goes on by itself when the time is up or everyone has answered. **＋ 10 seconds** gives them longer.
+4. The votes show first, without the right answer. This is the moment to ask why. **🗣 Talk, then vote again** gives a second vote after the class has talked it over.
+5. **Show the call** gives the right call, the reason, the rule and the signal. Each phone says how its own answer did. **↺ Watch again** plays it once more.
+6. At the end, or when you tap **Finish**, you see the class score, the most missed plays and the score by subject. Tap a missed play to watch it again. **More plays** goes on with the same class.
+
+- **Names and scores stay hidden** at the end, because the class can see your screen. **Show names and scores** opens them, and **Save the list** keeps them as a spreadsheet file (CSV). Each student sees their own score, and the plays they missed, on their phone.
+- **The score counts the first vote.** The second one shows how much the talk helped.
+- **Somebody is late?** Tap the code above the question to show the QR code again. A phone that drops out gets its place and score back.
+- **Everything is gone when the class ends.** Names and answers are only on your screen while the class runs. Save the list first if you want it.
+- **It needs the internet**, on your screen and on the phones. Some school and rink Wi-Fi keeps devices apart. If a phone can't get in, turn off its Wi-Fi and use mobile data. Up to 60 phones can join.
 
 ### Tough moments
 **🗣 Tough moments** is about people: an upset coach, a captain with a question, shoving after the whistle, a parent at the glass. There are 33 situations in four groups, and some go on for two or three questions. Pick what you would say or do. Each answer says why, and a wrong one also says what goes wrong with it.

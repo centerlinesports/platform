@@ -63,6 +63,7 @@ const ohGroup=(tone,rows,name)=>`<div class="ppc" style="--t:${PP_TONES[tone]||P
 const ohSmall=(act,v,name,small)=>`<button data-act="${act}" data-v="${esc(v)}"><b>${esc(name)}</b><small>${esc(small)}</small></button>`;
 function ohCallH(){ const eyes=OFFICIAL_PLANS.filter(t=>/^ofEyes./.test(t.id)), all=OFFICIAL_PLANS.find(t=>t.id==='ofEyes'), show=ofShowOn();
   return ohGroup('blue',[{act:'mixOpen',icon:'🎲',name:'Mixed game',sub:'Every kind of call, against a period clock'},
+      {act:'crOpen',icon:'👥',name:'Class on phones',sub:'The play runs here, everyone makes the call on a phone'},
       ...(all?[{act:'ofTrain',v:'ofEyes',icon:OH_EYES,name:'Official’s eyes',sub:`${all.drills.length} plays in 3D from where you stand`}]:[]),
       ...(eyes.length?[`<div class="ohs">${eyes.map(t=>`<button class="btn" data-act="ofTrain" data-v="${t.id}">Only ${esc(t.name.replace(/^.*: /,''))}</button>`).join('')}</div>`]:[])],'Like a real game')
    +`<h4 class="ohh">By subject</h4><div class="ofmode ohm" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call']].map(([v,n])=>`<button data-act="ohMode" data-v="${v}" aria-pressed="${(v==='show')===show}">${n}</button>`).join('')}</div><p class="note" id="ohHow" style="margin:0 0 6px">${show?'The officials make the call and you watch how.':'The play stops and you make the call.'}</p>`

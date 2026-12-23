@@ -1,7 +1,7 @@
 // Startup for the Hockey Practice Planner. Most of the app is the planner core every sport
 // shares (shared/planner/); this folder holds the hockey pack: sport.js (facts and words),
 // rink.js (NHL or International rink size), markup.js (drawing the rink), ui.js (hockey-only controls) and samples.js (sample plan,
-// templates, tags), with drills.js the starter drill pack (drillsgames.js small-area games, drillsskills.js checking and skating by age, drillkit.js its shorthand) and plays.js the Playbook's formations, play pack and playbooks by age. officials.js is 🦓 Hockey Officiating (offdrills.js and office.js its drills, offsystems.js the 2, 3 and 4 official systems, offcalls.js, offcalls4.js and offcalls5.js the make-the-call plays by rule, offkit.js the drills' shorthand, signals.js its signals, sigclips.js the clips of them, eyeicon.js the Official's eyes icon). The imports below are also the order build.mjs joins the files in.
+// templates, tags), with drills.js the starter drill pack (drillsgames.js small-area games, drillsskills.js checking and skating by age, drillkit.js its shorthand) and plays.js the Playbook's formations, play pack and playbooks by age. officials.js is 🦓 Hockey Officiating (offdrills.js and office.js its drills, offsystems.js the 2, 3 and 4 official systems, offcalls.js, offcalls4.js and offcalls5.js the make-the-call plays by rule, offkit.js the drills' shorthand, signals.js its signals, sigclips.js the clips of them, eyeicon.js the Official’s eyes icon, classroom.js a class that answers on phones). The imports below are also the order build.mjs joins the files in.
 import './sport.js';
 import './rink.js';
 import '../../shared/planner/constants.js';
@@ -112,6 +112,7 @@ import './pregame.js';
 import './officials.js';
 import './mixgame.js';
 import './offpick.js';
+import './classroom.js';
 import './offhome.js';
 import '../../shared/planner/tutorials.js';
 import '../../shared/planner/sidebar.js';

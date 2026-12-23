@@ -25,7 +25,7 @@ const MX_OUT=['oc-ps8','oc-ps9','oc-ps10','oc-ps11','oc-fa6'];
 // These lean on the play before them in their own plan, so here they get words that stand alone.
 const MX_Q={'oc-go5':'Blue’s hard pass hits the referee, then the end boards, and comes back in off the goalkeeper.','oc-op4':'From behind the red line, Blue 1 shoots it over the net and straight out of the rink. It touched nothing, and the teams are even.','oc-fo16':'Blue’s goalkeeper is heading off, but the extra skater is on far too soon. Blue has the puck in its own end, so it is blown right away.'};
 // Face-off plays leave out what they ask, which their own plan says by its name. Here nothing does.
-const mxAsk=e=>{ const c=e.drill.calls[0], q=MX_Q[e.id]||c.q; return !q.includes('?')&&c.opts.every(o=>/^(Red’s end|Blue’s end|Neutral zone|Center ice|Nearest)/.test(o))?q+' Where is the face-off?':q; };
+export const mxAsk=e=>{ const c=e.drill.calls[0], q=MX_Q[e.id]||c.q; return !q.includes('?')&&c.opts.every(o=>/^(Red’s end|Blue’s end|Neutral zone|Center ice|Nearest)/.test(o))?q+' Where is the face-off?':q; };
 // One game, one age group: the plays for the other one stay out, and in 12U so do the body checks that are a foul there anyway.
 const mxAge=e=>{ const q=e.drill.calls[0].q; return /12U|12 & under/.test(q)?'12U':/High school/.test(q)?'HS':''; };
 const MX_NO12=/^oc-(pb(?!6$|9$|10$|16$)|pn5$)/;
