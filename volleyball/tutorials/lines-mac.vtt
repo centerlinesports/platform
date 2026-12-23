@@ -1,41 +1,49 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.550
+00:00:00.000 --> 00:00:04.694
 Lines show where players go. Movement lines are under Moving.
 
 2
-00:00:04.550 --> 00:00:08.370
-Pick Move, and drag from the first player to where they go.
+00:00:04.694 --> 00:00:09.132
+Line draws it straight, and Free follows your finger. Keep Free.
 
 3
-00:00:08.370 --> 00:00:12.720
-Now pick Move, and drag the second player to a new spot.
+00:00:09.132 --> 00:00:13.112
+Pick Move, and drag from the first player to where they go.
 
 4
-00:00:12.720 --> 00:00:17.452
-Under Ball, pick Pass, and drag from the player with the ball to the other one.
+00:00:13.112 --> 00:00:17.462
+Now pick Move, and drag the second player to a new spot.
 
 5
-00:00:17.452 --> 00:00:21.502
-Then pick Attack, and drag to the net.
+00:00:17.462 --> 00:00:22.098
+Under Ball, pick Pass, and drag from the player with the ball to the other one.
 
 6
-00:00:21.502 --> 00:00:24.954
-To change a line, pick Select, and tap the line.
+00:00:22.098 --> 00:00:26.148
+Then pick Attack, and drag to the net.
 
 7
-00:00:24.954 --> 00:00:29.104
-The bar on top changes it. Tap the color, and pick red.
+00:00:26.148 --> 00:00:29.712
+To change a line, pick Select, and tap the line.
 
 8
-00:00:29.104 --> 00:00:32.998
-The dots on a line reshape it. Drag one to bend the line.
+00:00:29.712 --> 00:00:34.070
+The bar on top changes it. Tap the color, and pick red.
 
 9
-00:00:32.998 --> 00:00:38.726
-Delete removes the selected line. Changed your mind? Undo brings it back.
+00:00:34.070 --> 00:00:38.236
+The four buttons beside it set the line width. Tap a thicker one.
 
 10
-00:00:38.726 --> 00:00:41.426
+00:00:38.236 --> 00:00:42.162
+The dots on a line reshape it. Drag one to bend the line.
+
+11
+00:00:42.162 --> 00:00:47.938
+Delete removes the selected line. Changed your mind? Undo brings it back.
+
+12
+00:00:47.938 --> 00:00:50.638
 Press Play to see it all happen in order.

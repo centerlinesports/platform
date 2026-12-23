@@ -1,5 +1,5 @@
-import { skipSplash, setupDrill, closeDrawer, choose } from './_common.mjs';
-import { officials, openBar, untilAsked, answer } from './_officials.mjs';
+import { skipSplash, setupDrill, toDrill, openRow, closeDrawer, choose } from './_common.mjs';
+import { officials, untilAsked, answer } from './_officials.mjs';
 export default {
   ...officials, id: 'of-add-call', order: 6,
   title: 'Add your own call',
@@ -10,8 +10,8 @@ export default {
       [['carry', [[104, 52], [142, 56]], 1, '#2563eb'], ['skate', [[107, 26], [144, 25]], 1, '#2563eb']]);
     await t.say('Seen a play worth teaching? Draw it like any drill, then make it ask for the call.');
     await t.hold(0.5);
-    await t.say(t.phone ? 'Open your plans. Under This drill, tap plus Add a call.' : 'Under This drill, on the left, tap plus Add a call.');
-    await openBar(t);
+    await t.say(t.phone ? 'Open your plans. Tap the arrow on the drill, then Captions and calls, and tap plus Add a call.' : 'Tap the arrow on the drill, then Captions and calls, and tap plus Add a call.');
+    await toDrill(t); await openRow(t, 'cap');
     await t.tap('#ofCallBox [data-act=ofAddCall]', { after: 0.6 });
     await t.say('Choose the step to stop after, the question, and the right answer.');
     { const p = await t.at('#ofcStep'); await t.glide(p.x, p.y, 0.4); await t.hold(0.3); }
@@ -28,6 +28,6 @@ export default {
     await t.hold(0.6);
     await answer(t, 'Offside');
     await t.hold(1.5);
-    await t.say('Questions are saved with your plan and in your backups. They are not sent in a share link yet.');
+    await t.say('Questions are saved with your plan. When you share it, you choose if they go along.');
   },
 };
