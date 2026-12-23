@@ -42,7 +42,7 @@ function ofMakePlan(id){ const t=OFFICIAL_PLANS.find(x=>x.id===id); if(!t) retur
   const p=tplToPlan({name:t.name,drills:t.drills.map(k=>ofAll.find(e=>e.id===k).drill)}); p.officials=true; if(t.train) p.ofTrain=id;
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
   G.db.plans.push(p); return p; }
-function ofGo(p){ if(!p) return; G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); }
+export function ofGo(p){ if(!p) return; G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); }
 // The library's built-in drills follow the page.
 function ofPack(){ STARTER_PACK.splice(0,STARTER_PACK.length,...(ofOn()?ofAll:STARTER_DRILLS)); }
 // The Hockey Officiating logo: an official's striped sweater with the referee's orange armbands. The outline takes the text color.
