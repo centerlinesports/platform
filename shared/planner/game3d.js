@@ -20,10 +20,11 @@ import { at } from './geometry.js';
 import { SCENE3D } from 'sport/sport.js';
 import { rosterOf } from './state.js';
 import { GEAR3D } from './gear3d.js';
+import { GRIP3D } from './grip3d.js';
 import { MITTS3D } from './mitts3d.js';
 import { PADS3D } from './pads3d.js';
 import { V3, v3Clamp, v3Shadow, v3Stride } from './view3d.js';
-import { v3QV } from './quality3d.js';
+import { v3Q, v3QV } from './quality3d.js';
 import { v3Arch, v3Colors, v3RoughMap, v3Weave } from './uniform3d.js';
 import { PART, hash, v3Kit, v3Part, v3Reach, v3RigEntry, v3RigLabel, v3ScoreDraw, v3Std } from './rig3d.js';
 
@@ -36,13 +37,13 @@ export function v3LoadHd(){ if(V3.hd||V3.hdP||V3.hdFailed) return V3.hdP;
   return V3.hdP; }
 // Vertex colors per palette: the cloth and the visor are white (the texture paints them).
 // bare: the model's own helmet is folded away inside the head (gear3d.js puts a better one on).
-function v3HdGeo(k,face,bare){ const T=V3.T, M=V3.hd, key=[k.skin,k.helmet,k.glove,k.hair,face,k.goalie?1:0,bare?1:0].join(); let g=M.variants.get(key); if(g) return g;
+function v3HdGeo(k,face,bare){ const T=V3.T, M=V3.hd, key=[k.skin,k.helmet,k.glove,k.hair,face,k.goalie?1:0,bare?1:0,k.fists?1:0].join(); let g=M.variants.get(key); if(g) return g;
   const src=M.geo, part=src.attributes._part, n=part.count, col=new Float32Array(n*3), c=new T.Color();
   const pal={[PART.skin]:k.skin,[PART.helmet]:k.helmet,[PART.glove]:k.glove,[PART.boot]:'#0b0f17',[PART.blade]:'#d4dce6',[PART.dark]:'#111418',[PART.hair]:k.hair};
   for(let i=0;i<n;i++){ c.set(pal[Math.round(part.getX(i))]||'#ffffff'); /* set() already converts to linear: converting again made skin and gloves far too dark */ col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
   g=new T.BufferGeometry(); for(const a of ['normal','uv','skinIndex','skinWeight']) g.setAttribute(a,src.attributes[a]); g.setIndex(src.index);
   let pos=src.attributes.position;
-  if(face!=='visor'||bare){ const p=pos.array.slice(); for(let i=0;i<n;i++) if(k.goalie&&Math.round(part.getX(i))===PART.glove&&p[i*3+2]<0&&p[i*3+1]<3.25){ p[i*3]*=.1; p[i*3+1]=3.3; p[i*3+2]=-.82+(p[i*3+2]+.82)*.1; } /* the catching hand's fingers are inside the catcher */ else if(v3OldLid(Math.round(part.getX(i)),p[i*3],p[i*3+1],bare)){ p[i*3]=0; p[i*3+1]=5.6; p[i*3+2]=0; } pos=new T.BufferAttribute(p,3); }
+  if(face!=='visor'||bare){ const p=pos.array.slice(); for(let i=0;i<n;i++) if(k.fists&&Math.round(part.getX(i))===PART.glove&&(!k.goalie||p[i*3+2]>0||p[i*3+1]<3.25)){ const z=p[i*3+2]<0?-.82:.82; p[i*3]*=.1; p[i*3+1]=3.3; p[i*3+2]=z+(p[i*3+2]-z)*.1; } /* grip3d.js draws better gloves, and the catching hand's fingers are inside the catcher */ else if(v3OldLid(Math.round(part.getX(i)),p[i*3],p[i*3+1],bare)){ p[i*3]=0; p[i*3+1]=5.6; p[i*3+2]=0; } pos=new T.BufferAttribute(p,3); }
   // The knit's own texture coordinates: the plain parts (skin, gloves...) all sit on one point of the
   // painted texture, which left the knit's direction undefined and speckled the skin close up.
   if(!M.uv1){ const p=src.attributes.position, uv=src.attributes.uv, a=new Float32Array(n*2), cloth={[PART.jersey]:1,[PART.sleeve]:1,[PART.sock]:1,[PART.pants]:1};
@@ -115,6 +116,7 @@ export function v3FigureGame(o){
   sc.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; if(m.isBone) j[m.name]=m; });
   const face=k.coach||k.off||k.goalie?'none':G.settings.face3d==='cage'?'cage':G.settings.face3d==='none'?'none':'visor';
   if(k.coach) k.helmet=C.third; // a knit toque in the jacket's dark shade
+  k.fists=!k.coach&&!k.off;
   mesh.geometry=v3HdGeo(k,face,!k.coach); mesh.material=v3GameMat(k,o,C); mesh.castShadow=true; mesh.frustumCulled=false;
   g.add(sc); g.add(v3Shadow(k.goalie?2:1.5));
   if(k.goalie){
@@ -131,6 +133,9 @@ export function v3FigureGame(o){
   const e=v3RigEntry(g,j.root,j,k,v3RigLabel(g,o,k)); e.game=true; e.dir=hash(o.id||'x')%2?1:-1;
   if(k.coach){ if(e.stick){ j.root.remove(e.stick); e.stick=null; } e.coachG=true; }
   if(e.stick){ j.root.remove(e.stick); e.stick=v3GameStick(k,o,C); j.root.add(e.stick); }
+  // 🧤 Gloves closed round the stick (a goalie's catching hand has the catcher); rig3d.js v3Hold puts them on the shaft.
+  if(k.fists) for(const a of e.arms){ if(k.goalie&&a.s<0) continue; const q={main:k.glove,trim:C.second===k.glove?C.main:C.second,q:v3Q()==='low'?'low':''};
+    a.hand.add(GRIP3D.fist(T,a.s,q)); const cuff=GRIP3D.cuff(T,a.s,q); cuff.position.y=-.8; a.el.add(cuff); a.hold=new T.Vector3(...GRIP3D.hold(a.s)); }
   // 🧤 The catcher and blocker sit in the same space as the stick; rig3d.js v3GoalieGloves puts them on the hands.
   if(k.goalie){ const q={num:k.num,W:v3QV().gear,env:GEAR3D.env(T),colors:C}; j.root.add(e.catcher=MITTS3D.catcher(T,q)); j.root.add(e.blocker=MITTS3D.blocker(T,q)); }
   return e; }
@@ -139,9 +144,9 @@ function v3Gear(k,C,face){ const q=v3QV(), id=k.goalie?'pro':'vented';
   return GEAR3D.make(V3.T,{kind:k.goalie?'mask':'helm',id,face,num:k.off?'':k.num,word:(C.word||C.team[0]||'C').toUpperCase().slice(0,8),W:q.gear,lite:q.lite,
     colors:{shell:k.helmet,main:C.main,second:C.second,third:C.third,skin:k.skin}}); }
 // A stick in two parts: the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.
-function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3;
+function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:k.fists?4.1:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3;
   const shaft=v3Std(k.coach?'#64748b':['#111827','#111827','#e5e7eb','#1e3a8a'][h%4],.3), tape=v3Std('#f8fafc',.85), black=v3Std('#0b0f17',.75), art=v3Std(['#ef4444','#facc15','#22d3ee','#a3e635'][(h>>>2)%4],.35);
-  s.add(v3Part(new T.BoxGeometry(.1,L-H,.065),shaft,0,H+(L-H)/2,0)); s.add(v3Part(new T.BoxGeometry(.12,.5,.085),k.coach?tape:black,0,L-.22,0));
+  s.add(v3Part(new T.BoxGeometry(.1,L-H,.065),shaft,0,H+(L-H)/2,0)); s.add(v3Part(new T.BoxGeometry(.12,.5,.085),k.coach?tape:black,0,L-.22,0)); if(k.fists) s.add(v3Part(new T.BoxGeometry(.16,.07,.125),black,0,L-.02,0)); // the taped knob
   if(!goalie&&!k.coach) s.add(v3Part(new T.BoxGeometry(.104,.7,.069),art,0,H+.9,0));
   const low=new T.Group(); low.position.y=H; s.add(low); low.add(v3Part(new T.BoxGeometry(.1,H,.065),shaft,0,-H/2,0));
   if(goalie){ low.add(v3Part(new T.BoxGeometry(.26,1.3,.09),shaft,0,.75-H,0)); low.add(v3Part(new T.BoxGeometry(1.25,.3,.08),tape,.55,.15-H,0)); }
