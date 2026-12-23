@@ -151,7 +151,7 @@ cats=[
 ('Show me the call','The same plays, with the officials making the call in 3D and a voice reading out penalties.',''),
 ('On-ice drills','56 drills: a clinic, skating, fights and injuries, and working with 2, 3 or 4 officials.',''),
 ('Signals','29 signals shown by a real-looking official, with arrows for the hands, and a quiz.',''),
-('Rulebook quiz','134 questions in nine parts, with the reason and rule number.',''),
+('Rulebook quiz','134 questions in nine parts, with lettered choices, as practice or as a test, and the reason and rule number.',''),
 ('Ready-made plans','31 plans: 12 for the ice, seven of them following USA Hockey’s Basic and Intermediate officials manuals, and 19 for making calls.',''),
 ('Add your own call','Stop one of your own drills and ask a question.',''),
 ('Release signal','After an end-zone faceoff the linesman signals that the blue line is covered. Drills you draw get it too.',''),

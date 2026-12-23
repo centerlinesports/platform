@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.27';
+const APP_VERSION='2026.12.22.30';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -5252,6 +5252,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.30',only:'hockey',items:()=>[
+    '🔤 Hockey Officiating quizzes have lettered choices. The rulebook quiz and the signals quiz show A, B, C and D, one to a line, and the answer names the letter.',
+    '📝 Test mode: answer all ten first, then see your score, the answers and the reasons. Switch it on at the top of 📖 Rulebook quiz, or tap Test me in ✋ Signals.',
+    '⌨️ On a keyboard, press A to D to choose and Return to go on.']},
   {v:'2026.12.22.27',items:()=>[
     `👆 Double-click a player (double-tap on iPhone and iPad) to open ⋯ More right away, to pick the name from your roster or change the number. You can now type the number there too.`]},
   {v:'2026.12.22.26',items:()=>[
