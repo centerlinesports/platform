@@ -21,7 +21,7 @@
      "poster": "of-start-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 58
+     "seconds": 57
     }
    }
   },
@@ -46,7 +46,7 @@
      "poster": "of-drills-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 45
+     "seconds": 46
     }
    }
   },
@@ -88,7 +88,7 @@
      "poster": "of-offside-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 35
+     "seconds": 34
     },
     "mac": {
      "mp4": "of-offside-mac.mp4",
@@ -96,7 +96,7 @@
      "poster": "of-offside-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 35
+     "seconds": 34
     }
    }
   },
@@ -138,7 +138,7 @@
      "poster": "of-add-call-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 39
+     "seconds": 38
     },
     "mac": {
      "mp4": "of-add-call-mac.mp4",
@@ -196,7 +196,7 @@
      "poster": "of-signals-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 38
+     "seconds": 37
     }
    }
   },

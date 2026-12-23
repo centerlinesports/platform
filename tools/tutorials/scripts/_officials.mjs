@@ -19,7 +19,9 @@ export async function untilAsked(t, max = 20) {
   for (let i = 0; i < 30 * max; i++) { if (await t.js(() => !!document.querySelector('#ofCall:not([hidden]) [data-act=ofAns]'))) return; await t.frame(); }
   throw new Error('the drill never asked for the call');
 }
-export const answer = (t, text) => t.tap(`#ofCall [data-act=ofAns]:text-is("${text}")`, { after: 0.4 });
+// tap a choice by its words (each button also shows a letter, A or B)
+export const answer = async (t, text) => { const v = await t.js(text => OFQ.cur.c.opts.indexOf(text), text);
+  if (v < 0) throw new Error('no such choice: ' + text); await t.tap(`#ofCall [data-act=ofAns][data-v="${v}"]`, { after: 0.4 }); };
 // answer the rest of a trainer run correctly without filming, and stop on the last answer card
 export async function finishQuietly(t) {
   for (let k = 0; k < 40; k++) {
