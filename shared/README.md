@@ -157,9 +157,9 @@ how to add a class: `vendor/three/README.md`.
 
 ## vendor/models/: the Lifelike 3D player
 
-`athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
+`athlete.glb` is the rigged, skinned hockey player the 3D view falls back to if hockey's Game model can't load (about 180 KB).
 It is our own model, generated in code by `make-athlete.mjs` (no outside art or license).
-`athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (564 KB), `athlete-basketball.glb` (402 KB),
+`athlete-hd.glb` is hockey's Game look, its only one; `athlete-football.glb` (564 KB), `athlete-basketball.glb` (402 KB),
 `athlete-soccer.glb` (559 KB), `athlete-lacrosse.glb` (736 KB), `athlete-volleyball.glb` (487 KB) and
 `athlete-baseball.glb` (994 KB, men's and women's builds plus all the gear) are the other planners' Lifelike players, each downloaded only by its own planner.
 `human/` holds soccer's and lacrosse's Real players and hockey's officials (human bodies, skins, hair; public-domain data, see its README). How to

@@ -755,9 +755,17 @@ for (const dev of DEVICES) {
       const drawn = await page.evaluate(async () => { const m = OR.m; OR.m = { failed: true }; for (let i = 0; i < 60; i++) { V3.sig = ''; V3.dirty = true; V3.tick(); const e = V3.objs.get('oft1'); if (e && e.official && !e.real) break; await new Promise(r => setTimeout(r, 200)); }
         const e = V3.objs.get('oft1'), r = !!(e.official && !e.real); OR.m = m; drill.objects = drill.objects.filter(o => !/^oft/.test(o.id)); delete V3.offWho; V3.sig = ''; V3.tick(); return r; });
       ok(drawn, 'the drawn official stands in when the human model cannot load');
-      const looks = [];
-      for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
-      ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());
+      // Hockey has one look: no 🧍 button, and an older saved look shows as Game. Settings keeps Player names.
+      const looks = await page.evaluate(() => { const keep = settings.look3d, r = ['simple', 'lifelike', 'detailed', undefined].map(l => { settings.look3d = l; V3.sig = ''; V3.dirty = true; V3.tick(); return [...V3.objs.values()].filter(e => e.legs && !e.official).every(e => e.game); }); settings.look3d = keep; V3.sig = ''; V3.tick(); return r.join(); });
+      ok(looks === 'true,true,true,true' && !await page.locator('#v3bar [data-act=v3look]').count(), 'one 3D look, Game, also with an older saved look: ' + looks);
+      // Low quality: lighter helmets and the drawn official. Auto goes there by itself when a drill plays slowly.
+      const low = await page.evaluate(async () => { const n = () => { let c = 0; V3.group.traverse(m => { if (m.isMesh) c += (m.geometry.index || m.geometry.attributes.position).count / 3; }); return c; }, keep = settings.q3d;
+        settings.q3d = 'auto'; V3.sig = ''; V3.tick(); const a = n(); V3.slow = 1; V3.sig = ''; V3.fxApply(); V3.tick(); const b = n(), arena = V3.fx.visible; V3.slow = 2; V3.fxApply(); const plain = !V3.fx.visible && !V3.R.shadowMap.enabled;
+        delete V3.slow; settings.q3d = keep; V3.sig = ''; V3.fxApply(); V3.tick(); return [b < a * .85, arena, plain, V3.fx.visible].join(); });
+      ok(low === 'true,true,true,true', 'a slow device gets lighter players, then a plain arena: ' + low);
+      // Going from drill to drill gives the graphics memory back.
+      const mem = await page.evaluate(() => { const go = () => { for (let i = 0; i < 4; i++) { const o = drill.objects.find(o => o.type === 'player'); o.color = ['#ff0000', '#00ff00', '#0000ff', undefined][i]; V3.sig = ''; V3.dirty = true; V3.tick(); } return V3.R.info.memory.textures + V3.R.info.memory.geometries; }; const a = go(); go(); return go() - a; });
+      ok(mem <= 2, 'changing drills keeps no old 3D figures in memory: ' + mem);
       ok(await page.evaluate(() => V3.R.shadowMap.enabled && V3.mirror.visible && V3.fx.visible), 'arena effects on: shadows, mirror, lights');
       ok(await page.evaluate(() => !!V3.score && /^\d+:\d\d$/.test(V3.score.clock) && V3.scoreNow && V3.scoreNow.A + V3.scoreNow.B === 0), 'scoreboard shows a clock and 0-0 before Play');
       // Player labels "… + first name below" show the first name under the 3D label too, like the flat rink

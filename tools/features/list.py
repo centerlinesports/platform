@@ -65,7 +65,7 @@ cats=[
 ('Watch the drill in 3D','A 3D rink, field or court with your lines on it. Drag to turn, pinch to zoom.',P),
 ('Through a player’s eyes','Tap any player, or the coach, and ride along with them.',P),
 ('One-tap cameras','TV and Top in every sport, End in all but baseball, plus each sport’s own: Goalie, QB, Baseline, Passer, Catcher and more.',P),
-('Lifelike players','They skate, throw, kick, dribble, spike, pitch and catch. Choose a simpler look for an older phone.',P),
+('Lifelike players','They skate, throw, kick, dribble, spike, pitch and catch. Pick a lighter picture for an older phone.',P),
 ('Men, women or mixed','Pick who is playing. In every sport except hockey.',P),
 ('Your team on the jersey','Team or school name and colors, with numbers and last names from the roster.',P),
 ('Hockey arena','Scoreboard and clock, goal flash, ice spray, skate marks, crowd, and full goalie gear with numbers.',P+H),
