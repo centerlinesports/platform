@@ -38,6 +38,8 @@ const DRY = !!process.env.DRY;
 export const DEVICES = {
   mac: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, strip: 132, font: 34, small: 20, finger: 34 },
   iphone: { viewport: { width: 320, height: 693 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, strip: 210, font: 34, small: 22, finger: 40 },
+  // only for scripts that list it in `devices` (03-home-screen: installing is different on Android)
+  android: { viewport: { width: 360, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, strip: 230, font: 37, small: 24, finger: 42 },
 };
 
 // ---------- a tiny static server for the repo (the planners are plain files) ----------
@@ -318,7 +320,7 @@ async function record(browser, script, sport, devName) {
   fs.writeFileSync(path.join(outDir, id + '.vtt'), vtt); fs.writeFileSync(path.join(work, 'cap.ass'), ass);
   // narration: each clip starts where its scene starts (adelay), all mixed into one track
   const ins = take.scenes.flatMap(s => ['-i', s.wav]);
-  const mix = take.scenes.map((s, i) => `[${i + 1}:a]adelay=${Math.round(s.start * 1000)}:all=1[a${i}]`).join(';') + ';' + take.scenes.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${take.scenes.length}:normalize=0,apad,atrim=0:${total.toFixed(3)}[aout]`;
+  const mix = take.scenes.map((s, i) => `[${i + 1}:a]adelay=${Math.round(s.start * 1000)}:all=1[a${i}]`).join(';') + ';' + take.scenes.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${take.scenes.length}:normalize=0,apad=whole_dur=${total.toFixed(3)},atrim=0:${total.toFixed(3)}[aout]`;
   const mp4 = path.join(outDir, id + '.mp4');
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(work, 'frames.txt'), ...ins,
     '-filter_complex', `[0:v]fps=${FPS},scale=${vw}:${vh},pad=${W}:${H}:0:0:color=0x0b1f3a,subtitles=${path.join(work, 'cap.ass')}[v];${mix}`,
@@ -345,7 +347,7 @@ try {
     if (ONLY && !String(ONLY).split(',').some(o => o === s.id || o === String(s.order))) continue;
     for (const sport of s.sports) {
       if (SPORT && !String(SPORT).split(',').includes(sport)) continue;
-      for (const d of Object.keys(DEVICES)) {
+      for (const d of s.devices || ['mac', 'iphone']) {
         if (DEVICE && !String(DEVICE).split(',').includes(d)) continue;
         { const r = await record(browser, s, sport, d); if (r) (made[sport] ||= []).push(r); }
       }

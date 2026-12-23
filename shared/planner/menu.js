@@ -366,6 +366,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.23.1',items:()=>[
+    '▶ Watch how: 📲 Add to Home Screen now has a 30-second video that shows each tap up close, on iPhone, Android and Mac. The words are on screen too.',
+    '📱 iPhone, Android and Mac buttons in that window show the steps for another device, so you can help a parent or another coach from yours.']},
   {v:'2026.12.22.28',items:()=>{ const own={
     basketball:'Whistle, dribbles on hardwood, chest passes and catches, the swish, rim or backboard by where the shot ends, sneaker squeaks on cuts and stops, and the buzzer to end. Write “bounce” in a step’s caption and its pass hits the floor.',
     lacrosse:'Whistle, the cradle rattle, passes and catches, ground ball scoops, a stick check when you dodge past a defender, shots, goalie saves, the post and the net.',
@@ -539,7 +542,7 @@ export const CHANGES=[
   {v:'2026.12.20.18',items:()=>[
     '💬 Drills from the Claude app, easier to find: ⋯ → Help (and ✨ AI tools) → Drills from the Claude app. It shows how to add the free Centerline skill to Claude and has a ⬇︎ Download button. Then ask Claude for a drill or a whole practice and tap the ▶ link it gives you. The drill opens here, ready to play. No key and no copy and paste.']},
   {v:'2026.12.20.17',items:()=>[
-    '📲 Add to Home Screen. On iPhone, iPad and Android a blue bar under the top bar offers to put the app on your Home Screen (or ⋯ → 💬 Help → 📲 Add to Home Screen any time). On Android it installs in one tap. On iPhone and iPad, where Apple only allows it from Safari\'s own menu, it shows the exact taps for your iOS version, with an arrow pointing at the button: ⋯ → Share → Add to Home Screen on iOS 26, or Share → Add to Home Screen on earlier versions and on iPad.',
+    '📲 Add to Home Screen. On iPhone, iPad and Android a blue bar under the top bar offers to put the app on your Home Screen (or ⋯ → 💬 Help → 📲 Add to Home Screen any time). On Android it installs in one tap. On iPhone and iPad, where Apple only allows it from Safari\'s own menu, it shows the exact taps for your iOS version, with an arrow pointing at the button: ⋯ → Share → Add to Home Screen on iOS 26, or Share → Add to Home Screen on earlier versions and on iPad. ▶ Watch how plays a short video of the taps, and the iPhone, Android and Mac buttons show the steps for another device.',
     'It hides itself once the app runs from the Home Screen, and Not now hides the bar for 30 days.']},
   {v:'2026.12.20.15',items:()=>[
     `📱 Turn your phone sideways and the ${TERM.surface} comes first. The toolbar moves to a rail down the left side, the top and play bars get slimmer, and the options bar shows over the ${TERM.surface} only while something is selected. Before, a phone in landscape left only a thin strip to draw on.`,

@@ -257,13 +257,22 @@ of the screen pointing at the browser button to tap. Chrome and Edge (Android, M
 | iPad | Share (top right; ⋯ first on iPadOS 26 if hidden) → Add to Home Screen → Add | top right |
 | iPhone/iPad Chrome, Firefox, Edge | that browser's Share → Add to Home Screen | top or bottom right |
 | In-app browser (Facebook, Instagram, Google app…) | Open in Safari/Chrome first, with a Copy link button | none |
-| Android Chrome without a prompt, Samsung Internet | ⋮ → Add to Home screen / Install app; ☰ → Add page to → Home screen | top / bottom right |
+| Android Chrome without a prompt, Samsung Internet | ⋮ → Install and create shortcut (older: Add to Home screen / Install app); ☰ → Add page to → Home screen | top / bottom right |
 | Mac Safari / Chrome / Edge | File → Add to Dock / Install icon in the address bar | none / top right |
 
 **iOS version:** it depends on the iOS version, not the iPhone model. From iOS 26, Safari's user
 agent freezes the OS number at `18_6`, but its `Version/26.0` token is real, so `ahPlatform()` reads
 `Version/NN` for Safari and `OS NN_` for other iOS browsers (which report the real OS). iPad Safari
 says "Macintosh", so a Mac user agent with `maxTouchPoints > 1` counts as an iPad.
+
+**Another device's steps, and ▶ Watch how:** when the caller passes `videos: {iphone, android, mac}`
+(the planners do; golf and the homepage don't), the card gets iPhone / Android / Mac buttons and a
+**▶ Watch how** button that plays that device's video in the same card. This device's own button keeps
+its real browser and version, says iPad on an iPad and Computer on a PC, and only it has the arrow. The
+video button shows only for the browser filmed: Safari, or Chrome on Android. On a computer where the
+browser offers its install prompt, the card opens first with an **Install** button. The videos are the
+shared `home-screen` tutorial in `hockey/tutorials/` (see `tools/tutorials/README.md`) and need a connection.
+Tests: `planner/tests/install-guide.mjs`, run by every sport's smoke test.
 
 **Exports:** `ahPlatform(ua)`, `ahSteps(platform, name)`, `ahInstalled()` (`navigator.standalone` or
 `display-mode: standalone`), `ahCanPrompt()`, `ahAdd(opts)` (prompt or guide), `ahGuide(opts)`,
