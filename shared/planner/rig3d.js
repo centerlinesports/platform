@@ -158,8 +158,8 @@ let _tmp, _q1, _q2, _qi, _m, _down;
 // Two-bone reach: turn shoulder and elbow so the hand lands on p (in the chest's space). The elbow
 // bends out to the side and a little back, like a skater's.
 export function v3Reach(a,p){ const T=V3.T; if(!_tmp){ _tmp=V(); _q1=new T.Quaternion(); _q2=new T.Quaternion(); _qi=new T.Quaternion(); _down=new T.Vector3(0,-1,0); }
-  const S=a.sh.position, d=p.clone().sub(S), L1=.85, L2=.8, dist=v3Clamp(d.length(),.35,L1+L2-.02); d.normalize();
-  const pole=new T.Vector3(-.35,a.hold?-.6:-.3,a.s).normalize(); pole.addScaledVector(d,-pole.dot(d)).normalize();
+  const S=a.sh.position, d=p.clone().sub(S), L1=a.L1||.85, L2=a.L2||.8, dist=v3Clamp(d.length(),.35,L1+L2-.02); d.normalize();
+  const pole=new T.Vector3(a.hold&&a.s<0?-1.6:-.35,a.hold?a.s<0?.2:-.6:-.3,a.s).normalize(); pole.addScaledVector(d,-pole.dot(d)).normalize();
   const ca=v3Clamp((L1*L1+dist*dist-L2*L2)/(2*L1*dist),-1,1), sa=Math.sqrt(1-ca*ca);
   const elb=d.clone().multiplyScalar(ca*L1).addScaledVector(pole,sa*L1), hand=d.clone().multiplyScalar(dist);
   _q1.setFromUnitVectors(_down,elb.clone().normalize()); a.sh.quaternion.copy(_q1);
@@ -167,12 +167,15 @@ export function v3Reach(a,p){ const T=V3.T; if(!_tmp){ _tmp=V(); _q1=new T.Quate
 // 🧤 Close a glove (grip3d.js) round the shaft at p: y points up the shaft, both in the chest's space.
 // The hand turns about the shaft so its fingers carry on from the forearm; what is left of the bend is
 // shared between the wrist and a slightly slanted grip, like a real hand on a stick.
+// edge: the shaft's narrow top edge. The top hand comes over it, so the V of thumb and index finger lies on it.
 let _h;
-export function v3Hold(a,p,y){ const T=V3.T; if(!_h) _h={m:new T.Matrix4(),q:new T.Quaternion(),i:new T.Quaternion()};
-  const blade=y.clone().negate(), w=p.clone(), arm=new T.Vector3(), F=new T.Vector3(), usual=a.s<0?new T.Vector3(.4,.5,.75):new T.Vector3(.7,-.1,-.7); usual.addScaledVector(blade,-usual.dot(blade)); // where the fingers point in the ready stance: keeps a forearm in line with the shaft (a big wind-up) from spinning the hand
+export function v3Hold(a,p,y,edge){ const T=V3.T; if(!_h) _h={m:new T.Matrix4(),q:new T.Quaternion(),i:new T.Quaternion()};
+  const blade=y.clone().negate(), w=p.clone(), arm=new T.Vector3(), F=new T.Vector3(), over=a.s<0&&edge, usual=over?edge.clone().negate():a.s<0?new T.Vector3(.4,.5,.75):new T.Vector3(.7,-.1,-.7); usual.addScaledVector(blade,-usual.dot(blade)).normalize(); // where the fingers point in the ready stance: keeps a forearm in line with the shaft (a big wind-up) from spinning the hand
   for(let n=0;n<9;n++){ v3Reach(a,w); _h.i.copy(a.sh.quaternion).multiply(a.el.quaternion); arm.set(0,-1,0).applyQuaternion(_h.i);
-    const along=v3Clamp(arm.dot(blade),-1,1); F.copy(arm).addScaledVector(blade,-along); F.addScaledVector(usual,.4).normalize();
-    const t=v3Clamp(Math.asin(along)*.4,-.35,.35), X=blade.clone().multiplyScalar(Math.cos(t)).addScaledVector(F,-Math.sin(t)), Y=F.clone().multiplyScalar(-Math.cos(t)).addScaledVector(blade,-Math.sin(t));
+    // The fingers go where the grip wants them (usual), turned back toward the forearm's own line until the wrist bends under 47°.
+    const along=v3Clamp(arm.dot(blade),-1,1), nat=arm.clone().addScaledVector(blade,-along), t=v3Clamp(Math.asin(along)*.5,-.4,.4); if(nat.lengthSq()<1e-3) nat.copy(usual); nat.normalize();
+    for(let q=0;q<=10;q++){ F.copy(usual).lerp(nat,q/10); if(F.lengthSq()<1e-3) F.copy(nat); F.normalize(); if((arm.dot(F)*Math.cos(t)+along*Math.sin(t))>.68) break; }
+    const X=blade.clone().multiplyScalar(Math.cos(t)).addScaledVector(F,-Math.sin(t)), Y=F.clone().multiplyScalar(-Math.cos(t)).addScaledVector(blade,-Math.sin(t));
     _h.m.makeBasis(X,Y,X.clone().cross(Y)); _h.q.setFromRotationMatrix(_h.m); w.lerp(p.clone().sub(a.hold.clone().applyQuaternion(_h.q)),n<8?.6:1); }
   v3Reach(a,w); a.hand.quaternion.copy(_h.i.copy(a.sh.quaternion).multiply(a.el.quaternion).invert().multiply(_h.q)); }
 // Point the stick: heel of the blade at B, shaft toward the top hand target, blade along f.
@@ -188,18 +191,18 @@ export function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.
   if(k.off){ // Officials: no stick, arms swing with the stride (or hang at rest).
     for(const a of e.arms){ const sw=a.s<0?swing:-swing; v3Reach(a,P3(.25+sw*.75,a.sh.position.y-1.5+Math.abs(sw)*.2,a.s*(.95))); } return; }
   const fist=!!R.hold; // 🧤 real gloves (Game look): shots swing round the top hand, which stays in front of the body with the whole stick's length out to the blade
-  let B, top, f=P3(1,0,-.12), twist=0, twist0=0;
-  if(e.catcher){ B=P3(2.35,.08,1.0); top=P3(1.75,2.5,1.3); f=P3(-.12,0,-1); } // 🎮 a paddle that stands up nearly straight, behind the blocker
+  let B, top, f=P3(1,0,-.12), twist=0, twist0=0, drop=0;
+  if(e.catcher){ B=P3(2.35,.08,1.0); top=P3(1.72,2.5,1.42); f=P3(-.12,0,-1); } // 🎮 a paddle that stands up nearly straight, behind the blocker
   else if(e.goalie){ B=P3(2.8,.08,.95); top=P3(1.55,2.35,.95); f=P3(-.15,0,-1); }
   else if(e.coach){ B=P3(2.4,.1,.75); top=P3(1.0,3.9,.05); }
-  else { B=P3(2.95,.1,.8); top=P3(1.35,3.35,-.1); if(fist){ B=P3(3.15,.1,1.0); top=P3(1.62,3.0,-.62); twist0=.2; } // 🧤 the top hand in front of the hip, clear of the jersey, the bottom shoulder a little forward
+  else { B=P3(2.95,.1,.8); top=P3(1.35,3.35,-.1); if(fist){ B=P3(3.2,.1,1.15); top=P3(1.4,2.8,-.95); twist0=.36; drop=.34; e.up.rotation.z-=.12; } // 🧤 the top hand in front of the hip, clear of the jersey, the bottom shoulder a little forward
     if(has&&!act){ const s=Math.sin(t*7.5); B.z+=.42*s; B.x+=.18*Math.cos(t*7.5)-.05; f=P3(1,0,-.12-.25*s); }
     else if(mv>.5&&!act)B.x+=.2*swing-.25; }
   let flex=0; // 🎮 Game look: how far the stick's lower shaft bends (game3d.js stick)
   if(act&&!e.goalie){ const w=act.w, st=act.style;
     if(act.kind==='recv'){ // 🎮 catching a pass: the blade goes out to meet the puck, then gives with it
-      const meet=P3(3.3,.1,1.0), give=P3(2.3,.1,.72), s=ease(w/.6), r=ease((w-.6)/.4);
-      B=w<.6?lerp3(B,meet,s):lerp3(meet,give,r); top=lerp3(top,fist?P3(1.6,3.0,-.5):P3(1.15,3.35,.1),s*(1-r*.6)); twist=.15*s*(1-r); }
+      const meet=P3(3.3,.1,1.0), give=P3(2.3,.1,.72), s=ease(w/.6), r=ease((w-.6)/.22), z=ease((w-.82)/.18);
+      B=w<.6?lerp3(B,meet,s):w<.82?lerp3(meet,give,r):lerp3(give,B,z); top=lerp3(top,fist?P3(1.6,3.0,-.5):P3(1.15,3.35,.1),s*(1-r*.6)*(1-z)); twist=.15*s*(1-r); }
     else if(act.kind==='shot'&&(st==='wrist'||st==='snap')){ const sn=st==='snap';
       // 🎮 Wrist shot: the blade draws back along the ice, sweeps forward and rolls up into a high
       // finish pointing at the target. Snap shot: a short lift back, a quick slap down, a short finish.
@@ -219,9 +222,12 @@ export function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.
       else if(w<hs){ const s=ease((w-wu)/(hs-wu)); B=lerp3(back,hit,s); top=lerp3(backT,top,s); twist=-.5+.6*s; flex=-.22*Math.sin(Math.PI*Math.min(1,s*1.15)); }
       else if(w<fe){ const s=ease((w-hs)/(fe-hs)); B=lerp3(hit,fol,s); top=lerp3(top,folT,s); twist=.1+.3*s; flex=.06*Math.sin(Math.PI*s); }
       else { const s=ease((w-fe)/.4); B=lerp3(fol,B,s); top=lerp3(folT,top,s); twist=.4*(1-s); } }
-    else { const s=ease(w/.3), r=ease((w-.3)/.4); const a0=P3(2.2,.1,1.35), a1=P3(3.4,.35,-.1); B=w<.3?lerp3(a0,a1,s):lerp3(a1,B,r); twist=w<.3?-.25+.45*s:.2*(1-r); flex=w<.3?-.06*Math.sin(Math.PI*s):0; } }
+    else { const s=ease(w/.3), r=ease((w-.3)/.4); const a1=P3(3.4,.35,-.1); B=w<.3?lerp3(B,a1,s):lerp3(a1,B,r); twist=w<.3?.2*s:.2*(1-r); flex=w<.3?-.06*Math.sin(Math.PI*s):0; } }
   if(e.stick.userData.low) e.stick.userData.low.rotation.z=flex;
-  e.up.rotation.y+=twist+twist0; if(fist) e.neck.rotation.y=-twist0; // the head keeps looking ahead
+  e.up.rotation.y+=twist+twist0; e.up.rotation.x+=drop; if(fist) e.neck.rotation.y=-twist0; // the head keeps looking ahead
+  // The stick turns so its narrow top edge faces up and the blade carries on away from the body: flat on the ice
+  // in the ready stance, toe up in a finish.
+  if(fist&&!e.goalie){ f=P3(0,1,0); B.y=Math.max(.02,B.y-.08*v3Clamp(1-(B.y-.1)/.4,0,1)); } // the heel's bottom edge is the stick's origin, so on the ice means zero
   v3AimStick(e.stick,B,top,f);
   // Hands on the stick: the top hand near the knob, the bottom hand halfway down. Both stay on it
   // the whole time, with or without the puck.
@@ -233,8 +239,11 @@ export function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.
   // Arms are 1.65 ft long to the wrist: a bottom hand that can't reach halfway down slides up the shaft until it
   // can (never within 1 ft of the top hand), and if it still falls short the shaft tips toward the
   // body. The blade stays where it is. Shots, passes and catches keep their own swing and only slide.
-  const hi=Ls-(fist?.3:.22), S=[L,R].map(a=>e.root.worldToLocal(a.sh.getWorldPosition(V()))), short=(i,s)=>{ const d=S[i].clone().sub(grip(s)), n=d.length(); return d.multiplyScalar(Math.max(0,n-V3_ARM-(fist?.3:i?V3_PALM:0))/n); };
-  let lo=Ls*.52; const slide=()=>{ lo=Ls*.52; while(lo<hi-(fist?.85:1.05)&&short(1,lo).lengthSq()>0) lo+=.05; };
+  const hi=Ls-(fist?.23:.22), S=[L,R].map(a=>e.root.worldToLocal(a.sh.getWorldPosition(V()))), short=(i,s)=>{ const d=S[i].clone().sub(grip(s)), n=d.length(); return d.multiplyScalar(Math.max(0,n-(fist?1.8:V3_ARM)-(fist?.3:i?V3_PALM:0))/n); };
+  // 🧤 The bottom hand rests a forearm's length (1.35 ft) below the top hand and slides down the shaft for power:
+  // most on a slap shot, a little on wrist and snap shots, then back up.
+  const reach=act&&act.kind==='shot'?(act.style==='slap'||act.style==='onetimer'?.5:.2)*(act.pre!==undefined?ease(act.pre):Math.min(act.style==='onetimer'?1:ease(act.w/.15),1-ease((act.w-.45)/.4))):0, far=fist?hi-1.35-reach:Ls*.52;
+  let lo=far; const slide=()=>{ lo=far; while(lo<hi-(fist?1.1:1.05)&&short(1,lo).lengthSq()>0) lo+=.05; };
   slide();
   // 🧤 With real gloves the hands and the shaft between them also stay outside the jersey: how far
   // forward (the chest's +X) the shaft has to come at s to clear the body.
@@ -245,7 +254,7 @@ export function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.
       const r=short(1,lo), l=short(0,hi); if(!moved&&r.lengthSq()+l.lengthSq()<1e-5) break;
       top.addScaledVector(r,D/lo).addScaledVector(l,D/hi); slide(); if(i===11) clear(D); }
     v3AimStick(e.stick,B,top,f); }
-  if(fist){ const c=local(grip(lo)), y=local(grip(hi)).sub(c).normalize(); v3Hold(L,local(grip(hi)),y); v3Hold(R,c,y); return; }
+  if(fist){ const c=local(grip(lo)), y=local(grip(hi)).sub(c).normalize(); const edge=P3(1,0,0).applyQuaternion(e.stick.quaternion).transformDirection(e.root.matrixWorld).transformDirection(e.chest.matrixWorld.clone().invert()); v3Hold(L,local(grip(hi)),y,edge); v3Hold(R,c,y); return; }
   v3Reach(L,local(grip(hi)));
   const p=grip(lo); v3Reach(R,local(p.addScaledVector(S[1].clone().sub(p).normalize(),V3_PALM))); // the palm on the shaft, not the wrist
 }

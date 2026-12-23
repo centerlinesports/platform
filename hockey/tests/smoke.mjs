@@ -766,6 +766,16 @@ for (const dev of DEVICES) {
           out[name] = [style, +off.toFixed(2), +inside.toFixed(2), +thumb.toFixed(2)]; }
         V3.R.render = draw; document.querySelector('[data-act=animReset]').click(); [drill.objects, drill.lines, V3.manual] = keep; V3.sig = ''; V3.tick(); return out; });
       ok(swings.wrist[0] === 'wrist' && swings.slap[0] === 'slap' && Object.values(swings).every(([, off, inside, thumb]) => off < .15 && inside <= 0 && thumb > .9), 'gloves on the shaft and outside the jersey through a wrist and a slap shot: ' + JSON.stringify(swings));
+      // 🏒 The puck rides on the blade: carried, waiting for a wrist shot, and once a pass arrives; the blade is flat on the ice and never jumps away from it
+      const onBlade = await page.evaluate(async () => { const keep = [drill.objects, drill.lines, V3.manual], T = V3.T, draw = V3.R.render, out = {}; V3.manual = true; cancelAnimationFrame(V3.raf); V3.clock = 1; V3.R.render = () => {};
+        const P = (id, x, y) => ({ id, type: 'player', team: 'A', role: 'F', num: 1, x, y }), run = { carry: ['h1', .3, .8, [[40, 40], [120, 40]]], shot: ['h1', .2, .26, [[150, 40], [188, 42.5]]], pass: ['h2', 1, 1.6, [[60, 30], [100, 55]]] };
+        for (const [kind, [id, t0, t1, pts]] of Object.entries(run)) { if (A) document.querySelector('[data-act=animReset]').click();
+          drill.objects = [P('h1', ...pts[0]), { id: 'hp', type: 'puck', x: pts[0][0] + 2, y: pts[0][1] }]; if (kind === 'pass') drill.objects.push(P('h2', ...pts[1])); drill.lines = [{ id: 'ls', kind, by: kind === 'carry' ? 'h1' : undefined, step: 1, color: '#111', points: pts.map(([x, y]) => ({ x, y })) }]; V3.sig = ''; animInit(); A.playing = false; const dur = A.steps[0].dur;
+          let far = 0, step = 0, last = null; for (let t = 0; t < dur * t1; t += 1 / 60) { A.t = Math.min(t, dur); animDraw(); V3.clock += 1 / 60; V3.dirty = true; V3.tick(); const e = V3.objs.get(id), pk = V3.objs.get('hp').g; e.g.updateMatrixWorld(true);
+            const l = e.stick.userData.blade.worldToLocal(pk.position.clone()); if (t > dur * t0 + .25 * (kind === 'pass')) far = Math.max(far, Math.hypot(Math.max(0, .3 - l.x, l.x - 1.15), l.z)); if (last) step = Math.max(step, last.distanceTo(pk.position)); last = pk.position.clone(); }
+          out[kind] = [+far.toFixed(2), +step.toFixed(2)]; }
+        V3.R.render = draw; document.querySelector('[data-act=animReset]').click(); [drill.objects, drill.lines, V3.manual] = keep; V3.sig = ''; V3.tick(); return out; });
+      ok(Object.values(onBlade).every(([far, step]) => far < 1 && step < 3), 'the puck stays on the blade when carried, before a shot and after a pass: ' + JSON.stringify(onBlade));
       // 🦓 Officials: real human bodies, a man and a woman, armbands on the referee only, and the drawn official when a model can't load
       await page.evaluate(() => { drill.objects.push({ id: 'oft1', type: 'ref', x: 60, y: 30, num: 1 }, { id: 'oft2', type: 'linesman', x: 70, y: 30, num: 7 }); V3.offWho = { oft1: false, oft2: true }; V3.sig = ''; V3.dirty = true; V3.tick(); });
       // Nothing is drawn while the two models load: on a slow test machine a tablet-size software 3D picture takes seconds, and the second model never arrived in time.

@@ -78,12 +78,12 @@ export function v3FoPose(e){ const r=e.fo, w=r.w, {rel,land}=foT(r.l), [L,R]=e.a
   // Centers: blade flat on the ice across the front of the dot, top hand low; at the drop a quick
   // swipe back to the forehand side, then the stick comes back as they stand up.
   const sw=foEase((w-(land-.03))/.09), back=1-foEase((w-land-.12)/.25);
-  const B=foP(2.05,.08,.55).lerp(foP(1.15,.08,1.75),sw*back), top=foP(1.05,2.55,-.2).lerp(foP(.6,2.9,.2),sw*back), f=foP(.18,0,-1).lerp(foP(1,0,-.45),sw*back).normalize();
+  const B=foP(2.05,.08,.55).lerp(foP(1.15,.08,1.75),sw*back), top=foP(1.05,2.55,-.2).lerp(foP(.6,2.9,.2),sw*back), f=foP(.18,0,-1).lerp(foP(1,0,-.45),sw*back).normalize(); if(R.hold) f.set(0,1,0);
   if(R.hold) top.x+=.4; // clear of the jersey
   e.up.rotation.y=-.25*sw*back;
   v3AimStick(e.stick,B,top,f); e.g.updateMatrixWorld(true);
   const D=top.distanceTo(B), y=top.clone().sub(B).normalize(), grip=s=>e.chest.worldToLocal(B.clone().addScaledVector(y,s).applyMatrix4(e.g.matrixWorld));
-  if(R.hold){ const lo=grip(D*.5), up=grip(D-.1).sub(lo).normalize(); v3Hold(L,grip(D-.1),up); v3Hold(R,lo,up); return; } // 🧤 gloves closed round the shaft
+  if(R.hold){ const lo=grip(D*.5), up=grip(D-.1).sub(lo).normalize(); v3Hold(L,grip(D-.1),up,foP(1,0,0).applyQuaternion(e.stick.quaternion).applyQuaternion(e.g.quaternion).transformDirection(e.chest.matrixWorld.clone().invert())); v3Hold(R,lo,up); return; } // 🧤 gloves closed round the shaft
   v3Reach(L,grip(D)); v3Reach(R,grip(D*.55));
 }
 

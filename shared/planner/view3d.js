@@ -300,13 +300,14 @@ function v3Sync(){
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
   const st=G.A&&G.A.steps[G.A.si], prog=new Map(), kind=new Map(), backs=new Set(), fwd=new Set(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
-  let fo=null;
+  let fo=null; const fly=new Map(), took=new Map(), own=new Map(), blade=v3Look()==='game'&&!SCENE3D.ball; // 🏒 v3OnBlade: the pucks on their way, who a pass goes to, and who carries each one
   V3.acts=acts; // test hook
   if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), k=tr.l.kind;
     if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); if(v3Backs(tr)) backs.add(tr.actor); if(tr.l.fwd) fwd.add(tr.actor); } else gk.push(k);
     const key=tr.actor||'g'+(gk.length-1);
     if(KIND[k]&&KIND[k].hold&&F){ fo={tr,f,key}; continue; } // 🏒 faceoff: faceoff3d.js places the puck
     if(isCarry(k)&&!tr.puck) gk.push('puck');
+    if(isCarry(k)&&tr.actor) own.set(tr.puck||'g'+(gk.length-1),tr.actor); else if(F&&!isSkate(k)&&f>0&&f<1) fly.set(key,{});
     // 🏒 Shots and passes: the player at the start of the line winds up and follows through. In 3D
     // a shot's puck waits on the blade for the wind-up, then flies the rest of the line faster.
     // 🎮 The Game look tells shots apart (wrist under 50 ft, slap beyond, snap on a rebound, a
@@ -319,10 +320,11 @@ function v3Sync(){
     if(ot&&F&&t<(tr.delay||0)&&t>(tr.delay||0)-.7){ const who=near(tr.l.points[0]); if(who&&!acts.has(who)) acts.set(who,{kind:'shot',style:'onetimer',w:0,pre:1-((tr.delay||0)-t)/.7}); }
     if(k==='onetimer'&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]), wo=who&&G.drill.objects.find(o=>o.id===who); if(wo&&wo.team){ V3.shotTeam=V3.shotTeam||new Map(); V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); } }
     if(ot&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]); if(who) acts.set(who,{kind:'shot',style:'onetimer',w:f}); }
-    if(game&&pass&&F&&f>.72&&f<1){ const pe=tr.l.points[tr.l.points.length-1], rcv=near(pe,near(tr.l.points[0])); if(rcv&&!acts.has(rcv)) acts.set(rcv,{kind:'recv',w:(f-.72)/.28}); }
+    if(game&&pass&&F&&f>.72&&f<1){ const pe=tr.l.points[tr.l.points.length-1], rcv=near(pe,near(tr.l.points[0])); if(rcv) took.set(key,{who:rcv,m:(f-.72)/.28}); if(rcv&&!acts.has(rcv)) acts.set(rcv,{kind:'recv',w:(f-.72)/.28}); }
     if((shot||pass||ak)&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0], who=near(p0);
       if(who&&shot){ const wo=G.drill.objects.find(o=>o.id===who); V3.shotTeam=V3.shotTeam||new Map(); if(wo&&wo.team) V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); }
       if(who) acts.set(who,ak?{kind:ak,w:f}:{kind:shot?'shot':'pass',w:f,style:game&&shot?(k==='rebound'?'snap':tr.S.len>50?'slap':'wrist'):undefined});
+      if(who&&shot&&f<V3_HOLD) fly.set(key,{who}); // still waiting for the shot
       if(hk&&who&&f<V3_HOLD){ hold.set(key,{x:p0.x,y:p0.y}); if(lf) lf(0,f); continue; } }
     const fs=hk?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;
     if(hk&&fs!==f&&f<1){ const q=at(tr.S,fs*tr.S.len); hold.set(key,{x:q.x,y:q.y}); }
@@ -363,9 +365,34 @@ function v3Sync(){
   }
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
+  if(blade) v3OnBlade(F,{fly,took,own,acts,hold,fo});
   if(fo) v3FoPuck(fo);
   if(SCENE3D.frame) SCENE3D.frame(F); // a pack's last word on the frame (baseball places its ball here)
   v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
+}
+
+// 🏒 Game look: while the drill plays, a skater's puck rides on the blade instead of 2 ft ahead of the skates. It waits
+// there for a shot, leaves from there on its line, and a pass runs onto the blade of the player it reaches. Only the
+// drawing moves: the drill's own puck positions, the 2D rink and the other looks stay as they are.
+// To take it out, remove this function and its one call in v3Sync.
+function v3OnBlade(F,{fly,took,own,acts,hold,fo}){ const T=V3.T, B=V3.onB||(V3.onB=new Map()); if(!F||(G.A.si===0&&G.A.t<.02)) B.clear(); if(!F) return;
+  const seen=new Set(), busy=new Map([...B].map(([k,s])=>[s.who,k])), near=5*Math.max(1,G.settings.size);
+  const spot=(e,act,g)=>{ const k=e.stick.userData.pocket, r=.5*g.scale.x/v3Size()+.01; /* as big as it is drawn (v3PuckSize) */ e.g.updateMatrixWorld(true);
+    // A slap, snap or one-timer swings at a puck that lies still where the blade comes down; otherwise the puck is on the blade's forehand side.
+    return act&&act.kind==='shot'&&act.style!=='wrist'?e.root.localToWorld(new T.Vector3(3.4,0,1.0)):e.stick.userData.blade.localToWorld(new T.Vector3(k.x,0,k.z-r)); };
+  const place=(key,g,p,o0)=>{ seen.add(key); if(fo&&fo.key===key){ B.delete(key); return; }
+    const x=v3X(p.x), z=v3Z(p.y), fl=fly.get(key), tk=took.get(key), far=fl&&!fl.who&&!tk; let who=fl&&fl.who||tk&&tk.who||own.get(key), bd=near;
+    if(!who&&!far) for(const o of G.drill.objects) if(o.type==='player'){ const q=F.pos[o.id]||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<=bd){ bd=d; who=o.id; } } // resting with a player
+    if(who&&busy.has(who)&&busy.get(who)!==key&&seen.has(busy.get(who))) who=null; // one puck to a blade: the rest of a pile stays put
+    const e=who&&V3.objs.get(who), at=e&&e.game&&!e.goalie&&!e.fo&&e.stick&&e.stick.userData.pocket?spot(e,acts.get(who),g):null; if(!at) who=null; else busy.set(who,key);
+    let s=B.get(key); const first=!s; if(first) B.set(key,s={who:null,x:o0?v3X(o0.x):x,z:o0?v3Z(o0.y):z,dx:0,dz:0,u:0,dur:1});
+    const w=!at?0:tk?tk.m*tk.m*(3-2*tk.m):1, X=x+(at?(at.x-x)*w:0), Z=z+(at?(at.z-z)*w:0), mode=(who||'')+(at&&!tk?acts.has(who):'');
+    // A change of hands, or a puck leaving the blade: carry on from where the puck was drawn and ease into the new place.
+    if(first||s.mode!==mode){ s.dx=s.x-X; s.dz=s.z-Z; if(Math.hypot(s.dx,s.dz)>10*v3Size()) s.dx=s.dz=0; s.u=1; s.dur=far?.4:.18; s.mode=mode; } else s.u=Math.max(0,s.u-V3.gdt/s.dur);
+    const k=s.u*s.u*(3-2*s.u); s.who=who; s.x=X+s.dx*k; s.z=Z+s.dz*k; g.position.x=s.x; g.position.z=s.z; if(s.u>0&&G.A.playing) V3.moving=true; };
+  for(const e of V3.objs.values()) if(e.o.type==='puck') place(e.o.id,e.g,hold.get(e.o.id)||F.pos[e.o.id]||e.o,G.A.si===0?e.o:null);
+  F.ghosts.forEach((q,i)=>{ if(q.puck) place('g'+i,V3.ghosts[i].g,hold.get('g'+i)||q); });
+  for(const k of B.keys()) if(!seen.has(k)) B.delete(k);
 }
 
 /* ---- camera: presets and drag to orbit, pinch or scroll to zoom, two fingers to move ---- */

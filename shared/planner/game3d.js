@@ -135,7 +135,8 @@ export function v3FigureGame(o){
   if(e.stick){ j.root.remove(e.stick); e.stick=v3GameStick(k,o,C); j.root.add(e.stick); }
   // 🧤 Gloves closed round the stick (a goalie's catching hand has the catcher); rig3d.js v3Hold puts them on the shaft.
   if(k.fists) for(const a of e.arms){ if(k.goalie&&a.s<0) continue; const q={main:k.glove,trim:C.second===k.glove?C.main:C.second,q:v3Q()==='low'?'low':''};
-    a.hand.add(GRIP3D.fist(T,a.s,q)); const cuff=GRIP3D.cuff(T,a.s,q); cuff.position.y=-.8; a.el.add(cuff); a.hold=new T.Vector3(...GRIP3D.hold(a.s)); }
+    a.hand.add(GRIP3D.fist(T,a.s,q)); const cuff=GRIP3D.cuff(T,a.s,q); cuff.position.y=-.8; a.el.add(cuff); a.hold=new T.Vector3(...GRIP3D.hold(a.s));
+    if(!k.goalie){ a.L1=.95; a.L2=.9; a.el.position.y=-a.L1; a.hand.position.y=-a.L2; cuff.position.y=-a.L2; } } // a skater's arms are a little longer than the model's, so the bottom hand reaches down the shaft
   // 🧤 The catcher and blocker sit in the same space as the stick; rig3d.js v3GoalieGloves puts them on the hands.
   if(k.goalie){ const q={num:k.num,W:v3QV().gear,env:GEAR3D.env(T),colors:C}; j.root.add(e.catcher=MITTS3D.catcher(T,q)); j.root.add(e.blocker=MITTS3D.blocker(T,q)); }
   return e; }
@@ -143,15 +144,13 @@ export function v3FigureGame(o){
 function v3Gear(k,C,face){ const q=v3QV(), id=k.goalie?'pro':'vented';
   return GEAR3D.make(V3.T,{kind:k.goalie?'mask':'helm',id,face,num:k.off?'':k.num,word:(C.word||C.team[0]||'C').toUpperCase().slice(0,8),W:q.gear,lite:q.lite,
     colors:{shell:k.helmet,main:C.main,second:C.second,third:C.third,skin:k.skin}}); }
-// A stick in two parts: the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.
-function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:k.fists?4.1:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3;
-  const shaft=v3Std(k.coach?'#64748b':['#111827','#111827','#e5e7eb','#1e3a8a'][h%4],.3), tape=v3Std('#f8fafc',.85), black=v3Std('#0b0f17',.75), art=v3Std(['#ef4444','#facc15','#22d3ee','#a3e635'][(h>>>2)%4],.35);
-  s.add(v3Part(new T.BoxGeometry(.1,L-H,.065),shaft,0,H+(L-H)/2,0)); s.add(v3Part(new T.BoxGeometry(.12,.5,.085),k.coach?tape:black,0,L-.22,0)); if(k.fists) s.add(v3Part(new T.BoxGeometry(.16,.07,.125),black,0,L-.02,0)); // the taped knob
-  if(!goalie&&!k.coach) s.add(v3Part(new T.BoxGeometry(.104,.7,.069),art,0,H+.9,0));
-  const low=new T.Group(); low.position.y=H; s.add(low); low.add(v3Part(new T.BoxGeometry(.1,H,.065),shaft,0,-H/2,0));
-  if(goalie){ low.add(v3Part(new T.BoxGeometry(.26,1.3,.09),shaft,0,.75-H,0)); low.add(v3Part(new T.BoxGeometry(1.25,.3,.08),tape,.55,.15-H,0)); }
-  else { const bt=h%3?tape:black; low.add(v3Part(new T.BoxGeometry(.6,.26,.055),bt,.28,.13-H,0)); const b2=v3Part(new T.BoxGeometry(.48,.24,.055),bt,.76,.125-H,-.05); b2.rotation.y=.24; low.add(b2); }
-  s.userData.L=L; s.userData.low=low; return s; }
+// 🏒 A stick in two parts (grip3d.js draws both): the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.
+// The blade's lie matches how the shaft leans in the ready stance, so its bottom edge is flat on the ice.
+function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:k.fists?4.1:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3, art=['#ef4444','#facc15','#22d3ee','#a3e635'][(h>>>2)%4];
+  const q={L,H,lie:goalie?.2:k.coach?.33:.72,len:goalie?1.35:1.2,tall:goalie?.3:.25,curve:goalie?.09:.15,paddle:!!goalie,shaft:k.coach?'#475569':'#111827',grip:'#eef2f7',blade:goalie?'#f8fafc':art,q:v3QV().lite?'low':''}, g=GRIP3D.stick(T,q);
+  const add=(to,geo)=>{ const m=new T.Mesh(geo,GRIP3D.stickMat(T)); m.castShadow=true; to.add(m); }, low=new T.Group(), b=new T.Group();
+  low.position.y=H; b.position.y=-H; b.rotation.z=-q.lie; s.add(low); low.add(b); add(s,g.up); add(low,g.low); // b: the blade's own frame, X along the ice from the heel
+  s.userData.L=L; s.userData.low=low; s.userData.blade=b; s.userData.pocket={x:.72,z:GRIP3D.bow(q,.72)-.022}; return s; }
 
 /* ---- 🎮 skating ---- */
 const sm=(a,b,v)=>{ const t=v3Clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); };
