@@ -14,6 +14,19 @@ export async function skipSplash(t) {
 }
 // iPhone: the plans drawer holds the plan and drill lists
 export async function openDrawer(t) { if (t.phone && !(await t.js(() => document.querySelector('#drawer').classList.contains('open')))) await t.tap('[data-act=drawerOpen]', { after: 0.5 }); }
+// The Plans panel shows one screen at a time: plans, plan (your practice) or drill (sidebar.js).
+export async function toDrill(t) {   // › on the open drill's row
+  await openDrawer(t);
+  if (await t.js(() => document.querySelector('#drawer').dataset.scr) === 'plan') await t.tap('#drillList .ditem.on .goin', { after: 0.6 });
+}
+export async function toPlans(t) {   // ‹ back, as far as All plans
+  await openDrawer(t);
+  for (let i = 0; i < 2 && await t.page.locator('#sideNav .bk:visible').count(); i++) await t.tap('#sideNav .bk', { after: 0.5 });
+}
+// unfold a row on the drill's screen: cap, setup, team or more
+export async function openRow(t, k) { if (!(await t.js(k => document.querySelector(`#drawer [data-row="${k}"]`).open, k))) await t.tap(`#drawer [data-row="${k}"] summary`, { after: 0.5 }); }
+// ＋ Add a drill, then one of its choices: library or addDrill
+export async function addMenu(t, act) { await openDrawer(t); await t.tap('#addDrillBox summary', { after: 0.6 }); await t.tap(`#addDrillBox [data-act=${act}]`, { after: 0.8 }); }
 export async function closeDrawer(t) {
   if (!t.phone) return;
   const p = await t.js(() => { const d = document.querySelector('#drawer').getBoundingClientRect(); return { x: (d.right + innerWidth) / 2, y: innerHeight / 2 }; });

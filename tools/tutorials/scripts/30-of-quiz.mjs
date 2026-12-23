@@ -7,7 +7,7 @@ export default {
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
-    await t.say('How well do you know the rulebook? Open your plans, and tap Rulebook quiz.');
+    await t.say('How well do you know the rulebook? Open All plans, and tap Rulebook quiz.');
     await openBar(t);
     await t.tap('#ofBar [data-act=rqOpen]', { after: 0.8 });
     await t.say('Pick one part of the rules, or take questions from all of it.');

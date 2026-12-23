@@ -165,7 +165,7 @@ A starred plan or a season's practice is also under its date. On a Mac or PC, pr
 - **Delete plan** permanently removes it. You'll be asked to confirm.
 
 ### Drills
-- **＋ Add a drill** opens three choices: **📚 From the library**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
+- **＋ Add a drill** opens four choices: **📚 From the library**, **🏐 From the Playbook**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
 - **✨ AI** describes a drill in plain words (typed or spoken) and AI draws it. Optional; see [Describe a drill with AI](#18-describe-a-drill-with-ai-optional).
 - **📚 Library** opens your drill library to add a saved drill to the plan (see [Drill library](#11-drill-library)).
 - Tap a drill to open it, or use the drill menu at the top of the screen.
@@ -1172,7 +1172,7 @@ Search the pack or tap a filter, then **＋ Add** to copy a play into your Playb
 **Playbooks by age** add a whole set in one tap: **Youth (10U–12U)**, **14U club / middle school** and **High school and 16U+** (the whole pack). Plays you already have are skipped, so you can start with Youth and add more later.
 
 ### This play
-Under the play list, **This play** has:
+Tap a play's **›** to open its screen. It has:
 - **Name**, **Call** and **Formation**. The formation decides which group the play is in.
 - **Tags**: tap to turn one on or off. **＋ Tag** adds your own (for example "After a timeout").
 - **⇄ Flip**: makes a mirror copy as a new play. The court flips top to bottom, and Right and Left swap in the name.
@@ -1188,6 +1188,16 @@ Tap **＋ Add to practice** on a play. Choose:
 - the **plays in this period** (tick as many as you like).
 
 The practice gets one drill for the period, marked **PLAY** in its drill list. Open it on the **Plans** tab. **Plays in this period** lists the plays, so tap one to put it on the court. The period **follows the Playbook**: change a play there and the practice shows the new version. **🏐 Open in Playbook** jumps to the play. **Unlink** keeps the drawing as it is and stops following the play.
+
+### Add many plays at once
+There are two ways to add plays to a practice, and both open the same window:
+- **From a practice:** **＋ Add a drill → 🏐 From the Playbook**. That practice is already chosen.
+- **From a play:** **＋ Add to practice** on the play's screen. That play is already ticked.
+
+In the window:
+- Tap a **category** (the tags on your plays) to show only those plays, or **All**.
+- **Select all** ticks every play on show: one category, or the whole Playbook under **All**. Tap it again (**Clear**) to untick them. Plays you ticked under another category stay ticked.
+- Under **Minutes** and **Reps of each play**, the app says how many reps that makes and how long each one gets. If it's under 20 seconds, tap **Make it … min** for about 30 seconds each.
 
 ### Print
 Tap **🖨 Print** at the top of the Playbook (or ⋯ → Download & print → Print while you're on the Playbook). It prints the plays shown in the list, so pick a tag or search first to print only those:
