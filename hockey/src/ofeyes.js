@@ -8,8 +8,9 @@
 //     as      the tag of the official whose eyes these are (L1, L2, R)
 //     k       the moment the clock starts: 'line' (the puck crosses the blue line), 'shot' (it leaves the stick) or [step, share]
 //     focus   where the replay looks, [x, y]; up: how high it is, in feet
-//     tilt    how far the replay leans back from straight down (a net's crossbar hides the goal line)
+//     tilt    the replay looks from above and behind the net, leaning this far (from straight above, the crossbar hides the goal line)
 //     watch   what to look for, said before the play
+//     sign    what to call the signal, when its own name says something else
 //     fall    {who, step, at, by}: this player goes down at that share of the step
 //   Each play is a normal drill with one question in `calls`, so Make the call and Show me the call can use it too.
 //   Times are written in seconds (go), and one step flows into the next without the usual pause.
@@ -59,10 +60,10 @@ const W_LINE='Watch the skates and the puck at the blue line.', W_RED='Where is 
 export const EYE_PLAYS=[
   oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:W_LINE},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there (Rule 630(a)).','offside'),
   oeD('oe-2','Rush over the line 2',oeRush(false),{as:'L1',k:'line',focus:[126,33],up:58,watch:W_LINE},['Offside'],'Offside or onside?',oeOff,1,'The near winger was still behind the blue line when the puck crossed it (Rule 630(a)).','washout'),
-  oeD('oe-3','Long shot down the ice 1',oeDump(true),{as:'L2',k:'shot',focus:[99,55],up:50,watch:W_RED},['Icing'],'Can it be icing?',oeIce,0,'It left the stick on Blue’s side of the red line, so it can be icing. Call “Icing!” and put the arm up. The front linesman takes it from there (Rule 624(a)).','delayed'),
+  oeD('oe-3','Long shot down the ice 1',oeDump(true),{as:'L2',k:'shot',focus:[99,55],up:50,watch:W_RED,sign:'Arm up'},['Icing'],'Can it be icing?',oeIce,0,'It left the stick on Blue’s side of the red line, so it can be icing. Call “Icing!” and put the arm up. The front linesman takes it from there (Rule 624(a)).','delayed'),
   oeD('oe-4','Long shot down the ice 2',oeDump(false),{as:'L2',k:'shot',focus:[99,55],up:50,watch:W_RED},['Icing'],'Can it be icing?',oeIce,1,'Blue had the red line before the puck left the stick, so it was never icing and the arm stays down (Rule 624, Note).','washout'),
-  oeD('oe-5','Pile in front of the net 1',oeNetPlay(true),{as:'R',k:[3,1],focus:[187.6,41],up:27,tilt:.55,watch:W_NET},['Goals'],'Goal or no goal?',oeNet,0,'All of the puck crossed the goal line, between the posts (Rule 617(a)).','goal'),
-  oeD('oe-6','Pile in front of the net 2',oeNetPlay(false),{as:'R',k:[3,1],focus:[187.6,41],up:27,tilt:.55,watch:W_NET},['Goals'],'Goal or no goal?',oeNet,1,'The puck stopped on the goal line. All of it has to be across (Rule 617(a)).','washout'),
+  oeD('oe-5','Pile in front of the net 1',oeNetPlay(true),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:W_NET},['Goals'],'Goal or no goal?',oeNet,0,'All of the puck crossed the goal line, between the posts (Rule 617(a)).','goal'),
+  oeD('oe-6','Pile in front of the net 2',oeNetPlay(false),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:W_NET},['Goals'],'Goal or no goal?',oeNet,1,'The puck stopped on the goal line. All of it has to be across (Rule 617(a)).','washout'),
   oeD('oe-7','Cutting to the middle',oeTrip,{as:'R',k:[2,.12],focus:[170,42],up:26,watch:'Watch the sticks and skates behind the puck.',fall:{who:'A1',by:'B4',step:2,at:.06}},['Penalties'],'Penalty or play on?',oePen,0,'{B4} put the stick in front of the skates from behind and took {A1} down (Rule 639).','tripping')];
 
 CALL_DRILLS.push(...EYE_PLAYS); // before officials.js lists them
@@ -105,13 +106,15 @@ function oeCam(s){ oeNaked(true); const e=V3.objs.get(s.me.id); if(!e) return; c
 /* ---------------- a player goes down ---------------- */
 function oeWho(k){ return G.drill.objects.find(o=>o.type==='player'&&o.team===k[0]&&String(o.num)===k.slice(1)&&o.role!=='G'); }
 function oeUp(e){ e.oeFell=false; e.root.position.y=e.oeY||0; e.root.rotation.z=0; e.root.rotation.x=0; }
-{ const was=V3.after; V3.after=()=>{ if(was) was(); const s=OE.s, f=s&&s.E.fall, A=G.A; if(!f||!A) return; const o=oeWho(f.who), e=o&&V3.objs.get(o.id); if(!e||!e.root) return; const t=(A.si-(f.step-1))*99+A.t-f.at*A.steps[f.step-1].dur, k=Math.max(0,Math.min(1,t/.42)), z=k*k*(3-2*k);
+{ const was=V3.after; V3.after=()=>{ if(was) was(); const s=OE.s, f=s&&s.E.fall, A=G.A;
+  if(s) for(const e of V3.objs.values()) if(e.goalie){ const out=e.g.position.x>0?Math.PI:0, h=-e.g.rotation.y, d=Math.atan2(Math.sin(h-out),Math.cos(h-out)); if(Math.abs(d)>1.1) e.g.rotation.y=-(out+Math.sign(d)*1.1); } // a goalkeeper looks over a shoulder, and does not turn round to face the net
+  if(!f||!A) return; const o=oeWho(f.who), e=o&&V3.objs.get(o.id); if(!e||!e.root) return; const t=(A.si-(f.step-1))*99+A.t-f.at*A.steps[f.step-1].dur, k=Math.max(0,Math.min(1,t/.42)), z=k*k*(3-2*k);
   if(e.oeY===undefined) e.oeY=e.root.position.y; if(k<=0){ if(e.oeFell) oeUp(e); return; } e.oeFell=true; e.root.rotation.z-=1.32*z; e.root.rotation.x+=.25*z; e.root.position.y=e.oeY+.55*z; V3.moving=true; }; }
 
 /* ---------------- the clock ---------------- */
 const oePast=(A,k)=>A.si>k[0]||A.si===k[0]&&A.t>=k[1]-1e-6;
 function oeWatch(s){ const A=s.A; if(!s.hot&&oePast(A,s.key)) s.hot=sgNow(); if(oePast(A,s.last)&&A.playing) animPause(); }
-export function oeStep(){ const s=OE.s; if(!s) return; if(s.rep) oeReplay(s);
+export function oeStep(){ const s=OE.s; if(!s) return; if(s.rep) oeReplay(s); if(s.st==='above'&&s.E.tilt) for(const e of V3.objs.values()) if(e.ring&&e.ring.visible){ e.ring.visible=false; V3.dirty=true; } // the ring would cover the goal line
   const b=oeBar(), on=s.st==='play'&&s.hot!=null; b.hidden=!on; if(!on) return; const lim=oeLimit(), left=lim-(sgNow()-s.hot); if(left<=0){ oeAnswer(null); return; }
   b.firstChild.style.transform=`scaleX(${left/lim})`; b.classList.toggle('low',left<lim*.4); b.lastChild.textContent=Math.ceil(left); }
 ACT.oeAns=b=>oeAnswer(+b.dataset.v);
@@ -122,7 +125,7 @@ function oeAnswer(pick){ const s=OE.s; if(!s||s.st!=='play') return; const c=s.c
 
 /* ---------------- the replay from above ---------------- */
 function oeAbove(s){ const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
-  V3.povCam=null; V3.povFov=0; V3.pov=null; V3.noTap=false; V3.preset='above'; oeNaked(false); V3.lastF=undefined; const from={t:{...aim},r:R,phi:Math.acos(dy/R),theta:Math.atan2(dx,dz)}, to={t:{...aim},r,phi:s.E.tilt||.0015,theta:s.E.tilt?-Math.PI/2:0}; V3.ctl=V3.manual?to:from; V3.tw=V3.manual?null:{from,to,t0:performance.now(),dur:900};
+  V3.povCam=null; V3.povFov=0; V3.pov=null; V3.noTap=false; V3.preset='above'; oeNaked(!!s.E.tilt); V3.lastF=undefined; const from={t:{...aim},r:R,phi:Math.acos(dy/R),theta:Math.atan2(dx,dz)}, to={t:{...aim},r,phi:s.E.tilt||.0015,theta:s.E.tilt?Math.PI/2:0}; V3.ctl=V3.manual?to:from; V3.tw=V3.manual?null:{from,to,t0:performance.now(),dur:900};
   let si=s.key[0], t=s.key[1]-.8; while(t<0&&si>0){ si--; t+=A.steps[si].dur; } s.rep={si,t:Math.max(0,t),was:sgNow()}; V3.prev.clear(); s.st='above'; oeCard(s); }
 function oeReplay(s){ const A=s.A, R=s.rep, now=sgNow(), dt=Math.min(.1,now-R.was); R.was=now; R.t+=dt*.4; if(R.t>=A.steps[R.si].dur&&R.si<s.key[0]){ R.t-=A.steps[R.si].dur; R.si++; } if(R.si>=s.key[0]&&R.t>=s.key[1]){ R.si=s.key[0]; R.t=s.key[1]; s.rep=null; }
   A.si=R.si; A.t=R.t; A.playing=false; animDraw(); V3.moving=V3.dirty=true; }
@@ -139,7 +142,7 @@ function oeCard(s){ const c=s.c, who=oeTitle(s.me), x=s.box; let h;
   else if(s.st==='ready') h=`<div class="ofq"><small>🦓 You are ${esc(who)}</small><b>${esc(s.E.watch||'')}</b></div><div class="oeck"><span>Clock</span>${OE_CLOCK.map(n=>`<button data-act="oeClock" data-v="${n}" aria-pressed="${n===oeLimit()}">${n} s</button>`).join('')}</div><div class="ofo"><button class="pri" data-act="oeStart">Start ▸</button></div>`;
   else if(s.st==='play') h=`<div class="ofq oeq"><small>🦓 You are ${esc(who)}</small><b>${esc(c.q)}</b></div><div class="oebt">${c.opts.map((o,k)=>`<button data-act="oeAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`;
   else { const sg=c.sig&&signalById(sigBy(c.sig,s.me.type==='ref')), t={ok:'✓ Right',no:'✗ Not this time',early:'✗ Too early',late:'✗ Too late'}[s.how], lead=s.how==='early'?'You called it before it happened. ':s.how==='late'?'The clock ran out. ':'';
-    h=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${s.ok?'ok':'no'}">${t}: ${esc(c.opts[c.ans])}</b><p>${esc(lead+oeSay(c.why))}</p><small>${s.sec!=null&&s.how!=='late'?`You took ${s.sec.toFixed(1)} s`:''}</small></div></div><div class="ofo"><button data-act="oeAgain">🦓 My eyes again</button><button data-act="oeAbove">⤒ From above</button>${s.next()}</div>`; }
+    h=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(s.E.sign||sg.name)}</small></div>`:''}<div class="oft2"><b class="${s.ok?'ok':'no'}">${t}: ${esc(c.opts[c.ans])}</b><p>${esc(lead+oeSay(c.why))}</p><small>${s.sec!=null&&s.how!=='late'?`You took ${s.sec.toFixed(1)} s`:''}</small></div></div><div class="ofo"><button data-act="oeAgain">🦓 My eyes again</button><button data-act="oeAbove">⤒ From above</button>${s.next()}</div>`; }
   x.innerHTML=h; x.hidden=false; }
 
 const oeCss=document.createElement('style'); oeCss.textContent=`#oeClock{position:absolute;z-index:6;left:0;right:0;top:0;height:12px;background:rgba(15,23,42,.55);pointer-events:none}#oeClock[hidden]{display:none}#oeClock i{position:absolute;inset:0;background:#22c55e;transform-origin:left}#oeClock b{position:absolute;top:18px;left:50%;transform:translateX(-50%);min-width:52px;text-align:center;border-radius:26px;padding:4px 0;font:800 32px/44px -apple-system,Helvetica,Arial,sans-serif;color:#fff;background:rgba(15,23,42,.72)}#oeClock.low i{background:#ef4444}#oeClock.low b{background:#dc2626}
