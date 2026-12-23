@@ -1409,15 +1409,15 @@ for (const dev of DEVICES) {
       for (const k of ['stopup', 'delayed', 'armref', 'stopref']) { const q = SG_POSE[k].keys.at(-2)[1]; if (!(q.R.h[1] > 2 && q.L.h[1] < 1.2)) bad.push(k + ' is given with the wrong hand'); }
       // The release: only where a linesman comes back to the blue line and the partner then leaves it, with the arm closest to center ice.
       const rel = {}; for (const e of [...OFFICIAL_DRILLS, ...CALL_DRILLS]) { G.drill = clone(e.drill); G.A = null; animInit(); const r = releasesOf(G.A.steps); if (r.length) rel[e.id] = r.map(x => [G.drill.objects.find(o => o.id === x.id).tag, G.drill.objects.find(o => o.id === x.partner).tag, x.step + 1, x.arm]).join(); }
-      if (JSON.stringify(rel) !== JSON.stringify({ 'of-faceoff': 'L1,L2,4,releaseL', 'of-noicing': 'L1,L2,4,release', 'of-3faceoff': 'L1,L2,4,releaseL', 'of-4faceoff': 'L1,L2,4,releaseL', 'of-eject': 'L1,L2,7,releaseL' })) bad.push('release ' + JSON.stringify(rel));
+      if (JSON.stringify(rel) !== JSON.stringify({ 'of-faceoff': 'L1,L2,4,releaseL', 'of-noicing': 'L1,L2,4,release', 'of-3faceoff': 'L1,L2,4,releaseL', 'of-4faceoff': 'L1,L2,4,releaseL', 'of-eject': 'L1,L2,7,releaseL', 'of-goalcover': 'L1,L2,6,release' })) bad.push('release ' + JSON.stringify(rel));
       return { n, bad }; });
     await q.close(); ok(acts.n === 199 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
-    // The practices by manual: every drill exists and carries the manual's tag, and each practice fits in an hour.
+    // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
     const man = await p.evaluate(() => { const all = [...OFFICIAL_DRILLS, ...CALL_DRILLS], bad = [];
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }
-        if (t.manual) { const m = d.reduce((n, e) => n + e.drill.minutes, 0); if (m < 45 || m > 60) bad.push(t.id + ' ' + m + ' min'); for (const e of d) if (!e.tags.includes(t.manual) && e.id !== 'of-boards') bad.push(t.id + ' ' + e.id + ' ' + e.tags); } }
+        if (t.manual) { const m = d.reduce((n, e) => n + e.drill.minutes, 0); if (m < 45 || m > 60) bad.push(t.id + ' ' + m + ' min'); const lv = x => OF_LEVELS.findIndex(l => x.includes(l)); for (const e of d) if (lv(e.tags) > OF_LEVELS.indexOf(t.manual) && e.id !== 'of-boards') bad.push(t.id + ' ' + e.id + ' ' + e.tags); } }
       return { bad, n: OFFICIAL_PLANS.filter(t => t.manual).length, calls: OFFICIAL_PLANS.find(t => t.id === 'ofBasicCalls').drills.length }; });
-    ok(!man.bad.length && man.n === 4 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
+    ok(!man.bad.length && man.n === 7 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
     // The USA Hockey manual each drill comes from is one of its tags; the pre-game checklist keeps its ticks; a center sent out of a face-off hears it once.
     const ex = await p.evaluate(() => { const bad = [], all = [...OFFICIAL_DRILLS, ...CALL_DRILLS]; for (const e of all) if (e.tags.filter(t => OF_LEVELS.includes(t)).length !== 1) bad.push(e.id); for (const l of OF_LEVELS) if (!all.some(e => e.tags.includes(l))) bad.push(l);
       ACT.pgOpen(); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPregame).join() !== 'kit' || !/^1 of 15/.test(document.querySelector('#pgN').textContent)) bad.push('tick'); ACT.pgOpen(); if (document.querySelector('.pgi').getAttribute('aria-checked') !== 'true') bad.push('kept'); ACT.pgClear(); if (document.querySelector('.pgi[aria-checked=true]')) bad.push('clear'); closeModal();
