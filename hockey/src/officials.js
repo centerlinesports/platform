@@ -29,6 +29,7 @@ import { STARTER_DRILLS } from './drills.js';
 import { STARTER_PACK } from './samples.js';
 import { OFW, ofCanTap, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, ofShowOn, ofShowStop, ofStopAt, ofTap } from './showcall.js';
 import { O3, o3View } from './show3d.js';
+import { qzStart } from './quizui.js';
 import { sgArrows, sgKeep, signalClip } from './sigclips.js';
 import { SIGNALS, signalById, sigBy } from './signals.js';
 
@@ -163,18 +164,13 @@ ACT.ofSaveCall=()=>{ const K=OF_KINDS[$('#ofcKind').value], ans=+$('#ofcAns').va
 ACT.ofDelCall=b=>{ G.drill.calls=callsOf(G.drill).filter((_,i)=>i!==+b.dataset.v); if(!G.drill.calls.length) delete G.drill.calls; touch(); saveNow(); renderDrawer(); };
 
 /* ---------------- ✋ signals ---------------- */
-let sgQ=null;
 const sgArrowsH=()=>`<button class="btn" data-act="sgArrows" aria-pressed="${sgArrows()}">➰ Arrows: ${sgArrows()?'On':'Off'}</button>`;
 ACT.sgArrows=b=>{ G.settings.sigArrows=!sgArrows(); saveSettings(); b.outerHTML=sgArrowsH(); };
-ACT.ofSignals=()=>{ sgQ=null; closeDrawer(); openModal(`<div class="shead" style="margin-bottom:6px"><h3>✋ Signals</h3><button class="btn" data-act="closeModal">Close</button></div><div class="row" style="justify-content:flex-start;margin:0 0 4px"><button class="btn pri" data-act="sgQuiz">🙋 Quiz me</button>${sgArrowsH()}</div><p class="note" style="margin:2px 0 0">Tap a signal to pause it.</p>
+ACT.ofSignals=()=>{ closeDrawer(); openModal(`<div class="shead" style="margin-bottom:6px"><h3>✋ Signals</h3><button class="btn" data-act="closeModal">Close</button></div><div class="row" style="justify-content:flex-start;margin:0 0 4px"><button class="btn pri" data-act="sgQuiz">🙋 Quiz me</button><button class="btn" data-act="sgQuiz" data-v="test">📝 Test me</button>${sgArrowsH()}</div><p class="note" style="margin:2px 0 0">Tap a signal to pause it.</p>
   ${['Lines','Penalties'].map(c=>`<div class="mlab" style="margin-top:8px">${c==='Lines'?'Play and lines':c}</div><div class="sgg">${SIGNALS.filter(s=>s.cat===c).map(s=>`<div class="sgc">${signalClip(s)}<b>${esc(s.name)}</b><small>${esc(s.how)}</small></div>`).join('')}</div>`).join('')}`); modal.querySelector('.mcard').classList.add('wide'); };
-ACT.sgQuiz=()=>{ sgQ={order:ofShuffle(SIGNALS).slice(0,10),i:0,right:0}; sgAsk(); };
-function sgAsk(){ const s=sgQ.order[sgQ.i], opts=ofShuffle([s,...ofShuffle(SIGNALS.filter(x=>x!==s)).slice(0,3)]);
-  openModal(`<div class="shead"><h3>✋ ${sgQ.i+1} of ${sgQ.order.length}</h3>${sgArrowsH()}<button class="btn" data-act="closeModal">Close</button></div><div class="sgbig">${signalClip(s,'Which signal is this?')}</div><div class="sgo">${opts.map(o=>`<button class="btn" data-act="sgAns" data-v="${o.id}">${esc(o.name)}</button>`).join('')}</div><div id="sgR" class="sgr"></div>`); }
-ACT.sgAns=b=>{ const s=sgQ.order[sgQ.i]; if($('#sgR').innerHTML) return; const ok=b.dataset.v===s.id; if(ok) sgQ.right++;
-  document.querySelectorAll('.sgo .btn').forEach(x=>{ if(x.dataset.v===s.id) x.classList.add('sgok'); else if(x===b) x.classList.add('sgno'); });
-  $('#sgR').innerHTML=`<p><b>${ok?'✓ Right':'✗ It is '+esc(s.name)}.</b> ${esc(s.how)}</p><button class="btn pri" data-act="sgNext">${sgQ.i<sgQ.order.length-1?'Next ▸':'See my score ▸'}</button>`; };
-ACT.sgNext=()=>{ if(++sgQ.i<sgQ.order.length){ sgAsk(); return; } openModal(`<h3>✋ ${sgQ.right} of ${sgQ.order.length} right</h3><div class="row"><button class="btn" data-act="ofSignals">See all signals</button><button class="btn pri" data-act="sgQuiz">Go again</button></div>`); };
+// The quiz: ten signals, as practice or as a test (quizui.js).
+ACT.sgQuiz=b=>{ const test=b.dataset.v==='test'; qzStart({icon:'✋',test,tools:sgArrowsH,qs:ofShuffle(SIGNALS).slice(0,10).map(s=>({item:s,text:'Which signal is this?',pic:signalClip(s,'Which signal is this?'),thumb:signalClip(s),right:s.name,wrong:ofShuffle(SIGNALS.filter(x=>x!==s)).slice(0,3).map(x=>x.name),why:s.how})),
+  over:()=>`<button class="btn" data-act="ofSignals">See all signals</button><button class="btn pri" data-act="sgQuiz" data-v="${test?'test':''}">Go again</button>`}); };
 
 /* ---------------- start ---------------- */
 if(OF_PAGE){ G.linkQ='?officials'; G.tutFile='officials.json'; setTimeout(sgKeep,5000); const s=$('#splash .sub'); if(s) s.textContent='Hockey Officiating'; } // shared links open this page too
@@ -201,5 +197,4 @@ body.ofplay #ctx,body.ofplay #snapBar,body.ofplay #capView{display:none!importan
 .oft2 b{font-size:17px}.oft2 b.ok{color:#15803d}.oft2 b.no{color:#b91c1c}.oft2 p{margin:4px 0 6px;font-size:14.5px;line-height:1.4}.oft2 small{color:#475569;font-size:12.5px}
 .ofc{display:flex;gap:7px;align-items:center;font-size:13px;margin:4px 0}.ofc span{flex:0 0 auto;color:#475569}.ofc b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:4px}.sgc{border:1px solid #cbd5e1;border-radius:12px;padding:8px;text-align:center;background:#f8fafc}.sgc sg-clip{margin-bottom:6px}sg-clip{display:block;position:relative;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:linear-gradient(#1c2b44,#5b7493 62%,#c9d8e8 75%,#eef4fa);cursor:pointer}sg-clip.flat{background:none;cursor:default}sg-clip>*{position:absolute;inset:0;width:100%;height:100%;display:block}sg-clip video{object-fit:cover}sg-clip g path{fill:none;stroke:#f97316;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}sg-clip g .h{fill:#f97316}sg-clip g .o{stroke:#fff;stroke-width:9}.sgc b{display:block;font-size:14px;line-height:1.2}.sgc small{display:block;font-size:12.5px;line-height:1.35;color:#475569;margin-top:3px;text-align:left}
-.sgbig{text-align:center}.sgbig sg-clip{height:min(340px,40vh);margin:0 auto 8px}.sgo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sgo .btn{height:auto;min-height:48px;white-space:normal;font-weight:700}.sgo .sgok{background:#dcfce7;border-color:#16a34a}.sgo .sgno{background:#fee2e2;border-color:#dc2626}.sgr{min-height:96px}.sgr p{font-size:14.5px;line-height:1.4;margin:10px 0 8px}
 @media (max-width:400px){#ofCall{padding:9px 11px}.ofq b{font-size:15.5px;margin-bottom:8px}.ofo button{min-height:44px;font-size:15px;flex-basis:110px}.ofsig{flex-basis:64px}.ofsig sg-clip{width:64px}.oft2 p{font-size:13.5px}.sgg{grid-template-columns:1fr 1fr}}`; document.head.append(ofCss);
