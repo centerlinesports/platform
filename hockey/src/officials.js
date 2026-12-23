@@ -62,6 +62,7 @@ function ofOwnPlan(){ const ps=G.db.plans.filter(ofMine); let p=ps.find(x=>x.id=
 // A step's caption sits under the rink here, not over it: officials work right along the bottom boards.
 // Where the rink stands on end (an upright phone) or the phone is sideways, it stays where the coach's page has it.
 const ofLand=matchMedia(LAND_MQ);
+V3.exactPuck=()=>OF_PAGE||callsOf(G.drill).length>0; // 🏒 offside, icing and goals are judged by where the puck is: draw it there, not on the blade
 if(OF_PAGE) G.hooks.frame.push(()=>{ const c=$('#capView'), A=G.A, under=!G.rot&&!ofLand.matches&&!V3.rec; if(!c||!A) return;
   if((c.parentNode!==stage)!==under){ if(under) stage.after(c); else stage.append(c); c.classList.toggle('ofcapb',under); }
   // Over the rink, it goes to the end the puck is not at when the step finishes.

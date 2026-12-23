@@ -400,7 +400,12 @@ export function openHelp(){
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
   {v:'2026.12.23.10',only:'hockey',items:()=>[
-    '🙋 Hockey Officiating, Make the call: the choices are now colored buttons, A to D, right under the question. The empty gap is gone and the rink is larger on Mac and iPad.']},
+    '🙋 Hockey Officiating, Make the call: the choices are now colored buttons, A to D, right under the question. The empty gap is gone and the rink is larger.']},
+  {v:'2026.12.23.5',only:'hockey',items:()=>[
+    '🧤 3D players really hold their sticks: new gloves with fingers and a thumb closed around the shaft, a cuff, and a wrist that bends.',
+    '🏒 New 3D sticks: the shaft bends smoothly into a long, curved blade that lies flat on the ice, with a taped grip on top.',
+    '⚫ In 3D the puck now rides on the blade: when a player carries it, winds up to shoot, or catches a pass.',
+    '🏒 Better hands: the top hand sits in front of the hip instead of inside the jersey, and wrist shots, slap shots, passes, stops and face-offs swing around it. The goalie grips the stick behind the blocker the same way.']},
   {v:'2026.12.23.4',items:()=>[
     '▶ Watch how: 📲 Add to Home Screen now has a 30-second video that shows each tap up close, on iPhone, Android and Mac. The words are on screen too.',
     '📱 iPhone, Android and Mac buttons in that window show the steps for another device, so you can help a parent or another coach from yours.']},

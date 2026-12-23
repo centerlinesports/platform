@@ -759,9 +759,30 @@ for (const dev of DEVICES) {
         const T = V3.T, draw = V3.R.render, worst = { h1: 0, h2: 0, h3: 0 }; V3.manual = true; cancelAnimationFrame(V3.raf); V3.clock = 1; V3.sig = ''; V3.R.render = () => {}; animInit(); A.playing = false; A.si = 0;
         for (let t = 0; t < A.steps[0].dur; t += 1 / 20) { A.t = t; animDraw(); V3.clock += 1 / 20; V3.dirty = true; V3.tick();
           for (const id in worst) { const e = V3.objs.get(id); e.g.updateMatrixWorld(true); const a = e.stick.localToWorld(new T.Vector3(0, 0, 0)), ax = e.stick.localToWorld(new T.Vector3(0, e.stick.userData.L, 0)).sub(a);
-            e.arms.forEach((m, i) => { const h = m.hand.localToWorld(new T.Vector3(0, i ? -.25 : 0, 0)), u = Math.max(0, Math.min(1, h.clone().sub(a).dot(ax) / ax.lengthSq())); worst[id] = Math.max(worst[id], a.clone().addScaledVector(ax, u).distanceTo(h) / e.g.scale.x); }); } }
+            e.arms.forEach((m, i) => { const h = m.hand.localToWorld(m.hold.clone()), u = Math.max(0, Math.min(1, h.clone().sub(a).dot(ax) / ax.lengthSq())); worst[id] = Math.max(worst[id], a.clone().addScaledVector(ax, u).distanceTo(h) / e.g.scale.x); }); } }
         V3.R.render = draw; [drill.objects, drill.lines, V3.manual] = keep; V3.sig = ''; document.querySelector('[data-act=animReset]').click(); V3.tick(); return worst; });
-      ok(Object.values(hands).every(d => d < .2), 'both hands within 0.2 ft of the stick (with the puck, without, backward): ' + JSON.stringify(hands));
+      ok(Object.values(hands).every(d => d < .1), 'the grip of both gloves within 0.1 ft of the shaft (with the puck, without, backward): ' + JSON.stringify(hands));
+      // 🧤 Shots too: through a wrist shot and a slap shot both gloves stay closed on the shaft and out of the jersey, with the thumb toward the blade
+      const swings = await page.evaluate(async () => { const keep = [drill.objects, drill.lines, V3.manual], T = V3.T, draw = V3.R.render, out = {}; V3.manual = true; cancelAnimationFrame(V3.raf); V3.clock = 1; V3.R.render = () => {};
+        for (const [name, x] of [['wrist', 150], ['slap', 110]]) { if (A) document.querySelector('[data-act=animReset]').click();
+          drill.objects = [{ id: 'h1', type: 'player', team: 'A', role: 'F', num: 1, x, y: 40 }, { id: 'hp', type: 'puck', x: x + 2, y: 40 }]; drill.lines = [{ id: 'ls', kind: 'shot', step: 1, color: '#111', points: [{ x: x + 2, y: 40 }, { x: 188, y: 42.5 }] }]; V3.sig = ''; animInit(); A.playing = false;
+          let off = 0, inside = 0, thumb = 1, style = ''; for (let t = 0; t < A.steps[0].dur; t += 1 / 30) { A.t = t; animDraw(); V3.clock += 1 / 30; V3.dirty = true; V3.tick(); const e = V3.objs.get('h1'), act = V3.acts.get('h1'); if (act) style = act.style; e.g.updateMatrixWorld(true);
+            const st = e.stick.matrixWorld.clone().invert(), ch = e.chest.matrixWorld.clone().invert(), blade = new T.Vector3(0, -1, 0).transformDirection(e.stick.matrixWorld);
+            for (const m of e.arms) { const h = m.hand.localToWorld(m.hold.clone()), l = h.clone().applyMatrix4(st), c = h.clone().applyMatrix4(ch), q = 1 - (c.z / .9) ** 2; off = Math.max(off, Math.hypot(l.x, l.z)); thumb = Math.min(thumb, new T.Vector3(1, 0, 0).transformDirection(m.hand.matrixWorld).dot(blade));
+              if (q > 0 && c.y > -1.5 && c.y < 1) inside = Math.max(inside, .62 * Math.sqrt(q) - c.x); } }
+          out[name] = [style, +off.toFixed(2), +inside.toFixed(2), +thumb.toFixed(2)]; }
+        V3.R.render = draw; document.querySelector('[data-act=animReset]').click(); [drill.objects, drill.lines, V3.manual] = keep; V3.sig = ''; V3.tick(); return out; });
+      ok(swings.wrist[0] === 'wrist' && swings.slap[0] === 'slap' && Object.values(swings).every(([, off, inside, thumb]) => off < .15 && inside <= 0 && thumb > .9), 'gloves on the shaft and outside the jersey through a wrist and a slap shot: ' + JSON.stringify(swings));
+      // 🏒 The puck rides on the blade: carried, waiting for a wrist shot, and once a pass arrives; the blade is flat on the ice and never jumps away from it
+      const onBlade = await page.evaluate(async () => { const keep = [drill.objects, drill.lines, V3.manual], T = V3.T, draw = V3.R.render, out = {}; V3.manual = true; cancelAnimationFrame(V3.raf); V3.clock = 1; V3.R.render = () => {};
+        const P = (id, x, y) => ({ id, type: 'player', team: 'A', role: 'F', num: 1, x, y }), run = { carry: ['h1', .3, .8, [[40, 40], [120, 40]]], shot: ['h1', .2, .26, [[150, 40], [188, 42.5]]], pass: ['h2', 1, 1.6, [[60, 30], [100, 55]]] };
+        for (const [kind, [id, t0, t1, pts]] of Object.entries(run)) { if (A) document.querySelector('[data-act=animReset]').click();
+          drill.objects = [P('h1', ...pts[0]), { id: 'hp', type: 'puck', x: pts[0][0] + 2, y: pts[0][1] }]; if (kind === 'pass') drill.objects.push(P('h2', ...pts[1])); drill.lines = [{ id: 'ls', kind, by: kind === 'carry' ? 'h1' : undefined, step: 1, color: '#111', points: pts.map(([x, y]) => ({ x, y })) }]; V3.sig = ''; animInit(); A.playing = false; const dur = A.steps[0].dur;
+          let far = 0, step = 0, last = null; for (let t = 0; t < dur * t1; t += 1 / 60) { A.t = Math.min(t, dur); animDraw(); V3.clock += 1 / 60; V3.dirty = true; V3.tick(); const e = V3.objs.get(id), pk = V3.objs.get('hp').g; e.g.updateMatrixWorld(true);
+            const l = e.stick.userData.blade.worldToLocal(pk.position.clone()); if (t > dur * t0 + .25 * (kind === 'pass')) far = Math.max(far, Math.hypot(Math.max(0, .3 - l.x, l.x - 1.15), l.z)); if (last) step = Math.max(step, last.distanceTo(pk.position)); last = pk.position.clone(); }
+          out[kind] = [+far.toFixed(2), +step.toFixed(2)]; }
+        V3.R.render = draw; document.querySelector('[data-act=animReset]').click(); [drill.objects, drill.lines, V3.manual] = keep; V3.sig = ''; V3.tick(); return out; });
+      ok(Object.values(onBlade).every(([far, step]) => far < 1 && step < 3), 'the puck stays on the blade when carried, before a shot and after a pass: ' + JSON.stringify(onBlade));
       // 🦓 Officials: real human bodies, a man and a woman, armbands on the referee only, and the drawn official when a model can't load
       await page.evaluate(() => { drill.objects.push({ id: 'oft1', type: 'ref', x: 60, y: 30, num: 1 }, { id: 'oft2', type: 'linesman', x: 70, y: 30, num: 7 }); V3.offWho = { oft1: false, oft2: true }; V3.sig = ''; V3.dirty = true; V3.tick(); });
       // Nothing is drawn while the two models load: on a slow test machine a tablet-size software 3D picture takes seconds, and the second model never arrived in time.
