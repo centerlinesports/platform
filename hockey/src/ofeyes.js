@@ -17,9 +17,9 @@ import { V3, v3Size, v3X, v3Z } from '../../shared/planner/view3d.js';
 import { v3AimStick, v3Reach } from '../../shared/planner/rig3d.js';
 import { EYE_PLAYS } from './eyeplays.js';
 import { CALL_DRILLS, OFFICIAL_PLANS } from './offdrills.js';
-import { o3Lines, o3Ready, o3View } from './show3d.js';
+import { O3, o3Event, o3Lines, o3Ready, o3View } from './show3d.js';
 import { ofWhen } from './showcall.js';
-import { sgNow } from './signal3d.js';
+import { sgNow, sgStop } from './signal3d.js';
 import { signalClip } from './sigclips.js';
 import { signalById, sigBy } from './signals.js';
 
@@ -46,7 +46,7 @@ export function oeFrame(c,box,next,fin,again){ const A=G.A, s=OE.s; if(s&&s.A===
     if(G.cam==='3d') o3Lines(false); if((!o3Ready()||V3.texDirty||V3.texBusy)&&performance.now()-n.t0<15000){ n.tm=setTimeout(wait,120); return; } oeEyes(n); n.st='ready'; oeCard(n); if(OE.run){ n.tm=setTimeout(()=>{ if(OE.s===n&&n.st==='ready') oeStart(n); },2600); } }; wait(); },0); }
 function oeStart(n){ clearTimeout(n.tm); OE.run=true; n.st='play'; n.A.si=0; n.A.t=0; n.A.done=false; V3.prev.clear(); oeCard(n); if(!V3.manual) animPlay(); }
 ACT.oeStart=()=>{ if(OE.s&&OE.s.st==='ready') oeStart(OE.s); };
-export function oeStop(){ const s=OE.s; if(!s) return; clearTimeout(s.tm); OE.s=null; document.body.classList.remove('oeon','of3d'); oeBar().hidden=true; oeNaked(false); for(const e of V3.objs.values()) if(e.oeFell) oeUp(e); V3.povCam=null; V3.povFov=0; V3.noTap=false; if(/^(pov|above)$/.test(V3.preset)){ V3.preset='tv'; V3.pov=null; if(V3.on) ACT.v3preset({dataset:{v:'tv'}}); } o3Lines(true); }
+export function oeStop(){ const s=OE.s; if(!s) return; oeUncall(); clearTimeout(s.tm); OE.s=null; document.body.classList.remove('oeon','of3d'); oeBar().hidden=true; oeNaked(false); for(const e of V3.objs.values()) if(e.oeFell) oeUp(e); V3.povCam=null; V3.povFov=0; V3.noTap=false; if(/^(pov|above)$/.test(V3.preset)){ V3.preset='tv'; V3.pov=null; if(V3.on) ACT.v3preset({dataset:{v:'tv'}}); } o3Lines(true); }
 export const oeEnd=()=>{ OE.run=false; oeStop(); if(OE.auto){ OE.auto=false; o3View('flat'); } };
 
 /* ---------------- the eyes ---------------- */
@@ -85,18 +85,23 @@ export function oeStep(){ const s=OE.s; if(!s) return; if(s.rep) oeReplay(s); if
 ACT.oeAns=b=>oeAnswer(+b.dataset.v);
 ACT.oeClock=b=>{ G.settings.ofEyeT=+b.dataset.v; saveSettings(); if(OE.s) oeCard(OE.s); };
 function oeAnswer(pick){ const s=OE.s; if(!s||s.st!=='play') return; const c=s.c, early=pick!=null&&s.hot==null, late=pick==null; s.sec=s.hot==null?null:sgNow()-s.hot; s.ok=!early&&!late&&pick===+c.ans; s.how=early?'early':late?'late':s.ok?'ok':'no'; s.st='done';
-  if(s.A.playing) animPause(); if(c.stop&&!late) sndPlay('refTweet'); s.fin(s.ok,s.sec); oeBar().hidden=true; oeCard(s);
+  if(s.A.playing) animPause(); if(c.stop&&!late&&(c.sig!=='offside'||s.ok)) sndPlay('refTweet'); s.fin(s.ok,s.sec); oeBar().hidden=true; oeCard(s);
   s.tm=setTimeout(()=>{ if(OE.s===s) oeAbove(s); },V3.manual?0:1100); }
 
 /* ---------------- the replay from above ---------------- */
-function oeAbove(s){ const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
+function oeAbove(s){ oeUncall(); const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
   V3.povCam=null; V3.povFov=0; V3.pov=null; V3.noTap=false; V3.preset='above'; oeNaked(!!s.E.tilt); V3.lastF=undefined; const from={t:{...aim},r:R,phi:Math.acos(dy/R),theta:Math.atan2(dx,dz)}, to={t:{...aim},r,phi:s.E.tilt||.0015,theta:s.E.tilt?Math.PI/2:0}; V3.ctl=V3.manual?to:from; V3.tw=V3.manual?null:{from,to,t0:performance.now(),dur:900};
   let si=s.key[0], t=s.key[1]-.8; while(t<0&&si>0){ si--; t+=A.steps[si].dur; } s.rep={si,t:Math.max(0,t),was:sgNow()}; V3.prev.clear(); s.st='above'; oeCard(s); }
-function oeReplay(s){ const A=s.A, R=s.rep, now=sgNow(), dt=Math.min(.1,now-R.was); R.was=now; R.t+=dt*.4; if(R.t>=A.steps[R.si].dur&&R.si<s.key[0]){ R.t-=A.steps[R.si].dur; R.si++; } if(R.si>=s.key[0]&&R.t>=s.key[1]){ R.si=s.key[0]; R.t=s.key[1]; s.rep=null; }
+function oeReplay(s){ const A=s.A, R=s.rep, now=sgNow(), dt=Math.min(.1,now-R.was); R.was=now; R.t+=dt*.4; if(R.t>=A.steps[R.si].dur&&R.si<s.key[0]){ R.t-=A.steps[R.si].dur; R.si++; } if(R.si>=s.key[0]&&R.t>=s.key[1]){ R.si=s.key[0]; R.t=s.key[1]; s.rep=null; oeCall(s); }
   A.si=R.si; A.t=R.t; A.playing=false; animDraw(); V3.moving=V3.dirty=true; }
 { const was=V3.camMix; V3.camMix=look=>{ if(was) was(look); if(OE.s) oeStep(); }; }
+// Offside: the instant the puck is in, the linesman blows the whistle and points to the face-off spot, in one motion. The view
+// leans down to show the linesman's arm and the spot together.
+function oeCall(s){ const c=s.c; if(c.sig!=='offside'||!c.spot) return; sndPlay('refTweet'); o3Event({o:s.me,sig:'offside',w:1,stop:1,point:1,spot:1},c.spot); const sp=c.spot[0], a=V3.objs.get(s.me.id).g.position, b={x:v3X(sp[0]),z:v3Z(sp[1])}, t=Math.tan(V3.cam.fov*Math.PI/360), r=Math.max(34,(Math.abs(a.z-b.z)/2+7)/(t*V3.cam.aspect)+6), from={...V3.ctl,t:{...V3.ctl.t}}, to={...from,t:{x:(a.x+b.x)/2,y:0,z:(a.z+b.z)/2},r,phi:.98,theta:Math.PI/2};
+  if(V3.manual) V3.ctl=to; else V3.tw={from,to,t0:performance.now(),dur:700}; V3.moving=V3.dirty=true; }
+function oeUncall(){ if(!O3.ev) return; O3.ev=O3.shot=null; V3.offShow=null; sgStop(); }
 ACT.oeAbove=()=>{ if(OE.s&&OE.s.st==='above') oeAbove(OE.s); };
-ACT.oeAgain=()=>{ const s=OE.s; if(!s) return; s.rep=null; clearTimeout(s.tm); s.hot=null; s.again=true; oeEyes(s); oeStart(s); };
+ACT.oeAgain=()=>{ const s=OE.s; if(!s) return; oeUncall(); s.rep=null; clearTimeout(s.tm); s.hot=null; s.again=true; oeEyes(s); oeStart(s); };
 
 // {A1} in a play's words is that player, by the number on the sweater.
 const oeSay=t=>String(t||'').replace(/\{([AB]\d+)\}/g,(m,k)=>{ const o=oeWho(k), v=o&&V3.objs.get(o.id), r=o&&rosterOf(o); return (k[0]==='A'?'Blue ':'Red ')+(v&&v.kit&&v.kit.num||r&&r.num||k.slice(1)); });

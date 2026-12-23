@@ -2458,7 +2458,7 @@ function signalSVG(s,still){ const P=s.p, n=P.length, seq=n===1?P:[...P,P[0]], d
 
 const SIG_ARROWS={
  offspot:[[0.12,0.3],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
- offside:[[0.3,0.46],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
+ offside:[[0.15,0.31],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
  stopup:[[0.02,0.16],'105,324 105,314 105,301 105,286 105,269 106,250 105,234 98,178 107,142 107,124 107,105 108,87 108,72 108,59 109,50 109,43 109,41'],
  icing:[[0.13,0.32],'179,291 174,285 169,278 164,270 159,262 155,255 151,247 148,240 145,233 143,227 141,222 139,217 137,213 136,210 135,208 135,207 135,206','138,289 145,280 152,271 159,261 165,252 171,242 176,233 181,225 185,217 189,210 192,204 195,199 198,195 200,191 202,188 203,187 203,186'],
  washout:[[0.24,0.42],'138,187 139,186 143,185 149,183 158,180 168,177 179,174 194,172 215,170 236,163 248,155 258,150 266,146 273,142 278,140 281,138 283,138','183,186 182,186 177,185 170,183 161,180 151,177 138,174 124,172 101,170 75,163 58,155 45,149 34,144 25,141 19,138 14,136 13,136'],
@@ -12971,7 +12971,7 @@ const S={
  charging:{a:32,keys:[[0,both(BY)],...Array.from({length:25},(_,i)=>[.16+i*.68/24,chg(1.57-i*Math.PI/4)]),[1,both(BY)]],lin:[.16,.84]},
  tripping:{a:62,keys:TR},
  highstick:{a:-14,keys:tap(pair(H([.6,1.2,-.72],[.2,.45,-1],[-1,0,-.2],1,[.7,-1,.3]),FI(.45,1.56,.86,{f:[.25,.35,-1],n:[-1,0,-.2],pole:[-.1,-.3,1]})))},
- offside:{a:16,keys:[[0,both(BY)],[.14,pair(BY,WH)],[.3,pair(BY,WH)],[.46,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),WH)],[.84,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[1,both(BY)]]},
+ offside:{a:16,keys:[[0,both(BY)],[.05,pair(BY,WH)],[.07,pair(BY,WH)],[.2,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),WH)],[.46,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),WH)],[.84,pair(H([.62,.42,2.3],[.28,-.06,1],[1,-.1,-.25],-1,[-.6,-.8,0]),BY)],[1,both(BY)]]},
  stopup:{a:12,keys:[[0,both(BY)],[.16,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),BY)],[.3,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[.84,pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),WH)],[1,both(BY)]]},
  delayed:{a:12,keys:tap(pair(H([.05,2.85,.68],[0,1,0],[1,0,0],-1,[-.4,0,1]),RY))},
  goal:{a:52,keys:tap(pair(H([1.5,-.3,.7],[.85,-.5,.1],[-.2,-.3,-1],-1,[-.5,-.8,.3]),WH),{p0:pair(H([.75,-.1,.6],[.6,-.3,-.2],[0,-.3,-1],0,[-.8,-.5,.5]),WH),t0:.22,t1:.36})},
@@ -13220,7 +13220,7 @@ function ofWhen(steps,x){ const pk=G.drill.objects.find(o=>o.type==='puck'), kee
 const OF_IN=126.4, OF_GL=190.2;
 function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesman'&&o.tag===t), n=Math.min(c.after,steps.length)-1, end=[n,steps[n].dur], late=(m,s=.18)=>m?[m[0],Math.min(steps[m[0]].dur,m[1]+s)]:end;
   // When the puck is sent down the ice: the last pass or shot from behind the red line to past it (not a touch on the way).
-  const shot=()=>{ const all=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x), l=all.find(l=>l.points[0].x<100.5&&l.points[l.points.length-1].x>100)||all[0]; return [(l?l.step:1)-1,(l&&+l.delay||0)+.3]; }, line=()=>late(ofWhen(steps,OF_IN)), L1=L('L1'), L2=L('L2');
+  const shot=()=>{ const all=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x), l=all.find(l=>l.points[0].x<100.5&&l.points[l.points.length-1].x>100)||all[0]; return [(l?l.step:1)-1,(l&&+l.delay||0)+.3]; }, line=()=>late(ofWhen(steps,OF_IN),.02), L1=L('L1'), L2=L('L2');
   const up=(o,at,say)=>({at,o,sig:'delayed',icon:'✋',head:'Arm up',say});
   // A possible icing: the back linesman calls it out loud with the arm up. The front linesman decides. Waved off, the arm comes down.
   const icing=(say='Shot from behind the red line, so it can be icing. The back linesman calls it and raises an arm.')=>({...up(L2,shot(),say),voice:'Icing!',hold:2.2,peek:1,head:'Call “Icing!”, arm up'});
@@ -13459,10 +13459,12 @@ const oeBoards=behind=>({objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',186
     ...(behind?[oeGo('skate',2,[[165,77],[166.2,79.4]],.5,.25,oeA),oeGo('skate',2,[[161.6,70],[164.6,76.6]],.45,0,oeB)]:[oeGo('skate',2,[[165,77],[172,79.6]],1.2,0,oeA),oeGo('skate',2,[[162,78.4],[170.2,81.4]],1.2,0,oeB)]),
     oeGo('pass',2,[[166,80],[behind?171:176,82]],1.1,.2),oeGo('skate',2,[[174,48],[175,58]],1.3,0,oeA)]});
 
-const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig,stop)=>({id,tags:[...tags,ofLevel(id),'Make the call','Official’s eyes'],starter:true,drill:normDrill({name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...((stop===undefined?/^(Offside|Goal|Tripping)/.test(opts[ans]):stop)?{stop:true}:{})}]})});
+// How Show me the call acts it out, and the face-off spots (offshow.js). A carried puck: the nearest neutral zone dot.
+const oeHow={'oe-1':['off',[[120,64.5]]],'oe-2':['on'],'oe-8':['off',[[120,20.5]]],'oe-9':['on'],'oe-10':['tagdown'],'oe-11':['tagstay'],'oe-4':['nowait'],'oe-12':['ice',[[31,64.5]]],'oe-13':['noice'],'oe-14':['noice']}, oeShown=id=>{ const h=oeHow[id]; return h?{show:h[0],...(h[1]?{spot:h[1]}:{})}:{}; };
+const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig,stop)=>({id,tags:[...tags,ofLevel(id),'Make the call','Official’s eyes'],starter:true,drill:normDrill({name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...oeShown(id),...((stop===undefined?/^(Offside|Goal|Tripping)/.test(opts[ans]):stop)?{stop:true}:{})}]})});
 const oeW1='Watch the skates and the puck at the blue line.', oeW2='Where is the puck when it leaves the stick, before the red line or past it?', oeW3='Find the puck. Did all of it cross the goal line?';
-const oeW4='The puck comes back to the point. Did all of it leave the zone?', oeW5='Ages with tag-up. Your arm is up: is every attacker clear at the same moment?', oeW6='Your partner’s arm is up. Is it icing when it gets to your end?', oeW7='Watch the attacker’s skates and the crease before the puck gets there.', oeW8='The goalkeeper goes down. Can you see the puck?', oeW9='Watch the sticks and skates behind the puck.', oeW10='Look past the puck carrier. Who gets in whose way?', oeW11='Body checking is allowed. Watch where the contact comes from.';
-const oeOut=['Out of the zone','Still in'], oeTag=['Arm down: all clear','Arm stays up'], oeIc=['Icing','No icing'], oeBlow=['Blow the whistle','Let it play'], oePen=n=>[n,'No penalty'];
+const oeW4='12U, so no tag-up. The puck comes back to the point. Does all of it leave the zone?', oeW5='Ages with tag-up. Your arm is up: is every attacker clear at the same moment?', oeW6='Your partner’s arm is up. Is it icing when it gets to your end?', oeW7='Watch the attacker’s skates and the crease before the puck gets there.', oeW8='The goalkeeper goes down. Can you see the puck?', oeW9='Watch the sticks and skates behind the puck.', oeW10='Look past the puck carrier. Who gets in whose way?', oeW11='Body checking is allowed. Watch where the contact comes from.';
+const oeOut=['Offside','Play on'], oeTag=['Arm down: all clear','Arm stays up'], oeIc=['Icing','No icing'], oeBlow=['Blow the whistle','Let it play'], oePen=n=>[n,'No penalty'];
 const oeAtNet={focus:[187.6,41],up:21,tilt:.55}, oeAtCrease={focus:[186,40],up:24};
 const EYE_PLAYS=[
   oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there (Rule 630(a)).','offside'),
@@ -13472,8 +13474,8 @@ const EYE_PLAYS=[
   oeD('oe-5','Pile in front of the net 1',oeNetPlay(true),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,0,'All of the puck crossed the goal line, between the posts (Rule 617(a)).','goal'),
   oeD('oe-6','Pile in front of the net 2',oeNetPlay(false),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,1,'The puck stopped on the goal line. All of it has to be across (Rule 617(a)).','washout'),
   oeD('oe-7','Cutting to the middle',oeTrip,{as:'R',k:[2,.12],focus:[170,42],up:26,watch:'Watch the sticks and skates behind the puck.',fall:[{who:'A1',step:2,at:.06}]},['Penalties'],'Penalty or play on?',['Tripping','No penalty'],0,'{B4} put the stick in front of the skates from behind and took {A1} down (Rule 639).','tripping'),
-  oeD('oe-8','Back to the point 1',oePoint(true),{as:'L1',k:[1,1],focus:[125,36],up:30,watch:oeW4},['Offside'],'Did it leave the zone?',oeOut,0,'All of it crossed the blue line. Passed straight back in to a teammate who never left, it is offside (Rule 630(a)).','offside',true),
-  oeD('oe-9','Back to the point 2',oePoint(false),{as:'L1',k:[1,1],focus:[125,36],up:30,watch:oeW4},['Offside'],'Did it leave the zone?',oeOut,1,'It never came all the way out. With the puck inside, the blue line is part of the attacking zone (Rule 630(a), casebook 630 situation 2).','washout'),
+  oeD('oe-8','Back to the point 1',oePoint(true),{as:'L1',k:'line',focus:[125,36],up:30,watch:oeW4},['Offside'],'Offside or play on?',oeOut,0,'All of it came out, and Blue still had players in the zone when it went back in (Rule 630(a)).','offside',true),
+  oeD('oe-9','Back to the point 2',oePoint(false),{as:'L1',k:'line',focus:[125,36],up:30,watch:oeW4},['Offside'],'Offside or play on?',oeOut,1,'It never came all the way out. With the puck inside, the blue line is part of the attacking zone (Rule 630(a), casebook 630 situation 2).','washout'),
   oeD('oe-10','Shot in too early 1',oeTagup(true),{as:'L1',k:[2,.97],focus:[126,41],up:50,watch:oeW5,look:{who:'A3',mix:.8},close:1.3},['Offside'],'Is the delay over?',oeTag,0,'Both attackers were out of the zone at the same moment, so the arm comes down and they can go back in (Rule 630(d)).',''),
   oeD('oe-11','Shot in too early 2',oeTagup(false),{as:'L1',k:[2,.97],focus:[126,41],up:50,watch:oeW5,sign:'Arm stays up',look:{who:'A3',mix:.8},close:1.3},['Offside'],'Is the delay over?',oeTag,1,'{A2} went back in before {A3} was out. All of them have to be clear at once (Rule 630(d), casebook 630 situation 36).','delayed'),
   oeD('oe-12','Puck down to your end 1',oeLong('ice'),{as:'L1',k:{x:190.2},focus:[186,56],up:46,watch:oeW6},['Icing'],'Icing or no icing?',oeIc,0,'It crossed the goal line untouched, and no Red skater had a chance to play it (Rule 624(a)).','icing',true),
@@ -13528,7 +13530,7 @@ function oeFrame(c,box,next,fin,again){ const A=G.A, s=OE.s; if(s&&s.A===A&&s.dr
     if(G.cam==='3d') o3Lines(false); if((!o3Ready()||V3.texDirty||V3.texBusy)&&performance.now()-n.t0<15000){ n.tm=setTimeout(wait,120); return; } oeEyes(n); n.st='ready'; oeCard(n); if(OE.run){ n.tm=setTimeout(()=>{ if(OE.s===n&&n.st==='ready') oeStart(n); },2600); } }; wait(); },0); }
 function oeStart(n){ clearTimeout(n.tm); OE.run=true; n.st='play'; n.A.si=0; n.A.t=0; n.A.done=false; V3.prev.clear(); oeCard(n); if(!V3.manual) animPlay(); }
 ACT.oeStart=()=>{ if(OE.s&&OE.s.st==='ready') oeStart(OE.s); };
-function oeStop(){ const s=OE.s; if(!s) return; clearTimeout(s.tm); OE.s=null; document.body.classList.remove('oeon','of3d'); oeBar().hidden=true; oeNaked(false); for(const e of V3.objs.values()) if(e.oeFell) oeUp(e); V3.povCam=null; V3.povFov=0; V3.noTap=false; if(/^(pov|above)$/.test(V3.preset)){ V3.preset='tv'; V3.pov=null; if(V3.on) ACT.v3preset({dataset:{v:'tv'}}); } o3Lines(true); }
+function oeStop(){ const s=OE.s; if(!s) return; oeUncall(); clearTimeout(s.tm); OE.s=null; document.body.classList.remove('oeon','of3d'); oeBar().hidden=true; oeNaked(false); for(const e of V3.objs.values()) if(e.oeFell) oeUp(e); V3.povCam=null; V3.povFov=0; V3.noTap=false; if(/^(pov|above)$/.test(V3.preset)){ V3.preset='tv'; V3.pov=null; if(V3.on) ACT.v3preset({dataset:{v:'tv'}}); } o3Lines(true); }
 const oeEnd=()=>{ OE.run=false; oeStop(); if(OE.auto){ OE.auto=false; o3View('flat'); } };
 
 /* ---------------- the eyes ---------------- */
@@ -13567,18 +13569,23 @@ function oeStep(){ const s=OE.s; if(!s) return; if(s.rep) oeReplay(s); if(s.st==
 ACT.oeAns=b=>oeAnswer(+b.dataset.v);
 ACT.oeClock=b=>{ G.settings.ofEyeT=+b.dataset.v; saveSettings(); if(OE.s) oeCard(OE.s); };
 function oeAnswer(pick){ const s=OE.s; if(!s||s.st!=='play') return; const c=s.c, early=pick!=null&&s.hot==null, late=pick==null; s.sec=s.hot==null?null:sgNow()-s.hot; s.ok=!early&&!late&&pick===+c.ans; s.how=early?'early':late?'late':s.ok?'ok':'no'; s.st='done';
-  if(s.A.playing) animPause(); if(c.stop&&!late) sndPlay('refTweet'); s.fin(s.ok,s.sec); oeBar().hidden=true; oeCard(s);
+  if(s.A.playing) animPause(); if(c.stop&&!late&&(c.sig!=='offside'||s.ok)) sndPlay('refTweet'); s.fin(s.ok,s.sec); oeBar().hidden=true; oeCard(s);
   s.tm=setTimeout(()=>{ if(OE.s===s) oeAbove(s); },V3.manual?0:1100); }
 
 /* ---------------- the replay from above ---------------- */
-function oeAbove(s){ const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
+function oeAbove(s){ oeUncall(); const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
   V3.povCam=null; V3.povFov=0; V3.pov=null; V3.noTap=false; V3.preset='above'; oeNaked(!!s.E.tilt); V3.lastF=undefined; const from={t:{...aim},r:R,phi:Math.acos(dy/R),theta:Math.atan2(dx,dz)}, to={t:{...aim},r,phi:s.E.tilt||.0015,theta:s.E.tilt?Math.PI/2:0}; V3.ctl=V3.manual?to:from; V3.tw=V3.manual?null:{from,to,t0:performance.now(),dur:900};
   let si=s.key[0], t=s.key[1]-.8; while(t<0&&si>0){ si--; t+=A.steps[si].dur; } s.rep={si,t:Math.max(0,t),was:sgNow()}; V3.prev.clear(); s.st='above'; oeCard(s); }
-function oeReplay(s){ const A=s.A, R=s.rep, now=sgNow(), dt=Math.min(.1,now-R.was); R.was=now; R.t+=dt*.4; if(R.t>=A.steps[R.si].dur&&R.si<s.key[0]){ R.t-=A.steps[R.si].dur; R.si++; } if(R.si>=s.key[0]&&R.t>=s.key[1]){ R.si=s.key[0]; R.t=s.key[1]; s.rep=null; }
+function oeReplay(s){ const A=s.A, R=s.rep, now=sgNow(), dt=Math.min(.1,now-R.was); R.was=now; R.t+=dt*.4; if(R.t>=A.steps[R.si].dur&&R.si<s.key[0]){ R.t-=A.steps[R.si].dur; R.si++; } if(R.si>=s.key[0]&&R.t>=s.key[1]){ R.si=s.key[0]; R.t=s.key[1]; s.rep=null; oeCall(s); }
   A.si=R.si; A.t=R.t; A.playing=false; animDraw(); V3.moving=V3.dirty=true; }
 { const was=V3.camMix; V3.camMix=look=>{ if(was) was(look); if(OE.s) oeStep(); }; }
+// Offside: the instant the puck is in, the linesman blows the whistle and points to the face-off spot, in one motion. The view
+// leans down to show the linesman's arm and the spot together.
+function oeCall(s){ const c=s.c; if(c.sig!=='offside'||!c.spot) return; sndPlay('refTweet'); o3Event({o:s.me,sig:'offside',w:1,stop:1,point:1,spot:1},c.spot); const sp=c.spot[0], a=V3.objs.get(s.me.id).g.position, b={x:v3X(sp[0]),z:v3Z(sp[1])}, t=Math.tan(V3.cam.fov*Math.PI/360), r=Math.max(34,(Math.abs(a.z-b.z)/2+7)/(t*V3.cam.aspect)+6), from={...V3.ctl,t:{...V3.ctl.t}}, to={...from,t:{x:(a.x+b.x)/2,y:0,z:(a.z+b.z)/2},r,phi:.98,theta:Math.PI/2};
+  if(V3.manual) V3.ctl=to; else V3.tw={from,to,t0:performance.now(),dur:700}; V3.moving=V3.dirty=true; }
+function oeUncall(){ if(!O3.ev) return; O3.ev=O3.shot=null; V3.offShow=null; sgStop(); }
 ACT.oeAbove=()=>{ if(OE.s&&OE.s.st==='above') oeAbove(OE.s); };
-ACT.oeAgain=()=>{ const s=OE.s; if(!s) return; s.rep=null; clearTimeout(s.tm); s.hot=null; s.again=true; oeEyes(s); oeStart(s); };
+ACT.oeAgain=()=>{ const s=OE.s; if(!s) return; oeUncall(); s.rep=null; clearTimeout(s.tm); s.hot=null; s.again=true; oeEyes(s); oeStart(s); };
 
 // {A1} in a play's words is that player, by the number on the sweater.
 const oeSay=t=>String(t||'').replace(/\{([AB]\d+)\}/g,(m,k)=>{ const o=oeWho(k), v=o&&V3.objs.get(o.id), r=o&&rosterOf(o); return (k[0]==='A'?'Blue ':'Red ')+(v&&v.kit&&v.kit.num||r&&r.num||k.slice(1)); });

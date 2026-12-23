@@ -1357,7 +1357,7 @@ Tap **🦓 Official’s eyes** in the Hockey Officiating box to make the call in
 
 1. The card says who you are (**Linesman 1**, **Linesman 2** or **the referee**) and what to watch. Pick the clock, **5**, **3** or **2 seconds**, and tap **Start ▸**.
 2. Two big buttons are there from the start, such as **Offside** and **Onside**. The clock starts when it happens. Answer before that and it is too early. Let the clock run out and it is too late.
-3. The same moment then plays again slowly from above, with the rule, the signal and how long you took. **🦓 My eyes again** shows it from the ice once more, and **⤒ From above** repeats the slow one. Neither changes your score.
+3. The same moment then plays again slowly from above, with the rule, the signal and how long you took. On an offside, the linesman blows the whistle the moment the puck is in and points straight to the face-off spot, marked in green. **🦓 My eyes again** shows it from the ice once more, and **⤒ From above** repeats the slow one. Neither changes your score.
 4. **Next play ▸** goes on. Your score is at the end.
 
 There are 29 plays, in a new order every time. **＋ New plan → Make the call** has all of them, or only one job:

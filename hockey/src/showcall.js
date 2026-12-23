@@ -47,7 +47,7 @@ export function ofWhen(steps,x){ const pk=G.drill.objects.find(o=>o.type==='puck
 const OF_IN=126.4, OF_GL=190.2;
 function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesman'&&o.tag===t), n=Math.min(c.after,steps.length)-1, end=[n,steps[n].dur], late=(m,s=.18)=>m?[m[0],Math.min(steps[m[0]].dur,m[1]+s)]:end;
   // When the puck is sent down the ice: the last pass or shot from behind the red line to past it (not a touch on the way).
-  const shot=()=>{ const all=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x), l=all.find(l=>l.points[0].x<100.5&&l.points[l.points.length-1].x>100)||all[0]; return [(l?l.step:1)-1,(l&&+l.delay||0)+.3]; }, line=()=>late(ofWhen(steps,OF_IN)), L1=L('L1'), L2=L('L2');
+  const shot=()=>{ const all=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x), l=all.find(l=>l.points[0].x<100.5&&l.points[l.points.length-1].x>100)||all[0]; return [(l?l.step:1)-1,(l&&+l.delay||0)+.3]; }, line=()=>late(ofWhen(steps,OF_IN),.02), L1=L('L1'), L2=L('L2');
   const up=(o,at,say)=>({at,o,sig:'delayed',icon:'✋',head:'Arm up',say});
   // A possible icing: the back linesman calls it out loud with the arm up. The front linesman decides. Waved off, the arm comes down.
   const icing=(say='Shot from behind the red line, so it can be icing. The back linesman calls it and raises an arm.')=>({...up(L2,shot(),say),voice:'Icing!',hold:2.2,peek:1,head:'Call “Icing!”, arm up'});

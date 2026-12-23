@@ -1434,6 +1434,10 @@ for (const dev of DEVICES) {
         if (!oeMe()) bad.push(e.id + ' official'); if (!(at > 1 && at <= sum + .001)) bad.push(e.id + ' moment ' + at.toFixed(2)); if (E.k.x && k[1] === S[S.length - 1].dur) bad.push(e.id + ' never gets there'); if (c.opts.length !== 2 || !c.opts[c.ans] || c.sig && !signalById(sigBy(c.sig, E.as === 'R'))) bad.push(e.id + ' answer');
         const who = [...(E.fall || []), ...(E.stick || [])].map(f => f.who).concat(E.look ? E.look.who : [], [...c.why.matchAll(/\{(\w+)\}/g)].map(m => m[1])); if (who.some(w => !oeWho(w))) bad.push(e.id + ' names ' + who); if (!E.watch || Math.min(...S.map(s => s.dur)) < .1) bad.push(e.id + ' words'); }
       const n = id => OFFICIAL_PLANS.find(p => p.id === id).drills.length; return { n: EYE_PLAYS.length, sum: n('ofEyesL') + n('ofEyesR') - n('ofEyes'), bad }; });
+    // Offside: whistle and point to the face-off spot at once. The arm is out within a second, and Show me the call starts as the puck is in.
+    const off = await q.evaluate(() => { const bad = [], K = SG_POSE.offside.keys; if (!(K[1][0] <= .06 && K[3][0] <= .22)) bad.push('slow signal'); for (const e of [...EYE_PLAYS, ...CALL_DRILLS]) { const c = e.drill.calls && e.drill.calls[0]; if (!c || c.show !== 'off') continue; if (!c.spot || c.sig !== 'offside') bad.push(e.id + ' spot'); G.drill = clone(e.drill); G.A = null; animInit(); const S = G.A.steps, w = ofWhen(S, 126.4), m = ofMoments(c, S)[0]; if (w && !(m.at[0] === w[0] && m.at[1] - w[1] < .05 && m.w && m.point)) bad.push(e.id + ' late'); }
+      for (const e of EYE_PLAYS) if (e.drill.calls[0].sig === 'offside' && e.drill.eyes.k !== 'line') bad.push(e.id + ' clock'); return bad; });
+    ok(!off.length, 'offside at once: ' + off);
     ok(eyes.n === 29 && eyes.sum === 0 && !eyes.bad.length, 'official’s eyes: ' + JSON.stringify(eyes));
     await q.close(); ok(acts.n === 228 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
     // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
