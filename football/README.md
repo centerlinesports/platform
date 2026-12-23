@@ -50,7 +50,7 @@
 - A grouped toolbar (People, Gear, Running, Pass & kick, Labels): each group is one button with a menu, and it keeps the last tool you used, so one tap gets it back
 - Gear: tackling dummy, agility bag, two-man blocking sled, agility ladder and hurdle, plus a goalpost to place for kicking drills
 - Text labels on the field, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or fine-tune line width, and copy/paste for any item
-- Double-click or double-tap a text box to edit it right on the drawing
+- Double-click or double-tap a text box to edit it right on the drawing, or a player to open ⋯ More (roster name, number)
 - Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the ball is highlighted while it plays (Glow, Ring and pass target, Pressure, Spotlight, or Off), and a setting shows all lines, only the current step's lines, or none during playback
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the end zone)
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time
@@ -79,6 +79,7 @@
 - Snapshot bar: download the drill as a PNG or PDF page (at any animation step), or erase the drawing
 - Tidy top bar: **⚙︎ Settings** button (Mac and iPad), and a short **⋯** menu whose groups (AI tools, Download & print, Share, Backup & import, Help) open beside it on a Mac or in place on iPhone
 - **Settings in six tabs:** Teams, Look (field style, field direction, Plans panel, center logo), Playback, Data & sync, AI key, Lock
+- **🏈 Plays into a practice:** **＋ Add a drill → From the Playbook** in a practice, or **＋ Add to practice** on a play. Filter by category, **Select all** (a category or the whole Playbook), and see how long each rep gets. The plays go in as one drill that follows the Playbook.
 - **Plans panel, one screen at a time:** All plans (list or 📅 month calendar) › the practice › one drill, with a back button and ‹ › between drills. Plays in the Playbook get their own screen too. Plan actions in a ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋
 - **Hide the Plans panel** on wide screens with the sidebar button or ⌘\\ for a bigger field, or set it to auto-hide and slide out from the left edge
 - Optional password lock that opens the app in view-only mode

@@ -13,7 +13,7 @@
      "poster": "of-start-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 50
+     "seconds": 54
     },
     "mac": {
      "mp4": "of-start-mac.mp4",
@@ -21,7 +21,7 @@
      "poster": "of-start-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 50
+     "seconds": 53
     }
    }
   },
@@ -38,7 +38,7 @@
      "poster": "of-drills-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 45
+     "seconds": 47
     },
     "mac": {
      "mp4": "of-drills-mac.mp4",
@@ -46,14 +46,14 @@
      "poster": "of-drills-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 44
+     "seconds": 45
     }
    }
   },
   {
    "id": "of-icing",
    "title": "Practice icing calls",
-   "blurb": "Watch the play, make the call, and see why. Nineteen plays, scored.",
+   "blurb": "Watch the play, make the call, and see why. Scored at the end.",
    "order": 3,
    "group": "Officiating",
    "videos": {
@@ -63,7 +63,7 @@
      "poster": "of-icing-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 50
+     "seconds": 51
     },
     "mac": {
      "mp4": "of-icing-mac.mp4",
@@ -113,7 +113,7 @@
      "poster": "of-show-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 60
+     "seconds": 62
     },
     "mac": {
      "mp4": "of-show-mac.mp4",
@@ -121,7 +121,7 @@
      "poster": "of-show-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 55
+     "seconds": 57
     }
    }
   },
@@ -138,7 +138,7 @@
      "poster": "of-add-call-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 37
+     "seconds": 39
     },
     "mac": {
      "mp4": "of-add-call-mac.mp4",
@@ -146,7 +146,7 @@
      "poster": "of-add-call-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 35
+     "seconds": 36
     }
    }
   },
@@ -163,7 +163,7 @@
      "poster": "of-systems-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 85
+     "seconds": 90
     },
     "mac": {
      "mp4": "of-systems-mac.mp4",
@@ -171,14 +171,14 @@
      "poster": "of-systems-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 73
+     "seconds": 77
     }
    }
   },
   {
    "id": "of-signals",
    "title": "Signals and the quiz",
-   "blurb": "All 28 signals, given by a real-looking official, and a ten-question quiz.",
+   "blurb": "Every signal, given by a real-looking official, and a ten-question quiz.",
    "order": 8,
    "group": "Officiating",
    "videos": {
@@ -188,7 +188,7 @@
      "poster": "of-signals-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 35
+     "seconds": 37
     },
     "mac": {
      "mp4": "of-signals-mac.mp4",
@@ -196,7 +196,7 @@
      "poster": "of-signals-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 34
+     "seconds": 36
     }
    }
   },
@@ -288,7 +288,7 @@
      "poster": "steps-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 46
+     "seconds": 47
     },
     "iphone": {
      "mp4": "steps-iphone.mp4",
@@ -296,7 +296,7 @@
      "poster": "steps-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 48
+     "seconds": 49
     }
    }
   },
@@ -313,7 +313,7 @@
      "poster": "views-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 32
+     "seconds": 36
     },
     "iphone": {
      "mp4": "views-iphone.mp4",
@@ -338,7 +338,7 @@
      "poster": "stations-pdf-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 39
+     "seconds": 40
     },
     "iphone": {
      "mp4": "stations-pdf-iphone.mp4",
@@ -346,7 +346,7 @@
      "poster": "stations-pdf-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 40
+     "seconds": 41
     }
    }
   },
@@ -363,7 +363,7 @@
      "poster": "share-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 33
+     "seconds": 37
     },
     "iphone": {
      "mp4": "share-iphone.mp4",
@@ -378,7 +378,7 @@
   {
    "id": "sync",
    "title": "Sync between your devices",
-   "blurb": "Keep plans the same on iPhone, iPad and Mac with a free GitHub gist.",
+   "blurb": "Keep plans the same on iPhone, iPad and Mac: iCloud Drive, or GitHub by itself.",
    "order": 18,
    "group": "Drawing and plans (shown in the coach planner)",
    "videos": {
@@ -388,7 +388,7 @@
      "poster": "sync-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 45
+     "seconds": 56
     },
     "iphone": {
      "mp4": "sync-iphone.mp4",
@@ -396,7 +396,7 @@
      "poster": "sync-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 45
+     "seconds": 57
     }
    }
   },
@@ -413,7 +413,7 @@
      "poster": "backup-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 47
+     "seconds": 48
     },
     "iphone": {
      "mp4": "backup-iphone.mp4",
@@ -426,5 +426,5 @@
    }
   }
  ],
- "recorded": "2026-12-22"
+ "recorded": "2026-12-23"
 }

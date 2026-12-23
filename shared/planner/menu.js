@@ -366,7 +366,7 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.22.27',items:()=>{ const own={
+  {v:'2026.12.22.28',items:()=>{ const own={
     basketball:'Whistle, dribbles on hardwood, chest passes and catches, the swish, rim or backboard by where the shot ends, sneaker squeaks on cuts and stops, and the buzzer to end. Write “bounce” in a step’s caption and its pass hits the floor.',
     lacrosse:'Whistle, the cradle rattle, passes and catches, ground ball scoops, a stick check when you dodge past a defender, shots, goalie saves, the post and the net.',
     baseball:'“Play ball!”, the bat, throws, the ball popping into the glove, grounders, footsteps and slides, then “Safe!” or “Out!” by who gets to the base first. Pick a metal or wood bat in ⚙︎ Settings → Playback. The umpire is your device’s voice, so the calls are not in 🎬 videos.',
@@ -375,6 +375,12 @@ export const CHANGES=[
       'In 🟣 Pro you can pick a line’s sound yourself: tap a line, then 🔊 Sound → Start and End. 🎬 Videos include the sounds.']
     :SPORT.id==='soccer'?['🔊 More drill sounds: a side-foot tap on short passes, headers, a driven shot from distance, and the crowd cheering a goal.']
     :SPORT.id==='football'?['🔊 More drill sounds: running steps, a tackle when the ball carrier ends at a defender, and a clang when a kick hits the upright.']:[]; }},
+  {v:'2026.12.22.27',items:()=>[
+    `👆 Double-click a player (double-tap on iPhone and iPad) to open ⋯ More right away, to pick the name from your roster or change the number. You can now type the number there too.`]},
+  {v:'2026.12.22.26',items:()=>[
+    '📋 Add plays while you plan: in a practice, ＋ Add a drill → From the Playbook. That practice is already chosen.',
+    '☑️ Select all: tick every play in a category, or your whole Playbook, in one tap.',
+    '⏱ The window says how many reps your plays make and how long each one gets, and offers more minutes when it is tight.']},
   {v:'2026.12.22.25',only:'hockey',items:()=>[
     '🦓 Three ready-made practices that follow USA Hockey’s Intermediate officials manual: skating and stoppages, lines and teamwork, and penalties and control. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
     '⛸ Three new drills: V and T starts with two ways to stop, Covering the goal line for the referee, and Fights (on the ice, on the boards, two at once).',

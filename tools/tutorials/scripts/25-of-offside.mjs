@@ -7,7 +7,7 @@ export default {
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
-    await t.say('Now the blue line. Open your plans, and tap Offside calls.');
+    await t.say('Now the blue line. Open All plans, and tap Offside calls.');
     await openBar(t);
     await t.js(() => { window.__keepOrder = true; });
     await t.tap('#ofBar [data-v=ofOffside]', { after: 0.1 });
@@ -35,7 +35,7 @@ export default {
     await answer(t, 'Arm down: play on');
     await t.hold(1.2);
     await finishRest(t);
-    await t.say('Twenty-two plays, a new order every time, and a score at the end.');
+    await t.say('The plays come in a new order every time, with a score at the end.');
     await t.tap('#ofCall [data-act=ofNext]', { after: 0.6 });
     await t.hold(1.5);
   },

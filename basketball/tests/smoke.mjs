@@ -13,9 +13,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
-import { sidePanel } from '../../shared/planner/tests/side-panel.mjs';
+import { sidePanel, playsFromPractice } from '../../shared/planner/tests/side-panel.mjs';
 import { drillSounds } from '../../shared/planner/tests/drill-sounds.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
+import { playerMore } from '../../shared/planner/tests/player-more.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the basketball/ folder
@@ -506,6 +507,7 @@ for (const dev of DEVICES) {
   });
 
   await test(D, 'Plans panel: one screen at a time, calendar', async () => { await sidePanel(page, ok); });
+  await test(D, 'Playbook plays from a practice: From the Playbook, categories, Select all, pace', async () => { await playsFromPractice(page, ok); });
 
   await test(D, 'Plans panel: plan ⋯ menu, drag ⋮⋮ to reorder drills, minutes − / ＋', async () => {
     if (!(await page.evaluate(() => matchMedia('(min-width:1100px)').matches || document.querySelector('#drawer').classList.contains('open')))) { await page.click('#btnMenu'); await page.waitForTimeout(350); }
@@ -561,6 +563,11 @@ for (const dev of DEVICES) {
     ok(/Erase everything/.test(asked), 'confirm shown: ' + asked);
     ok(await page.evaluate(() => drill.objects.length + drill.lines.length) > 0, 'Cancel keeps the drawing');
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
+  });
+
+  await test(D, '👆 Double-click a player opens ⋯ More, with the number to type', async () => {
+    await playerMore(page, dev.hasTouch, ok);
+    ok(page.errors.length === 0, page.errors.join('; '));
   });
 
   await test(D, '╱ Line / Free: straight by drag or two taps, freehand as before', async () => {

@@ -113,7 +113,7 @@ cats=[
 ('Play pack','200 ready-made plays across six sports, plus whole playbooks by age. Hockey starts with its own sample plays.',C),
 ('Name, call and tags','Search plays, or filter them by tag.',C),
 ('Flip a play','Make a mirror copy in one tap.',C),
-('Add to practice','Run plays as a practice period. It follows the Playbook when a play changes.',C),
+('Add to practice','Run plays as a practice period, added from the play or from the practice. Select all picks a category or the whole Playbook, and it shows the time each rep gets. It follows the Playbook when a play changes.',C),
 ('Print for game day','Wristband cards, wristband cards with pictures, a call sheet and play sheets.',C),
 ('Routes and blocking','Pick a route from the 0 to 9 route tree, or a blocking call that draws the whole line.',C+S('Football')),
 ]),
