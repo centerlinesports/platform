@@ -153,6 +153,31 @@
    }
   },
   {
+   "id": "plans-panel",
+   "title": "Find your way around plans",
+   "blurb": "All plans, your practice, one drill: one screen at a time.",
+   "order": 8.5,
+   "group": "Planning practice",
+   "videos": {
+    "iphone": {
+     "mp4": "plans-panel-iphone.mp4",
+     "vtt": "plans-panel-iphone.vtt",
+     "poster": "plans-panel-iphone.jpg",
+     "w": 640,
+     "h": 1596,
+     "seconds": 80
+    },
+    "mac": {
+     "mp4": "plans-panel-mac.mp4",
+     "vtt": "plans-panel-mac.vtt",
+     "poster": "plans-panel-mac.jpg",
+     "w": 1440,
+     "h": 1032,
+     "seconds": 78
+    }
+   }
+  },
+  {
    "id": "practice-plan",
    "title": "Build a practice plan",
    "blurb": "Start a plan, add drills from the library, set minutes and the order.",
@@ -356,5 +381,5 @@
    }
   }
  ],
- "recorded": "2026-12-21"
+ "recorded": "2026-12-22"
 }
