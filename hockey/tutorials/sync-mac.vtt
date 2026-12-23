@@ -1,29 +1,33 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:05.974
-Plans save on each device. Sync keeps them the same on your iPhone, iPad and Mac.
+00:00:00.000 --> 00:00:07.926
+Plans save on each device. In Settings, Data and sync, you can keep them the same on your iPhone, iPad and Mac.
 
 2
-00:00:05.974 --> 00:00:13.500
-Your plans are kept, encrypted, in a secret gist on your own free GitHub account. No Center Line account, no cost.
+00:00:07.926 --> 00:00:17.222
+The easy way is under Simple. Save to iCloud Drive puts all your plans in one file. On your other device, tap Open from iCloud Drive.
 
 3
-00:00:13.500 --> 00:00:19.058
-On GitHub, make a token with only Gists, read and write. Paste it here.
+00:00:17.222 --> 00:00:25.126
+Want it to sync by itself? Tap Advanced. Your plans are kept, encrypted, in a secret gist on your own free GitHub account.
 
 4
-00:00:19.058 --> 00:00:21.441
-Tap Turn on sync.
+00:00:25.126 --> 00:00:30.396
+On GitHub, make a token with only Gists, read and write. Paste it here.
 
 5
-00:00:21.441 --> 00:00:28.663
-Now add your other devices. Tap Copy setup link, and send it to yourself with AirDrop, Notes or Messages.
+00:00:30.396 --> 00:00:32.779
+Tap Turn on sync.
 
 6
-00:00:28.663 --> 00:00:35.827
-On the other device, open Settings, Data and sync, paste the link under Setup link, and tap Use setup link.
+00:00:32.779 --> 00:00:39.793
+Now add your other devices. Tap Copy setup link, and send it to yourself with AirDrop, Notes or Messages.
 
 7
-00:00:35.827 --> 00:00:44.729
+00:00:39.793 --> 00:00:46.493
+On the other device, open Settings, Data and sync, paste the link under Setup link, and tap Use setup link.
+
+8
+00:00:46.493 --> 00:00:55.491
 From then on plans sync by themselves: when the app opens, after a change, and every two minutes. Keep the link private: it holds your key.

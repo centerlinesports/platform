@@ -39,7 +39,7 @@
      "poster": "../../hockey/tutorials/level-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 34
+     "seconds": 35
     },
     "iphone": {
      "mp4": "../../hockey/tutorials/level-iphone.mp4",
@@ -47,7 +47,7 @@
      "poster": "../../hockey/tutorials/level-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 34
+     "seconds": 35
     }
    }
   },
@@ -105,7 +105,7 @@
   {
    "id": "lines",
    "title": "Draw runs, passes and shots",
-   "blurb": "The line tools, then change, reshape or delete a line.",
+   "blurb": "The line tools, line widths, then reshape or delete a line.",
    "order": 5,
    "group": "Drawing drills",
    "videos": {
@@ -115,7 +115,7 @@
      "poster": "lines-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 45
+     "seconds": 55
     },
     "mac": {
      "mp4": "lines-mac.mp4",
@@ -123,7 +123,7 @@
      "poster": "lines-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 44
+     "seconds": 54
     }
    }
   },
@@ -140,7 +140,7 @@
      "poster": "steps-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 45
+     "seconds": 51
     },
     "mac": {
      "mp4": "steps-mac.mp4",
@@ -148,7 +148,7 @@
      "poster": "steps-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 42
+     "seconds": 49
     }
    }
   },
@@ -248,7 +248,7 @@
      "poster": "share-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 32
+     "seconds": 36
     }
    }
   },
@@ -281,7 +281,7 @@
   {
    "id": "sync",
    "title": "Sync between your devices",
-   "blurb": "Keep plans the same on iPhone, iPad and Mac with a free GitHub gist.",
+   "blurb": "Keep plans the same on iPhone, iPad and Mac: iCloud Drive, or GitHub by itself.",
    "order": 18,
    "group": "Your plans",
    "shared": "hockey",
@@ -292,7 +292,7 @@
      "poster": "../../hockey/tutorials/sync-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 45
+     "seconds": 56
     },
     "iphone": {
      "mp4": "../../hockey/tutorials/sync-iphone.mp4",
@@ -300,7 +300,7 @@
      "poster": "../../hockey/tutorials/sync-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 45
+     "seconds": 57
     }
    }
   },
@@ -318,7 +318,7 @@
      "poster": "../../hockey/tutorials/backup-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 47
+     "seconds": 48
     },
     "iphone": {
      "mp4": "../../hockey/tutorials/backup-iphone.mp4",
@@ -368,7 +368,7 @@
      "poster": "advanced-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 85
+     "seconds": 103
     },
     "mac": {
      "mp4": "advanced-mac.mp4",
@@ -376,10 +376,10 @@
      "poster": "advanced-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 81
+     "seconds": 100
     }
    }
   }
  ],
- "recorded": "2026-12-22"
+ "recorded": "2026-12-23"
 }

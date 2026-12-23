@@ -1,4 +1,4 @@
-import { skipSplash, setupDrill, RUSH, RUSH_LINES1, openDrawer, closeDrawer, setStep } from './_common.mjs';
+import { skipSplash, setupDrill, RUSH, RUSH_LINES1, toDrill, openRow, closeDrawer, setStep } from './_common.mjs';
 export default {
   id: 'steps', order: 6, group: 'Drawing drills',
   title: 'Steps and captions',
@@ -18,8 +18,8 @@ export default {
     await setStep(t, 3);
     await t.drag([await W(168, 58), await W(188, 45)], 0.6);
     await t.pickTool('select');
-    await t.say(t.phone ? 'Captions say what to watch for in each step. Open the menu, and find Captions under This drill.' : 'Captions say what to watch for in each step. They are under This drill, on the left.');
-    await openDrawer(t);
+    await t.say(t.phone ? 'Captions say what to watch for in each step. Open the menu, tap the arrow on the drill, then Step captions.' : 'Captions say what to watch for in each step. Tap the arrow on the drill, then Step captions.');
+    await toDrill(t); await openRow(t, 'cap');
     await t.type('#capBox [data-cap="1"]', 'Carry wide, drive the middle');
     await t.type('#capBox [data-cap="2"]', 'Pass across, tape to tape');
     await t.type('#capBox [data-cap="3"]', 'Shoot far side');

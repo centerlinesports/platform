@@ -5,6 +5,8 @@
 const SURFACE = { hockey: 'rink', soccer: 'field', football: 'field', basketball: 'court', lacrosse: 'field', baseball: 'field', volleyball: 'court' };
 const PLAYERS = { hockey: ['skater', 'skaters', 'skate'] };
 
+import { addMenu } from './_common.mjs';
+
 export default {
   id: 'create-drill', order: 1, group: 'Getting started',
   title: 'Create a drill and play it',
@@ -24,6 +26,7 @@ export default {
     if (await t.js(() => !!(G.plan && G.plan.book))) {
       if (t.phone) await t.tap('[data-act=drawerOpen]', { after: 0.5 });
       await t.tap('#drawer [data-act=pbTab][data-v=prac]:visible', { after: 0.5 });
+      await t.tap('#planList .pitem >> nth=0', { after: 0.5 });
       if (t.phone) await t.tap(await t.page.evaluate(() => { const d = document.querySelector('#drawer').getBoundingClientRect(); return { x: (d.right + innerWidth) / 2, y: innerHeight / 2 }; }), { after: 0.4 });
     }
 
@@ -31,8 +34,8 @@ export default {
       await t.say('Tap the menu button to open your practice.');
       await t.tap('[data-act=drawerOpen]', { after: 0.5 });
     }
-    await t.say('Under Drills, tap plus Drill. A new, empty drill opens.');
-    await t.tap('[data-act=addDrill]', { after: 0.5 });
+    await t.say('Tap Add a drill, then Draw a new one. A new, empty drill opens.');
+    await addMenu(t, 'addDrill');
 
     await t.say('Give it a name.');
     await t.type('#dName', 'Breakout pass');
