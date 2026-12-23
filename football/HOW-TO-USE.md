@@ -396,7 +396,8 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
-- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, **Copy**, **Duplicate** and **Delete**. Football's **↗ Route** and **🧱 Blocking** sit in the bar on a Mac or iPad, and in **⋯ More** on a narrow iPhone. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, the **Number** (type it, or use − / +), **Copy**, **Duplicate** and **Delete**. Football's **↗ Route** and **🧱 Blocking** sit in the bar on a Mac or iPad, and in **⋯ More** on a narrow iPhone. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- **Faster: double-click a player** (Mac) or **double-tap** (iPhone/iPad) to open **⋯ More** right away and pick the name or type the number. It works with **Select**, and with the **Player** tool on a player you just placed.
 - Player: role, team, number
 - Goalpost: **⟲ / ⟳ Rotate** (45° steps)
 - All objects: **Duplicate**, **Delete**
@@ -555,7 +556,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 
 ### 🔊 Drill sounds
 
-Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), pads popping on blocks, the boot on kicks, and the whistle when the play ends.
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), running steps, pads popping on blocks, a tackle when the ball carrier's line ends at a defender (not in flag), the boot on kicks and a clang when a kick ends at an upright, and the whistle when the play ends.
 
 **⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play (switch off the snap count if you like), and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound). On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except “Set… hut!”, which the device speaks.
 

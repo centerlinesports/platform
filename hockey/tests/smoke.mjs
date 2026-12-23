@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
 import { sidePanel, playsFromPractice } from '../../shared/planner/tests/side-panel.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
+import { playerMore } from '../../shared/planner/tests/player-more.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the hockey/ folder
@@ -402,7 +403,12 @@ for (const dev of DEVICES) {
       G.drill = keep; return out; });
     ok(!bad.length, 'lines with nothing to move: ' + bad.join(', '));
     const info = await page.evaluate(() => ({ n: STARTER_PACK.length, ids: new Set(STARTER_PACK.map(e => e.id)).size, mins: STARTER_PLANS.map(t => t.drills.reduce((a, d) => a + d.minutes, 0)) }));
-    ok(info.n >= 20 && info.ids === info.n, JSON.stringify(info));
+    ok(info.n === 52 && info.ids === info.n, JSON.stringify(info));
+    // USA Hockey rule 604: no body checking at 12U and below, girls'/women's or non-check adult. Those drills say so and are never picked for the coach.
+    const chk = await page.evaluate(() => { const b = STARTER_PACK.filter(e => e.tags.includes('Body checking')); return { n: b.length, ages: [...new Set(b.flatMap(e => e.tags.filter(t => /^U\d|Adult/.test(t))))].sort().join(), said: b.every(e => /^Body-checking hockey only/.test(e.drill.notes) && e.noAuto), rest: STARTER_PACK.every(e => e.tags.includes('Body checking') || !e.noAuto) }; });
+    ok(chk.n === 2 && chk.ages === 'U14,U16+' && chk.said && chk.rest, JSON.stringify(chk));
+    const carry = await page.evaluate(() => { const keep = G.drill, out = []; for (const e of STARTER_PACK) { G.drill = clone(e.drill); buildTimeline().forEach((st, i) => st.tracks.forEach(t => { if (t.l.kind === 'carry' && !t.puck) out.push(e.id + ' step ' + (i + 1)); })); } G.drill = keep; return out; });
+    ok(!carry.length, 'carries with no puck: ' + carry.join(', '));
     const was = await page.evaluate(() => ({ plan: plan.id, drill: drill.id }));
     ok(JSON.stringify(info.mins) === '[45,60,60,75,75,60]', 'practice lengths ' + info.mins);
     await page.evaluate(() => openLibrary());
@@ -944,6 +950,11 @@ for (const dev of DEVICES) {
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
   });
 
+  await test(D, '👆 Double-click a player opens ⋯ More, with the number to type', async () => {
+    await playerMore(page, dev.hasTouch, ok);
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
   await test(D, '╱ Line / Free: straight by drag or two taps, freehand as before', async () => {
     await lineShape(page, ok);
     ok(page.errors.length === 0, page.errors.join('; '));
@@ -1401,6 +1412,12 @@ for (const dev of DEVICES) {
         await new Promise(r => setTimeout(r, 60)); out[id] = log.length; }
       Object.assign(SOUNDS, keep); G.settings.sound = false; animReset(); return out; });
     ok(JSON.stringify(wh) === JSON.stringify({ 'oc-ic1': 1, 'oc-ic2': 0, 'oc-of2': 1, 'oc-of8': 0, 'of-goalline': 1, 'of-3faceoff': 1, 'of-icing': 1, 'of-noicing': 0, 'of-penalty': 1 }), 'one whistle: ' + JSON.stringify(wh));
+    // Offside: the whistle, and the question, come as the puck gets over the blue line, not after it.
+    const os = await p.evaluate(() => { const late = [], X = 125.5, D = [...OFFICIAL_DRILLS, ...CALL_DRILLS], keep = [G.drill, G.A, G.frame], at = (si, t, id) => { Object.assign(G.A, { si, t }); computeFrame(); return G.frame.pos[id].x; };
+      for (const id of ['os2-offside', 'os3-offside', 'os4-offside', 'of-2intent']) { G.drill = clone(D.find(e => e.id === id).drill); animReset(true); animPlay(); animPause(); const k = G.drill.objects.find(o => o.type === 'puck').id; const e = stepEvents(G.A.steps, 1).find(x => x.name === 'refTweet'); const x = e && at(1, e.t, k); if (!e || x < X || x > X + 5) late.push([id, x]); Object.assign(G.A, { si: 2, t: .5 }); animDraw(); if (!document.querySelector('#ofArms path')) late.push([id, 'no point']); }
+      for (const id of ['oc-of2', 'oc-of11', 'oc-of16', 'oc-of18']) { const e = D.find(e => e.id === id); G.drill = clone(e.drill); animReset(true); animPlay(); animPause(); const k = G.drill.objects.find(o => o.type === 'puck').id, s = ofStopAt(G.drill.calls[0]), x = s && at(...s, k); if (!s || x < X || x > X + 5) late.push([id, x]); }
+      animReset(true); G.drill = keep[0]; renderAll(); return late; });
+    ok(!os.length, 'offside: whistle and question as the puck gets over the line: ' + JSON.stringify(os));
     // 👁 Show me the call: every play the officials act out runs to its end with one whistle at most. A made-up clock, so it takes seconds.
     const q = await p.context().newPage(), qe = []; q.on('pageerror', e => qe.push(e.message)); await q.goto(APP + '?officials'); await q.waitForFunction(() => typeof plan !== 'undefined' && plan);
     const acts = await q.evaluate(() => { document.querySelector('#splash')?.remove(); Object.assign(G.settings, { ofMode: 'show', ofView: 'flat', sound: false });
@@ -1446,19 +1463,30 @@ for (const dev of DEVICES) {
     const want = ['oe-1', 'oe-2', 'oe-8', 'oe-9'].flatMap((id, i) => [0, 1, null].map(p => `${id} play,true,${i % 2 ? 'true,false' : 'false,true'},${p === i % 2},${p == null ? 'none' : p === i % 2 ? 'ok' : 'no'}`));
     ok(live.join() === want.join(), 'offside stops the play: ' + live.filter((x, i) => x !== want[i]).join(' | '));
     ok(eyes.n === 29 && eyes.sum === 0 && !eyes.bad.length, 'official’s eyes: ' + JSON.stringify(eyes));
-    await q.close(); ok(acts.n === 228 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    await q.close(); ok(acts.n === 242 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
     // A link to one Official's eyes play opens that play alone, brings a plan saved with older plays up to date, and an unknown name still opens the page.
     const lk = await browser.newContext(), lp = await lk.newPage(), one = []; for (const [i, k] of ['rush-over-the-line-1', 'race-to-the-net-4', 'no-such-play'].entries()) {
       await lp.goto(p.url().split('?')[0].split('#')[0] + '?officials&eyes=' + k); await lp.waitForFunction(i => window.OFQ && (i > 1 ? document.querySelector('#toast')?.textContent.includes('isn') : OFQ.run?.one), i, { timeout: 15000 }).catch(() => {});
       one.push(await lp.evaluate(() => [OFQ.run ? drill.name : '-', OFQ.run ? OFQ.run.order.length : 0, G.db.plans.filter(x => x.ofTrain === 'ofEyes').length, plan.drills.length].join())); if (!i) await lp.evaluate(() => { plan.drills.splice(0, 5); plan.ofV = 1; return saveNow(); }); if (!i) await lp.waitForTimeout(800); }
     await lk.close(); const slugs = await p.evaluate(() => new Set(EYE_PLAYS.map(e => ofSlug(e.drill.name))).size);
     ok(slugs === 29 && one[0] === 'Rush over the line 1,1,1,29' && one[1] === 'Race to the net 4,1,1,29' && one[2].startsWith('-,0,1,'), 'link to one play: ' + one.join(' | ') + ' ' + slugs);
+    // The 3D / Flat switch over a play and the view buttons at the bottom always agree, whichever one is tapped. Long side and Short side are not 3D.
+    const sw = await p.evaluate(async () => { const keep = [G.settings.ofMode, G.settings.ofView, G.drill, G.cam], bad = [], all = q => [...document.querySelectorAll(q)];
+      Object.assign(G.settings, { ofMode: 'show', ofView: 'flat' }); ACT.cam({ dataset: { v: 'flat' }, quiet: true }); G.drill = clone(CALL_DRILLS.find(e => e.id === 'oc-of2').drill); resetEditor(); renderAll(); animReset(true); animPlay(); await new Promise(r => setTimeout(r, 300)); animPause();
+      const see = (n, top, cam) => { const t = [...new Set(all('[data-act=ofView]').filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.v))].join(), b = all('#camSeg .on').map(x => x.dataset.v).join(); if (t !== top || b !== cam || G.cam !== cam || G.settings.ofView !== top) bad.push([n, t, b, G.cam, G.settings.ofView]); };
+      see('start', 'flat', 'flat');
+      if (document.createElement('canvas').getContext('webgl')) {
+        for (const v of ['3d', 'long', '3d', 'short', '3d', 'flat']) { all(`#camSeg [data-v="${v}"]`)[0].click(); see('bottom ' + v, v === '3d' ? '3d' : 'flat', v); if (!!document.querySelector('#ofCall .ofsig') === (v === '3d')) bad.push('signal ' + v); }
+        for (const v of ['3d', 'flat']) { all(`[data-act=ofView][data-v="${v}"]`)[0].click(); see('top ' + v, v, v); }
+      }
+      animReset(true); G.settings.ofMode = keep[0]; G.settings.ofView = keep[1]; G.drill = keep[2]; ACT.cam({ dataset: { v: keep[3] }, quiet: true }); resetEditor(); renderAll(); return bad; });
+    ok(!sw.length, 'the 3D / Flat switch and the view buttons agree: ' + JSON.stringify(sw));
     // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
     const man = await p.evaluate(() => { const all = [...OFFICIAL_DRILLS, ...CALL_DRILLS], bad = [];
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }
         if (t.manual) { const m = d.reduce((n, e) => n + e.drill.minutes, 0); if (m < 45 || m > 60) bad.push(t.id + ' ' + m + ' min'); const lv = x => OF_LEVELS.findIndex(l => x.includes(l)); for (const e of d) if (lv(e.tags) > OF_LEVELS.indexOf(t.manual) && e.id !== 'of-boards') bad.push(t.id + ' ' + e.id + ' ' + e.tags); } }
       return { bad, n: OFFICIAL_PLANS.filter(t => t.manual).length, calls: OFFICIAL_PLANS.find(t => t.id === 'ofBasicCalls').drills.length }; });
-    ok(!man.bad.length && man.n === 11 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
+    ok(!man.bad.length && man.n === 11 && man.calls === 50, 'plans by manual: ' + JSON.stringify(man));
     // ＋ New plan (offpick.js): every plan has one button, Make the call starts folded, folding is remembered, and 📘 Practices by manual opens it at the manuals.
     const pick = await p.evaluate(() => { const m = document.querySelector('#modal'), q = s => [...m.querySelectorAll(s)], shut = () => ['ice', 'man', 'call'].map(s => +(m.querySelector(`#pp-${s}`).lastElementChild.hidden)).join(''); ACT.newPlanMenu();
       const seen = q('[data-act=ofPlan]').map(b => b.dataset.v), all = seen.length === OFFICIAL_PLANS.length && new Set(seen).size === seen.length, first = shut(); q('[data-act=planFold]').forEach(b => b.click());
@@ -1469,7 +1497,25 @@ for (const dev of DEVICES) {
     // The USA Hockey manual each drill comes from is one of its tags; the pre-game checklist keeps its ticks; a center sent out of a face-off hears it once.
     const ex = await p.evaluate(() => { const bad = [], all = [...OFFICIAL_DRILLS, ...CALL_DRILLS]; for (const e of all) if (e.tags.filter(t => OF_LEVELS.includes(t)).length !== 1) bad.push(e.id); for (const l of OF_LEVELS) if (!all.some(e => e.tags.includes(l))) bad.push(l);
       ACT.pgOpen(); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPregame).join() !== 'kit' || !/^1 of 15/.test(document.querySelector('#pgN').textContent)) bad.push('tick'); ACT.pgOpen(); if (document.querySelector('.pgi').getAttribute('aria-checked') !== 'true') bad.push('kept'); ACT.pgClear(); if (document.querySelector('.pgi[aria-checked=true]')) bad.push('clear'); closeModal();
+      ACT.pgOpen({ dataset: { v: 'post' } }); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPostgame).join() !== 'apart' || Object.keys(G.settings.ofPregame).length || !/^1 of 18/.test(document.querySelector('#pgN').textContent)) bad.push('after the game'); document.querySelector('[data-act=pgClear]').click(); if (document.querySelector('.pgi[aria-checked=true]') || !/After/.test(document.querySelector('#modal h3').textContent)) bad.push('clear after'); closeModal();
       const q = OF_QUIZ.flatMap(x => x[2]); if (OF_QUIZ.some(x => x[2].length < 10) || q.some(x => x.length !== 5 || x[2].includes(x[1])) || new Set(q.map(x => x[0])).size !== q.length) bad.push('quiz'); return bad; }); ok(!ex.length, 'manual tags, checklist, quiz: ' + ex);
+    // 📖 ✋ Both quizzes: lettered choices, the keys, practice (told right away) and test (told at the end, a choice can be changed).
+    const qz = await p.evaluate(() => { const bad = [], $$ = s => [...document.querySelectorAll('#modal ' + s)], key = (k, o) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, ...o })), best = G.settings.ofQuiz; G.settings.ofQuiz = {};
+      const cur = () => QZ.s.qs[QZ.s.i], L = k => 'ABCD'[k];
+      G.settings.ofQuizTest = false; ACT.rqOpen(); ACT.rqGo({ dataset: { v: '0' } });
+      for (let i = 0; i < 10; i++) { const q = cur(), n = q.opts.length; if ($$('.qzo i').map(x => x.textContent).join('') !== 'ABCD'.slice(0, n) || $$('.qzbar .on').length !== i + 1 || $$('.qzbar i').length !== 10) bad.push('letters ' + i);
+        if (new Set($$('.qzo .btn').map(b => b.getBoundingClientRect().top)).size !== n) bad.push('not one per line'); key('Enter'); if (QZ.s.i !== i) bad.push('went on unanswered'); key('a', { metaKey: true }); if (QZ.s.done) bad.push('⌘A chose');
+        const k = i ? q.ans : (q.ans + 1) % n; key(i % 2 ? L(k) : L(k).toLowerCase()); key(L((k + 1) % n)); if (QZ.s.picks[i] !== k) bad.push('changed after the answer');
+        const r = document.querySelector('#qzR').textContent; if (!r.startsWith(i ? `✓ Right, ${L(k)}.` : `✗ The answer is ${L(q.ans)}.`) || !r.includes(q.why) || $$('.qzo .ok i')[0].textContent !== '✓' || $$('.qzo .no').length !== (i ? 0 : 1)) bad.push('told ' + r); key('Enter'); }
+      if (!/9 of 10 right/.test(modal.textContent) || $$('.qzv').length !== 1 || !$$('[data-act=rqMiss]').length || Object.values(G.settings.ofQuiz)[0] !== 9) bad.push('practice score');
+      ACT.rqMiss(); if (QZ.s.qs.length !== 1) bad.push('missed'); closeModal(); key('a'); if (QZ.s && QZ.s.done) bad.push('a key chose with the window closed');
+      ACT.rqOpen(); document.querySelector('[data-act=rqMode][data-v="1"]').click(); if (!G.settings.ofQuizTest) bad.push('test not kept'); ACT.rqGo({ dataset: { v: 'all' } });
+      for (let i = 0; i < 10; i++) { const q = cur(), n = q.opts.length; key(L((q.ans + 1) % n)); if (i) $$('.qzo .btn')[q.ans].click(); if ($$('.qzo .ok,.qzo .no').length || $$('.qzo [aria-pressed=true]').length !== 1 || /Right|answer is/.test(document.querySelector('#qzR').textContent)) bad.push('test tells'); key('Enter'); }
+      if (!/9 of 10 right/.test(modal.textContent) || $$('.qzv').length !== 10) bad.push('test score');
+      for (const v of ['', 'test']) { ACT.ofSignals(); $$('[data-act=sgQuiz]')[v ? 1 : 0].click(); for (let i = 0; i < 10; i++) { if (!$$('.qzq sg-clip').length) bad.push('no clip'); key(L(cur().ans)); key('Enter'); } if (!/10 of 10 right/.test(modal.textContent) || $$('.qzv').length !== (v ? 10 : 0)) bad.push('signals ' + v); }
+      for (const test of [false, true]) { const log = []; qzStart({ icon: '', test, qs: [{ item: 'x', text: 'Q', right: 'r', wrong: ['w', 'v'], why: '' }], answered: (i, ok) => log.push(i + ok), over: () => '' }); const a = cur().ans; key(L((a + 1) % 3)); key(L(a)); key('Enter'); if (log.join() !== (test ? 'xtrue' : 'xfalse')) bad.push('answered ' + test + log); }
+      G.settings.ofQuiz = best; G.settings.ofQuizTest = false; closeModal(); return bad; });
+    ok(!qz.length, 'quizzes: ' + qz.slice(0, 5));
     // 🔗 A shared play: the questions go along only when asked for, and somebody else's text comes out clean.
     const sh = await p.evaluate(async () => { const bad = []; for (const e of CALL_DRILLS) { const w = await readDrillCode(await drillLink(e.drill, true)), o = await readDrillCode(await drillLink(e.drill)); if (JSON.stringify(w.calls) !== JSON.stringify(e.drill.calls) || o.calls) bad.push(e.id); }
       const d = clone(CALL_DRILLS[0].drill); d.calls = [{ after: 1, q: '<img src=x>', opts: ['A"', 'B'], ans: 1, why: '', sig: 'x', show: 'pen' }]; const c = (await readDrillCode(await drillLink(d, true))).calls[0]; if (/[<>"]/.test(c.q + c.opts) || c.show || c.sig || c.ans !== 1) bad.push('clean');
@@ -1482,6 +1528,62 @@ for (const dev of DEVICES) {
     await p.goto(APP); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
     ok(await p.evaluate(t => plan.id === t && document.querySelector('#ofBar').hidden && !document.body.classList.contains('offmode'), team), 'the coach’s address opens the team plan');
     ok(await p.evaluate(m => { const el = [...document.querySelectorAll('#planList .pitem')].find(e => e.dataset.id === m); return db.plans.some(x => x.id === m) && (!el || el.hidden); }, mine), 'officials’ plans are kept but not listed there');
+    ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
+  });
+
+  await test(D, '📈 My progress and 📓 Game log: answers count by subject, missed plays come back, games are kept, both go into backups and sync', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const p = await openApp(ctx, APP + '?officials');
+    ok(await p.evaluate(() => [...opAll().values()].every(x => ofSubjName(x.subj)) && [...opAll().values()].filter(x => x.kind === 'play').every(x => x.id.includes('#') || ofPlayId({ q: x.q, why: x.why }) === x.ref)), 'every question has a subject, every play is recognized in a plan');
+    ok(await p.evaluate(() => { G.ofScore({ mode: 'mixed', id: 'oc-of3.2', ok: true }); G.ofScore({ mode: 'tough', id: 'co-boil.2', ok: false, subject: 'Managing the game' }); const a = OPS.all().map(x => x.id).join(); OPS.save([]); return a === 'p:oc-of3#1,t:co-boil.2'; }), 'answers from Mixed game and Tough moments land on the right question');
+    await p.evaluate(() => { OFP_RUN.play(['oc-of4'], 'Delayed offside'); speedMul = 8; });
+    const asked = () => p.waitForFunction(() => OFQ.cur && OFQ.cur.pick == null, null, { timeout: 15000 });
+    const pick = right => p.evaluate(r => { const a = OFQ.cur.c.ans; ACT.ofAns({ dataset: { v: String(r ? a : 1 - a) } }); }, right);
+    const rec = () => p.evaluate(() => { const r = OPS.all().find(x => x.id === 'p:oc-of4'); return r && [r.n, r.r, r.f, r.k].join(); });
+    await asked(); await pick(false); ok(await rec() === '1,0,0,0', 'a miss is recorded');
+    await p.click('#ofCall [data-act=ofAgain]'); await asked(); await pick(true); ok(await rec() === '1,0,0,0', 'watched again: not counted');
+    await p.evaluate(() => { ofClose(); ACT.opOpen(); }); ok(/Delayed offside/.test(await p.textContent('#modal .opw')), 'listed to work on');
+    await p.click('#modal .opw [data-act=opGo]'); ok(await p.evaluate(() => plan.drills.length === 5 && db.plans.filter(x => x.ofTrain === 'ofMine').length === 1), 'five plays, in the one practice plan');
+    await p.evaluate(() => { const R = OFQ.run, d = plan.drills.find(d => ofPlayId(d.calls[0]) === 'oc-of4'); R.order = [d.id]; R.i = 0; ACT.ofMissed({ dataset: { id: d.id } }); }); await asked(); await pick(true); ok(await rec() === '2,1,0,1', 'right the next time');
+    await p.evaluate(() => { ofClose(); ACT.rqGo({ dataset: { v: '2' } }); for (let i = 0; i < 10; i++) { ACT.qzPick({ dataset: { v: '0' } }); ACT.qzNext(); } ACT.sgQuiz({ dataset: { v: 'test' } }); for (let i = 0; i < 10; i++) { ACT.qzPick({ dataset: { v: '0' } }); ACT.qzNext(); } });
+    ok(await p.evaluate(() => { const n = c => OPS.all().filter(x => x.id[0] === c).length; return n('q') === 10 && n('s') === 10; }), 'both quizzes count, practice and test');
+    await p.evaluate(() => ACT.glOpen()); await p.click('.glnew'); await p.selectOption('[data-gl=level]', '14U'); await p.click('[data-k=role][data-v=Linesman]'); await p.fill('[data-gl=partners]', 'Sam <b>R'); await p.fill('[data-gl=work]', 'Tag-ups'); await p.selectOption('#glAdd', 'icing');
+    await p.mouse.click(4, 4); await p.evaluate(() => ACT.glOpen()); await p.click('.glnew'); ok(await p.inputValue('[data-gl=work]') === 'Tag-ups', 'closed by accident: nothing lost');
+    await p.click('[data-act=glSave]'); ok(/14U.*Linesman.*Sam <b>R.*Tag-ups.*Practice: Icing/s.test(await p.textContent('.gll')) && !(await p.$('.gll b b')), 'the game is listed, typed text stays text'); ok(await p.evaluate(() => ofWeak().some(s => s.id === 'icing' && s.games === 1)), 'its subject goes to My progress');
+    const back = await p.evaluate(async () => { const d = {}, n = () => [GLS.all().length, OPS.all().length].join(), was = n(); for (const f of G.hooks.backup) f(d); GLS.save([]); OPS.save([]); for (const f of G.hooks.restore) f(JSON.parse(JSON.stringify(d))); const file = n(); for (const f of G.hooks.restore) f({ ofGames: 'x', ofAnswers: [null, { id: '<i>' }] });
+      const code = gsNewCode(); await syncSetupCode(code, true); syncOff(); GLS.save([]); OPS.save([]); await syncSetupCode(code, false); const synced = n(); GLS.del(GLS.all()[0].id); await syncNow(false); await syncNow(false); const gone = GLS.all().length; syncOff(); return [was, file, synced, gone]; });
+    ok(back[0] === '1,21' && back[1] === back[0] && back[2] === back[0] && back[3] === 0, 'backup and sync: ' + back);
+    await p.evaluate(() => ACT.pgOpen({ dataset: { v: 'post' } })); await p.click('#modal [data-act=glEdit]'); ok(await p.$('[data-gl=work]'), 'the after-the-game checklist opens a new game'); await p.evaluate(() => ACT.pgOpen()); ok(!(await p.$('#modal [data-act=glEdit]')), 'not on the pre-game one');
+    await p.setViewportSize({ width: 320, height: 568 }); for (const a of ['opOpen', 'glOpen', 'glEdit']) { await p.evaluate(a => ACT[a](), a); ok(await p.evaluate(() => { const m = document.querySelector('.mcard'); return m.scrollWidth <= m.clientWidth; }), a + ' fits a small phone'); }
+    ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
+  });
+
+  await test(D, '🎲 🗣 ⏱ Mixed game, tough moments and the penalty clock: right answers, scored once, your own plan comes back', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' }); const p = await openApp(ctx, APP + '?officials');
+    // Every penalty clock answer that can be worked out is what the rules in penbox.js give.
+    const pc = await p.evaluate(() => { const bad = []; for (const it of PEN_CLOCK) { const { ev, chk, to, wrong, right } = it.steps[0], S = pbAt(ev, ev.length, pbSec(ev.at(-1).t)), L = S.log.at(-1) || {};
+      const got = { end: L.end, tie: L.tie, wiped: L.wiped, ice: '' + pbSkaters(S.A) + pbSkaters(S.B), box: ['A', 'B'].map(k => pbBox(S[k]).map(x => x.no).join(' ')) };
+      for (const k in chk) if (k !== 'skip' && JSON.stringify(got[k]) !== JSON.stringify(chk[k])) bad.push(it.id + ' ' + k); if (pbSec(to) >= pbSec(ev.at(-1).t)) bad.push(it.id + ' to'); if (wrong.includes(right)) bad.push(it.id + ' twice'); }
+      for (const [L, G2] of [[PEN_CLOCK, PEN_GROUPS], [TOUGH, TOUGH_GROUPS]]) if (new Set(L.map(i => i.id)).size !== L.length || G2.some(g => !L.some(i => i.g === g[0])) || L.some(i => !G2.some(g => g[0] === i.g))) bad.push('ids');
+      for (const i of TOUGH) for (const s of i.steps) if (!(s.who && s.q && s.why && s.src && s.wrong.length === 3 && s.wrong.every(w => w.length === 2 && w[0] !== s.right))) bad.push(i.id); return [PEN_CLOCK.length, TOUGH.length, ...bad].join(); });
+    ok(pc === '39,33', 'questions: ' + pc);
+    const run = await p.evaluate(() => { const bad = [], log = window.LOG = []; const real = G.ofScore; G.ofScore = x => { log.push(x); if (real(x) === false) bad.push('not counted ' + x.id); }; PcBoard.still = true;
+      for (const [act, items] of [['tough', TOUGH], ['clock', PEN_CLOCK]]) { ACT[act + 'Open'](); if (document.querySelectorAll(`#modal [data-act=${act}Go]`).length < 5) bad.push('groups'); log.length = 0; document.querySelector(`#modal [data-act=${act}Go]`).click(); const n = QZ.s.qs.length;
+        for (let i = 0; i < n; i++) { const q = QZ.s.qs[i], k = i ? q.ans : (q.ans + 1) % q.opts.length; ACT.qzPick({ dataset: { v: String(k) } }); if (!document.querySelector('#qzR').textContent.includes(q.why)) bad.push('why'); if (act === 'tough' && !i && !q.why.startsWith(q.item[0].steps[0].wrong.find(w => w[0] === q.opts[k])[1])) bad.push('why not'); ACT.qzNext(); }
+        const sub = act === 'tough' ? 'Managing the game' : 'Penalty clock'; if (n < 10 || log.length !== n || log.filter(x => x.ok).length !== n - 1 || log.some(x => x.mode !== act || x.subject !== sub || !items.some(i => i.id === x.id.split('.')[0]))) bad.push(act + ' reports');
+        if (G.settings.ofBest[act + ':all'].join() !== [n - 1, n].join() || !document.querySelector(`#modal [data-act=${act}Miss]`)) bad.push(act + ' best'); closeModal(); } return bad; });
+    ok(!run.length, 'trainers: ' + run);
+    // The mix: ages kept apart, no play twice, never one kind three times running, the clock always down, nothing that names the subject.
+    const mix = await p.evaluate(() => { const bad = []; for (let t = 0; t < 60; t++) for (const age of ['12U', 'HS']) { const e = mxPick(15, age), k = e.map(x => x.id.slice(3, 5)), T = mxTimes(15, 900); if (new Set(e).size !== 15) bad.push('twice'); if (k.some((x, i) => x === k[i + 1] && x === k[i + 2])) bad.push('three'); if (T.some((x, i) => x <= (T[i + 1] ?? 0)) || T[0] >= 900) bad.push('clock'); if (e.some(x => (age === 'HS' ? /12U|12 & under/ : /High school/).test(x.drill.calls[0].q))) bad.push('age'); } return [...new Set(bad)]; });
+    ok(!mix.length, 'mix: ' + mix);
+    const own = await p.evaluate(() => { LOG.length = 0; G.settings.ofMode = 'show'; ACT.mxGo({ dataset: { v: 'short' } }); const id = plan.id; ACT.mxDrop(); speedMul = 6; return [id, db.plans.length]; });
+    for (let i = 0; i < 8; i++) for (let more = true; more;) { await p.waitForFunction(() => OFQ.cur && OFQ.cur.pick == null, null, { timeout: 20000 });
+      more = await p.evaluate(i => { const c = OFQ.cur.c; if (!document.querySelector('#ofCall [data-act=ofAns]')) ACT.ofList(); if (!/Play \d of 8/.test(document.querySelector('#ofCall').textContent) || G.drill.name !== `Play ${i + 1}`) throw new Error('head'); ACT.ofAns({ dataset: { v: String(i ? c.ans : (+c.ans + 1) % c.opts.length) } }); const b = document.querySelector('#ofCall .pri'); ACT[b.dataset.act](b); return b.dataset.act === 'ofMore'; }, i); }
+    const end = await p.evaluate(([id, n]) => { const m = LOG.every(x => x.mode === 'mixed' && CALL_DRILLS.some(e => e.id === x.id.split('.')[0])), out = [plan.id === id, db.plans.length === n, m, new Set(LOG.map(x => x.id)).size === LOG.length, document.querySelector('#modal h3').textContent.includes(`${LOG.filter(x => x.ok).length} of ${LOG.length} right`)]; document.querySelector('#modal [data-act=mxSee]').click(); out.push(!/^Play /.test(G.drill.name)); animReset(); return out.join(); }, own);
+    ok(end === 'true,true,true,true,true,true', 'game over: ' + end);
+    const rec = await p.evaluate(() => { const a = OPS.all(), n = c => a.filter(x => x.id[0] === c), pl = [...new Set(LOG.map(x => x.id))]; return n('p').length === pl.length && n('p').every(x => x.n === 1) && n('t').every(x => x.s === 'manage') && n('t').length >= 10 && n('c').length === 10 && n('c').every(x => x.s === 'clock'); });
+    ok(rec, 'all three are in My progress, once');
+    await p.waitForSelector('#modal [data-act=mxSee]'); ok(await p.evaluate(id => plan.id === id, own[0]), 'back after watching one again');
+    await p.evaluate(() => { ACT.mxGo({ dataset: { v: 'short' } }); ACT.mxDrop(); }); await p.evaluate(() => animReset()); await p.waitForTimeout(50); ok(await p.evaluate(id => plan.id === id && !OFQ.run, own[0]), 'Stop leaves the game');
     ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
   });
 
@@ -1498,7 +1600,7 @@ for (const dev of DEVICES) {
     }
     await p.evaluate(() => { document.querySelector('sg-clip').v?.onerror(); }); ok(await p.evaluate(() => !!document.querySelector('sg-clip.flat .sgsvg')), 'flat figure when a clip fails');
     if (!SOURCE) { // the unbuilt modules have no offline worker
-      ok(await p.evaluate(async () => { for (let i = 0; i < 60; i++) { if ((await Promise.all(SIGNALS.map(s => caches.match(sgUrl(s.id))))).every(Boolean)) return true; await new Promise(r => setTimeout(r, 500)); } }), 'all clips are kept');
+      ok(await p.evaluate(async () => { for (let i = 0; i < 60; i++) { if ((await Promise.all(Object.keys(SIG_ARROWS).map(id => caches.match(sgUrl(id))))).every(Boolean)) return true; await new Promise(r => setTimeout(r, 500)); } }), 'all clips are kept');
       await ctx.setOffline(true); await p.reload(); await p.waitForFunction(() => typeof plan !== 'undefined' && plan && navigator.serviceWorker.controller);
       const off = await p.evaluate(async () => [document.title, await sgLoad('match').then(u => u.slice(0, 5))]); ok(off.join() === 'Hockey Officiating,blob:', 'opens and has the clips offline: ' + off);
     }
@@ -1770,6 +1872,39 @@ for (const dev of DEVICES) {
       animInit(); const st = A.steps[0]; return { dur: st.dur, a: at(1), b: at(st.dur) }; });
     ok(Math.abs(r.dur - 2.6) < .01 && r.a.y === 33.5 && Math.abs(r.b.y - 42.5) < .01, JSON.stringify(r));
     ok(await p.evaluate(() => KIND.drop && SPORT.proTools.includes('drop')), 'Faceoff is a Pro line tool');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '📚 Play pack: every play runs and stays onside, sets by age, a coach\'s own plays stay as they are', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    const info = await p.evaluate(() => { const bad = [], keep = G.drill;
+      for (const e of [...PLAYBOOK.pack, ...PLAYBOOK.samples().map(d => ({ id: d.name, drill: d }))]) { G.drill = clone(e.drill); const steps = buildTimeline(), puck = G.drill.objects.find(o => o.type === 'puck'); let was = null;
+        for (const [i, st] of steps.entries()) { for (const t of st.tracks) if (!t.actor) bad.push(`${e.id} step ${i + 1} ${t.l.kind}: nothing to move`);
+          // Offside: when the puck crosses a blue line, no attacker is over it already.
+          for (let t = 0; t <= st.dur; t += .1) { G.A = { steps, si: i, t }; computeFrame(); const pos = G.frame.pos, x = pos[puck.id].x;
+            for (const [line, dir, team] of [[125.5, 1, 'A'], [74.5, -1, 'B']]) if (was !== null && (was - line) * dir <= 0 && (x - line) * dir > 0) for (const o of G.drill.objects) if (o.type === 'player' && o.team === team && o.role !== 'G' && (pos[o.id].x - line) * dir > 1) bad.push(`${e.id} step ${i + 1}: ${o.role}${o.num || ''} offside`);
+            was = x; } } }
+      G.A = null; G.frame = null; G.drill = keep; const P = PLAYBOOK.pack;
+      return { bad, n: P.length, ids: new Set(P.map(e => e.id)).size, forms: PLAYBOOK.formations.length, formIds: new Set(PLAYBOOK.formations.map(f => f.id)).size, books: PLAYBOOK.books.map(b => b.plays.length), ok: PLAYBOOK.books.every(b => new Set(b.plays).size === b.plays.length && b.plays.every(id => P.some(e => e.id === id))), filters: PLAYBOOK.packFilters.every(f => P.some(e => e.tags.includes(f))) }; });
+    ok(!info.bad.length, info.bad.join(', '));
+    ok(info.n === 62 && info.ids === 62 && info.forms === 46 && info.formIds === 46 && info.ok && info.filters && info.books.join() === '7,23,47,61,21', JSON.stringify(info));
+    // A playbook the coach already has: one play renamed and moved, and a play of their own
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
+    const was = await p.evaluate(() => { drill.name = 'My breakout'; drill.objects[0].x += 4; touch(); return JSON.stringify(plan.drills); });
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal [data-act=pbPack]');
+    await p.click('#pbPackF [data-v=Forecheck]');
+    ok(await p.evaluate(() => { const r = [...document.querySelectorAll('#pbPackList .pbprow b')].map(b => b.textContent); return r.length === 9 && r.some(x => /2-1-2/.test(x)) && !r.some(x => /Umbrella/.test(x)); }), 'filter');
+    await p.click('#pbPackF [data-v=""]'); await p.fill('#pbPackQ', 'left wing lock'); await p.click('#pbPackList [data-act=pbPackAdd]');
+    let s = await p.evaluate(() => ({ name: drill.name, pack: drill.packId, call: drill.call, n: plan.drills.length }));
+    ok(s.name === 'Left wing lock' && s.pack === 'hy-lock' && s.call === 'LW lock' && s.n === 13, JSON.stringify(s));
+    await p.click('#modal [data-act=pbBook][data-v="12u"]'); await p.click('#modal [data-act=pbBook][data-v="10u"]:not([disabled])').catch(() => {});
+    s = await p.evaluate(() => ({ n: plan.drills.length, ids: new Set(plan.drills.map(d => d.id)).size, packs: plan.drills.map(d => d.packId).filter(Boolean), first: JSON.stringify(plan.drills.slice(0, 12)) }));
+    ok(s.n === 36 && s.ids === 36 && new Set(s.packs).size === 24 && s.first === was, JSON.stringify([s.n, s.ids, s.packs.length, s.first === was]));
+    // Breakouts start on the full rink, the penalty kill in our own end in blue
+    s = await p.evaluate(() => { const f = n => PLAYBOOK.formations.find(x => x.name === n), k = f('PK box').objs().filter(o => o.type === 'player'); return { brk: f('Breakout').view, pk: f('PK box').view, us: k.filter(o => o.team === 'A').length, x: Math.max(...k.map(o => o.x)) }; });
+    ok(s.brk === 'full' && s.pk === 'halfL' && s.us === 5 && s.x < 75, JSON.stringify(s));
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });

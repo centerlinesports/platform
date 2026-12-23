@@ -386,7 +386,8 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
-- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, the **Number** (type it, or use − / +), **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- **Faster: double-click a player** (Mac) or **double-tap** (iPhone/iPad) to open **⋯ More** right away and pick the name or type the number. It works with **Select**, and with the **Player** tool on a player you just placed.
 - Player: role, team, number
 - Goal: **⟲ / ⟳ Rotate** (45° steps), and **Pug** for a small goal
 - All objects: **Duplicate**, **Delete**
@@ -475,6 +476,7 @@ If the drill has step captions (the drill's **›** → Step captions), the capt
 | **0.5× – 2×** | Playback speed |
 | **〰 Lines** | Show or hide the lines while the drill plays (crossed out = hidden). Same as the **Running lines** setting. |
 | **⟲ Loop** | Repeat the whole drill continuously |
+| **🔇 Sound / 🔊 Sound** | Drill sounds off or on (see [Drill sounds](#-drill-sounds) below) |
 | **🗣 Read** | Read the drill aloud while it plays (see [Read aloud](#-read-aloud) below) |
 | **Flat / Long side / Short side / 3D** (picture buttons) | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the field as if you're watching from the sideline at the 50, like a TV broadcast. **Short side** shows it from behind the right-hand end zone, looking up the field, so an attack comes toward you. **3D** shows the drill on a 3D field (see **3D view** below). |
 
@@ -548,9 +550,22 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
 - **Station drills** show the rotation and a countdown next to the clock, such as **2/3 · Rotate in 3:12**. Gold **Group** tags on the field show which group is at each station right now. Ten seconds before a rotation the countdown turns gold and the app gives one short beep; at the rotation it beeps three times and a big purple **🔁 Rotate!** card shows where each group goes (tap it to close; it closes itself after 8 seconds). 📝 Notes lists each station's coach and focus and who is there.
 
+### 🔊 Drill sounds
+
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear a whistle before the players move and two tweets at the end. In between, each line picks its own sound:
+
+| Line | What you hear |
+|---|---|
+| Cradle, Dodge | The ball rattling in the pocket. A dodge past a defender also gets a stick check |
+| Pass | The ball leaving the stick and landing in the pocket |
+| Ground ball | The scoop, when the player gets there |
+| Shot | The shot, then a save off the stick or body if a goalie (G) is where it ends, the post if it ends at a pipe, or the net |
+
+**⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play, and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound); the choice stays with the drill. On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records the sounds too.
+
 ### 🗣 Read aloud
 
-Tap **🗣 Read** on the play bar (next to **Step ▸**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
+Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe the play bar sideways to reach it) so it lights up, then press **▶︎ Play**. Your device says the drill's name and its **Notes**, then reads each **step caption** as that step starts. It's off at first on every device.
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
 - **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.

@@ -415,7 +415,8 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
-- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, the **Number** (type it, or use − / +), **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- **Faster: double-click a player** (Mac) or **double-tap** (iPhone/iPad) to open **⋯ More** right away and pick the name or type the number. It works with **Select**, and with the **Player** tool on a player you just placed.
 - Player: role, team, number
 - Net: **⟲ / ⟳ Rotate** (45° steps)
 - All objects: **Duplicate**, **Delete**
@@ -679,7 +680,15 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 The library keeps drills you use again and again, separate from any plan. It also comes with a **⭐ starter pack** of drills.
 
 ### The starter pack
-The app comes with 21 ready-made hockey drills, all drawn and animated, with coaching points in the notes: warm-ups and skating (figure-8 edges, stop-and-starts, backward crossovers, an agility station, sharks and minnows), puck control and passing (cone weave, triangle passing, partner passing, give-and-go), shooting and goalies (corner to slot, point shot with a screen, post-to-post), breakouts (D-to-D, wheel), rushes (2-on-0, 3-on-2), battles (circle keep-away, corner 1-on-1, net-front), small-area games (cross-ice 3-on-3 with small nets) and a power play umbrella. Each is tagged by skill and age (U8, U10, U12, U14, U16+, Adult).
+The app comes with 52 ready-made hockey drills, all drawn and animated, with coaching points in the notes: warm-ups and skating (figure-8 edges, stop-and-starts, backward crossovers, an agility station, sharks and minnows), puck control and passing (cone weave, triangle passing, partner passing, give-and-go), shooting and goalies (corner to slot, point shot with a screen, post-to-post), breakouts (D-to-D, wheel), rushes (2-on-0, 3-on-2), battles (circle keep-away, corner 1-on-1, net-front), small-area games (cross-ice 3-on-3 with small nets) and a power play umbrella. Each is tagged by skill and age (U8, U10, U12, U14, U16+, Adult).
+
+It also has three bigger sets:
+
+- **Small-area games (10):** knockout in the circle, 2-on-2 through the gates, 1-on-1 to small nets, call the number, jokers, non-stop 2-on-1, five-pass keep-away, clear it first, low to high and back-to-back nets.
+- **Checking and angling (11):** stick lift, poke check, mirror on the boards, angle to the boards, forecheck angle, gap control, backcheck, shoulder to shoulder, protect it on the wall, and two body-checking drills.
+- **Skating by age (10):** red light green light, one-foot glides and backward C-cuts for the youngest, crossover race, mohawk and tight turns next, then side to side, pivot box, power stops and change of speed.
+
+**Body checking:** USA Hockey does not allow it at 12U and below, in girls’ and women’s hockey, or in non-check adult leagues (rule 604). The two drills that teach it are tagged **Body checking**, are for U14 and up, and say so in the first line of their notes. The app never puts them in a practice by itself; you add them. Your league may be stricter, so check its rules.
 
 In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap an age tag such as **U8** to see the drills that suit it. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
@@ -1231,11 +1240,11 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 
 The **Playbook** holds your set plays: power play, penalty kill, breakouts, faceoff plays, forechecks and 6 on 5. It's the second tab at the top of the Plans panel (☰ on iPhone and an iPad held upright), next to **📋 Plans**. The app still opens on Plans.
 
-The Playbook starts with 11 sample plays you can change, delete or use as a start:
+The Playbook starts with 12 sample plays you can change, delete or use as a start. Many more are in the [📚 Play pack](#play-pack-and-playbooks-by-age). In every play, **blue is your team** and attacks the right net.
 - **Power play:** 1-3-1 bumper one-timer (PP1), Umbrella point shot (PP2), Overload low play (PP3)
 - **Penalty kill:** Box, pressure the half-wall (PK1), Diamond, take away the bumper (PK2)
 - **Breakouts:** Standard breakout (B1), Reverse breakout (B2)
-- **Faceoffs:** offensive-zone win back for a point shot (F1), defensive-zone win to the D (F2)
+- **Faceoffs:** offensive-zone win back for a point shot (F1), defensive-zone win to the D (F2), center-ice win back to the D (F3)
 - **Forecheck** 1-2-2 (FC1) and **6 on 5** net-front overload with the goalie pulled (6V5)
 
 ### Find a play
@@ -1247,14 +1256,31 @@ The Playbook starts with 11 sample plays you can change, delete or use as a star
 ### Make a play
 1. Tap **＋ Play**.
 2. Pick a group at the top, then a formation:
-   - **5 on 5:** Breakout, Faceoff (offensive zone, defensive zone, center ice), Forecheck 1-2-2, Neutral zone regroup
-   - **Power play:** 1-3-1, Umbrella, Overload, 6 on 5 with the goalie pulled
-   - **Penalty kill:** Box, Diamond
+   - **5 on 5:** breakouts, neutral zone, forechecks, defensive zone, offensive zone and faceoffs
+   - **Power play:** 1-3-1, umbrella, overload, spread, the breakout, a faceoff, 5 on 3 and 6 on 5
+   - **Penalty kill:** box, diamond, wedge plus one, forecheck, clear, a faceoff, 3 on 5 and 5 on 6
 
-   **Blank rink** starts with nothing. Power play and penalty kill formations put both teams on the ice (5 attackers and 4 killers plus a goalie).
+   There are 46 formations. **Blank rink** starts with nothing. Most formations put both teams on the ice, and breakouts and neutral zone formations open on the full rink.
 3. Draw the skating, passes and shots with the usual tools (see [7. Drawing lines](#7-drawing-lines)). Steps set the order, just like a drill.
 
 You can also tap **✨ Describe or 📷 photo of a play**: type it in words ("1-3-1, half-wall to the bumper, one-timer") or take a picture of a whiteboard, and AI draws it as a new play (needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
+
+### Play pack and playbooks by age
+The **📚 Play pack** has 62 ready-made plays, drawn and animated with coaching notes. Open it at the bottom of the play list, or at the top of **＋ Play**.
+
+- **Playbooks by age** add a whole set in one tap:
+  - **10U** (7 plays): three breakouts, one way to cover your own end, the 2-on-1, a rush and a center-ice faceoff
+  - **12U** (23): adds a first forecheck, zone entries, faceoffs in every zone, and a simple power play and box
+  - **14U** (47): every breakout, more forechecks, the cycle, umbrella and 1-3-1 power plays, box and diamond
+  - **16U, 18U and high school** (61): the whole pack
+  - **Adult league** (21): easy to learn without practice time
+- **All plays**: search, or tap a category (**Breakout**, **Neutral zone**, **Zone entry**, **Forecheck**, **Defensive zone**, **Offensive zone**, **Power play**, **Penalty kill**, **Faceoff**, **6 on 5**), then **＋ Add** next to a play.
+
+There is no 8U playbook on purpose: at that age practice time belongs to skating, pucks and small games, not systems. The age sets follow USA Hockey's age guides.
+
+Adding a play makes **your own copy** to change however you like. A play you already have shows **✓ Added**, a second set only adds the plays you don't have yet, and your own plays are never touched. Use **⇄ Flip** to run a play up the other side.
+
+Every play is one common way to run it. Change spots and jobs to fit your team, and check your league's rules: at 14U and younger, icing still counts when you are short-handed.
 
 ### This play
 Tap a play's **›** to open its screen. It has:
@@ -1296,7 +1322,7 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **🦓 Official’s eyes**, **📖 Rulebook quiz**, **☑ Pre-game checklist** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **🦓 Official’s eyes**, **🎲 Mixed game**, **🗣 Tough moments**, **⏱ Penalty clock**, **✋ Signals**, **📖 Rulebook quiz**, **📈 My progress**, **📓 Game log**, **☑ Pre-game checklist**, **☑ After the game** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
@@ -1307,7 +1333,7 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 @video tutorials/of-start
 
 ### Officiating drills
-**＋ New plan** has 38 plans: 16 for the ice and 22 for making calls. Each is a template: tap one and you get your own copy to change. They are in three sections; tap a section's title to fold or open it, and the window remembers it:
+**＋ New plan** has 41 plans: 16 for the ice and 25 for making calls. Each is a template: tap one and you get your own copy to change. They are in three sections; tap a section's title to fold or open it, and the window remembers it:
 
 - **Practices:** the officials clinic, skating and teamwork, and 2, 3 or 4 officials
 - **By USA Hockey manual:** the practices for each manual on its own color card, numbered in order: green for Basic, blue for Intermediate, amber for Advanced, red for Four-Official. **📘 Practices by manual** in the Hockey Officiating box opens the window here
@@ -1342,9 +1368,9 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 ### Make the call
 @video tutorials/of-icing
 
-199 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
+213 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
-- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8). **Make the call: Basic manual** mixes the 42 plays that the Basic manual covers, from all the subjects. **Make the call: Intermediate manual** does the same with 83 plays.
+- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8), injured player (4), which penalty ends after a goal (6), goal and assists (4). **Make the call: Basic manual** mixes the 50 plays that the Basic manual covers, from all the subjects. **Make the call: Intermediate manual** does the same with 89 plays.
 - Each plan plays in a new order every time, keeps score, and lists the ones you missed. **🙋 Icing calls** and **🙋 Offside calls** in the box start those two right away.
 - **Face-off spots:** tap the spot on the rink, or tap **Pick from a list**.
 - **Add a question to your own drill:** on the drill's screen (its **›** in the Plans panel), open **Captions and calls** and tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
@@ -1376,13 +1402,13 @@ Many plays come in pairs that start the same and end differently, so watch until
 
 Tap **👁 Show me the call** and the same plays run without a question: the officials make the call.
 
-- **Offside:** the linesman blows the whistle and points to the face-off spot. Then one linesman goes to the spot, while the other brings the puck, hands it over and hustles to the blue line.
+- **Offside:** the moment the puck is over the blue line, the linesman blows the whistle and points straight to the face-off spot. **🙋 Make the call** stops for your answer at that same moment. (A delayed offside is different: the arm goes up and play goes on.) Then one linesman goes to the spot, while the other brings the puck, hands it over and hustles to the blue line.
 - **A center sent out of a face-off:** if the players behind the linesman move too early, the partner blows the whistle and points to the end that team defends. In front, the linesman with the puck points, without a whistle. Then you hear “Blue, you’re out.”
 - **A possible icing:** the back linesman calls “Icing!” and raises an arm, with a short close-up. If the front linesman waves it off (“No!”), the back linesman’s arm comes down and play goes on.
 - **Icing:** the front linesman blows the whistle with an arm up. One linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
 - **Penalties:** the referee skates to the penalty bench, the view moves in close for the signal, and a voice reads out the call, like "Red, number 24. Two minutes, hooking."
-- **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In eleven plays there is nothing to signal, so you just see the answer.
-- **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing.
+- **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In twelve plays there is nothing to signal, so you just see the answer.
+- **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing. The view buttons at the bottom do the same, and the two always agree. **Long side** and **Short side** count as Flat here.
 - The voice is your device's own. Turn the sound up, and on an iPhone check the silent switch.
 
 ### The release signal
@@ -1403,15 +1429,60 @@ After an end-zone face-off, the linesman who dropped the puck pauses to read the
 - The clips are kept for use without internet the first time you open Hockey Officiating online. If one can't play, a simple drawn figure shows instead.
 - With Low Power Mode or Reduce Motion on, each signal holds its finished pose until you tap it.
 
-**🙋 Quiz me** shows ten and asks which is which.
+**🙋 Quiz me** shows ten and asks which is which, with four lettered choices. **📝 Test me** asks the same way and keeps the answers for the end. Both work like the rulebook quiz below.
 
 ### Rulebook quiz
 @video tutorials/of-quiz
 
-**📖 Rulebook quiz** has 134 questions in nine parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, and face-offs and before the game. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
+**📖 Rulebook quiz** has 166 questions in twelve parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, face-offs and before the game, talking with players and coaches, judgment, and off-ice officials, goals and assists. You get ten at a time, and your best score in each part is kept on this device.
 
-### Pre-game checklist
-**☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. Your ticks stay on this device until you tap **↺ Start over**.
+- **Choices are lettered** A, B, C and D, one to a line. Some questions have fewer. The bar under **3 of 10** shows how far along you are.
+- **🙋 Practice** tells you after each answer: the right one turns green with a ✓, a wrong pick turns red with a ✗, and the line below gives the letter, the reason and the rule number (or the officials manual it comes from). The ones you missed come back at the end.
+- **📝 Test** says nothing until the end. You can change your answer until you tap **Next**. Then you get your score, with your answer, the right answer and the reason for all ten. Good practice before a certification test. The planner remembers which way you picked.
+- **On a keyboard** (Mac, or iPad with a keyboard), press **A**, **B**, **C** or **D** to choose and **Return** to go on.
+
+### Mixed game
+**🎲 Mixed game** gives you every kind of call in random order, like a real period, so you can't tell that icing is coming.
+
+- Pick **Last five minutes** (8 plays) or **A full period** (15 plays). The next screen says if it is a **high school** or a **12U** game, because icing, offside and body checking differ. Tap **Drop the puck**.
+- Every play has a time on the game clock and stops for your call. The plays are only called Play 1, Play 2 and so on until the end.
+- At the end you see your score by subject, how fast you called, and the plays you missed. Tap one to watch it again, then **Done** to get back to your score. After a full period you can go on with the next one.
+- **End game** stops early and scores what you have called so far. Your own plan is open again afterwards, and nothing is added to it. Your best score stays on this device.
+
+### Tough moments
+**🗣 Tough moments** is about people: an upset coach, a captain with a question, shoving after the whistle, a parent at the glass. There are 33 situations in four groups, and some go on for two or three questions. Pick what you would say or do. Each answer says why, and a wrong one also says what goes wrong with it.
+
+The answers follow USA Hockey's officials manuals, the rulebook and the Zero Tolerance policy, in our own words. Real moments can have more than one good answer, and your league may have its own steps.
+
+### Penalty clock
+**⏱ Penalty clock** shows a scoreboard with both penalty boxes. The clock runs, penalties go up, and it stops with a question: who sits, who comes out, and when? After your answer the clock goes on and shows it. **↺ Show it again** plays it once more.
+
+There are 39 questions in five groups: goals and the box, both teams at one whistle, three in the box, a goal with the arm up, and who sits. They use 20-minute periods.
+
+Tough moments and Penalty clock ask about ten questions at a time, with lettered choices like the rulebook quiz.
+
+### Before and after the game
+**☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. **☑ After the game** is the same kind of list for the end: the handshake line, getting both teams off the ice, the scoresheet, the game report if you need one, and your room. At the end of that one, **📓 Log this game** opens your game log. Your ticks stay on this device until you tap **↺ Start over**.
+
+### My progress
+**📈 My progress**, in the box at the top of the plans list, adds up your answers from the rulebook quiz, the signals quiz the plays that stop for a call, mixed games, tough moments and the penalty clock, by subject, such as icing, delayed offside, face-off spots and penalty shots.
+
+- **Work on these** lists up to three subjects you miss most, each with a button like **Practice these 5 plays**. It starts with the ones you missed, then adds ones you haven't tried.
+- **Tap any subject** to see your score, the questions you missed last time with the answers, and practice buttons.
+- Your **latest answer** to each question counts, so practicing the ones you missed raises your score. **On the first try** shows where you started.
+- After **Watch again** on a play, your second answer doesn't count, because you have just seen the right one.
+- Questions you wrote yourself are not counted.
+- **↺ Start over** clears your answers.
+
+### Game log
+**📓 Game log** is for the two minutes after a game. Tap **＋ Log a game** and fill in what you like: the date, the level, referee or linesman, how many officials, your partners, the teams or rink, what went well and what to work on.
+
+- **How did it go?** has five quick ratings: skating and positioning, judgment, signals and whistle, working with your partners, and coaches and players. When the same one needs work in several games, the log says so at the top.
+- **Practice in the app** links a game to up to three subjects. They move up under **Work on these** in 📈 My progress.
+- Tap a game to change or delete it. What you type is kept if you close the window before saving.
+- Games are listed by season (August to July), with how many you worked as referee and as linesman.
+
+Both stay on your device. They go along in **⋯ → Backup & import → Export all plans**, and to your other devices if Sync is on. They are never in links you share.
 
 ### Where the rules come from
 Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.
