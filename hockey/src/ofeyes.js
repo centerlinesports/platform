@@ -18,7 +18,7 @@ import { sndPlay, sndUnlock } from '../../shared/planner/sound.js';
 import { rosterOf, stage } from '../../shared/planner/state.js';
 import { esc } from '../../shared/planner/util.js';
 import { V3, v3Size, v3X, v3Z } from '../../shared/planner/view3d.js';
-import { v3AimStick, v3Reach } from '../../shared/planner/rig3d.js';
+import { v3AimStick, v3Hold, v3Reach } from '../../shared/planner/rig3d.js';
 import { EYE_PLAYS } from './eyeplays.js';
 import { CALL_DRILLS, OFFICIAL_PLANS } from './offdrills.js';
 import { O3, o3Event, o3Lines, o3Ready, o3View } from './show3d.js';
@@ -81,7 +81,9 @@ function oeUp(e){ e.oeFell=false; e.root.position.y=e.oeY||0; e.root.rotation.z=
 function oeFall(e,t){ const k=Math.max(0,Math.min(1,t/.42)), z=k*k*(3-2*k); if(e.oeY===undefined) e.oeY=e.root.position.y; if(k<=0){ if(e.oeFell) oeUp(e); return; } e.oeFell=true; e.root.rotation.z-=1.32*z; e.root.rotation.x+=.25*z; e.root.position.y=e.oeY+.55*z; V3.moving=true; }
 // The stick goes where the keys say, and both hands stay on it.
 function oeStick(e,t,keys){ const end=keys[keys.length-1]; if(!e.stick||!e.arms||t<=0||t>=end[0]&&end[1]===keys[0][1]) return; const P=p=>new V3.T.Vector3(...p); let i=0; while(i<keys.length-2&&t>keys[i+1][0]) i++; const [t0,b0,h0]=keys[i], [t1,b1,h1]=keys[i+1], k=Math.max(0,Math.min(1,(t-t0)/(t1-t0))), z=k*k*(3-2*k), B=P(b0).lerp(P(b1),z), top=P(h0).lerp(P(h1),z);
-  v3AimStick(e.stick,B,top,P([1,0,-.12])); e.g.updateMatrixWorld(true); const ax=top.clone().sub(B).normalize(), Ls=e.stick.userData.L, at=s=>e.chest.worldToLocal(B.clone().addScaledVector(ax,s).applyMatrix4(e.root.matrixWorld)); v3Reach(e.arms[0],at(Ls-.22)); v3Reach(e.arms[1],at(Ls*.6)); V3.moving=true; }
+  v3AimStick(e.stick,B,top,P([1,0,-.12])); e.g.updateMatrixWorld(true); const ax=top.clone().sub(B).normalize(), Ls=e.stick.userData.L, at=s=>e.chest.worldToLocal(B.clone().addScaledVector(ax,s).applyMatrix4(e.root.matrixWorld)); const [L,R]=e.arms; V3.moving=true;
+  if(R.hold&&!e.goalie){ const lo=at(Ls*.6), hi=at(Ls-.23), y=hi.clone().sub(lo).normalize(), edge=P([1,0,0]).applyQuaternion(e.stick.quaternion).transformDirection(e.root.matrixWorld).transformDirection(e.chest.matrixWorld.clone().invert()); v3Hold(L,hi,y,edge); v3Hold(R,lo,y); return; } // 🧤 gloves closed round the shaft
+  v3Reach(L,at(Ls-.22)); v3Reach(R,at(Ls*.6)); }
 { const was=V3.after; V3.after=()=>{ if(was) was(); const s=OE.s, A=G.A; if(!s) return;
   for(const e of V3.objs.values()) if(e.goalie){ const out=e.g.position.x>0?Math.PI:0, h=-e.g.rotation.y, d=Math.atan2(Math.sin(h-out),Math.cos(h-out)); if(Math.abs(d)>1.1) e.g.rotation.y=-(out+Math.sign(d)*1.1); } // a goalkeeper looks over a shoulder, and does not turn round to face the net
   if(!A) return; const on=(f,go)=>{ const o=oeWho(f.who), e=o&&V3.objs.get(o.id); if(e&&e.root) go(e,oeSince(A,f)); }; for(const f of s.E.stick||[]) on(f,(e,t)=>oeStick(e,t,f.keys)); for(const f of s.E.fall||[]) on(f,oeFall); }; }

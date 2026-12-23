@@ -42,7 +42,7 @@ A 40-second video with a voice: add a drill, place two skaters, draw a skate and
 When the app opens, a short **Center Line Sports** intro screen shows for about two seconds. Tap it to skip.
 
 
-**📲 The easy way:** open the app in your phone's or tablet's browser and tap **📲 Add to Home Screen** in the blue bar under the top bar (or **⋯ → 💬 Help → 📲 Add to Home Screen**). On Android it installs in one tap. On iPhone and iPad, Apple only allows adding from Safari's own menu, so the button shows the exact taps for your iOS version, with an arrow pointing at the button to tap. The bar goes away once the app runs from the Home Screen; **Not now** hides it for 30 days.
+**📲 The easy way:** open the app in your phone's or tablet's browser and tap **📲 Add to Home Screen** in the blue bar under the top bar (or **⋯ → 💬 Help → 📲 Add to Home Screen**). On Android it installs in one tap. On iPhone and iPad, Apple only allows adding from Safari's own menu, so the button shows the exact taps for your iOS version, with an arrow pointing at the button to tap. **▶ Watch how** in that window plays a 30-second video of each tap. The **iPhone**, **Android** and **Mac** buttons show the steps for another device, so you can help a parent or another coach from yours. The bar goes away once the app runs from the Home Screen; **Not now** hides it for 30 days.
 
 **iPhone or iPad**
 
@@ -60,7 +60,7 @@ Plans already made in Safari? The Home Screen app keeps its own copy of your pla
 **Android phone or tablet**
 
 1. Open the link above in **Chrome**.
-2. Tap **⋮** (top right) → **Add to Home screen**. Newer Chrome may call it **Install app** or **Install and create shortcut**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
+2. Tap **⋮** (top right) → **Install and create shortcut**. Older Chrome calls it **Add to Home screen** or **Install app**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
 3. The app appears on the Home screen and in your app list as **Hockey Plans**, and opens full screen like a regular app. Samsung Internet works too: **☰ → Add page to → Home screen**.
 
 The Android **Back** button (or back swipe) closes the open window, menu or plans list first, so it doesn't drop you out of the app by accident.
@@ -557,7 +557,7 @@ The player model (about 390 KB) loads with the app. Until it is ready you may se
 
 **🏷 Player names in 3D:** when **Player labels** (⚙︎ Settings → Teams) includes the first name, the 3D view shows it with the number, in dark letters on white so it stands out from the ice. Pick the look in **⚙︎ Settings → Playback → 🧊 3D view → Player names**: **White tag** (the default) puts the name under the number, and **One-line pill** puts it beside the number.
 
-**Moves:** players keep both hands on the stick the whole time, with or without the puck: skating forward, skating backward and stopping. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
+**Moves:** every skater shoots right: the left hand is on the knob at the top of the stick, the right hand is about a forearm's length down the shaft, and the blade is on the player's right. Both gloves close around the shaft with the thumbs toward the blade, and both hands stay on it the whole time: skating forward, skating backward and stopping. The bottom hand slides lower for a slap shot, and a little for a wrist or snap shot. The goalie holds the top of the paddle in the right hand, behind the blocker. A player with the puck stickhandles side to side with the puck on the blade, and a pass runs onto the blade of the player it reaches. (In Hockey Officiating the puck is drawn exactly where it is on the drill, because the call depends on it.) On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
 
 **🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead (it shows your team names, its clock counts down from the drill's minutes while the drill plays, stops when you pause and resets with ⏮, and when a Shot, Rebound or One-timer line ends in a net the shooter's team scores and **GOAL!** flashes), ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Quality: Low** and **Arena: Plain**. **Quality** (Auto, High, Medium, Low) sets how sharp the picture is, the ice mirror, shadows, skate marks and ice spray; Auto picks Medium on phones, and if a drill plays slowly it goes to Low by itself, then to a plain arena, until you close the app.
 

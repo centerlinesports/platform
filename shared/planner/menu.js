@@ -399,6 +399,14 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.23.5',only:'hockey',items:()=>[
+    '🧤 3D players really hold their sticks: new gloves with fingers and a thumb closed around the shaft, a cuff, and a wrist that bends.',
+    '🏒 New 3D sticks: the shaft bends smoothly into a long, curved blade that lies flat on the ice, with a taped grip on top.',
+    '⚫ In 3D the puck now rides on the blade: when a player carries it, winds up to shoot, or catches a pass.',
+    '🏒 Better hands: the top hand sits in front of the hip instead of inside the jersey, and wrist shots, slap shots, passes, stops and face-offs swing around it. The goalie grips the stick behind the blocker the same way.']},
+  {v:'2026.12.23.4',items:()=>[
+    '▶ Watch how: 📲 Add to Home Screen now has a 30-second video that shows each tap up close, on iPhone, Android and Mac. The words are on screen too.',
+    '📱 iPhone, Android and Mac buttons in that window show the steps for another device, so you can help a parent or another coach from yours.']},
   {v:'2026.12.23.3',items:()=>[
     '▶️ ⚙︎ Settings → Playback is shorter: Lines and highlight, 3D view, Sounds and Read aloud are one line each, with what is picked beside the name. Tap one to open it.',
     '🔊 In Sounds, tap Listen to each sound for the numbered list. ▶︎ Hear them all shows the name of each sound as it plays.',
@@ -621,7 +629,7 @@ export const CHANGES=[
   {v:'2026.12.20.18',items:()=>[
     '💬 Drills from the Claude app, easier to find: ⋯ → Help (and ✨ AI tools) → Drills from the Claude app. It shows how to add the free Centerline skill to Claude and has a ⬇︎ Download button. Then ask Claude for a drill or a whole practice and tap the ▶ link it gives you. The drill opens here, ready to play. No key and no copy and paste.']},
   {v:'2026.12.20.17',items:()=>[
-    '📲 Add to Home Screen. On iPhone, iPad and Android a blue bar under the top bar offers to put the app on your Home Screen (or ⋯ → 💬 Help → 📲 Add to Home Screen any time). On Android it installs in one tap. On iPhone and iPad, where Apple only allows it from Safari\'s own menu, it shows the exact taps for your iOS version, with an arrow pointing at the button: ⋯ → Share → Add to Home Screen on iOS 26, or Share → Add to Home Screen on earlier versions and on iPad.',
+    '📲 Add to Home Screen. On iPhone, iPad and Android a blue bar under the top bar offers to put the app on your Home Screen (or ⋯ → 💬 Help → 📲 Add to Home Screen any time). On Android it installs in one tap. On iPhone and iPad, where Apple only allows it from Safari\'s own menu, it shows the exact taps for your iOS version, with an arrow pointing at the button: ⋯ → Share → Add to Home Screen on iOS 26, or Share → Add to Home Screen on earlier versions and on iPad. ▶ Watch how plays a short video of the taps, and the iPhone, Android and Mac buttons show the steps for another device.',
     'It hides itself once the app runs from the Home Screen, and Not now hides the bar for 30 days.']},
   {v:'2026.12.20.15',items:()=>[
     `📱 Turn your phone sideways and the ${TERM.surface} comes first. The toolbar moves to a rail down the left side, the top and play bars get slimmer, and the options bar shows over the ${TERM.surface} only while something is selected. Before, a phone in landscape left only a thin strip to draw on.`,

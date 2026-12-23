@@ -65,7 +65,7 @@
      "poster": "../../hockey/tutorials/home-screen-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 29
+     "seconds": 23
     },
     "iphone": {
      "mp4": "../../hockey/tutorials/home-screen-iphone.mp4",
@@ -73,7 +73,15 @@
      "poster": "../../hockey/tutorials/home-screen-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 39
+     "seconds": 31
+    },
+    "android": {
+     "mp4": "../../hockey/tutorials/home-screen-android.mp4",
+     "vtt": "../../hockey/tutorials/home-screen-android.vtt",
+     "poster": "../../hockey/tutorials/home-screen-android.jpg",
+     "w": 720,
+     "h": 1790,
+     "seconds": 32
     }
    }
   },
@@ -190,7 +198,7 @@
      "poster": "practice-plan-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 61
+     "seconds": 60
     },
     "mac": {
      "mp4": "practice-plan-mac.mp4",
@@ -198,7 +206,7 @@
      "poster": "practice-plan-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 56
+     "seconds": 57
     }
    }
   },

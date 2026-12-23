@@ -63,7 +63,7 @@
      "poster": "home-screen-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 29
+     "seconds": 23
     },
     "iphone": {
      "mp4": "home-screen-iphone.mp4",
@@ -71,7 +71,15 @@
      "poster": "home-screen-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 39
+     "seconds": 31
+    },
+    "android": {
+     "mp4": "home-screen-android.mp4",
+     "vtt": "home-screen-android.vtt",
+     "poster": "home-screen-android.jpg",
+     "w": 720,
+     "h": 1790,
+     "seconds": 32
     }
    }
   },
@@ -171,7 +179,7 @@
      "poster": "views-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 32
+     "seconds": 36
     }
    }
   },
@@ -196,7 +204,7 @@
      "poster": "sounds-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 29
+     "seconds": 34
     }
    }
   },
@@ -513,7 +521,7 @@
      "poster": "playbook-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 54
+     "seconds": 69
     },
     "mac": {
      "mp4": "playbook-mac.mp4",
@@ -521,7 +529,7 @@
      "poster": "playbook-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 48
+     "seconds": 63
     }
    }
   },
@@ -538,7 +546,7 @@
      "poster": "advanced-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 100
+     "seconds": 101
     },
     "mac": {
      "mp4": "advanced-mac.mp4",

@@ -34,7 +34,7 @@ New here? Open the sample practice, press ▶︎ Play, then look at [19. Playboo
 
 ## 1. Install on iPhone, iPad or Android
 
-**📲 The easy way:** open the app in your phone's or tablet's browser and tap **📲 Add to Home Screen** in the blue bar under the top bar (or **⋯ → 💬 Help → 📲 Add to Home Screen**). On Android it installs in one tap. On iPhone and iPad, Apple only allows adding from Safari's own menu, so the button shows the exact taps for your iOS version, with an arrow pointing at the button to tap. The bar goes away once the app runs from the Home Screen; **Not now** hides it for 30 days.
+**📲 The easy way:** open the app in your phone's or tablet's browser and tap **📲 Add to Home Screen** in the blue bar under the top bar (or **⋯ → 💬 Help → 📲 Add to Home Screen**). On Android it installs in one tap. On iPhone and iPad, Apple only allows adding from Safari's own menu, so the button shows the exact taps for your iOS version, with an arrow pointing at the button to tap. **▶ Watch how** in that window plays a 30-second video of each tap. The **iPhone**, **Android** and **Mac** buttons show the steps for another device, so you can help a parent or another coach from yours. The bar goes away once the app runs from the Home Screen; **Not now** hides it for 30 days.
 
 **iPhone or iPad**
 
@@ -52,7 +52,7 @@ Plans already made in Safari? The Home Screen app keeps its own copy of your pla
 **Android phone or tablet**
 
 1. Open the link above in **Chrome**.
-2. Tap **⋮** (top right) → **Add to Home screen**. Newer Chrome may call it **Install app** or **Install and create shortcut**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
+2. Tap **⋮** (top right) → **Install and create shortcut**. Older Chrome calls it **Add to Home screen** or **Install app**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
 3. The app appears on the Home screen and in your app list as **Basketball Plans**, and opens full screen like a regular app. Samsung Internet works too: **☰ → Add page to → Home screen**.
 
 The Android **Back** button (or back swipe) closes the open window, menu or plans list first, so it doesn't drop you out of the app by accident.

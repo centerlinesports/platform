@@ -21,6 +21,8 @@ let tutList=null;
 { const base=MENU_SUBS.help[2]; MENU_SUBS.help[2]=()=>{ const l=base(), i=l.findIndex(r=>r[0]==='help'); l.splice(i+1,0,['tutorials','🎬','Video tutorials','Watch how, with a voice']); return l; }; }
 
 const tutDevice=()=>innerWidth<700?'iphone':'mac';
+// this screen's size of a video; a tutorial with its own Android one (Add to Home Screen) plays that on Android
+const tutVideo=t=>(/Android/.test(navigator.userAgent)&&t.videos.android)||t.videos[tutDevice()]||Object.values(t.videos)[0];
 const tutTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 async function tutLoad(){
   if(tutList) return tutList;
@@ -34,9 +36,8 @@ export async function openTutorials(){ closeMenu();
   let list; try{ list=await tutLoad(); }catch(e){ list=null; }
   const box=document.querySelector('#modal .tutlist'); if(!box) return;
   if(!list){ box.innerHTML=`<p class="note">Tutorials stream from the site, so they need an internet connection. Try again when you're online.</p><div class="row"><button class="btn" data-act="closeModal">Close</button></div>`; return; }
-  const dv=tutDevice();
   let grp=null; // a heading each time the group changes (the list is in order)
-  box.innerHTML=(list.length?list.map(t=>{ const v=t.videos[dv]||Object.values(t.videos)[0];
+  box.innerHTML=(list.length?list.map(t=>{ const v=tutVideo(t);
     const h=t.group&&t.group!==grp?`<div class="tutgrp">${esc(grp=t.group)}</div>`:'';
     return h+`<button class="tutrow" data-act="tutPlay" data-v="${esc(t.id)}">${v.poster?`<img class="tutimg" src="${TUT_DIR+v.poster}" alt="">`:''}<span class="tutplay">▶</span><span><b>${esc(t.title)}</b><small>${esc(t.blurb||'')}</small></span><span class="tutlen">${tutTime(v.seconds)}</span></button>`; }).join('')
     :`<p class="note">No tutorials for ${esc(SPORT.name)} yet.</p>`)
@@ -44,7 +45,7 @@ export async function openTutorials(){ closeMenu();
 }
 function tutPlay(id){
   const t=(tutList||[]).find(x=>x.id===id); if(!t) return;
-  const v=t.videos[tutDevice()]||Object.values(t.videos)[0];
+  const v=tutVideo(t);
   openModal(`<h3>🎬 ${esc(t.title)}</h3>
     <video class="tutvid ${v.h>v.w?'tall':''}" src="${TUT_DIR+v.mp4}" controls playsinline autoplay preload="metadata"${v.poster?` poster="${TUT_DIR+v.poster}"`:''}><track kind="captions" srclang="en" label="English" src="${TUT_DIR+v.vtt}"></video>
     <p class="note">The words are on the video too, so it works with the sound off.</p>
