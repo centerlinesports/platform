@@ -37,6 +37,7 @@ import '../../shared/planner/ai.js';
 import '../../shared/gist-sync.js';
 import '../../shared/planner/sync.js';
 import '../../shared/planner/actions.js';
+import '../../shared/planner/planpick.js';
 import '../../shared/planner/syncways.js';
 import '../../shared/install-guide.js';
 import '../../shared/planner/install.js';
