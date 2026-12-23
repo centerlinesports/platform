@@ -16,7 +16,7 @@ Free practice planners, playbooks and stats apps for coaches and players. They r
 | Golf Stats | https://centerlinesports.app/golf/ |
 | Zamboni Race (party game) | https://centerlinesports.app/zamboni-race/ |
 
-Each app has a how-to guide inside it (💬 Ask a question, or the ? button), and the site has [Features](https://centerlinesports.app/features/), [FAQ](https://centerlinesports.app/faq/), a [blog](https://centerlinesports.app/blog/) and a [contact form](https://centerlinesports.app/contact/).
+Each app has a how-to guide inside it (💬 Ask a question, or the ? button), and the site has [Features](https://centerlinesports.app/features/) (with [every feature by category](https://centerlinesports.app/features/all/)), [FAQ](https://centerlinesports.app/faq/), a [blog](https://centerlinesports.app/blog/) and a [contact form](https://centerlinesports.app/contact/).
 
 ## License
 

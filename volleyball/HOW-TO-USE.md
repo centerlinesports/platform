@@ -150,8 +150,8 @@ With more than 10 plans (a 📅 season counts as one), the list sorts itself int
 A starred plan or a season's practice is also under its date. On a Mac or PC, press **/** to search, **↑ ↓** to move through the list, and **Return** (Enter) to open.
 
 ### Plans
-- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (90 min high school practice, 60 min youth practice, 45 min skills session), or a **⭐ starter practice by age** (see below).
-- **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **Flag** (45 min fun and fundamentals), **8U tackle** (60 min fundamentals), **10U** (75 min positions and tackling), **12U** (90 min individual and special teams), **14U / middle school** (90 min) and **High school** (120 min). Tap one and it opens as a new plan you can rename and change.
+- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (2 hour high school practice, 90 min club practice, 60 min youth practice), or a **⭐ starter practice by age** (see below).
+- **⭐ Starter practices by age:** five whole practices made of the starter drill pack, with every drill drawn and animated: **10U** (45 min fun and basics), **12U** (60 min skills and small games), **14U club** (90 min), **High school** (120 min) and **Beach doubles** (60 min). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top (until the list gets long, see below), and each one shows its date, drill count, and total minutes.
 - **✎** beside the practice's name opens its **Name**, **Date** and **Start time**.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
@@ -606,7 +606,7 @@ The app comes with 24 ready-made volleyball drills, all drawn and animated, with
 
 Each is tagged by skill and age (U8, U10, U12, U14, High school, Adult). In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap a tag such as **Serving** or **U10** to narrow the list. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
-**⭐ Starter practices by age** in **＋ New plan** build a whole practice from these drills: **U8** (45 min), **U10** (60 min), **U12** (75 min), **U14 / middle school** (90 min) and **High school** (105 min).
+**⭐ Starter practices by age** in **＋ New plan** build a whole practice from these drills: **10U** (45 min), **12U** (60 min), **14U club** (90 min), **High school** (120 min) and **Beach doubles** (60 min).
 
 ### Save a drill
 1. Open the drill, then in the Plans panel tap its **› → More for this drill → 📚 Save to library**.
