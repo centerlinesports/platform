@@ -25,7 +25,8 @@ export const backupDays=()=>{ const v=G.settings&&G.settings.backupEvery; return
 // Due when plans changed since the last backup and the interval has passed (counted from the first open on a new device).
 export function backupDue(force){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0, days=backupDays(); if(!days||(!force&&now<(G.db.snooze||0))) return false;
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
-  return edited&&now-Math.max(last,G.db.created||now)>days*DAY; }
+  const more=(G.hooks.edited||[]).some(f=>f()>last); // a pack's own lists
+  return (edited||more)&&now-Math.max(last,G.db.created||now)>days*DAY; }
 export function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
 G.updateReady=false; G.updateLater=false;
 /* New-version popup: the service worker has already saved the new copy, so
@@ -171,6 +172,19 @@ export function openPlanMenu(){
 #menuFly button:hover,#menuFly button:focus-visible{background:#f1f5f9}
 #menuFly .mttl{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;padding:6px 12px 2px;text-transform:uppercase}
 .mset{display:contents}
+/* Safari counts a picker's longest choice as page width, so Settings scrolled sideways: keep it inside the picker. */
+.mgrid :is(select,input){min-width:0}.mgrid select{contain:paint}
+.sfold{border:1px solid var(--line,#e2e8f0);border-radius:12px;margin:8px 0;background:#fff}
+.sfold>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;box-sizing:border-box;cursor:pointer;list-style:none;border-radius:12px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sfold>summary::-webkit-details-marker,.sndlist>summary::-webkit-details-marker{display:none}
+.sfold>summary b{font-size:15px;white-space:nowrap}
+.sfold .sfv{margin-left:auto;min-width:0;text-align:right;font-size:13.5px;color:#475569}
+.sfold>summary::after,.sndlist>summary::after{content:'›';flex:none;color:#94a3b8;font-size:20px;line-height:1;transition:transform .15s}
+.sfold[open]>summary::after,.sndlist[open]>summary::after{transform:rotate(90deg)}
+.sfold>summary:focus-visible,.sndlist>summary:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+@media (hover:hover){.sfold>summary:hover{background:#f8fafc}}
+@media (max-width:430px){.sfold>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;min-height:56px;align-content:center}.sfold .sfv{grid-area:2/1;margin:0;text-align:left}.sfold>summary::after{grid-area:1/2/3/3}}
+.sfin{padding:2px 12px 10px;border-top:1px solid #eef2f7}
 @media (min-width:600px){#menu .mset{display:none}}
 @media (max-width:599px){#btnSettings{display:none}
  .stabs{display:grid;grid-template-columns:repeat(3,1fr)}.stabs button{flex-direction:row;justify-content:center;gap:5px;padding:8px 2px}.stabs button span{font-size:15px}}
@@ -239,6 +253,23 @@ const names3=()=>looks3().length>1||looks3().length===1&&!V3.ownFigure; // 3D vi
 export const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,'Look'],['play','▶️','Playback'],['data','💾','Data & sync'],['ai','✨','AI key'],['lock','🔒','Lock']];
 // Tabs that became sections of another tab (Settings went from 7 tabs to 6 in v2026.12.19.x): tab, then the section to scroll to.
 export const STAB_ALIAS={center:['rink','centerSec'],sync:['data','syncSec']};
+/* Settings → Playback: each section is one line, closed at first, with its current choice beside the name.
+   foldH() draws one; foldVal[id]() returns the text on its line (sound.js and voice.js add their own) and
+   foldSync() writes them again. The browser's own <details>, so keyboard and screen readers work. A section
+   the coach opened stays open until the app is reloaded (foldOpen), so Settings can be closed to look at the rink. */
+export const foldVal={}, foldOpen=new Set();
+export const foldH=(id,name,body,feat='')=>`<details class="sfold" data-fold="${id}"${feat?` data-feat="${feat}"`:''}${foldOpen.has(id)?' open':''}><summary><b>${name}</b><span class="sfv"></span></summary><div class="sfin">${body}</div></details>`;
+export function foldSync(){ document.querySelectorAll('#modal .sfold').forEach(d=>{ const f=foldVal[d.dataset.fold]; d.querySelector('.sfv').textContent=f?f():''; }); }
+document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('.sfold')) foldOpen[d.open?'add':'delete'](d.dataset.fold); },true);
+// Opening a section near the bottom (always, on a phone) brings it up, so what it holds can be seen.
+modal.addEventListener('click',e=>{ const s=e.target.closest('.sfold>summary,.sndlist>summary'); if(s) setTimeout(()=>{ const d=s.parentElement, b=d.closest('.sbody'); if(!b||!d.open) return;
+  const r=d.getBoundingClientRect(), v=b.getBoundingClientRect(); if(r.bottom>v.bottom) b.scrollTop+=r.top-v.top-4; },0); });
+modal.addEventListener('input',foldSync); modal.addEventListener('change',foldSync);
+const foldPick=id=>{ const s=$(id), o=s&&s.options&&s.options[s.selectedIndex]; return o?o.text.split(' (')[0]:''; }; // the picked option, without its (explanation)
+export const joinDot=a=>a.filter(Boolean).join(' · ');
+foldVal.lines=()=>{ const h=$('#sHlStyle'), hl=h&&getComputedStyle(h.parentElement).display!=='none'; // Highlight is hidden in Rookie
+  return joinDot([{all:'All lines',current:'This step’s lines',hide:'Lines hidden'}[$('#sALines').value],hl&&(h.value==='off'?'No highlight':h.value==='ring'?'Ring':foldPick('#sHlStyle'))]); };
+foldVal.v3=()=>joinDot([foldPick('#sLook3d')||foldPick('#sQ3d')+' quality',$('#sName3d')&&($('#sName3d').value==='pill'?'One-line pill':'White tag')]);
 export function setTab(id){ if(STAB_ALIAS[id]) id=STAB_ALIAS[id][0]; G.lastTab=id; try{ localStorage.setItem(DBNAME+'.tab',id); }catch(e){}
   document.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.tab===id)); const b=$('.sbody'); if(b) b.scrollTop=0; }
 export function openSettings(tab){
@@ -264,13 +295,13 @@ export function openSettings(tab){
   <p class="note" style="margin-top:2px">Plans panel is for wide screens (Mac, iPad held sideways), where the plans sit beside the ${TERM.surface}. Hide or show them with the ${SIDE_ICON} button or <b>⌘\</b> (Ctrl+\ on Windows).</p>
   <h4 id="centerSec">${TERM.Center}</h4><p class="note" style="margin-top:0">Tip: ${TERM.centerTip} to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
   <div class="pane" data-tab="play"><p class="note" style="margin-top:0">How drills look while they play, in Run practice and in 🎬 Video.</p>
-  <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
+  ${foldH('lines','〰️ Lines and highlight',`<label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
   <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select>
    <div data-feat="hl" style="display:contents"><span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div></div>
   <p class="note" data-feat="hl" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
-  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>
-  ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>`)}
+  ${document.querySelector('#camSeg [data-v="3d"]')?foldH('v3','🧊 3D view',`<div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
    ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: chest up, out and down from the hip</option><option value="nhl">NHL: low and wide, arm straight out</option></select>`:''}
@@ -279,7 +310,7 @@ export function openSettings(tab){
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
    ${names3()?`<span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select>`:''}</div>
   ${names3()?'<p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>':''}
-  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, ${V3.ownFigure?'pick Low quality, Plain arena or Simple players.':'pick Low quality and a Plain arena. On Auto, a drill that plays slowly gets a lighter picture by itself.'}</p></div>`:''}</div>
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, ${V3.ownFigure?'pick Low quality, Plain arena or Simple players.':'pick Low quality and a Plain arena. On Auto, a drill that plays slowly gets a lighter picture by itself.'}</p>`,'v3'):''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -302,6 +333,7 @@ export function openSettings(tab){
   if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
   for(const f of G.hooks.settings) f();
+  foldSync();
 }
 export const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
 export function colorRowH(k,label,cur,teamOpt){
@@ -367,11 +399,44 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
-  {v:'2026.12.23.9',only:'hockey',items:()=>[
+  {v:'2026.12.23.5',only:'hockey',items:()=>[
     '🧤 3D players really hold their sticks: new gloves with fingers and a thumb closed around the shaft, a cuff, and a wrist that bends.',
     '🏒 New 3D sticks: the shaft bends smoothly into a long, curved blade that lies flat on the ice, with a taped grip on top.',
     '⚫ In 3D the puck now rides on the blade: when a player carries it, winds up to shoot, or catches a pass.',
     '🏒 Better hands: the top hand sits in front of the hip instead of inside the jersey, and wrist shots, slap shots, passes, stops and face-offs swing around it. The goalie grips the stick behind the blocker the same way.']},
+  {v:'2026.12.23.4',items:()=>[
+    '▶ Watch how: 📲 Add to Home Screen now has a 30-second video that shows each tap up close, on iPhone, Android and Mac. The words are on screen too.',
+    '📱 iPhone, Android and Mac buttons in that window show the steps for another device, so you can help a parent or another coach from yours.']},
+  {v:'2026.12.23.3',items:()=>[
+    '▶️ ⚙︎ Settings → Playback is shorter: Lines and highlight, 3D view, Sounds and Read aloud are one line each, with what is picked beside the name. Tap one to open it.',
+    '🔊 In Sounds, tap Listen to each sound for the numbered list. ▶︎ Hear them all shows the name of each sound as it plays.',
+    'Settings no longer scrolls sideways in Safari on iPhone, iPad and Mac.']},
+  {v:'2026.12.23.2',only:'hockey',items:()=>[
+    '🦓 Hockey Officiating is easier to find your way around: four color cards at the top of ☰ Plans, 🙋 Make the call, 📖 Learn, 🏒 Game day and 📈 My progress. Tap one to see what is in it.',
+    '▶ Continue, above the cards, opens what you used last again. The switch to 👁 Show me the call is now with the plays.']},
+  {v:'2026.12.23.1',only:'hockey',items:()=>[
+    '🦓 Hockey Officiating has Official’s eyes: 29 plays in 3D from where the official stands, with players in your way and 5, 3 or 2 seconds to make the call. Then a slow replay from above shows what happened.',
+    '⏱ In the offside plays the whistle blows and everyone stops the moment the puck is in, so call it before it gets to the line.']},
+  {v:'2026.12.22.36',only:'hockey',items:()=>[
+    '⭐ 31 more starter drills, 52 in all: 10 small-area games, 11 checking and angling drills, and 10 skating drills by age. In 📚 Library, set Show to ⭐ Starter pack.',
+    '🛡 Two of them teach body checking. They are tagged Body checking, are for U14 and up, and are never added to a practice by themselves (USA Hockey does not allow body checking at 12U and below, in girls’ and women’s hockey, or in non-check adult leagues).']},
+  {v:'2026.12.22.35',items:()=>[
+    ...(SPORT.id==='hockey'?[
+      '📚 Play pack: 62 hockey plays you can run and change. Breakouts, forechecks, neutral zone, defensive zone, power play, penalty kill and faceoffs. Open the Playbook and tap ＋ Play.',
+      '🏒 Playbooks by age: 10U, 12U, 14U, high school and adult. One tap adds a set of plays that fits.',
+      '📋 34 more formations to start your own play from, 46 in all. Plays you already have stay as they are.']:[]),
+    '👆 In the Play pack window, the buttons for playbooks by age are no longer cut off.']},
+  {v:'2026.12.22.34',only:'hockey',items:()=>[
+    '🎲 Hockey Officiating has a Mixed game: every kind of call in random order with a period clock, so you never know what is coming. Your score by subject comes at the end.',
+    '🗣 Tough moments: 33 situations with coaches, captains, players and parents. Pick what you would say or do, and see why.',
+    '⏱ Penalty clock: coincidental, stacked and delayed penalties on a running scoreboard. Who sits, who comes out, and when?']},
+  {v:'2026.12.22.33',only:'hockey',items:()=>[
+    '📈 Hockey Officiating: My progress shows your score in each subject, from both quizzes and the plays you call, and starts a run of just the ones you missed.',
+    '📓 Hockey Officiating: the Game log keeps each game you work, with your partners, what went well and what to work on. Both go into backups and Sync.']},
+  {v:'2026.12.22.32',only:'hockey',items:()=>[
+    '🔤 Hockey Officiating quizzes have lettered choices. The rulebook quiz and the signals quiz show A, B, C and D, one to a line, and the answer names the letter.',
+    '📝 Test mode: answer all ten first, then see your score, the answers and the reasons. Switch it on at the top of 📖 Rulebook quiz, or tap Test me in ✋ Signals.',
+    '⌨️ On a keyboard, press A to D to choose and Return to go on.']},
   {v:'2026.12.22.31',items:()=>[
     '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
     ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',
@@ -379,6 +444,7 @@ export const CHANGES=[
     '🙋 Hockey Officiating: 14 new plays in three subjects. A player is hurt: stop play now or wait? A goal goes in: which penalty ends? And who gets the goal and the assists?',
     '📖 Three new parts in the Rulebook quiz: talking with players and coaches, judgment, and off-ice officials with goals and assists. That makes 166 questions.',
     '🙅 Offside: the whistle is now blown the moment the puck is over the blue line, in every drill and play, and the linesman points straight to the face-off spot. Make the call stops for your answer at that same moment.',
+    '🧊 In Show me the call, the 3D / Flat switch over the play and the view buttons at the bottom now always agree, whichever one you tap.',
     '☑ After the game, a new checklist: the handshake line, the scoresheet, the game report and your room.',
     '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
     '⚡ 3D runs lighter on older phones and tablets. With Quality on Auto, a drill that plays slowly gets a simpler picture by itself. You can also pick Low quality and a Plain arena in ⚙ Settings → Playback → 🧊 3D view.',
@@ -563,7 +629,7 @@ export const CHANGES=[
   {v:'2026.12.20.18',items:()=>[
     '💬 Drills from the Claude app, easier to find: ⋯ → Help (and ✨ AI tools) → Drills from the Claude app. It shows how to add the free Centerline skill to Claude and has a ⬇︎ Download button. Then ask Claude for a drill or a whole practice and tap the ▶ link it gives you. The drill opens here, ready to play. No key and no copy and paste.']},
   {v:'2026.12.20.17',items:()=>[
-    '📲 Add to Home Screen. On iPhone, iPad and Android a blue bar under the top bar offers to put the app on your Home Screen (or ⋯ → 💬 Help → 📲 Add to Home Screen any time). On Android it installs in one tap. On iPhone and iPad, where Apple only allows it from Safari\'s own menu, it shows the exact taps for your iOS version, with an arrow pointing at the button: ⋯ → Share → Add to Home Screen on iOS 26, or Share → Add to Home Screen on earlier versions and on iPad.',
+    '📲 Add to Home Screen. On iPhone, iPad and Android a blue bar under the top bar offers to put the app on your Home Screen (or ⋯ → 💬 Help → 📲 Add to Home Screen any time). On Android it installs in one tap. On iPhone and iPad, where Apple only allows it from Safari\'s own menu, it shows the exact taps for your iOS version, with an arrow pointing at the button: ⋯ → Share → Add to Home Screen on iOS 26, or Share → Add to Home Screen on earlier versions and on iPad. ▶ Watch how plays a short video of the taps, and the iPhone, Android and Mac buttons show the steps for another device.',
     'It hides itself once the app runs from the Home Screen, and Not now hides the bar for 30 days.']},
   {v:'2026.12.20.15',items:()=>[
     `📱 Turn your phone sideways and the ${TERM.surface} comes first. The toolbar moves to a rail down the left side, the top and play bars get slimmer, and the options bar shows over the ${TERM.surface} only while something is selected. Before, a phone in landscape left only a thin strip to draw on.`,

@@ -363,9 +363,10 @@ function v3Sync(){
     if(e.game) v3GameAfter(e);
     if(e.rig&&e.fo){ v3FoPose(e); if(G.A&&G.A.playing) V3.moving=true; }
   }
+  if(V3.after) V3.after(); // a page's last word on the poses
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
-  if(blade) v3OnBlade(F,{fly,took,own,acts,hold,fo});
+  if(blade&&!(V3.exactPuck&&V3.exactPuck())) v3OnBlade(F,{fly,took,own,acts,hold,fo});
   if(fo) v3FoPuck(fo);
   if(SCENE3D.frame) SCENE3D.frame(F); // a pack's last word on the frame (baseball places its ball here)
   v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
@@ -374,6 +375,7 @@ function v3Sync(){
 // 🏒 Game look: while the drill plays, a skater's puck rides on the blade instead of 2 ft ahead of the skates. It waits
 // there for a shot, leaves from there on its line, and a pass runs onto the blade of the player it reaches. Only the
 // drawing moves: the drill's own puck positions, the 2D rink and the other looks stay as they are.
+// V3.exactPuck (Hockey Officiating) turns it off where a call depends on the exact moment the puck crosses a line.
 // To take it out, remove this function and its one call in v3Sync.
 function v3OnBlade(F,{fly,took,own,acts,hold,fo}){ const T=V3.T, B=V3.onB||(V3.onB=new Map()); if(!F||(G.A.si===0&&G.A.t<.02)) B.clear(); if(!F) return;
   const seen=new Set(), busy=new Map([...B].map(([k,s])=>[s.who,k])), near=5*Math.max(1,G.settings.size);
@@ -421,8 +423,8 @@ function v3Preset(name,smooth){
   V3.dirty=true; }
 function v3FromTo(eye,look){ const dx=eye.x-look.x, dy=eye.y-look.y, dz=eye.z-look.z, r=Math.hypot(dx,dy,dz); return {t:{...look},r,phi:Math.acos(dy/r),theta:Math.atan2(dx,dz)}; }
 function v3CamStep(){
-  const fov=V3.preset==='pov'?72:40; /* a wide helmet-cam lens in a player's eyes */ if(V3.cam.fov!==fov){ V3.cam.fov=fov; V3.cam.updateProjectionMatrix(); v3LabelScale(); V3.dirty=true; }
-  if(V3.preset==='pov'){ if(V3.pov) v3PovCam(); return; }
+  const fov=V3.preset==='pov'?V3.povFov||72:40; /* a wide helmet-cam lens in a player's eyes */ if(V3.cam.fov!==fov){ V3.cam.fov=fov; V3.cam.updateProjectionMatrix(); v3LabelScale(); V3.dirty=true; }
+  if(V3.preset==='pov'){ if(V3.povCam) V3.povCam(); /* a page's own eyes (Hockey Officiating: ofeyes.js) */ else if(V3.pov) v3PovCam(); return; }
   if(V3.tw){ const w=V3.tw, k=Math.min(1,(performance.now()-w.t0)/w.dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, L=(a,b)=>a+(b-a)*e;
     V3.ctl={t:{x:L(w.from.t.x,w.to.t.x),y:L(w.from.t.y,w.to.t.y),z:L(w.from.t.z,w.to.t.z)},r:Math.exp(L(Math.log(w.from.r),Math.log(w.to.r))),phi:L(w.from.phi,w.to.phi),theta:v3Ang(w.from.theta,w.to.theta,e)};
     if(k>=1) V3.tw=null; V3.dirty=true; }
@@ -452,7 +454,7 @@ function v3Pan(dx,dy){ const c=V3.ctl, H=V3.vh||600, k=2*c.r*Math.tan(V3.cam.fov
 /* ---- 👁 Player's eye: tap a player to see the drill from their helmet ---- */
 // The camera rides at the player's eye height and looks the way they face (their direction of
 // travel, reversed on Backward lines). Drag to look around; double-tap to look straight again.
-function v3Tap(x,y){ const r=V3.R.domElement.getBoundingClientRect(), T=V3.T, v=new T.Vector3(); let best=null, bd=38;
+function v3Tap(x,y){ if(V3.noTap) return; const r=V3.R.domElement.getBoundingClientRect(), T=V3.T, v=new T.Vector3(); let best=null, bd=38;
   for(const e of V3.objs.values()){ if(!e.legs||!e.g.visible) continue; for(const h of [2.5,5]){ v.set(e.g.position.x,h*v3Size()/1.25,e.g.position.z).project(V3.cam); if(v.z>1) continue;
     const d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y); if(d<bd){ bd=d; best=e; } } }
   if(best) v3Pov(best.o.id); else if(V3.preset==='pov') toast('Tap a player to ride along with them'); }

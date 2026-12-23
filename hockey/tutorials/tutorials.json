@@ -11,7 +11,7 @@
      "poster": "create-drill-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 36
+     "seconds": 39
     },
     "iphone": {
      "mp4": "create-drill-iphone.mp4",
@@ -19,7 +19,7 @@
      "poster": "create-drill-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 41
+     "seconds": 43
     }
    },
    "order": 1,
@@ -63,7 +63,7 @@
      "poster": "home-screen-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 29
+     "seconds": 23
     },
     "iphone": {
      "mp4": "home-screen-iphone.mp4",
@@ -71,7 +71,15 @@
      "poster": "home-screen-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 39
+     "seconds": 31
+    },
+    "android": {
+     "mp4": "home-screen-android.mp4",
+     "vtt": "home-screen-android.vtt",
+     "poster": "home-screen-android.jpg",
+     "w": 720,
+     "h": 1790,
+     "seconds": 32
     }
    }
   },
@@ -238,7 +246,7 @@
      "poster": "practice-plan-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 54
+     "seconds": 60
     },
     "iphone": {
      "mp4": "practice-plan-iphone.mp4",
@@ -246,7 +254,7 @@
      "poster": "practice-plan-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 55
+     "seconds": 64
     }
    }
   },
@@ -438,7 +446,7 @@
      "poster": "exchange-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 41
+     "seconds": 45
     },
     "iphone": {
      "mp4": "exchange-iphone.mp4",
@@ -446,7 +454,7 @@
      "poster": "exchange-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 41
+     "seconds": 47
     }
    }
   },
@@ -503,7 +511,7 @@
   {
    "id": "playbook",
    "title": "Your Playbook",
-   "blurb": "Keep game plays beside your practices, add ready-made ones, flip them and print a call sheet.",
+   "blurb": "Keep game plays beside your practices, add ready-made ones, flip them, and practice them as a team period.",
    "order": 20,
    "group": "Game day",
    "videos": {
@@ -513,7 +521,7 @@
      "poster": "playbook-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 38
+     "seconds": 54
     },
     "mac": {
      "mp4": "playbook-mac.mp4",
@@ -521,7 +529,7 @@
      "poster": "playbook-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 33
+     "seconds": 48
     }
    }
   },

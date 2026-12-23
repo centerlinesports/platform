@@ -67,6 +67,7 @@ export function howtoPage({ md, title, app, accent }) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex" data-prelaunch>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <!-- Built from HOW-TO-USE.md by build.mjs. Edit the .md file, then run: node build.mjs -->

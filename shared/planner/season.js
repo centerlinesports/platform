@@ -67,9 +67,10 @@ export function seasonDates(start,days,n){
   if(!on.size){ for(let i=0;i<n;i++){ out.push(ssYmd(t)); t.setDate(t.getDate()+7); } return out; }
   for(let k=0;out.length<n&&k<800;k++){ if(on.has(String(t.getDay()))) out.push(ssYmd(t)); t.setDate(t.getDate()+1); }
   return out; }
-// The drills the AI may use as they are: the coach's library first, then the sport's starter pack.
+// The drills the AI may use as they are: the coach's library first, then the sport's starter pack
+// (not its noAuto drills: hockey's body checking is for the coach to choose).
 function ssLibPool(){ const seen=new Set(), out=[];
-  for(const x of [...(G.db.library||[]),...(STARTER_PACK||[])]){ const k=ssNameKey(x.drill&&x.drill.name); if(!k||seen.has(k)) continue; seen.add(k); out.push(x); }
+  for(const x of [...(G.db.library||[]),...(STARTER_PACK||[]).filter(x=>!x.noAuto)]){ const k=ssNameKey(x.drill&&x.drill.name); if(!k||seen.has(k)) continue; seen.add(k); out.push(x); }
   return out.slice(0,90); }
 // Practice reviews (review.js) as text for the AI. Falls back to reading plan.review itself.
 function ssReviewOf(p){

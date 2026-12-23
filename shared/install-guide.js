@@ -105,7 +105,7 @@ export function ahSteps(p=ahPlatform(), name='the app'){
       [AH_IC.add,'Then tap 📲 <b>Add to Home Screen</b> again.']], copy:true };
     return { title:`Add ${n} to your Home screen`, arrow:'top-right', steps:[
       [AH_IC.dots,`Tap <b>⋮</b> at the top right of ${p.browser==='firefox'?'Firefox':p.browser==='edge'?'Edge (or ⋯ at the bottom)':'Chrome'}.`],
-      [AH_IC.add,'Tap <b>Add to Home screen</b>. Newer Chrome calls it <b>Install app</b> or <b>Add to home screen → Install</b>.'],
+      [AH_IC.add,p.browser==='chrome'?'Tap <b>Install and create shortcut</b>. Older Chrome calls it <b>Add to Home screen</b> or <b>Install app</b>.':'Tap <b>Add to Home screen</b> or <b>Install app</b>.'],
       [AH_IC.ok,`Tap <b>Install</b> (or <b>Add</b>). ${n} appears on your Home screen and in your app list.`]] };
   }
   // A computer.
@@ -119,6 +119,17 @@ export function ahSteps(p=ahPlatform(), name='the app'){
     [AH_IC.ok,`Click <b>Install</b>. ${n} gets its own window and Dock or taskbar icon.`]] };
   return { title:`Keep ${n} handy`, arrow:'', steps:[[AH_IC.add,'Bookmark this page. To install it as an app, open it in Safari on a Mac, or in Chrome or Edge.']] };
 }
+
+// The other kinds of device, for a coach showing someone else: a Mac can show the phone steps, and the
+// other way round. This device's own entry keeps its real browser and version (or 'computer' on a PC).
+const AH_KINDS={
+  iphone:{ label:'iPhone', p:{ ios:true, ipad:false, android:false, mobile:true, phone:true, mac:false, browser:'safari', ver:26, ios26:true } },
+  android:{ label:'Android', p:{ ios:false, ipad:false, android:true, mobile:true, phone:true, mac:false, browser:'chrome', ver:0, ios26:false } },
+  mac:{ label:'Mac', p:{ ios:false, ipad:false, android:false, mobile:false, phone:false, mac:true, browser:'safari', ver:0, ios26:false } },
+};
+export const ahKind=p=>p.ios?'iphone':p.android?'android':'mac';
+// The video that shows these steps: only for the browser it was made in (Safari, or Chrome on Android).
+const ahVideoFor=(p,videos)=>{ const k=ahKind(p); return videos&&videos[k]&&(k==='mac'?p.mac&&p.browser==='safari':p.browser===AH_KINDS[k].p.browser)?videos[k]:null; };
 
 const AH_CSS=`
 #ahOverlay{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -141,6 +152,14 @@ const AH_CSS=`
 #ahOverlay .ahapps a{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;text-decoration:none;font-weight:700;font-size:15px}
 #ahOverlay .ahapps a:active,#ahOverlay .ahapps a:hover{border-color:#4fa8d8;background:#fff}
 #ahOverlay .ahapps img{width:30px;height:30px;border-radius:8px}
+#ahOverlay .ahtabs{display:flex;gap:4px;padding:4px;margin:0 0 10px;border-radius:13px;background:#e2e8f0}
+#ahOverlay .ahtabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:#334155;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#ahOverlay .ahtabs button[aria-pressed="true"]{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(15,23,42,.25)}
+#ahOverlay .ahwatch{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:0 0 10px;border:0;border-radius:13px;background:#c8102e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#ahOverlay .ahwatch small{font-weight:500;opacity:.9}
+#ahOverlay .ahvid{display:block;margin:0 auto 4px;max-width:100%;max-height:min(66vh,calc(100dvh - 230px));border-radius:12px;background:#0b1f3a}
+#ahOverlay .ahvid[hidden]{display:none}#ahOverlay .ahcard.wide{width:min(860px,100%)}
+#ahOverlay :focus-visible{outline:3px solid #4fa8d8;outline-offset:2px}
 #ahArrow{position:fixed;z-index:2147483001;pointer-events:none;width:58px;height:58px;color:#fbbf24;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
 #ahArrow.bottom-right{right:max(14px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));animation:ahDown 1s ease-in-out infinite}
 #ahArrow.bottom{left:calc(50% - 29px);bottom:max(6px,env(safe-area-inset-bottom));animation:ahDown 1s ease-in-out infinite}
@@ -173,26 +192,55 @@ function ahShow(inner, pos, arrow){
 }
 
 // The 📲 button's action. opts: {name: Home Screen name, note: extra html under the steps (optional),
-// platform: for tests}. Uses the browser's own install prompt when there is one; otherwise shows the steps.
+// videos: {iphone, android, mac} addresses for ▶ Watch how and the device buttons (optional), platform: for tests}. Uses the browser's own install prompt when there is one; otherwise shows the steps.
 // Resolves to 'prompted' (Chrome's prompt shown), 'guide' (steps shown) or 'installed'.
 export async function ahAdd(opts={}){
   if(ahInstalled()&&!opts.platform) return 'installed';
+  // On a computer with videos, show the card first (its Install button calls this again with now:true),
+  // so a coach can also reach the phone steps there. Android phones still install straight away.
+  if(ahDeferred&&!opts.platform&&!opts.now&&opts.videos&&!ahPlatform().mobile){ ahGuide(opts); return 'guide'; }
   if(ahDeferred&&!opts.platform){ const e=ahDeferred; ahDeferred=null; try{ e.prompt(); const r=await e.userChoice; if(r&&r.outcome==='accepted') ahDone=true; }catch(err){} ahListeners.forEach(f=>f()); return 'prompted'; }
   ahGuide(opts); return 'guide';
 }
 
-// The picture guide on its own.
+// The picture guide on its own. With opts.videos it also gets iPhone / Android / Mac buttons and ▶ Watch how.
+// opts.kind: which device's steps to show (default: this one).
 export function ahGuide(opts={}){
-  const p=opts.platform||ahPlatform(), s=ahSteps(p,opts.name||document.title);
+  const here=opts.platform||ahPlatform(), own=ahKind(here), kind=opts.videos&&AH_KINDS[opts.kind]?opts.kind:own, mine=kind===own;
+  const p=mine?here:AH_KINDS[kind].p, name=opts.name||document.title, s=ahSteps(p,name);
+  const install=mine&&!p.mobile&&ahCanPrompt()&&!opts.platform; // Chrome or Edge on a computer can install from here
+  const vid=ahVideoFor(p,opts.videos);
   // On a phone, keep the card clear of the arrow: arrow at the bottom → card at the top, and the other way round.
-  const pos=p.phone?(/bottom/.test(s.arrow)?'top':'bottom'):'';
+  // Another device's steps have no arrow (that button isn't on this screen), but the card stays where it was.
+  const ownArrow=ahSteps(here,name).arrow, pos=here.phone?(/bottom/.test(ownArrow)?'top':'bottom'):'';
+  const tabs=opts.videos?`<div class="ahtabs" role="group" aria-label="Show the steps for">${Object.entries(AH_KINDS).map(([k,v])=>`<button data-ahkind="${k}" aria-pressed="${k===kind}">${k===own?(here.ipad?'iPad':k==='mac'&&!here.mac?'Computer':v.label):v.label}</button>`).join('')}</div>`:'';
   const steps=s.steps.map(([ic,h],i)=>`<li><span class="ahn">${i+1}</span><span class="ahi">${ic}</span><span>${h}</span></li>`).join('');
+  const link=!mine?`<p class="ahtip">Open <b>${ahEsc(location.host+location.pathname)}</b> on that ${p.mobile?'phone':'computer'} first.</p>`:'';
   const o=ahShow(`<h3 id="ahT">📲 ${s.title}</h3>
-    <p class="ahsub">${p.mobile?'Its own icon, full screen like an app, works offline.':'It gets its own window and icon, and works offline.'}</p>
-    <ol>${steps}</ol>${s.tip?`<p class="ahtip">${s.tip}</p>`:''}${opts.note&&p.ios&&p.browser!=='inapp'?`<p class="ahnote">${opts.note}</p>`:''}
-    <div class="ahrow">${s.copy?'<button class="ahbtn" data-ah="copy">Copy link</button>':''}<button class="ahbtn pri" data-ah="close">Got it</button></div>`, pos, s.arrow);
+    <p class="ahsub">${p.mobile?'Its own icon, full screen like an app, works offline.':'It gets its own window and icon, and works offline.'}</p>${tabs}
+    ${vid?`<button class="ahwatch" data-ah="watch"><span aria-hidden="true">▶</span> Watch how</button>`:''}
+    <ol>${steps}</ol>${s.tip?`<p class="ahtip">${s.tip}</p>`:''}${link}${mine&&opts.note&&p.ios&&p.browser!=='inapp'?`<p class="ahnote">${opts.note}</p>`:''}
+    <div class="ahrow">${s.copy||!mine?'<button class="ahbtn" data-ah="copy">Copy link</button>':''}${install?'<button class="ahbtn" data-ah="close">Not now</button><button class="ahbtn pri" data-ah="install">Install</button>':'<button class="ahbtn pri" data-ah="close">Got it</button>'}</div>`, pos, mine?s.arrow:'');
+  o.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.ahkind) ahAgain(()=>ahGuide({...opts,kind:b.dataset.ahkind}),`[data-ahkind="${b.dataset.ahkind}"]`);
+    else if(b.dataset.ah==='watch') ahAgain(()=>ahWatch({...opts,kind},vid));
+    else if(b.dataset.ah==='install'){ ahClose(); ahAdd({...opts,now:true}); } });
   const c=o.querySelector('[data-ah="copy"]');
   if(c) c.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(location.href); c.textContent='✓ Copied'; }catch(e){ c.textContent='Copy failed'; } });
+}
+// Swap one card for another: closing the last one still gives focus back to where the coach started.
+function ahAgain(open,focus){ const was=ahWas; open(); ahWas=was; const f=focus&&document.querySelector('#ahOverlay '+focus); if(f) setTimeout(()=>f.focus({preventScroll:true}),70); }
+
+// ▶ Watch how: the video in the same card, with ‹ Steps to go back. It streams, so offline says so.
+function ahWatch(opts,src){
+  const o=ahShow(`<h3 id="ahT">📲 ${AH_KINDS[opts.kind].label}: watch how</h3>
+    <video class="ahvid" src="${ahEsc(src)}" controls playsinline autoplay preload="auto"><track kind="captions" srclang="en" label="English" src="${ahEsc(src.replace(/\.mp4$/,'.vtt'))}"></video>
+    <p class="ahtip">The words are on the video too, so it works with the sound off.</p>
+    <div class="ahrow"><button class="ahbtn" data-ah="steps">‹ Steps</button><button class="ahbtn pri" data-ah="close">Done</button></div>`,'','');
+  if(opts.kind==='mac') o.querySelector('.ahcard').classList.add('wide');
+  o.querySelector('[data-ah="steps"]').addEventListener('click',()=>ahAgain(()=>ahGuide(opts)));
+  const v=o.querySelector('video'), tip=o.querySelector('.ahtip');
+  v.addEventListener('error',()=>{ if(!v.isConnected) return; v.hidden=true; tip.textContent='The video streams from the site, so it needs an internet connection. The steps work without one.'; });
 }
 
 // The homepage's chooser: which app to add. apps: [{name, href, icon}]. Each link opens that

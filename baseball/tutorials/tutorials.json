@@ -13,7 +13,7 @@
      "poster": "create-drill-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 42
+     "seconds": 47
     },
     "mac": {
      "mp4": "create-drill-mac.mp4",
@@ -21,7 +21,7 @@
      "poster": "create-drill-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 37
+     "seconds": 42
     }
    }
   },
@@ -65,7 +65,7 @@
      "poster": "../../hockey/tutorials/home-screen-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 29
+     "seconds": 23
     },
     "iphone": {
      "mp4": "../../hockey/tutorials/home-screen-iphone.mp4",
@@ -73,7 +73,15 @@
      "poster": "../../hockey/tutorials/home-screen-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 39
+     "seconds": 31
+    },
+    "android": {
+     "mp4": "../../hockey/tutorials/home-screen-android.mp4",
+     "vtt": "../../hockey/tutorials/home-screen-android.vtt",
+     "poster": "../../hockey/tutorials/home-screen-android.jpg",
+     "w": 720,
+     "h": 1790,
+     "seconds": 32
     }
    }
   },
@@ -190,7 +198,7 @@
      "poster": "practice-plan-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 50
+     "seconds": 61
     },
     "mac": {
      "mp4": "practice-plan-mac.mp4",
@@ -198,7 +206,7 @@
      "poster": "practice-plan-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 50
+     "seconds": 57
     }
    }
   },
@@ -333,7 +341,7 @@
   {
    "id": "playbook",
    "title": "Your Playbook",
-   "blurb": "Keep game plays beside your practices, add ready-made ones, flip them and print a call sheet.",
+   "blurb": "Keep game plays beside your practices, add ready-made ones, flip them, and practice them as a team period.",
    "order": 20,
    "group": "Game day",
    "videos": {
@@ -343,7 +351,7 @@
      "poster": "playbook-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 44
+     "seconds": 56
     },
     "mac": {
      "mp4": "playbook-mac.mp4",
@@ -351,7 +359,7 @@
      "poster": "playbook-mac.jpg",
      "w": 1440,
      "h": 1032,
-     "seconds": 37
+     "seconds": 50
     }
    }
   },

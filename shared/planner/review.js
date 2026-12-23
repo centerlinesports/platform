@@ -88,9 +88,9 @@ function reviewDone(p){ const c=revCounts(p.review), ed=canEdit();
 const stripTips=s=>String(s||'').split('\n').filter(l=>!l.startsWith(EASY_TAG)&&!l.startsWith(HARD_TAG)).join('\n').trim();
 // A library or starter drill to take a 👎 drill's place: not already in the plan, not rated 👎,
 // same view if possible, sharing tags with the dropped drill if it came from the library,
-// best rated first, then closest in minutes.
+// best rated first, then closest in minutes. noAuto drills (hockey's body checking) are left to the coach.
 function swapFor(d,used,bad){ const lib=G.db.library||[], src=d.libId&&lib.find(x=>x.id===d.libId), tags=(src&&src.tags)||[];
-  const pool=[...lib,...STARTER_PACK].filter(x=>x&&x.drill&&!used.has(keyOf({libId:x.starter?null:x.id,name:x.drill.name}))&&!used.has('n:'+String(x.drill.name||'').trim().toLowerCase())&&!bad.has(String(x.drill.name||'').trim().toLowerCase())&&!((x.down||0)>(x.up||0)));
+  const pool=[...lib,...STARTER_PACK].filter(x=>x&&x.drill&&!x.noAuto&&!used.has(keyOf({libId:x.starter?null:x.id,name:x.drill.name}))&&!used.has('n:'+String(x.drill.name||'').trim().toLowerCase())&&!bad.has(String(x.drill.name||'').trim().toLowerCase())&&!((x.down||0)>(x.up||0)));
   const score=x=>(x.drill.view===d.view?4:0)+(tags.length?3*x.tags.filter(t=>tags.includes(t)).length:0)+2*((x.up||0)-(x.down||0))-Math.abs((+x.drill.minutes||0)-(+d.minutes||0))/5;
   pool.sort((a,b)=>score(b)-score(a)); return pool[0]||null; }
 function libCopy(x){ const d=clone(x.drill), map={}; d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id;
