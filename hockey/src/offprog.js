@@ -83,7 +83,8 @@ export function ofPlayId(c){ if(!opByWhy){ opByWhy=new Map(); for(const x of opA
 const opNorm=x=>{ if(!x||typeof x!=='object'||!/^[a-z]:.{1,80}$/.test(x.id)) return null; const n=Math.max(1,Math.min(9999,+x.n|0)); return {id:String(x.id),...(ofSubjN.has(x.s)?{s:x.s}:{}),n,r:Math.max(0,Math.min(n,+x.r|0)),f:x.f?1:0,k:x.k?1:0,t:+x.t||0}; };
 const OPS=ofKeep({kind:'a',name:'ofAnswers',norm:opNorm,time:x=>x.t,word:n=>'officiating progress added'});
 const opKey=(mode,id)=>{ id=String(id==null?'':id); if(mode==='quiz') return 'q:'+gsHash(id); if(mode==='signal') return 's:'+id;
-  if(mode==='play'||mode==='mixed'){ opAll(); return 'p:'+(opByName.get(id)||id); } return mode==='tough'?'t:'+id:mode==='clock'?'c:'+id:''; };
+  if(mode==='play'||mode==='mixed'){ opAll(); id=id.replace(/\.(\d+)$/,(_,n)=>n>1?'#'+(n-1):''); // Mixed game writes a second question as .2
+    return 'p:'+(opByName.get(id)||id); } return mode==='tough'?'t:'+id:mode==='clock'?'c:'+id:''; };
 export function opScore({mode,id,ok,subject}={}){ const key=opKey(mode,id); if(!key||key.length<3) return false; const known=opAll().has(key), s=known?'':ofSubjId(subject); if(!known&&!s) return false; // not one of ours, such as a question someone wrote
   const was=OPS.all().find(x=>x.id===key); return OPS.put(opNorm({id:key,...(s?{s}:{}),n:(was?was.n:0)+1,r:(was?was.r:0)+(ok?1:0),f:was?was.f:ok,k:ok,t:Date.now()})); }
 G.ofScore=opScore; // a G key must not match a top-level name (boot.js)

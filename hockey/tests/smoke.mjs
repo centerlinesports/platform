@@ -1457,6 +1457,7 @@ for (const dev of DEVICES) {
   await test(D, '📈 My progress and 📓 Game log: answers count by subject, missed plays come back, games are kept, both go into backups and sync', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const p = await openApp(ctx, APP + '?officials');
     ok(await p.evaluate(() => [...opAll().values()].every(x => ofSubjName(x.subj)) && [...opAll().values()].filter(x => x.kind === 'play').every(x => x.id.includes('#') || ofPlayId({ q: x.q, why: x.why }) === x.ref)), 'every question has a subject, every play is recognized in a plan');
+    ok(await p.evaluate(() => { G.ofScore({ mode: 'mixed', id: 'oc-of3.2', ok: true }); G.ofScore({ mode: 'tough', id: 'co-boil.2', ok: false, subject: 'Managing the game' }); const a = OPS.all().map(x => x.id).join(); OPS.save([]); return a === 'p:oc-of3#1,t:co-boil.2'; }), 'answers from Mixed game and Tough moments land on the right question');
     await p.evaluate(() => { OFP_RUN.play(['oc-of4'], 'Delayed offside'); speedMul = 8; });
     const asked = () => p.waitForFunction(() => OFQ.cur && OFQ.cur.pick == null, null, { timeout: 15000 });
     const pick = right => p.evaluate(r => { const a = OFQ.cur.c.ans; ACT.ofAns({ dataset: { v: String(r ? a : 1 - a) } }); }, right);
