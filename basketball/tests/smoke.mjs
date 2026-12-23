@@ -491,11 +491,19 @@ for (const dev of DEVICES) {
     await page.click('[data-act=animReset]');
   });
 
+  await test(D, '🛟 Safety & terms: two taps from the rink or field, with "not affiliated" and the Terms link', async () => {
+    await page.click('#btnMore'); await page.click('#menu [data-act=safety]');
+    const w = await page.locator('.sfty').innerText();
+    ok(/affiliated/i.test(w) && /ideas, not instructions/.test(w) && /medical advice/.test(w), w);
+    ok(await page.locator('.sfty a[href="https://centerlinesports.app/terms/#safety"]').count() === 1, 'links to the safety part of the Terms');
+    await page.click('#modal [data-act=closeModal]');
+  });
+
   await test(D, '⋯ menu groups, ⚙︎ Settings in six tabs, Clear drill in the Plans panel', async () => {
     await page.click('#btnMore');
     const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
     const wide = (await page.viewportSize()).width >= 600;
-    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'bench', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'bench', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help', 'safety']), 'menu rows: ' + rows);
     const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');

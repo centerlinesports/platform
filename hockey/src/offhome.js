@@ -27,6 +27,7 @@ import { PEN_CLOCK, PEN_GROUPS } from './penclock.js';
 import { OF_POSTGAME, OF_PREGAME } from './pregame.js';
 import { OF_QUIZ } from './quizdata.js';
 import { ofModeH, ofShowOn } from './showcall.js';
+import { oeIcon } from './eyeicon.js';
 import { SIGNALS } from './signals.js';
 import { TOUGH, TOUGH_GROUPS } from './tough.js';
 
@@ -48,6 +49,7 @@ const OH_CARDS=[
   {id:'prog',icon:'📈',tone:'violet',name:'My progress',sub:()=>ohProg(),act:'opOpen'}];
 
 const ohSub=x=>typeof x.sub==='function'?x.sub():x.sub||'';
+const OH_EYES=oeIcon(26);
 const ohRow=(x,big)=>`<button class="ohr${big?' ohc':''}" style="--t:${PP_TONES[x.tone]||'inherit'}" data-act="${big&&!x.act?'ohCard':x.act}" data-v="${esc(big&&!x.act?x.id:x.v||'')}">${x.icon?`<span class="ohi" aria-hidden="true">${x.icon}</span>`:''}<span class="oht"><b>${esc(x.name)}</b><small>${esc(ohSub(x))}</small></span><span class="ohg" aria-hidden="true">›</span></button>`;
 
 // What the My progress card says. The panel is drawn often, so it is only added up again when an answer or a game was saved.
@@ -61,7 +63,7 @@ const ohGroup=(tone,rows,name)=>`<div class="ppc" style="--t:${PP_TONES[tone]||P
 const ohSmall=(act,v,name,small)=>`<button data-act="${act}" data-v="${esc(v)}"><b>${esc(name)}</b><small>${esc(small)}</small></button>`;
 function ohCallH(){ const eyes=OFFICIAL_PLANS.filter(t=>/^ofEyes./.test(t.id)), all=OFFICIAL_PLANS.find(t=>t.id==='ofEyes'), show=ofShowOn();
   return ohGroup('blue',[{act:'mixOpen',icon:'🎲',name:'Mixed game',sub:'Every kind of call, against a period clock'},
-      ...(all?[{act:'ofTrain',v:'ofEyes',icon:'🦓',name:'Official’s eyes',sub:`${all.drills.length} plays in 3D from where you stand`}]:[]),
+      ...(all?[{act:'ofTrain',v:'ofEyes',icon:OH_EYES,name:'Official’s eyes',sub:`${all.drills.length} plays in 3D from where you stand`}]:[]),
       ...(eyes.length?[`<div class="ohs">${eyes.map(t=>`<button class="btn" data-act="ofTrain" data-v="${t.id}">Only ${esc(t.name.replace(/^.*: /,''))}</button>`).join('')}</div>`]:[])],'Like a real game')
    +`<h4 class="ohh">By subject</h4><div class="ofmode ohm" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call']].map(([v,n])=>`<button data-act="ohMode" data-v="${v}" aria-pressed="${(v==='show')===show}">${n}</button>`).join('')}</div><p class="note" id="ohHow" style="margin:0 0 6px">${show?'The officials make the call and you watch how.':'The play stops and you make the call.'}</p>`
    +opkCalls().map(g=>ohGroup(g.tone,g.items.map(i=>ohSmall('ofTrain',i.v,i.name,i.small)),g.name)).join(''); }

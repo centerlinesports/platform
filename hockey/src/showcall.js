@@ -17,11 +17,13 @@ import { O3, o3Event, o3Wide, o3Lines, o3On, o3Ready, o3Stop, o3View, o3Want } f
 import { pnRoute } from './offcalls5.js';
 import { OF_DOTS, OF_NETS } from './offshow.js';
 import { signalClip } from './sigclips.js';
+import { oeIcon } from './eyeicon.js';
 import { signalById, sigBy } from './signals.js';
 
 export const ofModeNow=()=>{ const m=G.settings.ofMode; return m==='show'||m==='eyes'&&G.drill&&G.drill.eyes?m:'ask'; };
 export const ofShowOn=()=>G.settings.ofMode==='show'&&!(G.plan&&G.plan.mix); // a 🎲 mixed game is always Make the call
-export const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call'],...(G.drill&&G.drill.eyes?[['eyes','🦓 Official’s eyes']]:[])].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${v===ofModeNow()}">${n}</button>`).join('')}</div>${ofShowOn()?`<div class="ofmode of3v" role="group" aria-label="Rink view">${[['3d','🧊 3D'],['flat','▭ Flat']].map(([v,n])=>`<button data-act="ofView" data-v="${v}" aria-pressed="${(v==='3d')===(G.cam==='3d')}">${n}</button>`).join('')}</div>`:''}</div>`;
+const OE_ICON=oeIcon(20); // made once: the panel compares this HTML to see if it changed
+export const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call'],...(G.drill&&G.drill.eyes?[['eyes',OE_ICON+' Official’s eyes']]:[])].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${v===ofModeNow()}">${n}</button>`).join('')}</div></div>`;
 
 /* ---------------- drawing on the rink ---------------- */
 const ofLay=document.createElementNS('http://www.w3.org/2000/svg','g'); ofLay.id='ofLayer'; ofLay.setAttribute('pointer-events','none'); world.append(ofLay);

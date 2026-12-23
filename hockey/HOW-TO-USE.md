@@ -1041,6 +1041,15 @@ Choose **⋯ → 💬 Help → 📖 How it works** for short picture pages, one 
 
 The pages work offline, and their buttons go straight to the feature (for example **Share plan link** or **Export all plans**).
 
+### 🛟 Safety and terms
+
+**⋯ → 🛟 Safety & terms** has the short version, with links to the full Terms, Privacy and License pages:
+
+- **You decide what's safe.** Drills, plays and AI suggestions are ideas, not instructions. Choose what fits your players' age and skill, check the playing area and the gear, and supervise.
+- **If someone is hurt,** stop, get help, and follow your league's injury and concussion rules. The app doesn't give medical advice.
+- **Not affiliated.** Center Line Sports is independent. It isn't affiliated with or endorsed by any league or governing body.
+- **Free, and "as is".** There's no warranty.
+
 ### Ask a question (help chat)
 Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Help → Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*
 - The answer is the matching part of this guide, with the section it comes from and **Open in guide ↗** to read the rest. When other parts match closely, they show under **Also in the guide**.
@@ -1323,7 +1332,7 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
 - The **☰ Plans** panel starts with four color cards. Tap one to see what is in it:
-  - **🙋 Make the call:** **🎲 Mixed game**, **🦓 Official’s eyes**, and the plays for each subject, such as icing, offside and face-off spots.
+  - **🙋 Make the call:** **🎲 Mixed game**, **Official’s eyes**, and the plays for each subject, such as icing, offside and face-off spots.
   - **📖 Learn:** **✋ Signals**, **📖 Rulebook quiz**, **🗣 Tough moments** and **⏱ Penalty clock**.
   - **🏒 Game day:** **☑ Pre-game checklist**, **☑ After the game** and **📓 Game log**.
   - **📈 My progress:** the card itself says what to work on next.
@@ -1375,7 +1384,7 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 ### Make the call
 @video tutorials/of-icing
 
-213 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
+213 plays stop and ask for the call. The choices are buttons with a colored letter, A to D, right under the question. The colors only tell them apart; they never hint at the answer. Tap yours to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
 - **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8), injured player (4), which penalty ends after a goal (6), goal and assists (4). **Make the call: Basic manual** mixes the 50 plays that the Basic manual covers, from all the subjects. **Make the call: Intermediate manual** does the same with 89 plays.
 - Each plan plays in a new order every time, keeps score, and lists the ones you missed. The **🙋 Make the call** card starts any of them right away.
@@ -1386,11 +1395,11 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 - **Sharing:** when you share a drill or plan that has questions, you choose: **🙋 With the questions** or **▶︎ Only the drill**. **📤 Send to team** has a tick box for it. The 🌐 drill exchange does not carry questions.
 
 ### Official's eyes
-Tap **🙋 Make the call**, then **🦓 Official’s eyes**, to make the call in 3D from where the official is standing. Players get in the way, the way they do in a game, and play doesn't stop to ask.
+Tap **🙋 Make the call**, then **Official’s eyes**, to make the call in 3D from where the official is standing. Players get in the way, the way they do in a game, and play doesn't stop to ask.
 
 1. The card says who you are (**Linesman 1**, **Linesman 2** or **the referee**) and what to watch. Pick the clock, **5**, **3** or **2 seconds**, and tap **Start ▸**.
 2. Two big buttons are there from the start, such as **Offside** and **Onside**. The clock starts when it happens. Answer before that and it is too early. Let the clock run out and it is too late.
-3. The same moment then plays again slowly from above, with the rule, the signal and how long you took. **🦓 My eyes again** shows it from the ice once more, and **⤒ From above** repeats the slow one. Neither changes your score.
+3. The same moment then plays again slowly from above, with the rule, the signal and how long you took. **My eyes again** shows it from the ice once more, and **⤒ From above** repeats the slow one. Neither changes your score.
 4. **Next play ▸** goes on. Your score is at the end.
 
 There are 29 plays, in a new order every time. **＋ New plan → Make the call** has all of them, or only one job:
@@ -1415,7 +1424,7 @@ Tap **👁 Show me the call** and the same plays run without a question: the off
 - **Icing:** the front linesman blows the whistle with an arm up. One linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
 - **Penalties:** the referee skates to the penalty bench, the view moves in close for the signal, and a voice reads out the call, like "Red, number 24. Two minutes, hooking."
 - **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In twelve plays there is nothing to signal, so you just see the answer.
-- **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing. The view buttons at the bottom do the same, and the two always agree. **Long side** and **Short side** count as Flat here.
+- Plays open in 3D. The view buttons at the bottom of the screen switch between **3D** and **Flat**, **Long side** or **Short side**, and your choice stays for the next play. On a phone, swipe the bottom bar sideways to reach them.
 - The voice is your device's own. Turn the sound up, and on an iPhone check the silent switch.
 
 ### The release signal

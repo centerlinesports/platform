@@ -887,11 +887,19 @@ for (const dev of DEVICES) {
     await c2.close();
   });
 
+  await test(D, '🛟 Safety & terms: two taps from the rink or field, with "not affiliated" and the Terms link', async () => {
+    await page.click('#btnMore'); await page.click('#menu [data-act=safety]');
+    const w = await page.locator('.sfty').innerText();
+    ok(/affiliated/i.test(w) && /ideas, not instructions/.test(w) && /medical advice/.test(w), w);
+    ok(await page.locator('.sfty a[href="https://centerlinesports.app/terms/#safety"]').count() === 1, 'links to the safety part of the Terms');
+    await page.click('#modal [data-act=closeModal]');
+  });
+
   await test(D, '⋯ menu groups, ⚙︎ Settings in six tabs, Clear drill in the Plans panel', async () => {
     await page.click('#btnMore');
     const rows = await page.$$eval('#menu > button, #menu .mset > button', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.act + (b.dataset.v ? ':' + b.dataset.v : '')));
     const wide = (await page.viewportSize()).width >= 600;
-    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'bench', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help']), 'menu rows: ' + rows);
+    ok(JSON.stringify(rows) === JSON.stringify(['runStart', 'bench', 'library', 'team', 'menuSub:ai', 'menuSub:dl', 'menuSub:share', 'menuSub:backup', ...(wide ? [] : ['settings']), 'levelPick', 'menuSub:help', 'safety']), 'menu rows: ' + rows);
     const fits = await page.evaluate(() => { const r = document.querySelector('#menu').getBoundingClientRect(); return r.bottom <= innerHeight; });
     ok(fits, 'menu fits on screen');
     await page.click('#menu [data-act=menuSub][data-v=dl]');
@@ -1424,6 +1432,8 @@ for (const dev of DEVICES) {
     for (let i = 0; i < plays; i++) {
       await p.waitForSelector('#ofCall:not([hidden]) [data-act=ofAns]', { timeout: 20000 });
       const a = await p.evaluate(() => G.drill.calls[0].ans); right.push(a);
+      if (!i) { const g = await p.evaluate(() => { const b = document.querySelector('#ofCall').getBoundingClientRect(), q = document.querySelector('#ofCall .ofq b').getBoundingClientRect(), o = [...document.querySelectorAll('#ofCall .ofpick button')].map(x => [x.getBoundingClientRect(), getComputedStyle(x.querySelector('i')).backgroundColor]); return { gap: o[0][0].top - q.bottom, h: Math.min(...o.map(x => x[0].height)), inside: o.every(x => x[0].bottom <= b.bottom), colors: new Set(o.map(x => x[1])).size, n: o.length }; });
+        ok(g.gap >= 0 && g.gap < 24 && g.h >= 44 && g.inside && g.colors === g.n, 'the choices sit right under the question, each in its own color: ' + JSON.stringify(g)); }
       await p.click(`#ofCall [data-act=ofAns][data-v="${a}"]`); await p.click('#ofCall .pri');
     }
     await p.waitForFunction(n => document.body.textContent.includes(`${n} of ${n}`), plays, { timeout: 8000 });
@@ -1494,17 +1504,18 @@ for (const dev of DEVICES) {
       one.push(await lp.evaluate(() => [OFQ.run ? drill.name : '-', OFQ.run ? OFQ.run.order.length : 0, G.db.plans.filter(x => x.ofTrain === 'ofEyes').length, plan.drills.length].join())); if (!i) await lp.evaluate(() => { plan.drills.splice(0, 5); plan.ofV = 1; return saveNow(); }); if (!i) await lp.waitForTimeout(800); }
     await lk.close(); const slugs = await p.evaluate(() => new Set(EYE_PLAYS.map(e => ofSlug(e.drill.name))).size);
     ok(slugs === 29 && one[0] === 'Rush over the line 1,1,1,29' && one[1] === 'Race to the net 4,1,1,29' && one[2].startsWith('-,0,1,'), 'link to one play: ' + one.join(' | ') + ' ' + slugs);
-    // The 3D / Flat switch over a play and the view buttons at the bottom always agree, whichever one is tapped. Long side and Short side are not 3D.
+    // Show me the call: the view buttons at the bottom pick 3D or flat and the choice is kept (Long side and Short side are not 3D). The 3D button shows at every level.
     const sw = await p.evaluate(async () => { const keep = [G.settings.ofMode, G.settings.ofView, G.drill, G.cam], bad = [], all = q => [...document.querySelectorAll(q)];
       Object.assign(G.settings, { ofMode: 'show', ofView: 'flat' }); ACT.cam({ dataset: { v: 'flat' }, quiet: true }); G.drill = clone(CALL_DRILLS.find(e => e.id === 'oc-of2').drill); resetEditor(); renderAll(); animReset(true); animPlay(); await new Promise(r => setTimeout(r, 300)); animPause();
-      const see = (n, top, cam) => { const t = [...new Set(all('[data-act=ofView]').filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.v))].join(), b = all('#camSeg .on').map(x => x.dataset.v).join(); if (t !== top || b !== cam || G.cam !== cam || G.settings.ofView !== top) bad.push([n, t, b, G.cam, G.settings.ofView]); };
+      const see = (n, want, cam) => { const b = all('#camSeg .on').map(x => x.dataset.v).join(); if (b !== cam || G.cam !== cam || G.settings.ofView !== want || all('[data-act=ofView]').length) bad.push([n, b, G.cam, G.settings.ofView]); };
+      const lv = G.settings.level, vis = () => getComputedStyle(all('#camSeg [data-v="3d"]')[0]).display !== 'none'; G.settings.level = 'coach'; renderAll(); if (!vis()) bad.push('no 3D button in Coach'); G.settings.ofMode = 'ask'; renderAll(); if (vis()) bad.push('3D button in Coach outside Show me'); G.settings.ofMode = 'show'; G.settings.level = lv; renderAll();
       see('start', 'flat', 'flat');
       if (document.createElement('canvas').getContext('webgl')) {
         for (const v of ['3d', 'long', '3d', 'short', '3d', 'flat']) { all(`#camSeg [data-v="${v}"]`)[0].click(); see('bottom ' + v, v === '3d' ? '3d' : 'flat', v); if (!!document.querySelector('#ofCall .ofsig') === (v === '3d')) bad.push('signal ' + v); }
-        for (const v of ['3d', 'flat']) { all(`[data-act=ofView][data-v="${v}"]`)[0].click(); see('top ' + v, v, v); }
+        G.settings.level = 'coach'; all('#camSeg [data-v="3d"]')[0].click(); renderAll(); see('stays in 3D in Coach', '3d', '3d'); G.settings.level = lv; renderAll();
       }
       animReset(true); G.settings.ofMode = keep[0]; G.settings.ofView = keep[1]; G.drill = keep[2]; ACT.cam({ dataset: { v: keep[3] }, quiet: true }); resetEditor(); renderAll(); return bad; });
-    ok(!sw.length, 'the 3D / Flat switch and the view buttons agree: ' + JSON.stringify(sw));
+    ok(!sw.length, 'the view buttons at the bottom run Show me the call: ' + JSON.stringify(sw));
     // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
     const man = await p.evaluate(() => { const all = [...OFFICIAL_DRILLS, ...CALL_DRILLS], bad = [];
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }

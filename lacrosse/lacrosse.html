@@ -363,7 +363,7 @@ const G = {};
 // The field drawing is in markup.js and the lacrosse-only controls are in ui.js.
 
 /* ================= sport pack: lacrosse ================= */
-const APP_VERSION='2026.12.23.4';
+const APP_VERSION='2026.12.23.6';
 // id names the saved data (IndexedDB 'lacrossePlanner', localStorage 'lacrossePlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 110 × 60 yards drawn 200 units long (YD units per yard). Goal lines 15 yards in from
@@ -3297,7 +3297,7 @@ function openMenu(sub){
     +(ed?menuSubIt('ai'):'')+menuSubIt('dl')+menuSubIt('share')+menuSubIt('backup')+'<hr>'
     +(ed?`<span class="mset">${menuIt('settings','⚙︎','Settings')}</span>`:'');
   if(G.settings.pwHash) h+=ed?menuIt('lock','🔒','Lock editing'):menuIt('unlock','🔓','Unlock editing');
-  h+=(G.levelMenuH?G.levelMenuH():'')+menuSubIt('help'); // 🟢🔵🟣 level and Show everything (level.js)
+  h+=(G.levelMenuH?G.levelMenuH():'')+menuSubIt('help')+(G.safetyOn?menuIt('safety','🛟','Safety &amp; terms'):''); // 🟢🔵🟣 level and Show everything (level.js)
   // A submenu on a narrow screen (or with no room to its left) takes the menu's place.
   const inPlace=sub&&(innerWidth<600||$('#btnMore').getBoundingClientRect().right-250<270);
   if(inPlace){ const [ic,l]=MENU_SUBS[sub]; menu.innerHTML=`<div class="mhead"><button class="mback" data-act="menuBack">‹ Back</button><b>${ic} ${l}</b></div>${menuSubList(sub)}`; }
@@ -3578,6 +3578,7 @@ async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
   <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>
+  <p class="note"><a href="#" data-act="safety">🛟 Safety and "not affiliated"</a></p>
   <p class="note">© 2026 Center Line Sports. All rights reserved. · <a href="https://centerlinesports.app/terms/" target="_blank" rel="noopener">Terms</a> · <a href="https://centerlinesports.app/privacy/" target="_blank" rel="noopener">Privacy</a></p>`;
   const ev=box.querySelector('#sBkEvery'), au=box.querySelector('#sBkAuto'); // the box may already be closed (the storage estimate is async)
   ev.addEventListener('change',()=>{ G.settings.backupEvery=+ev.value; saveSettings(); if(au) au.disabled=!backupDays(); renderNotice(); });
@@ -3616,6 +3617,12 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.23.10',only:'hockey',items:()=>[
+    '🙋 Hockey Officiating, Make the call: the choices now have a colored letter, A to D, right under the question. The empty gap is gone and the rink is larger. Official’s eyes has the same buttons and its own icon.',
+    '👁 Show me the call stays in 3D at every level. Use the view buttons at the bottom for 3D or Flat.']},
+  {v:'2026.12.23.6',items:()=>[
+    '🛟 New at the bottom of the ⋯ menu: Safety & terms. In short: drills and AI suggestions are ideas, you decide what is safe for your players, and Center Line Sports is not affiliated with any league or governing body.',
+    ...(SPORT.id==='hockey'?['🦓 Hockey Officiating says it too, at the top of Plans and in the rulebook quiz: the current rulebook has the last word.']:[])]},
   {v:'2026.12.23.5',only:'hockey',items:()=>[
     '🧤 3D players really hold their sticks: new gloves with fingers and a thumb closed around the shaft, a cuff, and a wrist that bends.',
     '🏒 New 3D sticks: the shaft bends smoothly into a long, curved blade that lies flat on the ice, with a taped grip on top.',
@@ -4901,8 +4908,8 @@ function aiRenderDraft(){
   if(!bar){ const n=$('#notice'); bar=document.createElement('div'); bar.id='aiDraft'; (n||document.body).insertAdjacentElement(n?'afterend':'afterbegin',bar); }
   const ch=dr&&G.aiDraft.orig;
   bar.innerHTML=sh?`<span class="msg">🔗 <b>Shared plan</b><span class="aiwide">: ${G.plan.drills.length} drill${G.plan.drills.length===1?'':'s'}, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Play any drill, then keep it</span></span><button class="btn" data-act="sharedPlanRemove">Remove</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="sharedPlanKeep">✓ Keep plan</button>`
-    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drill${G.plan.drills.length===1?'':'s'}, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check each drill, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
-    :`<span class="msg">✨ <b>${ch?'AI change':'AI draft'}</b><span class="aiwide">: ${ch?'check it, then keep it or put the old drill back':'check it, then keep it or change it'}</span></span><button class="btn" data-act="aiDiscard">${ch?'↶ Put back':'Discard'}</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
+    :pl?`<span class="msg">✨ <b>AI practice plan</b><span class="aiwide">: ${G.plan.drills.length} drill${G.plan.drills.length===1?'':'s'}, ${G.plan.drills.reduce((a,x)=>a+(+x.minutes||0),0)} min. Check that each drill is safe for your players, then keep it</span></span><button class="btn" data-act="aiPlanDiscard">Discard plan</button><button class="btn" data-act="drawerOpen">☰ Drills</button><button class="btn pri" data-act="aiPlanKeep">✓ Keep plan</button>`
+    :`<span class="msg">✨ <b>${ch?'AI change':'AI draft'}</b><span class="aiwide">: ${ch?'check that it is safe for your players, then keep it or put the old drill back':'check that it is safe for your players, then keep it or change it'}</span></span><button class="btn" data-act="aiDiscard">${ch?'↶ Put back':'Discard'}</button><button class="btn" data-act="aiRetry">↻ Try again</button><button class="btn" data-act="aiChange">✎ Change…</button><button class="btn pri" data-act="aiKeep">✓ Keep</button>`;
   bar.hidden=false;
 }
 function aiKeep(){ const d=G.aiDraft&&G.plan.drills.find(x=>x.id===G.aiDraft.id); if(d){ delete d.ai; touch(); saveNow(); } G.aiDraft=null; aiRenderDraft(); toast('Drill kept. Edit it like any other drill.'); }
@@ -11465,7 +11472,7 @@ function applyLevel(){
   const lv=effLevel(); document.body.dataset.level=lv; document.body.classList.toggle('pbopt',!!G.pbOptional);
   G.toolOff=RANK[lv]<2&&PRO_TOOLS.length?(t=>PRO_TOOLS.includes(t)):null;
   if(G.toolOff&&G.toolOff(G.tool)) G.tool='select';
-  if(!shows('3d')&&G.cam==='3d'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
+  if(!shows('3d')&&G.cam==='3d'&&ACT.cam&&!(G.keep3D&&G.keep3D())) ACT.cam({dataset:{v:'flat'}});
   if(!shows('playbook')&&G.pbOptional&&G.plan&&G.plan.book&&ACT.pbTab) setTimeout(()=>ACT.pbTab({dataset:{v:'prac'}}),0);
 }
 function setLevel(id,{quiet}={}){
@@ -11494,7 +11501,8 @@ function openLevelPicker(first){
   <p class="note" style="margin:0">Pick a level to see what it shows. Everything stays free; this only makes the menus shorter.</p>
   <div class="lvtabs" role="radiogroup" aria-label="Level">${LEVELS.map(l=>`<label class="lvtab"><span class="lvr"><input type="radio" name="lvpick" value="${l.id}"${cur===l.id?' checked':''}><span>${l.name}</span></span><small>${l.dot} ${l.id==='rookie'?'Basics':l.id==='coach'?'Popular':'Everything'}</small></label>`).join('')}</div>
   <div class="lvpanels">${LEVELS.map(l=>panelH(l,cur)).join('')}</div>
-  <p class="note lvfoot">${first?'We only ask once on this device. ':''}Change it anytime: ⋯ → Level, or ⚙︎ Settings. Hidden features keep your work; nothing is deleted.</p>
+  <p class="note lvfoot">${first?'Change it anytime: ⋯ → Level. Nothing is deleted.':'Change it anytime: ⋯ → Level, or ⚙︎ Settings. Hidden features keep your work; nothing is deleted.'}</p>
+  ${first?`<p class="note lvfoot">🛟 You decide what's safe for your players. Not affiliated with any league. <a href="https://centerlinesports.app/terms/#safety" target="_blank" rel="noopener">Terms</a></p>`:''}
   <div class="row"><button class="btn pri" data-act="levelOk" data-first="${first?1:''}">${okLabel(cur,first,now)}</button></div></div>`);
   document.querySelectorAll('#modal input[name=lvpick]').forEach(r=>r.addEventListener('change',()=>{
     document.querySelectorAll('#modal .lvpanel').forEach(p=>{ const on=p.dataset.p===r.value; p.classList.toggle('on',on); p.toggleAttribute('aria-hidden',!on); });
@@ -11540,6 +11548,34 @@ applyLevel();
 setTimeout(()=>maybeAsk(),2600); // after the splash (2.2 s)
 // Test and console hooks.
 window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,maybeAsk};
+
+/* ---------- shared/planner/safety.js ---------- */
+// 🛟 Safety & terms: the one place for "you decide what's safe", "not affiliated" and the links to the full terms.
+//
+// Where it shows: a row at the bottom of the ⋯ menu (every level, also when editing is locked), a line in the first-run
+// level picker (level.js), Settings → Data & sync (menu.js), and in Hockey Officiating a line under its box in the Plans
+// panel (officials.js). The full wording is /terms/ on the site: change both together.
+//
+// A pack opts in by importing this module after menu.js and actions.js. G.officialPage (officials.js) picks the wording
+// for officials.
+
+// The names a coach is most likely to connect with this sport.
+const SAFETY_ORGS={hockey:'USA Hockey, the NHL',soccer:'U.S. Soccer, FIFA',football:'the NFL, the NCAA',basketball:'the NBA, the NCAA',
+  baseball:'Little League, Major League Baseball',lacrosse:'USA Lacrosse, the NCAA',volleyball:'USA Volleyball, the NCAA'};
+const notAffiliated=()=>`Center Line Sports is independent. It isn't affiliated with or endorsed by ${SAFETY_ORGS[SPORT.id]?SAFETY_ORGS[SPORT.id]+' or ':''}any ${SAFETY_ORGS[SPORT.id]?'other ':''}league or governing body.`;
+const safetyLink=(path,t)=>`<a class="btn" href="https://centerlinesports.app/${path}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">${t}</a>`;
+
+function openSafety(){ closeMenu(); const off=!!G.officialPage;
+  openModal(`<div class="shead" style="margin-bottom:6px"><h3>🛟 Safety &amp; terms</h3><button class="btn" data-act="closeModal">Close</button></div><div class="sfty">
+  ${off?`<h4>The rulebook has the last word</h4><p>This app helps you learn and practice. If it differs from the current USA Hockey rulebook, your league or your supervisor, follow them.</p>`:''}
+  <h4>You decide what's safe</h4><p>Drills, plays and AI suggestions are ideas, not instructions. Choose what fits ${off?'the age, skill and fitness of the officials on the ice':"your players' age and skill"}, check the ${TERM.surface} and the gear, and supervise.</p>
+  <h4>If someone is hurt</h4><p>Stop, get help, and follow your league's injury and concussion rules. This app doesn't give medical advice.</p>
+  <h4>Not affiliated</h4><p>${notAffiliated()}</p>
+  <h4>Free, and "as is"</h4><p>There's no warranty. The full terms say what that means.</p>
+  <div class="row" style="justify-content:flex-start">${safetyLink('terms/#safety','Terms')}${safetyLink('privacy/','Privacy')}${safetyLink('license/','License')}</div></div>`); }
+ACT.safety=openSafety;
+const safetyCss=document.createElement('style'); safetyCss.textContent='.sfty h4{margin:12px 0 2px;font-size:15.5px}.sfty p{margin:0;line-height:1.45}.sfty .row{margin-top:14px}'; document.head.append(safetyCss);
+G.safetyOn=true;
 
 /* ---------- shared/planner/tutorials.js ---------- */
 // 🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials opens a window listing short
