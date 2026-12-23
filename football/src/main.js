@@ -58,6 +58,7 @@ import '../../shared/planner/faceoff3d.js';
 import '../../shared/planner/quality3d.js';
 import '../../shared/planner/uniform3d.js';
 import '../../shared/planner/gear3d.js';
+import '../../shared/planner/grip3d.js';
 import '../../shared/planner/mitts3d.js';
 import '../../shared/planner/pads3d.js';
 import '../../shared/planner/game3d.js';

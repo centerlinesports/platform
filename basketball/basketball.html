@@ -3487,6 +3487,11 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.23.5',only:'hockey',items:()=>[
+    '🧤 3D players really hold their sticks: new gloves with fingers and a thumb closed around the shaft, a cuff, and a wrist that bends.',
+    '🏒 New 3D sticks: the shaft bends smoothly into a long, curved blade that lies flat on the ice, with a taped grip on top.',
+    '⚫ In 3D the puck now rides on the blade: when a player carries it, winds up to shoot, or catches a pass.',
+    '🏒 Better hands: the top hand sits in front of the hip instead of inside the jersey, and wrist shots, slap shots, passes, stops and face-offs swing around it. The goalie grips the stick behind the blocker the same way.']},
   {v:'2026.12.23.4',items:()=>[
     '▶ Watch how: 📲 Add to Home Screen now has a 30-second video that shows each tap up close, on iPhone, Android and Mac. The words are on screen too.',
     '📱 iPhone, Android and Mac buttons in that window show the steps for another device, so you can help a parent or another coach from yours.']},
@@ -8059,13 +8064,14 @@ function v3Sync(){
   if(V3.texDirty){ V3.texDirty=false; v3Texture(); }
   const F=G.A?G.frame:null, fresh=F!==V3.lastF; if(!fresh&&!V3.moving) return; V3.lastF=F; V3.dirty=true; V3.moving=false;
   const st=G.A&&G.A.steps[G.A.si], prog=new Map(), kind=new Map(), backs=new Set(), fwd=new Set(), lift=new Map(), gk=[], acts=new Map(), hold=new Map(), clock=G.A?Math.max(0,G.A.t)+G.A.si*100:0;
-  let fo=null;
+  let fo=null; const fly=new Map(), took=new Map(), own=new Map(), blade=v3Look()==='game'&&!SCENE3D.ball; // 🏒 v3OnBlade: the pucks on their way, who a pass goes to, and who carries each one
   V3.acts=acts; // test hook
   if(st){ const t=Math.max(0,G.A.t); for(const tr of st.tracks){ const f=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur))), k=tr.l.kind;
     if(tr.actor){ kind.set(tr.actor,k); prog.set(tr.actor,f); if(v3Backs(tr)) backs.add(tr.actor); if(tr.l.fwd) fwd.add(tr.actor); } else gk.push(k);
     const key=tr.actor||'g'+(gk.length-1);
     if(KIND[k]&&KIND[k].hold&&F){ fo={tr,f,key}; continue; } // 🏒 faceoff: faceoff3d.js places the puck
     if(isCarry(k)&&!tr.puck) gk.push('puck');
+    if(isCarry(k)&&tr.actor) own.set(tr.puck||'g'+(gk.length-1),tr.actor); else if(F&&!isSkate(k)&&f>0&&f<1) fly.set(key,{});
     // 🏒 Shots and passes: the player at the start of the line winds up and follows through. In 3D
     // a shot's puck waits on the blade for the wind-up, then flies the rest of the line faster.
     // 🎮 The Game look tells shots apart (wrist under 50 ft, slap beyond, snap on a rebound, a
@@ -8078,10 +8084,11 @@ function v3Sync(){
     if(ot&&F&&t<(tr.delay||0)&&t>(tr.delay||0)-.7){ const who=near(tr.l.points[0]); if(who&&!acts.has(who)) acts.set(who,{kind:'shot',style:'onetimer',w:0,pre:1-((tr.delay||0)-t)/.7}); }
     if(k==='onetimer'&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]), wo=who&&G.drill.objects.find(o=>o.id===who); if(wo&&wo.team){ V3.shotTeam=V3.shotTeam||new Map(); V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); } }
     if(ot&&F&&t>=(tr.delay||0)-.01&&f<1){ const who=near(tr.l.points[0]); if(who) acts.set(who,{kind:'shot',style:'onetimer',w:f}); }
-    if(game&&pass&&F&&f>.72&&f<1){ const pe=tr.l.points[tr.l.points.length-1], rcv=near(pe,near(tr.l.points[0])); if(rcv&&!acts.has(rcv)) acts.set(rcv,{kind:'recv',w:(f-.72)/.28}); }
+    if(game&&pass&&F&&f>.72&&f<1){ const pe=tr.l.points[tr.l.points.length-1], rcv=near(pe,near(tr.l.points[0])); if(rcv) took.set(key,{who:rcv,m:(f-.72)/.28}); if(rcv&&!acts.has(rcv)) acts.set(rcv,{kind:'recv',w:(f-.72)/.28}); }
     if((shot||pass||ak)&&F&&t>=(tr.delay||0)-.01&&f<1){ const p0=tr.l.points[0], who=near(p0);
       if(who&&shot){ const wo=G.drill.objects.find(o=>o.id===who); V3.shotTeam=V3.shotTeam||new Map(); if(wo&&wo.team) V3.shotTeam.set(G.A.si+':'+st.tracks.indexOf(tr),wo.team); }
       if(who) acts.set(who,ak?{kind:ak,w:f}:{kind:shot?'shot':'pass',w:f,style:game&&shot?(k==='rebound'?'snap':tr.S.len>50?'slap':'wrist'):undefined});
+      if(who&&shot&&f<V3_HOLD) fly.set(key,{who}); // still waiting for the shot
       if(hk&&who&&f<V3_HOLD){ hold.set(key,{x:p0.x,y:p0.y}); if(lf) lf(0,f); continue; } }
     const fs=hk?Math.max(0,(f-V3_HOLD)/(1-V3_HOLD)):f;
     if(hk&&fs!==f&&f<1){ const q=at(tr.S,fs*tr.S.len); hold.set(key,{x:q.x,y:q.y}); }
@@ -8123,9 +8130,35 @@ function v3Sync(){
   if(V3.after) V3.after(); // a page's last word on the poses
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
+  if(blade&&!(V3.exactPuck&&V3.exactPuck())) v3OnBlade(F,{fly,took,own,acts,hold,fo});
   if(fo) v3FoPuck(fo);
   if(SCENE3D.frame) SCENE3D.frame(F); // a pack's last word on the frame (baseball places its ball here)
   v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
+}
+
+// 🏒 Game look: while the drill plays, a skater's puck rides on the blade instead of 2 ft ahead of the skates. It waits
+// there for a shot, leaves from there on its line, and a pass runs onto the blade of the player it reaches. Only the
+// drawing moves: the drill's own puck positions, the 2D rink and the other looks stay as they are.
+// V3.exactPuck (Hockey Officiating) turns it off where a call depends on the exact moment the puck crosses a line.
+// To take it out, remove this function and its one call in v3Sync.
+function v3OnBlade(F,{fly,took,own,acts,hold,fo}){ const T=V3.T, B=V3.onB||(V3.onB=new Map()); if(!F||(G.A.si===0&&G.A.t<.02)) B.clear(); if(!F) return;
+  const seen=new Set(), busy=new Map([...B].map(([k,s])=>[s.who,k])), near=5*Math.max(1,G.settings.size);
+  const spot=(e,act,g)=>{ const k=e.stick.userData.pocket, r=.5*g.scale.x/v3Size()+.01; /* as big as it is drawn (v3PuckSize) */ e.g.updateMatrixWorld(true);
+    // A slap, snap or one-timer swings at a puck that lies still where the blade comes down; otherwise the puck is on the blade's forehand side.
+    return act&&act.kind==='shot'&&act.style!=='wrist'?e.root.localToWorld(new T.Vector3(3.4,0,1.0)):e.stick.userData.blade.localToWorld(new T.Vector3(k.x,0,k.z-r)); };
+  const place=(key,g,p,o0)=>{ seen.add(key); if(fo&&fo.key===key){ B.delete(key); return; }
+    const x=v3X(p.x), z=v3Z(p.y), fl=fly.get(key), tk=took.get(key), far=fl&&!fl.who&&!tk; let who=fl&&fl.who||tk&&tk.who||own.get(key), bd=near;
+    if(!who&&!far) for(const o of G.drill.objects) if(o.type==='player'){ const q=F.pos[o.id]||o, d=Math.hypot(q.x-p.x,q.y-p.y); if(d<=bd){ bd=d; who=o.id; } } // resting with a player
+    if(who&&busy.has(who)&&busy.get(who)!==key&&seen.has(busy.get(who))) who=null; // one puck to a blade: the rest of a pile stays put
+    const e=who&&V3.objs.get(who), at=e&&e.game&&!e.goalie&&!e.fo&&e.stick&&e.stick.userData.pocket?spot(e,acts.get(who),g):null; if(!at) who=null; else busy.set(who,key);
+    let s=B.get(key); const first=!s; if(first) B.set(key,s={who:null,x:o0?v3X(o0.x):x,z:o0?v3Z(o0.y):z,dx:0,dz:0,u:0,dur:1});
+    const w=!at?0:tk?tk.m*tk.m*(3-2*tk.m):1, X=x+(at?(at.x-x)*w:0), Z=z+(at?(at.z-z)*w:0), mode=(who||'')+(at&&!tk?acts.has(who):'');
+    // A change of hands, or a puck leaving the blade: carry on from where the puck was drawn and ease into the new place.
+    if(first||s.mode!==mode){ s.dx=s.x-X; s.dz=s.z-Z; if(Math.hypot(s.dx,s.dz)>10*v3Size()) s.dx=s.dz=0; s.u=1; s.dur=far?.4:.18; s.mode=mode; } else s.u=Math.max(0,s.u-V3.gdt/s.dur);
+    const k=s.u*s.u*(3-2*s.u); s.who=who; s.x=X+s.dx*k; s.z=Z+s.dz*k; g.position.x=s.x; g.position.z=s.z; if(s.u>0&&G.A.playing) V3.moving=true; };
+  for(const e of V3.objs.values()) if(e.o.type==='puck') place(e.o.id,e.g,hold.get(e.o.id)||F.pos[e.o.id]||e.o,G.A.si===0?e.o:null);
+  F.ghosts.forEach((q,i)=>{ if(q.puck) place('g'+i,V3.ghosts[i].g,hold.get('g'+i)||q); });
+  for(const k of B.keys()) if(!seen.has(k)) B.delete(k);
 }
 
 /* ---- camera: presets and drag to orbit, pinch or scroll to zoom, two fingers to move ---- */
@@ -8465,12 +8498,26 @@ let _tmp, _q1, _q2, _qi, _m, _down;
 // Two-bone reach: turn shoulder and elbow so the hand lands on p (in the chest's space). The elbow
 // bends out to the side and a little back, like a skater's.
 function v3Reach(a,p){ const T=V3.T; if(!_tmp){ _tmp=V(); _q1=new T.Quaternion(); _q2=new T.Quaternion(); _qi=new T.Quaternion(); _down=new T.Vector3(0,-1,0); }
-  const S=a.sh.position, d=p.clone().sub(S), L1=.85, L2=.8, dist=v3Clamp(d.length(),.35,L1+L2-.02); d.normalize();
-  const pole=new T.Vector3(-.35,-.3,a.s).normalize(); pole.addScaledVector(d,-pole.dot(d)).normalize();
+  const S=a.sh.position, d=p.clone().sub(S), L1=a.L1||.85, L2=a.L2||.8, dist=v3Clamp(d.length(),.35,L1+L2-.02); d.normalize();
+  const pole=new T.Vector3(a.hold&&a.s<0?-1.6:-.35,a.hold?a.s<0?.2:-.6:-.3,a.s).normalize(); pole.addScaledVector(d,-pole.dot(d)).normalize();
   const ca=v3Clamp((L1*L1+dist*dist-L2*L2)/(2*L1*dist),-1,1), sa=Math.sqrt(1-ca*ca);
   const elb=d.clone().multiplyScalar(ca*L1).addScaledVector(pole,sa*L1), hand=d.clone().multiplyScalar(dist);
   _q1.setFromUnitVectors(_down,elb.clone().normalize()); a.sh.quaternion.copy(_q1);
   _q2.setFromUnitVectors(_down,hand.sub(elb).normalize()); _qi.copy(_q1).invert(); a.el.quaternion.copy(_qi.multiply(_q2)); a.hand.quaternion.set(0,0,0,1); }
+// 🧤 Close a glove (grip3d.js) round the shaft at p: y points up the shaft, both in the chest's space.
+// The hand turns about the shaft so its fingers carry on from the forearm; what is left of the bend is
+// shared between the wrist and a slightly slanted grip, like a real hand on a stick.
+// edge: the shaft's narrow top edge. The top hand comes over it, so the V of thumb and index finger lies on it.
+let _h;
+function v3Hold(a,p,y,edge){ const T=V3.T; if(!_h) _h={m:new T.Matrix4(),q:new T.Quaternion(),i:new T.Quaternion()};
+  const blade=y.clone().negate(), w=p.clone(), arm=new T.Vector3(), F=new T.Vector3(), over=a.s<0&&edge, usual=over?edge.clone().negate():a.s<0?new T.Vector3(.4,.5,.75):new T.Vector3(.7,-.1,-.7); usual.addScaledVector(blade,-usual.dot(blade)).normalize(); // where the fingers point in the ready stance: keeps a forearm in line with the shaft (a big wind-up) from spinning the hand
+  for(let n=0;n<9;n++){ v3Reach(a,w); _h.i.copy(a.sh.quaternion).multiply(a.el.quaternion); arm.set(0,-1,0).applyQuaternion(_h.i);
+    // The fingers go where the grip wants them (usual), turned back toward the forearm's own line until the wrist bends under 47°.
+    const along=v3Clamp(arm.dot(blade),-1,1), nat=arm.clone().addScaledVector(blade,-along), t=v3Clamp(Math.asin(along)*.5,-.4,.4); if(nat.lengthSq()<1e-3) nat.copy(usual); nat.normalize();
+    for(let q=0;q<=10;q++){ F.copy(usual).lerp(nat,q/10); if(F.lengthSq()<1e-3) F.copy(nat); F.normalize(); if((arm.dot(F)*Math.cos(t)+along*Math.sin(t))>.68) break; }
+    const X=blade.clone().multiplyScalar(Math.cos(t)).addScaledVector(F,-Math.sin(t)), Y=F.clone().multiplyScalar(-Math.cos(t)).addScaledVector(blade,-Math.sin(t));
+    _h.m.makeBasis(X,Y,X.clone().cross(Y)); _h.q.setFromRotationMatrix(_h.m); w.lerp(p.clone().sub(a.hold.clone().applyQuaternion(_h.q)),n<8?.6:1); }
+  v3Reach(a,w); a.hand.quaternion.copy(_h.i.copy(a.sh.quaternion).multiply(a.el.quaternion).invert().multiply(_h.q)); }
 // Point the stick: heel of the blade at B, shaft toward the top hand target, blade along f.
 function v3AimStick(st,B,top,f){ const T=V3.T; if(!_m) _m=new T.Matrix4(); const y=top.clone().sub(B).normalize(), x=f.clone().addScaledVector(y,-f.dot(y)).normalize(), z=x.clone().cross(y);
   _m.makeBasis(x,y,z); st.quaternion.setFromRotationMatrix(_m); st.position.copy(B); st.updateMatrix(); }
@@ -8483,40 +8530,44 @@ function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.kit, mv
   const [L,R]=e.arms, swing=Math.sin(ph||0)*mv;
   if(k.off){ // Officials: no stick, arms swing with the stride (or hang at rest).
     for(const a of e.arms){ const sw=a.s<0?swing:-swing; v3Reach(a,P3(.25+sw*.75,a.sh.position.y-1.5+Math.abs(sw)*.2,a.s*(.95))); } return; }
-  let B, top, f=P3(1,0,-.12), twist=0;
-  if(e.catcher){ B=P3(2.35,.08,1.0); top=P3(1.75,2.5,1.3); f=P3(-.12,0,-1); } // 🎮 a paddle that stands up nearly straight, behind the blocker
+  const fist=!!R.hold; // 🧤 real gloves (Game look): shots swing round the top hand, which stays in front of the body with the whole stick's length out to the blade
+  let B, top, f=P3(1,0,-.12), twist=0, twist0=0, drop=0;
+  if(e.catcher){ B=P3(2.35,.08,1.0); top=P3(1.72,2.5,1.42); f=P3(-.12,0,-1); } // 🎮 a paddle that stands up nearly straight, behind the blocker
   else if(e.goalie){ B=P3(2.8,.08,.95); top=P3(1.55,2.35,.95); f=P3(-.15,0,-1); }
   else if(e.coach){ B=P3(2.4,.1,.75); top=P3(1.0,3.9,.05); }
-  else { B=P3(2.95,.1,.8); top=P3(1.35,3.35,-.1);
-    if(has&&!act){ const s=Math.sin(t*7.5); B.z=.8+.42*s; B.x=2.9+.18*Math.cos(t*7.5); f=P3(1,0,-.12-.25*s); }
-    else if(mv>.5&&!act){ B.y=.1; B.x=2.7+.2*swing; } }
+  else { B=P3(2.95,.1,.8); top=P3(1.35,3.35,-.1); if(fist){ B=P3(3.2,.1,1.15); top=P3(1.4,2.8,-.95); twist0=.36; drop=.34; e.up.rotation.z-=.12; } // 🧤 the top hand in front of the hip, clear of the jersey, the bottom shoulder a little forward
+    if(has&&!act){ const s=Math.sin(t*7.5); B.z+=.42*s; B.x+=.18*Math.cos(t*7.5)-.05; f=P3(1,0,-.12-.25*s); }
+    else if(mv>.5&&!act)B.x+=.2*swing-.25; }
   let flex=0; // 🎮 Game look: how far the stick's lower shaft bends (game3d.js stick)
   if(act&&!e.goalie){ const w=act.w, st=act.style;
     if(act.kind==='recv'){ // 🎮 catching a pass: the blade goes out to meet the puck, then gives with it
-      const meet=P3(3.3,.1,1.0), give=P3(2.3,.1,.72), s=ease(w/.6), r=ease((w-.6)/.4);
-      B=w<.6?lerp3(B,meet,s):lerp3(meet,give,r); top=lerp3(top,P3(1.15,3.35,.1),s*(1-r*.6)); twist=.15*s*(1-r); }
+      const meet=P3(3.3,.1,1.0), give=P3(2.3,.1,.72), s=ease(w/.6), r=ease((w-.6)/.22), z=ease((w-.82)/.18);
+      B=w<.6?lerp3(B,meet,s):w<.82?lerp3(meet,give,r):lerp3(give,B,z); top=lerp3(top,fist?P3(1.6,3.0,-.5):P3(1.15,3.35,.1),s*(1-r*.6)*(1-z)); twist=.15*s*(1-r); }
     else if(act.kind==='shot'&&(st==='wrist'||st==='snap')){ const sn=st==='snap';
       // 🎮 Wrist shot: the blade draws back along the ice, sweeps forward and rolls up into a high
       // finish pointing at the target. Snap shot: a short lift back, a quick slap down, a short finish.
       // Both release at V3_HOLD (.27), when the puck leaves the blade.
-      const back=sn?P3(1.9,.75,1.3):P3(.6,.08,1.6), backT=sn?P3(1.05,3.5,.3):P3(.45,3.4,.5), hit=P3(3.05,.12,.4),
-        fol=sn?P3(3.4,1.0,-.25):P3(3.5,2.2,-.8), folT=sn?P3(1.5,3.3,-.3):P3(1.95,3.25,-.8), a=sn?.17:.12, b=.27, c=sn?.4:.46;
+      const back=sn?P3(1.9,.75,1.3):P3(.6,.08,1.6), backT=sn?P3(1.05,3.5,.3):fist?P3(1.2,3.1,-.2):P3(.45,3.4,.5), hit=P3(3.05,.12,.4),
+        fol=fist?sn?P3(4.8,1.1,-.5):P3(4.75,2.1,-1.5):sn?P3(3.4,1.0,-.25):P3(3.5,2.2,-.8), folT=fist?P3(1.6,3.1,-.75):sn?P3(1.5,3.3,-.3):P3(1.95,3.25,-.8), a=sn?.17:.12, b=.27, c=sn?.4:.46;
       if(w<a){ const s=ease(w/a); B=lerp3(B,back,s); top=lerp3(top,backT,s); twist=-.35*s; }
       else if(w<b){ const s=ease((w-a)/(b-a)); B=lerp3(back,hit,s); top=lerp3(backT,top,s); twist=-.35+.45*s; flex=-(sn?.16:.11)*Math.sin(Math.PI*s); }
       else if(w<c){ const s=ease((w-b)/(c-b)); B=lerp3(hit,fol,s); top=lerp3(top,folT,s); twist=.1+.3*s; flex=.04*Math.sin(Math.PI*s); }
       else { const s=ease((w-c)/(.9-c)); B=lerp3(fol,B,s); top=lerp3(folT,top,s); twist=.4*(1-s); } }
     else if(act.kind==='shot'){ // wind-up (stick back and high), strike, follow-through, settle.
       // 🎮 A one-timer is already wound up when the pass arrives (act.pre: the wind-up before its line starts).
-      const back=P3(-.6,3.1,1.7), backT=P3(1.0,3.7,.35), hit=P3(2.8,.1,.55), fol=P3(3.0,2.6,-.7), folT=P3(1.45,3.3,-.55), ot=st==='onetimer';
+      const back=fist?P3(-1.1,4.3,2.7):P3(-.6,3.1,1.7), backT=fist?P3(1.55,3.2,-.3):P3(1.0,3.7,.35), hit=P3(2.8,.1,.55), fol=fist?P3(4.1,4.1,-2.6):P3(3.0,2.6,-.7), folT=fist?P3(1.7,3.2,-.55):P3(1.45,3.3,-.55), ot=st==='onetimer';
       const wu=ot?0:.22, hs=ot?.07:.3, fe=ot?.22:.45;
       if(act.pre!==undefined){ const s=ease(act.pre); B=lerp3(B,back,s); top=lerp3(top,backT,s); twist=-.5*s; }
       else if(w<wu){ const s=ease(w/wu); B=lerp3(B,back,s); top=lerp3(top,backT,s); twist=-.5*s; }
       else if(w<hs){ const s=ease((w-wu)/(hs-wu)); B=lerp3(back,hit,s); top=lerp3(backT,top,s); twist=-.5+.6*s; flex=-.22*Math.sin(Math.PI*Math.min(1,s*1.15)); }
       else if(w<fe){ const s=ease((w-hs)/(fe-hs)); B=lerp3(hit,fol,s); top=lerp3(top,folT,s); twist=.1+.3*s; flex=.06*Math.sin(Math.PI*s); }
       else { const s=ease((w-fe)/.4); B=lerp3(fol,B,s); top=lerp3(folT,top,s); twist=.4*(1-s); } }
-    else { const s=ease(w/.3), r=ease((w-.3)/.4); const a0=P3(2.2,.1,1.35), a1=P3(3.4,.35,-.1); B=w<.3?lerp3(a0,a1,s):lerp3(a1,B,r); twist=w<.3?-.25+.45*s:.2*(1-r); flex=w<.3?-.06*Math.sin(Math.PI*s):0; } }
+    else { const s=ease(w/.3), r=ease((w-.3)/.4); const a1=P3(3.4,.35,-.1); B=w<.3?lerp3(B,a1,s):lerp3(a1,B,r); twist=w<.3?.2*s:.2*(1-r); flex=w<.3?-.06*Math.sin(Math.PI*s):0; } }
   if(e.stick.userData.low) e.stick.userData.low.rotation.z=flex;
-  e.up.rotation.y+=twist;
+  e.up.rotation.y+=twist+twist0; e.up.rotation.x+=drop; if(fist) e.neck.rotation.y=-twist0; // the head keeps looking ahead
+  // The stick turns so its narrow top edge faces up and the blade carries on away from the body: flat on the ice
+  // in the ready stance, toe up in a finish.
+  if(fist&&!e.goalie){ f=P3(0,1,0); B.y=Math.max(.02,B.y-.08*v3Clamp(1-(B.y-.1)/.4,0,1)); } // the heel's bottom edge is the stick's origin, so on the ice means zero
   v3AimStick(e.stick,B,top,f);
   // Hands on the stick: the top hand near the knob, the bottom hand halfway down. Both stay on it
   // the whole time, with or without the puck.
@@ -8528,21 +8579,30 @@ function v3Upper(e,{has,act,t,ph}){ if(!e.rig) return; const T=V3.T, k=e.kit, mv
   // Arms are 1.65 ft long to the wrist: a bottom hand that can't reach halfway down slides up the shaft until it
   // can (never within 1 ft of the top hand), and if it still falls short the shaft tips toward the
   // body. The blade stays where it is. Shots, passes and catches keep their own swing and only slide.
-  const hi=Ls-.22, S=[L,R].map(a=>e.root.worldToLocal(a.sh.getWorldPosition(V()))), short=(i,s)=>{ const d=S[i].clone().sub(grip(s)), n=d.length(); return d.multiplyScalar(Math.max(0,n-V3_ARM-(i?V3_PALM:0))/n); };
-  let lo=Ls*.52; const slide=()=>{ lo=Ls*.52; while(lo<hi-1.05&&short(1,lo).lengthSq()>0) lo+=.05; };
+  const hi=Ls-(fist?.23:.22), S=[L,R].map(a=>e.root.worldToLocal(a.sh.getWorldPosition(V()))), short=(i,s)=>{ const d=S[i].clone().sub(grip(s)), n=d.length(); return d.multiplyScalar(Math.max(0,n-(fist?1.8:V3_ARM)-(fist?.3:i?V3_PALM:0))/n); };
+  // 🧤 The bottom hand rests a forearm's length (1.35 ft) below the top hand and slides down the shaft for power:
+  // most on a slap shot, a little on wrist and snap shots, then back up.
+  const reach=act&&act.kind==='shot'?(act.style==='slap'||act.style==='onetimer'?.5:.2)*(act.pre!==undefined?ease(act.pre):Math.min(act.style==='onetimer'?1:ease(act.w/.15),1-ease((act.w-.45)/.4))):0, far=fist?hi-1.35-reach:Ls*.52;
+  let lo=far; const slide=()=>{ lo=far; while(lo<hi-(fist?1.1:1.05)&&short(1,lo).lengthSq()>0) lo+=.05; };
   slide();
-  if(!act){ const D=top.distanceTo(B); for(let i=0;i<4;i++){ const r=short(1,lo), l=short(0,hi); if(r.lengthSq()+l.lengthSq()<1e-5) break;
-      top.addScaledVector(r,D/lo).addScaledVector(l,D/hi); slide(); }
+  // 🧤 With real gloves the hands and the shaft between them also stay outside the jersey: how far
+  // forward (the chest's +X) the shaft has to come at s to clear the body.
+  const fwd=fist&&P3(1,0,0).transformDirection(e.chest.matrixWorld).transformDirection(e.root.matrixWorld.clone().invert()), inside=s=>{ const p=local(grip(s)), q=1-(p.z/1.05)**2; return p.y>-1.6&&p.y<1.1&&q>0?Math.max(0,.92*Math.sqrt(q)-p.x):0; };
+  const clear=D=>{ let m=0; if(fist) for(const s of [hi,(hi+lo)/2,lo]){ const d=inside(s); if(d>.01){ top.addScaledVector(fwd,d*D/s); m=1; } } return m; };
+  if(!act||fist){ const D=top.distanceTo(B); for(let i=0;i<(fist?12:4);i++){ let moved=clear(D);
+      if(fist) for(const [j,q] of [[0,hi],[1,lo]]){ const d=grip(q).sub(S[j]), n=d.length(); if(n<.95){ d.addScaledVector(fwd,.3).normalize(); top.addScaledVector(d,(.95-n)*D/q); moved=1; } } // nor folded up against their own shoulder
+      const r=short(1,lo), l=short(0,hi); if(!moved&&r.lengthSq()+l.lengthSq()<1e-5) break;
+      top.addScaledVector(r,D/lo).addScaledVector(l,D/hi); slide(); if(i===11) clear(D); }
     v3AimStick(e.stick,B,top,f); }
+  if(fist){ const c=local(grip(lo)), y=local(grip(hi)).sub(c).normalize(); const edge=P3(1,0,0).applyQuaternion(e.stick.quaternion).transformDirection(e.root.matrixWorld).transformDirection(e.chest.matrixWorld.clone().invert()); v3Hold(L,local(grip(hi)),y,edge); v3Hold(R,c,y); return; }
   v3Reach(L,local(grip(hi)));
   const p=grip(lo); v3Reach(R,local(p.addScaledVector(S[1].clone().sub(p).normalize(),V3_PALM))); // the palm on the shaft, not the wrist
 }
 
 // 🎮 The Game look's goalie: the fist closes round the stick's paddle with the blocker's board square
 // to the shooter in front of it, and the catcher is held out open, fingers up and out.
-function v3GoalieGloves(e,{L,R,local,grip,Ls}){ const T=V3.T, hold=grip(Ls-.5), fist=()=>{ e.g.updateMatrixWorld(true); return e.root.worldToLocal(R.hand.localToWorld(P3(.1,-.42,0))); };
-  const want=hold.clone(); for(let i=0;i<3;i++){ v3Reach(R,local(want)); want.add(hold.clone().sub(fist())); }
-  v3Reach(R,local(want)); e.blocker.position.copy(hold).add(P3(.42,.12,0)); e.blocker.rotation.set(0,-.08,.1);
+function v3GoalieGloves(e,{L,R,local,grip,Ls}){ const T=V3.T, hold=grip(Ls-.5);
+  const y=local(grip(Ls)).sub(local(hold)).normalize(); v3Hold(R,local(hold),y); e.blocker.position.copy(hold).add(P3(.42,.12,0)); e.blocker.rotation.set(0,-.08,.1);
   v3Reach(L,P3(1.0,L.sh.position.y-.75,-1.35)); e.g.updateMatrixWorld(true);
   e.catcher.scale.setScalar(.9); e.catcher.rotation.set(-.5,.12,0); e.catcher.position.copy(e.root.worldToLocal(L.hand.getWorldPosition(new T.Vector3()))).add(P3(.36,.38,0).applyEuler(e.catcher.rotation)); }
 
@@ -8693,10 +8753,12 @@ function v3FoPose(e){ const r=e.fo, w=r.w, {rel,land}=foT(r.l), [L,R]=e.arms;
   // Centers: blade flat on the ice across the front of the dot, top hand low; at the drop a quick
   // swipe back to the forehand side, then the stick comes back as they stand up.
   const sw=foEase((w-(land-.03))/.09), back=1-foEase((w-land-.12)/.25);
-  const B=foP(2.05,.08,.55).lerp(foP(1.15,.08,1.75),sw*back), top=foP(1.05,2.55,-.2).lerp(foP(.6,2.9,.2),sw*back), f=foP(.18,0,-1).lerp(foP(1,0,-.45),sw*back).normalize();
+  const B=foP(2.05,.08,.55).lerp(foP(1.15,.08,1.75),sw*back), top=foP(1.05,2.55,-.2).lerp(foP(.6,2.9,.2),sw*back), f=foP(.18,0,-1).lerp(foP(1,0,-.45),sw*back).normalize(); if(R.hold) f.set(0,1,0);
+  if(R.hold) top.x+=.4; // clear of the jersey
   e.up.rotation.y=-.25*sw*back;
   v3AimStick(e.stick,B,top,f); e.g.updateMatrixWorld(true);
   const D=top.distanceTo(B), y=top.clone().sub(B).normalize(), grip=s=>e.chest.worldToLocal(B.clone().addScaledVector(y,s).applyMatrix4(e.g.matrixWorld));
+  if(R.hold){ const lo=grip(D*.5), up=grip(D-.1).sub(lo).normalize(); v3Hold(L,grip(D-.1),up,foP(1,0,0).applyQuaternion(e.stick.quaternion).applyQuaternion(e.g.quaternion).transformDirection(e.chest.matrixWorld.clone().invert())); v3Hold(R,lo,up); return; } // 🧤 gloves closed round the shaft
   v3Reach(L,grip(D)); v3Reach(R,grip(D*.55));
 }
 
@@ -9054,6 +9116,93 @@ const GEAR3D=(()=>{
     return g; }
   return {HELMS:Object.keys(HELM),MASKS:Object.keys(MASK),NAMES:Object.fromEntries([...Object.entries(HELM),...Object.entries(MASK)].map(([k,v])=>[k,v.name])),make,env}; })();
 
+/* ---------- shared/planner/grip3d.js ---------- */
+// 🧤 3D player gloves and 🏒 sticks for the Game look (game3d.js): a hockey glove closed round the stick's shaft.
+//
+// Our own design, drawn here in code like gear3d.js and mitts3d.js: no model file and no brand's
+// product copied. Every piece is a padded block (a superellipsoid: a box with soft, swollen sides),
+// so the fingers, the rolls on the back of the hand and the thumb read as separate pads.
+//   fist - four fingers wrapped round the shaft, the thumb closed over them, the back of the hand
+//          and the palm. It hangs from the hand bone, so it turns at the wrist.
+//   cuff - the gauntlet over the end of the sleeve. It hangs from the elbow bone, so it always
+//          follows the forearm however the wrist bends.
+// Frame, in feet, at rest: the wrist is the origin, the forearm comes down from +Y and the arm hangs
+// with the thumb side forward (+X). A held shaft runs along X through HOLD, its blade end toward +X:
+// both thumbs point down the stick, as in a real grip. rig3d.js v3Hold turns the hand to match.
+// The stick is one smooth run of cross-sections: a slim shaft, a heel that bends into the blade with no
+// corner, and a long blade that curves toward the forehand side (a right shot) and ends in a round toe.
+// Needs only three.js (T).
+const GRIP3D=(()=>{
+  const {abs,sign,pow,sin,cos,PI}=Math;
+  const DOWN=.37, IN=.075, BIG=1.1;                                  // from the wrist to the middle of the shaft: down the hand, and toward the palm
+  const hold=side=>[0,-DOWN*BIG,-side*IN*BIG];                       // side: -1 the left hand, 1 the right
+  const spow=(v,e)=>sign(v)*pow(abs(v),e);
+  function builder(q){ const P=[],N=[],C=[],I=[], nu=q==='low'?8:14, nv=q==='low'?5:8;
+    // A pad: middle c, three unit axes with their half sizes, how boxy it is (1 = an ellipsoid), and its color.
+    const pad=(c,ax,r,e,col)=>{ const o=P.length/3, k=2-e;
+      for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++){ const t=-PI/2+PI*j/nv, a=2*PI*i/nu, ct=cos(t), st=sin(t), ca=cos(a), sa=sin(a);
+        const l=[spow(ct,e)*spow(ca,e)*r[0],spow(ct,e)*spow(sa,e)*r[1],spow(st,e)*r[2]], m=[spow(ct,k)*spow(ca,k)/r[0],spow(ct,k)*spow(sa,k)/r[1],spow(st,k)/r[2]];
+        const w=v=>[0,1,2].map(d=>v[0]*ax[0][d]+v[1]*ax[1][d]+v[2]*ax[2][d]), p=w(l), n=w(m), L=Math.hypot(...n)||1;
+        P.push(p[0]+c[0],p[1]+c[1],p[2]+c[2]); N.push(n[0]/L,n[1]/L,n[2]/L); C.push(...col); }
+      for(let j=0;j<nv;j++) for(let i=0;i<nu;i++){ const a=o+j*(nu+1)+i, b=a+1, d=a+nu+1; I.push(a,b,d,b,d+1,d); } };
+    return {pad,geo(T){ const v=k=>[I[k]*3,I[k+1]*3,I[k+2]*3];                      // a mirrored hand turns its triangles inside out: face each one along its normals
+      for(let k=0;k<I.length;k+=3){ const [a,b,d]=v(k), u=[0,1,2].map(i=>P[b+i]-P[a+i]), w=[0,1,2].map(i=>P[d+i]-P[a+i]), f=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+        if([0,1,2].reduce((s,i)=>s+f[i]*(N[a+i]+N[b+i]+N[d+i]),0)<0){ const t=I[k+1]; I[k+1]=I[k+2]; I[k+2]=t; } }
+      const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3)); g.setAttribute('normal',new T.BufferAttribute(new Float32Array(N),3)); g.setAttribute('color',new T.BufferAttribute(new Float32Array(C),3)); g.setIndex(I); g.computeBoundingSphere(); return g; }}; }
+  const cache=new Map(), once=(k,f)=>{ if(!cache.has(k)) cache.set(k,f()); return cache.get(k); };
+  const paint=(T,o)=>{ const c=h=>{ const x=new T.Color(h); return [x.r,x.g,x.b]; }; return {main:c(o.main),trim:c(o.trim),palm:c('#8f8676'),dark:c('#10151f')}; };
+
+  // Written as (u, v, w): u toward the thumb side, v down the hand, w toward the palm.
+  const fistGeo=(T,side,o)=>once(['f',side,o.main,o.trim,o.q].join(),()=>{ const B=builder(o.q), K=paint(T,o), at=(u,v,w)=>[u,-v,-side*w];
+    // A pad from a to b in the v-w plane at u, r thick and hu wide each way.
+    const seg=(u,a,b,hu,r,col,u2=u,e=.5)=>{ const A=at(u,...a), Z=at(u2,...b), d=A.map((x,i)=>Z[i]-x), L=Math.hypot(...d)||1, y=d.map(x=>x/L), x=[1,0,0], dot=y[0]; const x1=x.map((k,i)=>k-y[i]*dot), xl=Math.hypot(...x1), X=x1.map(k=>k/xl), z=[X[1]*y[2]-X[2]*y[1],X[2]*y[0]-X[0]*y[2],X[0]*y[1]-X[1]*y[0]];
+      B.pad(A.map((k,i)=>(k+Z[i])/2),[X,y,z],[hu,L/2+r*.55,r],e,col); };
+    const V=DOWN, W=IN;
+    // Back of the hand: two wide rolls and a team-color bar between them and the knuckles.
+    seg(0,[.03,-.075],[.12,-.1],.2,.085,K.main); seg(0,[.17,-.11],[.21,-.112],.205,.08,K.trim); seg(0,[.27,-.108],[.32,-.1],.215,.085,K.main);
+    // Palm and heel of the hand, up against the shaft.
+    seg(0,[.05,.015],[.24,.03],.175,.075,K.palm);
+    // Fingers: knuckle pad, middle pad and tip, round the shaft and back to the palm.
+    [[.168,.0],[.056,.012],[-.056,.008],[-.165,-.012]].forEach(([u,l],i)=>{ const h=.053;
+      seg(u,[V+.03,W-.17],[V+.1+l,W-.125],h,.062,K.main); seg(u,[V+.145+l,W-.055],[V+.15+l,W+.04],h,.058,i===1||i===2?K.main:K.main); seg(u,[V+.105+l,W+.105],[V+.02,W+.128],h*.96,.05,K.main); seg(u,[V-.045,W+.12],[V-.07,W+.105],h*.9,.043,K.palm); });
+    // Thumb: from the wrist round the shaft on the other side, its tip closed over the first finger.
+    seg(.17,[.09,.0],[.19,.06],.075,.08,K.main,.235); seg(.245,[.23,.1],[V-.03,W+.12],.07,.068,K.main,.225); seg(.215,[V+.0,W+.155],[V+.07,W+.165],.06,.05,K.trim,.18);
+    // The wrist, seen between the hand and the cuff when it bends.
+    B.pad([0,.0,0],[[1,0,0],[0,1,0],[0,0,1]],[.2,.17,.175],.8,K.main.map(x=>x*.55));
+    return B.geo(T); });
+  // Around the forearm, y up from the wrist: a snug band, a wide padded plate and a flared rim.
+  const cuffGeo=(T,side,o)=>once(['c',side,o.main,o.trim,o.q].join(),()=>{ const B=builder(o.q), K=paint(T,o), n=o.q==='low'?6:8;
+    B.pad([0,.17,0],[[1,0,0],[0,0,1],[0,1,0]],[.262,.262,.17],.62,K.dark);
+    for(let i=0;i<n;i++){ const a=2*PI*(i+.5)/n, c=cos(a), s=sin(a), out=-side*s<.35, t=.27*PI/n*2*.56; // pads round the arm; the palm side is thinner
+      B.pad([c*.255,.2,s*.255],[[-s,0,c],[-c*.1,1,-s*.1],[c,.1,s]],[t,.155,out?.06:.04],.5,K.main); B.pad([c*.29,.37,s*.29],[[-s,0,c],[0,1,0],[c,0,s]],[t*1.14,.036,out?.05:.036],.6,out?K.trim:K.main); }
+    return B.geo(T); });
+  // 🏒 The stick. Frame: the heel is the origin and the shaft goes up Y; the blade leaves toward +X, `lie` radians below
+  // square, so it lies flat on the ice while the shaft leans back to the player. -Z is the forehand side.
+  // Two geometries that meet at height H, where the shaft flexes: `up` (origin at the heel) and `low` (origin at H).
+  // o: {L, H, lie, len, tall: the blade's length and height, curve: how far its toe turns in, paddle: a goalie's, shaft, grip, blade: colors, q}
+  const bow=(o,u)=>-o.curve*pow(Math.max(0,(u-.22*o.len)/(.78*o.len)),1.7);  // the blade's curve, u along it from the heel
+  const stick=(T,o)=>once('s'+JSON.stringify(o),()=>{ const c=h=>{ const x=new T.Color(h); return [x.r,x.g,x.b]; }, shaft=c(o.shaft), grip=c(o.grip), art=c(o.blade), black=c('#0b0f17'), n=o.q==='low'?8:14, HX=.05, HZ=.0325;
+    // Rings of n points along the run: middle p, direction t (in the X-Y plane), half height h, half thickness w, color.
+    const skin=secs=>{ const P=[],C=[],I=[]; for(const s of secs){ const N=[-s.t[1],s.t[0]]; for(let i=0;i<n;i++){ const a=2*PI*(i+.5)/n, k=spow(cos(a),.45)*s.h, z=spow(sin(a),.45)*s.w; P.push(s.p[0]+N[0]*k,s.p[1]+N[1]*k,s.p[2]+z); C.push(...s.c); } }
+      const m=secs.length; for(let j=0;j<m-1;j++) for(let i=0;i<n;i++){ const a=j*n+i, b=j*n+(i+1)%n; I.push(a,b,a+n,b,b+n,a+n); }
+      for(const [j,f] of [[0,1],[m-1,0]]){ const s=secs[j], o2=P.length/3; P.push(...s.p); C.push(...s.c); for(let i=0;i<n;i++){ const a=j*n+i, b=j*n+(i+1)%n; f?I.push(o2,b,a):I.push(o2,a,b); } }
+      const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3)); g.setAttribute('color',new T.BufferAttribute(new Float32Array(C),3)); g.setIndex(I); g.computeVertexNormals(); return g; };
+    const down=[0,-1], at=(y,h,w,c)=>({p:[0,y,0],t:down,h,w,c}), G=1.05, L=o.L;
+    const up=skin([at(L+.01,.066,.05,black),at(L-.035,.07,.054,black),at(L-.04,.058,.041,grip),at(L-G,.056,.039,grip),at(L-G-.005,HX,HZ,art),at(L-G-.07,HX,HZ,art),at(L-G-.075,HX,HZ,shaft),at(o.H,HX,HZ,shaft)]);
+    const d=[cos(o.lie),-sin(o.lie)], nn=[sin(o.lie),cos(o.lie)], hb=o.tall/2, yc=hb/cos(o.lie), r0=o.paddle?.3:.42, r1=o.paddle?.24:.3, h0=o.paddle?.13:HX, w0=o.paddle?.045:HZ, w1=o.paddle?.042:.026, S=[at(0,HX,HZ,shaft)];
+    if(o.paddle) S.push(at(-.12,HX,HZ,shaft),at(-.26,h0,w0,shaft));
+    const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t), ss=t=>t*t*(3-2*t);
+    for(let i=0;i<=10;i++){ const t=i/10, a=[0,yc+r0], e=[d[0]*r1,yc+d[1]*r1], x=(1-t)**2*a[0]+t*t*e[0], y=(1-t)**2*a[1]+2*t*(1-t)*yc+t*t*e[1], tx=t*e[0], ty=-(1-t)*r0+t*d[1]*r1, l=Math.hypot(tx,ty)||1; // the heel: a smooth bend from the shaft to the blade
+      S.push({p:[x,y-o.H,0],t:[tx/l,ty/l],h:h0+(hb-h0)*ss(t),w:w0+(w1-w0)*t,c:mix(shaft,art,ss(Math.max(0,t-.7)))}); }
+    const u0=r1+(yc*d[1]*-1), m=o.q==='low'?8:16; // where the bend ends, measured along the ice from the heel
+    for(let i=1;i<=m;i++){ const v=sin(PI/2*i/m), u=u0+(o.len-u0)*v, q=Math.min(1,Math.max(0,(u-(o.len-hb*1.5))/(hb*1.5))), h=Math.max(.012,hb*pow(1-pow(q,2.3),1/2.1));
+      S.push({p:[d[0]*u+nn[0]*hb,d[1]*u+nn[1]*hb-o.H,bow(o,u)],t:d,h,w:w1*(1-.35*v)*(i===m?.5:1),c:mix(shaft,art,ss(Math.min(1,.3+Math.max(0,(u-u0)/(.13*o.len)))))}); }
+    return {up,low:skin(S)}; });
+  const mat=T=>once('m',()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.62}));
+  const mesh=(T,geo,name)=>{ const m=new T.Mesh(geo,mat(T)); m.castShadow=true; m.name=name; return m; };
+  // o: {main, trim: colors, q: 'low' for fewer triangles}
+  return {hold,DOWN,bow,stick,stickMat:T=>once('sm',()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.42})),fist:(T,side,o)=>{ const m=mesh(T,fistGeo(T,side,o),'fist'); m.scale.setScalar(BIG); return m; },cuff:(T,side,o)=>mesh(T,cuffGeo(T,side,o),'cuff')}; })();
+
 /* ---------- shared/planner/mitts3d.js ---------- */
 // 🧤 3D goalie gloves for the Game look (game3d.js): the catcher (left hand) and the blocker (right).
 //
@@ -9277,13 +9426,13 @@ function v3LoadHd(){ if(V3.hd||V3.hdP||V3.hdFailed) return V3.hdP;
   return V3.hdP; }
 // Vertex colors per palette: the cloth and the visor are white (the texture paints them).
 // bare: the model's own helmet is folded away inside the head (gear3d.js puts a better one on).
-function v3HdGeo(k,face,bare){ const T=V3.T, M=V3.hd, key=[k.skin,k.helmet,k.glove,k.hair,face,k.goalie?1:0,bare?1:0].join(); let g=M.variants.get(key); if(g) return g;
+function v3HdGeo(k,face,bare){ const T=V3.T, M=V3.hd, key=[k.skin,k.helmet,k.glove,k.hair,face,k.goalie?1:0,bare?1:0,k.fists?1:0].join(); let g=M.variants.get(key); if(g) return g;
   const src=M.geo, part=src.attributes._part, n=part.count, col=new Float32Array(n*3), c=new T.Color();
   const pal={[PART.skin]:k.skin,[PART.helmet]:k.helmet,[PART.glove]:k.glove,[PART.boot]:'#0b0f17',[PART.blade]:'#d4dce6',[PART.dark]:'#111418',[PART.hair]:k.hair};
   for(let i=0;i<n;i++){ c.set(pal[Math.round(part.getX(i))]||'#ffffff'); /* set() already converts to linear: converting again made skin and gloves far too dark */ col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
   g=new T.BufferGeometry(); for(const a of ['normal','uv','skinIndex','skinWeight']) g.setAttribute(a,src.attributes[a]); g.setIndex(src.index);
   let pos=src.attributes.position;
-  if(face!=='visor'||bare){ const p=pos.array.slice(); for(let i=0;i<n;i++) if(k.goalie&&Math.round(part.getX(i))===PART.glove&&p[i*3+2]<0&&p[i*3+1]<3.25){ p[i*3]*=.1; p[i*3+1]=3.3; p[i*3+2]=-.82+(p[i*3+2]+.82)*.1; } /* the catching hand's fingers are inside the catcher */ else if(v3OldLid(Math.round(part.getX(i)),p[i*3],p[i*3+1],bare)){ p[i*3]=0; p[i*3+1]=5.6; p[i*3+2]=0; } pos=new T.BufferAttribute(p,3); }
+  if(face!=='visor'||bare){ const p=pos.array.slice(); for(let i=0;i<n;i++) if(k.fists&&Math.round(part.getX(i))===PART.glove&&(!k.goalie||p[i*3+2]>0||p[i*3+1]<3.25)){ const z=p[i*3+2]<0?-.82:.82; p[i*3]*=.1; p[i*3+1]=3.3; p[i*3+2]=z+(p[i*3+2]-z)*.1; } /* grip3d.js draws better gloves, and the catching hand's fingers are inside the catcher */ else if(v3OldLid(Math.round(part.getX(i)),p[i*3],p[i*3+1],bare)){ p[i*3]=0; p[i*3+1]=5.6; p[i*3+2]=0; } pos=new T.BufferAttribute(p,3); }
   // The knit's own texture coordinates: the plain parts (skin, gloves...) all sit on one point of the
   // painted texture, which left the knit's direction undefined and speckled the skin close up.
   if(!M.uv1){ const p=src.attributes.position, uv=src.attributes.uv, a=new Float32Array(n*2), cloth={[PART.jersey]:1,[PART.sleeve]:1,[PART.sock]:1,[PART.pants]:1};
@@ -9356,6 +9505,7 @@ function v3FigureGame(o){
   sc.traverse(m=>{ if(m.isSkinnedMesh) mesh=m; if(m.isBone) j[m.name]=m; });
   const face=k.coach||k.off||k.goalie?'none':G.settings.face3d==='cage'?'cage':G.settings.face3d==='none'?'none':'visor';
   if(k.coach) k.helmet=C.third; // a knit toque in the jacket's dark shade
+  k.fists=!k.coach&&!k.off;
   mesh.geometry=v3HdGeo(k,face,!k.coach); mesh.material=v3GameMat(k,o,C); mesh.castShadow=true; mesh.frustumCulled=false;
   g.add(sc); g.add(v3Shadow(k.goalie?2:1.5));
   if(k.goalie){
@@ -9372,6 +9522,10 @@ function v3FigureGame(o){
   const e=v3RigEntry(g,j.root,j,k,v3RigLabel(g,o,k)); e.game=true; e.dir=hash(o.id||'x')%2?1:-1;
   if(k.coach){ if(e.stick){ j.root.remove(e.stick); e.stick=null; } e.coachG=true; }
   if(e.stick){ j.root.remove(e.stick); e.stick=v3GameStick(k,o,C); j.root.add(e.stick); }
+  // 🧤 Gloves closed round the stick (a goalie's catching hand has the catcher); rig3d.js v3Hold puts them on the shaft.
+  if(k.fists) for(const a of e.arms){ if(k.goalie&&a.s<0) continue; const q={main:k.glove,trim:C.second===k.glove?C.main:C.second,q:v3Q()==='low'?'low':''};
+    a.hand.add(GRIP3D.fist(T,a.s,q)); const cuff=GRIP3D.cuff(T,a.s,q); cuff.position.y=-.8; a.el.add(cuff); a.hold=new T.Vector3(...GRIP3D.hold(a.s));
+    if(!k.goalie){ a.L1=.95; a.L2=.9; a.el.position.y=-a.L1; a.hand.position.y=-a.L2; cuff.position.y=-a.L2; } } // a skater's arms are a little longer than the model's, so the bottom hand reaches down the shaft
   // 🧤 The catcher and blocker sit in the same space as the stick; rig3d.js v3GoalieGloves puts them on the hands.
   if(k.goalie){ const q={num:k.num,W:v3QV().gear,env:GEAR3D.env(T),colors:C}; j.root.add(e.catcher=MITTS3D.catcher(T,q)); j.root.add(e.blocker=MITTS3D.blocker(T,q)); }
   return e; }
@@ -9379,15 +9533,13 @@ function v3FigureGame(o){
 function v3Gear(k,C,face){ const q=v3QV(), id=k.goalie?'pro':'vented';
   return GEAR3D.make(V3.T,{kind:k.goalie?'mask':'helm',id,face,num:k.off?'':k.num,word:(C.word||C.team[0]||'C').toUpperCase().slice(0,8),W:q.gear,lite:q.lite,
     colors:{shell:k.helmet,main:C.main,second:C.second,third:C.third,skin:k.skin}}); }
-// A stick in two parts: the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.
-function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3;
-  const shaft=v3Std(k.coach?'#64748b':['#111827','#111827','#e5e7eb','#1e3a8a'][h%4],.3), tape=v3Std('#f8fafc',.85), black=v3Std('#0b0f17',.75), art=v3Std(['#ef4444','#facc15','#22d3ee','#a3e635'][(h>>>2)%4],.35);
-  s.add(v3Part(new T.BoxGeometry(.1,L-H,.065),shaft,0,H+(L-H)/2,0)); s.add(v3Part(new T.BoxGeometry(.12,.5,.085),k.coach?tape:black,0,L-.22,0));
-  if(!goalie&&!k.coach) s.add(v3Part(new T.BoxGeometry(.104,.7,.069),art,0,H+.9,0));
-  const low=new T.Group(); low.position.y=H; s.add(low); low.add(v3Part(new T.BoxGeometry(.1,H,.065),shaft,0,-H/2,0));
-  if(goalie){ low.add(v3Part(new T.BoxGeometry(.26,1.3,.09),shaft,0,.75-H,0)); low.add(v3Part(new T.BoxGeometry(1.25,.3,.08),tape,.55,.15-H,0)); }
-  else { const bt=h%3?tape:black; low.add(v3Part(new T.BoxGeometry(.6,.26,.055),bt,.28,.13-H,0)); const b2=v3Part(new T.BoxGeometry(.48,.24,.055),bt,.76,.125-H,-.05); b2.rotation.y=.24; low.add(b2); }
-  s.userData.L=L; s.userData.low=low; return s; }
+// 🏒 A stick in two parts (grip3d.js draws both): the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.
+// The blade's lie matches how the shaft leans in the ready stance, so its bottom edge is flat on the ice.
+function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:k.fists?4.1:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3, art=['#ef4444','#facc15','#22d3ee','#a3e635'][(h>>>2)%4];
+  const q={L,H,lie:goalie?.2:k.coach?.33:.72,len:goalie?1.35:1.2,tall:goalie?.3:.25,curve:goalie?.09:.15,paddle:!!goalie,shaft:k.coach?'#475569':'#111827',grip:'#eef2f7',blade:goalie?'#f8fafc':art,q:v3QV().lite?'low':''}, g=GRIP3D.stick(T,q);
+  const add=(to,geo)=>{ const m=new T.Mesh(geo,GRIP3D.stickMat(T)); m.castShadow=true; to.add(m); }, low=new T.Group(), b=new T.Group();
+  low.position.y=H; b.position.y=-H; b.rotation.z=-q.lie; s.add(low); low.add(b); add(s,g.up); add(low,g.low); // b: the blade's own frame, X along the ice from the heel
+  s.userData.L=L; s.userData.low=low; s.userData.blade=b; s.userData.pocket={x:.72,z:GRIP3D.bow(q,.72)-.022}; return s; }
 
 /* ---- 🎮 skating ---- */
 const sm=(a,b,v)=>{ const t=v3Clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); };
