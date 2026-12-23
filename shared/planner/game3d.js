@@ -136,7 +136,7 @@ export function v3FigureGame(o){
   return e; }
 // 🪖 The helmet (settings.face3d: visor, cage or none) or goalie mask, with the jersey's own number on it.
 function v3Gear(k,C,face){ const q=v3QV(), id=k.goalie?'pro':'vented';
-  return GEAR3D.make(V3.T,{kind:k.goalie?'mask':'helm',id,face,num:k.off?'':k.num,word:(C.word||C.team[0]||'C').toUpperCase().slice(0,8),W:q.gear,
+  return GEAR3D.make(V3.T,{kind:k.goalie?'mask':'helm',id,face,num:k.off?'':k.num,word:(C.word||C.team[0]||'C').toUpperCase().slice(0,8),W:q.gear,lite:q.lite,
     colors:{shell:k.helmet,main:C.main,second:C.second,third:C.third,skin:k.skin}}); }
 // A stick in two parts: the lower shaft and blade hang from a joint 1.3 ft up, so they can flex.
 function v3GameStick(k,o,C){ const T=V3.T, s=new T.Group(), goalie=k.goalie, L=goalie?3.5:4.3, h=hash(o.id||'s'), H=goalie?1.5:1.3;

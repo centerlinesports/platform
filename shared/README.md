@@ -116,6 +116,8 @@ feature, add its selectors to `FEATURES` (Coach or Pro) so Rookie stays short. A
 
 **Sideways scroll lines (`planner/menu.js`, `chromeCss`).** The toolbar (`.bar`), `#snapBar`, `#animBar` and the Playbook tag chips (`.pbchips`) scroll sideways with their scroll bar hidden. Under `@media (hover:hover) and (pointer:fine)` (a mouse or trackpad) `chromeCss` turns a thin gray `::-webkit-scrollbar` back on (always visible, even with macOS overlay scroll bars), with `scrollbar-width:thin` for Firefox. Selectors are `body :is(...)` so they outrank the older `scrollbar-width:none` rules whatever loads last. Touch screens keep the hidden bar. A new sideways row gets the line by joining that `:is()` list.
 
+**＋ New plan as sections (`planner/planpick.js`).** `openPlanPick({key,sections,note,blank,at})` opens the window: titles that fold, a card with a color bar for each group, one row per plan (`settings.planFold[key]` remembers which). It knows nothing about a sport; the page passes its sections. The coach planners use it (`openNewPlan` in `history.js`: `NP_CARDS` maps a starter practice's `age` to its card and color; an age it doesn't know goes under More) and so does Hockey Officiating (`hockey/src/offpick.js`). To use it elsewhere, `main.js` imports it after `actions.js`.
+
 **📱 Phone landscape (`planner/landscape.js`).** Import it after `bench.js` (every sport does). On a phone held sideways (`LAND_MQ` in `util.js`: landscape and at most 500px tall) it lays the planner out rink first: `#mainCol` becomes a grid with `#tools` as a two-across rail beside `#stage`, `#ctx` floats over the stage only when something is selected, `#snapBar` hides (menu.js lists Erase drawing under Download & print then), and ⤢ `#lsFocus` toggles `body.lsFocus` to hide the header and rail. `renderFly` opens tool flyouts beside the rail. A new bar inside `#mainCol` must get a `grid-row` there, or it lands in the next free row.
 
 **📝 Practice review (`planner/review.js`).** After Run practice → Finish 🏁 (run.js calls `G.onFinish`), or from the plan ⋯ menu (`G.reviewMenuH`), the coach rates the practice and each drill. Saved as `plan.review` = `{at, edited, overall: great|ok|rough|'', drills: {[drillId]: {r: up|down|'', lvl: easy|hard|''}}, note, next}` (normalised by `normReview` in data.js; `dupPlan` drops it; share links never carry it). 👍/👎 also count on library entries (`up`, `down`, `rated` in `normLib`). `reviewNext()` makes the next plan without AI; ✨ Plan a practice shows a "Use my review" box (`G.reviewChipH`) and appends `G.reviewPrompt()` to the plan request. Other modules read reviews through `G.review.text(plan)` (also `G.reviewText`), `G.review.plans(n)` and `G.review.bad()` (drill names last rated 👎). A pack opts in by importing it after `bench.js` (every sport does).
@@ -157,9 +159,9 @@ how to add a class: `vendor/three/README.md`.
 
 ## vendor/models/: the Lifelike 3D player
 
-`athlete.glb` is the rigged, skinned hockey player the 3D view's Lifelike look uses (about 180 KB).
+`athlete.glb` is the rigged, skinned hockey player the 3D view falls back to if hockey's Game model can't load (about 180 KB).
 It is our own model, generated in code by `make-athlete.mjs` (no outside art or license).
-`athlete-hd.glb` is hockey's Game look; `athlete-football.glb` (564 KB), `athlete-basketball.glb` (402 KB),
+`athlete-hd.glb` is hockey's Game look, its only one; `athlete-football.glb` (564 KB), `athlete-basketball.glb` (402 KB),
 `athlete-soccer.glb` (559 KB), `athlete-lacrosse.glb` (736 KB), `athlete-volleyball.glb` (487 KB) and
 `athlete-baseball.glb` (994 KB, men's and women's builds plus all the gear) are the other planners' Lifelike players, each downloaded only by its own planner.
 `human/` holds soccer's and lacrosse's Real players and hockey's officials (human bodies, skins, hair; public-domain data, see its README). How to
