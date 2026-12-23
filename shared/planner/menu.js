@@ -366,6 +366,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.23',only:'hockey',items:()=>[
+    '🦓 Four ready-made practices that follow USA Hockey’s Basic officials manual: skating and face-offs, positioning, offside and icing, and penalties and player safety. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
+    '⛸ Three new drills: Stride and ready position, Injured player, and End of the game (the handshake line and getting both teams off the ice).',
+    '🙋 Make the call: Basic manual. The 42 plays the Basic manual covers, shuffled and scored.']},
   {v:'2026.12.22.21',items:()=>[
     '🗣 Read aloud can say players by jersey number or name: ⚙︎ Settings → Playback → Players. When the notes say F1, the voice can say “number 17”, “Jake”, “F1 Jake”, “17 Jake”, or whatever your player labels show, from the roster. A player with no number or name still reads as F1.']},
   {v:'2026.12.22.20',only:'hockey',items:()=>[
