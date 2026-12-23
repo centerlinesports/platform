@@ -728,9 +728,10 @@ for (const dev of DEVICES) {
       // GitHub's machines have no graphics card, so in Safari's engine each 3D picture takes up to seconds, and this
       // test took 5 to 17 minutes, nearly all of it drawing. The checks read the scene, not the picture, so rest
       // nine times as long as the last picture took; draw3d() draws one for certain (screenshots, graphics memory).
-      await page.evaluate(() => { const R = V3.R, draw = R.render, gl = R.getContext(), px = new Uint8Array(4); let next = 0; window.__pics = 0;
-        const now = (...a) => { const t = performance.now(); draw.apply(R, a); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); /* waits until it is really drawn */ const e = performance.now(); next = e + 9 * (e - t); __pics++; };
-        window.__draw3d = () => now(V3.scene, V3.cam); window.__drawAll = on => { R.render = on ? now : (...a) => { if (performance.now() >= next) now(...a); }; }; __drawAll(false); });
+      await page.evaluate(() => { const R = V3.R, draw = R.render, gl = R.getContext(), px = new Uint8Array(4); let next = 0, busy = false;
+        // The ice's mirror draws itself from inside a picture: that is part of the same one.
+        const now = (...a) => { if (busy) return draw.apply(R, a); const t = performance.now(); busy = true; try { draw.apply(R, a); } finally { busy = false; } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); /* waits until it is really drawn */ const e = performance.now(); next = e + 9 * (e - t); };
+        window.__draw3d = () => now(V3.scene, V3.cam); window.__drawAll = on => { R.render = on ? now : (...a) => { if (busy || performance.now() >= next) now(...a); }; }; __drawAll(false); });
       const draw3d = () => page.evaluate(() => __draw3d());
       await page.click('#v3bar [data-v=goalie]');
       ok(await page.evaluate(() => document.querySelector('#v3bar [data-v=goalie]').classList.contains('on')), 'Goalie preset on');
