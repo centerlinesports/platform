@@ -27,7 +27,7 @@ import { V3 } from '../../shared/planner/view3d.js';
 import { CALL_DRILLS, OFFICIAL_DRILLS, OFFICIAL_PLANS } from './offdrills.js';
 import { STARTER_DRILLS } from './drills.js';
 import { STARTER_PACK } from './samples.js';
-import { OFW, ofCanTap, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, ofShowOn, ofShowStop, ofTap } from './showcall.js';
+import { OFW, ofCanTap, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, ofShowOn, ofShowStop, ofStopAt, ofTap } from './showcall.js';
 import { O3, o3View } from './show3d.js';
 import { sgArrows, sgKeep, signalClip } from './sigclips.js';
 import { SIGNALS, signalById, sigBy } from './signals.js';
@@ -101,12 +101,14 @@ G.hooks.frame.push(()=>{ const A=G.A; if(!A||V3.rec||OFQ.cur) return; const cs=c
   const first=OF_PAGE&&!document.body.classList.contains('ofplay'); if(first){ document.body.classList.add('ofplay'); ofBox.hidden=false; applyView(); renderRink(); renderLines(); renderObjects(); ofBox.hidden=true; } // the rink's space just changed: fit it now
   if(OF_PAGE&&!ofShowOn()){ const w=(G.drill.captions||{})[A.si+1]||'Watch the play. It stops when it is time to make the call.'; if(ofBox.hidden||ofBox.dataset.w!==w){ ofBox.dataset.w=w; ofBox.innerHTML=`${ofModeH()}<div class="ofq"><small>👀 Watch</small><b>${esc(w)}</b></div>`; ofBox.hidden=false; } }
   // Until it is answered, the lines after the question stay hidden: they show what the officials do next.
-  cs.forEach((c,i)=>{ if(A.si<c.after-1||(A.si===c.after-1&&A.t<A.steps[A.si].dur*.5)) OFQ.done.delete(G.drill.id+i); });
-  const i=cs.findIndex((c,j)=>!OFQ.done.has(G.drill.id+j)&&(A.si===c.after||(A.si===c.after-1&&A.t>=A.steps[A.si].dur-1e-6)));
+  const at=cs.map(c=>ofShowOn()?null:ofStopAt(c)); // [step, time] when the call is made before the step ends
+  cs.forEach((c,i)=>{ const p=at[i]; if(p?A.si<p[0]||(A.si===p[0]&&A.t<p[1]-.1):A.si<c.after-1||(A.si===c.after-1&&A.t<A.steps[A.si].dur*.5)) OFQ.done.delete(G.drill.id+i); });
+  const i=cs.findIndex((c,j)=>!OFQ.done.has(G.drill.id+j)&&(at[j]?A.si>at[j][0]||(A.si===at[j][0]&&A.t>=at[j][1]):A.si===c.after||(A.si===c.after-1&&A.t>=A.steps[A.si].dur-1e-6)));
   if(OF_PAGE&&ofShowOn()){ const j=cs.findIndex((c,j)=>!OFQ.done.has(G.drill.id+j)); if(j>=0||OFW.s){ const c=j>=0?cs[j]:OFW.s.c; document.body.classList.add('ofasking'); ofShowFrame(c,ofBox,()=>ofNextH(c),()=>OFQ.done.add(G.drill.id+cs.indexOf(c))); } return; }
   ofHide(cs);
   if(i>=0&&(A.playing||A.once||A.done)) { const c=cs[i];
-    if(A.si===+c.after){ A.si=c.after-1; A.t=A.steps[A.si].dur; A.once=false; animPause(); animDraw(); } else animPause(); // hold the end of the step, not the start of the next
+    if(at[i]){ A.si=at[i][0]; A.t=at[i][1]; A.once=false; animPause(); animDraw(); }
+    else if(A.si===+c.after){ A.si=c.after-1; A.t=A.steps[A.si].dur; A.once=false; animPause(); animDraw(); } else animPause(); // hold the end of the step, not the start of the next
     ofAsk(i); } });
 function ofHide(cs){ const open=cs.filter((c,j)=>!OFQ.done.has(G.drill.id+j)).map(c=>+c.after), lim=open.length?Math.min(...open):1e9;
   for(const l of G.drill.lines) if(l.step>1) linesLayer.querySelectorAll(`[data-lid="${CSS.escape(l.id)}"]`).forEach(g=>{ g.style.display=l.step>lim?'none':''; }); }

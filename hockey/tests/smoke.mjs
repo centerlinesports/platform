@@ -1407,6 +1407,12 @@ for (const dev of DEVICES) {
         await new Promise(r => setTimeout(r, 60)); out[id] = log.length; }
       Object.assign(SOUNDS, keep); G.settings.sound = false; animReset(); return out; });
     ok(JSON.stringify(wh) === JSON.stringify({ 'oc-ic1': 1, 'oc-ic2': 0, 'oc-of2': 1, 'oc-of8': 0, 'of-goalline': 1, 'of-3faceoff': 1, 'of-icing': 1, 'of-noicing': 0, 'of-penalty': 1 }), 'one whistle: ' + JSON.stringify(wh));
+    // Offside: the whistle, and the question, come as the puck gets over the blue line, not after it.
+    const os = await p.evaluate(() => { const late = [], X = 125.5, D = [...OFFICIAL_DRILLS, ...CALL_DRILLS], keep = [G.drill, G.A, G.frame], at = (si, t, id) => { Object.assign(G.A, { si, t }); computeFrame(); return G.frame.pos[id].x; };
+      for (const id of ['os2-offside', 'os3-offside', 'os4-offside', 'of-2intent']) { G.drill = clone(D.find(e => e.id === id).drill); animReset(true); animPlay(); animPause(); const k = G.drill.objects.find(o => o.type === 'puck').id; const e = stepEvents(G.A.steps, 1).find(x => x.name === 'refTweet'); const x = e && at(1, e.t, k); if (!e || x < X || x > X + 5) late.push([id, x]); }
+      for (const id of ['oc-of2', 'oc-of11', 'oc-of16', 'oc-of18']) { const e = D.find(e => e.id === id); G.drill = clone(e.drill); animReset(true); animPlay(); animPause(); const k = G.drill.objects.find(o => o.type === 'puck').id, s = ofStopAt(G.drill.calls[0]), x = s && at(...s, k); if (!s || x < X || x > X + 5) late.push([id, x]); }
+      animReset(true); G.drill = keep[0]; renderAll(); return late; });
+    ok(!os.length, 'offside: whistle and question as the puck gets over the line: ' + JSON.stringify(os));
     // 👁 Show me the call: every play the officials act out runs to its end with one whistle at most. A made-up clock, so it takes seconds.
     const q = await p.context().newPage(), qe = []; q.on('pageerror', e => qe.push(e.message)); await q.goto(APP + '?officials'); await q.waitForFunction(() => typeof plan !== 'undefined' && plan);
     const acts = await q.evaluate(() => { document.querySelector('#splash')?.remove(); Object.assign(G.settings, { ofMode: 'show', ofView: 'flat', sound: false });

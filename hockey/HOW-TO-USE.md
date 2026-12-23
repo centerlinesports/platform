@@ -1358,7 +1358,7 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 
 Tap **👁 Show me the call** and the same plays run without a question: the officials make the call.
 
-- **Offside:** the linesman blows the whistle and points to the face-off spot. Then one linesman goes to the spot, while the other brings the puck, hands it over and hustles to the blue line.
+- **Offside:** the moment the puck is over the blue line, the linesman blows the whistle and points straight to the face-off spot. **🙋 Make the call** stops for your answer at that same moment. (A delayed offside is different: the arm goes up and play goes on.) Then one linesman goes to the spot, while the other brings the puck, hands it over and hustles to the blue line.
 - **A center sent out of a face-off:** if the players behind the linesman move too early, the partner blows the whistle and points to the end that team defends. In front, the linesman with the puck points, without a whistle. Then you hear “Blue, you’re out.”
 - **A possible icing:** the back linesman calls “Icing!” and raises an arm, with a short close-up. If the front linesman waves it off (“No!”), the back linesman’s arm comes down and play goes on.
 - **Icing:** the front linesman blows the whistle with an arm up. One linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
