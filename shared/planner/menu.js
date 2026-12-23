@@ -368,6 +368,12 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.35',items:()=>[
+    ...(SPORT.id==='hockey'?[
+      '📚 Play pack: 62 hockey plays you can run and change. Breakouts, forechecks, neutral zone, defensive zone, power play, penalty kill and faceoffs. Open the Playbook and tap ＋ Play.',
+      '🏒 Playbooks by age: 10U, 12U, 14U, high school and adult. One tap adds a set of plays that fits.',
+      '📋 34 more formations to start your own play from, 46 in all. Plays you already have stay as they are.']:[]),
+    '👆 In the Play pack window, the buttons for playbooks by age are no longer cut off.']},
   {v:'2026.12.22.34',only:'hockey',items:()=>[
     '🎲 Hockey Officiating has a Mixed game: every kind of call in random order with a period clock, so you never know what is coming. Your score by subject comes at the end.',
     '🗣 Tough moments: 33 situations with coaches, captains, players and parents. Pick what you would say or do, and see why.',

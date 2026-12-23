@@ -110,7 +110,7 @@ cats=[
 ]),
 ('Playbook','Your set plays, beside your practices. In football it shows at every level; in the other sports, at Coach and Pro.',[
 ('Formations','Start from a ready-made formation, a blank surface, or one you saved.',C),
-('Play pack','200 ready-made plays across six sports, plus whole playbooks by age. Hockey starts with its own sample plays.',C),
+('Play pack','262 ready-made plays across all seven sports, plus whole playbooks by age.',C),
 ('Name, call and tags','Search plays, or filter them by tag.',C),
 ('Flip a play','Make a mirror copy in one tap.',C),
 ('Add to practice','Run plays as a practice period, added from the play or from the practice. Select all picks a category or the whole Playbook, and it shows the time each rep gets. It follows the Playbook when a play changes.',C),
@@ -192,7 +192,7 @@ cats=[
 ]),
 ]
 sports=[
-('Hockey','Skate, with puck, backward, backward with puck, pass, board pass, shot, one-timer, rebound, lane, faceoff','NHL or International','21 / 6','12 sample plays'),
+('Hockey','Skate, with puck, backward, backward with puck, pass, board pass, shot, one-timer, rebound, lane, faceoff','NHL or International','21 / 6','62 plays, 46 formations'),
 ('Soccer','Run, backpedal, dribble, pass, shot','Full field','32 / 6','25 plays, 27 formations'),
 ('Football','Route, backpedal, ball carrier, motion, block, pass, kick','High school, college, NFL, 8-man, flag','47 / 8','94 plays, 65 formations'),
 ('Basketball','Cut, dribble, slide, screen, pass, handoff, shot','High school, college, NBA','21 / 5','17 plays, 16 formations'),

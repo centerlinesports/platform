@@ -2,6 +2,7 @@
 import { newDrill, newPlan } from '../../shared/planner/data.js';
 import { clone, uid } from '../../shared/planner/util.js';
 import { STARTER_DRILLS } from './drills.js';
+import { HY_BOOKS, HY_FORMATIONS, HY_PACK } from './plays.js';
 
 /* ================= sample plan ================= */
 export function samplePlan(){
@@ -58,19 +59,23 @@ const GOALIE_R=()=>PBP('G',1,'B',185.5,42.5), GOALIE_L=()=>PBP('G',1,'A',14.5,42
 const BOX_PK=()=>[PBP('F',1,'B',152,30),PBP('F',2,'B',152,55),PBP('D',1,'B',175,33),PBP('D',2,'B',175,52),GOALIE_R()];
 const PP131=()=>[PBP('D',1,'A',138,42.5),PBP('LW',2,'A',160,10),PBP('C',3,'A',163,42.5),PBP('RW',4,'A',160,75),PBP('F',5,'A',183,49)];
 const FORMATIONS=[
-  {id:'pp131',side:'special',name:'PP 1-3-1',objs:()=>[...PP131(),PBO('puck',161.5,12),...BOX_PK()]},
-  {id:'ppUmb',side:'special',name:'PP umbrella',objs:()=>[PBP('D',1,'A',137,42.5),PBP('LW',2,'A',148,13),PBP('RW',3,'A',148,72),PBP('C',4,'A',177,27),PBP('F',5,'A',181,53),PBO('puck',139.5,42.5),...BOX_PK()]},
-  {id:'ppOver',side:'special',name:'PP overload',objs:()=>[PBP('D',1,'A',137,18),PBP('LW',2,'A',158,7),PBP('C',3,'A',184,11),PBP('F',4,'A',170,40),PBP('D',5,'A',137,64),PBO('puck',159.5,9),PBP('F',1,'B',150,22),PBP('F',2,'B',152,50),PBP('D',1,'B',176,24),PBP('D',2,'B',177,49),GOALIE_R()]},
-  {id:'pkBox',side:'defense',name:'PK box',objs:()=>[...PP131(),PBO('puck',161.5,12),...BOX_PK()]},
-  {id:'pkDia',side:'defense',name:'PK diamond',objs:()=>[...PP131(),PBO('puck',161.5,12),PBP('F',1,'B',147,42.5),PBP('F',2,'B',162,22),PBP('D',1,'B',162,63),PBP('D',2,'B',178,42.5),GOALIE_R()]},
-  {id:'brk',name:'Breakout',objs:()=>[GOALIE_L(),PBP('D',1,'A',13,10),PBP('D',2,'A',22,62),PBP('LW',3,'A',62,7),PBP('C',4,'A',34,42.5),PBP('RW',5,'A',62,78),PBO('puck',15,11.5),PBP('F',1,'B',36,18),PBP('F',2,'B',58,48)]},
-  {id:'foO',name:'Faceoff, offensive zone',objs:()=>[PBP('C',1,'A',166.5,64.5),PBP('LW',2,'A',168,53),PBP('RW',3,'A',164,76),PBP('D',4,'A',135,62),PBP('D',5,'A',131,28),PBO('puck',169,64.5),PBP('C',1,'B',171.5,64.5),PBP('W',2,'B',172,53),PBP('W',3,'B',175,76),PBP('D',4,'B',178,40),PBP('D',5,'B',162,35),GOALIE_R()]},
-  {id:'foD',name:'Faceoff, defensive zone',objs:()=>[GOALIE_L(),PBP('C',1,'A',33.5,64.5),PBP('LW',2,'A',32,53),PBP('RW',3,'A',36,77),PBP('D',4,'A',25,74),PBP('D',5,'A',22,46),PBO('puck',31,64.5),PBP('C',1,'B',28.5,64.5),PBP('W',2,'B',28,53),PBP('W',3,'B',45,70),PBP('D',4,'B',68,60),PBP('D',5,'B',68,25)]},
-  {id:'foN',name:'Faceoff, center ice',objs:()=>[PBP('C',1,'A',97.7,42.5),PBP('LW',2,'A',95,22),PBP('RW',3,'A',95,63),PBP('D',4,'A',78,30),PBP('D',5,'A',78,55),PBO('puck',100,42.5),PBP('C',1,'B',102.5,42.5),PBP('W',2,'B',105,22),PBP('W',3,'B',105,63),PBP('D',4,'B',122,30),PBP('D',5,'B',122,55)]},
-  {id:'fc122',name:'Forecheck 1-2-2',objs:()=>[PBP('F',1,'A',168,26),PBP('F',2,'A',147,16),PBP('F',3,'A',147,68),PBP('D',4,'A',128,25),PBP('D',5,'A',128,60),PBP('D',1,'B',184,14),PBP('D',2,'B',180,64),PBO('puck',186,16),GOALIE_R()]},
-  {id:'regroup',name:'Neutral zone regroup',objs:()=>[PBP('D',1,'A',62,30),PBP('D',2,'A',62,56),PBP('LW',3,'A',84,10),PBP('C',4,'A',72,42.5),PBP('RW',5,'A',84,75),PBO('puck',64,31.5)]},
-  {id:'sixFive',side:'special',name:'6 on 5, goalie pulled',objs:()=>[...PP131(),PBP('F',6,'A',176,30),PBO('puck',161.5,12),PBP('F',1,'B',150,25),PBP('F',2,'B',150,60),PBP('C',3,'B',165,42.5),PBP('D',4,'B',176,36),PBP('D',5,'B',176,55),GOALIE_R()]}];
-const pbPlay=(name,formation,call,tags,notes,lines,view='half')=>{ const f=FORMATIONS.find(x=>x.id===formation); const d=newDrill(name); d.objects=f.objs(); d.lines=lines; d.view=view; d.minutes=0; d.notes=notes; d.formation=f.name; d.call=call; d.tags=tags; return d; };
+  {id:'pp131',group:'5 on 4',side:'special',name:'PP 1-3-1',objs:()=>[...PP131(),PBO('puck',161.5,12),...BOX_PK()]},
+  {id:'ppUmb',group:'5 on 4',side:'special',name:'PP umbrella',objs:()=>[PBP('D',1,'A',137,42.5),PBP('LW',2,'A',148,13),PBP('RW',3,'A',148,72),PBP('C',4,'A',177,27),PBP('F',5,'A',181,53),PBO('puck',149.5,15),...BOX_PK()]},
+  {id:'ppOver',group:'5 on 4',side:'special',name:'PP overload',objs:()=>[PBP('D',1,'A',137,18),PBP('LW',2,'A',158,7),PBP('C',3,'A',184,11),PBP('F',4,'A',170,40),PBP('D',5,'A',137,64),PBO('puck',159.5,9),PBP('F',1,'B',150,22),PBP('F',2,'B',152,50),PBP('D',1,'B',176,24),PBP('D',2,'B',177,49),GOALIE_R()]},
+  {id:'pkBox',group:'4 on 5',side:'defense',name:'PK box',objs:()=>[...PP131(),PBO('puck',161.5,12),...BOX_PK()]},
+  {id:'pkDia',group:'4 on 5',side:'defense',name:'PK diamond',objs:()=>[...PP131(),PBO('puck',161.5,12),PBP('F',1,'B',147,42.5),PBP('F',2,'B',162,22),PBP('D',1,'B',162,63),PBP('D',2,'B',178,42.5),GOALIE_R()]},
+  {id:'brk',group:'Breakouts',view:'full',name:'Breakout',objs:()=>[GOALIE_L(),PBP('D',1,'A',13,10),PBP('D',2,'A',22,62),PBP('LW',3,'A',62,7),PBP('C',4,'A',34,42.5),PBP('RW',5,'A',62,78),PBO('puck',15,11.5),PBP('F',1,'B',36,18),PBP('F',2,'B',58,48)]},
+  {id:'foO',group:'Faceoffs',name:'Faceoff, offensive zone',objs:()=>[PBP('C',1,'A',166.5,64.5),PBP('LW',2,'A',168,53),PBP('RW',3,'A',164,76),PBP('D',4,'A',135,62),PBP('D',5,'A',131,28),PBO('puck',169,64.5),PBP('C',1,'B',171.5,64.5),PBP('W',2,'B',172,53),PBP('W',3,'B',175,76),PBP('D',4,'B',178,40),PBP('D',5,'B',162,35),GOALIE_R()]},
+  {id:'foD',group:'Faceoffs',view:'full',name:'Faceoff, defensive zone',objs:()=>[GOALIE_L(),PBP('C',1,'A',33.5,64.5),PBP('LW',2,'A',32,53),PBP('RW',3,'A',36,77),PBP('D',4,'A',25,74),PBP('D',5,'A',22,46),PBO('puck',31,64.5),PBP('C',1,'B',28.5,64.5),PBP('W',2,'B',28,53),PBP('W',3,'B',45,70),PBP('D',4,'B',68,60),PBP('D',5,'B',68,25)]},
+  {id:'foN',group:'Faceoffs',view:'full',name:'Faceoff, center ice',objs:()=>[PBP('C',1,'A',97.7,42.5),PBP('LW',2,'A',95,22),PBP('RW',3,'A',95,63),PBP('D',4,'A',78,30),PBP('D',5,'A',78,55),PBO('puck',100,42.5),PBP('C',1,'B',102.5,42.5),PBP('W',2,'B',105,22),PBP('W',3,'B',105,63),PBP('D',4,'B',122,30),PBP('D',5,'B',122,55)]},
+  {id:'fc122',group:'Forechecks',name:'Forecheck 1-2-2',objs:()=>[PBP('F',1,'A',168,26),PBP('F',2,'A',147,16),PBP('F',3,'A',147,68),PBP('D',4,'A',128,25),PBP('D',5,'A',128,60),PBP('D',1,'B',184,14),PBP('D',2,'B',180,64),PBO('puck',186,16),GOALIE_R()]},
+  {id:'regroup',group:'Neutral zone',view:'full',name:'Neutral zone regroup',objs:()=>[PBP('D',1,'A',62,30),PBP('D',2,'A',62,56),PBP('LW',3,'A',84,10),PBP('C',4,'A',72,42.5),PBP('RW',5,'A',84,75),PBO('puck',64,31.5)]},
+  {id:'sixFive',group:'5 on 3 and 6 on 5',side:'special',name:'6 on 5, goalie pulled',objs:()=>[...PP131(),PBP('F',6,'A',176,30),PBO('puck',161.5,12),PBP('F',1,'B',155,27),PBP('F',2,'B',150,60),PBP('C',3,'B',168.5,40),PBP('D',4,'B',176,36),PBP('D',5,'B',176,55),GOALIE_R()]}];
+// The penalty-kill pair is drawn at the right net above and then turned to our own end, so blue is
+// us in every play (the play pack, plays.js, is drawn that way too).
+const pbOurEnd=(objs,lines=[])=>{ for(const o of objs){ o.x=200-o.x; if(o.team) o.team=o.team==='A'?'B':'A'; } for(const l of lines){ l.color='#2563eb'; for(const p of l.points) p.x=200-p.x; } return objs; };
+for(const f of FORMATIONS) if(f.side==='defense'){ const at=f.objs; f.view='halfL'; f.objs=()=>pbOurEnd(at()); f.turned=at; }
+const pbPlay=(name,formation,call,tags,notes,lines,view='half')=>{ const f=FORMATIONS.find(x=>x.id===formation); const d=newDrill(name); d.objects=f.turned?pbOurEnd(f.turned(),lines):f.objs(); d.lines=lines; d.view=f.turned?f.view:view; d.minutes=0; d.notes=notes; d.formation=f.name; d.call=call; d.tags=tags; return d; };
 // 🏒 A center-ice faceoff with the referee: step 1 is the puck drop (the Faceoff line from the ref
 // holding the puck to the dot), then C wins it back to D4 and the D stretch it up to RW.
 function pbFaceoff(){ const K='#111827',R='#dc2626',B='#2563eb',O='#64748b';
@@ -108,9 +113,10 @@ function playbookSamples(){
 }
 // Hockey keeps Plans as the first tab. The New play window groups formations by side.
 export const PLAYBOOK={view:'half',first:false,
-  mini:{bg:'#e8f1f8',ink:'#111827'},
+  mini:{bg:'#e8f1f8',ink:'#111827'},pack:HY_PACK,books:HY_BOOKS,
+  packFilters:['Breakout','Neutral zone','Zone entry','Forecheck','Defensive zone','Offensive zone','Power play','Penalty kill','Faceoff','6 on 5'],
   how:{air:'Walk-through',scout:'vs scout unit'},
-  sides:[['offense','5 on 5'],['special','Power play'],['defense','Penalty kill']],formations:FORMATIONS,samples:playbookSamples,
-  tags:['Power play','Penalty kill','Breakout','Faceoff','Forecheck','Regroup','5 on 4','5 on 3','4 on 5','3 on 5','6 on 5'],
+  sides:[['offense','5 on 5'],['special','Power play'],['defense','Penalty kill']],formations:[...FORMATIONS,...HY_FORMATIONS],samples:playbookSamples,
+  tags:['Power play','Penalty kill','Breakout','Faceoff','Forecheck','Regroup','Neutral zone','Zone entry','Dump-in','Rush','Defensive zone','Offensive zone','Defense','5 on 4','5 on 3','4 on 5','3 on 5','6 on 5','5 on 6'],
   flipWords:[['Right','Left'],['right','left'],['LW','RW']],
   sheetHint:'Power play, Penalty kill, Breakout, Faceoff…'};
