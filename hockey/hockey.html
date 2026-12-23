@@ -1747,9 +1747,9 @@ const OF_LEVELS=['Basic manual','Intermediate manual','Advanced manual','Four-of
 const n=(k,...r)=>r.flatMap(x=>Array.isArray(x)?Array.from({length:x[1]-x[0]+1},(_,i)=>`oc-${k}${x[0]+i}`):`oc-${k}${x}`), d=s=>s.split(' ').map(x=>'of-'+x);
 const LV={
   'Basic manual':[...d('warmup goalline offside faceoff icing noicing penalty handoff tagup relay count 2tagup stride stops injured endgame'),
-    ...n('of',[1,6],8,13,17),...n('ic',[1,4],6,[9,11],13),...n('fo',1,3,5,6,15,16),...n('dp',[1,3]),...n('go',1,2,4,6,8),...n('ps',[1,4]),...n('lc',[1,3],5,8),...n('fa',6)],
+    ...n('of',[1,6],8,13,17),...n('ic',[1,4],6,[9,11],13),...n('fo',1,3,5,6,15,16),...n('dp',[1,3]),...n('go',1,2,4,6,8),...n('ps',[1,4]),...n('lc',[1,3],5,8),...n('fa',6),...[1,2,3,4,5,6].map(i=>'oe-'+i)],
   'Intermediate manual':[...d('change boards cover eject 2intent pivots starts goalcover fights'),'os3-pshot',
-    ...n('of',7,[9,12],14,15,[18,21]),...n('ic',12,[15,18]),...n('fo',2,[7,13]),...n('go',7),...n('hp',[1,3],7,8),...n('hs',1,2,7),...n('cv',4,6,7,8),...n('op',1,2,8),...n('ps',7,11),...n('in',[1,3]),...n('lc',4,6),...n('fz',[1,5]),...n('pn',[1,40]),...n('pb',[1,12],[16,40]),...n('fa',1,2,3,5)],
+    ...n('of',7,[9,12],14,15,[18,21]),...n('ic',12,[15,18]),...n('fo',2,[7,13]),...n('go',7),...n('hp',[1,3],7,8),...n('hs',1,2,7),...n('cv',4,6,7,8),...n('op',1,2,8),...n('ps',7,11),...n('in',[1,3]),...n('lc',4,6),...n('fz',[1,5]),...n('pn',[1,40]),...n('pb',[1,12],[16,40]),...n('fa',1,2,3,5),'oe-7'],
   'Advanced manual':[...d('scramble backstarts turns intervals stayorgo leaveline'),...n('fa',7,8)],
   'Four-official manual':d('trade linechange bothup')};
 const LVM=new Map(Object.entries(LV).flatMap(([k,ids])=>ids.map(id=>[id,k])));
@@ -13402,7 +13402,7 @@ const oeNetPlay=goal=>({objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,
 const oeTrip={objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('G',1,'B',185,42.5),oP('F',1,'A',148,66),oPuck(150,66),oP('F',2,'A',178,22),oP('F',3,'A',150,30),oP('D',4,'B',141,68),oP('D',5,'B',182,30),oP('F',3,'B',160,28)],
   lines:[oeGo('carry',1,[[148,66],[158,60],[166,50],[169,43]],1.7,0,oeA),oeGo('skate',1,[[141,68],[154,63.5],[163,54],[166.4,46.6]],1.72,0,oeB),oeGo('skate',1,[[178,22],[175,27],[171.5,31.5]],1.7,0,oeA),oeGo('skate',1,[[182,30],[179,34],[177.5,36.5]],1.6,0,oeB),oeGo('skate',1,[[160,28],[164,33]],1.5,.1,oeB),oeGo('skate',1,[[150,30],[154,40]],1.6,0,oeA),
     oeGo('skate',2,[[169,43],[171.5,37],[172.6,34]],.95,0,oeA),oeGo('pass',2,[[169.6,41.1],[176,31.5],[181,27]],1.3),oeGo('skate',2,[[166.4,46.6],[168.5,43],[170,41]],1,0,oeB),oeGo('skate',2,[[177.5,36.5],[180,30],[181,27.5]],1.4,.2,oeB),oeGo('skate',2,[[171.5,31.5],[169,28]],1.3,.2,oeA),oeGo('skate',2,[[164,33],[166,30]],1.2,.2,oeB)]};
-const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig)=>({id,tags:[...tags,'Make the call','Official’s eyes'],starter:true,drill:normDrill({name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...(/^(Offside|Goal|Tripping)/.test(opts[ans])?{stop:true}:{})}]})});
+const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig)=>({id,tags:[...tags,ofLevel(id),'Make the call','Official’s eyes'],starter:true,drill:normDrill({name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...(/^(Offside|Goal|Tripping)/.test(opts[ans])?{stop:true}:{})}]})});
 const oeW1='Watch the skates and the puck at the blue line.', oeW2='Where is the puck when it leaves the stick, before the red line or past it?', oeW3='Find the puck. Did all of it cross the goal line?';
 const EYE_PLAYS=[
   oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there (Rule 630(a)).','offside'),

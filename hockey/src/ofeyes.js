@@ -25,6 +25,7 @@ import { rosterOf, stage } from '../../shared/planner/state.js';
 import { esc } from '../../shared/planner/util.js';
 import { V3, v3Size, v3X, v3Z } from '../../shared/planner/view3d.js';
 import { CALL_DRILLS, OFFICIAL_PLANS } from './offdrills.js';
+import { ofLevel } from './offlevel.js';
 import { oBlu, oL, oLin, oLn, oP, oPuck, oR, oRed, oRef } from './offkit.js';
 import { KIND } from './sport.js';
 import { o3Lines, o3Ready, o3View } from './show3d.js';
@@ -55,7 +56,7 @@ const oeNetPlay=goal=>({objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,
 const oeTrip={objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('G',1,'B',185,42.5),oP('F',1,'A',148,66),oPuck(150,66),oP('F',2,'A',178,22),oP('F',3,'A',150,30),oP('D',4,'B',141,68),oP('D',5,'B',182,30),oP('F',3,'B',160,28)],
   lines:[oeGo('carry',1,[[148,66],[158,60],[166,50],[169,43]],1.7,0,oeA),oeGo('skate',1,[[141,68],[154,63.5],[163,54],[166.4,46.6]],1.72,0,oeB),oeGo('skate',1,[[178,22],[175,27],[171.5,31.5]],1.7,0,oeA),oeGo('skate',1,[[182,30],[179,34],[177.5,36.5]],1.6,0,oeB),oeGo('skate',1,[[160,28],[164,33]],1.5,.1,oeB),oeGo('skate',1,[[150,30],[154,40]],1.6,0,oeA),
     oeGo('skate',2,[[169,43],[171.5,37],[172.6,34]],.95,0,oeA),oeGo('pass',2,[[169.6,41.1],[176,31.5],[181,27]],1.3),oeGo('skate',2,[[166.4,46.6],[168.5,43],[170,41]],1,0,oeB),oeGo('skate',2,[[177.5,36.5],[180,30],[181,27.5]],1.4,.2,oeB),oeGo('skate',2,[[171.5,31.5],[169,28]],1.3,.2,oeA),oeGo('skate',2,[[164,33],[166,30]],1.2,.2,oeB)]};
-const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig)=>({id,tags:[...tags,'Make the call','Official’s eyes'],starter:true,drill:normDrill({name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...(/^(Offside|Goal|Tripping)/.test(opts[ans])?{stop:true}:{})}]})});
+const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig)=>({id,tags:[...tags,ofLevel(id),'Make the call','Official’s eyes'],starter:true,drill:normDrill({name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...(/^(Offside|Goal|Tripping)/.test(opts[ans])?{stop:true}:{})}]})});
 const oeW1='Watch the skates and the puck at the blue line.', oeW2='Where is the puck when it leaves the stick, before the red line or past it?', oeW3='Find the puck. Did all of it cross the goal line?';
 export const EYE_PLAYS=[
   oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there (Rule 630(a)).','offside'),
