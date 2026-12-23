@@ -34,7 +34,7 @@ export async function publish(sports) {
     // scripts with a `page` (22-28, hockey.html?officials) go in that page's own list, e.g. officials.json
     const pages = {}, listOf = s => s.page ? (pages[s.page] ||= read(path.join(dir, s.page + '.json'))) : list;
     if (fs.existsSync(src)) for (const f of fs.readdirSync(src).filter(f => f.endsWith('.mp4'))) {
-      const m = f.match(/^(.+)-(mac|iphone)\.mp4$/), s = m && meta(sport, m[1]); if (!s) continue;
+      const m = f.match(/^(.+)-(mac|iphone|android)\.mp4$/), s = m && meta(sport, m[1]); if (!s) continue;
       fs.mkdirSync(dir, { recursive: true });
       const base = `${m[1]}-${m[2]}`;
       for (const x of ['.mp4', '.vtt', '.jpg']) fs.copyFileSync(path.join(src, base + x), path.join(dir, base + x));

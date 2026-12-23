@@ -16,6 +16,7 @@ import { longList } from '../../shared/planner/tests/long-list.mjs';
 import { sidePanel, playsFromPractice } from '../../shared/planner/tests/side-panel.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
 import { playerMore } from '../../shared/planner/tests/player-more.mjs';
+import { installGuide } from '../../shared/planner/tests/install-guide.mjs';
 import { playbackFolds, openFold } from '../../shared/planner/tests/playback-folds.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -951,6 +952,7 @@ for (const dev of DEVICES) {
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
   });
 
+  await test(D, '📲 Add to Home Screen: device buttons and ▶ Watch how', async () => { await installGuide(page, ok); });
   await test(D, '👆 Double-click a player opens ⋯ More, with the number to type', async () => {
     await playerMore(page, dev.hasTouch, ok);
     ok(page.errors.length === 0, page.errors.join('; '));
