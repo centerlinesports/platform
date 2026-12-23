@@ -5,6 +5,8 @@
 const P = (o = {}) => ({ ios: false, ipad: false, android: false, mobile: false, phone: false, mac: false, browser: 'safari', ver: 0, ios26: false, ...o });
 const IPHONE = P({ ios: true, mobile: true, phone: true, ver: 26, ios26: true }), IPAD = P({ ...IPHONE, ipad: true, phone: false });
 export async function installGuide(page, ok) {
+  // The videos live in hockey's folder, which the other sports' test servers don't have: answer them here (empty).
+  const VIDEOS = '**/hockey/tutorials/home-screen-*'; await page.route(VIDEOS, r => r.fulfill({ status: 200, contentType: /\.vtt/.test(r.request().url()) ? 'text/vtt' : 'video/mp4', body: /\.vtt/.test(r.request().url()) ? 'WEBVTT\n' : '' }));
   const open = (platform, extra) => page.evaluate(([platform, extra]) => ahGuide({ name: 'My Plans', note: 'NOTE', videos: ADDHOME_VIDEOS, platform, ...extra }), [platform, extra]);
   const card = () => page.evaluate(() => { const o = document.querySelector('#ahOverlay'), r = o && o.querySelector('.ahcard').getBoundingClientRect();
     return o && { title: o.querySelector('h3').textContent, tabs: [...o.querySelectorAll('.ahtabs button')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '), watch: !!o.querySelector('.ahwatch'),
@@ -30,4 +32,5 @@ export async function installGuide(page, ok) {
     c = await card(); ok(c && c.tabs && !(await page.evaluate(() => window.__asked)), 'the card opens before the install prompt');
     await page.click('[data-ah="install"]'); ok(await page.evaluate(() => window.__asked === 1 && !document.querySelector('#ahOverlay')), 'Install asks the browser once');
   }
+  await page.unroute(VIDEOS);
 }
