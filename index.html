@@ -3,6 +3,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex" data-prelaunch>
+  <noscript data-prelaunch><meta http-equiv="refresh" content="0; url=coming-soon/"></noscript>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Center Line Sports — free hockey, soccer, football, basketball, lacrosse, volleyball, baseball and softball practice planners.">
   <meta name="keywords" content="practice planner, playbook, drills, hockey, soccer, football, basketball, lacrosse, volleyball, baseball, softball, coaching app, hockey officials, hockey referee training, golf stats">
@@ -33,6 +35,22 @@
       if (standalone && view !== "site" && !/[?&]site\b/.test(location.search)) return location.replace("/apps/");
       // Shown from the Home Screen: the apps' ⌂ Home button comes back here (shared/apps-home.js).
       if (standalone) try { localStorage.setItem("cls.view", "site"); } catch (e) {}
+      // Before launch, visitors get /coming-soon/ instead. /?site opens this page and remembers the
+      // device, so every link home works for testers; /?soon forgets it again. The switch is
+      // tools/launch/switch.mjs (node tools/launch/switch.mjs live on launch day).
+      var PRELAUNCH = true;
+      if (PRELAUNCH && !standalone) {
+        var tester = /[?&]site\b/.test(location.search), forget = /[?&]soon\b/.test(location.search);
+        try {
+          if (tester) localStorage.setItem("cls.tester", "1");
+          if (forget) localStorage.removeItem("cls.tester");
+          tester = tester || localStorage.getItem("cls.tester") === "1";
+        } catch (e) {}
+        if (forget || !tester) {
+          document.documentElement.style.display = "none"; // no flash of the homepage on the way
+          return location.replace("coming-soon/");
+        }
+      }
     })();
   </script>
   <style>
