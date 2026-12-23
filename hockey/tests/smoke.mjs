@@ -1454,6 +1454,30 @@ for (const dev of DEVICES) {
     ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
   });
 
+  await test(D, '📈 My progress and 📓 Game log: answers count by subject, missed plays come back, games are kept, both go into backups and sync', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const p = await openApp(ctx, APP + '?officials');
+    ok(await p.evaluate(() => [...opAll().values()].every(x => ofSubjName(x.subj)) && [...opAll().values()].filter(x => x.kind === 'play').every(x => x.id.includes('#') || ofPlayId({ q: x.q, why: x.why }) === x.ref)), 'every question has a subject, every play is recognized in a plan');
+    await p.evaluate(() => { OFP_RUN.play(['oc-of4'], 'Delayed offside'); speedMul = 8; });
+    const asked = () => p.waitForFunction(() => OFQ.cur && OFQ.cur.pick == null, null, { timeout: 15000 });
+    const pick = right => p.evaluate(r => { const a = OFQ.cur.c.ans; ACT.ofAns({ dataset: { v: String(r ? a : 1 - a) } }); }, right);
+    const rec = () => p.evaluate(() => { const r = OPS.all().find(x => x.id === 'p:oc-of4'); return r && [r.n, r.r, r.f, r.k].join(); });
+    await asked(); await pick(false); ok(await rec() === '1,0,0,0', 'a miss is recorded');
+    await p.click('#ofCall [data-act=ofAgain]'); await asked(); await pick(true); ok(await rec() === '1,0,0,0', 'watched again: not counted');
+    await p.evaluate(() => { ofClose(); ACT.opOpen(); }); ok(/Delayed offside/.test(await p.textContent('#modal .opw')), 'listed to work on');
+    await p.click('#modal .opw [data-act=opGo]'); ok(await p.evaluate(() => plan.drills.length === 5 && db.plans.filter(x => x.ofTrain === 'ofMine').length === 1), 'five plays, in the one practice plan');
+    await p.evaluate(() => { const R = OFQ.run, d = plan.drills.find(d => ofPlayId(d.calls[0]) === 'oc-of4'); R.order = [d.id]; R.i = 0; ACT.ofMissed({ dataset: { id: d.id } }); }); await asked(); await pick(true); ok(await rec() === '2,1,0,1', 'right the next time');
+    await p.evaluate(() => { ofClose(); ACT.rqGo({ dataset: { v: '2' } }); for (let i = 0; i < 10; i++) { ACT.qzPick({ dataset: { v: '0' } }); ACT.qzNext(); } ACT.sgQuiz({ dataset: { v: 'test' } }); for (let i = 0; i < 10; i++) { ACT.qzPick({ dataset: { v: '0' } }); ACT.qzNext(); } });
+    ok(await p.evaluate(() => { const n = c => OPS.all().filter(x => x.id[0] === c).length; return n('q') === 10 && n('s') === 10; }), 'both quizzes count, practice and test');
+    await p.evaluate(() => ACT.glOpen()); await p.click('.glnew'); await p.selectOption('[data-gl=level]', '14U'); await p.click('[data-k=role][data-v=Linesman]'); await p.fill('[data-gl=partners]', 'Sam <b>R'); await p.fill('[data-gl=work]', 'Tag-ups'); await p.selectOption('#glAdd', 'icing');
+    await p.mouse.click(4, 4); await p.evaluate(() => ACT.glOpen()); await p.click('.glnew'); ok(await p.inputValue('[data-gl=work]') === 'Tag-ups', 'closed by accident: nothing lost');
+    await p.click('[data-act=glSave]'); ok(/14U.*Linesman.*Sam <b>R.*Tag-ups.*Practice: Icing/s.test(await p.textContent('.gll')) && !(await p.$('.gll b b')), 'the game is listed, typed text stays text'); ok(await p.evaluate(() => ofWeak().some(s => s.id === 'icing' && s.games === 1)), 'its subject goes to My progress');
+    const back = await p.evaluate(async () => { const d = {}, n = () => [GLS.all().length, OPS.all().length].join(), was = n(); for (const f of G.hooks.backup) f(d); GLS.save([]); OPS.save([]); for (const f of G.hooks.restore) f(JSON.parse(JSON.stringify(d))); const file = n(); for (const f of G.hooks.restore) f({ ofGames: 'x', ofAnswers: [null, { id: '<i>' }] });
+      const code = gsNewCode(); await syncSetupCode(code, true); syncOff(); GLS.save([]); OPS.save([]); await syncSetupCode(code, false); const synced = n(); GLS.del(GLS.all()[0].id); await syncNow(false); await syncNow(false); const gone = GLS.all().length; syncOff(); return [was, file, synced, gone]; });
+    ok(back[0] === '1,21' && back[1] === back[0] && back[2] === back[0] && back[3] === 0, 'backup and sync: ' + back);
+    await p.setViewportSize({ width: 320, height: 568 }); for (const a of ['opOpen', 'glOpen', 'glEdit']) { await p.evaluate(a => ACT[a](), a); ok(await p.evaluate(() => { const m = document.querySelector('.mcard'); return m.scrollWidth <= m.clientWidth; }), a + ' fits a small phone'); }
+    ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
+  });
+
   await test(D, '✋ Signals: a clip for each, arrows on and off, the flat figure when a clip is missing, all of them offline', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const p = await openApp(ctx, APP + '?officials');
     ok(await p.evaluate(async () => (await Promise.all(SIGNALS.map(s => fetch(sgUrl(s.id))))).every(r => r.ok)), 'a clip for every signal');

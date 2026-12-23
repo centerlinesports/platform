@@ -25,7 +25,8 @@ export const backupDays=()=>{ const v=G.settings&&G.settings.backupEvery; return
 // Due when plans changed since the last backup and the interval has passed (counted from the first open on a new device).
 export function backupDue(force){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0, days=backupDays(); if(!days||(!force&&now<(G.db.snooze||0))) return false;
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
-  return edited&&now-Math.max(last,G.db.created||now)>days*DAY; }
+  const more=(G.hooks.edited||[]).some(f=>f()>last); // a pack's own lists
+  return (edited||more)&&now-Math.max(last,G.db.created||now)>days*DAY; }
 export function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
 G.updateReady=false; G.updateLater=false;
 /* New-version popup: the service worker has already saved the new copy, so

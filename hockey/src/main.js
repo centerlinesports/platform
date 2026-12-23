@@ -89,6 +89,8 @@ import './release.js';
 import './showcall.js';
 import './offshare.js';
 import './quizdata.js';
+import './offprog.js';
+import './gamelog.js';
 import './quizui.js';
 import './quiz.js';
 import './pregame.js';

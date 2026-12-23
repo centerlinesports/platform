@@ -3920,7 +3920,8 @@ async function shareOrDownload(blob,name,mime){
 }
 const FILE_VERSION=2;
 function exportPlans(plans,name,all){ const data={app:APP_NAME,version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
-  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); if(G.settings.lines) data.lines=clone(G.settings.lines); }
+  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); if(G.settings.lines) data.lines=clone(G.settings.lines);
+    for(const f of G.hooks.backup||[]) f(data); } // a pack's own lists (hockey's offprog.js)
   return shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name,'application/json'); }
 // File format upgrades, one step per format change: FILE_STEPS[n] turns a format-n file into
 // format n+1. When the file layout changes, bump FILE_VERSION and add the step here; never edit an
@@ -3935,7 +3936,7 @@ function readFileData(data){ // accepts every file format this app has written
   const from=Array.isArray(data)?1:Math.max(1,Math.floor(+data.version)||1); let v=from;
   while(v<FILE_VERSION){ data=FILE_STEPS[v](data); v++; }
   const plans=Array.isArray(data.plans)?data.plans.filter(p=>p&&typeof p==='object'):[];
-  return {version:from,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster&&typeof data.roster==='object'?data.roster:null,lines:data.lines&&typeof data.lines==='object'?data.lines:null}; }
+  return {version:from,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster&&typeof data.roster==='object'?data.roster:null,lines:data.lines&&typeof data.lines==='object'?data.lines:null,raw:data}; }
 G.chooseRes=null;
 function choose(title,body,buttons,extra=''){ return new Promise(res=>{ G.chooseRes=res;
   openModal(`<h3>${title}</h3>${body}${extra}<div class="row">${buttons.map(([v,l,pri])=>`<button class="btn ${pri?'pri':''}" data-choose="${v}">${l}</button>`).join('')}</div>`); }); }
@@ -3965,6 +3966,7 @@ $('#fileIn').addEventListener('change',async e=>{
   for(const raw of file.templates||[]){ const t=normTpl(clone(raw)); if(t&&!G.db.templates.some(x=>x.id===t.id)){ G.db.templates.push(t); libN++; } }
   let rosterMsg=''; const r=file.roster; if(r&&((r.A||[]).length||(r.B||[]).length)){ const mine=G.settings.roster||{A:[],B:[]};
     if(!(mine.A||[]).length&&!(mine.B||[]).length){ G.settings.roster={A:r.A||[],B:r.B||[]}; if(file.lines) G.settings.lines=file.lines; saveSettings(); rosterMsg=', roster added'; } }
+  for(const f of G.hooks.restore||[]){ const m=f(file.raw); if(m) rosterMsg+=', '+m; }
   if(first){ G.plan=first; G.drill=first.drills[0]; } else if(!G.db.plans.includes(G.plan)){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; }
   else G.drill=G.plan.drills.find(d=>d.id===G.drill.id)||G.plan.drills[0];
   clearHistory(); resetEditor(); saveNow(); renderAll();
@@ -4895,7 +4897,8 @@ const backupDays=()=>{ const v=G.settings&&G.settings.backupEvery; return BACKUP
 // Due when plans changed since the last backup and the interval has passed (counted from the first open on a new device).
 function backupDue(force){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0, days=backupDays(); if(!days||(!force&&now<(G.db.snooze||0))) return false;
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
-  return edited&&now-Math.max(last,G.db.created||now)>days*DAY; }
+  const more=(G.hooks.edited||[]).some(f=>f()>last); // a pack's own lists
+  return (edited||more)&&now-Math.max(last,G.db.created||now)>days*DAY; }
 function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
 G.updateReady=false; G.updateLater=false;
 /* New-version popup: the service worker has already saved the new copy, so
@@ -7111,13 +7114,16 @@ const syncCodeApi=()=>{ let v=''; try{ v=localStorage.getItem('centerlineSyncApi
 
 const syncStrip=p=>{ const q=clone(p); delete q.rev; return q; };
 const syncHash=p=>gsHash(normPlan(syncStrip(p))); // as the engine hashes it
-const sync=createGistSync({
-  ...SYNC,
-  collections:[
+// A pack can sync a list of its own (hockey's offprog.js): col as in the list below, get() the list, set(list) keeps the merged one.
+const syncMore=[], syncCols=[
     {kind:'p',name:'plans',time:p=>+p.updated||0,norm:normPlan,conflict:loser=>{ const c=freshIds(clone(loser)); c.name=(c.name||'Practice')+' (other device)'; return c; }},
     {kind:'l',name:'library',time:x=>Math.max(+x.saved||0,+x.lastUsed||0),norm:normLib},
-    {kind:'t',name:'templates',time:x=>+x.saved||0,norm:normTpl}],
-  local:()=>({plans:G.db.plans,library:G.db.library,templates:G.db.templates}),
+    {kind:'t',name:'templates',time:x=>+x.saved||0,norm:normTpl}];
+function syncAdd(col,get,set){ syncCols.push(col); syncMore.push({name:col.name,get,set}); }
+const sync=createGistSync({
+  ...SYNC,
+  collections:syncCols,
+  local:()=>({plans:G.db.plans,library:G.db.library,templates:G.db.templates,...Object.fromEntries(syncMore.map(m=>[m.name,m.get()]))}),
   clean:syncStrip,
   // Never sync a page whose saved plans didn't load (storage.js store.down).
   ready:async()=>{ if(store.down||G.drag||G.drawing) return false; await saveNow(); return true; },
@@ -7140,6 +7146,7 @@ const syncVia=()=>sync.via(), syncSetupCode=(c,fresh)=>sync.setupCode(c,fresh), 
 async function syncUseLink(text){ const v=gsParseSetup(text); if(!v){ const e=new Error('That is not a setup link. Copy it again on your other device (Settings → Data & sync → Copy setup link).'); e.code='link'; throw e; } return sync.setup(v.t,v.k); }
 
 function syncApply(d,{joined}){
+  for(const m of syncMore) m.set(d[m.name]||[]);
   const curId=G.plan&&G.plan.id, did=G.drill&&G.drill.id, curBefore=G.plan&&syncHash(G.plan);
   const old=new Map(G.db.plans.map(p=>[p.id,p]));
   const plans=d.plans.map(p=>{ const o=old.get(p.id); if(o&&syncHash(o)===gsHash(p)) return o; const n=normPlan(clone(p)); if(o&&o.rev) n.rev=o.rev; return n; });
@@ -13400,6 +13407,197 @@ const OF_QUIZ=[
 ]],
 ];
 
+/* ---------- hockey/src/offprog.js ---------- */
+// 📈 Hockey Officiating: My progress. Every answer in the quizzes and the make-the-call plays lands here, by subject.
+//
+// Anything that asks a question calls G.ofScore({mode, id, ok, subject}) once, on the first answer:
+//   mode 'play' or 'mixed'  id = the library id of the play ('oc-of3', '#1' at the end for a drill's second question)
+//   mode 'quiz'             id = the question's text        mode 'signal'  id = the signal's id
+//   mode 'tough', 'clock'   id = its own id, and subject = the subject's name or id (these have no list here)
+// For each question we keep how often it was asked, how often it was right, the first answer and the latest one. A
+// subject's score is the latest answer to each of its questions, so practicing the ones you missed moves it.
+//
+// Kept in its own place in localStorage, not in the settings: the coach's planner may be open in another tab, and each
+// tab saves its whole settings. It goes into backups and Sync (ofKeep below), never into share links.
+
+/* ---------------- keeping a list on this device, in backups and in Sync ---------------- */
+// kind: one letter for Sync. name: the key in backup files. time(x): when it last changed. word(n): for the import message.
+function ofKeep({kind,name,norm,time,word}){ const key=SSTORE+'.'+name;
+  const clean=a=>{ const seen=new Set(); return (Array.isArray(a)?a:[]).map(norm).filter(x=>x&&!seen.has(x.id)&&seen.add(x.id)); };
+  const all=()=>{ try{ return clean(JSON.parse(localStorage.getItem(key))); }catch(e){ return []; } };
+  const save=a=>{ try{ localStorage.setItem(key,JSON.stringify(a)); return true; }catch(e){ toast('Could not save, the storage on this device may be full'); return false; } };
+  const put=x=>{ const a=all(), i=a.findIndex(y=>y.id===x.id); if(i<0) a.push(x); else a[i]=x; return save(a); };
+  const del=id=>save(all().filter(x=>x.id!==id));
+  syncAdd({kind,name,norm,time},all,save);
+  (G.hooks.backup=G.hooks.backup||[]).push(d=>{ const a=all(); if(a.length) d[name]=a; });
+  (G.hooks.restore=G.hooks.restore||[]).push(d=>{ const a=all(), at=new Map(a.map((x,i)=>[x.id,i])); let n=0;
+    for(const x of clean(d&&d[name])){ const i=at.get(x.id); if(i==null) a.push(x); else if(time(x)>time(a[i])) a[i]=x; else continue; n++; }
+    return n&&save(a)?word(n):''; });
+  return {all,save,put,del}; }
+
+/* ---------------- the subjects ---------------- */
+// [id, name, heading]
+const OF_SUBJ=[
+  ['offside','Offside','Lines'],['tagup','Delayed offside','Lines'],['icing','Icing','Lines'],
+  ['spots','Face-off spots','Face-offs and stoppages'],['lineup','Face-off line-up','Face-offs and stoppages'],['goals','Goal or no goal','Face-offs and stoppages'],['handpass','Hand pass','Face-offs and stoppages'],
+  ['highstick','High stick on the puck','Face-offs and stoppages'],['outplay','Puck out of play','Face-offs and stoppages'],['frozen','Frozen puck and delay','Face-offs and stoppages'],['changes','Line changes and time','Face-offs and stoppages'],
+  ['delayed','Delayed penalties','Penalties'],['stickf','Stick fouls','Penalties'],['bodyf','Body fouls and fighting','Penalties'],['interf','Interference and the crease','Penalties'],['broken','Broken and thrown sticks','Penalties'],
+  ['pshot','Penalty shots','Penalties'],['pentime','How penalties work','Penalties'],['clock','Penalty clock','Penalties'],['conduct','Conduct','Penalties'],
+  ['signals','Signals','The job'],['teamwork','Positioning and teamwork','The job'],['manage','Managing the game','The job'],['duties','Officials’ duties','The job'],['teams','Teams, players and injuries','The job'],['equip','Equipment','The job']];
+const ofSubjN=new Map(OF_SUBJ.map(s=>[s[0],s[1]]));
+const ofSubjName=id=>ofSubjN.get(id)||'';
+const ofSubjId=v=>ofSubjN.has(v)?v:(OF_SUBJ.find(s=>s[1]===v)||[''])[0];
+// Plays by their id, on-ice drills one by one.
+const OP_PLAY={ic:'icing',of:'offside',fo:'spots',fa:'lineup',dp:'delayed',go:'goals',hp:'handpass',hs:'highstick',cv:'frozen',fz:'frozen',op:'outplay',pn:'stickf',pb:'bodyf',ps:'pshot',in:'interf',lc:'changes',st:'broken'};
+const OP_ICE={'of-offside':'offside','of-icing':'icing','of-noicing':'icing','of-penalty':'pentime','of-2tagup':'tagup','of-tagup':'tagup','of-2intent':'offside','of-count':'changes','of-linechange':'changes','of-eject':'lineup','of-injured':'teams','of-fights':'bodyf','of-bothup':'delayed'};
+const opPlay=(id,c)=>{ const m=/^oc-([a-z]+)/.exec(id), s=m?OP_PLAY[m[1]]:OP_ICE[id]; return s==='offside'&&/\barm\b/i.test(c.opts.join(' ')+' '+c.q)||/Whistle: offside/.test(c.opts.join())?'tagup':s||'teamwork'; };
+// Quiz questions by their part, except where the rule number says better.
+const OP_PART={'Teams and players':'teams','Changes and time':'changes','The officials':'duties','How penalties work':'pentime','Penalty shots':'pshot','Stick and body fouls':'bodyf','Conduct and delay':'conduct','Equipment':'equip','Face-offs and before the game':'lineup'};
+const opQuiz=(part,rule)=>{ const r=/^\d{3}/.exec(rule), n=r&&r[0];
+  if(part==='Stick and body fouls') return /^(606|623|634|635)$/.test(n)||rule==='639'?'stickf':rule==='607(d)'?'interf':'bodyf';
+  if(part==='Conduct and delay') return /^(610|632)$/.test(n)?'frozen':'conduct';
+  if(part==='Face-offs and before the game') return n?'lineup':'duties';
+  return OP_PART[part]||ofSubjId(part)||'duties'; };
+
+// Every question the app can ask: record id → {id, subj, kind, ref, name, q, a}. Built the first time it is needed.
+let opCat=null, opByName=null;
+function opAll(){ if(opCat) return opCat; opCat=new Map(); opByName=new Map();
+  const add=x=>opCat.set(x.id,x);
+  for(const e of [...CALL_DRILLS,...OFFICIAL_DRILLS]) (e.drill.calls||[]).forEach((c,i)=>{ if(!i) opByName.set(e.drill.name,e.id); add({id:'p:'+e.id+(i?'#'+i:''),subj:opPlay(e.id,c),kind:'play',ref:e.id,name:e.drill.name,q:c.q,a:c.opts[c.ans],why:c.why}); });
+  for(const [part,,qs] of OF_QUIZ) for(const q of qs) add({id:'q:'+gsHash(q[0]),subj:opQuiz(part,q[4]),kind:'quiz',ref:q,name:'',q:q[0],a:q[1]});
+  for(const s of SIGNALS) add({id:'s:'+s.id,subj:'signals',kind:'signal',ref:s,name:s.name,q:s.name,a:s.how});
+  return opCat; }
+// The library id of a play that was copied into a plan (its drill has a new id there), or '' for one a person wrote.
+let opByWhy=null;
+function ofPlayId(c){ if(!opByWhy){ opByWhy=new Map(); for(const x of opAll().values()) if(x.kind==='play') opByWhy.set(x.q+'|'+x.why,x.id.slice(2)); } return opByWhy.get(c.q+'|'+c.why)||''; }
+
+/* ---------------- recording ---------------- */
+// {id, s: subject, only for questions that have no list here, n: asked, r: right, f: first answer, k: latest answer, t: when}
+const opNorm=x=>{ if(!x||typeof x!=='object'||!/^[a-z]:.{1,80}$/.test(x.id)) return null; const n=Math.max(1,Math.min(9999,+x.n|0)); return {id:String(x.id),...(ofSubjN.has(x.s)?{s:x.s}:{}),n,r:Math.max(0,Math.min(n,+x.r|0)),f:x.f?1:0,k:x.k?1:0,t:+x.t||0}; };
+const OPS=ofKeep({kind:'a',name:'ofAnswers',norm:opNorm,time:x=>x.t,word:n=>'officiating progress added'});
+const opKey=(mode,id)=>{ id=String(id==null?'':id); if(mode==='quiz') return 'q:'+gsHash(id); if(mode==='signal') return 's:'+id;
+  if(mode==='play'||mode==='mixed'){ opAll(); return 'p:'+(opByName.get(id)||id); } return mode==='tough'?'t:'+id:mode==='clock'?'c:'+id:''; };
+function opScore({mode,id,ok,subject}={}){ const key=opKey(mode,id); if(!key||key.length<3) return false; const known=opAll().has(key), s=known?'':ofSubjId(subject); if(!known&&!s) return false; // not one of ours, such as a question someone wrote
+  const was=OPS.all().find(x=>x.id===key); return OPS.put(opNorm({id:key,...(s?{s}:{}),n:(was?was.n:0)+1,r:(was?was.r:0)+(ok?1:0),f:was?was.f:ok,k:ok,t:Date.now()})); }
+G.ofScore=opScore; // a G key must not match a top-level name (boot.js)
+
+/* ---------------- adding it up ---------------- */
+const OFP={flags:()=>({})}; // gamelog.js: {subject id: in how many of the last games it was picked}
+function ofSums(){ const cat=opAll(), rec=new Map(OPS.all().map(x=>[x.id,x])), by=new Map(OF_SUBJ.map(([id,name,head])=>[id,{id,name,head,total:0,tried:0,right:0,first:0,miss:[],fresh:[],known:[]}]));
+  for(const x of cat.values()){ const s=by.get(x.subj), r=rec.get(x.id); s.total++; if(!r){ s.fresh.push(x); continue; } s.tried++; s.first+=r.f; if(r.k){ s.right++; s.known.push([r.t,x]); } else s.miss.push([r.t,x]); }
+  for(const r of rec.values()) if(!cat.has(r.id)&&r.s){ const s=by.get(r.s); s.tried++; s.first+=r.f; if(r.k) s.right++; else s.other=(s.other||0)+1; }
+  for(const s of by.values()){ s.miss=s.miss.sort((a,b)=>b[0]-a[0]).map(x=>x[1]); s.known=s.known.sort((a,b)=>a[0]-b[0]).map(x=>x[1]); s.wrong=s.tried-s.right; s.pct=s.tried?Math.round(s.right/s.tried*100):null; }
+  return [...by.values()]; }
+// What to work on: subjects with misses, worst first (one miss out of one counts for less than four out of six), and
+// anything picked in the game log lately, unless it is all right by now.
+function ofWeak(sums=ofSums()){ const fl=OFP.flags(); return sums.map(s=>({...s,games:fl[s.id]||0})).filter(s=>s.wrong||s.games&&(s.total?s.right<s.total:!s.tried)).map(s=>({s,w:(s.wrong?(s.wrong+.5)/(s.tried+2):0)+Math.min(3,s.games)*.15})).sort((a,b)=>b.w-a.w).slice(0,3).map(x=>x.s); }
+// Up to n to practice: the ones missed, then new ones, then the ones answered right longest ago.
+const opPick=(s,kind,n)=>[...s.miss,...s.fresh,...s.known].filter(x=>x.kind===kind).slice(0,n);
+const opSets=s=>{ const p=opPick(s,'play',5), q=opPick(s,'quiz',5), g=opPick(s,'signal',10); const n=(a,one,many)=>{ const m=a.filter(x=>s.miss.includes(x)).length, w=a.length===1?one:many; return m===a.length?`Practice ${a.length===1?'this '+one:`these ${a.length} ${w}`}`:m?`Practice ${a.length} ${w}, ${m} you missed`:`Try ${a.length} ${w}`; };
+  return [p.length&&['play',`🙋 ${n(p,'play','plays')}`],q.length&&['quiz',`📖 ${n(q,'question','questions')}`],g.length&&['signal',`✋ ${n(g,'signal','signals')}`],s.id==='manage'&&ACT.toughOpen&&['tough','🗣 Tough moments'],s.id==='clock'&&ACT.clockOpen&&['clock','⏱ Penalty clock']].filter(Boolean); };
+
+/* ---------------- 📈 the window ---------------- */
+const opBtns=(s,pri)=>opSets(s).map(([k,t],i)=>`<button class="btn${pri&&!i?' pri':''}" data-act="opGo" data-v="${s.id}" data-k="${k}">${t}</button>`).join('');
+const opBar=s=>`<span class="opbar" aria-hidden="true"><i style="width:${s.pct||0}%"></i></span>`;
+const opOf=s=>s.tried?`${s.right} of ${s.tried} right`:'Not tried yet';
+const opTop=(t,back)=>`<div class="shead" style="margin-bottom:8px">${back?`<button class="btn" data-act="opOpen">‹ Back</button>`:''}<h3 style="flex:1">${t}</h3><button class="btn" data-act="closeModal">Close</button></div>`;
+const opShow=h=>{ closeDrawer(); openModal(h); modal.querySelector('.mcard').classList.add('opcard'); };
+ACT.opOpen=()=>{ const sums=ofSums(), tried=sums.reduce((n,s)=>n+s.tried,0), right=sums.reduce((n,s)=>n+s.right,0), first=sums.reduce((n,s)=>n+s.first,0), weak=ofWeak(sums), pc=(a,b)=>Math.round(a/b*100);
+  const heads=[...new Set(OF_SUBJ.map(s=>s[2]))], rows=sums.filter(s=>s.total||s.tried);
+  opShow(opTop('📈 My progress')+(tried?`<div class="optop"><div><b>${pc(right,tried)}%</b><span>right now</span></div><div><b>${pc(first,tried)}%</b><span>on the first try</span></div><div><b>${tried}</b><span>${tried===1?'question':'questions'} answered</span></div></div>`
+    :`<p style="margin:4px 0 10px">Answer some questions and your score in each subject shows here, with what to practice next.</p><div class="opb"><button class="btn pri" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="sgQuiz">✋ Signals quiz</button></div>`)
+   +(weak.length?`<h4>Work on these</h4>${weak.map((s,i)=>`<div class="opw"><div class="opn"><b>${esc(s.name)}</b><span>${opOf(s)}</span></div>${s.games?`<small>🎯 You picked it in your game log${s.games>1?` after ${s.games} games`:''}.</small>`:''}<div class="opb">${opBtns(s,!i)}</div></div>`).join('')}`:tried?'<p style="margin:10px 0"><b>Nothing missed right now.</b> Try a subject you haven’t done yet.</p>':'')
+   +heads.map(h=>{ const r=rows.filter(s=>s.head===h); return r.length?`<h4>${esc(h)}</h4><div class="opl">${r.map(s=>`<button class="opr" data-act="opSubj" data-v="${s.id}"><b>${esc(s.name)}</b><span>${s.tried?opOf(s):s.total+(s.total===1?' question':' questions')+' to try'}</span>${opBar(s)}</button>`).join('')}</div>`:''; }).join('')
+   +`<p class="note">Your latest answer to each question counts, so practicing the ones you missed raises your score. Kept on this device, in your backups, and on your other devices if Sync is on.</p>${tried?'<div class="row" style="justify-content:flex-start"><button class="btn" data-act="opClear">↺ Start over</button></div>':''}`); };
+ACT.opSubj=b=>{ const s=ofSums().find(x=>x.id===b.dataset.v); if(!s) return; const more=s.miss.length>8?s.miss.length-8:0;
+  opShow(opTop(esc(s.name),1)+`<div class="opn"><b>${opOf(s)}${s.pct!=null?` · ${s.pct}%`:''}</b>${s.fresh.length?`<span>${s.fresh.length} to try</span>`:''}</div>${opBar(s)}${s.tried?`<p class="note" style="margin:6px 0 0">${s.first} of ${s.tried} right on the first try.</p>`:''}<div class="opb" style="margin-top:10px">${opBtns(s,1)}</div>`
+   +(s.miss.length?`<h4>Missed last time</h4><div class="rqm opm">${s.miss.slice(0,8).map(x=>`<p><b>${esc(x.kind==='play'?x.name+': '+x.q:x.q)}</b><br>Answer: ${esc(x.a)}</p>`).join('')}${more?`<p>And ${more} more.</p>`:''}</div>`:'')); };
+// Set by officials.js and quiz.js, which import this file: each starts a run with just these.
+const OFP_RUN={play:null,quiz:null,signal:null};
+ACT.opGo=b=>{ const s=ofSums().find(x=>x.id===b.dataset.v), k=b.dataset.k; if(!s) return; if(k==='tough') return ACT.toughOpen(b); if(k==='clock') return ACT.clockOpen(b);
+  OFP_RUN[k]&&OFP_RUN[k](opPick(s,k,k==='signal'?10:5).map(x=>x.ref),s.name); };
+ACT.opClear=()=>opShow(`<h3>Start over?</h3><p style="margin:4px 0">This clears your answers in every subject${G.settings.ofQuiz&&Object.keys(G.settings.ofQuiz).length?'. Your best quiz scores stay':''}. Your game log is not touched.</p><div class="row"><button class="btn" data-act="opOpen">Cancel</button><button class="btn danger" data-act="opWipe">Clear my answers</button></div>`);
+ACT.opWipe=()=>{ OPS.save([]); ACT.opOpen(); };
+
+const opCss=document.createElement('style'); opCss.textContent=`.optop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 4px}.optop div{background:#f1f5f9;border-radius:10px;padding:9px 6px;text-align:center}.optop b{display:block;font-size:22px;line-height:1.1}.optop span{font-size:12.5px;color:#475569}
+.opw{border:1px solid #cbd5e1;border-left:4px solid #ea580c;border-radius:10px;padding:9px 11px;margin:0 0 8px}.opw small{display:block;color:#475569;font-size:13px;margin-top:2px}.opn{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.opn b{font-size:15.5px}.opn span{color:#475569;font-size:13.5px}
+.opb{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.opb .btn{flex:1 1 auto;height:auto;min-height:42px;font-size:14px;padding:6px 10px;white-space:normal}
+.opl{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.opr{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:baseline;min-height:46px;padding:7px 2px 9px;border:0;border-bottom:1px solid #e2e8f0;background:none;text-align:left;color:#0f172a;font:inherit;cursor:pointer}.opr b{font-size:14.5px;font-weight:600}.opr span{font-size:13px;color:#475569;white-space:nowrap}
+.opbar{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden}.opbar i{display:block;height:100%;border-radius:3px;background:#1d4ed8}.opm{max-height:none}.mcard.opcard{max-width:620px}@media (max-width:560px){.opl{grid-template-columns:1fr}}`; document.head.append(opCss);
+
+/* ---------- hockey/src/gamelog.js ---------- */
+// 📓 Hockey Officiating: the game log. One entry for each game worked, with a short look back at how it went.
+//
+// Stored like the answers in offprog.js (ofKeep): this device, backup files and Sync, never share links. A subject picked
+// under "Practice in the app" counts in 📈 My progress for the next few games.
+
+const GL_LEVELS=[['Youth',['8U','10U','12U','14U','15-Only','16U','18U']],['Girls',['Girls 8U','Girls 10U','Girls 12U','Girls 14U','Girls 16U','Girls 19U']],['More',['High school','Junior','Adult','Women','Disabled hockey','Other']]];
+const GL_ROLES=['Referee','Linesman'], GL_CREW=['2','3','4'];
+// [id, name]. Ids are saved.
+const GL_ASK=[['pos','Skating and positioning'],['judge','Judgment'],['signals','Signals and whistle'],['crew','Working with your partners'],['people','Coaches and players']];
+const GL_MARK=[['good','👍','Good'],['ok','👌','OK'],['work','🎯','Work on it']];
+const glT=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').slice(0,n);
+const glNorm=g=>{ if(!g||typeof g!=='object'||!g.id) return null; const m={}; for(const [k] of GL_ASK) if(g.marks&&GL_MARK.some(x=>x[0]===g.marks[k])) m[k]=g.marks[k];
+  return {id:glT(g.id,24),date:/^\d{4}-\d\d-\d\d$/.test(g.date)?g.date:today(),level:glT(g.level,40),role:GL_ROLES.includes(g.role)?g.role:'',crew:GL_CREW.includes(String(g.crew))?String(g.crew):'',partners:glT(g.partners,120),game:glT(g.game,120),marks:m,well:glT(g.well,1000),work:glT(g.work,1000),focus:(Array.isArray(g.focus)?g.focus:[]).filter(x=>ofSubjName(x)).slice(0,3),updated:+g.updated||0}; };
+const GLS=ofKeep({kind:'g',name:'ofGames',norm:glNorm,time:x=>x.updated,word:n=>n+(n===1?' game added':' games added')});
+const glAll=()=>GLS.all().sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated);
+// Subjects picked in the last five games.
+OFP.flags=()=>{ const o={}; for(const g of glAll().slice(0,5)) for(const f of g.focus) o[f]=(o[f]||0)+1; return o; };
+// New games make the backup reminder due, as changed plans do.
+(G.hooks.edited=G.hooks.edited||[]).push(()=>GLS.all().reduce((t,g)=>Math.max(t,g.updated),0));
+
+/* ---------------- the list ---------------- */
+// A hockey season, from August to July.
+const glSeason=d=>{ const [y,m]=d.split('-').map(Number); return m>=8?y:y-1; };
+const glN=(n,w)=>n+' '+w+(n===1?'':'s');
+const glHead=(t,back)=>`<div class="shead" style="margin-bottom:8px">${back?'<button class="btn" data-act="glOpen">‹ Back</button>':''}<h3 style="flex:1">${t}</h3><button class="btn" data-act="closeModal">Close</button></div>`;
+const glShow=h=>{ closeDrawer(); openModal(h); modal.querySelector('.mcard').classList.add('opcard'); };
+ACT.glOpen=()=>{ const all=glAll(), now=glSeason(today()), mine=all.filter(g=>glSeason(g.date)===now), role=r=>mine.filter(g=>g.role===r).length;
+  const last=all.slice(0,10), work=GL_ASK.map(([k,n])=>[n,last.filter(g=>g.marks[k]==='work').length]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1])[0]; let season=null;
+  glShow(glHead('📓 Game log')+`<button class="btn pri glnew" data-act="glEdit">＋ Log a game${glDraft()?' (carry on)':''}</button>`
+   +(all.length?`<p style="margin:10px 0 0"><b>${glN(mine.length,'game')} this season</b>${GL_ROLES.map(r=>role(r)?` · ${role(r)} as ${r.toLowerCase()}`:'').join('')}</p>${work?`<p class="note" style="margin:2px 0 0">🎯 “${esc(work[0])}” needed work in ${work[1]} of your last ${last.length} games.</p>`:''}`
+     +`<div class="gll">${all.map(g=>{ const y=glSeason(g.date), h=y!==season?`<h4>${y}-${String((y+1)%100).padStart(2,'0')} season</h4>`:''; season=y; return h+`<div class="glg"><button data-act="glEdit" data-id="${esc(g.id)}"><b>${esc(fmtDate(g.date))}${g.level?' · '+esc(g.level):''}</b><span>${esc([g.role,g.crew&&g.crew+' officials',g.partners&&'with '+g.partners,g.game].filter(Boolean).join(' · ')||'Tap to add details')}</span>${g.well?`<span>👍 ${esc(g.well)}</span>`:''}${g.work?`<span>🎯 ${esc(g.work)}</span>`:''}</button>${g.focus.length?`<div class="opb">${g.focus.map(f=>`<button class="btn" data-act="opSubj" data-v="${f}">Practice: ${esc(ofSubjName(f))}</button>`).join('')}</div>`:''}</div>`; }).join('')}</div>`
+     :'<p style="margin:12px 0 4px">Two minutes after a game: who you worked with, what went well, and one thing to work on. Over a season you see what keeps coming back.</p>')
+   +'<p class="note">Only you see this. It stays on this device, in your backups, and on your other devices if Sync is on.</p>'); };
+
+/* ---------------- one game ---------------- */
+// What is typed is kept as a draft until Save or Delete, so a tap outside the window loses nothing.
+const GL_DRAFT=SSTORE+'.ofGameDraft';
+const glDraft=()=>{ try{ return glNorm(JSON.parse(localStorage.getItem(GL_DRAFT))); }catch(e){ return null; } };
+const glDrop=()=>localStorage.removeItem(GL_DRAFT);
+let glG=null, glOld=false;
+const glHold=()=>{ if(!glG) return; try{ localStorage.setItem(GL_DRAFT,JSON.stringify(glG)); }catch(e){} };
+const glPick=(k,v,on,t)=>`<button class="glp" data-act="glPick" data-k="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
+ACT.glEdit=b=>{ const id=b&&b.dataset.id, was=id&&GLS.all().find(g=>g.id===id), d=glDraft(), last=glAll()[0];
+  // A new game starts with the level and role of the one before it. A draft of this same game wins over the saved one.
+  glG=d&&d.id===id?d:was?glNorm(was):d&&!GLS.all().some(g=>g.id===d.id)?d:glNorm({id:uid(),date:today(),level:last&&last.level,role:last&&last.role,crew:last&&last.crew}); glOld=!!was; const g=glG;
+  const names=[...new Set(glAll().map(x=>x.partners).filter(Boolean))].slice(0,12), known=GL_LEVELS.flatMap(x=>x[1]).includes(g.level);
+  glShow(glHead(glOld?'📓 Game':'📓 Log a game',1)+`<div class="glf"><label class="fld">Date<input type="date" data-gl="date" value="${esc(g.date)}"></label><label class="fld">Level<select class="pbsel" data-gl="level"><option value="">Pick one</option>${g.level&&!known?`<option selected>${esc(g.level)}</option>`:''}${GL_LEVELS.map(([h,l])=>`<optgroup label="${h}">${l.map(x=>`<option${x===g.level?' selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
+   <div class="fld">You were</div><div class="glr" role="group" aria-label="You were">${GL_ROLES.map(r=>glPick('role',r,g.role===r,r)).join('')}</div>
+   <div class="fld">Officials on the ice</div><div class="glr" role="group" aria-label="Officials on the ice">${GL_CREW.map(r=>glPick('crew',r,g.crew===r,r)).join('')}</div>
+   <label class="fld">Partners<input data-gl="partners" maxlength="120" list="glNames" autocomplete="off" value="${esc(g.partners)}"></label><datalist id="glNames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   <label class="fld">Teams or rink<input data-gl="game" maxlength="120" autocomplete="off" value="${esc(g.game)}"></label>
+   <h4>How did it go?</h4>${GL_ASK.map(([k,n])=>`<div class="glq"><b id="glq-${k}">${n}</b><div class="glr" role="group" aria-labelledby="glq-${k}">${GL_MARK.map(([v,i,t])=>glPick('m-'+k,v,g.marks[k]===v,`${i} ${t}`)).join('')}</div></div>`).join('')}
+   <label class="fld">What went well<textarea data-gl="well" rows="3" maxlength="1000">${esc(g.well)}</textarea></label>
+   <label class="fld">What to work on<textarea data-gl="work" rows="3" maxlength="1000">${esc(g.work)}</textarea></label>
+   <label class="fld">Practice in the app<select class="pbsel" id="glAdd"></select></label><div id="glFocus" class="opb"></div>
+   <div class="row">${glOld?'<button class="btn danger" data-act="glDel" style="margin-right:auto">Delete</button>':''}<button class="btn" data-act="glCancel">Cancel</button><button class="btn pri" data-act="glSave">Save</button></div>`); glFocusH(); };
+function glFocusH(){ const f=glG.focus, a=document.getElementById('glAdd'); a.innerHTML=`<option value="">${f.length<3?'Pick a subject':'Three is enough'}</option>`+(f.length<3?OF_SUBJ.filter(s=>!f.includes(s[0])).map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join(''):''); a.disabled=f.length>=3;
+  document.getElementById('glFocus').innerHTML=f.map(x=>`<button class="btn" data-act="glOff" data-v="${x}" aria-label="Remove ${esc(ofSubjName(x))}">${esc(ofSubjName(x))} ✕</button>`).join(''); }
+modal.addEventListener('input',e=>{ const k=e.target.dataset&&e.target.dataset.gl; if(k&&glG){ glG[k]=e.target.value; glHold(); } });
+modal.addEventListener('change',e=>{ if(e.target.id!=='glAdd'||!glG||!e.target.value) return; glG.focus=[...glG.focus,e.target.value].slice(0,3); glHold(); glFocusH(); });
+ACT.glPick=b=>{ if(!glG) return; const {k,v}=b.dataset, m=k.startsWith('m-')&&k.slice(2), off=(m?glG.marks[m]:glG[k])===v; if(m){ if(off) delete glG.marks[m]; else glG.marks[m]=v; } else glG[k]=off?'':v;
+  b.parentNode.querySelectorAll('.glp').forEach(x=>x.setAttribute('aria-pressed',String(x===b&&!off))); glHold(); };
+ACT.glOff=b=>{ glG.focus=glG.focus.filter(x=>x!==b.dataset.v); glHold(); glFocusH(); };
+ACT.glSave=()=>{ if(!glG) return; const g=glNorm({...glG,updated:Date.now()}); if(!GLS.put(g)) return; glDrop(); glG=null; scheduleSync(); toast('Saved'); ACT.glOpen(); };
+ACT.glCancel=()=>{ glDrop(); glG=null; ACT.glOpen(); };
+ACT.glDel=()=>{ if(!glG) return; glShow(`<h3>Delete this game?</h3><p style="margin:4px 0">${esc(fmtDate(glG.date))}${glG.level?' · '+esc(glG.level):''}. You can’t get it back.</p><div class="row"><button class="btn" data-act="glEdit" data-id="${esc(glG.id)}">Cancel</button><button class="btn danger" data-act="glGone" data-id="${esc(glG.id)}">Delete</button></div>`); };
+ACT.glGone=b=>{ GLS.del(b.dataset.id); glDrop(); glG=null; scheduleSync(); ACT.glOpen(); };
+
+const glCss=document.createElement('style'); glCss.textContent=`.glnew{width:100%;height:46px;font-size:15px}.gll h4{margin:14px 0 4px}.glg{border-bottom:1px solid #e2e8f0;padding:4px 0 9px}.glg>button{display:block;width:100%;padding:6px 2px;border:0;background:none;color:#0f172a;font:inherit;text-align:left;cursor:pointer}.glg>button b{display:block;font-size:15px}.glg>button span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#475569;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}.glg .opb{margin-top:3px}.glg .opb .btn{flex:0 1 auto;min-height:38px;font-size:13px}
+.glf{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.glf .fld{min-width:0}.glf input,.glf select{box-sizing:border-box;min-width:0;height:44px}.opcard .fld{font-size:13px}.opcard .fld input,.opcard .fld textarea,.opcard .pbsel{font-size:16px;font-family:inherit;color:#0f172a}.opcard .fld input{min-height:44px;box-sizing:border-box}.opcard .fld input[type=date]{-webkit-appearance:none;appearance:none}.opcard .fld textarea{min-height:78px;box-sizing:border-box}.opcard .pbsel{width:100%;height:44px;margin-top:4px}
+.glr{display:flex;gap:6px}.glp{flex:1;min-height:42px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;font:600 13.5px/1.15 inherit;font-family:inherit;padding:4px 6px;cursor:pointer}.glp[aria-pressed=true]{background:#0f172a;border-color:#0f172a;color:#fff}.glq{margin:0 0 10px}.glq b{display:block;font-size:14.5px;margin-bottom:4px}@media (max-width:360px){.glf{grid-template-columns:1fr}}`; document.head.append(glCss);
+
 /* ---------- hockey/src/quizui.js ---------- */
 // 🦓 Hockey Officiating: the question window both quizzes use, the rulebook one (quiz.js) and the signals one (officials.js).
 //
@@ -13468,10 +13666,12 @@ const rqBtn=(v,icon,name,n)=>{ const b=rqBest()[name]; return `<button class="bt
 const rqModeH=()=>`<div class="qzseg" role="group" aria-label="How to take it"><button data-act="rqMode" data-v="0" aria-pressed="${!qzTest()}">🙋 Practice</button><button data-act="rqMode" data-v="1" aria-pressed="${qzTest()}">📝 Test</button></div><p class="note" style="margin:0 0 8px">Ten questions at a time. ${qzTest()?'You see your score, the answers and the reasons at the end.':'Each answer shows the reason and the rule number.'}</p>`;
 ACT.rqMode=b=>{ G.settings.ofQuizTest=b.dataset.v==='1'; saveSettings(); document.getElementById('rqMode').innerHTML=rqModeH(); };
 ACT.rqOpen=()=>{ closeDrawer(); openModal(`<div class="shead" style="margin-bottom:6px"><h3>📖 Rulebook quiz</h3><button class="btn" data-act="closeModal">Close</button></div><div id="rqMode">${rqModeH()}</div><div class="plist">${rqBtn('all','🎲','All of it',rqAll().length)}${OF_QUIZ.map(([n,i,q],k)=>rqBtn(k,i,n,q.length)).join('')}</div><p class="note">2025-29 USA Hockey rules, in our own words. Your league may have its own rules on top.</p>`); };
-function rqStart(v,part,qs){ qzStart({icon:'📖',test:qzTest(),qs:qs.map(q=>({item:q,text:q[0],right:q[1],wrong:q[2],why:q[3],src:rqSrc(q[4])})),over:(right,miss)=>{ rqLast=miss;
+function rqStart(v,part,qs){ qzStart({icon:'📖',test:qzTest(),qs:qs.map(q=>({item:q,text:q[0],right:q[1],wrong:q[2],why:q[3],src:rqSrc(q[4])})),answered:(q,ok)=>opScore({mode:'quiz',id:q[0],ok}),over:(right,miss)=>{ rqLast=miss;
   if(v!=='miss'&&qs.length===10&&!(rqBest()[part]>=right)){ G.settings.ofQuiz={...rqBest(),[part]:right}; saveSettings(); }
-  return `<button class="btn" data-act="rqOpen">All parts</button>${miss.length?'<button class="btn" data-act="rqMiss">Only the ones I missed</button>':''}${v!=='miss'?`<button class="btn pri" data-act="rqGo" data-v="${v}">Go again</button>`:''}`; }}); }
+  return `<button class="btn" data-act="rqOpen">All parts</button><button class="btn" data-act="opOpen">📈 My progress</button>${miss.length?'<button class="btn" data-act="rqMiss">Only the ones I missed</button>':''}${v!=='miss'?`<button class="btn pri" data-act="rqGo" data-v="${v}">Go again</button>`:''}`; }}); }
 ACT.rqGo=b=>{ const v=b.dataset.v, P=v==='all'?['All of it','🎲',rqAll()]:OF_QUIZ[+v]; if(P) rqStart(v,P[0],qzMix(P[2]).slice(0,10)); };
+// 📈 My progress starts a quiz with just the questions to practice.
+OFP_RUN.quiz=qs=>rqStart('miss','',qzMix(qs));
 ACT.rqMiss=()=>{ if(rqLast.length) rqStart('miss','',qzMix(rqLast)); };
 
 /* ---------- hockey/src/pregame.js ---------- */
@@ -13530,7 +13730,7 @@ const ofOn=()=>OF_PAGE;
 const ofShuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const ofAll=[...OFFICIAL_DRILLS,...CALL_DRILLS];
 const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
-function ofMakePlan(id){ const t=OFFICIAL_PLANS.find(x=>x.id===id); if(!t) return null;
+function ofMakePlan(id,t=OFFICIAL_PLANS.find(x=>x.id===id)){ if(!t) return null;
   const p=tplToPlan({name:t.name,drills:t.drills.map(k=>ofAll.find(e=>e.id===k).drill)}); p.officials=true; if(t.train) p.ofTrain=id;
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
   G.db.plans.push(p); return p; }
@@ -13579,7 +13779,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn" data-act="glOpen">📓 Game log</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -13614,12 +13814,12 @@ function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G
 ACT.ofAns=b=>{ const q=OFQ.cur; if(q) ofAnswer(+b.dataset.v===+q.c.ans); };
 ACT.ofList=()=>{ const q=OFQ.cur; if(!q) return; const t=OFQ.t0; ofTap(null); OFQ.list=true; ofAsk(q.i); OFQ.t0=t; };
 function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
-function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
+function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(OFQ.again!==q.id+q.i) opScore({mode:'play',id:ofPlayId(c),ok}); OFQ.again=null; /* an answer given again right after seeing it does not count */ if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun){ R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); }
   const line=(G.drill.tags||[]).some(t=>/^(Icing|Offside|Blue line)$/.test(t)), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
   ofBox.innerHTML=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${ok?'ok':'no'}">${ok?'✓ Right':'✗ Not this time'}: ${esc(c.opts[c.ans])}</b><p>${esc(c.why||'')}</p><small>You called it in ${s} s${inRun?` · ${R.right} of ${R.total} right`:''}</small></div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${ofNextH(c)}</div>`; }
 ACT.ofMode=b=>{ const v=b.dataset.v; if((v==='show')===ofShowOn()) return; G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
-ACT.ofAgain=()=>{ ofClose(); animReset(); animPlay(); };
+ACT.ofAgain=()=>{ const q=OFQ.cur; OFQ.again=q&&q.id+q.i; ofClose(); animReset(); animPlay(); };
 ACT.ofGoOn=()=>{ ofClose(); animPlay(); };
 ACT.ofDone=()=>{ if(OF_PAGE) animReset(); else ofClose(); };
 ACT.ofMore=()=>{ const q=OFQ.cur; if(!q) return; const cs=callsOf(G.drill), j=cs.findIndex((x,k)=>x.after===q.c.after&&!OFQ.done.has(q.id+k)); if(j<0) ofClose(); else ofAsk(j); };
@@ -13631,13 +13831,16 @@ ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofM
 function ofTrainStart(){ const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
   OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
 function ofPlayNow(){ const R=OFQ.run, d=G.plan.drills.find(x=>x.id===R.order[R.i]); if(!d){ OFQ.run=null; return; }
-  ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
+  OFQ.again=null; ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
 ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
   if(ofShowOn()){ ofClose(); OFQ.run=null; openModal(`<h3>👁 That was all ${R.order.length}</h3><p style="margin:4px 0 8px">Now make the calls yourself.</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart" data-v="ask">🙋 Make the call</button></div>`); return; }
   ofClose(); const miss=G.plan.drills.filter(d=>R.miss.includes(d.id)), perfect=R.right===R.total;
-  openModal(`<h3>🙋 ${R.right} of ${R.total} right</h3><p style="margin:4px 0 8px">${perfect?'Every call right.':'Look at these again:'}</p>${miss.length?`<div class="plist">${miss.map(d=>`<button class="btn" data-act="ofMissed" data-id="${d.id}"><b>${esc(d.name)}</b><span>${esc(callsOf(d)[0].q)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart">Shuffle and go again</button></div>`); OFQ.run=null; };
+  openModal(`<h3>🙋 ${R.right} of ${R.total} right</h3><p style="margin:4px 0 8px">${perfect?'Every call right.':'Look at these again:'}</p>${miss.length?`<div class="plist">${miss.map(d=>`<button class="btn" data-act="ofMissed" data-id="${d.id}"><b>${esc(d.name)}</b><span>${esc(callsOf(d)[0].q)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn pri" data-act="ofRestart">Shuffle and go again</button></div>`); OFQ.run=null; };
+// 📈 My progress starts a run with just the plays to practice, in one plan that is used again each time.
+OFP_RUN.play=(ids,name)=>{ const old=G.db.plans.find(x=>x.ofTrain==='ofMine'), p=ofMakePlan('ofMine',{name:'Practice: '+name,drills:ids,train:true}); if(old){ G.db.plans=G.db.plans.filter(x=>x!==p); old.name=p.name; old.drills=p.drills; old.updated=Date.now(); }
+  if(ofShowOn()){ G.settings.ofMode='ask'; saveSettings(); } ofGo(old||p); renderAll(); ofTrainStart(); };
 ACT.ofRestart=b=>{ if(b&&b.dataset.v==='ask'){ G.settings.ofMode='ask'; saveSettings(); } ofTrainStart(); };
-ACT.ofMissed=b=>{ closeModal(); const d=G.plan.drills.find(x=>x.id===b.dataset.id); if(!d) return; G.drill=d; resetEditor(); renderAll(); animPlay(); };
+ACT.ofMissed=b=>{ OFQ.again=null; closeModal(); const d=G.plan.drills.find(x=>x.id===b.dataset.id); if(!d) return; G.drill=d; resetEditor(); renderAll(); animPlay(); };
 
 /* ---------------- 🙋 make the call: adding one to a drill ---------------- */
 function ofRenderCalls(){ let box=$('#ofCallBox'); const cap=$('#capBox'); if(!cap) return; if(!box){ box=document.createElement('div'); box.id='ofCallBox'; cap.after(box); }
@@ -13663,8 +13866,10 @@ ACT.sgArrows=b=>{ G.settings.sigArrows=!sgArrows(); saveSettings(); b.outerHTML=
 ACT.ofSignals=()=>{ closeDrawer(); openModal(`<div class="shead" style="margin-bottom:6px"><h3>✋ Signals</h3><button class="btn" data-act="closeModal">Close</button></div><div class="row" style="justify-content:flex-start;margin:0 0 4px"><button class="btn pri" data-act="sgQuiz">🙋 Quiz me</button><button class="btn" data-act="sgQuiz" data-v="test">📝 Test me</button>${sgArrowsH()}</div><p class="note" style="margin:2px 0 0">Tap a signal to pause it.</p>
   ${['Lines','Penalties'].map(c=>`<div class="mlab" style="margin-top:8px">${c==='Lines'?'Play and lines':c}</div><div class="sgg">${SIGNALS.filter(s=>s.cat===c).map(s=>`<div class="sgc">${signalClip(s)}<b>${esc(s.name)}</b><small>${esc(s.how)}</small></div>`).join('')}</div>`).join('')}`); modal.querySelector('.mcard').classList.add('wide'); };
 // The quiz: ten signals, as practice or as a test (quizui.js).
-ACT.sgQuiz=b=>{ const test=b.dataset.v==='test'; qzStart({icon:'✋',test,tools:sgArrowsH,qs:ofShuffle(SIGNALS).slice(0,10).map(s=>({item:s,text:'Which signal is this?',pic:signalClip(s,'Which signal is this?'),thumb:signalClip(s),right:s.name,wrong:ofShuffle(SIGNALS.filter(x=>x!==s)).slice(0,3).map(x=>x.name),why:s.how})),
-  over:()=>`<button class="btn" data-act="ofSignals">See all signals</button><button class="btn pri" data-act="sgQuiz" data-v="${test?'test':''}">Go again</button>`}); };
+function sgStart(test,list){ qzStart({icon:'✋',test,tools:sgArrowsH,answered:(s,ok)=>opScore({mode:'signal',id:s.id,ok}),qs:list.map(s=>({item:s,text:'Which signal is this?',pic:signalClip(s,'Which signal is this?'),thumb:signalClip(s),right:s.name,wrong:ofShuffle(SIGNALS.filter(x=>x!==s)).slice(0,3).map(x=>x.name),why:s.how})),
+  over:()=>`<button class="btn" data-act="ofSignals">See all signals</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn pri" data-act="sgQuiz" data-v="${test?'test':''}">Go again</button>`}); }
+ACT.sgQuiz=b=>sgStart(b.dataset.v==='test',ofShuffle(SIGNALS).slice(0,10));
+OFP_RUN.signal=ss=>{ closeDrawer(); sgStart(false,ofShuffle(ss)); };
 
 /* ---------------- start ---------------- */
 if(OF_PAGE){ G.linkQ='?officials'; G.tutFile='officials.json'; setTimeout(sgKeep,5000); const s=$('#splash .sub'); if(s) s.textContent='Hockey Officiating'; } // shared links open this page too
