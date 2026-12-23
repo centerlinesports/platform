@@ -1,41 +1,49 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.694
+00:00:00.000 --> 00:00:04.470
 Lines show where players go. Movement lines are under Moving.
 
 2
-00:00:04.694 --> 00:00:09.548
-Dribble is the player with the ball. Drag from the first player to where they take it.
+00:00:04.470 --> 00:00:09.116
+Line draws it straight, and Free follows your finger. Keep Free.
 
 3
-00:00:09.548 --> 00:00:13.898
-Now pick Cut, and drag the second player to a new spot.
+00:00:09.116 --> 00:00:13.986
+Dribble is the player with the ball. Drag from the first player to where they take it.
 
 4
-00:00:13.898 --> 00:00:19.126
-Under Pass & shoot, pick Pass, and drag from the player with the ball to the other one.
+00:00:13.986 --> 00:00:18.336
+Now pick Cut, and drag the second player to a new spot.
 
 5
-00:00:19.126 --> 00:00:23.176
-Then pick Shot, and drag to the hoop.
+00:00:18.336 --> 00:00:23.484
+Under Pass & shoot, pick Pass, and drag from the player with the ball to the other one.
 
 6
-00:00:23.176 --> 00:00:26.740
-To change a line, pick Select, and tap the line.
+00:00:23.484 --> 00:00:27.534
+Then pick Shot, and drag to the hoop.
 
 7
-00:00:26.740 --> 00:00:31.018
-The bar on top changes it. Tap the color, and pick red.
+00:00:27.534 --> 00:00:31.194
+To change a line, pick Select, and tap the line.
 
 8
-00:00:31.018 --> 00:00:35.216
-The dots on a line reshape it. Drag one to bend the line.
+00:00:31.194 --> 00:00:35.648
+The bar on top changes it. Tap the color, and pick red.
 
 9
-00:00:35.216 --> 00:00:41.520
-Under More, Delete removes the selected line. Changed your mind? Undo brings it back.
+00:00:35.648 --> 00:00:39.894
+The four line widths are under Color too. Tap a thicker one.
 
 10
-00:00:41.520 --> 00:00:44.332
+00:00:39.894 --> 00:00:44.012
+The dots on a line reshape it. Drag one to bend the line.
+
+11
+00:00:44.012 --> 00:00:50.604
+Under More, Delete removes the selected line. Changed your mind? Undo brings it back.
+
+12
+00:00:50.604 --> 00:00:53.954
 Press Play to see it all happen in order.

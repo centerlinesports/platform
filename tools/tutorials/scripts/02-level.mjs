@@ -10,17 +10,19 @@ export default {
     await start(t);
     await t.hold(0.6);
     await t.say('Rookie keeps it simple: draw, play, plan and print.');
-    await t.glide(...Object.values(await t.at('#modal .lvcard[data-v=rookie]')));
+    await t.tap('#modal .lvtab:has([value=rookie])', { after: 0.4 });
     await t.say('Coach adds the tools most coaches use, like the roster, stations and the 3D view.');
-    await t.glide(...Object.values(await t.at('#modal .lvcard[data-v=coach]')));
-    await t.say('Pro shows everything. Tap the one that fits you.');
-    await t.glide(...Object.values(await t.at('#modal .lvcard[data-v=pro]')));
-    await t.tap('#modal .lvcard[data-v=coach]', { after: 0.8 });
+    await t.tap('#modal .lvtab:has([value=coach])', { after: 0.4 });
+    await t.say('Pro shows everything. Tap the one that fits you, then the blue button.');
+    await t.tap('#modal .lvtab:has([value=pro])', { after: 0.4 });
+    await t.tap('#modal .lvtab:has([value=coach])', { after: 0.5 });
+    await t.tap('#modal [data-act=levelOk]', { after: 0.8 });
     await t.say('You can change it any time. Open the menu and tap Level.');
     await t.tap('#btnMore', { after: 0.4 });
     await t.tap('#menu [data-act=levelPick]', { after: 0.6 });
     await t.say("Pick Rookie, and the toolbar gets smaller. Nothing you've made is lost.");
-    await t.tap('#modal .lvcard[data-v=rookie]', { after: 1.2 });
+    await t.tap('#modal .lvtab:has([value=rookie])', { after: 0.6 });
+    await t.tap('#modal [data-act=levelOk]', { after: 1.2 });
     await t.say("Need something from a higher level just once? In Settings, turn on Show everything for now.");
     if (t.phone) { await t.tap('#btnMore', { after: 0.4 }); await t.tap('#menu [data-act=settings]', { after: 0.6 }); }
     else await t.tap('[data-act=settings]', { after: 0.6 });

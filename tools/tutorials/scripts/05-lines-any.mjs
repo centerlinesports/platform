@@ -4,7 +4,7 @@ import { GEO, geoDrill, geoAt, kindName } from './_geo.mjs';
 export default {
   id: 'lines', order: 5, group: 'Drawing drills',
   title: 'Draw runs, passes and shots',
-  blurb: 'The line tools, then change, reshape or delete a line.',
+  blurb: 'The line tools, line widths, then reshape or delete a line.',
   sports: Object.keys(GEO).filter(s => s !== 'hockey'), // hockey has its own
   async run(t) {
     await skipSplash(t);
@@ -15,6 +15,9 @@ export default {
     await t.say(`Lines show where ${w.many} go. Movement lines are under ${grp}.`);
     const first = g.noCarry ? 'skate' : 'carry';
     await t.pickTool(first);
+    await t.say('Line draws it straight, and Free follows your finger. Keep Free.');
+    await t.tap('#ctx [data-act=lineShape][data-v=line]', { after: 0.5 });
+    await t.tap('#ctx [data-act=lineShape][data-v=free]', { after: 0.4 });
     await t.say(g.noCarry ? `Pick ${K.skate}, and drag from the first ${w.one} to where they go.` : `${K.carry} is the ${w.one} with the ball. Drag from the first ${w.one} to where they take it.`);
     const p1 = await A(g.p1), c = await A(g.c), mid = { x: (p1.x + c.x) / 2 + 6, y: (p1.y + c.y) / 2 - 4 };
     await t.drag([p1, mid, c], 1);
@@ -37,6 +40,9 @@ export default {
     await t.say('The bar on top changes it. Tap the color, and pick red.');
     await t.tap('#ctx [data-act=ctxPop][data-v=color]', { after: 0.3 });
     await t.tap('#ctxPop [data-act=color][data-v="#dc2626"]', { after: 0.4 });
+    await t.say(t.phone ? 'The four line widths are under Color too. Tap a thicker one.' : 'The four buttons beside it set the line width. Tap a thicker one.');
+    if (t.phone && !(await t.js(() => !!document.querySelector('#ctxPop [data-act=lineW]')?.offsetParent))) await t.tap('#ctx [data-act=ctxPop][data-v=color]', { after: 0.3 });
+    await t.tap(`${t.phone ? '#ctxPop' : '#ctx'} [data-act=lineW][data-v="2"]`, { after: 0.6 });
     await t.say('The dots on a line reshape it. Drag one to bend the line.');
     await t.tap(await t.onLine('skate', 0.5), { after: 0.3 });
     const h = await t.onLine('skate', 0.5);

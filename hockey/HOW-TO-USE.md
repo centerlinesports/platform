@@ -173,7 +173,7 @@ A starred plan or a season's practice is also under its date. On a Mac or PC, pr
 - **Delete plan** permanently removes it. You'll be asked to confirm.
 
 ### Drills
-- **＋ Add a drill** opens three choices: **📚 From the library**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
+- **＋ Add a drill** opens four choices: **📚 From the library**, **🏒 From the Playbook**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
 - **✨ AI** describes a drill in plain words (typed or spoken) and AI draws it. Optional; see [Describe a drill with AI](#18-describe-a-drill-with-ai-optional).
 - **📚 Library** opens your drill library to add a saved drill to the plan (see [Drill library](#11-drill-library)).
 - Tap a drill to open it, or use the drill menu at the top of the screen.
@@ -415,7 +415,8 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
-- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, the **Number** (type it, or use − / +), **Copy**, **Duplicate** and **Delete**. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- **Faster: double-click a player** (Mac) or **double-tap** (iPhone/iPad) to open **⋯ More** right away and pick the name or type the number. It works with **Select**, and with the **Player** tool on a player you just placed.
 - Player: role, team, number
 - Net: **⟲ / ⟳ Rotate** (45° steps)
 - All objects: **Duplicate**, **Delete**
@@ -1256,7 +1257,7 @@ The Playbook starts with 11 sample plays you can change, delete or use as a star
 You can also tap **✨ Describe or 📷 photo of a play**: type it in words ("1-3-1, half-wall to the bumper, one-timer") or take a picture of a whiteboard, and AI draws it as a new play (needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
 
 ### This play
-Under the play list, **This play** has:
+Tap a play's **›** to open its screen. It has:
 - **Name**, **Call** and **Formation**. The formation decides which group the play is in.
 - **Tags**: tap to turn one on or off. **＋ Tag** adds your own.
 - **⇄ Flip**: makes a mirror copy as a new play. The rink flips top to bottom, and Right/Left and LW/RW swap in the name, so a right-side overload becomes a left-side one.
@@ -1266,6 +1267,16 @@ Under the play list, **This play** has:
 
 ### Practice your plays
 Tap **＋ Add to practice** on a play, then pick the plan (or a new one), how you'll run it (walk-through, vs scout unit or live), minutes, reps, and the plays in this period. The plan gets one drill for the period, marked **PLAY** in its drill list. It **follows the Playbook**: change a play and the practice shows the new version. **Plays in this period** lets you switch between the plays, **🏒 Open in Playbook** jumps to the play, and **Unlink** keeps the drawing as it is.
+
+### Add many plays at once
+There are two ways to add plays to a practice, and both open the same window:
+- **From a practice:** **＋ Add a drill → 🏒 From the Playbook**. That practice is already chosen.
+- **From a play:** **＋ Add to practice** on the play's screen. That play is already ticked.
+
+In the window:
+- Tap a **category** (the tags on your plays) to show only those plays, or **All**.
+- **Select all** ticks every play on show: one category, or the whole Playbook under **All**. Tap it again (**Clear**) to untick them. Plays you ticked under another category stay ticked.
+- Under **Minutes** and **Reps of each play**, the app says how many reps that makes and how long each one gets. If it's under 20 seconds, tap **Make it … min** for about 30 seconds each.
 
 ### Print
 Tap **🖨 Print** at the top of the Playbook. It prints the plays shown in the list, so pick a tag or search first to print only those:

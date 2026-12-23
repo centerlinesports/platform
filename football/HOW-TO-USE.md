@@ -165,7 +165,7 @@ A starred plan or a season's practice is also under its date. On a Mac or PC, pr
 - **Delete plan** permanently removes it. You'll be asked to confirm.
 
 ### Drills
-- **＋ Add a drill** opens three choices: **📚 From the library**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
+- **＋ Add a drill** opens four choices: **📚 From the library**, **🏈 From the Playbook**, **✨ Describe it to AI**, or **✏️ Draw a new one**, which adds an empty drill at the end of the plan and opens its screen.
 - **✨ AI** describes a drill in plain words (typed or spoken) and AI draws it. Optional; see [Describe a drill with AI](#18-describe-a-drill-with-ai-optional).
 - **📚 Library** opens your drill library to add a saved drill to the plan (see [Drill library](#11-drill-library)).
 - Tap a drill to open it, or use the drill menu at the top of the screen.
@@ -396,7 +396,8 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - **⋯ More → Copy**, **Duplicate** or **Delete**.
 
 ### Selected object
-- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, **Copy**, **Duplicate** and **Delete**. Football's **↗ Route** and **🧱 Blocking** sit in the bar on a Mac or iPad, and in **⋯ More** on a narrow iPhone. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- The options bar is short, like a selected line's. A player shows **Position ▾**, **Team ▾**, **# − / +**, **🎨 Color ▾** and **⋯ More**. Tap a ▾ button to pick from a small menu. **⋯ More** has the roster **Name**, the **Number** (type it, or use − / +), **Copy**, **Duplicate** and **Delete**. Football's **↗ Route** and **🧱 Blocking** sit in the bar on a Mac or iPad, and in **⋯ More** on a narrow iPhone. Other objects show **Color ▾** and **⋯ More**. A goal or net's direction buttons are in the bar on a Mac or iPad, and in ⋯ More on an iPhone.
+- **Faster: double-click a player** (Mac) or **double-tap** (iPhone/iPad) to open **⋯ More** right away and pick the name or type the number. It works with **Select**, and with the **Player** tool on a player you just placed.
 - Player: role, team, number
 - Goalpost: **⟲ / ⟳ Rotate** (45° steps)
 - All objects: **Duplicate**, **Delete**
@@ -555,7 +556,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 
 ### 🔊 Drill sounds
 
-Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), pads popping on blocks, the boot on kicks, and the whistle when the play ends.
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), running steps, pads popping on blocks, a tackle when the ball carrier's line ends at a defender (not in flag), the boot on kicks and a clang when a kick ends at an upright, and the whistle when the play ends.
 
 **⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play (switch off the snap count if you like), and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound). On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except “Set… hut!”, which the device speaks.
 
@@ -1197,7 +1198,7 @@ Their old blocks in that step are replaced. Drag any block afterwards to fine-tu
 Leagues differ on no-run zones, how many can rush, handoffs, pitches and screen blocks, so check your league's rules before using a play.
 
 ### This play
-Under the play list, **This play** has:
+Tap a play's **›** to open its screen. It has:
 - **Name**, **Call** and **Formation**. The formation decides which group the play is in.
 - **Tags**: tap to turn one on or off. **＋ Tag** adds your own (for example "Trick play").
 - **⇄ Flip**: makes a mirror copy as a new play. The field flips top to bottom, and Right and Left swap in the name, so **Trips Right 92 Slant** becomes **Trips Left 92 Slant**.
@@ -1214,6 +1215,16 @@ Tap **＋ Add to practice** on a play. Choose:
 - the **plays in this period** (tick as many as you like).
 
 The practice gets one drill for the period, marked **PLAY** in its drill list. Open it on the **Practice** tab. **Plays in this period** lists the plays, so tap one to put it on the field. The period **follows the Playbook**: change a play there and the practice shows the new version. **🏈 Open in Playbook** jumps to the play. **Unlink** keeps the drawing as it is and stops following the play.
+
+### Add many plays at once
+There are two ways to add plays to a practice, and both open the same window:
+- **From a practice:** **＋ Add a drill → 🏈 From the Playbook**. That practice is already chosen.
+- **From a play:** **＋ Add to practice** on the play's screen. That play is already ticked.
+
+In the window:
+- Tap a **category** (the tags on your plays) to show only those plays, or **All**.
+- **Select all** ticks every play on show: one category, or the whole Playbook under **All**. Tap it again (**Clear**) to untick them. Plays you ticked under another category stay ticked.
+- Under **Minutes** and **Reps of each play**, the app says how many reps that makes and how long each one gets. If it's under 20 seconds, tap **Make it … min** for about 30 seconds each.
 
 ### Print
 Tap **🖨 Print** at the top of the Playbook (or ⋯ → Download & print → Print while you're on the Playbook). It prints the plays shown in the list, so pick a tag or search first to print only those:
