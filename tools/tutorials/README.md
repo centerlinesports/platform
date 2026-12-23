@@ -52,6 +52,11 @@ just like a test, so a video can never quietly show an old screen.
   The call trainer shuffles its plays, so `keepOrder` holds the order while filming.
 - **Moving pictures.** `<animate>` in an SVG and looping `<video>`s don't follow the fake clock, so
   `frame()` sets each one to the frame's own time.
+- **Add to Home Screen (03).** Those taps are in Safari's, Chrome's and the Mac's own menus, which a web page
+  can't open or film. `scripts/_stage.mjs` draws them around real pictures of the planner and has a camera
+  that zooms to each tap. The script's `devices` list adds `android` (360×780); other scripts record Mac and
+  iPhone only. To use a real screen recording instead, replace `hockey/tutorials/home-screen-<device>.mp4`,
+  `.vtt` and `.jpg`, and correct the size and seconds in `tutorials.json`.
 - **Publishing.** `node publish.mjs --sport soccer,football` copies what is in `out/<sport>/` into
   `<sport>/tutorials/` and rewrites `tutorials.json`; `record.mjs --publish` calls it after recording.
 

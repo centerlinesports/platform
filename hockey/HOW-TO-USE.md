@@ -42,7 +42,7 @@ A 40-second video with a voice: add a drill, place two skaters, draw a skate and
 When the app opens, a short **Center Line Sports** intro screen shows for about two seconds. Tap it to skip.
 
 
-**📲 The easy way:** open the app in your phone's or tablet's browser and tap **📲 Add to Home Screen** in the blue bar under the top bar (or **⋯ → 💬 Help → 📲 Add to Home Screen**). On Android it installs in one tap. On iPhone and iPad, Apple only allows adding from Safari's own menu, so the button shows the exact taps for your iOS version, with an arrow pointing at the button to tap. The bar goes away once the app runs from the Home Screen; **Not now** hides it for 30 days.
+**📲 The easy way:** open the app in your phone's or tablet's browser and tap **📲 Add to Home Screen** in the blue bar under the top bar (or **⋯ → 💬 Help → 📲 Add to Home Screen**). On Android it installs in one tap. On iPhone and iPad, Apple only allows adding from Safari's own menu, so the button shows the exact taps for your iOS version, with an arrow pointing at the button to tap. **▶ Watch how** in that window plays a 30-second video of each tap. The **iPhone**, **Android** and **Mac** buttons show the steps for another device, so you can help a parent or another coach from yours. The bar goes away once the app runs from the Home Screen; **Not now** hides it for 30 days.
 
 **iPhone or iPad**
 
@@ -60,7 +60,7 @@ Plans already made in Safari? The Home Screen app keeps its own copy of your pla
 **Android phone or tablet**
 
 1. Open the link above in **Chrome**.
-2. Tap **⋮** (top right) → **Add to Home screen**. Newer Chrome may call it **Install app** or **Install and create shortcut**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
+2. Tap **⋮** (top right) → **Install and create shortcut**. Older Chrome calls it **Add to Home screen** or **Install app**. If it asks, choose **Install**. Chrome may also offer **Install** in a bar at the bottom of the screen.
 3. The app appears on the Home screen and in your app list as **Hockey Plans**, and opens full screen like a regular app. Samsung Internet works too: **☰ → Add page to → Home screen**.
 
 The Android **Back** button (or back swipe) closes the open window, menu or plans list first, so it doesn't drop you out of the app by accident.
@@ -524,7 +524,7 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 | Shot | By distance: under 25 ft a wrist shot, 25 to 45 ft a snap shot, longer a slap shot (wind-up, crack, stick flex). One-timers crack with no wind-up. |
 | At the net | A shot that ends at a post pings it, then off the boards. A goalie where the shot ends makes a save: stick, pad, glove, or blocker out to the boards (each shot always gets the same one). No goalie: the net ripples and the horn sounds. A **Rebound** line hits the goalie at its bend, and bangs the boards if it ends there. |
 
-**⚙ Settings → Playback → 🔊 Sounds:** turn sounds on or off, set the volume, switch groups off (whistles, puck, goalie and net, skates), and see the list of every sound with **▶︎** to hear one, or **▶︎ Hear them all**.
+**⚙ Settings → Playback → 🔊 Sounds:** turn sounds on or off, set the volume, switch groups off (whistles, puck, goalie and net, skates), and **▶︎ Hear them all**. **Listen to each sound** opens the numbered list, with **▶︎** to hear one.
 
 **🟣 Pro: pick a line's sound.** Tap a line, then **🔊 Sound**: **Start** (or **Strides** on a skating line) and **End**. Each is **Auto** (picked from the drill, as above), **None**, or any sound. Picking one plays it. The choice stays with the drill and in its share link.
 
@@ -557,7 +557,7 @@ The player model (about 390 KB) loads with the app. Until it is ready you may se
 
 **🏷 Player names in 3D:** when **Player labels** (⚙︎ Settings → Teams) includes the first name, the 3D view shows it with the number, in dark letters on white so it stands out from the ice. Pick the look in **⚙︎ Settings → Playback → 🧊 3D view → Player names**: **White tag** (the default) puts the name under the number, and **One-line pill** puts it beside the number.
 
-**Moves:** players keep both hands on the stick the whole time, with or without the puck: skating forward, skating backward and stopping. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
+**Moves:** every skater shoots right: the left hand is on the knob at the top of the stick, the right hand is about a forearm's length down the shaft, and the blade is on the player's right. Both gloves close around the shaft with the thumbs toward the blade, and both hands stay on it the whole time: skating forward, skating backward and stopping. The bottom hand slides lower for a slap shot, and a little for a wrist or snap shot. The goalie holds the top of the paddle in the right hand, behind the blocker. A player with the puck stickhandles side to side with the puck on the blade, and a pass runs onto the blade of the player it reaches. (In Hockey Officiating the puck is drawn exactly where it is on the drill, because the call depends on it.) On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
 
 **🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead (it shows your team names, its clock counts down from the drill's minutes while the drill plays, stops when you pause and resets with ⏮, and when a Shot, Rebound or One-timer line ends in a net the shooter's team scores and **GOAL!** flashes), ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Quality: Low** and **Arena: Plain**. **Quality** (Auto, High, Medium, Low) sets how sharp the picture is, the ice mirror, shadows, skate marks and ice spray; Auto picks Medium on phones, and if a drill plays slowly it goes to Low by itself, then to a plain arena, until you close the app.
 
@@ -944,7 +944,7 @@ The app can show less, so new coaches aren't swamped. Pick a level and the menus
 |---|---|
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **🏒 Look** | Rink style pictures, rink size (NHL or International), item size, print style, rink direction, **Plans panel** (Button or Auto-hide), and the **Center ice** logo, team name or initials, colors, your own image |
-| **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
+| **▶️ Playback** | What shows and plays during a drill (in Run practice and 🎬 Video): **〰️ Lines and highlight**, **🧊 3D view**, **🔊 Sounds** and **🗣 Read aloud**. Each is one line with its current choice on it (like *Sounds: On · 70%*); tap it to open it |
 | **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices** with 🟢 **Simple** (sync code, iCloud Drive, manual) and 🛠 **Advanced** (GitHub: setup link, Sync now, sync key, change token; your own sync server). See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). 🟣 Pro: or **Claude app: copy and paste, no key**. |
 | **🔒 Lock** | Password lock |
@@ -962,9 +962,9 @@ Details:
 | **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, **Star badge**, **Sticks & ribbon**, or **My image** (upload your own logo), with your own colors. See [Center ice](#center-ice). |
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
 | **Rink direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
-| **Show step numbers on lines** | Turns the circled step numbers on or off |
-| **Skating lines** (Playback) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
-| **Highlight** (Playback) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
+| **Show step numbers on lines** (Playback → 〰️ Lines and highlight) | Turns the circled step numbers on or off |
+| **Skating lines** (Playback → 〰️ Lines and highlight) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
+| **Highlight** (Playback → 〰️ Lines and highlight) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
 | **Player names** (Playback → 🧊 3D view) | How first names look in 3D: **White tag** under the number (default) or **One-line pill** beside it. Shows when Player labels includes the first name. |
 | **Plans panel** (Look) | **Button** (default): the panel stays beside the rink until you hide it with the sidebar button or ⌘\\. **Auto-hide**: the panel tucks away and slides out over the rink when you move the mouse to the left edge (or tap the sidebar button at the top left), and goes away again when you move off it. Wide screens only. |
 | **Password lock** | See below |

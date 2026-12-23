@@ -77,6 +77,8 @@ module also does ✨ Change this drill (with Easier, Harder, Age group), ✨ Pla
 
 **☰ Plans panel (`planner/sidebar.js`).** One screen at a time: `plans` › `plan` › `drill`, and in the Playbook the play list (`plans`) › one play (`drill`). `#drawer[data-scr]` holds the screen and CSS shows its section, so every other module keeps filling its own box (`#planList`, `#drillList`, `#capBox`, `#stnBox`, `#teamBox`…) without knowing which screen is up. `sideGo(scr)` moves, `sideScreen()` asks, `G.sideUp()` goes back one (also Android's Back, `back.js`), and `sbAfter` lists the actions that end on another screen (a new drill opens its screen, a deleted plan goes to All plans). The markup is the same `<aside id="drawer">` in each pack's `app.html`. `G.planCal()` draws the 📅 calendar from the same plans as the list; the List / Calendar choice is `settings.plansView`, per device. Nothing is saved with a plan. Import it last, after `level.js` (hockey: after `officials.js`). Shared test: `planner/tests/side-panel.mjs`.
 
+**▶️ Settings → Playback sections (`planner/menu.js`).** Each section is one line, closed at first, with its current choice on it. `foldH(id, name, html, feat)` draws one (a native `<details>`), `foldVal[id]` returns the text on its line, and `foldSync()` writes the lines again after a change; `sound.js` and `voice.js` add their own from `G.hooks.settings`. Sections left open are kept in `foldOpen` until a reload. Test: `planner/tests/playback-folds.mjs`, run by every sport. Pickers in `.mgrid` have `contain:paint`, because Safari counts a picker's longest choice as page width and Settings scrolled sideways.
+
 **🔎 Long Plans list (`planner/planlist.js`).** Past `PL_LONG` (10) rows, `renderPlanList` hands over to `G.longPlans`: search, Upcoming, ★ Starred (`p.star`), Seasons, No date and Past practices by month. Every pack imports it right after `season.js`. A pack narrows the list with `G.planShow(p)` (hockey: the officials' page). Its test, `planner/tests/long-list.mjs`, runs in every sport's smoke test.
 
 **🧊 3D view (`planner/view3d.js`).** Plays the drill on a 3D surface with three.js, which is
@@ -261,13 +263,22 @@ of the screen pointing at the browser button to tap. Chrome and Edge (Android, M
 | iPad | Share (top right; ⋯ first on iPadOS 26 if hidden) → Add to Home Screen → Add | top right |
 | iPhone/iPad Chrome, Firefox, Edge | that browser's Share → Add to Home Screen | top or bottom right |
 | In-app browser (Facebook, Instagram, Google app…) | Open in Safari/Chrome first, with a Copy link button | none |
-| Android Chrome without a prompt, Samsung Internet | ⋮ → Add to Home screen / Install app; ☰ → Add page to → Home screen | top / bottom right |
+| Android Chrome without a prompt, Samsung Internet | ⋮ → Install and create shortcut (older: Add to Home screen / Install app); ☰ → Add page to → Home screen | top / bottom right |
 | Mac Safari / Chrome / Edge | File → Add to Dock / Install icon in the address bar | none / top right |
 
 **iOS version:** it depends on the iOS version, not the iPhone model. From iOS 26, Safari's user
 agent freezes the OS number at `18_6`, but its `Version/26.0` token is real, so `ahPlatform()` reads
 `Version/NN` for Safari and `OS NN_` for other iOS browsers (which report the real OS). iPad Safari
 says "Macintosh", so a Mac user agent with `maxTouchPoints > 1` counts as an iPad.
+
+**Another device's steps, and ▶ Watch how:** when the caller passes `videos: {iphone, android, mac}`
+(the planners do; golf and the homepage don't), the card gets iPhone / Android / Mac buttons and a
+**▶ Watch how** button that plays that device's video in the same card. This device's own button keeps
+its real browser and version, says iPad on an iPad and Computer on a PC, and only it has the arrow. The
+video button shows only for the browser filmed: Safari, or Chrome on Android. On a computer where the
+browser offers its install prompt, the card opens first with an **Install** button. The videos are the
+shared `home-screen` tutorial in `hockey/tutorials/` (see `tools/tutorials/README.md`) and need a connection.
+Tests: `planner/tests/install-guide.mjs`, run by every sport's smoke test.
 
 **Exports:** `ahPlatform(ua)`, `ahSteps(platform, name)`, `ahInstalled()` (`navigator.standalone` or
 `display-mode: standalone`), `ahCanPrompt()`, `ahAdd(opts)` (prompt or guide), `ahGuide(opts)`,

@@ -60,6 +60,7 @@ import '../../shared/planner/quality3d.js';
 import '../../shared/planner/uniform3d.js';
 // view3d.js calls into hockey's Game look (quality, scoreboard, stops), so every sport with 3D needs these four.
 import '../../shared/planner/gear3d.js';
+import '../../shared/planner/grip3d.js';
 import '../../shared/planner/mitts3d.js';
 import '../../shared/planner/pads3d.js';
 import '../../shared/planner/game3d.js';
