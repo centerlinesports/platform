@@ -24,6 +24,7 @@ jobs:
             !/shared/vendor/
             !/shared/planner/tests/old-plans/
             /workers/
+            /hockey/tests/smoke.mjs
             /${{ inputs.sport }}/
             !/${{ inputs.sport }}/tutorials/
             !/${{ inputs.sport }}/signals/
