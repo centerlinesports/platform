@@ -15,8 +15,9 @@ export default {
     await playToEnd(t, 12);
     await t.say('To choose which sounds play, and how loud, open Settings, then Playback.');
     await openSettings(t, 'play');
+    await t.tap('#modal .sfold[data-fold=sound]>summary', { after: 0.4 });
     const p = await t.at('#modal #sSnd'); await t.glide(p.x, p.y);
-    await t.say('Pick the whistle, turn single sounds off, and tap a play button to hear one. Hear them all plays every sound.');
+    await t.say('Pick the whistle, turn groups of sounds off, and open Listen to each sound to hear one. Hear them all plays every sound.');
     const q = await t.at('#modal #sSndWh'); await t.glide(q.x, q.y);
     const r = await t.at('#modal [data-act=soundTest]'); await t.glide(r.x, r.y);
     await closeModal(t);

@@ -171,6 +171,19 @@ export function openPlanMenu(){
 #menuFly button:hover,#menuFly button:focus-visible{background:#f1f5f9}
 #menuFly .mttl{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;padding:6px 12px 2px;text-transform:uppercase}
 .mset{display:contents}
+/* Safari counts a picker's longest choice as page width, so Settings scrolled sideways: keep it inside the picker. */
+.mgrid :is(select,input){min-width:0}.mgrid select{contain:paint}
+.sfold{border:1px solid var(--line,#e2e8f0);border-radius:12px;margin:8px 0;background:#fff}
+.sfold>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;box-sizing:border-box;cursor:pointer;list-style:none;border-radius:12px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sfold>summary::-webkit-details-marker,.sndlist>summary::-webkit-details-marker{display:none}
+.sfold>summary b{font-size:15px;white-space:nowrap}
+.sfold .sfv{margin-left:auto;min-width:0;text-align:right;font-size:13.5px;color:#475569}
+.sfold>summary::after,.sndlist>summary::after{content:'›';flex:none;color:#94a3b8;font-size:20px;line-height:1;transition:transform .15s}
+.sfold[open]>summary::after,.sndlist[open]>summary::after{transform:rotate(90deg)}
+.sfold>summary:focus-visible,.sndlist>summary:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+@media (hover:hover){.sfold>summary:hover{background:#f8fafc}}
+@media (max-width:430px){.sfold>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;min-height:56px;align-content:center}.sfold .sfv{grid-area:2/1;margin:0;text-align:left}.sfold>summary::after{grid-area:1/2/3/3}}
+.sfin{padding:2px 12px 10px;border-top:1px solid #eef2f7}
 @media (min-width:600px){#menu .mset{display:none}}
 @media (max-width:599px){#btnSettings{display:none}
  .stabs{display:grid;grid-template-columns:repeat(3,1fr)}.stabs button{flex-direction:row;justify-content:center;gap:5px;padding:8px 2px}.stabs button span{font-size:15px}}
@@ -238,6 +251,23 @@ const looks3=()=>window.V3&&V3.looks?V3.looks():[];
 export const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,'Look'],['play','▶️','Playback'],['data','💾','Data & sync'],['ai','✨','AI key'],['lock','🔒','Lock']];
 // Tabs that became sections of another tab (Settings went from 7 tabs to 6 in v2026.12.19.x): tab, then the section to scroll to.
 export const STAB_ALIAS={center:['rink','centerSec'],sync:['data','syncSec']};
+/* Settings → Playback: each section is one line, closed at first, with its current choice beside the name.
+   foldH() draws one; foldVal[id]() returns the text on its line (sound.js and voice.js add their own) and
+   foldSync() writes them again. The browser's own <details>, so keyboard and screen readers work. A section
+   the coach opened stays open until the app is reloaded (foldOpen), so Settings can be closed to look at the rink. */
+export const foldVal={}, foldOpen=new Set();
+export const foldH=(id,name,body,feat='')=>`<details class="sfold" data-fold="${id}"${feat?` data-feat="${feat}"`:''}${foldOpen.has(id)?' open':''}><summary><b>${name}</b><span class="sfv"></span></summary><div class="sfin">${body}</div></details>`;
+export function foldSync(){ document.querySelectorAll('#modal .sfold').forEach(d=>{ const f=foldVal[d.dataset.fold]; d.querySelector('.sfv').textContent=f?f():''; }); }
+document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('.sfold')) foldOpen[d.open?'add':'delete'](d.dataset.fold); },true);
+// Opening a section near the bottom (always, on a phone) brings it up, so what it holds can be seen.
+modal.addEventListener('click',e=>{ const s=e.target.closest('.sfold>summary,.sndlist>summary'); if(s) setTimeout(()=>{ const d=s.parentElement, b=d.closest('.sbody'); if(!b||!d.open) return;
+  const r=d.getBoundingClientRect(), v=b.getBoundingClientRect(); if(r.bottom>v.bottom) b.scrollTop+=r.top-v.top-4; },0); });
+modal.addEventListener('input',foldSync); modal.addEventListener('change',foldSync);
+const foldPick=id=>{ const s=$(id), o=s&&s.options&&s.options[s.selectedIndex]; return o?o.text.split(' (')[0]:''; }; // the picked option, without its (explanation)
+export const joinDot=a=>a.filter(Boolean).join(' · ');
+foldVal.lines=()=>{ const h=$('#sHlStyle'), hl=h&&getComputedStyle(h.parentElement).display!=='none'; // Highlight is hidden in Rookie
+  return joinDot([{all:'All lines',current:'This step’s lines',hide:'Lines hidden'}[$('#sALines').value],hl&&(h.value==='off'?'No highlight':h.value==='ring'?'Ring':foldPick('#sHlStyle'))]); };
+foldVal.v3=()=>joinDot([foldPick('#sLook3d')||foldPick('#sQ3d')+' quality',$('#sName3d')&&($('#sName3d').value==='pill'?'One-line pill':'White tag')]);
 export function setTab(id){ if(STAB_ALIAS[id]) id=STAB_ALIAS[id][0]; G.lastTab=id; try{ localStorage.setItem(DBNAME+'.tab',id); }catch(e){}
   document.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.tab===id)); const b=$('.sbody'); if(b) b.scrollTop=0; }
 export function openSettings(tab){
@@ -263,13 +293,13 @@ export function openSettings(tab){
   <p class="note" style="margin-top:2px">Plans panel is for wide screens (Mac, iPad held sideways), where the plans sit beside the ${TERM.surface}. Hide or show them with the ${SIDE_ICON} button or <b>⌘\</b> (Ctrl+\ on Windows).</p>
   <h4 id="centerSec">${TERM.Center}</h4><p class="note" style="margin-top:0">Tip: ${TERM.centerTip} to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
   <div class="pane" data-tab="play"><p class="note" style="margin-top:0">How drills look while they play, in Run practice and in 🎬 Video.</p>
-  <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
+  ${foldH('lines','〰️ Lines and highlight',`<label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
   <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select>
    <div data-feat="hl" style="display:contents"><span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div></div>
   <p class="note" data-feat="hl" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
-  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>
-  ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>`)}
+  ${document.querySelector('#camSeg [data-v="3d"]')?foldH('v3','🧊 3D view',`<div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
    ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: chest up, out and down from the hip</option><option value="nhl">NHL: low and wide, arm straight out</option></select>`:''}
@@ -278,7 +308,7 @@ export function openSettings(tab){
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
    ${looks3().length>1?`<span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select>`:''}</div>
   ${looks3().length>1?'<p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>':''}
-  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p></div>`:''}</div>
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p>`,'v3'):''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -301,6 +331,7 @@ export function openSettings(tab){
   if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
   for(const f of G.hooks.settings) f();
+  foldSync();
 }
 export const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
 export function colorRowH(k,label,cur,teamOpt){

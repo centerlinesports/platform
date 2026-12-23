@@ -22,6 +22,7 @@ import { commit, pushUndo } from './edit.js';
 import { getSel } from './state.js';
 import { AI_PACK, GOAL, KIND, SCENE3D, SPORT } from 'sport/sport.js';
 import { $, esc, toast } from './util.js';
+import { foldH, foldSync, foldVal } from './menu.js';
 
 /* ---------------- the sound map for each sport ---------------- */
 const sndRep=(n,gap,k)=>Array.from({length:k},(_,i)=>[n,i*gap]); // the same sound k times, for the sound board
@@ -483,6 +484,8 @@ const sndCss=document.createElement('style'); sndCss.textContent=`
 @media (max-width:520px){#btnSound .lb{display:none}}
 .sndrow{display:flex;align-items:center;gap:10px;margin:8px 0}.sndrow input[type=range]{flex:1;min-width:0}
 .sndcats label{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+#sndNow{font-size:13.5px;color:#475569;min-width:0}
+.sndlist{margin:8px 0}.sndlist>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;color:#1d4ed8;border-radius:8px}.sndlist>summary small{margin-left:auto;color:#64748b;font-weight:400}
 .sndboard{list-style:none;margin:6px 0;padding:0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}
 .sndboard li{display:flex;align-items:center;gap:8px;padding:2px 8px 2px 4px;border-top:1px solid #eef2f7;font-size:14px}.sndboard li:first-child{border-top:0}
 .sndboard li.on{background:#e0f2fe}.sndboard button{border:0;background:none;min-width:40px;height:40px;font-size:16px;border-radius:8px}
@@ -513,25 +516,25 @@ function sndDemo(){ if(SND_PACK.demo) return SND_PACK.demo; const seen=new Set()
 let sndDemoRun=0;
 function sndPlayDemo(i){ const it=sndDemo()[i]; if(!it) return 0; const was=G.settings.sound, mute=G.settings.soundMute; G.settings.sound=true; G.settings.soundMute={}; sndUnlock(); let end=0;
   for(const [n,dt] of it[1]){ if(SND_SAY[n]){ sndSpeak(n); end=Math.max(end,1.2); continue; } sndPlay(n,dt+0.001); end=Math.max(end,dt+(/Blast|Trill|post|glide|Tweet|blocker|doink|slide|grounder|bank/i.test(n)?1.1:/buzzer/.test(n)?1.7:/goalS|cheer/.test(n)?3.2:/goal/.test(n)?1.1:0.5)); }
-  G.settings.sound=was; G.settings.soundMute=mute; document.querySelectorAll('.sndboard li').forEach((li,j)=>li.classList.toggle('on',j===i)); return end; }
+  G.settings.sound=was; G.settings.soundMute=mute; document.querySelectorAll('.sndboard li').forEach((li,j)=>li.classList.toggle('on',j===i)); const now=$('#sndNow'); if(now) now.textContent=it[0]; return end; }
 ACT.soundOne=b=>{ sndDemoRun++; sndPlayDemo(+b.dataset.v); };
 ACT.soundTest=()=>{ const run=++sndDemoRun, n=sndDemo().length; let i=0;
-  const next=()=>{ if(run!==sndDemoRun||i>=n||!$('.sndboard')){ document.querySelectorAll('.sndboard li').forEach(li=>li.classList.remove('on')); return; }
-    const li=document.querySelectorAll('.sndboard li')[i]; if(li) li.scrollIntoView({block:'nearest'}); const d=sndPlayDemo(i++); setTimeout(next,(d+0.45)*1000); }; next(); };
+  const next=()=>{ if(run!==sndDemoRun||i>=n||!$('.sndboard')){ document.querySelectorAll('.sndboard li').forEach(li=>li.classList.remove('on')); const now=$('#sndNow'); if(now&&run===sndDemoRun) now.textContent=''; return; }
+    const li=document.querySelectorAll('.sndboard li')[i]; if(li&&li.closest('details').open) li.scrollIntoView({block:'nearest'}); const d=sndPlayDemo(i++); setTimeout(next,(d+0.45)*1000); }; next(); };
 
 /* ---------------- Settings → Playback ---------------- */
-function sndSyncPane(){ const c=$('#sSnd'); if(c) c.checked=soundOn(); }
+function sndSyncPane(){ const c=$('#sSnd'); if(c) c.checked=soundOn(); foldSync(); }
+foldVal.sound=()=>soundOn()?`On · ${Math.round(sndVol()*100)}%`:'Off';
 G.hooks.settings.push(()=>{
   const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sSnd')) return; const mute=G.settings.soundMute||{};
-  p.insertAdjacentHTML('beforeend',`<div data-feat="sound"><h4>🔊 Sounds</h4>
-  <label class="chk"><input type="checkbox" id="sSnd"> Play sounds while a drill plays</label>
+  p.insertAdjacentHTML('beforeend',foldH('sound','🔊 Sounds',`<label class="chk"><input type="checkbox" id="sSnd"> Play sounds while a drill plays</label>
   <div class="sndrow"><span>🔈</span><input type="range" id="sSndVol" min="0" max="100" step="5" aria-label="Volume"><span>🔊</span></div>
   ${SND_PACK.bats?`<div class="mgrid" style="grid-template-columns:auto 1fr"><span>Bat</span><select id="sSndBat">${SND_PACK.bats.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></div>`:''}
   ${SND_PACK.whistles?`<div class="mgrid" style="grid-template-columns:auto 1fr"><span>Start whistle</span><select id="sSndWh">${SND_PACK.whistles.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></div>`:''}
   <div class="sndcats">${sndPackCats().map(c=>`<label><input type="checkbox" data-scat="${c}"${mute[c]?'':' checked'}> ${SND_CAT_NAMES[c]}</label>`).join('')}</div>
-  <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="soundTest">▶︎ Hear them all</button></div>
-  <ol class="sndboard">${sndDemo().map(([l],i)=>`<li><button data-act="soundOne" data-v="${i}" aria-label="Play ${esc(l)}">▶︎</button><b>${i+1}</b><span>${esc(l)}</span></li>`).join('')}</ol>
-  <p class="note" style="margin-top:4px">Off at first on every device. The 🔊 button on the play bar turns them on and off. Each line picks its own sound${SND_HOCKEY?': a pass over 60 ft is a hard pass, a pass over a player is a saucer, the shot’s distance picks wrist, snap or slap, a goalie where the shot ends makes a save, and a rebound that ends at the boards bangs them':''}. ${SND_SAY[SND_PACK.start]?(SPORT.id==='baseball'?'The umpire’s calls use':'“Set… hut!” uses')+' this device’s voice and '+(SPORT.id==='baseball'?'are':'is')+' left out of 🎬 videos; the other sounds are in videos too.':'Sounds are in 🎬 videos too.'}</p></div>`);
+  <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="soundTest">▶︎ Hear them all</button><span id="sndNow" aria-live="polite"></span></div>
+  <details class="sndlist"><summary><span>Listen to each sound</span><small>${sndDemo().length}</small></summary><ol class="sndboard">${sndDemo().map(([l],i)=>`<li><button data-act="soundOne" data-v="${i}" aria-label="Play ${esc(l)}">▶︎</button><b>${i+1}</b><span>${esc(l)}</span></li>`).join('')}</ol></details>
+  <p class="note" style="margin-top:4px">Off at first on every device. The 🔊 button on the play bar turns them on and off. Each line picks its own sound${SND_HOCKEY?': a pass over 60 ft is a hard pass, a pass over a player is a saucer, the shot’s distance picks wrist, snap or slap, a goalie where the shot ends makes a save, and a rebound that ends at the boards bangs them':''}. ${SND_SAY[SND_PACK.start]?(SPORT.id==='baseball'?'The umpire’s calls use':'“Set… hut!” uses')+' this device’s voice and '+(SPORT.id==='baseball'?'are':'is')+' left out of 🎬 videos; the other sounds are in videos too.':'Sounds are in 🎬 videos too.'}</p>`,'sound'));
   const v=$('#sSndVol'); v.value=String(Math.round(sndVol()*100)); sndSyncPane();
   $('#sSnd').addEventListener('change',e=>{ if(!!e.target.checked!==soundOn()) ACT.soundTog(); });
   v.addEventListener('input',()=>{ G.settings.soundVol=(+v.value)/100; if(sndMaster) sndMaster.gain.value=sndVol()*0.9; });

@@ -16,6 +16,7 @@ import { longList } from '../../shared/planner/tests/long-list.mjs';
 import { sidePanel, playsFromPractice } from '../../shared/planner/tests/side-panel.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
 import { playerMore } from '../../shared/planner/tests/player-more.mjs';
+import { playbackFolds, openFold } from '../../shared/planner/tests/playback-folds.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the hockey/ folder
@@ -859,7 +860,7 @@ for (const dev of DEVICES) {
     const tabs = await page.$$eval('.stabs button', bs => bs.map(b => b.dataset.v));
     ok(JSON.stringify(tabs) === JSON.stringify(['teams', 'rink', 'play', 'data', 'ai', 'lock']), 'tabs ' + tabs);
     ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'rink' && !!document.querySelector('.pane.on #centerTiles')), 'old Center tab opens Look');
-    await page.click('.stabs [data-v=play]'); ok(await page.isVisible('#sALines') && await page.isVisible('#sSteps'), 'Playback tab');
+    await playbackFolds(page, ok);
     await page.evaluate(() => { closeModal(); openSettings('sync'); });
     ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'data' && !!document.querySelector('.pane.on #syncBox')), 'old Sync tab opens Data & sync');
     await page.evaluate(() => closeModal());
@@ -1867,9 +1868,9 @@ for (const dev of DEVICES) {
     ok(own.snd && own.snd[0] === 'oneTimer' && own.snd[1] === '-', 'the pick is saved on the line: ' + JSON.stringify(own.snd));
     ok(own.names.includes('oneTimer') && !own.names.includes('snap') && !/stickSave|pad|glove|blockerKick/.test(own.names.join(' ')), 'the line plays the pick, and None is silent: ' + own.names.join(' '));
     ok(own.vis && own.coachHidden, 'line sound shows in Pro, hidden in Coach');
-    await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sSnd'), 'Settings → Playback has Sounds');
+    await p.evaluate(() => openSettings('play')); await openFold(p, 'sound'); ok(await p.isVisible('#sSnd'), 'Settings → Playback has Sounds');
     ok(await p.locator('.sndboard li').count() >= 22, 'the sound board lists every hockey sound');
-    await p.click('[data-act=soundOne][data-v="14"]'); ok(await p.evaluate(() => document.querySelectorAll('.sndboard li.on').length === 1), '▶︎ plays one sound');
+    await p.click('.sndlist>summary'); await p.click('[data-act=soundOne][data-v="14"]'); ok(await p.evaluate(() => document.querySelectorAll('.sndboard li.on').length === 1), '▶︎ plays one sound');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });
@@ -1930,7 +1931,7 @@ for (const dev of DEVICES) {
       const a = playerLabel(pl[0]), t = `${a} shoots. X9 waits.`; const out = { a, name: voPlayers(t, 'name'), num: voPlayers(t, 'num'), both: voPlayers(t, 'numName'), as: voPlayers(t, 'label') };
       G.settings.roster = JSON.parse(keep); pl.forEach((o, i) => { o.rid = rids[i]; }); return out; });
     ok(say.name === 'Jake shoots. X9 waits.' && say.num === 'number 17 shoots. X9 waits.' && say.both === '17 Jake shoots. X9 waits.' && say.as === `${say.a} shoots. X9 waits.`, 'say players as name / number / both / as written: ' + JSON.stringify(say));
-    await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sVoice'), 'Settings → Playback has Read aloud');
+    await p.evaluate(() => openSettings('play')); await openFold(p, 'voice'); ok(await p.isVisible('#sVoice'), 'Settings → Playback has Read aloud');
     await p.click('#voSex [data-v=m]');
     const m = await p.evaluate(() => ({ opts: [...document.querySelectorAll('#sVoiceName option')].map(o => o.textContent), last: __say[__say.length - 1] }));
     ok(m.opts.length === 1 && m.opts[0].startsWith('♂ Daniel') && /^Daniel: /.test(m.last), '♂ Male lists only Kurt’s male pick (Daniel), Samantha by default: ' + m.opts.join(' | ') + ' / ' + m.last);

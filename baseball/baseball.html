@@ -3451,6 +3451,19 @@ function openPlanMenu(){
 #menuFly button:hover,#menuFly button:focus-visible{background:#f1f5f9}
 #menuFly .mttl{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748b;padding:6px 12px 2px;text-transform:uppercase}
 .mset{display:contents}
+/* Safari counts a picker's longest choice as page width, so Settings scrolled sideways: keep it inside the picker. */
+.mgrid :is(select,input){min-width:0}.mgrid select{contain:paint}
+.sfold{border:1px solid var(--line,#e2e8f0);border-radius:12px;margin:8px 0;background:#fff}
+.sfold>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;box-sizing:border-box;cursor:pointer;list-style:none;border-radius:12px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sfold>summary::-webkit-details-marker,.sndlist>summary::-webkit-details-marker{display:none}
+.sfold>summary b{font-size:15px;white-space:nowrap}
+.sfold .sfv{margin-left:auto;min-width:0;text-align:right;font-size:13.5px;color:#475569}
+.sfold>summary::after,.sndlist>summary::after{content:'›';flex:none;color:#94a3b8;font-size:20px;line-height:1;transition:transform .15s}
+.sfold[open]>summary::after,.sndlist[open]>summary::after{transform:rotate(90deg)}
+.sfold>summary:focus-visible,.sndlist>summary:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+@media (hover:hover){.sfold>summary:hover{background:#f8fafc}}
+@media (max-width:430px){.sfold>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;min-height:56px;align-content:center}.sfold .sfv{grid-area:2/1;margin:0;text-align:left}.sfold>summary::after{grid-area:1/2/3/3}}
+.sfin{padding:2px 12px 10px;border-top:1px solid #eef2f7}
 @media (min-width:600px){#menu .mset{display:none}}
 @media (max-width:599px){#btnSettings{display:none}
  .stabs{display:grid;grid-template-columns:repeat(3,1fr)}.stabs button{flex-direction:row;justify-content:center;gap:5px;padding:8px 2px}.stabs button span{font-size:15px}}
@@ -3518,6 +3531,23 @@ const looks3=()=>window.V3&&V3.looks?V3.looks():[];
 const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,'Look'],['play','▶️','Playback'],['data','💾','Data & sync'],['ai','✨','AI key'],['lock','🔒','Lock']];
 // Tabs that became sections of another tab (Settings went from 7 tabs to 6 in v2026.12.19.x): tab, then the section to scroll to.
 const STAB_ALIAS={center:['rink','centerSec'],sync:['data','syncSec']};
+/* Settings → Playback: each section is one line, closed at first, with its current choice beside the name.
+   foldH() draws one; foldVal[id]() returns the text on its line (sound.js and voice.js add their own) and
+   foldSync() writes them again. The browser's own <details>, so keyboard and screen readers work. A section
+   the coach opened stays open until the app is reloaded (foldOpen), so Settings can be closed to look at the rink. */
+const foldVal={}, foldOpen=new Set();
+const foldH=(id,name,body,feat='')=>`<details class="sfold" data-fold="${id}"${feat?` data-feat="${feat}"`:''}${foldOpen.has(id)?' open':''}><summary><b>${name}</b><span class="sfv"></span></summary><div class="sfin">${body}</div></details>`;
+function foldSync(){ document.querySelectorAll('#modal .sfold').forEach(d=>{ const f=foldVal[d.dataset.fold]; d.querySelector('.sfv').textContent=f?f():''; }); }
+document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('.sfold')) foldOpen[d.open?'add':'delete'](d.dataset.fold); },true);
+// Opening a section near the bottom (always, on a phone) brings it up, so what it holds can be seen.
+modal.addEventListener('click',e=>{ const s=e.target.closest('.sfold>summary,.sndlist>summary'); if(s) setTimeout(()=>{ const d=s.parentElement, b=d.closest('.sbody'); if(!b||!d.open) return;
+  const r=d.getBoundingClientRect(), v=b.getBoundingClientRect(); if(r.bottom>v.bottom) b.scrollTop+=r.top-v.top-4; },0); });
+modal.addEventListener('input',foldSync); modal.addEventListener('change',foldSync);
+const foldPick=id=>{ const s=$(id), o=s&&s.options&&s.options[s.selectedIndex]; return o?o.text.split(' (')[0]:''; }; // the picked option, without its (explanation)
+const joinDot=a=>a.filter(Boolean).join(' · ');
+foldVal.lines=()=>{ const h=$('#sHlStyle'), hl=h&&getComputedStyle(h.parentElement).display!=='none'; // Highlight is hidden in Rookie
+  return joinDot([{all:'All lines',current:'This step’s lines',hide:'Lines hidden'}[$('#sALines').value],hl&&(h.value==='off'?'No highlight':h.value==='ring'?'Ring':foldPick('#sHlStyle'))]); };
+foldVal.v3=()=>joinDot([foldPick('#sLook3d')||foldPick('#sQ3d')+' quality',$('#sName3d')&&($('#sName3d').value==='pill'?'One-line pill':'White tag')]);
 function setTab(id){ if(STAB_ALIAS[id]) id=STAB_ALIAS[id][0]; G.lastTab=id; try{ localStorage.setItem(DBNAME+'.tab',id); }catch(e){}
   document.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.tab===id)); const b=$('.sbody'); if(b) b.scrollTop=0; }
 function openSettings(tab){
@@ -3543,13 +3573,13 @@ function openSettings(tab){
   <p class="note" style="margin-top:2px">Plans panel is for wide screens (Mac, iPad held sideways), where the plans sit beside the ${TERM.surface}. Hide or show them with the ${SIDE_ICON} button or <b>⌘\</b> (Ctrl+\ on Windows).</p>
   <h4 id="centerSec">${TERM.Center}</h4><p class="note" style="margin-top:0">Tip: ${TERM.centerTip} to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
   <div class="pane" data-tab="play"><p class="note" style="margin-top:0">How drills look while they play, in Run practice and in 🎬 Video.</p>
-  <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
+  ${foldH('lines','〰️ Lines and highlight',`<label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label>
   <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>${TERM.moveLines}</span><select id="sALines"><option value="all">Show all lines</option><option value="current">Only this step’s lines</option><option value="hide">Hide lines</option></select>
    <div data-feat="hl" style="display:contents"><span>Highlight</span><select id="sHlStyle">${HL_STYLES.map(([v,n])=>`<option value="${v}"${hlStyle()===v?' selected':''}>${n}</option>`).join('')}</select></div></div>
   <p class="note" data-feat="hl" style="margin-top:4px">Highlight: the player with the ${TERM.ball}. Ring marks who has the ${TERM.ball} and who the next pass goes to. Pressure shows how close the nearest opponent is. Spotlight fades everyone else.</p>
-  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>
-  ${document.querySelector('#camSeg [data-v="3d"]')?`<div data-feat="v3"><h4>🧊 3D view</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
+  <p class="note" style="margin-top:4px">Lines come back when you press ⏮ or start editing.</p>`)}
+  ${document.querySelector('#camSeg [data-v="3d"]')?foldH('v3','🧊 3D view',`<div class="mgrid" style="grid-template-columns:auto 1fr">
    ${looks3().length>1?`<span>Players</span><select id="sLook3d">${looks3().map(l=>`<option value="${l}">${V3_LOOK_TEXT[V3.ownFigure&&l==='lifelike'?'sport':l]}</option>`).join('')}</select>`:'<input type="hidden" id="sLook3d">'}
    ${window.V3&&V3.who?`<span>Who is playing</span><select id="sWho3d">${V3.who.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('')}</select>`:''}
    ${V3.official&&KIND.drop?`<span>Faceoff official</span><select id="sFoStance"><option value="usa">USA Hockey: chest up, out and down from the hip</option><option value="nhl">NHL: low and wide, arm straight out</option></select>`:''}
@@ -3558,7 +3588,7 @@ function openSettings(tab){
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
    ${looks3().length>1?`<span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select>`:''}</div>
   ${looks3().length>1?'<p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>':''}
-  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p></div>`:''}</div>
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p>`,'v3'):''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -3581,6 +3611,7 @@ function openSettings(tab){
   if($('#sAw')) ['#sAw','#sBw','#sAc2','#sBc2'].forEach(id=>{ $(id).addEventListener('input',e=>{ if(e.target.type==='color') e.target.dataset.set=1; upd(); }); });
   renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox(); renderAiBox();
   for(const f of G.hooks.settings) f();
+  foldSync();
 }
 const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
 function colorRowH(k,label,cur,teamOpt){
@@ -10650,6 +10681,8 @@ const sndCss=document.createElement('style'); sndCss.textContent=`
 @media (max-width:520px){#btnSound .lb{display:none}}
 .sndrow{display:flex;align-items:center;gap:10px;margin:8px 0}.sndrow input[type=range]{flex:1;min-width:0}
 .sndcats label{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+#sndNow{font-size:13.5px;color:#475569;min-width:0}
+.sndlist{margin:8px 0}.sndlist>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;color:#1d4ed8;border-radius:8px}.sndlist>summary small{margin-left:auto;color:#64748b;font-weight:400}
 .sndboard{list-style:none;margin:6px 0;padding:0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}
 .sndboard li{display:flex;align-items:center;gap:8px;padding:2px 8px 2px 4px;border-top:1px solid #eef2f7;font-size:14px}.sndboard li:first-child{border-top:0}
 .sndboard li.on{background:#e0f2fe}.sndboard button{border:0;background:none;min-width:40px;height:40px;font-size:16px;border-radius:8px}
@@ -10680,25 +10713,25 @@ function sndDemo(){ if(SND_PACK.demo) return SND_PACK.demo; const seen=new Set()
 let sndDemoRun=0;
 function sndPlayDemo(i){ const it=sndDemo()[i]; if(!it) return 0; const was=G.settings.sound, mute=G.settings.soundMute; G.settings.sound=true; G.settings.soundMute={}; sndUnlock(); let end=0;
   for(const [n,dt] of it[1]){ if(SND_SAY[n]){ sndSpeak(n); end=Math.max(end,1.2); continue; } sndPlay(n,dt+0.001); end=Math.max(end,dt+(/Blast|Trill|post|glide|Tweet|blocker|doink|slide|grounder|bank/i.test(n)?1.1:/buzzer/.test(n)?1.7:/goalS|cheer/.test(n)?3.2:/goal/.test(n)?1.1:0.5)); }
-  G.settings.sound=was; G.settings.soundMute=mute; document.querySelectorAll('.sndboard li').forEach((li,j)=>li.classList.toggle('on',j===i)); return end; }
+  G.settings.sound=was; G.settings.soundMute=mute; document.querySelectorAll('.sndboard li').forEach((li,j)=>li.classList.toggle('on',j===i)); const now=$('#sndNow'); if(now) now.textContent=it[0]; return end; }
 ACT.soundOne=b=>{ sndDemoRun++; sndPlayDemo(+b.dataset.v); };
 ACT.soundTest=()=>{ const run=++sndDemoRun, n=sndDemo().length; let i=0;
-  const next=()=>{ if(run!==sndDemoRun||i>=n||!$('.sndboard')){ document.querySelectorAll('.sndboard li').forEach(li=>li.classList.remove('on')); return; }
-    const li=document.querySelectorAll('.sndboard li')[i]; if(li) li.scrollIntoView({block:'nearest'}); const d=sndPlayDemo(i++); setTimeout(next,(d+0.45)*1000); }; next(); };
+  const next=()=>{ if(run!==sndDemoRun||i>=n||!$('.sndboard')){ document.querySelectorAll('.sndboard li').forEach(li=>li.classList.remove('on')); const now=$('#sndNow'); if(now&&run===sndDemoRun) now.textContent=''; return; }
+    const li=document.querySelectorAll('.sndboard li')[i]; if(li&&li.closest('details').open) li.scrollIntoView({block:'nearest'}); const d=sndPlayDemo(i++); setTimeout(next,(d+0.45)*1000); }; next(); };
 
 /* ---------------- Settings → Playback ---------------- */
-function sndSyncPane(){ const c=$('#sSnd'); if(c) c.checked=soundOn(); }
+function sndSyncPane(){ const c=$('#sSnd'); if(c) c.checked=soundOn(); foldSync(); }
+foldVal.sound=()=>soundOn()?`On · ${Math.round(sndVol()*100)}%`:'Off';
 G.hooks.settings.push(()=>{
   const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sSnd')) return; const mute=G.settings.soundMute||{};
-  p.insertAdjacentHTML('beforeend',`<div data-feat="sound"><h4>🔊 Sounds</h4>
-  <label class="chk"><input type="checkbox" id="sSnd"> Play sounds while a drill plays</label>
+  p.insertAdjacentHTML('beforeend',foldH('sound','🔊 Sounds',`<label class="chk"><input type="checkbox" id="sSnd"> Play sounds while a drill plays</label>
   <div class="sndrow"><span>🔈</span><input type="range" id="sSndVol" min="0" max="100" step="5" aria-label="Volume"><span>🔊</span></div>
   ${SND_PACK.bats?`<div class="mgrid" style="grid-template-columns:auto 1fr"><span>Bat</span><select id="sSndBat">${SND_PACK.bats.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></div>`:''}
   ${SND_PACK.whistles?`<div class="mgrid" style="grid-template-columns:auto 1fr"><span>Start whistle</span><select id="sSndWh">${SND_PACK.whistles.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select></div>`:''}
   <div class="sndcats">${sndPackCats().map(c=>`<label><input type="checkbox" data-scat="${c}"${mute[c]?'':' checked'}> ${SND_CAT_NAMES[c]}</label>`).join('')}</div>
-  <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="soundTest">▶︎ Hear them all</button></div>
-  <ol class="sndboard">${sndDemo().map(([l],i)=>`<li><button data-act="soundOne" data-v="${i}" aria-label="Play ${esc(l)}">▶︎</button><b>${i+1}</b><span>${esc(l)}</span></li>`).join('')}</ol>
-  <p class="note" style="margin-top:4px">Off at first on every device. The 🔊 button on the play bar turns them on and off. Each line picks its own sound${SND_HOCKEY?': a pass over 60 ft is a hard pass, a pass over a player is a saucer, the shot’s distance picks wrist, snap or slap, a goalie where the shot ends makes a save, and a rebound that ends at the boards bangs them':''}. ${SND_SAY[SND_PACK.start]?(SPORT.id==='baseball'?'The umpire’s calls use':'“Set… hut!” uses')+' this device’s voice and '+(SPORT.id==='baseball'?'are':'is')+' left out of 🎬 videos; the other sounds are in videos too.':'Sounds are in 🎬 videos too.'}</p></div>`);
+  <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="soundTest">▶︎ Hear them all</button><span id="sndNow" aria-live="polite"></span></div>
+  <details class="sndlist"><summary><span>Listen to each sound</span><small>${sndDemo().length}</small></summary><ol class="sndboard">${sndDemo().map(([l],i)=>`<li><button data-act="soundOne" data-v="${i}" aria-label="Play ${esc(l)}">▶︎</button><b>${i+1}</b><span>${esc(l)}</span></li>`).join('')}</ol></details>
+  <p class="note" style="margin-top:4px">Off at first on every device. The 🔊 button on the play bar turns them on and off. Each line picks its own sound${SND_HOCKEY?': a pass over 60 ft is a hard pass, a pass over a player is a saucer, the shot’s distance picks wrist, snap or slap, a goalie where the shot ends makes a save, and a rebound that ends at the boards bangs them':''}. ${SND_SAY[SND_PACK.start]?(SPORT.id==='baseball'?'The umpire’s calls use':'“Set… hut!” uses')+' this device’s voice and '+(SPORT.id==='baseball'?'are':'is')+' left out of 🎬 videos; the other sounds are in videos too.':'Sounds are in 🎬 videos too.'}</p>`,'sound'));
   const v=$('#sSndVol'); v.value=String(Math.round(sndVol()*100)); sndSyncPane();
   $('#sSnd').addEventListener('change',e=>{ if(!!e.target.checked!==soundOn()) ACT.soundTog(); });
   v.addEventListener('input',()=>{ G.settings.soundVol=(+v.value)/100; if(sndMaster) sndMaster.gain.value=sndVol()*0.9; });
@@ -10939,21 +10972,22 @@ ACT.voiceTog=()=>{ G.settings.voice=!voiceOn(); saveSettings(); voRenderBtn(); v
   else { voStop(); toast('🗣 Read aloud off'); } };
 
 /* ---------------- Settings → Playback ---------------- */
-function voSyncPane(){ const c=$('#sVoice'); if(c) c.checked=voiceOn(); }
+function voSyncPane(){ const c=$('#sVoice'); if(c) c.checked=voiceOn(); foldSync(); }
+foldVal.voice=()=>{ if(!voiceOn()) return 'Off'; const s=$('#sVoiceName'), o=s&&s.options[s.selectedIndex]; return joinDot(['On',o&&o.text.split(' · ')[0]]); };
 const VO_SYM={f:'♀ ',m:'♂ ','':''};
 function voFillPicker(){ const s=$('#sVoiceName'); if(!s) return; const cur=G.settings.voiceName||'', list=voList.filter(voFits), t=voType();
   const sel=voVoice(); s.innerHTML=list.map(v=>`<option value="${esc(v.voiceURI)}"${sel&&v.voiceURI===sel.voiceURI?' selected':''}>${VO_SYM[voPick(v)?voPick(v)[1]:voSex(v)]}${voPick(v)?esc(voPick(v)[0]):esc(v.name.replace(/\s*\(.*?\)\s*$/,''))+(v.lang?` · ${esc(v.lang)}`:'')}</option>`).join('')||'<option value="">This device’s voice</option>';
   const seg=document.querySelectorAll('#voSex button'); seg.forEach(b=>{ const on=b.dataset.v===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   const any=voAll.some(v=>voPick(v)), google=voList.some(v=>/^google/i.test(v.name)), c=$('#voSexN');
-  if(c) c.textContent=!any?'This device doesn’t have the picked voices, so its own best voices are listed.':google?'Google voices are in Chrome only and need internet; the others work offline.':''; }
+  if(c) c.textContent=!any?'This device doesn’t have the picked voices, so its own best voices are listed.':google?'Google voices are in Chrome only and need internet; the others work offline.':'';
+  foldSync(); }
 ACT.voiceSex=b=>{ G.settings.voiceSex=b.dataset.v; const v=voList.find(x=>x.voiceURI===G.settings.voiceName); if(v&&!voFits(v)) G.settings.voiceName=''; saveSettings(); voFillPicker(); ACT.voiceHear(); };
 ACT.voiceHear=()=>{ const d=G.drill||{}, cap=Object.values(d.captions||{})[0];
   const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}\n${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
   const t2=voPlayers(t); voSay(t2.length>260?t2.slice(0,t2.lastIndexOf(' ',260))+'.':t2,{flush:true}); };
 G.hooks.settings.push(()=>{
   const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sVoice')||!voSS()) return;
-  const html=`<div data-feat="voice" id="voPane"><h4>🗣 Read aloud</h4>
-  <label class="chk"><input type="checkbox" id="sVoice"> Read the drill aloud when it plays</label>
+  const html=foldH('voice','🗣 Read aloud',`<label class="chk"><input type="checkbox" id="sVoice"> Read the drill aloud when it plays</label>
   <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Read</span><select id="sVoiceWhat"><option value="both">Notes + step captions</option><option value="notes">Notes only</option><option value="steps">Step captions only</option></select>
    <span>Players</span><select id="sVoiceSay" aria-label="Say players as">${VO_SAY.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select>
@@ -10964,7 +10998,7 @@ G.hooks.settings.push(()=>{
   <p class="note" style="margin-top:4px"><a href="/tools/voices/" target="_blank" rel="noopener">🎧 Hear every voice on this device</a> and pick more for this list.</p>
   <p class="note" style="margin-top:6px">Players: notes and captions that say F1 or D2 read that player’s jersey number or name from your roster instead (⚙︎ Settings → Teams). A player with no number or name keeps F1.</p>
   <p class="note" style="margin-top:6px">🎙 Your own voice: open a drill and tap 🎙 Record under its Notes. That drill then plays your recording instead.</p>
-  <p class="note" style="margin-top:4px">Uses this device’s own voices: no internet, no key, no cost. ⏸ Pause pauses it, ⏮ stops it. ⟲ Loop reads it once, not every time round. Clearer copies: download the Enhanced version of a voice on iPhone and iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content; it is used here automatically. Not in 🎬 videos.</p></div>`;
+  <p class="note" style="margin-top:4px">Uses this device’s own voices: no internet, no key, no cost. ⏸ Pause pauses it, ⏮ stops it. ⟲ Loop reads it once, not every time round. Clearer copies: download the Enhanced version of a voice on iPhone and iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content; it is used here automatically. Not in 🎬 videos.</p>`,'voice');
   const snd=$('#sSnd'); const anchor=snd&&snd.closest('[data-feat="sound"]'); if(anchor) anchor.insertAdjacentHTML('afterend',html); else p.insertAdjacentHTML('beforeend',html);
   voFillPicker(); voSyncPane();
   const w=$('#sVoiceWhat'), r=$('#sVoiceRate'), ro=$('#sVoiceRateOut'), n=$('#sVoiceName');
