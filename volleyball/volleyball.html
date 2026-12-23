@@ -362,7 +362,7 @@ const G = {};
 // The court drawing is in markup.js and the volleyball-only controls are in ui.js.
 
 /* ================= sport pack: volleyball ================= */
-const APP_VERSION='2026.12.22.18';
+const APP_VERSION='2026.12.22.21';
 // id names the saved data (IndexedDB 'volleyballPlanner', localStorage 'volleyballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // The drawing is 24 × 13 meters, 200 units long (the length every planner uses), so M units per
@@ -3504,6 +3504,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.21',items:()=>[
+    '🗣 Read aloud can say players by jersey number or name: ⚙︎ Settings → Playback → Players. When the notes say F1, the voice can say “number 17”, “Jake”, “F1 Jake”, “17 Jake”, or whatever your player labels show, from the roster. A player with no number or name still reads as F1.']},
   {v:'2026.12.22.20',only:'hockey',items:()=>[
     '🦓 The Referee and Linesman have new icons under People and on the flat rink: a helmet, a half shield and stripes, with orange armbands on the referee. Drills you already saved show them by themselves.']},
   {v:'2026.12.22.19',only:'hockey',items:()=>[
@@ -10271,6 +10273,35 @@ function voRenderRec(){ const notes=$('#dNotes'); if(!notes||!G.drill) return; l
     :`<div class="vorec"><button class="sm edit-only" data-act="voRec">🎙 Record the description in your voice</button></div>`; }
 G.hooks.drawer.push(voRenderRec);
 
+/* ---------------- saying players: F1, a number or a name ---------------- */
+// Notes and captions name players the way they're drawn (F1, D2, X3). Settings → Playback → Say
+// players as swaps each of those for what the roster knows about that player on this drill:
+//   label     as written (F1)                 labels   the same as the player labels (Settings → Teams)
+//   num       "number 12"                     name     "Jake"
+//   labelName "F1 Jake"                       numName  "12 Jake"
+// A player with no number or name in the roster (or not linked to one) keeps F1. Labels with a digit
+// (F1) and all-capital labels of 2 to 4 letters (LW, QB, CB) are swapped; a one-letter label (C, G)
+// is left alone, since it's too likely to be an ordinary letter or word. A label two players share
+// (F1 on both teams) is left alone too, since we can't tell which one the coach meant.
+const VO_SAY=[['label','As written: F1'],['labels','Like player labels'],['num','Number: 17'],['name','Name: Jake'],['labelName','F1 Jake'],['numName','17 Jake']];
+const voSayMode=()=>VO_SAY.some(([k])=>k===G.settings.voiceSay)?G.settings.voiceSay:'label';
+const voFirstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const voSpaced=t=>String(t).replace(/(\d)([A-Za-z])/g,'$1 $2').replace(/([A-Za-z])(\d)/g,'$1 $2');
+function voPlayerWords(o,mode){ const lab=playerLabel(o), r=rosterOf(o), num=r&&r.num?String(r.num):'', nm=voFirstName(r&&r.name);
+  switch(mode){
+    case 'labels': { const il=innerLabel(o); return (il===lab?lab:(num&&il===num?'number '+num:voSpaced(il)))+(showName()&&nm?' '+nm:''); }
+    case 'num': return num?'number '+num:lab;
+    case 'name': return nm||lab;
+    case 'labelName': return nm?`${lab} ${nm}`:lab;
+    case 'numName': return num&&nm?`${num} ${nm}`:num?'number '+num:nm||lab;
+    default: return lab; } }
+function voPlayers(text,mode=voSayMode()){ if(mode==='label'||!G.drill) return text;
+  const map=new Map(), dup=new Set();
+  for(const o of G.drill.objects||[]){ if(o.type!=='player') continue; const lab=playerLabel(o); if(!/\d/.test(lab)&&!/^[A-Z]{2,4}$/.test(lab)) continue; if(map.has(lab)) dup.add(lab); else map.set(lab,o); }
+  for(const d of dup) map.delete(d); if(!map.size) return text;
+  const keys=[...map.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  return String(text).replace(new RegExp(`(?<![A-Za-z0-9])(${keys.join('|')})(?![A-Za-z0-9])`,'g'),k=>{ const w=voPlayerWords(map.get(k),mode); return w===k?k:w; }); }
+
 /* ---------------- following the animation ---------------- */
 // voRun: the run being read (G.A object) and which steps' captions were already said in it,
 // so ⟲ Loop doesn't read them again. ⏮ (animReset) makes a fresh G.A, so Play reads from the top.
@@ -10285,9 +10316,9 @@ function voOnFrame(){
     if(voMine()){ voRun.mine=true; voPlayMine(); return; } // 🎙 the coach's own recording instead of the device voice
     const w=voWhat(); let t='';
     if(w!=='steps'){ const notes=String(G.drill.notes||'').trim(); t=(G.drill.name||'')+'\n'+notes; }
-    voSay(t||' '); } // ' ' still opens speech on iOS when there is nothing to read yet
+    voSay(voPlayers(t)||' '); } // ' ' still opens speech on iOS when there is nothing to read yet
   if(voRun.mine) return;
-  if(A.si!==voLastSi){ voLastSi=A.si; if(voWhat()!=='notes'&&!voRun.said.has(A.si)){ voRun.said.add(A.si); const c=voStepText(A,A.si); if(c) voSay((A.steps.length>1?`Step ${A.si+1}. `:'')+c); } }
+  if(A.si!==voLastSi){ voLastSi=A.si; if(voWhat()!=='notes'&&!voRun.said.has(A.si)){ voRun.said.add(A.si); const c=voStepText(A,A.si); if(c) voSay((A.steps.length>1?`Step ${A.si+1}. `:'')+voPlayers(c)); } }
 }
 G.hooks.frame.push(voOnFrame);
 // anim.js calls these: pause holds the voice where it is, ⏮ / a new drill stops it.
@@ -10330,23 +10361,26 @@ function voFillPicker(){ const s=$('#sVoiceName'); if(!s) return; const cur=G.se
 ACT.voiceSex=b=>{ G.settings.voiceSex=b.dataset.v; const v=voList.find(x=>x.voiceURI===G.settings.voiceName); if(v&&!voFits(v)) G.settings.voiceName=''; saveSettings(); voFillPicker(); ACT.voiceHear(); };
 ACT.voiceHear=()=>{ const d=G.drill||{}, cap=Object.values(d.captions||{})[0];
   const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}\n${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
-  voSay(t.length>260?t.slice(0,t.lastIndexOf(' ',260))+'.':t,{flush:true}); };
+  const t2=voPlayers(t); voSay(t2.length>260?t2.slice(0,t2.lastIndexOf(' ',260))+'.':t2,{flush:true}); };
 G.hooks.settings.push(()=>{
   const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sVoice')||!voSS()) return;
   const html=`<div data-feat="voice" id="voPane"><h4>🗣 Read aloud</h4>
   <label class="chk"><input type="checkbox" id="sVoice"> Read the drill aloud when it plays</label>
   <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Read</span><select id="sVoiceWhat"><option value="both">Notes + step captions</option><option value="notes">Notes only</option><option value="steps">Step captions only</option></select>
+   <span>Players</span><select id="sVoiceSay" aria-label="Say players as">${VO_SAY.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select>
    <div class="voseg" id="voSex" role="group" aria-label="Voice type"><button data-act="voiceSex" data-v="">Any voice</button><button data-act="voiceSex" data-v="f">♀ Female</button><button data-act="voiceSex" data-v="m">♂ Male</button></div>
    <span>Voice</span><select id="sVoiceName"></select></div>
   <div class="vorow"><span>Speed</span><input type="range" id="sVoiceRate" min="0.6" max="1.6" step="0.1" aria-label="Speaking speed"><output id="sVoiceRateOut"></output></div>
   <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn" data-act="voiceHear">▶︎ Hear it</button></div><p class="note" id="voSexN" style="margin:2px 0 0"></p>
   <p class="note" style="margin-top:4px"><a href="/tools/voices/" target="_blank" rel="noopener">🎧 Hear every voice on this device</a> and pick more for this list.</p>
+  <p class="note" style="margin-top:6px">Players: notes and captions that say F1 or D2 read that player’s jersey number or name from your roster instead (⚙︎ Settings → Teams). A player with no number or name keeps F1.</p>
   <p class="note" style="margin-top:6px">🎙 Your own voice: open a drill and tap 🎙 Record under its Notes. That drill then plays your recording instead.</p>
   <p class="note" style="margin-top:4px">Uses this device’s own voices: no internet, no key, no cost. ⏸ Pause pauses it, ⏮ stops it. ⟲ Loop reads it once, not every time round. Clearer copies: download the Enhanced version of a voice on iPhone and iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content; it is used here automatically. Not in 🎬 videos.</p></div>`;
   const snd=$('#sSnd'); const anchor=snd&&snd.closest('[data-feat="sound"]'); if(anchor) anchor.insertAdjacentHTML('afterend',html); else p.insertAdjacentHTML('beforeend',html);
   voFillPicker(); voSyncPane();
   const w=$('#sVoiceWhat'), r=$('#sVoiceRate'), ro=$('#sVoiceRateOut'), n=$('#sVoiceName');
+  const sy=$('#sVoiceSay'); sy.value=voSayMode(); sy.addEventListener('change',()=>{ G.settings.voiceSay=sy.value; saveSettings(); ACT.voiceHear(); });
   w.value=voWhat(); r.value=String(voRate()); ro.textContent=voRate().toFixed(1)+'×';
   $('#sVoice').addEventListener('change',e=>{ if(!!e.target.checked!==voiceOn()) ACT.voiceTog(); });
   w.addEventListener('change',()=>{ G.settings.voiceWhat=w.value; saveSettings(); });

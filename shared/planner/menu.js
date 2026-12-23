@@ -366,6 +366,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.21',items:()=>[
+    '🗣 Read aloud can say players by jersey number or name: ⚙︎ Settings → Playback → Players. When the notes say F1, the voice can say “number 17”, “Jake”, “F1 Jake”, “17 Jake”, or whatever your player labels show, from the roster. A player with no number or name still reads as F1.']},
   {v:'2026.12.22.20',only:'hockey',items:()=>[
     '🦓 The Referee and Linesman have new icons under People and on the flat rink: a helmet, a half shield and stripes, with orange armbands on the referee. Drills you already saved show them by themselves.']},
   {v:'2026.12.22.19',only:'hockey',items:()=>[
