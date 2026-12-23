@@ -5,7 +5,7 @@ import { isLineTool } from './constants.js';
 import { attachedPts, commit, finishDrawing, makeObj, pasteAt, pushUndo, snap, snapPt } from './edit.js';
 import { getView } from 'sport/markup.js';
 import { closeMenu, openSettings } from './menu.js';
-import { applyView, baseVB, isStraight, refresh, renderCtx, renderLines, renderObjects, renderTools, renderUI } from './render.js';
+import { applyView, baseVB, isStraight, openMore, refresh, renderCtx, renderLines, renderObjects, renderTools, renderUI } from './render.js';
 import { KIND, SPORT, TERM } from 'sport/sport.js';
 import { board, canEdit, ctxEl, getSel, inMulti, lineById, objById, objLayer, world } from './state.js';
 import { save, touch } from './storage.js';
@@ -71,8 +71,11 @@ board.addEventListener('pointerdown',e=>{
     // Double-click / double-tap a text box to type in place (the editor opens on pointerup,
     // because iPhone/iPad only show the keyboard for a focus made when the finger lifts).
     if(o.type==='text'&&G.tool==='select'){ const now=Date.now(); if(G.lastTextTap&&G.lastTextTap.id===o.id&&now-G.lastTextTap.t<450){ G.lastTextTap=null; G.textEditId=o.id; } else G.lastTextTap={id:o.id,t:now}; }
+    // Double-click / double-tap a player to open their ⋯ More (name, number). It opens on pointerup, so a drag still drags.
+    // Also with the Player tool, right after placing one: that tap switches back to Select.
+    let dbl=false; if(o.type==='player'&&(G.tool==='select'||G.tool==='player')){ const now=Date.now(); dbl=!!G.lastPlayerTap&&G.lastPlayerTap.id===o.id&&now-G.lastPlayerTap.t<450; G.lastPlayerTap=dbl?null:{id:o.id,t:now}; }
     G.selection=G.tool==='select'?{kind:'obj',id:o.id}:null;
-    G.drag={type:'obj',id:o.id,start:p,orig:{x:o.x,y:o.y},attached:attachedPts(o),snap:snap(),moved:false};
+    G.drag={type:'obj',id:o.id,dbl,cx:e.clientX,cy:e.clientY,start:p,orig:{x:o.x,y:o.y},attached:attachedPts(o),snap:snap(),moved:false};
     renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); return; } }
   if(G.tool==='select'&&!(tgt&&tgt.dataset.lid)){
     const now=Date.now(), cs=SPORT.centerSpot, onCenter=Math.hypot(p.x-cs.x,p.y-cs.y)<=cs.r;
@@ -101,7 +104,7 @@ board.addEventListener('pointermove',e=>{
   }
   if(G.drag.type==='marq'){ if(dist(p,G.drag.start)>1){ G.drag.moved=true; G.drag.cur=p; renderUI(); } return; }
   const dx=p.x-G.drag.start.x, dy=p.y-G.drag.start.y;
-  if(!G.drag.moved&&Math.hypot(dx,dy)<0.4) return;
+  if(!G.drag.moved&&(Math.hypot(dx,dy)<0.4||(G.drag.dbl&&Math.hypot(e.clientX-G.drag.cx,e.clientY-G.drag.cy)<8))) return; // a finger slips a little on a double-tap
   if(!G.drag.moved){ G.drag.moved=true; if(G.drag.snap) pushUndo(G.drag.snap); }
   if(G.drag.type==='obj'){ const o=objById(G.drag.id); if(!o) return; o.x=R1(G.drag.orig.x+dx); o.y=R1(G.drag.orig.y+dy); for(const a of G.drag.attached) a.l.points[a.i]={x:o.x,y:o.y}; if(G.drag.attached.length) renderLines(); renderObjects(); renderUI(); }
   else if(G.drag.type==='pt'){ const l=lineById(G.drag.lid); if(!l) return;
@@ -121,6 +124,7 @@ export function endDrag(e){
   if(G.textEditId){ const id=G.textEditId; G.textEditId=null; const dr=G.drag; G.drag=null; if(!(dr&&dr.moved)&&e.type!=='pointercancel'){ const o=objById(id); if(o){ refresh(); editTextInPlace(o); } return; } if(dr&&dr.moved) commit(); return; }
   if(!G.drag) return; const d=G.drag; G.drag=null;
   const p=e.type==='pointercancel'?(d.last||d.start):toWorld(e);
+  if(d.dbl&&!d.moved){ if(e.type!=='pointercancel') openMore(d.id); return; }
   if(d.type==='draw'){
     if(!G.drawing) return;
     if(d.moved){ if(isStraight()){ finishDrawing(false); return; } G.drawing.points.push({x:p.x,y:p.y}); finishDrawing(true); return; }

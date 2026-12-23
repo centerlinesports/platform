@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
 import { sidePanel, playsFromPractice } from '../../shared/planner/tests/side-panel.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
+import { playerMore } from '../../shared/planner/tests/player-more.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the hockey/ folder
@@ -944,6 +945,11 @@ for (const dev of DEVICES) {
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
   });
 
+  await test(D, '👆 Double-click a player opens ⋯ More, with the number to type', async () => {
+    await playerMore(page, dev.hasTouch, ok);
+    ok(page.errors.length === 0, page.errors.join('; '));
+  });
+
   await test(D, '╱ Line / Free: straight by drag or two taps, freehand as before', async () => {
     await lineShape(page, ok);
     ok(page.errors.length === 0, page.errors.join('; '));
@@ -1476,7 +1482,7 @@ for (const dev of DEVICES) {
     }
     await p.evaluate(() => { document.querySelector('sg-clip').v?.onerror(); }); ok(await p.evaluate(() => !!document.querySelector('sg-clip.flat .sgsvg')), 'flat figure when a clip fails');
     if (!SOURCE) { // the unbuilt modules have no offline worker
-      ok(await p.evaluate(async () => { for (let i = 0; i < 60; i++) { if ((await Promise.all(SIGNALS.map(s => caches.match(sgUrl(s.id))))).every(Boolean)) return true; await new Promise(r => setTimeout(r, 500)); } }), 'all clips are kept');
+      ok(await p.evaluate(async () => { for (let i = 0; i < 60; i++) { if ((await Promise.all(Object.keys(SIG_ARROWS).map(id => caches.match(sgUrl(id))))).every(Boolean)) return true; await new Promise(r => setTimeout(r, 500)); } }), 'all clips are kept');
       await ctx.setOffline(true); await p.reload(); await p.waitForFunction(() => typeof plan !== 'undefined' && plan && navigator.serviceWorker.controller);
       const off = await p.evaluate(async () => [document.title, await sgLoad('match').then(u => u.slice(0, 5))]); ok(off.join() === 'Hockey Officiating,blob:', 'opens and has the clips offline: ' + off);
     }
