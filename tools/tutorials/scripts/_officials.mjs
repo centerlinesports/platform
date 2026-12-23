@@ -6,6 +6,9 @@ export const officials = { sports: ['hockey'], page: 'officials', group: GROUP }
 // The call trainer shuffles its plays. Filming needs the same plays every time, so while the page's
 // __keepOrder is on, Math.random stays just under 1, which leaves a Fisher-Yates shuffle in order
 // (it still changes a little on each call, so new ids stay unique).
+// In ＋ New plan, open the section that holds a plan (hockey/src/offpick.js).
+export const showPlan = async (t, id) => { const s = await t.js(id => opkSec(OFFICIAL_PLANS.find(x => x.id === id)), id);
+  if (await t.js(s => document.querySelector(`#pp-${s}`).lastElementChild.hidden, s)) await t.tap(`#modal [data-act=planFold][data-v=${s}]`, { after: 0.4 }); };
 export const keepOrder = page => page.addInitScript(() => {
   let n = 0, s = 7; Math.random = () => window.__keepOrder ? 0.99 + (n++ % 1e5) * 1e-8 : ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 });

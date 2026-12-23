@@ -90,6 +90,13 @@ Object.assign(OF_ACTS,{
   'oc-fa1':aOut('A','Blue 3 came into the circle behind Linesman 1, so Linesman 2 calls it.','L2'),'oc-fa2':aOut('B','Red 2 is over the hash mark, in front of Linesman 1.','L1'),
   'oc-fa3':aFoul(['A','W',3],DLY,{by:'L2',say:'The second time on the same face-off. Linesman 2 stops it and tells the referee.'}),'oc-fa4':aFoul(['A','C',1],'interference',{by:'L1',say:'Blue’s center hits Red’s center before the drop. Linesman 1 tells the referee.'}),
   'oc-fa5':aOut('B'),'oc-fa6':{do:'warn',by:'L1',voice:'Blue, stick down.',head:'Say whose stick goes first',to:[166.2,64.5]},
-  'oc-fa7':aStop('L1',[osRED[1]],'The puck landed on a stick, so it was not a fair drop.'),'oc-fa8':aNone('Blue’s center played a live puck. The officials move with the play.')});
+  'oc-fa7':aStop('L1',[osRED[1]],'The puck landed on a stick, so it was not a fair drop.'),'oc-fa8':aNone('Blue’s center played a live puck. The officials move with the play.'),
+  // A player is hurt, which penalty ends, goal and assists (offcalls7.js). The arm goes up for a delayed penalty as in the plays above.
+  'oc-hu1':aNone('Red still has the puck and Blue 2 is not badly hurt. The nearest official keeps an eye on Blue 2 and blows it when Blue gets the puck.'),'oc-hu2':aStop('R',[osMID[0]],'Blue 2 may be badly hurt, so the first official to see it stops play at once.',{who:['A','F',2]}),
+  'oc-hu3':aStop('R',[osRED[0]],'Blue 2 is down and Red does not have the puck, so there is nothing to wait for.',{who:['A','F',2]}),'oc-hu4':aStop('L1',[osRED[1]],'Red 3 is bleeding, so play stops at once.',{who:['B','F',3]}),
+  'oc-pe1':aGoal('Goal first. At the penalty bench the referee sends Red 5 back out.'),'oc-pe2':aGoal('One goal, one minor. Red 5 comes out and Red 8 stays.'),
+  'oc-pe3':aGoal('The goal counts. Red 5 comes out, and the referee reports the new minor on Red 4.',{arm:UP(1)}),'oc-pe4':aGoal('The goal counts. Red 5 stays: it is a major.'),
+  'oc-pe5':aGoal('The first minor is over. The second one starts at 2:00.'),'oc-pe6':aGoal('A short-handed goal. Blue 5 stays in.'),
+  'oc-ga1':aGoal('The referee saw the puck change direction off Blue 2.'),'oc-ga2':aGoal('At the scorer: “Blue, one, from two and three.”'),'oc-ga3':aGoal('At the scorer: “Blue, one, from two.”'),'oc-ga4':aGoal('At the scorer: “Blue, one, from two.”')});
 export const OF_NETS=osNets;
 export const OF_DOTS=[...osBLU,...osMID,[100,42.5],...osNEU,...osRED];

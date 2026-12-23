@@ -420,10 +420,20 @@ for (const dev of DEVICES) {
     const plans = await page.evaluate(() => db.plans.length);
     await page.evaluate(() => openNewPlan());
     await page.screenshot({ path: path.join(out, `${D}-new-plan-starters.png`) });
-    await page.click('.stplans [data-id=sU10]');
+    await page.click('#pp-starter [data-v=sU10]');
     const sp = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, d: plan.drills.length, drawn: plan.drills.every(d => d.lines.length > 0), min: sumMin(plan) }));
     ok(sp.n === plans + 1 && sp.d === 6 && sp.drawn && sp.min === 60, JSON.stringify(sp));
     await page.evaluate(w => { const p = plan; db.plans = db.plans.filter(x => x !== p); openPlan(w.plan); openDrill(w.drill); closeDrawer(); }, was);
+  });
+
+  await test(D, '＋ New plan: every template once, sections fold and stay folded, own templates can be deleted', async () => {
+    const r = await page.evaluate(() => { const m = document.querySelector('#modal'), q = s => [...m.querySelectorAll(s)], had = G.db.templates, n = G.db.plans.length, was = G.plan, wasD = G.drill, fold = G.settings.planFold, ask = window.confirm;
+      G.db.templates = [{ id: 'tpA', name: 'Mine <b>', drills: [clone(G.drill)] }]; ACT.newPlanMenu();
+      const ids = q('.pp [data-act=newFromTpl]').map(b => b.dataset.v), want = ['tpA', ...STARTER_PLANS.map(t => t.id), ...BUILTIN_TPL.map(t => t.id)], all = ids.length === want.length && want.every(i => ids.includes(i)), order = q('.pp section').map(s => s.id).join(), more = q('.ppc h5').some(h => h.textContent === 'More');
+      const wide = m.scrollWidth > m.clientWidth + 1 || q('.ppc button').some(b => b.scrollWidth > b.clientWidth + 1); q('[data-act=planFold][data-v=outline]')[0].click(); closeModal(); ACT.newPlanMenu(); const shut = q('#pp-outline > div')[0].hidden;
+      window.confirm = () => true; q('[data-act=delTpl]')[0].click(); window.confirm = ask; const gone = !G.db.templates.length && !q('#pp-mine').length; q('[data-act=newFromTpl]')[0].click(); const blank = G.db.plans.length === n + 1 && G.plan !== was;
+      G.db.plans.pop(); G.db.templates = had; G.settings.planFold = fold; G.plan = was; G.drill = wasD; resetEditor(); renderAll(); closeDrawer(); return [all, order, more, wide, shut, gone, blank].join('|'); });
+    ok(r === 'true|pp-mine,pp-starter,pp-outline|false|false|true|true|true', r);
   });
 
   await test(D, 'run practice mode counts down and moves through drills', async () => {
@@ -756,9 +766,17 @@ for (const dev of DEVICES) {
       const drawn = await page.evaluate(async () => { const m = OR.m; OR.m = { failed: true }; for (let i = 0; i < 60; i++) { V3.sig = ''; V3.dirty = true; V3.tick(); const e = V3.objs.get('oft1'); if (e && e.official && !e.real) break; await new Promise(r => setTimeout(r, 200)); }
         const e = V3.objs.get('oft1'), r = !!(e.official && !e.real); OR.m = m; drill.objects = drill.objects.filter(o => !/^oft/.test(o.id)); delete V3.offWho; V3.sig = ''; V3.tick(); return r; });
       ok(drawn, 'the drawn official stands in when the human model cannot load');
-      const looks = [];
-      for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
-      ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());
+      // Hockey has one look: no 🧍 button, and an older saved look shows as Game. Settings keeps Player names.
+      const looks = await page.evaluate(() => { const keep = settings.look3d, r = ['simple', 'lifelike', 'detailed', undefined].map(l => { settings.look3d = l; V3.sig = ''; V3.dirty = true; V3.tick(); return [...V3.objs.values()].filter(e => e.legs && !e.official).every(e => e.game); }); settings.look3d = keep; V3.sig = ''; V3.tick(); return r.join(); });
+      ok(looks === 'true,true,true,true' && !await page.locator('#v3bar [data-act=v3look]').count(), 'one 3D look, Game, also with an older saved look: ' + looks);
+      // Low quality: lighter helmets and the drawn official. Auto goes there by itself when a drill plays slowly.
+      const low = await page.evaluate(async () => { const n = () => { let c = 0; V3.group.traverse(m => { if (m.isMesh) c += (m.geometry.index || m.geometry.attributes.position).count / 3; }); return c; }, keep = settings.q3d;
+        settings.q3d = 'auto'; V3.sig = ''; V3.tick(); const a = n(); V3.slow = 1; V3.sig = ''; V3.fxApply(); V3.tick(); const b = n(), arena = V3.fx.visible; V3.slow = 2; V3.fxApply(); const plain = !V3.fx.visible && !V3.R.shadowMap.enabled;
+        delete V3.slow; settings.q3d = keep; V3.sig = ''; V3.fxApply(); V3.tick(); return [b < a * .85, arena, plain, V3.fx.visible].join(); });
+      ok(low === 'true,true,true,true', 'a slow device gets lighter players, then a plain arena: ' + low);
+      // Going from drill to drill gives the graphics memory back.
+      const mem = await page.evaluate(() => { const go = () => { for (let i = 0; i < 4; i++) { const o = drill.objects.find(o => o.type === 'player'); o.color = ['#ff0000', '#00ff00', '#0000ff', undefined][i]; V3.sig = ''; V3.dirty = true; V3.tick(); } return V3.R.info.memory.textures + V3.R.info.memory.geometries; }; const a = go(); go(); return go() - a; });
+      ok(mem <= 2, 'changing drills keeps no old 3D figures in memory: ' + mem);
       ok(await page.evaluate(() => V3.R.shadowMap.enabled && V3.mirror.visible && V3.fx.visible), 'arena effects on: shadows, mirror, lights');
       ok(await page.evaluate(() => !!V3.score && /^\d+:\d\d$/.test(V3.score.clock) && V3.scoreNow && V3.scoreNow.A + V3.scoreNow.B === 0), 'scoreboard shows a clock and 0-0 before Play');
       // Player labels "… + first name below" show the first name under the 3D label too, like the flat rink
@@ -1389,6 +1407,12 @@ for (const dev of DEVICES) {
         await new Promise(r => setTimeout(r, 60)); out[id] = log.length; }
       Object.assign(SOUNDS, keep); G.settings.sound = false; animReset(); return out; });
     ok(JSON.stringify(wh) === JSON.stringify({ 'oc-ic1': 1, 'oc-ic2': 0, 'oc-of2': 1, 'oc-of8': 0, 'of-goalline': 1, 'of-3faceoff': 1, 'of-icing': 1, 'of-noicing': 0, 'of-penalty': 1 }), 'one whistle: ' + JSON.stringify(wh));
+    // Offside: the whistle, and the question, come as the puck gets over the blue line, not after it.
+    const os = await p.evaluate(() => { const late = [], X = 125.5, D = [...OFFICIAL_DRILLS, ...CALL_DRILLS], keep = [G.drill, G.A, G.frame], at = (si, t, id) => { Object.assign(G.A, { si, t }); computeFrame(); return G.frame.pos[id].x; };
+      for (const id of ['os2-offside', 'os3-offside', 'os4-offside', 'of-2intent']) { G.drill = clone(D.find(e => e.id === id).drill); animReset(true); animPlay(); animPause(); const k = G.drill.objects.find(o => o.type === 'puck').id; const e = stepEvents(G.A.steps, 1).find(x => x.name === 'refTweet'); const x = e && at(1, e.t, k); if (!e || x < X || x > X + 5) late.push([id, x]); Object.assign(G.A, { si: 2, t: .5 }); animDraw(); if (!document.querySelector('#ofArms path')) late.push([id, 'no point']); }
+      for (const id of ['oc-of2', 'oc-of11', 'oc-of16', 'oc-of18']) { const e = D.find(e => e.id === id); G.drill = clone(e.drill); animReset(true); animPlay(); animPause(); const k = G.drill.objects.find(o => o.type === 'puck').id, s = ofStopAt(G.drill.calls[0]), x = s && at(...s, k); if (!s || x < X || x > X + 5) late.push([id, x]); }
+      animReset(true); G.drill = keep[0]; renderAll(); return late; });
+    ok(!os.length, 'offside: whistle and question as the puck gets over the line: ' + JSON.stringify(os));
     // 👁 Show me the call: every play the officials act out runs to its end with one whistle at most. A made-up clock, so it takes seconds.
     const q = await p.context().newPage(), qe = []; q.on('pageerror', e => qe.push(e.message)); await q.goto(APP + '?officials'); await q.waitForFunction(() => typeof plan !== 'undefined' && plan);
     const acts = await q.evaluate(() => { document.querySelector('#splash')?.remove(); Object.assign(G.settings, { ofMode: 'show', ofView: 'flat', sound: false });
@@ -1417,16 +1441,35 @@ for (const dev of DEVICES) {
       const rel = {}; for (const e of [...OFFICIAL_DRILLS, ...CALL_DRILLS]) { G.drill = clone(e.drill); G.A = null; animInit(); const r = releasesOf(G.A.steps); if (r.length) rel[e.id] = r.map(x => [G.drill.objects.find(o => o.id === x.id).tag, G.drill.objects.find(o => o.id === x.partner).tag, x.step + 1, x.arm]).join(); }
       if (JSON.stringify(rel) !== JSON.stringify({ 'of-faceoff': 'L1,L2,4,releaseL', 'of-noicing': 'L1,L2,4,release', 'of-3faceoff': 'L1,L2,4,releaseL', 'of-4faceoff': 'L1,L2,4,releaseL', 'of-eject': 'L1,L2,7,releaseL', 'of-goalcover': 'L1,L2,6,release' })) bad.push('release ' + JSON.stringify(rel));
       return { n, bad }; });
-    await q.close(); ok(acts.n === 199 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    await q.close(); ok(acts.n === 213 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    // The 3D / Flat switch over a play and the view buttons at the bottom always agree, whichever one is tapped. Long side and Short side are not 3D.
+    const sw = await p.evaluate(async () => { const keep = [G.settings.ofMode, G.settings.ofView, G.drill, G.cam], bad = [], all = q => [...document.querySelectorAll(q)];
+      Object.assign(G.settings, { ofMode: 'show', ofView: 'flat' }); ACT.cam({ dataset: { v: 'flat' }, quiet: true }); G.drill = clone(CALL_DRILLS.find(e => e.id === 'oc-of2').drill); resetEditor(); renderAll(); animReset(true); animPlay(); await new Promise(r => setTimeout(r, 300)); animPause();
+      const see = (n, top, cam) => { const t = [...new Set(all('[data-act=ofView]').filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.v))].join(), b = all('#camSeg .on').map(x => x.dataset.v).join(); if (t !== top || b !== cam || G.cam !== cam || G.settings.ofView !== top) bad.push([n, t, b, G.cam, G.settings.ofView]); };
+      see('start', 'flat', 'flat');
+      if (document.createElement('canvas').getContext('webgl')) {
+        for (const v of ['3d', 'long', '3d', 'short', '3d', 'flat']) { all(`#camSeg [data-v="${v}"]`)[0].click(); see('bottom ' + v, v === '3d' ? '3d' : 'flat', v); if (!!document.querySelector('#ofCall .ofsig') === (v === '3d')) bad.push('signal ' + v); }
+        for (const v of ['3d', 'flat']) { all(`[data-act=ofView][data-v="${v}"]`)[0].click(); see('top ' + v, v, v); }
+      }
+      animReset(true); G.settings.ofMode = keep[0]; G.settings.ofView = keep[1]; G.drill = keep[2]; ACT.cam({ dataset: { v: keep[3] }, quiet: true }); resetEditor(); renderAll(); return bad; });
+    ok(!sw.length, 'the 3D / Flat switch and the view buttons agree: ' + JSON.stringify(sw));
     // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
     const man = await p.evaluate(() => { const all = [...OFFICIAL_DRILLS, ...CALL_DRILLS], bad = [];
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }
         if (t.manual) { const m = d.reduce((n, e) => n + e.drill.minutes, 0); if (m < 45 || m > 60) bad.push(t.id + ' ' + m + ' min'); const lv = x => OF_LEVELS.findIndex(l => x.includes(l)); for (const e of d) if (lv(e.tags) > OF_LEVELS.indexOf(t.manual) && e.id !== 'of-boards') bad.push(t.id + ' ' + e.id + ' ' + e.tags); } }
       return { bad, n: OFFICIAL_PLANS.filter(t => t.manual).length, calls: OFFICIAL_PLANS.find(t => t.id === 'ofBasicCalls').drills.length }; });
-    ok(!man.bad.length && man.n === 7 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
+    ok(!man.bad.length && man.n === 11 && man.calls === 50, 'plans by manual: ' + JSON.stringify(man));
+    // ＋ New plan (offpick.js): every plan has one button, Make the call starts folded, folding is remembered, and 📘 Practices by manual opens it at the manuals.
+    const pick = await p.evaluate(() => { const m = document.querySelector('#modal'), q = s => [...m.querySelectorAll(s)], shut = () => ['ice', 'man', 'call'].map(s => +(m.querySelector(`#pp-${s}`).lastElementChild.hidden)).join(''); ACT.newPlanMenu();
+      const seen = q('[data-act=ofPlan]').map(b => b.dataset.v), all = seen.length === OFFICIAL_PLANS.length && new Set(seen).size === seen.length, first = shut(); q('[data-act=planFold]').forEach(b => b.click());
+      const flip = shut(); m.querySelector('[data-act=planFold][data-v=ice]').click(); const wide = m.scrollWidth > m.clientWidth + 1 || q('.ppc button').some(b => b.scrollWidth > b.clientWidth + 1); closeModal(); ACT.newPlanMenu(); const kept = shut(); closeModal();
+      document.querySelector('#ofBar [data-act=ofManuals]').click(); const man = shut(), at = m.querySelector('#pp-man').getBoundingClientRect().top - m.getBoundingClientRect().top < m.clientHeight / 2, heads = q('#pp-man h5').slice(0, 2).map(e => e.textContent).join('+');
+      const n = G.db.plans.length, was = G.plan; m.querySelector('[data-v=ofB1]').click(); const got = [G.db.plans.length - n, G.plan.name]; G.db.plans.pop(); ofGo(was); return [all, first, flip, wide, kept, man, at, heads, ...got].join('|'); });
+    ok(pick === 'true|001|110|false|010|000|true|Basic manual+Intermediate manual|1|Basic 1: skating and face-offs', '＋ New plan sections: ' + pick);
     // The USA Hockey manual each drill comes from is one of its tags; the pre-game checklist keeps its ticks; a center sent out of a face-off hears it once.
     const ex = await p.evaluate(() => { const bad = [], all = [...OFFICIAL_DRILLS, ...CALL_DRILLS]; for (const e of all) if (e.tags.filter(t => OF_LEVELS.includes(t)).length !== 1) bad.push(e.id); for (const l of OF_LEVELS) if (!all.some(e => e.tags.includes(l))) bad.push(l);
       ACT.pgOpen(); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPregame).join() !== 'kit' || !/^1 of 15/.test(document.querySelector('#pgN').textContent)) bad.push('tick'); ACT.pgOpen(); if (document.querySelector('.pgi').getAttribute('aria-checked') !== 'true') bad.push('kept'); ACT.pgClear(); if (document.querySelector('.pgi[aria-checked=true]')) bad.push('clear'); closeModal();
+      ACT.pgOpen({ dataset: { v: 'post' } }); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPostgame).join() !== 'apart' || Object.keys(G.settings.ofPregame).length || !/^1 of 18/.test(document.querySelector('#pgN').textContent)) bad.push('after the game'); document.querySelector('[data-act=pgClear]').click(); if (document.querySelector('.pgi[aria-checked=true]') || !/After/.test(document.querySelector('#modal h3').textContent)) bad.push('clear after'); closeModal();
       const q = OF_QUIZ.flatMap(x => x[2]); if (OF_QUIZ.some(x => x[2].length < 10) || q.some(x => x.length !== 5 || x[2].includes(x[1])) || new Set(q.map(x => x[0])).size !== q.length) bad.push('quiz'); return bad; }); ok(!ex.length, 'manual tags, checklist, quiz: ' + ex);
     // 📖 ✋ Both quizzes: lettered choices, the keys, practice (told right away) and test (told at the end, a choice can be changed).
     const qz = await p.evaluate(() => { const bad = [], $$ = s => [...document.querySelectorAll('#modal ' + s)], key = (k, o) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, ...o })), best = G.settings.ofQuiz; G.settings.ofQuiz = {};
@@ -1473,7 +1516,7 @@ for (const dev of DEVICES) {
     }
     await p.evaluate(() => { document.querySelector('sg-clip').v?.onerror(); }); ok(await p.evaluate(() => !!document.querySelector('sg-clip.flat .sgsvg')), 'flat figure when a clip fails');
     if (!SOURCE) { // the unbuilt modules have no offline worker
-      ok(await p.evaluate(async () => { for (let i = 0; i < 60; i++) { if ((await Promise.all(SIGNALS.map(s => caches.match(sgUrl(s.id))))).every(Boolean)) return true; await new Promise(r => setTimeout(r, 500)); } }), 'all clips are kept');
+      ok(await p.evaluate(async () => { for (let i = 0; i < 60; i++) { if ((await Promise.all(Object.keys(SIG_ARROWS).map(id => caches.match(sgUrl(id))))).every(Boolean)) return true; await new Promise(r => setTimeout(r, 500)); } }), 'all clips are kept');
       await ctx.setOffline(true); await p.reload(); await p.waitForFunction(() => typeof plan !== 'undefined' && plan && navigator.serviceWorker.controller);
       const off = await p.evaluate(async () => [document.title, await sgLoad('match').then(u => u.slice(0, 5))]); ok(off.join() === 'Hockey Officiating,blob:', 'opens and has the clips offline: ' + off);
     }
