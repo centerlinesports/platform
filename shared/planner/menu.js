@@ -366,6 +366,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.26',items:()=>[
+    `👆 Double-click a player (double-tap on iPhone and iPad) to open ⋯ More right away, to pick the name from your roster or change the number. You can now type the number there too.`]},
   {v:'2026.12.22.25',only:'hockey',items:()=>[
     '🦓 Three ready-made practices that follow USA Hockey’s Intermediate officials manual: skating and stoppages, lines and teamwork, and penalties and control. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
     '⛸ Three new drills: V and T starts with two ways to stop, Covering the goal line for the referee, and Fights (on the ice, on the boards, two at once).',

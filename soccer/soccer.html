@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.22.21';
+const APP_VERSION='2026.12.22.26';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -1793,6 +1793,10 @@ const shapeH=()=>segH([['line',SHI('M2 12L18 2')+'<span class="cxn"> Line</span>
 const teamPickH=t=>pickH('team',`<i class="cdot" style="background:${teamColor(t)}"></i><span class="ctn">${esc(G.settings.teams[t].name)}</span><b class="cta">${t}</b>`,'Team: '+G.settings.teams[t].name);
 const ctxPopEl=document.createElement('div'); ctxPopEl.id='ctxPop'; ctxPopEl.setAttribute('role','group'); ctxPopEl.hidden=true; document.body.append(ctxPopEl);
 function closePop(){ G.ctxPop=null; ctxPopEl.hidden=true; ctxPopEl.innerHTML=''; ctxEl.querySelectorAll('[data-act=ctxPop]').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); }); }
+// Double-click / double-tap on a player (input.js). Browsers still send a click after the finger lifts, and the
+// window can open right under it, so it ignores taps for a moment (else that click could land on Delete).
+function openMore(id){ G.tool='select'; G.selection={kind:'obj',id}; G.ctxPop='more'; refresh();
+  ctxPopEl.style.pointerEvents='none'; setTimeout(()=>{ ctxPopEl.style.pointerEvents=''; },300); }
 const row=(lab,html)=>`<div class="cpr"><b>${lab}</b><div class="cpv">${html}</div></div>`;
 function popH(v,sel){ const o=sel&&sel.kind==='obj'?sel.o:null; if(o||v==='role'||v==='team'||v==='digit') return objPopH(v,o);
   const l=sel&&sel.kind==='line'?sel.l:null; // null while a line tool is picked (then it sets the next line)
@@ -1816,7 +1820,7 @@ function objPopH(v,o){ const pl=!o||o.type==='player';
   if(!o) return '';
   if(v==='color') return `<div class="cph">Color</div>`+(o.type==='text'?`<div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`:objColorsH(o));
   if(v==='more'){ let h=`<div class="cph">More for this ${esc(OBJ_NAMES[o.type].toLowerCase())}</div>`;
-    if(pl){ const ros=(G.settings.roster||{})[o.team]||[]; h+=`<div class="cpr" data-feat="roster"><b>Name</b><div class="cpv"><select class="csel" data-act="rid" title="Name from the roster"><option value="">${ros.length?'None':'Add a roster in ⚙︎ Settings → Teams'}</option>${ros.map(r=>`<option value="${r.id}"${o.rid===r.id?' selected':''}>${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</option>`).join('')}</select></div></div>`; }
+    if(pl){ const ros=(G.settings.roster||{})[o.team]||[]; h+=`<div class="cpr" data-feat="roster"><b>Name</b><div class="cpv"><select class="csel" data-act="rid" title="Name from the roster"><option value="">${ros.length?'None':'Add a roster in ⚙︎ Settings → Teams'}</option>${ros.map(r=>`<option value="${r.id}"${o.rid===r.id?' selected':''}>${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</option>`).join('')}</select></div></div>`+row('Number',`<div class="stepper"><button data-act="numDec" aria-label="Lower number">−</button><input class="cpnum" inputmode="numeric" maxlength="2" value="${o.num||''}" placeholder="–" aria-label="Player number"><button data-act="numInc" aria-label="Higher number">+</button></div>`); }
     const ext=objCtxTopH(o)+objCtxEndH(o); if(ext) h+=`<div class="cpr cpnarrow"><div class="cpv">${ext}</div></div>`; // phone only: the bar has them on wider screens
     return h+`<div class="cpacts"><button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">🗑 Delete</button></div>`; }
   return '';
@@ -1832,6 +1836,12 @@ addEventListener('resize',placePop); ctxEl.addEventListener('scroll',placePop,{p
 // Outside tap closes it. Inside, a pick (type, color, end) or Copy/Duplicate/Delete closes it after it acts.
 document.addEventListener('pointerdown',e=>{ if(!G.ctxPop||ctxPopEl.contains(e.target)||e.target.closest('[data-act=ctxPop]')) return; closePop(); },true);
 ctxPopEl.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||b.tagName==='SELECT') return; if(G.ctxPop!=='more'||/^(copy|dup|del)$/.test(b.dataset.act)) setTimeout(closePop,0); });
+// Typing a player's number in ⋯ More: shows on the drawing as you type, one Undo step per visit to the box.
+ctxPopEl.addEventListener('input',e=>{ const t=e.target, o=t.classList.contains('cpnum')&&(getSel()||{}).o; if(!o) return;
+  t.value=t.value.replace(/\D/g,''); if(!t.dataset.pushed){ pushUndo(); t.dataset.pushed='1'; }
+  o.num=+t.value; touch(); save(); renderObjects(); const s=ctxEl.querySelector('.stepper span'); if(s) s.textContent='#'+(o.num||'–'); });
+ctxPopEl.addEventListener('focusin',e=>{ if(e.target.classList.contains('cpnum')){ delete e.target.dataset.pushed; e.target.select(); } });
+ctxPopEl.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList.contains('cpnum')) closePop(); });
 const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctx .mk{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-width:40px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:#0f172a;white-space:nowrap;flex:0 0 auto;cursor:pointer}
 #ctx .mk svg{width:34px;height:14px}#ctx .mk .cv{font-size:10px;color:#64748b;margin-left:1px}
@@ -1851,6 +1861,7 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctxPop .swatches{flex-wrap:wrap}#ctxPop .sw{width:36px;height:36px}
 #ctxPop .cpr{display:flex;align-items:center;gap:10px;margin:0 0 10px}#ctxPop .cpr>b{width:52px;flex:0 0 auto;font-size:13px;color:#475569}
 #ctxPop .cpv{display:flex;gap:6px;flex-wrap:wrap;min-width:0}#ctxPop .csel{max-width:220px;font-size:16px}
+#ctxPop .stepper{height:40px}#ctxPop .stepper button{width:40px;height:38px}#ctxPop .cpnum{width:44px;height:38px;border:0;background:none;color:inherit;text-align:center;font:inherit;font-size:16px;font-weight:700;padding:0}
 #ctxPop .cpext{flex-wrap:wrap}#ctxPop .cpext>*{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}#ctxPop .cpext select{max-width:100%;min-width:0;font-size:16px}
 #ctxPop .cpacts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:10px}
 #ctx .cta{display:none;font-weight:800}#ctx .cpal{font-size:17px;line-height:1}#ctx .crole{font-weight:800;min-width:14px;text-align:center}#ctx .ctn{max-width:110px;overflow:hidden;text-overflow:ellipsis}#ctx .cxw{display:contents}#ctx #ctxText{max-width:200px;font-size:16px}
@@ -2060,8 +2071,11 @@ board.addEventListener('pointerdown',e=>{
     // Double-click / double-tap a text box to type in place (the editor opens on pointerup,
     // because iPhone/iPad only show the keyboard for a focus made when the finger lifts).
     if(o.type==='text'&&G.tool==='select'){ const now=Date.now(); if(G.lastTextTap&&G.lastTextTap.id===o.id&&now-G.lastTextTap.t<450){ G.lastTextTap=null; G.textEditId=o.id; } else G.lastTextTap={id:o.id,t:now}; }
+    // Double-click / double-tap a player to open their ⋯ More (name, number). It opens on pointerup, so a drag still drags.
+    // Also with the Player tool, right after placing one: that tap switches back to Select.
+    let dbl=false; if(o.type==='player'&&(G.tool==='select'||G.tool==='player')){ const now=Date.now(); dbl=!!G.lastPlayerTap&&G.lastPlayerTap.id===o.id&&now-G.lastPlayerTap.t<450; G.lastPlayerTap=dbl?null:{id:o.id,t:now}; }
     G.selection=G.tool==='select'?{kind:'obj',id:o.id}:null;
-    G.drag={type:'obj',id:o.id,start:p,orig:{x:o.x,y:o.y},attached:attachedPts(o),snap:snap(),moved:false};
+    G.drag={type:'obj',id:o.id,dbl,cx:e.clientX,cy:e.clientY,start:p,orig:{x:o.x,y:o.y},attached:attachedPts(o),snap:snap(),moved:false};
     renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); return; } }
   if(G.tool==='select'&&!(tgt&&tgt.dataset.lid)){
     const now=Date.now(), cs=SPORT.centerSpot, onCenter=Math.hypot(p.x-cs.x,p.y-cs.y)<=cs.r;
@@ -2090,7 +2104,7 @@ board.addEventListener('pointermove',e=>{
   }
   if(G.drag.type==='marq'){ if(dist(p,G.drag.start)>1){ G.drag.moved=true; G.drag.cur=p; renderUI(); } return; }
   const dx=p.x-G.drag.start.x, dy=p.y-G.drag.start.y;
-  if(!G.drag.moved&&Math.hypot(dx,dy)<0.4) return;
+  if(!G.drag.moved&&(Math.hypot(dx,dy)<0.4||(G.drag.dbl&&Math.hypot(e.clientX-G.drag.cx,e.clientY-G.drag.cy)<8))) return; // a finger slips a little on a double-tap
   if(!G.drag.moved){ G.drag.moved=true; if(G.drag.snap) pushUndo(G.drag.snap); }
   if(G.drag.type==='obj'){ const o=objById(G.drag.id); if(!o) return; o.x=R1(G.drag.orig.x+dx); o.y=R1(G.drag.orig.y+dy); for(const a of G.drag.attached) a.l.points[a.i]={x:o.x,y:o.y}; if(G.drag.attached.length) renderLines(); renderObjects(); renderUI(); }
   else if(G.drag.type==='pt'){ const l=lineById(G.drag.lid); if(!l) return;
@@ -2110,6 +2124,7 @@ function endDrag(e){
   if(G.textEditId){ const id=G.textEditId; G.textEditId=null; const dr=G.drag; G.drag=null; if(!(dr&&dr.moved)&&e.type!=='pointercancel'){ const o=objById(id); if(o){ refresh(); editTextInPlace(o); } return; } if(dr&&dr.moved) commit(); return; }
   if(!G.drag) return; const d=G.drag; G.drag=null;
   const p=e.type==='pointercancel'?(d.last||d.start):toWorld(e);
+  if(d.dbl&&!d.moved){ if(e.type!=='pointercancel') openMore(d.id); return; }
   if(d.type==='draw'){
     if(!G.drawing) return;
     if(d.moved){ if(isStraight()){ finishDrawing(false); return; } G.drawing.points.push({x:p.x,y:p.y}); finishDrawing(true); return; }
@@ -3571,6 +3586,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.26',items:()=>[
+    `👆 Double-click a player (double-tap on iPhone and iPad) to open ⋯ More right away, to pick the name from your roster or change the number. You can now type the number there too.`]},
   {v:'2026.12.22.25',only:'hockey',items:()=>[
     '🦓 Three ready-made practices that follow USA Hockey’s Intermediate officials manual: skating and stoppages, lines and teamwork, and penalties and control. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
     '⛸ Three new drills: V and T starts with two ways to stop, Covering the goal line for the referee, and Fights (on the ice, on the boards, two at once).',

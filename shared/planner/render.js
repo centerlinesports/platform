@@ -207,6 +207,10 @@ const shapeH=()=>segH([['line',SHI('M2 12L18 2')+'<span class="cxn"> Line</span>
 export const teamPickH=t=>pickH('team',`<i class="cdot" style="background:${teamColor(t)}"></i><span class="ctn">${esc(G.settings.teams[t].name)}</span><b class="cta">${t}</b>`,'Team: '+G.settings.teams[t].name);
 export const ctxPopEl=document.createElement('div'); ctxPopEl.id='ctxPop'; ctxPopEl.setAttribute('role','group'); ctxPopEl.hidden=true; document.body.append(ctxPopEl);
 export function closePop(){ G.ctxPop=null; ctxPopEl.hidden=true; ctxPopEl.innerHTML=''; ctxEl.querySelectorAll('[data-act=ctxPop]').forEach(b=>{ b.classList.remove('open'); b.setAttribute('aria-expanded','false'); }); }
+// Double-click / double-tap on a player (input.js). Browsers still send a click after the finger lifts, and the
+// window can open right under it, so it ignores taps for a moment (else that click could land on Delete).
+export function openMore(id){ G.tool='select'; G.selection={kind:'obj',id}; G.ctxPop='more'; refresh();
+  ctxPopEl.style.pointerEvents='none'; setTimeout(()=>{ ctxPopEl.style.pointerEvents=''; },300); }
 const row=(lab,html)=>`<div class="cpr"><b>${lab}</b><div class="cpv">${html}</div></div>`;
 function popH(v,sel){ const o=sel&&sel.kind==='obj'?sel.o:null; if(o||v==='role'||v==='team'||v==='digit') return objPopH(v,o);
   const l=sel&&sel.kind==='line'?sel.l:null; // null while a line tool is picked (then it sets the next line)
@@ -230,7 +234,7 @@ function objPopH(v,o){ const pl=!o||o.type==='player';
   if(!o) return '';
   if(v==='color') return `<div class="cph">Color</div>`+(o.type==='text'?`<div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`:objColorsH(o));
   if(v==='more'){ let h=`<div class="cph">More for this ${esc(OBJ_NAMES[o.type].toLowerCase())}</div>`;
-    if(pl){ const ros=(G.settings.roster||{})[o.team]||[]; h+=`<div class="cpr" data-feat="roster"><b>Name</b><div class="cpv"><select class="csel" data-act="rid" title="Name from the roster"><option value="">${ros.length?'None':'Add a roster in ⚙︎ Settings → Teams'}</option>${ros.map(r=>`<option value="${r.id}"${o.rid===r.id?' selected':''}>${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</option>`).join('')}</select></div></div>`; }
+    if(pl){ const ros=(G.settings.roster||{})[o.team]||[]; h+=`<div class="cpr" data-feat="roster"><b>Name</b><div class="cpv"><select class="csel" data-act="rid" title="Name from the roster"><option value="">${ros.length?'None':'Add a roster in ⚙︎ Settings → Teams'}</option>${ros.map(r=>`<option value="${r.id}"${o.rid===r.id?' selected':''}>${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</option>`).join('')}</select></div></div>`+row('Number',`<div class="stepper"><button data-act="numDec" aria-label="Lower number">−</button><input class="cpnum" inputmode="numeric" maxlength="2" value="${o.num||''}" placeholder="–" aria-label="Player number"><button data-act="numInc" aria-label="Higher number">+</button></div>`); }
     const ext=objCtxTopH(o)+objCtxEndH(o); if(ext) h+=`<div class="cpr cpnarrow"><div class="cpv">${ext}</div></div>`; // phone only: the bar has them on wider screens
     return h+`<div class="cpacts"><button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">🗑 Delete</button></div>`; }
   return '';
@@ -246,6 +250,12 @@ addEventListener('resize',placePop); ctxEl.addEventListener('scroll',placePop,{p
 // Outside tap closes it. Inside, a pick (type, color, end) or Copy/Duplicate/Delete closes it after it acts.
 document.addEventListener('pointerdown',e=>{ if(!G.ctxPop||ctxPopEl.contains(e.target)||e.target.closest('[data-act=ctxPop]')) return; closePop(); },true);
 ctxPopEl.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||b.tagName==='SELECT') return; if(G.ctxPop!=='more'||/^(copy|dup|del)$/.test(b.dataset.act)) setTimeout(closePop,0); });
+// Typing a player's number in ⋯ More: shows on the drawing as you type, one Undo step per visit to the box.
+ctxPopEl.addEventListener('input',e=>{ const t=e.target, o=t.classList.contains('cpnum')&&(getSel()||{}).o; if(!o) return;
+  t.value=t.value.replace(/\D/g,''); if(!t.dataset.pushed){ pushUndo(); t.dataset.pushed='1'; }
+  o.num=+t.value; touch(); save(); renderObjects(); const s=ctxEl.querySelector('.stepper span'); if(s) s.textContent='#'+(o.num||'–'); });
+ctxPopEl.addEventListener('focusin',e=>{ if(e.target.classList.contains('cpnum')){ delete e.target.dataset.pushed; e.target.select(); } });
+ctxPopEl.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList.contains('cpnum')) closePop(); });
 const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctx .mk{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-width:40px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:#0f172a;white-space:nowrap;flex:0 0 auto;cursor:pointer}
 #ctx .mk svg{width:34px;height:14px}#ctx .mk .cv{font-size:10px;color:#64748b;margin-left:1px}
@@ -265,6 +275,7 @@ const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctxPop .swatches{flex-wrap:wrap}#ctxPop .sw{width:36px;height:36px}
 #ctxPop .cpr{display:flex;align-items:center;gap:10px;margin:0 0 10px}#ctxPop .cpr>b{width:52px;flex:0 0 auto;font-size:13px;color:#475569}
 #ctxPop .cpv{display:flex;gap:6px;flex-wrap:wrap;min-width:0}#ctxPop .csel{max-width:220px;font-size:16px}
+#ctxPop .stepper{height:40px}#ctxPop .stepper button{width:40px;height:38px}#ctxPop .cpnum{width:44px;height:38px;border:0;background:none;color:inherit;text-align:center;font:inherit;font-size:16px;font-weight:700;padding:0}
 #ctxPop .cpext{flex-wrap:wrap}#ctxPop .cpext>*{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}#ctxPop .cpext select{max-width:100%;min-width:0;font-size:16px}
 #ctxPop .cpacts{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #e2e8f0;padding-top:10px}
 #ctx .cta{display:none;font-weight:800}#ctx .cpal{font-size:17px;line-height:1}#ctx .crole{font-weight:800;min-width:14px;text-align:center}#ctx .ctn{max-width:110px;overflow:hidden;text-overflow:ellipsis}#ctx .cxw{display:contents}#ctx #ctxText{max-width:200px;font-size:16px}
