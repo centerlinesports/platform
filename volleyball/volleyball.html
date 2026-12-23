@@ -11384,7 +11384,7 @@ window.LEVEL={level,effLevel,shows,setLevel,setShowAll,openLevelPicker,FEATURES,
 const SAFETY_ORGS={hockey:'USA Hockey, the NHL',soccer:'U.S. Soccer, FIFA',football:'the NFL, the NCAA',basketball:'the NBA, the NCAA',
   baseball:'Little League, Major League Baseball',lacrosse:'USA Lacrosse, the NCAA',volleyball:'USA Volleyball, the NCAA'};
 const notAffiliated=()=>`Center Line Sports is independent. It isn't affiliated with or endorsed by ${SAFETY_ORGS[SPORT.id]?SAFETY_ORGS[SPORT.id]+' or ':''}any ${SAFETY_ORGS[SPORT.id]?'other ':''}league or governing body.`;
-const safetyLink=(path,t)=>`<a class="btn" href="https://centerlinesports.app/${path}" target="_blank" rel="noopener" style="text-decoration:none">${t}</a>`;
+const safetyLink=(path,t)=>`<a class="btn" href="https://centerlinesports.app/${path}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">${t}</a>`;
 
 function openSafety(){ closeMenu(); const off=!!G.officialPage;
   openModal(`<div class="shead" style="margin-bottom:6px"><h3>🛟 Safety &amp; terms</h3><button class="btn" data-act="closeModal">Close</button></div><div class="sfty">
