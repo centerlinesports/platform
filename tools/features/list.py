@@ -156,10 +156,11 @@ cats=[
 ('On-ice drills','64 drills: a clinic, skating, fights and injuries, and working with 2, 3 or 4 officials.',''),
 ('Signals','29 signals shown by a real-looking official, with arrows for the hands, and a quiz.',''),
 ('Rulebook quiz','166 questions in twelve parts, with lettered choices, as practice or as a test, and the reason and where it comes from.',''),
-('Mixed game','Every kind of call in random order with a period clock, and a score by subject.',''),
+('Official’s eyes','29 plays in 3D from where the official stands, against a 5, 3 or 2 second clock, then a slow replay from above',''),
+ ('Mixed game','Every kind of call in random order with a period clock, and a score by subject.',''),
 ('Tough moments','33 situations with coaches, captains, players and parents: pick what you would say or do, and see why.',''),
 ('Penalty clock','39 questions on coincidental, stacked and delayed penalties, on a running scoreboard.',''),
-('Ready-made plans','38 plans: 16 for the ice, eleven of them following USA Hockey’s Basic, Intermediate, Advanced and Four-Official manuals, and 22 for making calls.',''),
+('Ready-made plans','41 plans: 16 for the ice, eleven of them following USA Hockey’s Basic, Intermediate, Advanced and Four-Official manuals, and 25 for making calls.',''),
 ('Add your own call','Stop one of your own drills and ask a question.',''),
 ('Release signal','After an end-zone faceoff the linesman signals that the blue line is covered. Drills you draw get it too.',''),
 ('Drills by manual','Tags for the USA Hockey basic, intermediate, advanced and four-official manuals.',''),
@@ -178,7 +179,7 @@ cats=[
 ('Scorecards','Three styles, a picture to share, and print or PDF.',''),
 ('Sync, backup and help','GitHub sync, export and import, and Ask a question.',''),
 ]),
-('Zamboni Race','A party game. The iPad, Mac or TV is the rink, and each phone steers.',[
+('Rink Rally','A party game. The iPad, Mac or TV is the rink, and each phone steers.',[
 ('Join','Scan a code or type four letters. Up to 8 drivers and 12 watchers.',''),
 ('Ways to play','Lap races or Clean the ice, on four tracks, with teams, power-ups and computer drivers. You can also play solo.',''),
 ('Steering','Buttons or tilt, with Kid assist for little ones.',''),
@@ -284,7 +285,7 @@ i{font-style:normal;color:#b91c1c;font-weight:700;display:inline-block;min-width
 tot=f'<div class="total">Total number of features = {total}'+('' if PUB or not coming else f'<small>{total-coming} live now and {coming} coming</small>')+'</div>'
 doc=f'''<!doctype html><html lang="en"><meta charset="utf-8"><title>Center Line Sports: all features by category</title><style>{css}</style>
 <div class="first"><div class="top"><img src="data:image/png;base64,{logo}" alt="Center Line Sports"></div><h1>All features, by category</h1>
-<p class="lead">Everything in the seven practice planners, Hockey Officiating, Golf Stats, Zamboni Race and the website, as of {datetime.date.today():%B} {datetime.date.today().day}, {datetime.date.today().year}. Every app is free, with no ads and no account.</p>
+<p class="lead">Everything in the seven practice planners, Hockey Officiating, Golf Stats, Rink Rally and the website, as of {datetime.date.today():%B} {datetime.date.today().day}, {datetime.date.today().year}. Every app is free, with no ads and no account.</p>
 <div class="key"><div>No tag: shows at every level, in all seven sports for a planner feature.</div><div>{C} shows at the Coach level and up. &nbsp; {P} shows at the Pro level.</div><div>{H} only in the sport or sports named.</div><div><b class="w">▶ Watch</b> opens a short video. {len(WATCH)} features have one.</div>{'' if PUB else f'<div>{N} built but not live yet. There are {coming} of these.</div>'}</div>
 <nav class="toc">{toc}</nav>{tot}</div>{sec}</html>'''
 open(OUT+'/list.html','w').write(doc);print(total,coming,len(WATCH),'with a video,',len(set(WATCH.values())),'videos')
