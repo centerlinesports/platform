@@ -27,7 +27,7 @@ export default {
     await untilEnd(t);
     await t.hold(1);
     await t.say('Tap Flat for the view from above. Then switch back to Make the call, and try it yourself.');
-    await t.tap('#ofCall [data-act=ofView][data-v=flat]', { after: 1.2 });
+    await t.tap('#camSeg [data-v=flat]', { after: 1.2 });
     await t.tap('#ofCall [data-act=ofMode][data-v=ask]', { after: 1.5 });
   },
 };

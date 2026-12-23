@@ -14207,7 +14207,7 @@ function applyLevel(){
   const lv=effLevel(); document.body.dataset.level=lv; document.body.classList.toggle('pbopt',!!G.pbOptional);
   G.toolOff=RANK[lv]<2&&PRO_TOOLS.length?(t=>PRO_TOOLS.includes(t)):null;
   if(G.toolOff&&G.toolOff(G.tool)) G.tool='select';
-  if(!shows('3d')&&G.cam==='3d'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
+  if(!shows('3d')&&G.cam==='3d'&&ACT.cam&&!(G.keep3D&&G.keep3D())) ACT.cam({dataset:{v:'flat'}});
   if(!shows('playbook')&&G.pbOptional&&G.plan&&G.plan.book&&ACT.pbTab) setTimeout(()=>ACT.pbTab({dataset:{v:'prac'}}),0);
 }
 function setLevel(id,{quiet}={}){
@@ -14409,19 +14409,21 @@ const sgBones=(e,body)=>[...e.arms.flatMap(a=>[a.sh,a.el,a.hand]),...(body?[e.up
 /* ---------- hockey/src/show3d.js ---------- */
 // 🧊 "Show me the call" on the 3D ice: the officials signal, point and hand off the puck themselves, the face-off spot and
 // the blue line light up, and the camera goes in on the official who makes the call. showcall.js has the moments and calls
-// o3Event for each one; this file acts them out. Flat stays a choice (settings.ofView, the buttons over the play).
+// o3Event for each one; this file acts them out. Flat stays a choice (settings.ofView, the view buttons at the bottom).
 
 const o3On=()=>G.cam==='3d'&&V3.on;
 const o3Want=()=>G.settings.ofView!=='flat';
 // Everything the play needs is loaded: the skaters, and every official as a person.
 function o3Ready(){ if(!V3.T||!V3.hd&&!V3.hdFailed) return false; const O=window.OR, off=G.drill.objects.filter(o=>o.type==='ref'||o.type==='linesman'); return O.left===0&&off.every(o=>{ const e=V3.objs.get(o.id); return e&&(e.real||e.official||O.m&&O.m.failed||O.w&&O.w.failed); }); }
 function o3View(v){ if(G.cam!==v){ V3.quiet=true; ACT.cam({dataset:{v},quiet:true}); } }
-ACT.ofView=b=>{ G.settings.ofView=b.dataset.v; saveSettings(); if(b.dataset.v==='flat') o3Lines(true); o3View(b.dataset.v); };
-// The rink can also change with the view buttons at the bottom (Flat, Long side, Short side, 3D). The 3D / Flat switch follows
-// whatever the rink shows, and that choice stays for the next play. A quiet change is the page's own, not the user's.
-const o3Switch=()=>document.querySelectorAll('[data-act="ofView"]');
-{ const cam=ACT.cam; ACT.cam=(b,...a)=>{ if(!b.quiet&&o3Switch().length){ G.settings.ofView=b.dataset.v==='3d'?'3d':'flat'; saveSettings(); if(b.dataset.v!=='3d') o3Lines(true); } return cam(b,...a); }; }
-G.hooks.ui.push(()=>{ o3Switch().forEach(x=>x.setAttribute('aria-pressed',(x.dataset.v==='3d')===(G.cam==='3d'))); return ''; });
+// While a play is shown, the view buttons at the bottom (Flat, Long side, Short side, 3D) pick 3D or flat, and that choice
+// stays for the next play. A quiet change is the page's own, not the user's.
+const o3Play=()=>/[?&]officials\b/.test(location.search)&&G.settings.ofMode==='show'&&!!(G.drill&&(G.drill.calls||[]).length)&&!(G.plan&&G.plan.mix);
+{ const cam=ACT.cam; ACT.cam=(b,...a)=>{ if(!b.quiet&&o3Play()){ G.settings.ofView=b.dataset.v==='3d'?'3d':'flat'; saveSettings(); if(b.dataset.v!=='3d') o3Lines(true); } return cam(b,...a); }; }
+// The 3D view is for the 🟣 Pro level, but these plays are in 3D at every level, so there the 3D button shows at every level.
+G.keep3D=()=>o3Play()||G.settings.ofMode==='eyes'&&!!(G.drill&&G.drill.eyes); // level.js: do not go back to flat
+G.hooks.drawer.push(()=>document.body.classList.toggle('of3btn',o3Play()));
+{ const css=document.createElement('style'); css.textContent='body.of3btn[data-level] #animBar #camSeg [data-v="3d"]{display:flex!important}'; document.head.append(css); }
 
 const O3={ev:null,spots:[],shot:null,k:0,eye:null,aim:null,t:0,mk:null,hand:null,free:false}; window.O3=O3; // test hook
 const oxPos=o=>{ const e=V3.objs.get(o.id); return e?e.g.position:{x:v3X(o.x),y:0,z:v3Z(o.y)}; }, oxHead=o=>V3.head.get(o.id)||0;
@@ -14551,7 +14553,7 @@ G.hooks.frame.push(()=>{ const A=G.A, flat=G.cam!=='3d'; if(!A||!A.steps){ oaFor
 
 const ofModeNow=()=>{ const m=G.settings.ofMode; return m==='show'||m==='eyes'&&G.drill&&G.drill.eyes?m:'ask'; };
 const ofShowOn=()=>G.settings.ofMode==='show'&&!(G.plan&&G.plan.mix); // a 🎲 mixed game is always Make the call
-const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call'],...(G.drill&&G.drill.eyes?[['eyes','🦓 Official’s eyes']]:[])].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${v===ofModeNow()}">${n}</button>`).join('')}</div>${ofShowOn()?`<div class="ofmode of3v" role="group" aria-label="Rink view">${[['3d','🧊 3D'],['flat','▭ Flat']].map(([v,n])=>`<button data-act="ofView" data-v="${v}" aria-pressed="${(v==='3d')===(G.cam==='3d')}">${n}</button>`).join('')}</div>`:''}</div>`;
+const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call'],...(G.drill&&G.drill.eyes?[['eyes','🦓 Official’s eyes']]:[])].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${v===ofModeNow()}">${n}</button>`).join('')}</div></div>`;
 
 /* ---------------- drawing on the rink ---------------- */
 const ofLay=document.createElementNS('http://www.w3.org/2000/svg','g'); ofLay.id='ofLayer'; ofLay.setAttribute('pointer-events','none'); world.append(ofLay);
@@ -16035,7 +16037,7 @@ body.ofplay #ctx,body.ofplay #snapBar,body.ofplay #capView{display:none!importan
 .ofmode{display:flex;gap:3px;background:#e2e8f0;border-radius:11px;padding:3px;margin-bottom:9px;max-width:420px}.ofmode button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;font:700 14px/1.1 inherit;font-family:inherit;color:#334155;padding:4px 6px}.ofmode button[aria-pressed=true]{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.25)}
 .oftap{flex:1 1 200px;margin:0;align-self:center;font-weight:700;font-size:16px;color:#1d4ed8}.ofshow{min-height:150px}.ofshow .ofsig{flex-basis:112px}.ofshow .ofsig sg-clip{width:112px}.ofshow .oft2>small{font-weight:700;color:#9a3412;font-size:13px}.ofshow .oft2>b{display:block;font-size:18px;line-height:1.25}.ofwait{height:149px;border-radius:9px;background:#e2e8f0;display:grid;place-items:center;font-size:34px}.ofsay{font-size:17px!important;font-weight:700}
 @keyframes ofPulse{50%{r:6.4px;opacity:.65}}.ofpulse{animation:ofPulse 1.2s infinite}@keyframes ofTweet{0%{opacity:0}30%{opacity:1}100%{opacity:0}}.oftweet{opacity:0;animation:ofTweet .7s 2}@media (prefers-reduced-motion:reduce){.ofpulse,.oftweet{animation:none;opacity:1}}
-#ofBig{position:absolute;inset:0;z-index:7;overflow:hidden;background:linear-gradient(#1c2b44,#5b7493 62%,#c9d8e8 75%,#eef4fa);animation:ofIn .45s ease-out}@keyframes ofIn{from{opacity:0;transform:scale(.6)}}#ofBig sg-clip{position:absolute;height:100%;left:46%;transform:translateX(-62%);border-radius:0}#ofBig .ofbub{position:absolute;left:58%;top:34%;background:#fff;color:#0f172a;border-radius:18px;padding:14px 18px;font:800 clamp(18px,3.2vw,30px)/1.25 inherit;font-family:inherit;max-width:min(40%,360px);box-shadow:0 8px 26px rgba(15,23,42,.35)}#ofBig .ofx{position:absolute;right:10px;top:10px;min-height:44px;border:0;border-radius:11px;background:#fff;font-weight:700;padding:6px 14px;color:#0f172a}#ofBig.d3{inset:auto 0 0 0;overflow:visible;background:none;animation:none;pointer-events:none}#ofBig.d3 .ofbub,#ofBig.d3.tall .ofbub{position:relative;left:auto;right:auto;top:auto;bottom:auto;max-width:560px;margin:0 auto 14px;width:fit-content;text-align:center}#ofBig.d3 .ofx{pointer-events:auto;top:auto;bottom:14px}.ofmrow{display:flex;gap:8px}.ofmrow .ofmode{flex:1 1 260px}.ofmrow .of3v{flex:0 1 170px}#ofBar .of3v{display:none}#ofBar .ofmrow .ofmode{flex:1}body.of3d .ofshow{min-height:0}body.of3d.ofplay #ofCall{height:250px}body.of3d #v3hint,body.of3d.of3close #v3bar{display:none}#ofBig.d3.tall{display:block}#ofBig.d3.tall .ofbub{display:none}#ofBig.d3.tall .ofx{position:absolute}@media (max-width:1100px) and (orientation:portrait){body.of3d.ofplay #ofCall{height:min(262px,42vh)}}@media (max-width:640px){#ofCall .ofmrow .ofmode button{font-size:12.5px}.ofmrow .of3v{flex:0 0 122px}}@media ${LAND_MQ}{body.of3d.ofplay #ofCall{height:auto}#ofCall .ofmrow{flex-direction:column;gap:0}.ofmrow .ofmode,.ofmrow .of3v{flex:none}}#ofBig.tall sg-clip{left:50%;transform:translateX(-50%)}#ofBig.tall .ofbub{left:6%;right:6%;top:auto;bottom:14px;max-width:none;text-align:center}
+#ofBig{position:absolute;inset:0;z-index:7;overflow:hidden;background:linear-gradient(#1c2b44,#5b7493 62%,#c9d8e8 75%,#eef4fa);animation:ofIn .45s ease-out}@keyframes ofIn{from{opacity:0;transform:scale(.6)}}#ofBig sg-clip{position:absolute;height:100%;left:46%;transform:translateX(-62%);border-radius:0}#ofBig .ofbub{position:absolute;left:58%;top:34%;background:#fff;color:#0f172a;border-radius:18px;padding:14px 18px;font:800 clamp(18px,3.2vw,30px)/1.25 inherit;font-family:inherit;max-width:min(40%,360px);box-shadow:0 8px 26px rgba(15,23,42,.35)}#ofBig .ofx{position:absolute;right:10px;top:10px;min-height:44px;border:0;border-radius:11px;background:#fff;font-weight:700;padding:6px 14px;color:#0f172a}#ofBig.d3{inset:auto 0 0 0;overflow:visible;background:none;animation:none;pointer-events:none}#ofBig.d3 .ofbub,#ofBig.d3.tall .ofbub{position:relative;left:auto;right:auto;top:auto;bottom:auto;max-width:560px;margin:0 auto 14px;width:fit-content;text-align:center}#ofBig.d3 .ofx{pointer-events:auto;top:auto;bottom:14px}.ofmrow{display:flex;gap:8px}.ofmrow .ofmode{flex:1 1 260px}#ofCall .ofmode:has(:nth-child(3)){max-width:540px}#ofBar .ofmrow .ofmode{flex:1}body.of3d .ofshow{min-height:0}body.of3d.ofplay #ofCall{height:250px}body.of3d #v3hint,body.of3d.of3close #v3bar{display:none}#ofBig.d3.tall{display:block}#ofBig.d3.tall .ofbub{display:none}#ofBig.d3.tall .ofx{position:absolute}@media (max-width:1100px) and (orientation:portrait){body.of3d.ofplay #ofCall{height:min(262px,42vh)}}@media (max-width:640px){#ofCall .ofmrow .ofmode button{font-size:12.5px}}@media ${LAND_MQ}{body.of3d.ofplay #ofCall{height:auto}#ofCall .ofmrow{flex-direction:column;gap:0}.ofmrow .ofmode{flex:none}}#ofBig.tall sg-clip{left:50%;transform:translateX(-50%)}#ofBig.tall .ofbub{left:6%;right:6%;top:auto;bottom:14px;max-width:none;text-align:center}
 .ofq small{display:block;font-weight:700;color:#9a3412;font-size:13px}.ofq b{display:block;font-size:17px;line-height:1.3;margin:2px 0 10px}
 .ofo{display:flex;gap:8px;flex-wrap:wrap}.ofo button{flex:1 1 130px;min-height:48px;border:1.5px solid #cbd5e1;border-radius:12px;background:#f8fafc;font:700 16px/1.2 inherit;font-family:inherit;color:#0f172a;padding:6px 10px}.ofo button.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
 /* The choices sit right under the question 56px tall, more only when the words need it. Colors go by place (A orange, B navy, C violet, D teal), never by

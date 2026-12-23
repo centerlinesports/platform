@@ -11539,7 +11539,7 @@ function applyLevel(){
   const lv=effLevel(); document.body.dataset.level=lv; document.body.classList.toggle('pbopt',!!G.pbOptional);
   G.toolOff=RANK[lv]<2&&PRO_TOOLS.length?(t=>PRO_TOOLS.includes(t)):null;
   if(G.toolOff&&G.toolOff(G.tool)) G.tool='select';
-  if(!shows('3d')&&G.cam==='3d'&&ACT.cam) ACT.cam({dataset:{v:'flat'}});
+  if(!shows('3d')&&G.cam==='3d'&&ACT.cam&&!(G.keep3D&&G.keep3D())) ACT.cam({dataset:{v:'flat'}});
   if(!shows('playbook')&&G.pbOptional&&G.plan&&G.plan.book&&ACT.pbTab) setTimeout(()=>ACT.pbTab({dataset:{v:'prac'}}),0);
 }
 function setLevel(id,{quiet}={}){

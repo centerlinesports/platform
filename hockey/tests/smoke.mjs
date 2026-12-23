@@ -1496,17 +1496,18 @@ for (const dev of DEVICES) {
       one.push(await lp.evaluate(() => [OFQ.run ? drill.name : '-', OFQ.run ? OFQ.run.order.length : 0, G.db.plans.filter(x => x.ofTrain === 'ofEyes').length, plan.drills.length].join())); if (!i) await lp.evaluate(() => { plan.drills.splice(0, 5); plan.ofV = 1; return saveNow(); }); if (!i) await lp.waitForTimeout(800); }
     await lk.close(); const slugs = await p.evaluate(() => new Set(EYE_PLAYS.map(e => ofSlug(e.drill.name))).size);
     ok(slugs === 29 && one[0] === 'Rush over the line 1,1,1,29' && one[1] === 'Race to the net 4,1,1,29' && one[2].startsWith('-,0,1,'), 'link to one play: ' + one.join(' | ') + ' ' + slugs);
-    // The 3D / Flat switch over a play and the view buttons at the bottom always agree, whichever one is tapped. Long side and Short side are not 3D.
+    // Show me the call: the view buttons at the bottom pick 3D or flat and the choice is kept (Long side and Short side are not 3D). The 3D button shows at every level.
     const sw = await p.evaluate(async () => { const keep = [G.settings.ofMode, G.settings.ofView, G.drill, G.cam], bad = [], all = q => [...document.querySelectorAll(q)];
       Object.assign(G.settings, { ofMode: 'show', ofView: 'flat' }); ACT.cam({ dataset: { v: 'flat' }, quiet: true }); G.drill = clone(CALL_DRILLS.find(e => e.id === 'oc-of2').drill); resetEditor(); renderAll(); animReset(true); animPlay(); await new Promise(r => setTimeout(r, 300)); animPause();
-      const see = (n, top, cam) => { const t = [...new Set(all('[data-act=ofView]').filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.v))].join(), b = all('#camSeg .on').map(x => x.dataset.v).join(); if (t !== top || b !== cam || G.cam !== cam || G.settings.ofView !== top) bad.push([n, t, b, G.cam, G.settings.ofView]); };
+      const see = (n, want, cam) => { const b = all('#camSeg .on').map(x => x.dataset.v).join(); if (b !== cam || G.cam !== cam || G.settings.ofView !== want || all('[data-act=ofView]').length) bad.push([n, b, G.cam, G.settings.ofView]); };
+      const lv = G.settings.level, vis = () => getComputedStyle(all('#camSeg [data-v="3d"]')[0]).display !== 'none'; G.settings.level = 'coach'; renderAll(); if (!vis()) bad.push('no 3D button in Coach'); G.settings.ofMode = 'ask'; renderAll(); if (vis()) bad.push('3D button in Coach outside Show me'); G.settings.ofMode = 'show'; G.settings.level = lv; renderAll();
       see('start', 'flat', 'flat');
       if (document.createElement('canvas').getContext('webgl')) {
         for (const v of ['3d', 'long', '3d', 'short', '3d', 'flat']) { all(`#camSeg [data-v="${v}"]`)[0].click(); see('bottom ' + v, v === '3d' ? '3d' : 'flat', v); if (!!document.querySelector('#ofCall .ofsig') === (v === '3d')) bad.push('signal ' + v); }
-        for (const v of ['3d', 'flat']) { all(`[data-act=ofView][data-v="${v}"]`)[0].click(); see('top ' + v, v, v); }
+        G.settings.level = 'coach'; all('#camSeg [data-v="3d"]')[0].click(); renderAll(); see('stays in 3D in Coach', '3d', '3d'); G.settings.level = lv; renderAll();
       }
       animReset(true); G.settings.ofMode = keep[0]; G.settings.ofView = keep[1]; G.drill = keep[2]; ACT.cam({ dataset: { v: keep[3] }, quiet: true }); resetEditor(); renderAll(); return bad; });
-    ok(!sw.length, 'the 3D / Flat switch and the view buttons agree: ' + JSON.stringify(sw));
+    ok(!sw.length, 'the view buttons at the bottom run Show me the call: ' + JSON.stringify(sw));
     // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
     const man = await p.evaluate(() => { const all = [...OFFICIAL_DRILLS, ...CALL_DRILLS], bad = [];
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }
