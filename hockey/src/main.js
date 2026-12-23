@@ -83,6 +83,7 @@ import '../../shared/planner/sound.js';
 import '../../shared/planner/voice.js';
 import '../../shared/planner/vary.js';
 import '../../shared/planner/level.js';
+import '../../shared/planner/safety.js';
 import './signal3d.js';
 import './show3d.js';
 import './release.js';

@@ -68,7 +68,7 @@ const exTabs=on=>`<div class="exTabs" role="tablist"><button role="tab" class="$
 function exMineTab(){ openLibrary(); const h=modal.querySelector('.shead'); if(h){ h.querySelector('h3').textContent='Drill library'; h.insertAdjacentHTML('afterend',exTabs('mine')); } }
 export function exBrowse(){ EXS.cur=null; EXS.shown=EX_PAGE; const f=EXS.f;
   openModal(`<div class="shead" style="margin-bottom:8px"><h3>Drill library</h3><button class="btn" data-act="closeModal">Close</button></div>${exTabs('ex')}
-   <p class="exIntro">Drills shared by coaches. Copy any of them into your plans, free. ${G.editMode?`<button class="exLink" data-act="exSend">＋ Share one of yours</button>`:''}</p>
+   <p class="exIntro">Drills shared by coaches. Copy any of them into your plans, free. We don't check them first, so make sure a drill is safe for your players. ${G.editMode?`<button class="exLink" data-act="exSend">＋ Share one of yours</button>`:''}</p>
    <div class="libtop"><input id="exQ" type="search" placeholder="Search drills, skills, coaches" value="${esc(f.q)}"></div>
    <div class="exFil"><select id="exAge" aria-label="Age group"><option value="">All ages</option>${EX_AGES.map(a=>`<option${f.age===a?' selected':''}>${a}</option>`).join('')}</select>
     <select id="exTag" aria-label="Skill"><option value="">All skills</option>${exSkills().map(a=>`<option${f.tag===a?' selected':''}>${esc(a)}</option>`).join('')}</select>

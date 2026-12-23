@@ -135,7 +135,8 @@ export function openLevelPicker(first){
   <p class="note" style="margin:0">Pick a level to see what it shows. Everything stays free; this only makes the menus shorter.</p>
   <div class="lvtabs" role="radiogroup" aria-label="Level">${LEVELS.map(l=>`<label class="lvtab"><span class="lvr"><input type="radio" name="lvpick" value="${l.id}"${cur===l.id?' checked':''}><span>${l.name}</span></span><small>${l.dot} ${l.id==='rookie'?'Basics':l.id==='coach'?'Popular':'Everything'}</small></label>`).join('')}</div>
   <div class="lvpanels">${LEVELS.map(l=>panelH(l,cur)).join('')}</div>
-  <p class="note lvfoot">${first?'We only ask once on this device. ':''}Change it anytime: ⋯ → Level, or ⚙︎ Settings. Hidden features keep your work; nothing is deleted.</p>
+  <p class="note lvfoot">${first?'Change it anytime: ⋯ → Level. Nothing is deleted.':'Change it anytime: ⋯ → Level, or ⚙︎ Settings. Hidden features keep your work; nothing is deleted.'}</p>
+  ${first?`<p class="note lvfoot">🛟 You decide what's safe for your players. Not affiliated with any league. <a href="https://centerlinesports.app/terms/#safety" target="_blank" rel="noopener">Terms</a></p>`:''}
   <div class="row"><button class="btn pri" data-act="levelOk" data-first="${first?1:''}">${okLabel(cur,first,now)}</button></div></div>`);
   document.querySelectorAll('#modal input[name=lvpick]').forEach(r=>r.addEventListener('change',()=>{
     document.querySelectorAll('#modal .lvpanel').forEach(p=>{ const on=p.dataset.p===r.value; p.classList.toggle('on',on); p.toggleAttribute('aria-hidden',!on); });

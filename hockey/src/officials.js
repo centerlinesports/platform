@@ -66,6 +66,7 @@ if(OF_PAGE) G.hooks.frame.push(()=>{ const c=$('#capView'), A=G.A, under=!G.rot&
 // drill ends with it. The whistle before a puck drop is a separate one, in every drill (sound.js). The coach's page keeps its start and end whistles.
 if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], own=()=>callsOf(G.drill).length||lines().some(l=>l.kind==='drop'||l.snd&&l.snd[1]==='refTweet'), end={get:()=>own()?null:'refTweet'};
   Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>null},end,loop:end}); }
+G.officialPage=OF_PAGE; // safety.js words
 let ofKnown=null;
 G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.db||!G.plan) return; ofKnown=ofKnown||new Set(G.db.plans.map(p=>p.id));
   const p=G.plan; if(!G.run&&G.db.plans.includes(p)){
@@ -88,6 +89,8 @@ G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
   if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
+  // Not affiliated, always in sight on the plans and plan screens. Its own element, so the box above can change freely.
+  let nt=$('#ofNote'); if(!nt){ nt=document.createElement('p'); nt.id='ofNote'; nt.className='note'; nt.innerHTML='Not affiliated with USA Hockey. The current rulebook has the last word. <a href="#" data-act="safety">Safety &amp; terms</a>'; bar.after(nt); } nt.hidden=!ofOn();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -183,7 +186,7 @@ ACT.sgNext=()=>{ if(++sgQ.i<sgQ.order.length){ sgAsk(); return; } openModal(`<h3
 if(OF_PAGE){ G.linkQ='?officials'; G.tutFile='officials.json'; setTimeout(sgKeep,5000); const s=$('#splash .sub'); if(s) s.textContent='Hockey Officiating'; } // shared links open this page too
 ofPack();
 const ofCss=document.createElement('style'); ofCss.textContent=`body.offmode .pbtabs,body.offmode #addDrillBox [data-act=pbAdd]{display:none}#planList .pitem[hidden],#planList .pseason[hidden]{display:none}
-#ofBar{margin:8px 0 4px;padding:9px 10px;border-radius:12px;color:#fff;background:#0f172a}#ofBar[hidden]{display:none}.oft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+#drawer[data-scr=drill] #ofNote,#ofNote[hidden]{display:none}#ofNote{margin:2px 2px 8px}#ofBar{margin:8px 0 4px;padding:9px 10px;border-radius:12px;color:#fff;background:#0f172a}#ofBar[hidden]{display:none}.oft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
 .ofb{display:flex;flex-wrap:wrap;gap:6px}.ofb .btn{flex:1 1 auto;min-height:40px;font-weight:700;font-size:13.5px;padding:4px 8px;white-space:nowrap}#ofBar .btn{color:#0f172a;background:#fff}
 #ofCall{flex:0 0 auto;box-sizing:border-box;width:100%;background:#fff;color:#0f172a;border-top:3px solid #ea580c;padding:10px max(14px,calc(50% - 320px))}
 #capView.ofcapb{position:static;flex:0 0 auto;transform:none;box-sizing:border-box;width:100%;max-width:none;min-height:56px;border-radius:0;display:flex;align-items:center;justify-content:center;padding:6px 14px}#capView.ofcapb[hidden]{display:none}#capView.ofcapt:not(.ofcapb){bottom:auto;top:10px}

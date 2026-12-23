@@ -79,7 +79,7 @@ export function openMenu(sub){
     +(ed?menuSubIt('ai'):'')+menuSubIt('dl')+menuSubIt('share')+menuSubIt('backup')+'<hr>'
     +(ed?`<span class="mset">${menuIt('settings','⚙︎','Settings')}</span>`:'');
   if(G.settings.pwHash) h+=ed?menuIt('lock','🔒','Lock editing'):menuIt('unlock','🔓','Unlock editing');
-  h+=(G.levelMenuH?G.levelMenuH():'')+menuSubIt('help'); // 🟢🔵🟣 level and Show everything (level.js)
+  h+=(G.levelMenuH?G.levelMenuH():'')+menuSubIt('help')+(G.safetyOn?menuIt('safety','🛟','Safety &amp; terms'):''); // 🟢🔵🟣 level and Show everything (level.js)
   // A submenu on a narrow screen (or with no room to its left) takes the menu's place.
   const inPlace=sub&&(innerWidth<600||$('#btnMore').getBoundingClientRect().right-250<270);
   if(inPlace){ const [ic,l]=MENU_SUBS[sub]; menu.innerHTML=`<div class="mhead"><button class="mback" data-act="menuBack">‹ Back</button><b>${ic} ${l}</b></div>${menuSubList(sub)}`; }
@@ -328,6 +328,7 @@ export async function renderDataBox(){ const box=$('#dataBox'); if(!box) return;
   <h4>Sample plan</h4><p class="note" style="margin-top:0">Put the “Sample practice” plan back the way it came, or add it again if you deleted it. Your own plans are not touched.</p>
   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="resetSample">↺ Reset the sample plan</button></div>
   <p class="note">Version ${APP_VERSION} · <a href="#" data-act="whatsNew">What's new</a></p>
+  <p class="note"><a href="#" data-act="safety">🛟 Safety and "not affiliated"</a></p>
   <p class="note">© 2026 Center Line Sports. All rights reserved. · <a href="https://centerlinesports.app/terms/" target="_blank" rel="noopener">Terms</a> · <a href="https://centerlinesports.app/privacy/" target="_blank" rel="noopener">Privacy</a></p>`;
   const ev=box.querySelector('#sBkEvery'), au=box.querySelector('#sBkAuto'); // the box may already be closed (the storage estimate is async)
   ev.addEventListener('change',()=>{ G.settings.backupEvery=+ev.value; saveSettings(); if(au) au.disabled=!backupDays(); renderNotice(); });
