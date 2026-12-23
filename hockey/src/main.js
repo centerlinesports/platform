@@ -94,6 +94,8 @@ import './show3d.js';
 import './release.js';
 import './offarm.js';
 import './showcall.js';
+import './eyeplays.js';
+import './ofeyes.js';
 import './offshare.js';
 import './quizdata.js';
 import './offprog.js';

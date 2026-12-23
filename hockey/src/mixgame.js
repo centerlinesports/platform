@@ -29,7 +29,7 @@ const mxAsk=e=>{ const c=e.drill.calls[0], q=MX_Q[e.id]||c.q; return !q.includes
 // One game, one age group: the plays for the other one stay out, and in 12U so do the body checks that are a foul there anyway.
 const mxAge=e=>{ const q=e.drill.calls[0].q; return /12U|12 & under/.test(q)?'12U':/High school/.test(q)?'HS':''; };
 const MX_NO12=/^oc-(pb(?!6$|9$|10$|16$)|pn5$)/;
-const mxPool=age=>CALL_DRILLS.filter(e=>!MX_OUT.includes(e.id)&&(!mxAge(e)||mxAge(e)===age)&&!(age==='12U'&&MX_NO12.test(e.id)));
+const mxPool=age=>CALL_DRILLS.filter(e=>!e.drill.eyes&&!MX_OUT.includes(e.id)&&(!mxAge(e)||mxAge(e)===age)&&!(age==='12U'&&MX_NO12.test(e.id)));
 export const MX_SIZES={short:['Last five minutes',8,300],period:['A full period',15,900]};
 
 // n plays: a kind by its weight, never the same kind three times running, then one of its plays that hasn't been on lately.

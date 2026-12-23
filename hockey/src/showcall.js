@@ -19,8 +19,9 @@ import { OF_DOTS, OF_NETS } from './offshow.js';
 import { signalClip } from './sigclips.js';
 import { signalById, sigBy } from './signals.js';
 
+export const ofModeNow=()=>{ const m=G.settings.ofMode; return m==='show'||m==='eyes'&&G.drill&&G.drill.eyes?m:'ask'; };
 export const ofShowOn=()=>G.settings.ofMode==='show'&&!(G.plan&&G.plan.mix); // a 🎲 mixed game is always Make the call
-export const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call']].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${(v==='show')===ofShowOn()}">${n}</button>`).join('')}</div>${ofShowOn()?`<div class="ofmode of3v" role="group" aria-label="Rink view">${[['3d','🧊 3D'],['flat','▭ Flat']].map(([v,n])=>`<button data-act="ofView" data-v="${v}" aria-pressed="${(v==='3d')===(G.cam==='3d')}">${n}</button>`).join('')}</div>`:''}</div>`;
+export const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call'],...(G.drill&&G.drill.eyes?[['eyes','🦓 Official’s eyes']]:[])].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${v===ofModeNow()}">${n}</button>`).join('')}</div>${ofShowOn()?`<div class="ofmode of3v" role="group" aria-label="Rink view">${[['3d','🧊 3D'],['flat','▭ Flat']].map(([v,n])=>`<button data-act="ofView" data-v="${v}" aria-pressed="${(v==='3d')===(G.cam==='3d')}">${n}</button>`).join('')}</div>`:''}</div>`;
 
 /* ---------------- drawing on the rink ---------------- */
 const ofLay=document.createElementNS('http://www.w3.org/2000/svg','g'); ofLay.id='ofLayer'; ofLay.setAttribute('pointer-events','none'); world.append(ofLay);
@@ -41,7 +42,7 @@ function ofMark(ev,spots){ const p=ev.o&&G.frame&&G.frame.pos[ev.o.id]; let h=''
 
 /* ---------------- the moments of a play ---------------- */
 // When the puck last goes over the line at x, moving right, as [step, time].
-function ofWhen(steps,x){ const pk=G.drill.objects.find(o=>o.type==='puck'), keep=G.A, kf=G.frame; let hit=null, was=null; if(!pk) return null;
+export function ofWhen(steps,x){ const pk=G.drill.objects.find(o=>o.type==='puck'), keep=G.A, kf=G.frame; let hit=null, was=null; if(!pk) return null;
   steps.forEach((st,si)=>{ for(let t=0;t<=st.dur;t+=.04){ G.A={...keep,steps,si,t}; computeFrame(); const q=G.frame.pos[pk.id]; if(!q) break; if(was!=null&&was<=x&&q.x>x) hit=[si,t]; was=q.x; } }); G.A=keep; G.frame=kf; return hit; }
 // In Make the call, a play about the blue line stops for the question right as the puck gets over it: that is when the call is made.
 const ofStops=new WeakMap();

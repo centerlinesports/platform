@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.36';
+const APP_VERSION='2026.12.23.1';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -2601,12 +2601,12 @@ const OF_CALL_PLANS7=[['ofHurt','Make the call: injured player','oc-hu'],['ofEnd
 // The first manual that teaches it counts. "Rulebook" means none of the four manuals covers the situation: it comes from
 // the 2025-29 rulebook or casebook. Manuals: Basic, Intermediate and Advanced (2025), Four-Official System (2011).
 const OF_LEVELS=['Basic manual','Intermediate manual','Advanced manual','Four-official manual','Rulebook'];
-const n=(k,...r)=>r.flatMap(x=>Array.isArray(x)?Array.from({length:x[1]-x[0]+1},(_,i)=>`oc-${k}${x[0]+i}`):`oc-${k}${x}`), d=s=>s.split(' ').map(x=>'of-'+x);
+const n=(k,...r)=>r.flatMap(x=>Array.isArray(x)?Array.from({length:x[1]-x[0]+1},(_,i)=>`oc-${k}${x[0]+i}`):`oc-${k}${x}`), n0=(...r)=>n('',...r).map(x=>x.replace('oc-','oe-')), d=s=>s.split(' ').map(x=>'of-'+x);
 const LV={
   'Basic manual':[...d('warmup goalline offside faceoff icing noicing penalty handoff tagup relay count 2tagup stride stops injured endgame'),
-    ...n('of',[1,6],8,13,17),...n('ic',[1,4],6,[9,11],13),...n('fo',1,3,5,6,15,16),...n('dp',[1,3]),...n('go',1,2,4,6,8),...n('ps',[1,4]),...n('lc',[1,3],5,8),...n('fa',6),...n('hu',[1,4]),...n('ga',[1,4])],
+    ...n('of',[1,6],8,13,17),...n('ic',[1,4],6,[9,11],13),...n('fo',1,3,5,6,15,16),...n('dp',[1,3]),...n('go',1,2,4,6,8),...n('ps',[1,4]),...n('lc',[1,3],5,8),...n('fa',6),...n('hu',[1,4]),...n('ga',[1,4]),...n0([1,6],[12,16])],
   'Intermediate manual':[...d('change boards cover eject 2intent pivots starts goalcover fights'),'os3-pshot',
-    ...n('of',7,[9,12],14,15,[18,21]),...n('ic',12,[15,18]),...n('fo',2,[7,13]),...n('go',7),...n('hp',[1,3],7,8),...n('hs',1,2,7),...n('cv',4,6,7,8),...n('op',1,2,8),...n('ps',7,11),...n('in',[1,3]),...n('lc',4,6),...n('fz',[1,5]),...n('pn',[1,40]),...n('pb',[1,12],[16,40]),...n('fa',1,2,3,5),...n('pe',[1,6])],
+    ...n('of',7,[9,12],14,15,[18,21]),...n('ic',12,[15,18]),...n('fo',2,[7,13]),...n('go',7),...n('hp',[1,3],7,8),...n('hs',1,2,7),...n('cv',4,6,7,8),...n('op',1,2,8),...n('ps',7,11),...n('in',[1,3]),...n('lc',4,6),...n('fz',[1,5]),...n('pn',[1,40]),...n('pb',[1,12],[16,40]),...n('fa',1,2,3,5),...n('pe',[1,6]),...n0([7,11],17,[19,29])],
   'Advanced manual':[...d('scramble backstarts turns intervals stayorgo leaveline'),...n('fa',7,8)],
   'Four-official manual':d('trade linechange bothup')};
 const LVM=new Map(Object.entries(LV).flatMap(([k,ids])=>ids.map(id=>[id,k])));
@@ -3322,7 +3322,7 @@ function signalSVG(s,still){ const P=s.p, n=P.length, seq=n===1?P:[...P,P[0]], d
 
 const SIG_ARROWS={
  offspot:[[0.12,0.3],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
- offside:[[0.3,0.46],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
+ offside:[[0.15,0.31],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
  stopup:[[0.02,0.16],'105,324 105,314 105,301 105,286 105,269 106,250 105,234 98,178 107,142 107,124 107,105 108,87 108,72 108,59 109,50 109,43 109,41'],
  icing:[[0.13,0.32],'179,291 174,285 169,278 164,270 159,262 155,255 151,247 148,240 145,233 143,227 141,222 139,217 137,213 136,210 135,208 135,207 135,206','138,289 145,280 152,271 159,261 165,252 171,242 176,233 181,225 185,217 189,210 192,204 195,199 198,195 200,191 202,188 203,187 203,186'],
  washout:[[0.24,0.42],'138,187 139,186 143,185 149,183 158,180 168,177 179,174 194,172 215,170 236,163 248,155 258,150 266,146 273,142 278,140 281,138 283,138','183,186 182,186 177,185 170,183 161,180 151,177 138,174 124,172 101,170 75,163 58,155 45,149 34,144 25,141 19,138 14,136 13,136'],
@@ -6174,6 +6174,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.23.1',only:'hockey',items:()=>[
+    '🦓 Hockey Officiating has Official’s eyes: 29 plays in 3D from where the official stands, with players in your way and 5, 3 or 2 seconds to make the call. Then a slow replay from above shows what happened.',
+    '⏱ In the offside plays the whistle blows and everyone stops the moment the puck is in, so call it before it gets to the line.']},
   {v:'2026.12.22.36',only:'hockey',items:()=>[
     '⭐ 31 more starter drills, 52 in all: 10 small-area games, 11 checking and angling drills, and 10 skating drills by age. In 📚 Library, set Show to ⭐ Starter pack.',
     '🛡 Two of them teach body checking. They are tagged Body checking, are for U14 and up, and are never added to a practice by themselves (USA Hockey does not allow body checking at 12U and below, in girls’ and women’s hockey, or in non-check adult leagues).']},
@@ -11236,6 +11239,7 @@ function v3Sync(){
     if(e.game) v3GameAfter(e);
     if(e.rig&&e.fo){ v3FoPose(e); if(G.A&&G.A.playing) V3.moving=true; }
   }
+  if(V3.after) V3.after(); // a page's last word on the poses
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
   if(fo) v3FoPuck(fo);
@@ -11269,8 +11273,8 @@ function v3Preset(name,smooth){
   V3.dirty=true; }
 function v3FromTo(eye,look){ const dx=eye.x-look.x, dy=eye.y-look.y, dz=eye.z-look.z, r=Math.hypot(dx,dy,dz); return {t:{...look},r,phi:Math.acos(dy/r),theta:Math.atan2(dx,dz)}; }
 function v3CamStep(){
-  const fov=V3.preset==='pov'?72:40; /* a wide helmet-cam lens in a player's eyes */ if(V3.cam.fov!==fov){ V3.cam.fov=fov; V3.cam.updateProjectionMatrix(); v3LabelScale(); V3.dirty=true; }
-  if(V3.preset==='pov'){ if(V3.pov) v3PovCam(); return; }
+  const fov=V3.preset==='pov'?V3.povFov||72:40; /* a wide helmet-cam lens in a player's eyes */ if(V3.cam.fov!==fov){ V3.cam.fov=fov; V3.cam.updateProjectionMatrix(); v3LabelScale(); V3.dirty=true; }
+  if(V3.preset==='pov'){ if(V3.povCam) V3.povCam(); /* a page's own eyes (Hockey Officiating: ofeyes.js) */ else if(V3.pov) v3PovCam(); return; }
   if(V3.tw){ const w=V3.tw, k=Math.min(1,(performance.now()-w.t0)/w.dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, L=(a,b)=>a+(b-a)*e;
     V3.ctl={t:{x:L(w.from.t.x,w.to.t.x),y:L(w.from.t.y,w.to.t.y),z:L(w.from.t.z,w.to.t.z)},r:Math.exp(L(Math.log(w.from.r),Math.log(w.to.r))),phi:L(w.from.phi,w.to.phi),theta:v3Ang(w.from.theta,w.to.theta,e)};
     if(k>=1) V3.tw=null; V3.dirty=true; }
@@ -11300,7 +11304,7 @@ function v3Pan(dx,dy){ const c=V3.ctl, H=V3.vh||600, k=2*c.r*Math.tan(V3.cam.fov
 /* ---- 👁 Player's eye: tap a player to see the drill from their helmet ---- */
 // The camera rides at the player's eye height and looks the way they face (their direction of
 // travel, reversed on Backward lines). Drag to look around; double-tap to look straight again.
-function v3Tap(x,y){ const r=V3.R.domElement.getBoundingClientRect(), T=V3.T, v=new T.Vector3(); let best=null, bd=38;
+function v3Tap(x,y){ if(V3.noTap) return; const r=V3.R.domElement.getBoundingClientRect(), T=V3.T, v=new T.Vector3(); let best=null, bd=38;
   for(const e of V3.objs.values()){ if(!e.legs||!e.g.visible) continue; for(const h of [2.5,5]){ v.set(e.g.position.x,h*v3Size()/1.25,e.g.position.z).project(V3.cam); if(v.z>1) continue;
     const d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y); if(d<bd){ bd=d; best=e; } } }
   if(best) v3Pov(best.o.id); else if(V3.preset==='pov') toast('Tap a player to ride along with them'); }
@@ -14295,8 +14299,9 @@ G.hooks.frame.push(()=>{ const A=G.A, flat=G.cam!=='3d'; if(!A||!A.steps){ oaFor
 // Also here, because it draws on the same layer: tapping the face-off spot on the rink to answer (ofTap).
 // officials.js calls ofShowFrame on every frame and owns the card; this file fills it.
 
+const ofModeNow=()=>{ const m=G.settings.ofMode; return m==='show'||m==='eyes'&&G.drill&&G.drill.eyes?m:'ask'; };
 const ofShowOn=()=>G.settings.ofMode==='show'&&!(G.plan&&G.plan.mix); // a 🎲 mixed game is always Make the call
-const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call']].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${(v==='show')===ofShowOn()}">${n}</button>`).join('')}</div>${ofShowOn()?`<div class="ofmode of3v" role="group" aria-label="Rink view">${[['3d','🧊 3D'],['flat','▭ Flat']].map(([v,n])=>`<button data-act="ofView" data-v="${v}" aria-pressed="${(v==='3d')===(G.cam==='3d')}">${n}</button>`).join('')}</div>`:''}</div>`;
+const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call'],...(G.drill&&G.drill.eyes?[['eyes','🦓 Official’s eyes']]:[])].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${v===ofModeNow()}">${n}</button>`).join('')}</div>${ofShowOn()?`<div class="ofmode of3v" role="group" aria-label="Rink view">${[['3d','🧊 3D'],['flat','▭ Flat']].map(([v,n])=>`<button data-act="ofView" data-v="${v}" aria-pressed="${(v==='3d')===(G.cam==='3d')}">${n}</button>`).join('')}</div>`:''}</div>`;
 
 /* ---------------- drawing on the rink ---------------- */
 const ofLay=document.createElementNS('http://www.w3.org/2000/svg','g'); ofLay.id='ofLayer'; ofLay.setAttribute('pointer-events','none'); world.append(ofLay);
@@ -14470,6 +14475,267 @@ const ofCanTap=c=>Array.isArray(c.spot)&&!c.show&&(!G.cam||G.cam==='flat');
 function ofTap(fn){ ofTapFn=fn; ofLay.innerHTML=fn?OF_DOTS.map(p=>ofSpotH(p,'#1d4ed8')).join(''):''; board.style.cursor=fn?'pointer':''; }
 board.addEventListener('pointerdown',e=>{ if(!ofTapFn) return; e.stopPropagation(); e.preventDefault(); const q=toWorld(e); let b=null, bd=15; for(const p of OF_DOTS){ const d=Math.hypot(p[0]-q.x,p[1]-q.y); if(d<bd){ bd=d; b=p; } } if(b){ const f=ofTapFn; ofTapFn=null; board.style.cursor=''; f(b); } },true);
 ACT.ofSound=b=>{ ACT.soundTog(); ofPrime(); b.remove(); };
+
+/* ---------- hockey/src/eyeplays.js ---------- */
+// 🦓 Official's eyes: the plays (ofeyes.js runs them). Each one is a normal drill with one question in `calls`, so Make the
+// call and Show me the call can use it too, and drill.eyes says how it is seen:
+//
+//   as      the tag of the official whose eyes these are (L1, L2, R)
+//   k       the moment that is called: 'line' (the puck crosses the blue line: called before it gets there, and the whistle
+//           for an offside goes at once), or the moment the clock starts: 'shot' (it leaves the stick), {x} (the puck
+//           passes that point going right) or [step, share]
+//   focus   where the replay looks, [x, y]; up: how high it is, in feet
+//   tilt    the replay looks from above and behind the net, leaning this far (from straight above, the crossbar hides the goal line)
+//   watch   what to look for, said before the play
+//   sign    what to call the signal, when its own name says something else
+//   look    {who, mix}: the head turns this far from the puck toward that player, for what happens away from the puck
+//   close   how far the eyes narrow in on it (1 is the usual, .7 closer)
+//   fall    [{who, step, at}]: this player goes down at that share of the step
+//   stick   [{who, step, at, keys}]: what the stick does, over the usual stride. keys: [seconds, blade, top hand], each [x, y, z]
+//           in feet from the player: ahead, up, to the player's right
+//
+// Players are A1 (Blue 1) or BG (Red's goalkeeper). Two plays that start the same end differently, so there is no guessing
+// from the start. Times are in seconds (oeGo), and one step flows into the next without the usual pause.
+// Rules: the 2025-29 USA Hockey rulebook and casebook, checked one by one. In our own words.
+
+const oeGo=(kind,step,pts,sec,delay=0,x={})=>{ const c={A:oBlu,B:oRed,L:oLin,R:oRef}[x.c]||'#111827', L=lineGeom(pts.map(([x,y])=>({x,y}))).len; return oLn(kind,step,pts,c,{delay,speed:+(L/(KIND[kind].speed*sec)).toFixed(3)}); };
+const oeA={c:'A'}, oeB={c:'B'}, oeL={c:'L'}, oeR={c:'R'}; // whose line it is (not A or B: A is a name the page uses)
+const oeOff=['Offside','Onside'], oeIce=['Arm up: possible icing','No icing'], oeNet=['Goal','No goal'];
+// One rush, two endings: the winger on the near side is in too soon, or drags a skate behind the line.
+const oeRush=off=>({objs:[oL('L1',127,5.5),oL('L2',74,79.5),oR('R',56,74),oP('G',1,'B',185.5,42.5),oP('F',1,'A',62,50),oPuck(64,50),oP('F',2,'A',off?69:58,25),oP('F',3,'A',52,66),oP('D',4,'B',116,15.5),oP('D',5,'B',116,40),oP('F',3,'B',56,38)],
+  lines:[oeGo('carry',1,[[62,50],[92,50],[126,48],[156,46],[178,40]],5.3,0,oeA),oeGo('skate',1,[[off?69:58,25],[100,24],[130,23],[172,28]],off?4.95:5.3,0,oeA),oeGo('skate',1,[[52,66],[100,66],[160,60]],5.3,0,oeA),
+    oeGo('back',1,[[116,15.5],[133,15.5],[146,20]],5.3,.2,oeB),oeGo('back',1,[[116,40],[136,40],[158,42],[176,43]],5.2,0,oeB),oeGo('skate',1,[[56,38],[110,37],[150,38]],5.2,.1,oeB),
+    oeGo('back',1,[[127,5.5],[123.6,5.5]],1.6,3.6,oeL),oeGo('skate',1,[[74,79.5],[112,79.5]],4,.4,oeL),oeGo('skate',1,[[56,74],[130,75]],5,.2,oeR)]});
+// The back linesman judges where the puck left the stick: before the red line it can be icing.
+const oeDump=ice=>{ const x=ice?93:101; return {objs:[oL('L1',127,5.5),oL('L2',62,79.5),oR('R',58,14),oP('G',1,'B',185.5,42.5),oP('D',4,'A',52,46),oPuck(54,46),oP('F',2,'A',62,66),oP('F',3,'A',70,24),oP('F',1,'B',74,40),oP('F',2,'B',80,62),oP('D',4,'B',120,30),oP('D',5,'B',118,56)],
+  lines:[oeGo('carry',1,[[52,46],[74,50],[x,52]],ice?2.35:2.75,0,oeA),oeGo('skate',1,[[74,40],[84,46],[x-2,48.5]],ice?2.3:2.7,0,oeB),oeGo('skate',1,[[62,66],[84,66],[x+2,65]],ice?2.35:2.75,0,oeA),oeGo('skate',1,[[80,62],[88,62],[x+3,60]],ice?2.3:2.7,0,oeB),
+    oeGo('skate',1,[[70,24],[96,22]],2.4,0,oeA),oeGo('back',1,[[120,30],[134,30]],2.3,0,oeB),oeGo('back',1,[[118,56],[132,55]],2.3,0,oeB),oeGo('skate',1,[[62,79.5],[84,79.5]],2.3,0,oeL),oeGo('skate',1,[[58,14],[80,13]],2.3,0,oeR),
+    oeGo('shot',2,[[x+2,52],[150,62],[194,70]],2.6),oeGo('skate',2,[[x,52],[x+4,51]],1.4,.4,oeA),oeGo('skate',2,[[x+2,65],[128,66]],2.6,0,oeA),oeGo('back',2,[[134,30],[156,40]],2.5,0,oeB),oeGo('back',2,[[132,55],[150,54]],2.5,0,oeB),oeGo('skate',2,[[84,79.5],[108,79.5]],2.6,0,oeL),oeGo('skate',2,[[127,5.5],[164,8]],2.5,0,oeL),oeGo('skate',2,[[80,13],[108,14]],2.6,0,oeR)]}; };
+// A shot, a rebound and a pile in front. The puck slides in, or stops on the line.
+const oeNetPlay=goal=>({objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('G',1,'B',184.6,43.6),oP('F',1,'A',150,64),oPuck(152,63),oP('F',2,'A',172,30),oP('F',3,'A',168,46),oP('D',4,'B',178,31),oP('D',5,'B',175,49),oP('F',3,'B',158,58)],
+  lines:[oeGo('carry',1,[[150,64],[160,60],[166,55]],1.3,0,oeA),oeGo('skate',1,[[172,30],[179.5,34],[183,37.2]],1.5,0,oeA),oeGo('skate',1,[[178,31],[182.5,31.5],[186,34]],1.5,.1,oeB),oeGo('skate',1,[[168,46],[176,43.5]],1.3,0,oeA),oeGo('back',1,[[175,49],[179,47.5]],1.2,0,oeB),oeGo('skate',1,[[158,58],[163,56]],1.2,.1,oeB),
+    oeGo('shot',2,[[167.6,54],[183.6,43.6]],.75),oeGo('skate',2,[[176,43.5],[180.5,41.4]],.7,0,oeA),
+    oeGo('pass',3,[[183.6,43.6],[goal?191.2:188.75,40.9]],goal?.42:.3,.55),oeGo('skate',3,[[183,37.2],[184.4,38.6]],1,0,oeA),oeGo('skate',3,[[186,34],[186.6,36]],1,0,oeB),oeGo('back',3,[[184.6,43.6],[186.4,42.4]],.9,.1,oeB),oeGo('skate',3,[[180.5,41.4],[182.6,41.2]],.9,0,oeA)]});
+const oeTrip={objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('G',1,'B',185,42.5),oP('F',1,'A',148,66),oPuck(150,66),oP('F',2,'A',178,22),oP('F',3,'A',150,30),oP('D',4,'B',141,68),oP('D',5,'B',182,30),oP('F',3,'B',160,28)],
+  lines:[oeGo('carry',1,[[148,66],[158,60],[166,50],[169,43]],1.7,0,oeA),oeGo('skate',1,[[141,68],[154,63.5],[163,54],[166.4,46.6]],1.72,0,oeB),oeGo('skate',1,[[178,22],[175,27],[171.5,31.5]],1.7,0,oeA),oeGo('skate',1,[[182,30],[179,34],[177.5,36.5]],1.6,0,oeB),oeGo('skate',1,[[160,28],[164,33]],1.5,.1,oeB),oeGo('skate',1,[[150,30],[154,40]],1.6,0,oeA),
+    oeGo('skate',2,[[169,43],[171.5,37],[172.6,34]],.95,0,oeA),oeGo('pass',2,[[169.6,41.1],[176,31.5],[181,27]],1.3),oeGo('skate',2,[[166.4,46.6],[168.5,43],[170,41]],1,0,oeB),oeGo('skate',2,[[177.5,36.5],[180,30],[181,27.5]],1.4,.2,oeB),oeGo('skate',2,[[171.5,31.5],[169,28]],1.3,.2,oeA),oeGo('skate',2,[[164,33],[166,30]],1.2,.2,oeB)]};
+
+/* ---- linesman ---- */
+// The puck comes back to the point. It slides all the way out, or stops on the line.
+const oePoint=out=>{ const x=out?122.7:125.2; return {objs:[oL('L1',127.5,5.5),oL('L2',74,79.5),oR('R',187,20.5),oP('G',1,'B',185.5,43),oP('F',1,'A',166,64),oPuck(168,64),oP('F',2,'A',176,36),oP('F',3,'A',160,30),oP('D',4,'A',out?117:119.5,40),oP('F',3,'B',150,47),oP('D',4,'B',178,46),oP('D',5,'B',170,34),oP('F',2,'B',142,24)],
+  lines:[oeGo('skate',1,[[166,64],[168,58]],1.4,.4,oeA),oeGo('pass',1,[[168,64],[146,51],[x,36]],2,.3),oeGo('skate',1,[[out?117:119.5,40],[out?119.5:122,37]],1.8,.4,oeA),oeGo('skate',1,[[150,47],[134,40],[130.5,38.5]],2.1,.25,oeB),oeGo('skate',1,[[142,24],[133,27.5]],2,.2,oeB),oeGo('skate',1,[[176,36],[170,42]],2,.2,oeA),oeGo('skate',1,[[160,30],[152,31]],1.8,.2,oeA),oeGo('back',1,[[178,46],[176,43]],1.6,.2,oeB),oeGo('skate',1,[[170,34],[160,35]],1.8,.3,oeB),oeGo('skate',1,[[74,79.5],[100,79.5]],2,0,oeL),
+    oeGo('pass',2,[[x,36],[151.5,30]],.8,.8),oeGo('skate',2,[[130.5,38.5],[127,35]],1.1,.3,oeB),oeGo('skate',2,[[152,31],[158,33]],1.4,1,oeA)]}; };
+// Blue shoots it in with two teammates still in the zone. Both get out, or one goes back in too soon.
+const oeTagup=clear=>({objs:[oL('L1',125.6,5.5),oL('L2',74,79.5),oR('R',150,75),oP('G',1,'B',185.5,42.5),oP('F',1,'A',106,48),oPuck(108,48),oP('F',2,'A',141,30),oP('F',3,'A',140,58),oP('D',4,'B',160,36),oP('D',5,'B',158,56),oP('F',3,'B',118,38),oP('D',4,'A',84,30)],
+  lines:[oeGo('carry',1,[[106,48],[116,47]],.8,0,oeA),oeGo('skate',1,[[141,30],[136,27]],1,0,oeA),oeGo('skate',1,[[140,58],[137,60]],1,0,oeA),oeGo('skate',1,[[118,38],[116.5,43]],.8,0,oeB),oeGo('back',1,[[160,36],[166,38]],.9,0,oeB),oeGo('back',1,[[158,56],[164,58]],.9,0,oeB),oeGo('skate',1,[[84,30],[92,30]],.9,0,oeA),
+    oeGo('shot',2,[[118,47],[160,68],[194,64]],2),oeGo('skate',2,[[116,47],[113,49]],1,.4,oeA),oeGo('skate',2,[[166,38],[182,58],[190,64]],2.4,.2,oeB),oeGo('back',2,[[164,58],[176,48]],2.4,.2,oeB),oeGo('skate',2,[[116.5,43],[128,38],[138,37]],2.2,.2,oeB),oeGo('skate',2,[[92,30],[108,30]],2.4,0,oeA),
+    oeGo('skate',2,clear?[[136,27],[122,25],[119,26]]:[[136,27],[122.6,25],[131,27]],clear?2.2:2.05,.05,oeA),oeGo('skate',2,[[137,60],[121.8,56]],2.3,.1,oeA),
+    oeGo('skate',3,clear?[[119,26],[118,28]]:[[131,27],[146,34]],clear?.6:1.6,0,oeA),oeGo('skate',3,[[121.8,56],[120.6,54]],1,.3,oeA),oeGo('carry',3,[[190,64],[184,72],[170,74]],1.8,.2,oeB)]});
+// A long shot from behind the red line, seen by the front linesman: nobody near it, a defender lets it go, or it touches a skate.
+const oeLong=how=>{ const let_=how==='let', hit=how==='touch', end=hit?[196,52]:[196,63]; return {objs:[oL('L1',127,5.5),oL('L2',74,79.5),oR('R',70,16),oP('G',1,'B',185.5,41),oP('D',4,'A',72,46),oPuck(74,46),oP('F',2,'A',84,28),oP('F',1,'B',90,40),oP('D',4,'B',hit?147:128,hit?53:34),oP('D',5,'B',let_?158:126,let_?69:62),oP('F',3,'A',82,66)],
+  lines:[oeGo('carry',1,[[72,46],[90,49]],1.3,0,oeA),oeGo('skate',1,[[90,40],[91,45]],1.2,0,oeB),oeGo('skate',1,[[84,28],[98,28]],1.3,0,oeA),oeGo('skate',1,[[82,66],[96,66]],1.3,0,oeA),oeGo('skate',1,[[74,79.5],[84,79.5]],1.3,0,oeL),oeGo('back',1,hit?[[147,53],[150,55.5]]:[[128,34],[134,34]],1.2,0,oeB),oeGo('back',1,let_?[[158,69],[163,68]]:[[126,62],[130,60]],1.2,0,oeB),
+    ...(hit?[oeGo('shot',2,[[92,49],[151.5,57]],1.9),oeGo('pass',3,[[151.5,57],end],1.7),oeGo('skate',3,[[150,55.5],[154,53]],1.4,.3,oeB)]:[oeGo('shot',2,[[92,49],[150,59],end],3.2)]),
+    oeGo('skate',2,[[127,5.5],hit?[146,7]:[171,9]],hit?1.8:3,0,oeL),...(hit?[oeGo('skate',3,[[146,7],[166,9]],1.7,0,oeL)]:[]),
+    oeGo('skate',2,[[98,28],hit?[120,30]:[150,40]],hit?1.8:3,.1,oeA),oeGo('skate',2,[[96,66],hit?[122,64]:[148,66]],hit?1.8:3.1,.1,oeA),
+    ...(hit?[oeGo('skate',2,[[130,60],[146,62]],1.7,.2,oeB)]:let_?[oeGo('skate',2,[[163,68],[172,66.6],[178,67]],2.7,.1,oeB),oeGo('skate',2,[[134,34],[156,38]],2.8,.1,oeB)]:[oeGo('skate',2,[[130,60],[152,64]],3,.3,oeB),oeGo('skate',2,[[134,34],[156,38]],2.9,.3,oeB)])]}; };
+
+/* ---- referee: the net ---- */
+// A shot off the iron: in and straight back out, or off the post.
+const oeIron=goal=>{ const p=goal?[191.6,40.7]:[188.75,39.3], o=goal?[181,33]:[180,31.5]; return {objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',188,19),oP('G',1,'B',184.8,43.8),oP('F',1,'A',152,60),oPuck(154,60),oP('F',2,'A',176,24),oP('D',4,'B',179,33),oP('D',5,'B',172,52),oP('F',3,'A',168,36),oP('F',3,'B',160,50)],
+  lines:[oeGo('carry',1,[[152,60],[160,57],[166,54]],1.3,0,oeA),oeGo('skate',1,[[176,24],[180,29]],1.3,0,oeA),oeGo('skate',1,[[179,33],[182,34.4]],1.2,.1,oeB),oeGo('back',1,[[172,52],[175,50]],1.2,0,oeB),oeGo('skate',1,[[168,36],[175,38]],1.3,0,oeA),oeGo('skate',1,[[160,50],[164,51]],1.2,.1,oeB),
+    oeGo('shot',2,[[168,53.5],p],.75),oeGo('back',2,[[184.8,43.8],[185.4,42.6]],.6,.1,oeB),oeGo('skate',2,[[175,38],[177.5,38.4]],.7,0,oeA),
+    oeGo('pass',3,[p,o],.5),oeGo('skate',3,[[180,29],[181,30.5]],.6,.3,oeA),oeGo('skate',3,[[182,34.4],[181.6,32.4]],.7,.3,oeB)]}; };
+// An attacker and the crease: in it before the puck, pushed into it, or beside it.
+const oeCrease=how=>{ const a=how==='in'?[186.2,38.4]:how==='push'?[186,38.4]:[182.4,36.2], s=how==='push'?[181,33.6]:[178.4,33]; return {objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',188,19.5),oP('G',1,'B',185.2,43.2),oP('F',1,'A',150,62),oPuck(152,62),oP('F',2,'A',174,27),oP('D',4,'B',how==='push'?173:177,how==='push'?23.5:40),oP('F',3,'A',160,32),oP('D',5,'B',171,54),oP('F',3,'B',157,54)],
+  lines:[oeGo('carry',1,[[150,62],[160,59],[166,55]],1.5,0,oeA),oeGo('skate',1,[[174,27],s],1.2,0,oeA),oeGo('skate',1,how==='push'?[[173,23.5],[179.4,30.8]]:[[177,40],[179.6,38.6]],1.25,0,oeB),oeGo('skate',1,[[160,32],[168,36]],1.4,0,oeA),oeGo('back',1,[[171,54],[175,51]],1.3,0,oeB),oeGo('skate',1,[[157,54],[163,53]],1.3,.1,oeB),
+    oeGo('skate',2,[s,a],.65,0,oeA),...(how==='push'?[oeGo('skate',2,[[179.4,30.8],[184,35.8]],.68,0,oeB)]:[]),oeGo('carry',2,[[166,55],[169,52]],.6,0,oeA),
+    oeGo('shot',3,[[171,51],[190.9,44.3]],.8),oeGo('back',3,[[185.2,43.2],[185.6,42.2]],.6,.2,oeB)]}; };
+// The goalkeeper goes down on a rebound: the puck is under the glove, or lies free beside it.
+const oeCover=held=>{ const p=held?[184.2,42.3]:[180.8,38.4]; return {objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',188,22),oP('G',1,'B',187.2,42.7),oP('F',1,'A',152,58),oPuck(154,58),oP('F',2,'A',174,31),oP('F',3,'A',168,46),oP('D',4,'B',178,35),oP('D',5,'B',176,50),oP('F',3,'B',160,48)],
+  lines:[oeGo('carry',1,[[152,58],[160,55],[165,52]],1.3,0,oeA),oeGo('skate',1,[[174,31],[177.2,33]],1.2,0,oeA),oeGo('skate',1,[[178,35],[185.2,33.6]],1.2,0,oeB),oeGo('skate',1,[[168,46],[173.5,44]],1.2,0,oeA),oeGo('back',1,[[176,50],[179,48.6]],1.2,0,oeB),oeGo('skate',1,[[160,48],[164,49]],1.2,0,oeB),
+    oeGo('shot',2,[[167,51.4],[184.9,43]],.75),
+    oeGo('pass',3,[[184.9,43],p],.4,.05),oeGo('skate',3,[[173.5,44],[177.6,42.4]],.9,.1,oeA),oeGo('skate',3,[[177.2,33],held?[180,37.6]:[177,36]],.8,.2,oeA),oeGo('skate',3,[[179,48.6],[180.6,46.6]],.7,.2,oeB)]}; };
+
+/* ---- referee: penalties ---- */
+const oeS0=[2.7,.1,.8], oeT0=[1.35,3.35,-.1], oeKeys=(...k)=>[[0,oeS0,oeT0],...k]; // the usual way to hold a stick
+// Red 4 catches Blue 1 from behind, right in front of the referee. What the stick does is the call.
+const oeChase=(loose,gap,sec=1.1)=>({objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('G',1,'B',185.4,43),oP('F',1,'A',138,51),oPuck(140,51),oP('D',4,'B',130,47),oP('F',2,'A',150,68),oP('F',3,'A',148,24),oP('D',5,'B',174,53),oP('F',3,'B',138,60)],
+  lines:[oeGo('carry',1,[[138,51],[151,46],[162,43]],1.7,0,oeA),oeGo('skate',1,[[130,47],[147,44.4],[162-gap,42.6]],1.7,0,oeB),oeGo('skate',1,[[150,68],[164,62]],1.6,0,oeA),oeGo('skate',1,[[148,24],[162,27]],1.7,0,oeA),oeGo('back',1,[[174,53],[177,50]],1.5,0,oeB),oeGo('skate',1,[[138,60],[150,56]],1.6,.1,oeB),
+    oeGo(loose?'skate':'carry',2,[[162,43],[167,41.4],[172,39.6]],sec,0,oeA),...(loose?[oeGo('pass',2,[[164,42.6],[168,49],[172,57]],1.2)]:[]),oeGo('skate',2,loose?[[162-gap,42.6],[164,43.5],[168,48]]:[[162-gap,42.6],[167-gap,41],[172-gap,39.2]],loose?1.3:sec,0,oeB),
+    oeGo('skate',2,[[164,62],[172,60]],1.2,.1,oeA),oeGo('skate',2,[[162,27],[169,30]],1.2,.1,oeA),oeGo('back',2,[[177,50],[179.6,47]],1.2,.1,oeB),oeGo('skate',2,[[150,56],[160,54]],1.3,0,oeB)]});
+// Blue 1 goes wide with the puck and Red 4 comes across. Blue 3 gets in the way, or was there all along.
+const oeScreen=pick=>({objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,22),oP('G',1,'B',185.4,43),oP('F',1,'A',138,60),oPuck(140,60),oP('F',3,'A',146,pick?34:49),oP('D',4,'B',158,43),oP('D',5,'B',172,34),oP('F',2,'A',160,24),oP('F',3,'B',140,44)],
+  lines:[oeGo('carry',1,[[138,60],[152,67],[164,70]],1.8,0,oeA),oeGo('skate',1,pick?[[146,34],[152,42],[157.6,50.6]]:[[146,49],[154,51],[161,52.4]],1.75,0,oeA),oeGo('skate',1,pick?[[158,43],[158.6,47],[159.6,51]]:[[158,43],[158,45.4],[160.8,48]],1.7,.1,oeB),oeGo('back',1,[[172,34],[178,42]],1.6,.1,oeB),oeGo('skate',1,[[160,24],[168,30]],1.6,.1,oeA),oeGo('skate',1,[[140,44],[150,56]],1.8,.1,oeB),
+    oeGo('carry',2,[[164,70],[174,66],[180,58]],1.6,0,oeA),oeGo('skate',2,pick?[[157.6,50.6],[160.4,54.4]]:[[161,52.4],[174,52.8]],1.5,0,oeA),oeGo('skate',2,pick?[[159.6,51],[162.2,52.6]]:[[160.8,48],[167,47.4],[176.6,54.6]],1.5,0,oeB),oeGo('back',2,[[178,42],[180.5,47]],1.5,0,oeB),oeGo('skate',2,[[168,30],[176,36]],1.5,0,oeA),oeGo('skate',2,[[150,56],[162,60]],1.6,0,oeB)]});
+// Two players and a puck along the boards behind the goal line's corner: a push from behind, or side by side.
+const oeBoards=behind=>({objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',186,62),oP('G',1,'B',185.6,45),oP('F',1,'A',148,58),oPuck(166,80),oP('D',4,'B',behind?150:149,behind?48:64),oP('F',2,'A',168,34),oP('F',3,'A',146,36),oP('D',5,'B',176,42),oP('F',3,'B',150,40)],
+  lines:[oeGo('skate',1,[[148,58],[158,70],[165,77]],1.7,0,oeA),oeGo('skate',1,behind?[[150,48],[156,60],[161.6,70]]:[[149,64],[156,74],[162,78.4]],1.75,0,oeB),oeGo('skate',1,[[168,34],[174,48]],1.6,0,oeA),oeGo('skate',1,[[146,36],[158,50]],1.6,0,oeA),oeGo('back',1,[[176,42],[178,52]],1.6,0,oeB),oeGo('skate',1,[[150,40],[158,56]],1.6,.1,oeB),
+    ...(behind?[oeGo('skate',2,[[165,77],[166.2,79.4]],.5,.25,oeA),oeGo('skate',2,[[161.6,70],[164.6,76.6]],.45,0,oeB)]:[oeGo('skate',2,[[165,77],[172,79.6]],1.2,0,oeA),oeGo('skate',2,[[162,78.4],[170.2,81.4]],1.2,0,oeB)]),
+    oeGo('pass',2,[[166,80],[behind?171:176,82]],1.1,.2),oeGo('skate',2,[[174,48],[175,58]],1.3,0,oeA)]});
+
+// How Show me the call acts it out, and the face-off spots (offshow.js). A carried puck: the nearest neutral zone dot.
+const oeHow={'oe-1':['off',[[120,64.5]]],'oe-2':['on'],'oe-8':['off',[[120,20.5]]],'oe-9':['on'],'oe-10':['tagdown'],'oe-11':['tagstay'],'oe-4':['nowait'],'oe-12':['ice',[[31,64.5]]],'oe-13':['noice'],'oe-14':['noice']}, oeShown=id=>{ const h=oeHow[id]; return h?{show:h[0],...(h[1]?{spot:h[1]}:{})}:{}; };
+const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig,stop)=>({id,tags:[...tags,ofLevel(id),'Make the call','Official’s eyes'],starter:true,drill:normDrill({name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...oeShown(id),...((stop===undefined?/^(Offside|Goal|Tripping)/.test(opts[ans]):stop)?{stop:true}:{})}]})});
+const oeW1='Watch the skates and the puck at the blue line.', oeW2='Where is the puck when it leaves the stick, before the red line or past it?', oeW3='Find the puck. Did all of it cross the goal line?';
+const oeW4='12U, so no tag-up. The puck comes back to the point. Does all of it leave the zone?', oeW5='Ages with tag-up. Your arm is up: is every attacker clear at the same moment?', oeW6='Your partner’s arm is up. Is it icing when it gets to your end?', oeW7='Watch the attacker’s skates and the crease before the puck gets there.', oeW8='The goalkeeper goes down. Can you see the puck?', oeW9='Watch the sticks and skates behind the puck.', oeW10='Look past the puck carrier. Who gets in whose way?', oeW11='Body checking is allowed. Watch where the contact comes from.';
+const oeOut=['Offside','Play on'], oeTag=['Arm down: all clear','Arm stays up'], oeIc=['Icing','No icing'], oeBlow=['Blow the whistle','Let it play'], oePen=n=>[n,'No penalty'];
+const oeAtNet={focus:[187.6,41],up:21,tilt:.55}, oeAtCrease={focus:[186,40],up:24};
+const EYE_V=2; // one higher whenever a play changes: saved Official's eyes plans then get today's plays
+const EYE_PLAYS=[
+  oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there, so the whistle goes at once (Rule 630(a)).','offside'),
+  oeD('oe-2','Rush over the line 2',oeRush(false),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,1,'The near winger was still behind the blue line when the puck crossed it (Rule 630(a)).','washout'),
+  oeD('oe-3','Long shot down the ice 1',oeDump(true),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2,sign:'Arm up'},['Icing'],'Can it be icing?',oeIce,0,'It left the stick on Blue’s side of the red line, so it can be icing. Call “Icing!” and put the arm up. The front linesman takes it from there (Rule 624(a)).','delayed'),
+  oeD('oe-4','Long shot down the ice 2',oeDump(false),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2},['Icing'],'Can it be icing?',oeIce,1,'Blue had the red line before the puck left the stick, so it was never icing and the arm stays down (Rule 624, Note).','washout'),
+  oeD('oe-5','Pile in front of the net 1',oeNetPlay(true),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,0,'All of the puck crossed the goal line, between the posts (Rule 617(a)).','goal'),
+  oeD('oe-6','Pile in front of the net 2',oeNetPlay(false),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,1,'The puck stopped on the goal line. All of it has to be across (Rule 617(a)).','washout'),
+  oeD('oe-7','Cutting to the middle',oeTrip,{as:'R',k:[2,.12],focus:[170,42],up:26,watch:'Watch the sticks and skates behind the puck.',fall:[{who:'A1',step:2,at:.06}]},['Penalties'],'Penalty or play on?',['Tripping','No penalty'],0,'{B4} put the stick in front of the skates from behind and took {A1} down (Rule 639).','tripping'),
+  oeD('oe-8','Back to the point 1',oePoint(true),{as:'L1',k:'line',focus:[125,36],up:30,watch:oeW4},['Offside'],'Offside or play on?',oeOut,0,'All of it came out, and Blue still had players in the zone when it went back in (Rule 630(a)).','offside',true),
+  oeD('oe-9','Back to the point 2',oePoint(false),{as:'L1',k:'line',focus:[125,36],up:30,watch:oeW4},['Offside'],'Offside or play on?',oeOut,1,'It never came all the way out. With the puck inside, the blue line is part of the attacking zone (Rule 630(a), casebook 630 situation 2).','washout'),
+  oeD('oe-10','Shot in too early 1',oeTagup(true),{as:'L1',k:[2,.97],focus:[126,41],up:50,watch:oeW5,look:{who:'A3',mix:.8},close:1.3},['Offside'],'Is the delay over?',oeTag,0,'Both attackers were out of the zone at the same moment, so the arm comes down and they can go back in (Rule 630(d)).',''),
+  oeD('oe-11','Shot in too early 2',oeTagup(false),{as:'L1',k:[2,.97],focus:[126,41],up:50,watch:oeW5,sign:'Arm stays up',look:{who:'A3',mix:.8},close:1.3},['Offside'],'Is the delay over?',oeTag,1,'{A2} went back in before {A3} was out. All of them have to be clear at once (Rule 630(d), casebook 630 situation 36).','delayed'),
+  oeD('oe-12','Puck down to your end 1',oeLong('ice'),{as:'L1',k:{x:190.2},focus:[186,56],up:46,watch:oeW6},['Icing'],'Icing or no icing?',oeIc,0,'It crossed the goal line untouched, and no Red skater had a chance to play it (Rule 624(a)).','icing',true),
+  oeD('oe-13','Puck down to your end 2',oeLong('let'),{as:'L1',k:{x:178},focus:[174,62],up:42,watch:oeW6},['Icing'],'Icing or no icing?',oeIc,1,'{B5} could have played it and let it go. Wave it off (Rule 624(b.5)).','washout'),
+  oeD('oe-14','Puck down to your end 3',oeLong('touch'),{as:'L1',k:{x:152},focus:[153,56],up:34,watch:oeW6},['Icing'],'Icing or no icing?',oeIc,1,'It touched {B4} on the way, so the icing is off (Rule 624(b.4)).','washout'),
+  oeD('oe-15','Off the iron 1',oeIron(true),{as:'R',k:[2,1],...oeAtNet,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,0,'All of the puck was over the line before it came back out (Rule 617(a)).','goal'),
+  oeD('oe-16','Off the iron 2',oeIron(false),{as:'R',k:[2,1],...oeAtNet,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,1,'It hit the post and came out. It never crossed the goal line (Rule 617(a)).','washout'),
+  oeD('oe-17','Traffic at the crease 1',oeCrease('in'),{as:'R',k:[3,1],...oeAtCrease,watch:oeW7},['Goals'],'Goal or no goal?',oeNet,1,'{A2} skated into the crease ahead of the puck, with the goalkeeper in it (Rule 625(b)).','washout',true),
+  oeD('oe-18','Traffic at the crease 2',oeCrease('push'),{as:'R',k:[3,1],...oeAtCrease,watch:oeW7},['Goals'],'Goal or no goal?',oeNet,0,'{B4} pushed {A2} into the crease, so the goal counts (Rule 625(b)).','goal'),
+  oeD('oe-19','Traffic at the crease 3',oeCrease('out'),{as:'R',k:[3,1],...oeAtCrease,watch:oeW7},['Goals'],'Goal or no goal?',oeNet,0,'{A2} stopped outside the crease, and the puck went in (Rules 617(a), 625(b)).','goal'),
+  oeD('oe-20','Scramble for the rebound 1',oeCover(true),{as:'R',k:[3,.75],focus:[182.5,41],up:20,watch:oeW8,fall:[{who:'BG',step:3,at:.05}]},['Goals'],'Whistle or play on?',oeBlow,0,'The goalkeeper has it covered and you can’t see it. Stop play right away (Rule 632(a), casebook 632 situation 2).','stopup',true),
+  oeD('oe-21','Scramble for the rebound 2',oeCover(false),{as:'R',k:[3,.75],focus:[182.5,41],up:20,watch:oeW8,fall:[{who:'BG',step:3,at:.05}]},['Goals'],'Whistle or play on?',oeBlow,1,'The puck is free and you can see it, so play goes on (Rule 632(a), casebook 632 situation 2).','washout'),
+  oeD('oe-22','Race to the net 1',oeChase(true,4.6),{as:'R',k:[2,.35],focus:[166,42],up:24,close:.56,watch:oeW9,stick:[{who:'B4',step:1,at:.84,keys:oeKeys([.24,[5,.1,.1],[2.4,2.9,-.1]],[.55,[4.6,.1,-.8],[2.2,3,-.2]],[1,oeS0,oeT0])}],fall:[{who:'A1',step:2,at:.25}]},['Penalties'],'Penalty or play on?',oePen('Tripping'),1,'{B4} went for the puck and got it first. A fall after a clean poke check is not a penalty (Rule 639(a), Note).','washout'),
+  oeD('oe-23','Race to the net 2',oeChase(false,4.9,1.7),{as:'R',k:[2,.3],focus:[166,42],up:24,close:.56,watch:oeW9,stick:[{who:'B4',step:2,at:0,keys:oeKeys([.25,[4.6,3,.7],[.9,3.8,-.3]],[.6,[4.1,2.9,.7],[.4,3.9,-.3]],[.95,[4.6,3,.7],[.9,3.8,-.3]],[1.35,[4,2.9,.7],[.3,3.9,-.3]])}]},['Penalties'],'Penalty or play on?',oePen('Hooking'),0,'{B4} used the blade to pull on {A1} from behind and slowed the play down (Rule 623).','hooking',true),
+  oeD('oe-24','Race to the net 3',oeChase(true,3.8),{as:'R',k:[2,.35],focus:[166,42],up:24,close:.56,watch:oeW9,stick:[{who:'B4',step:1,at:.84,keys:oeKeys([.22,[4.6,.4,.7],[2.2,2.9,0]],[.42,[4.6,2.1,.7],[2,3.5,0]],[.9,oeS0,oeT0])},{who:'A1',step:1,at:.92,keys:oeKeys([.12,[2.8,.5,.8],oeT0],[.32,[2.9,2.3,.9],[1.2,3.7,0]],[.85,oeS0,oeT0])}]},['Penalties'],'Penalty or play on?',oePen('Hooking'),1,'A stick lift that goes for the puck is good defense (casebook 623 situation 1).','washout'),
+  oeD('oe-25','Race to the net 4',oeChase(false,3.4,1.4),{as:'R',k:[2,.42],focus:[166,42],up:24,close:.56,watch:oeW9,stick:[{who:'B4',step:2,at:0,keys:oeKeys([.26,[1.4,6.6,0],[.7,3.9,-.2]],[.42,[4.2,3,.5],[.7,3.8,-.3]],[.62,[4.1,2.3,.5],[.7,3.6,-.3]],[1.05,oeS0,oeT0])}]},['Penalties'],'Penalty or play on?',oePen('Slashing'),0,'{B4} swung the stick down hard on {A1}’s arms. That is slashing, whether or not the puck comes loose (Rule 634).','slashing',true),
+  oeD('oe-26','Away from the puck 1',oeScreen(true),{as:'R',k:[2,.15],focus:[161,56],up:34,watch:oeW10,look:{who:'A3',mix:.75},close:.72},['Penalties'],'Penalty or play on?',oePen('Interference'),0,'{A3} left a skating lane to block {B4} and give the puck carrier room (Rule 625(a.1)).','interference',true),
+  oeD('oe-27','Away from the puck 2',oeScreen(false),{as:'R',k:[2,.15],focus:[165,56],up:36,watch:oeW10,look:{who:'A3',mix:.75},close:.72},['Penalties'],'Penalty or play on?',oePen('Interference'),1,'{A3} kept the same lane and the same speed. {B4} has to go around (Rule 625, Note).','washout'),
+  oeD('oe-28','Battle along the boards 1',oeBoards(true),{as:'R',k:[2,.35],focus:[165,76],up:26,watch:oeW11,close:.8,stick:[{who:'B4',step:1,at:.9,keys:oeKeys([.3,[1.9,2.6,1.7],[1.9,3.5,-1.2]],[.7,[2.3,2.8,1.7],[2.3,3.7,-1.2]],[1.2,oeS0,oeT0])}],fall:[{who:'A1',step:2,at:.32}]},['Penalties'],'Penalty or play on?',oePen('Checking from behind'),0,'{B4} hit {A1} from behind: at least a minor plus a misconduct (Rule 608).','behind',true),
+  oeD('oe-29','Battle along the boards 2',oeBoards(false),{as:'R',k:[2,.35],focus:[168,77],up:28,watch:oeW11},['Penalties'],'Penalty or play on?',oePen('Checking from behind'),1,'They went in side by side and both played the puck. Nobody was pushed from behind (Rule 608, Note).','washout')];
+
+/* ---------- hockey/src/ofeyes.js ---------- */
+// 🦓 Official's eyes: make the call in 3D from where the official is standing, against the clock.
+//
+// The camera is the official's: their spot on the ice, at eye height, turning with the puck. Players get in the way, labels
+// and lines are gone, and play does not stop to ask. The two buttons are live from the start: call it before it happens and
+// it is too early, wait past the clock and it is too late. Then the same moment is played again slowly from straight above.
+//
+// Offside is different (oeRead: the plays whose moment is the blue line). The whistle does not wait for anyone: the instant the
+// puck is in, it blows, everybody stops and the linesman points to the face-off spot. So the call has to be made before the puck
+// gets to the line, with no clock, and it can be changed until then. When it is onside there is no whistle and play carries on.
+//
+// The plays, and what drill.eyes can say, are in eyeplays.js.
+// officials.js calls oeFrame on every frame of a play in this mode; the 3D view's camera calls oeStep.
+
+CALL_DRILLS.push(...EYE_PLAYS); // before officials.js lists them
+const oePlan=(id,name,note,on)=>{ const ds=EYE_PLAYS.filter(e=>on(e.drill.eyes.as)); return {id,name,note:`${ds.length} plays in 3D, ${note}`,train:true,drills:ds.map(e=>e.id)}; };
+OFFICIAL_PLANS.push(oePlan('ofEyes','Official’s eyes','against the clock',()=>true),oePlan('ofEyesL','Official’s eyes: linesman','offside and icing',a=>a!=='R'),oePlan('ofEyesR','Official’s eyes: referee','goals and penalties',a=>a==='R'));
+const oePlanOn=id=>/^ofEyes/.test(id||'');
+
+/* ---------------- the mode ---------------- */
+const oeOf=d=>d&&d.eyes&&typeof d.eyes==='object'&&G.drill.objects.some(o=>o.tag===d.eyes.as)?d.eyes:null;
+const oeOn=()=>G.settings.ofMode==='eyes'&&!!oeOf(G.drill)&&!!window.WebGLRenderingContext;
+const OE={s:null}; window.OE=OE; // test hook
+const OE_CLOCK=[5,3,2], oeLimit=()=>OE_CLOCK.includes(+G.settings.ofEyeT)?+G.settings.ofEyeT:3;
+const oeMe=()=>G.drill.objects.find(o=>(o.type==='ref'||o.type==='linesman')&&o.tag===G.drill.eyes.as);
+const oeTitle=o=>o.type==='ref'?'the referee':'Linesman '+o.tag.slice(1);
+const oeBar=()=>{ let b=document.getElementById('oeClock'); if(!b){ b=document.createElement('div'); b.id='oeClock'; b.innerHTML='<i></i><b></b>'; b.setAttribute('aria-hidden','true'); stage.append(b); } return b; };
+function oeKey(E,steps){ const x=E.k==='line'?126.4:E.k&&+E.k.x; if(x){ const w=ofWhen(steps,x); if(w) return w; } if(E.k==='shot'){ const l=G.drill.lines.find(l=>l.kind==='shot'), si=l?l.step-1:0; return [si,.27*steps[si].tracks.find(t=>t.l===l).move+.03]; } const [st,f]=Array.isArray(E.k)?E.k:[steps.length,1]; return [st-1,steps[st-1].dur*f]; }
+
+// The whistle is part of these plays, so it is heard even where the planner's drill sounds are off (they start off). 🔊 on the card turns it off.
+const oeLoud=()=>G.settings.eyeSnd!==false;
+function oeAloud(go){ if(!oeLoud()) return; const S=G.settings, was=S.sound, mute=S.soundMute; S.sound=true; S.soundMute={}; try{ go(); }finally{ S.sound=was; S.soundMute=mute; } }
+const oeTweet=()=>oeAloud(()=>sndPlay('refTweet'));
+ACT.oeSnd=()=>{ G.settings.eyeSnd=!oeLoud(); saveSettings(); oeAloud(()=>{ sndUnlock(); sndPlay('refTweet'); }); if(OE.s) oeCard(OE.s); };
+const oeRead=s=>s.E.k==='line';
+// Called from officials.js on every frame of the play. fin(ok, seconds): the score. next(): the button after the answer, as html.
+function oeFrame(c,box,next,fin,again){ const A=G.A, s=OE.s; if(s&&s.A===A&&s.drill===G.drill){ if(A.si>0&&A.t<0) A.t=0; if(s.st==='play'||s.st==='on') oeWatch(s); return; }
+  oeStop(); const me=oeMe(), n=OE.s={A,c,box,next,fin,drill:G.drill,me,E:G.drill.eyes,st:'load',t0:performance.now(),hot:null}; n.key=oeKey(n.E,A.steps); n.last=[A.steps.length-1,A.steps[A.steps.length-1].dur];
+  animPause(); document.body.classList.add('of3d','oeon'); oeCard(n);
+  setTimeout(()=>{ if(OE.s!==n) return; if(G.cam!=='3d'){ OE.auto=true; o3View('3d'); } const wait=()=>{ if(OE.s!==n) return; if(G.cam!=='3d'&&performance.now()-n.t0>1500){ G.settings.ofMode='ask'; oeStop(); again(); return; } // no 3D here: the flat question instead
+    if(G.cam==='3d') o3Lines(false); if((!o3Ready()||V3.texDirty||V3.texBusy)&&performance.now()-n.t0<15000){ n.tm=setTimeout(wait,120); return; } oeEyes(n); n.st='ready'; oeCard(n); if(OE.run){ n.tm=setTimeout(()=>{ if(OE.s===n&&n.st==='ready') oeStart(n); },2600); } }; wait(); },0); }
+function oeStart(n){ clearTimeout(n.tm); oeAloud(sndUnlock); OE.run=true; n.st='play'; n.pick=null; n.A.si=0; n.A.t=0; n.A.done=false; V3.prev.clear(); oeCard(n); if(!V3.manual) animPlay(); }
+ACT.oeStart=()=>{ if(OE.s&&OE.s.st==='ready') oeStart(OE.s); };
+function oeStop(){ const s=OE.s; if(!s) return; oeUncall(); clearTimeout(s.tm); OE.s=null; document.body.classList.remove('oeon','of3d'); oeBar().hidden=true; oeNaked(false); for(const e of V3.objs.values()) if(e.oeFell) oeUp(e); V3.povCam=null; V3.povFov=0; V3.noTap=false; if(/^(pov|above)$/.test(V3.preset)){ V3.preset='tv'; V3.pov=null; if(V3.on) ACT.v3preset({dataset:{v:'tv'}}); } o3Lines(true); }
+const oeEnd=()=>{ OE.run=false; oeStop(); if(OE.auto){ OE.auto=false; o3View('flat'); } };
+
+/* ---------------- the eyes ---------------- */
+function oeEyes(s){ V3.preset='pov'; V3.pov=s.me.id; V3.povYaw=V3.povPitch=0; V3.tw=null; V3.noTap=true; s.gaze=null; o3Lines(false); V3.povCam=()=>{ oeStep(); oeCam(s); }; V3.dirty=V3.moving=true; }
+// Nothing an official would not see: no numbers over heads, no ring under the puck carrier. They come back for the replay.
+function oeNaked(on){ for(const e of V3.objs.values()){ if(e.lab&&e.lab.visible===on) e.lab.visible=!on; if(on&&e.ring) e.ring.visible=false; } if(V3.hlG) V3.hlG.visible=!on; V3.dirty=true; }
+function oeCam(s){ oeNaked(true); const e=V3.objs.get(s.me.id); if(!e) return; const F=G.frame, p=e.g.position, pk=G.drill.objects.find(o=>o.type==='puck'), pe=pk&&V3.objs.get(pk.id), now=sgNow(), dt=Math.min(.1,Math.max(0,now-(s.camT||now))); let q=pe?pe.g.position:{x:0,z:0}; s.camT=now;
+  // The head turns with the puck, a touch late, and looks at the players' waist height rather than at the ice.
+  const lk=s.E.look&&oeWho(s.E.look.who), le=lk&&V3.objs.get(lk.id); if(le) q={x:q.x+(le.g.position.x-q.x)*s.E.look.mix,z:q.z+(le.g.position.z-q.z)*s.E.look.mix};
+  const ty=1.9, k=s.gaze?1-Math.exp(-dt*7):1, g=s.gaze=s.gaze||{x:q.x,z:q.z}; g.x+=(q.x-g.x)*k; g.z+=(q.z-g.z)*k;
+  const mv=Math.min(1,e.mv||0), ph=e.phase||0, eye=5.35*v3Size()/1.25*1.02+Math.sin(ph)*.05*mv, dx=g.x-p.x, dz=g.z-p.z, d=Math.hypot(dx,dz)||1, a=Math.atan2(dz,dx)+V3.povYaw, sway=Math.sin(ph/2)*.09*mv;
+  const w=(52-20*Math.min(1,Math.max(0,(d-18)/70)))*(s.E.close||1);
+  const X=p.x+Math.cos(a)*.35-Math.sin(a)*sway, Z=p.z+Math.sin(a)*.35+Math.cos(a)*sway, asp=V3.cam.aspect, pitch=Math.atan2(ty-eye,Math.max(12,d))+V3.povPitch-(asp<1.2?.13*Math.min(1,w/44)**2:0); // an upright phone shows more ice and less roof
+  // Eyes narrow in on what is far away. The width of the view is what is kept, so an upright phone sees as much as a wide screen.
+  const fov=2*Math.atan(Math.tan(w*Math.PI/360)/Math.max(.62,Math.min(asp,1.5)))*180/Math.PI; s.fov=s.fov?s.fov+(fov-s.fov)*Math.min(1,dt*3):fov; V3.povFov=s.fov; if(Math.abs(V3.cam.fov-s.fov)>.01){ V3.cam.fov=s.fov; V3.cam.updateProjectionMatrix(); }
+  V3.cam.position.set(X,eye,Z); V3.cam.lookAt(X+Math.cos(a)*40,eye+Math.tan(pitch)*40,Z+Math.sin(a)*40); V3.dirty=true; if(F) V3.moving=true; }
+
+/* ---------------- falls and sticks ---------------- */
+function oeWho(k){ return G.drill.objects.find(o=>o.type==='player'&&o.team===k[0]&&(k[1]==='G'?o.role==='G':o.role!=='G'&&String(o.num)===k.slice(1))); }
+const oeSince=(A,f)=>{ let t=A.t-f.at*A.steps[f.step-1].dur; for(let i=f.step-1;i<A.si;i++) t+=A.steps[i].dur; return A.si<f.step-1?-1:t; }; // seconds since that moment
+function oeUp(e){ e.oeFell=false; e.root.position.y=e.oeY||0; e.root.rotation.z=0; e.root.rotation.x=0; }
+function oeFall(e,t){ const k=Math.max(0,Math.min(1,t/.42)), z=k*k*(3-2*k); if(e.oeY===undefined) e.oeY=e.root.position.y; if(k<=0){ if(e.oeFell) oeUp(e); return; } e.oeFell=true; e.root.rotation.z-=1.32*z; e.root.rotation.x+=.25*z; e.root.position.y=e.oeY+.55*z; V3.moving=true; }
+// The stick goes where the keys say, and both hands stay on it.
+function oeStick(e,t,keys){ const end=keys[keys.length-1]; if(!e.stick||!e.arms||t<=0||t>=end[0]&&end[1]===keys[0][1]) return; const P=p=>new V3.T.Vector3(...p); let i=0; while(i<keys.length-2&&t>keys[i+1][0]) i++; const [t0,b0,h0]=keys[i], [t1,b1,h1]=keys[i+1], k=Math.max(0,Math.min(1,(t-t0)/(t1-t0))), z=k*k*(3-2*k), B=P(b0).lerp(P(b1),z), top=P(h0).lerp(P(h1),z);
+  v3AimStick(e.stick,B,top,P([1,0,-.12])); e.g.updateMatrixWorld(true); const ax=top.clone().sub(B).normalize(), Ls=e.stick.userData.L, at=s=>e.chest.worldToLocal(B.clone().addScaledVector(ax,s).applyMatrix4(e.root.matrixWorld)); v3Reach(e.arms[0],at(Ls-.22)); v3Reach(e.arms[1],at(Ls*.6)); V3.moving=true; }
+{ const was=V3.after; V3.after=()=>{ if(was) was(); const s=OE.s, A=G.A; if(!s) return;
+  for(const e of V3.objs.values()) if(e.goalie){ const out=e.g.position.x>0?Math.PI:0, h=-e.g.rotation.y, d=Math.atan2(Math.sin(h-out),Math.cos(h-out)); if(Math.abs(d)>1.1) e.g.rotation.y=-(out+Math.sign(d)*1.1); } // a goalkeeper looks over a shoulder, and does not turn round to face the net
+  if(!A) return; const on=(f,go)=>{ const o=oeWho(f.who), e=o&&V3.objs.get(o.id); if(e&&e.root) go(e,oeSince(A,f)); }; for(const f of s.E.stick||[]) on(f,(e,t)=>oeStick(e,t,f.keys)); for(const f of s.E.fall||[]) on(f,oeFall); }; }
+
+/* ---------------- the clock ---------------- */
+const oePast=(A,k)=>A.si>k[0]||A.si===k[0]&&A.t>=k[1]-1e-6;
+function oeWatch(s){ const A=s.A; if(oeRead(s)){ if(s.st==='play'&&oePast(A,s.key)) oeLine(s); else if(s.st==='on'&&oePast(A,s.last)&&A.playing){ animPause(); s.tm=setTimeout(()=>{ if(OE.s===s&&s.st==='on') oeAbove(s); },V3.manual?0:900); } return; } if(!s.hot&&oePast(A,s.key)) s.hot=sgNow(); if(oePast(A,s.last)&&A.playing) animPause(); }
+function oeStep(){ const s=OE.s; if(!s) return; if(s.rep) oeReplay(s); if(s.st==='above'&&s.E.tilt) for(const e of V3.objs.values()) if(e.ring&&e.ring.visible){ e.ring.visible=false; V3.dirty=true; } // the ring would cover the goal line
+  const b=oeBar(), on=s.st==='play'&&s.hot!=null; b.hidden=!on; if(!on) return; const lim=oeLimit(), left=lim-(sgNow()-s.hot); if(left<=0){ oeAnswer(null); return; }
+  b.firstChild.style.transform=`scaleX(${left/lim})`; b.classList.toggle('low',left<lim*.4); b.lastChild.textContent=Math.ceil(left); }
+// The puck is over the blue line. Offside: whistle, stop and point, all in this one frame. Onside: the game goes on.
+function oeLine(s){ const c=s.c, A=s.A; s.hot=sgNow(); s.sec=null; s.ok=s.pick===+c.ans; s.how=s.pick==null?'none':s.ok?'ok':'no'; s.fin(s.ok,null); // scored first: the card's last button depends on it
+  if(c.sig==='offside'){ animPause(); A.si=s.key[0]; A.t=s.key[1]; oeAbove(s,true); } else { s.st='on'; oeCard(s); } }
+ACT.oeAns=b=>{ const s=OE.s; if(!s||!oeRead(s)){ oeAnswer(+b.dataset.v); return; } if(s.st!=='play') return; s.pick=+b.dataset.v; s.box.querySelectorAll('.oebt button').forEach((x,k)=>x.setAttribute('aria-pressed',k===s.pick)); };
+ACT.oeClock=b=>{ G.settings.ofEyeT=+b.dataset.v; saveSettings(); if(OE.s) oeCard(OE.s); };
+function oeAnswer(pick){ const s=OE.s; if(!s||s.st!=='play') return; const c=s.c, early=pick!=null&&s.hot==null, late=pick==null; s.sec=s.hot==null?null:sgNow()-s.hot; s.ok=!early&&!late&&pick===+c.ans; s.how=early?'early':late?'late':s.ok?'ok':'no'; s.st='done';
+  if(s.A.playing) animPause(); if(c.stop&&!late) oeTweet(); s.fin(s.ok,s.sec); oeBar().hidden=true; oeCard(s);
+  s.tm=setTimeout(()=>{ if(OE.s===s) oeAbove(s); },V3.manual?0:1100); }
+
+/* ---------------- the replay from above ---------------- */
+function oeAbove(s,live){ oeUncall(); clearTimeout(s.tm); if(s.A.playing) animPause(); const [x,y]=s.E.focus, A=s.A, c=V3.cam.position, aim={x:v3X(x),y:0,z:v3Z(y)}, asp=V3.cam.aspect, r=s.E.up*(asp<1.2?1.2/Math.max(.7,asp):1), dx=c.x-aim.x, dy=c.y, dz=c.z-aim.z, R=Math.hypot(dx,dy,dz)||1;
+  V3.povCam=null; V3.povFov=0; V3.pov=null; V3.noTap=false; V3.preset='above'; oeNaked(!!s.E.tilt); V3.lastF=undefined; const from={t:{...aim},r:R,phi:Math.acos(dy/R),theta:Math.atan2(dx,dz)}, to={t:{...aim},r,phi:s.E.tilt||.0015,theta:s.E.tilt?Math.PI/2:0}; V3.ctl=V3.manual?to:from; V3.tw=V3.manual?null:{from,to,t0:performance.now(),dur:900};
+  if(live){ s.rep=null; s.st='above'; oeCall(s); oeCard(s); return; } // no replay first: this is the moment itself
+  let si=s.key[0], t=s.key[1]-.8; while(t<0&&si>0){ si--; t+=A.steps[si].dur; } s.rep={si,t:Math.max(0,t),was:sgNow()}; V3.prev.clear(); s.st='above'; oeCard(s); }
+function oeReplay(s){ const A=s.A, R=s.rep, now=sgNow(), dt=Math.min(.1,now-R.was); R.was=now; R.t+=dt*.4; if(R.t>=A.steps[R.si].dur&&R.si<s.key[0]){ R.t-=A.steps[R.si].dur; R.si++; } if(R.si>=s.key[0]&&R.t>=s.key[1]){ R.si=s.key[0]; R.t=s.key[1]; s.rep=null; oeCall(s); }
+  A.si=R.si; A.t=R.t; A.playing=false; animDraw(); V3.moving=V3.dirty=true; }
+{ const was=V3.camMix; V3.camMix=look=>{ if(was) was(look); if(OE.s) oeStep(); }; }
+// Offside: the instant the puck is in, the linesman blows the whistle and points to the face-off spot, in one motion. The view
+// leans down to show the linesman's arm and the spot together.
+function oeCall(s){ const c=s.c; if(c.sig!=='offside'||!c.spot) return; oeTweet(); o3Event({o:s.me,sig:'offside',w:1,stop:1,point:1,spot:1},c.spot); const sp=c.spot[0], a=V3.objs.get(s.me.id).g.position, b={x:v3X(sp[0]),z:v3Z(sp[1])}, t=Math.tan(V3.cam.fov*Math.PI/360), r=Math.max(34,(Math.abs(a.z-b.z)/2+7)/(t*V3.cam.aspect)+6), from={...V3.ctl,t:{...V3.ctl.t}}, to={...from,t:{x:(a.x+b.x)/2,y:0,z:(a.z+b.z)/2},r,phi:.98,theta:Math.PI/2};
+  // A narrow screen would show the linesman tiny that way: look over the linesman's shoulder instead, along the arm to the spot.
+  if(r>60){ const dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx,dz)||1, at=19; to.t={x:a.x+dx/d*at,y:3,z:a.z+dz/d*at}; to.r=60; to.phi=.86; to.theta=Math.atan2(-dx,-dz)-.3; }
+  if(V3.manual) V3.ctl=to; else V3.tw={from,to,t0:performance.now(),dur:700}; V3.moving=V3.dirty=true; }
+function oeUncall(){ if(!O3.ev) return; O3.ev=O3.shot=null; V3.offShow=null; sgStop(); }
+ACT.oeAbove=()=>{ if(OE.s&&/^(above|on)$/.test(OE.s.st)) oeAbove(OE.s); };
+ACT.oeAgain=()=>{ const s=OE.s; if(!s) return; oeUncall(); s.rep=null; clearTimeout(s.tm); s.hot=null; s.again=true; oeEyes(s); oeStart(s); };
+
+// {A1} in a play's words is that player, by the number on the sweater.
+const oeSay=t=>String(t||'').replace(/\{([AB]\d+)\}/g,(m,k)=>{ const o=oeWho(k), v=o&&V3.objs.get(o.id), r=o&&rosterOf(o); return (k[0]==='A'?'Blue ':'Red ')+(v&&v.kit&&v.kit.num||r&&r.num||k.slice(1)); });
+
+/* ---------------- the card ---------------- */
+function oeCard(s){ const c=s.c, who=oeTitle(s.me), x=s.box; let h;
+  if(s.st==='load') h=`<div class="ofq"><small>🦓 Official’s eyes</small><b>Getting on the ice…</b></div>`;
+  else if(s.st==='ready') h=`<div class="ofq"><small>🦓 You are ${esc(who)}</small><b>${esc(s.E.watch||'')}</b></div>${oeRead(s)?`<div class="oetip">Make your call before the puck gets to the line. If it’s offside, the whistle goes at once.</div>`:`<div class="oeck"><span>Clock</span>${OE_CLOCK.map(n=>`<button data-act="oeClock" data-v="${n}" aria-pressed="${n===oeLimit()}">${n} s</button>`).join('')}</div>`}<div class="ofo"><button class="oesnd" data-act="oeSnd" aria-pressed="${oeLoud()}" aria-label="Whistle sound">${oeLoud()?'🔊':'🔇'}</button><button class="pri" data-act="oeStart">Start ▸</button></div>`;
+  else if(s.st==='play') h=`<div class="ofq oeq"><small>🦓 You are ${esc(who)}</small><b>${esc(c.q)}</b></div><div class="oebt">${c.opts.map((o,k)=>`<button data-act="oeAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`;
+  else { const sg=c.sig&&signalById(sigBy(c.sig,s.me.type==='ref')), t={ok:'✓ Right',no:'✗ Not this time',early:'✗ Too early',late:'✗ Too late',none:c.sig==='offside'?'✗ The whistle beat you':'✗ No call made'}[s.how], lead=s.how==='early'?'You called it before it happened. ':s.how==='late'?'The clock ran out. ':'';
+    h=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(s.E.sign||sg.name)}</small></div>`:''}<div class="oft2"><b class="${s.ok?'ok':'no'}">${t}: ${esc(c.opts[c.ans])}</b><p>${esc(lead+oeSay(c.why))}</p><small>${s.sec!=null&&s.how!=='late'?`You took ${s.sec.toFixed(1)} s`:''}</small></div></div><div class="ofo"><button data-act="oeAgain">🦓 My eyes again</button><button data-act="oeAbove">⤒ From above</button>${s.next()}</div>`; }
+  x.innerHTML=h; x.hidden=false; }
+
+const oeCss=document.createElement('style'); oeCss.textContent=`#oeClock{position:absolute;z-index:6;left:0;right:0;top:0;height:12px;background:rgba(15,23,42,.55);pointer-events:none}#oeClock[hidden]{display:none}#oeClock i{position:absolute;inset:0;background:#22c55e;transform-origin:left}#oeClock b{position:absolute;top:18px;left:50%;transform:translateX(-50%);min-width:52px;text-align:center;border-radius:26px;padding:4px 0;font:800 32px/44px -apple-system,Helvetica,Arial,sans-serif;color:#fff;background:rgba(15,23,42,.72)}#oeClock.low i{background:#ef4444}#oeClock.low b{background:#dc2626}
+body.oeon #v3bar,body.oeon #v3hint,body.oeon #tools,body.oeon #animBar{display:none!important}body.oeon.ofplay #ofCall{height:216px}
+.oebt{display:flex;gap:10px;flex:1 1 auto}.oebt button{flex:1;min-height:76px;border:2px solid #0f172a;border-radius:16px;background:#0f172a;color:#fff;font:800 21px/1.15 -apple-system,Helvetica,Arial,sans-serif;padding:8px 10px;touch-action:manipulation}.oebt button:active{background:#ea580c;border-color:#ea580c}
+#ofCall .ofo .oesnd{flex:0 0 58px}.oetip{font-size:14.5px;line-height:1.35;margin:4px 0 8px;color:#334155}.oebt button[aria-pressed=true]{background:#ea580c;border-color:#ea580c}#ofCall .oeq{flex:0 0 auto;margin-bottom:8px}.oeck{display:flex;align-items:center;gap:8px;font-weight:700;margin:4px 0 8px}.oeck button{min-height:42px;min-width:56px;border:2px solid #cbd5e1;border-radius:11px;background:#fff;color:#0f172a;font:700 15px -apple-system,Helvetica,Arial,sans-serif}.oeck button[aria-pressed=true]{border-color:#ea580c;background:#fff7ed}
+@media (max-width:1100px) and (orientation:portrait){body.oeon.ofplay #ofCall{height:min(204px,40vh)}}@media (max-width:640px){.oebt button{font-size:18px}#ofCall .ofo button{padding-left:8px;padding-right:8px}}
+@media (orientation:landscape) and (max-height:500px){body.oeon.ofplay #ofCall{height:auto}.oebt{flex-direction:column}}`; document.head.append(oeCss);
 
 /* ---------- hockey/src/offshare.js ---------- */
 // 🙋 Make-the-call questions in shared links (share.js asks each time whether they go along).
@@ -14726,7 +14992,9 @@ const ofSubjId=v=>ofSubjN.has(v)?v:(OF_SUBJ.find(s=>s[1]===v)||[''])[0];
 // Plays by their id, on-ice drills one by one.
 const OP_PLAY={ic:'icing',of:'offside',fo:'spots',fa:'lineup',dp:'delayed',go:'goals',hp:'handpass',hs:'highstick',cv:'frozen',fz:'frozen',op:'outplay',pn:'stickf',pb:'bodyf',ps:'pshot',in:'interf',lc:'changes',st:'broken',hu:'teams',pe:'pentime',ga:'credit'};
 const OP_ICE={'of-offside':'offside','of-icing':'icing','of-noicing':'icing','of-penalty':'pentime','of-2tagup':'tagup','of-tagup':'tagup','of-2intent':'offside','of-count':'changes','of-linechange':'changes','of-eject':'lineup','of-injured':'teams','of-fights':'bodyf','of-bothup':'delayed'};
-const opPlay=(id,c)=>{ const m=/^oc-([a-z]+)/.exec(id), s=m?OP_PLAY[m[1]]:OP_ICE[id]; return s==='offside'&&/\barm\b/i.test(c.opts.join(' ')+' '+c.q)||/Whistle: offside/.test(c.opts.join())?'tagup':s||'teamwork'; };
+// 🦓 Official's eyes plays (eyeplays.js), by number.
+const OP_EYE={offside:[1,2,8,9],tagup:[10,11],icing:[3,4,12,13,14],goals:[5,6,15,16],interf:[17,18,19,26,27],frozen:[20,21],stickf:[7,22,23,24,25],bodyf:[28,29]}, opEye=id=>(Object.entries(OP_EYE).find(([,n])=>n.includes(+id.slice(3)))||[])[0]||'teamwork';
+const opPlay=(id,c)=>{ if(/^oe-/.test(id)) return opEye(id); const m=/^oc-([a-z]+)/.exec(id), s=m?OP_PLAY[m[1]]:OP_ICE[id]; return s==='offside'&&/\barm\b/i.test(c.opts.join(' ')+' '+c.q)||/Whistle: offside/.test(c.opts.join())?'tagup':s||'teamwork'; };
 // Quiz questions by their part, except where the rule number says better.
 const OP_PART={'Teams and players':'teams','Changes and time':'changes','The officials':'duties','How penalties work':'pentime','Penalty shots':'pshot','Stick and body fouls':'bodyf','Conduct and delay':'conduct','Equipment':'equip','Face-offs and before the game':'lineup','Players and coaches':'manage','Judgment':'judge','Off-ice officials, goals and assists':'credit'};
 const opQuiz=(part,rule)=>{ const r=/^\d{3}/.exec(rule), n=r&&r[0];
@@ -15340,7 +15608,7 @@ const ofShuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor
 const ofAll=[...OFFICIAL_DRILLS,...CALL_DRILLS];
 const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
 function ofMakePlan(id,t=OFFICIAL_PLANS.find(x=>x.id===id)){ if(!t) return null;
-  const p=ofPlanOf(t.name,t.drills.map(k=>ofAll.find(e=>e.id===k).drill)); if(t.train) p.ofTrain=id; G.db.plans.push(p); return p; }
+  const p=ofPlanOf(t.name,t.drills.map(k=>ofAll.find(e=>e.id===k).drill)); if(t.train) p.ofTrain=id; if(oePlanOn(id)) p.ofV=EYE_V; G.db.plans.push(p); return p; }
 // A plan with copies of these drills. It is not in the Plans list until somebody puts it there.
 function ofPlanOf(name,drills){ const p=tplToPlan({name,drills}); p.officials=true;
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
@@ -15385,7 +15653,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="mixOpen">🎲 Mixed game</button><button class="btn" data-act="toughOpen">🗣 Tough moments</button><button class="btn" data-act="clockOpen">⏱ Penalty clock</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn" data-act="glOpen">📓 Game log</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="pgOpen" data-v="post">☑ After the game</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=G.plan&&G.plan.mix?'':ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofTrain" data-v="ofEyes">🦓 Official’s eyes</button><button class="btn" data-act="mixOpen">🎲 Mixed game</button><button class="btn" data-act="toughOpen">🗣 Tough moments</button><button class="btn" data-act="clockOpen">⏱ Penalty clock</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn" data-act="glOpen">📓 Game log</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="pgOpen" data-v="post">☑ After the game</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=G.plan&&G.plan.mix?'':ofModeH();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -15399,9 +15667,10 @@ const ofTopH=()=>{ const R=OFQ.run; return R&&R.head&&R.plan===G.plan.id?R.head(
 const ofBox=document.createElement('div'); ofBox.id='ofCall'; ofBox.hidden=true; ofBox.setAttribute('role','group'); ofBox.setAttribute('aria-live','polite'); ofBox.setAttribute('aria-label','Make the call'); stage.after(ofBox); // under the rink, so it never covers an official.
 // On an upright phone or iPad the rink stands on end and shrinking the stage would turn it, so there the
 // card lies over the bottom (the end the play came from).
-function ofClose(){ OFQ.cur=null; ofTap(null); ofShowStop(); ofBox.hidden=true; ofBox.innerHTML=''; ofBox.dataset.w=''; document.body.classList.remove('ofasking'); }
+function ofClose(){ OFQ.cur=null; oeStop(); ofTap(null); ofShowStop(); ofBox.hidden=true; ofBox.innerHTML=''; ofBox.dataset.w=''; document.body.classList.remove('ofasking'); }
 const ofLeave=()=>document.body.classList.remove('ofplay');
 G.hooks.frame.push(()=>{ const A=G.A; if(!A||V3.rec||OFQ.cur) return; const cs=callsOf(G.drill); if(!cs.length) return;
+  if(OF_PAGE&&oeOn()&&document.body.classList.contains('ofplay')){ if(OFQ.done.has(G.drill.id+0)&&!OE.s) return; oeFrame(cs[0],ofBox,()=>ofNextH(cs[0]),ok=>{ OFQ.done.add(G.drill.id+0); const R=OFQ.run, me=EYE_PLAYS.find(e=>e.drill.name===G.drill.name); if(OE.s.again) return; if(me) opScore({mode:'play',id:me.id,ok}); if(R&&R.plan===G.plan.id&&!R.told.has(G.drill.id+0)){ R.told.add(G.drill.id+0); R.total++; if(ok) R.right++; else R.miss.push(G.drill.id); if(R.log) R.log(G.drill,0,ok,0); } },()=>ACT.ofAgain()); return; }
   const first=OF_PAGE&&!document.body.classList.contains('ofplay'); if(first){ document.body.classList.add('ofplay'); ofBox.hidden=false; applyView(); renderRink(); renderLines(); renderObjects(); ofBox.hidden=true; } // the rink's space just changed: fit it now
   if(OF_PAGE&&!ofShowOn()){ const w=(G.drill.captions||{})[A.si+1]||'Watch the play. It stops when it is time to make the call.'; if(ofBox.hidden||ofBox.dataset.w!==w){ ofBox.dataset.w=w; ofBox.innerHTML=`${ofTopH()}<div class="ofq"><small>👀 Watch</small><b>${esc(w)}</b></div>`; ofBox.hidden=false; } }
   // Until it is answered, the lines after the question stay hidden: they show what the officials do next.
@@ -15416,18 +15685,18 @@ G.hooks.frame.push(()=>{ const A=G.A; if(!A||V3.rec||OFQ.cur) return; const cs=c
     ofAsk(i); } });
 function ofHide(cs){ const open=cs.filter((c,j)=>!OFQ.done.has(G.drill.id+j)).map(c=>+c.after), lim=open.length?Math.min(...open):1e9;
   for(const l of G.drill.lines) if(l.step>1) linesLayer.querySelectorAll(`[data-lid="${CSS.escape(l.id)}"]`).forEach(g=>{ g.style.display=l.step>lim?'none':''; }); }
-(G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset'){ ofClose(); ofLeave(); } });
+(G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset'){ if(!OFQ.run) oeEnd(); ofClose(); ofLeave(); } });
 function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G.drill.id}; OFQ.t0=performance.now(); document.body.classList.add('ofasking');
   const tap=ofCanTap(c)&&!OFQ.list; OFQ.list=false; if(tap) ofTap(p=>ofAnswer(c.spot.some(q=>q[0]===p[0]&&q[1]===p[1]),p));
   ofBox.innerHTML=`${OF_PAGE?ofTopH():''}<div class="ofq">${OF_PAGE?'':'<small>🙋 Make the call</small>'}<b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${tap?'<p class="oftap">📍 Tap the face-off spot on the rink.</p><button data-act="ofList">Pick from a list</button>':c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
 ACT.ofAns=b=>{ const q=OFQ.cur; if(q) ofAnswer(+b.dataset.v===+q.c.ans); };
 ACT.ofList=()=>{ const q=OFQ.cur; if(!q) return; const t=OFQ.t0; ofTap(null); OFQ.list=true; ofAsk(q.i); OFQ.t0=t; };
-function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
+function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.one?'All the plays ▸':R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
 function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(OFQ.again!==q.id+q.i&&!G.plan.mix) opScore({mode:'play',id:ofPlayId(c),ok}); OFQ.again=null; /* an answer given again right after seeing it does not count, and Mixed game (plan.mix) reports its own */ if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun&&!R.told.has(q.id+q.i)){ R.told.add(q.id+q.i); R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); if(R.log) R.log(G.drill,q.i,ok,Math.round(performance.now()-OFQ.t0)); } // only the first answer counts, not one after Watch again
   const line=/icing|offside|onside/i.test(c.opts.join()), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
   ofBox.innerHTML=`${inRun&&R.head?R.head():''}<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${ok?'ok':'no'}">${ok?'✓ Right':'✗ Not this time'}: ${esc(c.opts[c.ans])}</b><p>${esc(c.why||'')}</p><small>You called it in ${s} s${inRun?` · ${R.right} of ${R.total} right`:''}</small></div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${ofNextH(c)}</div>`; }
-ACT.ofMode=b=>{ const v=b.dataset.v; if((v==='show')===ofShowOn()) return; G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
+ACT.ofMode=b=>{ const v=b.dataset.v; if(v===ofModeNow()) return; G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
 ACT.ofAgain=()=>{ const q=OFQ.cur; OFQ.again=q&&q.id+q.i; ofClose(); animReset(); animPlay(); };
 ACT.ofGoOn=()=>{ ofClose(); animPlay(); };
 ACT.ofDone=()=>{ if(OF_PAGE) animReset(); else ofClose(); };
@@ -15436,14 +15705,22 @@ ACT.ofMore=()=>{ const q=OFQ.cur; if(!q) return; const cs=callsOf(G.drill), j=cs
 for(const a of ['animPlay','animNext','animBack']){ const f=ACT[a]; ACT[a]=b=>{ ofPrime(); if(OFQ.cur){ OFQ.done.add(OFQ.cur.id+OFQ.cur.i); ofClose(); } return f(b); }; }
 
 /* ---------------- 🙋 call trainer: shuffled and scored ---------------- */
-ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofMakePlan(id); ofGo(p); renderAll(); ofTrainStart(); };
-function ofTrainStart(){ const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
-  OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[],told:new Set()}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
+// Official's eyes plays change as they get better: a saved plan with older ones gets today's (drills of your own stay).
+function ofTrainPlan(id){ let p=G.db.plans.find(x=>x.ofTrain===id); if(!p) return ofMakePlan(id); if(oePlanOn(id)&&p.ofV!==EYE_V){ const q=ofMakePlan(id); G.db.plans.splice(G.db.plans.indexOf(q),1); p.drills=[...q.drills,...p.drills.filter(d=>!d.eyes)]; p.ofV=EYE_V; } return p; }
+ACT.ofTrain=b=>{ ofGo(ofTrainPlan(b.dataset.v)); renderAll(); ofTrainStart(); };
+// A link to one play: hockey.html?officials&eyes=rush-over-the-line-1 (its name, with dashes) opens it alone, ready to start.
+const ofEyesQ=(/[?&]eyes=([\w-]+)/.exec(location.search)||[])[1]||'', ofSlug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+function ofOnePlay(tries=0){ if(!G.db||!G.plan||$('#splash')){ const s=$('#splash'); if(s&&G.db) s.remove(); if(tries<200) setTimeout(()=>ofOnePlay(tries+1),50); return; }
+  const id=EYE_PLAYS.find(e=>ofSlug(e.drill.name)===ofEyesQ.toLowerCase()); if(!id){ toast('That play isn’t here. Tap 🦓 Official’s eyes for all of them'); return; }
+  const p=ofTrainPlan('ofEyes'), d=p.drills.find(d=>d.eyes&&d.name===id.drill.name); ofGo(p); renderAll(); if(d) ofTrainStart(d); }
+if(OF_PAGE&&ofEyesQ){ if(location.hash.length<2) history.replaceState(null,'',location.pathname+location.search+'#play'); ofOnePlay(); } // with a # the first-visit cards (level, tour) wait
+function ofTrainStart(one){ if(oePlanOn(G.plan.ofTrain)) G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
+  OFQ.run={plan:G.plan.id,order:one?[one.id]:ofShuffle(ds.map(d=>d.id)),one:!!one,i:0,right:0,total:0,miss:[],told:new Set()}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
 // The same run for another file's plan, in its own order. more: {head() -> what stands above the question, log(drill, question, ok, ms), over()}
 function ofRun(p,more){ G.plan=p; OFQ.run={plan:p.id,order:p.drills.map(d=>d.id),i:0,right:0,total:0,miss:[],told:new Set(),...more}; closeModal(); closeDrawer(); ofPlayNow(); }
 function ofPlayNow(){ const R=OFQ.run, d=G.plan.drills.find(x=>x.id===R.order[R.i]); if(!d){ OFQ.run=null; return; }
   OFQ.again=null; ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
-ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
+ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.one){ ofTrainStart(); return; } if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
   if(R.over){ ofClose(); OFQ.run=null; R.over(); return; }
   if(ofShowOn()){ ofClose(); OFQ.run=null; openModal(`<h3>👁 That was all ${R.order.length}</h3><p style="margin:4px 0 8px">Now make the calls yourself.</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart" data-v="ask">🙋 Make the call</button></div>`); return; }
   ofClose(); const miss=G.plan.drills.filter(d=>R.miss.includes(d.id)), perfect=R.right===R.total;
@@ -15530,7 +15807,7 @@ const mxAsk=e=>{ const c=e.drill.calls[0], q=MX_Q[e.id]||c.q; return !q.includes
 // One game, one age group: the plays for the other one stay out, and in 12U so do the body checks that are a foul there anyway.
 const mxAge=e=>{ const q=e.drill.calls[0].q; return /12U|12 & under/.test(q)?'12U':/High school/.test(q)?'HS':''; };
 const MX_NO12=/^oc-(pb(?!6$|9$|10$|16$)|pn5$)/;
-const mxPool=age=>CALL_DRILLS.filter(e=>!MX_OUT.includes(e.id)&&(!mxAge(e)||mxAge(e)===age)&&!(age==='12U'&&MX_NO12.test(e.id)));
+const mxPool=age=>CALL_DRILLS.filter(e=>!e.drill.eyes&&!MX_OUT.includes(e.id)&&(!mxAge(e)||mxAge(e)===age)&&!(age==='12U'&&MX_NO12.test(e.id)));
 const MX_SIZES={short:['Last five minutes',8,300],period:['A full period',15,900]};
 
 // n plays: a kind by its weight, never the same kind three times running, then one of its plays that hasn't been on lately.

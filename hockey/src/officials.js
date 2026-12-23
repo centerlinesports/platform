@@ -27,9 +27,11 @@ import { V3 } from '../../shared/planner/view3d.js';
 import { CALL_DRILLS, OFFICIAL_DRILLS, OFFICIAL_PLANS } from './offdrills.js';
 import { STARTER_DRILLS } from './drills.js';
 import { STARTER_PACK } from './samples.js';
-import { OFW, ofCanTap, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, ofShowOn, ofShowStop, ofStopAt, ofTap } from './showcall.js';
+import { OFW, ofCanTap, ofModeNow, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, ofShowOn, ofShowStop, ofStopAt, ofTap } from './showcall.js';
 import { O3, o3View } from './show3d.js';
 import { qzStart } from './quizui.js';
+import { EYE_PLAYS, EYE_V } from './eyeplays.js';
+import { OE, oeEnd, oeFrame, oeOf, oeOn, oePlanOn, oeStop } from './ofeyes.js';
 import { OFP_RUN, ofPlayId, opScore } from './offprog.js';
 import { sgArrows, sgKeep, signalClip } from './sigclips.js';
 import { SIGNALS, signalById, sigBy } from './signals.js';
@@ -41,7 +43,7 @@ const ofShuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor
 const ofAll=[...OFFICIAL_DRILLS,...CALL_DRILLS];
 export const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
 function ofMakePlan(id,t=OFFICIAL_PLANS.find(x=>x.id===id)){ if(!t) return null;
-  const p=ofPlanOf(t.name,t.drills.map(k=>ofAll.find(e=>e.id===k).drill)); if(t.train) p.ofTrain=id; G.db.plans.push(p); return p; }
+  const p=ofPlanOf(t.name,t.drills.map(k=>ofAll.find(e=>e.id===k).drill)); if(t.train) p.ofTrain=id; if(oePlanOn(id)) p.ofV=EYE_V; G.db.plans.push(p); return p; }
 // A plan with copies of these drills. It is not in the Plans list until somebody puts it there.
 export function ofPlanOf(name,drills){ const p=tplToPlan({name,drills}); p.officials=true;
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
@@ -86,7 +88,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="mixOpen">🎲 Mixed game</button><button class="btn" data-act="toughOpen">🗣 Tough moments</button><button class="btn" data-act="clockOpen">⏱ Penalty clock</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn" data-act="glOpen">📓 Game log</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="pgOpen" data-v="post">☑ After the game</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=G.plan&&G.plan.mix?'':ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofTrain" data-v="ofEyes">🦓 Official’s eyes</button><button class="btn" data-act="mixOpen">🎲 Mixed game</button><button class="btn" data-act="toughOpen">🗣 Tough moments</button><button class="btn" data-act="clockOpen">⏱ Penalty clock</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn" data-act="glOpen">📓 Game log</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="pgOpen" data-v="post">☑ After the game</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=G.plan&&G.plan.mix?'':ofModeH();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -100,9 +102,10 @@ const ofTopH=()=>{ const R=OFQ.run; return R&&R.head&&R.plan===G.plan.id?R.head(
 const ofBox=document.createElement('div'); ofBox.id='ofCall'; ofBox.hidden=true; ofBox.setAttribute('role','group'); ofBox.setAttribute('aria-live','polite'); ofBox.setAttribute('aria-label','Make the call'); stage.after(ofBox); // under the rink, so it never covers an official.
 // On an upright phone or iPad the rink stands on end and shrinking the stage would turn it, so there the
 // card lies over the bottom (the end the play came from).
-export function ofClose(){ OFQ.cur=null; ofTap(null); ofShowStop(); ofBox.hidden=true; ofBox.innerHTML=''; ofBox.dataset.w=''; document.body.classList.remove('ofasking'); }
+export function ofClose(){ OFQ.cur=null; oeStop(); ofTap(null); ofShowStop(); ofBox.hidden=true; ofBox.innerHTML=''; ofBox.dataset.w=''; document.body.classList.remove('ofasking'); }
 const ofLeave=()=>document.body.classList.remove('ofplay');
 G.hooks.frame.push(()=>{ const A=G.A; if(!A||V3.rec||OFQ.cur) return; const cs=callsOf(G.drill); if(!cs.length) return;
+  if(OF_PAGE&&oeOn()&&document.body.classList.contains('ofplay')){ if(OFQ.done.has(G.drill.id+0)&&!OE.s) return; oeFrame(cs[0],ofBox,()=>ofNextH(cs[0]),ok=>{ OFQ.done.add(G.drill.id+0); const R=OFQ.run, me=EYE_PLAYS.find(e=>e.drill.name===G.drill.name); if(OE.s.again) return; if(me) opScore({mode:'play',id:me.id,ok}); if(R&&R.plan===G.plan.id&&!R.told.has(G.drill.id+0)){ R.told.add(G.drill.id+0); R.total++; if(ok) R.right++; else R.miss.push(G.drill.id); if(R.log) R.log(G.drill,0,ok,0); } },()=>ACT.ofAgain()); return; }
   const first=OF_PAGE&&!document.body.classList.contains('ofplay'); if(first){ document.body.classList.add('ofplay'); ofBox.hidden=false; applyView(); renderRink(); renderLines(); renderObjects(); ofBox.hidden=true; } // the rink's space just changed: fit it now
   if(OF_PAGE&&!ofShowOn()){ const w=(G.drill.captions||{})[A.si+1]||'Watch the play. It stops when it is time to make the call.'; if(ofBox.hidden||ofBox.dataset.w!==w){ ofBox.dataset.w=w; ofBox.innerHTML=`${ofTopH()}<div class="ofq"><small>👀 Watch</small><b>${esc(w)}</b></div>`; ofBox.hidden=false; } }
   // Until it is answered, the lines after the question stay hidden: they show what the officials do next.
@@ -117,18 +120,18 @@ G.hooks.frame.push(()=>{ const A=G.A; if(!A||V3.rec||OFQ.cur) return; const cs=c
     ofAsk(i); } });
 function ofHide(cs){ const open=cs.filter((c,j)=>!OFQ.done.has(G.drill.id+j)).map(c=>+c.after), lim=open.length?Math.min(...open):1e9;
   for(const l of G.drill.lines) if(l.step>1) linesLayer.querySelectorAll(`[data-lid="${CSS.escape(l.id)}"]`).forEach(g=>{ g.style.display=l.step>lim?'none':''; }); }
-(G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset'){ ofClose(); ofLeave(); } });
+(G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset'){ if(!OFQ.run) oeEnd(); ofClose(); ofLeave(); } });
 function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G.drill.id}; OFQ.t0=performance.now(); document.body.classList.add('ofasking');
   const tap=ofCanTap(c)&&!OFQ.list; OFQ.list=false; if(tap) ofTap(p=>ofAnswer(c.spot.some(q=>q[0]===p[0]&&q[1]===p[1]),p));
   ofBox.innerHTML=`${OF_PAGE?ofTopH():''}<div class="ofq">${OF_PAGE?'':'<small>🙋 Make the call</small>'}<b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${tap?'<p class="oftap">📍 Tap the face-off spot on the rink.</p><button data-act="ofList">Pick from a list</button>':c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
 ACT.ofAns=b=>{ const q=OFQ.cur; if(q) ofAnswer(+b.dataset.v===+q.c.ans); };
 ACT.ofList=()=>{ const q=OFQ.cur; if(!q) return; const t=OFQ.t0; ofTap(null); OFQ.list=true; ofAsk(q.i); OFQ.t0=t; };
-function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
+function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.one?'All the plays ▸':R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
 function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(OFQ.again!==q.id+q.i&&!G.plan.mix) opScore({mode:'play',id:ofPlayId(c),ok}); OFQ.again=null; /* an answer given again right after seeing it does not count, and Mixed game (plan.mix) reports its own */ if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun&&!R.told.has(q.id+q.i)){ R.told.add(q.id+q.i); R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); if(R.log) R.log(G.drill,q.i,ok,Math.round(performance.now()-OFQ.t0)); } // only the first answer counts, not one after Watch again
   const line=/icing|offside|onside/i.test(c.opts.join()), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
   ofBox.innerHTML=`${inRun&&R.head?R.head():''}<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${ok?'ok':'no'}">${ok?'✓ Right':'✗ Not this time'}: ${esc(c.opts[c.ans])}</b><p>${esc(c.why||'')}</p><small>You called it in ${s} s${inRun?` · ${R.right} of ${R.total} right`:''}</small></div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${ofNextH(c)}</div>`; }
-ACT.ofMode=b=>{ const v=b.dataset.v; if((v==='show')===ofShowOn()) return; G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
+ACT.ofMode=b=>{ const v=b.dataset.v; if(v===ofModeNow()) return; G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
 ACT.ofAgain=()=>{ const q=OFQ.cur; OFQ.again=q&&q.id+q.i; ofClose(); animReset(); animPlay(); };
 ACT.ofGoOn=()=>{ ofClose(); animPlay(); };
 ACT.ofDone=()=>{ if(OF_PAGE) animReset(); else ofClose(); };
@@ -137,14 +140,22 @@ ACT.ofMore=()=>{ const q=OFQ.cur; if(!q) return; const cs=callsOf(G.drill), j=cs
 for(const a of ['animPlay','animNext','animBack']){ const f=ACT[a]; ACT[a]=b=>{ ofPrime(); if(OFQ.cur){ OFQ.done.add(OFQ.cur.id+OFQ.cur.i); ofClose(); } return f(b); }; }
 
 /* ---------------- 🙋 call trainer: shuffled and scored ---------------- */
-ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofMakePlan(id); ofGo(p); renderAll(); ofTrainStart(); };
-export function ofTrainStart(){ const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
-  OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[],told:new Set()}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
+// Official's eyes plays change as they get better: a saved plan with older ones gets today's (drills of your own stay).
+function ofTrainPlan(id){ let p=G.db.plans.find(x=>x.ofTrain===id); if(!p) return ofMakePlan(id); if(oePlanOn(id)&&p.ofV!==EYE_V){ const q=ofMakePlan(id); G.db.plans.splice(G.db.plans.indexOf(q),1); p.drills=[...q.drills,...p.drills.filter(d=>!d.eyes)]; p.ofV=EYE_V; } return p; }
+ACT.ofTrain=b=>{ ofGo(ofTrainPlan(b.dataset.v)); renderAll(); ofTrainStart(); };
+// A link to one play: hockey.html?officials&eyes=rush-over-the-line-1 (its name, with dashes) opens it alone, ready to start.
+export const ofEyesQ=(/[?&]eyes=([\w-]+)/.exec(location.search)||[])[1]||'', ofSlug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+function ofOnePlay(tries=0){ if(!G.db||!G.plan||$('#splash')){ const s=$('#splash'); if(s&&G.db) s.remove(); if(tries<200) setTimeout(()=>ofOnePlay(tries+1),50); return; }
+  const id=EYE_PLAYS.find(e=>ofSlug(e.drill.name)===ofEyesQ.toLowerCase()); if(!id){ toast('That play isn’t here. Tap 🦓 Official’s eyes for all of them'); return; }
+  const p=ofTrainPlan('ofEyes'), d=p.drills.find(d=>d.eyes&&d.name===id.drill.name); ofGo(p); renderAll(); if(d) ofTrainStart(d); }
+if(OF_PAGE&&ofEyesQ){ if(location.hash.length<2) history.replaceState(null,'',location.pathname+location.search+'#play'); ofOnePlay(); } // with a # the first-visit cards (level, tour) wait
+export function ofTrainStart(one){ if(oePlanOn(G.plan.ofTrain)) G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
+  OFQ.run={plan:G.plan.id,order:one?[one.id]:ofShuffle(ds.map(d=>d.id)),one:!!one,i:0,right:0,total:0,miss:[],told:new Set()}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
 // The same run for another file's plan, in its own order. more: {head() -> what stands above the question, log(drill, question, ok, ms), over()}
 export function ofRun(p,more){ G.plan=p; OFQ.run={plan:p.id,order:p.drills.map(d=>d.id),i:0,right:0,total:0,miss:[],told:new Set(),...more}; closeModal(); closeDrawer(); ofPlayNow(); }
 function ofPlayNow(){ const R=OFQ.run, d=G.plan.drills.find(x=>x.id===R.order[R.i]); if(!d){ OFQ.run=null; return; }
   OFQ.again=null; ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
-ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
+ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.one){ ofTrainStart(); return; } if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
   if(R.over){ ofClose(); OFQ.run=null; R.over(); return; }
   if(ofShowOn()){ ofClose(); OFQ.run=null; openModal(`<h3>👁 That was all ${R.order.length}</h3><p style="margin:4px 0 8px">Now make the calls yourself.</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart" data-v="ask">🙋 Make the call</button></div>`); return; }
   ofClose(); const miss=G.plan.drills.filter(d=>R.miss.includes(d.id)), perfect=R.right===R.total;

@@ -52,7 +52,9 @@ const ofSubjId=v=>ofSubjN.has(v)?v:(OF_SUBJ.find(s=>s[1]===v)||[''])[0];
 // Plays by their id, on-ice drills one by one.
 const OP_PLAY={ic:'icing',of:'offside',fo:'spots',fa:'lineup',dp:'delayed',go:'goals',hp:'handpass',hs:'highstick',cv:'frozen',fz:'frozen',op:'outplay',pn:'stickf',pb:'bodyf',ps:'pshot',in:'interf',lc:'changes',st:'broken',hu:'teams',pe:'pentime',ga:'credit'};
 const OP_ICE={'of-offside':'offside','of-icing':'icing','of-noicing':'icing','of-penalty':'pentime','of-2tagup':'tagup','of-tagup':'tagup','of-2intent':'offside','of-count':'changes','of-linechange':'changes','of-eject':'lineup','of-injured':'teams','of-fights':'bodyf','of-bothup':'delayed'};
-const opPlay=(id,c)=>{ const m=/^oc-([a-z]+)/.exec(id), s=m?OP_PLAY[m[1]]:OP_ICE[id]; return s==='offside'&&/\barm\b/i.test(c.opts.join(' ')+' '+c.q)||/Whistle: offside/.test(c.opts.join())?'tagup':s||'teamwork'; };
+// 🦓 Official's eyes plays (eyeplays.js), by number.
+const OP_EYE={offside:[1,2,8,9],tagup:[10,11],icing:[3,4,12,13,14],goals:[5,6,15,16],interf:[17,18,19,26,27],frozen:[20,21],stickf:[7,22,23,24,25],bodyf:[28,29]}, opEye=id=>(Object.entries(OP_EYE).find(([,n])=>n.includes(+id.slice(3)))||[])[0]||'teamwork';
+const opPlay=(id,c)=>{ if(/^oe-/.test(id)) return opEye(id); const m=/^oc-([a-z]+)/.exec(id), s=m?OP_PLAY[m[1]]:OP_ICE[id]; return s==='offside'&&/\barm\b/i.test(c.opts.join(' ')+' '+c.q)||/Whistle: offside/.test(c.opts.join())?'tagup':s||'teamwork'; };
 // Quiz questions by their part, except where the rule number says better.
 const OP_PART={'Teams and players':'teams','Changes and time':'changes','The officials':'duties','How penalties work':'pentime','Penalty shots':'pshot','Stick and body fouls':'bodyf','Conduct and delay':'conduct','Equipment':'equip','Face-offs and before the game':'lineup','Players and coaches':'manage','Judgment':'judge','Off-ice officials, goals and assists':'credit'};
 const opQuiz=(part,rule)=>{ const r=/^\d{3}/.exec(rule), n=r&&r[0];

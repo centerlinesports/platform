@@ -127,7 +127,7 @@ function sndAudio(){
 function sndSession(on){ try{ if(navigator.audioSession) navigator.audioSession.type=on?'playback':'auto'; }catch(e){} }
 // iOS and Safari start audio only inside a tap: wake it on the first tap after sound is turned on.
 let sndPrimed=false;
-function sndUnlock(){ if(!soundOn()) return; sndSession(true); const c=sndAudio(); if(!c) return;
+export function sndUnlock(){ if(!soundOn()) return; sndSession(true); const c=sndAudio(); if(!c) return;
   if(!sndPrimed){ sndPrimed=true; try{ const b=c.createBuffer(1,1,22050), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(0); }catch(e){}
     try{ if(window.speechSynthesis&&SND_SAY[SND_PACK.start]){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } }catch(e){} } }
 for(const ev of ['pointerup','touchend','keydown']) document.addEventListener(ev,sndUnlock,true);
