@@ -3,14 +3,14 @@ import { officials, keepOrder, openBar } from './_officials.mjs';
 export default {
   ...officials, id: 'of-signals', order: 8,
   title: 'Signals and the quiz',
-  blurb: 'All 28 signals, given by a real-looking official, and a ten-question quiz.',
+  blurb: 'Every signal, given by a real-looking official, and a ten-question quiz.',
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
-    await t.say('Open your plans, and tap Signals.');
+    await t.say('Open All plans, and tap Signals.');
     await openBar(t);
     await t.tap('#ofBar [data-act=ofSignals]', { after: 0.8 });
-    await t.say('There are 28, each given by a referee or linesman, with how to do it underneath.');
+    await t.say('Each signal comes with how to do it. The whistle is in the left hand, and the right hand gives the signal.');
     await t.wait(1.5);
     await t.say('The orange arrows follow the hands. Tap Arrows to turn them off, or on.');
     await t.wait(1.5);

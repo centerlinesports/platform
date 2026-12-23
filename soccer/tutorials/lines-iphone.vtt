@@ -1,41 +1,49 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:04.806
+00:00:00.000 --> 00:00:04.598
 Lines show where players go. Movement lines are under Running.
 
 2
-00:00:04.806 --> 00:00:09.788
-Dribble is the player with the ball. Drag from the first player to where they take it.
+00:00:04.598 --> 00:00:09.484
+Line draws it straight, and Free follows your finger. Keep Free.
 
 3
-00:00:09.788 --> 00:00:14.138
-Now pick Run, and drag the second player to a new spot.
+00:00:09.484 --> 00:00:14.418
+Dribble is the player with the ball. Drag from the first player to where they take it.
 
 4
-00:00:14.138 --> 00:00:19.158
-Under Pass & shoot, pick Pass, and drag from the player with the ball to the other one.
+00:00:14.418 --> 00:00:18.768
+Now pick Run, and drag the second player to a new spot.
 
 5
-00:00:19.158 --> 00:00:23.208
-Then pick Shot, and drag to the goal.
+00:00:18.768 --> 00:00:23.980
+Under Pass & shoot, pick Pass, and drag from the player with the ball to the other one.
 
 6
-00:00:23.208 --> 00:00:26.852
-To change a line, pick Select, and tap the line.
+00:00:23.980 --> 00:00:28.030
+Then pick Shot, and drag to the goal.
 
 7
-00:00:26.852 --> 00:00:31.050
-The bar on top changes it. Tap the color, and pick red.
+00:00:28.030 --> 00:00:31.562
+To change a line, pick Select, and tap the line.
 
 8
-00:00:31.050 --> 00:00:35.184
-The dots on a line reshape it. Drag one to bend the line.
+00:00:31.562 --> 00:00:35.840
+The bar on top changes it. Tap the color, and pick red.
 
 9
-00:00:35.184 --> 00:00:41.648
-Under More, Delete removes the selected line. Changed your mind? Undo brings it back.
+00:00:35.840 --> 00:00:39.782
+The four line widths are under Color too. Tap a thicker one.
 
 10
-00:00:41.648 --> 00:00:44.588
+00:00:39.782 --> 00:00:43.708
+The dots on a line reshape it. Drag one to bend the line.
+
+11
+00:00:43.708 --> 00:00:50.140
+Under More, Delete removes the selected line. Changed your mind? Undo brings it back.
+
+12
+00:00:50.140 --> 00:00:54.857
 Press Play to see it all happen in order.

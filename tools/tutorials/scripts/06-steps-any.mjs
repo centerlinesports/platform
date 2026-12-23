@@ -1,4 +1,4 @@
-import { skipSplash, openDrawer, closeDrawer, setStep, words } from './_common.mjs';
+import { skipSplash, toDrill, openRow, closeDrawer, setStep, words } from './_common.mjs';
 import { GEO, geoDrill, geoAt, kindName } from './_geo.mjs';
 // Steps and captions for every sport but hockey (06-steps.mjs).
 export default {
@@ -24,8 +24,8 @@ export default {
       await t.drag([await A(g.s), await A(g.goal)], 0.6);
     }
     await t.pickTool('select');
-    await t.say(t.phone ? 'Captions say what to watch for in each step. Open the menu, and find Captions under This drill.' : 'Captions say what to watch for in each step. They are under This drill, on the left.');
-    await openDrawer(t);
+    await t.say(t.phone ? 'Captions say what to watch for in each step. Open the menu, tap the arrow on the drill, then Step captions.' : 'Captions say what to watch for in each step. Tap the arrow on the drill, then Step captions.');
+    await toDrill(t); await openRow(t, 'cap');
     const caps = ['Move together, eyes up', 'Pass on time, to the front foot', 'Finish with a strong shot'];
     for (let i = 1; i <= n; i++) await t.type(`#capBox [data-cap="${i}"]`, caps[i - 1]);
     await closeDrawer(t);
