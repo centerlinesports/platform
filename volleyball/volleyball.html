@@ -8203,7 +8203,7 @@ function v3Sync(){
   if(V3.after) V3.after(); // a page's last word on the poses
   const gh=F?F.ghosts:[]; gh.forEach((q,i)=>{ const e=v3Ghost(i,!!q.puck), p=hold.get('g'+i)||q; e.g.position.set(v3X(p.x),lift.get('g'+i)??(SCENE3D.rest&&q.puck?SCENE3D.rest(null,p,F,'g'+i):0),v3Z(p.y)); });
   for(let i=gh.length;i<V3.ghosts.length;i++) V3.ghosts[i].g.visible=false;
-  if(blade) v3OnBlade(F,{fly,took,own,acts,hold,fo});
+  if(blade&&!(V3.exactPuck&&V3.exactPuck())) v3OnBlade(F,{fly,took,own,acts,hold,fo});
   if(fo) v3FoPuck(fo);
   if(SCENE3D.frame) SCENE3D.frame(F); // a pack's last word on the frame (baseball places its ball here)
   v3Highlights(F); V3.hlG.traverse(m=>m.layers.set(1)); if(G.A&&G.A.playing&&v3HlStyle()!=='glow'&&F&&F.hl&&F.hl.size) V3.moving=true; // ring and pressure marks spin and pulse
@@ -8212,6 +8212,7 @@ function v3Sync(){
 // 🏒 Game look: while the drill plays, a skater's puck rides on the blade instead of 2 ft ahead of the skates. It waits
 // there for a shot, leaves from there on its line, and a pass runs onto the blade of the player it reaches. Only the
 // drawing moves: the drill's own puck positions, the 2D rink and the other looks stay as they are.
+// V3.exactPuck (Hockey Officiating) turns it off where a call depends on the exact moment the puck crosses a line.
 // To take it out, remove this function and its one call in v3Sync.
 function v3OnBlade(F,{fly,took,own,acts,hold,fo}){ const T=V3.T, B=V3.onB||(V3.onB=new Map()); if(!F||(G.A.si===0&&G.A.t<.02)) B.clear(); if(!F) return;
   const seen=new Set(), busy=new Map([...B].map(([k,s])=>[s.who,k])), near=5*Math.max(1,G.settings.size);
