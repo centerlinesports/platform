@@ -1296,18 +1296,21 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 @video tutorials/of-start
 
 ### Officiating drills
-**＋ New plan** has 27 plans: 9 for the ice and 18 for making calls. The **📚 Library** has each drill on its own. The 53 drills for the ice are in these plans:
+**＋ New plan** has 31 plans: 12 for the ice and 19 for making calls. The **📚 Library** has each drill on its own. The 56 drills for the ice are in these plans:
 
 - **Officials clinic** (8): warm-up, goal line movement, offside, face-offs, icing, no icing, the rush, and reporting a penalty
 - **Skating and teamwork** (11): stops, turns, the puck hand-off, line changes, face-off line-up and ejection
 - **Working with 2, 3 or 4 officials** (12, 10 and 10): face-offs, the rush, offside, icing, delayed penalty, goal, penalty shot and a scrum. With 2 officials there is also a delayed offside with tag-up and an intentional offside. The drills for four officials follow an older manual (2011), so check them with your supervisor.
 
-Four practice plans follow the subjects of USA Hockey's **Basic** officials manual. Each is about an hour, starts with the warm-up, and mixes the drills above with three of its own:
+Seven practice plans follow the subjects of USA Hockey's **Basic** and **Intermediate** officials manuals. Each is about an hour, starts with the warm-up, and mixes the drills above with some of its own:
 
 - **Basic 1: skating and face-offs** (8 drills, 53 min), with **Stride and ready position**
 - **Basic 2: positioning** (8 drills, 49 min). **Getting out of the way** in it is an Intermediate drill, because that manual shows how it is done
 - **Basic 3: offside and icing** (8 drills, 56 min)
 - **Basic 4: penalties and player safety** (8 drills, 51 min), with **Injured player** and **End of the game** (the handshake line and getting both teams off the ice)
+- **Intermediate 1: skating and stoppages** (8 drills, 53 min), with **V and T starts, control stop, hockey stop**
+- **Intermediate 2: lines and teamwork** (8 drills, 49 min), with **Covering the goal line for the referee**
+- **Intermediate 3: penalties and control** (7 drills, 48 min), with **Fights: on the ice, on the boards, two at once**. Walk through it slowly, holding sleeves
 
 **Find drills by manual.** Every drill and play has a tag for the USA Hockey officials manual that teaches it: **Basic manual**, **Intermediate manual**, **Advanced manual** or **Four-official manual**. **Rulebook** means the manuals don't cover it and it comes from the rulebook or casebook. Tap a tag in the 📚 Library to see only those.
 
@@ -1318,7 +1321,7 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 
 199 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
-- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8). **Make the call: Basic manual** mixes the 42 plays that the Basic manual covers, from all the subjects.
+- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8). **Make the call: Basic manual** mixes the 42 plays that the Basic manual covers, from all the subjects. **Make the call: Intermediate manual** does the same with 83 plays.
 - Each plan plays in a new order every time, keeps score, and lists the ones you missed. **🙋 Icing calls** and **🙋 Offside calls** in the box start those two right away.
 - **Face-off spots:** tap the spot on the rink, or tap **Pick from a list**.
 - **Add a question to your own drill:** on the drill's screen (its **›** in the Plans panel), open **Captions and calls** and tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.

@@ -149,10 +149,10 @@ cats=[
 ('Hockey Officiating','A separate planner for referees and linesmen, on the USA Hockey 2025-29 rules.',[
 ('Make the call','199 plays on 17 subjects stop and ask for your call, then show the answer, the rule and the signal. It keeps score.',''),
 ('Show me the call','The same plays, with the officials making the call in 3D and a voice reading out penalties.',''),
-('On-ice drills','53 drills: a clinic, skating, and working with 2, 3 or 4 officials.',''),
+('On-ice drills','56 drills: a clinic, skating, fights and injuries, and working with 2, 3 or 4 officials.',''),
 ('Signals','29 signals shown by a real-looking official, with arrows for the hands, and a quiz.',''),
 ('Rulebook quiz','134 questions in nine parts, with the reason and rule number.',''),
-('Ready-made plans','27 plans: 9 for the ice, four of them following USA Hockey’s Basic officials manual, and 18 for making calls.',''),
+('Ready-made plans','31 plans: 12 for the ice, seven of them following USA Hockey’s Basic and Intermediate officials manuals, and 19 for making calls.',''),
 ('Add your own call','Stop one of your own drills and ask a question.',''),
 ('Release signal','After an end-zone faceoff the linesman signals that the blue line is covered. Drills you draw get it too.',''),
 ('Drills by manual','Tags for the USA Hockey basic, intermediate, advanced and four-official manuals.',''),
