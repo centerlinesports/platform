@@ -4,7 +4,7 @@
 //
 // suite: a sport ('hockey') or 'old-plans'. With no base commit (a run started by hand, or no
 // earlier run to compare with) everything runs. Prints the reasons, and writes to $GITHUB_OUTPUT:
-//   jobs    JSON list of { browser, source, android } to run, [] for none
+//   jobs    JSON list of { browser, source, android, part } to run, [] for none
 //   sports  old-plans only: the sports to test, comma separated
 //
 // The rules, for one sport:
@@ -56,13 +56,18 @@ export function oldPlansEffect(path, sport, same) {
   return effect(path, sport, same);
 }
 
-const job = (browser, source = '', android = '') => ({ browser, source, android });
+const job = (browser, source = '', android = '', part = '') => ({ browser, source, android, part });
 const FULL = [job('chromium'), job('chromium', '1'), job('webkit'), job('webkit', '1')];
 const ANDROID = job('chromium', '', '1');
+// Hockey has the most tests, and in Safari's engine they took 25 to 53 minutes in one job, so each
+// part gets its own. The names are the ones PART takes in hockey/tests/smoke.mjs.
+const PARTS = { hockey: ['iPhone', 'iPad', 'Mac', 'Once'] };
+const split = (j, parts) => parts && j.browser === 'webkit' ? parts.map(p => ({ ...j, part: p })) : [j];
+export const allJobs = suite => suite === 'old-plans' ? FULL : [...FULL, ANDROID].flatMap(j => split(j, PARTS[suite]));
 
 // paths: the changed files, or null to run everything.
 export function plan(suite, paths, same) {
-  const old = suite === 'old-plans', all = old ? FULL : [...FULL, ANDROID], sports = old ? SPORTS : [suite];
+  const old = suite === 'old-plans', all = allJobs(suite), sports = old ? SPORTS : [suite];
   if (!paths) return { jobs: all, sports, why: ['nothing to compare with: running everything'] };
   const why = [], run = new Set(); let setup = false;
   for (const p of paths) for (const s of sports) {

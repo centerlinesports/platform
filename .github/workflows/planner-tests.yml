@@ -53,7 +53,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.jobs) }}
-    name: smoke (${{ matrix.browser }}${{ matrix.source && ', src modules' || '' }}${{ matrix.android && ', Android phones + tablet' || '' }})
+    name: smoke (${{ matrix.browser }}${{ matrix.part && format(', {0}', matrix.part == 'Once' && 'one-size tests' || matrix.part) || '' }}${{ matrix.source && ', src modules' || '' }}${{ matrix.android && ', Android phones + tablet' || '' }})
     defaults:
       run:
         working-directory: ${{ inputs.sport }}/tests
@@ -71,9 +71,10 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           SOURCE: ${{ matrix.source }}
           ANDROID: ${{ matrix.android }}
+          PART: ${{ matrix.part }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots-${{ matrix.browser }}${{ matrix.source && '-src' || '' }}${{ matrix.android && '-android' || '' }}
+          name: screenshots-${{ matrix.browser }}${{ matrix.part && format('-{0}', matrix.part) || '' }}${{ matrix.source && '-src' || '' }}${{ matrix.android && '-android' || '' }}
           path: ${{ inputs.sport }}/tests/out/
           if-no-files-found: ignore

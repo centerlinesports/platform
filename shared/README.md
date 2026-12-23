@@ -166,7 +166,7 @@ node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && nod
 
 So a release for one sport should say `only:'<sport>'` in its What's new entry; without it, every sport is tested. On `main`, each run compares with the last commit where that workflow passed, so a change whose run was cancelled or failed is still tested by the next one.
 
-`install-browser.sh` installs the test browser with a time limit (3 minutes, then 5, then 10), and tries again from Ubuntu's main server, because GitHub's own package mirror sometimes crawls. Whole jobs stop after 45 minutes (hockey 90).
+`install-browser.sh` installs the test browser with a time limit (3 minutes, then 5, then 10), and tries again from Ubuntu's main server, because GitHub's own package mirror sometimes crawls. Hockey's Safari tests run as four jobs side by side: iPhone, iPad, Mac, and the tests that need only one screen size (`PART` in `hockey/tests/smoke.mjs`; run by hand with no `PART`, it does everything). Whole jobs stop after 45 minutes (hockey 90).
 
 Both builds fail if two modules declare the same top-level name.
 

@@ -1,10 +1,10 @@
 // Tests for affected.mjs: node .github/scripts/affected.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SPORTS, plan, withoutOthersNews } from './affected.mjs';
+import { SPORTS, allJobs, plan, withoutOthersNews } from './affected.mjs';
 
 const differs = () => false, onlyHockeyNews = (p, sport) => sport !== 'hockey';
-const ran = (paths, same = differs) => SPORTS.filter(s => plan(s, paths, same).jobs.length === 5);
+const ran = (paths, same = differs) => SPORTS.filter(s => plan(s, paths, same).jobs.length === allJobs(s).length);
 const old = (paths, same = differs) => plan('old-plans', paths, same);
 
 // Shared code runs every sport, and so does having nothing to compare with.
@@ -34,6 +34,13 @@ assert.equal(plan('soccer', ['.github/workflows/planner-tests.yml'], differs).jo
 assert.equal(plan('soccer', ['.github/scripts/affected.mjs', 'soccer/sw.js'], differs).jobs.length, 5);
 assert.equal(plan('soccer', ['.github/workflows/hockey-tests.yml'], differs).jobs.length, 0);
 assert.equal(old(['.github/workflows/old-plans-tests.yml']).jobs.length, 1);
+
+// Hockey's Safari jobs are split into parts, and together the parts cover everything smoke.mjs has.
+assert.equal(allJobs('soccer').length, 5);
+const parts = allJobs('hockey').filter(j => j.browser === 'webkit' && !j.source).map(j => j.part);
+const smoke = readFileSync(new URL('../../hockey/tests/smoke.mjs', import.meta.url), 'utf8');
+const devices = [...smoke.slice(smoke.indexOf('] : ['), smoke.indexOf('const PARTS')).matchAll(/^  \{ name: '([^']+)'/gm)].map(m => m[1]);
+assert.deepEqual(parts, [...devices, 'Once']);
 
 // What's new: only whole entries for other sports are left out, and the real menu.js still has the expected form.
 const entry = (only, t) => `  {v:'2026.1.2.3',${only ? `only:'${only}',` : ''}items:()=>[\n    '${t}',\n    'two [x]'${']},'}\n`;
