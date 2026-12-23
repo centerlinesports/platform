@@ -1297,7 +1297,7 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **📖 Rulebook quiz**, **📈 My progress**, **📓 Game log**, **☑ Pre-game checklist**, **☑ After the game** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **🎲 Mixed game**, **🗣 Tough moments**, **⏱ Penalty clock**, **✋ Signals**, **📖 Rulebook quiz**, **📈 My progress**, **📓 Game log**, **☑ Pre-game checklist**, **☑ After the game** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
@@ -1397,11 +1397,31 @@ After an end-zone face-off, the linesman who dropped the puck pauses to read the
 - **📝 Test** says nothing until the end. You can change your answer until you tap **Next**. Then you get your score, with your answer, the right answer and the reason for all ten. Good practice before a certification test. The planner remembers which way you picked.
 - **On a keyboard** (Mac, or iPad with a keyboard), press **A**, **B**, **C** or **D** to choose and **Return** to go on.
 
+### Mixed game
+**🎲 Mixed game** gives you every kind of call in random order, like a real period, so you can't tell that icing is coming.
+
+- Pick **Last five minutes** (8 plays) or **A full period** (15 plays). The next screen says if it is a **high school** or a **12U** game, because icing, offside and body checking differ. Tap **Drop the puck**.
+- Every play has a time on the game clock and stops for your call. The plays are only called Play 1, Play 2 and so on until the end.
+- At the end you see your score by subject, how fast you called, and the plays you missed. Tap one to watch it again, then **Done** to get back to your score. After a full period you can go on with the next one.
+- **End game** stops early and scores what you have called so far. Your own plan is open again afterwards, and nothing is added to it. Your best score stays on this device.
+
+### Tough moments
+**🗣 Tough moments** is about people: an upset coach, a captain with a question, shoving after the whistle, a parent at the glass. There are 33 situations in four groups, and some go on for two or three questions. Pick what you would say or do. Each answer says why, and a wrong one also says what goes wrong with it.
+
+The answers follow USA Hockey's officials manuals, the rulebook and the Zero Tolerance policy, in our own words. Real moments can have more than one good answer, and your league may have its own steps.
+
+### Penalty clock
+**⏱ Penalty clock** shows a scoreboard with both penalty boxes. The clock runs, penalties go up, and it stops with a question: who sits, who comes out, and when? After your answer the clock goes on and shows it. **↺ Show it again** plays it once more.
+
+There are 39 questions in five groups: goals and the box, both teams at one whistle, three in the box, a goal with the arm up, and who sits. They use 20-minute periods.
+
+Tough moments and Penalty clock ask about ten questions at a time, with lettered choices like the rulebook quiz.
+
 ### Before and after the game
 **☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. **☑ After the game** is the same kind of list for the end: the handshake line, getting both teams off the ice, the scoresheet, the game report if you need one, and your room. At the end of that one, **📓 Log this game** opens your game log. Your ticks stay on this device until you tap **↺ Start over**.
 
 ### My progress
-**📈 My progress**, in the box at the top of the plans list, adds up your answers from the rulebook quiz, the signals quiz and the plays that stop for a call, by subject, such as icing, delayed offside, face-off spots and penalty shots.
+**📈 My progress**, in the box at the top of the plans list, adds up your answers from the rulebook quiz, the signals quiz the plays that stop for a call, mixed games, tough moments and the penalty clock, by subject, such as icing, delayed offside, face-off spots and penalty shots.
 
 - **Work on these** lists up to three subjects you miss most, each with a button like **Practice these 5 plays**. It starts with the ones you missed, then adds ones you haven't tried.
 - **Tap any subject** to see your score, the questions you missed last time with the answers, and practice buttons.

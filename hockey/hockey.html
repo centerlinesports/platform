@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.33';
+const APP_VERSION='2026.12.22.34';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -5419,6 +5419,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.34',only:'hockey',items:()=>[
+    '🎲 Hockey Officiating has a Mixed game: every kind of call in random order with a period clock, so you never know what is coming. Your score by subject comes at the end.',
+    '🗣 Tough moments: 33 situations with coaches, captains, players and parents. Pick what you would say or do, and see why.',
+    '⏱ Penalty clock: coincidental, stacked and delayed penalties on a running scoreboard. Who sits, who comes out, and when?']},
   {v:'2026.12.22.33',only:'hockey',items:()=>[
     '📈 Hockey Officiating: My progress shows your score in each subject, from both quizzes and the plays you call, and starts a run of just the ones you missed.',
     '📓 Hockey Officiating: the Game log keeps each game you work, with your partners, what went well and what to work on. Both go into backups and Sync.']},
@@ -7370,7 +7374,8 @@ function syncApply(d,{joined}){
   if(!plans.length) return;
   G.db.plans=plans; G.db.library=d.library.map(x=>normLib(clone(x))).filter(Boolean); G.db.templates=d.templates.map(x=>normTpl(clone(x))).filter(Boolean);
   const np=G.db.plans.find(p=>p.id===curId);
-  if(!np){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; clearHistory(); resetEditor(); if(!joined) toast('The plan you had open was deleted on another device'); }
+  if(!np&&!old.has(curId)); // a plan that is never saved (hockey's mixed game): leave it open
+  else if(!np){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; clearHistory(); resetEditor(); if(!joined) toast('The plan you had open was deleted on another device'); }
   else if(np!==G.plan||syncHash(np)!==curBefore){ G.plan=np; G.drill=np.drills.find(x=>x.id===did)||np.drills[0]; clearHistory(); resetEditor(); }
   saveNow(); renderAll();
 }
@@ -13524,7 +13529,7 @@ G.hooks.frame.push(()=>{ const A=G.A, flat=G.cam!=='3d'; if(!A||!A.steps){ oaFor
 // Also here, because it draws on the same layer: tapping the face-off spot on the rink to answer (ofTap).
 // officials.js calls ofShowFrame on every frame and owns the card; this file fills it.
 
-const ofShowOn=()=>G.settings.ofMode==='show';
+const ofShowOn=()=>G.settings.ofMode==='show'&&!(G.plan&&G.plan.mix); // a 🎲 mixed game is always Make the call
 const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call']].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${(v==='show')===ofShowOn()}">${n}</button>`).join('')}</div>${ofShowOn()?`<div class="ofmode of3v" role="group" aria-label="Rink view">${[['3d','🧊 3D'],['flat','▭ Flat']].map(([v,n])=>`<button data-act="ofView" data-v="${v}" aria-pressed="${(v==='3d')===(G.cam==='3d')}">${n}</button>`).join('')}</div>`:''}</div>`;
 
 /* ---------------- drawing on the rink ---------------- */
@@ -14185,6 +14190,307 @@ ACT.rqGo=b=>{ const v=b.dataset.v, P=v==='all'?['All of it','🎲',rqAll()]:OF_Q
 OFP_RUN.quiz=qs=>rqStart('miss','',qzMix(qs));
 ACT.rqMiss=()=>{ if(rqLast.length) rqStart('miss','',qzMix(rqLast)); };
 
+/* ---------- hockey/src/offtrain.js ---------- */
+// 🦓 Hockey Officiating: what the ⏱ Penalty clock (penclock.js) and 🗣 Tough moments (tough.js) share. A list of groups to pick
+// from, runs of about ten questions in the quizzes' own window (quizui.js), the best score of each group, and the missed ones again.
+//
+// Every answer also goes to G.ofScore, once: My progress keeps count there. Ids are saved, so keep them when the words change.
+
+const otBest=()=>G.settings.ofBest||{};
+// T: {act, subject, icon, title, intro, foot, groups:[[id, icon, name]], items:[{id, g, steps:[…]}],
+//     ask(step, item) -> a question for qzStart (its pic holds the picture and the words), told(step, item, ok, the choice)}
+function otTrainer(T){ let miss=[], t0=0; const n=v=>T.items.filter(i=>v==='all'||i.g===v), count=is=>is.reduce((k,i)=>k+i.steps.length,0);
+  const btn=(v,icon,name)=>{ const b=otBest()[T.act+':'+v]; return `<button class="btn" data-act="${T.act}Go" data-v="${v}"><b>${icon} ${esc(name)}</b><span>${count(n(v))} questions${b?` · best ${b[0]} of ${b[1]}`:''}</span></button>`; };
+  ACT[T.act+'Open']=()=>{ closeDrawer(); openModal(`<div class="shead" style="margin-bottom:6px"><h3>${T.icon} ${esc(T.title)}</h3><button class="btn" data-act="closeModal">Close</button></div><p class="note" style="margin:0 0 8px">${esc(T.intro)}</p><div class="plist">${btn('all','🎲','A mix of all')}${T.groups.map(g=>btn(...g)).join('')}</div><p class="note">${esc(T.foot)}</p>`); };
+  // steps of one situation stay together and in order
+  const run=(v,list)=>{ t0=performance.now(); qzStart({icon:T.icon,qs:list.map(([it,k])=>({...T.ask(it.steps[k],it,k),item:[it,k]})),
+    answered:([it,k],ok)=>{ const q=QZ.s.qs[QZ.s.i], now=performance.now(); T.told(it.steps[k],it,ok,q.opts[QZ.s.picks[QZ.s.i]],q); G.ofScore?.({mode:T.act,id:it.id+(k?'.'+(k+1):''),ok,ms:Math.round(now-t0),subject:T.subject}); t0=now; },
+    over:(right,bad)=>{ miss=bad; const key=T.act+':'+v, b=otBest()[key], all=list.length; if(v!=='miss'&&!(b&&b[0]/b[1]>=right/all)){ G.settings.ofBest={...otBest(),[key]:[right,all]}; saveSettings(); }
+      return `<button class="btn" data-act="${T.act}Open">All groups</button>${bad.length?`<button class="btn" data-act="${T.act}Miss">Only the ones I missed</button>`:''}${v!=='miss'?`<button class="btn pri" data-act="${T.act}Go" data-v="${v}">Go again</button>`:''}`; }}); };
+  ACT[T.act+'Go']=b=>{ const v=b.dataset.v, out=[]; for(const it of qzMix(n(v))) if(out.length<10) it.steps.forEach((_,k)=>out.push([it,k])); if(out.length) run(v,out); };
+  ACT[T.act+'Miss']=()=>{ if(miss.length) run('miss',[...miss]); }; }
+
+/* ---------- hockey/src/penbox.js ---------- */
+// 🦓 Hockey Officiating: the penalty box, worked out second by second. The penalty clock trainer (penclock.js) draws what this
+// says, and the tests check every answer against it. No page, no drawing: events in, who sits and who skates out.
+//
+// Rules 402 to 409 of the 2025-29 USA Hockey rulebook, for 20-minute periods (a minor is 2:00, a major 5:00).
+//   At one stoppage, equal numbers of minors (and of majors) cancel out and never reach the scoreboard: 402(f), 403(c).
+//   A player's own penalties run one after the other, a major before a minor: 401, 402(e).
+//   Two run at a time. A third waits for the first to end, with a substitute on the ice: 408(a).
+//   With three in the box, nobody comes back before a whistle unless the team is owed a skater: 408(b).
+//   A goal ends the minor with the least time left, if the team scored on had fewer skaters: 402(c), 409(b).
+//
+// Events, in order; t is the time left on the game clock:
+//   {t:'15:00', p:[['A8',2],['B5',2,2]]}   a whistle, and what is called at it. Side, number, then minutes: 2, 5, 'M' (ten-minute
+//                                          misconduct) or 'G' (out of the game). A * after the number: this one cancels first.
+//   {t, sig:[['A14',2]]}                   the arm is up; play goes on
+//   {t, goal:'B'}  {t, shot:'B'}           a goal, a goal on a penalty shot
+//   {t, w:1}  {t, now:1}                   a whistle; just a moment to stop at
+const pbSec=t=>{ const [m,s]=String(t).split(':'); return m*60+ +s; };
+const pbClock=s=>{ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+const pbNew=()=>({A:{run:[],off:[],wait:[],ice:5},B:{run:[],off:[],wait:[],ice:5},sig:[],log:[]});
+const pbShort=s=>Math.min(2,s.run.length); // how many skaters a team is down
+const pbSkaters=s=>5-pbShort(s);
+const pbMinor=x=>x.len===2, pbMajor=x=>x.len===5;
+
+// Everybody whose time is up leaves at a whistle.
+function pbStop(S){ for(const k of 'AB'){ const s=S[k]; s.wait=[]; s.off=s.off.filter(o=>o.left>0||o.after); s.ice=pbSkaters(s); } }
+function pbCall(S,list){
+  const ps=list.map(([who,...what])=>({side:who[0],no:who.slice(1).replace('*',''),first:who.endsWith('*'),pens:what.filter(n=>n>0).map(len=>({len,left:len*60})),mis:what.includes('M'),gone:what.includes('G')}));
+  for(const is of [pbMajor,pbMinor]){ const of=k=>ps.filter(p=>p.side===k).sort((a,b)=>b.first-a.first).flatMap(p=>p.pens.filter(is)), a=of('A'), b=of('B'); for(let i=0;i<Math.min(a.length,b.length);i++) a[i].even=b[i].even=true; }
+  for(const p of ps){ const s=S[p.side], q=p.pens.filter(x=>!x.even).sort((a,b)=>b.len-a.len), own=p.pens.filter(x=>x.even).reduce((n,x)=>n+x.len,0)+(p.mis?10:0);
+    // Somebody else sits for a goalkeeper, a bench minor or a player who is out; an extra player sits when the one penalized has more to serve after it.
+    const run=q.length&&{no:p.no,q,sub:!/^\d/.test(p.no)||p.gone?'sub':own?'extra':''}; if(run) s.run.push(run);
+    if(own&&!p.gone) s.off.push({no:p.no,left:own*60,after:run||null}); }
+  pbStop(S); }
+const pbEnd=(s,r)=>{ s.run=s.run.filter(x=>x!==r); s.off.forEach(o=>{ if(o.after===r) o.after=null; }); };
+function pbGoal(S,by){ const k=by==='A'?'B':'A', s=S[k], out={goal:by,end:null,tie:false,wiped:null};
+  if(pbSkaters(s)<pbSkaters(S[by])){ const c=s.run.slice(0,2).filter(r=>pbMinor(r.q[0])).sort((a,b)=>a.q[0].left-b.q[0].left);
+    if(c.length){ const r=c[0]; out.end=r.no; out.tie=!!c[1]&&c[1].q[0].left===r.q[0].left; r.q.shift(); if(!r.q.length) pbEnd(s,r); } }
+  let sig=S.sig.map(p=>[...p]); S.sig=[];
+  if(!out.end){ const p=sig.find(p=>p[0][0]===k&&p.includes(2)); if(p){ p.splice(p.indexOf(2),1); out.wiped=p[0].slice(1); sig=sig.filter(p=>p.length>1); } }
+  if(sig.length) pbCall(S,sig); S.log.push(out); pbStop(S); }
+function pbTick(S){ for(const k of 'AB'){ const s=S[k]; s.off.forEach(o=>{ if(!o.after&&o.left>0) o.left--; });
+  for(const r of s.run.slice(0,2)){ if(--r.q[0].left>0) continue; r.q.shift(); if(!r.q.length){ pbEnd(s,r); s.wait.push(r); } }
+  while(s.ice<pbSkaters(s)&&s.wait.length){ s.wait.shift(); s.ice++; } if(!s.wait.length) s.ice=pbSkaters(s); } }
+// Where things stand with the first n events behind us and the clock at t (seconds left).
+function pbAt(ev,n,t){ let S=pbNew(), at=pbSec(ev[0].t), was=null; // was: before the last call, for one more call at the same stoppage
+  const to=x=>{ while(at>x){ pbTick(S); at--; } };
+  for(const e of ev.slice(0,n)){ to(pbSec(e.t)); const same=was&&e.p&&was.t===e.t; if(e.p){ was=same?{...was,p:[...was.p,...e.p]}:{t:e.t,S:structuredClone(S),p:e.p}; if(same) S=structuredClone(was.S); pbCall(S,was.p); continue; } was=null; if(e.goal) pbGoal(S,e.goal); else if(e.shot||e.w) pbStop(S); else if(e.sig) S.sig.push(...e.sig); }
+  to(t); return S; }
+// The chairs of one team: everybody in its box, first the scoreboard's own two, then those waiting for a clock, then the rest.
+const pbBox=s=>[...s.run.map((r,i)=>({no:r.no,sub:r.sub,st:i<2?'on':'stack',left:r.q[0].left,len:r.q[0].len,more:r.q.slice(1).map(x=>x.len)})),
+  ...s.wait.map(r=>({no:r.no,sub:r.sub,st:'done',left:0,len:2,more:[]})),...s.off.map(o=>({no:o.no,sub:'',st:o.left>0?'off':'done',left:o.left,len:0,more:[]}))];
+
+/* ---------- hockey/src/penclock.js ---------- */
+// 🦓 Hockey Officiating: ⏱ the penalty clock trainer. A scoreboard and both penalty boxes: the clock runs, penalties go up, and it
+// stops at the moment that matters. Who sits, who comes out, and when? After the answer the board plays on and shows it.
+//
+// The board (<pc-board>) draws what penbox.js works out, so it always follows the rules, whatever the answer below says; the tests
+// hold every answer to it (chk). In our own words, from the 2025-29 USA Hockey rulebook and casebook. Blue is team A, Red is B.
+
+const c=(t,...p)=>({t,p}), sig=(t,...p)=>({t,sig:p}), goal=(t,s)=>({t,goal:s}), w=t=>({t,w:1}), now=t=>({t,now:1});
+// [id, group, events (the last one is the moment that is asked about), question, right, wrong, why, source,
+//  {to: how far the clock runs on after the answer, then: events on the way, chk: {end: whose minor the goal ends (null: nobody's),
+//  wiped: whose signaled minor it cancels, ice: skaters after it, box: [who sits for Blue, for Red]}}]
+const PEN_CLOCK=[
+  // Goals and the box
+  ['gl-double2','gl',[c('12:00',['A9',2,2]),goal('9:30','B')],'Blue 9 is 2:30 into a double minor. Red scores. What happens?','Blue 9 comes out',['Blue 9 stays until 8:00','Blue 9 starts two new minutes','Blue 9 waits for the next whistle'],'A double minor is two minors, one after the other. The first ran out at 10:00, the goal ends the second, and nothing is left.','Rule 402(c)',{to:'9:10',chk:{end:'9',ice:'55'}}],
+  ['gl-majmin','gl',[c('16:00',['A22',5,2]),goal('10:30','B')],'Blue 22 got a major and a minor at 16:00. Red scores at 10:30. What happens?','Blue 22 comes out',['Nothing, it is all one penalty','Blue 22 stays until 9:00','Blue 22 waits for the next whistle'],'The major goes first, so it was over at 11:00. Red scored during the minor, and that ends it.','Rule 402(e)',{to:'10:10',chk:{end:'22',ice:'55'}}],
+  ['gl-later','gl',[c('16:00',['A22',5,2]),c('11:30',['A8',2]),goal('10:20','B')],'Blue 22 is on the minor now, after the major. Red scores 5 on 3. Whose penalty ends?','Blue 8’s',['Blue 22’s, it was called first','Both of them','Nobody’s'],'Go by the time left, not by who sat down first. Blue 8 has 0:50 to go. Blue 22’s minor only started at 11:00, so it has 1:20.','Casebook 402, situation 6',{to:'8:50',chk:{end:'8',ice:'45'}}],
+  ['gl-mixed','gl',[c('18:00',['A4',5]),c('17:10',['A17',2]),goal('16:30','B')],'Blue 4 has a major and Blue 17 a minor. Red scores. Who comes out?','Blue 17',['Blue 4','Nobody','The captain picks'],'Only a minor can end on a goal, and Blue 17 has the only one.','Rule 402(c)',{to:'12:55',chk:{end:'17',ice:'45'}}],
+  ['gl-four','gl',[c('10:00',['A8',2]),c('9:20',['B5',2]),goal('8:40','B')],'It is 4 on 4. Red scores. Who comes out?','Nobody',['Blue 8','Red 5','Both of them'],'Blue did not have fewer skaters than Red when the goal went in. Even strength ends nothing.','Rule 402(c)',{to:'7:15',chk:{end:null,ice:'44'}}],
+  ['gl-tie','gl',[c('11:00',['A8',2],['A14',2]),goal('10:10','B')],'Blue 8 and Blue 14 were called together. Red scores. Who comes out?','Blue’s captain picks one',['The one who was called first','Both of them','The referee picks one'],'Both minors have the same time left, so either could end. Ask Blue’s captain, then tell the timekeeper.','Casebook 402, situation 6',{to:'8:55',chk:{end:'8',tie:true,ice:'45'}}],
+  ['gl-shot','gl',[c('10:00',['A8',2]),{t:'9:15',shot:'B'}],'Blue 8 is in the box. Red scores on a penalty shot. What happens?','Nothing, Blue 8 stays',['Blue 8 comes out','Blue 8 waits for the next whistle'],'A goal on a penalty shot or an awarded goal does not end a minor. The goal already paid for the foul that led to the shot.','Rule 402(c)',{to:'7:55',chk:{ice:'45'}}],
+  ['gl-three','gl',[c('15:00',['A8',2]),c('14:30',['B5',2]),c('14:00',['A14',2]),goal('13:25','B')],'Red scores 4 on 3. What happens?','Blue 8 comes out: 4 on 4',['Nobody comes out, both teams have penalties','Red 5 comes out: 5 on 3','Blue 14 comes out: 4 on 4'],'Count skaters, not penalties. Blue had three and Red had four, so Blue’s minor with the least time left ends.','Rule 402(c)',{to:'12:25',chk:{end:'8',ice:'44'}}],
+  // Both teams at one whistle
+  ['co-one','co',[c('13:00',['A8',2],['B5',2])],'Blue 8 and Red 5 each get a minor at the same whistle. How many skaters?','5 on 5',['4 on 4','4 on 4, but only on the big clock','Blue’s captain picks'],'Equal minors at one stoppage cancel out. Both players sit, both teams put somebody else on, and no time goes on the scoreboard.','Rule 402(f)',{to:'12:40',chk:{ice:'55',box:['8','5']}}],
+  ['co-exit','co',[c('13:00',['A8',2],['B5',2]),now('11:30')],'Those two minors ran from 13:00. Whistles come at 11:20 and 10:40. When does Blue 8 get out?','10:40',['11:00','11:20','10:59, on the fly'],'The time is up at 11:00, but coincidental players wait for the first whistle after that. Their team already has five skaters on the ice.','Rule 402(f)',{to:'10:35',then:[w('11:20'),w('10:40')],chk:{ice:'55',box:['8','5']}}],
+  ['co-double','co',[c('13:00',['A8',2,2],['B5',2])],'Blue 8 gets a double minor, Red 5 a minor. Who sits for Blue?','Blue 8 and one more Blue player',['Only Blue 8','Only a teammate of Blue 8','Nobody, it is all even'],'One minor each cancels out. Blue still owes a minor, so it plays a skater short, and an extra player sits to come out when that ends. Blue 8 has four minutes, then a whistle.','Rule 402(f)',{to:'10:50',chk:{ice:'45',box:['8 8','5']}}],
+  ['co-dblgoal','co',[c('13:00',['A8',2,2],['B5',2]),goal('12:10','B')],'Blue 8 has a double minor and Red 5 a minor from the same whistle, so an extra Blue player sits too. Red scores at 12:10. What happens?','The extra Blue player comes out, Blue 8 stays',['Blue 8 comes out','Nobody comes out','Both of them come out'],'The goal ends the minor on the scoreboard. Blue 8’s other two minutes start right then, off the board, and end at a whistle.','Casebook 402, situation 17',{to:'10:00',then:[w('10:05')],chk:{end:'8',ice:'55',box:['8','5']}}],
+  ['co-pick','co',[c('13:00',['A8',2],['A14',2],['B5',2])],'Two Blue minors and one Red, all at one whistle. What now?','Red 5 cancels one Blue minor, and Blue picks which: 5 on 4',['Blue plays with three skaters: 4 on 3','All three cancel out: 5 on 5','The referee picks which: 5 on 4'],'Cancel as many as you can, one for one. Blue’s captain picks which player’s minor goes on the clock.','Casebook 402, situation 6',{to:'10:55',chk:{ice:'45',box:['14 8','5']}}],
+  ['co-fight','co',[c('9:00',['A8',5,'G'],['B5',5,'G'])],'Youth game. Blue 8 and Red 5 fight: five and a game each. Who sits, and how many skaters?','Nobody sits, 5 on 5',['A substitute sits for each, 4 on 4','A substitute sits for each, 5 on 5','Nobody sits, 4 on 4'],'Equal majors cancel out too. Both players are gone, and neither team is short, so nobody has to sit for them.','Rules 403(c) and 404',{to:'8:40',chk:{ice:'55',box:['','']}}],
+  ['co-instig','co',[c('9:00',['A8',5,2,'G'],['B5',5,'G'])],'Blue 8 and Red 5 fight: five and a game each. Blue 8 started it and gets two more. What goes on the scoreboard?','Two minutes for Blue, starting now',['Seven minutes for Blue','Five minutes for both, then two for Blue','Nothing'],'The majors cancel, so the minor starts right away. A Blue teammate sits for it, because Blue 8 is out of the game.','Rules 403(c) and 615(a)',{to:'6:55',chk:{ice:'45',box:['8','']}}],
+  ['co-uneven','co',[c('14:00',['A8',2],['B5',5])],'Blue 8 gets a minor and Red 5 a major, at one whistle. How many skaters?','4 on 4, then Red is short from 12:00',['5 on 5, they cancel out','Red is short for three minutes, starting now','4 on 4 for five minutes'],'Only penalties of the same length cancel out: minors with minors, majors with majors. Here both times go on the board.','Rules 402(f) and 403(c)',{to:'11:40',chk:{ice:'44',box:['8','5']}}],
+  ['co-late','co',[c('14:00',['A8',2]),c('14:00',['B5',2])],'Blue 8 is already in the box. Before the puck drops, Red 5 shoves a Blue player: two minutes. How many skaters?','5 on 5',['4 on 4','5 on 4 until the puck drops, then 4 on 4'],'Still the same stoppage, so the minors cancel out. When each was called does not matter.','Casebook 402, situation 18',{to:'13:40',chk:{ice:'55',skip:1}}],
+  ['co-goal','co',[c('13:00',['A8',2],['B5',2]),c('12:30',['A14',2]),goal('12:00','B')],'Red scores. Who comes out?','Blue 14',['Blue 8','Blue 8 and Red 5','Nobody'],'The first two minors canceled out and were never on the scoreboard. Blue 14’s is the only one that made Blue short.','Rule 402(c)',{to:'10:50',then:[w('10:55')],chk:{end:'14',ice:'55'}}],
+  // Three in the box
+  ['st-start','st',[c('15:00',['A8',2]),c('14:30',['A14',2]),c('14:10',['A21',2])],'Blue 21 is the third Blue player called. When does Blue 21’s time start?','13:00, when Blue 8’s ends',['14:10, right away','12:30, when Blue 14’s ends','At the next whistle'],'Two penalties run at a time. The third waits for the first of them to end, even though Blue 21 goes to the box now.','Rule 408(a)',{to:'12:50',chk:{ice:'35',box:['8 14 21','']}}],
+  ['st-ice','st',[c('15:00',['A8',2]),c('14:30',['A14',2]),c('14:10',['A21',2])],'Three Blue players are in the box. How many Blue skaters are on the ice?','Three',['Two','Four','Three, and Red loses one'],'A team never goes below three skaters. A substitute takes Blue 21’s place on the ice.','Rule 408(a)',{to:'14:00',chk:{ice:'35',box:['8 14 21','']}}],
+  ['st-wait','st',[c('15:00',['A8',2]),c('14:30',['A14',2]),c('14:10',['A21',2]),now('12:58')],'Blue 8’s two minutes just ended. No whistle yet. Does Blue 8 come out?','No, not until a whistle',['Yes, right away','Yes, once Red has the puck'],'Blue still has two penalties running and three skaters on the ice. One more would be too many, so tell the penalty bench before it happens.','Rule 408(b)',{to:'12:40',then:[w('12:45')],chk:{ice:'35',box:['14 21 8','']}}],
+  ['st-order','st',[c('15:00',['A8',2]),c('14:30',['A14',2]),c('14:10',['A21',2]),now('12:31')],'Blue 8’s time is over, but there was no whistle. Now Blue 14’s ends in one second. Who comes out then?','Blue 8',['Blue 14','Blue 8 and Blue 14','Nobody until a whistle'],'Now Blue may have a fourth skater. They come out in the order their time ended, so Blue 8 goes first and Blue 14 waits.','Casebook 408, situation 2',{to:'12:20',chk:{ice:'35',box:['14 21 8','']}}],
+  ['st-goal','st',[c('15:00',['A8',2]),c('14:30',['A14',2]),c('14:10',['A21',2]),goal('13:40','B')],'Red scores 5 on 3, with Blue 21 still waiting. What happens?','Blue 8 comes out, Blue 21’s time starts: still 5 on 3',['Blue 21’s penalty is canceled: 5 on 3','Blue 8 comes out: 5 on 4','Nobody comes out: 5 on 3'],'The goal ends Blue 8’s minor. That opens a place on the clock, and Blue 21 takes it.','Casebook 402, situation 6',{to:'12:20',chk:{end:'8',ice:'35',box:['14 21','']}}],
+  ['st-coin','st',[c('15:00',['A8',2]),c('14:30',['A14',2]),c('14:10',['A21',2],['B5',2])],'Two Blue minors are running. Blue 21 and Red 5 each get one, at one whistle. When does Blue 21’s time start?','Right away',['When Blue 8’s ends','At the next whistle','When Red 5’s ends'],'Coincidental minors are never stacked. Both start now, off the scoreboard, and Blue still has three skaters.','Casebook 408, situation 1',{to:'13:50',chk:{ice:'35',box:['8 14 21','5']}}],
+  // A goal with the arm up
+  ['dl-short','dl',[c('12:00',['A8',2]),sig('11:20',['A14',2]),goal('11:10','B')],'Blue 8 is in the box and your arm is up for Blue 14. Red scores. What happens?','Blue 8 comes out, Blue 14 goes in',['Blue 14’s is canceled, Blue 8 stays','Blue 8 comes out, Blue 14’s is canceled','Blue 8 stays, Blue 14 goes in'],'Blue was already short, so the goal ends the minor being served. One goal ends one minor, so Blue 14 serves two full minutes.','Rule 409(b)',{to:'9:05',chk:{end:'8',wiped:null,ice:'45',box:['14','']}}],
+  ['dl-twice','dl',[sig('8:00',['A17',2]),sig('7:52',['A17',2]),goal('7:45','B')],'Blue 17 trips a player, then slashes one, all while your arm is up. Red scores. What does Blue 17 serve?','Two minutes',['Nothing','Four minutes'],'The goal cancels the first minor. The second is served as usual.','Casebook 409, situation 4',{to:'5:40',chk:{end:null,wiped:'17',ice:'45',box:['17','']}}],
+  ['dl-major','dl',[sig('8:00',['A22',5,'G']),goal('7:50','B')],'Youth game. Your arm is up for a Blue 22 major and game misconduct. Red scores. What now?','The major is served in full by a teammate',['The major is canceled, Blue 22 still leaves','Both are canceled','Blue 22 serves two minutes'],'A goal only cancels a minor. Blue 22 is out of the game, and a Blue teammate goes to the box right away.','Rules 409(b) and 403(d)',{to:'7:30',chk:{end:null,wiped:null,ice:'45',box:['22','']}}],
+  ['dl-four','dl',[c('10:00',['A8',2]),c('9:40',['B5',2]),sig('9:00',['A14',2]),goal('8:50','B')],'It is 4 on 4 and your arm is up for Blue 14. Red scores. What happens?','Blue 14’s minor is canceled, Blue 8 and Red 5 stay',['Blue 8 comes out, Blue 14 goes in','Blue 8 comes out, Blue 14’s is canceled','All three penalties end'],'At even strength no running penalty can end. The goal cancels the signaled minor, as it would at 5 on 5.','Casebook 402, situation 12',{to:'7:35',chk:{end:null,wiped:'14',ice:'44',box:['8','5']}}],
+  ['dl-shorty','dl',[c('10:00',['A8',2]),sig('9:20',['B5',2]),goal('9:10','A')],'Blue is a skater short. Your arm is up for Red 5, and Blue scores. What happens?','Red 5’s minor is canceled, Blue 8 stays',['Red 5 goes to the box, Blue 8 comes out','Red 5 goes to the box, Blue 8 stays','Both penalties end'],'For this rule it counts as even strength. The team that fouled was scored on, so its signaled minor is canceled.','Casebook 409, situation 7',{to:'7:55',chk:{end:null,wiped:'5',ice:'45',box:['8','']}}],
+  ['dl-after','dl',[sig('6:00',['A8',2]),goal('5:50','B'),c('5:50',['B5',2])],'Your arm is up for Blue 8. Red 5 scores, then slashes a Blue player. How do you restart?','Red is short: 5 on 4 for Blue',['5 on 5, the minors cancel out','4 on 4','Blue is short: 5 on 4 for Red'],'The goal already canceled Blue’s minor. The slash came after the goal, so it stands alone.','Casebook 402, situation 22',{to:'3:45',chk:{ice:'54',box:['','5']}}],
+  ['dl-misc','dl',[now('12:00')],'Blue 8 earns a misconduct and nothing else. Red has the puck. What do you do?','Keep the arm down, and blow it when Blue gets the puck',['Arm up, and blow it when Blue gets the puck','Blow it right away','Arm up, and wait for the next whistle'],'A misconduct does not make a team short. An arm in the air would let Red pull its goalie for a free extra skater.','Rule 409(a)',{to:'11:50',then:[c('11:52',['A8','M'])],chk:{ice:'55'}}],
+  // Who sits
+  ['wh-bench','wh',[c('17:00',['AT',2])],'Too many players: a bench minor on Blue. Who can serve it?','Any skater who was on the ice and has no penalty',['Anyone on the bench','The extra player, always','The captain'],'The coach picks, through the captain. The goalkeeper can’t serve it, and neither can somebody already in the box.','Rule 402(b)',{to:'14:55',chk:{ice:'45',box:['T','']}}],
+  ['wh-goalie','wh',[c('17:00',['AG',2])],'Blue’s goalie slashes: two minutes. Who goes to the box?','A teammate who was on the ice at the time',['The goalie','Any Blue player','The backup goalie'],'The goalkeeper stays in the net. The coach picks one of the skaters who was on when it happened.','Rule 407(a)',{to:'14:55',chk:{ice:'45',box:['G','']}}],
+  ['wh-ten','wh',[c('16:00',['A8',2,'M'])],'Blue 8 gets two minutes and a ten-minute misconduct. Who goes to the box?','Blue 8 and one more Blue player, now',['Only Blue 8','Blue 8 now, another player just before 14:00','Only a teammate of Blue 8'],'The extra player sits right away and comes out when the minor ends. Blue 8 then stays for the ten.','Rule 404(a)',{to:'13:40',chk:{ice:'45',box:['8 8','']}}],
+  ['wh-tengoal','wh',[c('16:00',['A8',2,'M']),goal('15:10','B')],'Blue 8 has two and ten, so an extra Blue player sits too. Red scores at 15:10. What happens?','The extra player comes out, and Blue 8’s ten minutes start',['Blue 8 comes out','Nobody comes out until 14:00','Both of them come out'],'The goal ends the minor. The misconduct follows it, so the ten minutes run from 15:10 instead of 14:00.','Casebook 402, situation 9',{to:'14:40',chk:{end:'8',ice:'55',box:['8','']}}],
+  ['wh-misc','wh',[c('18:00',['A8','M'])],'Blue 8 gets a misconduct and nothing else. How many Blue skaters?','Five',['Four for two minutes','Four for ten minutes'],'Another Blue player takes the place of Blue 8 right away. Blue 8 just sits for ten minutes.','Rule 404(a)',{to:'17:30',chk:{ice:'55',box:['8','']}}],
+  ['wh-miscout','wh',[c('18:00',['A8','M']),now('8:00')],'Blue 8’s ten minutes are up and play is going on. What now?','Blue 8 waits for the next whistle',['Blue 8 comes out now','Blue 8 comes out when a teammate leaves the ice'],'Blue already has five skaters, so there is no place on the ice for Blue 8 yet.','Rule 404(a)',{to:'7:30',then:[w('7:35')],chk:{ice:'55',box:['8','']}}],
+  ['wh-game','wh',[c('11:00',['A22',5,'G'])],'Youth game. Blue 22 gets a major and a game misconduct. When does a teammate go to the box?','Right away',['With a few seconds left in the major','At the next whistle','Never, Blue adds a player from its bench'],'In youth, girls’ and high school hockey somebody sits from the start, and can’t be changed. Adult teams don’t have to.','Rule 403(d)',{to:'10:40',chk:{ice:'45',box:['22','']}}],
+  ['wh-both','wh',[c('11:00',['A8',2],['AT',2])],'Blue 8 trips a player, then Blue’s coach gets a bench minor before the puck drops. Can Blue 8 serve both?','No, another player sits too: 5 on 3',['Yes, for four minutes: 5 on 4','Yes, and only the first counts: 5 on 4','No, the coach picks later'],'A bench minor needs somebody who has no penalty. So both run at the same time, and Blue is two skaters short.','Casebook 402, situation 2',{to:'8:55',chk:{ice:'35',box:['8 T','']}}],
+].map(([id,g,ev,q,right,wrong,why,src,x])=>({id,g,steps:[{ev,q,right,wrong,why,src,...x}]}));
+const PEN_GROUPS=[['gl','🚨','Goals and the box'],['co','⚖️','Both teams at one whistle'],['st','🪑','Three in the box'],['dl','✋','A goal with the arm up'],['wh','🚪','Who sits']];
+
+/* ---------------- the scoreboard ---------------- */
+const pcSide={A:'Blue',B:'Red'}, pcNo=n=>n==='G'?'Goalie':n==='T'?'Bench':n, pcTag=(who)=>`<i class="pcn ${who[0]}">${esc(pcNo(who.slice(1).replace('*','')))}</i>`;
+const pcMins=what=>[what.filter(n=>n>0).join('+'),what.includes('M')?'10 misconduct':'',what.includes('G')?'game':''].filter(Boolean).join(' + ').replace(/^([\d+]+)$/,'$1 min');
+const pcRow=e=>{ const who=l=>l.map(([w,...m])=>`<span>${pcTag(w)} ${pcMins(m)}</span>`).join(' ');
+  return e.p?who(e.p):e.sig?`<span>✋ Arm up:</span> ${who(e.sig)}`:e.goal?`<b>🚨 ${pcSide[e.goal]} scores</b>`:e.shot?`<b>🚨 ${pcSide[e.shot]} scores on a penalty shot</b>`:e.w?'Whistle':''; };
+const pcSay={on:x=>x.more.length?`then ${x.more.join('+')} min`:x.sub==='extra'?'extra player':x.sub?'a teammate sits':'',stack:()=>'waits to start',off:()=>'not on the board',done:()=>'waits for a whistle'};
+const pcChip=(side,x)=>`<div class="pcc ${x.st}"><i class="pcn ${side}">${x.sub==='extra'?'+1':esc(pcNo(x.no))}</i><b>${pbClock(x.left)}</b><small>${pcSay[x.st](x)}</small></div>`;
+const pcKeys=(S,k)=>pbBox(S[k]).map(x=>x.no+x.sub);
+class PcBoard extends HTMLElement{
+  connectedCallback(){ if(this.ev) return; const st=PEN_CLOCK.find(i=>i.id===this.dataset.id).steps[0]; this.st=st; this.ev=[...st.ev,...(st.then||[])]; this.n=st.ev.length-1; this.end=pbSec(st.to);
+    // Room for the fullest box and every line of the sheet, so nothing jumps while it plays.
+    let rows=1; for(let i=0;i<=this.ev.length;i++){ const S=pbAt(this.ev,i,i<this.ev.length?pbSec(this.ev[i].t):this.end); for(const k of 'AB') rows=Math.max(rows,pbBox(S[k]).length); }
+    this.innerHTML=`<div class="pcb"><div class="pct"><div class="A"><b>Blue</b><span></span></div><time></time><div class="B"><b>Red</b><span></span></div></div><div class="pcx" style="--r:${rows}"><div class="A"></div><div class="B"></div></div><p class="pco" aria-live="polite"></p></div>
+      <ol class="pcs">${this.ev.map((e,i)=>e.now?'':`<li data-i="${i}"${i>this.n&&!st.ev[i]?' class="late"':''}><time>${e.t}</time><div>${pcRow(e)}</div></li>`).join('')}</ol><button class="btn pcr" data-act="pcAgain" aria-label="Show it again" hidden>↺<span> Show it again</span></button>`;
+    this.play(false); }
+  disconnectedCallback(){ cancelAnimationFrame(this.raf); }
+  // Draws the board with n events behind us, the clock at t, and m lines on the sheet.
+  draw(n,t,m){ this.at=[n,t]; const S=pbAt(this.ev,n,Math.ceil(t)); this.querySelector('.pct>time').textContent=pbClock(Math.ceil(t));
+    for(const k of 'AB'){ const ice=pbSkaters(S[k]); this.querySelector('.pct .'+k+' span').innerHTML=`<em aria-hidden="true">${'●'.repeat(ice)}${'<s>●</s>'.repeat(5-ice)}</em><small>${ice} skaters</small>`; const h=pbBox(S[k]).map(x=>pcChip(k,x)).join('')||'<p class="pce">Box empty</p>', el=this.querySelector('.pcx .'+k); if(el.h!==h){ el.h=h; el.innerHTML=h; } }
+    this.querySelectorAll('.pcs li').forEach(li=>{ const i=+li.dataset.i; li.classList.toggle('on',i<m); li.classList.toggle('now',i===m-1); });
+    // Who just left a box? Only once the answer is out.
+    if(this.told) for(const k of 'AB'){ const was=this.was?this.was[k]:[], is=pcKeys(S,k); for(const x of was) if(!is.includes(x)){ const no=x.replace(/extra|sub/,''); this.querySelector('.pco').textContent=`${pbClock(Math.ceil(t))}: ${/extra/.test(x)?`the extra ${pcSide[k]} player`:/sub/.test(x)?`${pcSide[k]}’s player in the box`:`${pcSide[k]} ${no}`} comes out.`; } }
+    this.was={A:pcKeys(S,'A'),B:pcKeys(S,'B')}; }
+  // From the start to the question; told: from the question on; all: everything.
+  play(told,all){ cancelAnimationFrame(this.raf); this.told=told; const ev=this.ev, legs=[], from=told&&!all?this.n:0, last=told?ev.length:this.n;
+    // a leg: n events behind us, m lines showing, the clock from a to b, how long it takes
+    if(!all&&told) this.was=null;
+    for(let i=from;i<=last;i++){ const here=i<ev.length?pbSec(ev[i].t):null, prev=i?pbSec(ev[i-1].t):here; if(i>from&&(here==null?this.end:here)<prev) legs.push([i,i,prev,here==null?this.end:here]); if(here!=null){ if(!(told&&!all&&i===from)) legs.push([i,i+1,here,here,i===this.n&&!told?0:700]); if(i<last||told) legs.push([i+1,i+1,here,here,told&&i>=this.n?1000:500]); } }
+    const time=l=>l[4]!=null?l[4]:Math.max(500,Math.min(2600,(l[2]-l[3])*26)), stop=()=>{ const l=legs.at(-1)||[this.n,this.n+1,pbSec(ev[this.n].t),pbSec(ev[this.n].t)]; this.draw(l[0],l[3],l[1]); const r=this.querySelector('.pcr'); r.hidden=!told; };
+    if(told) this.classList.add('told'); if(matchMedia('(prefers-reduced-motion:reduce)').matches||PcBoard.still){ for(const l of legs) this.draw(l[0],l[3],l[1]); stop(); return; }
+    let i=0, t0=performance.now(); const f=t=>{ if(!this.isConnected) return; let l=legs[i], k=(t-t0)/time(l||[0,0,0,0,1]); while(l&&k>=1){ this.draw(l[0],l[3],l[1]); t0+=time(l); l=legs[++i]; if(l) k=(t-t0)/time(l); } if(!l){ stop(); return; } this.draw(l[0],l[2]+(l[3]-l[2])*Math.max(0,k),l[1]); this.raf=requestAnimationFrame(f); }; this.raf=requestAnimationFrame(f); }
+}
+customElements.define('pc-board',PcBoard); window.PcBoard=PcBoard; // test hook: PcBoard.still skips the moving clock
+ACT.pcAgain=b=>b.closest('pc-board').play(true,true);
+
+otTrainer({act:'clock',subject:'Penalty clock',icon:'⏱',title:'Penalty clock',intro:'The clock runs, penalties go up, and it stops. Who sits, who comes out, and when? After your answer the board plays on and shows it.',foot:'2025-29 USA Hockey rules, 20-minute periods, in our own words. With shorter periods the penalties are shorter too (Rule 402).',groups:PEN_GROUPS,items:PEN_CLOCK,
+  ask:(s,it)=>({text:s.q,pic:`<div class="pcq"><pc-board data-id="${it.id}"></pc-board><p class="rqq">${esc(s.q)}</p></div>`,right:s.right,wrong:s.wrong,why:s.why,src:s.src}),
+  told:()=>{ const b=document.querySelector('#modal pc-board'); if(b){ b.play(true); setTimeout(()=>{ const n=document.querySelector('#qzR .pri'); if(n) n.scrollIntoView({block:'nearest'}); },60); } }});
+const pcCss=document.createElement('style'); pcCss.textContent=`.pcq .rqq{margin:10px 0}pc-board{display:block;position:relative}
+.pcb{background:#0b1220;color:#fff;border-radius:14px;padding:9px 10px 7px}.pct{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.pct>div{flex:1;min-width:0}.pct>.B{text-align:right}.pct b{font-size:15px}.pct>.A b{color:#93c5fd}.pct>.B b{color:#fca5a5}
+.pct>time{font:800 34px/1 ui-monospace,Menlo,Consolas,monospace;color:#fbbf24;font-variant-numeric:tabular-nums}.pct em{display:block;font-style:normal;font-size:13px;letter-spacing:1px;line-height:1.2}.pct s{text-decoration:none;opacity:.25}.pct span small{display:block;font-size:12px;color:#cbd5e1}
+.pcx{min-height:calc(var(--r)*44px - 6px);display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}.pcx>div{display:flex;flex-direction:column;gap:6px;min-width:0}.pce{margin:8px 0;font-size:12.5px;color:#94a3b8;text-align:center}
+.pcc{display:grid;grid-template-columns:auto 1fr;column-gap:7px;align-items:center;height:38px;box-sizing:border-box;padding:2px 7px 2px 4px;border-radius:9px;background:#1e293b}.pcc .pcn{grid-row:1/3}.pcc b{font:800 16px/1 ui-monospace,Menlo,Consolas,monospace;color:#fbbf24;align-self:end}.pcc small{font-size:11.5px;line-height:1.15;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:start}.pcc small:empty{display:none}.pcc:has(small:empty) b{grid-row:1/3;align-self:center}
+.pcc.stack,.pcc.off,.pcc.done{background:none;box-shadow:inset 0 0 0 1.5px #475569}.pcc.stack b,.pcc.off b,.pcc.done b{color:#cbd5e1}
+.pcn{display:inline-grid;place-items:center;min-width:28px;height:28px;box-sizing:border-box;padding:0 4px;border-radius:8px;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:#1d4ed8}.pcn.B{background:#b91c1c}
+.pco{margin:6px 0 0;min-height:18px;font-size:13.5px;font-weight:700;text-align:center;color:#86efac}
+.pcs{list-style:none;margin:8px 0 0;padding:0;font-size:14px;line-height:1.3}.pcs li{display:flex;gap:9px;align-items:center;min-height:32px;padding:1px 7px;border-left:4px solid transparent;border-radius:4px;visibility:hidden}.pcs li.on{visibility:visible}.pcs li.now{border-color:#ea580c;background:#fff7ed}.pcs li.late{display:none}.told .pcs li.late{display:flex}
+.pcs time{flex:0 0 44px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums}.pcs li>div{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center}.pcs .pcn{height:24px;min-width:24px;font-size:13px;border-radius:7px}.pcr{position:absolute;right:0;bottom:0;min-height:36px;font-size:13px;padding:0 10px}
+@media (max-width:420px){.pcr span{display:none}.pcx{min-height:calc(var(--r)*37px - 4px)}.pct>time{font-size:28px}.pct em{font-size:11px;letter-spacing:0}.pcc{height:33px}.pcx>div{gap:4px}.pcb{padding:7px 8px 4px}.pcs{margin-top:4px}.pcs li{min-height:27px}.pcq .rqq{font-size:16px;margin:6px 0 8px}}
+@media (max-height:520px) and (min-width:560px){.pcx{min-height:calc(var(--r)*36px - 4px)}.pcq{display:flex;flex-direction:column}.pcq .rqq{order:-1;margin:0 0 6px;font-size:16px}.pcc{height:32px}.pcx>div{gap:4px}.pcs li{min-height:27px}}`; document.head.append(pcCss);
+
+/* ---------- hockey/src/tough.js ---------- */
+// 🦓 Hockey Officiating: 🗣 tough moments. An upset coach, a captain with a question, shoving after the whistle: pick what you would
+// say or do, and see why. Some go on for two or three questions, the way they do on the ice.
+//
+// The best answers follow USA Hockey's Basic, Intermediate and Advanced Officials Manuals (2025), the 2025-29 rulebook and casebook,
+// and the Zero Tolerance policy, in our own words. Where it comes down to judgment, it is the way the manuals teach it.
+
+// A step: {who: [face, team], says, scene, q, right, wrong: [[choice, why it isn't the best]…], why, src}. A later step keeps the
+// face of the one before when it has none of its own. Ids are saved, so keep them when the words change.
+const T=(id,g,...steps)=>{ let who; steps.forEach(s=>{ who=s.who=s.who||who; }); return {id,g,steps}; };
+const SAY='What do you say?', DO='What do you do?', CALL='What is the call?';
+const TOUGH=[
+  // Coaches
+  T('co-ask','co',{who:['coach','A'],scene:'12U game. You sent one player from each team to the box. Blue’s coach waves you over, calm.',says:'They both got two minutes. Why is nobody short?',q:SAY,
+    right:'“Same penalties at the same whistle cancel out, Coach. It stays 5 on 5.”',wrong:[['“I only talk to captains.”','With young players, a calm coach with a fair question gets an answer.'],['“That’s the rule, Coach.” Skate away.','That sounds like you don’t want to help, or don’t know.'],['Explain the whole coincidental rule, with examples.','Short is better. Everyone is waiting.']],why:'Talk to the coach when the players are young, or when the question is calm and fair. One clear sentence is enough.',src:'Basic manual, p. 67'}),
+  T('co-judge','co',{who:['coach','B'],scene:'High school game. You called Red for tripping. At the next whistle Red’s coach asks, in a normal voice:',says:'I didn’t see a trip there. How is that two minutes?',q:SAY,
+    right:'“The stick took the feet out, Coach. That’s tripping.” Then get back to work.',wrong:[['“Let’s go through it. Where were you looking?”','Now your judgment is up for debate, and it never ends.'],['“You may be right. It was close.”','If you believe the call, stand by it.'],['Give a bench minor for arguing.','A calm question is not abuse.']],why:'Say what you called and which rule it was, once. Rules are open for questions. What you saw is not.',src:'Basic manual, p. 68'}),
+  T('co-boil','co',{who:['coach','B'],scene:'You call a Red penalty. Red’s coach climbs up on the boards, arms spread, so the whole rink can hear.',says:'Are you blind? That’s a terrible call!',q:DO,
+    right:'Bench minor on Red for unsportsmanlike conduct',wrong:[['Warn the coach: one more and it’s a penalty','This was already over the line, and a threat ties your hands.'],['Skate over and yell back','Now two people have lost control, and you are one of them.'],['Act as if you didn’t hear it','Everyone else did. It will only grow.']],why:'Openly arguing a call from the bench, for all to see, is a bench minor. Call it the way you call a trip: no anger, no speech.',src:'Rule 601(b), Zero Tolerance'},
+    {scene:'The bench minor is up on the board. The same coach goes right on about the same call.',says:'You’re a joke! Go home!',q:DO,
+    right:'Game misconduct for the coach',wrong:[['A second bench minor','That is for a new argument about something else.'],['Tell the captain to calm the coach down','You already gave the penalty. This is the next step.'],['Turn your back and drop the puck','It won’t stop until you do your part.']],why:'The coach keeps up the abuse the bench minor was for, so the next step is a game misconduct.',src:'Rule 601(d)'},
+    {scene:'The coach folds both arms and stays right behind the bench.',says:'I’m not going anywhere.',q:DO,
+    right:'Tell Red’s captain: 15 seconds to get the coach away, or it’s a bench minor',wrong:[['Lead the coach off by the arm','Never put your hands on a coach. Let the team do it.'],['Start play and deal with it later','The coach may not stay near the bench or run the team.'],['Call off the game now','That comes later, if two warnings don’t work.']],why:'Warn through the captain and give 15 seconds. Then a bench minor and one more warning. After that the game is suspended, and you write a report.',src:'Casebook 633, situation 1'}),
+  T('co-again','co',{who:['coach','A'],scene:'Blue got a bench minor in the first period, and the coach settled down. Now it’s the third, and there is a new call.',says:'That’s a joke! Call it both ways!',q:'It’s loud, and it’s over the line again. What is it?',
+    right:'Another bench minor',wrong:[['A game misconduct, since it’s the second time','Only if it carries on from the first one.'],['Nothing, Blue already paid for it','That was another call, two periods ago.'],['A misconduct for the captain','The captain did nothing.']],why:'A new argument about a new call starts over at a bench minor.',src:'Casebook 601, situation 6'}),
+  T('co-second','co',{who:['coach','A'],scene:'The bench minor on Blue’s head coach is still running. Now the assistant coach takes over the shouting, about the same call.',says:'Coach is right, you blew it! Everybody saw it!',q:CALL,
+    right:'Game misconduct for the assistant',wrong:[['Another bench minor','This is the same argument with a new voice.'],['Game misconduct for the head coach','The head coach stopped. The assistant didn’t.'],['Nothing, it’s a different person','Then a bench could take turns all night.']],why:'The same abuse going on is a game misconduct, even when somebody else on the staff picks it up.',src:'Casebook 601, situation 16'}),
+  T('co-wrong','co',{who:['coach','B'],scene:'You blew an icing. As you skate back you realize that Red had touched the puck on the way. Red’s coach, not happy:',says:'Come on, we tipped that!',q:SAY,
+    right:'“You’re right, Coach. I missed it. My mistake.”',wrong:[['“No, you didn’t.”','You know they did. Bluffing costs you more than the mistake.'],['“That was my partner’s call.”','You never hand a mistake to a partner.'],['“I’ll get you the next one.”','You can’t fix a miss with a wrong call the other way.']],why:'Own it in one short sentence and move on. It earns respect, as long as it doesn’t happen every shift. Then make the next call just as firmly.',src:'Basic manual, p. 68'}),
+  T('co-before','co',{who:['coach','A'],scene:'Before the game, at the bench.',says:'What are you guys calling tonight?',q:SAY,
+    right:'“The rules, Coach. Help us keep the sticks down, and have a good game.”',wrong:[['“Every high stick goes to the box tonight.”','You will miss one, and then your word is worth nothing.'],['“Depends on how your team plays.”','That sounds as if you have already decided something.'],['“We’ll let them play tonight.”','Now every call you make breaks a promise.']],why:'Ask for what you want to see. Never promise or threaten what you will call.',src:'Basic manual, p. 68'}),
+  T('co-after','co',{who:['coach','B'],scene:'In the parking lot after the game. Red’s coach is polite.',says:'Got a second? That penalty in the third, and your partner’s offside…',q:DO,
+    right:'Explain the penalty rule in a sentence or two, and leave your partner’s call alone',wrong:[['Go through both calls together','Never talk about another official’s call, or your own judgment.'],['“I would have let that offside go.”','That will get back to your partner.'],['Walk on without a word','A short, polite answer about a rule does no harm.']],why:'Before and after games, stay with rules or talk about something else. Not judgment, not other officials, not other teams.',src:'Intermediate manual, p. 70'}),
+  T('co-grab','co',{who:['coach','B'],scene:'During a stoppage Red’s coach reaches over the boards, takes hold of your sleeve and pulls you closer. No anger, just wants to talk.',says:'Hey, listen, I need an answer here.',q:CALL,
+    right:'Game misconduct for the coach',wrong:[['Match penalty','That is for trying to hurt an official.'],['Bench minor','Holding an official goes further than that.'],['Nothing, the coach wasn’t angry','Nobody may grab an official.']],why:'A coach who grabs an official to get attention is out of the game. If it was meant to hurt you, it’s a match penalty.',src:'Casebook 601, situation 21'}),
+  // Captains and players
+  T('ca-ask','ca',{who:['captain','A'],scene:'Blue shot the puck over the glass, and you point to a spot in Blue’s end. Blue’s captain glides up.',says:'Why is it all the way back here?',q:SAY,
+    right:'“Your team shot it out, so it comes back to where it was shot.”',wrong:[['“Because I said so.”','The captain has the right to ask about a rule.'],['“Line up, let’s go.”','Five words would have ended it.'],['“Ask your coach.”','The coach is waiting for the captain to bring the answer back.']],why:'Give the captain the why, not only the what. A captain who trusts you can help you later, when it gets hot.',src:'Rule 202(a), Intermediate manual, p. 70'}),
+  T('ca-crowd','ca',{who:['player','B'],scene:'You wave off a goal. Three Red players without a letter close in on you, all talking at once.',says:'That was in! How was that not in?',q:DO,
+    right:'“Captain only.” Send the others away, then explain it to the captain',wrong:[['Answer each of them','Three arguments at once, and nobody hears you.'],['Skate off and explain it to nobody','Then the captain and the coach are guessing.'],['Misconducts for all three','Give them a chance to leave first.']],why:'Only the captain or an alternate on the ice may talk about a call. One calm person gets the answer and takes it back to the bench.',src:'Rule 202(a)'}),
+  T('ca-bench','ca',{who:['captain','B'],scene:'Red’s captain is on the bench. You make a call, and the captain jumps over the boards and comes at you. You did not ask for it.',says:'No way! No way is that a penalty!',q:CALL,
+    right:'Two minutes for unsportsmanlike conduct',wrong:[['Nothing, captains may ask','They may ask about a rule. This is a protest, straight off the bench.'],['A bench minor','It goes to the captain, not to the team.'],['A ten-minute misconduct','That comes next, if it goes on.']],why:'The letter lets a captain ask. It doesn’t let a captain leave the bench to protest.',src:'Rule 202(b)'}),
+  T('ca-chain','ca',{who:['player','A'],scene:'You call Blue 14 for tripping. Instead of going to the box, Blue 14 follows you.',says:'I got the puck! That’s garbage!',q:DO,
+    right:'Add a minor for unsportsmanlike conduct',wrong:[['Add a misconduct for not going to the box','That is for other delays. Arguing the call comes first: a minor.'],['Explain the trip until the player agrees','That will never happen.'],['Let it go, it’s emotion','Walking after you to argue is more than a groan.']],why:'Arguing a call is a minor, so Blue 14 now has two of them.',src:'Casebook 601, situation 2'},
+    {scene:'Blue 14 sits down in the box, then stands up and shouts at you through the glass.',says:'Worst ref in the league!',q:DO,
+    right:'Add a ten-minute misconduct',wrong:[['Another minor','You already gave one for this.'],['A game misconduct','That is the step after this one.'],['Go to the box and talk it over','You would be giving Blue 14 a stage.']],why:'The same player keeps going after a minor for it: a misconduct.',src:'Rule 601(a)'},
+    {scene:'You turn to skate away, and it starts again.',says:'Go on, give me more!',q:DO,
+    right:'Game misconduct',wrong:[['A second misconduct, 20 minutes in all','A second misconduct in a game is always a game misconduct.'],['A match penalty','Arguing never gets that far.'],['Nothing, ten minutes is enough','You would be teaching the bench where your line is not.']],why:'Minor, misconduct, game misconduct: one step at a time, and no step skipped. If even that isn’t the end, warn the captain, then it’s a bench minor.',src:'Casebook 601, situation 3'}),
+  T('ca-front','ca',{who:['player','B'],scene:'Play is on. In front of the net a Red and a Blue player start leaning on each other, sticks coming up.',q:SAY,
+    right:'“Keep your sticks down!” Once, and be ready to call it',wrong:[['“Next one’s a penalty!”','Now you have to call the next one, whatever it is.'],['“Sticks! Sticks! Let go! Easy!” until the puck leaves','Say it all the time and nobody hears it.'],['Nothing, wait for the foul','One short word can save you a penalty.']],why:'Tell them what to do, short and firm. If it goes on, blow it and call it.',src:'Intermediate manual, pp. 70-71'}),
+  T('ca-chirp','ca',{who:['player','A'],scene:'Whistle. Blue 11 and Red 7 circle each other, each trying to get the other to swing. You already told them to stop.',says:'Do it. Come on. Do it!',q:DO,
+    right:'Two minutes each for unsportsmanlike conduct',wrong:[['Only the one who started it','Both are doing it now.'],['A misconduct each','Taunting starts at a minor.'],['Drop the puck quickly and hope','You told them, and they went on. Back it up.']],why:'Taunting is a minor. Called together they cancel out, so it’s still 5 on 5, and both sit.',src:'Casebook 601, situation 4'}),
+  T('ca-draw','ca',{who:['player','A'],scene:'You are a linesman. Blue’s center has cheated on the last two draws and won both. The next one is coming up.',q:DO,
+    right:'A quiet word before the draw: “Square up and wait for me”',wrong:[['Say it loudly, so everybody hears','A private word works better, and nobody has to act tough.'],['Say nothing until it’s a big face-off','Then the first time you act is the worst time.'],['Send the center out before anything happens','The player has done nothing wrong on this one yet.']],why:'Set your standard early, one on one. If it doesn’t help, send the center out, then talk to the captain, and in the end the coach. Tell your partner too.',src:'Advanced manual, p. 12'}),
+  T('ca-slur','ca',{who:['captain','A'],scene:'Blue’s captain comes to you, upset. Nobody on your crew heard it.',says:'Their number 9 just used a racist word.',q:DO,
+    right:'Tell both teams it was reported and that it’s a match penalty if you hear it, then file a report',wrong:[['Give Red 9 a match penalty','An on-ice official has to hear it or see it.'],['“I didn’t hear it.” Play on','You still have to tell both teams and report it.'],['Give Red 9 a minor to be safe','You can’t give a penalty for something nobody on the crew heard.']],why:'Take it seriously, even when you didn’t hear it. Both teams are told, and a report goes in within 24 hours.',src:'Rule 601(e), casebook situation 19'},
+    {who:['player','B'],scene:'Two shifts later Red 9 says it again, and this time you hear it.',q:CALL,
+    right:'Match penalty, and a report within 24 hours',wrong:[['A misconduct','Hateful language goes straight to a match penalty.'],['A game misconduct','It is worse than that in the rulebook, for good reason.'],['One last warning','You gave it already, and this doesn’t need one.']],why:'Hateful or discriminatory language by a player or team official is a match penalty: anywhere in the rink, at any time.',src:'Rule 601(e)'}),
+  T('ca-puck','ca',{who:['player','B'],scene:'Whistle. You bend down for the puck, and Red 21 flicks it away from your hand on purpose.',q:CALL,
+    right:'A ten-minute misconduct',wrong:[['Two minutes for delay of game','Knocking it out of an official’s reach has a rule of its own.'],['Nothing, it’s only a puck','Everybody saw who runs the rink just now.'],['A game misconduct','Not for this alone.']],why:'Knocking the puck away from an official on purpose is a misconduct.',src:'Rule 601(c)'}),
+  T('ca-fall','ca',{who:['captain','B'],scene:'Quiet stoppage, friendly game. You catch an edge and sit down on the blue line. Both benches laugh.',says:'You OK, ref?',q:SAY,
+    right:'Smile: “Two minutes for tripping, on me.”',wrong:[['“You skate like that all night.”','Never joke about a player.'],['“Next one who laughs sits.”','You just turned a nice moment into a threat.'],['Get up and stare at the benches','It makes you look less in control, not more.']],why:'A quick joke about yourself makes you human and eases the game. Never about a player or a coach, and never when it’s heated.',src:'Advanced manual, p. 36'}),
+  // After the whistle
+  T('wh-crease','wh',{who:['goalie','B'],scene:'Red’s goalie freezes the puck. You blow it. Two Blue players keep coming, and two Red players turn to meet them.',q:DO,
+    right:'Get there fast, step in between and talk: “It’s done, lines are here”',wrong:[['Stay back so that you see everything','You would see the start of a fight you could have stopped.'],['Go and get the puck first','The puck isn’t going anywhere. The players are.'],['Blow the whistle again and again','They heard the first one. They need to see you.']],why:'Most trouble never starts when an official is there first. The front of the net and the boards are where to hurry to.',src:'Basic manual, p. 59'}),
+  T('wh-fight','wh',{who:['player','A'],scene:'You work with one partner, who is still at the far blue line. Beside you, two players drop their gloves and start to punch.',q:DO,
+    right:'Tell them it’s over, watch, and wait for your partner before going in',wrong:[['Jump in and hold one of them','You could be hit, and you give the other one a free shot.'],['Grab the bigger one from behind','That player can’t see it’s you, and can’t defend.'],['Stand back until they are tired, then leave','You still go in, just not alone.']],why:'Never go in alone. Agree who takes which player, then go in together when it slows down, or when one player is in danger.',src:'Basic manual, p. 59'},
+    {scene:'Your partner is on the way. The other eight skaters stand around and move closer.',q:'What do you tell them?',
+    right:'“Go to your benches!” Goalies to their creases',wrong:[['“Stay where you are!”','Too close. That is how the second fight starts.'],['“Hold your own teammates back!”','Then you have ten players in it.'],['Nothing, watch the fight','The next fight is the one you can prevent.']],why:'Everyone who isn’t in it leaves, right away. If it’s right at the benches or the crease, send them to a neutral part of the ice.',src:'Basic manual, p. 59'},
+    {scene:'Your partner takes Red, you take Blue. How do you take hold of your player?',q:DO,
+    right:'From the side or front, one arm over and one arm under',wrong:[['From behind, both arms around','The player may think you are an opponent, and can’t protect against a punch.'],['By the cage of the helmet','You can hurt the neck.'],['By the sweater, and pull','You pull the player into the next punch.']],why:'Work in between the two, back to back with your partner. Then walk your player all the way to the box, and shut the door.',src:'Basic manual, p. 60'}),
+  T('wh-ref','wh',{who:['official','A'],scene:'You are the referee with two linesmen. A fight breaks out, and both linesmen go in.',q:'Where are your eyes?',
+    right:'On everybody else and both benches, and write the numbers down',wrong:[['On the fight, to help pull them apart','The linesmen have it. Go in only if somebody is about to be hurt.'],['On the timekeeper, to report the penalties','First it has to be over.'],['On the coaches, to explain it','Nobody can hear you now.']],why:'Stand where you see the fight and both benches. The next player who jumps in is yours to see. Use your pad, because five minutes later you won’t remember.',src:'Advanced manual, p. 27'}),
+  T('wh-third','wh',{who:['player','B'],scene:'Two players are fighting. Red 19, not part of it, skates in and pulls the Blue player off.',q:'What does Red 19 get?',
+    right:'A game misconduct, plus anything else Red 19 did',wrong:[['Two minutes for roughing, that’s all','The first one to step in is out of the game.'],['Nothing, Red 19 was helping','That is the linesmen’s job.'],['A match penalty','Not for stepping in.']],why:'The first player to step into a fight that is already going on gets a game misconduct, on top of any other penalty.',src:'Rule 615(d)'}),
+  T('wh-stays','wh',{who:['player','A'],scene:'During a fight you order everybody to the benches. Blue 6 stays, leaning on the stick.',says:'I’m just watching.',q:CALL,
+    right:'Two minutes for Blue 6',wrong:[['A warning after the fight','You gave the order. That was the warning.'],['A bench minor','It goes to the player who stayed.'],['A misconduct','The rule makes it a minor.']],why:'A player who doesn’t go to the bench right away, when told to during a fight, gets a minor.',src:'Rule 615(e)'}),
+  T('wh-restart','wh',{who:['captain','B'],scene:'The fight is over and the players are in the box or gone. Both captains are here, and both benches are still steaming.',says:'So what have we got?',q:SAY,
+    right:'“Red is short for two minutes. Let’s play.” And drop the puck soon',wrong:[['Go through every punch with both captains','Each detail is a new argument.'],['“You’ll see it on the scoreboard.”','Then both benches start asking.'],['Give everybody five minutes to calm down','Standing around keeps them hot.']],why:'Give both captains the bottom line and answer only rule questions. Nothing calms a game like a moving puck.',src:'Advanced manual, p. 27'}),
+  T('wh-rough','wh',{who:['player','B'],scene:'The game has turned nasty. Your friendly “watch your sticks, guys” doesn’t work any more.',q:'What do you change?',
+    right:'Get closer, stand tall, and give orders: “Sticks down. Now.” Stay calm inside',wrong:[['Shout louder every time','Loud isn’t the same as in charge.'],['Stop talking and call everything that moves','Now nobody knows what your line is.'],['Nothing, stay friendly','It can look as if you are afraid of the game.']],why:'Fewer requests, more orders, and less talk about it. When the game settles down, so do you.',src:'Advanced manual, p. 36'}),
+  T('wh-late','wh',{who:['player','A'],scene:'You blow an offside. Blue 10 has heard it, takes another stride and fires the puck at the net anyway.',q:CALL,
+    right:'Two minutes for unsportsmanlike conduct',wrong:[['Nothing, the goalie made the save','The goalie had stopped playing. That is how people get hurt.'],['A misconduct','It starts at a minor.'],['Move the face-off to Blue’s end, no penalty','That is for icing and intentional offside.']],why:'A shot after the whistle that the player could have held back is a minor. It also starts most of the shoving in front of the net.',src:'Rule 601(a)'}),
+  // Your crew, injuries and the stands
+  T('cr-partner','cr',{who:['coach','A'],scene:'Your partner has had a hard night. Blue’s coach leans over to you, almost friendly.',says:'You’re good. But your partner is killing us. You see it, right?',q:SAY,
+    right:'“We’re one crew, Coach. Do you have a question about a rule?”',wrong:[['“I know. I’ll talk to them.”','Now the coach has two officials against each other.'],['“It’s only their second season.”','You just gave the coach a target.'],['“Mind your own bench.”','The first half was right. No need to pick a fight.']],why:'Never talk down a partner, even when they are wrong. If there is something to say, say it in your dressing room.',src:'Basic manual, p. 68'}),
+  T('cr-butt','cr',{who:['official','A'],scene:'You are a linesman. Behind the play you see Red butt-end a Blue player in the ribs. The referee is watching the puck.',q:DO,
+    right:'Let play go on, and tell the referee at the next whistle',wrong:[['Blow the whistle right away','This isn’t one of the things a linesman stops play for, unless the player is hurt.'],['Say nothing, penalties are the referee’s','For this one the rules want you to speak up.'],['Tell Blue’s coach what you saw','Tell the referee, nobody else.']],why:'At the next stoppage a linesman reports anything that deserves a major, a match, a misconduct or a bench minor. The referee decides.',src:'Rule 503(e)'}),
+  T('cr-hurt','cr',{who:['player','A'],scene:'12U game. A Blue player is down and crying, holding an arm. Play has stopped, and you are the closest official.',q:DO,
+    right:'Go there, talk calmly, ask where it hurts and wave the coach out',wrong:[['Help the player up and off the ice','Moving an injured player can make it worse.'],['Take the glove off to have a look','Leave it to the coach or the trainer.'],['Wave the coach out and stay away','Until help is there, the player needs to know it’s coming.']],why:'Be there, but don’t touch or move the player unless a life is in danger.',src:'Basic manual, p. 54'},
+    {who:['coach','A'],scene:'Blue’s coach kneels beside the player and looks up at you.',says:'This is on you! You let them do this all night!',q:DO,
+    right:'“Take care of your player, Coach.” Then step back',wrong:[['Explain why it was no penalty','Not now. Nobody is listening.'],['Bench minor, right there','It’s fear talking, and nobody else can hear it. Give it room.'],['Stay right beside them','You are the easiest target there. Move away.']],why:'Once help is there, back off: near enough to call for more help, far enough away not to be the target.',src:'Basic manual, p. 54'}),
+  T('cr-parent','cr',{who:['parent','B'],scene:'10U game. A parent is pounding on the glass and swearing at a nine-year-old.',says:'You ****! Get up!',q:DO,
+    right:'Stop the game, show the coaches who it is, and wait until that person has left',wrong:[['Go to the glass and tell them to stop','Don’t take on the stands yourself. The coaches and the rink deal with it.'],['Bench minor on that team','A parent isn’t on the bench.'],['Play on, it’s outside the glass','Under Zero Tolerance the game stops for this.']],why:'The team and the rink get the person out of the viewing area, and play goes on after that. The lost time isn’t put back.',src:'Zero Tolerance policy'}),
+  T('cr-exit','cr',{who:['parent','A'],scene:'The game is over. A spectator who was on you all night walks beside you to the dressing room.',says:'You should be ashamed of yourself!',q:SAY,
+    right:'Nothing. Keep walking with your partner, helmet on',wrong:[['“Get a pair of skates and try it.”','It feels good for five seconds, and it’s on video for years.'],['“Which call do you mean?”','That conversation has no good end.'],['“You’re banned from this rink.”','That is not yours to decide.']],why:'Stay professional until the door is shut behind you. If you feel threatened, get the rink’s staff, and write it down for the league.',src:'Basic manual, p. 65'}),
+  T('cr-refuse','cr',{who:['captain','A'],scene:'You allow a Red goal. Blue’s coach keeps the team on the bench and won’t send players out. Blue’s captain shrugs.',says:'Coach says we’re not playing.',q:DO,
+    right:'Tell the captain: 15 seconds to line up, or it’s a bench minor',wrong:[['Bench minor right away','One warning comes first.'],['Drop the puck without Blue','You need two teams for a face-off.'],['Call the game off','Only after a second warning.']],why:'Warn the captain and give 15 seconds, then a bench minor for delay of game. After a second warning, suspend the game. The coach gets a match penalty, and you write a report.',src:'Rule 633(a)'})];
+const TOUGH_GROUPS=[['co','🧢','Coaches'],['ca','🏒','Captains and players'],['wh','🥊','After the whistle'],['cr','🦓','Your crew, injuries and the stands']];
+
+/* ---------------- who is talking ---------------- */
+// One small drawing for everybody: a helmet and cage for players, a cap for coaches, stripes for officials.
+const tmFace=([kind,team])=>{ const col=kind==='official'?'#0f172a':team==='A'?'#1d4ed8':'#b91c1c', skin='#d9a67e', ice=/captain|player|goalie|official/.test(kind);
+  const body=kind==='official'?`<path d="M8 72Q9 49 27 46H45Q63 49 64 72Z" fill="#fff"/><path d="M17 50V72M27 46V72M36 46V72M45 46V72M55 50V72" stroke="#0f172a" stroke-width="4.4"/>`:`<path d="M8 72Q9 49 27 46H45Q63 49 64 72Z" fill="${kind==='parent'?'#64748b':col}"/>${kind==='coach'?'<path d="M30 46L36 56L42 46Z" fill="#fff"/><path d="M36 56V72" stroke="#fff" stroke-width="1.6"/>':''}${kind==='captain'?'<text x="48" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">C</text>':''}`;
+  const head=`<path d="M31 40H41V50Q36 54 31 50Z" fill="${skin}"/><ellipse cx="36" cy="30" rx="12.5" ry="15" fill="${skin}"/>`, eyes='<circle cx="31.5" cy="30" r="1.6" fill="#1f2937"/><circle cx="40.5" cy="30" r="1.6" fill="#1f2937"/>', mouth=kind==='official'||kind==='goalie'?'<path d="M32 38.5H40" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>':'<ellipse cx="36" cy="38" rx="3.4" ry="2.5" fill="#7c2d12"/>';
+  const hat=ice?`<path d="M21 29Q19 10 36 10Q53 10 51 29L48 30V22Q36 17 24 22V30Z" fill="${kind==='official'?'#0f172a':col}"/><path d="M22 28L24 42M50 28L48 42" stroke="${kind==='official'?'#0f172a':col}" stroke-width="2.4"/>`:kind==='coach'?`<path d="M22 24Q22 11 36 11Q50 11 50 24Z" fill="${col}"/><path d="M20 24H58Q58 28 50 27H22Z" fill="${col}"/>`:`<path d="M23 25Q22 11 36 11Q50 11 49 25Z" fill="${col}"/><rect x="21.5" y="21.5" width="29" height="6" rx="3" fill="#fff"/><circle cx="36" cy="9.5" r="3.6" fill="#fff"/>`;
+  const front=kind==='official'?'<path d="M24 24H48V32Q36 35 24 32Z" fill="#bae6fd" opacity=".55"/>':ice?`<path d="M24 26Q36 30 48 26M24 33Q36 37 48 33M26 40Q36 45 46 40M31 27V43M41 27V43" fill="none" stroke="${kind==='goalie'?'#0f172a':'#475569'}" stroke-width="${kind==='goalie'?1.7:1.1}"/>`:'';
+  return `<svg viewBox="0 0 72 72" aria-hidden="true">${body}${head}${eyes}${mouth}${hat}${front}</svg>`; };
+const tmName={coach:'coach',captain:'captain',player:'player',goalie:'goalie',parent:'spectator',official:'You'};
+const tmPic=s=>{ const [k,t]=s.who, name=k==='official'?'You':k==='parent'?'Spectator':`${t==='A'?'Blue':'Red'}’s ${tmName[k]}`.replace(/’s (player)$/,' $1');
+  return `<div class="tmq"><p class="tms">${esc(s.scene)}</p><div class="tmw">${tmFace(s.who)}<div><small>${name}</small>${s.says?`<p class="tmb">“${esc(s.says)}”</p>`:''}</div></div><p class="rqq">${esc(s.q)}</p></div>`; };
+otTrainer({act:'tough',subject:'Managing the game',icon:'🗣',title:'Tough moments',intro:'An upset coach, a captain with a question, shoving after the whistle. Pick what you would say or do, and see why.',foot:'From USA Hockey’s officials manuals, the 2025-29 rulebook and the Zero Tolerance policy, in our own words. Not every moment has one right answer; these are the ones the manuals teach. Your league may have its own steps.',groups:TOUGH_GROUPS,items:TOUGH,
+  ask:s=>({text:`${s.scene}${s.says?` “${s.says}”`:''} ${s.q}`,pic:tmPic(s),right:s.right,wrong:s.wrong.map(w=>w[0]),why:s.why,src:s.src}),
+  told:(s,it,ok,pick,q)=>{ if(!ok) q.why=s.wrong.find(w=>w[0]===pick)[1]+' '+s.why; }}); // first why your own choice falls short
+const tmCss=document.createElement('style'); tmCss.textContent=`.tmq .rqq{margin:8px 0 10px}.tms{margin:0 0 8px;font-size:15.5px;line-height:1.4}.tmw{display:flex;gap:12px;align-items:center;padding:8px 12px 0 8px;border-radius:14px;background:linear-gradient(#dbeafe,#f1f5f9)}.tmw svg{flex:0 0 76px;width:76px;height:76px;display:block}.tmw>div{min-width:0;padding-bottom:8px}.tmw small{display:block;font-size:12.5px;font-weight:700;color:#475569;margin-bottom:3px}
+.tmb{position:relative;margin:0;padding:8px 12px;border-radius:13px;background:#fff;color:#0f172a;font-weight:700;font-size:16px;line-height:1.3;box-shadow:0 1px 4px rgba(15,23,42,.2)}.tmb::before{content:"";position:absolute;left:-8px;top:13px;border:8px solid transparent;border-left:0;border-right-color:#fff}
+@media (max-width:420px){.tmw svg{flex-basis:60px;width:60px;height:60px}.tms{font-size:14.5px}.tmb{font-size:15px;padding:7px 10px}}`; document.head.append(tmCss);
+
 /* ---------- hockey/src/pregame.js ---------- */
 // 🦓 Hockey Officiating: two checklists to tick off at the rink, before and after the game. The ticks stay on this device until Start over.
 //
@@ -14268,9 +14574,11 @@ const ofShuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor
 const ofAll=[...OFFICIAL_DRILLS,...CALL_DRILLS];
 const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
 function ofMakePlan(id,t=OFFICIAL_PLANS.find(x=>x.id===id)){ if(!t) return null;
-  const p=tplToPlan({name:t.name,drills:t.drills.map(k=>ofAll.find(e=>e.id===k).drill)}); p.officials=true; if(t.train) p.ofTrain=id;
+  const p=ofPlanOf(t.name,t.drills.map(k=>ofAll.find(e=>e.id===k).drill)); if(t.train) p.ofTrain=id; G.db.plans.push(p); return p; }
+// A plan with copies of these drills. It is not in the Plans list until somebody puts it there.
+function ofPlanOf(name,drills){ const p=tplToPlan({name,drills}); p.officials=true;
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
-  G.db.plans.push(p); return p; }
+  return p; }
 function ofGo(p){ if(!p) return; G.plan=p; G.drill=p.drills[0]; resetEditor(); saveNow(); }
 // The library's built-in drills follow the page.
 function ofPack(){ STARTER_PACK.splice(0,STARTER_PACK.length,...(ofOn()?ofAll:STARTER_DRILLS)); }
@@ -14311,7 +14619,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn" data-act="glOpen">📓 Game log</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="pgOpen" data-v="post">☑ After the game</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="mixOpen">🎲 Mixed game</button><button class="btn" data-act="toughOpen">🗣 Tough moments</button><button class="btn" data-act="clockOpen">⏱ Penalty clock</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn" data-act="glOpen">📓 Game log</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="pgOpen" data-v="post">☑ After the game</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=G.plan&&G.plan.mix?'':ofModeH();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -14321,6 +14629,7 @@ G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
 // calls: [{after, q, opts, ans, why, sig}]; anything else in a saved or imported drill is ignored.
 const callsOf=d=>(Array.isArray(d&&d.calls)?d.calls:[]).filter(c=>c&&Array.isArray(c.opts)&&c.opts.length>1&&+c.after>=1&&c.opts[+c.ans]!=null);
 const OFQ={done:new Set(),cur:null,t0:0,run:null}; window.OFQ=OFQ; // test hook
+const ofTopH=()=>{ const R=OFQ.run; return R&&R.head&&R.plan===G.plan.id?R.head():ofModeH(); }; // a 🎲 mixed game (mixgame.js) shows its period and clock there
 const ofBox=document.createElement('div'); ofBox.id='ofCall'; ofBox.hidden=true; ofBox.setAttribute('role','group'); ofBox.setAttribute('aria-live','polite'); ofBox.setAttribute('aria-label','Make the call'); stage.after(ofBox); // under the rink, so it never covers an official.
 // On an upright phone or iPad the rink stands on end and shrinking the stage would turn it, so there the
 // card lies over the bottom (the end the play came from).
@@ -14328,7 +14637,7 @@ function ofClose(){ OFQ.cur=null; ofTap(null); ofShowStop(); ofBox.hidden=true; 
 const ofLeave=()=>document.body.classList.remove('ofplay');
 G.hooks.frame.push(()=>{ const A=G.A; if(!A||V3.rec||OFQ.cur) return; const cs=callsOf(G.drill); if(!cs.length) return;
   const first=OF_PAGE&&!document.body.classList.contains('ofplay'); if(first){ document.body.classList.add('ofplay'); ofBox.hidden=false; applyView(); renderRink(); renderLines(); renderObjects(); ofBox.hidden=true; } // the rink's space just changed: fit it now
-  if(OF_PAGE&&!ofShowOn()){ const w=(G.drill.captions||{})[A.si+1]||'Watch the play. It stops when it is time to make the call.'; if(ofBox.hidden||ofBox.dataset.w!==w){ ofBox.dataset.w=w; ofBox.innerHTML=`${ofModeH()}<div class="ofq"><small>👀 Watch</small><b>${esc(w)}</b></div>`; ofBox.hidden=false; } }
+  if(OF_PAGE&&!ofShowOn()){ const w=(G.drill.captions||{})[A.si+1]||'Watch the play. It stops when it is time to make the call.'; if(ofBox.hidden||ofBox.dataset.w!==w){ ofBox.dataset.w=w; ofBox.innerHTML=`${ofTopH()}<div class="ofq"><small>👀 Watch</small><b>${esc(w)}</b></div>`; ofBox.hidden=false; } }
   // Until it is answered, the lines after the question stay hidden: they show what the officials do next.
   const at=cs.map(c=>ofShowOn()?null:ofStopAt(c)); // [step, time] when the call is made before the step ends
   cs.forEach((c,i)=>{ const p=at[i]; if(p?A.si<p[0]||(A.si===p[0]&&A.t<p[1]-.1):A.si<c.after-1||(A.si===c.after-1&&A.t<A.steps[A.si].dur*.5)) OFQ.done.delete(G.drill.id+i); });
@@ -14344,14 +14653,14 @@ function ofHide(cs){ const open=cs.filter((c,j)=>!OFQ.done.has(G.drill.id+j)).ma
 (G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset'){ ofClose(); ofLeave(); } });
 function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G.drill.id}; OFQ.t0=performance.now(); document.body.classList.add('ofasking');
   const tap=ofCanTap(c)&&!OFQ.list; OFQ.list=false; if(tap) ofTap(p=>ofAnswer(c.spot.some(q=>q[0]===p[0]&&q[1]===p[1]),p));
-  ofBox.innerHTML=`${OF_PAGE?ofModeH():''}<div class="ofq">${OF_PAGE?'':'<small>🙋 Make the call</small>'}<b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${tap?'<p class="oftap">📍 Tap the face-off spot on the rink.</p><button data-act="ofList">Pick from a list</button>':c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
+  ofBox.innerHTML=`${OF_PAGE?ofTopH():''}<div class="ofq">${OF_PAGE?'':'<small>🙋 Make the call</small>'}<b>${esc(c.q||'What is the call?')}</b></div><div class="ofo">${tap?'<p class="oftap">📍 Tap the face-off spot on the rink.</p><button data-act="ofList">Pick from a list</button>':c.opts.slice(0,4).map((o,k)=>`<button data-act="ofAns" data-v="${k}">${esc(o)}</button>`).join('')}</div>`; ofBox.hidden=false; }
 ACT.ofAns=b=>{ const q=OFQ.cur; if(q) ofAnswer(+b.dataset.v===+q.c.ans); };
 ACT.ofList=()=>{ const q=OFQ.cur; if(!q) return; const t=OFQ.t0; ofTap(null); OFQ.list=true; ofAsk(q.i); OFQ.t0=t; };
 function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
 function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(OFQ.again!==q.id+q.i&&!G.plan.mix) opScore({mode:'play',id:ofPlayId(c),ok}); OFQ.again=null; /* an answer given again right after seeing it does not count, and Mixed game (plan.mix) reports its own */ if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
-  const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun){ R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); }
-  const line=(G.drill.tags||[]).some(t=>/^(Icing|Offside|Blue line)$/.test(t)), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
-  ofBox.innerHTML=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${ok?'ok':'no'}">${ok?'✓ Right':'✗ Not this time'}: ${esc(c.opts[c.ans])}</b><p>${esc(c.why||'')}</p><small>You called it in ${s} s${inRun?` · ${R.right} of ${R.total} right`:''}</small></div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${ofNextH(c)}</div>`; }
+  const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun&&!R.told.has(q.id+q.i)){ R.told.add(q.id+q.i); R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); if(R.log) R.log(G.drill,q.i,ok,Math.round(performance.now()-OFQ.t0)); } // only the first answer counts, not one after Watch again
+  const line=/icing|offside|onside/i.test(c.opts.join()), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
+  ofBox.innerHTML=`${inRun&&R.head?R.head():''}<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${ok?'ok':'no'}">${ok?'✓ Right':'✗ Not this time'}: ${esc(c.opts[c.ans])}</b><p>${esc(c.why||'')}</p><small>You called it in ${s} s${inRun?` · ${R.right} of ${R.total} right`:''}</small></div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${ofNextH(c)}</div>`; }
 ACT.ofMode=b=>{ const v=b.dataset.v; if((v==='show')===ofShowOn()) return; G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
 ACT.ofAgain=()=>{ const q=OFQ.cur; OFQ.again=q&&q.id+q.i; ofClose(); animReset(); animPlay(); };
 ACT.ofGoOn=()=>{ ofClose(); animPlay(); };
@@ -14363,10 +14672,13 @@ for(const a of ['animPlay','animNext','animBack']){ const f=ACT[a]; ACT[a]=b=>{ 
 /* ---------------- 🙋 call trainer: shuffled and scored ---------------- */
 ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofMakePlan(id); ofGo(p); renderAll(); ofTrainStart(); };
 function ofTrainStart(){ const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
-  OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
+  OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[],told:new Set()}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
+// The same run for another file's plan, in its own order. more: {head() -> what stands above the question, log(drill, question, ok, ms), over()}
+function ofRun(p,more){ G.plan=p; OFQ.run={plan:p.id,order:p.drills.map(d=>d.id),i:0,right:0,total:0,miss:[],told:new Set(),...more}; closeModal(); closeDrawer(); ofPlayNow(); }
 function ofPlayNow(){ const R=OFQ.run, d=G.plan.drills.find(x=>x.id===R.order[R.i]); if(!d){ OFQ.run=null; return; }
   OFQ.again=null; ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
 ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
+  if(R.over){ ofClose(); OFQ.run=null; R.over(); return; }
   if(ofShowOn()){ ofClose(); OFQ.run=null; openModal(`<h3>👁 That was all ${R.order.length}</h3><p style="margin:4px 0 8px">Now make the calls yourself.</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart" data-v="ask">🙋 Make the call</button></div>`); return; }
   ofClose(); const miss=G.plan.drills.filter(d=>R.miss.includes(d.id)), perfect=R.right===R.total;
   openModal(`<h3>🙋 ${R.right} of ${R.total} right</h3><p style="margin:4px 0 8px">${perfect?'Every call right.':'Look at these again:'}</p>${miss.length?`<div class="plist">${miss.map(d=>`<button class="btn" data-act="ofMissed" data-id="${d.id}"><b>${esc(d.name)}</b><span>${esc(callsOf(d)[0].q)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn pri" data-act="ofRestart">Shuffle and go again</button></div>`); OFQ.run=null; };
@@ -14431,6 +14743,72 @@ body.ofplay #ctx,body.ofplay #snapBar,body.ofplay #capView{display:none!importan
 .ofc{display:flex;gap:7px;align-items:center;font-size:13px;margin:4px 0}.ofc span{flex:0 0 auto;color:#475569}.ofc b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:4px}.sgc{border:1px solid #cbd5e1;border-radius:12px;padding:8px;text-align:center;background:#f8fafc}.sgc sg-clip{margin-bottom:6px}sg-clip{display:block;position:relative;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:linear-gradient(#1c2b44,#5b7493 62%,#c9d8e8 75%,#eef4fa);cursor:pointer}sg-clip.flat{background:none;cursor:default}sg-clip>*{position:absolute;inset:0;width:100%;height:100%;display:block}sg-clip video{object-fit:cover}sg-clip g path{fill:none;stroke:#f97316;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}sg-clip g .h{fill:#f97316}sg-clip g .o{stroke:#fff;stroke-width:9}.sgc b{display:block;font-size:14px;line-height:1.2}.sgc small{display:block;font-size:12.5px;line-height:1.35;color:#475569;margin-top:3px;text-align:left}
 @media (max-width:400px){#ofCall{padding:9px 11px}.ofq b{font-size:15.5px;margin-bottom:8px}.ofo button{min-height:44px;font-size:15px;flex-basis:110px}.ofsig{flex-basis:64px}.ofsig sg-clip{width:64px}.oft2 p{font-size:13.5px}.sgg{grid-template-columns:1fr 1fr}}`; document.head.append(ofCss);
+
+/* ---------- hockey/src/mixgame.js ---------- */
+// 🦓 Hockey Officiating: 🎲 a mixed game. Plays from every kind of call in random order, with a period and a game clock, so nothing
+// says that icing is coming. The names stay hidden until the end, where the score comes by subject with the missed plays to watch.
+//
+// It runs in a plan that is never saved: the plan that was open comes back when the game ends, or is left early.
+// p.mix marks that plan (showcall.js: always Make the call), d.lib is the id a play has in the library. Every answer goes to
+// G.ofScore once from here, so a counter for ordinary plays has to leave plans with p.mix out.
+
+// How often each kind of call comes up, by the start of its ids. Icing and offside lead, as they do in a game.
+const MX_KINDS=[['ic',5,'Icing'],['of',5,'Offside'],['pn',2.5,'Stick fouls'],['pb',2,'Body fouls'],['go',2,'Goal or no goal'],['fo',2,'Face-off spots'],['dp',1.7,'Delayed penalties'],['op',1.7,'Puck out of play'],['in',1.5,'Interference and the crease'],['hp',1.3,'Hand pass'],['hs',1.3,'High stick on the puck'],['lc',1.3,'Line changes'],['fz',1.2,'Frozen puck and delay'],['cv',1,'Covering the puck'],['ps',1,'Penalty shots'],['fa',1,'Face-off line-up'],['st',.8,'Broken and thrown sticks'],['pe',1.2,'Which penalty ends?'],['hu',.8,'Injured player'],['ga',.6,'Goal and assists']];
+const mxKind=id=>id.slice(3,5);
+// These follow another play or aren't something that comes up in the middle of a game.
+const MX_OUT=['oc-ps8','oc-ps9','oc-ps10','oc-ps11','oc-fa6'];
+// These lean on the play before them in their own plan, so here they get words that stand alone.
+const MX_Q={'oc-go5':'Blue’s hard pass hits the referee, then the end boards, and comes back in off the goalkeeper.','oc-op4':'From behind the red line, Blue 1 shoots it over the net and straight out of the rink. It touched nothing, and the teams are even.','oc-fo16':'Blue’s goalkeeper is heading off, but the extra skater is on far too soon. Blue has the puck in its own end, so it is blown right away.'};
+// Face-off plays leave out what they ask, which their own plan says by its name. Here nothing does.
+const mxAsk=e=>{ const c=e.drill.calls[0], q=MX_Q[e.id]||c.q; return !q.includes('?')&&c.opts.every(o=>/^(Red’s end|Blue’s end|Neutral zone|Center ice|Nearest)/.test(o))?q+' Where is the face-off?':q; };
+// One game, one age group: the plays for the other one stay out, and in 12U so do the body checks that are a foul there anyway.
+const mxAge=e=>{ const q=e.drill.calls[0].q; return /12U|12 & under/.test(q)?'12U':/High school/.test(q)?'HS':''; };
+const MX_NO12=/^oc-(pb(?!6$|9$|10$|16$)|pn5$)/;
+const mxPool=age=>CALL_DRILLS.filter(e=>!MX_OUT.includes(e.id)&&(!mxAge(e)||mxAge(e)===age)&&!(age==='12U'&&MX_NO12.test(e.id)));
+const MX_SIZES={short:['Last five minutes',8,300],period:['A full period',15,900]};
+
+// n plays: a kind by its weight, never the same kind three times running, then one of its plays that hasn't been on lately.
+function mxPick(n,age,seen=[]){ const pool=mxPool(age), out=[], last=e=>seen.lastIndexOf(e.id);
+  while(out.length<n){ const left=k=>pool.filter(e=>mxKind(e.id)===k&&!out.includes(e)), two=out.slice(-2).map(e=>mxKind(e.id));
+    const ks=MX_KINDS.filter(([k])=>!(two[0]===k&&two[1]===k)&&left(k).length); let r=Math.random()*ks.reduce((s,k)=>s+k[1],0); const k=ks.find(x=>(r-=x[1])<0)||ks[0];
+    const c=qzMix(left(k[0])).sort((a,b)=>last(a)-last(b)); out.push(c[Math.floor(Math.random()*Math.ceil(c.length/3))]); }
+  return out; }
+// The times on the game clock: spread over the period, always going down.
+const mxTimes=(n,len)=>Array.from({length:n},(_,i)=>Math.round(len*(1-(i+.25+Math.random()*.6)/n)));
+const mxClock=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+
+const MX={g:null,see:null,back:null}; window.MX=MX; // test hook
+const mxNth=['1st','2nd','3rd'];
+function mxStart(size,age,per){ const [,n,len]=MX_SIZES[size], es=mxPick(n,age,G.settings.ofMixSeen), p=ofPlanOf('Mixed game',es.map(e=>e.drill)), T=mxTimes(n,len);
+  p.mix=true; p.drills.forEach((d,i)=>{ d.lib=es[i].id; d.name=`Play ${i+1}`; d.notes=''; d.calls[0].q=mxAsk(es[i]); });
+  G.settings.ofMixSeen=[...(G.settings.ofMixSeen||[]).filter(id=>!es.some(e=>e.id===id)),...es.map(e=>e.id)].slice(-120); saveSettings();
+  if(!mxTemp()) MX.back={plan:G.plan,drill:G.drill}; const g=MX.g={plan:p,size,age,per,log:[]}; MX.see=null; if(O3.auto){ O3.auto=false; o3View('flat'); }
+  ofRun(p,{head:()=>{ const i=Math.max(0,p.drills.indexOf(G.drill)); return `<div class="mxh"><b>${mxNth[per-1]} <i>period</i></b><span class="mxc">${mxClock(T[i])}</span><small>Play ${i+1} of ${n}</small><button data-act="mxEnd">End game</button></div>`; },
+    log:(d,i,ok,ms)=>{ g.log.push({id:d.lib,ok,ms}); G.ofScore?.({mode:'mixed',id:d.lib+(i?'.'+(i+1):''),ok,ms}); }, over:mxOver}); }
+const mxTemp=()=>!!G.plan&&(G.plan===(MX.g&&MX.g.plan)||G.plan===MX.see);
+function mxBack(){ if(!mxTemp()) return; OFQ.run=null; const {plan,drill}=MX.back; G.plan=G.db.plans.find(x=>x.id===plan.id)||G.db.plans.find(G.planShow)||G.db.plans[0]; G.drill=G.plan.drills.find(d=>d.id===drill.id)||G.plan.drills[0]; resetEditor(); renderAll(); }
+// Stop, another drill, a tap on the rink: whatever ends the play for good also ends the game. Watch again and Next play start over at once.
+(G.hooks.stop=G.hooks.stop||[]).push(why=>{ if(why==='reset'&&mxTemp()) setTimeout(()=>{ if(G.A||!mxTemp()) return; if(G.plan===MX.see){ mxBack(); mxScore(); } else mxOver(); },0); });
+function mxOver(){ const g=MX.g; mxBack(); if(!g.log.length) return; const right=g.log.filter(x=>x.ok).length, all=g.log.length, key='mix:'+g.size, b=(G.settings.ofBest||{})[key];
+  if(new Set(g.log.map(x=>x.id)).size===g.plan.drills.length&&!(b&&b[0]/b[1]>=right/all)){ G.settings.ofBest={...G.settings.ofBest,[key]:[right,all]}; saveSettings(); }
+  mxScore(); }
+function mxScore(){ const g=MX.g, L=g.log, right=L.filter(x=>x.ok).length, avg=(L.reduce((s,x)=>s+x.ms,0)/L.length/1000).toFixed(1), miss=[...new Set(L.filter(x=>!x.ok).map(x=>x.id))], name=id=>CALL_DRILLS.find(e=>e.id===id).drill.name;
+  const rows=MX_KINDS.map(([k,,n])=>{ const a=L.filter(x=>mxKind(x.id)===k); return [n,a.filter(x=>x.ok).length,a.length]; }).filter(r=>r[2]);
+  openModal(`<h3>🎲 ${right} of ${L.length} right</h3><p style="margin:4px 0 8px">${mxNth[g.per-1]} period, ${g.age==='12U'?'12U':'high school'} game. You took ${avg} seconds a call.</p>
+   <div class="mxt">${rows.map(([n,r,a])=>`<span class="${r===a?'ok':'no'}"><b>${r===a?'✓':'✗'}</b> ${esc(n)} <i>${r} of ${a}</i></span>`).join('')}</div>
+   ${miss.length?`<p style="margin:10px 0 6px">Watch these again:</p><div class="plist">${miss.map(id=>`<button class="btn" data-act="mxSee" data-v="${id}"><b>${esc(name(id))}</b><span>${esc(mxAsk(CALL_DRILLS.find(e=>e.id===id)))}</span></button>`).join('')}</div>`:''}
+   <div class="row"><button class="btn" data-act="closeModal">Close</button>${g.size==='period'&&g.per<3?`<button class="btn pri" data-act="mxNextPer">${mxNth[g.per]} period ▸</button>`:'<button class="btn pri" data-act="mixOpen">New game</button>'}</div>`); }
+ACT.mixOpen=()=>{ closeDrawer(); const best=G.settings.ofBest||{}; openModal(`<div class="shead" style="margin-bottom:6px"><h3>🎲 Mixed game</h3><button class="btn" data-act="closeModal">Close</button></div><p class="note" style="margin:0 0 8px">Every kind of call in random order, like a real period. You won’t know what is coming, so watch it all. The score by subject comes at the end.</p><div class="plist">${Object.entries(MX_SIZES).map(([k,[n,c]])=>`<button class="btn" data-act="mxGo" data-v="${k}"><b>${k==='short'?'⏱':'🏒'} ${n}</b><span>${c} plays${best['mix:'+k]?` · best ${best['mix:'+k][0]} of ${best['mix:'+k][1]}`:''}</span></button>`).join('')}</div><p class="note">Most games are high school rules, some are 12U. The start tells you which one it is.</p>`); };
+// First which game it is, as you would know on the ice: icing when short-handed and delayed offside depend on it.
+let mxNext=null;
+ACT.mxGo=b=>{ mxNext=[b.dataset.v,Math.random()<.25?'12U':'HS',b.dataset.v==='short'?3:1]; const u=mxNext[1]==='12U'; openModal(`<h3>🎲 ${u?'A 12U game':'A high school game'}</h3><p style="margin:6px 0 12px">${u?'Short-handed teams can be called for icing, an attacker in early means a whistle right away, and body checking is a penalty.':'A short-handed team may ice the puck, attackers can tag up on a delayed offside, and body checking is allowed.'}</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="mxDrop">Drop the puck ▸</button></div>`); };
+ACT.mxDrop=()=>{ if(mxNext) mxStart(...mxNext); };
+ACT.mxNextPer=()=>mxStart(MX.g.size,MX.g.age,MX.g.per+1);
+ACT.mxEnd=()=>{ ofClose(); mxOver(); };
+ACT.mxSee=b=>{ const e=CALL_DRILLS.find(x=>x.id===b.dataset.v); if(!e) return; closeModal(); if(!mxTemp()) MX.back={plan:G.plan,drill:G.drill}; const p=MX.see=ofPlanOf('From the mixed game',[e.drill]); G.plan=p; G.drill=p.drills[0]; animReset(true); resetEditor(); renderAll(); animPlay(); };
+const mxCss=document.createElement('style'); mxCss.textContent=`#drawer:not([data-scr=plans]) #ofBar:has(#ofModeBox:empty){display:none}.mxh{flex:0 0 auto;display:flex;align-items:center;gap:10px;margin-bottom:9px;padding:4px 4px 4px 12px;border-radius:11px;background:#0f172a;color:#fff;max-width:620px}.mxh b{font-size:14px}.mxh b i{font-style:normal}.mxc{font:800 19px/1 ui-monospace,Menlo,Consolas,monospace;color:#fbbf24}.mxh small{flex:1;font-size:12.5px;color:#cbd5e1}.mxh button{min-height:40px;border:0;border-radius:9px;background:#334155;color:#fff;font:700 13px/1 inherit;font-family:inherit;padding:0 12px}
+.mxt{display:flex;flex-wrap:wrap;gap:6px}.mxt span{font-size:13.5px;border-radius:99px;padding:4px 11px;background:#fee2e2;color:#7f1d1d}.mxt .ok{background:#dcfce7;color:#14532d}.mxt i{font-style:normal;font-weight:700}
+@media (max-width:420px){.mxh{gap:8px}.mxh b i{display:none}}@media ${LAND_MQ}{.mxh small,.mxh:has(+.ofr){display:none}.mxh{justify-content:space-between;margin-bottom:6px}.mxh button{min-height:34px}}`; document.head.append(mxCss);
 
 /* ---------- hockey/src/offpick.js ---------- */
 // ＋ New plan in Hockey Officiating: what is in the window. The window itself is shared: shared/planner/planpick.js.

@@ -1529,6 +1529,36 @@ for (const dev of DEVICES) {
     ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
   });
 
+  await test(D, '🎲 🗣 ⏱ Mixed game, tough moments and the penalty clock: right answers, scored once, your own plan comes back', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' }); const p = await openApp(ctx, APP + '?officials');
+    // Every penalty clock answer that can be worked out is what the rules in penbox.js give.
+    const pc = await p.evaluate(() => { const bad = []; for (const it of PEN_CLOCK) { const { ev, chk, to, wrong, right } = it.steps[0], S = pbAt(ev, ev.length, pbSec(ev.at(-1).t)), L = S.log.at(-1) || {};
+      const got = { end: L.end, tie: L.tie, wiped: L.wiped, ice: '' + pbSkaters(S.A) + pbSkaters(S.B), box: ['A', 'B'].map(k => pbBox(S[k]).map(x => x.no).join(' ')) };
+      for (const k in chk) if (k !== 'skip' && JSON.stringify(got[k]) !== JSON.stringify(chk[k])) bad.push(it.id + ' ' + k); if (pbSec(to) >= pbSec(ev.at(-1).t)) bad.push(it.id + ' to'); if (wrong.includes(right)) bad.push(it.id + ' twice'); }
+      for (const [L, G2] of [[PEN_CLOCK, PEN_GROUPS], [TOUGH, TOUGH_GROUPS]]) if (new Set(L.map(i => i.id)).size !== L.length || G2.some(g => !L.some(i => i.g === g[0])) || L.some(i => !G2.some(g => g[0] === i.g))) bad.push('ids');
+      for (const i of TOUGH) for (const s of i.steps) if (!(s.who && s.q && s.why && s.src && s.wrong.length === 3 && s.wrong.every(w => w.length === 2 && w[0] !== s.right))) bad.push(i.id); return [PEN_CLOCK.length, TOUGH.length, ...bad].join(); });
+    ok(pc === '39,33', 'questions: ' + pc);
+    const run = await p.evaluate(() => { const bad = [], log = window.LOG = []; const real = G.ofScore; G.ofScore = x => { log.push(x); if (real(x) === false) bad.push('not counted ' + x.id); }; PcBoard.still = true;
+      for (const [act, items] of [['tough', TOUGH], ['clock', PEN_CLOCK]]) { ACT[act + 'Open'](); if (document.querySelectorAll(`#modal [data-act=${act}Go]`).length < 5) bad.push('groups'); log.length = 0; document.querySelector(`#modal [data-act=${act}Go]`).click(); const n = QZ.s.qs.length;
+        for (let i = 0; i < n; i++) { const q = QZ.s.qs[i], k = i ? q.ans : (q.ans + 1) % q.opts.length; ACT.qzPick({ dataset: { v: String(k) } }); if (!document.querySelector('#qzR').textContent.includes(q.why)) bad.push('why'); if (act === 'tough' && !i && !q.why.startsWith(q.item[0].steps[0].wrong.find(w => w[0] === q.opts[k])[1])) bad.push('why not'); ACT.qzNext(); }
+        const sub = act === 'tough' ? 'Managing the game' : 'Penalty clock'; if (n < 10 || log.length !== n || log.filter(x => x.ok).length !== n - 1 || log.some(x => x.mode !== act || x.subject !== sub || !items.some(i => i.id === x.id.split('.')[0]))) bad.push(act + ' reports');
+        if (G.settings.ofBest[act + ':all'].join() !== [n - 1, n].join() || !document.querySelector(`#modal [data-act=${act}Miss]`)) bad.push(act + ' best'); closeModal(); } return bad; });
+    ok(!run.length, 'trainers: ' + run);
+    // The mix: ages kept apart, no play twice, never one kind three times running, the clock always down, nothing that names the subject.
+    const mix = await p.evaluate(() => { const bad = []; for (let t = 0; t < 60; t++) for (const age of ['12U', 'HS']) { const e = mxPick(15, age), k = e.map(x => x.id.slice(3, 5)), T = mxTimes(15, 900); if (new Set(e).size !== 15) bad.push('twice'); if (k.some((x, i) => x === k[i + 1] && x === k[i + 2])) bad.push('three'); if (T.some((x, i) => x <= (T[i + 1] ?? 0)) || T[0] >= 900) bad.push('clock'); if (e.some(x => (age === 'HS' ? /12U|12 & under/ : /High school/).test(x.drill.calls[0].q))) bad.push('age'); } return [...new Set(bad)]; });
+    ok(!mix.length, 'mix: ' + mix);
+    const own = await p.evaluate(() => { LOG.length = 0; G.settings.ofMode = 'show'; ACT.mxGo({ dataset: { v: 'short' } }); const id = plan.id; ACT.mxDrop(); speedMul = 6; return [id, db.plans.length]; });
+    for (let i = 0; i < 8; i++) for (let more = true; more;) { await p.waitForFunction(() => OFQ.cur && OFQ.cur.pick == null, null, { timeout: 20000 });
+      more = await p.evaluate(i => { const c = OFQ.cur.c; if (!document.querySelector('#ofCall [data-act=ofAns]')) ACT.ofList(); if (!/Play \d of 8/.test(document.querySelector('#ofCall').textContent) || G.drill.name !== `Play ${i + 1}`) throw new Error('head'); ACT.ofAns({ dataset: { v: String(i ? c.ans : (+c.ans + 1) % c.opts.length) } }); const b = document.querySelector('#ofCall .pri'); ACT[b.dataset.act](b); return b.dataset.act === 'ofMore'; }, i); }
+    const end = await p.evaluate(([id, n]) => { const m = LOG.every(x => x.mode === 'mixed' && CALL_DRILLS.some(e => e.id === x.id.split('.')[0])), out = [plan.id === id, db.plans.length === n, m, new Set(LOG.map(x => x.id)).size === LOG.length, document.querySelector('#modal h3').textContent.includes(`${LOG.filter(x => x.ok).length} of ${LOG.length} right`)]; document.querySelector('#modal [data-act=mxSee]').click(); out.push(!/^Play /.test(G.drill.name)); animReset(); return out.join(); }, own);
+    ok(end === 'true,true,true,true,true,true', 'game over: ' + end);
+    const rec = await p.evaluate(() => { const a = OPS.all(), n = c => a.filter(x => x.id[0] === c), pl = [...new Set(LOG.map(x => x.id))]; return n('p').length === pl.length && n('p').every(x => x.n === 1) && n('t').every(x => x.s === 'manage') && n('t').length >= 10 && n('c').length === 10 && n('c').every(x => x.s === 'clock'); });
+    ok(rec, 'all three are in My progress, once');
+    await p.waitForSelector('#modal [data-act=mxSee]'); ok(await p.evaluate(id => plan.id === id, own[0]), 'back after watching one again');
+    await p.evaluate(() => { ACT.mxGo({ dataset: { v: 'short' } }); ACT.mxDrop(); }); await p.evaluate(() => animReset()); await p.waitForTimeout(50); ok(await p.evaluate(id => plan.id === id && !OFQ.run, own[0]), 'Stop leaves the game');
+    ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
+  });
+
   await test(D, '✋ Signals: a clip for each, arrows on and off, the flat figure when a clip is missing, all of them offline', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const p = await openApp(ctx, APP + '?officials');
     ok(await p.evaluate(async () => (await Promise.all(SIGNALS.map(s => fetch(sgUrl(s.id))))).every(r => r.ok)), 'a clip for every signal');
