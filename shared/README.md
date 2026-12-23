@@ -153,7 +153,21 @@ the ids to fade. `hlReceivers` and `hlPressers` find the pass target and the nea
 node hockey/build.mjs && node soccer/build.mjs && node football/build.mjs && node basketball/build.mjs && node lacrosse/build.mjs && node volleyball/build.mjs && node baseball/build.mjs
 ```
 
-CI (`hockey-tests.yml`, `soccer-tests.yml`, `football-tests.yml`, `basketball-tests.yml`, `lacrosse-tests.yml`, `volleyball-tests.yml`, `baseball-tests.yml`) runs on any change under `shared/`, and so does `old-plans-tests.yml`.
+**What CI runs.** Each sport's workflow (`hockey-tests.yml`, `soccer-tests.yml`, …) calls `planner-tests.yml`, which checks the build and the tutorial videos in under a minute, then runs only the tests the change can affect (`.github/scripts/affected.mjs`, tested by `affected.test.mjs`):
+
+| What changed | What runs |
+| --- | --- |
+| Anything in `shared/` | All seven sports, and old plans |
+| One sport's folder | That sport, and old plans for that sport |
+| One sport's folder, plus its What's new entry with `only:'<sport>'` in `menu.js` and the other apps rebuilt | The same: that sport alone |
+| Tutorial videos, README files | No browser tests (hockey runs if its list of videos changed) |
+| The test setup (`.github/`) | One Chromium job per sport |
+| Started by hand (Actions → the workflow → Run workflow) | Everything |
+
+So a release for one sport should say `only:'<sport>'` in its What's new entry; without it, every sport is tested. On `main`, each run compares with the last commit where that workflow passed, so a change whose run was cancelled or failed is still tested by the next one.
+
+`install-browser.sh` installs the test browser with a time limit (3 minutes, then 5, then 10), and tries again from Ubuntu's main server, because GitHub's own package mirror sometimes crawls. Whole jobs stop after 45 minutes (hockey 90).
+
 Both builds fail if two modules declare the same top-level name.
 
 ## vendor/three/: three.js for the 3D view

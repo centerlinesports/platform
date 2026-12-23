@@ -4,24 +4,51 @@ name: Old plans import tests
 # then opens booby-trapped drill/plan/team links in every sport (link-safety.mjs).
 on:
   pull_request:
-    paths: ['shared/**', 'hockey/**', 'soccer/**', 'football/**', 'basketball/**', 'lacrosse/**', 'baseball/**', 'volleyball/**', '.github/workflows/old-plans-tests.yml']
+    paths: ['shared/**', 'hockey/**', 'soccer/**', 'football/**', 'basketball/**', 'lacrosse/**', 'baseball/**', 'volleyball/**', '.github/scripts/**', '.github/workflows/old-plans-tests.yml']
   push:
     branches: [main]
-    paths: ['shared/**', 'hockey/**', 'soccer/**', 'football/**', 'basketball/**', 'lacrosse/**', 'baseball/**', 'volleyball/**']
+    paths: ['shared/**', 'hockey/**', 'soccer/**', 'football/**', 'basketball/**', 'lacrosse/**', 'baseball/**', 'volleyball/**', '.github/scripts/**', '.github/workflows/old-plans-tests.yml']
   workflow_dispatch:
 # A newer push to the same branch or PR cancels that branch's older run of this suite, so
 # outdated tests don't hold up the line (website publishes wait in the same one).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read # to find the last commit on main that passed
 jobs:
-  old-plans:
+  plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      jobs: ${{ steps.affected.outputs.jobs }}
+      sports: ${{ steps.affected.outputs.sports }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            /shared/planner/menu.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Which sports can this change affect?
+        id: affected
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/affected.mjs old-plans $(.github/scripts/base.sh)
+  old-plans:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
-        source: ['', '1']
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
     name: old plans (${{ matrix.browser }}${{ matrix.source && ', src modules' || '' }})
     defaults:
       run:
@@ -32,14 +59,18 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        timeout-minutes: 5
+      - name: Install ${{ matrix.browser }} (time limit, then retry)
+        run: ../../../.github/scripts/install-browser.sh ${{ matrix.browser }}
       - run: node old-plans.mjs
         env:
           BROWSER: ${{ matrix.browser }}
           SOURCE: ${{ matrix.source }}
+          SPORT: ${{ needs.plan.outputs.sports }}
       - name: Booby-trapped share links run no code (link-safety.mjs)
         if: always()
         run: node link-safety.mjs
         env:
           BROWSER: ${{ matrix.browser }}
           SOURCE: ${{ matrix.source }}
+          SPORT: ${{ needs.plan.outputs.sports }}
