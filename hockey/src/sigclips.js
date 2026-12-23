@@ -70,4 +70,4 @@ customElements.define('sg-clip',SgClip);
 export const signalClip=(s,label)=>`<sg-clip sig="${s.id}" label="${label||s.name+' signal'}"></sg-clip>`;
 // Keep every clip for offline use, quietly, once the page's service worker is running.
 export async function sgKeep(){ try{ if(!('caches' in window)||(navigator.connection&&navigator.connection.saveData)) return; await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller) return;
-  for(const id in SIG_ARROWS) if(!await caches.match(sgUrl(id))) await (await fetch(sgUrl(id))).arrayBuffer(); }catch(e){} }
+  for(const id in SIG_ARROWS){ if(!navigator.onLine) return; if(!await caches.match(sgUrl(id))) await (await fetch(sgUrl(id))).arrayBuffer(); } }catch(e){} }
