@@ -46,6 +46,8 @@ export function mdToHtml(md) {
     let m;
     if ((m = l.match(/^(#{1,6})\s+(.*)$/))) { const n = m[1].length; out.push(`<h${n} id="${slugOf(m[2])}">${inline(m[2])}</h${n}>`); i++; continue; }
     if (/^-{3,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+    // @video tutorials/create-drill  → the narrated tutorial (tools/tutorials/record.mjs): portrait iPhone cut on phones, Mac cut elsewhere
+    if ((m = l.match(/^@video\s+(\S+)\s*$/))) { const b = esc(m[1]); out.push(`<video class="tut" controls playsinline preload="metadata" poster="${b}-mac.jpg"><source src="${b}-iphone.mp4" media="(max-width: 699px)"><source src="${b}-mac.mp4"><track kind="captions" srclang="en" label="English" src="${b}-mac.vtt"></video>`); i++; continue; }
     if (/^\s*([-*]|\d+\.)\s/.test(l)) { out.push(listAt(l.match(/^\s*/)[0].length)); continue; }
     if (/^\|/.test(l) && /^\|?\s*:?-{2,}/.test(lines[i + 1] || '')) {
       const head = cells(l); i += 2; const rows = [];
@@ -88,6 +90,8 @@ ul,ol{padding-left:1.4em}li{margin:.25em 0}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
 th{background:#f1f5f9}
+video.tut{display:block;width:100%;max-width:760px;margin:10px auto 16px;border-radius:12px;background:#0b1f3a}
+@media (max-width:699px){video.tut{width:auto;max-width:100%;max-height:78vh}}
 @media print{header{display:none}main{max-width:none}}
 </style>
 </head>

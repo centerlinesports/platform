@@ -366,6 +366,10 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.21',items:()=>[
+    '🗣 Read aloud can say players by jersey number or name: ⚙︎ Settings → Playback → Players. When the notes say F1, the voice can say “number 17”, “Jake”, “F1 Jake”, “17 Jake”, or whatever your player labels show, from the roster. A player with no number or name still reads as F1.']},
+  {v:'2026.12.22.20',only:'hockey',items:()=>[
+    '🦓 The Referee and Linesman have new icons under People and on the flat rink: a helmet, a half shield and stripes, with orange armbands on the referee. Drills you already saved show them by themselves.']},
   {v:'2026.12.22.19',only:'hockey',items:()=>[
     '🫱 The release signal. After an end-zone face-off the linesman skates backward to just outside the blue line, then one arm goes out and diagonally down, the one closest to center ice. The partner sees it and backs into the neutral zone. It plays in 🧊 3D and on the flat rink, also in your own drills, and it is the 29th signal in ✋ Signals.',
     '✋ On an offside the linesman blows the whistle and points straight to the face-off spot, the way the USA Hockey officials manual shows it. Then the two linesmen set up the face-off: one takes the spot, the other brings the puck and hands it over.',

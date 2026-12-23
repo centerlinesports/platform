@@ -6,7 +6,7 @@ Draw, save, and animate hockey practice plans on an NHL or International (IIHF) 
 
 ### 🎬 Watch first: create a drill and play it
 
-A 40-second video with a voice: add a drill, place two skaters, draw a skate and a pass, then press Play. More videos are in the app under **⋯ → Help → 🎬 Video tutorials**: levels, Add to Home Screen, the tour, lines, steps, views and 3D, sounds, practice plans, stations and PDF, AI, a season plan, running practice, roster and lines, share links, the parent page, the drill exchange, sync, and backups.
+A 40-second video with a voice: add a drill, place two skaters, draw a skate and a pass, then press Play. More videos are in the app under **⋯ → Help → 🎬 Video tutorials**: levels, Add to Home Screen, the tour, lines, steps, views and 3D, sounds, finding your way around plans, practice plans, stations and PDF, AI, a season plan, running practice, roster and lines, share links, the parent page, the drill exchange, sync, and backups.
 
 @video tutorials/create-drill
 
@@ -124,6 +124,10 @@ On iPhone and an iPad held upright, the panel always slides in from **☰**.
 
 ### The panel's screens
 The panel shows one screen at a time. It opens on the practice you're working on, and the rink never moves.
+
+An 80-second video with a voice shows how the screens fit together, and it's also under **⋯ → Help → 🎬 Video tutorials**:
+
+@video tutorials/plans-panel
 
 | Screen | What's on it | How to leave it |
 |---|---|---|
@@ -289,8 +293,8 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 |---|---|---|
 | **Player** | Colored circle with a label (F1, D2, G1…) | Color shows the team. See the next section. |
 | **Coach** | Dark square labeled **CO** | A second coach is CO2, and so on. |
-| **Referee** | Black-and-white striped circle with an orange armband | Like an NHL referee. It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
-| **Linesman** | Striped circle with a white center and **L** | Linesmen wear no armband. It can skate along a line like a player. |
+| **Referee** | Head and shoulders of an official: black helmet, half shield, striped sweater and **orange armbands** | It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
+| **Linesman** | The same, with **no armbands** | It can skate along a line like a player. |
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
 | **Training** (in Gear) | Tire, stick, or bumper | Pick which in the options bar. Turn or resize it with Transform. |
@@ -531,6 +535,7 @@ Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe t
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
 - **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- **Players:** notes and captions name players the way they're drawn (F1, D2). Pick how the voice says them: **As written** (F1), **Like player labels** (whatever ⚙ Settings → Teams → Player labels shows), **Jersey number** ("number 17"), **Name** ("Jake"), **Position + name** ("F1 Jake") or **Number + name** ("17 Jake"). The number and name come from the roster player on that icon. Labels like LW or QB are swapped too; a one-letter label such as C or G is read as written, since it could be an ordinary letter. A player with no number or name keeps their label, and a label used by two players (F1 on both teams) is read as written.
 - It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
