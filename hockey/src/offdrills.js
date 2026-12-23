@@ -16,6 +16,7 @@ import { OF_CALLS4, OF_CALL_PLANS4 } from './offcalls4.js';
 import { OF_CALLS5, OF_CALL_PLANS5, OF_SHOWN5 } from './offcalls5.js';
 import { OF_CALLS6, OF_CALL_PLANS6 } from './offcalls6.js';
 import { OF_ICE, OF_ICE_IDS } from './office.js';
+import { OF_MAN, OF_MAN_PLANS } from './offmanual.js';
 import { ofLevel } from './offlevel.js';
 import { OF_SYSTEMS, OF_SYS_IDS } from './offsystems.js';
 
@@ -243,7 +244,7 @@ const OF_2011='\nThese spots come from USA Hockey’s 2011 four-official manual,
 // question gives nothing away.
 const ofRefs=(id,objs)=>!(id.startsWith('oc-ic')||id==='oc-of22')||objs.some(o=>o.type==='ref')?objs:[...objs,...(objs.some(o=>o.tag==='L2'&&o.x<40)?[oR('R1',13,20.5),oR('R2',81,64)]:[oR('R1',150,75),oR('R2',28,11)])];
 const ofEntry=([id,name,min,view,tags,notes,objs,lines,caps,calls])=>{ objs=ofRefs(id,objs); if(tags.includes('4 officials')) notes+=OF_2011; const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs.map(o=>({...o})),lines,captions:caps||{}}); if(calls){ const sh=(OF_SHOWN[id]||OF_SHOWN5[id]); d.calls=calls.map((c,i)=>sh&&!i?{...c,...(sh[0]?{show:sh[0]}:{}),...(/^(off|tag)$/.test(sh[0])?{sig:'offside'}:{}),...(sh[1]?{spot:sh[1]}:{})}:c); if(OF_ACTS[id]) d.calls[0]={...d.calls[0],act:OF_ACTS[id]}; } return {id,tags:[...tags,ofLevel(id)],starter:true,drill:normDrill(d)}; };
-export const OFFICIAL_DRILLS=[...OF_PACK,...OF_ICE,...OF_SYSTEMS].map(ofEntry);
+export const OFFICIAL_DRILLS=[...OF_PACK,...OF_ICE,...OF_MAN,...OF_SYSTEMS].map(ofEntry);
 export const CALL_DRILLS=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6].map(ofEntry);
 const ofcTrain=(id,name,k)=>{ const drills=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6].map(r=>r[0]).filter(x=>x.startsWith(k)); return {id,name,note:drills.length+' plays, shuffled and scored',train:true,drills}; };
 // Ready-made plans. train marks a call-trainer plan (shuffled, scored).
@@ -251,6 +252,9 @@ export const OFFICIAL_PLANS=[
   {id:'ofClinic',name:'Officials clinic',note:'All eight stations: warm-up to penalties',drills:['of-warmup','of-goalline','of-offside','of-faceoff','of-icing','of-noicing','of-3rush','of-penalty']},
   {id:'ofIce',name:'Skating and teamwork',note:OF_ICE_IDS.length+' drills: stops, turns, hand-offs, line changes, face-off ejections',drills:OF_ICE_IDS},
   ...[2,3,4].map(n=>({id:'ofSys'+n,name:`Working with ${n} officials`,note:OF_SYS_IDS(n).length+' drills: face-offs, rush, offside, icing, penalties, goals',drills:OF_SYS_IDS(n)})),
+  ...OF_MAN_PLANS,
   ofcTrain('ofIcing','Make the call: icing','oc-ic'),
   ofcTrain('ofOffside','Make the call: offside','oc-of'),
-  ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5,...OF_CALL_PLANS6].map(p=>ofcTrain(...p))];
+  ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5,...OF_CALL_PLANS6].map(p=>ofcTrain(...p)),
+  // Every play the Basic manual covers, from all the subjects.
+  (drills=>({id:'ofBasicCalls',name:'Make the call: Basic manual',note:drills.length+' plays, shuffled and scored',train:true,drills}))(CALL_DRILLS.filter(e=>e.tags.includes('Basic manual')).map(e=>e.id))];
