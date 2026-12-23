@@ -18,7 +18,7 @@
 import { G } from '../../shared/planner/g.js';
 import { ACT } from '../../shared/planner/actions.js';
 import { animDraw, animPause, animPlay } from '../../shared/planner/anim.js';
-import { saveSettings } from '../../shared/planner/data.js';
+import { normDrill, saveSettings } from '../../shared/planner/data.js';
 import { lineGeom } from '../../shared/planner/geometry.js';
 import { sndPlay } from '../../shared/planner/sound.js';
 import { rosterOf, stage } from '../../shared/planner/state.js';
@@ -35,35 +35,35 @@ import { signalById, sigBy } from './signals.js';
 
 /* ---------------- the plays ---------------- */
 const oeGo=(kind,step,pts,sec,delay=0,x={})=>{ const c={A:oBlu,B:oRed,L:oLin,R:oRef}[x.c]||'#111827', L=lineGeom(pts.map(([x,y])=>({x,y}))).len; return oLn(kind,step,pts,c,{delay,speed:+(L/(KIND[kind].speed*sec)).toFixed(3)}); };
-const A={c:'A'}, B={c:'B'}, LN={c:'L'}, RF={c:'R'};
+const oeA={c:'A'}, oeB={c:'B'}, oeL={c:'L'}, oeR={c:'R'}; // whose line it is (not A or B: A is a name the page uses)
 const oeOff=['Offside','Onside'], oeIce=['Arm up: possible icing','No icing'], oeNet=['Goal','No goal'], oePen=['Tripping','No penalty'];
 // One rush, two endings: the winger on the near side is in too soon, or drags a skate behind the line.
 const oeRush=off=>({objs:[oL('L1',127,5.5),oL('L2',74,79.5),oR('R',56,74),oP('G',1,'B',185.5,42.5),oP('F',1,'A',62,50),oPuck(64,50),oP('F',2,'A',off?69:58,25),oP('F',3,'A',52,66),oP('D',4,'B',116,15.5),oP('D',5,'B',116,40),oP('F',3,'B',56,38)],
-  lines:[oeGo('carry',1,[[62,50],[92,50],[126,48],[156,46],[178,40]],5.3,0,A),oeGo('skate',1,[[off?69:58,25],[100,24],[130,23],[172,28]],off?4.95:5.3,0,A),oeGo('skate',1,[[52,66],[100,66],[160,60]],5.3,0,A),
-    oeGo('back',1,[[116,15.5],[133,15.5],[146,20]],5.3,.2,B),oeGo('back',1,[[116,40],[136,40],[158,42],[176,43]],5.2,0,B),oeGo('skate',1,[[56,38],[110,37],[150,38]],5.2,.1,B),
-    oeGo('back',1,[[127,5.5],[123.6,5.5]],1.6,3.6,LN),oeGo('skate',1,[[74,79.5],[112,79.5]],4,.4,LN),oeGo('skate',1,[[56,74],[130,75]],5,.2,RF)]});
+  lines:[oeGo('carry',1,[[62,50],[92,50],[126,48],[156,46],[178,40]],5.3,0,oeA),oeGo('skate',1,[[off?69:58,25],[100,24],[130,23],[172,28]],off?4.95:5.3,0,oeA),oeGo('skate',1,[[52,66],[100,66],[160,60]],5.3,0,oeA),
+    oeGo('back',1,[[116,15.5],[133,15.5],[146,20]],5.3,.2,oeB),oeGo('back',1,[[116,40],[136,40],[158,42],[176,43]],5.2,0,oeB),oeGo('skate',1,[[56,38],[110,37],[150,38]],5.2,.1,oeB),
+    oeGo('back',1,[[127,5.5],[123.6,5.5]],1.6,3.6,oeL),oeGo('skate',1,[[74,79.5],[112,79.5]],4,.4,oeL),oeGo('skate',1,[[56,74],[130,75]],5,.2,oeR)]});
 // The back linesman judges where the puck left the stick: before the red line it can be icing.
 const oeDump=ice=>{ const x=ice?93:101; return {objs:[oL('L1',127,5.5),oL('L2',62,79.5),oR('R',58,14),oP('G',1,'B',185.5,42.5),oP('D',4,'A',52,46),oPuck(54,46),oP('F',2,'A',62,66),oP('F',3,'A',70,24),oP('F',1,'B',74,40),oP('F',2,'B',80,62),oP('D',4,'B',120,30),oP('D',5,'B',118,56)],
-  lines:[oeGo('carry',1,[[52,46],[74,50],[x,52]],ice?2.35:2.75,0,A),oeGo('skate',1,[[74,40],[84,46],[x-2,48.5]],ice?2.3:2.7,0,B),oeGo('skate',1,[[62,66],[84,66],[x+2,65]],ice?2.35:2.75,0,A),oeGo('skate',1,[[80,62],[88,62],[x+3,60]],ice?2.3:2.7,0,B),
-    oeGo('skate',1,[[70,24],[96,22]],2.4,0,A),oeGo('back',1,[[120,30],[134,30]],2.3,0,B),oeGo('back',1,[[118,56],[132,55]],2.3,0,B),oeGo('skate',1,[[62,79.5],[84,79.5]],2.3,0,LN),oeGo('skate',1,[[58,14],[80,13]],2.3,0,RF),
-    oeGo('shot',2,[[x+2,52],[150,62],[194,70]],2.6),oeGo('skate',2,[[x,52],[x+4,51]],1.4,.4,A),oeGo('skate',2,[[x+2,65],[128,66]],2.6,0,A),oeGo('back',2,[[134,30],[156,40]],2.5,0,B),oeGo('back',2,[[132,55],[150,54]],2.5,0,B),oeGo('skate',2,[[84,79.5],[108,79.5]],2.6,0,LN),oeGo('skate',2,[[127,5.5],[164,8]],2.5,0,LN),oeGo('skate',2,[[80,13],[108,14]],2.6,0,RF)]}; };
+  lines:[oeGo('carry',1,[[52,46],[74,50],[x,52]],ice?2.35:2.75,0,oeA),oeGo('skate',1,[[74,40],[84,46],[x-2,48.5]],ice?2.3:2.7,0,oeB),oeGo('skate',1,[[62,66],[84,66],[x+2,65]],ice?2.35:2.75,0,oeA),oeGo('skate',1,[[80,62],[88,62],[x+3,60]],ice?2.3:2.7,0,oeB),
+    oeGo('skate',1,[[70,24],[96,22]],2.4,0,oeA),oeGo('back',1,[[120,30],[134,30]],2.3,0,oeB),oeGo('back',1,[[118,56],[132,55]],2.3,0,oeB),oeGo('skate',1,[[62,79.5],[84,79.5]],2.3,0,oeL),oeGo('skate',1,[[58,14],[80,13]],2.3,0,oeR),
+    oeGo('shot',2,[[x+2,52],[150,62],[194,70]],2.6),oeGo('skate',2,[[x,52],[x+4,51]],1.4,.4,oeA),oeGo('skate',2,[[x+2,65],[128,66]],2.6,0,oeA),oeGo('back',2,[[134,30],[156,40]],2.5,0,oeB),oeGo('back',2,[[132,55],[150,54]],2.5,0,oeB),oeGo('skate',2,[[84,79.5],[108,79.5]],2.6,0,oeL),oeGo('skate',2,[[127,5.5],[164,8]],2.5,0,oeL),oeGo('skate',2,[[80,13],[108,14]],2.6,0,oeR)]}; };
 // A shot, a rebound and a pile in front. The puck slides in, or stops on the line.
 const oeNetPlay=goal=>({objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('G',1,'B',184.6,43.6),oP('F',1,'A',150,64),oPuck(152,63),oP('F',2,'A',172,30),oP('F',3,'A',168,46),oP('D',4,'B',178,31),oP('D',5,'B',175,49),oP('F',3,'B',158,58)],
-  lines:[oeGo('carry',1,[[150,64],[160,60],[166,55]],1.3,0,A),oeGo('skate',1,[[172,30],[179.5,34],[183,37.2]],1.5,0,A),oeGo('skate',1,[[178,31],[182.5,31.5],[186,34]],1.5,.1,B),oeGo('skate',1,[[168,46],[176,43.5]],1.3,0,A),oeGo('back',1,[[175,49],[179,47.5]],1.2,0,B),oeGo('skate',1,[[158,58],[163,56]],1.2,.1,B),
-    oeGo('shot',2,[[167.6,54],[183.6,43.6]],.75),oeGo('skate',2,[[176,43.5],[180.5,41.4]],.7,0,A),
-    oeGo('pass',3,[[183.6,43.6],[goal?191.2:188.75,40.9]],goal?.42:.3,.55),oeGo('skate',3,[[183,37.2],[184.4,38.6]],1,0,A),oeGo('skate',3,[[186,34],[186.6,36]],1,0,B),oeGo('back',3,[[184.6,43.6],[186.4,42.4]],.9,.1,B),oeGo('skate',3,[[180.5,41.4],[182.6,41.2]],.9,0,A)]});
+  lines:[oeGo('carry',1,[[150,64],[160,60],[166,55]],1.3,0,oeA),oeGo('skate',1,[[172,30],[179.5,34],[183,37.2]],1.5,0,oeA),oeGo('skate',1,[[178,31],[182.5,31.5],[186,34]],1.5,.1,oeB),oeGo('skate',1,[[168,46],[176,43.5]],1.3,0,oeA),oeGo('back',1,[[175,49],[179,47.5]],1.2,0,oeB),oeGo('skate',1,[[158,58],[163,56]],1.2,.1,oeB),
+    oeGo('shot',2,[[167.6,54],[183.6,43.6]],.75),oeGo('skate',2,[[176,43.5],[180.5,41.4]],.7,0,oeA),
+    oeGo('pass',3,[[183.6,43.6],[goal?191.2:188.75,40.9]],goal?.42:.3,.55),oeGo('skate',3,[[183,37.2],[184.4,38.6]],1,0,oeA),oeGo('skate',3,[[186,34],[186.6,36]],1,0,oeB),oeGo('back',3,[[184.6,43.6],[186.4,42.4]],.9,.1,oeB),oeGo('skate',3,[[180.5,41.4],[182.6,41.2]],.9,0,oeA)]});
 const oeTrip={objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('G',1,'B',185,42.5),oP('F',1,'A',148,66),oPuck(150,66),oP('F',2,'A',178,22),oP('F',3,'A',150,30),oP('D',4,'B',141,68),oP('D',5,'B',182,30),oP('F',3,'B',160,28)],
-  lines:[oeGo('carry',1,[[148,66],[158,60],[166,50],[169,43]],1.7,0,A),oeGo('skate',1,[[141,68],[154,63.5],[163,54],[166.4,46.6]],1.72,0,B),oeGo('skate',1,[[178,22],[175,27],[171.5,31.5]],1.7,0,A),oeGo('skate',1,[[182,30],[179,34],[177.5,36.5]],1.6,0,B),oeGo('skate',1,[[160,28],[164,33]],1.5,.1,B),oeGo('skate',1,[[150,30],[154,40]],1.6,0,A),
-    oeGo('skate',2,[[169,43],[171.5,37],[172.6,34]],.95,0,A),oeGo('pass',2,[[169.6,41.1],[176,31.5],[181,27]],1.3),oeGo('skate',2,[[166.4,46.6],[168.5,43],[170,41]],1,0,B),oeGo('skate',2,[[177.5,36.5],[180,30],[181,27.5]],1.4,.2,B),oeGo('skate',2,[[171.5,31.5],[169,28]],1.3,.2,A),oeGo('skate',2,[[164,33],[166,30]],1.2,.2,B)]};
-const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig)=>({id,tags:[...tags,'Make the call','Official’s eyes'],drill:{name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...(/^(Offside|Goal|Tripping)/.test(opts[ans])?{stop:true}:{})}]}});
-const W_LINE='Watch the skates and the puck at the blue line.', W_RED='Where is the puck when it leaves the stick, before the red line or past it?', W_NET='Find the puck. Did all of it cross the goal line?';
+  lines:[oeGo('carry',1,[[148,66],[158,60],[166,50],[169,43]],1.7,0,oeA),oeGo('skate',1,[[141,68],[154,63.5],[163,54],[166.4,46.6]],1.72,0,oeB),oeGo('skate',1,[[178,22],[175,27],[171.5,31.5]],1.7,0,oeA),oeGo('skate',1,[[182,30],[179,34],[177.5,36.5]],1.6,0,oeB),oeGo('skate',1,[[160,28],[164,33]],1.5,.1,oeB),oeGo('skate',1,[[150,30],[154,40]],1.6,0,oeA),
+    oeGo('skate',2,[[169,43],[171.5,37],[172.6,34]],.95,0,oeA),oeGo('pass',2,[[169.6,41.1],[176,31.5],[181,27]],1.3),oeGo('skate',2,[[166.4,46.6],[168.5,43],[170,41]],1,0,oeB),oeGo('skate',2,[[177.5,36.5],[180,30],[181,27.5]],1.4,.2,oeB),oeGo('skate',2,[[171.5,31.5],[169,28]],1.3,.2,oeA),oeGo('skate',2,[[164,33],[166,30]],1.2,.2,oeB)]};
+const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig)=>({id,tags:[...tags,'Make the call','Official’s eyes'],starter:true,drill:normDrill({name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...(/^(Offside|Goal|Tripping)/.test(opts[ans])?{stop:true}:{})}]})});
+const oeW1='Watch the skates and the puck at the blue line.', oeW2='Where is the puck when it leaves the stick, before the red line or past it?', oeW3='Find the puck. Did all of it cross the goal line?';
 export const EYE_PLAYS=[
-  oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:W_LINE},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there (Rule 630(a)).','offside'),
-  oeD('oe-2','Rush over the line 2',oeRush(false),{as:'L1',k:'line',focus:[126,33],up:58,watch:W_LINE},['Offside'],'Offside or onside?',oeOff,1,'The near winger was still behind the blue line when the puck crossed it (Rule 630(a)).','washout'),
-  oeD('oe-3','Long shot down the ice 1',oeDump(true),{as:'L2',k:'shot',focus:[99,55],up:50,watch:W_RED,sign:'Arm up'},['Icing'],'Can it be icing?',oeIce,0,'It left the stick on Blue’s side of the red line, so it can be icing. Call “Icing!” and put the arm up. The front linesman takes it from there (Rule 624(a)).','delayed'),
-  oeD('oe-4','Long shot down the ice 2',oeDump(false),{as:'L2',k:'shot',focus:[99,55],up:50,watch:W_RED},['Icing'],'Can it be icing?',oeIce,1,'Blue had the red line before the puck left the stick, so it was never icing and the arm stays down (Rule 624, Note).','washout'),
-  oeD('oe-5','Pile in front of the net 1',oeNetPlay(true),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:W_NET},['Goals'],'Goal or no goal?',oeNet,0,'All of the puck crossed the goal line, between the posts (Rule 617(a)).','goal'),
-  oeD('oe-6','Pile in front of the net 2',oeNetPlay(false),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:W_NET},['Goals'],'Goal or no goal?',oeNet,1,'The puck stopped on the goal line. All of it has to be across (Rule 617(a)).','washout'),
+  oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there (Rule 630(a)).','offside'),
+  oeD('oe-2','Rush over the line 2',oeRush(false),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,1,'The near winger was still behind the blue line when the puck crossed it (Rule 630(a)).','washout'),
+  oeD('oe-3','Long shot down the ice 1',oeDump(true),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2,sign:'Arm up'},['Icing'],'Can it be icing?',oeIce,0,'It left the stick on Blue’s side of the red line, so it can be icing. Call “Icing!” and put the arm up. The front linesman takes it from there (Rule 624(a)).','delayed'),
+  oeD('oe-4','Long shot down the ice 2',oeDump(false),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2},['Icing'],'Can it be icing?',oeIce,1,'Blue had the red line before the puck left the stick, so it was never icing and the arm stays down (Rule 624, Note).','washout'),
+  oeD('oe-5','Pile in front of the net 1',oeNetPlay(true),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,0,'All of the puck crossed the goal line, between the posts (Rule 617(a)).','goal'),
+  oeD('oe-6','Pile in front of the net 2',oeNetPlay(false),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,1,'The puck stopped on the goal line. All of it has to be across (Rule 617(a)).','washout'),
   oeD('oe-7','Cutting to the middle',oeTrip,{as:'R',k:[2,.12],focus:[170,42],up:26,watch:'Watch the sticks and skates behind the puck.',fall:{who:'A1',by:'B4',step:2,at:.06}},['Penalties'],'Penalty or play on?',oePen,0,'{B4} put the stick in front of the skates from behind and took {A1} down (Rule 639).','tripping')];
 
 CALL_DRILLS.push(...EYE_PLAYS); // before officials.js lists them
