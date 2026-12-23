@@ -8,7 +8,7 @@ export default {
     await skipSplash(t);
     const open = async name => { await openDrawer(t); await t.tap(`#drillList .ditem:has-text("${name}")`, { after: 0.5 }); if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await closeDrawer(t); };
     const plan = async id => { await openBar(t); await t.tap('#drawer [data-act=newPlanMenu]', { after: 0.6 }); await showPlan(t, id); await t.tap(`#modal [data-act=ofPlan][data-v=${id}]`, { after: 0.6 }); if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await closeDrawer(t); };
-    await t.say('Where do you go when the play heads up the ice? Tap plus New plan, then Working with 2 officials.');
+    await t.say('Where do you go when the play heads up the ice? Tap plus New plan, then 2 officials.');
     await plan('ofSys2');
     await open('2 officials: following the rush');
     await t.say('With two officials, the front one makes the line call, then goes deep. The back one takes over the blue line.');
