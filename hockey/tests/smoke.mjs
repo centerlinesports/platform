@@ -1532,6 +1532,31 @@ for (const dev of DEVICES) {
     ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
   });
 
+  await test(D, '🦓 The officiating cards: every window opens from its card, the way back, Continue, and the switch next to the plays', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, serviceWorkers: 'block' }); const p = await openApp(ctx, APP + '?officials');
+    const show = () => p.evaluate(() => { closeModal(); sideGo('plans'); document.querySelector('#drawer').classList.add('open'); renderDrawer(); });
+    await show(); ok(await p.locator('#ofBar .ohc:visible').count() === 4 && !await p.locator('#ofBar .ohgo').count() && !await p.locator('#ofModeBox:visible').count(), 'four cards, nothing to continue, no switch');
+    // Every window behind Learn and Game day opens, and Back returns to its card.
+    for (const [card, acts] of [['learn', ['ofSignals', 'rqOpen', 'toughOpen', 'clockOpen']], ['game', ['pgOpen', 'pgOpen][data-v=post', 'glOpen']]]) for (const a of acts) {
+      await show(); await p.click(`#ofBar [data-act=ohCard][data-v=${card}]`); const name = (await p.textContent(`#modal [data-act=${a}] b`)).replace('After the game', 'After-the-game'); await p.click(`#modal [data-act=${a}]`);
+      ok((await p.textContent('#modal h3')).includes(name), a + ' opens'); ok(await p.evaluate(() => { const m = document.querySelector('.mcard'); return m.scrollWidth <= m.clientWidth; }), a + ' fits a small phone'); await p.click('#modal [data-act=ohCard]'); ok(await p.locator(`#modal .pp[data-card=${card}]`).count() === 1, a + ' goes back'); }
+    await show(); await p.click('#ofBar [data-act=opOpen]'); ok(/My progress/.test(await p.textContent('#modal h3')), 'My progress opens');
+    // Make the call has every set of plays once, and the switch there changes the mode without starting anything.
+    await show(); await p.click('#ofBar [data-v=call]');
+    ok(await p.evaluate(() => { const v = [...document.querySelectorAll('#modal [data-act=ofTrain]')].map(b => b.dataset.v), all = OFFICIAL_PLANS.filter(t => t.train).map(t => t.id); return v.length === all.length && all.every(id => v.includes(id)); }), 'every subject has one button');
+    await p.click('#modal [data-act=ohMode][data-v=show]'); ok(await p.evaluate(() => ofShowOn() && !G.A && !OFQ.run && document.querySelector('#modal .pp[data-card=call]')), 'show me'); await p.click('#modal [data-act=ohMode][data-v=ask]');
+    await p.click('#modal [data-act=ofTrain][data-v=ofOffside]'); ok(await p.evaluate(() => plan.ofTrain === 'ofOffside' && !!OFQ.run), 'offside starts');
+    await p.evaluate(() => { animReset(); OFQ.run = null; document.querySelector('#drawer').classList.add('open'); sideGo('plan'); }); ok(await p.locator('#ofModeBox [data-act=ofMode]:visible').count() === 2 && !await p.locator('#ofBar:visible').count(), 'the switch is above the plays, the cards are not');
+    // Continue: the last thing used, kept after a reload, with a name that matches; damaged settings show nothing.
+    await show(); ok(await p.textContent('#ofBar .ohgo') === '▶Continue: Offside', 'continue offside');
+    await p.evaluate(() => ACT.rqGo({ dataset: { v: '2' } })); await p.evaluate(() => saveNow()); await p.reload(); await p.waitForFunction(() => typeof plan !== 'undefined' && plan); await p.evaluate(() => document.querySelector('#splash')?.remove());
+    await show(); ok(await p.textContent('#ofBar .ohgo') === '▶Continue: Rulebook quiz: ' + await p.evaluate(() => OF_QUIZ[2][0]), 'kept after a reload'); await p.click('#ofBar .ohgo'); ok(await p.locator('#modal [data-act=qzPick]').count() > 1, 'the quiz starts');
+    const odd = await p.evaluate(() => [{ act: 'constructor', v: '' }, { act: 'wipe' }, { act: 'rqGo', v: '99' }, { act: 'ofTrain', v: '<b>' }, 'x', null, { act: 'opGo', v: 'icing', k: 'play' }].map(c => { G.settings.ofCont = c; renderDrawer(); return document.querySelectorAll('#ofBar .ohgo').length; }).join('')); ok(odd === '0000001', 'odd settings: ' + odd);
+    // My progress says what to work on.
+    ok(await p.evaluate(() => { G.ofScore({ mode: 'mixed', id: 'oc-ic1', ok: false }); renderDrawer(); return document.querySelector('#ofBar [data-act=opOpen] small').textContent === 'Work on: Icing'; }), 'what to work on');
+    ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
+  });
+
   await test(D, '📈 My progress and 📓 Game log: answers count by subject, missed plays come back, games are kept, both go into backups and sync', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }); const p = await openApp(ctx, APP + '?officials');
     ok(await p.evaluate(() => [...opAll().values()].every(x => ofSubjName(x.subj)) && [...opAll().values()].filter(x => x.kind === 'play').every(x => x.id.includes('#') || ofPlayId({ q: x.q, why: x.why }) === x.ref)), 'every question has a subject, every play is recognized in a plan');

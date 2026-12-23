@@ -362,7 +362,7 @@ const G = {};
 // The field drawing is in markup.js and the soccer-only controls are in ui.js.
 
 /* ================= sport pack: soccer ================= */
-const APP_VERSION='2026.12.22.35';
+const APP_VERSION='2026.12.23.3';
 // id names the saved data (IndexedDB 'soccerPlanner', localStorage 'soccerPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // Field: 105 × 68 m pitch drawn 200 units long (MU units per metre).
@@ -3626,6 +3626,13 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.23.3',items:()=>[
+    '▶️ ⚙︎ Settings → Playback is shorter: Lines and highlight, 3D view, Sounds and Read aloud are one line each, with what is picked beside the name. Tap one to open it.',
+    '🔊 In Sounds, tap Listen to each sound for the numbered list. ▶︎ Hear them all shows the name of each sound as it plays.',
+    'Settings no longer scrolls sideways in Safari on iPhone, iPad and Mac.']},
+  {v:'2026.12.23.2',only:'hockey',items:()=>[
+    '🦓 Hockey Officiating is easier to find your way around: four color cards at the top of ☰ Plans, 🙋 Make the call, 📖 Learn, 🏒 Game day and 📈 My progress. Tap one to see what is in it.',
+    '▶ Continue, above the cards, opens what you used last again. The switch to 👁 Show me the call is now with the plays.']},
   {v:'2026.12.23.1',only:'hockey',items:()=>[
     '🦓 Hockey Officiating has Official’s eyes: 29 plays in 3D from where the official stands, with players in your way and 5, 3 or 2 seconds to make the call. Then a slow replay from above shows what happened.',
     '⏱ In the offside plays the whistle blows and everyone stops the moment the puck is in, so call it before it gets to the line.']},
