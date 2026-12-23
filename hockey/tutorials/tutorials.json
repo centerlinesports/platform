@@ -179,7 +179,7 @@
      "poster": "views-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 32
+     "seconds": 36
     }
    }
   },
@@ -204,7 +204,7 @@
      "poster": "sounds-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 29
+     "seconds": 34
     }
    }
   },
@@ -546,7 +546,7 @@
      "poster": "advanced-iphone.jpg",
      "w": 640,
      "h": 1596,
-     "seconds": 100
+     "seconds": 101
     },
     "mac": {
      "mp4": "advanced-mac.mp4",
