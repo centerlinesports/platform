@@ -54,10 +54,14 @@ cats=[
 ('Record your own voice','Up to 2 minutes a drill. It plays in place of the device voice. The recording stays on that device.',C),
 ('Works offline','Uses the voices already on your device, with no key and no cost.',C),
 ]),
-('Drill sounds','In hockey, soccer and football.',[
+('Drill sounds','In every sport.',[
 ('Hockey','Whistles, skating, passes, wrist, snap and slap shots, posts, saves and the goal horn.',C+H),
-('Soccer','Whistle, kicks, traps, dribble touches, saves, the post and the net.',C+S('Soccer')),
-('Football','“Set… hut!”, throws, catches, pads, kicks and the whistle.',C+S('Football')),
+('Soccer','Whistle, passes, headers, shots, traps, dribble touches, saves, the post, the net and a cheering crowd.',C+S('Soccer')),
+('Football','“Set… hut!”, throws, catches, running steps, pads, tackles, kicks and the whistle.',C+S('Football')),
+('Basketball','Dribbles, passes, the swish, rim or backboard, sneaker squeaks and the buzzer.',C+S('Basketball')),
+('Lacrosse','Cradles, passes, scoops, stick checks, shots, saves, the post and the net.',C+S('Lacrosse')),
+('Baseball and softball','“Play ball!”, metal or wood bat, glove pops, grounders, slides, “Safe!” and “Out!”.',C+S('Baseball')),
+('Volleyball','Serve, bump, set, spike, block, floor or sand, and sneaker squeaks.',C+S('Volleyball')),
 ('Volume and groups','Set the volume, turn groups on or off, and listen to every sound.',C),
 ('Pick a line’s sound','Choose the start and end sound by hand.',P),
 ]),
