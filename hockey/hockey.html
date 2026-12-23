@@ -628,6 +628,270 @@ function normReview(r){ if(!r||typeof r!=='object') return null; const dr={};
 function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,roster:{A:[],B:[],...(s.roster||{})},teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
 function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(G.settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 
+/* ---------- hockey/src/drillkit.js ---------- */
+// The short names hockey's starter drills are written with (drills.js, drillsgames.js, drillsskills.js).
+// O object, P player, G goalie, L line, Arc points around a circle.
+// The rink and the rules for lines are explained at the top of drills.js.
+const pkO=(type,x,y,extra={})=>({type,x,y,...extra});
+const pkP=(role,num,team,x,y)=>pkO('player',x,y,{role,num,team});
+const pkG=(team='B',x=185.5)=>pkP('G',1,team,x,42.5);
+const pkL=(kind,pts,step,color='#111827',extra={})=>({kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x,y})),...extra});
+const pkBlu='#2563eb', pkRed='#dc2626', pkGrn='#16a34a', pkOrg='#ea580c';
+// Points around a circle, for figure-8s and crossovers (start angle a0, sweep in degrees).
+const pkArc=(cx,cy,r,a0,sweep,n=8)=>Array.from({length:n+1},(_,i)=>{ const a=(a0+sweep*i/n)*Math.PI/180; return [Math.round((cx+r*Math.cos(a))*10)/10,Math.round((cy+r*Math.sin(a))*10)/10]; });
+
+/* ---------- hockey/src/drillsgames.js ---------- */
+// Hockey starter drills: small-area games (ids pk-g-*). Same format and rules as drills.js.
+// The games are our own versions of common rink games. Cross-ice games turn the big nets off
+// (nets:false) and put small ones by the side boards.
+
+const pkMini=(x,top)=>pkO('net',x,top?8:77,{rot:top?90:-90,scale:.8});
+
+// [id, name, minutes, view, tags, notes, objects, lines, extra drill fields]
+const PACK_GAMES=[
+  ['pk-g-rings','Knockout in the circle',6,'zone',['Small-area games','Puck control','Fun','Warm-up','U8','U10'],
+    'Everyone has a puck and stays inside the circle.\nProtect your own puck and poke the others out.\nPuck knocked out: get it, do five quick toe taps, come back in.\nHead up, and put your body between your puck and the crowd.\nOne group per circle, 45-second rounds.',
+    [pkP('F',1,'A',163,13),pkO('puck',165,13),pkP('F',2,'A',178,17),pkO('puck',178,19),pkP('F',3,'A',173,30),pkO('puck',171,30),pkP('F',4,'A',159,25),pkO('puck',159,23)],
+    [pkL('carry',[[163,13],[170,11],[176,15]],1,pkBlu),pkL('carry',[[178,17],[180,24],[176,29]],1,pkGrn),pkL('carry',[[173,30],[166,30],[161,25]],1,pkOrg),pkL('carry',[[159,25],[158,18],[163,14]],1,pkRed),
+     pkL('pass',[[161,24],[142,34]],2),pkL('skate',[[161,25],[145,33]],2,pkOrg,{delay:.4}),pkL('carry',[[163,14],[164,20],[168,24]],2,pkRed),pkL('carry',[[176,15],[172,18],[171,16]],2,pkBlu),pkL('carry',[[176,29],[172,28],[176,23]],2,pkGrn)]],
+
+  ['pk-g-gates','2-on-2 through the gates',8,'zone',['Small-area games','Puck control','Passing','Fun','U8','U10'],
+    'Four cone gates, no nets and no goalies.\nCarry the puck through any gate to score a point.\nYou can’t score twice in a row at the same gate, so look up and find an open one.\nPass when a gate is blocked. 45-second shifts.',
+    [pkP('F',1,'A',156,30),pkO('puck',154,29),pkP('F',2,'A',162,54),pkP('F',1,'B',160,40),pkP('F',2,'B',174,36),
+     ...[[142,14],[142,22],[142,63],[142,71],[172,12],[172,20],[172,65],[172,73]].map(([x,y])=>pkO('cone',x,y))],
+    [pkL('carry',[[156,30],[149,20],[136,18]],1,pkBlu),pkL('skate',[[160,40],[153,30],[146,25]],1,pkRed),pkL('skate',[[162,54],[152,50]],1,pkGrn),pkL('skate',[[174,36],[164,45]],1,pkRed),
+     pkL('pass',[[134,18],[151,49]],2),pkL('skate',[[146,25],[142,34]],2,pkRed),pkL('skate',[[136,18],[133,34]],2,pkBlu),
+     pkL('carry',[[152,50],[149,62],[135,67]],3,pkGrn),pkL('skate',[[164,45],[154,58]],3,pkRed)],{nets:false}],
+
+  ['pk-g-mini1v1','1-on-1 to small nets',8,'zone',['Small-area games','Battles','Puck control','Shooting','U8','U10','U12'],
+    'Two games side by side, one small net at each end.\nBeat your player with a change of speed, then shoot along the ice.\nLose the puck and you are the defender right away.\n30-second shifts. Next pair jumps in on the whistle.',
+    [pkP('F',1,'A',142,28),pkO('puck',142,30),pkP('F',1,'B',142,48),pkP('F',2,'B',174,56),pkO('puck',174,54),pkP('F',2,'A',174,37),
+     pkMini(142,1),pkMini(142,0),pkMini(172,1),pkMini(172,0),...[14,28,42.5,57,71].map(y=>pkO('cone',158,y))],
+    [pkL('carry',[[142,28],[137,38],[142,47]],1,pkBlu),pkL('back',[[142,48],[140,57]],1,pkRed),pkL('carry',[[174,56],[180,46],[174,37]],1,pkRed),pkL('back',[[174,37],[176,27]],1,pkBlu),
+     pkL('carry',[[142,47],[150,55],[149,63]],2,pkBlu),pkL('skate',[[140,57],[145,63]],2,pkRed),pkL('carry',[[174,37],[166,30],[167,22]],2,pkRed),pkL('skate',[[176,27],[171,22]],2,pkBlu),
+     pkL('shot',[[149,65],[143,75.5]],3),pkL('shot',[[167,20],[171.5,9.5]],3)],{nets:false}],
+
+  ['pk-g-numbers','Call the number',10,'zone',['Small-area games','Battles','Fun','Shooting','U8','U10','U12','U14'],
+    'Two teams line up on the blue line by opposite boards.\nCoach puts a puck in and calls a number: “One!” is 1-on-1, “Two!” is 2-on-2.\nWhoever gets there first attacks, the other side defends.\nPlay until a goal, a save that is held, or 20 seconds.\nMix the numbers: “Two and one!” gives a 2-on-1.',
+    [pkP('F',1,'A',131,23),pkP('F',2,'A',131,16),pkP('F',3,'A',131,9),pkP('F',1,'B',131,62),pkP('F',2,'B',131,69),pkP('F',3,'B',131,76),pkO('coach',129,42.5,{num:1}),pkO('puck',131.5,42.5),pkO('pucks',126.5,37),pkG()],
+    [pkL('pass',[[131.5,42.5],[162,42]],1,pkOrg),pkL('skate',[[131,23],[148,30],[160,40]],1,pkBlu),pkL('skate',[[131,62],[147,56],[156,47]],1,pkRed,{speed:.9}),
+     pkL('carry',[[160,40],[170,30],[178,33]],2,pkBlu),pkL('skate',[[156,47],[168,40],[175,38]],2,pkRed),
+     pkL('shot',[[179,34],[188.5,41]],3)]],
+
+  ['pk-g-jokers','2-on-2 with jokers',10,'zone',['Small-area games','Passing','Puck control','U10','U12','U14','U16+','Adult'],
+    'Cross-ice 2-on-2, plus two jokers on the sides (green).\nJokers always play for the team with the puck, so it is really 4-on-2.\nJokers stay on their side, can’t be checked, and have two seconds to pass.\nUse a joker, then get open: give and go.\nChange the jokers every shift.',
+    [pkP('F',1,'A',151,27),pkO('puck',150,29),pkP('F',2,'A',168,36),pkP('F',1,'B',152,42),pkP('F',2,'B',168,52),{...pkP('F',8,'A',133,44),color:pkGrn},{...pkP('F',9,'A',184,42),color:pkGrn},pkMini(159,1),pkMini(159,0)],
+    [pkL('carry',[[151,27],[147,34]],1,pkBlu),pkL('skate',[[152,42],[150,39]],1,pkRed),
+     pkL('pass',[[146,36],[134,43]],2),pkL('skate',[[147,34],[143,46],[147,58]],2,pkBlu),pkL('skate',[[150,39],[151,48]],2,pkRed),pkL('skate',[[168,36],[174,58]],2,pkBlu),pkL('skate',[[168,52],[170,59]],2,pkRed),
+     pkL('pass',[[134,43],[147,57]],3,pkGrn),
+     pkL('shot',[[147,58],[158,75.5]],4)],{nets:false}],
+
+  ['pk-g-2on1','Non-stop 2-on-1',12,'zone',['Small-area games','Rushes','Passing','U10','U12','U14','U16+','Adult'],
+    'Cross-ice 2-on-1 that never stops.\nTwo attack one. When the play ends, the defender joins a new teammate and they attack the other way.\nOne of the first attackers stays to defend; the other leaves.\nCarrier: make the defender choose, then pass or shoot.\nDefender: stay in the middle and take away the pass.',
+    [pkP('F',1,'A',150,26),pkO('puck',150,28),pkP('F',2,'A',170,28),pkP('F',1,'B',160,46),pkP('F',2,'B',145,73),pkO('puck',146,71),pkP('F',3,'A',174,11),pkO('pucks',137,76),pkMini(160,1),pkMini(160,0)],
+    [pkL('carry',[[150,26],[149,46]],1,pkBlu),pkL('skate',[[170,28],[172,50]],1,pkGrn),pkL('back',[[160,46],[160,60]],1,pkRed),
+     pkL('pass',[[149,48],[172,51]],2),pkL('skate',[[160,60],[165,60]],2,pkRed),
+     pkL('shot',[[172,52],[161.5,75.5]],3),
+     pkL('carry',[[145,73],[146,42]],4,pkRed),pkL('skate',[[165,60],[172,36]],4,pkRed),pkL('skate',[[149,46],[152,30],[160,24]],4,pkBlu,{speed:1.2}),
+     pkL('pass',[[146,40],[172,34]],5),pkL('skate',[[160,24],[164,24]],5,pkBlu),
+     pkL('shot',[[172,34],[161,9.5]],6)],{nets:false}],
+
+  ['pk-g-fivepass','Five-pass keep-away',8,'zone',['Small-area games','Passing','Puck control','U10','U12','U14','U16+','Adult'],
+    '3-on-3 in one end, no nets.\nFive passes in a row is a point. Everyone counts out loud.\nMove as soon as you pass, and give the carrier two choices.\nDefenders: sticks in the passing lanes, one player pressures the puck.\nToo easy? Play in half the zone, or allow only two seconds with the puck.',
+    [pkP('F',1,'A',143,20),pkO('puck',145,20),pkP('F',2,'A',167,22),pkP('F',3,'A',155,62),pkP('F',1,'B',151,33),pkP('F',2,'B',168,38),pkP('F',3,'B',163,52)],
+    [pkL('pass',[[145,20],[166,22]],1),pkL('skate',[[143,20],[137,38]],1,pkBlu),pkL('skate',[[151,33],[149,25]],1,pkRed),
+     pkL('pass',[[166,22],[138,38]],2),pkL('skate',[[168,38],[166,28]],2,pkRed),pkL('skate',[[155,62],[150,60]],2,pkBlu),
+     pkL('pass',[[138,38],[150,59]],3),pkL('skate',[[149,25],[143,36]],3,pkRed),pkL('skate',[[167,22],[177,30],[176,50]],3,pkBlu),
+     pkL('carry',[[150,60],[156,70],[166,72]],4,pkBlu),pkL('skate',[[163,52],[158,62]],4,pkRed),
+     pkL('pass',[[168,72],[176,52]],5)],{nets:false}],
+
+  ['pk-g-clear','2-on-2, clear it first',10,'zone',['Small-area games','Battles','Shooting','D-zone','U12','U14','U16+','Adult'],
+    'Both teams shoot on the same net.\nWin the puck and you must carry or pass it past the cones before you can attack.\nDefending team: pressure right away, don’t let them clear it.\nGoalie: play the rebound to either side to keep the game going.\n40-second shifts.',
+    [pkP('F',1,'A',148,20),pkO('puck',150,20),pkP('F',2,'A',160,64),pkP('F',1,'B',163,28),pkP('F',2,'B',172,56),pkG(),...[10,26,42.5,59,75].map(y=>pkO('cone',139,y))],
+    [pkL('carry',[[148,20],[162,13],[175,20]],1,pkBlu),pkL('skate',[[163,28],[173,27]],1,pkRed),pkL('skate',[[160,64],[166,48]],1,pkGrn),
+     pkL('pass',[[176,22],[167,47]],2),
+     pkL('rebound',[[167,47],[186,43.5],[174,59]],3),
+     pkL('carry',[[172,56],[158,69],[134,63]],4,pkRed),pkL('skate',[[166,48],[152,58]],4,pkGrn),pkL('skate',[[173,27],[150,34]],4,pkRed)]],
+
+  ['pk-g-lowhigh','Low to high 3-on-3',10,'zone',['Small-area games','Shooting','Battles','Goalies','U12','U14','U16+'],
+    'Each team has two players down low and one at the point.\nA goal only counts after the puck has gone up to your point player.\nLow players: win it, look up, move it high, then go to the net.\nPoint: walk to the middle and get the shot through.\nLose the puck and the other team starts its own low to high.',
+    [pkP('F',1,'A',181,66),pkO('puck',179,67),pkP('F',2,'A',164,26),pkP('D',3,'A',131,44),pkP('F',1,'B',172,58),pkP('F',2,'B',171,36),pkP('D',3,'B',150,46),pkG()],
+    [pkL('carry',[[181,66],[172,75],[160,74]],1,pkBlu),pkL('skate',[[172,58],[164,68]],1,pkRed),
+     pkL('pass',[[158,74],[132,45]],2),pkL('skate',[[164,26],[179,36]],2,pkGrn),pkL('skate',[[150,46],[141,44]],2,pkRed),
+     pkL('carry',[[131,44],[132,30]],3,pkBlu),pkL('skate',[[160,74],[172,74],[179,56]],3,pkBlu),pkL('skate',[[141,44],[141,36]],3,pkRed),
+     pkL('shot',[[132,28],[188.5,41]],4)]],
+
+  ['pk-g-backtoback','Back-to-back nets',10,'zone',['Small-area games','Puck control','Passing','Goalies','U12','U14','U16+','Adult'],
+    'Two nets back to back in the middle of the zone, a goalie in each.\nBlue shoots on the right net, red shoots on the left net.\nThere is no behind the net to hide: a turnover is a chance the other way.\nMove the puck around the nets faster than the goalie can.\n3-on-3, 45-second shifts.',
+    [pkP('F',1,'A',138,22),pkO('puck',140,21),pkP('F',2,'A',170,20),pkP('F',3,'A',178,62),pkP('F',1,'B',145,31),pkP('F',2,'B',168,31),pkP('F',3,'B',168,58),
+     pkO('net',150,42.5,{rot:180}),pkO('net',158,42.5,{rot:0}),pkP('G',1,'A',145.5,42.5),pkG('B',162.5)],
+    [pkL('carry',[[138,22],[147,14],[156,14]],1,pkBlu),pkL('skate',[[145,31],[153,20]],1,pkRed),pkL('skate',[[178,62],[178,50]],1,pkGrn),
+     pkL('pass',[[158,14],[170,19]],2),pkL('skate',[[168,31],[168,26]],2,pkRed),pkL('skate',[[168,58],[172,54]],2,pkRed),
+     pkL('pass',[[170,19],[178,48]],3),
+     pkL('shot',[[178,49],[159,43.5]],4)],{nets:false}]
+];
+
+/* ---------- hockey/src/drillsskills.js ---------- */
+// Hockey starter drills: checking and angling (pk-c-*) and skating skills by age (pk-s-*).
+// Same format and rules as drills.js.
+//
+// Ages: USA Hockey's 2025-29 rule 604(a) prohibits body checking at 12 & under and below, in all
+// girls' and women's age groups, and in non-check adult hockey. Drills that teach a body check are
+// tagged 'Body checking', only U14 and U16+, and say so in their first note. The other checking
+// drills are stick, angle and body position, which are legal at every age. What each age learns
+// first follows USA Hockey's Skill Progressions for Youth Hockey (8U stick on puck and stick lift;
+// 10U poke check, gap, angling, backward crossovers and mohawks; 12U giving and taking contact,
+// lateral skating, power stops). The drills are our own.
+
+const pkBodyNote='Body-checking hockey only: not for 12U and under, girls’, women’s or non-check adult teams.\n';
+
+const PACK_CHECK=[
+  ['pk-c-sticklift','Stick on puck, stick lift',6,'zone',['Checking','Battles','Stations','U8','U10','U12'],
+    'Pairs, one puck, slow speed.\nChaser: catch up, get your stick on the puck first.\nThen lift their stick near the blade and take the puck.\nSkate off with it. Swap jobs every time.\nStick down low: no slashing, no hooking.',
+    [14,30,55,71].flatMap((y,i)=>[pkP('F',i+1,'A',136,y),pkO('puck',138,y),pkP('F',i+1,'B',130,y+5)]),
+    [14,30,55,71].flatMap(y=>[pkL('carry',[[136,y],[162,y]],1,pkBlu,{speed:.8}),pkL('skate',[[130,y+5],[163,y+3]],1,pkRed),
+     pkL('carry',[[163,y+3],[150,y+5],[134,y+3]],2,pkRed),pkL('skate',[[162,y],[156,y-1]],2,pkBlu,{speed:.6})])],
+
+  ['pk-c-poke','Poke check and go',8,'half',['Checking','D-zone','Puck control','U10','U12','U14'],
+    'Defender skates backward and keeps the puck in front.\nStick in one hand, elbow bent, so you still have reach left.\nPoke when the puck comes out to the side. Don’t lunge.\nPuck is loose: go get it and skate it out.\nTop and bottom lanes go together.',
+    [pkP('F',1,'A',108,24),pkO('puck',110,24),pkP('D',1,'B',120,25),pkP('F',2,'A',108,61),pkO('puck',110,61),pkP('D',2,'B',120,60)],
+    [0,1].flatMap(m=>{ const f=pts=>pts.map(([x,y])=>[x,m?85-y:y]); return [
+     pkL('carry',f([[108,24],[125,22],[140,25]]),1,pkBlu),pkL('back',f([[120,25],[147,26]]),1,pkRed),
+     pkL('pass',f([[142,25],[150,13]]),2),pkL('skate',f([[147,26],[150,15]]),2,pkRed),pkL('skate',f([[140,25],[150,29]]),2,pkBlu),
+     pkL('carry',f([[150,15],[136,11],[112,12]]),3,pkRed)]; })],
+
+  ['pk-c-mirror','Mirror on the boards',6,'half',['Checking','Skating','Warm-up','U10','U12','U14'],
+    'No pucks. Leader skates along the boards; the shadow stays inside, half a step behind.\nShadow: shoulder lined up with their back shoulder, stick out in front on the ice.\nLeader changes speed and stops without warning.\nDon’t cross over toward the boards, or the leader cuts back inside.\nSwitch jobs on the way back.',
+    [pkP('F',1,'A',106,8),pkP('F',1,'B',102,15),pkP('F',2,'A',106,77),pkP('F',2,'B',102,70)],
+    [0,1].flatMap(m=>{ const f=pts=>pts.map(([x,y])=>[x,m?85-y:y]); return [
+     pkL('skate',f([[106,8],[136,7]]),1,pkBlu,{speed:.8}),pkL('skate',f([[102,15],[133,14]]),1,pkRed,{speed:.8}),
+     pkL('skate',f([[136,7],[164,8]]),2,pkBlu,{speed:1.2,stop:true}),pkL('skate',f([[133,14],[161,14]]),2,pkRed,{speed:1.2,stop:true}),
+     pkL('skate',f([[164,8],[130,8]]),3,pkBlu),pkL('skate',f([[161,14],[133,14]]),3,pkRed)]; })],
+
+  ['pk-c-angle','Angle to the boards',8,'half',['Checking','Battles','Half ice','U10','U12','U14','U16+','Adult'],
+    'Carrier skates up the boards. Checker starts in the middle and curves in.\nSkate a curve, not straight at them: take away the middle first.\nSteer them to the boards until there is no room left.\nStick on the puck, then your body between them and the puck.\nWin it and skate back through the middle.',
+    [pkP('F',1,'A',110,64),pkO('puck',112,65),pkP('F',1,'B',124,38),pkP('F',2,'A',104,60),pkP('F',2,'B',118,34),pkO('pucks',101,68)],
+    [pkL('carry',[[110,64],[126,74],[146,77]],1,pkBlu),pkL('skate',[[124,38],[130,56],[143,69]],1,pkRed),
+     pkL('carry',[[146,77],[158,78]],2,pkBlu,{speed:.6}),pkL('skate',[[143,69],[157,73.5]],2,pkRed,{speed:.7}),
+     pkL('carry',[[158,75],[152,62],[130,50]],3,pkRed)]],
+
+  ['pk-c-forecheck','Forecheck angle: steer the D',10,'zone',['Checking','Battles','D-zone','U12','U14','U16+','Adult'],
+    'Red D goes behind the net with the puck. F1 picks one side and takes it away.\nF1: come from the middle, never straight at the net.\nStick in the passing lane, steer the D into the corner.\nF2 reads it and arrives for the loose puck.\nWin it and score. Then work the other side.',
+    [pkP('D',1,'B',181,68),pkO('puck',183,67),pkP('F',1,'A',148,50),pkP('F',2,'A',136,62),pkG()],
+    [pkL('carry',[[181,68],[190,60],[195,46],[194,34]],1,pkRed),pkL('skate',[[148,50],[164,36],[182,23]],1,pkBlu),pkL('skate',[[136,62],[146,54]],1,pkGrn),
+     pkL('carry',[[194,34],[190,22],[180,10]],2,pkRed,{speed:.8}),pkL('skate',[[182,23],[177,14]],2,pkBlu,{speed:.5}),pkL('skate',[[146,54],[162,38]],2,pkGrn),
+     pkL('pass',[[178,9],[162,37]],3),
+     pkL('shot',[[162,37],[188.5,41]],4)]],
+
+  ['pk-c-gap','Gap control 1-on-1',10,'half',['Checking','D-zone','Rushes','U12','U14','U16+','Adult'],
+    'Defender starts two stick lengths away and matches the forward’s speed.\nSkate backward, inside shoulder lined up with their outside shoulder.\nClose to one stick length by the blue line.\nStick on the puck, make them go wide, then turn and skate with them.\nToo far away: they shoot. Too close: they go around you.',
+    [pkP('F',1,'A',100,30),pkO('puck',102,30),pkP('D',1,'B',113,36),pkG(),pkO('pucks',99,42.5)],
+    [pkL('carry',[[100,30],[126,25]],1,pkBlu),pkL('back',[[113,36],[134,31]],1,pkRed,{speed:1.2}),
+     pkL('carry',[[126,25],[152,17]],2,pkBlu),pkL('back',[[134,31],[156,25]],2,pkRed,{speed:1.2}),
+     pkL('carry',[[152,17],[164,11],[173,11]],3,pkBlu,{speed:.8}),pkL('skate',[[156,25],[172,17]],3,pkRed,{speed:.7})]],
+
+  ['pk-c-backcheck','Backcheck and turn it back',10,'full',['Checking','Rushes','Conditioning','Full ice','U12','U14','U16+','Adult'],
+    'Forward gets a two-stride head start with the puck. Backchecker chases.\nTake the inside lane, between the carrier and the net.\nCatch up, then lift the stick. No hooking from behind.\nTurn it back up the ice to your D right away.\nGo full speed for the whole trip, then rest.',
+    [pkP('F',1,'A',58,28),pkO('puck',60,28),pkP('F',1,'B',46,38),pkP('D',2,'B',84,62)],
+    [pkL('carry',[[58,28],[108,26]],1,pkBlu),pkL('skate',[[46,38],[105,33]],1,pkRed),
+     pkL('carry',[[108,26],[134,25]],2,pkBlu,{speed:.8}),pkL('skate',[[105,33],[135,28]],2,pkRed),
+     pkL('carry',[[135,28],[132,42],[112,50]],3,pkRed),pkL('skate',[[134,25],[142,30]],3,pkBlu,{speed:.6}),
+     pkL('pass',[[110,51],[86,61]],4),pkL('skate',[[112,50],[94,34]],4,pkRed)]],
+
+  ['pk-c-contact','Shoulder to shoulder',6,'zone',['Checking','Battles','Stations','U12','U14','U16+'],
+    'Pairs glide side by side, no pucks, and lean into each other.\nKnees bent, feet wide, sticks on the ice, head up.\nLean with the shoulder and hip. Hands and elbows stay down.\nIt is a push, not a hit: stay balanced and hold your line.\nThis is legal at every age. It teaches players to be comfortable with contact.',
+    [13,35,59].flatMap((y,i)=>[pkP('F',i+1,'A',132,y),pkP('F',i+1,'B',132,y+11)]),
+    [13,35,59].flatMap(y=>[pkL('skate',[[132,y],[146,y+3]],1,pkBlu),pkL('skate',[[132,y+11],[146,y+8]],1,pkRed),
+     pkL('skate',[[146,y+3],[162,y+3]],2,pkBlu,{speed:.6}),pkL('skate',[[146,y+8],[162,y+8]],2,pkRed,{speed:.6}),
+     pkL('skate',[[162,y+3],[174,y]],3,pkBlu),pkL('skate',[[162,y+8],[174,y+11]],3,pkRed)])],
+
+  ['pk-c-wall','Protect it on the wall',8,'zone',['Checking','Battles','Puck control','U12','U14','U16+','Adult'],
+    'Carrier has the puck on the boards with a defender leaning on their back.\nFeet wide, back into the defender, puck on the far side.\nFeel which side the pressure is on, then roll off the other way.\nTake it to the net.\nDefender: stay on the net side, stick on the puck, no pushing from behind.',
+    [pkP('F',1,'A',148,79),pkO('puck',150,79.5),pkP('D',1,'B',147,73),pkG(),pkO('pucks',130,77)],
+    [pkL('carry',[[148,79],[157,79]],1,pkBlu,{speed:.5}),pkL('skate',[[147,73],[156,73.5]],1,pkRed,{speed:.5}),
+     pkL('carry',[[157,79],[150,79],[143,73],[146,62]],2,pkBlu),pkL('skate',[[156,73.5],[151,70],[151,65]],2,pkRed,{speed:.6}),
+     pkL('carry',[[146,62],[158,54]],3,pkBlu),pkL('skate',[[151,65],[162,60]],3,pkRed),
+     pkL('shot',[[160,53],[188.5,44]],4)]],
+
+  ['pk-c-bodycheck','Angle, stick, body',10,'zone',['Checking','Body checking','Battles','U14','U16+'],
+    pkBodyNote+'Start at half speed and only go faster when it is clean.\nAngle first, then stick on the puck, then the body.\nHit with the shoulder and hip, stick blade on the ice, knees bent. No hands, no elbows, no jumping.\nCheck to win the puck: a teammate picks it up right behind you.\nIf you see numbers on their back, stop. Never hit from behind.',
+    [pkP('F',1,'A',178,70),pkO('puck',176,71),pkP('D',1,'B',150,46),pkP('F',2,'B',136,58),pkO('pucks',184,64)],
+    [pkL('carry',[[178,70],[168,77],[156,79]],1,pkBlu),pkL('skate',[[150,46],[146,62],[148,72]],1,pkRed),
+     pkL('carry',[[156,79],[149,79.5]],2,pkBlu,{speed:.7}),pkL('skate',[[148,72],[147,75.5]],2,pkRed,{speed:.5}),pkL('skate',[[136,58],[142,76.5]],2,pkOrg),
+     pkL('carry',[[143.5,77],[136,66],[131,48]],3,pkOrg)]],
+
+  ['pk-c-takecheck','Take a check the safe way',8,'zone',['Checking','Body checking','Breakouts','U14','U16+'],
+    pkBodyNote+'Coach sends a puck to the corner. First player gets it with a checker on the way.\nLook over your shoulder before you reach the puck.\nGet right against the boards. The danger is three or four feet away from them.\nKnees bent, head up, skates along the wall. Never turn your back at the last second.\nChecker: once the pass is gone, let up. A late hit is a penalty.',
+    [pkP('D',1,'A',146,52),pkP('F',1,'B',134,46),pkP('F',2,'A',142,66),pkO('coach',130,60,{num:1}),pkO('puck',132,61),pkO('pucks',127.5,66)],
+    [pkL('pass',[[132,61],[181,73]],1,pkOrg),pkL('skate',[[146,52],[166,60],[179,71]],1,pkBlu),pkL('skate',[[134,46],[156,56],[170,64]],1,pkRed,{delay:.5}),
+     pkL('carry',[[179,71],[170,78],[158,79.5]],2,pkBlu),pkL('skate',[[170,64],[160,74.5]],2,pkRed,{speed:.6}),
+     pkL('pass',[[156,79.5],[143,67]],3),pkL('carry',[[142,66],[136,56],[122,50]],4,pkBlu),pkL('skate',[[160,74.5],[154,66]],4,pkRed)]]
+];
+
+const pkLanes=[14,28,42.5,57,71];
+const PACK_SKATE=[
+  ['pk-s-redlight','Red light, green light',6,'half',['Skating','Fun','Warm-up','U8'],
+    'Coach calls “Green light!” and everyone skates. “Red light!” means stop.\nStop with a snowplow: toes in, heels out, knees bent.\nStill moving on red? Take three steps back.\nAdd “Yellow light!” for gliding on two feet.\nLater, try a one-foot snowplow.',
+    [...pkLanes.map((y,i)=>pkP('F',i+1,'A',104,y)),pkO('coach',178,42.5,{num:1})],
+    [[104,124],[124,144],[144,166]].flatMap(([a,b],s)=>pkLanes.map((y,i)=>pkL('skate',[[a,y],[b-(i%2?3:0),y]].map(([x,q])=>[s&&x===a&&i%2?x-3:x,q]),s+1,pkBlu,{stop:true})))],
+
+  ['pk-s-glide','One-foot glides',6,'zone',['Skating','Stations','Warm-up','U8','U10'],
+    'Three hard pushes to the first cone, then glide on one foot to the second.\nKnee bent, arms quiet, look where you are going.\nRight foot one way, left foot the other.\nToo easy? Dip down and touch your knee, or glide in a curve on one edge.',
+    [16,32,53,69].flatMap((y,i)=>[pkP('F',i+1,'A',129,y),pkO('cone',144,y+4),pkO('cone',166,y+4)]),
+    [16,32,53,69].flatMap(y=>[pkL('skate',[[129,y],[144,y]],1,pkBlu),pkL('skate',[[144,y],[155,y-2],[167,y]],2,pkGrn,{speed:.6})])],
+
+  ['pk-s-ccuts','Backward C-cuts',6,'zone',['Skating','Stations','U8','U10'],
+    'Sit back like you are in a chair, chest up, head up.\nPush one foot out and around in the shape of a C, then the other foot.\nOne hand on the stick, blade on the ice.\nStop backward at the cones: heels in, toes out.\nThen race forward to the line.',
+    [16,32,53,69].flatMap((y,i)=>[pkP('D',i+1,'A',134,y),pkO('cone',164,y+4)]),
+    [16,32,53,69].flatMap(y=>[pkL('back',[[134,y],[164,y]],1,pkRed,{stop:true}),pkL('skate',[[164,y],[131,y]],2,pkBlu)])],
+
+  ['pk-s-crossrace','Crossover circle race',8,'zone',['Skating','Fun','U8','U10','U12'],
+    'Two racers, one on each circle. One full lap, then sprint to the blue line.\nOutside foot steps over, inside foot pushes under.\nLean into the circle, with your inside shoulder down.\nTwo hands on the stick for the turn, one hand for the sprint.\nSwitch circles so everyone goes both ways.',
+    [pkP('F',1,'A',154,20.5),pkP('F',2,'A',154,64.5),pkP('F',3,'A',146,14),pkP('F',4,'A',146,71)],
+    [pkL('skate',pkArc(169,20.5,15,180,360,14),1,pkBlu),pkL('skate',pkArc(169,64.5,15,180,-360,14),1,pkGrn),
+     pkL('skate',[[154,20.5],[144,27],[128,28]],2,pkBlu,{speed:1.2}),pkL('skate',[[154,64.5],[144,58],[128,57]],2,pkGrn,{speed:1.2})]],
+
+  ['pk-s-mohawk','Open up: mohawk turns',8,'half',['Skating','Half ice','U10','U12','U14'],
+    'Skate forward to the cone, open your hips and turn backward without stopping.\nHeels together, one foot after the other, stay low.\nSkate backward to the next cone, open up again and go forward.\nKeep the same speed all the way through the turn.\nTurn to the left in one lane and to the right in the other.',
+    [pkP('F',1,'A',102,30),pkP('F',2,'A',102,55),...[122,144].flatMap(x=>[pkO('cone',x,24),pkO('cone',x,61)])],
+    [0,1].flatMap(m=>{ const f=pts=>pts.map(([x,y])=>[x,m?85-y:y]); return [
+     pkL('skate',f([[102,30],[122,29]]),1,pkBlu),pkL('back',f([[122,29],[144,29]]),2,pkRed),pkL('skate',f([[144,29],[168,22]]),3,pkBlu)]; })],
+
+  ['pk-s-tight','Tight turns with a puck',8,'zone',['Skating','Puck control','U10','U12','U14'],
+    'Skate at the cone, turn around it as tight as you can, then speed out.\nInside foot leads, both knees bent, lean hard on your edges.\nTwo hands on the stick. Stick and puck lead the way into the turn.\nThree quick steps out of every turn.\nFirst without a puck, then with one.',
+    [pkP('F',1,'A',130,13),pkO('puck',132,13),pkP('F',2,'A',125,13),pkO('cone',154,19),pkO('cone',138,37),pkO('cone',156,54)],
+    [pkL('carry',[[130,13],[146,13],[155,13],[160,19],[155,25],[144,29]],1,pkBlu),
+     pkL('carry',[[144,29],[136,31],[132,37],[137,43],[150,47]],2,pkBlu),
+     pkL('carry',[[150,47],[158,48],[162,54],[157,60],[132,66]],3,pkBlu)]],
+
+  ['pk-s-lateral','Side to side with the coach',6,'zone',['Skating','D-zone','U12','U14','U16+'],
+    'Everyone faces the coach, who points left, right, forward or back.\nMove sideways with crossovers: outside foot over, then push.\nHips stay square to the coach, head up, stick on the ice.\nStop sharp and go the other way.\n20 seconds hard, 40 seconds rest.',
+    [pkO('coach',129,42.5,{num:1}),pkP('D',1,'A',148,14),pkP('D',2,'A',148,46),pkP('D',3,'A',162,20),pkP('D',4,'A',162,52)],
+    [[148,14],[148,46],[162,20],[162,52]].flatMap(([x,y])=>[pkL('skate',[[x,y],[x,y+16]],1,pkBlu,{stop:true}),pkL('skate',[[x,y+16],[x,y+4]],2,pkGrn,{stop:true}),pkL('back',[[x,y+4],[x+9,y+4]],3,pkRed),pkL('skate',[[x+9,y+4],[x-6,y+4]],4,pkBlu)])],
+
+  ['pk-s-pivots','Pivot box',8,'zone',['Skating','D-zone','U12','U14','U16+'],
+    'Skate a box and always face the far net.\nForward up, sideways across, backward down, sideways back.\nPivot at each cone without slowing down.\nTwo players start in opposite corners.\nGo the other way on the next turn. Add pucks when it is smooth.',
+    [pkP('D',1,'A',134,62),pkP('D',2,'A',164,23),pkO('cone',137,59),pkO('cone',161,59),pkO('cone',137,26),pkO('cone',161,26)],
+    [pkL('skate',[[134,62],[164,62]],1,pkBlu),pkL('back',[[164,23],[134,23]],1,pkRed),
+     pkL('skate',[[164,62],[164,23]],2,pkBlu),pkL('skate',[[134,23],[134,62]],2,pkRed),
+     pkL('back',[[164,23],[134,23]],3,pkBlu),pkL('skate',[[134,62],[164,62]],3,pkRed),
+     pkL('skate',[[134,23],[134,62]],4,pkBlu),pkL('skate',[[164,62],[164,23]],4,pkRed)]],
+
+  ['pk-s-powerstop','Back, power stop, go',8,'half',['Skating','D-zone','Conditioning','Half ice','U12','U14','U16+'],
+    'Skate backward from the red line, then stop on one skate: turn it sideways, knee bent.\nCross under and push off right away, no standing up.\nSprint forward to the blue line, stop, and go back again, farther this time.\nStop on the right skate first, then the left.\nThis is how a D closes the gap when a rush slows down.',
+    [14,33,52,71].map((y,i)=>pkP('D',i+1,'A',102,y)),
+    [14,33,52,71].flatMap(y=>[pkL('back',[[102,y],[136,y]],1,pkRed,{stop:true}),pkL('skate',[[136,y],[122,y]],2,pkBlu,{stop:true}),
+     pkL('back',[[122,y],[154,y+3]],3,pkRed,{stop:true}),pkL('skate',[[154,y+3],[106,y+3]],4,pkBlu,{speed:1.2})])],
+
+  ['pk-s-speed','Change of speed loops',8,'full',['Skating','Puck control','Conditioning','Full ice','U14','U16+','Adult'],
+    'Curl slowly in the corner, then explode through the middle.\nCrossovers out of the turn to build speed, long strides through the neutral zone.\nPush the puck ahead with one hand when you have open ice.\nSlow, fast, slow: defenders hate a change of speed.\nBoth ends go together, so keep your head up.',
+    [pkP('F',1,'A',46,76),pkO('puck',44,76),pkP('F',1,'B',154,9),pkO('puck',156,9)],
+    [0,1].flatMap(m=>{ const f=pts=>pts.map(([x,y])=>m?[200-x,85-y]:[x,y]), c=m?pkRed:pkBlu; return [
+     pkL('carry',f([[46,76],[30,74],[20,64],[26,54],[42,54]]),1,c,{speed:.7}),
+     pkL('carry',f([[42,54],[70,56],[100,62],[140,72]]),2,c,{speed:1.5}),
+     pkL('carry',f([[140,72],[158,77],[172,74]]),3,c,{speed:.7})]; })]
+];
+
 /* ---------- hockey/src/drills.js ---------- */
 // Hockey's starter drill pack: original drills that ship with the app. They show in the
 // drill library (📚, "Starter pack") and make up the drawn starter practices by age in
@@ -638,14 +902,8 @@ function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(G.setti
 // dots (31|169, 20.5|64.5), nets on the goal lines at y=42.5. A line's first point must
 // be within 5 ft of the player (or puck) it moves, where that player is at the start of
 // its step; tests/smoke.mjs checks that every line in the pack finds one.
-
-const pkO=(type,x,y,extra={})=>({type,x,y,...extra});
-const pkP=(role,num,team,x,y)=>pkO('player',x,y,{role,num,team});
-const pkG=(team='B',x=185.5)=>pkP('G',1,team,x,42.5);
-const pkL=(kind,pts,step,color='#111827',extra={})=>({kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x,y})),...extra});
-const pkBlu='#2563eb', pkRed='#dc2626', pkGrn='#16a34a', pkOrg='#ea580c';
-// Points around a circle, for figure-8s and crossovers (start angle a0, sweep in degrees).
-const pkArc=(cx,cy,r,a0,sweep,n=8)=>Array.from({length:n+1},(_,i)=>{ const a=(a0+sweep*i/n)*Math.PI/180; return [Math.round((cx+r*Math.cos(a))*10)/10,Math.round((cy+r*Math.sin(a))*10)/10]; });
+//
+// More of the pack: small-area games are in drillsgames.js, checking and skating by age in drillsskills.js.
 
 // [id, name, minutes, view, tags, notes, objects, lines, extra drill fields]
 const PACK=[
@@ -804,10 +1062,12 @@ const PACK=[
 
 /* ================= starter drill pack ================= */
 // Each entry is shaped like a library entry ({id, tags, drill}) so the library can list
-// it beside the coach's own drills; starter:true marks it as built in.
-const STARTER_DRILLS=PACK.map(([id,name,min,view,tags,notes,objs,lines,extra])=>{
+// it beside the coach's own drills; starter:true marks it as built in. noAuto: 📄 Next practice
+// (review.js) and 📅 Plan a season (season.js) never pick it by themselves. Body checking is only legal in some age groups, so the
+// coach has to choose those drills.
+const STARTER_DRILLS=[...PACK,...PACK_GAMES,...PACK_CHECK,...PACK_SKATE].map(([id,name,min,view,tags,notes,objs,lines,extra])=>{
   const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs,lines},extra||{});
-  return {id,tags,starter:true,drill:normDrill(d)}; });
+  return {id,tags,starter:true,...(tags.includes('Body checking')?{noAuto:true}:{}),drill:normDrill(d)}; });
 
 /* ---------- hockey/src/offkit.js ---------- */
 // 🦓 Hockey Officiating: the short names the officials' drills are written with.
@@ -2476,7 +2736,7 @@ const STARTER_PLANS=[
 // The drill library lists the pack (shared/planner/library.js). A copy, because 🦓 Hockey Officiating
 // swaps in its own drills (officials.js).
 const STARTER_PACK=[...STARTER_DRILLS];
-const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
+const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Checking','Body checking','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
 
 /* ================= Playbook (hockey) =================
    Set plays coaches draw once and reuse: power play, penalty kill, breakouts,
@@ -7873,9 +8133,10 @@ function seasonDates(start,days,n){
   if(!on.size){ for(let i=0;i<n;i++){ out.push(ssYmd(t)); t.setDate(t.getDate()+7); } return out; }
   for(let k=0;out.length<n&&k<800;k++){ if(on.has(String(t.getDay()))) out.push(ssYmd(t)); t.setDate(t.getDate()+1); }
   return out; }
-// The drills the AI may use as they are: the coach's library first, then the sport's starter pack.
+// The drills the AI may use as they are: the coach's library first, then the sport's starter pack
+// (not its noAuto drills: hockey's body checking is for the coach to choose).
 function ssLibPool(){ const seen=new Set(), out=[];
-  for(const x of [...(G.db.library||[]),...(STARTER_PACK||[])]){ const k=ssNameKey(x.drill&&x.drill.name); if(!k||seen.has(k)) continue; seen.add(k); out.push(x); }
+  for(const x of [...(G.db.library||[]),...(STARTER_PACK||[]).filter(x=>!x.noAuto)]){ const k=ssNameKey(x.drill&&x.drill.name); if(!k||seen.has(k)) continue; seen.add(k); out.push(x); }
   return out.slice(0,90); }
 // Practice reviews (review.js) as text for the AI. Falls back to reading plan.review itself.
 function ssReviewOf(p){
@@ -8945,9 +9206,9 @@ function reviewDone(p){ const c=revCounts(p.review), ed=canEdit();
 const stripTips=s=>String(s||'').split('\n').filter(l=>!l.startsWith(EASY_TAG)&&!l.startsWith(HARD_TAG)).join('\n').trim();
 // A library or starter drill to take a 👎 drill's place: not already in the plan, not rated 👎,
 // same view if possible, sharing tags with the dropped drill if it came from the library,
-// best rated first, then closest in minutes.
+// best rated first, then closest in minutes. noAuto drills (hockey's body checking) are left to the coach.
 function swapFor(d,used,bad){ const lib=G.db.library||[], src=d.libId&&lib.find(x=>x.id===d.libId), tags=(src&&src.tags)||[];
-  const pool=[...lib,...STARTER_PACK].filter(x=>x&&x.drill&&!used.has(keyOf({libId:x.starter?null:x.id,name:x.drill.name}))&&!used.has('n:'+String(x.drill.name||'').trim().toLowerCase())&&!bad.has(String(x.drill.name||'').trim().toLowerCase())&&!((x.down||0)>(x.up||0)));
+  const pool=[...lib,...STARTER_PACK].filter(x=>x&&x.drill&&!x.noAuto&&!used.has(keyOf({libId:x.starter?null:x.id,name:x.drill.name}))&&!used.has('n:'+String(x.drill.name||'').trim().toLowerCase())&&!bad.has(String(x.drill.name||'').trim().toLowerCase())&&!((x.down||0)>(x.up||0)));
   const score=x=>(x.drill.view===d.view?4:0)+(tags.length?3*x.tags.filter(t=>tags.includes(t)).length:0)+2*((x.up||0)-(x.down||0))-Math.abs((+x.drill.minutes||0)-(+d.minutes||0))/5;
   pool.sort((a,b)=>score(b)-score(a)); return pool[0]||null; }
 function libCopy(x){ const d=clone(x.drill), map={}; d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id;
@@ -13993,7 +14254,7 @@ function bootExtras(){
 // Startup for the Hockey Practice Planner. Most of the app is the planner core every sport
 // shares (shared/planner/); this folder holds the hockey pack: sport.js (facts and words),
 // rink.js (NHL or International rink size), markup.js (drawing the rink), ui.js (hockey-only controls) and samples.js (sample plan,
-// templates, tags), with drills.js the starter drill pack. officials.js is 🦓 Hockey Officiating (offdrills.js and office.js its drills, offsystems.js the 2, 3 and 4 official systems, offcalls.js, offcalls4.js and offcalls5.js the make-the-call plays by rule, offkit.js the drills' shorthand, signals.js its signals, sigclips.js the clips of them). The imports below are also the order build.mjs joins the files in.
+// templates, tags), with drills.js the starter drill pack (drillsgames.js small-area games, drillsskills.js checking and skating by age, drillkit.js its shorthand). officials.js is 🦓 Hockey Officiating (offdrills.js and office.js its drills, offsystems.js the 2, 3 and 4 official systems, offcalls.js, offcalls4.js and offcalls5.js the make-the-call plays by rule, offkit.js the drills' shorthand, signals.js its signals, sigclips.js the clips of them). The imports below are also the order build.mjs joins the files in.
 
 (()=>{ const sp=$('#splash'); $('#splashLogo').innerHTML=logoSVG(false,Math.min(220,innerWidth*0.28)); const hide=()=>{ sp.classList.add('hide'); setTimeout(()=>sp.remove(),500); }; sp.addEventListener('click',hide); setTimeout(hide,2200); })();
 startPlanner();

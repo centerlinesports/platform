@@ -44,7 +44,7 @@ export const STARTER_PLANS=[
 // The drill library lists the pack (shared/planner/library.js). A copy, because 🦓 Hockey Officiating
 // swaps in its own drills (officials.js).
 export const STARTER_PACK=[...STARTER_DRILLS];
-export const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
+export const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Checking','Body checking','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
 
 /* ================= Playbook (hockey) =================
    Set plays coaches draw once and reuse: power play, penalty kill, breakouts,

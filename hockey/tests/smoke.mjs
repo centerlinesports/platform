@@ -402,7 +402,12 @@ for (const dev of DEVICES) {
       G.drill = keep; return out; });
     ok(!bad.length, 'lines with nothing to move: ' + bad.join(', '));
     const info = await page.evaluate(() => ({ n: STARTER_PACK.length, ids: new Set(STARTER_PACK.map(e => e.id)).size, mins: STARTER_PLANS.map(t => t.drills.reduce((a, d) => a + d.minutes, 0)) }));
-    ok(info.n >= 20 && info.ids === info.n, JSON.stringify(info));
+    ok(info.n === 52 && info.ids === info.n, JSON.stringify(info));
+    // USA Hockey rule 604: no body checking at 12U and below, girls'/women's or non-check adult. Those drills say so and are never picked for the coach.
+    const chk = await page.evaluate(() => { const b = STARTER_PACK.filter(e => e.tags.includes('Body checking')); return { n: b.length, ages: [...new Set(b.flatMap(e => e.tags.filter(t => /^U\d|Adult/.test(t))))].sort().join(), said: b.every(e => /^Body-checking hockey only/.test(e.drill.notes) && e.noAuto), rest: STARTER_PACK.every(e => e.tags.includes('Body checking') || !e.noAuto) }; });
+    ok(chk.n === 2 && chk.ages === 'U14,U16+' && chk.said && chk.rest, JSON.stringify(chk));
+    const carry = await page.evaluate(() => { const keep = G.drill, out = []; for (const e of STARTER_PACK) { G.drill = clone(e.drill); buildTimeline().forEach((st, i) => st.tracks.forEach(t => { if (t.l.kind === 'carry' && !t.puck) out.push(e.id + ' step ' + (i + 1)); })); } G.drill = keep; return out; });
+    ok(!carry.length, 'carries with no puck: ' + carry.join(', '));
     const was = await page.evaluate(() => ({ plan: plan.id, drill: drill.id }));
     ok(JSON.stringify(info.mins) === '[45,60,60,75,75,60]', 'practice lengths ' + info.mins);
     await page.evaluate(() => openLibrary());
