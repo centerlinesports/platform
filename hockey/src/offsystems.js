@@ -10,6 +10,8 @@ import { oBlu, oG, oL, oLin, oLn, oP, oPuck, oR, oRed, oRef } from './offkit.js'
 const osR=(kind,step,pts,x)=>oLn(kind,step,pts,oRef,x), osL=(kind,step,pts,x)=>oLn(kind,step,pts,oLin,x);
 const osA=(step,pts,x)=>oLn('skate',step,pts,oBlu,x), osB=(step,pts,x)=>oLn('skate',step,pts,oRed,x);
 
+const OS_AIM={delay:1,aim:[120,64.5]}; // the whistle has just gone: point to the face-off spot, then go there (offarm.js)
+
 // key, name, minutes, view, tags, then the play and the three crews: [objects, lines, captions, notes]
 const OS_PLAYS=[
   {k:'center',n:'center ice face-off',min:5,view:'full',tags:['Face-offs'],
@@ -107,14 +109,14 @@ const OS_PLAYS=[
     crew:{
       2:[[oR('R1',72,79),oR('R2',124,5.5)],
         [osR('skate',1,[[124,5.5],[127.5,5.5]]),osR('skate',1,[[72,79],[96,79]]),
-         osR('skate',3,[[127.5,5.5],[122,40],[120,71]]),osR('skate',3,[[96,79],[122,74],[129.5,59]]),
+         osR('skate',3,[[127.5,5.5],[122,40],[120,71]],OS_AIM),osR('skate',3,[[96,79],[122,74],[129.5,59]]),
          oLn('carry',4,[[129.5,59],[129,67],[122.5,71.5]]),
          osR('skate',5,[[122.5,71.5],[131,64],[128,36],[120,7]],{speed:1.6})],
         {1:'R2 is just inside the blue line before the puck gets there. R1 closes up on the other side.',2:'Blue 2 is in first. The moment the puck is over the line, R2 whistles and points straight to the face-off spot.',3:'R2 stopped it, so R2 skates to the dot, checking the players. R1 gets the puck.',4:'R1 hands the puck over.',5:'R1 lines up straight across, ready to go either way, and R2 drops.'},
         'The official who stops play goes to the face-off spot. The partner gets the puck.\nBoth check the players first. The puck can wait.\nPuck carried in: the dot is the nearest one in the neutral zone (Rule 630(c)).\nWhere the offside player stood has nothing to do with the spot.'],
       3:[[oL('L1',124,5.5),oL('L2',84,79.5),oR('R',70,72)],
         [osL('skate',1,[[124,5.5],[127.5,5.5]]),osL('skate',1,[[84,79.5],[100,79.5]]),osR('skate',1,[[70,72],[88,72]]),
-         osL('skate',3,[[127.5,5.5],[122,40],[120,71]]),osL('skate',3,[[100,79.5],[122,75],[129.5,59]]),osR('skate',3,[[88,72],[118,46],[136,30]]),
+         osL('skate',3,[[127.5,5.5],[122,40],[120,71]],OS_AIM),osL('skate',3,[[100,79.5],[122,75],[129.5,59]]),osR('skate',3,[[88,72],[118,46],[136,30]]),
          oLn('carry',4,[[129.5,59],[129,67],[122.5,71.5]]),osR('skate',4,[[136,30],[148,15]]),
          osL('skate',5,[[122.5,71.5],[131,64],[134,36],[127,5.5]],{speed:1.6})],
         {1:'L1 is just inside the line. L2 moves up. The referee follows the play.',2:'Blue 2 is in first. The moment the puck is over the line, L1 whistles and points straight to the face-off spot.',3:'This is L1’s half, so L1 goes to the dot. L2 gets the puck. The referee watches the players.',4:'L2 hands the puck over. The referee sets up across the ice.',5:'L2 is across the ice, just inside the nearest blue line. L1 drops.'},
@@ -122,7 +124,7 @@ const OS_PLAYS=[
       4:[[oL('L1',124,5.5),oL('L2',84,79.5),oR('R1',122,17),oR('R2',68,68)],
         [osL('skate',1,[[124,5.5],[127.5,5.5]]),osL('skate',1,[[84,79.5],[100,79.5]]),osR('back',1,[[122,17],[146,15]]),osR('skate',1,[[68,68],[88,68]]),
          osR('back',2,[[146,15],[160,14]]),
-         osL('skate',3,[[127.5,5.5],[122,40],[120,71]]),osL('skate',3,[[100,79.5],[122,75],[129.5,59]]),osR('skate',3,[[160,14],[148,15]]),osR('skate',3,[[88,68],[100,45]]),
+         osL('skate',3,[[127.5,5.5],[122,40],[120,71]],OS_AIM),osL('skate',3,[[100,79.5],[122,75],[129.5,59]]),osR('skate',3,[[160,14],[148,15]]),osR('skate',3,[[88,68],[100,45]]),
          oLn('carry',4,[[129.5,59],[129,67],[122.5,71.5]]),
          osL('skate',5,[[122.5,71.5],[131,64],[134,36],[127,5.5]],{speed:1.6}),osR('back',5,[[100,45],[82,70]])],
         {1:'R1 leads the play, skating backward. R2 trails on the other side.',2:'Blue 2 is in first. The moment the puck is over the line, L1 whistles and points straight to the face-off spot.',3:'Both referees watch the players. Then R2 goes to center ice for the line change.',4:'L2 hands the puck to L1.',5:'R1 is across from the dot. R2 is on the face-off side, near the far blue line. L1 drops.'},
