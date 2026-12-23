@@ -49,3 +49,35 @@ export async function sidePanel(page, ok) {
     await page.click('#sideNav .bk'); await page.click('.pbtabs [data-v=prac]'); s = await see(); is(s, 'plans', 'plans', false, '', 'plans tab'); }
   await page.evaluate(() => { const w = window.__sp; G.db.plans = w.plans; if (w.view) G.settings.plansView = w.view; else delete G.settings.plansView; ACT.openPlan({ dataset: { id: w.cur } }); closeDrawer(); });
 }
+
+// Plays into a practice from the practice itself: ＋ Add a drill → From the Playbook.
+export async function playsFromPractice(page, ok) {
+  await page.evaluate(() => {
+    window.__pp = { plans: G.db.plans, cur: G.plan.id }; const p = newPlan('Play night'); p.drills = [newDrill('Warm-up')];
+    const other = newPlan('Newer plan'); other.updated = Date.now() + 5000; G.db.plans = [...G.db.plans, p, other]; ACT.openPlan({ dataset: { id: p.id } }); if (isNarrow()) openDrawer(); });
+  const book = await page.evaluate(() => { const b = G.db.plans.find(p => p.book), n = {}; for (const d of b.drills) for (const t of new Set(d.tags || [])) n[t] = (n[t] || 0) + 1;
+    const [tag, k] = Object.entries(n).filter(([, k]) => k < b.drills.length).sort((a, z) => z[1] - a[1])[0]; return { all: b.drills.length, tag, k }; });
+  const open = async () => { await page.click('#addDrillBox summary'); await page.click('#addDrillBox [data-act=pbAdd]'); };
+  const n = () => page.textContent('#pbPickN'), pick = v => page.evaluate(v => [...document.querySelectorAll('#pbPickF .tag')].find(t => t.dataset.v === v).click(), v);
+  await open();
+  ok(await page.evaluate(() => document.querySelector('#pbTo').selectedOptions[0].textContent) === 'Play night' && await n() === `0 of ${book.all} picked`, 'this practice is chosen, nothing ticked');
+  await page.click('#modal [data-act=pbAddGo]'); ok(await page.isVisible('#pbPick'), 'needs a play');
+  // One category, kept while another is on show
+  await pick(book.tag); ok(await page.evaluate(() => [...document.querySelectorAll('#pbPick label')].filter(l => l.getClientRects().length).length) === book.k, 'only the category shows');
+  ok(await page.textContent('#pbPickAll') === `Select all ${book.k} ${book.tag}`, await page.textContent('#pbPickAll')); await page.click('#pbPickAll');
+  ok((await page.textContent('#pbPickAll')).startsWith('Clear') && await n() === `${book.k} of ${book.all} picked`, 'category ticked');
+  await pick(''); ok(await n() === `${book.k} of ${book.all} picked` && await page.evaluate(() => document.querySelectorAll('#pbPick input:checked').length) === book.k, 'still ticked under All');
+  // The whole Playbook: too many reps for 1 minute, and the offer fits them
+  await page.click('#pbPickAll'); ok(await n() === `${book.all} of ${book.all} picked`, 'all ticked'); await page.fill('#pbReps', '2'); await page.fill('#pbMin', '1');
+  ok(await page.evaluate(() => document.querySelector('#pbPace').classList.contains('fast')) && (await page.textContent('#pbPace')).includes(`${book.all * 2} reps`), await page.textContent('#pbPace'));
+  await page.click('#pbPace [data-act=pbFit]'); ok(await page.inputValue('#pbMin') === String(book.all) && !(await page.evaluate(() => document.querySelector('#pbPace').classList.contains('fast'))), '30 seconds a rep');
+  ok(await page.evaluate(() => { const c = document.querySelector('.mcard'); return c.scrollWidth <= c.clientWidth; }), 'window fits');
+  await page.click('#modal [data-act=pbAddGo]');
+  const s = await page.evaluate(() => ({ plan: G.plan.name, n: G.plan.drills.length, d: G.drill.name, plays: G.drill.plays.length, min: G.drill.minutes, drawn: G.drill.objects.length > 0, scr: document.querySelector('#drawer').dataset.scr, lines: G.drill.notes.split('\n').length }));
+  ok(s.plan === 'Play night' && s.n === 2 && s.plays === book.all && s.min === book.all && s.drawn && s.scr === 'plan' && (book.all <= 10 || (s.d === `Team: whole Playbook (${book.all} plays)` && s.lines === 2)), JSON.stringify(s));
+  // Clear, then two plays by hand
+  await open(); await page.click('#pbPickAll'); await page.click('#pbPickAll'); ok((await n()).startsWith('0 of'), 'cleared');
+  for (const i of [0, 1]) await page.locator('#pbPick input').nth(i).check(); await page.click('#modal [data-act=pbAddGo]');
+  ok(await page.evaluate(() => { const b = G.db.plans.find(p => p.book), d = G.plan.drills[2]; return d.plays.join() === b.drills.slice(0, 2).map(x => x.id).join() && d.minutes === 10 && G.plan.drills[0].name === 'Warm-up'; }), 'two plays, in Playbook order');
+  await page.evaluate(() => { const w = window.__pp; G.db.plans = w.plans; ACT.openPlan({ dataset: { id: w.cur } }); closeDrawer(); });
+}
