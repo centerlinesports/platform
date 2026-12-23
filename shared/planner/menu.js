@@ -367,6 +367,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.27',items:()=>[
+    `👆 Double-click a player (double-tap on iPhone and iPad) to open ⋯ More right away, to pick the name from your roster or change the number. You can now type the number there too.`]},
   {v:'2026.12.22.26',items:()=>[
     '📋 Add plays while you plan: in a practice, ＋ Add a drill → From the Playbook. That practice is already chosen.',
     '☑️ Select all: tick every play in a category, or your whole Playbook, in one tap.',
