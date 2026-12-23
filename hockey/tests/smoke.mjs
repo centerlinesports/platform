@@ -72,11 +72,21 @@ const inPart = name => !PARTS || PARTS.includes(name);
 
 let passed = 0, failed = 0;
 const results = [];
+// Each result prints as it happens, with its seconds, so the log shows where a slow run spends its time.
+// A test still going after TEST_LIMIT seconds is stuck: say which one, and stop instead of holding the job.
+const TEST_LIMIT = +process.env.TEST_LIMIT || 2700, started = Date.now();
+const finish = () => {
+  console.log(`\n${results.filter(r => r.startsWith('  ✗')).join('\n')}\n${passed} passed, ${failed} failed in ${Math.round((Date.now() - started) / 1000)}s`);
+  process.exit(failed ? 1 : 0);
+};
 // ONLY=regex runs just the tests whose names match (handy while working on one feature).
 async function test(device, name, fn) {
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
-  try { await fn(); passed++; results.push(`  ✓ ${device}: ${name}`); }
-  catch (e) { failed++; results.push(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
+  const t0 = Date.now(), done = line => { results.push(line); console.log(line.replace(/$/m, ` (${((Date.now() - t0) / 1000).toFixed(1)}s)`)); };
+  const stuck = setTimeout(() => { failed++; done(`  ✗ ${device}: ${name}\n      still running after ${TEST_LIMIT} seconds, so the rest was not run`); finish(); }, TEST_LIMIT * 1000);
+  try { await fn(); passed++; done(`  ✓ ${device}: ${name}`); }
+  catch (e) { failed++; done(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
+  finally { clearTimeout(stuck); }
 }
 function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 // Picks a toolbar tool. Most tools sit in a group's flyout menu (People, Gear, Skating…):
@@ -2226,6 +2236,4 @@ if (inPart('Once')) {
 
 await browser.close();
 server.close();
-console.log(results.join('\n'));
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+finish();
