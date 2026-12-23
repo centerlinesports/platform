@@ -1424,7 +1424,7 @@ for (const dev of DEVICES) {
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }
         if (t.manual) { const m = d.reduce((n, e) => n + e.drill.minutes, 0); if (m < 45 || m > 60) bad.push(t.id + ' ' + m + ' min'); const lv = x => OF_LEVELS.findIndex(l => x.includes(l)); for (const e of d) if (lv(e.tags) > OF_LEVELS.indexOf(t.manual) && e.id !== 'of-boards') bad.push(t.id + ' ' + e.id + ' ' + e.tags); } }
       return { bad, n: OFFICIAL_PLANS.filter(t => t.manual).length, calls: OFFICIAL_PLANS.find(t => t.id === 'ofBasicCalls').drills.length }; });
-    ok(!man.bad.length && man.n === 7 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
+    ok(!man.bad.length && man.n === 11 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
     // ＋ New plan (offpick.js): every plan has one button, Make the call starts folded, folding is remembered, and 📘 Practices by manual opens it at the manuals.
     const pick = await p.evaluate(() => { const m = document.querySelector('#modal'), q = s => [...m.querySelectorAll(s)], shut = () => ['ice', 'man', 'call'].map(s => +(m.querySelector(`#pp-${s}`).lastElementChild.hidden)).join(''); ACT.newPlanMenu();
       const seen = q('[data-act=ofPlan]').map(b => b.dataset.v), all = seen.length === OFFICIAL_PLANS.length && new Set(seen).size === seen.length, first = shut(); q('[data-act=planFold]').forEach(b => b.click());
