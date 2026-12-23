@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.23';
+const APP_VERSION='2026.12.22.25';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -1748,9 +1748,9 @@ const n=(k,...r)=>r.flatMap(x=>Array.isArray(x)?Array.from({length:x[1]-x[0]+1},
 const LV={
   'Basic manual':[...d('warmup goalline offside faceoff icing noicing penalty handoff tagup relay count 2tagup stride stops injured endgame'),
     ...n('of',[1,6],8,13,17),...n('ic',[1,4],6,[9,11],13),...n('fo',1,3,5,6,15,16),...n('dp',[1,3]),...n('go',1,2,4,6,8),...n('ps',[1,4]),...n('lc',[1,3],5,8),...n('fa',6)],
-  'Intermediate manual':[...d('change boards cover eject 2intent'),'os3-pshot',
+  'Intermediate manual':[...d('change boards cover eject 2intent pivots starts goalcover fights'),'os3-pshot',
     ...n('of',7,[9,12],14,15,[18,21]),...n('ic',12,[15,18]),...n('fo',2,[7,13]),...n('go',7),...n('hp',[1,3],7,8),...n('hs',1,2,7),...n('cv',4,6,7,8),...n('op',1,2,8),...n('ps',7,11),...n('in',[1,3]),...n('lc',4,6),...n('fz',[1,5]),...n('pn',[1,40]),...n('pb',[1,12],[16,40]),...n('fa',1,2,3,5)],
-  'Advanced manual':[...d('pivots scramble'),...n('fa',7,8)]};
+  'Advanced manual':[...d('scramble'),...n('fa',7,8)]};
 const LVM=new Map(Object.entries(LV).flatMap(([k,ids])=>ids.map(id=>[id,k])));
 function ofLevel(id){ const s=/^o[fs]-?(\d)/.exec(id); // a drill for a crew of 2, 3 or 4
   return LVM.get(id)||(s?s[1]==='4'?'Four-official manual':'Basic manual':'Rulebook'); }
@@ -1864,6 +1864,7 @@ const OF_ICE_IDS=OF_ICE.map(r=>r[0]);
 /* ---------- hockey/src/offmanual.js ---------- */
 // 🦓 Hockey Officiating: practice plans that follow USA Hockey's officials manuals, one set for each manual, and the drills
 // that were still missing for them. The plans mostly reuse the other drills. Rows are written like OF_PACK in offdrills.js.
+// In our own words. A plan can use drills from an easier manual, never from a harder one, except of-boards.
 //
 // Basic Officials Manual (2025): skating, injured players, after the game. In our own words.
 
@@ -1897,7 +1898,43 @@ const OF_MAN=[
      ...[0,1,2,3].flatMap(i=>[mB('skate',3,[[76+i*6,41],[118+i*6,41]],{speed:.5}),mD('skate',3,[[124-i*6,44],[82-i*6,44]],{speed:.5})]),
      ...[0,1,2,3].map(i=>mB('skate',4,[[118+i*6,41],[130+i*5,34]])),mR('skate',4,[[116,29],[122,32]]),...[0,1,2,3].map(i=>mD('skate',4,[[82-i*6,44],[40-i*5,20],[14,6]],{delay:(3-i)*.3})),mR('skate',4,[[84,56],[44,34]],{delay:.6}),
      ...[0,1,2,3].map(i=>mB('skate',5,[[130+i*5,34],[60,28],[14,6]],{delay:i*.3,speed:1.3})),mR('skate',5,[[122,32],[70,34],[24,14]],{delay:1.6,speed:1.2})],
-    {1:'Horn. Skate straight in between the two teams.',2:'The line forms. One of you on each side, near opposite ends.',3:'Handshakes. Watch every pair, all the way down the line.',4:'One door: Red goes first. R2 stands in front of Blue and asks them to wait.',5:'Red is off, so Blue may go. The officials leave last.'}]];
+    {1:'Horn. Skate straight in between the two teams.',2:'The line forms. One of you on each side, near opposite ends.',3:'Handshakes. Watch every pair, all the way down the line.',4:'One door: Red goes first. R2 stands in front of Blue and asks them to wait.',5:'Red is off, so Blue may go. The officials leave last.'}],
+
+  // Intermediate Officials Manual (2025): starts and stops, covering for the referee, altercations.
+  ['of-starts','V and T starts, control stop, hockey stop',8,'full',['Skating'],
+    'V start, when you need speed: heels together, fall forward, three short powerful strides, then your normal stride.\nT start, along the boards at an easy pace: one heel turned in to make a T, front skate pointing where you go, one full push.\nControl stop, when you know where you will stop: turn hips and shoulders to center ice, weight on the inside edge of the front skate, and finish in the ready position.\nHockey stop, when play turns on you: same turn, more knee bend, lean back a little, and use both skates.\nKnees bent and head up in all four. Swap sides halfway, so you start and stop both ways.',
+    [oR('R1',11,8),oL('L1',11,18),oR('R2',11,67),oL('L2',11,77),oTxt('Always stop facing the middle',100,42.5,3)],
+    [mR('skate',1,[[11,8],[75,8]],{...HOLD,speed:1.4}),mL('skate',1,[[11,18],[75,18]],{...HOLD,speed:1.4}),mR('skate',1,[[11,67],[75,67]],{...HOLD,speed:1.4}),mL('skate',1,[[11,77],[75,77]],{...HOLD,speed:1.4}),
+     mR('skate',2,[[75,8],[125,8]],{...HOLD,speed:.8}),mL('skate',2,[[75,18],[125,18]],{...HOLD,speed:.8}),mR('skate',2,[[75,67],[125,67]],{...HOLD,speed:.8}),mL('skate',2,[[75,77],[125,77]],{...HOLD,speed:.8}),
+     mR('skate',3,[[125,8],[165,8]],{...HOLD,speed:1.4}),mL('skate',3,[[125,18],[165,18]],{...HOLD,speed:1.4}),mR('skate',3,[[125,67],[165,67]],{...HOLD,speed:1.4}),mL('skate',3,[[125,77],[165,77]],{...HOLD,speed:1.4}),
+     mR('back',4,[[165,8],[125,8]]),mL('back',4,[[165,18],[125,18]]),mR('back',4,[[165,67],[125,67]]),mL('back',4,[[165,77],[125,77]]),
+     mR('skate',5,[[125,8],[11,8]],{...HOLD,speed:1.6}),mL('skate',5,[[125,18],[11,18]],{...HOLD,speed:1.6}),mR('skate',5,[[125,67],[11,67]],{...HOLD,speed:1.6}),mL('skate',5,[[125,77],[11,77]],{...HOLD,speed:1.6})],
+    {1:'V start: three fast strides, then long ones. Control stop at the blue line.',2:'T start from the boards. One full push, then settle into an easy stride.',3:'V start. The coach blows the whistle when you don’t expect it: hockey stop.',4:'Play has turned. Go the other way backward, so you never lose sight of it.',5:'V start and all the way home. Control stop on the goal line.'}],
+
+  ['of-goalcover','Covering the goal line for the referee',6,'full',['Positioning','Teamwork','3 officials'],
+    'A fast break, and the referee is caught a zone behind. Somebody has to see the puck cross the goal line.\nThe linesman at the blue line reads it early and goes straight to the goal line. All the way in, or not at all.\nThe other linesman hurries up to the blue line, so it is never left empty.\nA clear goal: point at the net and blow the whistle. A close one: no signal until you have talked with the referee.\nStay until the referee is in position. On the same side, let the referee skate in front of you.\nThen out of the zone, eyes on the play, and give your partner the release signal.',
+    [oR('R',14,64.5),oL('L1',112,5.5),oL('L2',76.8,79.5),oP('D',4,'A',42,52),oPuck(44,52),oP('F',1,'A',78,38),oP('F',2,'A',60,64),oP('F',1,'B',40,40),oP('F',2,'B',36,60),oP('D',4,'B',84,24),oP('D',5,'B',70,56),oG()],
+    [oLn('pass',1,[[44,52],[92,40]]),mB('skate',1,[[78,38],[90,40]]),mL('skate',1,[[112,5.5],[127,5.5]]),mR('skate',1,[[14,64.5],[36,72]]),mD('skate',1,[[84,24],[96,28]]),
+     mB('carry',2,[[90,40],[126,36],[158,38]]),mL('skate',2,[[127,5.5],[160,8],[187,20.5]],{speed:1.7}),mL('skate',2,[[76.8,79.5],[123.2,79.5]],{speed:1.5}),mR('skate',2,[[36,72],[92,74]],{speed:1.3}),mD('skate',2,[[96,28],[126,30],[152,33]]),mD('skate',2,[[70,56],[112,54]]),mB('skate',2,[[60,64],[108,62]]),
+     oLn('shot',3,[[160,38.6],[184,42.5]]),mR('skate',3,[[92,74],[150,75]],{speed:1.3}),mD('skate',3,[[112,54],[150,54]]),mB('skate',3,[[108,62],[146,64]]),
+     mR('skate',4,[[150,75],[176,74],[187,64.5]],{speed:1.2}),oLn('pass',4,[[184,42.5],[180,16]]),mD('skate',4,[[152,33],[178,17]]),mB('skate',4,[[158,38],[172,24]]),
+     mL('back',5,[[187,20.5],[172,6],[123.2,5.5]],{speed:1.4}),mD('carry',5,[[178,17],[190,28],[194,50]],{speed:.7}),mB('skate',5,[[172,24],[184,28]],{speed:.7}),
+     mL('back',6,[[123.2,79.5],[104,79.5]]),mD('carry',6,[[194,50],[176,70]])],
+    {1:'A long pass sends Blue 1 away. The referee is still in the other end.',2:'L1 sees it and goes, all the way to the goal line. L2 hurries up to the blue line.',3:'The shot. L1 is there to see it. The goalie makes the save.',4:'The referee gets to the goal line. L1 waits until then.',5:'L1 comes out, watching the play all the way.',6:'Set outside the line: release. L2 backs into the neutral zone.'},
+    [{after:1,q:'Blue 1 is alone with the puck and the referee is a zone behind. You are L1. Where do you go?',opts:['All the way to the goal line','Stay on the blue line','Halfway in, to help'],ans:0,why:'The referee is a zone behind and a good chance is coming. Go all the way in: halfway only puts you in the referee’s way.'}]],
+
+  ['of-fights','Fights: on the ice, on the boards, two at once',10,'full',['Altercations','Teamwork','3 officials'],
+    'Walk through it with two pairs of skaters holding sleeves. No punches and no real force.\nReferee: stand where you see the fights and both benches. Send everyone else away and write down numbers.\nLinesmen: together, one fight at a time, the most dangerous first. That is where one player has the advantage.\nClear the sticks and gloves. Agree who takes whom, and talk to the players the whole time.\nOpen ice: go in from opposite sides, one arm over and one under, and end up back to back.\nOn the boards there is no room behind: both go in from the open side, still back to back.\nPlayers down: one covers the pair with their weight, the other works in to protect the player underneath. Never grab anyone from behind.\nStraight to the penalty bench, shut the door, then the next one.',
+    [oR('R',187,20.5),oL('L1',123.2,79.5),oL('L2',100,5.5),oP('F',1,'A',138,46),oP('D',4,'B',144,48),oP('F',2,'A',162,76),oP('D',5,'B',168,77),oP('F',3,'A',150,30),oP('D',5,'A',126,56),oP('F',1,'B',158,38),oP('F',3,'B',132,34),oPuck(176,60),oG(),oTxt('Penalty benches',72,81.5,2.6)],
+    [mB('skate',1,[[138,46],[140,47]],HOLD),mD('skate',1,[[144,48],[142.6,47.6]],HOLD),mB('skate',1,[[162,76],[163.5,80]],HOLD),mD('skate',1,[[168,77],[166.3,80.6]],HOLD),mR('skate',1,[[187,20.5],[160,14]],{snd:{0:'refTweet'}}),mL('skate',1,[[123.2,79.5],[130,62]]),mL('skate',1,[[100,5.5],[124,30]]),
+     mR('skate',2,[[160,14],[122,20]]),mB('skate',2,[[150,30],[112,8],[88,4]]),mB('skate',2,[[126,56],[104,16],[84,4]]),mD('skate',2,[[158,38],[132,8],[114,4]]),mD('skate',2,[[132,34],[120,10],[118,4]]),mD('skate',2,[[185.5,42.5],[186.5,42.5]]),mL('skate',2,[[130,62],[137,51.5]]),mL('skate',2,[[124,30],[143.5,43]]),
+     mL('skate',3,[[137,51.5],[139.8,49.4]],{speed:.5}),mL('skate',3,[[143.5,43],[142,45.4]],{speed:.5}),
+     mB('skate',4,[[140,47],[118,64],[92,80]]),mL('skate',4,[[139.8,49.4],[121,67],[96,77]]),mD('skate',4,[[142.6,47.6],[130,68],[112,81]],{delay:1.6}),mL('skate',4,[[142,45.4],[131,64],[111,76.5]],{delay:1.6}),
+     mL('skate',5,[[96,77],[130,70],[161.5,75.6]],{speed:1.6}),mL('skate',5,[[111,76.5],[140,70],[168,75.8]],{speed:1.6}),
+     mL('skate',6,[[161.5,75.6],[164,77.2]],{speed:.5}),mL('skate',6,[[168,75.8],[166,77.6]],{speed:.5}),
+     mB('skate',7,[[163.5,80],[130,74],[94,80]]),mL('skate',7,[[164,77.2],[132,70],[98,76.5]]),mD('skate',7,[[166.3,80.6],[140,76],[114,81]],{delay:1.6}),mL('skate',7,[[166,77.6],[141,72],[113,76.5]],{delay:1.6}),mR('skate',7,[[122,20],[106,66]],{delay:2})],
+    {1:'Whistle. Two fights: one in open ice, where a player goes down, and one on the boards.',2:'R sends everyone else to the benches and watches both. The linesmen go to the player who is down.',3:'One covers the pair, the other works in to protect the player underneath.',4:'Straight to the penalty bench, one at a time. Shut the door.',5:'Now the second fight. Hurry back, together.',6:'On the boards, both go in from the open side, back to back, one player each.',7:'To the penalty bench. Then compare notes, sort out the penalties, and clear one team at a time.'},
+    [{after:1,q:'Two fights. In the open-ice one a player is down. Where do the linesmen go?',opts:['One each','Together, open ice first','Together, the boards first'],ans:1,why:'Stay together and break up one fight at a time, starting with the most dangerous. A player underneath can be hurt.'}]]];
 
 // Ready-made plans by manual, in the manual's order. of-boards is the one drill from the next manual: the Basic one says to
 // let play pass along the boards, the Intermediate one shows how to get out of the way.
@@ -1905,7 +1942,10 @@ const OF_MAN_PLANS=[
   {id:'ofB1',manual:'Basic manual',name:'Basic 1: skating and face-offs',note:'Stride, stops, the hand-off and three face-offs',drills:['of-warmup','of-stride','of-stops','of-handoff','of-faceoff','os2-center','os2-neutral','of-2faceoff']},
   {id:'ofB2',manual:'Basic manual',name:'Basic 2: positioning',note:'Goal line, boards, the rush and goals',drills:['of-warmup','of-goalline','of-boards','of-2rush','of-3rush','os2-goal','os3-goal','of-count']},
   {id:'ofB3',manual:'Basic manual',name:'Basic 3: offside and icing',note:'Stations first, then with 2 officials',drills:['of-warmup','of-offside','of-tagup','os2-offside','of-2tagup','of-icing','of-noicing','os2-icing']},
-  {id:'ofB4',manual:'Basic manual',name:'Basic 4: penalties and player safety',note:'Reports, penalty shot, scrums, injuries, end of the game',drills:['of-warmup','of-penalty','of-relay','os2-delayed','os2-pshot','os2-scrum','of-injured','of-endgame']}];
+  {id:'ofB4',manual:'Basic manual',name:'Basic 4: penalties and player safety',note:'Reports, penalty shot, scrums, injuries, end of the game',drills:['of-warmup','of-penalty','of-relay','os2-delayed','os2-pshot','os2-scrum','of-injured','of-endgame']},
+  {id:'ofI1',manual:'Intermediate manual',name:'Intermediate 1: skating and stoppages',note:'Starts, stops, backward skating, line changes, face-offs',drills:['of-warmup','of-starts','of-pivots','of-change','of-eject','os3-center','os3-neutral','of-3faceoff']},
+  {id:'ofI2',manual:'Intermediate manual',name:'Intermediate 2: lines and teamwork',note:'Offside, icing, and covering for a partner',drills:['of-warmup','os3-offside','of-2intent','os3-icing','of-cover','of-goalcover','of-handoff','of-count']},
+  {id:'ofI3',manual:'Intermediate manual',name:'Intermediate 3: penalties and control',note:'Reports, goals, penalty shot, scrums and fights',drills:['of-warmup','of-relay','os3-delayed','os3-goal','os3-pshot','os3-scrum','of-fights']}];
 
 /* ---------- hockey/src/offshow.js ---------- */
 // 🦓 Hockey Officiating: how each make-the-call play is acted out in "Show me the call", and where the face-off is.
@@ -2252,8 +2292,8 @@ const OFFICIAL_PLANS=[
   ofcTrain('ofIcing','Make the call: icing','oc-ic'),
   ofcTrain('ofOffside','Make the call: offside','oc-of'),
   ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5,...OF_CALL_PLANS6].map(p=>ofcTrain(...p)),
-  // Every play the Basic manual covers, from all the subjects.
-  (drills=>({id:'ofBasicCalls',name:'Make the call: Basic manual',note:drills.length+' plays, shuffled and scored',train:true,drills}))(CALL_DRILLS.filter(e=>e.tags.includes('Basic manual')).map(e=>e.id))];
+  // Every play a manual covers, from all the subjects.
+  ...['Basic','Intermediate'].map(m=>{ const drills=CALL_DRILLS.filter(e=>e.tags.includes(m+' manual')).map(e=>e.id); return {id:`of${m}Calls`,name:`Make the call: ${m} manual`,note:drills.length+' plays, shuffled and scored',train:true,drills}; })];
 
 /* ---------- hockey/src/signals.js ---------- */
 // ✋ Officials' signals, drawn as a moving figure (officials.js shows them on cards, in the quiz and
@@ -5196,6 +5236,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.25',only:'hockey',items:()=>[
+    '🦓 Three ready-made practices that follow USA Hockey’s Intermediate officials manual: skating and stoppages, lines and teamwork, and penalties and control. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
+    '⛸ Three new drills: V and T starts with two ways to stop, Covering the goal line for the referee, and Fights (on the ice, on the boards, two at once).',
+    '🙋 Make the call: Intermediate manual. 83 plays, shuffled and scored.']},
   {v:'2026.12.22.23',only:'hockey',items:()=>[
     '🦓 Four ready-made practices that follow USA Hockey’s Basic officials manual: skating and face-offs, positioning, offside and icing, and penalties and player safety. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
     '⛸ Three new drills: Stride and ready position, Injured player, and End of the game (the handshake line and getting both teams off the ice).',

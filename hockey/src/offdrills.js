@@ -256,5 +256,5 @@ export const OFFICIAL_PLANS=[
   ofcTrain('ofIcing','Make the call: icing','oc-ic'),
   ofcTrain('ofOffside','Make the call: offside','oc-of'),
   ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5,...OF_CALL_PLANS6].map(p=>ofcTrain(...p)),
-  // Every play the Basic manual covers, from all the subjects.
-  (drills=>({id:'ofBasicCalls',name:'Make the call: Basic manual',note:drills.length+' plays, shuffled and scored',train:true,drills}))(CALL_DRILLS.filter(e=>e.tags.includes('Basic manual')).map(e=>e.id))];
+  // Every play a manual covers, from all the subjects.
+  ...['Basic','Intermediate'].map(m=>{ const drills=CALL_DRILLS.filter(e=>e.tags.includes(m+' manual')).map(e=>e.id); return {id:`of${m}Calls`,name:`Make the call: ${m} manual`,note:drills.length+' plays, shuffled and scored',train:true,drills}; })];
