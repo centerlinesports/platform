@@ -78,7 +78,7 @@ const OS_PLAYS=[
          osR('skate',3,[[164,8],[190,15]]),osR('skate',3,[[122.5,79.5],[108,74]],{delay:.6}),
          osR('back',4,[[108,74],[31,71]],{speed:1.6}),oLn('carry',4,[[190,15],[110,34],[34,71]],'#111827',{speed:2.2}),
          osR('skate',5,[[34,71],[43,66],[56,30],[69,10]])],
-        {1:'Blue is under pressure behind the red line.',2:'R1 puts the arm up, then hustles to the blue line. R2 goes in and checks back twice.',3:'R2 decides at the goal line: whistle, arm up. R1 points to the other end, then three strides forward.',4:'R1 turns backward, folds the arms for icing and keeps skating to the dot. R2 brings the puck.',5:'R2 hands it over and goes to the far side of the ice, 5 feet inside the blue line.',6:'R1 drops. The dot is on the side the puck was shot from.'},
+        {1:'Blue is under pressure behind the red line.',2:'R1 calls “Icing!” with an arm up, then hustles to the blue line. R2 goes in and checks back twice.',3:'R2 decides at the goal line: whistle, arm up. R1 points to the other end, then three strides forward.',4:'R1 turns backward, folds the arms for icing and keeps skating to the dot. R2 brings the puck.',5:'R2 hands it over and goes to the far side of the ice, 5 feet inside the blue line.',6:'R1 drops. The dot is on the side the puck was shot from.'},
         'Back official: starts the icing, covers the blue line, then takes the face-off.\nFront official: decides it, blows it, and brings the puck back.\nIf it is waved off, R2 keeps going to the goal line and play goes on.\nFace-off in Blue’s end, on the side the puck was shot from (Rule 624).'],
       3:[[oL('L1',127,5.5),oL('L2',76,79.5),oR('R',30,73)],
         [osL('back',1,[[76,79.5],[84,79.5]]),
@@ -86,7 +86,7 @@ const OS_PLAYS=[
          osL('skate',3,[[164,8],[190,15]]),osL('skate',3,[[122.5,79.5],[108,74]],{delay:.6}),
          osL('back',4,[[108,74],[31,71]],{speed:1.6}),oLn('carry',4,[[190,15],[110,34],[34,71]],'#111827',{speed:2.2}),osR('skate',4,[[60,74],[42,42],[13,20.5]]),
          osL('skate',5,[[34,71],[43,66],[56,30],[68,14]])],
-        {1:'Blue is under pressure behind the red line.',2:'L2 puts the arm up and gets to the blue line. L1 goes in and checks back twice. The referee watches the players.',3:'L1 whistles at the goal line, arm up. L2 points to the other end.',4:'L2 skates backward to the dot with the icing signal. L1 brings the puck. The referee goes to home base.',5:'L1 hands it over and lines up across the ice, 5 to 8 feet inside the blue line.',6:'L2 drops. Referee on the goal line, away from the face-off side.'},
+        {1:'Blue is under pressure behind the red line.',2:'L2 calls “Icing!”, arm up, and gets to the blue line. L1 goes in and checks back twice. The referee watches the players.',3:'L1 whistles at the goal line, arm up. L2 points to the other end.',4:'L2 skates backward to the dot with the icing signal. L1 brings the puck. The referee goes to home base.',5:'L1 hands it over and lines up across the ice, 5 to 8 feet inside the blue line.',6:'L2 drops. Referee on the goal line, away from the face-off side.'},
         'The two linesmen make the whole call. The referee has no part in it.\nThe referee goes about as deep as the deepest attacker, then turns back for the face-off.\nIf it is waved off, L1 returns to the blue line and releases L2.\nFace-off in Blue’s end, on the side the puck was shot from (Rule 624).'],
       4:[[oL('L1',127,5.5),oL('L2',76,79.5),oR('R1',118,27),oR('R2',30,73)],
         [osL('back',1,[[76,79.5],[84,79.5]]),
@@ -94,7 +94,7 @@ const OS_PLAYS=[
          osL('skate',3,[[164,6],[190,15]]),osL('skate',3,[[122.5,79.5],[108,74]],{delay:.6}),
          osL('back',4,[[108,74],[31,71]],{speed:1.6}),oLn('carry',4,[[190,15],[110,34],[34,71]],'#111827',{speed:2.2}),osR('skate',4,[[172,26],[90,12],[13,20.5]],{speed:1.8}),osR('skate',4,[[52,74],[96,48]]),
          osL('skate',5,[[34,71],[43,66],[56,30],[68,14]]),osR('back',5,[[96,48],[81,64]])],
-        {1:'R1 is ahead of the play. R2 trails it.',2:'R1 skates backward into the end. R2 stays back a little to keep the players in front. L1 and L2 work the icing.',3:'L1 whistles. L2 points to the other end.',4:'R1 skates the full length to the other goal line. R2 goes to center ice and runs the line change.',5:'R2 moves to just outside the blue line on the face-off side. L1 is across the ice.',6:'L2 drops. The referees have switched ends, and R1 is still the deep referee.'},
+        {1:'R1 is ahead of the play. R2 trails it.',2:'R1 skates backward into the end. R2 stays back a little to keep the players in front. L2 calls “Icing!”, arm up.',3:'L1 whistles. L2 points to the other end.',4:'R1 skates the full length to the other goal line. R2 goes to center ice and runs the line change.',5:'R2 moves to just outside the blue line on the face-off side. L1 is across the ice.',6:'L2 drops. The referees have switched ends, and R1 is still the deep referee.'},
         'The linesmen do the same as with three officials.\nThe deep referee stays the deep referee, so R1 skates end to end.\nR2 runs the line change from the middle, then takes the spot outside the blue line.\nFace-off in Blue’s end, on the side the puck was shot from (Rule 624).']}},
 
   {k:'offside',n:'offside at the blue line',min:5,view:'full',tags:['Offside','Face-offs'],
@@ -241,4 +241,4 @@ const OS_PLAYS=[
 const osRow=(s,n)=>{ const [objs,lines,caps,notes]=s.crew[n]; return [`os${n}-${s.k}`,`${n} officials: ${s.n}`,s.min,s.view,['Systems',`${n} officials`,...s.tags],notes,[...objs,...s.play[0]],[...s.play[1],...lines],caps]; };
 // The rows OF_PACK uses, and each system's drill ids in the order they are taught.
 export const OF_SYSTEMS=[2,3,4].flatMap(n=>OS_PLAYS.map(s=>osRow(s,n)));
-export const OF_SYS_IDS=n=>[`os${n}-center`,`os${n}-neutral`,`of-${n}faceoff`,`of-${n}rush`,...['offside','icing','delayed','goal','pshot','scrum'].map(k=>`os${n}-${k}`)];
+export const OF_SYS_IDS=n=>[`os${n}-center`,`os${n}-neutral`,`of-${n}faceoff`,`of-${n}rush`,...['offside','icing','delayed','goal','pshot','scrum'].map(k=>`os${n}-${k}`),...(n===2?['of-2tagup','of-2intent']:[])];

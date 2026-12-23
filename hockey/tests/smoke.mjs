@@ -216,6 +216,10 @@ for (const dev of DEVICES) {
     const c = await stageCenter(page);
     const before = await page.evaluate(() => ({ o: drill.objects.length, l: drill.lines.length }));
     for (const [t, dx] of [['ref', -60], ['linesman', -30]]) { await pickTool(page, t); await page.mouse.click(c.x + dx, c.y + 40); }
+    // Each has our own icon, the size of a player: orange armbands on the referee only, upright, with its tag under it.
+    const offs = await page.evaluate(() => { const at = o => document.querySelector(`#stage [data-oid="${o.id}"]`), by = t => drill.objects.find(o => o.type === t), r = at(by('ref')), l = at(by('linesman')), m = objMarkup({ id: 'x', type: 'linesman', tag: 'L1' }, 0, 0, { rot: 90 });
+      return { r: r.innerHTML.includes('#f26a1b'), l: l.innerHTML.includes('#f26a1b'), h: r.getBBox().height, up: /rotate\(-90\).*>L1</.test(m), big: /undefined|NaN/.test(r.outerHTML + l.outerHTML + m) }; });
+    ok(offs.r && !offs.l && offs.h > 5 && offs.h < 11 && offs.up && !offs.big, 'official icons ' + JSON.stringify(offs));
     const drag = async (kind, pts) => { await pickTool(page, kind); await page.mouse.move(c.x + pts[0][0], c.y + pts[0][1]); await page.mouse.down();
       for (let i = 1; i < pts.length; i++) for (let j = 1; j <= 6; j++) await page.mouse.move(c.x + pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * j / 6, c.y + pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * j / 6);
       await page.mouse.up(); };
@@ -1403,8 +1407,15 @@ for (const dev of DEVICES) {
       const blow = [.13, .4].map(w => foBlow({ w })), wd = [...OFFICIAL_DRILLS, ...CALL_DRILLS].filter(e => e.drill.lines.some(l => l.kind === 'drop')).map(e => { G.drill = clone(e.drill); G.A = null; animInit(); const k = G.A.steps.flatMap((s, i) => stepEvents(G.A.steps, i)).filter(x => x.name === 'refTweet').length; return k === G.drill.lines.filter(l => l.kind === 'drop' || l.snd && l.snd[1] === 'refTweet').length && !G.hooks.lead(); });
       if (blow[0] < .95 || blow[1] > .01 || !wd.length || wd.includes(false)) bad.push('ready whistle ' + JSON.stringify([blow, wd]));
       for (const k of ['stopup', 'delayed', 'armref', 'stopref']) { const q = SG_POSE[k].keys.at(-2)[1]; if (!(q.R.h[1] > 2 && q.L.h[1] < 1.2)) bad.push(k + ' is given with the wrong hand'); }
+      // The release: only where a linesman comes back to the blue line and the partner then leaves it, with the arm closest to center ice.
+      const rel = {}; for (const e of [...OFFICIAL_DRILLS, ...CALL_DRILLS]) { G.drill = clone(e.drill); G.A = null; animInit(); const r = releasesOf(G.A.steps); if (r.length) rel[e.id] = r.map(x => [G.drill.objects.find(o => o.id === x.id).tag, G.drill.objects.find(o => o.id === x.partner).tag, x.step + 1, x.arm]).join(); }
+      if (JSON.stringify(rel) !== JSON.stringify({ 'of-faceoff': 'L1,L2,4,releaseL', 'of-noicing': 'L1,L2,4,release', 'of-3faceoff': 'L1,L2,4,releaseL', 'of-4faceoff': 'L1,L2,4,releaseL', 'of-eject': 'L1,L2,7,releaseL' })) bad.push('release ' + JSON.stringify(rel));
       return { n, bad }; });
-    await q.close(); ok(acts.n === 191 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    await q.close(); ok(acts.n === 199 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    // The USA Hockey manual each drill comes from is one of its tags; the pre-game checklist keeps its ticks; a center sent out of a face-off hears it once.
+    const ex = await p.evaluate(() => { const bad = [], all = [...OFFICIAL_DRILLS, ...CALL_DRILLS]; for (const e of all) if (e.tags.filter(t => OF_LEVELS.includes(t)).length !== 1) bad.push(e.id); for (const l of OF_LEVELS) if (!all.some(e => e.tags.includes(l))) bad.push(l);
+      ACT.pgOpen(); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPregame).join() !== 'kit' || !/^1 of 15/.test(document.querySelector('#pgN').textContent)) bad.push('tick'); ACT.pgOpen(); if (document.querySelector('.pgi').getAttribute('aria-checked') !== 'true') bad.push('kept'); ACT.pgClear(); if (document.querySelector('.pgi[aria-checked=true]')) bad.push('clear'); closeModal();
+      const q = OF_QUIZ.flatMap(x => x[2]); if (OF_QUIZ.some(x => x[2].length < 10) || q.some(x => x.length !== 5 || x[2].includes(x[1])) || new Set(q.map(x => x[0])).size !== q.length) bad.push('quiz'); return bad; }); ok(!ex.length, 'manual tags, checklist, quiz: ' + ex);
     // 🔗 A shared play: the questions go along only when asked for, and somebody else's text comes out clean.
     const sh = await p.evaluate(async () => { const bad = []; for (const e of CALL_DRILLS) { const w = await readDrillCode(await drillLink(e.drill, true)), o = await readDrillCode(await drillLink(e.drill)); if (JSON.stringify(w.calls) !== JSON.stringify(e.drill.calls) || o.calls) bad.push(e.id); }
       const d = clone(CALL_DRILLS[0].drill); d.calls = [{ after: 1, q: '<img src=x>', opts: ['A"', 'B'], ans: 1, why: '', sig: 'x', show: 'pen' }]; const c = (await readDrillCode(await drillLink(d, true))).calls[0]; if (/[<>"]/.test(c.q + c.opts) || c.show || c.sig || c.ans !== 1) bad.push('clean');
@@ -1901,6 +1912,12 @@ for (const dev of DEVICES) {
     ok(r.paused && r.resumed, 'pause and resume follow the animation');
     ok(r.all.some(s => /Step 2\. Pass across/.test(s)), 'step 2 caption when step 2 starts: ' + r.all.join(' | '));
     ok(r.stopped, '⏮ stops the voice');
+    // Say players as: F1 in the notes becomes the roster number or name; unknown players keep F1.
+    const say = await p.evaluate(() => { const pl = G.drill.objects.filter(o => o.type === 'player'); const keep = JSON.stringify(G.settings.roster || {}), rids = pl.map(o => o.rid);
+      G.settings.roster = { ...(G.settings.roster || {}), A: [{ id: 'rv1', name: 'Jake Smith', num: '17', pos: 'C' }] }; pl[0].team = 'A'; pl[0].rid = 'rv1';
+      const a = playerLabel(pl[0]), t = `${a} shoots. X9 waits.`; const out = { a, name: voPlayers(t, 'name'), num: voPlayers(t, 'num'), both: voPlayers(t, 'numName'), as: voPlayers(t, 'label') };
+      G.settings.roster = JSON.parse(keep); pl.forEach((o, i) => { o.rid = rids[i]; }); return out; });
+    ok(say.name === 'Jake shoots. X9 waits.' && say.num === 'number 17 shoots. X9 waits.' && say.both === '17 Jake shoots. X9 waits.' && say.as === `${say.a} shoots. X9 waits.`, 'say players as name / number / both / as written: ' + JSON.stringify(say));
     await p.evaluate(() => openSettings('play')); ok(await p.isVisible('#sVoice'), 'Settings → Playback has Read aloud');
     await p.click('#voSex [data-v=m]');
     const m = await p.evaluate(() => ({ opts: [...document.querySelectorAll('#sVoiceName option')].map(o => o.textContent), last: __say[__say.length - 1] }));

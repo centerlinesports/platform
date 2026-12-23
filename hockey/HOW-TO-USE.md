@@ -6,7 +6,7 @@ Draw, save, and animate hockey practice plans on an NHL or International (IIHF) 
 
 ### 🎬 Watch first: create a drill and play it
 
-A 40-second video with a voice: add a drill, place two skaters, draw a skate and a pass, then press Play. More videos are in the app under **⋯ → Help → 🎬 Video tutorials**: levels, Add to Home Screen, the tour, lines, steps, views and 3D, sounds, practice plans, stations and PDF, AI, a season plan, running practice, roster and lines, share links, the parent page, the drill exchange, sync, and backups.
+A 40-second video with a voice: add a drill, place two skaters, draw a skate and a pass, then press Play. More videos are in the app under **⋯ → Help → 🎬 Video tutorials**: levels, Add to Home Screen, the tour, lines, steps, views and 3D, sounds, finding your way around plans, practice plans, stations and PDF, AI, a season plan, running practice, roster and lines, share links, the parent page, the drill exchange, sync, and backups.
 
 @video tutorials/create-drill
 
@@ -124,6 +124,10 @@ On iPhone and an iPad held upright, the panel always slides in from **☰**.
 
 ### The panel's screens
 The panel shows one screen at a time. It opens on the practice you're working on, and the rink never moves.
+
+An 80-second video with a voice shows how the screens fit together, and it's also under **⋯ → Help → 🎬 Video tutorials**:
+
+@video tutorials/plans-panel
 
 | Screen | What's on it | How to leave it |
 |---|---|---|
@@ -289,8 +293,8 @@ Most tools sit in five groups, so the toolbar fits on one row on a Mac and scrol
 |---|---|---|
 | **Player** | Colored circle with a label (F1, D2, G1…) | Color shows the team. See the next section. |
 | **Coach** | Dark square labeled **CO** | A second coach is CO2, and so on. |
-| **Referee** | Black-and-white striped circle with an orange armband | Like an NHL referee. It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
-| **Linesman** | Striped circle with a white center and **L** | Linesmen wear no armband. It can skate along a line like a player. |
+| **Referee** | Head and shoulders of an official: black helmet, half shield, striped sweater and **orange armbands** | It can skate along a line like a player. In 🧊 3D it's a real-looking official with orange armbands, labeled REF. |
+| **Linesman** | The same, with **no armbands** | It can skate along a line like a player. |
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
 | **Training** (in Gear) | Tire, stick, or bumper | Pick which in the options bar. Turn or resize it with Transform. |
@@ -531,6 +535,7 @@ Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe t
 
 - **⏸ Pause** pauses the voice too, and **▶︎ Play** carries on where it stopped. **⏮** stops it. With **⟲ Loop** on, it reads once, not every time round.
 - **⚙ Settings → Playback → 🗣 Read aloud:** what to read (notes and step captions, notes only, or step captions only), **Any voice / ♀ Female / ♂ Male**, the voice, the speed (0.6× to 1.6×) and **▶︎ Hear it**. The voices are ♀ **Samantha** (US), **Karen** (Australia), **Moira** (Ireland) and **Tessa** (South Africa), and ♂ **Daniel** (UK) and **Reed** (US). They're on every iPhone, iPad and Mac and work offline. In Chrome you also get ♀ **Google UK** and **Google US** and ♂ **Google UK**, which need internet; with no internet, an offline voice reads instead. Samantha reads until you pick another. A device with none of these voices (some Android phones and Windows PCs) gets its two best female and two best male English voices instead. **🎧 Hear every voice on this device** opens a page where you can listen to all of them.
+- **Players:** notes and captions name players the way they're drawn (F1, D2). Pick how the voice says them: **As written** (F1), **Like player labels** (whatever ⚙ Settings → Teams → Player labels shows), **Jersey number** ("number 17"), **Name** ("Jake"), **Position + name** ("F1 Jake") or **Number + name** ("17 Jake"). The number and name come from the roster player on that icon. Labels like LW or QB are swapped too; a one-letter label such as C or G is read as written, since it could be an ordinary letter. A player with no number or name keeps their label, and a label used by two players (F1 on both teams) is read as written.
 - It uses the voices already on your device, so it works offline with no key and no cost. For a clearer sound, download the **Enhanced** version of one of these voices on iPhone or iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content. The app uses it automatically.
 - **🎙 Your own voice:** open a drill and, under **Notes**, tap **🎙 Record the description in your voice**. Talk (up to 2 minutes), then tap **■ Stop**. From then on **▶︎ Play** on that drill plays your recording instead of the device voice (with 🗣 Read on). **▶︎ Listen** plays it back, **🎙 Redo** records again and **🗑** deletes it. The first time, allow the microphone.
 - Recordings stay on the device you made them on: they aren't in exports, share links or sync. The voice isn't in **🎬 Video**. 🗣 Read is in 🔵 Coach and 🟣 Pro.
@@ -1301,20 +1306,22 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 @video tutorials/of-start
 
 ### Officiating drills
-**＋ New plan** has 21 plans: 5 for the ice and 16 for making calls. The **📚 Library** has each drill on its own. The 47 drills for the ice are in these plans:
+**＋ New plan** has 22 plans: 5 for the ice and 17 for making calls. The **📚 Library** has each drill on its own. The 50 drills for the ice are in these plans:
 
 - **Officials clinic** (8): warm-up, goal line movement, offside, face-offs, icing, no icing, the rush, and reporting a penalty
-- **Skating and teamwork** (10): stops, turns, the puck hand-off, line changes
-- **Working with 2, 3 or 4 officials** (10 each): face-offs, the rush, offside, icing, delayed penalty, goal, penalty shot and a scrum. The drills for four officials follow an older manual (2011), so check them with your supervisor.
+- **Skating and teamwork** (11): stops, turns, the puck hand-off, line changes, face-off line-up and ejection
+- **Working with 2, 3 or 4 officials** (12, 10 and 10): face-offs, the rush, offside, icing, delayed penalty, goal, penalty shot and a scrum. With 2 officials there is also a delayed offside with tag-up and an intentional offside. The drills for four officials follow an older manual (2011), so check them with your supervisor.
+
+**Find drills by manual.** Every drill and play has a tag for the USA Hockey officials manual that teaches it: **Basic manual**, **Intermediate manual**, **Advanced manual** or **Four-official manual**. **Rulebook** means the manuals don't cover it and it comes from the rulebook or casebook. Tap a tag in the 📚 Library to see only those.
 
 On the rink, **R** is a referee and **L** a linesman, with a number when there are two.
 
 ### Make the call
 @video tutorials/of-icing
 
-191 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
+199 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
-- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16).
+- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8).
 - Each plan plays in a new order every time, keeps score, and lists the ones you missed. **🙋 Icing calls** and **🙋 Offside calls** in the box start those two right away.
 - **Face-off spots:** tap the spot on the rink, or tap **Pick from a list**.
 - **Add a question to your own drill:** on the drill's screen (its **›** in the Plans panel), open **Captions and calls** and tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
@@ -1327,18 +1334,27 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 
 Tap **👁 Show me the call** and the same plays run without a question: the officials make the call.
 
-- **Offside:** the linesman blows the whistle, points to the blue line, then to the face-off spot.
+- **Offside:** the linesman blows the whistle and points to the face-off spot. Then one linesman goes to the spot, while the other brings the puck, hands it over and hustles to the blue line.
+- **A center sent out of a face-off:** if the players behind the linesman move too early, the partner blows the whistle and points to the end that team defends. In front, the linesman with the puck points, without a whistle. Then you hear “Blue, you’re out.”
 - **A possible icing:** the back linesman calls “Icing!” and raises an arm, with a short close-up. If the front linesman waves it off (“No!”), the back linesman’s arm comes down and play goes on.
 - **Icing:** the front linesman blows the whistle with an arm up. One linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
 - **Penalties:** the referee skates to the penalty bench, the view moves in close for the signal, and a voice reads out the call, like "Red, number 24. Two minutes, hooking."
-- **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In ten plays there is nothing to signal, so you just see the answer.
+- **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In eleven plays there is nothing to signal, so you just see the answer.
 - **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing.
 - The voice is your device's own. Turn the sound up, and on an iPhone check the silent switch.
+
+### The release signal
+
+After an end-zone face-off, the linesman who dropped the puck pauses to read the play, then skates backward to just outside the blue line. There, one arm goes **out and diagonally down: the arm closest to center ice**. It tells the partner, who has been holding the blue line, that the line is covered. The partner then backs into the neutral zone, halfway to the red line.
+
+- See it in **Face-off station**, **3 officials: end-zone face-off** and **4 officials: end-zone face-off**, and after a waved-off icing in **Calling no icing**.
+- In 🧊 3D the linesman gives the signal. On the flat rink you see an arrow and the word **Release**.
+- **Your own drills get it too.** Draw one linesman backward from the end zone to just outside the blue line, and the other linesman from that blue line toward the red line in the next step. A start delay of 1 second on the partner's line gives time to see the signal.
 
 ### Signals
 @video tutorials/of-signals
 
-**✋ Signals** shows a real-looking referee or linesman giving each of the 28 signals, with how to do it.
+**✋ Signals** shows a real-looking referee or linesman giving each of the 29 signals, with how to do it.
 
 - **➰ Arrows: On / Off** shows or hides orange arrows that follow the hands. It is remembered on this device.
 - **Tap a signal** to pause it, and tap again to play.
@@ -1350,7 +1366,10 @@ Tap **👁 Show me the call** and the same plays run without a question: the off
 ### Rulebook quiz
 @video tutorials/of-quiz
 
-**📖 Rulebook quiz** has 111 questions in seven parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, and conduct and delay. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
+**📖 Rulebook quiz** has 134 questions in nine parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, and face-offs and before the game. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
+
+### Pre-game checklist
+**☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. Your ticks stay on this device until you tap **↺ Start over**.
 
 ### Where the rules come from
 Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.

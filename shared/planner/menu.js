@@ -370,6 +370,18 @@ export const CHANGES=[
     '📋 Add plays while you plan: in a practice, ＋ Add a drill → From the Playbook. That practice is already chosen.',
     '☑️ Select all: tick every play in a category, or your whole Playbook, in one tap.',
     '⏱ The window says how many reps your plays make and how long each one gets, and offers more minutes when it is tight.']},
+  {v:'2026.12.22.21',items:()=>[
+    '🗣 Read aloud can say players by jersey number or name: ⚙︎ Settings → Playback → Players. When the notes say F1, the voice can say “number 17”, “Jake”, “F1 Jake”, “17 Jake”, or whatever your player labels show, from the roster. A player with no number or name still reads as F1.']},
+  {v:'2026.12.22.20',only:'hockey',items:()=>[
+    '🦓 The Referee and Linesman have new icons under People and on the flat rink: a helmet, a half shield and stripes, with orange armbands on the referee. Drills you already saved show them by themselves.']},
+  {v:'2026.12.22.19',only:'hockey',items:()=>[
+    '🫱 The release signal. After an end-zone face-off the linesman skates backward to just outside the blue line, then one arm goes out and diagonally down, the one closest to center ice. The partner sees it and backs into the neutral zone. It plays in 🧊 3D and on the flat rink, also in your own drills, and it is the 29th signal in ✋ Signals.',
+    '✋ On an offside the linesman blows the whistle and points straight to the face-off spot, the way the USA Hockey officials manual shows it. Then the two linesmen set up the face-off: one takes the spot, the other brings the puck and hands it over.',
+    '✋ Tripping and slow whistle follow the manual too: strike the side of the knee, follow through once, head up. On a slow whistle the whistle hand waits in front of the chest.',
+    '⏺ Face-off line-up and ejection: a drill and eight plays about who moves too early, who sends the center out, and when it is a penalty.',
+    '🦓 Two more drills for two officials: delayed offside with tag-up, and intentional offside.',
+    '☑ Pre-game checklist to tick off at the rink, and 23 more quiz questions about equipment, face-offs and getting ready.',
+    '🏷 Every officiating drill has a tag for the USA Hockey manual it comes from: Basic, Intermediate, Advanced or Four-official. Tap one in the 📚 Library.']},
   {v:'2026.12.22.18',items:()=>[
     '☰ The Plans panel shows one screen at a time: All plans, then your practice, then one drill, with a back button at the top. No more scrolling past every plan to reach your drills.',
     '› Tap a drill to put it on the '+TERM.surface+', or tap its › for its notes, minutes and settings. The ‹ › buttons at the top go to the next drill.',

@@ -29,12 +29,11 @@ export const ofClear=()=>{ ofLay.innerHTML=''; };
 const ofSpotH=(p,c='#16a34a')=>`<circle class="ofpulse" cx="${p[0]}" cy="${p[1]}" r="5" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="1.3"/><circle cx="${p[0]}" cy="${p[1]}" r="1.5" fill="${c}"/>`;
 export function ofDrawSpots(right,wrong){ ofLay.innerHTML=(right||[]).map(p=>ofSpotH(p)).join('')+(wrong?`<path d="M${wrong[0]-2.6} ${wrong[1]-2.6}l5.2 5.2m0 -5.2l-5.2 5.2" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/>`:''); }
 function ofMark(ev,spots){ const p=ev.o&&G.frame&&G.frame.pos[ev.o.id]; let h='';
-  if(ev.line) h+=`<path class="ofpulse" d="M125 1.5V83.5" stroke="#f97316" stroke-width="3.4" stroke-opacity=".55" stroke-linecap="round"/>`;
   for(const o of ev.also||[]){ const q=o&&G.frame&&G.frame.pos[o.id]; if(q) h+=`<circle cx="${q.x}" cy="${q.y}" r="4.1" fill="none" stroke="#f97316" stroke-width="1.2"/>`; }
   if(p){ if(ev.point) for(const s of ev.to?[ev.to]:spots.slice(0,1)){ const dx=s[0]-p.x, dy=s[1]-p.y, L=Math.hypot(dx,dy)||1; if(L>20) h+=`<path d="M${p.x+dx/L*12} ${p.y+dy/L*12}L${s[0]-dx/L*6.5} ${s[1]-dy/L*6.5}" stroke="#f97316" stroke-width="1.1" stroke-dasharray="2.4 1.8" stroke-linecap="round" fill="none"/>`; }
     h+=`<circle cx="${p.x}" cy="${p.y}" r="4.1" fill="none" stroke="#f97316" stroke-width="1.2"/>`;
     if(ev.w) h+=[6,8.4,10.8].map((r,i)=>`<circle class="oftweet" style="animation-delay:${i*.14}s" cx="${p.x}" cy="${p.y}" r="${r}" fill="none" stroke="#f97316" stroke-width="1"/>`).join('');
-    const to=ev.line?[125,42.5]:ev.icon==='🫱'&&(ev.to||ev.point&&spots[0]);
+    const to=ev.icon==='🫱'&&(ev.to||ev.point&&spots[0]);
     if(to){ const an=Math.atan2(to[1]-p.y,to[0]-p.x); h+=`<g transform="translate(${p.x+Math.cos(an)*8.4} ${p.y+Math.sin(an)*8.4}) rotate(${an*180/Math.PI}) scale(1 ${Math.cos(an)<0?-1:1})"><text text-anchor="middle" dominant-baseline="central" font-size="6.4">${ev.icon}</text></g>`; }
     else { const top=G.rot?0:(p.y<42?1:-1); h+=ofUp(p.x,p.y+(G.rot?0:top*8.2),`<text ${G.rot?'x="8.5"':''} text-anchor="middle" dominant-baseline="central" font-size="6.4">${ev.icon}</text>`); } }
   const m=ev.mark&&G.frame&&G.frame.pos[ev.mark.id]; if(m) h+=`<circle cx="${m.x}" cy="${m.y}" r="4.3" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="2 1.2"/>`+ofUp(m.x,m.y,`<g transform="translate(${G.rot?9:0} ${G.rot?0:7.6})"><rect x="-4" y="-2.6" width="8" height="5.2" rx="1.6" fill="#dc2626"/><text text-anchor="middle" dominant-baseline="central" font-size="4" font-weight="800" fill="#fff">${esc(ev.no||"")}</text></g>`);
@@ -62,11 +61,9 @@ function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesm
         {at:E(c.after+1),o:R,sig:c.sig,icon:'🫱',hold:4.2,mark:p,no,head:'Stop, point, say it, signal it',voice:`${col}, ${no}, ${q.name}.`,say:''},
         {at:[Math.min(c.after+1,steps.length-1),.05],o:R,icon:'',cam:1,follow:1,head:'To the penalty bench',say:'Three quick strides forward, then turn and skate backward, eyes on the players.'},
         {at:E(steps.length),o:R,sig:c.sig,icon:'🗣',stop:1,big:1,spot:1,head:'At the penalty bench: say it and signal it again',voice:`${col}, number ${no}. ${q.mins}, ${q.name}.`,say:''}]; }
-    case 'off': return [{at:line(),o:L1,sig:'offline',icon:'🫱',w:1,stop:1,line:1,head:'Whistle, and point to the blue line',say:'Offside. Linesman 1 blows it and points to the blue line.'},
-      {wait:3.2,o:L1,sig:'offspot',icon:'🫱',point:1,spot:1,head:'Then, point to the face-off spot',say:'Linesman 1 points to where the puck will be dropped.'}];
+    case 'off': return [{at:line(),o:L1,sig:'offside',icon:'🫱',w:1,stop:1,point:1,spot:1,then:ofOffed,head:'Whistle, and point to the face-off spot',say:'Offside. Linesman 1 blows it and points to where the puck will be dropped.'}];
     case 'on': return [{at:line(),o:L1,sig:'washout',icon:'👐',stop:1,head:'Washout: onside',say:'No whistle. Both arms sweep out, and play goes on.'}];
-    case 'tag': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:'offline',icon:'🫱',w:1,stop:1,line:1,head:'Whistle, and point to the blue line',say:'Offside. The arm that was up comes down and points to the blue line.'},
-      {wait:3.2,o:L1,sig:'offspot',icon:'🫱',point:1,spot:1,head:'Then, point to the face-off spot',say:'Linesman 1 points to where the puck will be dropped.'}];
+    case 'tag': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:'offside',icon:'🫱',w:1,stop:1,point:1,spot:1,then:ofOffed,head:'Whistle, and point to the face-off spot',say:'Offside. The arm that was up comes down and points to where the puck will be dropped.'}];
     case 'tagdown': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:null,pic:'👍',icon:'👍',stop:1,head:'Arm down: play on',say:'Everyone cleared at the same moment, so there is no whistle.'}];
     case 'tagstay': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:'delayed',icon:'✋',stop:1,head:'Arm stays up: play on',say:'No whistle yet. Linesman 1 keeps watching the line.'}];
     case 'ice': return [icing(),{at:late(ofWhen(steps,OF_GL)),o:L1,sig:'stopup',icon:'✋',w:1,stop:1,then:ofIced,head:'Whistle: icing',say:'The front linesman blows it as the puck crosses the goal line.'}];
@@ -89,7 +86,10 @@ function ofActs(c,steps,{L,end,up,shot,late,icing}){ const a=c.act, R=G.drill.ob
     case 'nogoal': return [...evs,{...w,...(a.play?{w:0}:{}),sig:a.sig||'washout',icon:a.sig?'🙅':'👐',head:a.head2?'Whistle: '+a.head2.toLowerCase():a.play?'Washout: no goal, play on':'Whistle and washout: no goal',say:a.say},...(a.spots===null||a.play?[]:[spot])];
     case 'wash': return [...evs,{at:end,o,sig:'washout',icon:'👐',stop:1,head:'Washout: play on',say:a.say}];
     case 'hold': return [...evs,{at:end,o,sig:'delayed',icon:'✋',stop:1,head:'Arm stays up: play on',say:a.say}];
-    case 'warn': return [{at:end,o,sig:'say',to:a.to,stop:1,hold:0,icon:'🗣',pic:'🗣',head:'Warn the bench',voice:a.voice,say:''}];
+    case 'eject': { const col=ofCol(a.team), C=G.drill.objects.find(p=>p.role==='C'&&p.team===a.team), l1=L('L1'), far=a.by==='L2'; // the center goes out: words only, no thumb
+      const out={o:l1,sig:'say',to:[C.x,C.y],stop:1,icon:'🗣',pic:'🗣',head:'Send the center out',voice:`${col}, you’re out.`,say:'Said once, without pointing at the player. Any teammate on the ice comes in.'};
+      return a.by?[{at:end,o:by(a.by),sig:far?'offside':'offspot',icon:'🫱',w:far?1:0,stop:1,point:1,to:a.team==='A'?OF_NETS.A:OF_NETS.B,head:`${far?'Whistle, and point':'Point, no whistle'}: ${col}’s end`,say:a.say},{...out,wait:3.2}]:[{...out,at:end}]; }
+    case 'warn': return [{at:end,o,sig:'say',to:a.to,stop:1,hold:0,icon:'🗣',pic:'🗣',head:a.head||'Warn the bench',voice:a.voice,say:''}];
     case 'foul': return [...evs,...(a.first?[{at:[end[0],Math.max(0,end[1]-1.4)],o:R,sig:'say',to:[q.o.x,q.o.y],icon:'🗣',pic:'🗣',mark:q.o,no:q.no,head:'Talk first',voice:a.first,say:'Give the player a chance to keep the puck moving.'}]:[]),
       {...w,sig:'stopup',icon:'✋',...(q?{mark:q.o,no:q.no}:{}),then:ofReport,head:a.arm&&!a.after?'One whistle':'Whistle, arm up',say:a.say||(a.soon?`${q?q.col+' '+q.no:ofCol(a.bench)} breaks the rule while ${ofCol((a.bench||a.who[0])==='A'?'B':'A')} has the puck, so the arm goes up and play goes on until ${ofCol(a.bench||a.who[0])} touches it. This play skips ahead to the whistle.`:a.bench?`${tag(o)} stops play and tells the referee, who gives the penalty.`:a.arm?`Play is over, so ${q.col} ${q.no}’s penalty is called now.`:`${q.col} ${q.no} fouls, so play stops now.`)}]; }
   return [{at:end,o:null,sig:'',icon:'',pic:'👀',stop:1,head:'No whistle, no signal: '+(/play on|let/i.test(c.opts[c.ans])?'play on':'wait'),say:a.say}]; }
@@ -131,6 +131,27 @@ function ofIced(s){ const A=s.A, dot=(s.c.spot||[[31,64.5]])[0], my=y=>dot[1]>42
     {at:[n+2,.05],o:L1,sig:'',give:1,icon:'🤝',pic:'🤝',spot:1,also:[L2],head:'Hand off the puck',say:'Like a handshake, right hand to right hand or left to left.'},
     {at:[n+2,1.6],o:L1,sig:'',wide:1,icon:'',pic:'⛸️',spot:1,head:'Behind the net, up to the blue line',say:`Linesman 1 keeps going and takes the far side.${two?' The second referee backs up to the blue line.':''}`},
     {at:end,o:null,drop:L2,sig:'',icon:'',pic:'✅',spot:1,stop:1,wide:1,also:crew,head:'Everyone is in position',say:`Linesman 2 has the puck. Linesman 1 is just inside the blue line on the far side.${two?' One referee is on the goal line, the other just outside the blue line.':R1?' The referee is on the goal line.':''}`});
+  animPlay(); }
+
+// After an offside whistle, the same way: one official goes to the spot and the other brings the puck. The one who blew it
+// takes the spot (officials manuals), but with three or four officials each linesman takes the face-offs in their own half,
+// so a face-off all the way back in Blue's end is Linesman 2's. Points are written for a bottom dot and flipped for a top one.
+function ofOffed(s){ const A=s.A, dot=(s.c.spot||[[120,64.5]])[0], my=y=>dot[1]>42.5?y:85-y, all=G.drill.objects, pos=G.frame.pos, lines=[], at=o=>[pos[o.id].x,pos[o.id].y], back=dot[0]<75;
+  const go=(o,step,kind,pts,sec,delay=0,x={})=>{ if(!o||lineGeom(pts.map(([x,y])=>({x,y}))).len<1) return; const l={id:'ofo'+lines.length,kind,color:'#111827',step,actor:o.id,delay,points:pts.map(([x,y])=>({x,y})),...x}; l.speed=lineGeom(l.points).len/(KIND[kind].speed*sec); lines.push(l); };
+  const L=t=>all.find(o=>o.type==='linesman'&&o.tag===t), T=L(back?'L2':'L1'), P=L(back?'L1':'L2'), R=all.find(o=>o.type==='ref'), puck=all.find(o=>o.type==='puck'), pk=at(puck), side=pk[0]<dot[0]?-1:1, hand=[dot[0]+5.2*side,my(71.5)], far=Math.hypot(pk[0]-dot[0],pk[1]-dot[1]), tn='Linesman '+T.tag.slice(1), pn='Linesman '+P.tag.slice(1);
+  if(pk[0]>189||pk[0]<11) pk[1]=Math.max(8,Math.min(77,pk[1]));
+  go(P,1,'skate',[at(P),pk],2.6,.3,{fwd:1}); go(T,1,back?'back':'skate',[at(T),[(at(T)[0]+dot[0])/2,(at(T)[1]+my(71))/2]],2.4,.3);
+  go(P,2,'carry',[pk,...(far>40?[[(pk[0]+dot[0])/2,my(76)]]:[]),hand],Math.max(2.6,Math.min(6,far/17))); go(T,2,back?'back':'skate',[[(at(T)[0]+dot[0])/2,(at(T)[1]+my(71))/2],[dot[0],my(71)]],2.4);
+  if(R) go(R,1,'skate',[at(R),back?[13,my(20.5)]:[148,my(15)]],5);
+  go(P,3,'skate',[hand,[hand[0]+6*side,my(60)],back?[70,my(8)]:[127,my(5.5)]],3.4,1.2);
+  lines.push({id:'ofop',kind:'pass',color:'#111827',step:3,actor:puck.id,delay:.1,speed:.5,points:[{x:hand[0]-2*side,y:hand[1]},{x:dot[0]+.6*side,y:my(71)}]});
+  const W=back?{A:[[28.2,64.5],[27.5,48],[27.5,81],[17,58],[18,47]],B:[[33.8,64.5],[34.5,48],[34.5,81],[66,66],[66,46]]}:{A:[[117.2,64.5],[117,47],[110,78],[100,58],[101,38]],B:[[122.8,64.5],[123,47],[130,78],[140,58],[139,38]]};
+  for(const t of ['A','B']) all.filter(o=>o.type==='player'&&o.team===t&&o.role!=='G').slice(0,5).forEach((o,i)=>{ const w=W[t][i]; go(o,1,'skate',[at(o),[w[0],my(w[1])]],5,.4+i*.25); });
+  const {n,more}=ofAdd(s,lines), end=[n+2,more[2].dur];
+  O3.hand=A=>A.si===n+1?{puck:puck.id,a:P.id}:A.si===n+2?{puck:puck.id,a:P.id,b:T.id,k:Math.max(0,Math.min(1,(A.t-.45)/.5))}:null;
+  s.evs.push({at:[n,.05],o:P,sig:'',wide:1,icon:'',pic:'⛸️',spot:1,also:[T],head:`${pn} gets the puck`,say:back?`The face-off is in ${tn}’s half, so ${tn} takes it. Both keep the players in view.`:`${tn} blew it, so ${tn} goes to the spot. Both keep the players in view.`},
+    {at:[n+2,.05],o:P,sig:'',give:1,icon:'🤝',pic:'🤝',spot:1,also:[T],head:'Hand off the puck',say:'Like a handshake, right hand to right hand or left to left.'},
+    {at:end,o:null,drop:T,sig:'',icon:'',pic:'✅',spot:1,stop:1,wide:1,far:2.3,also:[T,P,R].filter(Boolean),head:'Everyone is in position',say:`${tn} has the puck. ${pn} hustled across the ice, just inside the nearest blue line.`});
   animPlay(); }
 
 /* ---------------- running it ---------------- */
