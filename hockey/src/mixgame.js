@@ -18,7 +18,7 @@ import { qzMix } from './quizui.js';
 import { O3, o3View } from './show3d.js';
 
 // How often each kind of call comes up, by the start of its ids. Icing and offside lead, as they do in a game.
-const MX_KINDS=[['ic',5,'Icing'],['of',5,'Offside'],['pn',2.5,'Stick fouls'],['pb',2,'Body fouls'],['go',2,'Goal or no goal'],['fo',2,'Face-off spots'],['dp',1.7,'Delayed penalties'],['op',1.7,'Puck out of play'],['in',1.5,'Interference and the crease'],['hp',1.3,'Hand pass'],['hs',1.3,'High stick on the puck'],['lc',1.3,'Line changes'],['fz',1.2,'Frozen puck and delay'],['cv',1,'Covering the puck'],['ps',1,'Penalty shots'],['fa',1,'Face-off line-up'],['st',.8,'Broken and thrown sticks']];
+const MX_KINDS=[['ic',5,'Icing'],['of',5,'Offside'],['pn',2.5,'Stick fouls'],['pb',2,'Body fouls'],['go',2,'Goal or no goal'],['fo',2,'Face-off spots'],['dp',1.7,'Delayed penalties'],['op',1.7,'Puck out of play'],['in',1.5,'Interference and the crease'],['hp',1.3,'Hand pass'],['hs',1.3,'High stick on the puck'],['lc',1.3,'Line changes'],['fz',1.2,'Frozen puck and delay'],['cv',1,'Covering the puck'],['ps',1,'Penalty shots'],['fa',1,'Face-off line-up'],['st',.8,'Broken and thrown sticks'],['pe',1.2,'Which penalty ends?'],['hu',.8,'Injured player'],['ga',.6,'Goal and assists']];
 const mxKind=id=>id.slice(3,5);
 // These follow another play or aren't something that comes up in the middle of a game.
 const MX_OUT=['oc-ps8','oc-ps9','oc-ps10','oc-ps11','oc-fa6'];

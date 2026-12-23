@@ -39,7 +39,8 @@ export async function shareOrDownload(blob,name,mime){
 }
 export const FILE_VERSION=2;
 export function exportPlans(plans,name,all){ const data={app:APP_NAME,version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
-  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); if(G.settings.lines) data.lines=clone(G.settings.lines); }
+  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); if(G.settings.lines) data.lines=clone(G.settings.lines);
+    for(const f of G.hooks.backup||[]) f(data); } // a pack's own lists (hockey's offprog.js)
   return shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name,'application/json'); }
 // File format upgrades, one step per format change: FILE_STEPS[n] turns a format-n file into
 // format n+1. When the file layout changes, bump FILE_VERSION and add the step here; never edit an
@@ -54,7 +55,7 @@ export function readFileData(data){ // accepts every file format this app has wr
   const from=Array.isArray(data)?1:Math.max(1,Math.floor(+data.version)||1); let v=from;
   while(v<FILE_VERSION){ data=FILE_STEPS[v](data); v++; }
   const plans=Array.isArray(data.plans)?data.plans.filter(p=>p&&typeof p==='object'):[];
-  return {version:from,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster&&typeof data.roster==='object'?data.roster:null,lines:data.lines&&typeof data.lines==='object'?data.lines:null}; }
+  return {version:from,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster&&typeof data.roster==='object'?data.roster:null,lines:data.lines&&typeof data.lines==='object'?data.lines:null,raw:data}; }
 G.chooseRes=null;
 export function choose(title,body,buttons,extra=''){ return new Promise(res=>{ G.chooseRes=res;
   openModal(`<h3>${title}</h3>${body}${extra}<div class="row">${buttons.map(([v,l,pri])=>`<button class="btn ${pri?'pri':''}" data-choose="${v}">${l}</button>`).join('')}</div>`); }); }
@@ -84,6 +85,7 @@ $('#fileIn').addEventListener('change',async e=>{
   for(const raw of file.templates||[]){ const t=normTpl(clone(raw)); if(t&&!G.db.templates.some(x=>x.id===t.id)){ G.db.templates.push(t); libN++; } }
   let rosterMsg=''; const r=file.roster; if(r&&((r.A||[]).length||(r.B||[]).length)){ const mine=G.settings.roster||{A:[],B:[]};
     if(!(mine.A||[]).length&&!(mine.B||[]).length){ G.settings.roster={A:r.A||[],B:r.B||[]}; if(file.lines) G.settings.lines=file.lines; saveSettings(); rosterMsg=', roster added'; } }
+  for(const f of G.hooks.restore||[]){ const m=f(file.raw); if(m) rosterMsg+=', '+m; }
   if(first){ G.plan=first; G.drill=first.drills[0]; } else if(!G.db.plans.includes(G.plan)){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; }
   else G.drill=G.plan.drills.find(d=>d.id===G.drill.id)||G.plan.drills[0];
   clearHistory(); resetEditor(); saveNow(); renderAll();

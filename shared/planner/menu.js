@@ -25,7 +25,8 @@ export const backupDays=()=>{ const v=G.settings&&G.settings.backupEvery; return
 // Due when plans changed since the last backup and the interval has passed (counted from the first open on a new device).
 export function backupDue(force){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0, days=backupDays(); if(!days||(!force&&now<(G.db.snooze||0))) return false;
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
-  return edited&&now-Math.max(last,G.db.created||now)>days*DAY; }
+  const more=(G.hooks.edited||[]).some(f=>f()>last); // a pack's own lists
+  return (edited||more)&&now-Math.max(last,G.db.created||now)>days*DAY; }
 export function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
 G.updateReady=false; G.updateLater=false;
 /* New-version popup: the service worker has already saved the new copy, so
@@ -371,21 +372,43 @@ export const CHANGES=[
     '🎲 Hockey Officiating has a Mixed game: every kind of call in random order with a period clock, so you never know what is coming. Your score by subject comes at the end.',
     '🗣 Tough moments: 33 situations with coaches, captains, players and parents. Pick what you would say or do, and see why.',
     '⏱ Penalty clock: coincidental, stacked and delayed penalties on a running scoreboard. Who sits, who comes out, and when?']},
+  {v:'2026.12.22.33',only:'hockey',items:()=>[
+    '📈 Hockey Officiating: My progress shows your score in each subject, from both quizzes and the plays you call, and starts a run of just the ones you missed.',
+    '📓 Hockey Officiating: the Game log keeps each game you work, with your partners, what went well and what to work on. Both go into backups and Sync.']},
+  {v:'2026.12.22.32',only:'hockey',items:()=>[
+    '🔤 Hockey Officiating quizzes have lettered choices. The rulebook quiz and the signals quiz show A, B, C and D, one to a line, and the answer names the letter.',
+    '📝 Test mode: answer all ten first, then see your score, the answers and the reasons. Switch it on at the top of 📖 Rulebook quiz, or tap Test me in ✋ Signals.',
+    '⌨️ On a keyboard, press A to D to choose and Return to go on.']},
   {v:'2026.12.22.31',items:()=>[
     '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
     ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',
-    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']:[])]},
-  {v:'2026.12.22.30',only:'hockey',items:()=>[
+    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.',
+    '🙋 Hockey Officiating: 14 new plays in three subjects. A player is hurt: stop play now or wait? A goal goes in: which penalty ends? And who gets the goal and the assists?',
+    '📖 Three new parts in the Rulebook quiz: talking with players and coaches, judgment, and off-ice officials with goals and assists. That makes 166 questions.',
+    '🙅 Offside: the whistle is now blown the moment the puck is over the blue line, in every drill and play, and the linesman points straight to the face-off spot. Make the call stops for your answer at that same moment.',
+    '🧊 In Show me the call, the 3D / Flat switch over the play and the view buttons at the bottom now always agree, whichever one you tap.',
+    '☑ After the game, a new checklist: the handshake line, the scoresheet, the game report and your room.',
     '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
     '⚡ 3D runs lighter on older phones and tablets. With Quality on Auto, a drill that plays slowly gets a simpler picture by itself. You can also pick Low quality and a Plain arena in ⚙ Settings → Playback → 🧊 3D view.',
-    '🧹 3D no longer uses more and more memory as you go from drill to drill.']},
-  {v:'2026.12.22.29',only:'hockey',items:()=>[
+    '🧹 3D no longer uses more and more memory as you go from drill to drill.']:[])]},
+  {v:'2026.12.22.30',only:'hockey',items:()=>[
     '🦓 Two ready-made practices that follow USA Hockey’s Four-Official manual: positions, and stoppages and calls. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual. The manual is from 2011, so check them with your supervisor.',
     '⛸ Three new drills for four officials: lead and trail trade places, who runs the line change, and both referees’ arms up.',
     '✋ On a delayed penalty in a practice drill, the referee’s arm now goes up, in flat and 3D.']},
-  {v:'2026.12.22.28',only:'hockey',items:()=>[
+  {v:'2026.12.22.29',only:'hockey',items:()=>[
     '🦓 Two ready-made practices that follow USA Hockey’s Advanced officials manual: skating at game speed, and reading the play. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
     '⛸ Five new drills: Backward starts with V and T stops, Crossunders and control turns, Interval skating, Stay or go at the blue line, and When to leave the goal line.']},
+  {v:'2026.12.22.28',items:()=>{ const own={
+    basketball:'Whistle, dribbles on hardwood, chest passes and catches, the swish, rim or backboard by where the shot ends, sneaker squeaks on cuts and stops, and the buzzer to end. Write “bounce” in a step’s caption and its pass hits the floor.',
+    lacrosse:'Whistle, the cradle rattle, passes and catches, ground ball scoops, a stick check when you dodge past a defender, shots, goalie saves, the post and the net.',
+    baseball:'“Play ball!”, the bat, throws, the ball popping into the glove, grounders, footsteps and slides, then “Safe!” or “Out!” by who gets to the base first. Pick a metal or wood bat in ⚙︎ Settings → Playback. The umpire is your device’s voice, so the calls are not in 🎬 videos.',
+    volleyball:'Whistle, serve, bump, set, spike, block, the net and the floor, with sneaker squeaks. On the beach court the ball lands on sand.'}[SPORT.id];
+    return own?['🔊 Drill sounds are here: tap 🔇 Sound on the play bar (next to Step ▸) and drills play with sound. Off at first on every device; ⚙︎ Settings → Playback → 🔊 Sounds has the volume, which groups play, and every sound to hear one at a time or all together.',own,
+      'In 🟣 Pro you can pick a line’s sound yourself: tap a line, then 🔊 Sound → Start and End. 🎬 Videos include the sounds.']
+    :SPORT.id==='soccer'?['🔊 More drill sounds: a side-foot tap on short passes, headers, a driven shot from distance, and the crowd cheering a goal.']
+    :SPORT.id==='football'?['🔊 More drill sounds: running steps, a tackle when the ball carrier ends at a defender, and a clang when a kick hits the upright.']:[]; }},
+  {v:'2026.12.22.27',items:()=>[
+    `👆 Double-click a player (double-tap on iPhone and iPad) to open ⋯ More right away, to pick the name from your roster or change the number. You can now type the number there too.`]},
   {v:'2026.12.22.26',items:()=>[
     '📋 Add plays while you plan: in a practice, ＋ Add a drill → From the Playbook. That practice is already chosen.',
     '☑️ Select all: tick every play in a category, or your whole Playbook, in one tap.',
