@@ -555,7 +555,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 
 ### 🔊 Drill sounds
 
-Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), pads popping on blocks, the boot on kicks, and the whistle when the play ends.
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), running steps, pads popping on blocks, a tackle when the ball carrier's line ends at a defender (not in flag), the boot on kicks and a clang when a kick ends at an upright, and the whistle when the play ends.
 
 **⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play (switch off the snap count if you like), and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound). On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except “Set… hut!”, which the device speaks.
 

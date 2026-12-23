@@ -532,7 +532,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 
 ### 🔊 Drill sounds
 
-Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear the whistle before the players move, kicks on passes and shots, traps, dribble touches, the keeper's glove save when a goalkeeper (GK) stands where the shot ends, the post, or the ball into the net, and two tweets at the end.
+Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear the whistle before the players move, a side-foot tap on short passes and a fuller kick on long ones, headers off a cross, a normal shot from close in and a driven shot from about 20 meters out, traps, dribble touches, the keeper's glove save when a goalkeeper (G) stands where the shot ends, the post, or the ball into the net with the crowd cheering the goal, and two tweets at the end.
 
 **⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play, and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound); the choice stays with the drill. On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records the sounds too.
 
