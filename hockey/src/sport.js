@@ -3,7 +3,7 @@
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-export const APP_VERSION='2026.12.22.27';
+export const APP_VERSION='2026.12.22.30';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 export const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -54,6 +54,8 @@ export const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach','r
   {id:'passing',label:'Pass & shoot',tools:['pass','bank','shot','onetimer','rebound','lane']},
   {id:'labels',label:'Labels',tools:['text','number']}];
 export const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all'};
+// The net seen from above, as in every sport's pack: 6 ft wide (h is half), 3.4 ft deep. sound.js uses it.
+export const GOAL={net:{h:3,d:3.4}};
 // 🧊 3D view (shared/planner/view3d.js): the rink's shape and gear in feet. Boards 3.5 ft high with
 // glass above, rounded corners (radius 28), and the two nets on the goal lines (rot 0 = opening faces right).
 export const SCENE3D={backward:tr=>tr.l.kind==='backpuck',w:200,h:85,corner:28,boards:3.5,glass:5,kick:'#f2c94c',goal:{w:6,h:4,d:3.4,color:'#c8102e'},nets:[{x:11,y:42.5,rot:0},{x:189,y:42.5,rot:180}]};

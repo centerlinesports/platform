@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
 import { sidePanel, playsFromPractice } from '../../shared/planner/tests/side-panel.mjs';
+import { drillSounds } from '../../shared/planner/tests/drill-sounds.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
 import { playerMore } from '../../shared/planner/tests/player-more.mjs';
 
@@ -1215,6 +1216,14 @@ for (const dev of DEVICES) {
     ok(await p.evaluate(() => !backupDue() && Date.now() - db.lastBackup < 60000), 'backup recorded');
     await p.evaluate(() => { settings.backupEvery = 0; db.lastBackup = 1; }); ok(!(await p.evaluate(() => backupDue())), 'Never turns reminders off');
     ok(await p.evaluate(() => !STATS.statsOn()), 'usage counts off in test browsers');
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
+  await test(D, '🔊 Drill sounds: off at first, then each line picks its own sound', async () => {
+    const ctx = await newCtx({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    await drillSounds(p, ok, 'football');
     ok(!p.errors.length, p.errors.join('; '));
     await ctx.close();
   });
