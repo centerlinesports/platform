@@ -235,6 +235,7 @@ try{ G.lastTab=localStorage.getItem(DBNAME+'.tab')||'teams'; }catch(e){}
 // What each 3D look is called in Settings (rig3d.js v3Looks lists the ones this sport has).
 const V3_LOOK_TEXT={real:'Real (human bodies and faces)',plus:'Lifelike+ (cloth folds, sunlight)',game:'🎮 Game (painted uniforms, game-style skating)',lifelike:'Lifelike (rigged 3D body)',detailed:'Detailed (helmets, numbered jerseys)',simple:'Simple (fastest)',sport:'Lifelike (real build, painted uniforms)'};
 const looks3=()=>window.V3&&V3.looks?V3.looks():[];
+const names3=()=>looks3().length>1||looks3().length===1&&!V3.ownFigure; // 3D views that show players' names
 export const STABS=[['teams','👥','Teams'],['rink',SPORT.emoji,'Look'],['play','▶️','Playback'],['data','💾','Data & sync'],['ai','✨','AI key'],['lock','🔒','Lock']];
 // Tabs that became sections of another tab (Settings went from 7 tabs to 6 in v2026.12.19.x): tab, then the section to scroll to.
 export const STAB_ALIAS={center:['rink','centerSec'],sync:['data','syncSec']};
@@ -276,9 +277,9 @@ export function openSettings(tab){
    <span>Arena</span><select id="sFx3d"><option value="on">Shadows, ice reflections, lights and crowd</option><option value="off">Plain (for older phones and tablets)</option></select>
    <span>Quality</span><select id="sQ3d"><option value="auto">Auto (Medium on phones)</option><option value="high">High (sharpest, cloth texture)</option><option value="medium">Medium</option><option value="low">Low (fastest)</option></select>
    ${window.V3&&V3.ownFigure?'<input type="hidden" id="sFace3d">':'<span>Face guard</span><select id="sFace3d"><option value="visor">Visor</option><option value="cage">Cage (youth)</option><option value="none">None</option></select>'}
-   ${looks3().length>1?`<span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select>`:''}</div>
-  ${looks3().length>1?'<p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>':''}
-  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, pick Low quality, Plain arena or Simple players.</p></div>`:''}</div>
+   ${names3()?`<span>Player names</span><select id="sName3d"><option value="tag">White tag under the number</option><option value="pill">One-line pill, name beside the number</option></select>`:''}</div>
+  ${names3()?'<p class="note" style="margin-top:4px">Names show when Teams → Player labels includes the first name.</p>':''}
+  <p class="note" style="margin-top:4px">If 3D feels slow on an older iPhone or iPad, ${V3.ownFigure?'pick Low quality, Plain arena or Simple players.':'pick Low quality and a Plain arena. On Auto, a drill that plays slowly gets a lighter picture by itself.'}</p></div>`:''}</div>
   <div class="pane" data-tab="data"><div id="dataBox"></div><h4 id="syncSec">🔄 Sync between devices</h4><div id="syncBox"></div></div>
   <div class="pane" data-tab="ai"><div id="aiBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
@@ -366,6 +367,25 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.34',only:'hockey',items:()=>[
+    '🎲 Hockey Officiating has a Mixed game: every kind of call in random order with a period clock, so you never know what is coming. Your score by subject comes at the end.',
+    '🗣 Tough moments: 33 situations with coaches, captains, players and parents. Pick what you would say or do, and see why.',
+    '⏱ Penalty clock: coincidental, stacked and delayed penalties on a running scoreboard. Who sits, who comes out, and when?']},
+  {v:'2026.12.22.31',items:()=>[
+    '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
+    ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',
+    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']:[])]},
+  {v:'2026.12.22.30',only:'hockey',items:()=>[
+    '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
+    '⚡ 3D runs lighter on older phones and tablets. With Quality on Auto, a drill that plays slowly gets a simpler picture by itself. You can also pick Low quality and a Plain arena in ⚙ Settings → Playback → 🧊 3D view.',
+    '🧹 3D no longer uses more and more memory as you go from drill to drill.']},
+  {v:'2026.12.22.29',only:'hockey',items:()=>[
+    '🦓 Two ready-made practices that follow USA Hockey’s Four-Official manual: positions, and stoppages and calls. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual. The manual is from 2011, so check them with your supervisor.',
+    '⛸ Three new drills for four officials: lead and trail trade places, who runs the line change, and both referees’ arms up.',
+    '✋ On a delayed penalty in a practice drill, the referee’s arm now goes up, in flat and 3D.']},
+  {v:'2026.12.22.28',only:'hockey',items:()=>[
+    '🦓 Two ready-made practices that follow USA Hockey’s Advanced officials manual: skating at game speed, and reading the play. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
+    '⛸ Five new drills: Backward starts with V and T stops, Crossunders and control turns, Interval skating, Stay or go at the blue line, and When to leave the goal line.']},
   {v:'2026.12.22.28',items:()=>{ const own={
     basketball:'Whistle, dribbles on hardwood, chest passes and catches, the swish, rim or backboard by where the shot ends, sneaker squeaks on cuts and stops, and the buzzer to end. Write “bounce” in a step’s caption and its pass hits the floor.',
     lacrosse:'Whistle, the cradle rattle, passes and catches, ground ball scoops, a stick check when you dodge past a defender, shots, goalie saves, the post and the net.',
@@ -455,7 +475,7 @@ export const CHANGES=[
   {v:'2026.12.22.6',only:'baseball',items:()=>[
     '🧍 Lifelike baseball and softball players in the 3D view (🟣 Pro): real builds and faces, button-front jerseys with the number and name from your roster, batting helmets, gloves, bats and full catcher\'s gear. Tap 🧍 in the 3D bar for the Simple look.',
     '👕 Put your team or school name on the jerseys: ⚙︎ Settings → Teams → 🧊 3D jerseys.']},
-  {v:'2026.12.22.5',items:()=>looks3().length<2?[]:[ // planners whose 3D view shows names
+  {v:'2026.12.22.5',items:()=>!names3()?[]:[ // planners whose 3D view shows names
     '🧊 Player names in the 3D view are easier to read: dark letters on white, and a little bigger. Pick the look in ⚙︎ Settings → Playback → 3D view → Player names: White tag (under the number) or One-line pill (beside the number).']},
   {v:'2026.12.22.4',only:'volleyball',items:()=>[
     '🧍 Lifelike players in 3D: numbered jerseys, kneepads and real builds for women, men and mixed teams, plus the libero and beach players. They pass off the forearms, set, serve, run a full approach and spike, and block above the net. Tap 🧍 in the 3D bar for the Simple look.',

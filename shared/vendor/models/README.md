@@ -1,6 +1,6 @@
 # Lifelike 3D player model
 
-`athlete.glb` is the hockey player the planners' **🧊 3D view** draws in its **Lifelike** look
+`athlete.glb` is the hockey player the planners' **🧊 3D view** draws if hockey's Game model (`athlete-hd.glb`) can't load
 (`shared/planner/rig3d.js`). About 180 KB, 2,551 vertices, 4,324 triangles, 17 bones, one skinned
 mesh (one draw call per player).
 
@@ -9,7 +9,7 @@ license to follow. The body is lathed from horizontal elliptical rings (jersey o
 breezers, socks over shin pads, gloves, neck, head, helmet with ear guards, visor, skates with
 holder and steel), skinned with smooth weights that blend across each joint.
 
-**The rig** (the same one the Detailed look builds from shapes): `root` → `hipL/R` → `kneeL/R` →
+**The rig** (the same one the detailed stand-in builds from shapes): `root` → `hipL/R` → `kneeL/R` →
 `ankleL/R`; `root` → `spine` → `chest` → `neck` → `head`; `chest` → `shL/R` → `elL/R` →
 `handL/R`. Rest rotations are identity, the figure faces +X, up is +Y and its right (stick) side
 is +Z; limbs hang straight down at rest. Thigh and shin are 1.3 ft, so the 3D view's knee solver

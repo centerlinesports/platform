@@ -158,15 +158,15 @@ With more than 10 plans (a 📅 season counts as one), the list sorts itself int
 A starred plan or a season's practice is also under its date. On a Mac or PC, press **/** to search, **↑ ↓** to move through the list, and **Return** (Enter) to open.
 
 ### Plans
-- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies), or a **⭐ starter practice by age** (see below).
-- **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (45 min stations), **U10** (60 min skills), **U12** (60 min breakouts and rushes), **U14** (75 min team play), **U16 / HS** (75 min game pace) and **Adult** (60 min drop-in). Tap one and it opens as a new plan you can rename and change.
+- **＋ New plan** opens a window with everything you can start from. Tap one and you get your own copy to change; **Blank plan** starts an empty one. **My templates** are the ones you saved, with 🗑 to delete one. **Starter practices** have a color card for each age group: 10 and under, 11 to 14, high school, and adults. **Outlines** are drill names and minutes only (60 min team practice, 45 min Mite stations, 75 min with goalies). Tap a title to fold or open it, and the window remembers. **✨ AI practice** and **📅 AI season** are at the top.
+- **⭐ Starter practices:** six whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (45 min stations), **U10** (60 min skills), **U12** (60 min breakouts and rushes), **U14** (75 min team play), **U16 / HS** (75 min game pace) and **Adult** (60 min drop-in). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top (until the list gets long, see below), and each one shows its date, drill count, and total minutes.
 - **✎** beside the practice's name opens its **Name**, **Date** and **Start time**.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
 - The **⋯** button beside the practice's name has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
-- **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
+- **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan window.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
 - **👥 Groups** (Attendance & groups): see [Attendance and groups](#attendance-and-groups).
 - A plan you finished in Run practice mode shows **✓ run** in the list.
@@ -543,22 +543,23 @@ Tap **🗣 Read** on the play bar (next to **🔊 Sound**; on an iPhone, swipe t
 
 ### 3D view
 
-Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and simple player figures in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They skate like hockey players: crouched with knees bent, pushing each skate out to the side and back, then gliding, with the stick low in front. They lean into turns and cross over, and backward skaters use C-cuts. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck stands out (see **✨ Highlight** below).
+Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: boards and glass, nets, and players in your team colors, each with its label (F1, D2, G or the jersey number) above the helmet. Coaches, pucks, puck piles, cones, gear, nets and the resurfacer are there too, and your lines, text and numbers are drawn on the ice. Press **▶︎ Play** or **Step ▸** as usual: the players skate the same routes, at the same speeds and steps, as in the flat view. They skate like hockey players: crouched with knees bent, pushing each skate out to the side and back, then gliding, with the stick low in front. They lean into turns and cross over, and backward skaters use C-cuts. They turn to face where they are going (backward skaters face the other way), the puck slides on passes and lifts on shots, and the player who has the puck stands out (see **✨ Highlight** below).
 
-**🧍 How the players look:** tap **🧍** in the 3D bar to switch between four looks (it remembers your pick):
+**How the players look:** hockey has one 3D look, video-game style players.
 
-| Look | What you see |
-|---|---|
-| **🎮 Game** (the default) | Video-game style players. Painted uniforms in your team color: shoulder yoke, stripes at the hem and elbows, your **school or team name** arched across the chest (it starts as the team name, like TEAM A; change it to your school, like VALOR, in ⚙ Settings → Teams → 🧊 3D jerseys, where you can also pick a second color for stripes and numbers; the name shows on the 3D scoreboard too), the player's **last name** and number on the back (from 👥 Team), numbers on both sleeves, striped socks, breezers with side stripes, and a **vented helmet** with the number on both sides and the back and a clear visor (or a youth **cage**, or nothing: ⚙ Settings → Playback → 🧊 3D view → Face guard). **Goalies** wear a pro-style mask: a long chin, a cat-eye cage, a backplate held by straps, a clear throat guard, and a cracked-ice paint job in your team colors with their number. The **blocker** is held upright, facing the shooter, in front of the stick hand, and the **catcher** is held open, with a deep pocket, a laced web and a wide cuff; both have the goalie's number. The **leg pads** are smooth pro-style pads in your team colors, and the goalie stands with bent knees so they face the shooter. Skating looks like hockey: skates push out in a V and come back just off the ice, knees bend deeper at speed, skaters bank into turns with crossovers, and at the end of a line they do a **hockey stop** that sprays ice. Skate marks build up on the ice. Shots differ: a short **Shot** is a wrist shot, a long one a slap shot with the stick bending, a **Rebound** a snap shot, a **One-timer** is already wound up when the pass arrives, and the player a pass goes to reaches out and cushions it. Coaches on the ice wear a track jacket (COACH on the back, the school name on the chest), track pants and a toque, carry a clipboard, blow the whistle as each step starts and point at the puck while the drill runs. Loads a bigger file (about 390 KB) the first time. |
-| **Lifelike** | A real 3D body with bending joints: jersey with stripes and the player's number on the back (from 👥 Team, or a made-up one), hockey pants, socks, gloves, a helmet with a visor, skates with steel blades, and a taped stick. Goalies get white pads, a catching glove, a blocker and a cage mask; refs wear stripes with orange armbands; coaches have no helmet. It loads a small extra file (about 180 KB) the first time, then works offline. Until it arrives you see the Detailed look. |
-| **Detailed** | The same gear built from simple 3D shapes. Nothing extra to load. |
-| **Simple** | The original block figures. The fastest. |
+- **Uniforms** are painted in your team color: shoulder yoke, stripes at the hem and elbows, your **school or team name** arched across the chest (it starts as the team name, like TEAM A; change it to your school, like VALOR, in ⚙ Settings → Teams → 🧊 3D jerseys, where you can also pick a second color for stripes and numbers; the name shows on the 3D scoreboard too), the player's **last name** and number on the back (from 👥 Team), numbers on both sleeves, striped socks, breezers with side stripes, and a **vented helmet** with the number on both sides and the back and a clear visor (or a youth **cage**, or nothing: ⚙ Settings → Playback → 🧊 3D view → Face guard).
+- **Goalies** wear a pro-style mask: a long chin, a cat-eye cage, a backplate held by straps, a clear throat guard, and a cracked-ice paint job in your team colors with their number. The **blocker** is held upright, facing the shooter, in front of the stick hand, and the **catcher** is held open, with a deep pocket, a laced web and a wide cuff; both have the goalie's number. The **leg pads** are smooth pro-style pads in your team colors, and the goalie stands with bent knees so they face the shooter.
+- **Skating** looks like hockey: skates push out in a V and come back just off the ice, knees bend deeper at speed, skaters bank into turns with crossovers, and at the end of a line they do a **hockey stop** that sprays ice. Skate marks build up on the ice.
+- **Shots** differ: a short **Shot** is a wrist shot, a long one a slap shot with the stick bending, a **Rebound** a snap shot, a **One-timer** is already wound up when the pass arrives, and the player a pass goes to reaches out and cushions it.
+- **Coaches** on the ice wear a track jacket (COACH on the back, the school name on the chest), track pants and a toque, carry a clipboard, blow the whistle as each step starts and point at the puck while the drill runs.
+
+The player model (about 390 KB) loads with the app. Until it is ready you may see simpler players for a moment.
 
 **🏷 Player names in 3D:** when **Player labels** (⚙︎ Settings → Teams) includes the first name, the 3D view shows it with the number, in dark letters on white so it stands out from the ice. Pick the look in **⚙︎ Settings → Playback → 🧊 3D view → Player names**: **White tag** (the default) puts the name under the number, and **One-line pill** puts it beside the number.
 
-**Moves in Game, Lifelike and Detailed:** players keep both hands on the stick the whole time, with or without the puck: skating forward, skating backward and stopping. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
+**Moves:** players keep both hands on the stick the whole time, with or without the puck: skating forward, skating backward and stopping. With the puck they stickhandle side to side. On a **Shot** line the shooter winds up, swings through and follows through high (in 3D the puck waits on the blade during the wind-up, then flies); on a **Pass**, **Board pass** or **One-timer** line they sweep the stick through. The goalie turns to face the puck. Refs and linesmen swing both arms as they skate.
 
-**🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead (it shows your team names, its clock counts down from the drill's minutes while the drill plays, stops when you pause and resets with ⏮, and when a Shot, Rebound or One-timer line ends in a net the shooter's team scores and **GOAL!** flashes), ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Quality: Low**, **Arena: Plain**, or **Players: Simple**. **Quality** (Auto, High, Medium, Low) sets how sharp the picture is, the ice mirror, shadows, skate marks and ice spray; Auto picks Medium on phones.
+**🏟 The arena:** real shadows under the players, ice that reflects the players, boards and lights, light banks and a scoreboard overhead (it shows your team names, its clock counts down from the drill's minutes while the drill plays, stops when you pause and resets with ⏮, and when a Shot, Rebound or One-timer line ends in a net the shooter's team scores and **GOAL!** flashes), ads on the boards, glass with posts, and a crowd in the seats. On an older iPhone or iPad, if 3D feels slow, go to **⚙ Settings → Playback → 🧊 3D view** and pick **Quality: Low** and **Arena: Plain**. **Quality** (Auto, High, Medium, Low) sets how sharp the picture is, the ice mirror, shadows, skate marks and ice spray; Auto picks Medium on phones, and if a drill plays slowly it goes to Low by itself, then to a plain arena, until you close the app.
 
 **Move the camera**
 
@@ -571,7 +572,7 @@ Tap **3D** in the camera buttons at the bottom to see the drill on a 3D rink: bo
 
 **Camera buttons** (top left of the 3D view): **📺 TV** watches from the stands, like a broadcast. **End** looks down the length of the rink from behind the net, so the play goes away from you toward the net it attacks. **🥅 Goalie** puts you in the crease at eye level, looking out at the play: you see what your goalie sees (the goalie figure is hidden so it does not block the view). Tap **🥅 Goalie** again for the other net. **Top** looks straight down, with the hanging lights and scoreboard hidden so nothing covers the players. In **Half** and **Zone** drills the views start on that part of the rink.
 
-**🦓 Referees and linesmen in 3D:** in the 🎮 Game look they are real-looking people, men and women, in a striped sweater, black trousers and a black helmet with a half shield. The referee wears orange armbands; the linesman wears none. Neither has a number. They stand and skate upright, always facing the play: forward toward it, backward away from it. Only the one dropping the puck bends. The whistle is in the left hand, and one-arm signals use the right. Each one keeps the same face every time. The first drill that shows one downloads about 2 to 4 MB, so open it once with internet; after that it works offline. Until then you may see a simpler striped official.
+**🦓 Referees and linesmen in 3D:** they are real-looking people, men and women, in a striped sweater, black trousers and a black helmet with a half shield. The referee wears orange armbands; the linesman wears none. Neither has a number. They stand and skate upright, always facing the play: forward toward it, backward away from it. Only the one dropping the puck bends. The whistle is in the left hand, and one-arm signals use the right. Each one keeps the same face every time. The first drill that shows one downloads about 2 to 4 MB, so open it once with internet; after that it works offline. Until then you may see a simpler striped official. On **Quality: Low** you always see a simpler, drawn official, which is faster.
 
 **🏒 Faceoffs in 3D:** a **Faceoff** line (see *Faceoff: drop the puck* in section 7) plays as a real puck drop: the official blows the whistle to say the drop is coming, gets set and lets the puck go, it bounces once on the dot, and the centers take the draw, with a low close-up of the dot on the TV, End and Top cameras. Officials are bare-handed, so you can see the puck in the official's hand. **⚙︎ Settings → Playback → 🧊 3D view → Faceoff official** picks how they set: **USA Hockey** (chest up, knees slightly bent, the puck in the right hand at the front of the hip, then out and down) or **NHL** (a low, wide crouch a step back from the dot, the arm straight out in front). Either way the official then skates backward out of the circle, facing the play.
 
@@ -591,7 +592,7 @@ Good to know:
 
 - The 3D view is for watching. To draw or move things, tap **Flat**.
 - The rink uses your rink style and center ice, and the **〰 Lines** button and **Skating lines** setting work the same as in the flat view.
-- The 3D engine (about 170 KB) and the Lifelike player model (about 180 KB) are saved with the app, so 3D works offline too. It needs the app opened from the website or the Home Screen, not as a file.
+- The 3D engine (about 170 KB) and the player models (about 1 MB) are saved with the app, so 3D works offline too. It needs the app opened from the website or the Home Screen, not as a file.
 - PNG, PDF and printing still use the flat view. **🎬 Video** uses the 3D view while it is open.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the rink to edit automatically resets the animation.
@@ -1089,7 +1090,7 @@ The Change window has three one-tap buttons above the text box:
 Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
 
 ### Plan a whole practice
-**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**.
+**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ AI practice**.
 
 **Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **U16/HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length for you (45 min for U8, 60 for U10 to U12, 75 for U14 and U16) unless you tap a different one. A line under the chips says what that age's practice looks like, and the AI follows hockey's rules for it, in the spirit of USA Hockey's American Development Model:
 - **U8 (Mites):** cross-ice stations, groups rotate every 6 to 8 minutes, games and races, a cross-ice 3-on-3 to finish. No full-ice rushes or systems.
@@ -1103,7 +1104,7 @@ With an age picked, the text box is optional. Add anything else, for example *14
 
 > *60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.*
 
-The app remembers your last age and length. No AI key? **＋ New plan → ⭐ Starter practices by age** gives you a drawn practice for each age, free.
+The app remembers your last age and length. No AI key? **＋ New plan → Starter practices** gives you a drawn practice for each age, free.
 
 AI plans the practice first (a warm-up, drills that build toward the focus, and a game or cooldown, with minutes that add up and coaching points for each), then draws every drill, three at a time; the window shows *Drawing the drills: 2 of 6 done*. It opens as a **new plan**, so your other plans are untouched. A bar offers **✓ Keep plan**, **Discard plan** (deletes it and goes back to the plan you were on) and **☰ Drills** to look through them. If one drill can't be drawn, it still comes with its name, minutes and coaching points, plus the setup written out in its notes: draw it yourself or try **✨ Change with AI** on it.
 
@@ -1111,7 +1112,7 @@ A plan is one AI call to plan it plus one per drill, so it costs about as much a
 
 
 ### 📅 Plan a season
-**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 Plan a season with AI**. It uses the same AI key.
+**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 AI season**. It uses the same AI key.
 
 Pick:
 - **Age group** (as in Plan a practice: the AI follows that age's rules).
@@ -1296,7 +1297,7 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **📖 Rulebook quiz** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **🎲 Mixed game**, **🗣 Tough moments**, **⏱ Penalty clock**, **✋ Signals**, **📖 Rulebook quiz**, **☑ Pre-game checklist** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
@@ -1307,13 +1308,21 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 @video tutorials/of-start
 
 ### Officiating drills
-**＋ New plan** has 31 plans: 12 for the ice and 19 for making calls. The **📚 Library** has each drill on its own. The 56 drills for the ice are in these plans:
+**＋ New plan** has 35 plans: 16 for the ice and 19 for making calls. Each is a template: tap one and you get your own copy to change. They are in three sections; tap a section's title to fold or open it, and the window remembers it:
+
+- **Practices:** the officials clinic, skating and teamwork, and 2, 3 or 4 officials
+- **By USA Hockey manual:** the practices for each manual on its own color card, numbered in order: green for Basic, blue for Intermediate, amber for Advanced, red for Four-Official. **📘 Practices by manual** in the Hockey Officiating box opens the window here
+- **Make the call:** the plays by subject, folded at first because it is the longest
+
+**Blank plan** at the top starts an empty one.
+
+The **📚 Library** has each drill on its own. The 64 drills for the ice are in these plans:
 
 - **Officials clinic** (8): warm-up, goal line movement, offside, face-offs, icing, no icing, the rush, and reporting a penalty
 - **Skating and teamwork** (11): stops, turns, the puck hand-off, line changes, face-off line-up and ejection
 - **Working with 2, 3 or 4 officials** (12, 10 and 10): face-offs, the rush, offside, icing, delayed penalty, goal, penalty shot and a scrum. With 2 officials there is also a delayed offside with tag-up and an intentional offside. The drills for four officials follow an older manual (2011), so check them with your supervisor.
 
-Seven practice plans follow the subjects of USA Hockey's **Basic** and **Intermediate** officials manuals. Each is about an hour, starts with the warm-up, and mixes the drills above with some of its own:
+Eleven practice plans follow the subjects of USA Hockey's **Basic**, **Intermediate**, **Advanced** and **Four-Official** manuals. Each is about an hour, starts with the warm-up, and mixes the drills above with some of its own:
 
 - **Basic 1: skating and face-offs** (8 drills, 53 min), with **Stride and ready position**
 - **Basic 2: positioning** (8 drills, 49 min). **Getting out of the way** in it is an Intermediate drill, because that manual shows how it is done
@@ -1322,6 +1331,10 @@ Seven practice plans follow the subjects of USA Hockey's **Basic** and **Interme
 - **Intermediate 1: skating and stoppages** (8 drills, 53 min), with **V and T starts, control stop, hockey stop**
 - **Intermediate 2: lines and teamwork** (8 drills, 49 min), with **Covering the goal line for the referee**
 - **Intermediate 3: penalties and control** (7 drills, 48 min), with **Fights: on the ice, on the boards, two at once**. Walk through it slowly, holding sleeves
+- **Advanced 1: skating at game speed** (5 drills, 45 min), with **Backward starts, V and T stops**, **Crossunders and control turns** and **Interval skating**
+- **Advanced 2: reading the play** (7 drills, 52 min), with **Stay or go at the blue line** and **When to leave the goal line**
+- **Four officials 1: positions** (8 drills, 45 min), with **Lead and trail trade places**
+- **Four officials 2: stoppages and calls** (7 drills, 45 min), with **Who runs the line change** and **Both referees' arms up**. The four-official manual is from 2011, so check these with your supervisor
 
 **Find drills by manual.** Every drill and play has a tag for the USA Hockey officials manual that teaches it: **Basic manual**, **Intermediate manual**, **Advanced manual** or **Four-official manual**. **Rulebook** means the manuals don't cover it and it comes from the rulebook or casebook. Tap a tag in the 📚 Library to see only those.
 
@@ -1372,12 +1385,37 @@ After an end-zone face-off, the linesman who dropped the puck pauses to read the
 - The clips are kept for use without internet the first time you open Hockey Officiating online. If one can't play, a simple drawn figure shows instead.
 - With Low Power Mode or Reduce Motion on, each signal holds its finished pose until you tap it.
 
-**🙋 Quiz me** shows ten and asks which is which.
+**🙋 Quiz me** shows ten and asks which is which, with four lettered choices. **📝 Test me** asks the same way and keeps the answers for the end. Both work like the rulebook quiz below.
 
 ### Rulebook quiz
 @video tutorials/of-quiz
 
-**📖 Rulebook quiz** has 134 questions in nine parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, and face-offs and before the game. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
+**📖 Rulebook quiz** has 134 questions in nine parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, and face-offs and before the game. You get ten at a time, and your best score in each part is kept on this device.
+
+- **Choices are lettered** A, B, C and D, one to a line. Some questions have three. The bar under **3 of 10** shows how far along you are.
+- **🙋 Practice** tells you after each answer: the right one turns green with a ✓, a wrong pick turns red with a ✗, and the line below gives the letter, the reason and the rule number. The ones you missed come back at the end.
+- **📝 Test** says nothing until the end. You can change your answer until you tap **Next**. Then you get your score, with your answer, the right answer and the reason for all ten. Good practice before a certification test. The planner remembers which way you picked.
+- **On a keyboard** (Mac, or iPad with a keyboard), press **A**, **B**, **C** or **D** to choose and **Return** to go on.
+
+### Mixed game
+**🎲 Mixed game** gives you every kind of call in random order, like a real period, so you can't tell that icing is coming.
+
+- Pick **Last five minutes** (8 plays) or **A full period** (15 plays). The next screen says if it is a **high school** or a **12U** game, because icing, offside and body checking differ. Tap **Drop the puck**.
+- Every play has a time on the game clock and stops for your call. The plays are only called Play 1, Play 2 and so on until the end.
+- At the end you see your score by subject, how fast you called, and the plays you missed. Tap one to watch it again, then **Done** to get back to your score. After a full period you can go on with the next one.
+- **End game** stops early and scores what you have called so far. Your own plan is open again afterwards, and nothing is added to it. Your best score stays on this device.
+
+### Tough moments
+**🗣 Tough moments** is about people: an upset coach, a captain with a question, shoving after the whistle, a parent at the glass. There are 33 situations in four groups, and some go on for two or three questions. Pick what you would say or do. Each answer says why, and a wrong one also says what goes wrong with it.
+
+The answers follow USA Hockey's officials manuals, the rulebook and the Zero Tolerance policy, in our own words. Real moments can have more than one good answer, and your league may have its own steps.
+
+### Penalty clock
+**⏱ Penalty clock** shows a scoreboard with both penalty boxes. The clock runs, penalties go up, and it stops with a question: who sits, who comes out, and when? After your answer the clock goes on and shows it. **↺ Show it again** plays it once more.
+
+There are 39 questions in five groups: goals and the box, both teams at one whistle, three in the box, a goal with the arm up, and who sits. They use 20-minute periods.
+
+Tough moments and Penalty clock ask about ten questions at a time, with lettered choices like the rulebook quiz.
 
 ### Pre-game checklist
 **☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. Your ticks stay on this device until you tap **↺ Start over**.

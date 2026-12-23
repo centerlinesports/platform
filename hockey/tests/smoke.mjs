@@ -420,10 +420,20 @@ for (const dev of DEVICES) {
     const plans = await page.evaluate(() => db.plans.length);
     await page.evaluate(() => openNewPlan());
     await page.screenshot({ path: path.join(out, `${D}-new-plan-starters.png`) });
-    await page.click('.stplans [data-id=sU10]');
+    await page.click('#pp-starter [data-v=sU10]');
     const sp = await page.evaluate(() => ({ n: db.plans.length, name: plan.name, d: plan.drills.length, drawn: plan.drills.every(d => d.lines.length > 0), min: sumMin(plan) }));
     ok(sp.n === plans + 1 && sp.d === 6 && sp.drawn && sp.min === 60, JSON.stringify(sp));
     await page.evaluate(w => { const p = plan; db.plans = db.plans.filter(x => x !== p); openPlan(w.plan); openDrill(w.drill); closeDrawer(); }, was);
+  });
+
+  await test(D, '＋ New plan: every template once, sections fold and stay folded, own templates can be deleted', async () => {
+    const r = await page.evaluate(() => { const m = document.querySelector('#modal'), q = s => [...m.querySelectorAll(s)], had = G.db.templates, n = G.db.plans.length, was = G.plan, wasD = G.drill, fold = G.settings.planFold, ask = window.confirm;
+      G.db.templates = [{ id: 'tpA', name: 'Mine <b>', drills: [clone(G.drill)] }]; ACT.newPlanMenu();
+      const ids = q('.pp [data-act=newFromTpl]').map(b => b.dataset.v), want = ['tpA', ...STARTER_PLANS.map(t => t.id), ...BUILTIN_TPL.map(t => t.id)], all = ids.length === want.length && want.every(i => ids.includes(i)), order = q('.pp section').map(s => s.id).join(), more = q('.ppc h5').some(h => h.textContent === 'More');
+      const wide = m.scrollWidth > m.clientWidth + 1 || q('.ppc button').some(b => b.scrollWidth > b.clientWidth + 1); q('[data-act=planFold][data-v=outline]')[0].click(); closeModal(); ACT.newPlanMenu(); const shut = q('#pp-outline > div')[0].hidden;
+      window.confirm = () => true; q('[data-act=delTpl]')[0].click(); window.confirm = ask; const gone = !G.db.templates.length && !q('#pp-mine').length; q('[data-act=newFromTpl]')[0].click(); const blank = G.db.plans.length === n + 1 && G.plan !== was;
+      G.db.plans.pop(); G.db.templates = had; G.settings.planFold = fold; G.plan = was; G.drill = wasD; resetEditor(); renderAll(); closeDrawer(); return [all, order, more, wide, shut, gone, blank].join('|'); });
+    ok(r === 'true|pp-mine,pp-starter,pp-outline|false|false|true|true|true', r);
   });
 
   await test(D, 'run practice mode counts down and moves through drills', async () => {
@@ -756,9 +766,17 @@ for (const dev of DEVICES) {
       const drawn = await page.evaluate(async () => { const m = OR.m; OR.m = { failed: true }; for (let i = 0; i < 60; i++) { V3.sig = ''; V3.dirty = true; V3.tick(); const e = V3.objs.get('oft1'); if (e && e.official && !e.real) break; await new Promise(r => setTimeout(r, 200)); }
         const e = V3.objs.get('oft1'), r = !!(e.official && !e.real); OR.m = m; drill.objects = drill.objects.filter(o => !/^oft/.test(o.id)); delete V3.offWho; V3.sig = ''; V3.tick(); return r; });
       ok(drawn, 'the drawn official stands in when the human model cannot load');
-      const looks = [];
-      for (let i = 0; i < 4; i++) { await page.click('#v3bar [data-act=v3look]'); if (i === 0) await page.waitForFunction(() => V3.model || V3.modelFailed, null, { timeout: 15000 }); await page.waitForTimeout(150); looks.push(await page.evaluate(() => settings.look3d + ':' + [...V3.objs.values()].filter(e => e.legs).every(e => !!e.rig === (settings.look3d !== 'simple')))); }
-      ok(looks.join() === 'lifelike:true,detailed:true,simple:true,game:true', 'cycles looks: ' + looks.join());
+      // Hockey has one look: no 🧍 button, and an older saved look shows as Game. Settings keeps Player names.
+      const looks = await page.evaluate(() => { const keep = settings.look3d, r = ['simple', 'lifelike', 'detailed', undefined].map(l => { settings.look3d = l; V3.sig = ''; V3.dirty = true; V3.tick(); return [...V3.objs.values()].filter(e => e.legs && !e.official).every(e => e.game); }); settings.look3d = keep; V3.sig = ''; V3.tick(); return r.join(); });
+      ok(looks === 'true,true,true,true' && !await page.locator('#v3bar [data-act=v3look]').count(), 'one 3D look, Game, also with an older saved look: ' + looks);
+      // Low quality: lighter helmets and the drawn official. Auto goes there by itself when a drill plays slowly.
+      const low = await page.evaluate(async () => { const n = () => { let c = 0; V3.group.traverse(m => { if (m.isMesh) c += (m.geometry.index || m.geometry.attributes.position).count / 3; }); return c; }, keep = settings.q3d;
+        settings.q3d = 'auto'; V3.sig = ''; V3.tick(); const a = n(); V3.slow = 1; V3.sig = ''; V3.fxApply(); V3.tick(); const b = n(), arena = V3.fx.visible; V3.slow = 2; V3.fxApply(); const plain = !V3.fx.visible && !V3.R.shadowMap.enabled;
+        delete V3.slow; settings.q3d = keep; V3.sig = ''; V3.fxApply(); V3.tick(); return [b < a * .85, arena, plain, V3.fx.visible].join(); });
+      ok(low === 'true,true,true,true', 'a slow device gets lighter players, then a plain arena: ' + low);
+      // Going from drill to drill gives the graphics memory back.
+      const mem = await page.evaluate(() => { const go = () => { for (let i = 0; i < 4; i++) { const o = drill.objects.find(o => o.type === 'player'); o.color = ['#ff0000', '#00ff00', '#0000ff', undefined][i]; V3.sig = ''; V3.dirty = true; V3.tick(); } return V3.R.info.memory.textures + V3.R.info.memory.geometries; }; const a = go(); go(); return go() - a; });
+      ok(mem <= 2, 'changing drills keeps no old 3D figures in memory: ' + mem);
       ok(await page.evaluate(() => V3.R.shadowMap.enabled && V3.mirror.visible && V3.fx.visible), 'arena effects on: shadows, mirror, lights');
       ok(await page.evaluate(() => !!V3.score && /^\d+:\d\d$/.test(V3.score.clock) && V3.scoreNow && V3.scoreNow.A + V3.scoreNow.B === 0), 'scoreboard shows a clock and 0-0 before Play');
       // Player labels "… + first name below" show the first name under the 3D label too, like the flat rink
@@ -1423,11 +1441,35 @@ for (const dev of DEVICES) {
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }
         if (t.manual) { const m = d.reduce((n, e) => n + e.drill.minutes, 0); if (m < 45 || m > 60) bad.push(t.id + ' ' + m + ' min'); const lv = x => OF_LEVELS.findIndex(l => x.includes(l)); for (const e of d) if (lv(e.tags) > OF_LEVELS.indexOf(t.manual) && e.id !== 'of-boards') bad.push(t.id + ' ' + e.id + ' ' + e.tags); } }
       return { bad, n: OFFICIAL_PLANS.filter(t => t.manual).length, calls: OFFICIAL_PLANS.find(t => t.id === 'ofBasicCalls').drills.length }; });
-    ok(!man.bad.length && man.n === 7 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
+    ok(!man.bad.length && man.n === 11 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
+    // ＋ New plan (offpick.js): every plan has one button, Make the call starts folded, folding is remembered, and 📘 Practices by manual opens it at the manuals.
+    const pick = await p.evaluate(() => { const m = document.querySelector('#modal'), q = s => [...m.querySelectorAll(s)], shut = () => ['ice', 'man', 'call'].map(s => +(m.querySelector(`#pp-${s}`).lastElementChild.hidden)).join(''); ACT.newPlanMenu();
+      const seen = q('[data-act=ofPlan]').map(b => b.dataset.v), all = seen.length === OFFICIAL_PLANS.length && new Set(seen).size === seen.length, first = shut(); q('[data-act=planFold]').forEach(b => b.click());
+      const flip = shut(); m.querySelector('[data-act=planFold][data-v=ice]').click(); const wide = m.scrollWidth > m.clientWidth + 1 || q('.ppc button').some(b => b.scrollWidth > b.clientWidth + 1); closeModal(); ACT.newPlanMenu(); const kept = shut(); closeModal();
+      document.querySelector('#ofBar [data-act=ofManuals]').click(); const man = shut(), at = m.querySelector('#pp-man').getBoundingClientRect().top - m.getBoundingClientRect().top < m.clientHeight / 2, heads = q('#pp-man h5').slice(0, 2).map(e => e.textContent).join('+');
+      const n = G.db.plans.length, was = G.plan; m.querySelector('[data-v=ofB1]').click(); const got = [G.db.plans.length - n, G.plan.name]; G.db.plans.pop(); ofGo(was); return [all, first, flip, wide, kept, man, at, heads, ...got].join('|'); });
+    ok(pick === 'true|001|110|false|010|000|true|Basic manual+Intermediate manual|1|Basic 1: skating and face-offs', '＋ New plan sections: ' + pick);
     // The USA Hockey manual each drill comes from is one of its tags; the pre-game checklist keeps its ticks; a center sent out of a face-off hears it once.
     const ex = await p.evaluate(() => { const bad = [], all = [...OFFICIAL_DRILLS, ...CALL_DRILLS]; for (const e of all) if (e.tags.filter(t => OF_LEVELS.includes(t)).length !== 1) bad.push(e.id); for (const l of OF_LEVELS) if (!all.some(e => e.tags.includes(l))) bad.push(l);
       ACT.pgOpen(); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPregame).join() !== 'kit' || !/^1 of 15/.test(document.querySelector('#pgN').textContent)) bad.push('tick'); ACT.pgOpen(); if (document.querySelector('.pgi').getAttribute('aria-checked') !== 'true') bad.push('kept'); ACT.pgClear(); if (document.querySelector('.pgi[aria-checked=true]')) bad.push('clear'); closeModal();
       const q = OF_QUIZ.flatMap(x => x[2]); if (OF_QUIZ.some(x => x[2].length < 10) || q.some(x => x.length !== 5 || x[2].includes(x[1])) || new Set(q.map(x => x[0])).size !== q.length) bad.push('quiz'); return bad; }); ok(!ex.length, 'manual tags, checklist, quiz: ' + ex);
+    // 📖 ✋ Both quizzes: lettered choices, the keys, practice (told right away) and test (told at the end, a choice can be changed).
+    const qz = await p.evaluate(() => { const bad = [], $$ = s => [...document.querySelectorAll('#modal ' + s)], key = (k, o) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, ...o })), best = G.settings.ofQuiz; G.settings.ofQuiz = {};
+      const cur = () => QZ.s.qs[QZ.s.i], L = k => 'ABCD'[k];
+      G.settings.ofQuizTest = false; ACT.rqOpen(); ACT.rqGo({ dataset: { v: '0' } });
+      for (let i = 0; i < 10; i++) { const q = cur(), n = q.opts.length; if ($$('.qzo i').map(x => x.textContent).join('') !== 'ABCD'.slice(0, n) || $$('.qzbar .on').length !== i + 1 || $$('.qzbar i').length !== 10) bad.push('letters ' + i);
+        if (new Set($$('.qzo .btn').map(b => b.getBoundingClientRect().top)).size !== n) bad.push('not one per line'); key('Enter'); if (QZ.s.i !== i) bad.push('went on unanswered'); key('a', { metaKey: true }); if (QZ.s.done) bad.push('⌘A chose');
+        const k = i ? q.ans : (q.ans + 1) % n; key(i % 2 ? L(k) : L(k).toLowerCase()); key(L((k + 1) % n)); if (QZ.s.picks[i] !== k) bad.push('changed after the answer');
+        const r = document.querySelector('#qzR').textContent; if (!r.startsWith(i ? `✓ Right, ${L(k)}.` : `✗ The answer is ${L(q.ans)}.`) || !r.includes(q.why) || $$('.qzo .ok i')[0].textContent !== '✓' || $$('.qzo .no').length !== (i ? 0 : 1)) bad.push('told ' + r); key('Enter'); }
+      if (!/9 of 10 right/.test(modal.textContent) || $$('.qzv').length !== 1 || !$$('[data-act=rqMiss]').length || Object.values(G.settings.ofQuiz)[0] !== 9) bad.push('practice score');
+      ACT.rqMiss(); if (QZ.s.qs.length !== 1) bad.push('missed'); closeModal(); key('a'); if (QZ.s && QZ.s.done) bad.push('a key chose with the window closed');
+      ACT.rqOpen(); document.querySelector('[data-act=rqMode][data-v="1"]').click(); if (!G.settings.ofQuizTest) bad.push('test not kept'); ACT.rqGo({ dataset: { v: 'all' } });
+      for (let i = 0; i < 10; i++) { const q = cur(), n = q.opts.length; key(L((q.ans + 1) % n)); if (i) $$('.qzo .btn')[q.ans].click(); if ($$('.qzo .ok,.qzo .no').length || $$('.qzo [aria-pressed=true]').length !== 1 || /Right|answer is/.test(document.querySelector('#qzR').textContent)) bad.push('test tells'); key('Enter'); }
+      if (!/9 of 10 right/.test(modal.textContent) || $$('.qzv').length !== 10) bad.push('test score');
+      for (const v of ['', 'test']) { ACT.ofSignals(); $$('[data-act=sgQuiz]')[v ? 1 : 0].click(); for (let i = 0; i < 10; i++) { if (!$$('.qzq sg-clip').length) bad.push('no clip'); key(L(cur().ans)); key('Enter'); } if (!/10 of 10 right/.test(modal.textContent) || $$('.qzv').length !== (v ? 10 : 0)) bad.push('signals ' + v); }
+      for (const test of [false, true]) { const log = []; qzStart({ icon: '', test, qs: [{ item: 'x', text: 'Q', right: 'r', wrong: ['w', 'v'], why: '' }], answered: (i, ok) => log.push(i + ok), over: () => '' }); const a = cur().ans; key(L((a + 1) % 3)); key(L(a)); key('Enter'); if (log.join() !== (test ? 'xtrue' : 'xfalse')) bad.push('answered ' + test + log); }
+      G.settings.ofQuiz = best; G.settings.ofQuizTest = false; closeModal(); return bad; });
+    ok(!qz.length, 'quizzes: ' + qz.slice(0, 5));
     // 🔗 A shared play: the questions go along only when asked for, and somebody else's text comes out clean.
     const sh = await p.evaluate(async () => { const bad = []; for (const e of CALL_DRILLS) { const w = await readDrillCode(await drillLink(e.drill, true)), o = await readDrillCode(await drillLink(e.drill)); if (JSON.stringify(w.calls) !== JSON.stringify(e.drill.calls) || o.calls) bad.push(e.id); }
       const d = clone(CALL_DRILLS[0].drill); d.calls = [{ after: 1, q: '<img src=x>', opts: ['A"', 'B'], ans: 1, why: '', sig: 'x', show: 'pen' }]; const c = (await readDrillCode(await drillLink(d, true))).calls[0]; if (/[<>"]/.test(c.q + c.opts) || c.show || c.sig || c.ans !== 1) bad.push('clean');
@@ -1440,6 +1482,34 @@ for (const dev of DEVICES) {
     await p.goto(APP); await p.waitForFunction(() => typeof plan !== 'undefined' && plan);
     ok(await p.evaluate(t => plan.id === t && document.querySelector('#ofBar').hidden && !document.body.classList.contains('offmode'), team), 'the coach’s address opens the team plan');
     ok(await p.evaluate(m => { const el = [...document.querySelectorAll('#planList .pitem')].find(e => e.dataset.id === m); return db.plans.some(x => x.id === m) && (!el || el.hidden); }, mine), 'officials’ plans are kept but not listed there');
+    ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
+  });
+
+  await test(D, '🎲 🗣 ⏱ Mixed game, tough moments and the penalty clock: right answers, scored once, your own plan comes back', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' }); const p = await openApp(ctx, APP + '?officials');
+    // Every penalty clock answer that can be worked out is what the rules in penbox.js give.
+    const pc = await p.evaluate(() => { const bad = []; for (const it of PEN_CLOCK) { const { ev, chk, to, wrong, right } = it.steps[0], S = pbAt(ev, ev.length, pbSec(ev.at(-1).t)), L = S.log.at(-1) || {};
+      const got = { end: L.end, tie: L.tie, wiped: L.wiped, ice: '' + pbSkaters(S.A) + pbSkaters(S.B), box: ['A', 'B'].map(k => pbBox(S[k]).map(x => x.no).join(' ')) };
+      for (const k in chk) if (k !== 'skip' && JSON.stringify(got[k]) !== JSON.stringify(chk[k])) bad.push(it.id + ' ' + k); if (pbSec(to) >= pbSec(ev.at(-1).t)) bad.push(it.id + ' to'); if (wrong.includes(right)) bad.push(it.id + ' twice'); }
+      for (const [L, G2] of [[PEN_CLOCK, PEN_GROUPS], [TOUGH, TOUGH_GROUPS]]) if (new Set(L.map(i => i.id)).size !== L.length || G2.some(g => !L.some(i => i.g === g[0])) || L.some(i => !G2.some(g => g[0] === i.g))) bad.push('ids');
+      for (const i of TOUGH) for (const s of i.steps) if (!(s.who && s.q && s.why && s.src && s.wrong.length === 3 && s.wrong.every(w => w.length === 2 && w[0] !== s.right))) bad.push(i.id); return [PEN_CLOCK.length, TOUGH.length, ...bad].join(); });
+    ok(pc === '39,33', 'questions: ' + pc);
+    const run = await p.evaluate(() => { const bad = [], log = window.LOG = []; G.ofScore = x => log.push(x); PcBoard.still = true;
+      for (const [act, items] of [['tough', TOUGH], ['clock', PEN_CLOCK]]) { ACT[act + 'Open'](); if (document.querySelectorAll(`#modal [data-act=${act}Go]`).length < 5) bad.push('groups'); log.length = 0; document.querySelector(`#modal [data-act=${act}Go]`).click(); const n = QZ.s.qs.length;
+        for (let i = 0; i < n; i++) { const q = QZ.s.qs[i], k = i ? q.ans : (q.ans + 1) % q.opts.length; ACT.qzPick({ dataset: { v: String(k) } }); if (!document.querySelector('#qzR').textContent.includes(q.why)) bad.push('why'); if (act === 'tough' && !i && !q.why.startsWith(q.item[0].steps[0].wrong.find(w => w[0] === q.opts[k])[1])) bad.push('why not'); ACT.qzNext(); }
+        const sub = act === 'tough' ? 'Managing the game' : 'Penalty clock'; if (n < 10 || log.length !== n || log.filter(x => x.ok).length !== n - 1 || log.some(x => x.mode !== act || x.subject !== sub || !items.some(i => i.id === x.id.split('.')[0]))) bad.push(act + ' reports');
+        if (G.settings.ofBest[act + ':all'].join() !== [n - 1, n].join() || !document.querySelector(`#modal [data-act=${act}Miss]`)) bad.push(act + ' best'); closeModal(); } return bad; });
+    ok(!run.length, 'trainers: ' + run);
+    // The mix: ages kept apart, no play twice, never one kind three times running, the clock always down, nothing that names the subject.
+    const mix = await p.evaluate(() => { const bad = []; for (let t = 0; t < 60; t++) for (const age of ['12U', 'HS']) { const e = mxPick(15, age), k = e.map(x => x.id.slice(3, 5)), T = mxTimes(15, 900); if (new Set(e).size !== 15) bad.push('twice'); if (k.some((x, i) => x === k[i + 1] && x === k[i + 2])) bad.push('three'); if (T.some((x, i) => x <= (T[i + 1] ?? 0)) || T[0] >= 900) bad.push('clock'); if (e.some(x => (age === 'HS' ? /12U|12 & under/ : /High school/).test(x.drill.calls[0].q))) bad.push('age'); } return [...new Set(bad)]; });
+    ok(!mix.length, 'mix: ' + mix);
+    const own = await p.evaluate(() => { LOG.length = 0; G.settings.ofMode = 'show'; ACT.mxGo({ dataset: { v: 'short' } }); const id = plan.id; ACT.mxDrop(); speedMul = 6; return [id, db.plans.length]; });
+    for (let i = 0; i < 8; i++) for (let more = true; more;) { await p.waitForFunction(() => OFQ.cur && OFQ.cur.pick == null, null, { timeout: 20000 });
+      more = await p.evaluate(i => { const c = OFQ.cur.c; if (!document.querySelector('#ofCall [data-act=ofAns]')) ACT.ofList(); if (!/Play \d of 8/.test(document.querySelector('#ofCall').textContent) || G.drill.name !== `Play ${i + 1}`) throw new Error('head'); ACT.ofAns({ dataset: { v: String(i ? c.ans : (+c.ans + 1) % c.opts.length) } }); const b = document.querySelector('#ofCall .pri'); ACT[b.dataset.act](b); return b.dataset.act === 'ofMore'; }, i); }
+    const end = await p.evaluate(([id, n]) => { const m = LOG.every(x => x.mode === 'mixed' && CALL_DRILLS.some(e => e.id === x.id.split('.')[0])), out = [plan.id === id, db.plans.length === n, m, new Set(LOG.map(x => x.id)).size === LOG.length, document.querySelector('#modal h3').textContent.includes(`${LOG.filter(x => x.ok).length} of ${LOG.length} right`)]; document.querySelector('#modal [data-act=mxSee]').click(); out.push(!/^Play /.test(G.drill.name)); animReset(); return out.join(); }, own);
+    ok(end === 'true,true,true,true,true,true', 'game over: ' + end);
+    await p.waitForSelector('#modal [data-act=mxSee]'); ok(await p.evaluate(id => plan.id === id, own[0]), 'back after watching one again');
+    await p.evaluate(() => { ACT.mxGo({ dataset: { v: 'short' } }); ACT.mxDrop(); }); await p.evaluate(() => animReset()); await p.waitForTimeout(50); ok(await p.evaluate(id => plan.id === id && !OFQ.run, own[0]), 'Stop leaves the game');
     ok(!p.errors.length, p.errors.join('; ')); await ctx.close();
   });
 
