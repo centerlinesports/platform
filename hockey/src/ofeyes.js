@@ -4,71 +4,29 @@
 // and lines are gone, and play does not stop to ask. The two buttons are live from the start: call it before it happens and
 // it is too early, wait past the clock and it is too late. Then the same moment is played again slowly from straight above.
 //
-//   EYE_PLAYS   the plays. drill.eyes={as, k, focus, up, watch, fall}:
-//     as      the tag of the official whose eyes these are (L1, L2, R)
-//     k       the moment the clock starts: 'line' (the puck crosses the blue line), 'shot' (it leaves the stick) or [step, share]
-//     focus   where the replay looks, [x, y]; up: how high it is, in feet
-//     tilt    the replay looks from above and behind the net, leaning this far (from straight above, the crossbar hides the goal line)
-//     watch   what to look for, said before the play
-//     sign    what to call the signal, when its own name says something else
-//     fall    {who, step, at, by}: this player goes down at that share of the step
-//   Each play is a normal drill with one question in `calls`, so Make the call and Show me the call can use it too.
-//   Times are written in seconds (go), and one step flows into the next without the usual pause.
+// The plays, and what drill.eyes can say, are in eyeplays.js.
 // officials.js calls oeFrame on every frame of a play in this mode; the 3D view's camera calls oeStep.
 import { G } from '../../shared/planner/g.js';
 import { ACT } from '../../shared/planner/actions.js';
 import { animDraw, animPause, animPlay } from '../../shared/planner/anim.js';
-import { normDrill, saveSettings } from '../../shared/planner/data.js';
-import { lineGeom } from '../../shared/planner/geometry.js';
+import { saveSettings } from '../../shared/planner/data.js';
 import { sndPlay } from '../../shared/planner/sound.js';
 import { rosterOf, stage } from '../../shared/planner/state.js';
 import { esc } from '../../shared/planner/util.js';
 import { V3, v3Size, v3X, v3Z } from '../../shared/planner/view3d.js';
+import { v3AimStick, v3Reach } from '../../shared/planner/rig3d.js';
+import { EYE_PLAYS } from './eyeplays.js';
 import { CALL_DRILLS, OFFICIAL_PLANS } from './offdrills.js';
-import { ofLevel } from './offlevel.js';
-import { oBlu, oL, oLin, oLn, oP, oPuck, oR, oRed, oRef } from './offkit.js';
-import { KIND } from './sport.js';
 import { o3Lines, o3Ready, o3View } from './show3d.js';
 import { ofWhen } from './showcall.js';
 import { sgNow } from './signal3d.js';
 import { signalClip } from './sigclips.js';
 import { signalById, sigBy } from './signals.js';
 
-/* ---------------- the plays ---------------- */
-const oeGo=(kind,step,pts,sec,delay=0,x={})=>{ const c={A:oBlu,B:oRed,L:oLin,R:oRef}[x.c]||'#111827', L=lineGeom(pts.map(([x,y])=>({x,y}))).len; return oLn(kind,step,pts,c,{delay,speed:+(L/(KIND[kind].speed*sec)).toFixed(3)}); };
-const oeA={c:'A'}, oeB={c:'B'}, oeL={c:'L'}, oeR={c:'R'}; // whose line it is (not A or B: A is a name the page uses)
-const oeOff=['Offside','Onside'], oeIce=['Arm up: possible icing','No icing'], oeNet=['Goal','No goal'], oePen=['Tripping','No penalty'];
-// One rush, two endings: the winger on the near side is in too soon, or drags a skate behind the line.
-const oeRush=off=>({objs:[oL('L1',127,5.5),oL('L2',74,79.5),oR('R',56,74),oP('G',1,'B',185.5,42.5),oP('F',1,'A',62,50),oPuck(64,50),oP('F',2,'A',off?69:58,25),oP('F',3,'A',52,66),oP('D',4,'B',116,15.5),oP('D',5,'B',116,40),oP('F',3,'B',56,38)],
-  lines:[oeGo('carry',1,[[62,50],[92,50],[126,48],[156,46],[178,40]],5.3,0,oeA),oeGo('skate',1,[[off?69:58,25],[100,24],[130,23],[172,28]],off?4.95:5.3,0,oeA),oeGo('skate',1,[[52,66],[100,66],[160,60]],5.3,0,oeA),
-    oeGo('back',1,[[116,15.5],[133,15.5],[146,20]],5.3,.2,oeB),oeGo('back',1,[[116,40],[136,40],[158,42],[176,43]],5.2,0,oeB),oeGo('skate',1,[[56,38],[110,37],[150,38]],5.2,.1,oeB),
-    oeGo('back',1,[[127,5.5],[123.6,5.5]],1.6,3.6,oeL),oeGo('skate',1,[[74,79.5],[112,79.5]],4,.4,oeL),oeGo('skate',1,[[56,74],[130,75]],5,.2,oeR)]});
-// The back linesman judges where the puck left the stick: before the red line it can be icing.
-const oeDump=ice=>{ const x=ice?93:101; return {objs:[oL('L1',127,5.5),oL('L2',62,79.5),oR('R',58,14),oP('G',1,'B',185.5,42.5),oP('D',4,'A',52,46),oPuck(54,46),oP('F',2,'A',62,66),oP('F',3,'A',70,24),oP('F',1,'B',74,40),oP('F',2,'B',80,62),oP('D',4,'B',120,30),oP('D',5,'B',118,56)],
-  lines:[oeGo('carry',1,[[52,46],[74,50],[x,52]],ice?2.35:2.75,0,oeA),oeGo('skate',1,[[74,40],[84,46],[x-2,48.5]],ice?2.3:2.7,0,oeB),oeGo('skate',1,[[62,66],[84,66],[x+2,65]],ice?2.35:2.75,0,oeA),oeGo('skate',1,[[80,62],[88,62],[x+3,60]],ice?2.3:2.7,0,oeB),
-    oeGo('skate',1,[[70,24],[96,22]],2.4,0,oeA),oeGo('back',1,[[120,30],[134,30]],2.3,0,oeB),oeGo('back',1,[[118,56],[132,55]],2.3,0,oeB),oeGo('skate',1,[[62,79.5],[84,79.5]],2.3,0,oeL),oeGo('skate',1,[[58,14],[80,13]],2.3,0,oeR),
-    oeGo('shot',2,[[x+2,52],[150,62],[194,70]],2.6),oeGo('skate',2,[[x,52],[x+4,51]],1.4,.4,oeA),oeGo('skate',2,[[x+2,65],[128,66]],2.6,0,oeA),oeGo('back',2,[[134,30],[156,40]],2.5,0,oeB),oeGo('back',2,[[132,55],[150,54]],2.5,0,oeB),oeGo('skate',2,[[84,79.5],[108,79.5]],2.6,0,oeL),oeGo('skate',2,[[127,5.5],[164,8]],2.5,0,oeL),oeGo('skate',2,[[80,13],[108,14]],2.6,0,oeR)]}; };
-// A shot, a rebound and a pile in front. The puck slides in, or stops on the line.
-const oeNetPlay=goal=>({objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('G',1,'B',184.6,43.6),oP('F',1,'A',150,64),oPuck(152,63),oP('F',2,'A',172,30),oP('F',3,'A',168,46),oP('D',4,'B',178,31),oP('D',5,'B',175,49),oP('F',3,'B',158,58)],
-  lines:[oeGo('carry',1,[[150,64],[160,60],[166,55]],1.3,0,oeA),oeGo('skate',1,[[172,30],[179.5,34],[183,37.2]],1.5,0,oeA),oeGo('skate',1,[[178,31],[182.5,31.5],[186,34]],1.5,.1,oeB),oeGo('skate',1,[[168,46],[176,43.5]],1.3,0,oeA),oeGo('back',1,[[175,49],[179,47.5]],1.2,0,oeB),oeGo('skate',1,[[158,58],[163,56]],1.2,.1,oeB),
-    oeGo('shot',2,[[167.6,54],[183.6,43.6]],.75),oeGo('skate',2,[[176,43.5],[180.5,41.4]],.7,0,oeA),
-    oeGo('pass',3,[[183.6,43.6],[goal?191.2:188.75,40.9]],goal?.42:.3,.55),oeGo('skate',3,[[183,37.2],[184.4,38.6]],1,0,oeA),oeGo('skate',3,[[186,34],[186.6,36]],1,0,oeB),oeGo('back',3,[[184.6,43.6],[186.4,42.4]],.9,.1,oeB),oeGo('skate',3,[[180.5,41.4],[182.6,41.2]],.9,0,oeA)]});
-const oeTrip={objs:[oL('L1',123.2,5.5),oL('L2',112.5,79.5),oR('R',187,20.5),oP('G',1,'B',185,42.5),oP('F',1,'A',148,66),oPuck(150,66),oP('F',2,'A',178,22),oP('F',3,'A',150,30),oP('D',4,'B',141,68),oP('D',5,'B',182,30),oP('F',3,'B',160,28)],
-  lines:[oeGo('carry',1,[[148,66],[158,60],[166,50],[169,43]],1.7,0,oeA),oeGo('skate',1,[[141,68],[154,63.5],[163,54],[166.4,46.6]],1.72,0,oeB),oeGo('skate',1,[[178,22],[175,27],[171.5,31.5]],1.7,0,oeA),oeGo('skate',1,[[182,30],[179,34],[177.5,36.5]],1.6,0,oeB),oeGo('skate',1,[[160,28],[164,33]],1.5,.1,oeB),oeGo('skate',1,[[150,30],[154,40]],1.6,0,oeA),
-    oeGo('skate',2,[[169,43],[171.5,37],[172.6,34]],.95,0,oeA),oeGo('pass',2,[[169.6,41.1],[176,31.5],[181,27]],1.3),oeGo('skate',2,[[166.4,46.6],[168.5,43],[170,41]],1,0,oeB),oeGo('skate',2,[[177.5,36.5],[180,30],[181,27.5]],1.4,.2,oeB),oeGo('skate',2,[[171.5,31.5],[169,28]],1.3,.2,oeA),oeGo('skate',2,[[164,33],[166,30]],1.2,.2,oeB)]};
-const oeD=(id,name,p,eyes,tags,q,opts,ans,why,sig)=>({id,tags:[...tags,ofLevel(id),'Make the call','Official’s eyes'],starter:true,drill:normDrill({name,minutes:2,view:'full',notes:'See it from the official’s place on the ice and make the call.',objects:p.objs,lines:p.lines,captions:{},eyes,calls:[{after:Math.max(...p.lines.map(l=>l.step)),q,opts,ans,why,sig,...(/^(Offside|Goal|Tripping)/.test(opts[ans])?{stop:true}:{})}]})});
-const oeW1='Watch the skates and the puck at the blue line.', oeW2='Where is the puck when it leaves the stick, before the red line or past it?', oeW3='Find the puck. Did all of it cross the goal line?';
-export const EYE_PLAYS=[
-  oeD('oe-1','Rush over the line 1',oeRush(true),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,0,'The near winger had both skates over the blue line before the puck got there (Rule 630(a)).','offside'),
-  oeD('oe-2','Rush over the line 2',oeRush(false),{as:'L1',k:'line',focus:[126,33],up:58,watch:oeW1},['Offside'],'Offside or onside?',oeOff,1,'The near winger was still behind the blue line when the puck crossed it (Rule 630(a)).','washout'),
-  oeD('oe-3','Long shot down the ice 1',oeDump(true),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2,sign:'Arm up'},['Icing'],'Can it be icing?',oeIce,0,'It left the stick on Blue’s side of the red line, so it can be icing. Call “Icing!” and put the arm up. The front linesman takes it from there (Rule 624(a)).','delayed'),
-  oeD('oe-4','Long shot down the ice 2',oeDump(false),{as:'L2',k:'shot',focus:[99,55],up:50,watch:oeW2},['Icing'],'Can it be icing?',oeIce,1,'Blue had the red line before the puck left the stick, so it was never icing and the arm stays down (Rule 624, Note).','washout'),
-  oeD('oe-5','Pile in front of the net 1',oeNetPlay(true),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,0,'All of the puck crossed the goal line, between the posts (Rule 617(a)).','goal'),
-  oeD('oe-6','Pile in front of the net 2',oeNetPlay(false),{as:'R',k:[3,1],focus:[187.6,41],up:21,tilt:.55,watch:oeW3},['Goals'],'Goal or no goal?',oeNet,1,'The puck stopped on the goal line. All of it has to be across (Rule 617(a)).','washout'),
-  oeD('oe-7','Cutting to the middle',oeTrip,{as:'R',k:[2,.12],focus:[170,42],up:26,watch:'Watch the sticks and skates behind the puck.',fall:{who:'A1',by:'B4',step:2,at:.06}},['Penalties'],'Penalty or play on?',oePen,0,'{B4} put the stick in front of the skates from behind and took {A1} down (Rule 639).','tripping')];
-
 CALL_DRILLS.push(...EYE_PLAYS); // before officials.js lists them
-OFFICIAL_PLANS.push({id:'ofEyes',name:'Official’s eyes',note:EYE_PLAYS.length+' plays in 3D, against the clock',train:true,drills:EYE_PLAYS.map(e=>e.id)});
+const oePlan=(id,name,note,on)=>{ const ds=EYE_PLAYS.filter(e=>on(e.drill.eyes.as)); return {id,name,note:`${ds.length} plays in 3D, ${note}`,train:true,drills:ds.map(e=>e.id)}; };
+OFFICIAL_PLANS.push(oePlan('ofEyes','Official’s eyes','against the clock',()=>true),oePlan('ofEyesL','Official’s eyes: linesman','offside and icing',a=>a!=='R'),oePlan('ofEyesR','Official’s eyes: referee','goals and penalties',a=>a==='R'));
+export const oePlanOn=id=>/^ofEyes/.test(id||'');
 
 /* ---------------- the mode ---------------- */
 export const oeOf=d=>d&&d.eyes&&typeof d.eyes==='object'&&G.drill.objects.some(o=>o.tag===d.eyes.as)?d.eyes:null;
@@ -78,7 +36,7 @@ const OE_CLOCK=[5,3,2], oeLimit=()=>OE_CLOCK.includes(+G.settings.ofEyeT)?+G.set
 const oeMe=()=>G.drill.objects.find(o=>(o.type==='ref'||o.type==='linesman')&&o.tag===G.drill.eyes.as);
 const oeTitle=o=>o.type==='ref'?'the referee':'Linesman '+o.tag.slice(1);
 const oeBar=()=>{ let b=document.getElementById('oeClock'); if(!b){ b=document.createElement('div'); b.id='oeClock'; b.innerHTML='<i></i><b></b>'; b.setAttribute('aria-hidden','true'); stage.append(b); } return b; };
-function oeKey(E,steps){ if(E.k==='line'){ const w=ofWhen(steps,126.4); if(w) return w; } if(E.k==='shot'){ const l=G.drill.lines.find(l=>l.kind==='shot'), si=l?l.step-1:0; return [si,.27*steps[si].tracks.find(t=>t.l===l).move+.03]; } const [st,f]=Array.isArray(E.k)?E.k:[steps.length,1]; return [st-1,steps[st-1].dur*f]; }
+function oeKey(E,steps){ const x=E.k==='line'?126.4:E.k&&+E.k.x; if(x){ const w=ofWhen(steps,x); if(w) return w; } if(E.k==='shot'){ const l=G.drill.lines.find(l=>l.kind==='shot'), si=l?l.step-1:0; return [si,.27*steps[si].tracks.find(t=>t.l===l).move+.03]; } const [st,f]=Array.isArray(E.k)?E.k:[steps.length,1]; return [st-1,steps[st-1].dur*f]; }
 
 // Called from officials.js on every frame of the play. fin(ok, seconds): the score. next(): the button after the answer, as html.
 export function oeFrame(c,box,next,fin,again){ const A=G.A, s=OE.s; if(s&&s.A===A&&s.drill===G.drill){ if(A.si>0&&A.t<0) A.t=0; if(s.st==='play') oeWatch(s); return; }
@@ -95,22 +53,28 @@ export const oeEnd=()=>{ OE.run=false; oeStop(); if(OE.auto){ OE.auto=false; o3V
 function oeEyes(s){ V3.preset='pov'; V3.pov=s.me.id; V3.povYaw=V3.povPitch=0; V3.tw=null; V3.noTap=true; s.gaze=null; o3Lines(false); V3.povCam=()=>{ oeStep(); oeCam(s); }; V3.dirty=V3.moving=true; }
 // Nothing an official would not see: no numbers over heads, no ring under the puck carrier. They come back for the replay.
 function oeNaked(on){ for(const e of V3.objs.values()){ if(e.lab&&e.lab.visible===on) e.lab.visible=!on; if(on&&e.ring) e.ring.visible=false; } if(V3.hlG) V3.hlG.visible=!on; V3.dirty=true; }
-function oeCam(s){ oeNaked(true); const e=V3.objs.get(s.me.id); if(!e) return; const F=G.frame, p=e.g.position, pk=G.drill.objects.find(o=>o.type==='puck'), pe=pk&&V3.objs.get(pk.id), q=pe?pe.g.position:{x:0,z:0}, now=sgNow(), dt=Math.min(.1,Math.max(0,now-(s.camT||now))); s.camT=now;
+function oeCam(s){ oeNaked(true); const e=V3.objs.get(s.me.id); if(!e) return; const F=G.frame, p=e.g.position, pk=G.drill.objects.find(o=>o.type==='puck'), pe=pk&&V3.objs.get(pk.id), now=sgNow(), dt=Math.min(.1,Math.max(0,now-(s.camT||now))); let q=pe?pe.g.position:{x:0,z:0}; s.camT=now;
   // The head turns with the puck, a touch late, and looks at the players' waist height rather than at the ice.
+  const lk=s.E.look&&oeWho(s.E.look.who), le=lk&&V3.objs.get(lk.id); if(le) q={x:q.x+(le.g.position.x-q.x)*s.E.look.mix,z:q.z+(le.g.position.z-q.z)*s.E.look.mix};
   const ty=1.9, k=s.gaze?1-Math.exp(-dt*7):1, g=s.gaze=s.gaze||{x:q.x,z:q.z}; g.x+=(q.x-g.x)*k; g.z+=(q.z-g.z)*k;
   const mv=Math.min(1,e.mv||0), ph=e.phase||0, eye=5.35*v3Size()/1.25*1.02+Math.sin(ph)*.05*mv, dx=g.x-p.x, dz=g.z-p.z, d=Math.hypot(dx,dz)||1, a=Math.atan2(dz,dx)+V3.povYaw, sway=Math.sin(ph/2)*.09*mv;
-  const X=p.x+Math.cos(a)*.35-Math.sin(a)*sway, Z=p.z+Math.sin(a)*.35+Math.cos(a)*sway, asp=V3.cam.aspect, pitch=Math.atan2(ty-eye,Math.max(12,d))+V3.povPitch-(asp<1.2?.13:0); // an upright phone shows more ice and less roof
+  const w=(52-20*Math.min(1,Math.max(0,(d-18)/70)))*(s.E.close||1);
+  const X=p.x+Math.cos(a)*.35-Math.sin(a)*sway, Z=p.z+Math.sin(a)*.35+Math.cos(a)*sway, asp=V3.cam.aspect, pitch=Math.atan2(ty-eye,Math.max(12,d))+V3.povPitch-(asp<1.2?.13*Math.min(1,w/44)**2:0); // an upright phone shows more ice and less roof
   // Eyes narrow in on what is far away. The width of the view is what is kept, so an upright phone sees as much as a wide screen.
-  const w=52-20*Math.min(1,Math.max(0,(d-18)/70)), fov=2*Math.atan(Math.tan(w*Math.PI/360)/Math.max(.62,Math.min(asp,1.5)))*180/Math.PI; s.fov=s.fov?s.fov+(fov-s.fov)*Math.min(1,dt*3):fov; V3.povFov=s.fov; if(Math.abs(V3.cam.fov-s.fov)>.01){ V3.cam.fov=s.fov; V3.cam.updateProjectionMatrix(); }
+  const fov=2*Math.atan(Math.tan(w*Math.PI/360)/Math.max(.62,Math.min(asp,1.5)))*180/Math.PI; s.fov=s.fov?s.fov+(fov-s.fov)*Math.min(1,dt*3):fov; V3.povFov=s.fov; if(Math.abs(V3.cam.fov-s.fov)>.01){ V3.cam.fov=s.fov; V3.cam.updateProjectionMatrix(); }
   V3.cam.position.set(X,eye,Z); V3.cam.lookAt(X+Math.cos(a)*40,eye+Math.tan(pitch)*40,Z+Math.sin(a)*40); V3.dirty=true; if(F) V3.moving=true; }
 
-/* ---------------- a player goes down ---------------- */
-function oeWho(k){ return G.drill.objects.find(o=>o.type==='player'&&o.team===k[0]&&String(o.num)===k.slice(1)&&o.role!=='G'); }
+/* ---------------- falls and sticks ---------------- */
+function oeWho(k){ return G.drill.objects.find(o=>o.type==='player'&&o.team===k[0]&&(k[1]==='G'?o.role==='G':o.role!=='G'&&String(o.num)===k.slice(1))); }
+const oeSince=(A,f)=>{ let t=A.t-f.at*A.steps[f.step-1].dur; for(let i=f.step-1;i<A.si;i++) t+=A.steps[i].dur; return A.si<f.step-1?-1:t; }; // seconds since that moment
 function oeUp(e){ e.oeFell=false; e.root.position.y=e.oeY||0; e.root.rotation.z=0; e.root.rotation.x=0; }
-{ const was=V3.after; V3.after=()=>{ if(was) was(); const s=OE.s, f=s&&s.E.fall, A=G.A;
-  if(s) for(const e of V3.objs.values()) if(e.goalie){ const out=e.g.position.x>0?Math.PI:0, h=-e.g.rotation.y, d=Math.atan2(Math.sin(h-out),Math.cos(h-out)); if(Math.abs(d)>1.1) e.g.rotation.y=-(out+Math.sign(d)*1.1); } // a goalkeeper looks over a shoulder, and does not turn round to face the net
-  if(!f||!A) return; const o=oeWho(f.who), e=o&&V3.objs.get(o.id); if(!e||!e.root) return; const t=(A.si-(f.step-1))*99+A.t-f.at*A.steps[f.step-1].dur, k=Math.max(0,Math.min(1,t/.42)), z=k*k*(3-2*k);
-  if(e.oeY===undefined) e.oeY=e.root.position.y; if(k<=0){ if(e.oeFell) oeUp(e); return; } e.oeFell=true; e.root.rotation.z-=1.32*z; e.root.rotation.x+=.25*z; e.root.position.y=e.oeY+.55*z; V3.moving=true; }; }
+function oeFall(e,t){ const k=Math.max(0,Math.min(1,t/.42)), z=k*k*(3-2*k); if(e.oeY===undefined) e.oeY=e.root.position.y; if(k<=0){ if(e.oeFell) oeUp(e); return; } e.oeFell=true; e.root.rotation.z-=1.32*z; e.root.rotation.x+=.25*z; e.root.position.y=e.oeY+.55*z; V3.moving=true; }
+// The stick goes where the keys say, and both hands stay on it.
+function oeStick(e,t,keys){ const end=keys[keys.length-1]; if(!e.stick||!e.arms||t<=0||t>=end[0]&&end[1]===keys[0][1]) return; const P=p=>new V3.T.Vector3(...p); let i=0; while(i<keys.length-2&&t>keys[i+1][0]) i++; const [t0,b0,h0]=keys[i], [t1,b1,h1]=keys[i+1], k=Math.max(0,Math.min(1,(t-t0)/(t1-t0))), z=k*k*(3-2*k), B=P(b0).lerp(P(b1),z), top=P(h0).lerp(P(h1),z);
+  v3AimStick(e.stick,B,top,P([1,0,-.12])); e.g.updateMatrixWorld(true); const ax=top.clone().sub(B).normalize(), Ls=e.stick.userData.L, at=s=>e.chest.worldToLocal(B.clone().addScaledVector(ax,s).applyMatrix4(e.root.matrixWorld)); v3Reach(e.arms[0],at(Ls-.22)); v3Reach(e.arms[1],at(Ls*.6)); V3.moving=true; }
+{ const was=V3.after; V3.after=()=>{ if(was) was(); const s=OE.s, A=G.A; if(!s) return;
+  for(const e of V3.objs.values()) if(e.goalie){ const out=e.g.position.x>0?Math.PI:0, h=-e.g.rotation.y, d=Math.atan2(Math.sin(h-out),Math.cos(h-out)); if(Math.abs(d)>1.1) e.g.rotation.y=-(out+Math.sign(d)*1.1); } // a goalkeeper looks over a shoulder, and does not turn round to face the net
+  if(!A) return; const on=(f,go)=>{ const o=oeWho(f.who), e=o&&V3.objs.get(o.id); if(e&&e.root) go(e,oeSince(A,f)); }; for(const f of s.E.stick||[]) on(f,(e,t)=>oeStick(e,t,f.keys)); for(const f of s.E.fall||[]) on(f,oeFall); }; }
 
 /* ---------------- the clock ---------------- */
 const oePast=(A,k)=>A.si>k[0]||A.si===k[0]&&A.t>=k[1]-1e-6;

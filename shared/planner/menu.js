@@ -367,6 +367,8 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.23.1',only:'hockey',items:()=>[
+    '🦓 Hockey Officiating has Official’s eyes: 29 plays in 3D from where the official stands, with players in your way and 5, 3 or 2 seconds to make the call. Then a slow replay from above shows what happened.']},
   {v:'2026.12.22.31',items:()=>[
     '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
     ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',

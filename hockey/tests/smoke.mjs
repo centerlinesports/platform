@@ -1429,7 +1429,13 @@ for (const dev of DEVICES) {
       const rel = {}; for (const e of [...OFFICIAL_DRILLS, ...CALL_DRILLS]) { G.drill = clone(e.drill); G.A = null; animInit(); const r = releasesOf(G.A.steps); if (r.length) rel[e.id] = r.map(x => [G.drill.objects.find(o => o.id === x.id).tag, G.drill.objects.find(o => o.id === x.partner).tag, x.step + 1, x.arm]).join(); }
       if (JSON.stringify(rel) !== JSON.stringify({ 'of-faceoff': 'L1,L2,4,releaseL', 'of-noicing': 'L1,L2,4,release', 'of-3faceoff': 'L1,L2,4,releaseL', 'of-4faceoff': 'L1,L2,4,releaseL', 'of-eject': 'L1,L2,7,releaseL', 'of-goalcover': 'L1,L2,6,release' })) bad.push('release ' + JSON.stringify(rel));
       return { n, bad }; });
-    await q.close(); ok(acts.n === 206 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    // 🦓 Official's eyes: in every play the official, the players it names and the moment the clock starts are really there.
+    const eyes = await q.evaluate(() => { const bad = []; for (const e of EYE_PLAYS) { G.drill = clone(e.drill); G.A = null; animInit(); const E = e.drill.eyes, S = G.A.steps, c = e.drill.calls[0], k = oeKey(E, S), sum = S.reduce((a, s) => a + s.dur, 0), at = S.slice(0, k[0]).reduce((a, s) => a + s.dur, 0) + k[1];
+        if (!oeMe()) bad.push(e.id + ' official'); if (!(at > 1 && at <= sum + .001)) bad.push(e.id + ' moment ' + at.toFixed(2)); if (E.k.x && k[1] === S[S.length - 1].dur) bad.push(e.id + ' never gets there'); if (c.opts.length !== 2 || !c.opts[c.ans] || c.sig && !signalById(sigBy(c.sig, E.as === 'R'))) bad.push(e.id + ' answer');
+        const who = [...(E.fall || []), ...(E.stick || [])].map(f => f.who).concat(E.look ? E.look.who : [], [...c.why.matchAll(/\{(\w+)\}/g)].map(m => m[1])); if (who.some(w => !oeWho(w))) bad.push(e.id + ' names ' + who); if (!E.watch || Math.min(...S.map(s => s.dur)) < .1) bad.push(e.id + ' words'); }
+      const n = id => OFFICIAL_PLANS.find(p => p.id === id).drills.length; return { n: EYE_PLAYS.length, sum: n('ofEyesL') + n('ofEyesR') - n('ofEyes'), bad }; });
+    ok(eyes.n === 29 && eyes.sum === 0 && !eyes.bad.length, 'official’s eyes: ' + JSON.stringify(eyes));
+    await q.close(); ok(acts.n === 228 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
     // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
     const man = await p.evaluate(() => { const all = [...OFFICIAL_DRILLS, ...CALL_DRILLS], bad = [];
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }

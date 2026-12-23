@@ -29,7 +29,7 @@ import { STARTER_DRILLS } from './drills.js';
 import { STARTER_PACK } from './samples.js';
 import { OFW, ofCanTap, ofModeNow, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, ofShowOn, ofShowStop, ofTap } from './showcall.js';
 import { O3, o3View } from './show3d.js';
-import { OE, oeEnd, oeFrame, oeOf, oeOn, oeStop } from './ofeyes.js';
+import { OE, oeEnd, oeFrame, oeOf, oeOn, oePlanOn, oeStop } from './ofeyes.js';
 import { sgArrows, sgKeep, signalClip } from './sigclips.js';
 import { SIGNALS, signalById, sigBy } from './signals.js';
 
@@ -133,7 +133,7 @@ for(const a of ['animPlay','animNext','animBack']){ const f=ACT[a]; ACT[a]=b=>{ 
 
 /* ---------------- 🙋 call trainer: shuffled and scored ---------------- */
 ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofMakePlan(id); ofGo(p); renderAll(); ofTrainStart(); };
-export function ofTrainStart(){ if(G.plan.ofTrain==='ofEyes') G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
+export function ofTrainStart(){ if(oePlanOn(G.plan.ofTrain)) G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
   OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
 function ofPlayNow(){ const R=OFQ.run, d=G.plan.drills.find(x=>x.id===R.order[R.i]); if(!d){ OFQ.run=null; return; }
   ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }

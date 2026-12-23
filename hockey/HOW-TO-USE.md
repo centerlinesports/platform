@@ -1296,7 +1296,7 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **📖 Rulebook quiz**, **☑ Pre-game checklist** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **🦓 Official’s eyes**, **📖 Rulebook quiz**, **☑ Pre-game checklist** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
@@ -1307,7 +1307,7 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 @video tutorials/of-start
 
 ### Officiating drills
-**＋ New plan** has 35 plans: 16 for the ice and 19 for making calls. Each is a template: tap one and you get your own copy to change. They are in three sections; tap a section's title to fold or open it, and the window remembers it:
+**＋ New plan** has 38 plans: 16 for the ice and 22 for making calls. Each is a template: tap one and you get your own copy to change. They are in three sections; tap a section's title to fold or open it, and the window remembers it:
 
 - **Practices:** the officials clinic, skating and teamwork, and 2, 3 or 4 officials
 - **By USA Hockey manual:** the practices for each manual on its own color card, numbered in order: green for Basic, blue for Intermediate, amber for Advanced, red for Four-Official. **📘 Practices by manual** in the Hockey Officiating box opens the window here
@@ -1351,6 +1351,21 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 - Pressing **▶︎ Play** while a question is up skips it.
 - Questions are saved with your plans and backups.
 - **Sharing:** when you share a drill or plan that has questions, you choose: **🙋 With the questions** or **▶︎ Only the drill**. **📤 Send to team** has a tick box for it. The 🌐 drill exchange does not carry questions.
+
+### Official's eyes
+Tap **🦓 Official’s eyes** in the Hockey Officiating box to make the call in 3D from where the official is standing. Players get in the way, the way they do in a game, and play doesn't stop to ask.
+
+1. The card says who you are (**Linesman 1**, **Linesman 2** or **the referee**) and what to watch. Pick the clock, **5**, **3** or **2 seconds**, and tap **Start ▸**.
+2. Two big buttons are there from the start, such as **Offside** and **Onside**. The clock starts when it happens. Answer before that and it is too early. Let the clock run out and it is too late.
+3. The same moment then plays again slowly from above, with the rule, the signal and how long you took. **🦓 My eyes again** shows it from the ice once more, and **⤒ From above** repeats the slow one. Neither changes your score.
+4. **Next play ▸** goes on. Your score is at the end.
+
+There are 29 plays, in a new order every time. **＋ New plan → Make the call** has all of them, or only one job:
+
+- **Official’s eyes: linesman** (11 plays): offside, a puck back to the point, attackers clearing the zone, and icing from both ends
+- **Official’s eyes: referee** (18 plays): goals, the crease, a puck under the goalkeeper, tripping, hooking, slashing, interference away from the puck, and checking from behind
+
+Many plays come in pairs that start the same and end differently, so watch until it happens. It needs the 3D view. On a device without it, the plays ask the question on the flat rink.
 
 ### Show me the call
 @video tutorials/of-show
