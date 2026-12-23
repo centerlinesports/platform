@@ -3584,6 +3584,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.36',only:'hockey',items:()=>[
+    '⭐ 31 more starter drills, 52 in all: 10 small-area games, 11 checking and angling drills, and 10 skating drills by age. In 📚 Library, set Show to ⭐ Starter pack.',
+    '🛡 Two of them teach body checking. They are tagged Body checking, are for U14 and up, and are never added to a practice by themselves (USA Hockey does not allow body checking at 12U and below, in girls’ and women’s hockey, or in non-check adult leagues).']},
   {v:'2026.12.22.35',items:()=>[
     ...(SPORT.id==='hockey'?[
       '📚 Play pack: 62 hockey plays you can run and change. Breakouts, forechecks, neutral zone, defensive zone, power play, penalty kill and faceoffs. Open the Playbook and tap ＋ Play.',
@@ -6303,9 +6306,10 @@ function seasonDates(start,days,n){
   if(!on.size){ for(let i=0;i<n;i++){ out.push(ssYmd(t)); t.setDate(t.getDate()+7); } return out; }
   for(let k=0;out.length<n&&k<800;k++){ if(on.has(String(t.getDay()))) out.push(ssYmd(t)); t.setDate(t.getDate()+1); }
   return out; }
-// The drills the AI may use as they are: the coach's library first, then the sport's starter pack.
+// The drills the AI may use as they are: the coach's library first, then the sport's starter pack
+// (not its noAuto drills: hockey's body checking is for the coach to choose).
 function ssLibPool(){ const seen=new Set(), out=[];
-  for(const x of [...(G.db.library||[]),...(STARTER_PACK||[])]){ const k=ssNameKey(x.drill&&x.drill.name); if(!k||seen.has(k)) continue; seen.add(k); out.push(x); }
+  for(const x of [...(G.db.library||[]),...(STARTER_PACK||[]).filter(x=>!x.noAuto)]){ const k=ssNameKey(x.drill&&x.drill.name); if(!k||seen.has(k)) continue; seen.add(k); out.push(x); }
   return out.slice(0,90); }
 // Practice reviews (review.js) as text for the AI. Falls back to reading plan.review itself.
 function ssReviewOf(p){
@@ -7162,9 +7166,9 @@ function reviewDone(p){ const c=revCounts(p.review), ed=canEdit();
 const stripTips=s=>String(s||'').split('\n').filter(l=>!l.startsWith(EASY_TAG)&&!l.startsWith(HARD_TAG)).join('\n').trim();
 // A library or starter drill to take a 👎 drill's place: not already in the plan, not rated 👎,
 // same view if possible, sharing tags with the dropped drill if it came from the library,
-// best rated first, then closest in minutes.
+// best rated first, then closest in minutes. noAuto drills (hockey's body checking) are left to the coach.
 function swapFor(d,used,bad){ const lib=G.db.library||[], src=d.libId&&lib.find(x=>x.id===d.libId), tags=(src&&src.tags)||[];
-  const pool=[...lib,...STARTER_PACK].filter(x=>x&&x.drill&&!used.has(keyOf({libId:x.starter?null:x.id,name:x.drill.name}))&&!used.has('n:'+String(x.drill.name||'').trim().toLowerCase())&&!bad.has(String(x.drill.name||'').trim().toLowerCase())&&!((x.down||0)>(x.up||0)));
+  const pool=[...lib,...STARTER_PACK].filter(x=>x&&x.drill&&!x.noAuto&&!used.has(keyOf({libId:x.starter?null:x.id,name:x.drill.name}))&&!used.has('n:'+String(x.drill.name||'').trim().toLowerCase())&&!bad.has(String(x.drill.name||'').trim().toLowerCase())&&!((x.down||0)>(x.up||0)));
   const score=x=>(x.drill.view===d.view?4:0)+(tags.length?3*x.tags.filter(t=>tags.includes(t)).length:0)+2*((x.up||0)-(x.down||0))-Math.abs((+x.drill.minutes||0)-(+d.minutes||0))/5;
   pool.sort((a,b)=>score(b)-score(a)); return pool[0]||null; }
 function libCopy(x){ const d=clone(x.drill), map={}; d.id=uid(); if(x.starter) delete d.libId; else d.libId=x.id;

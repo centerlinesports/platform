@@ -77,7 +77,7 @@ cats=[
 ('3D video','Record the drill from the camera you picked.',P),
 ]),
 ('Drill library','Drills you can reuse in any plan.',[
-('Starter drills','199 ready-made drills across the seven sports, drawn, animated and with coaching notes.',''),
+('Starter drills','230 ready-made drills across the seven sports, drawn, animated and with coaching notes.',''),
 ('Your own library','Save a drill, tag it, search it, and add it to any plan.',''),
 ('Last run and best rated','See when you last ran a drill, and sort by the ones that worked.',''),
 ('Drill exchange','Browse, copy and share drills with other coaches, with no account. Report a problem drill.',C+S('Hockey')+S('Basketball')+S('Volleyball')),
@@ -192,7 +192,7 @@ cats=[
 ]),
 ]
 sports=[
-('Hockey','Skate, with puck, backward, backward with puck, pass, board pass, shot, one-timer, rebound, lane, faceoff','NHL or International','21 / 6','62 plays, 46 formations'),
+('Hockey','Skate, with puck, backward, backward with puck, pass, board pass, shot, one-timer, rebound, lane, faceoff','NHL or International','52 / 6','62 plays, 46 formations'),
 ('Soccer','Run, backpedal, dribble, pass, shot','Full field','32 / 6','25 plays, 27 formations'),
 ('Football','Route, backpedal, ball carrier, motion, block, pass, kick','High school, college, NFL, 8-man, flag','47 / 8','94 plays, 65 formations'),
 ('Basketball','Cut, dribble, slide, screen, pass, handoff, shot','High school, college, NBA','21 / 5','17 plays, 16 formations'),

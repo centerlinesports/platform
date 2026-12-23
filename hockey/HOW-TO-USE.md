@@ -680,7 +680,15 @@ Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It
 The library keeps drills you use again and again, separate from any plan. It also comes with a **⭐ starter pack** of drills.
 
 ### The starter pack
-The app comes with 21 ready-made hockey drills, all drawn and animated, with coaching points in the notes: warm-ups and skating (figure-8 edges, stop-and-starts, backward crossovers, an agility station, sharks and minnows), puck control and passing (cone weave, triangle passing, partner passing, give-and-go), shooting and goalies (corner to slot, point shot with a screen, post-to-post), breakouts (D-to-D, wheel), rushes (2-on-0, 3-on-2), battles (circle keep-away, corner 1-on-1, net-front), small-area games (cross-ice 3-on-3 with small nets) and a power play umbrella. Each is tagged by skill and age (U8, U10, U12, U14, U16+, Adult).
+The app comes with 52 ready-made hockey drills, all drawn and animated, with coaching points in the notes: warm-ups and skating (figure-8 edges, stop-and-starts, backward crossovers, an agility station, sharks and minnows), puck control and passing (cone weave, triangle passing, partner passing, give-and-go), shooting and goalies (corner to slot, point shot with a screen, post-to-post), breakouts (D-to-D, wheel), rushes (2-on-0, 3-on-2), battles (circle keep-away, corner 1-on-1, net-front), small-area games (cross-ice 3-on-3 with small nets) and a power play umbrella. Each is tagged by skill and age (U8, U10, U12, U14, U16+, Adult).
+
+It also has three bigger sets:
+
+- **Small-area games (10):** knockout in the circle, 2-on-2 through the gates, 1-on-1 to small nets, call the number, jokers, non-stop 2-on-1, five-pass keep-away, clear it first, low to high and back-to-back nets.
+- **Checking and angling (11):** stick lift, poke check, mirror on the boards, angle to the boards, forecheck angle, gap control, backcheck, shoulder to shoulder, protect it on the wall, and two body-checking drills.
+- **Skating by age (10):** red light green light, one-foot glides and backward C-cuts for the youngest, crossover race, mohawk and tight turns next, then side to side, pivot box, power stops and change of speed.
+
+**Body checking:** USA Hockey does not allow it at 12U and below, in girls’ and women’s hockey, or in non-check adult leagues (rule 604). The two drills that teach it are tagged **Body checking**, are for U14 and up, and say so in the first line of their notes. The app never puts them in a practice by itself; you add them. Your league may be stricter, so check its rules.
 
 In **📚 Library**, the **Show** menu picks **All drills**, **My drills** or **⭐ Starter pack**. Tap an age tag such as **U8** to see the drills that suit it. **＋ Add to plan** copies a starter drill into your plan; change the copy any way you like. Starter drills can't be deleted, and they come with the app, so they aren't in your backups or sync and don't count toward your storage.
 
