@@ -1416,7 +1416,7 @@ for (const dev of DEVICES) {
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }
         if (t.manual) { const m = d.reduce((n, e) => n + e.drill.minutes, 0); if (m < 45 || m > 60) bad.push(t.id + ' ' + m + ' min'); const lv = x => OF_LEVELS.findIndex(l => x.includes(l)); for (const e of d) if (lv(e.tags) > OF_LEVELS.indexOf(t.manual) && e.id !== 'of-boards') bad.push(t.id + ' ' + e.id + ' ' + e.tags); } }
       return { bad, n: OFFICIAL_PLANS.filter(t => t.manual).length, calls: OFFICIAL_PLANS.find(t => t.id === 'ofBasicCalls').drills.length }; });
-    ok(!man.bad.length && man.n === 7 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
+    ok(!man.bad.length && man.n === 9 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
     // The USA Hockey manual each drill comes from is one of its tags; the pre-game checklist keeps its ticks; a center sent out of a face-off hears it once.
     const ex = await p.evaluate(() => { const bad = [], all = [...OFFICIAL_DRILLS, ...CALL_DRILLS]; for (const e of all) if (e.tags.filter(t => OF_LEVELS.includes(t)).length !== 1) bad.push(e.id); for (const l of OF_LEVELS) if (!all.some(e => e.tags.includes(l))) bad.push(l);
       ACT.pgOpen(); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPregame).join() !== 'kit' || !/^1 of 15/.test(document.querySelector('#pgN').textContent)) bad.push('tick'); ACT.pgOpen(); if (document.querySelector('.pgi').getAttribute('aria-checked') !== 'true') bad.push('kept'); ACT.pgClear(); if (document.querySelector('.pgi[aria-checked=true]')) bad.push('clear'); closeModal();
