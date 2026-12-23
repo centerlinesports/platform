@@ -59,7 +59,12 @@ const opQuiz=(part,rule)=>{ const r=/^\d{3}/.exec(rule), n=r&&r[0];
   if(part==='Stick and body fouls') return /^(606|623|634|635)$/.test(n)||rule==='639'?'stickf':rule==='607(d)'?'interf':'bodyf';
   if(part==='Conduct and delay') return /^(610|632)$/.test(n)?'frozen':'conduct';
   if(part==='Face-offs and before the game') return n?'lineup':'duties';
-  return OP_PART[part]||ofSubjId(part)||'duties'; };
+  return OP_PART[part]; };
+
+// A new set of plays or a new part of the quiz that isn't placed above gets a subject of its own, by its name, under More.
+const opNew=(id,name)=>{ const s=ofSubjId(name)||id; if(!ofSubjN.has(s)){ OF_SUBJ.push([s,name,'More']); ofSubjN.set(s,name); } return s; };
+for(const e of CALL_DRILLS){ const m=/^oc-([a-z]+)/.exec(e.id); if(m&&!OP_PLAY[m[1]]) OP_PLAY[m[1]]=opNew('x-'+m[1],e.drill.name.replace(/:? *\d+$/,'')); }
+for(const [part] of OF_QUIZ) if(!OP_PART[part]) OP_PART[part]=opNew('q-'+gsHash(part),part);
 
 // Every question the app can ask: record id → {id, subj, kind, ref, name, q, a}. Built the first time it is needed.
 let opCat=null, opByName=null;
