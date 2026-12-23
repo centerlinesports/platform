@@ -1371,12 +1371,17 @@ After an end-zone face-off, the linesman who dropped the puck pauses to read the
 - The clips are kept for use without internet the first time you open Hockey Officiating online. If one can't play, a simple drawn figure shows instead.
 - With Low Power Mode or Reduce Motion on, each signal holds its finished pose until you tap it.
 
-**🙋 Quiz me** shows ten and asks which is which.
+**🙋 Quiz me** shows ten and asks which is which, with four lettered choices. **📝 Test me** asks the same way and keeps the answers for the end. Both work like the rulebook quiz below.
 
 ### Rulebook quiz
 @video tutorials/of-quiz
 
-**📖 Rulebook quiz** has 134 questions in nine parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, and face-offs and before the game. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
+**📖 Rulebook quiz** has 134 questions in nine parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, and face-offs and before the game. You get ten at a time, and your best score in each part is kept on this device.
+
+- **Choices are lettered** A, B, C and D, one to a line. Some questions have three. The bar under **3 of 10** shows how far along you are.
+- **🙋 Practice** tells you after each answer: the right one turns green with a ✓, a wrong pick turns red with a ✗, and the line below gives the letter, the reason and the rule number. The ones you missed come back at the end.
+- **📝 Test** says nothing until the end. You can change your answer until you tap **Next**. Then you get your score, with your answer, the right answer and the reason for all ten. Good practice before a certification test. The planner remembers which way you picked.
+- **On a keyboard** (Mac, or iPad with a keyboard), press **A**, **B**, **C** or **D** to choose and **Return** to go on.
 
 ### Pre-game checklist
 **☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. Your ticks stay on this device until you tap **↺ Start over**.
