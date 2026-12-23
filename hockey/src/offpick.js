@@ -15,7 +15,7 @@ import { ofMins, ofOn } from './officials.js';
 
 // The card colors. The four manuals' colors mean the manual, so the subjects use others.
 const OPK_TONES={'Basic manual':'green','Intermediate manual':'blue','Advanced manual':'amber','Four-official manual':'red','Lines and spots':'teal','Penalties':'violet','Puck and goals':'pink'};
-const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[]};
+const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofEnds','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[]};
 export const opkSec=t=>t.train?'call':t.manual?'man':'ice';
 const opkGroup=t=>t.train?/ manual$/.test(t.name)?'By manual':Object.keys(OPK_CALLS).find(g=>OPK_CALLS[g].includes(t.id))||'Puck and goals':t.manual||'';
 const opkCap=s=>s.charAt(0).toUpperCase()+s.slice(1);

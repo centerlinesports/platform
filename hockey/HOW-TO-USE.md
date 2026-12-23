@@ -1296,7 +1296,7 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **📖 Rulebook quiz**, **☑ Pre-game checklist** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **📖 Rulebook quiz**, **☑ Pre-game checklist**, **☑ After the game** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
@@ -1307,7 +1307,7 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 @video tutorials/of-start
 
 ### Officiating drills
-**＋ New plan** has 35 plans: 16 for the ice and 19 for making calls. Each is a template: tap one and you get your own copy to change. They are in three sections; tap a section's title to fold or open it, and the window remembers it:
+**＋ New plan** has 38 plans: 16 for the ice and 22 for making calls. Each is a template: tap one and you get your own copy to change. They are in three sections; tap a section's title to fold or open it, and the window remembers it:
 
 - **Practices:** the officials clinic, skating and teamwork, and 2, 3 or 4 officials
 - **By USA Hockey manual:** the practices for each manual on its own color card, numbered in order: green for Basic, blue for Intermediate, amber for Advanced, red for Four-Official. **📘 Practices by manual** in the Hockey Officiating box opens the window here
@@ -1342,9 +1342,9 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 ### Make the call
 @video tutorials/of-icing
 
-199 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
+213 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
-- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8). **Make the call: Basic manual** mixes the 42 plays that the Basic manual covers, from all the subjects. **Make the call: Intermediate manual** does the same with 83 plays.
+- **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8), injured player (4), which penalty ends after a goal (6), goal and assists (4). **Make the call: Basic manual** mixes the 50 plays that the Basic manual covers, from all the subjects. **Make the call: Intermediate manual** does the same with 89 plays.
 - Each plan plays in a new order every time, keeps score, and lists the ones you missed. **🙋 Icing calls** and **🙋 Offside calls** in the box start those two right away.
 - **Face-off spots:** tap the spot on the rink, or tap **Pick from a list**.
 - **Add a question to your own drill:** on the drill's screen (its **›** in the Plans panel), open **Captions and calls** and tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
@@ -1362,7 +1362,7 @@ Tap **👁 Show me the call** and the same plays run without a question: the off
 - **A possible icing:** the back linesman calls “Icing!” and raises an arm, with a short close-up. If the front linesman waves it off (“No!”), the back linesman’s arm comes down and play goes on.
 - **Icing:** the front linesman blows the whistle with an arm up. One linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
 - **Penalties:** the referee skates to the penalty bench, the view moves in close for the signal, and a voice reads out the call, like "Red, number 24. Two minutes, hooking."
-- **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In eleven plays there is nothing to signal, so you just see the answer.
+- **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In twelve plays there is nothing to signal, so you just see the answer.
 - **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing.
 - The voice is your device's own. Turn the sound up, and on an iPhone check the silent switch.
 
@@ -1389,10 +1389,10 @@ After an end-zone face-off, the linesman who dropped the puck pauses to read the
 ### Rulebook quiz
 @video tutorials/of-quiz
 
-**📖 Rulebook quiz** has 134 questions in nine parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, and face-offs and before the game. You get ten at a time. Each answer shows the reason and the rule number, the ones you missed come back at the end, and your best score in each part is kept on this device.
+**📖 Rulebook quiz** has 166 questions in twelve parts: teams and players, changes and time, the officials, how penalties work, penalty shots, stick and body fouls, conduct and delay, equipment, face-offs and before the game, talking with players and coaches, judgment, and off-ice officials, goals and assists. You get ten at a time. Each answer shows the reason and the rule number (or the officials manual it comes from), the ones you missed come back at the end, and your best score in each part is kept on this device.
 
-### Pre-game checklist
-**☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. Your ticks stay on this device until you tap **↺ Start over**.
+### Before and after the game
+**☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. **☑ After the game** is the same kind of list for the end: the handshake line, getting both teams off the ice, the scoresheet, the game report if you need one, and your room. Your ticks stay on this device until you tap **↺ Start over**.
 
 ### Where the rules come from
 Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.

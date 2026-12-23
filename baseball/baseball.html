@@ -3635,6 +3635,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.32',only:'hockey',items:()=>[
+    '🙋 Hockey Officiating: 14 new plays in three subjects. A player is hurt: stop play now or wait? A goal goes in: which penalty ends? And who gets the goal and the assists?',
+    '📖 Three new parts in the Rulebook quiz: talking with players and coaches, judgment, and off-ice officials with goals and assists. That makes 166 questions.',
+    '☑ After the game, a new checklist: the handshake line, the scoresheet, the game report and your room.']},
   {v:'2026.12.22.31',items:()=>[
     '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
     ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',

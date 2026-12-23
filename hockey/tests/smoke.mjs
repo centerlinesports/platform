@@ -1429,13 +1429,13 @@ for (const dev of DEVICES) {
       const rel = {}; for (const e of [...OFFICIAL_DRILLS, ...CALL_DRILLS]) { G.drill = clone(e.drill); G.A = null; animInit(); const r = releasesOf(G.A.steps); if (r.length) rel[e.id] = r.map(x => [G.drill.objects.find(o => o.id === x.id).tag, G.drill.objects.find(o => o.id === x.partner).tag, x.step + 1, x.arm]).join(); }
       if (JSON.stringify(rel) !== JSON.stringify({ 'of-faceoff': 'L1,L2,4,releaseL', 'of-noicing': 'L1,L2,4,release', 'of-3faceoff': 'L1,L2,4,releaseL', 'of-4faceoff': 'L1,L2,4,releaseL', 'of-eject': 'L1,L2,7,releaseL', 'of-goalcover': 'L1,L2,6,release' })) bad.push('release ' + JSON.stringify(rel));
       return { n, bad }; });
-    await q.close(); ok(acts.n === 199 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    await q.close(); ok(acts.n === 213 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
     // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
     const man = await p.evaluate(() => { const all = [...OFFICIAL_DRILLS, ...CALL_DRILLS], bad = [];
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }
         if (t.manual) { const m = d.reduce((n, e) => n + e.drill.minutes, 0); if (m < 45 || m > 60) bad.push(t.id + ' ' + m + ' min'); const lv = x => OF_LEVELS.findIndex(l => x.includes(l)); for (const e of d) if (lv(e.tags) > OF_LEVELS.indexOf(t.manual) && e.id !== 'of-boards') bad.push(t.id + ' ' + e.id + ' ' + e.tags); } }
       return { bad, n: OFFICIAL_PLANS.filter(t => t.manual).length, calls: OFFICIAL_PLANS.find(t => t.id === 'ofBasicCalls').drills.length }; });
-    ok(!man.bad.length && man.n === 11 && man.calls === 42, 'plans by manual: ' + JSON.stringify(man));
+    ok(!man.bad.length && man.n === 11 && man.calls === 50, 'plans by manual: ' + JSON.stringify(man));
     // ＋ New plan (offpick.js): every plan has one button, Make the call starts folded, folding is remembered, and 📘 Practices by manual opens it at the manuals.
     const pick = await p.evaluate(() => { const m = document.querySelector('#modal'), q = s => [...m.querySelectorAll(s)], shut = () => ['ice', 'man', 'call'].map(s => +(m.querySelector(`#pp-${s}`).lastElementChild.hidden)).join(''); ACT.newPlanMenu();
       const seen = q('[data-act=ofPlan]').map(b => b.dataset.v), all = seen.length === OFFICIAL_PLANS.length && new Set(seen).size === seen.length, first = shut(); q('[data-act=planFold]').forEach(b => b.click());
@@ -1446,6 +1446,7 @@ for (const dev of DEVICES) {
     // The USA Hockey manual each drill comes from is one of its tags; the pre-game checklist keeps its ticks; a center sent out of a face-off hears it once.
     const ex = await p.evaluate(() => { const bad = [], all = [...OFFICIAL_DRILLS, ...CALL_DRILLS]; for (const e of all) if (e.tags.filter(t => OF_LEVELS.includes(t)).length !== 1) bad.push(e.id); for (const l of OF_LEVELS) if (!all.some(e => e.tags.includes(l))) bad.push(l);
       ACT.pgOpen(); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPregame).join() !== 'kit' || !/^1 of 15/.test(document.querySelector('#pgN').textContent)) bad.push('tick'); ACT.pgOpen(); if (document.querySelector('.pgi').getAttribute('aria-checked') !== 'true') bad.push('kept'); ACT.pgClear(); if (document.querySelector('.pgi[aria-checked=true]')) bad.push('clear'); closeModal();
+      ACT.pgOpen({ dataset: { v: 'post' } }); document.querySelector('.pgi').click(); if (Object.keys(G.settings.ofPostgame).join() !== 'apart' || Object.keys(G.settings.ofPregame).length || !/^1 of 18/.test(document.querySelector('#pgN').textContent)) bad.push('after the game'); document.querySelector('[data-act=pgClear]').click(); if (document.querySelector('.pgi[aria-checked=true]') || !/After/.test(document.querySelector('#modal h3').textContent)) bad.push('clear after'); closeModal();
       const q = OF_QUIZ.flatMap(x => x[2]); if (OF_QUIZ.some(x => x[2].length < 10) || q.some(x => x.length !== 5 || x[2].includes(x[1])) || new Set(q.map(x => x[0])).size !== q.length) bad.push('quiz'); return bad; }); ok(!ex.length, 'manual tags, checklist, quiz: ' + ex);
     // 🔗 A shared play: the questions go along only when asked for, and somebody else's text comes out clean.
     const sh = await p.evaluate(async () => { const bad = []; for (const e of CALL_DRILLS) { const w = await readDrillCode(await drillLink(e.drill, true)), o = await readDrillCode(await drillLink(e.drill)); if (JSON.stringify(w.calls) !== JSON.stringify(e.drill.calls) || o.calls) bad.push(e.id); }

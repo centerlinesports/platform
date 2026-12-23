@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.31';
+const APP_VERSION='2026.12.22.32';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -1737,6 +1737,64 @@ FA[5][7].forEach((l,i)=>{ const o=FA[5][6].find(o=>o.role==='C'&&o.team==='AB'[i
 const OF_CALLS6=FA;
 const OF_CALL_PLANS6=[['ofAlign','Make the call: face-off line-up','oc-fa']];
 
+/* ---------- hockey/src/offcalls7.js ---------- */
+// 🦓 Hockey Officiating: make-the-call plays, seventh batch: a player is hurt, a goal goes in and somebody may leave the
+// penalty bench, and who gets the goal and the assists. Written like offcalls.js.
+//
+// Rules 206, 402, 403, 409 and 617 with their casebook situations, and the injured player, penalty and goal chapters of USA
+// Hockey's Basic and Intermediate Officials Manuals (2025). In the penalty plays the text on the ice is the penalty clock.
+
+const HU=occ('hu','Injured player',['Injured player','Safety'],[
+  ['full',[...occL(),oP('F',2,'A',44,12),oP('D',4,'A',26,52),oP('D',5,'A',32,34),oP('F',1,'B',62,46),oPuck(60,46),oP('F',3,'B',58,16)],
+    [occA(1,[[44,12],[38,3.5]]),occC(1,[[62,46],[48,60]],'B'),occP(2,[[46,60],[57,20]]),occA(2,[[32,34],[40,32]])],
+    'Blue 2 falls at the boards and is slow to get up. It is clearly not serious. Red is attacking. When do you stop play?',['When Blue gets the puck','Right now','Only when the puck is frozen'],0,'Red may not lose a chance because of a small knock. Stop it once Blue has the puck and is not about to score (Rule 206(a), casebook 206 situation 1). Any doubt at all: stop now.'],
+  ['full',[...occN(),oP('F',2,'A',112,64),oP('F',1,'A',92,36),oP('D',4,'A',62,44),oP('F',1,'B',116,30),oPuck(114,30),oP('D',4,'B',136,56)],
+    [occA(1,[[112,64],[130,81.5]],{speed:1.4}),occB(1,[[136,56],[134,71]]),occC(2,[[116,30],[90,22]],'B'),occA(2,[[62,44],[60,34]])],
+    'Blue 2 goes head first into the boards and lies still. Red has the puck and is going the other way. What do you do?',['Whistle right away','Wait until Blue has the puck','Wait for Red’s shot'],0,'A serious injury, or one that might be, stops play at once, no matter who has the puck (Rule 206(a)). Any official may blow it. Do not touch or move the player.'],
+  ['full',[...occR(),oP('F',2,'A',158,24),oP('F',1,'A',150,56),oPuck(152,56),oP('F',3,'A',134,40),oP('D',4,'B',166,50),oP('D',5,'B',170,28)],
+    [occS(1,[[152,56],[158.6,25]]),occA(2,[[158,24],[155,20]]),occA(2,[[134,40],[152,34]]),occB(2,[[166,50],[164,40]])],
+    'A shot hits Blue 2, who goes down, and you stop play. Now Blue 2 is up, feels fine, and wants to take the face-off. May they?',['No, off until the face-off is done','Yes, if they feel fine','No, off for two minutes'],0,'Once play is stopped for a skater, that skater leaves the ice until the next face-off is done, even if it was nothing (Rule 206(a), casebook 206 situation 2). Refusing is a bench minor for delay of game.'],
+  ['full',[...occR(),oP('F',1,'A',142,60),oPuck(144,60),oP('F',2,'A',150,30),oP('D',4,'B',160,56),oP('F',3,'B',148,36)],
+    [occB(1,[[148,36],[136,24]]),occC(1,[[142,60],[154,68]]),occB(2,[[136,24],[130,22]]),occA(2,[[150,30],[164,36]])],
+    'Red 3 is on their feet, but you see blood running down their face. Blue has the puck in Red’s end. What now?',['Whistle right away','Wait until Red has the puck','Play on, Red 3 can skate off'],0,'A player who is clearly bleeding stops play at once. They stay off until the bleeding has stopped, the cut is covered and bloody gear is cleaned or changed (Rule 206(c)).']]);
+
+const peC=t=>oTxt(t,45,42.5,4.4);
+const PE=occ('pe','Which penalty ends?',['Penalties','Which penalty ends?'],[
+  ['full',[...occR(),peC('Red 5: 1:10 left'),oP('F',1,'A',150,60),oPuck(152,60),oP('F',2,'A',168,30),oP('F',3,'A',176,46),oP('D',4,'B',174,52),oP('D',6,'B',172,36),oP('F',7,'B',156,50)],
+    [occP(1,[[152,60],[169,31]]),occB(1,[[156,50],[160,44]]),occS(2,[[170,30],[190.5,41]])],
+    'Red 5 is serving a minor with 1:10 left. Blue scores. Who leaves the penalty bench?',['Red 5','Nobody'],0,'Red had fewer players on the ice because of a minor, so the goal ends it (Rule 402(c)).'],
+  ['full',[...occR(),peC('Red 5: 0:40   Red 8: 1:30'),oP('F',1,'A',140,30),oPuck(142,30),oP('F',2,'A',164,58),oP('F',3,'A',178,38),oP('D',4,'B',176,48),oP('D',6,'B',166,36),oP('F',7,'B',152,44)],
+    [occC(1,[[140,30],[152,26]]),occB(1,[[152,44],[156,32]]),occP(2,[[154,26],[165,57]]),occS(3,[[166,58],[190.5,43.5]])],
+    'Red 5 has 0:40 left and Red 8 has 1:30 left, both minors. Red has three skaters, Blue has five. Blue scores. Who comes out?',['Red 5','Red 8','Both','Nobody'],0,'One goal ends one minor: the first one still being served (Rule 402(c)). Red 8 stays, so Red now has four skaters.'],
+  ['full',[...occR(),peC('Red 5: 1:20 left'),oP('F',1,'A',156,64),oPuck(158,64),oP('F',2,'A',170,28),oP('F',3,'A',178,46),oP('D',4,'B',164,58),oP('D',6,'B',176,36),oP('F',7,'B',152,40)],
+    [occB(1,[[164,58],[160,61]]),occP(2,[[158,64],[171,29]]),occS(3,[[172,28],[190.5,41]])],
+    'Red 5 is serving a minor. The arm goes up for another minor, on Red 4. Blue scores before the whistle. What happens?',['Red 5 comes out, Red 4 goes in','Red 4’s is washed out, Red 5 stays','Both are washed out','Both are served in full'],0,'Red was already short-handed, so the goal ends the minor being served and Red 4 still goes in for two (Rule 409(b), casebook 402 situation 13). At even strength, the new minor would be washed out instead.'],
+  ['full',[...occR(),peC('Red 5, major: 3:15'),oP('F',1,'A',150,24),oPuck(152,24),oP('F',2,'A',160,56),oP('F',3,'A',180,48),oP('D',4,'B',178,40),oP('D',6,'B',166,48),oP('F',7,'B',150,40)],
+    [occP(1,[[152,24],[161,55]]),occB(1,[[166,48],[165,52]]),occS(2,[[162,56],[190.5,44]])],
+    'Red 5 is serving a five-minute major with 3:15 left. Blue scores. Who leaves the penalty bench?',['Nobody','Red 5','Red 5, after the next whistle'],0,'A goal never ends a major. Red 5 serves all of it, however many Blue scores (Rules 402(c) and 403).'],
+  ['full',[...occR(),peC('Red 5, double minor: 3:10'),oP('F',1,'A',138,58),oPuck(140,58),oP('F',2,'A',162,64),oP('F',3,'A',172,34),oP('D',4,'B',170,56),oP('D',6,'B',178,38),oP('F',7,'B',150,48)],
+    [occP(1,[[140,58],[163,63]]),occB(1,[[170,56],[168,60]]),occP(2,[[164,64],[173,35]]),occS(3,[[174,34],[190.5,41.5]])],
+    'Red 5 has a double minor, 3:10 left of the four minutes. Blue scores. How long does Red 5 have now?',['2:00','1:10','3:10','Red 5 comes out'],0,'A double minor is two minors, one after the other. The goal ends the first one, and the second starts at 2:00 (casebook 402 situation 6).'],
+  ['full',[...occR(),peC('Blue 5: 1:00 left'),oP('F',1,'A',116,36),oPuck(118,36),oP('F',2,'A',120,58),oP('D',4,'B',146,52),oP('F',7,'B',112,26)],
+    [occC(1,[[116,36],[152,34]]),occB(1,[[146,52],[168,44]]),occB(1,[[112,26],[146,28]]),occS(2,[[154,34],[190.5,41]])],
+    'Blue 5 is in the penalty bench, so Blue is short-handed. Blue scores anyway. Does Blue 5 come out?',['No, the penalty goes on','Yes, a goal ends a minor'],0,'A goal only ends a penalty of the team that was scored on, and only when that team is short-handed (Rule 402(c)). Blue scored, so nothing changes.']]);
+
+const GA=occ('ga','Goal and assists',['Goals','Goal and assists'],[
+  ['zone',[...occR(),oP('F',1,'A',160,64),oPuck(160,66),oP('D',4,'A',134,30),oP('F',2,'A',176,46),oP('D',5,'B',172,50)],
+    [occP(1,[[160,66],[136,31]]),occS(2,[[136,30],[176.5,44.5]],{speed:.8}),occS(3,[[176.5,44.5],[190.5,40]])],
+    'Blue 1 passes to Blue 4 at the point. The shot goes in off Blue 2’s shin pad. Who gets the goal?',['Blue 2, assists to Blue 4 and Blue 1','Blue 4, assist to Blue 1','Blue 4, assists to Blue 2 and Blue 1'],0,'The last Blue player the puck touched gets the goal, even off a shin pad, as long as it was not kicked or steered in (Rule 617(a) and (b.3)).'],
+  ['full',[...occR(),oP('D',5,'A',122,64),oPuck(124,64),oP('F',3,'A',136,28),oP('F',2,'A',160,62),oP('F',1,'A',174,34),oP('D',4,'B',168,46),oP('D',5,'B',150,46)],
+    [occP(1,[[124,64],[137,29]]),occP(2,[[138,28],[161,61]]),occP(3,[[162,62],[175,35]]),occS(4,[[176,34],[190.5,41.5]])],
+    'Blue 5 to Blue 3, to Blue 2, to Blue 1, who scores. Red never had the puck. Who gets the assists?',['Blue 2 and Blue 3','Blue 2, Blue 3 and Blue 5','Only Blue 2','Blue 3 and Blue 5'],0,'Two assists at most, for the last two who had it before the scorer (Rule 617(a)). Say the goal first, then the assists: “One, from two and three.”'],
+  ['zone',[...occR(),oP('F',1,'A',148,56),oPuck(150,56),oP('F',2,'A',162,26),oP('D',4,'B',164,46)],
+    [occP(1,[[150,56],[163,27]]),occA(1,[[148,56],[170,56]],{delay:.2}),occP(2,[[164,26],[171,55]]),occB(2,[[164,46],[168,40]]),occS(3,[[172,56],[190.5,43.5]])],
+    'Blue 1 passes to Blue 2, gets it right back, and scores. How do you report it?',['Goal Blue 1, assist Blue 2','Goal Blue 1, assists Blue 2 and Blue 1','Goal Blue 1, no assist'],0,'A player gets only one point for a goal, so Blue 1 can’t have an assist on their own goal (Rule 617(a)).'],
+  ['zone',[...occR(),oP('F',2,'A',154,30),oPuck(156,30),oP('F',1,'A',172,52),oP('F',3,'A',146,60),oP('D',4,'B',174,38)],
+    [occS(1,[[156,30],[184,41.5]]),occP(2,[[184,41.5],[174,51]]),occA(2,[[172,52],[173,52]]),occS(3,[[174,52],[190.5,44.5]])],
+    'Blue 2 shoots. The goalkeeper stops it, the rebound comes to Blue 1, and Blue 1 scores. Does Blue 2 get an assist?',['Yes, one assist','No, the save ended the play','Yes, and that makes two'],0,'On a rebound, the player who took the first shot gets an assist (casebook 617 situation 3). It is the only one on that goal.']]);
+const OF_CALLS7=[...HU,...PE,...GA];
+const OF_CALL_PLANS7=[['ofHurt','Make the call: injured player','oc-hu'],['ofEnds','Make the call: which penalty ends?','oc-pe'],['ofCredit','Make the call: goal and assists','oc-ga']];
+
 /* ---------- hockey/src/offlevel.js ---------- */
 // 🦓 Hockey Officiating: which USA Hockey officials manual a drill or play comes from. The library shows it as a tag, so
 // one tap lists everything at that level. The word "manual" keeps it apart from the planner's own Rookie, Coach and Pro.
@@ -1747,9 +1805,9 @@ const OF_LEVELS=['Basic manual','Intermediate manual','Advanced manual','Four-of
 const n=(k,...r)=>r.flatMap(x=>Array.isArray(x)?Array.from({length:x[1]-x[0]+1},(_,i)=>`oc-${k}${x[0]+i}`):`oc-${k}${x}`), d=s=>s.split(' ').map(x=>'of-'+x);
 const LV={
   'Basic manual':[...d('warmup goalline offside faceoff icing noicing penalty handoff tagup relay count 2tagup stride stops injured endgame'),
-    ...n('of',[1,6],8,13,17),...n('ic',[1,4],6,[9,11],13),...n('fo',1,3,5,6,15,16),...n('dp',[1,3]),...n('go',1,2,4,6,8),...n('ps',[1,4]),...n('lc',[1,3],5,8),...n('fa',6)],
+    ...n('of',[1,6],8,13,17),...n('ic',[1,4],6,[9,11],13),...n('fo',1,3,5,6,15,16),...n('dp',[1,3]),...n('go',1,2,4,6,8),...n('ps',[1,4]),...n('lc',[1,3],5,8),...n('fa',6),...n('hu',[1,4]),...n('ga',[1,4])],
   'Intermediate manual':[...d('change boards cover eject 2intent pivots starts goalcover fights'),'os3-pshot',
-    ...n('of',7,[9,12],14,15,[18,21]),...n('ic',12,[15,18]),...n('fo',2,[7,13]),...n('go',7),...n('hp',[1,3],7,8),...n('hs',1,2,7),...n('cv',4,6,7,8),...n('op',1,2,8),...n('ps',7,11),...n('in',[1,3]),...n('lc',4,6),...n('fz',[1,5]),...n('pn',[1,40]),...n('pb',[1,12],[16,40]),...n('fa',1,2,3,5)],
+    ...n('of',7,[9,12],14,15,[18,21]),...n('ic',12,[15,18]),...n('fo',2,[7,13]),...n('go',7),...n('hp',[1,3],7,8),...n('hs',1,2,7),...n('cv',4,6,7,8),...n('op',1,2,8),...n('ps',7,11),...n('in',[1,3]),...n('lc',4,6),...n('fz',[1,5]),...n('pn',[1,40]),...n('pb',[1,12],[16,40]),...n('fa',1,2,3,5),...n('pe',[1,6])],
   'Advanced manual':[...d('scramble backstarts turns intervals stayorgo leaveline'),...n('fa',7,8)],
   'Four-official manual':d('trade linechange bothup')};
 const LVM=new Map(Object.entries(LV).flatMap(([k,ids])=>ids.map(id=>[id,k])));
@@ -2129,7 +2187,14 @@ Object.assign(OF_ACTS,{
   'oc-fa1':aOut('A','Blue 3 came into the circle behind Linesman 1, so Linesman 2 calls it.','L2'),'oc-fa2':aOut('B','Red 2 is over the hash mark, in front of Linesman 1.','L1'),
   'oc-fa3':aFoul(['A','W',3],DLY,{by:'L2',say:'The second time on the same face-off. Linesman 2 stops it and tells the referee.'}),'oc-fa4':aFoul(['A','C',1],'interference',{by:'L1',say:'Blue’s center hits Red’s center before the drop. Linesman 1 tells the referee.'}),
   'oc-fa5':aOut('B'),'oc-fa6':{do:'warn',by:'L1',voice:'Blue, stick down.',head:'Say whose stick goes first',to:[166.2,64.5]},
-  'oc-fa7':aStop('L1',[osRED[1]],'The puck landed on a stick, so it was not a fair drop.'),'oc-fa8':aNone('Blue’s center played a live puck. The officials move with the play.')});
+  'oc-fa7':aStop('L1',[osRED[1]],'The puck landed on a stick, so it was not a fair drop.'),'oc-fa8':aNone('Blue’s center played a live puck. The officials move with the play.'),
+  // A player is hurt, which penalty ends, goal and assists (offcalls7.js). The arm goes up for a delayed penalty as in the plays above.
+  'oc-hu1':aNone('Red still has the puck and Blue 2 is not badly hurt. The nearest official keeps an eye on Blue 2 and blows it when Blue gets the puck.'),'oc-hu2':aStop('R',[osMID[0]],'Blue 2 may be badly hurt, so the first official to see it stops play at once.',{who:['A','F',2]}),
+  'oc-hu3':aStop('R',[osRED[0]],'Blue 2 is down and Red does not have the puck, so there is nothing to wait for.',{who:['A','F',2]}),'oc-hu4':aStop('L1',[osRED[1]],'Red 3 is bleeding, so play stops at once.',{who:['B','F',3]}),
+  'oc-pe1':aGoal('Goal first. At the penalty bench the referee sends Red 5 back out.'),'oc-pe2':aGoal('One goal, one minor. Red 5 comes out and Red 8 stays.'),
+  'oc-pe3':aGoal('The goal counts. Red 5 comes out, and the referee reports the new minor on Red 4.',{arm:UP(1)}),'oc-pe4':aGoal('The goal counts. Red 5 stays: it is a major.'),
+  'oc-pe5':aGoal('The first minor is over. The second one starts at 2:00.'),'oc-pe6':aGoal('A short-handed goal. Blue 5 stays in.'),
+  'oc-ga1':aGoal('The referee saw the puck change direction off Blue 2.'),'oc-ga2':aGoal('At the scorer: “Blue, one, from two and three.”'),'oc-ga3':aGoal('At the scorer: “Blue, one, from two.”'),'oc-ga4':aGoal('At the scorer: “Blue, one, from two.”')});
 const OF_NETS=osNets;
 const OF_DOTS=[...osBLU,...osMID,[100,42.5],...osNEU,...osRED];
 
@@ -2370,8 +2435,8 @@ const OF_2011='\nThese spots come from USA Hockey’s 2011 four-official manual,
 const ofRefs=(id,objs)=>!(id.startsWith('oc-ic')||id==='oc-of22')||objs.some(o=>o.type==='ref')?objs:[...objs,...(objs.some(o=>o.tag==='L2'&&o.x<40)?[oR('R1',13,20.5),oR('R2',81,64)]:[oR('R1',150,75),oR('R2',28,11)])];
 const ofEntry=([id,name,min,view,tags,notes,objs,lines,caps,calls])=>{ objs=ofRefs(id,objs); if(tags.includes('4 officials')) notes+=OF_2011; const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs.map(o=>({...o})),lines,captions:caps||{}}); if(calls){ const sh=(OF_SHOWN[id]||OF_SHOWN5[id]); d.calls=calls.map((c,i)=>sh&&!i?{...c,...(sh[0]?{show:sh[0]}:{}),...(/^(off|tag)$/.test(sh[0])?{sig:'offside'}:{}),...(sh[1]?{spot:sh[1]}:{})}:c); if(OF_ACTS[id]) d.calls[0]={...d.calls[0],act:OF_ACTS[id]}; } return {id,tags:[...tags,ofLevel(id)],starter:true,drill:normDrill(d)}; };
 const OFFICIAL_DRILLS=[...OF_PACK,...OF_ICE,...OF_MAN,...OF_SYSTEMS].map(ofEntry);
-const CALL_DRILLS=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6].map(ofEntry);
-const ofcTrain=(id,name,k)=>{ const drills=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6].map(r=>r[0]).filter(x=>x.startsWith(k)); return {id,name,note:drills.length+' plays, shuffled and scored',train:true,drills}; };
+const CALL_DRILLS=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6,...OF_CALLS7].map(ofEntry);
+const ofcTrain=(id,name,k)=>{ const drills=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6,...OF_CALLS7].map(r=>r[0]).filter(x=>x.startsWith(k)); return {id,name,note:drills.length+' plays, shuffled and scored',train:true,drills}; };
 // Ready-made plans. train marks a call-trainer plan (shuffled, scored).
 const OFFICIAL_PLANS=[
   {id:'ofClinic',name:'Officials clinic',note:'All eight stations: warm-up to penalties',drills:['of-warmup','of-goalline','of-offside','of-faceoff','of-icing','of-noicing','of-3rush','of-penalty']},
@@ -2380,7 +2445,7 @@ const OFFICIAL_PLANS=[
   ...OF_MAN_PLANS,
   ofcTrain('ofIcing','Make the call: icing','oc-ic'),
   ofcTrain('ofOffside','Make the call: offside','oc-of'),
-  ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5,...OF_CALL_PLANS6].map(p=>ofcTrain(...p)),
+  ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5,...OF_CALL_PLANS6,...OF_CALL_PLANS7].map(p=>ofcTrain(...p)),
   // Every play a manual covers, from all the subjects.
   ...['Basic','Intermediate'].map(m=>{ const drills=CALL_DRILLS.filter(e=>e.tags.includes(m+' manual')).map(e=>e.id); return {id:`of${m}Calls`,name:`Make the call: ${m} manual`,note:drills.length+' plays, shuffled and scored',train:true,drills}; })];
 
@@ -5330,6 +5395,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.32',only:'hockey',items:()=>[
+    '🙋 Hockey Officiating: 14 new plays in three subjects. A player is hurt: stop play now or wait? A goal goes in: which penalty ends? And who gets the goal and the assists?',
+    '📖 Three new parts in the Rulebook quiz: talking with players and coaches, judgment, and off-ice officials with goals and assists. That makes 166 questions.',
+    '☑ After the game, a new checklist: the handshake line, the scoresheet, the game report and your room.']},
   {v:'2026.12.22.31',items:()=>[
     '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
     ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',
@@ -13531,6 +13600,44 @@ const OF_QUIZ=[
   ['How early should officials be at the rink?','At least 30 minutes before the game',['Ten minutes before the game','When the teams go on the ice','Two hours before the game'],'Time to change, stretch and talk with your partners and the off-ice crew.','Basic manual'],
   ['When do officials go on the ice?','Before the teams',['With the home team','After the warm-up','Just before the first face-off'],'Three to five minutes, to check the ice, boards, nets and clock.','Basic manual'],
 ]],
+['Players and coaches','💬',[
+  ['A coach wants to argue your judgment on a hook. What do you talk about?','The rule, not your judgment',['Your judgment, until the coach agrees','What your partner saw','Nothing, coaches may not speak'],'Explain a rule or how it applies, briefly. Whether it was a hook is your call and is not open for debate.','Basic manual'],
+  ['You are sure you got one wrong. What do you say to the coach?','“I’m sorry, I made a mistake”',['Nothing, so nobody notices','“My partner missed it”','“I’ll make it up to you”'],'Said once, it earns respect. If you say it every game, work on your positioning.','Basic manual'],
+  ['Which of these is a warning you could regret?','“Next high stick, I’m calling it”',['“Keep your sticks down”','“Move the puck”','“Let go”'],'A threat has to be carried out every time. Ask for what you want instead.','Basic manual'],
+  ['When is it better to talk to the coach than to the captain?','With young players, or a complicated ruling',['Never, only the captain counts','When the coach is shouting','When the captain is calm'],'With older players and simple rulings, the captain can pass it on. Pick whichever of the two is calm.','Basic manual'],
+  ['The puck stops along the boards. Which words help keep play going?','“Move the puck”',['“You’re wasting time”','“Pass it back to your point”','“Last chance”'],'Short and specific. Telling a player where to pass is coaching.','Intermediate manual'],
+  ['It is a delayed offside. How often do you tell the attackers to clear the zone?','Once',['Until everyone is out','Every two seconds','Never'],'Say it again and again and you are coaching one team.','Intermediate manual'],
+  ['You said “Let go,” and the player keeps holding on. What now?','Call the penalty',['Say it again, louder','Tell the captain','Stop play without a penalty'],'If the words have nothing behind them, nobody listens the next time.','Basic manual'],
+  ['How do you talk to one upset player?','Quietly, just the two of you',['Loudly, so the bench hears','Through the partner','Only with a signal'],'A soft voice calms things down, and nobody else needs to hear. Save the firm voice for a group.','Basic manual'],
+  ['Before the game, a coach asks about a call another official made last week. What do you do?','Talk about the rule, not that official',['Say who was right','Say you would have called it','Ask for the video'],'Don’t judge a colleague, or a play you did not see.','Intermediate manual'],
+  ['After a goal, two penalties are left and the bench looks lost. What helps?','A short word on who comes out and why',['Starting play at once','Letting the scorer explain','Sending them to the rulebook'],'A few seconds now saves an argument later. Tell the penalty bench too.','Basic manual'],
+  ['A reporter asks you about a penalty after the game. What do you say?','Politely, nothing about the game',['Why you called it','What the coach told you','That your partner called it'],'Many leagues have strict rules about officials and the media.','Intermediate manual'],
+]],
+['Judgment','⚖️',[
+  ['Which of these is one of the manual’s four signs of a penalty?','It could injure someone',['The crowd reacts to it','The game is close','The player meant to do it'],'The other three: it takes away a scoring chance, it wins the puck or an advantage, or everyone can see it is a foul.','Intermediate manual'],
+  ['8U game. A player trips an opponent by accident. What is it?','Tripping',['Nothing, it was an accident','A warning','Nothing, if both get up'],'At 8U and 10U a foul is a foul, meant or not. That is how players learn.','Basic manual'],
+  ['What makes the best first penalty of a game?','A clear foul that could hurt someone',['The first small foul you see','A foul by the home team','One for each team'],'It sets the line for the night. But don’t wait for the perfect one: call the first real foul.','Advanced manual'],
+  ['Why not open the game with a borderline call?','You have to call it the same all night',['The captains may protest it','It can’t be reported','It does not count'],'The first call tells both teams what a penalty is today.','Advanced manual'],
+  ['Which is easier to do during a game?','Start strict, then ease off',['Start loose, then tighten up','Change with the score','Change every period'],'Players adjust to a strict start. Tightening up late looks unfair.','Advanced manual'],
+  ['What does being consistent mean?','The same play gets the same call',['Both teams get the same number of penalties','You never explain a call','One penalty each period'],'In this game, in the next one, and by your partner too.','Intermediate manual'],
+  ['One minute left, one-goal game. A clear hook stops a chance. What do you do?','Call it',['Let the players decide it','Warn the player','Call it only if it draws blood'],'Not calling it also changes the result: it takes away a power play a team has earned.','Advanced manual'],
+  ['Last night these two teams had a rough game. How do you start tonight?','Fresh, and call what happens',['With an early penalty to each team','By warning both benches','By letting more go'],'Know what might happen, but react only to what does.','Advanced manual'],
+  ['One swing could be a slash or a high stick to the head. Which do you call?','The more dangerous one, the high stick',['The one that is easier to signal','Both','Neither'],'Pick the most obvious foul, or the one most likely to injure.','Intermediate manual'],
+  ['A legal, hard check in 16U leaves a player on the ice. Is it a penalty?','No, not for being hard',['Yes, because the player fell','Yes, a warning at least','Yes, if the bench protests'],'A clean check to the body, to win the puck, is part of the game. Look after the player.','Intermediate manual'],
+]],
+['Off-ice officials, goals and assists','📋',[
+  ['Who are the fewest off-ice officials a game needs?','Scorer, timekeeper, penalty bench attendants',['Scorer and two goal judges','Only a timekeeper','Scorer, announcer, video judge'],'Often they are parents. A few minutes before the game to explain the job pays off.','Basic manual'],
+  ['A goal goes in. Who decides which players get the assists?','The referee',['The official scorer','The announcer','The Blue coach'],'The scorer writes down what the referee reports. The referee’s decision is final.','617'],
+  ['How do you report a goal to the scorer?','Scorer’s number first, then the assists',['Assists first, then the goal','Only the color and the time','By pointing at the players'],'Such as “17 green, from 2 and 19.”','Basic manual'],
+  ['How many assists can one goal have?','Two at most',['One at most','Three at most','As many as touched the puck'],'And no player gets more than one point for the same goal.','617(a)'],
+  ['The scorer has the wrong number for a goal. Until when can it be fixed?','Until the referee signs the scoresheet',['Until the next face-off','Until the end of the period','Any time that week'],'Once it is signed, nothing on it changes.','617'],
+  ['Red shoots it into its own net. Who gets the goal?','The last Blue player to play the puck',['Nobody, it is a team goal','The Blue captain','The nearest Blue player'],'It counts for that player like any other goal.','617(a)'],
+  ['The arm is up for a penalty on Blue 7. Red puts the puck in its own net, and Blue 7 played it last. Who gets the goal?','Blue 7',['Nobody','The Blue player next in line','It is no goal'],'A signaled penalty does not stop a player from getting the credit.','617, casebook 1'],
+  ['A timekeeper cheers for one team and shouts at players. What do you do?','A reminder first, then replace them',['Nothing, they are volunteers','A bench minor','Stop the game'],'The team that person belongs to finds someone else.','Basic manual'],
+  ['What is a good reminder for the penalty bench attendants?','Shut the door as soon as a player is in',['Leave both doors open','Let both teams out together','Guess when the clock is unclear'],'In a scrum an open door is an open way back. If they are unsure about time, they ask you.','Intermediate manual'],
+  ['How should you ask a goal judge about a close one?','A yes or no question, away from the players',['Loudly, from the goal line','By asking for a signal','Through the team captains'],'Such as “Did the whole puck cross the line?” No hand gestures.','Intermediate manual'],
+  ['After a goal, what do you do before skating to the scorer?','Pause and watch the players',['Look for the puck','Turn your back and go','Wave the linesmen in'],'Then three strides forward, and backward from there, with everyone in view.','Basic manual'],
+]],
 ];
 
 /* ---------- hockey/src/quiz.js ---------- */
@@ -13557,9 +13664,9 @@ ACT.rqMiss=()=>{ if(!rq||!rq.last||!rq.last.length) return; rq={v:'miss',part:''
 const rqCss=document.createElement('style'); rqCss.textContent='.rqq{font-size:18px;font-weight:700;line-height:1.35;margin:6px 0 12px}.rqo .btn{font-size:15px;padding:8px 10px;line-height:1.25}.rqm{max-height:46vh;overflow:auto;margin-bottom:8px}.rqm p{margin:0 0 9px;font-size:14.5px;line-height:1.4}.rqm small,.sgr small{color:#475569;white-space:nowrap}@media (max-width:420px){.rqo{grid-template-columns:1fr}}'; document.head.append(rqCss);
 
 /* ---------- hockey/src/pregame.js ---------- */
-// 🦓 Hockey Officiating: the pre-game checklist, to tick off at the rink. The ticks stay on this device until Start over.
+// 🦓 Hockey Officiating: two checklists to tick off at the rink, before and after the game. The ticks stay on this device until Start over.
 //
-// From the pre-game chapters of USA Hockey's Basic, Intermediate and Advanced Officials Manuals (2025), in our own words.
+// From the pre-game and post-game chapters of USA Hockey's Basic, Intermediate and Advanced Officials Manuals (2025), in our own words.
 // [group, icon, [[id, what to do, detail?]…]]. Ids are saved, so keep them when the words change.
 
 const OF_PREGAME=[
@@ -13582,10 +13689,36 @@ const OF_PREGAME=[
     ['gear','Player equipment','Chin straps, facemasks, mouthpieces and neck protectors.'],
     ['card','Starting line-ups checked','Each linesman takes one team.'],
     ['anthem','Everyone knows where to stand for the anthem','Referee on the center dot, linesmen where the red line meets the circle, helmets off.']]]];
-const pgOn=()=>G.settings.ofPregame||{}, pgAll=()=>OF_PREGAME.flatMap(g=>g[2]), pgHead=()=>{ const on=pgOn(), n=pgAll().filter(i=>on[i[0]]).length, all=pgAll().length; return n===all?`All ${all} done. Have a good game.`:`${n} of ${all} done`; };
-ACT.pgOpen=()=>{ closeDrawer(); const on=pgOn(); openModal(`<div class="shead" style="margin-bottom:4px"><h3>☑ Pre-game checklist</h3><button class="btn" data-act="closeModal">Close</button></div><p class="note" id="pgN" aria-live="polite" style="margin:0 0 6px">${pgHead()}</p><div class="pgl">${OF_PREGAME.map(([name,icon,items])=>`<h4>${icon} ${esc(name)}</h4>${items.map(([id,t,d])=>`<button class="pgi" role="checkbox" aria-checked="${!!on[id]}" data-act="pgTick" data-v="${id}"><i aria-hidden="true"></i><span><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:''}</span></button>`).join('')}`).join('')}</div><div class="row"><button class="btn" data-act="pgClear">↺ Start over</button></div>`); };
-ACT.pgTick=b=>{ const id=b.dataset.v, on={...pgOn()}; if(on[id]) delete on[id]; else on[id]=1; G.settings.ofPregame=on; saveSettings(); b.setAttribute('aria-checked',String(!!on[id])); document.getElementById('pgN').textContent=pgHead(); };
-ACT.pgClear=()=>{ G.settings.ofPregame={}; saveSettings(); ACT.pgOpen(); };
+const OF_POSTGAME=[
+  ['On the ice, when the horn sounds','🚨',[
+    ['apart','Got between the teams right away'],
+    ['shake','One of you on each side of the handshake line','Not across from each other: one toward each end. Watch pairs who battled all game. You can still call a penalty.'],
+    ['exit','One team held back at a shared exit','The team whose bench is farthest from the door waits until the other is off.'],
+    ['watch','Watched the players all the way to their rooms'],
+    ['leave','Left the ice looking the part','Helmet on, sweater zipped, no words with the crowd.']]],
+  ['The scoresheet','📝',[
+    ['check','Checked goals, assists and penalties'],
+    ['notes','Unusual things written in the notes','Game misconducts, match penalties, an injury, a long delay.'],
+    ['blank','Blank lines crossed off','Then nobody can add to them later.'],
+    ['sign','Signed so people can read your name','After that nothing changes.'],
+    ['copy','Kept a copy or a photo']]],
+  ['The game report, if there is one','📨',[
+    ['who','Got the names, numbers and times at the rink','And your partners’ names.'],
+    ['agree','Asked your partners what they saw','If they saw it differently, say so in the report.'],
+    ['facts','Wrote only what happened','No opinions and no guesses. Read it again before you send it.'],
+    ['send','Sent within 24 hours','For a match penalty, call your supervisor as soon as you can.']]],
+  ['In your room and on the way out','🚪',[
+    ['review','Talked the game over with your partners','What went well, and one thing to do better. No visitors yet.'],
+    ['clean','Left the room clean'],
+    ['next','Made sure the next crew is there'],
+    ['out','Walked out together','Be polite, and don’t discuss a partner’s calls.']]]];
+// The two lists share one window: name, what it says when everything is ticked, the list, and where its ticks are saved.
+const PG={pre:{name:'Pre-game checklist',done:'Have a good game.',list:OF_PREGAME,key:'ofPregame'},post:{name:'After-the-game checklist',done:'Good work.',list:OF_POSTGAME,key:'ofPostgame'}};
+let pgK='pre'; // the one that is open
+const pgOn=()=>G.settings[PG[pgK].key]||{}, pgHead=()=>{ const on=pgOn(), all=PG[pgK].list.flatMap(g=>g[2]), n=all.filter(i=>on[i[0]]).length; return n===all.length?`All ${n} done. ${PG[pgK].done}`:`${n} of ${all.length} done`; };
+ACT.pgOpen=b=>{ closeDrawer(); pgK=b&&b.dataset.v==='post'?'post':'pre'; const on=pgOn(), {name,list}=PG[pgK]; openModal(`<div class="shead" style="margin-bottom:4px"><h3>☑ ${name}</h3><button class="btn" data-act="closeModal">Close</button></div><p class="note" id="pgN" aria-live="polite" style="margin:0 0 6px">${pgHead()}</p><div class="pgl">${list.map(([name,icon,items])=>`<h4>${icon} ${esc(name)}</h4>${items.map(([id,t,d])=>`<button class="pgi" role="checkbox" aria-checked="${!!on[id]}" data-act="pgTick" data-v="${id}"><i aria-hidden="true"></i><span><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:''}</span></button>`).join('')}`).join('')}</div><div class="row"><button class="btn" data-act="pgClear" data-v="${pgK}">↺ Start over</button></div>`); };
+ACT.pgTick=b=>{ const id=b.dataset.v, on={...pgOn()}; if(on[id]) delete on[id]; else on[id]=1; G.settings[PG[pgK].key]=on; saveSettings(); b.setAttribute('aria-checked',String(!!on[id])); document.getElementById('pgN').textContent=pgHead(); };
+ACT.pgClear=b=>{ G.settings[PG[pgK].key]={}; saveSettings(); ACT.pgOpen(b); };
 const pgCss=document.createElement('style'); pgCss.textContent=`.pgl h4{margin:12px 0 4px;font-size:14px;color:#475569}
 .pgi{display:flex;gap:11px;align-items:flex-start;width:100%;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid #e2e8f0;background:none;color:#0f172a;text-align:left;font:inherit;cursor:pointer}
 .pgi i{flex:none;width:24px;height:24px;border:2px solid #94a3b8;border-radius:7px;box-sizing:border-box}.pgi[aria-checked=true] i{border-color:#15803d;background:#15803d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center/20px}
@@ -13656,7 +13789,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="pgOpen" data-v="post">☑ After the game</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -13788,7 +13921,7 @@ body.ofplay #ctx,body.ofplay #snapBar,body.ofplay #capView{display:none!importan
 
 // The card colors. The four manuals' colors mean the manual, so the subjects use others.
 const OPK_TONES={'Basic manual':'green','Intermediate manual':'blue','Advanced manual':'amber','Four-official manual':'red','Lines and spots':'teal','Penalties':'violet','Puck and goals':'pink'};
-const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[]};
+const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofEnds','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[]};
 const opkSec=t=>t.train?'call':t.manual?'man':'ice';
 const opkGroup=t=>t.train?/ manual$/.test(t.name)?'By manual':Object.keys(OPK_CALLS).find(g=>OPK_CALLS[g].includes(t.id))||'Puck and goals':t.manual||'';
 const opkCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
