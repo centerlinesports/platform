@@ -1364,7 +1364,7 @@ Tap **👁 Show me the call** and the same plays run without a question: the off
 - **Icing:** the front linesman blows the whistle with an arm up. One linesman skates backward to the dot with the icing signal. The other picks up the puck, brings it behind the net and down the ice, hands it over, and goes on to the blue line. The referees move to their face-off spots.
 - **Penalties:** the referee skates to the penalty bench, the view moves in close for the signal, and a voice reads out the call, like "Red, number 24. Two minutes, hooking."
 - **Everything else:** the official who makes that call blows the whistle and signals, or lets play go on, and a line of text says why. In twelve plays there is nothing to signal, so you just see the answer.
-- **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing.
+- **🧊 3D / ▭ Flat** switches between the 3D rink and the drawing. The view buttons at the bottom do the same, and the two always agree. **Long side** and **Short side** count as Flat here.
 - The voice is your device's own. Turn the sound up, and on an iPhone check the silent switch.
 
 ### The release signal

@@ -1442,6 +1442,17 @@ for (const dev of DEVICES) {
       if (JSON.stringify(rel) !== JSON.stringify({ 'of-faceoff': 'L1,L2,4,releaseL', 'of-noicing': 'L1,L2,4,release', 'of-3faceoff': 'L1,L2,4,releaseL', 'of-4faceoff': 'L1,L2,4,releaseL', 'of-eject': 'L1,L2,7,releaseL', 'of-goalcover': 'L1,L2,6,release' })) bad.push('release ' + JSON.stringify(rel));
       return { n, bad }; });
     await q.close(); ok(acts.n === 213 && !acts.bad.length && !qe.length, 'shown calls: ' + JSON.stringify(acts) + qe.slice(0, 3));
+    // The 3D / Flat switch over a play and the view buttons at the bottom always agree, whichever one is tapped. Long side and Short side are not 3D.
+    const sw = await p.evaluate(async () => { const keep = [G.settings.ofMode, G.settings.ofView, G.drill, G.cam], bad = [], all = q => [...document.querySelectorAll(q)];
+      Object.assign(G.settings, { ofMode: 'show', ofView: 'flat' }); ACT.cam({ dataset: { v: 'flat' }, quiet: true }); G.drill = clone(CALL_DRILLS.find(e => e.id === 'oc-of2').drill); resetEditor(); renderAll(); animReset(true); animPlay(); await new Promise(r => setTimeout(r, 300)); animPause();
+      const see = (n, top, cam) => { const t = [...new Set(all('[data-act=ofView]').filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.v))].join(), b = all('#camSeg .on').map(x => x.dataset.v).join(); if (t !== top || b !== cam || G.cam !== cam || G.settings.ofView !== top) bad.push([n, t, b, G.cam, G.settings.ofView]); };
+      see('start', 'flat', 'flat');
+      if (document.createElement('canvas').getContext('webgl')) {
+        for (const v of ['3d', 'long', '3d', 'short', '3d', 'flat']) { all(`#camSeg [data-v="${v}"]`)[0].click(); see('bottom ' + v, v === '3d' ? '3d' : 'flat', v); if (!!document.querySelector('#ofCall .ofsig') === (v === '3d')) bad.push('signal ' + v); }
+        for (const v of ['3d', 'flat']) { all(`[data-act=ofView][data-v="${v}"]`)[0].click(); see('top ' + v, v, v); }
+      }
+      animReset(true); G.settings.ofMode = keep[0]; G.settings.ofView = keep[1]; G.drill = keep[2]; ACT.cam({ dataset: { v: keep[3] }, quiet: true }); resetEditor(); renderAll(); return bad; });
+    ok(!sw.length, 'the 3D / Flat switch and the view buttons agree: ' + JSON.stringify(sw));
     // The practices by manual: every drill exists and is from that manual or an easier one, and each practice fits in an hour.
     const man = await p.evaluate(() => { const all = [...OFFICIAL_DRILLS, ...CALL_DRILLS], bad = [];
       for (const t of OFFICIAL_PLANS) { const d = t.drills.map(id => all.find(e => e.id === id)); if (d.includes(undefined)) { bad.push(t.id + ' has a missing drill'); continue; }

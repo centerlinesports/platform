@@ -5423,6 +5423,7 @@ const CHANGES=[
     '🙋 Hockey Officiating: 14 new plays in three subjects. A player is hurt: stop play now or wait? A goal goes in: which penalty ends? And who gets the goal and the assists?',
     '📖 Three new parts in the Rulebook quiz: talking with players and coaches, judgment, and off-ice officials with goals and assists. That makes 166 questions.',
     '🙅 Offside: the whistle is now blown the moment the puck is over the blue line, in every drill and play, and the linesman points straight to the face-off spot. Make the call stops for your answer at that same moment.',
+    '🧊 In Show me the call, the 3D / Flat switch over the play and the view buttons at the bottom now always agree, whichever one you tap.',
     '☑ After the game, a new checklist: the handshake line, the scoresheet, the game report and your room.',
     '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
     '⚡ 3D runs lighter on older phones and tablets. With Quality on Auto, a drill that plays slowly gets a simpler picture by itself. You can also pick Low quality and a Plain arena in ⚙ Settings → Playback → 🧊 3D view.',
@@ -13376,7 +13377,12 @@ const o3Want=()=>G.settings.ofView!=='flat';
 // Everything the play needs is loaded: the skaters, and every official as a person.
 function o3Ready(){ if(!V3.T||!V3.hd&&!V3.hdFailed) return false; const O=window.OR, off=G.drill.objects.filter(o=>o.type==='ref'||o.type==='linesman'); return O.left===0&&off.every(o=>{ const e=V3.objs.get(o.id); return e&&(e.real||e.official||O.m&&O.m.failed||O.w&&O.w.failed); }); }
 function o3View(v){ if(G.cam!==v){ V3.quiet=true; ACT.cam({dataset:{v},quiet:true}); } }
-ACT.ofView=b=>{ G.settings.ofView=b.dataset.v; saveSettings(); if(b.dataset.v==='flat') o3Lines(true); o3View(b.dataset.v); document.querySelectorAll('[data-act="ofView"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===b.dataset.v)); };
+ACT.ofView=b=>{ G.settings.ofView=b.dataset.v; saveSettings(); if(b.dataset.v==='flat') o3Lines(true); o3View(b.dataset.v); };
+// The rink can also change with the view buttons at the bottom (Flat, Long side, Short side, 3D). The 3D / Flat switch follows
+// whatever the rink shows, and that choice stays for the next play. A quiet change is the page's own, not the user's.
+const o3Switch=()=>document.querySelectorAll('[data-act="ofView"]');
+{ const cam=ACT.cam; ACT.cam=(b,...a)=>{ if(!b.quiet&&o3Switch().length){ G.settings.ofView=b.dataset.v==='3d'?'3d':'flat'; saveSettings(); if(b.dataset.v!=='3d') o3Lines(true); } return cam(b,...a); }; }
+G.hooks.ui.push(()=>{ o3Switch().forEach(x=>x.setAttribute('aria-pressed',(x.dataset.v==='3d')===(G.cam==='3d'))); return ''; });
 
 const O3={ev:null,spots:[],shot:null,k:0,eye:null,aim:null,t:0,mk:null,hand:null,free:false}; window.O3=O3; // test hook
 const oxPos=o=>{ const e=V3.objs.get(o.id); return e?e.g.position:{x:v3X(o.x),y:0,z:v3Z(o.y)}; }, oxHead=o=>V3.head.get(o.id)||0;
@@ -13668,7 +13674,10 @@ function ofFire(s,e){ s.k++; s.now=e; if(o3On()) o3Event(e,s.c.spot||[]); if(e.w
 function ofCoast(s,e){ const A=s.A; animPause(); s.coast=true; let k=1, was=performance.now(); const f=now=>{ if(OFW.s!==s||G.A!==A) return; const dt=Math.min(.05,(now-was)/1000); was=now; k-=dt/.9; const d=A.steps[A.si].dur; if(k<=0||A.t>=d){ if(e.then) s.tm=setTimeout(()=>{ if(OFW.s===s&&G.A===A) e.then(s); },o3On()?2600:900); return; } A.t=Math.min(d,A.t+dt*k*(G.speedMul||1)); animDraw(); ofMark(s.now,s.c.spot||[]); s.raf=requestAnimationFrame(f); }; s.raf=requestAnimationFrame(f); }
 function ofCard(s,e,last){ const c=s.c, sg=e&&e.sig&&signalById(e.sig), who=e&&e.o?(e.o.type==='ref'?'Referee':'Linesman '+String(e.o.tag||'').replace(/\D/g,'')):'';
   const spot=e&&e.spot&&c.spot?(c.spot.length>1?'Face-off at either green spot.':'Face-off at the green spot.'):'';
-  document.body.classList.toggle('of3d',G.cam==='3d'); s.box.innerHTML=`${ofModeH()}<div class="ofr ofshow">${G.cam==='3d'?'':`<div class="ofsig">${sg?signalClip(sg):`<div class="ofwait">${e&&e.pic||'👀'}</div>`}</div>`}<div class="oft2">${e?`<small>${esc(who)}</small><b>${esc(e.head)}</b>${e.voice?`<p class="ofsay">“${esc(e.voice)}”</p>`:''}<p>${esc(e.say)}${spot?` <strong>${spot}</strong>`:''}</p>${last?`<p>${esc(c.why||'')}</p>`:''}`:`<small>Watch the officials</small><b>${esc(String(c.q||'').replace(/\s*[^.!?]*\?\s*$/,'')||'Watch the play.')}</b>`}</div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${soundOn()?'':'<button data-act="ofSound">🔇 Sound is off</button>'}${last?s.next():''}</div>`; s.box.hidden=false; }
+  s.card=[e,last]; s.in3d=G.cam==='3d'; document.body.classList.toggle('of3d',s.in3d); s.box.innerHTML=`${ofModeH()}<div class="ofr ofshow">${G.cam==='3d'?'':`<div class="ofsig">${sg?signalClip(sg):`<div class="ofwait">${e&&e.pic||'👀'}</div>`}</div>`}<div class="oft2">${e?`<small>${esc(who)}</small><b>${esc(e.head)}</b>${e.voice?`<p class="ofsay">“${esc(e.voice)}”</p>`:''}<p>${esc(e.say)}${spot?` <strong>${spot}</strong>`:''}</p>${last?`<p>${esc(c.why||'')}</p>`:''}`:`<small>Watch the officials</small><b>${esc(String(c.q||'').replace(/\s*[^.!?]*\?\s*$/,'')||'Watch the play.')}</b>`}</div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${soundOn()?'':'<button data-act="ofSound">🔇 Sound is off</button>'}${last?s.next():''}</div>`; s.box.hidden=false; }
+
+// Flat shows the signal beside the words and 3D shows it on the ice, so the card is drawn again when the view changes.
+G.hooks.ui.push(()=>{ const s=OFW.s; if(s&&s.card&&!s.box.hidden&&s.in3d!==(G.cam==='3d')) ofCard(s,...s.card); return ''; });
 
 /* ---------------- 📍 tap the spot ---------------- */
 let ofTapFn=null;

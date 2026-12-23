@@ -13,7 +13,12 @@ export const o3Want=()=>G.settings.ofView!=='flat';
 // Everything the play needs is loaded: the skaters, and every official as a person.
 export function o3Ready(){ if(!V3.T||!V3.hd&&!V3.hdFailed) return false; const O=window.OR, off=G.drill.objects.filter(o=>o.type==='ref'||o.type==='linesman'); return O.left===0&&off.every(o=>{ const e=V3.objs.get(o.id); return e&&(e.real||e.official||O.m&&O.m.failed||O.w&&O.w.failed); }); }
 export function o3View(v){ if(G.cam!==v){ V3.quiet=true; ACT.cam({dataset:{v},quiet:true}); } }
-ACT.ofView=b=>{ G.settings.ofView=b.dataset.v; saveSettings(); if(b.dataset.v==='flat') o3Lines(true); o3View(b.dataset.v); document.querySelectorAll('[data-act="ofView"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===b.dataset.v)); };
+ACT.ofView=b=>{ G.settings.ofView=b.dataset.v; saveSettings(); if(b.dataset.v==='flat') o3Lines(true); o3View(b.dataset.v); };
+// The rink can also change with the view buttons at the bottom (Flat, Long side, Short side, 3D). The 3D / Flat switch follows
+// whatever the rink shows, and that choice stays for the next play. A quiet change is the page's own, not the user's.
+const o3Switch=()=>document.querySelectorAll('[data-act="ofView"]');
+{ const cam=ACT.cam; ACT.cam=(b,...a)=>{ if(!b.quiet&&o3Switch().length){ G.settings.ofView=b.dataset.v==='3d'?'3d':'flat'; saveSettings(); if(b.dataset.v!=='3d') o3Lines(true); } return cam(b,...a); }; }
+G.hooks.ui.push(()=>{ o3Switch().forEach(x=>x.setAttribute('aria-pressed',(x.dataset.v==='3d')===(G.cam==='3d'))); return ''; });
 
 export const O3={ev:null,spots:[],shot:null,k:0,eye:null,aim:null,t:0,mk:null,hand:null,free:false}; window.O3=O3; // test hook
 const oxPos=o=>{ const e=V3.objs.get(o.id); return e?e.g.position:{x:v3X(o.x),y:0,z:v3Z(o.y)}; }, oxHead=o=>V3.head.get(o.id)||0;
