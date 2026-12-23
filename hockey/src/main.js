@@ -110,6 +110,7 @@ import './pregame.js';
 import './officials.js';
 import './mixgame.js';
 import './offpick.js';
+import './offhome.js';
 import '../../shared/planner/tutorials.js';
 import '../../shared/planner/sidebar.js';
 import '../../shared/planner/stats.js';

@@ -19,7 +19,7 @@ import { $, esc } from './util.js';
 const ppFolds=key=>((G.settings.planFold||{})[key])||{};
 const ppSet=(key,id,shut)=>{ G.settings.planFold={...G.settings.planFold,[key]:{...ppFolds(key),[id]:shut}}; saveSettings(); };
 // Dark enough to read as text on the card (4.5 to 1 or better).
-const PP_TONES={gray:'#475569',green:'#166534',blue:'#1d4ed8',amber:'#b45309',red:'#b91c1c',teal:'#0f766e',violet:'#6d28d9',pink:'#be185d'};
+export const PP_TONES={gray:'#475569',green:'#166534',blue:'#1d4ed8',amber:'#b45309',red:'#b91c1c',teal:'#0f766e',violet:'#6d28d9',pink:'#be185d'};
 const ppRow=i=>`${i.del?'<div class="ppd">':''}<button data-act="${esc(i.act)}" data-v="${esc(i.v)}">${i.n?`<i>${esc(String(i.n))}</i>`:''}<b>${esc(i.name)}</b>${i.small?`<small>${esc(i.small)}</small>`:''}</button>${i.del?`<button data-act="${esc(i.del)}" data-v="${esc(i.v)}" aria-label="Delete ${esc(i.name)}">🗑</button></div>`:''}`;
 function ppSec(s,key){ const gs=s.groups.filter(g=>g.items.length), n=gs.reduce((a,g)=>a+g.items.length,0), f=ppFolds(key), shut=s.id in f?f[s.id]:!!s.shut; if(!n) return '';
   return `<section id="pp-${esc(s.id)}"><h4><button data-act="planFold" data-v="${esc(s.id)}" aria-expanded="${!shut}"><span>${esc(s.name)}</span><small aria-label="${n} ${n===1?'plan':'plans'}">${n}</small><i aria-hidden="true">▾</i></button></h4><div${shut?' hidden':''}>${gs.map(g=>`<div class="ppc" style="--t:${PP_TONES[g.tone]||PP_TONES.gray}">${g.name?`<h5>${esc(g.name)}</h5>`:''}${g.items.map(ppRow).join('')}</div>`).join('')}</div></section>`; }

@@ -7,9 +7,10 @@ export default {
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
-    await t.say('Open All plans, and tap Signals.');
+    await t.say('Open All plans, tap Learn, then Signals.');
     await openBar(t);
-    await t.tap('#ofBar [data-act=ofSignals]', { after: 0.8 });
+    await t.tap('#ofBar [data-act=ohCard][data-v=learn]', { after: 0.6 });
+    await t.tap('#modal [data-act=ofSignals]', { after: 0.8 });
     await t.say('Each signal comes with how to do it. The whistle is in the left hand, and the right hand gives the signal.');
     await t.wait(1.5);
     await t.say('The orange arrows follow the hands. Tap Arrows to turn them off, or on.');

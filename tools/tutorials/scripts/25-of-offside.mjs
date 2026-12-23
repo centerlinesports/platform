@@ -7,10 +7,11 @@ export default {
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
-    await t.say('Now the blue line. Open All plans, and tap Offside calls.');
+    await t.say('Now the blue line. Open All plans, tap Make the call, then Offside.');
     await openBar(t);
     await t.js(() => { window.__keepOrder = true; });
-    await t.tap('#ofBar [data-v=ofOffside]', { after: 0.1 });
+    await t.tap('#ofBar [data-act=ohCard][data-v=call]', { after: 0.6 });
+    await t.tap('#modal [data-v=ofOffside]', { after: 0.1 });
     await t.say('Watch the skates and the puck together.');
     await untilAsked(t);
     await t.say('Blue 2 was still behind the line when the whole puck crossed it. Onside.');

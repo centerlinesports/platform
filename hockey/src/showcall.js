@@ -48,7 +48,7 @@ export function ofWhen(steps,x){ const pk=G.drill.objects.find(o=>o.type==='puck
 const ofStops=new WeakMap();
 export function ofStopAt(c){ const st=G.A.steps; if(!/^(off|on)$/.test(c.show||'')) return null; let m=ofStops.get(st); if(!m) ofStops.set(st,m=new Map()); if(!m.has(c)) m.set(c,ofWhen(st,OF_IN)); return m.get(c); }
 const OF_IN=126.4, OF_GL=190.2;
-function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesman'&&o.tag===t), n=Math.min(c.after,steps.length)-1, end=[n,steps[n].dur], late=(m,s=.18)=>m?[m[0],Math.min(steps[m[0]].dur,m[1]+s)]:end;
+export function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesman'&&o.tag===t), n=Math.min(c.after,steps.length)-1, end=[n,steps[n].dur], late=(m,s=.18)=>m?[m[0],Math.min(steps[m[0]].dur,m[1]+s)]:end;
   // When the puck is sent down the ice: the last pass or shot from behind the red line to past it (not a touch on the way).
   const shot=()=>{ const all=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x), l=all.find(l=>l.points[0].x<100.5&&l.points[l.points.length-1].x>100)||all[0]; return [(l?l.step:1)-1,(l&&+l.delay||0)+.3]; }, line=()=>late(ofWhen(steps,OF_IN),.02), L1=L('L1'), L2=L('L2');
   const up=(o,at,say)=>({at,o,sig:'delayed',icon:'✋',head:'Arm up',say});

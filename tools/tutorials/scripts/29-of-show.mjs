@@ -15,7 +15,8 @@ export default {
     { const s = await t.js(() => OFQ.cur.c.spot[0]); await t.tap(await t.world(s[0], s[1]), { after: 1.5 }); }
     await t.say('The second way is Show me the call. Now the officials do it, in 3D.');
     await openBar(t);
-    await t.tap('#ofBar [data-act=ofMode][data-v=show]', { after: 0.1 });
+    await t.tap('#planList .pitem.on', { after: 0.6 });
+    await t.tap('#ofModeBox [data-act=ofMode][data-v=show]', { after: 0.1 });
     await loaded(t);
     await untilEnd(t);
     await t.say('You see the whistle, the signal, and the face-off spot, with the reason underneath.');

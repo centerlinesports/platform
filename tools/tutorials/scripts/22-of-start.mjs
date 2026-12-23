@@ -10,10 +10,10 @@ export default {
     await t.say(t.phone ? 'Open the menu. A one-hour officials clinic is ready for you.' : 'On the left, a one-hour officials clinic is ready for you.');
     await openDrawer(t);
     await t.hold(0.6);
-    await t.say('Tap All plans, at the top. This box is for practicing calls: icing, offside, the signals, and a rulebook quiz.');
+    await t.say('Tap All plans, at the top. These four cards are the way in: Make the call, Learn, Game day, and My progress.');
     await openBar(t);
-    for (const s of ['[data-v=ofIcing]', '[data-v=ofOffside]', '[data-act=ofSignals]', '[data-act=rqOpen]']) { const p = await t.at(`#ofBar ${s}`); await t.glide(p.x, p.y, 0.5); await t.hold(0.3); }
-    await t.say('Below it are your plans. Tap the clinic to see its drills, then tap a drill. This is goal line movement.');
+    for (const s of ['[data-v=call]', '[data-v=learn]', '[data-v=game]', '[data-act=opOpen]']) { const p = await t.at(`#ofBar ${s}`); await t.glide(p.x, p.y, 0.5); await t.hold(0.3); }
+    await t.say('Below them are your plans. Tap the clinic to see its drills, then tap a drill. This is goal line movement.');
     await t.tap('#planList .pitem:visible >> nth=0', { after: 0.6 });
     await t.tap('#drillList .ditem:has-text("Goal line movement")', { after: 0.6 });
     if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await (await import('./_common.mjs')).closeDrawer(t);
