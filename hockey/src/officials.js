@@ -2,7 +2,7 @@
 //
 // The address decides which one opens, and nothing is saved about it: hockey.html is always the
 // coach's planner. The rink, 3D view, plans, run mode and printing are the coach's; this page changes
-// what is offered: officials' drills in the library, officials' plans in ＋ New plan and the Plans
+// what is offered: officials' drills in the library, officials' plans in ＋ New plan (offpick.js) and the Plans
 // list (plan.officials), no Playbook, and the official and Faceoff tools at every level. Each page
 // lists and opens only its own plans. app.html swaps in this page's title, icon and manifest.
 //
@@ -37,7 +37,7 @@ const OF_PAGE=/[?&]officials\b/.test(location.search);
 export const ofOn=()=>OF_PAGE;
 const ofShuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const ofAll=[...OFFICIAL_DRILLS,...CALL_DRILLS];
-const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
+export const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
 function ofMakePlan(id){ const t=OFFICIAL_PLANS.find(x=>x.id===id); if(!t) return null;
   const p=tplToPlan({name:t.name,drills:t.drills.map(k=>ofAll.find(e=>e.id===k).drill)}); p.officials=true; if(t.train) p.ofTrain=id;
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
@@ -75,11 +75,6 @@ G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.
     if(!G.plan.book&&G.settings[ofLastKey]!==G.plan.id){ G.settings[ofLastKey]=G.plan.id; saveSettings(); } }
   // The referee, linesman and Faceoff tools are not extras for officials.
   const off=G.toolOff; if(OF_PAGE&&off&&!off.ofi){ G.toolOff=t=>!['ref','linesman','drop'].includes(t)&&off(t); G.toolOff.ofi=true; } });
-const ofNewPlan0=ACT.newPlanMenu;
-ACT.newPlanMenu=b=>{ if(!ofOn()){ ofNewPlan0(b); return; }
-  openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="ofBlank"><b>Blank plan</b><span>One empty drill</span></button>
-   ${['On the ice','By USA Hockey manual','Make the call'].map((g,k)=>`<div class="mlab">${g}</div>${OFFICIAL_PLANS.filter(t=>(t.train?2:t.manual?1:0)===k).map(t=>`<button class="btn" data-act="ofPlan" data-v="${t.id}"><b>${t.train?'🙋':ofLogo(18)} ${esc(t.name)}</b><span>${esc(t.note)} · ${ofMins(t)} min</span></button>`).join('')}`).join('')}</div>
-   <p class="note">Every drill is drawn and animated. Change anything you like, or add more from the 📚 Library.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); };
 ACT.ofPlan=b=>{ closeModal(); ofGo(ofMakePlan(b.dataset.v)); renderAll(); if(G.plan.ofTrain) ofTrainStart(); };
 ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1',10,'']]}); p.officials=true; G.db.plans.push(p); closeModal(); ofGo(p); renderAll(); };
 
@@ -87,7 +82,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);

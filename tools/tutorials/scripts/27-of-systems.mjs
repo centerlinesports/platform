@@ -1,5 +1,5 @@
 import { skipSplash, closeDrawer } from './_common.mjs';
-import { officials, openBar, play } from './_officials.mjs';
+import { officials, openBar, play, showPlan } from './_officials.mjs';
 export default {
   ...officials, id: 'of-systems', order: 7,
   title: 'Two, three and four officials',
@@ -7,7 +7,7 @@ export default {
   async run(t) {
     await skipSplash(t);
     const open = async name => { await openBar(t); await t.tap(`#drillList .ditem:has-text("${name}"), #drawer [data-act=openDrill]:has-text("${name}")`, { after: 0.5 }); if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await closeDrawer(t); };
-    const plan = async id => { await openBar(t); await t.tap('#drawer [data-act=newPlanMenu]', { after: 0.6 }); await t.tap(`#modal [data-act=ofPlan][data-v=${id}]`, { after: 0.6 }); if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await closeDrawer(t); };
+    const plan = async id => { await openBar(t); await t.tap('#drawer [data-act=newPlanMenu]', { after: 0.6 }); await showPlan(t, id); await t.tap(`#modal [data-act=ofPlan][data-v=${id}]`, { after: 0.6 }); if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await closeDrawer(t); };
     await t.say('Where do you go when the play heads up the ice? Tap plus New plan, then Working with 2 officials.');
     await plan('ofSys2');
     await open('2 officials: following the rush');

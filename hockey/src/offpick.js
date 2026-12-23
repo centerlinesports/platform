@@ -1,0 +1,30 @@
+// ＋ New plan in Hockey Officiating: what is in the window. The window itself is shared: shared/planner/planpick.js.
+//
+//   Practices               the clinic, skating, and working with 2, 3 or 4 officials
+//   By USA Hockey manual    a small title for each manual that has practices (offmanual.js), numbered in the manual's order
+//   Make the call           small titles by subject; folded at first, because this is the longest section
+//
+// A new plan shows up by itself: a practice with a manual under that manual, a "Make the call" plan with no group below under
+// Puck and goals. The coach planner keeps its own ＋ New plan window.
+import { ACT } from '../../shared/planner/actions.js';
+import { closeDrawer } from '../../shared/planner/files.js';
+import { openPlanPick } from '../../shared/planner/planpick.js';
+import { OFFICIAL_PLANS } from './offdrills.js';
+import { OF_LEVELS } from './offlevel.js';
+import { ofMins, ofOn } from './officials.js';
+
+const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[]};
+export const opkSec=t=>t.train?'call':t.manual?'man':'ice';
+const opkGroup=t=>t.train?/ manual$/.test(t.name)?'By manual':Object.keys(OPK_CALLS).find(g=>OPK_CALLS[g].includes(t.id))||'Puck and goals':t.manual||'';
+const opkCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+// Under its title a plan needs less of a name: "1. Skating and face-offs" under Basic manual, "Icing" under Make the call.
+const opkName=t=>opkCap(t.train?t.name.replace(/^Make the call: /,''):t.name.replace(/^Working with /,'').replace(/^\D*(\d+): (.*)$/,(m,n,r)=>`${n}. ${opkCap(r)}`));
+const opkGroups=(sec,names)=>names.map(name=>({name,items:OFFICIAL_PLANS.filter(t=>opkSec(t)===sec&&opkGroup(t)===name).map(t=>({act:'ofPlan',v:t.id,name:opkName(t),small:t.train?`${t.drills.length} plays`:`${ofMins(t)} min`}))}));
+export const ofPick=at=>openPlanPick({key:'officials',at,blank:'ofBlank',note:'Pick a template. You get your own copy to change.',sections:[
+  {id:'ice',name:'Practices',groups:opkGroups('ice',[''])},
+  {id:'man',name:'By USA Hockey manual',groups:opkGroups('man',OF_LEVELS)},
+  {id:'call',name:'Make the call',shut:true,groups:opkGroups('call',[...Object.keys(OPK_CALLS),'By manual'])}]});
+const opkCoach=ACT.newPlanMenu;
+ACT.newPlanMenu=b=>ofOn()?ofPick():opkCoach(b);
+// 📘 Practices by manual, in the Hockey Officiating box: the same window, at that section.
+ACT.ofManuals=()=>{ closeDrawer(); ofPick('man'); };

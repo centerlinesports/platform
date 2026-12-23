@@ -367,6 +367,9 @@ export function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 export const CHANGES=[
+  {v:'2026.12.22.27',only:'hockey',items:()=>[
+    '🗂 Hockey Officiating: ＋ New plan is easier to find your way in. Small buttons under three titles you can fold: Practices, By USA Hockey manual and Make the call.',
+    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']},
   {v:'2026.12.22.26',only:'hockey',items:()=>[
     '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
     '⚡ 3D runs lighter on older phones and tablets. With Quality on Auto, a drill that plays slowly gets a simpler picture by itself. You can also pick Low quality and a Plain arena in ⚙ Settings → Playback → 🧊 3D view.',

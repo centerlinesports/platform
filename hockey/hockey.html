@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.26';
+const APP_VERSION='2026.12.22.27';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -5237,6 +5237,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.27',only:'hockey',items:()=>[
+    '🗂 Hockey Officiating: ＋ New plan is easier to find your way in. Small buttons under three titles you can fold: Practices, By USA Hockey manual and Make the call.',
+    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']},
   {v:'2026.12.22.26',only:'hockey',items:()=>[
     '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
     '⚡ 3D runs lighter on older phones and tablets. With Quality on Auto, a drill that plays slowly gets a simpler picture by itself. You can also pick Low quality and a Plain arena in ⚙ Settings → Playback → 🧊 3D view.',
@@ -13404,7 +13407,7 @@ const pgCss=document.createElement('style'); pgCss.textContent=`.pgl h4{margin:1
 //
 // The address decides which one opens, and nothing is saved about it: hockey.html is always the
 // coach's planner. The rink, 3D view, plans, run mode and printing are the coach's; this page changes
-// what is offered: officials' drills in the library, officials' plans in ＋ New plan and the Plans
+// what is offered: officials' drills in the library, officials' plans in ＋ New plan (offpick.js) and the Plans
 // list (plan.officials), no Playbook, and the official and Faceoff tools at every level. Each page
 // lists and opens only its own plans. app.html swaps in this page's title, icon and manifest.
 //
@@ -13457,11 +13460,6 @@ G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.
     if(!G.plan.book&&G.settings[ofLastKey]!==G.plan.id){ G.settings[ofLastKey]=G.plan.id; saveSettings(); } }
   // The referee, linesman and Faceoff tools are not extras for officials.
   const off=G.toolOff; if(OF_PAGE&&off&&!off.ofi){ G.toolOff=t=>!['ref','linesman','drop'].includes(t)&&off(t); G.toolOff.ofi=true; } });
-const ofNewPlan0=ACT.newPlanMenu;
-ACT.newPlanMenu=b=>{ if(!ofOn()){ ofNewPlan0(b); return; }
-  openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="ofBlank"><b>Blank plan</b><span>One empty drill</span></button>
-   ${['On the ice','By USA Hockey manual','Make the call'].map((g,k)=>`<div class="mlab">${g}</div>${OFFICIAL_PLANS.filter(t=>(t.train?2:t.manual?1:0)===k).map(t=>`<button class="btn" data-act="ofPlan" data-v="${t.id}"><b>${t.train?'🙋':ofLogo(18)} ${esc(t.name)}</b><span>${esc(t.note)} · ${ofMins(t)} min</span></button>`).join('')}`).join('')}</div>
-   <p class="note">Every drill is drawn and animated. Change anything you like, or add more from the 📚 Library.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); };
 ACT.ofPlan=b=>{ closeModal(); ofGo(ofMakePlan(b.dataset.v)); renderAll(); if(G.plan.ofTrain) ofTrainStart(); };
 ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1',10,'']]}); p.officials=true; G.db.plans.push(p); closeModal(); ofGo(p); renderAll(); };
 
@@ -13469,7 +13467,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -13588,6 +13586,56 @@ body.ofplay #ctx,body.ofplay #snapBar,body.ofplay #capView{display:none!importan
 .sgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:4px}.sgc{border:1px solid #cbd5e1;border-radius:12px;padding:8px;text-align:center;background:#f8fafc}.sgc sg-clip{margin-bottom:6px}sg-clip{display:block;position:relative;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:linear-gradient(#1c2b44,#5b7493 62%,#c9d8e8 75%,#eef4fa);cursor:pointer}sg-clip.flat{background:none;cursor:default}sg-clip>*{position:absolute;inset:0;width:100%;height:100%;display:block}sg-clip video{object-fit:cover}sg-clip g path{fill:none;stroke:#f97316;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}sg-clip g .h{fill:#f97316}sg-clip g .o{stroke:#fff;stroke-width:9}.sgc b{display:block;font-size:14px;line-height:1.2}.sgc small{display:block;font-size:12.5px;line-height:1.35;color:#475569;margin-top:3px;text-align:left}
 .sgbig{text-align:center}.sgbig sg-clip{height:min(340px,40vh);margin:0 auto 8px}.sgo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sgo .btn{height:auto;min-height:48px;white-space:normal;font-weight:700}.sgo .sgok{background:#dcfce7;border-color:#16a34a}.sgo .sgno{background:#fee2e2;border-color:#dc2626}.sgr{min-height:96px}.sgr p{font-size:14.5px;line-height:1.4;margin:10px 0 8px}
 @media (max-width:400px){#ofCall{padding:9px 11px}.ofq b{font-size:15.5px;margin-bottom:8px}.ofo button{min-height:44px;font-size:15px;flex-basis:110px}.ofsig{flex-basis:64px}.ofsig sg-clip{width:64px}.oft2 p{font-size:13.5px}.sgg{grid-template-columns:1fr 1fr}}`; document.head.append(ofCss);
+
+/* ---------- shared/planner/planpick.js ---------- */
+// ＋ New plan as sections: small buttons, two across (three on a wide screen), under titles that fold.
+//
+// Nothing here knows a sport. The page says what there is:
+//   openPlanPick({key, sections, note, blank, at})
+//     key       names this window in settings.planFold, where the folded sections are remembered
+//     sections  [{id, name, shut, groups:[{name, items:[{act, v, name, small}]}]}]; shut: folded until somebody opens it. A group
+//               without a name has no small title. An empty group or section is left out.
+//     note      a line under the title;  blank  the action of the Blank plan button;  at  a section id to open and scroll to
+// A button does ACT[act] with its v in dataset.v. First used by Hockey Officiating (hockey/src/offpick.js).
+
+const ppFolds=key=>((G.settings.planFold||{})[key])||{};
+const ppSet=(key,id,shut)=>{ G.settings.planFold={...G.settings.planFold,[key]:{...ppFolds(key),[id]:shut}}; saveSettings(); };
+const ppBtn=i=>`<button class="btn" data-act="${esc(i.act)}" data-v="${esc(i.v)}"><b>${esc(i.name)}</b>${i.small?`<small>${esc(i.small)}</small>`:''}</button>`;
+function ppSec(s,key){ const gs=s.groups.filter(g=>g.items.length), n=gs.reduce((a,g)=>a+g.items.length,0), f=ppFolds(key), shut=s.id in f?f[s.id]:!!s.shut; if(!n) return '';
+  return `<section id="pp-${esc(s.id)}"><h4><button data-act="planFold" data-v="${esc(s.id)}" aria-expanded="${!shut}"><span>${esc(s.name)}</span><small>${n} ${n===1?'plan':'plans'}</small><i aria-hidden="true">▾</i></button></h4><div${shut?' hidden':''}>${gs.map(g=>`${g.name?`<h5>${esc(g.name)}</h5>`:''}<div class="ppg">${g.items.map(ppBtn).join('')}</div>`).join('')}</div></section>`; }
+function openPlanPick({key,sections,note,blank,at}){ if(at) ppSet(key,at,false);
+  openModal(`<div class="shead" style="margin-bottom:4px"><h3>＋ New plan</h3><div class="pph">${blank?`<button class="btn" data-act="${esc(blank)}">Blank plan</button>`:''}<button class="btn" data-act="closeModal" aria-label="Close">✕</button></div></div>${note?`<p class="note" style="margin:0 0 4px">${esc(note)}</p>`:''}<div class="pp" data-key="${esc(key)}">${sections.map(s=>ppSec(s,key)).join('')}</div>`);
+  const e=at&&$('#pp-'+at); if(e) e.scrollIntoView({block:'start'}); }
+ACT.planFold=b=>{ const shut=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',!shut); b.closest('section').lastElementChild.hidden=shut; ppSet(b.closest('.pp').dataset.key,b.dataset.v,shut); };
+
+const ppCss=document.createElement('style'); ppCss.textContent=`.pph{display:flex;gap:6px}.pp section{border-top:1px solid #e2e8f0}.pp section:first-child{border-top:0}.pp h4{margin:0}.pp h4 button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0;border:0;background:none;color:#0f172a;font-family:inherit;font-size:16px;font-weight:800;text-align:left;cursor:pointer}.pp h4 span{flex:1}.pp h4 small{color:#475569;font-size:13px;font-weight:500}.pp h4 i{font-style:normal;color:#475569;transition:transform .15s}.pp h4 [aria-expanded=false] i{transform:rotate(-90deg)}
+.pp h5{margin:8px 0 5px;color:#475569;font-size:13px;font-weight:700}.pp h5:first-child{margin-top:0}.ppg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}.ppg .btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;height:auto;min-width:0;min-height:54px;padding:7px 10px;text-align:left;white-space:normal}.ppg b{font-size:14px;line-height:1.2;overflow-wrap:anywhere}.ppg small{color:#475569;font-size:13px;font-weight:500}@media(min-width:700px){.ppg{grid-template-columns:1fr 1fr 1fr}}`; document.head.append(ppCss);
+
+/* ---------- hockey/src/offpick.js ---------- */
+// ＋ New plan in Hockey Officiating: what is in the window. The window itself is shared: shared/planner/planpick.js.
+//
+//   Practices               the clinic, skating, and working with 2, 3 or 4 officials
+//   By USA Hockey manual    a small title for each manual that has practices (offmanual.js), numbered in the manual's order
+//   Make the call           small titles by subject; folded at first, because this is the longest section
+//
+// A new plan shows up by itself: a practice with a manual under that manual, a "Make the call" plan with no group below under
+// Puck and goals. The coach planner keeps its own ＋ New plan window.
+
+const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[]};
+const opkSec=t=>t.train?'call':t.manual?'man':'ice';
+const opkGroup=t=>t.train?/ manual$/.test(t.name)?'By manual':Object.keys(OPK_CALLS).find(g=>OPK_CALLS[g].includes(t.id))||'Puck and goals':t.manual||'';
+const opkCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+// Under its title a plan needs less of a name: "1. Skating and face-offs" under Basic manual, "Icing" under Make the call.
+const opkName=t=>opkCap(t.train?t.name.replace(/^Make the call: /,''):t.name.replace(/^Working with /,'').replace(/^\D*(\d+): (.*)$/,(m,n,r)=>`${n}. ${opkCap(r)}`));
+const opkGroups=(sec,names)=>names.map(name=>({name,items:OFFICIAL_PLANS.filter(t=>opkSec(t)===sec&&opkGroup(t)===name).map(t=>({act:'ofPlan',v:t.id,name:opkName(t),small:t.train?`${t.drills.length} plays`:`${ofMins(t)} min`}))}));
+const ofPick=at=>openPlanPick({key:'officials',at,blank:'ofBlank',note:'Pick a template. You get your own copy to change.',sections:[
+  {id:'ice',name:'Practices',groups:opkGroups('ice',[''])},
+  {id:'man',name:'By USA Hockey manual',groups:opkGroups('man',OF_LEVELS)},
+  {id:'call',name:'Make the call',shut:true,groups:opkGroups('call',[...Object.keys(OPK_CALLS),'By manual'])}]});
+const opkCoach=ACT.newPlanMenu;
+ACT.newPlanMenu=b=>ofOn()?ofPick():opkCoach(b);
+// 📘 Practices by manual, in the Hockey Officiating box: the same window, at that section.
+ACT.ofManuals=()=>{ closeDrawer(); ofPick('man'); };
 
 /* ---------- shared/planner/tutorials.js ---------- */
 // 🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials opens a window listing short

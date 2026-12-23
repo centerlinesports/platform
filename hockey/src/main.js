@@ -92,6 +92,8 @@ import './quizdata.js';
 import './quiz.js';
 import './pregame.js';
 import './officials.js';
+import '../../shared/planner/planpick.js';
+import './offpick.js';
 import '../../shared/planner/tutorials.js';
 import '../../shared/planner/sidebar.js';
 import '../../shared/planner/stats.js';
