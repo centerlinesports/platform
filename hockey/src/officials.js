@@ -31,7 +31,7 @@ import { OFW, ofCanTap, ofModeNow, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, o
 import { O3, o3View } from './show3d.js';
 import { qzStart } from './quizui.js';
 import { OFP_RUN, ofPlayId, opScore } from './offprog.js';
-import { OE, oeEnd, oeFrame, oeOf, oeOn, oeStop } from './ofeyes.js';
+import { OE, oeEnd, oeFrame, oeOf, oeOn, oePlanOn, oeStop } from './ofeyes.js';
 import { sgArrows, sgKeep, signalClip } from './sigclips.js';
 import { SIGNALS, signalById, sigBy } from './signals.js';
 
@@ -138,7 +138,7 @@ for(const a of ['animPlay','animNext','animBack']){ const f=ACT[a]; ACT[a]=b=>{ 
 
 /* ---------------- 🙋 call trainer: shuffled and scored ---------------- */
 ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofMakePlan(id); ofGo(p); renderAll(); ofTrainStart(); };
-export function ofTrainStart(){ if(G.plan.ofTrain==='ofEyes') G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
+export function ofTrainStart(){ if(oePlanOn(G.plan.ofTrain)) G.settings.ofMode='eyes'; const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
   OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[],told:new Set()}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
 // The same run for another file's plan, in its own order. more: {head() -> what stands above the question, log(drill, question, ok, ms), over()}
 export function ofRun(p,more){ G.plan=p; OFQ.run={plan:p.id,order:p.drills.map(d=>d.id),i:0,right:0,total:0,miss:[],told:new Set(),...more}; closeModal(); closeDrawer(); ofPlayNow(); }
