@@ -45,7 +45,7 @@
 - A grouped toolbar (People, Gear, Running, Throw & hit, Labels): each group is one button with a menu, and it keeps the last tool you used, so one tap gets it back
 - Gear: batting tees, loose bases, an L-screen and hitting nets (turn to face home plate), a pitchback, agility ladder and hurdles
 - Text labels on the field, numbered markers (0–9), a Color tool to repaint any line or object with a tap, a Transform tool to move, rotate, scale, or fine-tune line width, and copy/paste for any item
-- Double-click or double-tap a text box to edit it right on the drawing
+- Double-click or double-tap a text box to edit it right on the drawing, or a player to open ⋯ More (roster name, number)
 - Step-by-step animation with play, pause, single step, speed control, loop, and a 〰 Lines button to hide the lines while it plays. The player who has the ball is highlighted while it plays (Glow, Ring and pass target, Pressure, Spotlight, or Off), and a setting shows all lines, only the current step's lines, or none during playback
 - Camera views for playback: flat, long side (from behind home plate) or short side
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time

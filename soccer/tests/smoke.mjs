@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { longList } from '../../shared/planner/tests/long-list.mjs';
 import { sidePanel, playsFromPractice } from '../../shared/planner/tests/side-panel.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
+import { playerMore } from '../../shared/planner/tests/player-more.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the soccer/ folder
@@ -539,6 +540,11 @@ for (const dev of DEVICES) {
     ok(/Erase everything/.test(asked), 'confirm shown: ' + asked);
     ok(await page.evaluate(() => drill.objects.length + drill.lines.length) > 0, 'Cancel keeps the drawing');
     page.removeAllListeners('dialog'); page.on('dialog', d => d.accept());
+  });
+
+  await test(D, '👆 Double-click a player opens ⋯ More, with the number to type', async () => {
+    await playerMore(page, dev.hasTouch, ok);
+    ok(page.errors.length === 0, page.errors.join('; '));
   });
 
   await test(D, '╱ Line / Free: straight by drag or two taps, freehand as before', async () => {
