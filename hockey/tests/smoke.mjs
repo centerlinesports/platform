@@ -1403,6 +1403,8 @@ for (const dev of DEVICES) {
     for (let i = 0; i < plays; i++) {
       await p.waitForSelector('#ofCall:not([hidden]) [data-act=ofAns]', { timeout: 20000 });
       const a = await p.evaluate(() => G.drill.calls[0].ans); right.push(a);
+      if (!i) { const g = await p.evaluate(() => { const b = document.querySelector('#ofCall').getBoundingClientRect(), q = document.querySelector('#ofCall .ofq b').getBoundingClientRect(), o = [...document.querySelectorAll('#ofCall .ofpick button')].map(x => [x.getBoundingClientRect(), getComputedStyle(x).backgroundColor]); return { gap: o[0][0].top - q.bottom, h: Math.min(...o.map(x => x[0].height)), inside: o.every(x => x[0].bottom <= b.bottom), colors: new Set(o.map(x => x[1])).size, n: o.length }; });
+        ok(g.gap >= 0 && g.gap < 24 && g.h >= 44 && g.inside && g.colors === g.n, 'the choices sit right under the question, each in its own color: ' + JSON.stringify(g)); }
       await p.click(`#ofCall [data-act=ofAns][data-v="${a}"]`); await p.click('#ofCall .pri');
     }
     await p.waitForFunction(n => document.body.textContent.includes(`${n} of ${n}`), plays, { timeout: 8000 });
