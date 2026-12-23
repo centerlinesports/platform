@@ -1307,13 +1307,13 @@ Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinespo
 @video tutorials/of-start
 
 ### Officiating drills
-**＋ New plan** has 31 plans: 12 for the ice and 19 for making calls. The **📚 Library** has each drill on its own. The 56 drills for the ice are in these plans:
+**＋ New plan** has 33 plans: 14 for the ice and 19 for making calls. The **📚 Library** has each drill on its own. The 61 drills for the ice are in these plans:
 
 - **Officials clinic** (8): warm-up, goal line movement, offside, face-offs, icing, no icing, the rush, and reporting a penalty
 - **Skating and teamwork** (11): stops, turns, the puck hand-off, line changes, face-off line-up and ejection
 - **Working with 2, 3 or 4 officials** (12, 10 and 10): face-offs, the rush, offside, icing, delayed penalty, goal, penalty shot and a scrum. With 2 officials there is also a delayed offside with tag-up and an intentional offside. The drills for four officials follow an older manual (2011), so check them with your supervisor.
 
-Seven practice plans follow the subjects of USA Hockey's **Basic** and **Intermediate** officials manuals. Each is about an hour, starts with the warm-up, and mixes the drills above with some of its own:
+Nine practice plans follow the subjects of USA Hockey's **Basic**, **Intermediate** and **Advanced** officials manuals. Each is about an hour, starts with the warm-up, and mixes the drills above with some of its own:
 
 - **Basic 1: skating and face-offs** (8 drills, 53 min), with **Stride and ready position**
 - **Basic 2: positioning** (8 drills, 49 min). **Getting out of the way** in it is an Intermediate drill, because that manual shows how it is done
@@ -1322,6 +1322,8 @@ Seven practice plans follow the subjects of USA Hockey's **Basic** and **Interme
 - **Intermediate 1: skating and stoppages** (8 drills, 53 min), with **V and T starts, control stop, hockey stop**
 - **Intermediate 2: lines and teamwork** (8 drills, 49 min), with **Covering the goal line for the referee**
 - **Intermediate 3: penalties and control** (7 drills, 48 min), with **Fights: on the ice, on the boards, two at once**. Walk through it slowly, holding sleeves
+- **Advanced 1: skating at game speed** (5 drills, 45 min), with **Backward starts, V and T stops**, **Crossunders and control turns** and **Interval skating**
+- **Advanced 2: reading the play** (7 drills, 52 min), with **Stay or go at the blue line** and **When to leave the goal line**
 
 **Find drills by manual.** Every drill and play has a tag for the USA Hockey officials manual that teaches it: **Basic manual**, **Intermediate manual**, **Advanced manual** or **Four-official manual**. **Rulebook** means the manuals don't cover it and it comes from the rulebook or casebook. Tap a tag in the 📚 Library to see only those.
 
