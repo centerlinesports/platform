@@ -3,7 +3,7 @@
 // The field drawing is in markup.js and the baseball-only controls are in ui.js.
 
 /* ================= sport pack: baseball ================= */
-export const APP_VERSION='2026.12.22.22';
+export const APP_VERSION='2026.12.22.24';
 // id names the saved data (IndexedDB 'baseballPlanner', localStorage 'baseballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 //

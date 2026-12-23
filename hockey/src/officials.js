@@ -78,7 +78,7 @@ G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.
 const ofNewPlan0=ACT.newPlanMenu;
 ACT.newPlanMenu=b=>{ if(!ofOn()){ ofNewPlan0(b); return; }
   openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="ofBlank"><b>Blank plan</b><span>One empty drill</span></button>
-   ${['On the ice','Make the call'].map(g=>`<div class="mlab">${g}</div>${OFFICIAL_PLANS.filter(t=>!!t.train===(g!=='On the ice')).map(t=>`<button class="btn" data-act="ofPlan" data-v="${t.id}"><b>${t.train?'🙋':ofLogo(18)} ${esc(t.name)}</b><span>${esc(t.note)} · ${ofMins(t)} min</span></button>`).join('')}`).join('')}</div>
+   ${['On the ice','By USA Hockey manual','Make the call'].map((g,k)=>`<div class="mlab">${g}</div>${OFFICIAL_PLANS.filter(t=>(t.train?2:t.manual?1:0)===k).map(t=>`<button class="btn" data-act="ofPlan" data-v="${t.id}"><b>${t.train?'🙋':ofLogo(18)} ${esc(t.name)}</b><span>${esc(t.note)} · ${ofMins(t)} min</span></button>`).join('')}`).join('')}</div>
    <p class="note">Every drill is drawn and animated. Change anything you like, or add more from the 📚 Library.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); };
 ACT.ofPlan=b=>{ closeModal(); ofGo(ofMakePlan(b.dataset.v)); renderAll(); if(G.plan.ofTrain) ofTrainStart(); };
 ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1',10,'']]}); p.officials=true; G.db.plans.push(p); closeModal(); ofGo(p); renderAll(); };
