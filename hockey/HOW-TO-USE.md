@@ -158,15 +158,15 @@ With more than 10 plans (a 📅 season counts as one), the list sorts itself int
 A starred plan or a season's practice is also under its date. On a Mac or PC, press **/** to search, **↑ ↓** to move through the list, and **Return** (Enter) to open.
 
 ### Plans
-- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies), or a **⭐ starter practice by age** (see below).
-- **⭐ Starter practices by age:** six whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (45 min stations), **U10** (60 min skills), **U12** (60 min breakouts and rushes), **U14** (75 min team play), **U16 / HS** (75 min game pace) and **Adult** (60 min drop-in). Tap one and it opens as a new plan you can rename and change.
+- **＋ New plan** opens a window with everything you can start from. Tap one and you get your own copy to change; **Blank plan** starts an empty one. **My templates** are the ones you saved, with 🗑 to delete one. **Starter practices** have a color card for each age group: 10 and under, 11 to 14, high school, and adults. **Outlines** are drill names and minutes only (60 min team practice, 45 min Mite stations, 75 min with goalies). Tap a title to fold or open it, and the window remembers. **✨ AI practice** and **📅 AI season** are at the top.
+- **⭐ Starter practices:** six whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (45 min stations), **U10** (60 min skills), **U12** (60 min breakouts and rushes), **U14** (75 min team play), **U16 / HS** (75 min game pace) and **Adult** (60 min drop-in). Tap one and it opens as a new plan you can rename and change.
 - Tap a plan in the list to open it. The newest-edited plans are at the top (until the list gets long, see below), and each one shows its date, drill count, and total minutes.
 - **✎** beside the practice's name opens its **Name**, **Date** and **Start time**.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
 - The **⋯** button beside the practice's name has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
-- **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
+- **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan window.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
 - **👥 Groups** (Attendance & groups): see [Attendance and groups](#attendance-and-groups).
 - A plan you finished in Run practice mode shows **✓ run** in the list.
@@ -1089,7 +1089,7 @@ The Change window has three one-tap buttons above the text box:
 Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
 
 ### Plan a whole practice
-**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**.
+**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ AI practice**.
 
 **Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **U16/HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length for you (45 min for U8, 60 for U10 to U12, 75 for U14 and U16) unless you tap a different one. A line under the chips says what that age's practice looks like, and the AI follows hockey's rules for it, in the spirit of USA Hockey's American Development Model:
 - **U8 (Mites):** cross-ice stations, groups rotate every 6 to 8 minutes, games and races, a cross-ice 3-on-3 to finish. No full-ice rushes or systems.
@@ -1103,7 +1103,7 @@ With an age picked, the text box is optional. Add anything else, for example *14
 
 > *60 minutes, U12, work on breakouts. 14 skaters and 2 goalies, full ice.*
 
-The app remembers your last age and length. No AI key? **＋ New plan → ⭐ Starter practices by age** gives you a drawn practice for each age, free.
+The app remembers your last age and length. No AI key? **＋ New plan → Starter practices** gives you a drawn practice for each age, free.
 
 AI plans the practice first (a warm-up, drills that build toward the focus, and a game or cooldown, with minutes that add up and coaching points for each), then draws every drill, three at a time; the window shows *Drawing the drills: 2 of 6 done*. It opens as a **new plan**, so your other plans are untouched. A bar offers **✓ Keep plan**, **Discard plan** (deletes it and goes back to the plan you were on) and **☰ Drills** to look through them. If one drill can't be drawn, it still comes with its name, minutes and coaching points, plus the setup written out in its notes: draw it yourself or try **✨ Change with AI** on it.
 
@@ -1111,7 +1111,7 @@ A plan is one AI call to plan it plus one per drill, so it costs about as much a
 
 
 ### 📅 Plan a season
-**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 Plan a season with AI**. It uses the same AI key.
+**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 AI season**. It uses the same AI key.
 
 Pick:
 - **Age group** (as in Plan a practice: the AI follows that age's rules).

@@ -62,7 +62,7 @@
 - Three print layouts: full plan, one-page practice sheet, and large-type bench card (each shows station rotations)
 - **Drill library** with tags, search, and run history, to reuse drills in any plan
 - **⭐ Starter drill pack:** 21 original drills, drawn and animated with coaching notes, tagged by skill and age (U8 to Adult), in the library under Show → ⭐ Starter pack
-- **⭐ Starter practices by age** in ＋ New plan: U8 (45 min stations), U10, U12, U14, U16/HS and Adult, built from the starter pack
+- **⭐ Starter practices** in ＋ New plan: U8 (45 min stations), U10, U12, U14, U16/HS and Adult, built from the starter pack
 - **Share a whole plan by link** (⋯ → 🔗 Share → Share plan link): the practice opens in any browser with a preview of every drill, then ▶︎ Open and play, with Keep / Remove. No file, account or server: the plan rides in the link
 - **Share a drill by link** (no file needed), and open links other coaches send
 - **🌐 Drill exchange**: copy drills other coaches shared, and share your own with every coach (no account; list in `/exchange/hockey.json`, written by the relay in `/workers/drill-exchange/`)

@@ -362,7 +362,7 @@ const G = {};
 // The court drawing is in markup.js and the volleyball-only controls are in ui.js.
 
 /* ================= sport pack: volleyball ================= */
-const APP_VERSION='2026.12.22.21';
+const APP_VERSION='2026.12.22.32';
 // id names the saved data (IndexedDB 'volleyballPlanner', localStorage 'volleyballPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 // The drawing is 24 × 13 meters, 200 units long (the length every planner uses), so M units per
@@ -3509,6 +3509,8 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.32',items:()=>[
+    '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.']},
   {v:'2026.12.22.27',only:'hockey',items:()=>[
     '🗂 Hockey Officiating: ＋ New plan is easier to find your way in. Three titles you can fold (Practices, By USA Hockey manual, Make the call), with a color card for each manual and subject.',
     '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']},
