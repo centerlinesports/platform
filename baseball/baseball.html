@@ -10496,7 +10496,7 @@ function sndPlay(name,when=0){ if(!sndOn(name)) return; const c=sndAudio(); if(!
 const sndGoalie=o=>o&&o.type==='player'&&/^(G|GK)$/.test(o.role||'');
 const sndHash=s=>[...String(s||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 // The nets a pack draws on its own (hockey's two), plus any the coach placed.
-const sndNets=()=>{ const g=SND_PACK.goals; return (G.drill.nets!==false&&(typeof g==='function'?g(G.drill):g)||[]).concat(G.drill.objects.filter(o=>o.type==='net').map(o=>({x:o.x,y:o.y,rot:o.rot||0,hw:SND_HOCKEY?3:GOAL.net.h}))); };
+const sndNets=()=>{ const g=SND_PACK.goals; return (G.drill.nets!==false&&(typeof g==='function'?g(G.drill):g)||[]).concat(G.drill.objects.filter(o=>o.type==='net').map(o=>({x:o.x,y:o.y,rot:o.rot||0,hw:GOAL.net.h}))); };
 const sndNearBoards=p=>{ const W=AI_PACK.w, H=AI_PACK.h, m=5; return p.x<m||p.y<m||p.x>W-m||p.y>H-m; };
 const sndDistSeg=(p,a,b)=>{ const dx=b.x-a.x, dy=b.y-a.y, L=dx*dx+dy*dy||1, u=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/L)); return Math.hypot(a.x+u*dx-p.x,a.y+u*dy-p.y); };
 // A pass is a saucer when another player stands across its path (not near either end).

@@ -423,6 +423,8 @@ const TOOL_GROUPS=[{id:'people',label:'People',tools:['player','coach','ref','li
   {id:'passing',label:'Pass & shoot',tools:['pass','bank','shot','onetimer','rebound','lane']},
   {id:'labels',label:'Labels',tools:['text','number']}];
 const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role',animLines:'all'};
+// The net seen from above, as in every sport's pack: 6 ft wide (h is half), 3.4 ft deep. sound.js uses it.
+const GOAL={net:{h:3,d:3.4}};
 // 🧊 3D view (shared/planner/view3d.js): the rink's shape and gear in feet. Boards 3.5 ft high with
 // glass above, rounded corners (radius 28), and the two nets on the goal lines (rot 0 = opening faces right).
 const SCENE3D={backward:tr=>tr.l.kind==='backpuck',w:200,h:85,corner:28,boards:3.5,glass:5,kick:'#f2c94c',goal:{w:6,h:4,d:3.4,color:'#c8102e'},nets:[{x:11,y:42.5,rot:0},{x:189,y:42.5,rot:180}]};
@@ -12295,7 +12297,7 @@ function sndPlay(name,when=0){ if(!sndOn(name)) return; const c=sndAudio(); if(!
 const sndGoalie=o=>o&&o.type==='player'&&/^(G|GK)$/.test(o.role||'');
 const sndHash=s=>[...String(s||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 // The nets a pack draws on its own (hockey's two), plus any the coach placed.
-const sndNets=()=>{ const g=SND_PACK.goals; return (G.drill.nets!==false&&(typeof g==='function'?g(G.drill):g)||[]).concat(G.drill.objects.filter(o=>o.type==='net').map(o=>({x:o.x,y:o.y,rot:o.rot||0,hw:SND_HOCKEY?3:GOAL.net.h}))); };
+const sndNets=()=>{ const g=SND_PACK.goals; return (G.drill.nets!==false&&(typeof g==='function'?g(G.drill):g)||[]).concat(G.drill.objects.filter(o=>o.type==='net').map(o=>({x:o.x,y:o.y,rot:o.rot||0,hw:GOAL.net.h}))); };
 const sndNearBoards=p=>{ const W=AI_PACK.w, H=AI_PACK.h, m=5; return p.x<m||p.y<m||p.x>W-m||p.y>H-m; };
 const sndDistSeg=(p,a,b)=>{ const dx=b.x-a.x, dy=b.y-a.y, L=dx*dx+dy*dy||1, u=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/L)); return Math.hypot(a.x+u*dx-p.x,a.y+u*dy-p.y); };
 // A pass is a saucer when another player stands across its path (not near either end).
