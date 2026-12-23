@@ -23,13 +23,16 @@ export const syncCodeApi=()=>{ let v=''; try{ v=localStorage.getItem('centerline
 
 const syncStrip=p=>{ const q=clone(p); delete q.rev; return q; };
 const syncHash=p=>gsHash(normPlan(syncStrip(p))); // as the engine hashes it
-export const sync=createGistSync({
-  ...SYNC,
-  collections:[
+// A pack can sync a list of its own (hockey's offprog.js): col as in the list below, get() the list, set(list) keeps the merged one.
+const syncMore=[], syncCols=[
     {kind:'p',name:'plans',time:p=>+p.updated||0,norm:normPlan,conflict:loser=>{ const c=freshIds(clone(loser)); c.name=(c.name||'Practice')+' (other device)'; return c; }},
     {kind:'l',name:'library',time:x=>Math.max(+x.saved||0,+x.lastUsed||0),norm:normLib},
-    {kind:'t',name:'templates',time:x=>+x.saved||0,norm:normTpl}],
-  local:()=>({plans:G.db.plans,library:G.db.library,templates:G.db.templates}),
+    {kind:'t',name:'templates',time:x=>+x.saved||0,norm:normTpl}];
+export function syncAdd(col,get,set){ syncCols.push(col); syncMore.push({name:col.name,get,set}); }
+export const sync=createGistSync({
+  ...SYNC,
+  collections:syncCols,
+  local:()=>({plans:G.db.plans,library:G.db.library,templates:G.db.templates,...Object.fromEntries(syncMore.map(m=>[m.name,m.get()]))}),
   clean:syncStrip,
   // Never sync a page whose saved plans didn't load (storage.js store.down).
   ready:async()=>{ if(store.down||G.drag||G.drawing) return false; await saveNow(); return true; },
@@ -52,6 +55,7 @@ export const syncVia=()=>sync.via(), syncSetupCode=(c,fresh)=>sync.setupCode(c,f
 export async function syncUseLink(text){ const v=gsParseSetup(text); if(!v){ const e=new Error('That is not a setup link. Copy it again on your other device (Settings → Data & sync → Copy setup link).'); e.code='link'; throw e; } return sync.setup(v.t,v.k); }
 
 function syncApply(d,{joined}){
+  for(const m of syncMore) m.set(d[m.name]||[]);
   const curId=G.plan&&G.plan.id, did=G.drill&&G.drill.id, curBefore=G.plan&&syncHash(G.plan);
   const old=new Map(G.db.plans.map(p=>[p.id,p]));
   const plans=d.plans.map(p=>{ const o=old.get(p.id); if(o&&syncHash(o)===gsHash(p)) return o; const n=normPlan(clone(p)); if(o&&o.rev) n.rev=o.rev; return n; });

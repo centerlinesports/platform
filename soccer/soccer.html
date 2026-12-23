@@ -2271,7 +2271,8 @@ async function shareOrDownload(blob,name,mime){
 }
 const FILE_VERSION=2;
 function exportPlans(plans,name,all){ const data={app:APP_NAME,version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
-  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); if(G.settings.lines) data.lines=clone(G.settings.lines); }
+  if(all){ data.templates=clone(G.db.templates||[]); data.library=clone(G.db.library||[]); data.roster=clone(G.settings.roster||{A:[],B:[]}); if(G.settings.lines) data.lines=clone(G.settings.lines);
+    for(const f of G.hooks.backup||[]) f(data); } // a pack's own lists (hockey's offprog.js)
   return shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name,'application/json'); }
 // File format upgrades, one step per format change: FILE_STEPS[n] turns a format-n file into
 // format n+1. When the file layout changes, bump FILE_VERSION and add the step here; never edit an
@@ -2286,7 +2287,7 @@ function readFileData(data){ // accepts every file format this app has written
   const from=Array.isArray(data)?1:Math.max(1,Math.floor(+data.version)||1); let v=from;
   while(v<FILE_VERSION){ data=FILE_STEPS[v](data); v++; }
   const plans=Array.isArray(data.plans)?data.plans.filter(p=>p&&typeof p==='object'):[];
-  return {version:from,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster&&typeof data.roster==='object'?data.roster:null,lines:data.lines&&typeof data.lines==='object'?data.lines:null}; }
+  return {version:from,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster&&typeof data.roster==='object'?data.roster:null,lines:data.lines&&typeof data.lines==='object'?data.lines:null,raw:data}; }
 G.chooseRes=null;
 function choose(title,body,buttons,extra=''){ return new Promise(res=>{ G.chooseRes=res;
   openModal(`<h3>${title}</h3>${body}${extra}<div class="row">${buttons.map(([v,l,pri])=>`<button class="btn ${pri?'pri':''}" data-choose="${v}">${l}</button>`).join('')}</div>`); }); }
@@ -2316,6 +2317,7 @@ $('#fileIn').addEventListener('change',async e=>{
   for(const raw of file.templates||[]){ const t=normTpl(clone(raw)); if(t&&!G.db.templates.some(x=>x.id===t.id)){ G.db.templates.push(t); libN++; } }
   let rosterMsg=''; const r=file.roster; if(r&&((r.A||[]).length||(r.B||[]).length)){ const mine=G.settings.roster||{A:[],B:[]};
     if(!(mine.A||[]).length&&!(mine.B||[]).length){ G.settings.roster={A:r.A||[],B:r.B||[]}; if(file.lines) G.settings.lines=file.lines; saveSettings(); rosterMsg=', roster added'; } }
+  for(const f of G.hooks.restore||[]){ const m=f(file.raw); if(m) rosterMsg+=', '+m; }
   if(first){ G.plan=first; G.drill=first.drills[0]; } else if(!G.db.plans.includes(G.plan)){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; }
   else G.drill=G.plan.drills.find(d=>d.id===G.drill.id)||G.plan.drills[0];
   clearHistory(); resetEditor(); saveNow(); renderAll();
@@ -3250,7 +3252,8 @@ const backupDays=()=>{ const v=G.settings&&G.settings.backupEvery; return BACKUP
 // Due when plans changed since the last backup and the interval has passed (counted from the first open on a new device).
 function backupDue(force){ if(!G.db) return false; const now=Date.now(), last=G.db.lastBackup||0, days=backupDays(); if(!days||(!force&&now<(G.db.snooze||0))) return false;
   const edited=G.db.plans.some(p=>(p.updated||0)>Math.max(last,(G.db.created||0)+60000));
-  return edited&&now-Math.max(last,G.db.created||now)>days*DAY; }
+  const more=(G.hooks.edited||[]).some(f=>f()>last); // a pack's own lists
+  return (edited||more)&&now-Math.max(last,G.db.created||now)>days*DAY; }
 function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DAY); return d<1?'today':d===1?'yesterday':d+' days ago'; }
 G.updateReady=false; G.updateLater=false;
 /* New-version popup: the service worker has already saved the new copy, so
@@ -3592,6 +3595,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.33',only:'hockey',items:()=>[
+    '📈 Hockey Officiating: My progress shows your score in each subject, from both quizzes and the plays you call, and starts a run of just the ones you missed.',
+    '📓 Hockey Officiating: the Game log keeps each game you work, with your partners, what went well and what to work on. Both go into backups and Sync.']},
   {v:'2026.12.22.32',only:'hockey',items:()=>[
     '🔤 Hockey Officiating quizzes have lettered choices. The rulebook quiz and the signals quiz show A, B, C and D, one to a line, and the answer names the letter.',
     '📝 Test mode: answer all ten first, then see your score, the answers and the reasons. Switch it on at the top of 📖 Rulebook quiz, or tap Test me in ✋ Signals.',
@@ -5501,13 +5507,16 @@ const syncCodeApi=()=>{ let v=''; try{ v=localStorage.getItem('centerlineSyncApi
 
 const syncStrip=p=>{ const q=clone(p); delete q.rev; return q; };
 const syncHash=p=>gsHash(normPlan(syncStrip(p))); // as the engine hashes it
-const sync=createGistSync({
-  ...SYNC,
-  collections:[
+// A pack can sync a list of its own (hockey's offprog.js): col as in the list below, get() the list, set(list) keeps the merged one.
+const syncMore=[], syncCols=[
     {kind:'p',name:'plans',time:p=>+p.updated||0,norm:normPlan,conflict:loser=>{ const c=freshIds(clone(loser)); c.name=(c.name||'Practice')+' (other device)'; return c; }},
     {kind:'l',name:'library',time:x=>Math.max(+x.saved||0,+x.lastUsed||0),norm:normLib},
-    {kind:'t',name:'templates',time:x=>+x.saved||0,norm:normTpl}],
-  local:()=>({plans:G.db.plans,library:G.db.library,templates:G.db.templates}),
+    {kind:'t',name:'templates',time:x=>+x.saved||0,norm:normTpl}];
+function syncAdd(col,get,set){ syncCols.push(col); syncMore.push({name:col.name,get,set}); }
+const sync=createGistSync({
+  ...SYNC,
+  collections:syncCols,
+  local:()=>({plans:G.db.plans,library:G.db.library,templates:G.db.templates,...Object.fromEntries(syncMore.map(m=>[m.name,m.get()]))}),
   clean:syncStrip,
   // Never sync a page whose saved plans didn't load (storage.js store.down).
   ready:async()=>{ if(store.down||G.drag||G.drawing) return false; await saveNow(); return true; },
@@ -5530,6 +5539,7 @@ const syncVia=()=>sync.via(), syncSetupCode=(c,fresh)=>sync.setupCode(c,fresh), 
 async function syncUseLink(text){ const v=gsParseSetup(text); if(!v){ const e=new Error('That is not a setup link. Copy it again on your other device (Settings → Data & sync → Copy setup link).'); e.code='link'; throw e; } return sync.setup(v.t,v.k); }
 
 function syncApply(d,{joined}){
+  for(const m of syncMore) m.set(d[m.name]||[]);
   const curId=G.plan&&G.plan.id, did=G.drill&&G.drill.id, curBefore=G.plan&&syncHash(G.plan);
   const old=new Map(G.db.plans.map(p=>[p.id,p]));
   const plans=d.plans.map(p=>{ const o=old.get(p.id); if(o&&syncHash(o)===gsHash(p)) return o; const n=normPlan(clone(p)); if(o&&o.rev) n.rev=o.rev; return n; });

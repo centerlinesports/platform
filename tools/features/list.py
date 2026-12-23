@@ -160,6 +160,8 @@ cats=[
 ('Add your own call','Stop one of your own drills and ask a question.',''),
 ('Release signal','After an end-zone faceoff the linesman signals that the blue line is covered. Drills you draw get it too.',''),
 ('Drills by manual','Tags for the USA Hockey basic, intermediate, advanced and four-official manuals.',''),
+('My progress','Your score in each subject, from the quizzes and the plays you call, with a run of just the ones you missed.',''),
+('Game log','Date, level, partners, what went well and what to work on after each game, with your season’s count as referee and linesman.',''),
 ('Checklists for before and after the game','Your bag, partners, ice, nets and equipment, then the handshake line, scoresheet and game report.',''),
 ('Referee and linesman icons','Drawn officials on the flat rink, with orange armbands on the referee. In the hockey planner too.',''),
 ]),

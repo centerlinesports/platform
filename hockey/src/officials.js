@@ -30,6 +30,7 @@ import { STARTER_PACK } from './samples.js';
 import { OFW, ofCanTap, ofDrawSpots, ofModeH, ofPrime, ofShowFrame, ofShowOn, ofShowStop, ofStopAt, ofTap } from './showcall.js';
 import { O3, o3View } from './show3d.js';
 import { qzStart } from './quizui.js';
+import { OFP_RUN, ofPlayId, opScore } from './offprog.js';
 import { sgArrows, sgKeep, signalClip } from './sigclips.js';
 import { SIGNALS, signalById, sigBy } from './signals.js';
 
@@ -39,7 +40,7 @@ export const ofOn=()=>OF_PAGE;
 const ofShuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const ofAll=[...OFFICIAL_DRILLS,...CALL_DRILLS];
 export const ofMins=t=>t.drills.reduce((n,k)=>n+ofAll.find(e=>e.id===k).drill.minutes,0);
-function ofMakePlan(id){ const t=OFFICIAL_PLANS.find(x=>x.id===id); if(!t) return null;
+function ofMakePlan(id,t=OFFICIAL_PLANS.find(x=>x.id===id)){ if(!t) return null;
   const p=tplToPlan({name:t.name,drills:t.drills.map(k=>ofAll.find(e=>e.id===k).drill)}); p.officials=true; if(t.train) p.ofTrain=id;
   p.drills.forEach(d=>{ const map={}; d.objects.forEach(o=>{ const k=o.id; o.id=uid(); map[k]=o.id; }); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; }); });
   G.db.plans.push(p); return p; }
@@ -83,7 +84,7 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="pgOpen" data-v="post">☑ After the game</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
+  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn" data-act="glOpen">📓 Game log</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="pgOpen" data-v="post">☑ After the game</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=ofModeH();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -92,7 +93,7 @@ G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
 /* ---------------- 🙋 make the call: playing ---------------- */
 // calls: [{after, q, opts, ans, why, sig}]; anything else in a saved or imported drill is ignored.
 export const callsOf=d=>(Array.isArray(d&&d.calls)?d.calls:[]).filter(c=>c&&Array.isArray(c.opts)&&c.opts.length>1&&+c.after>=1&&c.opts[+c.ans]!=null);
-const OFQ={done:new Set(),cur:null,t0:0,run:null}; window.OFQ=OFQ; // test hook
+export const OFQ={done:new Set(),cur:null,t0:0,run:null}; window.OFQ=OFQ; // test hook
 const ofBox=document.createElement('div'); ofBox.id='ofCall'; ofBox.hidden=true; ofBox.setAttribute('role','group'); ofBox.setAttribute('aria-live','polite'); ofBox.setAttribute('aria-label','Make the call'); stage.after(ofBox); // under the rink, so it never covers an official.
 // On an upright phone or iPad the rink stands on end and shrinking the stage would turn it, so there the
 // card lies over the bottom (the end the play came from).
@@ -120,12 +121,12 @@ function ofAsk(i){ const c=callsOf(G.drill)[i]; if(!c) return; OFQ.cur={i,c,id:G
 ACT.ofAns=b=>{ const q=OFQ.cur; if(q) ofAnswer(+b.dataset.v===+q.c.ans); };
 ACT.ofList=()=>{ const q=OFQ.cur; if(!q) return; const t=OFQ.t0; ofTap(null); OFQ.list=true; ofAsk(q.i); OFQ.t0=t; };
 function ofNextH(c){ const R=OFQ.run, inRun=R&&R.plan===G.plan.id, more=callsOf(G.drill).some((x,j)=>x.after===c.after&&!OFQ.done.has(G.drill.id+j)), last=c.after>=(G.A?G.A.steps.length:0)||c.show==='pen'||(ofShowOn()&&(c.show==='ice'||c.act)); const n=!ofShowOn()&&more?['ofMore','Next question ▸']:inRun?['ofNext',R.i<R.order.length-1?'Next play ▸':ofShowOn()?'Finish ▸':'See my score ▸']:last?['ofDone','Done']:['ofGoOn','Watch the rest ▸']; return `<button class="pri" data-act="${n[0]}">${n[1]}</button>`; }
-function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
+function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c=q.c, s=((performance.now()-OFQ.t0)/1000).toFixed(1); q.pick=1; OFQ.done.add(q.id+q.i); if(OFQ.again!==q.id+q.i&&!G.plan.mix) opScore({mode:'play',id:ofPlayId(c),ok}); OFQ.again=null; /* an answer given again right after seeing it does not count, and Mixed game (plan.mix) reports its own */ if(c.spot) ofDrawSpots(c.spot,ok?null:dot); if(c.stop) sndPlay('refTweet');
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun){ R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); }
   const line=(G.drill.tags||[]).some(t=>/^(Icing|Offside|Blue line)$/.test(t)), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
   ofBox.innerHTML=`<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${ok?'ok':'no'}">${ok?'✓ Right':'✗ Not this time'}: ${esc(c.opts[c.ans])}</b><p>${esc(c.why||'')}</p><small>You called it in ${s} s${inRun?` · ${R.right} of ${R.total} right`:''}</small></div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${ofNextH(c)}</div>`; }
 ACT.ofMode=b=>{ const v=b.dataset.v; if((v==='show')===ofShowOn()) return; G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
-ACT.ofAgain=()=>{ ofClose(); animReset(); animPlay(); };
+ACT.ofAgain=()=>{ const q=OFQ.cur; OFQ.again=q&&q.id+q.i; ofClose(); animReset(); animPlay(); };
 ACT.ofGoOn=()=>{ ofClose(); animPlay(); };
 ACT.ofDone=()=>{ if(OF_PAGE) animReset(); else ofClose(); };
 ACT.ofMore=()=>{ const q=OFQ.cur; if(!q) return; const cs=callsOf(G.drill), j=cs.findIndex((x,k)=>x.after===q.c.after&&!OFQ.done.has(q.id+k)); if(j<0) ofClose(); else ofAsk(j); };
@@ -137,13 +138,16 @@ ACT.ofTrain=b=>{ const id=b.dataset.v, p=G.db.plans.find(x=>x.ofTrain===id)||ofM
 export function ofTrainStart(){ const ds=G.plan.drills.filter(d=>callsOf(d).length); if(!ds.length){ toast('No calls in this plan yet'); return; }
   OFQ.run={plan:G.plan.id,order:ofShuffle(ds.map(d=>d.id)),i:0,right:0,total:0,miss:[]}; closeModal(); closeDrawer(); ofPrime(); ofPlayNow(); }
 function ofPlayNow(){ const R=OFQ.run, d=G.plan.drills.find(x=>x.id===R.order[R.i]); if(!d){ OFQ.run=null; return; }
-  ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
+  OFQ.again=null; ofClose(); animReset(true); callsOf(d).forEach((c,i)=>OFQ.done.delete(d.id+i)); G.drill=d; resetEditor(); renderAll(); animPlay(); }
 ACT.ofNext=()=>{ const R=OFQ.run; if(!R) return; if(R.i<R.order.length-1){ R.i++; ofPrime(); ofPlayNow(); return; }
   if(ofShowOn()){ ofClose(); OFQ.run=null; openModal(`<h3>👁 That was all ${R.order.length}</h3><p style="margin:4px 0 8px">Now make the calls yourself.</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart" data-v="ask">🙋 Make the call</button></div>`); return; }
   ofClose(); const miss=G.plan.drills.filter(d=>R.miss.includes(d.id)), perfect=R.right===R.total;
-  openModal(`<h3>🙋 ${R.right} of ${R.total} right</h3><p style="margin:4px 0 8px">${perfect?'Every call right.':'Look at these again:'}</p>${miss.length?`<div class="plist">${miss.map(d=>`<button class="btn" data-act="ofMissed" data-id="${d.id}"><b>${esc(d.name)}</b><span>${esc(callsOf(d)[0].q)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="ofRestart">Shuffle and go again</button></div>`); OFQ.run=null; };
+  openModal(`<h3>🙋 ${R.right} of ${R.total} right</h3><p style="margin:4px 0 8px">${perfect?'Every call right.':'Look at these again:'}</p>${miss.length?`<div class="plist">${miss.map(d=>`<button class="btn" data-act="ofMissed" data-id="${d.id}"><b>${esc(d.name)}</b><span>${esc(callsOf(d)[0].q)}</span></button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn pri" data-act="ofRestart">Shuffle and go again</button></div>`); OFQ.run=null; };
+// 📈 My progress starts a run with just the plays to practice, in one plan that is used again each time.
+OFP_RUN.play=(ids,name)=>{ const old=G.db.plans.find(x=>x.ofTrain==='ofMine'), p=ofMakePlan('ofMine',{name:'Practice: '+name,drills:ids,train:true}); if(old){ G.db.plans=G.db.plans.filter(x=>x!==p); old.name=p.name; old.drills=p.drills; old.updated=Date.now(); }
+  if(ofShowOn()){ G.settings.ofMode='ask'; saveSettings(); } ofGo(old||p); renderAll(); ofTrainStart(); };
 ACT.ofRestart=b=>{ if(b&&b.dataset.v==='ask'){ G.settings.ofMode='ask'; saveSettings(); } ofTrainStart(); };
-ACT.ofMissed=b=>{ closeModal(); const d=G.plan.drills.find(x=>x.id===b.dataset.id); if(!d) return; G.drill=d; resetEditor(); renderAll(); animPlay(); };
+ACT.ofMissed=b=>{ OFQ.again=null; closeModal(); const d=G.plan.drills.find(x=>x.id===b.dataset.id); if(!d) return; G.drill=d; resetEditor(); renderAll(); animPlay(); };
 
 /* ---------------- 🙋 make the call: adding one to a drill ---------------- */
 function ofRenderCalls(){ let box=$('#ofCallBox'); const cap=$('#capBox'); if(!cap) return; if(!box){ box=document.createElement('div'); box.id='ofCallBox'; cap.after(box); }
@@ -169,8 +173,10 @@ ACT.sgArrows=b=>{ G.settings.sigArrows=!sgArrows(); saveSettings(); b.outerHTML=
 ACT.ofSignals=()=>{ closeDrawer(); openModal(`<div class="shead" style="margin-bottom:6px"><h3>✋ Signals</h3><button class="btn" data-act="closeModal">Close</button></div><div class="row" style="justify-content:flex-start;margin:0 0 4px"><button class="btn pri" data-act="sgQuiz">🙋 Quiz me</button><button class="btn" data-act="sgQuiz" data-v="test">📝 Test me</button>${sgArrowsH()}</div><p class="note" style="margin:2px 0 0">Tap a signal to pause it.</p>
   ${['Lines','Penalties'].map(c=>`<div class="mlab" style="margin-top:8px">${c==='Lines'?'Play and lines':c}</div><div class="sgg">${SIGNALS.filter(s=>s.cat===c).map(s=>`<div class="sgc">${signalClip(s)}<b>${esc(s.name)}</b><small>${esc(s.how)}</small></div>`).join('')}</div>`).join('')}`); modal.querySelector('.mcard').classList.add('wide'); };
 // The quiz: ten signals, as practice or as a test (quizui.js).
-ACT.sgQuiz=b=>{ const test=b.dataset.v==='test'; qzStart({icon:'✋',test,tools:sgArrowsH,qs:ofShuffle(SIGNALS).slice(0,10).map(s=>({item:s,text:'Which signal is this?',pic:signalClip(s,'Which signal is this?'),thumb:signalClip(s),right:s.name,wrong:ofShuffle(SIGNALS.filter(x=>x!==s)).slice(0,3).map(x=>x.name),why:s.how})),
-  over:()=>`<button class="btn" data-act="ofSignals">See all signals</button><button class="btn pri" data-act="sgQuiz" data-v="${test?'test':''}">Go again</button>`}); };
+function sgStart(test,list){ qzStart({icon:'✋',test,tools:sgArrowsH,answered:(s,ok)=>opScore({mode:'signal',id:s.id,ok}),qs:list.map(s=>({item:s,text:'Which signal is this?',pic:signalClip(s,'Which signal is this?'),thumb:signalClip(s),right:s.name,wrong:ofShuffle(SIGNALS.filter(x=>x!==s)).slice(0,3).map(x=>x.name),why:s.how})),
+  over:()=>`<button class="btn" data-act="ofSignals">See all signals</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn pri" data-act="sgQuiz" data-v="${test?'test':''}">Go again</button>`}); }
+ACT.sgQuiz=b=>sgStart(b.dataset.v==='test',ofShuffle(SIGNALS).slice(0,10));
+OFP_RUN.signal=ss=>{ closeDrawer(); sgStart(false,ofShuffle(ss)); };
 
 /* ---------------- start ---------------- */
 if(OF_PAGE){ G.linkQ='?officials'; G.tutFile='officials.json'; setTimeout(sgKeep,5000); const s=$('#splash .sub'); if(s) s.textContent='Hockey Officiating'; } // shared links open this page too

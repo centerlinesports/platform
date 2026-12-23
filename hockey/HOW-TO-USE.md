@@ -1297,7 +1297,7 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **📖 Rulebook quiz**, **☑ Pre-game checklist**, **☑ After the game** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **📖 Rulebook quiz**, **📈 My progress**, **📓 Game log**, **☑ Pre-game checklist**, **☑ After the game** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
@@ -1398,7 +1398,27 @@ After an end-zone face-off, the linesman who dropped the puck pauses to read the
 - **On a keyboard** (Mac, or iPad with a keyboard), press **A**, **B**, **C** or **D** to choose and **Return** to go on.
 
 ### Before and after the game
-**☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. **☑ After the game** is the same kind of list for the end: the handshake line, getting both teams off the ice, the scoresheet, the game report if you need one, and your room. Your ticks stay on this device until you tap **↺ Start over**.
+**☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. **☑ After the game** is the same kind of list for the end: the handshake line, getting both teams off the ice, the scoresheet, the game report if you need one, and your room. At the end of that one, **📓 Log this game** opens your game log. Your ticks stay on this device until you tap **↺ Start over**.
+
+### My progress
+**📈 My progress**, in the box at the top of the plans list, adds up your answers from the rulebook quiz, the signals quiz and the plays that stop for a call, by subject, such as icing, delayed offside, face-off spots and penalty shots.
+
+- **Work on these** lists up to three subjects you miss most, each with a button like **Practice these 5 plays**. It starts with the ones you missed, then adds ones you haven't tried.
+- **Tap any subject** to see your score, the questions you missed last time with the answers, and practice buttons.
+- Your **latest answer** to each question counts, so practicing the ones you missed raises your score. **On the first try** shows where you started.
+- After **Watch again** on a play, your second answer doesn't count, because you have just seen the right one.
+- Questions you wrote yourself are not counted.
+- **↺ Start over** clears your answers.
+
+### Game log
+**📓 Game log** is for the two minutes after a game. Tap **＋ Log a game** and fill in what you like: the date, the level, referee or linesman, how many officials, your partners, the teams or rink, what went well and what to work on.
+
+- **How did it go?** has five quick ratings: skating and positioning, judgment, signals and whistle, working with your partners, and coaches and players. When the same one needs work in several games, the log says so at the top.
+- **Practice in the app** links a game to up to three subjects. They move up under **Work on these** in 📈 My progress.
+- Tap a game to change or delete it. What you type is kept if you close the window before saving.
+- Games are listed by season (August to July), with how many you worked as referee and as linesman.
+
+Both stay on your device. They go along in **⋯ → Backup & import → Export all plans**, and to your other devices if Sync is on. They are never in links you share.
 
 ### Where the rules come from
 Calls and signals are checked against the **2025-29 USA Hockey** playing rules and casebook, for youth, girls, high school and adult hockey. Where officials stand and skate is not in the rulebook: that follows USA Hockey's officials manuals. Junior, NHL, NCAA, IIHF and Hockey Canada rules differ. Center Line Sports is not affiliated with USA Hockey; if this app and the current rulebook disagree, the rulebook is right.
