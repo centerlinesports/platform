@@ -1,5 +1,5 @@
 import { start, openDrawer } from './_common.mjs';
-import { officials, openBar, play } from './_officials.mjs';
+import { officials, openBar, play, showPlan } from './_officials.mjs';
 export default {
   ...officials, id: 'of-start', order: 1,
   title: 'Get started with officiating',
@@ -19,11 +19,12 @@ export default {
     if (t.phone && await t.js(() => document.querySelector('#drawer').classList.contains('open'))) await (await import('./_common.mjs')).closeDrawer(t);
     await t.say('On the ice, a referee has orange armbands and an R. A linesman has an L. Tap Play to watch where they skate.');
     await play(t);
-    await t.say('For more, go back to All plans and tap plus New plan. It has ready-made plans. The first ones are drills for the ice.');
+    await t.say('For more, go back to All plans and tap plus New plan. There are more than thirty ready-made plans. Practices are drills for the ice, and By USA Hockey manual has the ones that follow USA Hockey’s manuals.');
     await openBar(t);
     await t.tap('#drawer [data-act=newPlanMenu]', { after: 1 });
     await t.hold(0.8);
     await t.say('The rest are plays to call: icing, face-off spots, goals, penalties, and more.');
+    await showPlan(t, 'ofIcing');
     await t.scrollTo('#modal [data-v=ofIcing]', 1.2);
     await t.hold(1.2);
     await t.tap('#modal [data-act=closeModal]', { after: 0.4 });
