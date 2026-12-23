@@ -5501,7 +5501,8 @@ function syncApply(d,{joined}){
   if(!plans.length) return;
   G.db.plans=plans; G.db.library=d.library.map(x=>normLib(clone(x))).filter(Boolean); G.db.templates=d.templates.map(x=>normTpl(clone(x))).filter(Boolean);
   const np=G.db.plans.find(p=>p.id===curId);
-  if(!np){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; clearHistory(); resetEditor(); if(!joined) toast('The plan you had open was deleted on another device'); }
+  if(!np&&!old.has(curId)); // a plan that is never saved (hockey's mixed game): leave it open
+  else if(!np){ G.plan=G.db.plans[0]; G.drill=G.plan.drills[0]; clearHistory(); resetEditor(); if(!joined) toast('The plan you had open was deleted on another device'); }
   else if(np!==G.plan||syncHash(np)!==curBefore){ G.plan=np; G.drill=np.drills.find(x=>x.id===did)||np.drills[0]; clearHistory(); resetEditor(); }
   saveNow(); renderAll();
 }

@@ -1296,7 +1296,7 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **✋ Signals**, **📖 Rulebook quiz**, **☑ Pre-game checklist** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
+- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **🎲 Mixed game**, **🗣 Tough moments**, **⏱ Penalty clock**, **✋ Signals**, **📖 Rulebook quiz**, **☑ Pre-game checklist** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
@@ -1395,6 +1395,26 @@ After an end-zone face-off, the linesman who dropped the puck pauses to read the
 - **🙋 Practice** tells you after each answer: the right one turns green with a ✓, a wrong pick turns red with a ✗, and the line below gives the letter, the reason and the rule number. The ones you missed come back at the end.
 - **📝 Test** says nothing until the end. You can change your answer until you tap **Next**. Then you get your score, with your answer, the right answer and the reason for all ten. Good practice before a certification test. The planner remembers which way you picked.
 - **On a keyboard** (Mac, or iPad with a keyboard), press **A**, **B**, **C** or **D** to choose and **Return** to go on.
+
+### Mixed game
+**🎲 Mixed game** gives you every kind of call in random order, like a real period, so you can't tell that icing is coming.
+
+- Pick **Last five minutes** (8 plays) or **A full period** (15 plays). The next screen says if it is a **high school** or a **12U** game, because icing, offside and body checking differ. Tap **Drop the puck**.
+- Every play has a time on the game clock and stops for your call. The plays are only called Play 1, Play 2 and so on until the end.
+- At the end you see your score by subject, how fast you called, and the plays you missed. Tap one to watch it again, then **Done** to get back to your score. After a full period you can go on with the next one.
+- **End game** stops early and scores what you have called so far. Your own plan is open again afterwards, and nothing is added to it. Your best score stays on this device.
+
+### Tough moments
+**🗣 Tough moments** is about people: an upset coach, a captain with a question, shoving after the whistle, a parent at the glass. There are 33 situations in four groups, and some go on for two or three questions. Pick what you would say or do. Each answer says why, and a wrong one also says what goes wrong with it.
+
+The answers follow USA Hockey's officials manuals, the rulebook and the Zero Tolerance policy, in our own words. Real moments can have more than one good answer, and your league may have its own steps.
+
+### Penalty clock
+**⏱ Penalty clock** shows a scoreboard with both penalty boxes. The clock runs, penalties go up, and it stops with a question: who sits, who comes out, and when? After your answer the clock goes on and shows it. **↺ Show it again** plays it once more.
+
+There are 39 questions in five groups: goals and the box, both teams at one whistle, three in the box, a goal with the arm up, and who sits. They use 20-minute periods.
+
+Tough moments and Penalty clock ask about ten questions at a time, with lettered choices like the rulebook quiz.
 
 ### Pre-game checklist
 **☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. Your ticks stay on this device until you tap **↺ Start over**.
