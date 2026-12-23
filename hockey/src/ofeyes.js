@@ -37,10 +37,10 @@ export const oeOf=d=>d&&d.eyes&&typeof d.eyes==='object'&&G.drill.objects.some(o
 export const oeOn=()=>G.settings.ofMode==='eyes'&&!!oeOf(G.drill)&&!!window.WebGLRenderingContext;
 export const OE={s:null}; window.OE=OE; // test hook
 const OE_CLOCK=[5,3,2], oeLimit=()=>OE_CLOCK.includes(+G.settings.ofEyeT)?+G.settings.ofEyeT:3;
-const oeMe=()=>G.drill.objects.find(o=>(o.type==='ref'||o.type==='linesman')&&o.tag===G.drill.eyes.as);
+export const oeMe=()=>G.drill.objects.find(o=>(o.type==='ref'||o.type==='linesman')&&o.tag===G.drill.eyes.as);
 const oeTitle=o=>o.type==='ref'?'the referee':'Linesman '+o.tag.slice(1);
 const oeBar=()=>{ let b=document.getElementById('oeClock'); if(!b){ b=document.createElement('div'); b.id='oeClock'; b.innerHTML='<i></i><b></b>'; b.setAttribute('aria-hidden','true'); stage.append(b); } return b; };
-function oeKey(E,steps){ const x=E.k==='line'?126.4:E.k&&+E.k.x; if(x){ const w=ofWhen(steps,x); if(w) return w; } if(E.k==='shot'){ const l=G.drill.lines.find(l=>l.kind==='shot'), si=l?l.step-1:0; return [si,.27*steps[si].tracks.find(t=>t.l===l).move+.03]; } const [st,f]=Array.isArray(E.k)?E.k:[steps.length,1]; return [st-1,steps[st-1].dur*f]; }
+export function oeKey(E,steps){ const x=E.k==='line'?126.4:E.k&&+E.k.x; if(x){ const w=ofWhen(steps,x); if(w) return w; } if(E.k==='shot'){ const l=G.drill.lines.find(l=>l.kind==='shot'), si=l?l.step-1:0; return [si,.27*steps[si].tracks.find(t=>t.l===l).move+.03]; } const [st,f]=Array.isArray(E.k)?E.k:[steps.length,1]; return [st-1,steps[st-1].dur*f]; }
 
 // The whistle is part of these plays, so it is heard even where the planner's drill sounds are off (they start off). 🔊 on the card turns it off.
 const oeLoud=()=>G.settings.eyeSnd!==false;
@@ -75,7 +75,7 @@ function oeCam(s){ oeNaked(true); const e=V3.objs.get(s.me.id); if(!e) return; c
   V3.cam.position.set(X,eye,Z); V3.cam.lookAt(X+Math.cos(a)*40,eye+Math.tan(pitch)*40,Z+Math.sin(a)*40); V3.dirty=true; if(F) V3.moving=true; }
 
 /* ---------------- falls and sticks ---------------- */
-function oeWho(k){ return G.drill.objects.find(o=>o.type==='player'&&o.team===k[0]&&(k[1]==='G'?o.role==='G':o.role!=='G'&&String(o.num)===k.slice(1))); }
+export function oeWho(k){ return G.drill.objects.find(o=>o.type==='player'&&o.team===k[0]&&(k[1]==='G'?o.role==='G':o.role!=='G'&&String(o.num)===k.slice(1))); }
 const oeSince=(A,f)=>{ let t=A.t-f.at*A.steps[f.step-1].dur; for(let i=f.step-1;i<A.si;i++) t+=A.steps[i].dur; return A.si<f.step-1?-1:t; }; // seconds since that moment
 function oeUp(e){ e.oeFell=false; e.root.position.y=e.oeY||0; e.root.rotation.z=0; e.root.rotation.x=0; }
 function oeFall(e,t){ const k=Math.max(0,Math.min(1,t/.42)), z=k*k*(3-2*k); if(e.oeY===undefined) e.oeY=e.root.position.y; if(k<=0){ if(e.oeFell) oeUp(e); return; } e.oeFell=true; e.root.rotation.z-=1.32*z; e.root.rotation.x+=.25*z; e.root.position.y=e.oeY+.55*z; V3.moving=true; }
@@ -88,7 +88,7 @@ function oeStick(e,t,keys){ const end=keys[keys.length-1]; if(!e.stick||!e.arms|
 
 /* ---------------- the clock ---------------- */
 const oePast=(A,k)=>A.si>k[0]||A.si===k[0]&&A.t>=k[1]-1e-6;
-function oeWatch(s){ const A=s.A; if(oeRead(s)){ if(s.st==='play'&&oePast(A,s.key)) oeLine(s); else if(s.st==='on'&&oePast(A,s.last)&&A.playing){ animPause(); s.tm=setTimeout(()=>{ if(OE.s===s&&s.st==='on') oeAbove(s); },V3.manual?0:900); } return; } if(!s.hot&&oePast(A,s.key)) s.hot=sgNow(); if(oePast(A,s.last)&&A.playing) animPause(); }
+export function oeWatch(s){ const A=s.A; if(oeRead(s)){ if(s.st==='play'&&oePast(A,s.key)) oeLine(s); else if(s.st==='on'&&oePast(A,s.last)&&A.playing){ animPause(); s.tm=setTimeout(()=>{ if(OE.s===s&&s.st==='on') oeAbove(s); },V3.manual?0:900); } return; } if(!s.hot&&oePast(A,s.key)) s.hot=sgNow(); if(oePast(A,s.last)&&A.playing) animPause(); }
 export function oeStep(){ const s=OE.s; if(!s) return; if(s.rep) oeReplay(s); if(s.st==='above'&&s.E.tilt) for(const e of V3.objs.values()) if(e.ring&&e.ring.visible){ e.ring.visible=false; V3.dirty=true; } // the ring would cover the goal line
   const b=oeBar(), on=s.st==='play'&&s.hot!=null; b.hidden=!on; if(!on) return; const lim=oeLimit(), left=lim-(sgNow()-s.hot); if(left<=0){ oeAnswer(null); return; }
   b.firstChild.style.transform=`scaleX(${left/lim})`; b.classList.toggle('low',left<lim*.4); b.lastChild.textContent=Math.ceil(left); }
