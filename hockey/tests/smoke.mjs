@@ -1726,6 +1726,39 @@ for (const dev of DEVICES) {
     await ctx.close();
   });
 
+  await test(D, '📚 Play pack: every play runs and stays onside, sets by age, a coach\'s own plays stay as they are', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    const p = await openApp(ctx);
+    const info = await p.evaluate(() => { const bad = [], keep = G.drill;
+      for (const e of [...PLAYBOOK.pack, ...PLAYBOOK.samples().map(d => ({ id: d.name, drill: d }))]) { G.drill = clone(e.drill); const steps = buildTimeline(), puck = G.drill.objects.find(o => o.type === 'puck'); let was = null;
+        for (const [i, st] of steps.entries()) { for (const t of st.tracks) if (!t.actor) bad.push(`${e.id} step ${i + 1} ${t.l.kind}: nothing to move`);
+          // Offside: when the puck crosses a blue line, no attacker is over it already.
+          for (let t = 0; t <= st.dur; t += .1) { G.A = { steps, si: i, t }; computeFrame(); const pos = G.frame.pos, x = pos[puck.id].x;
+            for (const [line, dir, team] of [[125.5, 1, 'A'], [74.5, -1, 'B']]) if (was !== null && (was - line) * dir <= 0 && (x - line) * dir > 0) for (const o of G.drill.objects) if (o.type === 'player' && o.team === team && o.role !== 'G' && (pos[o.id].x - line) * dir > 1) bad.push(`${e.id} step ${i + 1}: ${o.role}${o.num || ''} offside`);
+            was = x; } } }
+      G.A = null; G.frame = null; G.drill = keep; const P = PLAYBOOK.pack;
+      return { bad, n: P.length, ids: new Set(P.map(e => e.id)).size, forms: PLAYBOOK.formations.length, formIds: new Set(PLAYBOOK.formations.map(f => f.id)).size, books: PLAYBOOK.books.map(b => b.plays.length), ok: PLAYBOOK.books.every(b => new Set(b.plays).size === b.plays.length && b.plays.every(id => P.some(e => e.id === id))), filters: PLAYBOOK.packFilters.every(f => P.some(e => e.tags.includes(f))) }; });
+    ok(!info.bad.length, info.bad.join(', '));
+    ok(info.n === 62 && info.ids === 62 && info.forms === 46 && info.formIds === 46 && info.ok && info.filters && info.books.join() === '7,23,47,61,21', JSON.stringify(info));
+    // A playbook the coach already has: one play renamed and moved, and a play of their own
+    await p.evaluate(() => sideGo('plans')); await p.click('.pbtabs [data-v=book]'); await p.waitForFunction(() => document.body.classList.contains('book'));
+    const was = await p.evaluate(() => { drill.name = 'My breakout'; drill.objects[0].x += 4; touch(); return JSON.stringify(plan.drills); });
+    await p.evaluate(() => sideGo('plans')); await p.click('#pbSec [data-act=pbNew]'); await p.click('#modal [data-act=pbPack]');
+    await p.click('#pbPackF [data-v=Forecheck]');
+    ok(await p.evaluate(() => { const r = [...document.querySelectorAll('#pbPackList .pbprow b')].map(b => b.textContent); return r.length === 9 && r.some(x => /2-1-2/.test(x)) && !r.some(x => /Umbrella/.test(x)); }), 'filter');
+    await p.click('#pbPackF [data-v=""]'); await p.fill('#pbPackQ', 'left wing lock'); await p.click('#pbPackList [data-act=pbPackAdd]');
+    let s = await p.evaluate(() => ({ name: drill.name, pack: drill.packId, call: drill.call, n: plan.drills.length }));
+    ok(s.name === 'Left wing lock' && s.pack === 'hy-lock' && s.call === 'LW lock' && s.n === 13, JSON.stringify(s));
+    await p.click('#modal [data-act=pbBook][data-v="12u"]'); await p.click('#modal [data-act=pbBook][data-v="10u"]:not([disabled])').catch(() => {});
+    s = await p.evaluate(() => ({ n: plan.drills.length, ids: new Set(plan.drills.map(d => d.id)).size, packs: plan.drills.map(d => d.packId).filter(Boolean), first: JSON.stringify(plan.drills.slice(0, 12)) }));
+    ok(s.n === 36 && s.ids === 36 && new Set(s.packs).size === 24 && s.first === was, JSON.stringify([s.n, s.ids, s.packs.length, s.first === was]));
+    // Breakouts start on the full rink, the penalty kill in our own end in blue
+    s = await p.evaluate(() => { const f = n => PLAYBOOK.formations.find(x => x.name === n), k = f('PK box').objs().filter(o => o.type === 'player'); return { brk: f('Breakout').view, pk: f('PK box').view, us: k.filter(o => o.team === 'A').length, x: Math.max(...k.map(o => o.x)) }; });
+    ok(s.brk === 'full' && s.pk === 'halfL' && s.us === 5 && s.x < 75, JSON.stringify(s));
+    ok(!p.errors.length, p.errors.join('; '));
+    await ctx.close();
+  });
+
   await test(D, 'two windows stay in step and never lose edits', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
     const a = await openApp(ctx), b = await openApp(ctx);

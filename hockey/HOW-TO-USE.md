@@ -1230,11 +1230,11 @@ Paste the key on each device you use. On iPhone and iPad, the Home Screen app ke
 
 The **Playbook** holds your set plays: power play, penalty kill, breakouts, faceoff plays, forechecks and 6 on 5. It's the second tab at the top of the Plans panel (☰ on iPhone and an iPad held upright), next to **📋 Plans**. The app still opens on Plans.
 
-The Playbook starts with 11 sample plays you can change, delete or use as a start:
+The Playbook starts with 12 sample plays you can change, delete or use as a start. Many more are in the [📚 Play pack](#play-pack-and-playbooks-by-age). In every play, **blue is your team** and attacks the right net.
 - **Power play:** 1-3-1 bumper one-timer (PP1), Umbrella point shot (PP2), Overload low play (PP3)
 - **Penalty kill:** Box, pressure the half-wall (PK1), Diamond, take away the bumper (PK2)
 - **Breakouts:** Standard breakout (B1), Reverse breakout (B2)
-- **Faceoffs:** offensive-zone win back for a point shot (F1), defensive-zone win to the D (F2)
+- **Faceoffs:** offensive-zone win back for a point shot (F1), defensive-zone win to the D (F2), center-ice win back to the D (F3)
 - **Forecheck** 1-2-2 (FC1) and **6 on 5** net-front overload with the goalie pulled (6V5)
 
 ### Find a play
@@ -1246,14 +1246,31 @@ The Playbook starts with 11 sample plays you can change, delete or use as a star
 ### Make a play
 1. Tap **＋ Play**.
 2. Pick a group at the top, then a formation:
-   - **5 on 5:** Breakout, Faceoff (offensive zone, defensive zone, center ice), Forecheck 1-2-2, Neutral zone regroup
-   - **Power play:** 1-3-1, Umbrella, Overload, 6 on 5 with the goalie pulled
-   - **Penalty kill:** Box, Diamond
+   - **5 on 5:** breakouts, neutral zone, forechecks, defensive zone, offensive zone and faceoffs
+   - **Power play:** 1-3-1, umbrella, overload, spread, the breakout, a faceoff, 5 on 3 and 6 on 5
+   - **Penalty kill:** box, diamond, wedge plus one, forecheck, clear, a faceoff, 3 on 5 and 5 on 6
 
-   **Blank rink** starts with nothing. Power play and penalty kill formations put both teams on the ice (5 attackers and 4 killers plus a goalie).
+   There are 46 formations. **Blank rink** starts with nothing. Most formations put both teams on the ice, and breakouts and neutral zone formations open on the full rink.
 3. Draw the skating, passes and shots with the usual tools (see [7. Drawing lines](#7-drawing-lines)). Steps set the order, just like a drill.
 
 You can also tap **✨ Describe or 📷 photo of a play**: type it in words ("1-3-1, half-wall to the bumper, one-timer") or take a picture of a whiteboard, and AI draws it as a new play (needs an AI key, see [18](#18-describe-a-drill-with-ai-optional)).
+
+### Play pack and playbooks by age
+The **📚 Play pack** has 62 ready-made plays, drawn and animated with coaching notes. Open it at the bottom of the play list, or at the top of **＋ Play**.
+
+- **Playbooks by age** add a whole set in one tap:
+  - **10U** (7 plays): three breakouts, one way to cover your own end, the 2-on-1, a rush and a center-ice faceoff
+  - **12U** (23): adds a first forecheck, zone entries, faceoffs in every zone, and a simple power play and box
+  - **14U** (47): every breakout, more forechecks, the cycle, umbrella and 1-3-1 power plays, box and diamond
+  - **16U, 18U and high school** (61): the whole pack
+  - **Adult league** (21): easy to learn without practice time
+- **All plays**: search, or tap a category (**Breakout**, **Neutral zone**, **Zone entry**, **Forecheck**, **Defensive zone**, **Offensive zone**, **Power play**, **Penalty kill**, **Faceoff**, **6 on 5**), then **＋ Add** next to a play.
+
+There is no 8U playbook on purpose: at that age practice time belongs to skating, pucks and small games, not systems. The age sets follow USA Hockey's age guides.
+
+Adding a play makes **your own copy** to change however you like. A play you already have shows **✓ Added**, a second set only adds the plays you don't have yet, and your own plays are never touched. Use **⇄ Flip** to run a play up the other side.
+
+Every play is one common way to run it. Change spots and jobs to fit your team, and check your league's rules: at 14U and younger, icing still counts when you are short-handed.
 
 ### This play
 Tap a play's **›** to open its screen. It has:
