@@ -9,7 +9,7 @@ import { signalById, signalSVG, SIG_REF } from './signals.js';
 
 const SIG_ARROWS={
  offspot:[[0.12,0.3],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
- offside:[[0.3,0.46],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
+ offside:[[0.15,0.31],'144,293 142,292 139,290 134,286 127,281 118,275 108,268 97,259 86,250 76,240 65,230 56,220 48,212 42,205 37,199 34,196 32,195'],
  stopup:[[0.02,0.16],'105,324 105,314 105,301 105,286 105,269 106,250 105,234 98,178 107,142 107,124 107,105 108,87 108,72 108,59 109,50 109,43 109,41'],
  icing:[[0.13,0.32],'179,291 174,285 169,278 164,270 159,262 155,255 151,247 148,240 145,233 143,227 141,222 139,217 137,213 136,210 135,208 135,207 135,206','138,289 145,280 152,271 159,261 165,252 171,242 176,233 181,225 185,217 189,210 192,204 195,199 198,195 200,191 202,188 203,187 203,186'],
  washout:[[0.24,0.42],'138,187 139,186 143,185 149,183 158,180 168,177 179,174 194,172 215,170 236,163 248,155 258,150 266,146 273,142 278,140 281,138 283,138','183,186 182,186 177,185 170,183 161,180 151,177 138,174 124,172 101,170 75,163 58,155 45,149 34,144 25,141 19,138 14,136 13,136'],
@@ -70,4 +70,4 @@ customElements.define('sg-clip',SgClip);
 export const signalClip=(s,label)=>`<sg-clip sig="${s.id}" label="${label||s.name+' signal'}"></sg-clip>`;
 // Keep every clip for offline use, quietly, once the page's service worker is running.
 export async function sgKeep(){ try{ if(!('caches' in window)||(navigator.connection&&navigator.connection.saveData)) return; await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller) return;
-  for(const id in SIG_ARROWS) if(!await caches.match(sgUrl(id))) await (await fetch(sgUrl(id))).arrayBuffer(); }catch(e){} }
+  for(const id in SIG_ARROWS){ if(!navigator.onLine) return; if(!await caches.match(sgUrl(id))) await (await fetch(sgUrl(id))).arrayBuffer(); } }catch(e){} }

@@ -45,16 +45,18 @@ export const OF_SUBJ=[
   ['highstick','High stick on the puck','Face-offs and stoppages'],['outplay','Puck out of play','Face-offs and stoppages'],['frozen','Frozen puck and delay','Face-offs and stoppages'],['changes','Line changes and time','Face-offs and stoppages'],
   ['delayed','Delayed penalties','Penalties'],['stickf','Stick fouls','Penalties'],['bodyf','Body fouls and fighting','Penalties'],['interf','Interference and the crease','Penalties'],['broken','Broken and thrown sticks','Penalties'],
   ['pshot','Penalty shots','Penalties'],['pentime','How penalties work','Penalties'],['clock','Penalty clock','Penalties'],['conduct','Conduct','Penalties'],
-  ['signals','Signals','The job'],['teamwork','Positioning and teamwork','The job'],['manage','Managing the game','The job'],['duties','Officials’ duties','The job'],['teams','Teams, players and injuries','The job'],['equip','Equipment','The job']];
+  ['signals','Signals','The job'],['teamwork','Positioning and teamwork','The job'],['manage','Managing the game','The job'],['duties','Officials’ duties','The job'],['teams','Teams, players and injuries','The job'],['equip','Equipment','The job'],['judge','Judgment','The job'],['credit','Goals, assists and off-ice officials','The job']];
 const ofSubjN=new Map(OF_SUBJ.map(s=>[s[0],s[1]]));
 export const ofSubjName=id=>ofSubjN.get(id)||'';
 const ofSubjId=v=>ofSubjN.has(v)?v:(OF_SUBJ.find(s=>s[1]===v)||[''])[0];
 // Plays by their id, on-ice drills one by one.
-const OP_PLAY={ic:'icing',of:'offside',fo:'spots',fa:'lineup',dp:'delayed',go:'goals',hp:'handpass',hs:'highstick',cv:'frozen',fz:'frozen',op:'outplay',pn:'stickf',pb:'bodyf',ps:'pshot',in:'interf',lc:'changes',st:'broken'};
+const OP_PLAY={ic:'icing',of:'offside',fo:'spots',fa:'lineup',dp:'delayed',go:'goals',hp:'handpass',hs:'highstick',cv:'frozen',fz:'frozen',op:'outplay',pn:'stickf',pb:'bodyf',ps:'pshot',in:'interf',lc:'changes',st:'broken',hu:'teams',pe:'pentime',ga:'credit'};
 const OP_ICE={'of-offside':'offside','of-icing':'icing','of-noicing':'icing','of-penalty':'pentime','of-2tagup':'tagup','of-tagup':'tagup','of-2intent':'offside','of-count':'changes','of-linechange':'changes','of-eject':'lineup','of-injured':'teams','of-fights':'bodyf','of-bothup':'delayed'};
-const opPlay=(id,c)=>{ const m=/^oc-([a-z]+)/.exec(id), s=m?OP_PLAY[m[1]]:OP_ICE[id]; return s==='offside'&&/\barm\b/i.test(c.opts.join(' ')+' '+c.q)||/Whistle: offside/.test(c.opts.join())?'tagup':s||'teamwork'; };
+// 🦓 Official's eyes plays (eyeplays.js), by number.
+const OP_EYE={offside:[1,2,8,9],tagup:[10,11],icing:[3,4,12,13,14],goals:[5,6,15,16],interf:[17,18,19,26,27],frozen:[20,21],stickf:[7,22,23,24,25],bodyf:[28,29]}, opEye=id=>(Object.entries(OP_EYE).find(([,n])=>n.includes(+id.slice(3)))||[])[0]||'teamwork';
+const opPlay=(id,c)=>{ if(/^oe-/.test(id)) return opEye(id); const m=/^oc-([a-z]+)/.exec(id), s=m?OP_PLAY[m[1]]:OP_ICE[id]; return s==='offside'&&/\barm\b/i.test(c.opts.join(' ')+' '+c.q)||/Whistle: offside/.test(c.opts.join())?'tagup':s||'teamwork'; };
 // Quiz questions by their part, except where the rule number says better.
-const OP_PART={'Teams and players':'teams','Changes and time':'changes','The officials':'duties','How penalties work':'pentime','Penalty shots':'pshot','Stick and body fouls':'bodyf','Conduct and delay':'conduct','Equipment':'equip','Face-offs and before the game':'lineup'};
+const OP_PART={'Teams and players':'teams','Changes and time':'changes','The officials':'duties','How penalties work':'pentime','Penalty shots':'pshot','Stick and body fouls':'bodyf','Conduct and delay':'conduct','Equipment':'equip','Face-offs and before the game':'lineup','Players and coaches':'manage','Judgment':'judge','Off-ice officials, goals and assists':'credit'};
 const opQuiz=(part,rule)=>{ const r=/^\d{3}/.exec(rule), n=r&&r[0];
   if(part==='Stick and body fouls') return /^(606|623|634|635)$/.test(n)||rule==='639'?'stickf':rule==='607(d)'?'interf':'bodyf';
   if(part==='Conduct and delay') return /^(610|632)$/.test(n)?'frozen':'conduct';
@@ -68,7 +70,7 @@ for(const [part] of OF_QUIZ) if(!OP_PART[part]) OP_PART[part]=opNew('q-'+gsHash(
 
 // Every question the app can ask: record id → {id, subj, kind, ref, name, q, a}. Built the first time it is needed.
 let opCat=null, opByName=null;
-function opAll(){ if(opCat) return opCat; opCat=new Map(); opByName=new Map();
+export function opAll(){ if(opCat) return opCat; opCat=new Map(); opByName=new Map();
   const add=x=>opCat.set(x.id,x);
   for(const e of [...CALL_DRILLS,...OFFICIAL_DRILLS]) (e.drill.calls||[]).forEach((c,i)=>{ if(!i) opByName.set(e.drill.name,e.id); add({id:'p:'+e.id+(i?'#'+i:''),subj:opPlay(e.id,c),kind:'play',ref:e.id,name:e.drill.name,q:c.q,a:c.opts[c.ans],why:c.why}); });
   for(const [part,,qs] of OF_QUIZ) for(const q of qs) add({id:'q:'+gsHash(q[0]),subj:opQuiz(part,q[4]),kind:'quiz',ref:q,name:'',q:q[0],a:q[1]});
@@ -81,7 +83,7 @@ export function ofPlayId(c){ if(!opByWhy){ opByWhy=new Map(); for(const x of opA
 /* ---------------- recording ---------------- */
 // {id, s: subject, only for questions that have no list here, n: asked, r: right, f: first answer, k: latest answer, t: when}
 const opNorm=x=>{ if(!x||typeof x!=='object'||!/^[a-z]:.{1,80}$/.test(x.id)) return null; const n=Math.max(1,Math.min(9999,+x.n|0)); return {id:String(x.id),...(ofSubjN.has(x.s)?{s:x.s}:{}),n,r:Math.max(0,Math.min(n,+x.r|0)),f:x.f?1:0,k:x.k?1:0,t:+x.t||0}; };
-const OPS=ofKeep({kind:'a',name:'ofAnswers',norm:opNorm,time:x=>x.t,word:n=>'officiating progress added'});
+export const OPS=ofKeep({kind:'a',name:'ofAnswers',norm:opNorm,time:x=>x.t,word:n=>'officiating progress added'});
 const opKey=(mode,id)=>{ id=String(id==null?'':id); if(mode==='quiz') return 'q:'+gsHash(id); if(mode==='signal') return 's:'+id;
   if(mode==='play'||mode==='mixed'){ opAll(); id=id.replace(/\.(\d+)$/,(_,n)=>n>1?'#'+(n-1):''); // Mixed game writes a second question as .2
     return 'p:'+(opByName.get(id)||id); } return mode==='tough'?'t:'+id:mode==='clock'?'c:'+id:''; };

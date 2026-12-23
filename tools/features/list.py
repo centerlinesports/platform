@@ -77,7 +77,7 @@ cats=[
 ('3D video','Record the drill from the camera you picked.',P),
 ]),
 ('Drill library','Drills you can reuse in any plan.',[
-('Starter drills','199 ready-made drills across the seven sports, drawn, animated and with coaching notes.',''),
+('Starter drills','230 ready-made drills across the seven sports, drawn, animated and with coaching notes.',''),
 ('Your own library','Save a drill, tag it, search it, and add it to any plan.',''),
 ('Last run and best rated','See when you last ran a drill, and sort by the ones that worked.',''),
 ('Drill exchange','Browse, copy and share drills with other coaches, with no account. Report a problem drill.',C+S('Hockey')+S('Basketball')+S('Volleyball')),
@@ -110,7 +110,7 @@ cats=[
 ]),
 ('Playbook','Your set plays, beside your practices. In football it shows at every level; in the other sports, at Coach and Pro.',[
 ('Formations','Start from a ready-made formation, a blank surface, or one you saved.',C),
-('Play pack','200 ready-made plays across six sports, plus whole playbooks by age. Hockey starts with its own sample plays.',C),
+('Play pack','262 ready-made plays across all seven sports, plus whole playbooks by age.',C),
 ('Name, call and tags','Search plays, or filter them by tag.',C),
 ('Flip a play','Make a mirror copy in one tap.',C),
 ('Add to practice','Run plays as a practice period, added from the play or from the practice. Select all picks a category or the whole Playbook, and it shows the time each rep gets. It follows the Playbook when a play changes.',C),
@@ -151,21 +151,21 @@ cats=[
 ('Updates','A popup says when a new version is ready.',''),
 ]),
 ('Hockey Officiating','A separate planner for referees and linesmen, on the USA Hockey 2025-29 rules.',[
-('Make the call','199 plays on 17 subjects stop and ask for your call, then show the answer, the rule and the signal. It keeps score.',''),
+('Make the call','213 plays on 20 subjects stop and ask for your call, then show the answer, the rule and the signal. It keeps score.',''),
 ('Show me the call','The same plays, with the officials making the call in 3D and a voice reading out penalties.',''),
 ('On-ice drills','64 drills: a clinic, skating, fights and injuries, and working with 2, 3 or 4 officials.',''),
 ('Signals','29 signals shown by a real-looking official, with arrows for the hands, and a quiz.',''),
-('Rulebook quiz','134 questions in nine parts, with the reason and rule number.',''),
+('Rulebook quiz','166 questions in twelve parts, with lettered choices, as practice or as a test, and the reason and where it comes from.',''),
 ('Mixed game','Every kind of call in random order with a period clock, and a score by subject.',''),
 ('Tough moments','33 situations with coaches, captains, players and parents: pick what you would say or do, and see why.',''),
 ('Penalty clock','39 questions on coincidental, stacked and delayed penalties, on a running scoreboard.',''),
-('Ready-made plans','35 plans: 16 for the ice, eleven of them following USA Hockey’s Basic, Intermediate, Advanced and Four-Official manuals, and 19 for making calls.',''),
+('Ready-made plans','38 plans: 16 for the ice, eleven of them following USA Hockey’s Basic, Intermediate, Advanced and Four-Official manuals, and 22 for making calls.',''),
 ('Add your own call','Stop one of your own drills and ask a question.',''),
 ('Release signal','After an end-zone faceoff the linesman signals that the blue line is covered. Drills you draw get it too.',''),
 ('Drills by manual','Tags for the USA Hockey basic, intermediate, advanced and four-official manuals.',''),
 ('My progress','Your score in each subject, from the quizzes and the plays you call, with a run of just the ones you missed.',''),
 ('Game log','Date, level, partners, what went well and what to work on after each game, with your season’s count as referee and linesman.',''),
-('Pre-game checklist','Tick off your bag, partners, ice, nets and player equipment at the rink.',''),
+('Checklists for before and after the game','Your bag, partners, ice, nets and equipment, then the handshake line, scoresheet and game report.',''),
 ('Referee and linesman icons','Drawn officials on the flat rink, with orange armbands on the referee. In the hockey planner too.',''),
 ]),
 ('Golf Stats','A score and stats tracker for iPhone, iPad, Android and Mac.',[
@@ -192,7 +192,7 @@ cats=[
 ]),
 ]
 sports=[
-('Hockey','Skate, with puck, backward, backward with puck, pass, board pass, shot, one-timer, rebound, lane, faceoff','NHL or International','21 / 6','12 sample plays'),
+('Hockey','Skate, with puck, backward, backward with puck, pass, board pass, shot, one-timer, rebound, lane, faceoff','NHL or International','52 / 6','62 plays, 46 formations'),
 ('Soccer','Run, backpedal, dribble, pass, shot','Full field','32 / 6','25 plays, 27 formations'),
 ('Football','Route, backpedal, ball carrier, motion, block, pass, kick','High school, college, NFL, 8-man, flag','47 / 8','94 plays, 65 formations'),
 ('Basketball','Cut, dribble, slide, screen, pass, handoff, shot','High school, college, NBA','21 / 5','17 plays, 16 formations'),

@@ -18,7 +18,7 @@ import { qzMix } from './quizui.js';
 import { O3, o3View } from './show3d.js';
 
 // How often each kind of call comes up, by the start of its ids. Icing and offside lead, as they do in a game.
-const MX_KINDS=[['ic',5,'Icing'],['of',5,'Offside'],['pn',2.5,'Stick fouls'],['pb',2,'Body fouls'],['go',2,'Goal or no goal'],['fo',2,'Face-off spots'],['dp',1.7,'Delayed penalties'],['op',1.7,'Puck out of play'],['in',1.5,'Interference and the crease'],['hp',1.3,'Hand pass'],['hs',1.3,'High stick on the puck'],['lc',1.3,'Line changes'],['fz',1.2,'Frozen puck and delay'],['cv',1,'Covering the puck'],['ps',1,'Penalty shots'],['fa',1,'Face-off line-up'],['st',.8,'Broken and thrown sticks']];
+const MX_KINDS=[['ic',5,'Icing'],['of',5,'Offside'],['pn',2.5,'Stick fouls'],['pb',2,'Body fouls'],['go',2,'Goal or no goal'],['fo',2,'Face-off spots'],['dp',1.7,'Delayed penalties'],['op',1.7,'Puck out of play'],['in',1.5,'Interference and the crease'],['hp',1.3,'Hand pass'],['hs',1.3,'High stick on the puck'],['lc',1.3,'Line changes'],['fz',1.2,'Frozen puck and delay'],['cv',1,'Covering the puck'],['ps',1,'Penalty shots'],['fa',1,'Face-off line-up'],['st',.8,'Broken and thrown sticks'],['pe',1.2,'Which penalty ends?'],['hu',.8,'Injured player'],['ga',.6,'Goal and assists']];
 const mxKind=id=>id.slice(3,5);
 // These follow another play or aren't something that comes up in the middle of a game.
 const MX_OUT=['oc-ps8','oc-ps9','oc-ps10','oc-ps11','oc-fa6'];
@@ -29,7 +29,7 @@ const mxAsk=e=>{ const c=e.drill.calls[0], q=MX_Q[e.id]||c.q; return !q.includes
 // One game, one age group: the plays for the other one stay out, and in 12U so do the body checks that are a foul there anyway.
 const mxAge=e=>{ const q=e.drill.calls[0].q; return /12U|12 & under/.test(q)?'12U':/High school/.test(q)?'HS':''; };
 const MX_NO12=/^oc-(pb(?!6$|9$|10$|16$)|pn5$)/;
-const mxPool=age=>CALL_DRILLS.filter(e=>!MX_OUT.includes(e.id)&&(!mxAge(e)||mxAge(e)===age)&&!(age==='12U'&&MX_NO12.test(e.id)));
+const mxPool=age=>CALL_DRILLS.filter(e=>!e.drill.eyes&&!MX_OUT.includes(e.id)&&(!mxAge(e)||mxAge(e)===age)&&!(age==='12U'&&MX_NO12.test(e.id)));
 export const MX_SIZES={short:['Last five minutes',8,300],period:['A full period',15,900]};
 
 // n plays: a kind by its weight, never the same kind three times running, then one of its plays that hasn't been on lately.

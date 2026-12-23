@@ -372,27 +372,45 @@ export const CHANGES=[
     '🦓 Hockey Officiating is easier to find your way around: four color cards at the top of ☰ Plans, 🙋 Make the call, 📖 Learn, 🏒 Game day and 📈 My progress. Tap one to see what is in it.',
     '▶ Continue, above the cards, opens what you used last again. The switch to 👁 Show me the call is now with the plays.']},
   {v:'2026.12.23.1',only:'hockey',items:()=>[
-    '🦓 Hockey Officiating has Official’s eyes: 29 plays in 3D from where the official stands, with players in your way and 5, 3 or 2 seconds to make the call. Then a slow replay from above shows what happened.']},
-  {v:'2026.12.22.35',only:'hockey',items:()=>[
-    '📈 Hockey Officiating: My progress shows your score in each subject, from both quizzes and the plays you call, and starts a run of just the ones you missed.',
-    '📓 Hockey Officiating: the Game log keeps each game you work, with your partners, what went well and what to work on. Both go into backups and Sync.']},
+    '🦓 Hockey Officiating has Official’s eyes: 29 plays in 3D from where the official stands, with players in your way and 5, 3 or 2 seconds to make the call. Then a slow replay from above shows what happened.',
+    '⏱ In the offside plays the whistle blows and everyone stops the moment the puck is in, so call it before it gets to the line.']},
+  {v:'2026.12.22.36',only:'hockey',items:()=>[
+    '⭐ 31 more starter drills, 52 in all: 10 small-area games, 11 checking and angling drills, and 10 skating drills by age. In 📚 Library, set Show to ⭐ Starter pack.',
+    '🛡 Two of them teach body checking. They are tagged Body checking, are for U14 and up, and are never added to a practice by themselves (USA Hockey does not allow body checking at 12U and below, in girls’ and women’s hockey, or in non-check adult leagues).']},
+  {v:'2026.12.22.35',items:()=>[
+    ...(SPORT.id==='hockey'?[
+      '📚 Play pack: 62 hockey plays you can run and change. Breakouts, forechecks, neutral zone, defensive zone, power play, penalty kill and faceoffs. Open the Playbook and tap ＋ Play.',
+      '🏒 Playbooks by age: 10U, 12U, 14U, high school and adult. One tap adds a set of plays that fits.',
+      '📋 34 more formations to start your own play from, 46 in all. Plays you already have stay as they are.']:[]),
+    '👆 In the Play pack window, the buttons for playbooks by age are no longer cut off.']},
   {v:'2026.12.22.34',only:'hockey',items:()=>[
     '🎲 Hockey Officiating has a Mixed game: every kind of call in random order with a period clock, so you never know what is coming. Your score by subject comes at the end.',
     '🗣 Tough moments: 33 situations with coaches, captains, players and parents. Pick what you would say or do, and see why.',
     '⏱ Penalty clock: coincidental, stacked and delayed penalties on a running scoreboard. Who sits, who comes out, and when?']},
+  {v:'2026.12.22.33',only:'hockey',items:()=>[
+    '📈 Hockey Officiating: My progress shows your score in each subject, from both quizzes and the plays you call, and starts a run of just the ones you missed.',
+    '📓 Hockey Officiating: the Game log keeps each game you work, with your partners, what went well and what to work on. Both go into backups and Sync.']},
+  {v:'2026.12.22.32',only:'hockey',items:()=>[
+    '🔤 Hockey Officiating quizzes have lettered choices. The rulebook quiz and the signals quiz show A, B, C and D, one to a line, and the answer names the letter.',
+    '📝 Test mode: answer all ten first, then see your score, the answers and the reasons. Switch it on at the top of 📖 Rulebook quiz, or tap Test me in ✋ Signals.',
+    '⌨️ On a keyboard, press A to D to choose and Return to go on.']},
   {v:'2026.12.22.31',items:()=>[
     '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
     ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',
-    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']:[])]},
-  {v:'2026.12.22.30',only:'hockey',items:()=>[
+    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.',
+    '🙋 Hockey Officiating: 14 new plays in three subjects. A player is hurt: stop play now or wait? A goal goes in: which penalty ends? And who gets the goal and the assists?',
+    '📖 Three new parts in the Rulebook quiz: talking with players and coaches, judgment, and off-ice officials with goals and assists. That makes 166 questions.',
+    '🙅 Offside: the whistle is now blown the moment the puck is over the blue line, in every drill and play, and the linesman points straight to the face-off spot. Make the call stops for your answer at that same moment.',
+    '🧊 In Show me the call, the 3D / Flat switch over the play and the view buttons at the bottom now always agree, whichever one you tap.',
+    '☑ After the game, a new checklist: the handshake line, the scoresheet, the game report and your room.',
     '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
     '⚡ 3D runs lighter on older phones and tablets. With Quality on Auto, a drill that plays slowly gets a simpler picture by itself. You can also pick Low quality and a Plain arena in ⚙ Settings → Playback → 🧊 3D view.',
-    '🧹 3D no longer uses more and more memory as you go from drill to drill.']},
-  {v:'2026.12.22.29',only:'hockey',items:()=>[
+    '🧹 3D no longer uses more and more memory as you go from drill to drill.']:[])]},
+  {v:'2026.12.22.30',only:'hockey',items:()=>[
     '🦓 Two ready-made practices that follow USA Hockey’s Four-Official manual: positions, and stoppages and calls. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual. The manual is from 2011, so check them with your supervisor.',
     '⛸ Three new drills for four officials: lead and trail trade places, who runs the line change, and both referees’ arms up.',
     '✋ On a delayed penalty in a practice drill, the referee’s arm now goes up, in flat and 3D.']},
-  {v:'2026.12.22.28',only:'hockey',items:()=>[
+  {v:'2026.12.22.29',only:'hockey',items:()=>[
     '🦓 Two ready-made practices that follow USA Hockey’s Advanced officials manual: skating at game speed, and reading the play. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
     '⛸ Five new drills: Backward starts with V and T stops, Crossunders and control turns, Interval skating, Stay or go at the blue line, and When to leave the goal line.']},
   {v:'2026.12.22.28',items:()=>{ const own={

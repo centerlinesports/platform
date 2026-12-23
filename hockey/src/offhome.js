@@ -24,13 +24,14 @@ import { callsOf, ofOn, ofSetMode } from './officials.js';
 import { opkCalls } from './offpick.js';
 import { ofSubjName, ofSums, ofWeak } from './offprog.js';
 import { PEN_CLOCK, PEN_GROUPS } from './penclock.js';
-import { OF_PREGAME } from './pregame.js';
+import { OF_POSTGAME, OF_PREGAME } from './pregame.js';
 import { OF_QUIZ } from './quizdata.js';
 import { ofModeH, ofShowOn } from './showcall.js';
 import { SIGNALS } from './signals.js';
 import { TOUGH, TOUGH_GROUPS } from './tough.js';
 
 /* ---------------- the cards ---------------- */
+const ohTicks=(list,key)=>{ const all=list.flatMap(g=>g[2]), on=G.settings[key]||{}, n=all.filter(i=>on[i[0]]).length; return n?`${n} of ${all.length} done`:''; };
 const ohCount=a=>a.reduce((n,i)=>n+i.steps.length,0);
 // Rows: {act, v, icon, name, sub}. sub may be a function, for what changes.
 const OH_CARDS=[
@@ -40,8 +41,9 @@ const OH_CARDS=[
     {act:'rqOpen',icon:'📖',name:'Rulebook quiz',sub:`${OF_QUIZ.reduce((n,p)=>n+p[2].length,0)} questions, practice or test`},
     {act:'toughOpen',icon:'🗣',name:'Tough moments',sub:`${TOUGH.length} situations with coaches and players`},
     {act:'clockOpen',icon:'⏱',name:'Penalty clock',sub:`${ohCount(PEN_CLOCK)} questions: who sits, who comes out`}]},
-  {id:'game',icon:'🏒',tone:'amber',name:'Game day',sub:'Checklist and game log',rows:[
-    {act:'pgOpen',icon:'☑',name:'Pre-game checklist',sub:()=>{ const all=OF_PREGAME.flatMap(g=>g[2]), n=all.filter(i=>(G.settings.ofPregame||{})[i[0]]).length; return n?`${n} of ${all.length} done`:'From your bag to the anthem'; }},
+  {id:'game',icon:'🏒',tone:'amber',name:'Game day',sub:'Checklists and game log',rows:[
+    {act:'pgOpen',v:'',icon:'☑',name:'Pre-game checklist',sub:()=>ohTicks(OF_PREGAME,'ofPregame')||'From your bag to the anthem'},
+    {act:'pgOpen',v:'post',icon:'☑',name:'After the game',sub:()=>ohTicks(OF_POSTGAME,'ofPostgame')||'From the handshakes to your room'},
     {act:'glOpen',icon:'📓',name:'Game log',sub:()=>{ const n=glAll().length; return n?`${n} game${n===1?'':'s'}`:'How it went, in two minutes'; }}]},
   {id:'prog',icon:'📈',tone:'violet',name:'My progress',sub:()=>ohProg(),act:'opOpen'}];
 
@@ -81,7 +83,7 @@ const OH_CONT={
   mxGo:v=>MX_SIZES[v]?'Mixed game: '+MX_SIZES[v][0].toLowerCase():'',
   rqGo:v=>v==='all'?'Rulebook quiz':OF_QUIZ[+v]?'Rulebook quiz: '+OF_QUIZ[+v][0]:'',
   toughGo:v=>ohSay('Tough moments',ohIn(TOUGH_GROUPS,v)), clockGo:v=>ohSay('Penalty clock',ohIn(PEN_GROUPS,v)),
-  ofSignals:()=>'Signals', sgQuiz:()=>'Signals quiz', pgOpen:()=>'Pre-game checklist', glOpen:()=>'Game log',
+  ofSignals:()=>'Signals', sgQuiz:()=>'Signals quiz', pgOpen:v=>v==='post'?'After the game':'Pre-game checklist', glOpen:()=>'Game log',
   opGo:v=>ofSubjName(v)?'Practice: '+ofSubjName(v):''};
 const ohCont=()=>{ const c=G.settings.ofCont, name=c&&Object.hasOwn(OH_CONT,c.act)&&OH_CONT[c.act](c.v); return name?{...c,name}:null; };
 function ohKeep(act,b){ const d=b&&b.dataset||{}, c={act,v:d.v||'',...(d.k?{k:d.k}:{})}; if(!ofOn()||!OH_CONT[act](c.v)) return;
