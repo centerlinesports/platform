@@ -37,7 +37,7 @@ export const SIGNALS=[
   {id:'penshot',name:'Penalty shot',cat:'Penalties',how:'Arms crossed above the head, fists closed.',p:[[[30,20],[60,-2],[70,20],[40,-2]]]}];
 // Not in the rulebook's list, so not in the signals window or the quiz: what "Show me the call" acts out.
 const SIG_MORE=[{id:'offspot',name:'Point to the face-off spot',how:'An open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
-  {id:'offside',name:'Whistle, point to the spot',how:'Whistle, then an open palm to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
+  {id:'offside',name:'Whistle, point to the spot',how:'Blow the whistle right away and, in the same motion, point an open palm straight to the face-off spot.',p:[FRONT,sgR([20,54],[4,64])]},
   {id:'stopup',name:'Whistle, arm up',how:'The arm stays up while the whistle blows.',p:[sgUp]}];
 // Slow whistle, washout and the raised arm belong to the linesmen. These are the same three given by the referee (armbands).
 export const SIG_REF={delayed:'armref',washout:'washref',stopup:'stopref'};

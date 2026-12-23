@@ -15,6 +15,7 @@ import { OF_CALLS, OF_CALL_PLANS } from './offcalls.js';
 import { OF_CALLS4, OF_CALL_PLANS4 } from './offcalls4.js';
 import { OF_CALLS5, OF_CALL_PLANS5, OF_SHOWN5 } from './offcalls5.js';
 import { OF_CALLS6, OF_CALL_PLANS6 } from './offcalls6.js';
+import { OF_CALLS7, OF_CALL_PLANS7 } from './offcalls7.js';
 import { OF_ICE, OF_ICE_IDS } from './office.js';
 import { OF_MAN, OF_MAN_PLANS } from './offmanual.js';
 import { ofLevel } from './offlevel.js';
@@ -48,7 +49,7 @@ const OF_PACK=[
     {1:'Skate hard past the top of the circles to home base. Do not stop short.',2:'Play is on the far side near the net: step in for a better look at the goal line.',3:'Puck comes around to your side: back up to the end boards and let it go in front of you.',4:'Puck goes high: back to home base.',5:'Wait until the play is clearly leaving, then follow it out.'}],
 
   ['of-offside','Offside station',10,'full',['Offside','Blue line'],
-    'Three players rush at the line again and again. Mix in early, late and dead-even entries.\nBe just inside the blue line when the puck crosses, looking straight along it.\nSkates decide it, not sticks. One skate on or behind the line is onside.\nThen back out to 6 to 18 inches outside the line and hold it.\nSwap the two linesmen every five rushes.',
+    'Three players rush at the line again and again. Mix in early, late and dead-even entries.\nBe just inside the blue line when the puck crosses, looking straight along it.\nSkates decide it, not sticks. One skate on or behind the line is onside.\nThen back out to 6 to 18 inches outside the line and hold it.\nOffside? Whistle the moment the puck is over the line, and point straight to the face-off spot.\nSwap the two linesmen every five rushes.',
     [oL('L1',124,5.5),oL('L2',108,79.5),oP('F',1,'A',104,25),oPuck(106,25),oP('F',2,'A',100,60),oP('F',3,'A',98,42.5),oP('F',4,'A',99,18),oP('F',5,'A',99,68),oG()],
     [oLn('skate',1,[[124,5.5],[127.5,5.5]],oLin),oLn('carry',1,[[104,25],[145,25]],oBlu),oLn('skate',1,[[100,60],[140,62]],oBlu),oLn('skate',1,[[98,42.5],[132,42.5]],oBlu,{delay:.3}),
      oLn('back',2,[[127.5,5.5],[123.2,5.5]],oLin),oLn('skate',2,[[108,79.5],[112.5,79.5]],oLin),oLn('shot',2,[[147,25],[184,41]]),
@@ -122,23 +123,23 @@ const OF_PACK=[
     [oR('R1',72,79),oR('R2',124,5.5),oP('F',1,'A',100,32),oPuck(102,32),oP('F',2,'A',131,58),oP('F',3,'A',98,52),oP('D',1,'B',150,40),oP('D',2,'B',146,58),oG()],
     [oLn('shot',1,[[102,32],[180,24]],'#111827',{speed:.7}),oLn('skate',1,[[124,5.5],[127.5,5.5]],oRef),oLn('skate',1,[[72,79],[98,79]],oRef),oLn('skate',1,[[150,40],[178,26]],oRed,{delay:.3}),
      oLn('skate',2,[[131,58],[160,42],[173,28]],oBlu,{snd:{1:'refTweet'}}),
-     oLn('skate',3,[[127.5,5.5],[120,14]],oRef),oLn('skate',3,[[98,79],[140,60],[176,27]],oRef,{speed:1.6}),oLn('skate',3,[[173,28],[117.2,20.5]],oBlu,{delay:.4,speed:1.3}),oLn('skate',3,[[178,26],[140,24]],oRed,{delay:.4}),oLn('skate',3,[[146,58],[122.8,20.5]],oRed,{delay:.6}),
+     oLn('skate',3,[[127.5,5.5],[120,14]],oRef,{delay:1,aim:[120,20.5]}),oLn('skate',3,[[98,79],[140,60],[176,27]],oRef,{speed:1.6}),oLn('skate',3,[[173,28],[117.2,20.5]],oBlu,{delay:.4,speed:1.3}),oLn('skate',3,[[178,26],[140,24]],oRed,{delay:.4}),oLn('skate',3,[[146,58],[122.8,20.5]],oRed,{delay:.6}),
      oLn('carry',4,[[178,25],[150,9],[123,13.6]],oRef,{speed:1.5}),
      oLn('skate',5,[[123,13.6],[131,26],[128,50],[120,78]],oRef,{speed:1.7}),
      oLn('drop',6,[[120,14],[120,20.5]])],
-    {1:'Blue 2 is in early and Blue 1 shoots it in. R2’s arm goes up. R1 comes up to the red line.',2:'Blue 2 has not cleared and goes after the puck: whistle, and R2 points to the spot.',3:'R2 goes to the dot nearest to where the puck was shot from. R1 gets the puck. Both watch the players.',4:'R1 brings it back and hands it over like a handshake.',5:'R1 hustles across and lines up straight across from the dot.',6:'Whistle, then R2 drops.'},
+    {1:'Blue 2 is in early and Blue 1 shoots it in. R2’s arm goes up. R1 comes up to the red line.',2:'Blue 2 has not cleared and goes after the puck: whistle, and R2 points straight to the spot.',3:'R2 goes to the dot nearest to where the puck was shot from. R1 gets the puck. Both watch the players.',4:'R1 brings it back and hands it over like a handshake.',5:'R1 hustles across and lines up straight across from the dot.',6:'Whistle, then R2 drops.'},
     [{after:1,q:'High school game. Blue 2 is over the line and the puck has been shot in. R2, what do you do?',opts:['Whistle right away','Arm up, let it play'],ans:1,why:'With tag-up the attackers get the chance to clear the zone (Rule 630(d)).',sig:'delayed'}]],
 
   ['of-2intent','2 officials: intentional offside',6,'full',['Systems','2 officials','Offside'],
     'An attacker with teammates in the zone puts the puck in just to get a whistle. No tag-up, and no gain.\nWhistle, then point all the way back to the end that team defends (Rule 630(c)).\nThe one who blew it skates backward to the dot there, watching the players.\nThe partner gets the puck, hands it over, then takes the far side, just inside the blue line.\nIf the player tried to keep it in or make a real play, it is an ordinary offside. Mix both and decide.',
     [oR('R1',78,79),oR('R2',124,5.5),oP('D',4,'A',108,34),oPuck(110,34),oP('F',2,'A',160,30),oP('F',3,'A',154,58),oP('D',1,'B',112,48),oP('D',2,'B',164,44),oG(),oP('G',1,'A',14.5,42.5)],
     [oLn('skate',1,[[112,48],[111,38]],oRed),oLn('skate',1,[[78,79],[98,79]],oRef),
-     oLn('shot',2,[[110,34],[182,40]],'#111827',{speed:.8,snd:{1:'refTweet'}}),oLn('skate',2,[[124,5.5],[127,5.5]],oRef),
-     oLn('back',3,[[127,5.5],[80,10],[31,14]],oRef,{speed:2}),oLn('skate',3,[[98,79],[140,60],[180,42]],oRef,{speed:1.6}),oLn('skate',3,[[160,30],[60,28],[28.2,20.5]],oBlu,{delay:.5,speed:1.5}),oLn('skate',3,[[111,38],[60,34],[33.8,20.5]],oRed,{delay:.8}),oLn('skate',3,[[108,34],[17,28]],oBlu,{delay:.6,speed:1.2}),oLn('skate',3,[[154,58],[28,37]],oBlu,{delay:.8,speed:1.5}),oLn('skate',3,[[164,44],[34.5,37]],oRed,{delay:.8,speed:1.5}),
+     oLn('shot',2,[[110,34],[127.5,35.5]],'#111827',{speed:.8,snd:{1:'refTweet'}}),oLn('shot',3,[[127.5,35.5],[182,40]],'#111827',{speed:.8,snd:{0:'-',1:'-'}}),oLn('skate',2,[[124,5.5],[127,5.5]],oRef),
+     oLn('back',3,[[127,5.5],[80,10],[31,14]],oRef,{speed:2,delay:1,aim:[31,20.5]}),oLn('skate',3,[[98,79],[140,60],[180,42]],oRef,{speed:1.6}),oLn('skate',3,[[160,30],[60,28],[28.2,20.5]],oBlu,{delay:.5,speed:1.5}),oLn('skate',3,[[111,38],[60,34],[33.8,20.5]],oRed,{delay:.8}),oLn('skate',3,[[108,34],[17,28]],oBlu,{delay:.6,speed:1.2}),oLn('skate',3,[[154,58],[28,37]],oBlu,{delay:.8,speed:1.5}),oLn('skate',3,[[164,44],[34.5,37]],oRed,{delay:.8,speed:1.5}),
      oLn('carry',4,[[182,40],[120,24],[34,13.6]],oRef,{speed:2}),
      oLn('skate',5,[[34,13.6],[44,30],[56,60],[70,75]],oRef,{speed:1.6}),
      oLn('drop',6,[[31,14],[31,20.5]])],
-    {1:'The puck has come out. Two Blue players are still deep, and Red is closing in.',2:'Blue 4 has no play and shoots it in anyway. Whistle, and R2 points to Blue’s end.',3:'R2 skates backward to the dot in Blue’s end. R1 gets the puck. Watch the players first.',4:'R1 brings the puck down the ice and hands it over.',5:'R1 goes to the far side: about 10 feet off the boards and 5 feet inside the blue line.',6:'Whistle, then R2 drops.'},
+    {1:'The puck has come out. Two Blue players are still deep, and Red is closing in.',2:'Blue 4 has no play and shoots it in anyway. The moment it is over the line, R2 whistles and points to Blue’s end.',3:'R2 skates backward to the dot in Blue’s end. R1 gets the puck. Watch the players first.',4:'R1 brings the puck down the ice and hands it over.',5:'R1 goes to the far side: about 10 feet off the boards and 5 feet inside the blue line.',6:'Whistle, then R2 drops.'},
     [{after:2,q:'Blue 4 shot it in with two teammates deep and no play on it. Where is the face-off?',opts:['The nearest neutral zone dot','A dot in Blue’s end','Center ice'],ans:1,why:'On an intentional offside the face-off goes to an end zone dot of the team that did it (Rule 630(c)).',sig:'offside',stop:true}]],
 
   ['of-3rush','3 officials: following the rush',6,'full',['Systems','3 officials'],
@@ -245,8 +246,8 @@ const OF_2011='\nThese spots come from USA Hockey’s 2011 four-official manual,
 const ofRefs=(id,objs)=>!(id.startsWith('oc-ic')||id==='oc-of22')||objs.some(o=>o.type==='ref')?objs:[...objs,...(objs.some(o=>o.tag==='L2'&&o.x<40)?[oR('R1',13,20.5),oR('R2',81,64)]:[oR('R1',150,75),oR('R2',28,11)])];
 const ofEntry=([id,name,min,view,tags,notes,objs,lines,caps,calls])=>{ objs=ofRefs(id,objs); if(tags.includes('4 officials')) notes+=OF_2011; const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs.map(o=>({...o})),lines,captions:caps||{}}); if(calls){ const sh=(OF_SHOWN[id]||OF_SHOWN5[id]); d.calls=calls.map((c,i)=>sh&&!i?{...c,...(sh[0]?{show:sh[0]}:{}),...(/^(off|tag)$/.test(sh[0])?{sig:'offside'}:{}),...(sh[1]?{spot:sh[1]}:{})}:c); if(OF_ACTS[id]) d.calls[0]={...d.calls[0],act:OF_ACTS[id]}; } return {id,tags:[...tags,ofLevel(id)],starter:true,drill:normDrill(d)}; };
 export const OFFICIAL_DRILLS=[...OF_PACK,...OF_ICE,...OF_MAN,...OF_SYSTEMS].map(ofEntry);
-export const CALL_DRILLS=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6].map(ofEntry);
-const ofcTrain=(id,name,k)=>{ const drills=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6].map(r=>r[0]).filter(x=>x.startsWith(k)); return {id,name,note:drills.length+' plays, shuffled and scored',train:true,drills}; };
+export const CALL_DRILLS=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6,...OF_CALLS7].map(ofEntry);
+const ofcTrain=(id,name,k)=>{ const drills=[...OFC_SCEN,...OF_CALLS,...OF_CALLS4,...OF_CALLS5,...OF_CALLS6,...OF_CALLS7].map(r=>r[0]).filter(x=>x.startsWith(k)); return {id,name,note:drills.length+' plays, shuffled and scored',train:true,drills}; };
 // Ready-made plans. train marks a call-trainer plan (shuffled, scored).
 export const OFFICIAL_PLANS=[
   {id:'ofClinic',name:'Officials clinic',note:'All eight stations: warm-up to penalties',drills:['of-warmup','of-goalline','of-offside','of-faceoff','of-icing','of-noicing','of-3rush','of-penalty']},
@@ -255,6 +256,6 @@ export const OFFICIAL_PLANS=[
   ...OF_MAN_PLANS,
   ofcTrain('ofIcing','Make the call: icing','oc-ic'),
   ofcTrain('ofOffside','Make the call: offside','oc-of'),
-  ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5,...OF_CALL_PLANS6].map(p=>ofcTrain(...p)),
+  ...[...OF_CALL_PLANS,...OF_CALL_PLANS4,...OF_CALL_PLANS5,...OF_CALL_PLANS6,...OF_CALL_PLANS7].map(p=>ofcTrain(...p)),
   // Every play a manual covers, from all the subjects.
   ...['Basic','Intermediate'].map(m=>{ const drills=CALL_DRILLS.filter(e=>e.tags.includes(m+' manual')).map(e=>e.id); return {id:`of${m}Calls`,name:`Make the call: ${m} manual`,note:drills.length+' plays, shuffled and scored',train:true,drills}; })];

@@ -18,6 +18,7 @@ import { drillSounds } from '../../shared/planner/tests/drill-sounds.mjs';
 import { lineShape, lineWidth } from '../../shared/planner/tests/line-width.mjs';
 import { playerMore } from '../../shared/planner/tests/player-more.mjs';
 import { installGuide } from '../../shared/planner/tests/install-guide.mjs';
+import { playbackFolds } from '../../shared/planner/tests/playback-folds.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');           // the basketball/ folder
@@ -274,6 +275,16 @@ for (const dev of DEVICES) {
     await other.close();
   });
 
+  await test(D, '＋ New plan: every template once, sections fold and stay folded, own templates can be deleted', async () => {
+    const r = await page.evaluate(() => { const m = document.querySelector('#modal'), q = s => [...m.querySelectorAll(s)], had = G.db.templates, n = G.db.plans.length, was = G.plan, wasD = G.drill, fold = G.settings.planFold, ask = window.confirm;
+      G.db.templates = [{ id: 'tpA', name: 'Mine <b>', drills: [clone(G.drill)] }]; ACT.newPlanMenu();
+      const ids = q('.pp [data-act=newFromTpl]').map(b => b.dataset.v), want = ['tpA', ...STARTER_PLANS.map(t => t.id), ...BUILTIN_TPL.map(t => t.id)], all = ids.length === want.length && want.every(i => ids.includes(i)), order = q('.pp section').map(s => s.id).join(), more = q('.ppc h5').some(h => h.textContent === 'More');
+      const wide = m.scrollWidth > m.clientWidth + 1 || q('.ppc button').some(b => b.scrollWidth > b.clientWidth + 1); q('[data-act=planFold][data-v=outline]')[0].click(); closeModal(); ACT.newPlanMenu(); const shut = q('#pp-outline > div')[0].hidden;
+      window.confirm = () => true; q('[data-act=delTpl]')[0].click(); window.confirm = ask; const gone = !G.db.templates.length && !q('#pp-mine').length; q('[data-act=newFromTpl]')[0].click(); const blank = G.db.plans.length === n + 1 && G.plan !== was;
+      G.db.plans.pop(); G.db.templates = had; G.settings.planFold = fold; G.plan = was; G.drill = wasD; resetEditor(); renderAll(); closeDrawer(); return [all, order, more, wide, shut, gone, blank].join('|'); });
+    ok(r === 'true|pp-mine,pp-starter,pp-outline|false|false|true|true|true', r);
+  });
+
   await test(D, 'run practice mode counts down and moves through drills', async () => {
     await page.evaluate(() => { plan.startTime = '18:00'; openDrill(plan.drills[0].id); });
     await page.evaluate(() => ACT.runStart());
@@ -498,7 +509,7 @@ for (const dev of DEVICES) {
     const tabs = await page.$$eval('.stabs button', bs => bs.map(b => b.dataset.v));
     ok(JSON.stringify(tabs) === JSON.stringify(['teams', 'rink', 'play', 'data', 'ai', 'lock']), 'tabs ' + tabs);
     ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'rink' && !!document.querySelector('.pane.on #centerTiles')), 'old Center tab opens Look');
-    await page.click('.stabs [data-v=play]'); ok(await page.isVisible('#sALines') && await page.isVisible('#sSteps'), 'Playback tab');
+    await playbackFolds(page, ok);
     await page.evaluate(() => { closeModal(); openSettings('sync'); });
     ok(await page.evaluate(() => document.querySelector('.stabs .on').dataset.v === 'data' && !!document.querySelector('.pane.on #syncBox')), 'old Sync tab opens Data & sync');
     await page.evaluate(() => closeModal());

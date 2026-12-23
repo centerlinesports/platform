@@ -150,15 +150,15 @@ With more than 10 plans (a 📅 season counts as one), the list sorts itself int
 A starred plan or a season's practice is also under its date. On a Mac or PC, press **/** to search, **↑ ↓** to move through the list, and **Return** (Enter) to open.
 
 ### Plans
-- **＋ New plan** starts a blank plan, one of your own templates, a ready-made outline (2 hour high school practice, 90 min youth practice, 60 min tee ball / coach pitch, 90 min softball practice), or a **⭐ starter practice by age** (see below).
-- **⭐ Starter practices by age:** five whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (60 min tee ball and coach pitch), **U10** (75 min skills and base running), **U12** (90 min skills and team defense), **13U–14U** (105 min team defense and live BP) and **High school** (2 hours). Each one opens as your own new plan, so change it any way you like.
+- **＋ New plan** opens a window with everything you can start from. Tap one and you get your own copy to change; **Blank plan** starts an empty one. **My templates** are the ones you saved, with 🗑 to delete one. **Starter practices** have a color card for each age group: 10 and under, 11 to 14, high school. **Outlines** are drill names and minutes only (2 hour high school practice, 90 min youth practice, 60 min tee ball / coach pitch, 90 min softball practice). Tap a title to fold or open it, and the window remembers. **✨ AI practice** and **📅 AI season** are at the top.
+- **⭐ Starter practices:** five whole practices made of the starter drill pack, with every drill drawn and animated: **U8** (60 min tee ball and coach pitch), **U10** (75 min skills and base running), **U12** (90 min skills and team defense), **13U–14U** (105 min team defense and live BP) and **High school** (2 hours). Each one opens as your own new plan, so change it any way you like.
 - Tap a plan in the list to open it. The newest-edited plans are at the top (until the list gets long, see below), and each one shows its date, drill count, and total minutes.
 - **✎** beside the practice's name opens its **Name**, **Date** and **Start time**.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
 - The **⋯** button beside the practice's name has the plan actions: **🔗 Share plan link**, **Duplicate plan**, **Save as template**, **🕘 Versions** and **Delete plan**.
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
-- **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
+- **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan window.
 - **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
 - **👥 Groups** (Attendance & groups): see [Attendance and groups](#attendance-and-groups).
 - A plan you finished in Run practice mode shows **✓ run** in the list.
@@ -558,7 +558,7 @@ Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, 
 
 **Safe or out:** when a runner and a throw end at the same base in the same step, whoever gets there first decides it. A tie is an out, and so is a base the fielder throws on from (turning two). A slide with no throw is safe.
 
-**⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, **Bat** (metal ping or wood crack), which groups play, and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound); the choice stays with the drill. On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except the umpire, whose calls use the device's voice.
+**⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, **Bat** (metal ping or wood crack), which groups play, and **▶︎ Hear them all**. **Listen to each sound** opens the numbered list, with **▶︎** to hear one. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound); the choice stays with the drill. On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except the umpire, whose calls use the device's voice.
 
 ### 🗣 Read aloud
 
@@ -855,7 +855,7 @@ Practice comes first in baseball, so 🟢 Rookie hides the Playbook tab; 🔵 Co
 |---|---|
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **⚾ Look** | Field style pictures, **Field size** (Little League, 50/70, high school or softball), item size, print style, field direction, **Plans panel** (Button or Auto-hide), and the **Field logo** logo, team name or initials, colors, your own image |
-| **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
+| **▶️ Playback** | What shows and plays during a drill (in Run practice and 🎬 Video): **〰️ Lines and highlight**, **🧊 3D view**, **🔊 Sounds** and **🗣 Read aloud**. Each is one line with its current choice on it (like *Sounds: On · 70%*); tap it to open it |
 | **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices** with 🟢 **Simple** (sync code, iCloud Drive, manual) and 🛠 **Advanced** (GitHub: setup link, Sync now, sync key, change token; your own sync server). See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). 🟣 Pro: or **Claude app: copy and paste, no key**. |
 | **🔒 Lock** | Password lock |
@@ -873,9 +873,9 @@ Details:
 | **Field logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Field logo](#field-logo). |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
 | **Field direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
-| **Show step numbers on lines** | Turns the circled step numbers on or off |
-| **Running lines** (Playback) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
-| **Highlight** (Playback) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
+| **Show step numbers on lines** (Playback → 〰️ Lines and highlight) | Turns the circled step numbers on or off |
+| **Running lines** (Playback → 〰️ Lines and highlight) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
+| **Highlight** (Playback → 〰️ Lines and highlight) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
 | **Plans panel** (Look) | **Button** (default): the panel stays beside the field until you hide it with the sidebar button or ⌘\\. **Auto-hide**: the panel tucks away and slides out over the field when you move the mouse to the left edge (or tap the sidebar button at the top left), and goes away again when you move off it. Wide screens only. |
 | **Password lock** | See below |
 
@@ -1008,7 +1008,7 @@ The Change window has three one-tap buttons above the text box:
 Each keeps the same main skill and rewrites the notes for the new version. Keep it or **↶ Put back**, as above.
 
 ### Plan a whole practice
-**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ Plan it with AI**. **Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length unless you tap another, a line under the chips says what that age's practice looks like, and the AI follows that age's rules (stations and small games for the youngest, game speed and team play for the oldest). With an age picked, the text box is optional; the app remembers your last choice. Or skip the chips and say how long, the age group or level, how many players, and what to work on, for example:
+**⋯ → ✨ AI tools → Plan a practice**, or **＋ New plan → ✨ AI practice**. **Age group presets:** tap an age (**U8**, **U10**, **U12**, **U14**, **HS** or **Adult**) and a length (30 to 90 min). The age picks its usual length unless you tap another, a line under the chips says what that age's practice looks like, and the AI follows that age's rules (stations and small games for the youngest, game speed and team play for the oldest). With an age picked, the text box is optional; the app remembers your last choice. Or skip the chips and say how long, the age group or level, how many players, and what to work on, for example:
 
 > *90 minutes, high school JV, work on the inside run game and tackling. 30 players, full field.*
 
@@ -1018,7 +1018,7 @@ A plan is one AI call to plan it plus one per drill, so it costs about as much a
 
 
 ### 📅 Plan a season
-**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 Plan a season with AI**. It uses the same AI key.
+**⋯ → ✨ AI tools → 📅 Plan a season**, or **＋ New plan → 📅 AI season**. It uses the same AI key.
 
 Pick:
 - **Age group** (as in Plan a practice: the AI follows that age's rules).

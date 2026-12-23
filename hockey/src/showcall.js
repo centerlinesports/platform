@@ -19,8 +19,9 @@ import { OF_DOTS, OF_NETS } from './offshow.js';
 import { signalClip } from './sigclips.js';
 import { signalById, sigBy } from './signals.js';
 
-export const ofShowOn=()=>G.settings.ofMode==='show';
-export const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call']].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${(v==='show')===ofShowOn()}">${n}</button>`).join('')}</div>${ofShowOn()?`<div class="ofmode of3v" role="group" aria-label="Rink view">${[['3d','🧊 3D'],['flat','▭ Flat']].map(([v,n])=>`<button data-act="ofView" data-v="${v}" aria-pressed="${(v==='3d')===(G.cam==='3d')}">${n}</button>`).join('')}</div>`:''}</div>`;
+export const ofModeNow=()=>{ const m=G.settings.ofMode; return m==='show'||m==='eyes'&&G.drill&&G.drill.eyes?m:'ask'; };
+export const ofShowOn=()=>G.settings.ofMode==='show'&&!(G.plan&&G.plan.mix); // a 🎲 mixed game is always Make the call
+export const ofModeH=()=>`<div class="ofmrow"><div class="ofmode" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call'],...(G.drill&&G.drill.eyes?[['eyes','🦓 Official’s eyes']]:[])].map(([v,n])=>`<button data-act="ofMode" data-v="${v}" aria-pressed="${v===ofModeNow()}">${n}</button>`).join('')}</div>${ofShowOn()?`<div class="ofmode of3v" role="group" aria-label="Rink view">${[['3d','🧊 3D'],['flat','▭ Flat']].map(([v,n])=>`<button data-act="ofView" data-v="${v}" aria-pressed="${(v==='3d')===(G.cam==='3d')}">${n}</button>`).join('')}</div>`:''}</div>`;
 
 /* ---------------- drawing on the rink ---------------- */
 const ofLay=document.createElementNS('http://www.w3.org/2000/svg','g'); ofLay.id='ofLayer'; ofLay.setAttribute('pointer-events','none'); world.append(ofLay);
@@ -41,12 +42,15 @@ function ofMark(ev,spots){ const p=ev.o&&G.frame&&G.frame.pos[ev.o.id]; let h=''
 
 /* ---------------- the moments of a play ---------------- */
 // When the puck last goes over the line at x, moving right, as [step, time].
-function ofWhen(steps,x){ const pk=G.drill.objects.find(o=>o.type==='puck'), keep=G.A, kf=G.frame; let hit=null, was=null; if(!pk) return null;
+export function ofWhen(steps,x){ const pk=G.drill.objects.find(o=>o.type==='puck'), keep=G.A, kf=G.frame; let hit=null, was=null; if(!pk) return null;
   steps.forEach((st,si)=>{ for(let t=0;t<=st.dur;t+=.04){ G.A={...keep,steps,si,t}; computeFrame(); const q=G.frame.pos[pk.id]; if(!q) break; if(was!=null&&was<=x&&q.x>x) hit=[si,t]; was=q.x; } }); G.A=keep; G.frame=kf; return hit; }
+// In Make the call, a play about the blue line stops for the question right as the puck gets over it: that is when the call is made.
+const ofStops=new WeakMap();
+export function ofStopAt(c){ const st=G.A.steps; if(!/^(off|on)$/.test(c.show||'')) return null; let m=ofStops.get(st); if(!m) ofStops.set(st,m=new Map()); if(!m.has(c)) m.set(c,ofWhen(st,OF_IN)); return m.get(c); }
 const OF_IN=126.4, OF_GL=190.2;
-function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesman'&&o.tag===t), n=Math.min(c.after,steps.length)-1, end=[n,steps[n].dur], late=(m,s=.18)=>m?[m[0],Math.min(steps[m[0]].dur,m[1]+s)]:end;
+export function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesman'&&o.tag===t), n=Math.min(c.after,steps.length)-1, end=[n,steps[n].dur], late=(m,s=.18)=>m?[m[0],Math.min(steps[m[0]].dur,m[1]+s)]:end;
   // When the puck is sent down the ice: the last pass or shot from behind the red line to past it (not a touch on the way).
-  const shot=()=>{ const all=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x), l=all.find(l=>l.points[0].x<100.5&&l.points[l.points.length-1].x>100)||all[0]; return [(l?l.step:1)-1,(l&&+l.delay||0)+.3]; }, line=()=>late(ofWhen(steps,OF_IN)), L1=L('L1'), L2=L('L2');
+  const shot=()=>{ const all=G.drill.lines.filter(l=>/shot|pass/.test(l.kind)).sort((a,b)=>b.step-a.step||b.points[1].x-a.points[1].x), l=all.find(l=>l.points[0].x<100.5&&l.points[l.points.length-1].x>100)||all[0]; return [(l?l.step:1)-1,(l&&+l.delay||0)+.3]; }, line=()=>late(ofWhen(steps,OF_IN),.02), L1=L('L1'), L2=L('L2');
   const up=(o,at,say)=>({at,o,sig:'delayed',icon:'✋',head:'Arm up',say});
   // A possible icing: the back linesman calls it out loud with the arm up. The front linesman decides. Waved off, the arm comes down.
   const icing=(say='Shot from behind the red line, so it can be icing. The back linesman calls it and raises an arm.')=>({...up(L2,shot(),say),voice:'Icing!',hold:2.2,peek:1,head:'Call “Icing!”, arm up'});
@@ -61,7 +65,7 @@ function ofMoments(c,steps){ const L=t=>G.drill.objects.find(o=>o.type==='linesm
         {at:E(c.after+1),o:R,sig:c.sig,icon:'🫱',hold:4.2,mark:p,no,head:'Stop, point, say it, signal it',voice:`${col}, ${no}, ${q.name}.`,say:''},
         {at:[Math.min(c.after+1,steps.length-1),.05],o:R,icon:'',cam:1,follow:1,head:'To the penalty bench',say:'Three quick strides forward, then turn and skate backward, eyes on the players.'},
         {at:E(steps.length),o:R,sig:c.sig,icon:'🗣',stop:1,big:1,spot:1,head:'At the penalty bench: say it and signal it again',voice:`${col}, number ${no}. ${q.mins}, ${q.name}.`,say:''}]; }
-    case 'off': return [{at:line(),o:L1,sig:'offside',icon:'🫱',w:1,stop:1,point:1,spot:1,then:ofOffed,head:'Whistle, and point to the face-off spot',say:'Offside. Linesman 1 blows it and points to where the puck will be dropped.'}];
+    case 'off': return [{at:line(),o:L1,sig:'offside',icon:'🫱',w:1,stop:1,point:1,spot:1,then:ofOffed,head:'Whistle, and point to the face-off spot',say:'Offside. Linesman 1 blows it the moment the puck is over the line, and points straight to where it will be dropped.'}];
     case 'on': return [{at:line(),o:L1,sig:'washout',icon:'👐',stop:1,head:'Washout: onside',say:'No whistle. Both arms sweep out, and play goes on.'}];
     case 'tag': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:'offside',icon:'🫱',w:1,stop:1,point:1,spot:1,then:ofOffed,head:'Whistle, and point to the face-off spot',say:'Offside. The arm that was up comes down and points to where the puck will be dropped.'}];
     case 'tagdown': return [up(L1,line(),'Delayed offside. Linesman 1 lets play go on and waits.'),{at:end,o:L1,sig:null,pic:'👍',icon:'👍',stop:1,head:'Arm down: play on',say:'Everyone cleared at the same moment, so there is no whistle.'}];
@@ -180,7 +184,10 @@ function ofFire(s,e){ s.k++; s.now=e; if(o3On()) o3Event(e,s.c.spot||[]); if(e.w
 function ofCoast(s,e){ const A=s.A; animPause(); s.coast=true; let k=1, was=performance.now(); const f=now=>{ if(OFW.s!==s||G.A!==A) return; const dt=Math.min(.05,(now-was)/1000); was=now; k-=dt/.9; const d=A.steps[A.si].dur; if(k<=0||A.t>=d){ if(e.then) s.tm=setTimeout(()=>{ if(OFW.s===s&&G.A===A) e.then(s); },o3On()?2600:900); return; } A.t=Math.min(d,A.t+dt*k*(G.speedMul||1)); animDraw(); ofMark(s.now,s.c.spot||[]); s.raf=requestAnimationFrame(f); }; s.raf=requestAnimationFrame(f); }
 function ofCard(s,e,last){ const c=s.c, sg=e&&e.sig&&signalById(e.sig), who=e&&e.o?(e.o.type==='ref'?'Referee':'Linesman '+String(e.o.tag||'').replace(/\D/g,'')):'';
   const spot=e&&e.spot&&c.spot?(c.spot.length>1?'Face-off at either green spot.':'Face-off at the green spot.'):'';
-  document.body.classList.toggle('of3d',G.cam==='3d'); s.box.innerHTML=`${ofModeH()}<div class="ofr ofshow">${G.cam==='3d'?'':`<div class="ofsig">${sg?signalClip(sg):`<div class="ofwait">${e&&e.pic||'👀'}</div>`}</div>`}<div class="oft2">${e?`<small>${esc(who)}</small><b>${esc(e.head)}</b>${e.voice?`<p class="ofsay">“${esc(e.voice)}”</p>`:''}<p>${esc(e.say)}${spot?` <strong>${spot}</strong>`:''}</p>${last?`<p>${esc(c.why||'')}</p>`:''}`:`<small>Watch the officials</small><b>${esc(String(c.q||'').replace(/\s*[^.!?]*\?\s*$/,'')||'Watch the play.')}</b>`}</div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${soundOn()?'':'<button data-act="ofSound">🔇 Sound is off</button>'}${last?s.next():''}</div>`; s.box.hidden=false; }
+  s.card=[e,last]; s.in3d=G.cam==='3d'; document.body.classList.toggle('of3d',s.in3d); s.box.innerHTML=`${ofModeH()}<div class="ofr ofshow">${G.cam==='3d'?'':`<div class="ofsig">${sg?signalClip(sg):`<div class="ofwait">${e&&e.pic||'👀'}</div>`}</div>`}<div class="oft2">${e?`<small>${esc(who)}</small><b>${esc(e.head)}</b>${e.voice?`<p class="ofsay">“${esc(e.voice)}”</p>`:''}<p>${esc(e.say)}${spot?` <strong>${spot}</strong>`:''}</p>${last?`<p>${esc(c.why||'')}</p>`:''}`:`<small>Watch the officials</small><b>${esc(String(c.q||'').replace(/\s*[^.!?]*\?\s*$/,'')||'Watch the play.')}</b>`}</div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${soundOn()?'':'<button data-act="ofSound">🔇 Sound is off</button>'}${last?s.next():''}</div>`; s.box.hidden=false; }
+
+// Flat shows the signal beside the words and 3D shows it on the ice, so the card is drawn again when the view changes.
+G.hooks.ui.push(()=>{ const s=OFW.s; if(s&&s.card&&!s.box.hidden&&s.in3d!==(G.cam==='3d')) ofCard(s,...s.card); return ''; });
 
 /* ---------------- 📍 tap the spot ---------------- */
 let ofTapFn=null;
