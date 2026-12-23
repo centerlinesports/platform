@@ -3565,6 +3565,10 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.22.34',only:'hockey',items:()=>[
+    '🎲 Hockey Officiating has a Mixed game: every kind of call in random order with a period clock, so you never know what is coming. Your score by subject comes at the end.',
+    '🗣 Tough moments: 33 situations with coaches, captains, players and parents. Pick what you would say or do, and see why.',
+    '⏱ Penalty clock: coincidental, stacked and delayed penalties on a running scoreboard. Who sits, who comes out, and when?']},
   {v:'2026.12.22.31',items:()=>[
     '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
     ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',
