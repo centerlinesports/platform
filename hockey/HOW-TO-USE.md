@@ -1041,6 +1041,15 @@ Choose **⋯ → 💬 Help → 📖 How it works** for short picture pages, one 
 
 The pages work offline, and their buttons go straight to the feature (for example **Share plan link** or **Export all plans**).
 
+### 🛟 Safety and terms
+
+**⋯ → 🛟 Safety & terms** has the short version, with links to the full Terms, Privacy and License pages:
+
+- **You decide what's safe.** Drills, plays and AI suggestions are ideas, not instructions. Choose what fits your players' age and skill, check the playing area and the gear, and supervise.
+- **If someone is hurt,** stop, get help, and follow your league's injury and concussion rules. The app doesn't give medical advice.
+- **Not affiliated.** Center Line Sports is independent. It isn't affiliated with or endorsed by any league or governing body.
+- **Free, and "as is".** There's no warranty.
+
 ### Ask a question (help chat)
 Tap **?** in the top bar (Mac and iPad) or choose **⋯ → 💬 Help → Ask a question** and type a question in your own words, for example *What is the End: Screen line type?* or *How do I move plans to my iPad?*
 - The answer is the matching part of this guide, with the section it comes from and **Open in guide ↗** to read the rest. When other parts match closely, they show under **Also in the guide**.

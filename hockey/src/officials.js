@@ -73,6 +73,7 @@ if(OF_PAGE) G.hooks.frame.push(()=>{ const c=$('#capView'), A=G.A, under=!G.rot&
 // drill ends with it. The whistle before a puck drop is a separate one, in every drill (sound.js). The coach's page keeps its start and end whistles.
 if(OF_PAGE){ const lines=()=>G.drill?G.drill.lines:[], own=()=>callsOf(G.drill).length||lines().some(l=>l.kind==='drop'||l.snd&&l.snd[1]==='refTweet'), end={get:()=>own()?null:'refTweet'};
   Object.defineProperties(SOUND_PACKS.hockey,{start:{get:()=>null},end,loop:end}); }
+G.officialPage=OF_PAGE; // safety.js words
 let ofKnown=null;
 G.hooks.pre.push(()=>{ document.body.classList.toggle('offmode',OF_PAGE); if(!G.db||!G.plan) return; ofKnown=ofKnown||new Set(G.db.plans.map(p=>p.id));
   const p=G.plan; if(!G.run&&G.db.plans.includes(p)){
@@ -89,6 +90,8 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
+  // Not affiliated, always in sight on the plans and plan screens. Its own element, so the box above can change freely.
+  let nt=$('#ofNote'); if(!nt){ nt=document.createElement('p'); nt.id='ofNote'; nt.className='note'; nt.innerHTML='Not affiliated with USA Hockey. The current rulebook has the last word. <a href="#" data-act="safety">Safety &amp; terms</a>'; bar.after(nt); } nt.hidden=!ofOn();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -202,6 +205,7 @@ if(OF_PAGE){ G.linkQ='?officials'; G.tutFile='officials.json'; setTimeout(sgKeep
 ofPack();
 const ofCss=document.createElement('style'); ofCss.textContent=`body.offmode .pbtabs,body.offmode #addDrillBox [data-act=pbAdd]{display:none}#planList .pitem[hidden],#planList .pseason[hidden]{display:none}
 
+#drawer[data-scr=drill] #ofNote,#ofNote[hidden]{display:none}#ofNote{margin:2px 2px 8px}
 #ofCall{flex:0 0 auto;box-sizing:border-box;width:100%;background:#fff;color:#0f172a;border-top:3px solid #ea580c;padding:10px max(14px,calc(50% - 320px))}
 #capView.ofcapb{position:static;flex:0 0 auto;transform:none;box-sizing:border-box;width:100%;max-width:none;min-height:56px;border-radius:0;display:flex;align-items:center;justify-content:center;padding:6px 14px}#capView.ofcapb[hidden]{display:none}#capView.ofcapt:not(.ofcapb){bottom:auto;top:10px}
 #ofCall[hidden],body.ofasking #ctx,body.ofasking #snapBar,body.ofasking #capView{display:none!important}
