@@ -16,6 +16,7 @@ import { G } from './g.js';
 import { saveSettings } from './data.js';
 import { ACT } from './actions.js';
 import { $, esc, toast } from './util.js';
+import { foldH, foldSync, foldVal, joinDot } from './menu.js';
 import { SPORT } from 'sport/sport.js';
 import { rosterOf, playerLabel, innerLabel, showName } from './state.js';
 
@@ -213,21 +214,22 @@ ACT.voiceTog=()=>{ G.settings.voice=!voiceOn(); saveSettings(); voRenderBtn(); v
   else { voStop(); toast('🗣 Read aloud off'); } };
 
 /* ---------------- Settings → Playback ---------------- */
-function voSyncPane(){ const c=$('#sVoice'); if(c) c.checked=voiceOn(); }
+function voSyncPane(){ const c=$('#sVoice'); if(c) c.checked=voiceOn(); foldSync(); }
+foldVal.voice=()=>{ if(!voiceOn()) return 'Off'; const s=$('#sVoiceName'), o=s&&s.options[s.selectedIndex]; return joinDot(['On',o&&o.text.split(' · ')[0]]); };
 const VO_SYM={f:'♀ ',m:'♂ ','':''};
 function voFillPicker(){ const s=$('#sVoiceName'); if(!s) return; const cur=G.settings.voiceName||'', list=voList.filter(voFits), t=voType();
   const sel=voVoice(); s.innerHTML=list.map(v=>`<option value="${esc(v.voiceURI)}"${sel&&v.voiceURI===sel.voiceURI?' selected':''}>${VO_SYM[voPick(v)?voPick(v)[1]:voSex(v)]}${voPick(v)?esc(voPick(v)[0]):esc(v.name.replace(/\s*\(.*?\)\s*$/,''))+(v.lang?` · ${esc(v.lang)}`:'')}</option>`).join('')||'<option value="">This device’s voice</option>';
   const seg=document.querySelectorAll('#voSex button'); seg.forEach(b=>{ const on=b.dataset.v===t; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   const any=voAll.some(v=>voPick(v)), google=voList.some(v=>/^google/i.test(v.name)), c=$('#voSexN');
-  if(c) c.textContent=!any?'This device doesn’t have the picked voices, so its own best voices are listed.':google?'Google voices are in Chrome only and need internet; the others work offline.':''; }
+  if(c) c.textContent=!any?'This device doesn’t have the picked voices, so its own best voices are listed.':google?'Google voices are in Chrome only and need internet; the others work offline.':'';
+  foldSync(); }
 ACT.voiceSex=b=>{ G.settings.voiceSex=b.dataset.v; const v=voList.find(x=>x.voiceURI===G.settings.voiceName); if(v&&!voFits(v)) G.settings.voiceName=''; saveSettings(); voFillPicker(); ACT.voiceHear(); };
 ACT.voiceHear=()=>{ const d=G.drill||{}, cap=Object.values(d.captions||{})[0];
   const t=voWhat()==='steps'?(cap||'Step 1. Pass to the winger, then skate to the net.'):((d.notes||'').trim()?`${d.name}\n${d.notes}`:'Two lines. Pass, skate, and shoot. Stop at the whistle.');
   const t2=voPlayers(t); voSay(t2.length>260?t2.slice(0,t2.lastIndexOf(' ',260))+'.':t2,{flush:true}); };
 G.hooks.settings.push(()=>{
   const p=document.querySelector('.pane[data-tab="play"]'); if(!p||$('#sVoice')||!voSS()) return;
-  const html=`<div data-feat="voice" id="voPane"><h4>🗣 Read aloud</h4>
-  <label class="chk"><input type="checkbox" id="sVoice"> Read the drill aloud when it plays</label>
+  const html=foldH('voice','🗣 Read aloud',`<label class="chk"><input type="checkbox" id="sVoice"> Read the drill aloud when it plays</label>
   <div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Read</span><select id="sVoiceWhat"><option value="both">Notes + step captions</option><option value="notes">Notes only</option><option value="steps">Step captions only</option></select>
    <span>Players</span><select id="sVoiceSay" aria-label="Say players as">${VO_SAY.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select>
@@ -238,7 +240,7 @@ G.hooks.settings.push(()=>{
   <p class="note" style="margin-top:4px"><a href="/tools/voices/" target="_blank" rel="noopener">🎧 Hear every voice on this device</a> and pick more for this list.</p>
   <p class="note" style="margin-top:6px">Players: notes and captions that say F1 or D2 read that player’s jersey number or name from your roster instead (⚙︎ Settings → Teams). A player with no number or name keeps F1.</p>
   <p class="note" style="margin-top:6px">🎙 Your own voice: open a drill and tap 🎙 Record under its Notes. That drill then plays your recording instead.</p>
-  <p class="note" style="margin-top:4px">Uses this device’s own voices: no internet, no key, no cost. ⏸ Pause pauses it, ⏮ stops it. ⟲ Loop reads it once, not every time round. Clearer copies: download the Enhanced version of a voice on iPhone and iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content; it is used here automatically. Not in 🎬 videos.</p></div>`;
+  <p class="note" style="margin-top:4px">Uses this device’s own voices: no internet, no key, no cost. ⏸ Pause pauses it, ⏮ stops it. ⟲ Loop reads it once, not every time round. Clearer copies: download the Enhanced version of a voice on iPhone and iPad in Settings → Accessibility → Spoken Content → Voices → English, or on a Mac in System Settings → Accessibility → Spoken Content; it is used here automatically. Not in 🎬 videos.</p>`,'voice');
   const snd=$('#sSnd'); const anchor=snd&&snd.closest('[data-feat="sound"]'); if(anchor) anchor.insertAdjacentHTML('afterend',html); else p.insertAdjacentHTML('beforeend',html);
   voFillPicker(); voSyncPane();
   const w=$('#sVoiceWhat'), r=$('#sVoiceRate'), ro=$('#sVoiceRateOut'), n=$('#sVoiceName');

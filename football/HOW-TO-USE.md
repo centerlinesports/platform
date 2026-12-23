@@ -558,7 +558,7 @@ Use this on the bench during practice. It shows one drill at a time with a count
 
 Tap **🔇 Sound** on the play bar (next to **Step ▸**) so it shows **🔊**, then press **▶︎ Play**. Sound is off at first on every device. You hear **“Set… hut!”** in your device's own voice before the snap, the throw and the catch on passes (the center's snap is just a catch), running steps, pads popping on blocks, a tackle when the ball carrier's line ends at a defender (not in flag), the boot on kicks and a clang when a kick ends at an upright, and the whistle when the play ends.
 
-**⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play (switch off the snap count if you like), and a list of every sound with **▶︎** to hear one or **▶︎ Hear them all**. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound). On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except “Set… hut!”, which the device speaks.
+**⚙ Settings → Playback → 🔊 Sounds:** on or off, volume, which groups play (switch off the snap count if you like), and **▶︎ Hear them all**. **Listen to each sound** opens the numbered list, with **▶︎** to hear one. **🟣 Pro:** tap a line, then **🔊 Sound → Start** and **End** (Auto, None or any sound). On iPhone and iPad sounds play even with the ring switch on silent. **🎬 Video** records every sound except “Set… hut!”, which the device speaks.
 
 ### 🗣 Read aloud
 
@@ -859,7 +859,7 @@ The 🏈 Playbook shows at every level: it is the heart of this app.
 |---|---|
 | **👥 Teams** | Team A and Team B names and colors, rosters, and player labels |
 | **🏈 Look** | Field style pictures, **Field size** (High school, College or NFL hash marks, 8-man, Flag), item size, print style, field direction, **Plans panel** (Button or Auto-hide), and the **Center logo** logo, team name or initials, colors, your own image |
-| **▶️ Playback** | Step numbers on lines, and what shows while a drill plays (in Run practice and 🎬 Video) |
+| **▶️ Playback** | What shows and plays during a drill (in Run practice and 🎬 Video): **〰️ Lines and highlight**, **🧊 3D view**, **🔊 Sounds** and **🗣 Read aloud**. Each is one line with its current choice on it (like *Sounds: On · 70%*); tap it to open it |
 | **💾 Data & sync** | Last backup, Export all / Import, storage status, offline status, **Reset the sample plan**, app version and a **What's new** link; then **Sync between devices** with 🟢 **Simple** (sync code, iCloud Drive, manual) and 🛠 **Advanced** (GitHub: setup link, Sync now, sync key, change token; your own sync server). See [Sync between devices](#sync-between-devices-optional). |
 | **✨ AI key** | Optional AI drill builder: pick Claude, ChatGPT (OpenAI) or Gemini, **🔑 Get a key**, **📋 Paste key**, model. See [Describe a drill with AI](#18-describe-a-drill-with-ai-optional). 🟣 Pro: or **Claude app: copy and paste, no key**. |
 | **🔒 Lock** | Password lock |
@@ -877,9 +877,9 @@ Details:
 | **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo), with your own colors. See [Center logo](#center-logo). |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
 | **Field direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
-| **Show step numbers on lines** | Turns the circled step numbers on or off |
-| **Running lines** (Playback) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
-| **Highlight** (Playback) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
+| **Show step numbers on lines** (Playback → 〰️ Lines and highlight) | Turns the circled step numbers on or off |
+| **Running lines** (Playback → 〰️ Lines and highlight) | **Show all lines**, **Only this step's lines**, or **Hide lines** during playback and in videos |
+| **Highlight** (Playback → 〰️ Lines and highlight) | Glow (default), Ring and pass target, Pressure, Spotlight, or Off. Used during playback and in videos. |
 | **Plans panel** (Look) | **Button** (default): the panel stays beside the field until you hide it with the sidebar button or ⌘\\. **Auto-hide**: the panel tucks away and slides out over the field when you move the mouse to the left edge (or tap the sidebar button at the top left), and goes away again when you move off it. Wide screens only. |
 | **Password lock** | See below |
 
