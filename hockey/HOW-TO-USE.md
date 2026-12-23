@@ -1297,13 +1297,20 @@ The same planner, for people who officiate. The rink, animation, 3D view, Run pr
 ### Open it
 Open **[centerlinesports.app/hockey/hockey.html?officials](https://centerlinesports.app/hockey/hockey.html?officials)**, or tap **Hockey Officiating** on the Center Line Sports homepage. The link is handy to send to an officiating group.
 
-- The **☰ Plans** panel starts with a **Hockey Officiating** box: **📘 Practices by manual**, **🙋 Icing calls**, **🙋 Offside calls**, **🎲 Mixed game**, **🗣 Tough moments**, **⏱ Penalty clock**, **✋ Signals**, **🦓 Official’s eyes**, **📖 Rulebook quiz**, **📈 My progress**, **📓 Game log**, **☑ Pre-game checklist** and **🎬 Videos**, and a switch between **🙋 Make the call** and **👁 Show me the call**.
+- The **☰ Plans** panel starts with four color cards. Tap one to see what is in it:
+  - **🙋 Make the call:** **🎲 Mixed game**, **🦓 Official’s eyes**, and the plays for each subject, such as icing, offside and face-off spots.
+  - **📖 Learn:** **✋ Signals**, **📖 Rulebook quiz**, **🗣 Tough moments** and **⏱ Penalty clock**.
+  - **🏒 Game day:** **☑ Pre-game checklist** and **📓 Game log**.
+  - **📈 My progress:** the card itself says what to work on next.
+- **▶ Continue**, above the cards, opens what you used last again, such as a quiz or the icing plays. A round starts from the beginning. It shows up once you have used something, and stays on this device.
+- Under the cards are **📘 Practices by manual** and **🎬 Videos**, then your plans.
+- The switch between **🙋 Make the call** and **👁 Show me the call** is with the plays: in the **🙋 Make the call** card, and above the drills of a plan that has calls.
 - It is separate from the coach's planner at `centerlinesports.app/hockey`: each one opens and lists only its own plans. Links you share from here open here.
 - **📲 Add to Home Screen** from this page gives it its own icon, **Officiating**, next to Hockey Plans.
 - The Playbook is hidden. The Referee, Linesman and Faceoff tools show at every level.
 
 ### Watch how
-**🎬 Videos** in the Hockey Officiating box plays short videos with a voice and on-screen words: getting started, finding a drill, icing calls, offside calls, Show me the call, adding your own call, 2, 3 and 4 officials, the signals and the rulebook quiz. They are also under **⋯ → Help → 🎬 Video tutorials**, with the coach planner's videos on drawing, printing, sharing and backups, which work the same way here. They stream from the site, so they need internet.
+**🎬 Videos**, under the cards, plays short videos with a voice and on-screen words: getting started, finding a drill, icing calls, offside calls, Show me the call, adding your own call, 2, 3 and 4 officials, the signals and the rulebook quiz. They are also under **⋯ → Help → 🎬 Video tutorials**, with the coach planner's videos on drawing, printing, sharing and backups, which work the same way here. They stream from the site, so they need internet.
 
 @video tutorials/of-start
 
@@ -1346,7 +1353,7 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 199 plays stop and ask for the call. Tap your answer to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
 - **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8). **Make the call: Basic manual** mixes the 42 plays that the Basic manual covers, from all the subjects. **Make the call: Intermediate manual** does the same with 83 plays.
-- Each plan plays in a new order every time, keeps score, and lists the ones you missed. **🙋 Icing calls** and **🙋 Offside calls** in the box start those two right away.
+- Each plan plays in a new order every time, keeps score, and lists the ones you missed. The **🙋 Make the call** card starts any of them right away.
 - **Face-off spots:** tap the spot on the rink, or tap **Pick from a list**.
 - **Add a question to your own drill:** on the drill's screen (its **›** in the Plans panel), open **Captions and calls** and tap **＋ Add a call**. Pick the step to stop after, the question and the right answer, and say why.
 - Pressing **▶︎ Play** while a question is up skips it.
@@ -1354,7 +1361,7 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 - **Sharing:** when you share a drill or plan that has questions, you choose: **🙋 With the questions** or **▶︎ Only the drill**. **📤 Send to team** has a tick box for it. The 🌐 drill exchange does not carry questions.
 
 ### Official's eyes
-Tap **🦓 Official’s eyes** in the Hockey Officiating box to make the call in 3D from where the official is standing. Players get in the way, the way they do in a game, and play doesn't stop to ask.
+Tap **🙋 Make the call**, then **🦓 Official’s eyes**, to make the call in 3D from where the official is standing. Players get in the way, the way they do in a game, and play doesn't stop to ask.
 
 1. The card says who you are (**Linesman 1**, **Linesman 2** or **the referee**) and what to watch. Pick the clock, **5**, **3** or **2 seconds**, and tap **Start ▸**.
 2. Two big buttons are there from the start, such as **Offside** and **Onside**. The clock starts when it happens. Answer before that and it is too early. Let the clock run out and it is too late.
@@ -1433,10 +1440,10 @@ There are 39 questions in five groups: goals and the box, both teams at one whis
 Tough moments and Penalty clock ask about ten questions at a time, with lettered choices like the rulebook quiz.
 
 ### Pre-game checklist
-**☑ Pre-game checklist**, in the box at the top of the plans list, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. Your ticks stay on this device until you tap **↺ Start over**.
+**☑ Pre-game checklist**, in the **🏒 Game day** card, is a list to tick off at the rink: your bag, your partners, the off-ice officials, the ice, boards and nets, the warm-up, and player equipment. Your ticks stay on this device until you tap **↺ Start over**.
 
 ### My progress
-**📈 My progress**, in the box at the top of the plans list, adds up your answers from the rulebook quiz, the signals quiz and the plays that stop for a call, by subject, such as icing, delayed offside, face-off spots and penalty shots.
+**📈 My progress**, one of the cards at the top of the plans list, adds up your answers from the rulebook quiz, the signals quiz and the plays that stop for a call, by subject, such as icing, delayed offside, face-off spots and penalty shots.
 
 - **Work on these** lists up to three subjects you miss most, each with a button like **Practice these 5 plays**. It starts with the ones you missed, then adds ones you haven't tried.
 - **Tap any subject** to see your score, the questions you missed last time with the answers, and practice buttons.

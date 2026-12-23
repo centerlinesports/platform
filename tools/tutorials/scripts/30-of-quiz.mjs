@@ -7,9 +7,10 @@ export default {
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
-    await t.say('How well do you know the rulebook? Open All plans, and tap Rulebook quiz.');
+    await t.say('How well do you know the rulebook? Open All plans, tap Learn, then Rulebook quiz.');
     await openBar(t);
-    await t.tap('#ofBar [data-act=rqOpen]', { after: 0.8 });
+    await t.tap('#ofBar [data-act=ohCard][data-v=learn]', { after: 0.6 });
+    await t.tap('#modal [data-act=rqOpen]', { after: 0.8 });
     await t.say('Pick one part of the rules, or take questions from all of it.');
     await t.hold(0.8);
     await t.js(() => { window.__keepOrder = true; });

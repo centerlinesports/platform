@@ -7,10 +7,11 @@ export default {
   before: keepOrder,
   async run(t) {
     await skipSplash(t);
-    await t.say('Icing, or no icing? Open All plans, and tap Icing calls.');
+    await t.say('Icing, or no icing? Open All plans, tap Make the call, then Icing.');
     await openBar(t);
     await t.js(() => { window.__keepOrder = true; });
-    await t.tap('#ofBar [data-v=ofIcing]', { after: 0.1 });
+    await t.tap('#ofBar [data-act=ohCard][data-v=call]', { after: 0.6 });
+    await t.tap('#modal [data-v=ofIcing]', { after: 0.1 });
     await t.say('Watch the play. It stops when it is time to make the call.');
     await untilAsked(t);
     await t.say('Blue let it go before the red line, and nobody is close. That is icing.');

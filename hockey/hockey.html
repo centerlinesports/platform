@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.23.1';
+const APP_VERSION='2026.12.23.2';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -5351,6 +5351,9 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
+  {v:'2026.12.23.2',only:'hockey',items:()=>[
+    '🦓 Hockey Officiating is easier to find your way around: four color cards at the top of ☰ Plans, 🙋 Make the call, 📖 Learn, 🏒 Game day and 📈 My progress. Tap one to see what is in it.',
+    '▶ Continue, above the cards, opens what you used last again. The switch to 👁 Show me the call is now with the plays.']},
   {v:'2026.12.23.1',only:'hockey',items:()=>[
     '🦓 Hockey Officiating has Official’s eyes: 29 plays in 3D from where the official stands, with players in your way and 5, 3 or 2 seconds to make the call. Then a slow replay from above shows what happened.']},
   {v:'2026.12.22.35',only:'hockey',items:()=>[
@@ -14702,7 +14705,6 @@ ACT.ofBlank=()=>{ const p=tplToPlan({name:'Officials practice',drills:[['Drill 1
 G.hooks.drawer.push(()=>{ const body=$('#drawerBody'); let bar=$('#ofBar');
   if(!bar){ bar=document.createElement('div'); bar.id='ofBar'; body.prepend(bar); }
   bar.hidden=!ofOn(); const t2=$('#title2'); if(t2.dataset.of!==String(ofOn())){ t2.dataset.of=ofOn(); t2.innerHTML=ofOn()?ofLogo(24)+' Officiating Plans':'🏒 Hockey Plans'; }
-  if(ofOn()&&!bar.firstChild) bar.innerHTML=`<div class="oft"><b>${ofLogo(24)} Hockey Officiating</b></div><div class="ofb"><button class="btn" data-act="ofManuals" style="flex-basis:100%">📘 Practices by manual</button><button class="btn" data-act="ofTrain" data-v="ofIcing">🙋 Icing calls</button><button class="btn" data-act="ofTrain" data-v="ofOffside">🙋 Offside calls</button><button class="btn" data-act="ofTrain" data-v="ofEyes">🦓 Official’s eyes</button><button class="btn" data-act="mixOpen">🎲 Mixed game</button><button class="btn" data-act="toughOpen">🗣 Tough moments</button><button class="btn" data-act="clockOpen">⏱ Penalty clock</button><button class="btn" data-act="ofSignals">✋ Signals</button><button class="btn" data-act="rqOpen">📖 Rulebook quiz</button><button class="btn" data-act="opOpen">📈 My progress</button><button class="btn" data-act="glOpen">📓 Game log</button><button class="btn" data-act="pgOpen">☑ Pre-game checklist</button><button class="btn" data-act="tutorials">🎬 Videos</button></div><div id="ofModeBox"></div>`; if(ofOn()) $('#ofModeBox').innerHTML=G.plan&&G.plan.mix?'':ofModeH();
   // Each page lists its own plans.
   document.querySelectorAll('#planList .pitem').forEach(el=>{ const p=G.db.plans.find(x=>x.id===el.dataset.id), hide=!!(p&&p.officials)!==ofOn(); el.hidden=hide; });
   if(ofOn()) document.querySelectorAll('#planList .pseason').forEach(el=>el.hidden=true);
@@ -14743,7 +14745,9 @@ function ofAnswer(ok,dot){ const q=OFQ.cur; if(!q||q.pick!=null) return; const c
   const R=OFQ.run, inRun=R&&R.plan===G.plan.id; if(inRun&&!R.told.has(q.id+q.i)){ R.told.add(q.id+q.i); R.total++; if(ok) R.right++; else if(!R.miss.includes(q.id)) R.miss.push(q.id); if(R.log) R.log(G.drill,q.i,ok,Math.round(performance.now()-OFQ.t0)); } // only the first answer counts, not one after Watch again
   const line=/icing|offside|onside/i.test(c.opts.join()), sg=c.sig&&signalById(sigBy(c.sig,!line)); // onside and icing calls are the linesmen's
   ofBox.innerHTML=`${inRun&&R.head?R.head():''}<div class="ofr">${sg?`<div class="ofsig">${signalClip(sg)}<small>${esc(sg.name)}</small></div>`:''}<div class="oft2"><b class="${ok?'ok':'no'}">${ok?'✓ Right':'✗ Not this time'}: ${esc(c.opts[c.ans])}</b><p>${esc(c.why||'')}</p><small>You called it in ${s} s${inRun?` · ${R.right} of ${R.total} right`:''}</small></div></div><div class="ofo"><button data-act="ofAgain">↺ Watch again</button>${ofNextH(c)}</div>`; }
-ACT.ofMode=b=>{ const v=b.dataset.v; if(v===ofModeNow()) return; G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
+// Make the call, or Show me the call. A play that is up closes; the button in the panel or on the play starts it again.
+function ofSetMode(v){ G.settings.ofMode=v; saveSettings(); ofPrime(); ofClose(); if(v==='ask'&&O3.auto){ O3.auto=false; o3View('flat'); } renderDrawer(); }
+ACT.ofMode=b=>{ const v=b.dataset.v; if(v===ofModeNow()) return; ofSetMode(v); if(callsOf(G.drill).length){ callsOf(G.drill).forEach((c,i)=>OFQ.done.delete(G.drill.id+i)); closeDrawer(); animReset(); animPlay(); } };
 ACT.ofAgain=()=>{ const q=OFQ.cur; OFQ.again=q&&q.id+q.i; ofClose(); animReset(); animPlay(); };
 ACT.ofGoOn=()=>{ ofClose(); animPlay(); };
 ACT.ofDone=()=>{ if(OF_PAGE) animReset(); else ofClose(); };
@@ -14803,8 +14807,7 @@ OFP_RUN.signal=ss=>{ closeDrawer(); sgStart(false,ofShuffle(ss)); };
 if(OF_PAGE){ G.linkQ='?officials'; G.tutFile='officials.json'; setTimeout(sgKeep,5000); const s=$('#splash .sub'); if(s) s.textContent='Hockey Officiating'; } // shared links open this page too
 ofPack();
 const ofCss=document.createElement('style'); ofCss.textContent=`body.offmode .pbtabs,body.offmode #addDrillBox [data-act=pbAdd]{display:none}#planList .pitem[hidden],#planList .pseason[hidden]{display:none}
-#ofBar{margin:8px 0 4px;padding:9px 10px;border-radius:12px;color:#fff;background:#0f172a}#ofBar[hidden]{display:none}.oft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
-.ofb{display:flex;flex-wrap:wrap;gap:6px}.ofb .btn{flex:1 1 auto;min-height:40px;font-weight:700;font-size:13.5px;padding:4px 8px;white-space:nowrap}#ofBar .btn{color:#0f172a;background:#fff}
+
 #ofCall{flex:0 0 auto;box-sizing:border-box;width:100%;background:#fff;color:#0f172a;border-top:3px solid #ea580c;padding:10px max(14px,calc(50% - 320px))}
 #capView.ofcapb{position:static;flex:0 0 auto;transform:none;box-sizing:border-box;width:100%;max-width:none;min-height:56px;border-radius:0;display:flex;align-items:center;justify-content:center;padding:6px 14px}#capView.ofcapb[hidden]{display:none}#capView.ofcapt:not(.ofcapb){bottom:auto;top:10px}
 #ofCall[hidden],body.ofasking #ctx,body.ofasking #snapBar,body.ofasking #capView{display:none!important}
@@ -14814,7 +14817,7 @@ body.ofplay #ctx,body.ofplay #snapBar,body.ofplay #capView{display:none!importan
 @media (max-width:1100px){body.ofplay #tools{display:none!important}}
 @media (max-width:1100px) and (orientation:portrait){body.ofplay #ofCall{height:min(326px,48vh)}}
 @media ${LAND_MQ}{#mainCol{position:relative}#ofCall,body.ofplay #ofCall{position:absolute;z-index:6;left:0;top:46px;bottom:54px;width:300px;height:auto;padding:8px 10px;border-top:0;border-right:3px solid #ea580c}body.ofplay #stage{margin-left:303px}.ofmode button{font-size:12.5px;min-height:36px}.ofshow .ofsig{flex-basis:76px}.ofshow .ofsig sg-clip{width:76px}.ofshow .oft2>b{font-size:16px}#ofCall .oft2 p{font-size:13.5px}}
-.ofmode{display:flex;gap:3px;background:#e2e8f0;border-radius:11px;padding:3px;margin-bottom:9px;max-width:420px}.ofmode button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;font:700 14px/1.1 inherit;font-family:inherit;color:#334155;padding:4px 6px}.ofmode button[aria-pressed=true]{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.25)}#ofBar .ofmode{margin:8px 0 0;flex-direction:column}
+.ofmode{display:flex;gap:3px;background:#e2e8f0;border-radius:11px;padding:3px;margin-bottom:9px;max-width:420px}.ofmode button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;font:700 14px/1.1 inherit;font-family:inherit;color:#334155;padding:4px 6px}.ofmode button[aria-pressed=true]{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.25)}
 .oftap{flex:1 1 200px;margin:0;align-self:center;font-weight:700;font-size:16px;color:#1d4ed8}.ofshow{min-height:150px}.ofshow .ofsig{flex-basis:112px}.ofshow .ofsig sg-clip{width:112px}.ofshow .oft2>small{font-weight:700;color:#9a3412;font-size:13px}.ofshow .oft2>b{display:block;font-size:18px;line-height:1.25}.ofwait{height:149px;border-radius:9px;background:#e2e8f0;display:grid;place-items:center;font-size:34px}.ofsay{font-size:17px!important;font-weight:700}
 @keyframes ofPulse{50%{r:6.4px;opacity:.65}}.ofpulse{animation:ofPulse 1.2s infinite}@keyframes ofTweet{0%{opacity:0}30%{opacity:1}100%{opacity:0}}.oftweet{opacity:0;animation:ofTweet .7s 2}@media (prefers-reduced-motion:reduce){.ofpulse,.oftweet{animation:none;opacity:1}}
 #ofBig{position:absolute;inset:0;z-index:7;overflow:hidden;background:linear-gradient(#1c2b44,#5b7493 62%,#c9d8e8 75%,#eef4fa);animation:ofIn .45s ease-out}@keyframes ofIn{from{opacity:0;transform:scale(.6)}}#ofBig sg-clip{position:absolute;height:100%;left:46%;transform:translateX(-62%);border-radius:0}#ofBig .ofbub{position:absolute;left:58%;top:34%;background:#fff;color:#0f172a;border-radius:18px;padding:14px 18px;font:800 clamp(18px,3.2vw,30px)/1.25 inherit;font-family:inherit;max-width:min(40%,360px);box-shadow:0 8px 26px rgba(15,23,42,.35)}#ofBig .ofx{position:absolute;right:10px;top:10px;min-height:44px;border:0;border-radius:11px;background:#fff;font-weight:700;padding:6px 14px;color:#0f172a}#ofBig.d3{inset:auto 0 0 0;overflow:visible;background:none;animation:none;pointer-events:none}#ofBig.d3 .ofbub,#ofBig.d3.tall .ofbub{position:relative;left:auto;right:auto;top:auto;bottom:auto;max-width:560px;margin:0 auto 14px;width:fit-content;text-align:center}#ofBig.d3 .ofx{pointer-events:auto;top:auto;bottom:14px}.ofmrow{display:flex;gap:8px}.ofmrow .ofmode{flex:1 1 260px}.ofmrow .of3v{flex:0 1 170px}#ofBar .of3v{display:none}#ofBar .ofmrow .ofmode{flex:1}body.of3d .ofshow{min-height:0}body.of3d.ofplay #ofCall{height:250px}body.of3d #v3hint,body.of3d.of3close #v3bar{display:none}#ofBig.d3.tall{display:block}#ofBig.d3.tall .ofbub{display:none}#ofBig.d3.tall .ofx{position:absolute}@media (max-width:1100px) and (orientation:portrait){body.of3d.ofplay #ofCall{height:min(262px,42vh)}}@media (max-width:640px){#ofCall .ofmrow .ofmode button{font-size:12.5px}.ofmrow .of3v{flex:0 0 122px}}@media ${LAND_MQ}{body.of3d.ofplay #ofCall{height:auto}#ofCall .ofmrow{flex-direction:column;gap:0}.ofmrow .ofmode,.ofmrow .of3v{flex:none}}#ofBig.tall sg-clip{left:50%;transform:translateX(-50%)}#ofBig.tall .ofbub{left:6%;right:6%;top:auto;bottom:14px;max-width:none;text-align:center}
@@ -14888,7 +14891,7 @@ ACT.mxDrop=()=>{ if(mxNext) mxStart(...mxNext); };
 ACT.mxNextPer=()=>mxStart(MX.g.size,MX.g.age,MX.g.per+1);
 ACT.mxEnd=()=>{ ofClose(); mxOver(); };
 ACT.mxSee=b=>{ const e=CALL_DRILLS.find(x=>x.id===b.dataset.v); if(!e) return; closeModal(); if(!mxTemp()) MX.back={plan:G.plan,drill:G.drill}; const p=MX.see=ofPlanOf('From the mixed game',[e.drill]); G.plan=p; G.drill=p.drills[0]; animReset(true); resetEditor(); renderAll(); animPlay(); };
-const mxCss=document.createElement('style'); mxCss.textContent=`#drawer:not([data-scr=plans]) #ofBar:has(#ofModeBox:empty){display:none}.mxh{flex:0 0 auto;display:flex;align-items:center;gap:10px;margin-bottom:9px;padding:4px 4px 4px 12px;border-radius:11px;background:#0f172a;color:#fff;max-width:620px}.mxh b{font-size:14px}.mxh b i{font-style:normal}.mxc{font:800 19px/1 ui-monospace,Menlo,Consolas,monospace;color:#fbbf24}.mxh small{flex:1;font-size:12.5px;color:#cbd5e1}.mxh button{min-height:40px;border:0;border-radius:9px;background:#334155;color:#fff;font:700 13px/1 inherit;font-family:inherit;padding:0 12px}
+const mxCss=document.createElement('style'); mxCss.textContent=`.mxh{flex:0 0 auto;display:flex;align-items:center;gap:10px;margin-bottom:9px;padding:4px 4px 4px 12px;border-radius:11px;background:#0f172a;color:#fff;max-width:620px}.mxh b{font-size:14px}.mxh b i{font-style:normal}.mxc{font:800 19px/1 ui-monospace,Menlo,Consolas,monospace;color:#fbbf24}.mxh small{flex:1;font-size:12.5px;color:#cbd5e1}.mxh button{min-height:40px;border:0;border-radius:9px;background:#334155;color:#fff;font:700 13px/1 inherit;font-family:inherit;padding:0 12px}
 .mxt{display:flex;flex-wrap:wrap;gap:6px}.mxt span{font-size:13.5px;border-radius:99px;padding:4px 11px;background:#fee2e2;color:#7f1d1d}.mxt .ok{background:#dcfce7;color:#14532d}.mxt i{font-style:normal;font-weight:700}
 @media (max-width:420px){.mxh{gap:8px}.mxh b i{display:none}}@media ${LAND_MQ}{.mxh small,.mxh:has(+.ofr){display:none}.mxh{justify-content:space-between;margin-bottom:6px}.mxh button{min-height:34px}}`; document.head.append(mxCss);
 
@@ -14903,8 +14906,8 @@ const mxCss=document.createElement('style'); mxCss.textContent=`#drawer:not([dat
 // Puck and goals. The coach planner keeps its own ＋ New plan window.
 
 // The card colors. The four manuals' colors mean the manual, so the subjects use others.
-const OPK_TONES={'Basic manual':'green','Intermediate manual':'blue','Advanced manual':'amber','Four-official manual':'red','Lines and spots':'teal','Penalties':'violet','Puck and goals':'pink'};
-const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[]};
+const OPK_TONES={'Basic manual':'green','Intermediate manual':'blue','Advanced manual':'amber','Four-official manual':'red','Lines and spots':'teal','Penalties':'violet','Puck and goals':'pink','Official’s eyes':'blue'};
+const OPK_CALLS={'Lines and spots':['ofIcing','ofOffside','ofSpots','ofAlign','ofLines'],'Penalties':['ofDelayed','ofPens','ofBody','ofIntf','ofSticks','ofPshot'],'Puck and goals':[],'Official’s eyes':['ofEyes','ofEyesL','ofEyesR']};
 const opkSec=t=>t.train?'call':t.manual?'man':'ice';
 const opkGroup=t=>t.train?/ manual$/.test(t.name)?'By manual':Object.keys(OPK_CALLS).find(g=>OPK_CALLS[g].includes(t.id))||'Puck and goals':t.manual||'';
 const opkCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -14915,10 +14918,104 @@ const ofPick=at=>openPlanPick({key:'officials',at,blank:'ofBlank',note:'Pick a t
   {id:'ice',name:'Practices',groups:opkGroups('ice',[''])},
   {id:'man',name:'By USA Hockey manual',groups:opkGroups('man',OF_LEVELS)},
   {id:'call',name:'Make the call',shut:true,groups:opkGroups('call',[...Object.keys(OPK_CALLS),'By manual'])}]});
+// The subjects for the 🙋 Make the call card (offhome.js), which has its own rows for Official's eyes.
+const opkCalls=()=>opkGroups('call',[...Object.keys(OPK_CALLS).filter(g=>g!=='Official’s eyes'),'By manual']).filter(g=>g.items.length);
 const opkCoach=ACT.newPlanMenu;
 ACT.newPlanMenu=b=>ofOn()?ofPick():opkCoach(b);
-// 📘 Practices by manual, in the Hockey Officiating box: the same window, at that section.
+// 📘 Practices by manual, under the cards (offhome.js): the same window, at that section.
 ACT.ofManuals=()=>{ closeDrawer(); ofPick('man'); };
+
+/* ---------- hockey/src/offhome.js ---------- */
+// 🦓 Hockey Officiating: the top of the Plans panel. Four color cards, a Continue line and two small buttons.
+//
+//   Continue        opens again what was used last on this device (settings.ofCont)
+//   🙋 Make the call  Mixed game, Official's eyes, then every subject; the Make the call / Show me the call switch
+//   📖 Learn          signals, rulebook quiz, tough moments, penalty clock
+//   🏒 Game day       pre-game checklist, game log
+//   📈 My progress    its line says what to work on; opens the window in offprog.js
+//
+// A new feature is one more row in OH_CARDS (or, for a new set of plays, nothing: subjects come from OFFICIAL_PLANS), and a line
+// in OH_CONT if Continue should offer it. The rows look like ＋ New plan's and use its styles (planpick.js).
+// The switch also stands above the drills of any plan that has calls (#ofModeBox), because that is where it matters.
+
+/* ---------------- the cards ---------------- */
+const ohCount=a=>a.reduce((n,i)=>n+i.steps.length,0);
+// Rows: {act, v, icon, name, sub}. sub may be a function, for what changes.
+const OH_CARDS=[
+  {id:'call',icon:'🙋',tone:'blue',name:'Make the call',sub:'Icing, offside, mixed game'},
+  {id:'learn',icon:'📖',tone:'teal',name:'Learn',sub:'Signals, quiz, tough moments',rows:[
+    {act:'ofSignals',icon:'✋',name:'Signals',sub:`All ${SIGNALS.length}, and a quiz`},
+    {act:'rqOpen',icon:'📖',name:'Rulebook quiz',sub:`${OF_QUIZ.reduce((n,p)=>n+p[2].length,0)} questions, practice or test`},
+    {act:'toughOpen',icon:'🗣',name:'Tough moments',sub:`${TOUGH.length} situations with coaches and players`},
+    {act:'clockOpen',icon:'⏱',name:'Penalty clock',sub:`${ohCount(PEN_CLOCK)} questions: who sits, who comes out`}]},
+  {id:'game',icon:'🏒',tone:'amber',name:'Game day',sub:'Checklist and game log',rows:[
+    {act:'pgOpen',icon:'☑',name:'Pre-game checklist',sub:()=>{ const all=OF_PREGAME.flatMap(g=>g[2]), n=all.filter(i=>(G.settings.ofPregame||{})[i[0]]).length; return n?`${n} of ${all.length} done`:'From your bag to the anthem'; }},
+    {act:'glOpen',icon:'📓',name:'Game log',sub:()=>{ const n=glAll().length; return n?`${n} game${n===1?'':'s'}`:'How it went, in two minutes'; }}]},
+  {id:'prog',icon:'📈',tone:'violet',name:'My progress',sub:()=>ohProg(),act:'opOpen'}];
+
+const ohSub=x=>typeof x.sub==='function'?x.sub():x.sub||'';
+const ohRow=(x,big)=>`<button class="ohr${big?' ohc':''}" style="--t:${PP_TONES[x.tone]||'inherit'}" data-act="${big&&!x.act?'ohCard':x.act}" data-v="${esc(big&&!x.act?x.id:x.v||'')}">${x.icon?`<span class="ohi" aria-hidden="true">${x.icon}</span>`:''}<span class="oht"><b>${esc(x.name)}</b><small>${esc(ohSub(x))}</small></span><span class="ohg" aria-hidden="true">›</span></button>`;
+
+// What the My progress card says. The panel is drawn often, so it is only added up again when an answer or a game was saved.
+let ohWas=null, ohTxt='';
+function ohProg(){ const now=['.ofAnswers','.ofGames'].map(k=>localStorage.getItem(SSTORE+k)).join('|'); if(now===ohWas) return ohTxt; ohWas=now;
+  const sums=ofSums(), weak=ofWeak(sums).slice(0,2).map((s,i)=>i?s.name.charAt(0).toLowerCase()+s.name.slice(1):s.name);
+  return ohTxt=weak.length?'Work on: '+weak.join(', '):sums.some(s=>s.tried)?'Nothing missed right now':'Your score in each subject'; }
+
+/* ---------------- a card's window ---------------- */
+const ohGroup=(tone,rows,name)=>`<div class="ppc" style="--t:${PP_TONES[tone]||PP_TONES.gray}">${name?`<h5>${esc(name)}</h5>`:''}${rows.map(r=>typeof r==='string'?r:ohRow(r)).join('')}</div>`;
+const ohSmall=(act,v,name,small)=>`<button data-act="${act}" data-v="${esc(v)}"><b>${esc(name)}</b><small>${esc(small)}</small></button>`;
+function ohCallH(){ const eyes=OFFICIAL_PLANS.filter(t=>/^ofEyes./.test(t.id)), all=OFFICIAL_PLANS.find(t=>t.id==='ofEyes'), show=ofShowOn();
+  return ohGroup('blue',[{act:'mixOpen',icon:'🎲',name:'Mixed game',sub:'Every kind of call, against a period clock'},
+      ...(all?[{act:'ofTrain',v:'ofEyes',icon:'🦓',name:'Official’s eyes',sub:`${all.drills.length} plays in 3D from where you stand`}]:[]),
+      ...(eyes.length?[`<div class="ohs">${eyes.map(t=>`<button class="btn" data-act="ofTrain" data-v="${t.id}">Only ${esc(t.name.replace(/^.*: /,''))}</button>`).join('')}</div>`]:[])],'Like a real game')
+   +`<h4 class="ohh">By subject</h4><div class="ofmode ohm" role="group" aria-label="How calls work">${[['ask','🙋 Make the call'],['show','👁 Show me the call']].map(([v,n])=>`<button data-act="ohMode" data-v="${v}" aria-pressed="${(v==='show')===show}">${n}</button>`).join('')}</div><p class="note" id="ohHow" style="margin:0 0 6px">${show?'The officials make the call and you watch how.':'The play stops and you make the call.'}</p>`
+   +opkCalls().map(g=>ohGroup(g.tone,g.items.map(i=>ohSmall('ofTrain',i.v,i.name,i.small)),g.name)).join(''); }
+function ohOpen(id){ const c=OH_CARDS.find(x=>x.id===id); if(!c) return;
+  openModal(`<div class="shead" style="margin-bottom:8px"><h3>${c.icon} ${esc(c.name)}</h3><button class="btn" data-act="closeModal">Close</button></div><div class="pp" data-card="${id}">${id==='call'?ohCallH():ohGroup(c.tone,c.rows)}</div>`); }
+ACT.ohCard=b=>ohOpen(b.dataset.v);
+ACT.ohMode=b=>{ if((b.dataset.v==='show')===ofShowOn()) return; const top=modal.firstElementChild.scrollTop; ofSetMode(b.dataset.v); ohOpen('call'); modal.firstElementChild.scrollTop=top; modal.querySelector(`[data-act=ohMode][data-v=${b.dataset.v}]`).focus({preventScroll:true}); };
+// A window opened from a card gets a way back to it.
+modal.addEventListener('click',e=>{ const b=e.target.closest('.pp[data-card] .ohr'), c=b&&OH_CARDS.find(x=>x.id===b.closest('.pp').dataset.card); if(!c) return;
+  setTimeout(()=>{ const h=modal.querySelector('.shead'); if(h&&!modal.querySelector('.pp[data-card],[data-act=ohCard]')) h.insertAdjacentHTML('afterbegin',`<button class="btn" data-act="ohCard" data-v="${c.id}">‹ Back</button>`); },0); });
+
+/* ---------------- Continue ---------------- */
+// {action: v => what it is called, or '' when it is no longer there}. Only the action and its v (and k) are saved, so the words
+// always match what opens. A round starts from the beginning, with the plays or questions in a new order.
+const ohIn=(list,v,all)=>{ const g=list.find(x=>x[0]===v); return g?': '+g[2]:v==='all'?all||'':null; };
+const ohSay=(name,rest)=>rest==null?'':name+rest;
+const OH_CONT={
+  ofTrain:v=>{ const t=v&&OFFICIAL_PLANS.find(x=>x.id===v&&x.train); return t?t.name.replace(/^Make the call: ./,s=>s.slice(-1).toUpperCase()):''; },
+  mxGo:v=>MX_SIZES[v]?'Mixed game: '+MX_SIZES[v][0].toLowerCase():'',
+  rqGo:v=>v==='all'?'Rulebook quiz':OF_QUIZ[+v]?'Rulebook quiz: '+OF_QUIZ[+v][0]:'',
+  toughGo:v=>ohSay('Tough moments',ohIn(TOUGH_GROUPS,v)), clockGo:v=>ohSay('Penalty clock',ohIn(PEN_GROUPS,v)),
+  ofSignals:()=>'Signals', sgQuiz:()=>'Signals quiz', pgOpen:()=>'Pre-game checklist', glOpen:()=>'Game log',
+  opGo:v=>ofSubjName(v)?'Practice: '+ofSubjName(v):''};
+const ohCont=()=>{ const c=G.settings.ofCont, name=c&&Object.hasOwn(OH_CONT,c.act)&&OH_CONT[c.act](c.v); return name?{...c,name}:null; };
+function ohKeep(act,b){ const d=b&&b.dataset||{}, c={act,v:d.v||'',...(d.k?{k:d.k}:{})}; if(!ofOn()||!OH_CONT[act](c.v)) return;
+  if(JSON.stringify(c)!==JSON.stringify(G.settings.ofCont)){ G.settings.ofCont=c; saveSettings(); } ohBar(); }
+for(const act of Object.keys(OH_CONT)){ const f=ACT[act]; ACT[act]=(b,e)=>{ const r=f(b,e); ohKeep(act,b); return r; }; }
+// A ready-made Make the call plan from ＋ New plan counts as that subject.
+{ const f=ACT.ofPlan; ACT.ofPlan=(b,e)=>{ const r=f(b,e); ohKeep('ofTrain',b); return r; }; }
+ACT.ohGo=()=>{ const c=ohCont(); if(c) ACT[c.act]({dataset:{v:c.v,...(c.k?{k:c.k}:{})}}); };
+
+/* ---------------- drawing ---------------- */
+function ohBar(){ const bar=$('#ofBar'); if(!bar||!ofOn()) return; const c=ohCont();
+  const h=`${c?`<button class="ohgo" data-act="ohGo"><span aria-hidden="true">▶</span><span><b>Continue:</b> ${esc(c.name)}</span></button>`:''}${OH_CARDS.map(x=>ohRow(x,1)).join('')}<div class="ohs"><button class="btn" data-act="ofManuals">📘 Practices by manual</button><button class="btn" data-act="tutorials">🎬 Videos</button></div>`;
+  if(bar.dataset.h!==h){ const f=bar.contains(document.activeElement)&&document.activeElement.dataset; bar.dataset.h=h; bar.innerHTML=h; if(f){ const el=[...bar.querySelectorAll('button')].find(b=>b.dataset.act===f.act&&(b.dataset.v||'')===(f.v||'')); if(el) el.focus({preventScroll:true}); } } }
+G.hooks.drawer.push(()=>{ if(!ofOn()) return; ohBar();
+  let box=$('#ofModeBox'); if(!box){ box=document.createElement('div'); box.id='ofModeBox'; $('#drillList').before(box); }
+  const h=G.plan&&!G.plan.mix&&G.plan.drills.some(d=>callsOf(d).length)?ofModeH():''; if(box.dataset.h!==h){ box.dataset.h=h; box.innerHTML=h; } });
+
+const ohCss=document.createElement('style'); ohCss.textContent=`#ofBar{margin:8px 0 10px}#ofBar[hidden],#drawer:not([data-scr=plans]) #ofBar{display:none}
+.ohr{display:flex;align-items:center;gap:8px;width:100%;border:0;color:#0f172a;font-family:inherit;text-align:left;cursor:pointer}.oht{flex:1;min-width:0}.oht b,.oht small{display:block}.ohg{flex:none;font-size:20px;line-height:1;color:var(--t,#475569)}
+.ohc{min-height:54px;margin:0 0 6px;padding:6px 11px 6px 9px;border-left:4px solid var(--t);border-radius:10px;background:color-mix(in srgb,var(--t) 9%,#fff)}.ohc b{color:var(--t);font-size:15px;line-height:1.25}.ohc small{color:#334155;font-size:12.5px;line-height:1.3}
+.ohi{flex:none;width:26px;text-align:center;font-size:19px;line-height:1.2}
+.ohgo{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:0 0 8px;padding:5px 12px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;font:500 14px/1.25 inherit;font-family:inherit;text-align:left;cursor:pointer}.ohgo span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ohs{display:flex;gap:6px}.ohs .btn{flex:1 1 auto;height:auto;min-height:38px;padding:4px 6px;font-size:12.5px;font-weight:600;white-space:nowrap}.ppc .ohs{margin:2px 0 4px}.ppc .ohs .btn{display:block;width:auto;border:1px solid #cbd5e1;background:#fff;text-align:center}
+.ppc .ohr{min-height:50px;gap:9px}.ppc .ohr b{font-size:15px;font-weight:600}.ppc .ohr small{margin-top:1px;font-size:12.5px;line-height:1.3}
+.ohh{margin:12px 0 6px!important;font-size:14px}.ohm{max-width:none;margin-bottom:5px}#ofModeBox:not(:empty){margin:4px 0 6px}#ofModeBox .ofmode{margin-bottom:6px}#ofModeBox .ofmode button,.ohm button{font-size:13px}
+.ohr:focus-visible,.ohgo:focus-visible{outline:2px solid #2563eb;outline-offset:2px}@media (hover:hover){.ohc:hover{background:color-mix(in srgb,var(--t) 16%,#fff)}.ohgo:hover{background:#1e40af}}`; document.head.append(ohCss);
 
 /* ---------- shared/planner/tutorials.js ---------- */
 // 🎬 Video tutorials: ⋯ → Help → 🎬 Video tutorials opens a window listing short
