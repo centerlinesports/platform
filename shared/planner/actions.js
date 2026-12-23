@@ -129,8 +129,8 @@ export const ACT={
   sendHelp:openSendHelp, guide:guideAct, // 📖 How it works pages (guides.js)
   parentLink:openParentShare, pvKind:b=>{ G.pvKind=b.dataset.v; openParentShare(); }, pvGo, pvPreview, pvStop, pvShare, pvSyncSetup, pvWatch, pvBack, pvClose, openLastTeam,
   mkGroups:b=>makeGroups(+b.dataset.v,!!b.dataset.shuffle), clrGroups:()=>{ G.plan.groups=[]; touch(); save(); openAttend(); },
-  newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.id), saveTpl:saveTemplate,
-  delTpl:b=>{ const t=G.db.templates.find(x=>x.id===b.dataset.id); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; G.db.templates=G.db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },
+  newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.v), saveTpl:saveTemplate,
+  delTpl:b=>{ const t=G.db.templates.find(x=>x.id===b.dataset.v); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; G.db.templates=G.db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },
   history:openHistory, histRestore:b=>histPick(b.dataset.t,false), histCopy:b=>histPick(b.dataset.t,true),
   stnN:b=>{ pushUndo(); const st=G.drill.stations, m=+G.drill.minutes||0; st.n=+b.dataset.v; if(st.n){ if(m>=st.n) st.every=Math.min(60,Math.floor(m/st.n)); else G.drill.minutes=st.every*st.n; $('#dMin').value=G.drill.minutes; } touch(); save(); renderRink(); renderDrawer(); renderRunBar(); renderDrillList(); renderPlanList(); },
   openSync:()=>openSettings('sync'),

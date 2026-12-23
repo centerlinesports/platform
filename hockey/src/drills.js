@@ -7,15 +7,12 @@
 // dots (31|169, 20.5|64.5), nets on the goal lines at y=42.5. A line's first point must
 // be within 5 ft of the player (or puck) it moves, where that player is at the start of
 // its step; tests/smoke.mjs checks that every line in the pack finds one.
+//
+// More of the pack: small-area games are in drillsgames.js, checking and skating by age in drillsskills.js.
 import { newDrill, normDrill } from '../../shared/planner/data.js';
-
-const pkO=(type,x,y,extra={})=>({type,x,y,...extra});
-const pkP=(role,num,team,x,y)=>pkO('player',x,y,{role,num,team});
-const pkG=(team='B',x=185.5)=>pkP('G',1,team,x,42.5);
-const pkL=(kind,pts,step,color='#111827',extra={})=>({kind,color,step,stop:false,actor:null,points:pts.map(([x,y])=>({x,y})),...extra});
-const pkBlu='#2563eb', pkRed='#dc2626', pkGrn='#16a34a', pkOrg='#ea580c';
-// Points around a circle, for figure-8s and crossovers (start angle a0, sweep in degrees).
-const pkArc=(cx,cy,r,a0,sweep,n=8)=>Array.from({length:n+1},(_,i)=>{ const a=(a0+sweep*i/n)*Math.PI/180; return [Math.round((cx+r*Math.cos(a))*10)/10,Math.round((cy+r*Math.sin(a))*10)/10]; });
+import { pkArc, pkBlu, pkG, pkGrn, pkL, pkO, pkOrg, pkP, pkRed } from './drillkit.js';
+import { PACK_GAMES } from './drillsgames.js';
+import { PACK_CHECK, PACK_SKATE } from './drillsskills.js';
 
 // [id, name, minutes, view, tags, notes, objects, lines, extra drill fields]
 const PACK=[
@@ -174,7 +171,9 @@ const PACK=[
 
 /* ================= starter drill pack ================= */
 // Each entry is shaped like a library entry ({id, tags, drill}) so the library can list
-// it beside the coach's own drills; starter:true marks it as built in.
-export const STARTER_DRILLS=PACK.map(([id,name,min,view,tags,notes,objs,lines,extra])=>{
+// it beside the coach's own drills; starter:true marks it as built in. noAuto: 📄 Next practice
+// (review.js) and 📅 Plan a season (season.js) never pick it by themselves. Body checking is only legal in some age groups, so the
+// coach has to choose those drills.
+export const STARTER_DRILLS=[...PACK,...PACK_GAMES,...PACK_CHECK,...PACK_SKATE].map(([id,name,min,view,tags,notes,objs,lines,extra])=>{
   const d=newDrill(name); Object.assign(d,{minutes:min,view,notes,objects:objs,lines},extra||{});
-  return {id,tags,starter:true,drill:normDrill(d)}; });
+  return {id,tags,starter:true,...(tags.includes('Body checking')?{noAuto:true}:{}),drill:normDrill(d)}; });

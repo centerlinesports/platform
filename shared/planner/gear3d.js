@@ -43,7 +43,8 @@ export const GEAR3D=(()=>{
   /* ---- building one mesh ---- */
   const SW={foam:0,wire:1,strap:2,skin:3,shell:4,second:5,white:6,steel:7,rubber:8,main:9,elastic:10}, SHV=.875; // swatches sit under the shell on the texture
   const swUV=s=>[(SW[s]+.5)/16,.94];
-  function builder(){ const P=[],N=[],U=[],I=[];
+  function builder(lite){ // lite: about a third of the triangles, for Low quality
+    const P=[],N=[],U=[],I=[];
     const vert=(p,n,uv)=>{ const l=hypot(...n)||1; P.push(...p); N.push(n[0]/l,n[1]/l,n[2]/l); U.push(...uv); return P.length/3-1; };
     const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], unit=v=>{ const l=hypot(...v)||1; return v.map(x=>x/l); };
     const M={P,N,U,I,vert,
@@ -51,7 +52,7 @@ export const GEAR3D=(()=>{
         const g=i=>P.slice(i*3,i*3+3), n=i=>N.slice(i*3,i*3+3), f=cross(sub(g(b),g(a)),sub(g(c),g(a))), m=n(a).map((v,i)=>v+n(b)[i]+n(c)[i]); if(f[0]*m[0]+f[1]*m[1]+f[2]*m[2]<0) I.push(a,c,b); else I.push(a,b,c); },
       grid(rows){ for(let r=0;r<rows.length-1;r++) for(let c=0;c<rows[r].length-1;c++){ const a=rows[r][c],b=rows[r][c+1],d=rows[r+1][c],e=rows[r+1][c+1]; M.tri(a,d,b); M.tri(b,d,e); } },
       // The painted shell, then its rolled lip.
-      shell(S,edge,nu=72,nv=30,lip='shell'){ const rows=[], E=[]; for(let v=0;v<=nv;v++) rows.push([]);
+      shell(S,edge,nu=72,nv=30,lip='shell'){ if(lite){ nu=nu*.6|0; nv=nv*.5|0; } const rows=[], E=[]; for(let v=0;v<=nv;v++) rows.push([]);
         for(let u=0;u<=nu;u++){ const th=-PI+2*PI*u/nu, pe=phiAt(S,th,edge(th)); E.push([th,pe]);
           for(let v=0;v<=nv;v++) rows[v].push(vert(surf(S,th,max(.004,pe*v/nv)),M.nrm(S,th,max(.02,pe*v/nv)),[u/nu,SHV*v/nv])); }
         M.grid(rows);
@@ -60,9 +61,9 @@ export const GEAR3D=(()=>{
         M.grid(R); },
       nrm(S,th,ph){ const h=.02, a=surf(S,th+h,ph), b=surf(S,th-h,ph), c=surf(S,th,ph+h), d=surf(S,th,ph-h); let n=cross(sub(a,b),sub(c,d)); const p=surf(S,th,ph); if(n[0]*(p[0]-S.cx)+n[1]*(p[1]-S.cy)+n[2]*p[2]<0) n=n.map(v=>-v); return ph<.03?[0,1,0]:n; },
       // Foam just inside the shell: what you see through the vents.
-      liner(S,edge,gap=.035,sw='foam'){ const nu=36,nv=12,rows=[]; for(let v=0;v<=nv;v++){ const r=[]; for(let u=0;u<=nu;u++){ const th=-PI+2*PI*u/nu, ph=max(.004,phiAt(S,th,edge(th))*v/nv); r.push(vert(surf(S,th,ph,-gap),M.nrm(S,th,max(.03,ph)),swUV(sw))); } rows.push(r); } M.grid(rows); },
+      liner(S,edge,gap=.035,sw='foam'){ const nu=lite?20:36,nv=lite?6:12,rows=[]; for(let v=0;v<=nv;v++){ const r=[]; for(let u=0;u<=nu;u++){ const th=-PI+2*PI*u/nu, ph=max(.004,phiAt(S,th,edge(th))*v/nv); r.push(vert(surf(S,th,ph,-gap),M.nrm(S,th,max(.03,ph)),swUV(sw))); } rows.push(r); } M.grid(rows); },
       // A tube through points; r2 makes it a flat ribbon lying on the surface around (cx,cy).
-      tube(pts,r,sw,{r2,seg=6,closed=false,ctr=[0,.3,0]}={}){ const n=pts.length, rows=[]; for(let i=0;i<(closed?n+1:n);i++){ const p=pts[i%n], a=pts[closed?(i-1+n)%n:max(0,i-1)], b=pts[closed?(i+1)%n:min(n-1,i+1)], t=unit(sub(b,a)); let o=sub(p,ctr); const d=o[0]*t[0]+o[1]*t[1]+o[2]*t[2]; o=unit(o.map((v,k)=>v-t[k]*d)); const w=cross(t,o), row=[];
+      tube(pts,r,sw,{r2,seg=6,closed=false,ctr=[0,.3,0]}={}){ if(lite) seg=Math.min(seg,4); const n=pts.length, rows=[]; for(let i=0;i<(closed?n+1:n);i++){ const p=pts[i%n], a=pts[closed?(i-1+n)%n:max(0,i-1)], b=pts[closed?(i+1)%n:min(n-1,i+1)], t=unit(sub(b,a)); let o=sub(p,ctr); const d=o[0]*t[0]+o[1]*t[1]+o[2]*t[2]; o=unit(o.map((v,k)=>v-t[k]*d)); const w=cross(t,o), row=[];
           for(let k=0;k<=seg;k++){ const g=2*PI*k/seg, A=cos(g), B=sin(g), q=r2||r; row.push(vert(p.map((v,j)=>v+o[j]*r*A+w[j]*q*B),o.map((v,j)=>v*A/r+w[j]*B/q),swUV(sw))); } rows.push(row); } M.grid(rows); },
       dome(p,n,r,sw,flat=.5){ n=unit(n); const t=unit(cross(n,abs(n[1])>.9?[1,0,0]:[0,1,0])), w=cross(n,t), rows=[]; for(let v=0;v<=3;v++){ const a=PI/2*v/3, row=[]; for(let k=0;k<=10;k++){ const g=2*PI*k/10, d=t.map((x,j)=>x*cos(g)+w[j]*sin(g)); row.push(vert(p.map((x,j)=>x+n[j]*cos(a)*r*flat+d[j]*sin(a)*r),n.map((x,j)=>x*cos(a)+d[j]*sin(a)*flat+n[j]*.01),swUV(sw))); } rows.push(row); } M.grid(rows); },
       ball(c,rx,ry,rz,sw,nu=12,nv=8){ const rows=[]; for(let v=0;v<=nv;v++){ const a=PI*v/nv,row=[]; for(let u=0;u<=nu;u++){ const g=2*PI*u/nu, d=[sin(a)*cos(g),cos(a),sin(a)*sin(g)]; row.push(vert([c[0]+d[0]*rx,c[1]+d[1]*ry,c[2]+d[2]*rz],[d[0]/rx,d[1]/ry,d[2]/rz],swUV(sw))); } rows.push(row); } M.grid(rows); },
@@ -174,7 +175,7 @@ export const GEAR3D=(()=>{
   function throat(){ const M=builder(), rows=[]; for(let v=0;v<=8;v++){ const f=v/8, r=[]; for(let u=0;u<=20;u++){ const z=(u/10-1)*TW(f); r.push(M.vert(TP(f,z),[1,.3,2.6*z],[u/20,f])); } rows.push(r); } M.grid(rows); return M; }
   /* ---- geometry, once per design ---- */
   const cache=new Map(), once=(k,f)=>{ if(!cache.has(k)) cache.set(k,f()); return cache.get(k); };
-  function geometry(T,kind,id,face,bare){ return once('g'+kind+id+face+(bare?'-'+bare:''),()=>{ const D=(kind==='mask'?MASK:HELM)[id], S=D.S, M=builder(); M.noEar=bare===2; if(!bare) eyes(M); M.shell(S,D.edge);
+  function geometry(T,kind,id,face,bare,lite){ return once('g'+kind+id+face+(bare?'-'+bare:'')+(lite?'-lite':''),()=>{ const D=(kind==='mask'?MASK:HELM)[id], S=D.S, M=builder(lite); M.noEar=bare===2; if(!bare) eyes(M); M.shell(S,D.edge);
       if(kind==='mask'){ M.liner(S,th=>lp(.68,max(.12,D.edge(th)+.03),ss(.78,1.0,abs(th))),.034); D.build(M,S); }
       else { M.liner(S,linerEdge(D.edge)); earRing(M,S,...D.ring); earAndStraps(M,S); D.extra(M,S); if(face==='cage') youthCage(M,S); else if(face==='visor') visorTrim(M,S); }
       return M.geo(T); }); }
@@ -235,7 +236,7 @@ export const GEAR3D=(()=>{
   // o: {kind:'helm'|'mask', id, face:'visor'|'cage'|'none', num, word, W: texture width, colors:{shell,main,second,third,skin,wire}}
   function make(T,o){ const kind=o.kind==='mask'?'mask':'helm', set=kind==='mask'?MASK:HELM, id=set[o.id]?o.id:Object.keys(set)[0], face=kind==='mask'?'none':o.face||HELM[id].face, W=o.W||1024, C=o.colors, g=new T.Group(); g.name='gear';
     const mat=once('m'+[kind,id,W,JSON.stringify(C),o.num,o.word],()=>{ const r=relief(T,kind,id,W); return new T.MeshStandardMaterial({map:paint(T,kind,id,W,C,o.num,o.word),alphaMap:r.alpha,alphaTest:.5,roughnessMap:r.rough,metalnessMap:r.rough,roughness:1,metalness:1,normalMap:r.normal,envMap:env(T),envMapIntensity:.55}); });
-    const m=new T.Mesh(geometry(T,kind,id,face,o.ears===false?2:o.eyes===false?1:0),mat); m.castShadow=true; g.add(m);
+    const m=new T.Mesh(geometry(T,kind,id,face,o.ears===false?2:o.eyes===false?1:0,o.lite),mat); m.castShadow=true; g.add(m);
     if(kind==='helm'&&face==='visor'){ const v=new T.Mesh(once('visor',()=>visorSheet().geo(T)),once('vm',()=>new T.MeshStandardMaterial({color:'#b9d2e8',roughness:.06,metalness:.1,transparent:true,opacity:.15,envMap:env(T),envMapIntensity:3.2,side:T.DoubleSide,depthWrite:false}))); v.renderOrder=3; g.add(v); }
     if(kind==='mask'){ const v=new T.Mesh(once('throat',()=>throat().geo(T)),once('tm',()=>new T.MeshStandardMaterial({color:'#a9c4dc',roughness:.08,metalness:.1,transparent:true,opacity:.42,envMap:env(T),envMapIntensity:2.4,side:T.DoubleSide,depthWrite:false}))); v.renderOrder=3; g.add(v); }
     return g; }
