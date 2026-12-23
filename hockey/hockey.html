@@ -372,7 +372,7 @@ const G = {};
 // The rink drawing is in markup.js and the hockey-only controls are in ui.js.
 
 /* ================= sport pack: hockey ================= */
-const APP_VERSION='2026.12.22.32';
+const APP_VERSION='2026.12.22.31';
 // id names the saved data (IndexedDB 'hockeyPlanner', localStorage 'hockeyPlanner.*', files,
 // sync gist), so it must never change or coaches lose their plans.
 const SPORT={id:'hockey',name:'Hockey',emoji:'🏒',styleKey:'rinkStyle',styleDefault:'classic',centerSpot:{x:100,y:42.5,r:15},
@@ -5330,15 +5330,21 @@ function openHelp(){
 // Newest first. Shared by every sport, so the wording uses TERM (rink/field, puck/ball).
 // only:'<sport id>' limits an entry to one sport's What's new.
 const CHANGES=[
-  {v:'2026.12.22.32',items:()=>[
-    '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.']},
-  {v:'2026.12.22.27',only:'hockey',items:()=>[
-    '🗂 Hockey Officiating: ＋ New plan is easier to find your way in. Three titles you can fold (Practices, By USA Hockey manual, Make the call), with a color card for each manual and subject.',
-    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']},
-  {v:'2026.12.22.26',only:'hockey',items:()=>[
+  {v:'2026.12.22.31',items:()=>[
+    '🗂 ＋ New plan is easier to read: your own templates first, then starter practices on a color card for each age group, then outlines. Tap a title to fold it, and it stays that way.',
+    ...(SPORT.id==='hockey'?['🦓 Hockey Officiating has the same window, with a color card for each USA Hockey manual and each subject in Make the call.',
+    '📘 Practices by manual, a new button at the top of ☰ Plans, goes straight to the practices that follow USA Hockey’s manuals.']:[])]},
+  {v:'2026.12.22.30',only:'hockey',items:()=>[
     '🧊 3D now has one look for hockey: 🎮 Game. Simple, Lifelike and Detailed are gone, with their 🧍 button. If you had picked one of them, you now see Game.',
     '⚡ 3D runs lighter on older phones and tablets. With Quality on Auto, a drill that plays slowly gets a simpler picture by itself. You can also pick Low quality and a Plain arena in ⚙ Settings → Playback → 🧊 3D view.',
     '🧹 3D no longer uses more and more memory as you go from drill to drill.']},
+  {v:'2026.12.22.29',only:'hockey',items:()=>[
+    '🦓 Two ready-made practices that follow USA Hockey’s Four-Official manual: positions, and stoppages and calls. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual. The manual is from 2011, so check them with your supervisor.',
+    '⛸ Three new drills for four officials: lead and trail trade places, who runs the line change, and both referees’ arms up.',
+    '✋ On a delayed penalty in a practice drill, the referee’s arm now goes up, in flat and 3D.']},
+  {v:'2026.12.22.28',only:'hockey',items:()=>[
+    '🦓 Two ready-made practices that follow USA Hockey’s Advanced officials manual: skating at game speed, and reading the play. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
+    '⛸ Five new drills: Backward starts with V and T stops, Crossunders and control turns, Interval skating, Stay or go at the blue line, and When to leave the goal line.']},
   {v:'2026.12.22.25',only:'hockey',items:()=>[
     '🦓 Three ready-made practices that follow USA Hockey’s Intermediate officials manual: skating and stoppages, lines and teamwork, and penalties and control. In Hockey Officiating, tap ＋ New plan and look under By USA Hockey manual.',
     '⛸ Three new drills: V and T starts with two ways to stop, Covering the goal line for the referee, and Fights (on the ice, on the boards, two at once).',
