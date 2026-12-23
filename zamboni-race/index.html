@@ -1,12 +1,19 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- The game moved to /rink-rally/. This page keeps old links, QR codes and Home Screen icons working. -->
     <meta charset="utf-8" />
-    <title>Zamboni Race</title>
-    <meta http-equiv="refresh" content="0; url=app/" />
-    <link rel="canonical" href="https://centerlinesports.app/zamboni-race/app/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Rink Rally</title>
+    <link rel="canonical" href="https://centerlinesports.app/rink-rally/" />
+    <script>
+      // Keep the room code and options (?solo, ?watch=…, #…) that came with the link.
+      location.replace('../rink-rally/app/' + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=../rink-rally/app/" /></noscript>
   </head>
   <body>
-    <p><a href="app/">Open Zamboni Race</a></p>
+    <p>The game is now Rink Rally. <a href="../rink-rally/app/">Open Rink Rally</a></p>
   </body>
 </html>
