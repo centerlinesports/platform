@@ -1375,7 +1375,7 @@ On the rink, **R** is a referee and **L** a linesman, with a number when there a
 ### Make the call
 @video tutorials/of-icing
 
-213 plays stop and ask for the call. The choices are big colored buttons, A to D, right under the question. The colors only tell them apart; they never hint at the answer. Tap yours to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
+213 plays stop and ask for the call. The choices are colored buttons, A to D, right under the question. The colors only tell them apart; they never hint at the answer. Tap yours to see if you were right, why, the rule number and the signal. Then **Watch again** or carry on.
 
 - **＋ New plan → Make the call** has a plan for each subject: icing (19), offside (22), face-off spots (16), delayed penalties (8), goal or no goal (8), hand pass (8), high stick on the puck (10), covering the puck (10), puck out of play (10), penalty shots (11), interference and the crease (10), line changes (9), broken and thrown sticks (11), frozen puck and delay (9), stick fouls (14), body fouls (16), face-off line-up and ejection (8), injured player (4), which penalty ends after a goal (6), goal and assists (4). **Make the call: Basic manual** mixes the 50 plays that the Basic manual covers, from all the subjects. **Make the call: Intermediate manual** does the same with 89 plays.
 - Each plan plays in a new order every time, keeps score, and lists the ones you missed. The **🙋 Make the call** card starts any of them right away.
