@@ -1841,6 +1841,7 @@ ctxPopEl.addEventListener('input',e=>{ const t=e.target, o=t.classList.contains(
   t.value=t.value.replace(/\D/g,''); if(!t.dataset.pushed){ pushUndo(); t.dataset.pushed='1'; }
   o.num=+t.value; touch(); save(); renderObjects(); const s=ctxEl.querySelector('.stepper span'); if(s) s.textContent='#'+(o.num||'–'); });
 ctxPopEl.addEventListener('focusin',e=>{ if(e.target.classList.contains('cpnum')){ delete e.target.dataset.pushed; e.target.select(); } });
+ctxPopEl.addEventListener('mouseup',e=>{ if(e.target.classList.contains('cpnum')) e.preventDefault(); }); // Safari would drop the selection made on focus when the button or finger lifts
 ctxPopEl.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList.contains('cpnum')) closePop(); });
 const cpCss=document.createElement('style'); cpCss.textContent=`
 #ctx .mk{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-width:40px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:#0f172a;white-space:nowrap;flex:0 0 auto;cursor:pointer}
