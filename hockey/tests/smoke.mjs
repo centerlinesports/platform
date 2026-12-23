@@ -72,11 +72,21 @@ const inPart = name => !PARTS || PARTS.includes(name);
 
 let passed = 0, failed = 0;
 const results = [];
+// Each result prints as it happens, with its seconds, so the log shows where a slow run spends its time.
+// A test still going after TEST_LIMIT seconds is stuck: say which one, and stop instead of holding the job.
+const TEST_LIMIT = +process.env.TEST_LIMIT || 2700, started = Date.now();
+const finish = () => {
+  console.log(`\n${results.filter(r => r.startsWith('  ✗')).join('\n')}\n${passed} passed, ${failed} failed in ${Math.round((Date.now() - started) / 1000)}s`);
+  process.exit(failed ? 1 : 0);
+};
 // ONLY=regex runs just the tests whose names match (handy while working on one feature).
 async function test(device, name, fn) {
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
-  try { await fn(); passed++; results.push(`  ✓ ${device}: ${name}`); }
-  catch (e) { failed++; results.push(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
+  const t0 = Date.now(), done = line => { results.push(line); console.log(line.replace(/$/m, ` (${((Date.now() - t0) / 1000).toFixed(1)}s)`)); };
+  const stuck = setTimeout(() => { failed++; done(`  ✗ ${device}: ${name}\n      still running after ${TEST_LIMIT} seconds, so the rest was not run`); finish(); }, TEST_LIMIT * 1000);
+  try { await fn(); passed++; done(`  ✓ ${device}: ${name}`); }
+  catch (e) { failed++; done(`  ✗ ${device}: ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
+  finally { clearTimeout(stuck); }
 }
 function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 // Picks a toolbar tool. Most tools sit in a group's flyout menu (People, Gear, Skating…):
@@ -715,11 +725,19 @@ for (const dev of DEVICES) {
     await page.waitForFunction(() => (cam === '3d' && document.querySelector('#v3 canvas')) || (cam === 'flat' && /3D/.test(document.querySelector('#toast').textContent)), null, { timeout: 15000 });
     if (await page.evaluate(() => cam === '3d')) {
       ok(await page.evaluate(() => getComputedStyle(document.querySelector('#board')).visibility === 'hidden'), 'flat board hidden behind the 3D view');
+      // GitHub's machines have no graphics card, so in Safari's engine each 3D picture takes up to seconds, and this
+      // test took 5 to 17 minutes, nearly all of it drawing. The checks read the scene, not the picture, so rest
+      // nine times as long as the last picture took; draw3d() draws one for certain (screenshots, graphics memory).
+      await page.evaluate(() => { const R = V3.R, draw = R.render, gl = R.getContext(), px = new Uint8Array(4); let next = 0, busy = false;
+        // The ice's mirror draws itself from inside a picture: that is part of the same one.
+        const now = (...a) => { if (busy) return draw.apply(R, a); const t = performance.now(); busy = true; try { draw.apply(R, a); } finally { busy = false; } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); /* waits until it is really drawn */ const e = performance.now(); next = e + 9 * (e - t); };
+        window.__draw3d = () => now(V3.scene, V3.cam); window.__drawAll = on => { R.render = on ? now : (...a) => { if (busy || performance.now() >= next) now(...a); }; }; __drawAll(false); });
+      const draw3d = () => page.evaluate(() => __draw3d());
       await page.click('#v3bar [data-v=goalie]');
       ok(await page.evaluate(() => document.querySelector('#v3bar [data-v=goalie]').classList.contains('on')), 'Goalie preset on');
       await page.evaluate(() => document.querySelector('#btnPlay').click()); await page.waitForTimeout(600);
       ok(await page.evaluate(() => !!(A && A.playing)), 'plays in 3D');
-      await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
+      await draw3d(); await page.screenshot({ path: path.join(out, `${D}-3d.png`) });
       await page.evaluate(() => document.querySelector('[data-act=animReset]').click());
       // 👁 Player's eye: a tap on a player rides along at their helmet
       // Aim only once the camera has stopped: on a slow test machine it can still be gliding from the
@@ -810,7 +828,7 @@ for (const dev of DEVICES) {
         delete V3.slow; settings.q3d = keep; V3.sig = ''; V3.fxApply(); V3.tick(); return [b < a * .85, arena, plain, V3.fx.visible].join(); });
       ok(low === 'true,true,true,true', 'a slow device gets lighter players, then a plain arena: ' + low);
       // Going from drill to drill gives the graphics memory back.
-      const mem = await page.evaluate(() => { const go = () => { for (let i = 0; i < 4; i++) { const o = drill.objects.find(o => o.type === 'player'); o.color = ['#ff0000', '#00ff00', '#0000ff', undefined][i]; V3.sig = ''; V3.dirty = true; V3.tick(); } return V3.R.info.memory.textures + V3.R.info.memory.geometries; }; const a = go(); go(); return go() - a; });
+      const mem = await page.evaluate(() => { __drawAll(true); const go = () => { for (let i = 0; i < 4; i++) { const o = drill.objects.find(o => o.type === 'player'); o.color = ['#ff0000', '#00ff00', '#0000ff', undefined][i]; V3.sig = ''; V3.dirty = true; V3.tick(); } return V3.R.info.memory.textures + V3.R.info.memory.geometries; }; const a = go(); go(); const more = go() - a; __drawAll(false); return more; });
       ok(mem <= 2, 'changing drills keeps no old 3D figures in memory: ' + mem);
       ok(await page.evaluate(() => V3.R.shadowMap.enabled && V3.mirror.visible && V3.fx.visible), 'arena effects on: shadows, mirror, lights');
       ok(await page.evaluate(() => !!V3.score && /^\d+:\d\d$/.test(V3.score.clock) && V3.scoreNow && V3.scoreNow.A + V3.scoreNow.B === 0), 'scoreboard shows a clock and 0-0 before Play');
@@ -843,7 +861,7 @@ for (const dev of DEVICES) {
       // Rink size: the 3D walls follow the International rink and come back for NHL
       await page.evaluate(() => PACK_ACT.hkRink({ dataset: { v: 'intl' } })); await page.waitForTimeout(500);
       ok(await page.evaluate(() => SCENE3D.h === 100 && V3.shape === [200, 100, SCENE3D.corner].join('x') && V3.walls.parent === V3.scene && V3.scene.children.filter(c => c === V3.walls).length === 1 && V3.scene.children.filter(c => c.name === 'arena').length === 1 && V3.fx.parent === V3.scene), '3D walls and arena rebuilt for the International rink');
-      await page.screenshot({ path: path.join(out, `${D}-3d-intl.png`) });
+      await draw3d(); await page.screenshot({ path: path.join(out, `${D}-3d-intl.png`) });
       await page.evaluate(() => PACK_ACT.hkRink({ dataset: { v: 'nhl' } })); await page.waitForTimeout(300);
       ok(await page.evaluate(() => SCENE3D.h === 85 && V3.shape === '200x85x28'), '3D walls back to NHL');
     }
@@ -2226,6 +2244,4 @@ if (inPart('Once')) {
 
 await browser.close();
 server.close();
-console.log(results.join('\n'));
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+finish();
